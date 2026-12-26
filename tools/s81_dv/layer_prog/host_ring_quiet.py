@@ -12,6 +12,11 @@ every die on the way the ring output must be quiet from the first to the last ho
 A die takes a host record only at distance 1, and every die that sends one on lowers the number by one: behind the head die
 (0) stage S_k has k + 1.  This needs the stages cabled in order, as in connections_s81.csv.
 
+User words are ring words: a load, job or RETURN frame may pass a die only while no user word leaves it, so the ring dates
+have to contain them.  A RETURN frame passes every die up to the head and nothing books that way.  So every load record
+states a return date in the past (at or before the epoch it loads): dsdv_hbc1_affine_book compares with ==, such a frame is
+never sampled and never sent.  Sample and send date must differ, the loader refuses the record otherwise.
+
 All dates of one die are in that die's own counter; nothing is converted here.  What is not stated is a gap, never quiet."""
 import math
 import re
@@ -22,6 +27,7 @@ QUEUE_WORDS, WORDS_PER_1000 = 512, 764
 MARGIN_BEFORE = math.ceil(QUEUE_WORDS * 1000 / WORDS_PER_1000)
 MARGIN_AFTER = 3
 FRAME_GAP, BODY_LATEST = 4, 4000            # dsdv_hbc1_loader_id: host leaves 4 clocks between frames, a body comes within 4,000
+NUMBERS = 16                                # running number of the job words, [417:414] (ID_RECORD 2)
 HBC_FRAMES = 3                              # LOAD header, body, COMMIT
 
 
@@ -46,6 +52,31 @@ def _spacing(frames):
     """(two frames too close or out of order, body too late)"""
     e = [x for f in frames for x in f]
     return any(b - a < FRAME_GAP for a, b in zip(e, e[1:])), any(f[1] - f[0] > BODY_LATEST for f in frames if len(f) == 2)
+
+
+def return_in_the_past(book):
+    """True: this load record lets no RETURN frame out.  None: dates missing"""
+    d = [book.get(k) for k in ('local_status_sample', 'local_return_send', 'local_epoch_at_config_body_capture')]
+    return d[0] < d[1] <= d[2] if all(_int(x) for x in d) else None
+
+
+def job_word_numbers(sets):
+    """numbers of the job words the host sends to one die (ID_RECORD 2), one list per record set.
+
+    sets: in order, dict(identity, accepted, old_context_ended, words).  The die starts again at 0 only with a COMMIT that takes
+    effect.  It drops a repeated set (same identity while the old context has not ended) and a damaged one, and counts on; a host
+    that starts again at 0 then loses a word without a fault, or gets fault 7."""
+    n, active, out = 0, None, []
+    for s in sets:
+        if type(s.get('accepted')) is not bool or type(s.get('old_context_ended')) is not bool or not _int(s.get('words')) or s.get('identity') is None:
+            raise ValueError('record set not fully stated: identity, accepted, old_context_ended, words')
+        if s['accepted'] and (active is None or s['identity'] != active or s['old_context_ended']):
+            n, active = 0, s['identity']
+        if s['words'] and active is None:
+            raise ValueError('job words before any accepted record set')
+        out.append([(n + i) % NUMBERS for i in range(s['words'])])
+        n = (n + s['words']) % NUMBERS
+    return out
 
 
 def ring_book(bookings):
@@ -84,6 +115,14 @@ def check(bookings, booking, copy='A'):
         gap('distance_not_of_the_stage', stage=stage[0], distance=dist, needed=int(stage[1]) + 1)
     if copy != 'A':
         gap('no_way_to_copy_die', copy=copy)       # no die passes a host word to the second copy of a stage
+    book = booking.get('hbc_book')
+    past = return_in_the_past(book if isinstance(book, dict) else {})
+    if past is None:
+        gap('return_date_missing')
+    elif book['local_status_sample'] >= book['local_return_send']:
+        gap('return_dates_not_in_order', sample=book['local_status_sample'], send=book['local_return_send'])
+    elif not past:
+        gap('return_frame_not_in_the_past', send=book['local_return_send'], epoch=book['local_epoch_at_config_body_capture'])
     if not route:
         return gaps, rec
     ring, causes = ring_book(bookings)

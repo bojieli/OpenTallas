@@ -196,6 +196,13 @@ def hbc_payload(context, booking, host_slots, nwords, ks_date):
                          dict(receiver_boot_capture_edge=commit,payload512=f'{header(1,commit,1,0):0128x}')])
 
 
+def bound_transport(bookings, root):
+    """mu_c / mu_rc lane depths of the bind the bookings name, or None; the booked transport_edges have to equal them"""
+    from layer_prog import bound_ctl_lanes as BCL
+    bind = bookings.get('native_mu_bind_latency')
+    return BCL.hwin_bound_transport(BCL.load(Path(root) / bind)) if bind else None
+
+
 def rx_latency(bookings, booking, mu, root):
     """(gaps, advisory record): RL of the real boot words against the last mu_rt this die receives.  RL is an output of the
     program compiler (KIT issue + fixed seqhost offset), so only a need that does not fit the boot register is a gap."""
@@ -221,7 +228,7 @@ def compile_pipeline(calendar, bookings, root, out):
     if bookings.get('tp_ranks') != [0, 1, 2, 3]:
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     from layer_prog.reset_after_fault import check as reset_after_fault
-    from layer_prog.host_ring_quiet import check as host_ring_check
+    from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -312,7 +319,8 @@ def compile_pipeline(calendar, bookings, root, out):
                 else:
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
-                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
+                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource,
+                                                                              bound_transport(bookings,root)))
                 stop,note=rx_latency(bookings,booking,mu,root)
                 gaps.extend(dict(p,job=index,resource=list(resource))for p in stop)
                 if note['advisories'] or note['not_known']:
@@ -356,7 +364,8 @@ def compile_pipeline(calendar, bookings, root, out):
         ring_gaps, ring_quiet = host_ring_check(bookings, booking, slots[user]['copy'].get(stage, 'A'))
         gaps.extend(dict(g, job=index) for g in ring_gaps)
         hbc = hbc_payload(context, booking, host_slots, len(job['words']), ks_slots['receiver_edge'])
-        if booking['hbc_book']['local_status_sample'] < end_edge+4:
+        # a return date in the past samples nothing; any other sample waits for the end of the job
+        if not return_in_the_past(booking['hbc_book']) and booking['hbc_book']['local_status_sample'] < end_edge+4:
             gaps.append(dict(job=index,cause='status_sample_before_actual_busy_clears',
                              actual_END=end_edge,earliest_status_sample=end_edge+4,
                              booked_status_sample=booking['hbc_book']['local_status_sample']))

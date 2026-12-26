@@ -65,3 +65,9 @@ No slack is claimed for this stage: the kit measures it.  Structure: rx_record -
 Proofs: regen_n32.sh --pre (SAT, every next state and output against the original source), prove_head_pre.sh, prove_link_stages.sh (--mutate=... must be red),
 rtl/test/qwen_split/run_glue_stages.sh (lockstep with arm D: traffic, 16 fault injections, late faults, resets, each switch alone, one red control per stage),
 run_slot_ctl_elastic_forms.sh with EXTRA=-DOT_QC_GS_LINK, synth_glue_stages.sh (the equal copies are still there after synthesis; --mutate must be red).
+
+## stage 6 (QC-REBUILD-A 12-26): 17-bit gap in the token calendar
+mk_glue_gap.py OUT_DIR, after mk_glue_stages.py; opt-in, only a source it ran over has the parameter GX = 3 at u_cal_t.  The gap field of a calendar entry has 14 bits (16,383
+clocks); the token calendar never uses the repeat field, so rep[2:0] become the high gap bits (131,071 clocks).  Entry width, ROM format and pins stay.  The ROM image must be
+compiled with the same width (sys_face_image.py / qc_prog_roms.py --t-gap-ext 3); a pair that does not match raises the calendar fault.
+Proof and simulation with red controls: rtl/test/qwen_split/run_glue_gap.sh OUT.

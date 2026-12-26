@@ -111,7 +111,7 @@ PIN-REACH-1124 (S81-RSTSOLVE, FABLE-RC-ALL): WARN RSTPIN (report only) per reset
   nearest reached part, so one widened box can move a whole chain (c8 step 03: s_2S_x00, 11 parts, fW0_p1_b0 at 7.7 mm).  --skip RSTPIN.
 
 DERIVED-DROP-1123 (PRECHECK-DERIVED-DROP, COORD 21:36 / FABLE-RC-KV): a re-floor, grow or tap rewrite that leaves a DERIVED section
-  pointing at the old tree.  RSTREACH: START / local reset raw hops over the edge reach (S81 c7a svc_tap_inv: 2233 um), FSTART
+  pointing at the old tree.  STARTRAW (blocks): a START stage raw reset names a relay out of reach.  RSTREACH: START / local reset raw hops over the edge reach (S81 c7a svc_tap_inv: 2233 um), FSTART
   face flops beyond 405 um of their raw reset (stripped landing_raw_branches, KV pv_v3 -721 ps; branch base relays moved by the KV
   +112 um grow).  DERIVEDNAME: relay / tap names not emitted, landing_raw_branches no longer a D-chain of the re-solved tree (KV
   A3g io_ft_v1 EMIT), dangling consumers / START keys, station ends on removed hard cores.  derived_drop.py (doc there);
@@ -229,6 +229,9 @@ ANCHORDRY-1123 (RESET-ANCHOR-TAPGUARD-1123, COORD; S81 J9 slice C c1x_C t1/t10/t
   --source tree` after a tap row re-anchored renumbered names: EMIT 'release edge would move').  Without a base depth the plan's
   own collector_tree is compared, WARN ANCHORDRY-ADVISORY only.  $OT_ANCHORDRY_SOLVE=1 also dry-runs the bind's resolve() on the
   solved reset trees (anchor_dry.py; slow on wavefront dies): refusals / re-picks are WARN ANCHORDRY-ADVISORY.  Seconds by default.
+  ANCHORDRY-ACCEPT 12-25: $OT_ANCHORDRY_ALLOW names a file of depth changes COORD accepted (columns: anchor_dry.ACCEPT_COLUMNS, made after the plan, outside plan
+  and tree).  A finding whose plan sha, type and set of new/old depths match exactly becomes WARN ANCHORDRY-ACCEPTED; every other one stays FAIL; an entry that
+  is malformed, for another plan or class, or matches no finding is FAIL ANCHORDRY-ACCEPT.  Not set = nothing changes.  No other class can be accepted here.
 
 GENDRY-1123 (COORD 17:25, FABLE flow review; HEAD E pin-move row cab67: every gate green, then kit GEN crashed at
   clock_landings.py:1808 "writer START raw reset rst_rl_334 has no registered wavefront driver"): every partition type whose
@@ -347,7 +350,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3142,13 +3145,16 @@ def check_anchordry(tree, plan, base=None, solve=False, tree_fn=None, ported_fn=
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import anchor_dry as AD
     raw = _load(plan) or {}
+    apath = os.environ.get(AD.ACCEPT_ENV)                 # ANCHORDRY-ACCEPT 12-25: without the file nothing changes
+    accept, errs = AD.read_accept(apath, file_sha(plan)) if apath else ({}, [])
     if not any(((t or {}).get("clock") or {}).get("reset_tree_anchor") for t in (raw.get("partition_types") or {}).values()):
-        return []
+        return errs + AD.unused_accept(accept, apath)
     try:
         braw = _load(base) if base else None
     except (OSError, ValueError) as e:
-        return [f"WARN ANCHORDRY base {base} not readable ({type(e).__name__}); not checked"]
-    out = AD.static_findings(raw, braw)
+        return [f"WARN ANCHORDRY base {base} not readable ({type(e).__name__}); not checked"] + errs + AD.unused_accept(accept, apath)
+    out = AD.static_findings(raw, braw, accept=accept)
+    out += errs + AD.unused_accept(accept, apath)
     if solve:
         if tree_fn is None:
             import reset_tree as RT
@@ -4043,7 +4049,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         import bind_rowcheck as RC
         findings += RC.check_all(tree, plan, _load(plan), asbuilt, elab_dir, ref_tools, skip, toolstale_level)
     _pt.mark("DERIVED_DROP")
-    if {"RSTREACH", "DERIVEDNAME", "ENTRYFOOT"} - skip:              # DERIVED-DROP-1123: derived sections a re-floor / tap rewrite left stale
+    if {"RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "STARTRAW"} - skip:              # DERIVED-DROP-1123: derived sections a re-floor / tap rewrite left stale
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import derived_drop as DD
         try:
@@ -4174,7 +4180,8 @@ def parse_types(spec, names):
 # whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
 SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base")) + (f"FAIL {PENDING_CLASS} ",
                                                                                                       f"WARN {PENDING_CLASS}-LOOSENED ",
-                                                                                                      f"FAIL {PENDING_CLASS}-LOOSENED ")
+                                                                                                      f"FAIL {PENDING_CLASS}-LOOSENED ",
+                                                                                                      "FAIL ANCHORDRY-ACCEPT ")
 
 
 def scope_lines(lines, scope, names):
@@ -4856,6 +4863,9 @@ def gate_levels_sig():
     an hour later, and nothing re-judged the live plan)."""
     levels = sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))
     policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK), sorted(GP.latency_classes())]            # GATE-SPEEDUP: moving a class back to blocking voids old records
+    policy += [b] if (b := GP.built_types_sig()) else []           # STARTRAW: a record made under these type lists says nothing under others
+    accept = os.environ.get("OT_ANCHORDRY_ALLOW")       # a result made with an acceptance file counts only where the same file is set, and the other way round
+    policy += [["ANCHORDRY-ACCEPT", file_sha(accept)]] if accept else []
     return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 
@@ -5027,7 +5037,7 @@ def main(argv=None):
 def pending_never_inherited(pdiff):
     """DEFER-COVERED 12-22: a PENDING-COVERED line is never inherited from a PRE-DIFF base that is pending too (both plans
     unresolved is still unresolved): such lines move from pdiff["inherited"] back to pdiff["new"] (in place; returns pdiff)"""
-    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED "))]
+    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED ", "FAIL ANCHORDRY-ACCEPT "))]
     if keep:
         pdiff["inherited"] = [x for x in pdiff["inherited"] if x not in keep]
         pdiff["new"] = pdiff["new"] + keep

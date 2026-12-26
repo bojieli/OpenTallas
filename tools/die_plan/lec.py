@@ -3671,6 +3671,7 @@ def seq_traces(L, log, words=4, warm=2, cycles=48, seed=2718):
                 st[(lit >> 1) - I - 1] = mask if lit & 1 else 0
         states.append(st)
     acc = {}
+    late_at, late = warm + cycles // 2, {}
     for cyc in range(warm + cycles):
         sv = {k: rnd.getrandbits(W) for k in shared}
         for si, (side, d, P) in enumerate(sides):
@@ -3697,12 +3698,17 @@ def seq_traces(L, log, words=4, warm=2, cycles=48, seed=2718):
                         h = acc.get((side, k))
                         acc[(side, k)] = (hash((h[0], v)), hash((h[1], v ^ mask)), h[2] and v == 0,
                                           h[3] and v == mask) if h else (hash(v), hash(v ^ mask), v == 0, v == mask)
+                        if cyc >= late_at:
+                            late[(side, k)] = v if v in (0, mask) and late.get((side, k), v) == v else None
             states[si] = [val[l >> 1] ^ (mask if l & 1 else 0) for l in d["latches"]]
     const = {}
     for key, (hp, hn, c0, c1) in acc.items():
         out[key] = None if (c0 or c1) else (hp, hn)
         if c0 or c1:
             const[key] = 1 if c1 else 0
+    # S81-CAPC5R 12-25: from the zero state a row of a memory that is always written with 1 (ot_hdc_delay_rf, a tied input
+    # bit) still shows 0 after `warm` cycles, so it is no constant trace; it is one once every row has been written.
+    L.trace_late = {key: 1 if v else 0 for key, v in late.items() if v is not None and key not in const}
     L.trace_const = const            # (side, key) -> the constant value of a constant trace (trace_constant_closure)
     log.append(f"sequential traces: {len(out)} registers, {sum(v is None for v in out.values())} constant, "
                f"{warm}+{cycles} cycles x {W} lanes")
@@ -4116,6 +4122,16 @@ def kept_dead_twin_classes(L, missing):
         if comp <= miss and not (comp & tainted) and len(roots) == 1:
             out |= comp
     return out
+
+
+def kept_note(status):
+    """Removed kept registers are excused (dead logic, dead or merged twins) only once EVERY compare point is proved.  With an
+    open or different point the list also holds such registers: say so, so that nobody reads them as findings of their own."""
+    left = sum(1 for v in status.values() if v != "proved")
+    if status and not left:
+        return ""
+    return (f"; {left} of {len(status)} compare points are not proved, so registers that synthesis may remove (dead logic, "
+            f"merged twins) could not be excused and are still in this number: settle those points first, then read it again")
 
 
 def kept_merged_twins(L, missing, status):
@@ -5000,17 +5016,24 @@ def trace_constant_closure(L, log, tried):
     nout_r[1] a free matched input the 9 sd_nv face bits 'differed'.  The random-state signature search never
     proposes it (its next state depends on its own state) unless the self-hold cofactor also happens to fire, so only
     self-holding registers are proposed here.
+    OT_LEC_TRACE_LATE_CONST=1 (opt-in, S81-CAPC5R 12-25) also proposes a register that is constant only in the second half
+    of the trace (every row of a delay memory with an input bit tied to 1), and then without the self-hold condition:
+    its output register reads all rows and is dropped by the signature search before the rows are known.  Same proof.
     A register that is constant only from reset but not inductively (it needs another invariant that is not
     proposed) is refuted and dropped, never assumed.  Each register is proposed at most once.  -> number proposed."""
     tc = getattr(L, "trace_const", None)
-    if not tc:
+    late = getattr(L, "trace_late", None) or {}
+    if os.environ.get("OT_LEC_TRACE_LATE_CONST", "0") != "1":
+        late = {}
+    if not tc and not late:
         return 0
+    tc = {**late, **(tc or {})}
     m, kind = plain_build(L)
     var_of = {(t.split("_")[0] if t != "matched" else "both", kk): v for v, (t, kk) in kind.items()
               if t in ("matched", "gold_only", "gate_only")}
     # only self-holding registers (own Q within 8 AND levels of the next state: hold mux + async2sync reset mux);
     # a constant register whose next state does not read itself is found by the random-state signature search
-    holds = lambda sd, k: (sd, k) in var_of and var_of[(sd, k)] in m.near_inputs(
+    holds = lambda sd, k: ("gold" if sd == "both" else sd, k) in late or (sd, k) in var_of and var_of[(sd, k)] in m.near_inputs(
         L.dlit[("gold" if sd == "both" else sd, k)], 8)
     n = 0
     for k in L.matched:
@@ -10476,6 +10499,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             rec["reason"] = (f"{len(kmiss)} of {len(kdecl)} declared kept register bits are not flops of their own "
                              f"name in the netlist (merged / folded / renamed by synthesis; first: "
                              + ", ".join(kmiss[:6]) + ")")
+            rec["reason"] += kept_note(status)
             if hard:
                 rec["reason"] += f"; also {len(hard)} compare points differ"
             if attr_diff:

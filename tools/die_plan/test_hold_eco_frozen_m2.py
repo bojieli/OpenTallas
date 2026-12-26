@@ -17,6 +17,7 @@ def test_guarded_pad_uses_nearest_clean_site():
 proc choose {guard current selected} {
     set rows {{10 90 130 R0 20}}
     set mw 20; set mh 10; set dbu 100; set n 1; set rejects 0; set occ {}
+    set bincap 0; set binc [dict create]; set binmax 0; set bindbu 1000
     set m2 [dict create 1,0 {{104 19 110 22 frozen} {110 20 130 22 clock}}]
     set chosen [ot_hei_choose 100 10 20 1]
     puts [list $chosen $rejects]

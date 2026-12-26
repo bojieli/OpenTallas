@@ -25,6 +25,7 @@ import bisect
 import hashlib as _hashlib
 import gzip
 import json
+import functools
 import math
 import os
 import re
@@ -228,8 +229,9 @@ def toolplace_lines(env=None, cfg=()):
            *(["export OT_TOOLPLACE_UNSEAT = 1"] if env.get("OT_TOOLPLACE_UNSEAT", "0").strip() == "1" or bound else []),
            *([f"export OT_TOOLPLACE_BOUND_UM = {bound}"] if bound else []),
            *[f"export {k} = {env[k].strip()}" for k in STN_REACH_KNOBS if bound and env.get(k, "").strip()],
-           "export OT_TAP_CAP_CASCADE = 1",
-           f"export OT_TAP_REASSIGN_UM = {reach:g}",
+           # TAP-RADIUS-ROW 12-25: this block is written last and would win; a radius of the plan row stays unless the gen env names a reach itself
+           *([] if TAP_RADIUS_TAG in cfg and not env.get("OT_TOOLPLACE_TAP_REASSIGN_UM", "").strip() else
+             [*([] if "export OT_TAP_CAP_CASCADE = 0" in cfg else ["export OT_TAP_CAP_CASCADE = 1"]), f"export OT_TAP_REASSIGN_UM = {reach:g}"]),
            f"export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}"]
     if not any(re.match(r"\s*export\s+ENABLE_RESISTANCE_AWARE\s*\??=\s*0\s*$", l) for l in cfg):
         out.append("export ENABLE_RESISTANCE_AWARE = 1")
@@ -2013,7 +2015,7 @@ CORE_INPUT_PLACE_CHAIN = "\n# QC-NK-HOLD A+P: feeding register chains spread to 
 TAIL_COPY_SITE_HOOK = ("\n# KV-HG-OPUS-SITE 11-18: bind tail-split copies (land_pad_tail_split) FIRM on the trunk-end -> core-pin line\n"
                        "uplevel #0 {source /work/tail_copy_anchor.tcl}\n")
 _TAIL_COPY_RE = re.compile(r"\bot_dp_dly(?:_keep)?\s*#\(\s*\.W\(1\)\s*,\s*\.D\((\d+)\)\s*\)\s+(u_pd\w+)\s*\(\s*\.clk\(\w+\)\s*,\s*"
-                           r"\.d\(([^()]*)\)\s*,\s*\.q\(\w+\)\s*\)\s*;\s*//\s*landing pad tail copy for core (\S+?):")
+                           r"\.d\(([^()]*)\)\s*,\s*\.q\(\w+\)\s*\)\s*;\s*//\s*landing pad tail copy for core (\S+?):(\s*strap_pads trail)?")
 
 
 # KV-D23-REACH 11-18: reset spine relay copies (reset_replicate form rsync), same marker: `ot_dp_rtail #(.D(K)) u_rs_.._r<i>
@@ -2023,14 +2025,15 @@ _TAIL_RST_RE = re.compile(r"\bot_dp_rtail\s*#\(\s*\.D\((\d+)\)\s*\)\s+(u_\w+)\s*
 
 
 def tail_copy_rows(rtl_dir):
-    """[(copy inst, K, group, core tag)] of every bind tail-split copy in the kit RTL; group = <d source>/<K> (the copies of one
+    """[(copy inst, K, group, core tag[, "strap"])] of every bind tail-split copy in the kit RTL; group = <d source>/<K> (the copies of one
     pad: same trunk, or same in-flop and K = pad when the trunk is empty).  bind.py emits each one
     as `ot_dp_dly_keep #(.W(1), .D(K)) u_pd<K>_.. (.clk, .d(<trunk q or in-flop q>), .q(..));  // landing pad tail copy for core <tag>:`)."""
     rows = {}
     for f in sorted(Path(rtl_dir).glob("*.sv")) + sorted(Path(rtl_dir).glob("*.v")):
         txt = f.read_text(errors="replace")
         for m in list(_TAIL_COPY_RE.finditer(txt)) + list(_TAIL_RST_RE.finditer(txt)):
-            rows.setdefault(m.group(2), (m.group(2), int(m.group(1)), f"{m.group(3).strip()}/{m.group(1)}", m.group(4)))
+            kind = ("strap",) if m.re is _TAIL_COPY_RE and m.group(5) else ()      # TAIL-COPY-STRAP: the copy hangs on a strap_pads ring
+            rows.setdefault(m.group(2), (m.group(2), int(m.group(1)), f"{m.group(3).strip()}/{m.group(1)}", m.group(4)) + kind)
     return list(rows.values())
 
 
@@ -2046,7 +2049,7 @@ def tail_copy_place(kd):
         return 0
     kd = Path(kd)
     shutil.copyfile(Path(__file__).with_name("tail_copy_anchor.tcl"), kd / "tail_copy_anchor.tcl")
-    (kd / "tail_copies.tsv").write_text("# copy\tK\tgroup (d source/K)\tcore\n" + "".join(f"{c}\t{k}\t{g}\t{t}\n" for c, k, g, t in rows))
+    (kd / "tail_copies.tsv").write_text("# copy\tK\tgroup (d source/K)\tcore\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
     with (kd / "face_flops.tcl").open("a") as f_:
         f_.write(TAIL_COPY_SITE_HOOK)
     return len(rows)
@@ -2893,6 +2896,51 @@ def budget_tap_rows(P, tn):
     return grid_count, rows
 
 
+@functools.lru_cache(maxsize=1)
+def _core_tap_keys():
+    """the fields the plan format allows in clock.taps[] (schema.py), plus the ones schema.core_taps adds itself"""
+    def walk(o):
+        if isinstance(o, dict):
+            p = o.get("properties")
+            if isinstance(p, dict) and "core_tap_every_core" in p:
+                return set(p["taps"]["items"]["properties"])
+            for v in o.values():
+                got = walk(v)
+                if got:
+                    return got
+        elif isinstance(o, list):
+            for v in o:
+                got = walk(v)
+                if got:
+                    return got
+        return None
+    return frozenset(walk(S.SCHEMA) | {"core_group"})
+
+
+def _check_core_taps(P, tn, rows):
+    """CORE-TAP-OWN 12-25 (S81-LEAF-ROWS: 87 taps with `pins: [a, b]` gave a tap to the first block only, 55 of 142 had none, nothing said so).
+    Stops: a core tap with a field nobody reads (a plan that skipped the validator), two taps on one block and pin, and, with
+    clock.core_tap_every_core, a hard_cores[] block without a tap."""
+    ck = P.types[tn].get("clock", {}) or {}
+    for tp in ck.get("taps", []) or []:
+        odd = sorted(k for k in set(tp) - _core_tap_keys() if not k.startswith("_")) if tp.get("kind") == "core" else []
+        if odd:
+            raise ValueError(f"type {tn}: core tap {tp.get('name')} has unknown field(s) {', '.join(odd)}; one tap feeds the block in its name only")
+    seen = {}
+    for port, inst, pin, *_ in rows:
+        for q, other in seen.get(inst, []):
+            if q == pin or "*" in (q, pin):
+                raise ValueError(f"type {tn}: core taps {other} and {port} both take {inst} pin {pin if q == '*' else q}")
+        seen.setdefault(inst, []).append((pin, port))
+    if ck.get("core_tap_every_core"):
+        if ck.get("core_taps") != "early":
+            raise ValueError(f"type {tn}: clock.core_tap_every_core needs clock.core_taps early")
+        bare = [i for i in (content_physical_identity(c)[0] for c in P.types[tn].get("hard_cores", []) or []) if i not in seen]
+        if bare:
+            raise ValueError(f"type {tn}: {len(bare)} block(s) without a core tap of their own (clock.core_tap_every_core): {' '.join(bare)}")
+    return rows
+
+
 def core_tap_rows(P, tn, corner="TT", pending=None):
     """[(port, core inst, clock pin or '*', early_ps, insertion_ps)] of the type's early core taps: a tap named
     `<inst>` takes every clock pin of that core, `<inst>.<pin>` one pin.  A merged tap on a core with no native view
@@ -2933,7 +2981,7 @@ def core_tap_rows(P, tn, corner="TT", pending=None):
                 out.append((n, hit[0], hit[1], S.core_tap_early_ps(P, tp, corner, P.types[tn]), S.core_tap_insertion_ps(tp, corner)))
     physical = {c["inst"]: content_physical_identity(c)[0] for c in P.types[tn].get("hard_cores", [])
                 if "physical_inst" in c or "physical_master" in c}
-    return [(n, physical.get(inst, inst), pin, early, insertion) for n, inst, pin, early, insertion in out]
+    return _check_core_taps(P, tn, [(n, physical.get(inst, inst), pin, early, insertion) for n, inst, pin, early, insertion in out])
 
 
 
@@ -3577,6 +3625,15 @@ def pg_pin_check_mode():
     return os.environ.get("OT_PG_PIN_CHECK", "").strip() in ("1", "warn")
 
 
+def pg_short_v56_on():
+    """PG-SHORT-V56 (COORD 12-25): gen env OT_PG_SHORT_V56=drop takes out the M5-M6 supply vias pdngen makes at strap ends (32 nm cuts in a
+    288 nm M6 strap, V5.M6.AUX.2).  Default off: a kit generated without it is unchanged."""
+    v = os.environ.get("OT_PG_SHORT_V56", "").strip()
+    if v not in ("", "0", "drop"):
+        raise SystemExit(f"OT_PG_SHORT_V56={v!r}: only drop, 0 or empty")
+    return v == "drop"
+
+
 def pg_rail_check_on():
     """PG-RAIL-CHECK-1 (COORD 11-17): runs on every kit (blocking or advisory: pg_rail_check_blocking); gen env OT_PG_RAIL_CHECK=0 off."""
     return os.environ.get("OT_PG_RAIL_CHECK", "").strip() != "0"
@@ -4168,6 +4225,16 @@ def install_head_post_gpl_reseat(cfg, kd, die, type_name, raw):
     cfg += ["# Keep timing-driven weights and run the ordinary electrical repair on the final global placement",
             "export GPL_KEEP_OVERFLOW = 0"]
     shutil.copyfile(Path(__file__).with_name("head_post_gpl_reseat.tcl"), Path(kd) / "head_post_gpl_reseat.tcl")
+
+
+def pg_bridge_cfg():
+    """OT_PG_BRIDGE of the gen environment (hard-core masters, separated by spaces or commas) as a config.mk line; unset = no line.
+    pg_macro_bridge.tcl stops the floorplan when a named master is not in the block."""
+    names = os.environ.get("OT_PG_BRIDGE", "").replace(",", " ").split()
+    bad = [n for n in names if not re.fullmatch(r"[A-Za-z_]\w*", n)]
+    if bad:
+        raise ValueError(f"OT_PG_BRIDGE: {bad[0]!r} is not a master name")
+    return [f"export OT_PG_BRIDGE = {' '.join(dict.fromkeys(names))}"] if names else []
 
 
 def explicit_pg_cfg(cfg):
@@ -6092,12 +6159,41 @@ def _tap_cap(t):
     return min(cap, int(g["bank_sinks"])) if g else cap
 
 
+def tap_cascade_exports(t, cfg=()):
+    """clock.tap_cap_cascade of a row without tap_grid: true -> 1; an explicit false -> 0, because clock_taps.tcl switches the chains on by itself
+    once the kit has a reach (TAP-RADIUS-ROW), and toolplace_lines leaves that 0 alone.  No key: no line."""
+    v = (t.get("clock") or {}).get("tap_cap_cascade")
+    if v and not tap_grid_cfg(t):
+        return ["export OT_TAP_CAP_CASCADE = 1"]
+    return ["export OT_TAP_CAP_CASCADE = 0"] if v is False and "export OT_TAP_CAP_CASCADE = 0" not in cfg and not tap_grid_cfg(t) else []
+
+
+TAP_RADIUS_TAG = "# TAP-RADIUS-ROW: clock.tap_radius_um of the plan row"
+
+
+def _tap_radius_lines(t):
+    """TAP-RADIUS-ROW 12-25: a row with explicit taps that sets clock.tap_radius_um gets it as the reach of the kit's cap pass, with ejection chains
+    (they act only on a tap above the cap).  Before, the radius was used for the planned taps only and the kit silently kept half the tap pitch.
+    No key: no line.  tap_cap_cascade false keeps the chains off."""
+    ck = t.get("clock") or {}
+    if ck.get("tap_radius_um") is None:
+        return []
+    r = float(ck["tap_radius_um"])
+    if not (math.isfinite(r) and r > 0):
+        raise ValueError(f"clock.tap_radius_um {ck['tap_radius_um']!r}: a positive distance in um")
+    if ck.get("tap_mode") not in ("explicit", "grid+explicit"):
+        print(f"NOTE clock.tap_radius_um {r:g}: tap_mode {ck.get('tap_mode', 'grid')} takes the reach of the kit's cap pass from the tap pitch, not from this key",
+              file=sys.stderr)
+        return []
+    return [TAP_RADIUS_TAG, f"export OT_TAP_REASSIGN_UM = {r:g}", f"export OT_TAP_CAP_CASCADE = {0 if ck.get('tap_cap_cascade') is False else 1}"]
+
+
 def _density_cfg(t):
     """config.mk lines of a density kit (none otherwise: defaults unchanged).  The kit's cap pass may move a sink at
     most tap_radius_um further (grid kits: half the pitch); the GRT-RC tap hook (clock.tap_balance_rc, default
     grt_report) runs as POST_GLOBAL_ROUTE."""
     if not _density(t):
-        return []
+        return _tap_radius_lines(t)
     ck = t.get("clock", {})
     mode = ck.get("tap_balance_rc", "grt_report")
     out = [f"export OT_TAP_REASSIGN_UM = {float(ck.get('tap_radius_um', 200.0)):g}"]
@@ -8289,13 +8385,23 @@ def clock_phase_tcl(P, tn, before_cts=False):
     """Estimate only LOCAL clock trees while they are ideal; clear before CTS.
 
     Port-specific network latencies persist in OpenSTA propagated-clock timing,
-    so they must not be placed in the golden SDC or survive into CTS. Dedicated
-    early core taps already include their signed internal tree and are excluded.
+    so they must not be placed in the golden SDC or survive into CTS.
+
+    PRECTS-CORE-TAPS 12-25 (found by KV-PV): the dedicated core taps get the estimate too.  They were left out because
+    their source latency "already includes the core's internal tree"; but while a clock is ideal OpenSTA takes that tree
+    (min/max_clock_tree_path) off the core's outputs and adds it to its inputs' requirement, so it counted twice: paths
+    out of a core looked 180-380 ps too good and paths into it too bad.  tap_balance.tcl pads a core tap until the core's
+    registers arrive with everybody else's, i.e. at the bound insertion; a port the spine delivers `early` ps ahead gets
+    that much more on top.
     """
     ports = " ".join(n for n, _x, _y in clock_pins(P, tn))
+    cores = {}
+    sched = {(i, p): v for i, p, v in core_tap_schedule(P, tn)}   # a declared later target of one core
+    for n, inst, pin, early, _ins in core_tap_rows(P, tn, pending=[]):
+        cores.setdefault(n, float(early) + sched.get((inst, pin), 0.0))
     if before_cts:
         return ("# Clear only the pre-CTS LOCAL network estimate; preserve early core source latencies.\n"
-                f"unset_clock_latency -clock clk [get_ports {{{ports}}}]\n"
+                f"unset_clock_latency -clock clk [get_ports {{{' '.join([ports, *cores])}}}]\n"
                 + ("# plan clock.tap_window: restore the golden per-tap window before the tree (propagated + CRPR)\n"
                    + tap_window_tcl(P, tn) if tap_window_ps(P, tn) else "") +
                 "source /work/clock_taps.tcl\n"
@@ -8307,6 +8413,7 @@ def clock_phase_tcl(P, tn, before_cts=False):
     return ("# Pre-CTS ideal LOCAL tree insertion, matching the virtual neighbour clock budget.\n"
             "# Stage-only: pre_cts.tcl removes it before tree construction. Golden SDC stays unchanged.\n"
             f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt']):.4f} [get_ports {{{ports}}}]\n"
+            + "".join(f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt'] + e):.4f} [get_ports {{{n}}}]\n" for n, e in cores.items())
             + ("# plan clock.tap_window: ideal clocks get no CRPR, so the window is zeroed until pre_cts.tcl\n"
                + tap_window_tcl(P, tn, value_ps=0.0) if tap_window_ps(P, tn) else ""))
 
@@ -8449,6 +8556,10 @@ DECLARED_FLOP_MEMORIES = {
     # (saved_sum = sbuf[rptr]) straight into the multipliers, and MUL_AGE = SUM_AGE + 1 on the R <= LASTP timeline, so
     # a synchronous macro would add a read cycle to the static calendar.  Flip-flops by design.
     "qkd_pv_fin_s": 32 * 512,
+    # Link landing store of the elastic pair (rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv mem[]): OT_PAIR_ELASTIC_DEPTH 16 x FW 548.
+    # The slot is read asynchronously from the array in the cycle that uses it, so a macro would add a cycle to the link calendar.
+    "ot_qwen_slot_land": 16 * 548,
+    "ot_qwen_slot_land_gs": 16 * 548,
 }
 
 
@@ -10015,6 +10126,23 @@ def head_port_hold_budget(P, tn):
     return dict(mode="legacy", kind="ff_hold_port_start_only", plan_sha256=actual, requires_parent=True)
 
 
+FF_TAP_RESERVE_MARK = "# DIE_SPOT_FF_RESERVE (HEAD-FIX 12-08)"
+
+
+def ff_tap_reserve_install(kd):
+    """OT_FF_TAP_RESERVE=1: ff_tap_reserve.tcl goes into the kit's face_flops.tcl, after the reserve procs and before the first FIRM placer; else nothing"""
+    v = os.environ.get("OT_FF_TAP_RESERVE", "0")
+    if v not in ("0", "1", ""):
+        raise ValueError(f"OT_FF_TAP_RESERVE must be 0 or 1, got {v!r}")
+    if v != "1":
+        return
+    hook = Path(kd) / "face_flops.tcl"
+    body = hook.read_text()
+    if body.count(FF_TAP_RESERVE_MARK) != 1:
+        raise ValueError("OT_FF_TAP_RESERVE: face_flops.tcl has no single insertion point")
+    hook.write_text(body.replace(FF_TAP_RESERVE_MARK, Path(__file__).with_name("ff_tap_reserve.tcl").read_text() + FF_TAP_RESERVE_MARK))
+
+
 def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold_ff_margin=None, margins=None,
                    skip_ir=False, max_wire_um=None, rc_cal=True, master_slice=None, trial=False,
                    bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None, kit_rtl_filelist=None,
@@ -10446,6 +10574,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("pg_phy_vss_bridge.tcl"), kd / "pg_phy_vss_bridge.tcl")
         (kd / "pg_phy_vss_bridge_hook.tcl").write_text(phy_vss_bridge_hook_tcl(vss_rects))
         post_pdn.append("/work/pg_phy_vss_bridge_hook.tcl")
+    if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
+        shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
+        post_pdn.append("/work/pg_short_v56.tcl")
     if pg_pin_check_mode():     # PG-PINBAND-1: pin-access check right after PDN (last POST_PDN step), fails the kit early
         shutil.copyfile(Path(__file__).with_name("pg_pin_check.tcl"), kd / "pg_pin_check.tcl")
         shutil.copyfile(Path(__file__).with_name("pg_cell_keepout.tcl"), kd / "pg_cell_keepout.tcl")
@@ -10755,7 +10886,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # DEFAULT ON 11-29 (OWNER tools-default-on-checks; QC probes coll_core + both st_b: every bus inside the stock window);
            # gen env OT_FWDCLK_BALANCE=0 opts out (kit then unchanged vs pre-hook).  OT_FWB_* knobs pass through.
            *(["export OT_FWDCLK_BALANCE = 1"] if os.environ.get("OT_FWDCLK_BALANCE", "1").strip() != "0" else []),
-           *[f"export {k} = {os.environ[k].strip()}" for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO")
+           *[f"export {k} = {os.environ[k].strip()}" for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO", "OT_FWB_SINGLE_START")
              if os.environ.get("OT_FWDCLK_BALANCE", "1").strip() != "0" and os.environ.get(k, "").strip()],
            # DIE-HEAD-17 reg_spine: the plan balances the spine taps and sizes the core early-tap branches, so the
            # flow tap_balance pass (incl. its core re-hang pass) only reports
@@ -10933,6 +11064,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg[cfg.index("export PRE_GLOBAL_ROUTE_TCL = /work/grt_pre.tcl")] = "export PRE_GLOBAL_ROUTE_TCL = /work/hold_repair_pre.tcl"
     cfg += [f"export OT_MAX_BUFFER_PERCENT = {HOLD_REPAIR_MAX_BUFFER_PERCENT:g}"]
     cfg += rflow_cfg(gpl_plain, P.name)
+    cfg += pg_bridge_cfg()    # thin M6 supply bridges for the named hard cores (gen env OT_PG_BRIDGE, pg_macro_bridge.tcl)
     cfg += pg_drt0255_cfg()    # DRT0255 opt-in (gen env OT_PG_TRACK_TRUTH_MODE=region, OT_PG_PAIR_ROW_KEEPOUT=1)
     if os.environ.get("OT_PG_ROW_GUIDES", "").strip() == "1":     # any family, opt-in at generation; serdes kits get it by default below
         cfg += pg_row_guides_lines(cfg)
@@ -10988,8 +11120,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += tap_span_exports(t)
     cfg += tap_reset_span_exports(t)
     cfg += tap_grid_exports(t)          # TAP-GRID-2130, opt-in (clock.tap_grid)
-    if (t.get("clock") or {}).get("tap_cap_cascade") and not tap_grid_cfg(t):
-        cfg += ["export OT_TAP_CAP_CASCADE = 1"]   # TAP-GRID-R2 11-21, opt-in without the grid (clock.tap_cap_cascade)
+    cfg += tap_cascade_exports(t, cfg)   # TAP-GRID-R2 11-21, without the grid (clock.tap_cap_cascade)
     cfg += tap_balance_to_exports(t)    # TAP-GRID-R5 11-21, opt-in (clock.tap_balance_to slowest)
     if t.get("clock", {}).get("tap_reset_affinity") is True or t.get("clock", {}).get("tap_reset_split") is True:   # S81-SEAM-RST-1115, opt-in, clock pin only
         cfg.append("export OT_TAP_RESET_AFFINITY = 1")
@@ -11076,6 +11207,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 reset_prefix += "set rt_consumer_taps_um {" + " ".join(
                     f"{{{i} {x:.5f} {y:.5f}}}" for i, (_, x, y) in enumerate(RT.consumer_taps(P, tn))) + "}\n"
             hook.write_text(reset_prefix + hook.read_text())
+    ff_tap_reserve_install(kd)    # KV-PV 12-26 (OT_FF_TAP_RESERVE=1 only): the FIRM register placers go round the well-tap cells
     import bridge_cts as _BC; _BC.install(kd, tn, os.environ.get("OT_GEN_BRIDGE_CTS"))   # SVC-LO-C 12-25, opt-in: extra clock-tree steps of the five phy_bridge kits
     pgcap_install(kd)          # DRT0255 C3b (OT_PGCAP=1 only): pg_pair_cap.tcl + hook line at the end of grt_pre.tcl
     grt_clock_first_install(kd)   # FLOW-CLKGRT-1121 (OT_GRT_CLOCK_FIRST=1 only): grt_clock_first.tcl + hook line, after pgcap
@@ -11901,6 +12033,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins, head_start=True)
         else:
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
+        if P.name == "s81":             # LANDING-PADS 12-26 (COORD): free space above the die's landing pins fclk_* / cland_*
+            import landing_pads
+            _lp = landing_pads.generate(kd, os.environ.get(stack13.LANDING_ENV), planned_pins)
+            if _lp:
+                print(f"LANDING-PADS {tn}: {_lp}", flush=True)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)
@@ -11938,6 +12075,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
+    if t.get("closed_strips") is not None:   # CLOSED-STRIPS 12-25: declared narrow gaps without cells and signal wires; key absent = nothing read or written
+        import closed_strips
+        closed_strips.install(kd, tn, t, macros, planned_pins, tap_pins(P, tn), _last_hook, lambda p: _CR.resolve(p, root))
+    if (t.get("reset") or {}).get("pin_entry_delay"):   # PIN-ENTRY-RECOUNT 12-25: the entry's delay buffers counted again after CTS and after detailed route
+        import pin_entry_delay
+        pin_entry_delay.install_recount(kd, tn, t, _last_hook)
     install_repair_mode(kd, tn, t)       # REPAIR-MODE 12-23: plan key repair_mode 'stage1' = no 3_4 / 5_1 repair (nr_patch.sh); absent / 'none' = nothing
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
@@ -13310,6 +13453,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
   if [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -z \"\$GRR\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; } && [ -f /work/grt_repairs.py ] && grep -Eq '^(grt|both)' /work/tt_setup_repair.on 2>/dev/null; then python3 -I /work/grt_repairs.py mark /work --since \$GRT0; fi; \
   if [ \$rc = 0 ] && [ -n \"\$HM\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; }; then O5=\$(ls /work/run/results/asap7/*/base/5_1_grt.odb | tail -1); \
     BG=\$(grep -c '^export OT_POSTCTS_BAND_GATE = 1' /work/config.mk); rm -f /work/postcts_advisory.log; \
+    awk '/^OT_HOLD_GATE (INFO|PASS) FF wns_ps/ && \$5 < -200 {print \"OT_POSTCTS_ADVISORY HOLD_REPORT FF hold after the clock step worse than -200 ps (not a stop, user rule 11-03): \" \$0}' /work/hold_gate.log 2>/dev/null | tee -a /work/postcts_advisory.log; [ -s /work/postcts_advisory.log ] || rm -f /work/postcts_advisory.log; \
     for c in TT FF; do OT_POSTCTS_BAND_GATE=\$BG OT_POSTCTS_GRT=1 OT_CORNER=\$c ODB=\$O5 openroad -exit /work/postcts_gate.tcl > /work/postcts_gate_\$c.log 2>&1; \
       grep -h OT_POSTCTS_GATE /work/postcts_gate_\$c.log || echo \"OT_POSTCTS_GATE \$c no result FAIL\" | tee -a /work/postcts_gate_\$c.log; done; \
     if [ ! -s /work/postcts_paths_TT.rpt ] && [ -f /work/tt_setup_repair.tcl ] && [ -f /work/tt_path_dump.tcl ]; then OT_TT_SETUP_RC=grt OT_TT_SETUP_MEASURE=1 ODB=\$O5 OT_TT_PATH_N=500 OT_TT_PATH_DUMP=/work/postcts_paths_TT.tsv OT_TT_PATH_REPORT=/work/postcts_paths_TT.rpt openroad -exit /work/tt_setup_repair.tcl > /work/tt_paths_grt.log 2>&1; grep -h 'OT_TT_PATH' /work/tt_paths_grt.log; fi; if [ -s /work/postcts_paths_TT.tsv ] && [ -f /work/grt_cal.py ]; then python3 -I /work/grt_cal.py warn --g /work/postcts_paths_TT.tsv --design \$(sed -n 's/^export DESIGN_NAME *[:?]*= *//p' /work/config.mk | head -1) --tables /work/grt_cal_tables >> /work/grt_cal.log 2>&1 || true; tail -n 1 /work/grt_cal.log; fi; \
@@ -14273,6 +14417,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     port-only wrapper with the plan type's module name and exact pins) instead of the generated plan wrapper"""
     import gen_rtl
     import master_slice as MS
+    if os.environ.get("OT_RELAY_SITES_FILE"):                 # KV-PV 12-26: released addition files of register places (kit_istations.merged_relay_sites)
+        import kit_istations
+        kit_istations.set_plan_sha(plan_path)
+        for _p, _s in kit_istations.relay_sites_file_specs():
+            print(f"RELAY-SITES-FILE {_s[:12]} {_p}", flush=True)
     plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0
@@ -14486,6 +14635,19 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
                 S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
+            _ppm = json.loads(_kj.read_text()).get("pair_programme") if _kj.is_file() else None
+            _ppf = Path(kits[-1]) / "PAIR_PROGRAMME_OPEN.json"      # PAIR-IMAGE 12-26 (COORD): the open link image goes with the kit; signoff.pair_image_guard reads it
+            _ppf.unlink(missing_ok=True)
+            (Path(kits[-1]) / "PAIR_PROGRAMME_CLOSED.json").unlink(missing_ok=True)      # a receipt of an earlier kit in this folder
+            if _ppm:
+                _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppm), indent=1) + "\n")
+            elif _kj.is_file():
+                import pair_programme_pending as PPP     # kit RTL of a tool that knows no mark: the kit says so and signoff.pair_image_problem refuses it
+                _ppl = [(Path(f).name, i) for f in json.loads(_kj.read_text()).get("files") or [] if Path(f).name.startswith(tn) and Path(f).is_file()
+                        for i, _v in PPP.leaf_txdp(Path(f).read_text(errors="replace"))]
+                if _ppl:
+                    _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme={}, no_mark_for=_ppl), indent=1) + "\n")
+                    print(f"PAIR_PROGRAMME {tn}: the kit RTL holds the link leaf {_ppl} and kit_rtl.json carries no mark: this kit cannot be signed, make its kit RTL again")
             import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
             if GSC.kit_rtl_to_kit(_kj, kits[-1]):
                 print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")

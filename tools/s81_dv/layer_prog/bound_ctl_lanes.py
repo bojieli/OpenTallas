@@ -163,12 +163,20 @@ def rx_arrivals(mu_t, book):
       turnaround    mu_c sampled at the sender's end LP -> mu_rt visible at this die's end LP: wait for the ring data,
                     transmit FIFO, link, receive stages
     The lane depths come from the bind / plan (mu_t of mu_transport).  No term has a default: a missing term, a term without
-    a source or a returning end LP without a path raises ValueError."""
+    a source or a returning end LP without a path raises ValueError.
+    `book['no_tagged_beats']` = {returning end LP: reason} names an end LP that receives no tagged ring beat by the calendar;
+    it needs no path then.  Without a reason, for an unknown end LP or beside a path of the same end LP it raises."""
     if not isinstance(book, dict) or book.get('schema') != RX_BOOK_SCHEMA:
         raise ValueError(f'mu_rt book of schema {RX_BOOK_SCHEMA} required')
     paths = book.get('paths')
     if not isinstance(paths, list):
         raise ValueError('mu_rt book: paths missing')
+    none = book.get('no_tagged_beats') or {}
+    for ep, why in none.items():
+        if 'ret' not in mu_t.get(ep, {}) or not isinstance(why, str) or not why.strip():
+            raise ValueError(f'mu_rt book: no_tagged_beats {ep!r} needs a returning end LP and a reason')
+        if any(p.get('rx') == ep for p in paths):
+            raise ValueError(f'mu_rt book: {ep} has a path and is listed under no_tagged_beats')
     out = {}
     for i, p in enumerate(paths):
         tx, rx = p.get('tx'), p.get('rx')
@@ -185,9 +193,11 @@ def rx_arrivals(mu_t, book):
             raise ValueError(f'mu_rt path {i} ({tx} -> {rx}): negative delay')
         out.setdefault(rx, []).append(v['sender_start'] + v['event_delay'] + 1 + mu_t[tx]['out'] + v['turnaround']
                                       + mu_t[rx]['ret'])
-    miss = sorted(ep for ep, t in mu_t.items() if 'ret' in t and ep not in out)
+    miss = sorted(ep for ep, t in mu_t.items() if 'ret' in t and ep not in out and ep not in none)
     if miss:
         raise ValueError(f'mu_rt book has no path into {miss}')
+    if not out:
+        raise ValueError('mu_rt book: no end LP with a path')
     early = {ep: min(a) for ep, a in out.items() if min(a) < 1}
     if early:
         raise ValueError(f'mu_rt sampled before the local start is recorded: {early}')

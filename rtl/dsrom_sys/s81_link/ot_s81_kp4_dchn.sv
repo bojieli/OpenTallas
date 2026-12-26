@@ -10,7 +10,12 @@
 //   apply / o_unc / o_ne / fs at T' + 56.  Regional synchronous reset, no datapath reset.
 // MUT 2: Forney value without the division (bench mutant).
 // ---------------------------------------------------------------------------------------------------------------
-module ot_s81_kp4_dchn #(parameter integer MUT = 0, parameter integer ROOT_COUNT_SPLIT = 0) (
+// OT_S81_DCHN_RCSPLIT: how ot_s81_kp4_dec and the die, which set no ROOT_COUNT_SPLIT, get the root counter of the built
+// tile (2 = four local counters).  Undefined = 0, unchanged.  Same outputs and cycles for 0, 1 and 2.
+`ifndef OT_S81_DCHN_RCSPLIT
+`define OT_S81_DCHN_RCSPLIT 0
+`endif
+module ot_s81_kp4_dchn #(parameter integer MUT = 0, parameter integer ROOT_COUNT_SPLIT = `OT_S81_DCHN_RCSPLIT) (
     input  wire          clk,
     input  wire          rst_n,
     input  wire [3:0]    k_v,

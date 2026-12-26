@@ -25,6 +25,7 @@ usage: anchor_dry.py TREE PLAN [--types T1,T2] [--base BASE] [--die-plan DIE_PLA
 import copy
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -45,10 +46,10 @@ def _depths_of(t):
     return {}, None
 
 
-def static_findings(raw, braw=None, types=None, max_list=4):
-    """FAIL ANCHORDRY / WARN ANCHORDRY-ADVISORY lines (see the module doc, static part).  raw / braw: plan / base plan dicts."""
-    out = []
+def depth_moves(raw, braw=None, types=None):
+    """{type: (moves, advisories)}: moves = [(plan path, relay, anchored depth, base relay, base depth, source)] of every relay anchored at another depth than the base"""
     bpt = (braw or {}).get("partition_types") or {}
+    out = {}
     for tn, t in sorted((raw.get("partition_types") or {}).items()):
         if types and tn not in types:
             continue
@@ -68,19 +69,80 @@ def static_findings(raw, braw=None, types=None, max_list=4):
             bn = bpaths.get(p)
             if bn is not None and bn in bdep:
                 if bdep[bn] != d:
-                    fail.append(f"{p} = {n} anchored depth {d}, base {bn} depth {bdep[bn]} ({bsrc})")
+                    fail.append((p, n, d, bn, bdep[bn], bsrc))
             elif n in sdep and sdep[n] != d:
                 adv.append(f"{p} = {n} anchored depth {d}, published collector_tree depth {sdep[n]}")
+        if fail or adv:
+            out[tn] = (fail, adv)
+    return out
+
+
+def static_findings(raw, braw=None, types=None, max_list=4, accept=None):
+    """FAIL ANCHORDRY / WARN ANCHORDRY-ADVISORY lines (see the module doc, static part).  raw / braw: plan / base plan dicts.
+    accept: {type: entry} of read_accept(); a type whose depth pairs are exactly the entry's becomes WARN ANCHORDRY-ACCEPTED (entry["used"] = True)."""
+    out = []
+    for tn, (rows, adv) in depth_moves(raw, braw, types).items():
+        fail = [f"{p} = {n} anchored depth {d}, base {bn} depth {bd} ({src})" for p, n, d, bn, bd, src in rows]
+        e = (accept or {}).get(tn)
+        note = ""
+        if fail and e:
+            have, want = {(r[2], r[4]) for r in rows}, set(e["pairs"])
+            show = lambda x: ",".join("%d/%d" % q for q in sorted(x)) or "none"  # noqa: E731
+            if have == want:
+                e["used"] = True
+                out.append(f"WARN ANCHORDRY-ACCEPTED {tn}: {len(fail)} anchored reset relay(s) at new/old depth {show(have)}, accepted by {e['ref']}; "
+                           f"arrival: {e['arrival']}: " + "; ".join(fail))
+                fail = []
+            else:
+                note = f"; the acceptance entry of this type names new/old depth {show(want)}, the plan has {show(have)}: not accepted"
         if fail:
             out.append(f"FAIL ANCHORDRY {tn}: {len(fail)} anchored reset relay(s) at another depth than the base anchors at the "
                        f"same plan path -- the bind keeps the anchored depth, so the release edge would move: "
                        + "; ".join(fail[:max_list]) + ("; ..." if len(fail) > max_list else "")
                        + "; fix: restore the base raw names + anchors of this type (the bind re-picks them by depth + site), "
-                         "or re-record from them with reset_anchor.py record --repick")
+                         "or re-record from them with reset_anchor.py record --repick" + note)
         if adv:
             out.append(f"WARN ANCHORDRY-ADVISORY {tn}: {len(adv)} anchored reset relay(s) differ in depth from the plan's own "
                        f"published collector_tree (no base depth at that path): " + "; ".join(adv[:max_list]))
     return out
+
+
+ACCEPT_ENV = "OT_ANCHORDRY_ALLOW"
+ACCEPT_COLUMNS = ("plan_sha256", "type", "class", "new/old depths", "arrival", "reference")
+
+
+def read_accept(path, plan_sha):
+    """ANCHORDRY-ACCEPT 12-25 (COORD: eight reset depth changes of S81 T29 accepted by name; pattern of $OT_LOOSEN_ALLOW).  -> ({type: entry}, [FAIL lines]).
+    One TAB separated line per type, made after the plan: plan sha256, type, ANCHORDRY, new/old depths (12/8, or 12/8,10/8), arrival with its source, reference of the
+    decision.  Any line that is not fully right for THIS plan is an error: a file belongs to one plan, and an entry that decides nothing hides a mistake."""
+    bad = lambda what: f"FAIL ANCHORDRY-ACCEPT {what} (file {path})"  # noqa: E731
+    try:
+        lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, ValueError) as e:
+        return {}, [bad(f"file not readable: {type(e).__name__}")]
+    out, errs = {}, []
+    for i, x in enumerate(lines, 1):
+        if not x.strip() or x.startswith("#"):
+            continue
+        f = [c.strip() for c in x.split("\t")]
+        if len(f) != 6 or not all(f):
+            errs.append(bad(f"line {i}: needs six filled TAB separated columns: {', '.join(ACCEPT_COLUMNS)}")); continue
+        sha, tn, cls, pairs, arrival, ref = f
+        if cls != "ANCHORDRY":
+            errs.append(bad(f"line {i}: class {cls} cannot be accepted this way, only ANCHORDRY")); continue
+        if sha != plan_sha:
+            errs.append(bad(f"line {i}: {tn} is for plan {sha[:12]}, this plan is {str(plan_sha)[:12]}")); continue
+        if not re.fullmatch(r"[0-9]+/[0-9]+(,[0-9]+/[0-9]+)*", pairs):
+            errs.append(bad(f"line {i}: {tn}: depths {pairs!r} are not new/old pairs such as 12/8")); continue
+        if tn in out:
+            errs.append(bad(f"line {i}: {tn} has two entries")); continue
+        out[tn] = dict(pairs=[tuple(int(v) for v in q.split("/")) for q in pairs.split(",")], arrival=arrival, ref=ref, line=i, used=False)
+    return out, errs
+
+
+def unused_accept(entries, path):
+    """an entry whose type has no finding with exactly its depths is an error"""
+    return [f"FAIL ANCHORDRY-ACCEPT line {e['line']}: the entry of {tn} matches no finding (file {path})" for tn, e in sorted(entries.items()) if not e["used"]]
 
 
 def dry_rows(tree, raw, plan_path, types=None, tree_fn=None, die_plan=None, ported_fn=RA.ported):

@@ -24,7 +24,8 @@ def good():
     ring = {f'd{d}': dict(receiver_clock_identity=f'ck{d}', known=[0, 90000], intervals=[[10000 * d - B - 50, 10000 * d - B - 1],
             [10000 * d + 100 + 16 * N + 4, 10000 * d + 400]]) for d in (1, 2)}
     return (dict(selected_physical_plan_fingerprint='p', ring_output_dates=dict(schema=H.SCHEMA, physical_plan_fingerprint='p', point='merge_input', adapters=ring)),
-            dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3, stage='S002'))
+            dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3, stage='S002',
+                 hbc_book=dict(local_status_sample=0, local_return_send=1, local_epoch_at_config_body_capture=1)))
 
 
 def causes(b, j):
@@ -105,6 +106,12 @@ UNKNOWN = [
     (lambda b, j: j.update(stage='S001'), 'host_ring_distance_not_of_the_stage'),
     (lambda b, j: drop(j, 'stage'), 'host_ring_stage_unknown'),
     (lambda b, j: j.update(stage='S2'), 'host_ring_stage_unknown'),
+    (lambda b, j: drop(j, 'hbc_book'), 'host_ring_return_date_missing'),
+    (lambda b, j: drop(j, 'hbc_book', 'local_return_send'), 'host_ring_return_date_missing'),
+    (lambda b, j: j['hbc_book'].update(local_epoch_at_config_body_capture=None), 'host_ring_return_date_missing'),
+    (lambda b, j: j['hbc_book'].update(local_status_sample=1), 'host_ring_return_dates_not_in_order'),
+    (lambda b, j: j['hbc_book'].update(local_return_send=2), 'host_ring_return_frame_not_in_the_past'),
+    (lambda b, j: j['hbc_book'].update(local_status_sample=8000, local_return_send=8500), 'host_ring_return_frame_not_in_the_past'),
     (lambda b, j: j['host_slots'][1]['transit'][0].update(transit_body_edge=10119), 'host_ring_frames_closer_than_4_clocks'),
     (lambda b, j: j['host_slots'][1].update(receiver_body_capture_edge=5019), 'host_ring_frames_closer_than_4_clocks'),
 ]
@@ -157,6 +164,54 @@ def test_second_copy_of_a_stage_is_out_of_reach():
     assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die'] and H.check(b, j, 'A')[0] == []
 
 
+def test_return_rule_holds_for_the_first_die_too():
+    b, j = good()
+    j.update(transit_route=[], host_distance=1, stage='S000')
+    j['hbc_book'].update(local_return_send=2)
+    assert causes(b, j) == ['host_ring_return_frame_not_in_the_past']
+
+
+def test_return_date_is_compared_for_equality():
+    """a date in the past never fires only because the book compares with =="""
+    src = ROOT / 'rtl/dsrom_sys/s81_dv/hostb/dsdv_hbc1_affine_book.sv'
+    if not src.is_file():
+        pytest.skip('sparse checkout')
+    s = src.read_text()
+    assert 'status_sample_slot=context_valid&&receiver_edge==fields[441:394];' in s
+    assert 'return_send_slot=context_valid&&receiver_edge==fields[489:442];' in s
+
+
+S = lambda identity, words, accepted=True, ended=False: dict(identity=identity, words=words, accepted=accepted, old_context_ended=ended)
+
+
+@pytest.mark.parametrize('sets,want', [
+    ([S('a', 3)], [[0, 1, 2]]),
+    ([S('a', 18)], [[*range(16), 0, 1]]),
+    ([S('a', 1), S('a', 2)], [[0], [1, 2]]),                                # the same set again: dropped, counts on
+    ([S('a', 2), S('b', 2)], [[0, 1], [0, 1]]),                             # another context
+    ([S('a', 2), S('a', 2, ended=True)], [[0, 1], [0, 1]]),                 # the same set after the old context ended: a new one
+    ([S('a', 2), S('b', 1, accepted=False)], [[0, 1], [2]]),                # damaged set: the old context goes on
+    ([S('a', 1), S('b', 1), S('b', 1)], [[0], [0], [1]]),
+])
+def test_job_word_numbers(sets, want):
+    assert H.job_word_numbers(sets) == want
+
+
+@pytest.mark.parametrize('sets', [[dict(S('a', 1), accepted=None)], [dict(S('a', 1), old_context_ended=None)], [S(None, 1)], [S('a', -1)],
+                                  [S('a', 1, accepted=False)]])
+def test_job_word_numbers_need_a_fully_stated_set(sets):
+    with pytest.raises(ValueError):
+        H.job_word_numbers(sets)
+
+
+def test_number_rule_of_the_receiver_source():
+    src = ROOT / 'rtl/dsrom_sys/s81_dv/hostb/dsdv_hbc1_loader_id.sv'
+    if not src.is_file() or 'HOP_ALL' not in src.read_text():
+        pytest.skip('receiver without running number')
+    s = src.read_text()
+    assert 'wire act=good&&!dup_set;' in s and 'if(act)begin num<=0;numv<=0;end' in s and 'dup_set<=same&&!retire;' in s
+
+
 def test_book_is_not_changed():
     b, j = good()
     x = copy.deepcopy((b, j))
@@ -191,8 +246,8 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
                  issuer_phase_at_epoch=-seq % 4, issuer_phase_convention='preedge_phase_q', graph_epoch_receiver_edge=0,
                  receiver_contract=dict(host_body_to_seq_capture_edges=4, ks_header_to_seq_capture_edges=2, issuer_stage=2, source_sha256='s',
                                         clock_reset_identity='c'),
-                 hbc_book=dict(local_epoch_at_config_body_capture=0, boot_header_edge=20, boot_commit_edge=30, clock_reset_id64=1,
-                               prev_return_input_capture=9000, local_status_sample=8000, local_return_send=8500, expected_data_stage=2,
+                 hbc_book=dict(local_epoch_at_config_body_capture=2, boot_header_edge=20, boot_commit_edge=30, clock_reset_id64=1,
+                               prev_return_input_capture=9000, local_status_sample=1, local_return_send=2, expected_data_stage=2,
                                expected_data_rank=0))
         b.update(tp_ranks=[0, 1, 2, 3], jobs=[j], reset_after_fault=dict(host_hold_clocks=64, root_counter_clocks=2047, clock_running=True))
         change(b, j)
@@ -203,5 +258,14 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
     assert run(hit, 'hit') == ('PARTIAL', {'host_ring_not_quiet'})
     assert run(lambda b, j: b.pop('ring_output_dates'), 'none') == ('PARTIAL', {'host_ring_output_dates_missing'})
+    late = lambda b, j: j['hbc_book'].update(local_status_sample=8000, local_return_send=8500)
+    assert run(late, 'late') == ('PARTIAL', {'host_ring_return_frame_not_in_the_past'})
+    m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
+    assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
     cal['slots'][0]['copy']['S002'] = 'B'
     assert run(lambda b, j: None, 'copy') == ('PARTIAL', {'host_ring_no_way_to_copy_die'})
+
+
+def test_return_in_the_past():
+    d = lambda *x: H.return_in_the_past(dict(zip(('local_status_sample', 'local_return_send', 'local_epoch_at_config_body_capture'), x)))
+    assert [d(0, 1, 1), d(1, 1, 1), d(0, 2, 1), d(0, 1), d(0, 1, None)] == [True, False, False, None, None]
