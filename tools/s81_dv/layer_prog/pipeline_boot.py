@@ -216,6 +216,10 @@ def rx_latency(bookings, booking, mu, root):
                   field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
 
 
+def pipeline_status(gaps, missing):
+    return 'READY_FOR_RTL' if not gaps and not missing else 'PARTIAL'
+
+
 def compile_pipeline(calendar, bookings, root, out):
     """Emit actual booked packets; report every missing full-production authority."""
     graph = calendar.get('pipeline_graph')
@@ -469,7 +473,7 @@ def compile_pipeline(calendar, bookings, root, out):
                              missing_native_jobs=sorted(set(range(chain['total']))-chain['jobs'])))
     missing = sorted(expected-covered)
     result = dict(schema='opentallas.s81.pipeline_native_boot.v1',
-        status='READY_FOR_RTL' if not gaps and not missing else 'PARTIAL',
+        status=pipeline_status(gaps, missing),
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],

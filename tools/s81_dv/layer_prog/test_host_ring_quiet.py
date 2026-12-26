@@ -28,14 +28,36 @@ def good():
                  hbc_book=dict(local_status_sample=0, local_return_send=1, local_epoch_at_config_body_capture=1)))
 
 
+FIXED = 'host_ring_link_delay_not_fixed'     # every load that passes a die has it, once
+
+
+def check(b, j, copy='A'):
+    """(gaps, record) without the fixed one"""
+    gaps, rec = H.check(b, j, copy)
+    fixed = [g for g in gaps if g['cause'] == FIXED]
+    assert len(fixed) == (1 if j.get('transit_route') else 0)
+    return [g for g in gaps if g not in fixed], rec
+
+
 def causes(b, j):
-    return sorted({g['cause'] for g in H.check(b, j)[0]})
+    return sorted({g['cause'] for g in check(b, j)[0]})
 
 
 def test_good():
     b, j = good()
-    gaps, rec = H.check(b, j)
+    gaps, rec = check(b, j)
     assert gaps == [] and [w['quiet'] for w in rec['way']] == [[10000 - B, 10151], [20000 - B, 20151]]
+
+
+def test_a_load_that_passes_a_die_stays_partial_with_no_other_gap():
+    import pipeline_boot as PB
+    b, j = good()
+    gaps, _ = H.check(b, j)
+    assert gaps == [dict(cause=FIXED, dies_passed=2)] and PB.pipeline_status(gaps, []) == 'PARTIAL'
+    b, j = good()                                           # the first die behind the head: nothing is passed
+    j.update(stage='S000', host_distance=1, transit_route=[])
+    gaps, _ = H.check(b, j)
+    assert gaps == [] and PB.pipeline_status(gaps, []) == 'READY_FOR_RTL' and PB.pipeline_status([], ['S001']) == 'PARTIAL'
 
 
 def test_margin_is_the_queue_of_the_source():
@@ -159,9 +181,9 @@ def test_first_die_after_the_head_needs_no_ring_dates():
 def test_second_copy_of_a_stage_is_out_of_reach():
     """same stage number and distance as its twin, but no die passes host words to it"""
     b, j = good()
-    assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die']
+    assert [g['cause'] for g in check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die']
     j.update(transit_route=[], host_distance=1, stage='S000')
-    assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die'] and H.check(b, j, 'A')[0] == []
+    assert [g['cause'] for g in check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die'] and check(b, j, 'A')[0] == []
 
 
 def test_return_rule_holds_for_the_first_die_too():
@@ -253,7 +275,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
         change(b, j)
         PB.compile_pipeline(cal, b, tmp_path, tmp_path / name)
         m = json.loads((tmp_path / name / 'manifest.json').read_text())
-        return m['status'], {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_ring')}
+        return m['status'], {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_ring') and g['cause'] != FIXED}
     assert run(lambda b, j: None, 'ok')[1] == set()
     hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
     assert run(hit, 'hit') == ('PARTIAL', {'host_ring_not_quiet'})
@@ -261,6 +283,7 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     late = lambda b, j: j['hbc_book'].update(local_status_sample=8000, local_return_send=8500)
     assert run(late, 'late') == ('PARTIAL', {'host_ring_return_frame_not_in_the_past'})
     m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
+    assert [g for g in m['gaps'] if g['cause'] == FIXED] == [dict(cause=FIXED, dies_passed=2, job=0)]
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
     cal['slots'][0]['copy']['S002'] = 'B'
     assert run(lambda b, j: None, 'copy') == ('PARTIAL', {'host_ring_no_way_to_copy_die'})

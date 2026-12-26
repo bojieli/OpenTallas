@@ -17,6 +17,9 @@ have to contain them.  A RETURN frame passes every die up to the head and nothin
 states a return date in the past (at or before the epoch it loads): dsdv_hbc1_affine_book compares with ==, such a frame is
 never sampled and never sent.  Sample and send date must differ, the loader refuses the record otherwise.
 
+A pass here does not prove the real arrival: the clocks of two dies can differ in frequency (benches of the link: 300 ppm) and nothing ties
+the counter of a die to the arrival of a frame.  So every load that passes a die keeps the gap host_ring_link_delay_not_fixed.
+
 All dates of one die are in that die's own counter; nothing is converted here.  What is not stated is a gap, never quiet."""
 import math
 import re
@@ -125,6 +128,7 @@ def check(bookings, booking, copy='A'):
         gap('return_frame_not_in_the_past', send=book['local_return_send'], epoch=book['local_epoch_at_config_body_capture'])
     if not route:
         return gaps, rec
+    gap('link_delay_not_fixed', dies_passed=len(route))         # stays, whatever the dates say
     ring, causes = ring_book(bookings)
     for c in causes:
         gap(c[5:] if c.startswith('ring_') else c)
