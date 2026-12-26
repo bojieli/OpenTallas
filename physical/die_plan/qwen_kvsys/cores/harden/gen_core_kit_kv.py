@@ -1527,6 +1527,13 @@ def main():
     recs = json.load(open(a.recipes)) if Path(a.recipes).is_file() else {}
     rec = resolve_recipe(recs, mod)
     check_required_ports(cj, rec, mod)
+    import sys
+    sys.path.insert(0, str(REPO / "tools/die_plan"))
+    import kv_peer_dieid_guard          # KV-PEER 12-26: core_peer die_id on both sides or on neither
+    try:
+        kv_peer_dieid_guard.check_core(cj, rec, plan, hc, plandir, REPO)
+    except kv_peer_dieid_guard.PeerDieIdError as exc:
+        raise SystemExit(f"{mod}: {exc}")
     if not a.hard_children and rec.get("hard_children"):
         a.hard_children = str(REPO / rec["hard_children"])
     kd = Path(a.out) / tid
