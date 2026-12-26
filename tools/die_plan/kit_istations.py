@@ -2639,6 +2639,35 @@ def ordered_station_row(name, width, x, y, bus, face, outline):
     return lines
 
 
+def station_trees_off(tn, t, txt, env=None):
+    """OT_STATION_TREES_OFF = "TYPE:BUS[,BUS ...]" -> (station_trees without these buses, record) or (all, None) when unset (the default: unchanged kits).
+    KV-PV 12-26: a plan tree gives every reader core its own branch, but in kv3_pv_v3 (w7) the bind reads four in-buses only through one shared
+    landing pad trunk, so no read belongs to one branch and the form stops.  Without its tree such a bus keeps the bound packed delay line
+    (u_lpad_<bus>) at the row's own regs_um sites; the bound body is not edited, so the cycles stay as bound.  Nothing else of the row is left out.
+    Refused: another type, a bus without a tree in the row, a bus that anything but landing pad trunks reads (its tree is usable), a tree bus without a packed delay."""
+    raw = ((os.environ if env is None else env).get("OT_STATION_TREES_OFF") or "").strip()
+    trees = t.get("station_trees") or []
+    if not raw:
+        return trees, None
+    m = re.fullmatch(r"(\w+):(\w+(?:,\w+)*)", raw)
+    if not m or m.group(1) != tn:
+        raise SystemExit(f"kit_istations: OT_STATION_TREES_OFF={raw!r} is not {tn}:BUS[,BUS ...]")
+    buses = m.group(2).split(",")
+    have = [e["bus"] for e in trees]
+    if len(set(buses)) != len(buses) or set(buses) - set(have):
+        raise SystemExit(f"kit_istations: {tn}: OT_STATION_TREES_OFF names {sorted(set(buses) - set(have)) or 'a bus twice'}; the row's trees are {have}")
+    for b in buses:
+        n = re.escape(gen_rtl.sv_id(b))
+        reads = [ln.strip() for ln in txt.split("\n") if re.search(rf"\b{n}_q\b", ln) and not re.match(r"\s*(?:wire|logic|reg)\b", ln)]
+        drv = [ln for ln in reads if re.match(rf"ot_dp_dly #\(.*?\) u_lpad_{n} \(", ln)]
+        other = [ln for ln in reads if ln not in drv and not re.match(rf"ot_dp_dly(?:_keep)? #\(\.W\(1\), \.D\(\d+\)\) u_pd\d+_\w+_t_\d+ \(\.clk\(\w+\), \.d\({n}_q\[\d+\]\), .*// landing pad trunk", ln)]
+        if len(drv) != 1 or other or len(reads) < 2:
+            raise SystemExit(f"kit_istations: {tn} {b}: OT_STATION_TREES_OFF refused: {len(drv)} packed delay(s), {len(reads) - len(drv) - len(other)} landing pad trunk read(s), "
+                             f"{len(other)} other read(s){': ' + other[0][:120] if other else ''}")
+    return ([e for e in trees if e["bus"] not in buses],
+            dict(buses=buses, reason="the bind reads these buses only through a shared landing pad trunk, so no branch of the row's tree owns a read"))
+
+
 def main(argv):
     apply = "--apply" in argv
     # KIT-ISTATIONS 11-11: per-bit-group station sites of a multi-core bus (kit_bus_bitgroups); auto = only when the merged
@@ -2704,7 +2733,12 @@ def main(argv):
     row_claims = []
     if station_forms:       # HBM-KITIST-1 11-12: per-bit pad landing / station trees (default off: no plan key = no-op)
         import kit_istation_forms as KF
-        txt, claimed = KF.apply_forms(tn, t, txt, man, tcl, rep, bound_bus_width)
+        trees, off = station_trees_off(tn, t, txt)
+        if off:
+            man["station_trees_off"] = off
+            tcl.append(f"# OT_STATION_TREES_OFF {' '.join(off['buses'])}: {off['reason']}")
+            print(f"STATION-TREES-OFF {tn}: {len(off['buses'])} of {len(t['station_trees'])} trees left out ({', '.join(off['buses'])}); {off['reason']}", file=sys.stderr)
+        txt, claimed = KF.apply_forms(tn, dict(t, station_trees=trees) if off else t, txt, man, tcl, rep, bound_bus_width)
     for e in bus_entries(dict(t, internal_stations=[x for x in t.get('internal_stations', [])
                                                     if not x.get('core') and x.get('conn') not in claimed])):           # core<->core: core_stations() below
         conn = e["conn"]
