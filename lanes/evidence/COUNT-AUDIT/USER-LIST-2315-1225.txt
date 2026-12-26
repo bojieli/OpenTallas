@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 10. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 11. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -94,6 +94,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
         90 supply vias per lane depend on the user's open via question
+        Both are proven equivalent to the older source they were built from (35,401 points each). They send each word one clock later than
+        the source in T29. By simulation the partner block accepts that in all pairings; whether the die does is being checked. No mark yet.
   QC    slw_fe_v1__clfe325744__cl08d14f0d bbef4a64f1d0 -> 628968b5b503   no equivalence proof, supply vias not checked
   KV    13 cores: qkd_astk_ex_s, qkd_hr_cdc_ch, cdc_ci, cdc_hi, cdc_pc, core_guard, core_order, core_peer, core_queue, core_rx,
         core_tx, qkd_kvs_pcf, pcf_h_head_p. Clock pin narrowed so that the parent's clock wire meets it with the proper spacing;
