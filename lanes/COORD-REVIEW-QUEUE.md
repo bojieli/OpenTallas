@@ -88410,3 +88410,4 @@ intel3: ok
 - 00:02 DIE-QC epyc14 scratch2 free 179 GB, falling -185 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 00:03 PST SMELL [SMELL-WATCH -> QC-INT-R3, S81-LEAF, QC-PUB; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: sle_st_a_v1__cl67389ecd PLACE-GP: WNS -764.0 ps, TNS -67613, 189 endpoints < -150; epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl67389ecd/attempt_2/gen__s2aff/sle_st_a_v1__cl67389ecd/vis_review/place-gp-1225-2100PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-26 00:03 PST HOST-UP epyc13 after 15 min
