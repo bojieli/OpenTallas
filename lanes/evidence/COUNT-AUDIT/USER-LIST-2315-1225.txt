@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 59.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 60.
 
 =====================================================================
 SUMMARY
@@ -24,6 +24,8 @@ Nothing below is booked. Every change waits for your answer.
 
 "Simulated" = the complete count ran on a private copy with exactly this change. "Calculated" = added up by hand from simulated parts;
 "expected, not simulated" = nothing should change, but no run has shown it.
+The line "A, C, D, E and G together" was simulated with 19 of the 23 blocks of D and without a real exchange in E: 828, 394, 191, 364 / 30, exactly
+as calculated. The four blocks added later are unsigned, so only the routed figure falls, to 824.
 
 What you are asked (the first two hold up routing tonight):
   1. May unrouted blocks without a known logic fault go on to the full detailed route even if they are worse than -300 ps after placement?
