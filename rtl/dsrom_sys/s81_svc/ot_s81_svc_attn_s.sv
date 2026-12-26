@@ -11,6 +11,11 @@
 `define OT_SVC_TREP_D 0
 `endif
 `endif
+// OT_SVC_MERGE_PR (S81-SLICE / SVC-RTL 12-25; default 0 = as built): register cycles the HARD merge core has more than its
+// source, e.g. 2 for a core hardened with OT_PIN_REGS (one register at every input, one at every output).  See MPR below.
+`ifndef OT_SVC_MERGE_PR
+`define OT_SVC_MERGE_PR 0
+`endif
 // OT_SVC_CORE_COPY (default off; ot_s81c_attn_h8_rt2.sv): the transposer bundle, iv and the load controls of every tile
 // leave the relay trunk 1 + BD stages earlier (a_k - 1 - BD), the load word BD stages earlier (a_k - BD), BD = the number
 // of digits of OT_SVC_CC_W; the stages taken away here stand inside the tile.  No cycle moves.
@@ -149,6 +154,11 @@ module ot_s81_svc_attn_s #(
     // release +1 edge) for its transposer, tile and p.v merge; no input of those reaches them in the first cycle
     // after release (every control is reset or idle), so the outputs are unchanged.
     parameter integer TREP = `OT_SVC_TREP_D,
+    // SVC-MERGE-PR (12-25, opt-in; 0 = as built): valid, data and fault of a p.v merge pass through the core, its beat index
+    // pv_c does not: it waits a fixed FX * MLEV + 1 (+ PVX) edges beside it.  A merge core hardened with pin registers
+    // answers MPR edges later than its source, so pv_c waits MPR edges more; otherwise a burst of final beats carries the
+    // index of the beat MPR later.  P.V words leave MPR edges later (the compiler moves the drain); no port, no core change.
+    parameter integer MPR = `OT_SVC_MERGE_PR,
     parameter integer SRXMUT = 0,      // SRX bench negative controls: 1 = output tags not delayed, 2 = load / issue line one
                                        //   stage short, 3 = tile 0's fill rows one stage short (controls on time),
                                        //   4 = the last tile's output wait one stage off (SRXA), 5 = the last tile's
@@ -1739,7 +1749,7 @@ module ot_s81_svc_attn_s #(
     end endgenerate
     localparam integer PVXC = (SRXMUT == 7 && PVX > 0) ? PVX - 1 : PVX;
     wire [7:0] m_c;
-    ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0) + PVXC)) u_mc (.clk(clk), .d(t_c), .q(m_c));
+    ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0) + PVXC + MPR)) u_mc (.clk(clk), .d(t_c), .q(m_c));
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) pv_v <= 1'b0;
         else pv_v <= x_ov;
