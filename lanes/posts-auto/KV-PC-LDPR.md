@@ -1,0 +1,1 @@
+- 2026-12-25 19:54 PST DONE [KV-PC-LDPR] ot-run oth-ubuntu-3266896-1798255985 on tolerant-swine: rc=0 after 1321 s, ended 19:54:58, log /srv/opentallas-scratch2/claude/KV-PC-LDPR/kitrun/qkd_kvs_pcf.place.log, cmd: --mem 40 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/KV-PC-LDPR/kit5 -- bash /srv/opentallas-scratch2/claude/KV-PC-LDPR
