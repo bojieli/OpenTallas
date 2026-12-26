@@ -10,10 +10,12 @@ length is not the gap between the blocks.  The data bits run straight across the
 clock and START) have in common cancels at the capture flop; only the difference counts.  Lengths are Manhattan over the relays of the edge.
 A pin with no place in the plan is an error, never length 0.
 --spec-out writes the fwd_wires of die_sta_related.py --ca-ring: per block pair and corner the least and the largest delay over its
-landings, and fwd_wire_ports with each landing's own; early,late ps per um as given by --corner (no built-in value).
+landings, and fwd_wire_ports with each landing's own; early,late ps per um as given by --corner (no built-in value).  A corner with a
+missing, negative or non-finite value, or with early above late, is refused (exit 2) before anything is written.
 exit: 0 no landing over --diff-um, 1 at least one, 2 a pin place or partner edge is missing (all are listed)."""
 import argparse
 import json
+import math
 import sys
 
 
@@ -91,6 +93,18 @@ def rows(plan):
     return out, err
 
 
+def corner(text):
+    """NAME=EARLY,LATE -> (name, text of the pair); 0 <= early <= late, both finite: a reversed pair would make the check optimistic"""
+    name, eq, v = text.partition("=")
+    try:
+        lo, hi = (float(x) for x in v.split(","))
+    except ValueError:
+        lo = hi = math.nan
+    if not name or not eq or not (0 <= lo <= hi < math.inf):
+        raise argparse.ArgumentTypeError(f"{text!r}: NAME=EARLY,LATE needs two finite values with 0 <= EARLY <= LATE")
+    return name, v
+
+
 def fwd_wires(R, corners, by_port=False):
     out = {}
     for name, v in corners.items():
@@ -111,10 +125,13 @@ def main(argv=None):
     ap.add_argument("--ps-per-um", type=float, default=0.65, help="repeated wire, plan_timing_audit.PS_PER_UM")
     ap.add_argument("--spec-in")
     ap.add_argument("--spec-out")
-    ap.add_argument("--corner", action="append", default=[], metavar="NAME=EARLY,LATE")
+    ap.add_argument("--corner", action="append", type=corner, default=[], metavar="NAME=EARLY,LATE")
     a = ap.parse_args(argv)
     if bool(a.spec_out) != bool(a.corner):
         ap.error("--spec-out and --corner go together")
+    cs = dict(a.corner)
+    if len(cs) != len(a.corner):
+        ap.error("--corner names a corner twice")
     try:
         R, err = rows(json.load(open(a.plan)))
     except (OSError, ValueError, KeyError) as x:
@@ -131,7 +148,6 @@ def main(argv=None):
         print("LANDING-WIRE MISSING", x)
     if a.spec_out:
         spec = json.load(open(a.spec_in)) if a.spec_in else {}
-        cs = dict(c.split("=", 1) for c in a.corner)
         spec["fwd_wires"], spec["fwd_wire_ports"] = fwd_wires(R, cs), fwd_wires(R, cs, by_port=True)
         with open(a.spec_out, "w") as f:
             json.dump(spec, f, indent=1)

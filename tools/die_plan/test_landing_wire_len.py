@@ -91,3 +91,22 @@ def test_two_landings_of_a_pair_span_the_range_and_one_missing_place_still_stops
     f = tmp_path / "p.json"
     f.write_text(json.dumps(p))
     assert W.main([str(f), "--out", str(tmp_path / "o")]) == 2 and len((tmp_path / "o").read_text().splitlines()) == 2
+
+
+@pytest.mark.parametrize("bad", ["TT=0.7,0.6", "TT=-0.1,0.6", "TT=nan,nan", "TT=0.6,nan", "TT=0.6,inf", "TT=0.6", "TT=", "TT", "=0.6,0.7", "TT=0.6,0.7,0.8"])
+def test_a_bad_corner_is_refused_before_anything_is_written(tmp_path, bad, capsys):
+    f, s, o = tmp_path / "p.json", tmp_path / "s.json", tmp_path / "o"
+    f.write_text(json.dumps(_plan()))
+    with pytest.raises(SystemExit) as x:
+        W.main([str(f), "--out", str(o), "--spec-out", str(s), "--corner", "FF=0.5,0.6", "--corner", bad])
+    assert x.value.code == 2 and "0 <= EARLY <= LATE" in capsys.readouterr().err and not s.exists() and not o.exists()
+
+
+def test_a_corner_given_twice_is_refused_and_equal_or_zero_values_pass(tmp_path):
+    f, s = tmp_path / "p.json", tmp_path / "s.json"
+    f.write_text(json.dumps(_plan()))
+    a = [str(f), "--out", str(tmp_path / "o"), "--spec-out", str(s), "--corner"]
+    with pytest.raises(SystemExit):
+        W.main([*a, "TT=0.5,0.6", "--corner", "TT=0.6,0.7"])
+    assert W.main([*a, "TT=0,0.5", "--corner", "FF=0.5,0.5"]) == 0
+    assert json.loads(s.read_text())["fwd_wires"] == {"a->b": {"TT": [0.0, 26.0], "FF": [26.0, 26.0]}}

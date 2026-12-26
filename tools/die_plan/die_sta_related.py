@@ -899,6 +899,17 @@ def ca_pair_unshared(A, B, node_late):
     return max(la - n, lc - n)
 
 
+def _ca_ring_pair(what, v, least=-math.inf):
+    """[early, late] of a --ca-ring spec as floats; a reversed, non-finite or (wire) negative pair is refused: it reads as extra margin"""
+    try:
+        e, l = (float(x) for x in v)
+    except (TypeError, ValueError):
+        e = l = math.nan
+    if not (-math.inf < e <= l < math.inf and e >= least):
+        raise ValueError(f"--ca-ring spec: {what} = {v!r}: needs two finite values, early <= late" + (", none negative" if least == 0 else ""))
+    return e, l
+
+
 def ca_ring_fn(spec, plan, corner):
     """DIE-HEAD-18 (opt-in --ca-ring SPEC.json; COORD 10-28 NUMBER-CHECK-HEAD-1 finding): the BUILT clocks of a
     count-aligned ring instead of the declared common latency on both sides.  The ring in the capture partition writes
@@ -915,14 +926,23 @@ def ca_ring_fn(spec, plan, corner):
                           a pair with several landings isn't timed on their range; a port without a value is missing, too),
             "source": "..."}  (each [early, late] = min early / max late arrival over the routed flops/pins).
     A pair whose launch type has no fwd_out or whose capture type has no fclk_in/reader keeps the declared common
-    latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  Returns the callable
+    latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  A given pair that is reversed or not
+    finite, or a negative wire, raises ValueError when the spec is read (every entry of this corner).  Returns the callable
     (A, B) -> (shift_lo, shift_hi) | None; plan = the die plan (partition name -> type)."""
     spec = spec if isinstance(spec, dict) else json.loads(Path(spec).read_text())
     plan = plan if isinstance(plan, dict) else json.loads(Path(plan).read_text())
     ptype = {p["name"]: p["type"] for p in plan.get("partitions", [])}
     T = spec.get("types", {})
-    w = [float(x) for x in (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0))]
+    w = _ca_ring_pair(f"fwd_wire_ps {corner}", (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0)), 0)
     wires, own = spec.get("fwd_wires"), spec.get("fwd_wire_ports")
+    for sec in ("fwd_wires", "fwd_wire_ports"):
+        for k, v in (spec.get(sec) or {}).items():
+            if (v or {}).get(corner) is not None:
+                _ca_ring_pair(f"{sec} {k} {corner}", v[corner], 0)
+    for t, v in T.items():
+        for k in ("fwd_out_ps", "fclk_in_ps", "reader_ps"):
+            if k in ((v or {}).get(corner) or {}):
+                _ca_ring_pair(f"types {t} {corner} {k}", v[corner][k])
     missing = set()
 
     def fn(A, B, port=None):

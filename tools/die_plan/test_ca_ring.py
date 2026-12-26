@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import die_sta_related as R  # noqa: E402
 
@@ -125,3 +127,28 @@ def test_a_port_without_a_wire_is_missing_even_if_its_pair_has_one():
     spec = dict(SPEC, fwd_wires={"A->B": {"TT": [1.0, 1.0]}}, fwd_wire_ports={"x": {"TT": [1.0, 1.0]}})
     r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), bind, T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(spec, PLAN, "TT"))
     assert {q["port"]: q["ring"] for q in r["rows"]} == {"x": "built", "y": "declared"} and r["ring"]["fwd_wire_missing"] == ["y"]
+
+
+NAN, INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("bad", [[90.0, 20.0], [-1.0, 20.0], [NAN, NAN], [20.0, NAN], [20.0, INF], [20.0], None, "x"])
+@pytest.mark.parametrize("where", ["fwd_wire_ps", "fwd_wires", "fwd_wire_ports"])
+def test_a_bad_wire_pair_in_the_spec_is_refused(where, bad):
+    if bad is None and where != "fwd_wire_ps":
+        ring = R.ca_ring_fn(dict(SPEC, **{where: {"A->B": {"TT": bad}}}), PLAN, "TT")           # no value: missing, never 0
+        assert ring(_taps()["a0"], _taps()["b0"], "A->B") is None and ring.fwd_wire_missing == {"A->B"}
+        return
+    v = {"TT": bad} if where == "fwd_wire_ps" else {"A->B": {"TT": [20.0, 90.0]}, "B->A": {"TT": bad}}
+    with pytest.raises(ValueError, match=where):
+        R.ca_ring_fn(dict(SPEC, **{where: v}), PLAN, "TT")
+    if where != "fwd_wire_ps":
+        assert R.ca_ring_fn(dict(SPEC, **{where: {"A->B": {"TT": [0.0, 90.0]}, "B->A": {"FF": [1.0, 1.0]}}}), PLAN, "TT")(_taps()["a0"], _taps()["b0"], "A->B")
+
+
+@pytest.mark.parametrize("key", ["fwd_out_ps", "fclk_in_ps", "reader_ps"])
+def test_a_reversed_or_non_finite_block_value_is_refused(key):
+    for bad in ([210.0, 180.0], [NAN, 180.0], [180.0, INF]):
+        s = {"types": {"tile": {"TT": dict(SPEC["types"]["tile"]["TT"], **{key: bad})}}}
+        with pytest.raises(ValueError, match=key):
+            R.ca_ring_fn(s, PLAN, "TT")
