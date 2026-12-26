@@ -37,3 +37,16 @@ f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	S81/ot_s81sl_le
 27ecd5ba0173f4e4e58f2ad719f043875fb19de0ef729f50ff6a8739f5e79ded	KV/kv3_bb_pc_WS_4__3	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc14 y1_pc_WS_4__3; old 4b1b05718f1b stays	-
 890109c59b0cd25518958e11342dc24a3ffa91e633e950eea0ceff027ad1fb04	KV/kv3_bb_pc_EN_0__1	new bridge route KV-BRIDGE-PC 12-25, not signed; epyc9 y1_pc_EN_0__1; old def95ce7e9cf stays	-
 a7fa5aba4de65cf8b87bb9f4ad30b3c33a8500a97127be8a8e1c94f2c4680576	KV/kv3_bb_hgi_EN_0__1	bridge route KV-BRIDGE-PC 12-25, routed, timing fails, not a unit of the 878, epyc7 KV-BRIDGE; strict DRC 0 real ae2dffe0cea2	-
+adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	KV/qkd_astk_ex_s	counted today; stays after an exchange by 555f249a1176 as long as a signed or counted parent contains it (COUNT 12-25)	-
+295c7f931492fad0c94ceb9473431fa575000911255f29d266624d13eac3862c	KV/qkd_hr_cdc_ch	counted today; stays after an exchange by 4b9fcf82fec0 as long as a signed or counted parent contains it (COUNT 12-25)	-
+7412ad1a9036b741a1512f3148df5672a649f18cc4af10dcb3f2bbaccd54521f	KV/qkd_hr_cdc_ci	counted today; stays after an exchange by 01e35725f829 as long as a signed or counted parent contains it (COUNT 12-25)	-
+0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	KV/qkd_hr_cdc_hi	counted today; stays after an exchange by da69d202de45 as long as a signed or counted parent contains it (COUNT 12-25)	-
+c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	KV/qkd_hr_cdc_pc	counted today; stays after an exchange by 75b7b14ea044 as long as a signed or counted parent contains it (COUNT 12-25)	-
+26b9c1f683a42dcf4db96806191b16e21bf3be86f5ec254f846114ea03b6bebd	KV/qkd_hr_core_guard	counted today; stays after an exchange by cc691eba9eca as long as a signed or counted parent contains it (COUNT 12-25)	-
+28051af9d158eb8ba5de1507ec518a64f9a0a15363ccc62d1076d7cd596333ac	KV/qkd_hr_core_order	counted today; stays after an exchange by 83f8366e30dd as long as a signed or counted parent contains it (COUNT 12-25)	-
+8ef3c886657059ab553faba1e65c86b42cd35548ec752a89787347be7c2cfe47	KV/qkd_hr_core_peer	counted today; stays after an exchange by 5b08c7125ca0 as long as a signed or counted parent contains it (COUNT 12-25)	-
+13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	KV/qkd_hr_core_queue	counted today; stays after an exchange by b4cbe955466d as long as a signed or counted parent contains it (COUNT 12-25)	-
+b37e8472aecbf0abf7af3cda905ee57fb29ef4fd5f098556222744b84695865f	KV/qkd_hr_core_rx	counted today; stays after an exchange by 9dcf025cfe40 as long as a signed or counted parent contains it (COUNT 12-25)	-
+530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	KV/qkd_hr_core_tx	counted today; stays after an exchange by 5cb377f55144 as long as a signed or counted parent contains it (COUNT 12-25)	-
+bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	KV/qkd_kvs_pcf	counted today; stays after an exchange by 0f2780ce370b as long as a signed or counted parent contains it (COUNT 12-25)	-
+a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	KV/qkd_kvs_pcf_h_head_p	counted today; stays after an exchange by 32a399c6d133 as long as a signed or counted parent contains it (COUNT 12-25)	-
