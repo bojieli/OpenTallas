@@ -22,6 +22,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate_policy as GP  # noqa: E402
+
 MARK = "PLAN GATE PARTLY UNJUDGED"
 NOTE = "plan_gate_scope.json"
 CLEAR = "plan_gate_full.json"
@@ -32,7 +35,8 @@ _T = r"(?:type )?([A-Za-z_]\w*)(?=[\s:/\[]|$)"
 SUBJECT = {c: _T for c in ("LANDREMAP", "LANDREMAP-BIND", "LANDREMAP-NOREMAP", "TAPNAME", "TAPNAME-RETAP", "TAPOFF-MISSING", "RESETPUB",
                            "RESETID", "MACROGHOST", "MACROGHOST-PHYS", "GENDRY", "GEOM-EXCEPTION", "GEOM-STATION-IN-CORE",
                            "KITFIT-CORE-AREA", "KITFIT-OUTLINE", "KITFIT-OVERLAP", "KITFIT-HALO", "SITEGRID", "PINTRACK", "KVHALO",
-                           "DERIVEDNAME", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
+                           "DERIVEDNAME", "STARTRAW", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
+OWN_ONLY = {"STARTRAW"}      # classes on the inside of one block: a finding on a finished neighbour that is not built does not touch the bound type
 SUBJECT["RELAYNAMES"] = r"NAMES ([A-Za-z_]\w*):"
 SUBJECT["RELAYSINK"] = r"relay_depth ([A-Za-z_]\w*):"
 SUBJECT["EMITNAME"] = r"partition ([A-Za-z_]\w*):"
@@ -110,6 +114,10 @@ class Scope:
         self.why = neighbours(raw, self.bound)
         self.judged = self.bound | set(self.why)
         self.types = set(raw["partition_types"])
+        try:
+            self.build, self.finished = GP.type_list("OT_PRE_BUILD_TYPES"), GP.type_list("OT_PRE_FINISHED_TYPES")
+        except ValueError:                                  # the gate's own line on the list stops the bind
+            self.build = self.finished = None
         self.part = {p["name"]: p["type"] for p in raw["partitions"]}
         self.items = {}                                     # port and lane names -> the types at their ends
         for p in raw.get("ports") or []:
@@ -142,6 +150,12 @@ class Scope:
         own = self.owners(m[1]) if m else set()
         if len(own) != 1:
             return None
+        if w[1] in OWN_ONLY:
+            t = next(iter(own))
+            if t in self.bound or t in (self.build or ()):
+                return None
+            if GP.finished_only(t, self.build, self.finished, limited=True):
+                return t
         named = set().union(*(self.owners(x) for x in re.findall(r"\w+", _PATHS.sub(" ", w[2]))))
         return None if (own | named) & self.judged else next(iter(own))
 
@@ -194,6 +208,7 @@ FIX = {
     "RELAYPLACE": "add a relay or move this one closer",
     "ROWSINK": "derive the landing table again from this elaboration",
     "R8STALE": "derive the landing table again after the station change",
+    "STARTRAW": "run tools/die_plan/reach_rules.py fix --rules 1 on the plan (START stage resets name relays from before the last tap change)",
     "DERIVEDNAME": "run tools/die_plan/landing_remap.py BASE PLAN OUT --resets rstnode",
     "ENTRYFOOT": "move the core taps together with the core (retap.py)",
     "FIXEDCYC": "set the lane's fixed_cycles to its table row",
@@ -246,7 +261,9 @@ def stop_message(fails, scope, aside, plan):
 
 
 def listing(aside):
-    return [f"NOT JUDGED HERE ({t}, not bound and no neighbour): {x}" for t, xs in sorted(aside.items()) for x in xs]
+    def why(x):
+        return "not bound, and no neighbour or finished and not built" if x.split(None, 2)[1] in OWN_ONLY else "not bound and no neighbour"
+    return [f"NOT JUDGED HERE ({t}, {why(x)}): {x}" for t, xs in sorted(aside.items()) for x in xs]
 
 
 def type_digest(raw, tn):
