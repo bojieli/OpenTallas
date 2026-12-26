@@ -209,6 +209,16 @@ def rx_latency(bookings, booking, mu, root):
                   field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
 
 
+def consumer_problems(bookings, root, hwin, book, resource):
+    """check_consumer_book with the mu_c / mu_rc lane depths of the bind; without a bind the dates are not countable"""
+    from layer_prog.bound_ctl_lanes import load, hwin_bound_transport
+    from layer_prog.native_hwin_calendar import check_consumer_book
+    ref = bookings.get('native_mu_bind_latency')
+    if not ref:
+        return [dict(cause='native_HWIN_consumer_lanes_not_bound', resource=list(resource))] + check_consumer_book(hwin, book, resource)
+    return check_consumer_book(hwin, book, resource, bound_transport=hwin_bound_transport(load(Path(root) / ref)))
+
+
 def compile_pipeline(calendar, bookings, root, out):
     """Emit actual booked packets; report every missing full-production authority."""
     graph = calendar.get('pipeline_graph')
@@ -228,11 +238,15 @@ def compile_pipeline(calendar, bookings, root, out):
     root = Path(root)
     out = Path(out); out.mkdir(parents=True, exist_ok=False)
     from layer_prog.native_mu_calendar import bind_contract,check_job
-    from layer_prog.native_hwin_calendar import event_ledger,check_consumer_book,check_selected_consumer_copies
+    from layer_prog.native_hwin_calendar import event_ledger,check_selected_consumer_copies
+    from layer_prog.tag_window import resource_problems,calendar_countable
     mu_cache={}
     hwin_profile_ref=bookings.get('native_hwin_bound_endpoint_profile')
     hwin_profile=json.loads((root/hwin_profile_ref).read_text()) if hwin_profile_ref else None
     from layer_prog.head_root_boot import pipeline_guard
+    mark=calendar_countable(calendar)
+    if mark:
+        gaps.append(mark)
     head_boot,head_gaps=pipeline_guard(bookings,root)
     gaps.extend(head_gaps)
     # u_vq holds one mode register and does not report a command that comes too early: no layer states the distance to the next one yet
@@ -311,7 +325,7 @@ def compile_pipeline(calendar, bookings, root, out):
                 else:
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
-                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
+                gaps.extend(dict(p,job=index)for p in consumer_problems(bookings,root,hwin,booking.get('native_hwin_consumer_book'),resource))
                 stop,note=rx_latency(bookings,booking,mu,root)
                 gaps.extend(dict(p,job=index,resource=list(resource))for p in stop)
                 if note['advisories'] or note['not_known']:
@@ -412,6 +426,8 @@ def compile_pipeline(calendar, bookings, root, out):
         physical.setdefault((item['stage'], rec['copy'], rec['context']['rank']), []).append(rec)
     for resource, jobs in physical.items():
         jobs.sort(key=lambda x:x['seq_ks_capture'])
+        gaps.extend(resource_problems(bookings,root,resource,[e for rec in jobs if rec['native_hwin_source_event_ledger']
+                                      for e in rec['native_hwin_source_event_ledger']['events'] if e['kind']==0]))
         kit_set={k for rec in jobs for k in rec['programme']['KIT_issues']}
         if any(len(rec['programme']['KIT_issues'])!=1 for rec in jobs):
             gaps.append(dict(cause='native_MU_requires_one_KIT_per_start',resource=resource))

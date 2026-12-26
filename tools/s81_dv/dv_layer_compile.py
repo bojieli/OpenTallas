@@ -1630,6 +1630,7 @@ def mu_ctx_body(user, pos, tok=0):
 def mu_slot_tables(cal, layer, pos0=0):
     """per-slot rows of this layer's stage group from a dv_mu_calendar record: {slot, user, kind, copy, local, start,
     pos0, stride, wb/sb/ikb, ctx_body (hex)}; the latency user is slot 0 on copy A"""
+    from layer_prog.tag_window import calendar_countable
     gid = MU_LAYER_GROUP[layer]
     tab = cal['tables'][gid]
     stride = cal['pos']['stride']
@@ -1642,7 +1643,7 @@ def mu_slot_tables(cal, layer, pos0=0):
     assert rows and rows[0]['user'] == 0 and rows[0]['copy'] == 'A' and rows[0]['start'] == min(x['start'] for x in rows)
     return dict(schema='opentallas.s81_dv.mu_slots.v1', layer=layer, group=gid, mode=cal['mode'],
                 period=cal['period'], slot=cal['slot'], copies=tab['copies'], users_per_copy=tab['users_per_copy'],
-                lemma=cal['lemma']['brute_force']['result'], rows=rows)
+                lemma=cal['lemma']['brute_force']['result'], not_countable=calendar_countable(cal) or None, rows=rows)
 
 
 def main(argv=None):
