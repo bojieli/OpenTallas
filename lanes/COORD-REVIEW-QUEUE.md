@@ -86648,3 +86648,5 @@ intel3: ok
 - 2026-12-25 16:10 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 16:11 PST trend: intel3 scratch2 133310 MB.
 - 2026-12-25 16:12 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 16:14 PST trend: epyc10 scratch2 183455 MB (floor 50 GB), epyc14 scratch2 181124 MB (floor 150 GB).
+- 2026-12-25 16:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 488 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
