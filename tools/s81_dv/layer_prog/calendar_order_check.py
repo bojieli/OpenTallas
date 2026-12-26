@@ -34,7 +34,9 @@ Rules:
   R5 at s_0N a tp_merge word never meets a pair-B tree word
   R6 at seqhost a passing V word never meets an own V command
 R2 is one edge stricter than the hardware on both sides; ring and window words must have fixed dates there (early /
-late stop), a host word is judged over its whole range.  A window that comes too late raises no fault, its first words stay untagged.
+late stop), a host word is judged over its whole range.
+The clocks of two dies can differ in frequency, so a forwarded host word has no fixed arrival: a PASS holds for the `host` dates given
+here and does not prove when the word really arrives.  A window that comes too late raises no fault, its first words stay untagged.
 The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
 A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none").
 
