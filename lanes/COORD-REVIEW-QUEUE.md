@@ -86734,3 +86734,5 @@ intel3: ok
 - 2026-12-25 16:42 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:44 PST trend: epyc10 scratch2 183092 MB (floor 50 GB), epyc14 scratch2 178775 MB (floor 150 GB).
 - 2026-12-25 16:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 518 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 16:46 PST trend: intel3 scratch2 133310 MB.
+- 2026-12-25 16:46 PST FLEET load table: 2026-12-26T00:46:49Z | intel2 7.22/112 559GB MemAvailable, disk 97% used | epyc7 3.72/96 586GB MemAvailable, disk 99% used | epyc8 5.39/96 663GB MemAvailable, disk 99% used | epyc9 4.45/96 690GB MemAvailable, disk 98% used | epyc10 7.12/96 774GB MemAvailable, disk 98% used | epyc13 4.39/96 627GB MemAvailable, disk 99% used | epyc14 8.27/96 781GB MemAvailable, disk 98% used | intel3 4.73/112 800GB MemAvailable, disk 97% used
