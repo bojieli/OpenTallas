@@ -1,4 +1,4 @@
-# 2026-12-25 23:47 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
+# 2026-12-26 00:14 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
 S81	col_h10_r0_p4__t1__pvcc166a6d	no	yes	6ccf2bb2e1d6	0482e5b14d94	merged-DRC FAIL on database 6ccf2bb2e1d6 record 0482e5b14d94: 35 new markers at hard cores {'V4.S.1-2-3': 34, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	no	yes	a5e2ee3afb61	c55f7d64efcd	merged-DRC FAIL on database a5e2ee3afb61 record c55f7d64efcd: 321 new markers at hard cores {'M4.S.5': 202, 'V4.S.1-2-3': 14, 'M5.S.5': 100, 'V4.M5.AUX.2': 2, 'M4
 S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	no	yes	14355a868a3a	dbcfcb44445f	merged-DRC FAIL on database 14355a868a3a record dbcfcb44445f: 26 new markers at hard cores {'V4.S.1-2-3': 21, 'M4.W.3': 3, 'V4.M5.AUX.2': 2}; landing check: 0 par
@@ -79,10 +79,8 @@ S81	ot_s81sl_leaf__t16	no	yes	13f74247aa00	7fe4e89fab68	merged-DRC FAIL on datab
 S81	ot_s81sl_leaf__t23	no	yes	54781a9dff48	db5fdedc0899	merged-DRC FAIL on database 54781a9dff48 record db5fdedc0899: 19 new markers at hard cores {'V4.S.1-2-3': 3, 'M4.S.5': 16}
 S81	ot_s81sl_leaf__t24__cl2456157b	no	yes	c15a18a1bc36	918ab8a11896	merged-DRC FAIL on database c15a18a1bc36 record 918ab8a11896: 37 new markers at hard cores {'V4.S.1-2-3': 27, 'M4.S.5': 8, 'M5.S.5': 2}
 S81	ot_s81sl_leaf__t24__cl81374cd8	no	yes	aa38994b87d5	24cdbf908dae	merged-DRC FAIL on database aa38994b87d5 record 24cdbf908dae: 23 new markers at hard cores {'M5.S.5': 2, 'V4.S.1-2-3': 21}; landing check: 0 parent shapes on a ma
-S81	ot_s81sl_leaf__t25__cl55642d17	no	yes	1ed7b1db553d	8a5e6454dc65	merged-DRC FAIL on database 1ed7b1db553d record 8a5e6454dc65: 1 new markers at hard cores {'V4.S.1-2-3': 1}; landing check: 0 parent shapes on a macro pin of anot
 S81	ot_s81sl_leaf__t27	no	yes	820f1f9b990d	6c0952db45dd	merged-DRC FAIL on database 820f1f9b990d record 6c0952db45dd: 22 new markers at hard cores {'V4.S.1-2-3': 12, 'M4.S.5': 8, 'M5.AUX.3': 2}
 S81	ot_s81sl_leaf__t3	no	yes	c72fd9380e18	1c2c1dc24492	merged-DRC FAIL on database c72fd9380e18 record 1c2c1dc24492: 69 new markers at hard cores {'M4.S.5': 60, 'V4.S.1-2-3': 7, 'M5.S.5': 2}; landing check: 0 parent s
-S81	ot_s81sl_leaf__t30	no	yes	4550973dd2d7	3163d3363d1e	merged-DRC FAIL on database 4550973dd2d7 record 3163d3363d1e: 10 new markers at hard cores {'M5.S.2': 2, 'M4.S.5': 8}; landing check: 0 parent shapes on a macro p
 S81	ot_s81sl_leaf__t31	no	yes	909ce04e3a0d	8d136ea7887d	merged-DRC FAIL on database 909ce04e3a0d record 8d136ea7887d: 89 new markers at hard cores {'M4.S.5': 78, 'V4.S.1-2-3': 9, 'M5.AUX.3': 2}
 S81	ot_s81sl_leaf__t34	no	yes	3de436490ecc	6c81fe0fbca5	merged-DRC FAIL on database 3de436490ecc record 6c81fe0fbca5: 5 new markers at hard cores {'M4.S.5': 4, 'V4.S.1-2-3': 1}
 S81	ot_s81sl_leaf__t35	no	yes	db244bd7f5fb	ed9e1bad517c	merged-DRC FAIL on database db244bd7f5fb record ed9e1bad517c: 36 new markers at hard cores {'V4.S.1-2-3': 34, 'M4.S.5': 2}
@@ -93,7 +91,6 @@ S81	ot_s81sl_leaf__t41	no	yes	61cad74cb0a7	aff77b5fa5df	merged-DRC FAIL on datab
 S81	ot_s81sl_leaf__t42	no	yes	8a54ca49a9ce	b8a20e2ce677	merged-DRC FAIL on database 8a54ca49a9ce record b8a20e2ce677: 2 new markers at hard cores {'M4.S.5': 2}
 S81	ot_s81sl_leaf__t50	no	yes	28c0e445c4c3	3b6d1d4903f4	merged-DRC FAIL on database 28c0e445c4c3 record 3b6d1d4903f4: 78 new markers at hard cores {'V4.S.1-2-3': 60, 'M4.S.5': 18}
 S81	ot_s81sl_leaf__t51	no	yes	f1deca607355	61ae461c9c1c	merged-DRC FAIL on database f1deca607355 record 61ae461c9c1c: 38 new markers at hard cores {'M4.S.5': 16, 'V4.S.1-2-3': 22}; landing check: 0 parent shapes on a m
-S81	ot_s81sl_leaf__t53__cl958451dd	no	yes	87f450a0c32f	51d85c55bb56	merged-DRC FAIL on database 87f450a0c32f record 51d85c55bb56: 2 new markers at hard cores {'M5.S.2': 2}; landing check: 0 parent shapes on a macro pin of another 
 S81	ot_s81sl_leaf__t53__clb66fa5cb	no	yes	7033f322dce6	5370a4e5419f	merged-DRC FAIL on database 7033f322dce6 record 5370a4e5419f: 6 new markers at hard cores {'M4.S.5': 4, 'V4.S.1-2-3': 2}; landing check: 0 parent shapes on a macr
 S81	ot_s81sl_leaf__t58	no	yes	4c7eb3da324b	83cc2b5e87df	merged-DRC FAIL on database 4c7eb3da324b record 83cc2b5e87df: 6 new markers at hard cores {'M4.S.5': 6}
 S81	ot_s81sl_leaf__t60	no	yes	8eec5d259a61	e18340921b6f	merged-DRC FAIL on database 8eec5d259a61 record e18340921b6f: 9 new markers at hard cores {'M4.S.5': 6, 'M5.AUX.3': 2, 'V4.S.1-2-3': 1}
