@@ -516,6 +516,12 @@ def boot_cfg(gdx, wb=WB, stack=ST, pvd=(0,) * 16):
 BOOT_SCHEMA = 'opentallas.s81.svc_boot_cfg.v1'
 
 
+# Finding a wrong tap start (start_offsets).  A start one clock late raises a fault line (SF, UPF, EF) and an entry fault bit, but often in a
+# NEIGHBOUR of the faulty slice; scores (TAP) and P words (PLAND) are wrong in all 16 slices.  The fault bit only says that some start is wrong.
+# To find the slice, compare the dates in the simulation log with those of the passing run: GO, AGO, PFIRE and PFEED move by the error in exactly
+# the faulty slice.  Do not use PV and PVH: their dates move in slices 5 or 11, where the results leave.
+# Seen in the joint 16-slice simulation (T29 lanes, even start) with +1 clock in slice 0, 4, 5 or 11; slice 7 the same, run not finished.
+# Other slices and -1 were not run.  This needs the simulation log; whether the chip can read these dates out is not known.
 def boot_record(res, provisional=False):
     """the boot CFG frame of one bind from its arrival check (svc_cycles.level): {frame: 512-bit hex, the values by slice id and by tile}"""
     v = svc_cycles.level(res, provisional)
