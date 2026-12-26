@@ -86899,3 +86899,14 @@ intel3: ok
 - 2026-12-25 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 593 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 18:00 PST trend: epyc10 scratch2 185399 MB (floor 50 GB), epyc14 scratch2 185738 MB (floor 150 GB).
 - 2026-12-25 18:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-25 18:01 PST FLEET-FIX HOST TABLE 02:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 430 GB | 0 | 138 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 538 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 548 GB | 0 | 92 GB free | new folders ok |
+  | epyc9 | 628 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 725 GB | 0 | 180 GB free | new folders ok |
+  | epyc13 | 580 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 782 GB | 0 | 181 GB free | new folders ok |
+  | intel3 | 704 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
