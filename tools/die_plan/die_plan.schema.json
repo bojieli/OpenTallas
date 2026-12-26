@@ -5459,6 +5459,24 @@
             }
            }
           },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
+            }
+           }
+          },
           "sid": {
            "type": "object",
            "required": [
@@ -7034,6 +7052,24 @@
              "type": "integer",
              "minimum": 0,
              "maximum": 63
+            }
+           }
+          },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
             }
            }
           },

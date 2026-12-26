@@ -183,6 +183,10 @@ _parent_id_straps = {"type": "object", "additionalProperties": False, "propertie
                           "value": {"type": "integer", "minimum": 0,
                                     **({"maximum": (1 << _physical_id_widths[name])-1} if name in _physical_id_widths else {})}}}
     for name in ("tile_id", "tile_tid", "map_lane_j", "lane_lane_id", "sidx", "strap_lane_id", *_physical_id_widths)}}
+# TXDP-SEL 2026-12-25: selectable link delay, 32 bits = one byte per TX port (exact masters: parent_id_straps.TXDP_SEL_MASTERS)
+_parent_id_straps["properties"]["txdp_sel"] = {
+    "type": "object", "additionalProperties": False, "required": ["width", "value"],
+    "properties": {"width": {"const": 32}, "value": {"type": "integer", "minimum": 0x01010101, "maximum": 0xffffffff}}}
 _parent_id_straps["properties"]["sid"] = {
     "type": "object", "required": ["width", "value"], "additionalProperties": False,
     "properties": {"width": {"type": "integer", "const": 4},
