@@ -14,6 +14,7 @@ import sys
 NODES = tuple(range(3, 46, 3))
 FIXED = {0: 42 + 45 + 23 + 2, 1: 42 + 45 + 31 + 2}      # trunk 0 / 1: insertion slot of the last column 23 / 31; the 2 is rounded up
 MARGIN = 8
+MIN_NODES = 7                                           # nodes per trunk half on lanes of the die, in every bound table so far
 
 
 def added(bg):
@@ -33,12 +34,15 @@ def added(bg):
 
 
 def hold(bg):
-    """{pair: cycles}.  A node whose lane stays inside one type is not in the table and keeps its as-built depth."""
+    """{pair: cycles}.  A node whose lane stays inside one type is not in the table and keeps its as-built depth; fewer than MIN_NODES
+    in a half means renamed nodes, not short lanes, and stops."""
     s, out = added(bg), {}
     for p in (0, 1):
         for t in (0, 1):
-            if not any(k[:2] == (p, t) for k in s):
-                raise ValueError(f"PV_RESULT_HOLD: no lane of V result trunk {t} of pair {p} in the table")
+            for q in (0, 1):
+                got = sorted(k[3] for k in s if k[:3] == (p, t, q))
+                if len(got) < MIN_NODES:
+                    raise ValueError(f"PV_RESULT_HOLD: V result trunk {t} half {q} of pair {p}: {len(got)} nodes in the table {got}, at least {MIN_NODES} expected")
         out[p] = max(FIXED[t] + sum(s.get((p, t, q, n), 0) for n in NODES) for t in (0, 1) for q in (0, 1))
     return out
 
