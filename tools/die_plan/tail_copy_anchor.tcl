@@ -291,10 +291,24 @@ proc tcs_in_region {i} {
 proc tcs_unfix {cell} {
   if {[$cell getPlacementStatus] in {FIRM LOCKED}} { $cell setPlacementStatus PLACED; incr ::tcs_refix }
 }
+# TAIL-COPY-STRAP: 1 when the kit RTL holds copies bind marked `strap_pads trail` (gen_phys lists those with kind strap)
+proc tcs_rtl_strap {dir} {
+  foreach f [glob -nocomplain -directory $dir *.sv *.v] {
+    set fh [open $f r]; set hit 0
+    while {[gets $fh ln] >= 0} { if {[regexp {landing pad tail copy for core [^: ]+:\s*strap_pads trail} $ln]} { set hit 1; break } }
+    close $fh
+    if {$hit} { return 1 }
+  }
+  return 0
+}
 proc tcs_run {} {
   if {![file exists /work/tail_copies.tsv]} { return }
   set copies [tcs_read_tsv /work/tail_copies.tsv]
   if {![dict size $copies]} { return }
+  set marked 0; dict for {c kv} $copies { if {[lindex $kv 2] eq "strap"} { set marked 1; break } }
+  if {!$marked && [tcs_rtl_strap /work/rtl]} {
+    error "OT_TAIL_SITE FAIL: the kit RTL has strap_pads trail copies and tail_copies.tsv marks none of them: the kit comes from an older gen_phys.py, which would start their route at the wrong point.  Generate the kit again"
+  }
   set blk [ord::get_db_block]
   set dbu [$blk getDbUnitsPerMicron]
   set hop_um [expr {[info exists ::env(OT_TAIL_SITE_HOP_UM)] ? $::env(OT_TAIL_SITE_HOP_UM) : 380.0}]

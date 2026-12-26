@@ -50,7 +50,7 @@ STAGES = [r"u_bound.u_ring_s0.q_r[0]$_DFF_P_"] + [f"u_bound.u_pd4_strap_x_0_c_4_
 QR = STAGES[0]
 
 
-def run(d, net=None, rows=ROWS, src=None, pre="", sited=3):
+def run(d, net=None, rows=ROWS, src=None, pre="", sited=3, rtl=None):
     if not shutil.which("docker"):
         pytest.skip("no docker")
     d.mkdir(exist_ok=True)
@@ -66,12 +66,17 @@ def run(d, net=None, rows=ROWS, src=None, pre="", sited=3):
     (d / "t.tcl").write_text(t)
     (d / "tail_copies.tsv").write_text("# copy\tK\tgroup\tcore\n" + "".join("\t".join(r) + "\n" for r in rows))
     (d / "tail_copy_anchor.tcl").write_text(src or T.SRC)
+    if rtl:
+        (d / "rtl").mkdir()
+        (d / "rtl" / "ts_bound.sv").write_text(rtl)
     d.chmod(0o777)
     cmd = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /work/t.tcl; chmod -R a+rwX /work"
     r = subprocess.run(["docker", "run", "--rm", "--memory=4g", "--memory-swap=4g", "-v", f"{d}:/work", "openroad/orfs:asap7lock", "bash", "-lc", cmd],
                        capture_output=True, text=True, timeout=600)
     if r.returncode and "Unable to find image" in r.stderr:
         pytest.skip("image missing")
+    if sited is None:
+        return r.stdout + r.stderr
     pos = {m.group(1): (float(m.group(2)), float(m.group(3)), m.group(4)) for m in re.finditer(r"POS (\S+) ([0-9.]+) ([0-9.]+) (\S+)", r.stdout)}
     assert pos and f"OT_TAIL_SITE copies {sited} of 3 sited" in r.stdout, r.stdout[-3000:] + r.stderr[-1500:]
     return pos, r.stdout, (d / "ot_face_flops.txt").read_text().replace("\\", "")
@@ -172,3 +177,12 @@ def test_copies_of_a_placement_region_stay_movable(tmp_path):
     pos, _, _ = run(tmp_path / "o", src=T.SRC.replace("if {$inreg} {", "if {0} {"), pre=REGION)
     mine = [p for n, p in pos.items() if "pd4_strap" in n]
     assert all(p[2] == "FIRM" for p in mine) and max(p[0] for p in mine) > 140
+
+
+def test_a_table_of_an_older_generator_stops(tmp_path):
+    """RTL with strap copies and a table without the mark = an old gen_phys.py beside this hook: stop, no silent old place"""
+    plain = [r[:4] for r in ROWS]
+    log = run(tmp_path / "old", rows=plain, rtl=BOUND, sited=None)
+    assert "OT_TAIL_SITE FAIL: the kit RTL has strap_pads trail copies" in log and "OT_TAIL_SITE copies" not in log
+    run(tmp_path / "new", rtl=BOUND)                                                      # marked: goes on
+    run(tmp_path / "none", rows=plain, rtl=BOUND.replace("strap_pads trail", "as-built"))   # no strap copy in the RTL: goes on
