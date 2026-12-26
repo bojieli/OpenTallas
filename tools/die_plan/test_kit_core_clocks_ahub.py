@@ -68,3 +68,22 @@ def test_ahub_strap_values_binary_literal_equals_hex():
     import kit_core_clocks as K
     h = "ffddffdeffdcffdc"
     assert K.ahub_strap_values("64'b" + format(int(h, 16), "064b"), "-7") == K.ahub_strap_values("64'h" + h, "-7")
+
+
+def _booted(ap="{f[15:8], f[7:0], f[31:16]}", extra=""):
+    return ("module t(input ck, input [35:0] am0,am1,am2,am3);\n"
+            f"    qkd_ahub_static_dw_st #(.Z_IN_STRIDE(4)) u_ahub (\n        .strap_ofs_ap({ap}),\n        .strap_ofs_fr(f[39:32]),\n"
+            "        .ck(ck),\n        .am0(am0),\n        .am1(am1),\n        .am2(am2),\n        .am3(am3)\n    );\nendmodule\n")
+
+
+def test_boot_fields_stay_connected():
+    out, receipt = K.swap_ahub_boundary(_booted(), STRAP)
+    assert "qkd_ahub u_ahub (" in out and ".strap_ofs_ap({f[15:8], f[7:0], f[31:16]})" in out and ".strap_ofs_fr(f[39:32])" in out
+    assert ".ck({7{ck}})" in out and receipt[0]["tieoffs"] == [] and receipt[0]["native_module"] == "qkd_ahub_static_dw_st"
+
+
+def test_boot_fields_need_the_strap_view_and_a_driver():
+    with pytest.raises(ValueError, match="needs the strap view"):
+        K.swap_ahub_boundary(_booted(), CORES)
+    with pytest.raises(ValueError, match="not driven by boot fields"):
+        K.swap_ahub_boundary(_booted(ap="32'he3e2e1e1"), STRAP)
