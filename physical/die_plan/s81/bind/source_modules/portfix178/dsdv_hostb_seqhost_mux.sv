@@ -91,7 +91,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  assign t_st={t_core[76],st_q,t_core[70:0]};
 `endif
  // STATUS HOLD (S81-RTL-MAIN 12-25, off by default).  See dsdv_hostb_status_hold below.
- //   OT_S81_STATUS_HOLD_HOST     name only: t_host's status opens at the first host word that comes at least 7,500 clocks
+ //   OT_S81_STATUS_HOLD_HOST     name only: t_host's status opens at the first host word that comes at least 8,000 clocks
  //                               after the reset release (ARM below), never by itself.  The die plan passes
  //                               define names without a value, so this is the form a plan row uses.
  //   OT_S81_STATUS_HOLD=<n>      with a value: 0 = the same, n >= 64 = after n clocks at the latest
@@ -100,7 +100,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
 `ifdef OT_S81_STATUS_HOLD
  dsdv_hostb_status_hold #(.N(-2)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));   // both names: stop
 `else
- dsdv_hostb_status_hold #(.N(0),.ARM(7500)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
+ dsdv_hostb_status_hold #(.N(0),.ARM(8000)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
 `endif
 `elsif OT_S81_STATUS_HOLD
  dsdv_hostb_status_hold #(.N(`OT_S81_STATUS_HOLD)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
@@ -146,7 +146,7 @@ endmodule
 //         that end accepts ring / HOST / KS frames only and takes any status frame as a sticky protocol fault (perr).
 //  ARM > 0: host words in the first ARM clocks after the release don't open it.  Until START (5,905 clocks after the release)
 //         the landing rings show random words, and one with its valid bit set would open the lock.  With two resets the
-//         first high time must be shorter than ARM, and the host's first word must come later than ARM: 7,000 and 8,000.
+//         first high time must be shorter than ARM (7,000, at most 7,500) and the host's first word later than ARM (9,000).
 // N has no usable default: an empty value (.N() from a define without a value) stops the elaboration, and so does 1, which some
 // tools give a define without a value.
 module dsdv_hostb_status_hold #(parameter integer N=-1,ARM=0)(
