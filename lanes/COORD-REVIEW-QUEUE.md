@@ -89312,3 +89312,4 @@ intel3: ok
 - 2026-12-26 03:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-26T11:10:01Z.
 - OPS-LANE 03:10 PST trend: epyc10 scratch2 142907 MB (floor 50 GB), epyc14 scratch2 135800 MB (floor 150 GB).
 - 2026-12-26 03:10 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 03:11 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 207 GB, falling 161 GB/h, floor 50 GB in 1.0 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE would run on epyc7 (superseded source trees only), OFF: no approval switch file LANE-HOLD: no writer lane found (cron disk_rate.py; read-only)
