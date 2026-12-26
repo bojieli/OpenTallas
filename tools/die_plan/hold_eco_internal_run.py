@@ -17,6 +17,8 @@ generated here, and every container runs as the calling user (no root-owned file
 Run it on a build host through ot-run (it starts docker); exit 0 = final sign-off SIGNED, 1 = not signed, 2 = nothing to do (no
 endpoint below the plan's selection threshold), 3 = a step failed, 4 = REFUSED by a limit (nothing was signed).
 Result: OUTDIR/RESULT.json.
+TWO JOBS (SPLIT 12-25): --stop-after-route ends after the filler refill with exit 5 (routed, sign-off NOT run); a second job with the same --base --kit --name --out and
+--signoff-only runs the sign-off.  It refuses when the database, its DRC report or the base changed.  --serial-corners times TT and FF one after the other.
 To resume an interrupted incremental route, pass --resume-route-from OLD_OUT with a fresh --out.
 The legal insert and, when present, its saved global-route database are reused.
 
@@ -295,11 +297,20 @@ def unknown_setup(tt_endpoints_tsv, rows):
     return [pin for pin, _n in rows if pin not in have]
 
 
+def lowest_setup(rows):
+    """{endpoint: lowest TT setup slack}.  ep_tt.tsv has one row per endpoint AND path group (12-25, sle_hc2 pv0d63d22b: 262.91 and 693.55 for one pin);
+    a plain dict kept the last row, the best one, and a pad could take room that the endpoint does not have"""
+    out = {}
+    for pin, v in rows:
+        out[pin] = min(v, out.get(pin, v))
+    return out
+
+
 def supplied_room(tt_endpoints_tsv, rows, min_room_ps, hb4_tt_ps):
     """setup-room violations of a supplied table, judged on the TT dump of EVERY endpoint (port-start ends have no FF-negative row)"""
     tt = [(p, v) for p, v in _ep_rows(Path(tt_endpoints_tsv), 2) if len(p) == 2]
     k = ep_scale([v for _p, v in tt])
-    setup = {p[0]: v * k for p, v in tt}
+    setup = lowest_setup((p[0], v * k) for p, v in tt)
     out = []
     for pin, n in rows:
         if pin.startswith("out:"):
@@ -495,7 +506,7 @@ def _ep_rows(path, nfield):
 def merge_endpoints(dump, out_tsv):
     ttr = [(p, v) for p, v in _ep_rows(dump / "tt" / "ep_tt.tsv", 2) if len(p) == 2]
     k = ep_scale([v for _p, v in ttr])
-    tt = {p[0]: v * k for p, v in ttr}
+    tt = lowest_setup((p[0], v * k) for p, v in ttr)
     rows = ["endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\ttt_setup_slack_ps"]
     n = 0
     ffr = _ep_rows(dump / "ff" / "ep_ff.tsv", 5)
@@ -703,6 +714,8 @@ def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_la
     top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    if environ.get("OT_HEI_FORCE_TOP"):     # the route Tcl reads it; without this the variable was silently without effect (S81 leaf t74, 12-25)
+        env += ["-e", "OT_HEI_FORCE_TOP=" + environ["OT_HEI_FORCE_TOP"]]
     ropts = route_options_env(cfg)          # DETAILED_ROUTE_ARGS pin-access options of the unit's own config (route_opts.py); none: nothing added
     if ropts:
         env += ["-e", "OT_HEI_ROUTE_OPTS=" + ropts]
@@ -717,8 +730,8 @@ def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_la
     return env
 
 
-RELEASE_CAP = 200
 RELEASE_END_ITER = 12
+RELEASE_LIST_BYTES = 120000
 _RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
 
 
@@ -737,10 +750,11 @@ def drc_markers(rpt_text):
     return out
 
 
-def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
+def release_candidates(rpt_text, selected):
     """S81-COL-STAGE2 12-22 (COORD): the frozen nets to release for a second route pass.  A marker between a selected net and a frozen net names that
     frozen net; markers on a cell pin / macro / power net / one net alone, and markers between two selected or two frozen nets, name nothing.  Names that
-    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, at most `cap`."""
+    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, and always all of them: a list cut at 200
+    left col_h9_r1 pv4ef1b59c, which needed 297, with 176 shorts the second report did not show (COORD 12-25)."""
     sel = {s.replace("\\", "") for s in selected}
     rel = set()
     for _t, _layer, src in drc_markers(rpt_text):
@@ -750,7 +764,37 @@ def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
         flags = [n in sel for n in nets[:2]]
         if any(flags) and not all(flags):
             rel.update(n for n in nets[:2] if n not in sel and not _RELEASE_SKIP_NAME.search(n))
-    return sorted(rel)[:cap]
+    return sorted(rel)
+
+
+def marker_blocks(rpt_text):
+    """the report cut into its markers, text unchanged; as many as drc_markers() counts"""
+    out = []
+    for b in re.split(r"(?m)^(?=violation type:)", rpt_text):
+        out += [b] * (len(drc_markers(b)) == 1)
+    return out
+
+
+def marker_nets(block):
+    """the signal nets a marker names"""
+    return [s[4:] for s in drc_markers(block)[0][2] if s.startswith("net:") and not re.match(r"^(VDD|VSS)", s[4:])]
+
+
+def release_partners(rpt_text, selected, released):
+    """FROZEN-PAIR 12-25 (S81-COL): the ECO's own nets to route again as well: those of every marker that names no net of `released`.  Pass 2 fixes every net that
+    is not released, and the router does not judge fixed against fixed, so a short against a clock net was gone from the report and still in the database"""
+    sel, rel, out = {s.replace("\\", "") for s in selected}, set(released), set()
+    for b in marker_blocks(rpt_text):
+        nets = marker_nets(b)
+        if not rel.intersection(nets):
+            out.update(sel.intersection(nets))
+    return sorted(out)
+
+
+def unjudged_markers(rpt_text, routed_again):
+    """the markers of pass 1 none of whose nets pass 2 routed again: still in the database, whatever the report of pass 2 says"""
+    done = set(routed_again)
+    return [b for b in marker_blocks(rpt_text) if not done.intersection(marker_nets(b))]
 
 
 def relchk_ok(text):
@@ -823,9 +867,10 @@ def release_env(env, extra, end_iter=RELEASE_END_ITER):
 
 def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile, end_iter=RELEASE_END_ITER):
     """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
-    (database-checked, cap 200) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
+    (database-checked, all of them) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
     ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
-    markers; the first stays in ins/route_pass1.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
+    markers; the first stays in ins/route_pass1.  FROZEN-PAIR 12-25: a marker whose frozen net may not be released gets the ECO's own net routed again, and a
+    marker with no net routed again stays in the adopted report and count.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
     route = ins / "route"
     rpt = (route / "hei_drc.rpt").read_text(errors="replace") if (route / "hei_drc.rpt").is_file() else ""
     n1 = len(drc_markers(rpt))
@@ -833,22 +878,37 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if n1 == 0:
         rec["skipped"] = "no DRC markers"
         return rec
-    names = release_candidates(rpt, (route / "selected_nets.txt").read_text().split())
+    selected = (route / "selected_nets.txt").read_text().split()
+    names = release_candidates(rpt, selected)
     rec["candidates"] = len(names)
-    if not names:
-        rec["skipped"] = "no selected-vs-frozen marker names a releasable net"
-        return rec
     p2 = ins / "pass2"
     p2.mkdir(exist_ok=True)
-    (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
-    chk = p2 / "relchk.log"
-    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
-                          image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
-    ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+    ok = []
+    if names:
+        (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
+        chk = p2 / "relchk.log"
+        rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
+                              image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
+        ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+        if rc:
+            rec["skipped"] = "release check failed (pass2/relchk.log)"
+            return rec
     rec["released"] = len(ok)
     rec["dropped"] = len(names) - len(ok)
-    if rc or not ok:
-        rec["skipped"] = "release check failed or accepted no net (pass2/relchk.log)"
+    partners = release_partners(rpt, selected, ok)          # no database check: pass 1 routed them already
+    rec["own_nets_again"] = len(partners)
+    ok = ok + partners
+    if not ok:
+        rec["skipped"] = "no marker names a net that may be routed again"
+        return rec
+    left = unjudged_markers(rpt, ok)
+    rec["markers_not_judged"] = len(left)
+    print("RELEASE-PASS: %d marker(s) of pass 1; %d frozen net(s) to release, %d released, %d refused by the database check (pass2/relchk.log); %d own net(s) routed "
+          "again; %d marker(s) not judged again, kept in the count" % (n1, rec["candidates"], rec["released"], rec["dropped"], rec["own_nets_again"], len(left)), flush=True)
+    size = len(release_extra_nets(ok))
+    if size > RELEASE_LIST_BYTES:                           # one argument of a command holds 128 KiB
+        rec["skipped"] = "%d nets to route again, their list of %d bytes does not fit into one command argument (%d): the first result stays" % (len(ok), size, RELEASE_LIST_BYTES)
+        print("RELEASE-PASS: STOP, " + rec["skipped"], flush=True)
         return rec
     copy(route / "hei_routed.odb", p2 / "in.odb")
     (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
@@ -860,7 +920,10 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if rc or "OT_HEI_ROUTE_DONE" not in log2 or not (r2 / "hei_routed.odb").is_file() or not (r2 / "hei_drc.rpt").is_file():
         rec["skipped"] = "second route failed (pass2/route.log): the first result stays"
         return rec
-    n2 = len(drc_markers((r2 / "hei_drc.rpt").read_text(errors="replace")))
+    rpt2 = (r2 / "hei_drc.rpt").read_text(errors="replace")
+    again = set(marker_blocks(rpt2))
+    left = [b for b in left if b not in again]
+    n2 = len(drc_markers(rpt2)) + len(left)
     rec["markers_pass2"] = n2
     if n2 >= n1:
         rec["skipped"] = "second route has no fewer markers: the first result stays"
@@ -869,6 +932,9 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     for f in ("hei_routed.odb", "hei_drc.rpt"):
         os.replace(route / f, ins / "route_pass1" / f)
         os.replace(r2 / f, route / f)
+    if left:                                                # the report every reader counts from
+        (r2 / "hei_drc.rpt").write_text(rpt2)
+        (route / "hei_drc.rpt").write_text(rpt2 + ("" if rpt2.endswith("\n") or not rpt2 else "\n") + "".join(b if b.endswith("\n") else b + "\n" for b in left))
     rec["adopted"] = True
     return rec
 
@@ -952,6 +1018,43 @@ def signoff_cmd(rt, base, kit, name, out, image):
 HOLD_ECO_ASK_FLOOR_GB = 95        # GiB = 102,005,473,280 bytes: above the 92 GiB class peak, at or below the 100 GiB class ask
 
 
+# SPLIT 12-25 (S81-COL): the route job (--stop-after-route) by the size of the counted database, measured router peak x 1.25: 41.4 GiB at 1.03 GB, 47.3 at 1.5 GB, highest
+# router log 54.5 up to 1.74 GB, 72.2 at 2.19 GB (one point above 1.8 GB).  The peaks of the insert and the refill are not measured yet, so the lower floors are OFF:
+# every phase asks 95 until ROUTE_FLOOR_ON is set together with those numbers.  The sign-off job has no number of its own.
+ROUTE_FLOOR_ON = False
+ROUTE_FLOOR_GB = ((1.8e9, 68), (2.2e9, 90))      # (database bytes up to, GiB)
+
+
+# COLUMN-FLOOR 12-25 (COORD): S81 columns, every phase: the highest measured peak plus a quarter, rounded up to 5.  Peaks in GiB; "cgroup" = memory.peak of the router's
+# container, read while it ran (so a lower bound; the two on epyc7 were stopped by a disk guard at 09:44 PST before they ended), "router log" = the router's own number (DRT-0267).  The two sign-off corners take about 15 each, at the same time.  ot-run gives
+# every container the job's limit as its own --memory: one that needs more is killed (rc 137), named in RESULT.json, and the host is not touched.
+COLUMN_PEAKS_GB = {"col_h9_r0_p6__t1__pv082a7609": (48.9, "cgroup, epyc7 prd-s2eco-dp_col_h9_r0_p6__t1__pv082a7609-2896536"),
+                   "col_h10_r0_p4__t1__pvd8c0565f": (45.2, "cgroup, epyc7 prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-2904892"),
+                   "col_h10_r2__t1__clac068e56": (42.0, "router log"),
+                   "col_h9_r2__t1__clce45cab5__pvf390b1f5": (40.2, "router log, epyc9"),
+                   "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455": (40.0, "router log")}
+
+
+def column_floor_gb():
+    return 5 * math.ceil(1.25 * max(gb for gb, _ in COLUMN_PEAKS_GB.values()) / 5)
+
+
+def is_column(name):
+    """an S81 column block by its unit name, with or without the export prefix dp_"""
+    return re.match(r"(?:dp_)?col_h\d+_r\d+(?:_p\d+)?__t\d+(?:__|$)", str(name)) is not None
+
+
+def ask_floor_gb(phase, db_bytes=None, on=None, column=False):
+    """the memory ask floor in GiB of one job: phase "whole" (insert to sign-off), "route" or "signoff"; db_bytes None = unknown size"""
+    if column:
+        return column_floor_gb()
+    if phase == "route" and (ROUTE_FLOOR_ON if on is None else on) and db_bytes is not None:
+        for upto, gb in ROUTE_FLOOR_GB:
+            if db_bytes <= upto:
+                return gb
+    return HOLD_ECO_ASK_FLOOR_GB
+
+
 def own_memory_limit_gb(proc_cgroup="/proc/self/cgroup", cgroot="/sys/fs/cgroup"):
     """The first finite memory.max in GiB (ot-heavy sets limits in GiB: ot-run --mem 100 is 100 GiB) on this process's cgroup path and its parents; None when unreadable or unlimited."""
     try:
@@ -986,6 +1089,9 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
     if why:
         print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GiB < %d GiB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
         return None
+    if floor_gb != HOLD_ECO_ASK_FLOOR_GB:
+        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB for this class of job.  Resubmit with "
+                "ot-run --mem %d (GiB), or set OT_HEI_ALLOW_SMALL_ASK='<reason>'" % (limit_gb, floor_gb, floor_gb))
     return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB; the hold-ECO route peaks at 83-92 GiB (class ask %d GiB, "
             "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d (GiB), or set "
             "OT_HEI_ALLOW_SMALL_ASK='<reason>' for a small db whose own measured peak is lower" % (limit_gb, 100, 100))
@@ -1132,6 +1238,89 @@ def release_only(a, rt, base, kit, out, ro, user):
     return RC_GATES_NOT_RUN
 
 
+ROUTED_ONLY = "ROUTED, SIGN-OFF NOT RUN"
+SIGNOFF_ONLY_OPTIONS = ("--base", "--kit", "--name", "--out", "--image", "--sign-image", "--rt", "--serial-corners", "--signoff-only")
+
+
+def write_result(out, res, code, why):
+    res.update(exit=code, why=why)
+    (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+    print("RESULT", code, why)
+    return code
+
+
+def signoff_only(a, rt, base, kit, out, routed):
+    """SPLIT 12-25 (S81-COL): the second job of a hold ECO, section 5 of the whole run on what --stop-after-route left.  The refill of the first job edited hei_routed.odb in
+    place and is not repeated: the database and its DRC report must be, byte for byte, the ones the first job recorded"""
+    def stop(why):
+        raise SystemExit("--signoff-only: " + why)
+    f = out / "RESULT.json"
+    if not f.is_file():
+        stop("no RESULT.json in %s: run --stop-after-route first" % out)
+    res = json.loads(f.read_text())
+    rec = res.get("stopped_after_route")
+    if not rec or res.get("exit") != RC_GATES_NOT_RUN:
+        stop("%s is not the result of a --stop-after-route run waiting for its sign-off (exit %s, %s)" % (f, res.get("exit"), res.get("why")))
+    for key, now in (("name", a.name), ("kit", str(kit)), ("base", str(base)), ("routed", str(routed))):
+        if res.get(key) != now:
+            stop("the route job's %s is %s, not %s" % (key, res.get(key), now))
+    tail = [n for n in ("so_run", "so_out") if (out / n).exists()]
+    if tail:
+        stop("%s exist in %s: a sign-off already started here; move them away to repeat it" % (", ".join(tail), out))
+    for what, path, want in (("routed database", out / "ins/route/hei_routed.odb", rec["hei_routed_sha256"]), ("DRC report", out / "ins/route/hei_drc.rpt", rec["hei_drc_sha256"]),
+                             ("base database", routed, rec["base_sha256"])):
+        have = file_sha256(path) if path.is_file() else "missing"
+        if have != want:
+            stop("the %s %s changed since the route job: sha256 %s, recorded %s" % (what, path, have, want))
+    now = rt_sha(rt)
+    if now != rec.get("rt_sha") or a.image != rec.get("image"):
+        res["signoff_only_note"] = "route job: tools %s image %s; sign-off job: tools %s image %s" % (rec.get("rt_sha"), rec.get("image"), now, a.image)
+        print("hold_eco_internal_run: NOTE " + res["signoff_only_note"], flush=True)
+    return final_signoff(a, rt, base, kit, out, ["-u", "%d:%d" % (os.getuid(), os.getgid())], res, rec["obstructions_out"])
+
+
+def final_signoff(a, rt, base, kit, out, user, res, obs_out):
+    """section 5: copy the ECO database, write its netlist, route receipt, sign-off, verdict -> exit code"""
+    routed2 = out / "ins" / "route" / "hei_routed.odb"
+    # 5. final sign-off on the re-routed DB
+    sr = out / "so_run"
+    b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
+    b2.mkdir(parents=True)
+    (sr / "reports" / base.parent.parent.name / base.parent.name / "base").mkdir(parents=True)
+    shutil.copy(kit / "config.mk", sr / "config.mk")
+    copy_writable(routed2, b2 / "6_final.odb")
+    for f in base.iterdir():
+        if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
+            copy_writable(f, b2 / f.name)         # a routed run's files are read-only; the netlist is rewritten below
+    # 5a. the sign-off netlist is the ECO database's (the copied 6_final.v is the pre-ECO one)
+    (out / "wv.tcl").write_text(write_verilog_tcl())
+    rw = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/b" % b2, "-v", "%s:/wv.tcl:ro" % (out / "wv.tcl"),
+                                                            a.image, OPENROAD, "-no_init", "-exit", "/wv.tcl"], capture_output=True, text=True)
+    (out / "wv.log").write_text(rw.stdout + rw.stderr)
+    if "WV_DONE" not in rw.stdout:
+        return write_result(out, res, 3, "write_verilog of the ECO database failed (wv.log)")
+    shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
+    try:                                  # route binding: this copy is the database the ECO's router wrote
+        sys.path.append(str(HERE))
+        import route_bind as RB
+        RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route", out / "ins" / "route.log",
+                          obstructions=obs_out)
+    except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
+        print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
+    os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
+    env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
+    if a.serial_corners:
+        env2["OT_SIGNOFF_SERIAL_CORNERS"] = "1"
+    res["final_signoff_rc"] = run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
+    sj = out / "so_out" / "signoff.json"
+    if not sj.is_file():
+        return write_result(out, res, 3, "final sign-off wrote no signoff.json (so.log)")
+    code = subprocess.run([sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "verdict", str(sj)], capture_output=True).returncode
+    res["final_routed_db"] = str(out / "so_run" / "results" / base.parent.parent.name / base.parent.name / "base" / "6_final.odb")
+    return write_result(out, res, 0 if code == 0 else 1, "SIGNED" if code == 0 else "NOT SIGNED (so.log)")
+
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True)
@@ -1150,7 +1339,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
-    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
+    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (all of them, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--release-end-iter", type=int, default=RELEASE_END_ITER, metavar="N", help="end iteration of the release pass's second route (OT_ECO_DRT_MAX_ITER, 1-22; default %d); with --release-pass or --release-only" % RELEASE_END_ITER)
     ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount. EXIT CODES of --release-only: 5 = release pass done but the final gates (filler refill, sign-off) have NOT run, never read it as signed; 4 = obstruction count differs; 3/other = refusal (SystemExit text); 0 is never returned")
     ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
@@ -1173,11 +1362,18 @@ def main(argv=None):
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
     ap.add_argument("--resume-route-from", type=Path, help="continue a failed incremental route in a fresh output directory")
+    ap.add_argument("--stop-after-route", action="store_true", help="SPLIT 12-25: insert, route, release pass, obstruction counts and filler refill, then stop with exit 5 (not signed); "
+                    "the sign-off is a second job: the same command line options --base --kit --name --out with --signoff-only")
+    ap.add_argument("--signoff-only", action="store_true", help="SPLIT 12-25: run only the final sign-off of an --out that --stop-after-route left; refused when its database changed")
+    ap.add_argument("--serial-corners", action="store_true", help="final sign-off: TT and FF one after the other (OT_SIGNOFF_SERIAL_CORNERS=1), lower memory peak (default: at the same time)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     user_extra = parse_extra_nets(a.extra_nets)       # before any work: an unreadable @FILE ends the run here
     if not a.dry_run:
-        refuse = check_ask_floor(own_memory_limit_gb())
+        phase = "route" if a.stop_after_route else "signoff" if a.signoff_only else "whole"
+        dbs = [f for f in (Path(a.base) / "6_final.odb", Path(a.base) / "5_route.odb") if f.is_file()]
+        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None,
+                                                                       column=is_column(a.name)))
         if refuse:
             raise SystemExit(refuse)
     if not 1 <= a.release_end_iter <= 22:
@@ -1188,6 +1384,13 @@ def main(argv=None):
         raise SystemExit("--hold-reserve-ps must be a number >= 0")
     if (a.max_cells_per_bin or a.hold_reserve_ps is not None) and (a.insert_tcl or a.resume_route_from or a.release_only):
         raise SystemExit("--max-cells-per-bin / --hold-reserve-ps belong to the standard HB4 insert of a fresh run: not with --insert-tcl, --resume-route-from or --release-only")
+    if a.stop_after_route and (a.signoff_only or a.release_only or a.dry_run):
+        raise SystemExit("--stop-after-route is a run of its own: not with --signoff-only, --release-only or --dry-run")
+    if a.signoff_only:
+        given = [x.split("=")[0] for x in (sys.argv[1:] if argv is None else argv) if str(x).startswith("--")]
+        bad = sorted(set(given) - set(SIGNOFF_ONLY_OPTIONS))
+        if bad:
+            raise SystemExit("--signoff-only runs on an existing --out and takes only %s, not %s" % (" ".join(SIGNOFF_ONLY_OPTIONS), " ".join(bad)))
     if a.release_only:
         bad = [n for n, v in (("--insert-tcl", a.insert_tcl), ("--plan-file", a.plan_file), ("--resume-route-from", a.resume_route_from), ("--avoid-short-scan", a.avoid_short_scan),
                               ("--no-freeze-unrelated", a.no_freeze_unrelated), ("--wire-window", a.wire_window), ("--macro-entry-search", a.macro_entry_search),
@@ -1217,6 +1420,8 @@ def main(argv=None):
         raise SystemExit("no 6_final.odb / 5_route.odb in %s" % base)
     if a.release_only:
         return release_only(a, rt, base, kit, out, ro, ["-u", "%d:%d" % (os.getuid(), os.getgid())])
+    if a.signoff_only:
+        return signoff_only(a, rt, base, kit, out, routed)
     if out.exists() and any(out.iterdir()):
         raise SystemExit("%s exists and is not empty (never overwrite a previous ECO)" % out)
     previous = a.resume_route_from.resolve() if a.resume_route_from is not None else None
@@ -1242,10 +1447,7 @@ def main(argv=None):
     res = {"base": str(base), "routed": str(routed), "kit": str(kit), "name": a.name, "steps": {}}
 
     def finish(code, why):
-        res.update(exit=code, why=why)
-        (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
-        print("RESULT", code, why)
-        return code
+        return write_result(out, res, code, why)
 
     # 1. first sign-off (its tt/ff session dumps carry the exact libraries and the STA session the endpoints are read from)
     so1 = Path(a.first_signoff).resolve() if a.first_signoff else out / "so_first"
@@ -1504,40 +1706,11 @@ def main(argv=None):
             msg = "pg_obstructions_left after the refill: input %s output %s" % (obs_in, obs_out)
             res["limits"]["violations"] = [msg]
             return finish(4, "REFUSED by limits: " + msg)
-    # 5. final sign-off on the re-routed DB
-    sr = out / "so_run"
-    b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
-    b2.mkdir(parents=True)
-    (sr / "reports" / base.parent.parent.name / base.parent.name / "base").mkdir(parents=True)
-    shutil.copy(kit / "config.mk", sr / "config.mk")
-    copy_writable(routed2, b2 / "6_final.odb")
-    for f in base.iterdir():
-        if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
-            copy_writable(f, b2 / f.name)         # a routed run's files are read-only; the netlist is rewritten below
-    # 5a. the sign-off netlist is the ECO database's (the copied 6_final.v is the pre-ECO one)
-    (out / "wv.tcl").write_text(write_verilog_tcl())
-    rw = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/b" % b2, "-v", "%s:/wv.tcl:ro" % (out / "wv.tcl"),
-                                                            a.image, OPENROAD, "-no_init", "-exit", "/wv.tcl"], capture_output=True, text=True)
-    (out / "wv.log").write_text(rw.stdout + rw.stderr)
-    if "WV_DONE" not in rw.stdout:
-        return finish(3, "write_verilog of the ECO database failed (wv.log)")
-    shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
-    try:                                  # route binding: this copy is the database the ECO's router wrote
-        sys.path.append(str(HERE))
-        import route_bind as RB
-        RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route", out / "ins" / "route.log",
-                          obstructions=obs_out)
-    except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
-        print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
-    os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
-    env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
-    res["final_signoff_rc"] = run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
-    sj = out / "so_out" / "signoff.json"
-    if not sj.is_file():
-        return finish(3, "final sign-off wrote no signoff.json (so.log)")
-    code = subprocess.run([sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "verdict", str(sj)], capture_output=True).returncode
-    res["final_routed_db"] = str(out / "so_run" / "results" / base.parent.parent.name / base.parent.name / "base" / "6_final.odb")
-    return finish(0 if code == 0 else 1, "SIGNED" if code == 0 else "NOT SIGNED (so.log)")
+    if a.stop_after_route:
+        res["stopped_after_route"] = {"hei_routed_sha256": file_sha256(routed2), "hei_drc_sha256": file_sha256(out / "ins" / "route" / "hei_drc.rpt"), "obstructions_out": obs_out,
+                                      "base_db": str(routed), "base_sha256": res["limits"]["first_route"]["base_sha256"], "image": a.image, "rt_sha": rt_sha(rt)}
+        return finish(RC_GATES_NOT_RUN, ROUTED_ONLY + ": run the same --base --kit --name --out with --signoff-only")
+    return final_signoff(a, rt, base, kit, out, user, res, obs_out)
 
 
 if __name__ == "__main__":

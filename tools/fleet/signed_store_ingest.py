@@ -293,10 +293,44 @@ print("%d of %d" % (done, len(want)))
 """
 
 
+MIN_FREE_B = float(os.environ.get('OT_INGEST_MIN_FREE_GB', 150)) * 1e9     # FLEET 12-25 (COORD): the archive filled to 0 inside one running pass; 0 = no floor
+FREE_EVERY_S = float(os.environ.get('OT_INGEST_FREE_EVERY_S', 10))
+
+
+def archive_free():
+    """free bytes for our user on the archive disk, None when it cannot be read (the caller then stops: unknown is not 'enough')"""
+    try:
+        r = run(AGI + ['df -B1 --output=avail %s | tail -1' % shlex.quote(ss.ARCHIVE_ROOT.rsplit('/', 1)[0] or '/')], None, 60)
+        return int(r.stdout.strip()) if r.returncode == 0 else None
+    except Exception:     # noqa: BLE001
+        return None
+
+
+def below_floor(when):
+    """True (and one log line) when the archive has less than OT_INGEST_MIN_FREE_GB free or its free space is unknown"""
+    if not MIN_FREE_B: return False
+    f = archive_free()
+    if f is not None and f >= MIN_FREE_B: return False
+    say('FLOOR', when, 'archive free', 'unknown' if f is None else '%.1f GB' % (f / 1e9), 'floor %.0f GB: nothing more is sent' % (MIN_FREE_B / 1e9))
+    return True
+
+
+def _kill(p):
+    """end a pipeline started with start_new_session: the group is our own child's, never another process.
+    Once the child is reaped its number may belong to another job: then no signal is sent."""
+    if p.poll() is not None:
+        return
+    try:
+        os.killpg(p.pid, 9)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
 def stream(host, base, todo, overwrite=False):
     """tar on the host, zstd through localhost, untar on the archive with --skip-old-files.  -> True when both ends exit 0"""
+    if below_floor('before the stream'): return False
     p1 = subprocess.Popen(host_cmd(host, 'set -o pipefail; nice -n 15 tar -C / --null -T - -cf - | nice -n 15 zstd -q -T2 -3 -c'),
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, start_new_session=True)     # own group: _kill ends the whole pipeline, not only its shell
     import threading   # FLOW-CANARY-R2 11-21: the name list went in BEFORE the output was read; > 64 KB of paths (850+ files) deadlocked tar/zstd against this process (the epyc2 35k-file hang)
 
     def _feed(data=('\0'.join(todo) + '\0').encode()):
@@ -312,12 +346,33 @@ def stream(host, base, todo, overwrite=False):
     threading.Thread(target=_feed, daemon=True).start()
     q = shlex.quote(base)
     p2 = subprocess.Popen(AGI + ['set -o pipefail; mkdir -p %s && zstd -q -d -c | tar -C %s %s -xf -' % (q, q, '--unlink-first' if overwrite else '--skip-old-files')],
-                          stdin=subprocess.PIPE)
+                          stdin=subprocess.PIPE, start_new_session=True)
     t0, sent = time.time(), 0
+    # the watch runs in its own thread: the stream itself may sit in a blocking read or write
+    stop, over = threading.Event(), threading.Event()
+
+    def _watch():
+        while not stop.wait(FREE_EVERY_S):
+            low = below_floor('inside the stream')
+            if stop.is_set():     # the query can take a minute: the transfer ended meanwhile, nothing is left to stop
+                return
+            if low:
+                over.set(); _kill(p1); _kill(p2); return     # a cut-off file on the archive differs from the host hash and is replaced by the next pass
+    if MIN_FREE_B: threading.Thread(target=_watch, daemon=True).start()
+    try:
+        ok = _pump(p1, p2, t0, sent)
+    except OSError:     # broken pipe: the archive side ended (disk full, floor)
+        _kill(p1); _kill(p2); p1.wait(); p2.wait(); ok = False
+    finally:
+        stop.set()
+    return ok and not over.is_set()
+
+
+def _pump(p1, p2, t0, sent):
     global SENT_TOTAL
     while True:
         if time.time() > T_START + HARD_S:
-            p1.kill(); p2.kill(); p1.wait(); p2.wait(); return False
+            _kill(p1); _kill(p2); p1.wait(); p2.wait(); return False
         b = p1.stdout.read(1 << 20)
         if not b: break
         p2.stdin.write(b); sent += len(b); SENT_TOTAL += len(b)

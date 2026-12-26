@@ -104,19 +104,26 @@ def run_bind(tmp_path, monkeypatch):
     monkeypatch.setattr(ft_leg_gate, "check", lambda *a, **k: None)
     monkeypatch.setattr(ft_leg_gate, "resolve_targets", lambda *a, **k: [])
 
-    def go(decision=None, scoped=False, allow=False, raises=None, die="s81"):
+    seen = {}
+
+    def go(decision=None, scoped=False, allow=False, raises=None, die="s81", trial=False, slices_of=None):
+        if slices_of:                    # {cell path: types}: the slices the emitted type t1 owns, through the real bound_slices()
+            B.probe_only = dict(emitted=["t1"], requested=["t1"])
+            monkeypatch.setattr(BD, "_path_types", lambda B: slices_of)
         raw["die"]["name"] = die
-        def fake(out_, tree, sha, allow=None, scoped=False):
+        def fake(out_, tree, sha, allow=None, scoped=False, slices=None, trial=None):
             if raises:
                 raise raises
+            seen.update(slices=slices, trial=trial)
             return decision(out_, tree, sha, allow, scoped)
         if scoped:
             monkeypatch.setenv("OT_BIND_ONLY_TYPES", "t1")
         monkeypatch.setattr(SAC, "bind_check", fake)
-        a = argparse.Namespace(plan=str(plan), strict=False, asbuilt=None, allow_torn_words=allow, omit_sink_sidecar=False,
+        a = argparse.Namespace(plan=str(plan), strict=False, asbuilt=None, allow_torn_words=allow, trial=trial, omit_sink_sidecar=False,
                                all_gaps=False, allow_src_root=[], types=None)
         rc = BD.cmd_bind(a)
         return rc, B, json.loads((out / "bind_report.json").read_text())
+    go.seen = seen
     return go
 
 
@@ -147,7 +154,46 @@ def test_scoped_bind_records_obligation_rc_unchanged(run_bind, capsys):
     rc, B, rep = run_bind(torn_check, scoped=True)
     assert rc == 0 and B.errors == []
     assert rep["svc_arrival"]["open_die_obligation"]["torn_words"] == 1
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 2 nodes" in capsys.readouterr().out
+    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 2 nodes" in capsys.readouterr().out
+
+
+# ---- the REAL bind_check behind cmd_bind: only the report (the lane arithmetic) is given ----
+def _real(monkeypatch, run_bind, torn, **kw):
+    real = SAC_BIND_CHECK
+    monkeypatch.setattr(SAC, "report", lambda *a, **k: dict(verdict="FAIL", torn=torn, nodes=[], errors=[]))
+    monkeypatch.setattr(SAC, "groups_sha256", lambda d: "0" * 64)
+    return run_bind(lambda out, tree, sha, allow, scoped: real(out, tree, sha, allow=allow, scoped=scoped, slices=run_bind.seen["slices"],
+                                                               trial=run_bind.seen["trial"]), scoped=True, **kw)
+
+
+SAC_BIND_CHECK = SAC.bind_check
+TORN = [dict(word="dn_09_08", stages={"asbuilt 3 landed 3": 682, "asbuilt 3 landed 13": 123})]
+
+
+@pytest.mark.parametrize("path,stops", [("u_die.u_rsv_08.u_x", True), ("u_die.u_rsv_09.u_x", True), ("u_die.u_rsv_03.u_x", False)])
+def test_scoped_bind_stops_on_a_torn_word_of_its_own_slice(run_bind, monkeypatch, capsys, path, stops):
+    rc, B, rep = _real(monkeypatch, run_bind, TORN, slices_of={path: {"t1"}, "u_die.u_rsv_08.u_y": {"other"}})
+    assert (rc, bool(B.errors)) == ((1, True) if stops else (0, False))
+    assert rep["svc_arrival"]["open_die_obligation"]["torn_words"] == 1
+    assert ("STOP svc arrival" in capsys.readouterr().out) is stops
+
+
+def test_scoped_trial_passes_loud_and_marked(run_bind, monkeypatch, capsys, tmp_path):
+    rc, B, rep = _real(monkeypatch, run_bind, TORN, slices_of={"u_die.u_rsv_08.u_x": {"t1"}}, trial=True)
+    assert rc == 0 and B.errors == [] and rep["svc_arrival"]["override"]["flag"] == "--trial"
+    assert "bind: DO_NOT_COUNT SVC_TORN_WORD dn_09_08" in capsys.readouterr().out
+    assert json.loads((tmp_path / "out" / SAC.TRIAL_MARKER).read_text())["do_not_count"] is True
+
+
+def test_scoped_equal_words_pass_and_clear_an_old_marker(run_bind, monkeypatch, tmp_path):
+    (tmp_path / "out" / SAC.TRIAL_MARKER).write_text("{}")
+    rc, B, rep = _real(monkeypatch, run_bind, [], slices_of={"u_die.u_rsv_08.u_x": {"t1"}})
+    assert rc == 0 and B.errors == [] and not (tmp_path / "out" / SAC.TRIAL_MARKER).exists()
+
+
+def test_bound_slices_unknown_svc_cell_is_not_silent():
+    assert SAC.bound_slices({"u_die.u_renamed.u_x": {"svc_hi_dsdv_svc_rs__t2"}}, ["svc_hi_dsdv_svc_rs__t2"]) is None
+    assert SAC.bound_slices({"u_die.u_gunit": {"gunit__t1"}}, ["gunit__t1"]) == set()
 
 
 def test_override_rc_unchanged_and_recorded(run_bind, capsys):
@@ -183,3 +229,77 @@ def test_decision_itself_raising_is_loud_stops_full_only(run_bind, monkeypatch, 
     assert "bind: SVC-ARRIVAL CHECK RAISED: ImportError: no svc_arrival_check" in capsys.readouterr().out
     assert rep["svc_arrival"]["verdict"] == "UNDETERMINED"
     assert (rc, bool(B.errors)) == ((0, False) if scoped else (1, True))
+
+
+OPTS = list(SAC.ZERO_CYCLE_OPTIONS)
+
+
+def clean(*a):
+    return dict(verdict="PASS", override=None, open_die_obligation=None, undetermined_reasons=[], stop=[])
+
+
+@pytest.mark.parametrize("defines,scoped,stop,marked", [
+    ([], True, "", False),
+    (["OT_SVC_SRX=16"], False, "", False),
+    (OPTS, True, "", True),                                     # one type: allowed, marked
+    (OPTS, False, "SVC_OPTIONS_DIE_WIDE", True),                # full die bind: the manifest switches them on in all slices
+    (OPTS[:3], True, "SVC_OPTIONS_INCOMPLETE", False),
+    ([OPTS[1] + "=1"], False, "SVC_OPTIONS_INCOMPLETE", False),
+])
+def test_zero_cycle_options_of_the_manifest(run_bind, defines, scoped, stop, marked):
+    go_b = run_bind.__closure__
+    b = next(c.cell_contents for c in go_b if isinstance(c.cell_contents, StubB))
+    b.ab = dict(defines=defines)
+    rc, B, rep = run_bind(clean, scoped=scoped)
+    assert rc == (1 if stop else 0) and any(str(e).startswith(stop) for e in rep["errors"]) is bool(stop)
+    if stop == "SVC_OPTIONS_INCOMPLETE":
+        assert all(o in " ".join(rep["errors"]) for o in OPTS)                       # the missing ones are named
+    out = next(c.cell_contents for c in go_b if isinstance(c.cell_contents, Path) and (c.cell_contents / "bind_report.json").is_file())
+    d = SAC.bind_do_not_count(out)
+    assert bool(d) is marked and (not marked or "gating bench" in d["findings"][0])
+
+
+def test_zero_cycle_options_in_a_plan_row_are_judged_per_type(tmp_path):
+    f = SAC.zero_cycle_options
+    assert f([], {"a": OPTS, "b": ["OT_X"], "c": None}, tmp_path, False) == []
+    assert SAC.bind_do_not_count(tmp_path)["findings"] == ["SVC_OPTIONS type a: zero-cycle options, gating bench with this mix of types not run"]
+    assert "type a" in f([], {"a": OPTS[:2]}, tmp_path, True)[0]
+    assert f([], {}, tmp_path, True) == [] and SAC.bind_do_not_count(tmp_path) == {}            # a rebind removes the old marker
+
+
+def test_both_markers_travel_together(tmp_path):
+    SAC.zero_cycle_options(OPTS, {}, tmp_path, True)
+    (tmp_path / SAC.TRIAL_MARKER).write_text(json.dumps(dict(do_not_count=True, flag="--trial", findings=["SVC_TORN_WORD x"])))
+    d = SAC.bind_do_not_count(tmp_path)
+    assert d["flag"] == "--trial, svc zero-cycle options" and len(d["findings"]) == 2 and d["do_not_count"] is True
+
+
+def closure(run_bind, kind):
+    return next(c.cell_contents for c in run_bind.__closure__ if isinstance(c.cell_contents, kind) and (kind is not dict or "partition_types" in c.cell_contents))
+
+
+@pytest.mark.parametrize("opts,scoped,stop,marked", [
+    (OPTS, True, "", True),
+    (OPTS, False, "", True),                                    # released per plan row: a full bind may carry them, but never uncounted
+    (OPTS[1:], True, "SVC_OPTIONS_INCOMPLETE type a", False),
+    (["OT_SVC_SRX=16"], False, "", False),
+])
+def test_cmd_bind_hands_the_plan_rows_to_the_check(run_bind, tmp_path, opts, scoped, stop, marked):
+    """the row's verilog_defines reach zero_cycle_options() through cmd_bind itself, not only in a direct call"""
+    closure(run_bind, dict)["partition_types"].update(a=dict(verilog_defines=opts), b=dict(verilog_defines=["OT_X"]), c={})
+    rc, B, rep = run_bind(clean, scoped=scoped)
+    assert rc == (1 if stop else 0) and any(str(e).startswith(stop) for e in rep["errors"]) is bool(stop)
+    d = SAC.bind_do_not_count(tmp_path / "out")
+    assert bool(d) is marked and (not marked or "type a" in d["findings"][0])
+
+
+def test_a_row_is_judged_with_the_die_wide_defines(tmp_path):
+    stop = SAC.zero_cycle_options(OPTS[:2], {"a": OPTS[2:]}, tmp_path, True)
+    assert len(stop) == 1 and stop[0].startswith("SVC_OPTIONS_INCOMPLETE the as-built manifest")      # type a itself has all four
+    assert "type a" in SAC.bind_do_not_count(tmp_path)["findings"][0]
+
+
+def test_a_leading_dash_d_in_the_manifest_is_the_same_define(tmp_path):
+    assert SAC.zero_cycle_options(["-D" + o for o in OPTS], {}, tmp_path, True) == []
+    assert SAC.bind_do_not_count(tmp_path)["do_not_count"] is True
+    assert "INCOMPLETE" in SAC.zero_cycle_options(["-D" + o + "=1" for o in OPTS[:3]], {}, tmp_path, True)[0]

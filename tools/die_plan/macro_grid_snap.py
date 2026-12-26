@@ -59,6 +59,38 @@ def lef_master(path, master):
     return None
 
 
+CLOCK_NAME = re.compile(r"(?:^|_)(?:ck|clk)(?:_?(?:rt|c|t)?\d*)?(?:\[\d+\])?$", re.I)
+
+
+def clock_pins(path, master):
+    """the clock pins of `master`: LEF USE CLOCK, else (no pin says so) the pins named like one (ck, clk, ck_rt3, g_u__clk[0])"""
+    text = Path(path).read_text(errors="replace")
+    m = re.search(r"^MACRO\s+" + re.escape(master) + r"\s(.*?)^END\s+" + re.escape(master) + r"\s*$", text, re.M | re.S)
+    pins = re.findall(r"^\s*PIN\s+(\S+)(?!\S)(.*?)^\s*END\s+\1(?!\S)", m.group(1), re.M | re.S) if m else []
+    use = {n for n, b in pins if re.search(r"\bUSE\s+CLOCK\b", b)}
+    return use or {n for n, _b in pins if CLOCK_NAME.search(n)}
+
+
+def clock_blocked(spec, clocks, x, y, o, tracks):
+    """why an unresolved core must not be built: the clock pins that miss the tracks at this origin, or all clock pins when the data pins
+    alone could sit on track and only the clock pins make it impossible (then one of the two sorts is always off)"""
+    data = (spec[0], spec[1], [q for q in spec[2] if q[0] not in clocks])
+    whole, alone = orient_realizable(spec, o, tracks), orient_realizable(data, o, tracks)
+    if any(alone[a] and not whole[a] for a in whole):
+        return sorted(clocks)
+    return clock_off_track(spec, clocks, x, y, o, tracks)
+
+
+def clock_off_track(spec, clocks, x, y, o, tracks):
+    """the clock pins no shape of which holds a full wire on a track at this origin.  A 24 nm M5 pin has no margin: only its exact centre
+    counts; a 48 nm pin may lie up to 12 nm beside the track."""
+    by = {}
+    for q in spec[2]:
+        if q[0] in clocks and q[1] in tracks:
+            by.setdefault(q[0], []).append(q)
+    return sorted(n for n, shapes in by.items() if all(any(off_track((spec[0], spec[1], [q]), x, y, o, tracks).values()) for q in shapes))
+
+
 def tracks_for(make_tracks_text=None):
     """{layer: (dir, pitch, width, offsets)}: platform tracks, overridden by a kit make_tracks text"""
     offs = {k: tuple(v) for k, v in KC.PLATFORM_TRACK_OFFSETS.items()}
@@ -243,6 +275,7 @@ def snap_all(placements, outline, tracks, env=None):
                                  f"{'/'.join(row['unrealizable']['axes'])} at any distance (pin phases of the master's "
                                  f"layers cannot all mirror onto the kit tracks); the plan must place it "
                                  f"{row['unrealizable']['use_orient'] or row['unrealizable']['realizable_orients']}")
+            row["clock_off_track"] = clock_blocked(spec, clock_pins(p["lef"], p["master"]), x, y, p["o"], tracks)
             rows.append(row)
             continue
 
@@ -265,6 +298,7 @@ def snap_all(placements, outline, tracks, env=None):
                "off_track_pins": off["x"] + off["y"]}
         if ny is None or nx is None:
             row["unresolved"] = f"no on-track origin within {SNAP_MAX_UM} um that fits the outline without overlap"
+            row["clock_off_track"] = clock_blocked(spec, clock_pins(p["lef"], p["master"]), x, y, p["o"], tracks)
         else:
             row["snapped_um"] = [nx, ny]
             if off_row:
@@ -281,7 +315,15 @@ def refuse_unrealizable(tn, rows):
     NO realizable orient (its own pin phases conflict on the kit tracks, e.g. S81 slice_station__t51 native_w/_e: M5 at
     the platform 0.012 phase and M7 at 0.016 need shifts 12 mod 48 and 0 mod 64) is a core-view defect, not a plan
     choice: it stays receipted 'unrealizable' with realizable_orients [] and the kit runs as before.
+    A row whose CLOCK pin has no track (clock_off_track, see clock_blocked) always stops: detailed route cannot reach the core's clock.  Data pins
+    alone stay a finding in the receipt, as before.
     OT_MACRO_GRID_SNAP=0 skips the check together with the snap."""
+    clk = [r for r in rows if r.get("clock_off_track")]
+    if clk:
+        raise ValueError(f"type {tn}: CLOCK-PIN-OFF-TRACK {len(clk)} macro(s) with a clock pin that no routing track reaches (move the core "
+                         "in the plan, or redraw the pin on the phase of the core's data pins): " +
+                         "; ".join(f"{r['inst']} ({r['master']} {r['orient']}) {', '.join(r['clock_off_track'][:4])}: {r['unresolved']}"
+                                   for r in clk[:8]) + (" ..." if len(clk) > 8 else ""))
     bad = [r for r in rows if (r.get("unrealizable") or {}).get("use_orient")]
     if bad:
         raise ValueError(f"type {tn}: ORIENT-OFF-TRACK {len(bad)} macro(s) placed in an orient whose pins cannot sit on "

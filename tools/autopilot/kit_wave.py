@@ -73,7 +73,7 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack
-from functools import wraps
+from functools import partial, wraps
 from pathlib import Path
 
 # python3 -I does not put the script directory on sys.path: the sibling modules below (and every CLI subcommand) need it
@@ -8843,6 +8843,11 @@ def form_fp(spec, spec_file, hosts=()):
         return v.replace(src, "<SRC>") if isinstance(v, str) and src else v
     body = {k: clean(spec.get(k)) for k in FORM_KEYS if spec.get(k) not in (None, "", {}, [])}
     body["gen_env"] = {k: v for k, v in (spec.get("gen_env") or {}).items() if k not in FORM_ENV_SKIP}
+    if spec.get("place_regions_file"):               # TOOLFIX hints file: another file (or other bytes at the same path, when readable here) is another kit form
+        try:
+            body["place_regions_file"] = hashlib.sha256(Path(str(spec["place_regions_file"])).read_bytes()).hexdigest()
+        except OSError:
+            body["place_regions_file"] = str(spec["place_regions_file"])
     tb = type_block_sha(spec.get("plan") or "", spec.get("item") or "", list(hosts), ref)
     if tb is None:
         return None
@@ -13927,6 +13932,99 @@ def env_effect_refusal(sp, run, remote, K):
                                  EE.describe_unreached(EE.unreached(env, cfg_txt))) if x)
 
 
+ENV_EARLY_TIMEOUT_S = 120                                  # per remote call; no answer in time = decided after generation
+
+
+def env_early_refusal(sp, spec_path, sh):
+    """ENV-EARLY 12-25 (COORD: eight kits lost 15..40 min each to an environment refusal that came only after generation): the part of env_effect_refusal and of the
+    ENV-PROVENANCE check (run_kit.sh, before place) that the spec alone already decides.  Both later checks stay as they are.  sh(host, cmd) -> (rc, text).
+    -> dict(refuse=[(stage, text)], advisory=[text], later=[text]).
+      env_provenance: gen_env differs from the wave env on a key env_ab.keys does not name, or an unregistered spec.  run_kit.sh stops on it in stage 2 / 3 only.
+      env_effect:     a key no generator exports, no python tool reads and nothing declares, AND no file of the generating tree could write into config.mk
+                      (knob_writers.py).  A tree that cannot be searched decides nothing.
+    Decided after generation (later): a key with a generator (its value in config.mk), a key with a possible writer, and config.mk or hook lines added by hand."""
+    out = dict(refuse=[], advisory=[], later=[])
+    env = dict(sp.get("gen_env") or {})
+    host, T = sp.get("gen_host"), str(sp.get("item"))
+    if sp.get("kind") not in (None, "type"):
+        out["later"].append("core kit: not judged from the spec")
+        return out
+    K = f"{sp.get('work')}/gen/{T}"
+    rc, txt = sh(host, f"ls {shlex.quote(K)}/run/results/asap7/*/base/3_place.odb >/dev/null 2>&1 && echo ENV_EARLY_PLACED; echo ENV_EARLY_DONE")
+    if "ENV_EARLY_DONE" not in str(txt or "") or "ENV_EARLY_PLACED" in txt:
+        out["later"].append(f"{host}:{K} is already placed or the host did not answer: not judged from the spec")
+        return out
+
+    import env_provenance as EP
+    ok, lines = EP.judge(env_provenance_decl(sp, spec_path), None)
+    fail_ = next((ln for ln in lines if ln.startswith("ENV-PROVENANCE FAIL")), "")
+    if not ok and fail_:
+        kit_stage = str(env.get("OT_STAGE") or "").strip()
+        here = str(os.environ.get("OT_STAGE") or "").strip()
+        stops = kit_stage in ("2", "3") and here in ("", "2", "3") and not (sp.get("dry_gen") or sp.get("stop_before_place") or sp.get("stop_after_synth"))
+        (out["refuse"].append(("env_provenance", fail_)) if stops else out["advisory"].append(fail_))
+    if sp.get("env_effect_check") is False or os.environ.get("OT_ENV_EFFECT_CHECK", "1").strip() == "0":
+        return out
+    known = EE.known_keys()
+    out["later"] += [f"{k}={v!r}: value of {EE.target(str(k), known)} in config.mk" for k, v in sorted(env.items())
+                     if str(k) != EE.STAGE_KEY and EE.target(str(k), known)]
+    un = EE.unreached(env, "")
+    if un:
+        names = {k: {k, "OT_" + k[len("OT_GEN_"):] if k.startswith("OT_GEN_") else k} for k, _, _ in un}
+        w = knob_writer_scan(sp, sorted(set().union(*names.values())), sh)
+        sure = [u for u in un if w is not None and not any(n in w for n in names[u[0]])]
+        out["later"] += [f"{k}={v!r}: " + (f"may be written by {next(w[n] for n in sorted(names[k]) if n in w)}" if w is not None else "the generating tree could not be searched")
+                         for k, v, _ in un if (k, v, _) not in sure]
+        if sure:
+            text = EE.describe_unreached(sure)
+            adv = _s1_advisory("ENV-EFFECT", text)       # same judgement as after generation: OT_STAGE of THIS process
+            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the launch runs with OT_STAGE=2 or 3 in its environment]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
+    return out
+
+
+def knob_writer_scan(sp, keys, sh):
+    """-> {key: file} over the die tree, the tools tree and the plan of the spec on its generation host, or None when one of them was not searched (then nothing is certain).
+    An rt tools tree that is not on that host yet is searched here."""
+    try:
+        code = Path(__file__).with_name("knob_writers.py").read_text()
+    except OSError:
+        return None
+    q = shlex.quote
+    roots = [str(x) for x in dict.fromkeys((sp.get("src"), sp.get("tools_rt"))) if x]      # the launch tree is composed of these two
+    plan = str(sp.get("plan") or "")
+    if not plan.startswith("/"):
+        plan = os.path.join(str(sp.get("src") or ""), plan)
+    rc, txt = sh(sp.get("gen_host"), "python3 -I -c " + q(code) + "".join(f" --root {q(r)}" for r in roots) + f" --plan {q(plan)} " + " ".join(map(q, keys)))
+    m = re.search(r"(?m)^KNOB_WRITERS (\{.*\})$", str(txt or ""))
+    if not m:
+        return None
+    got = json.loads(m.group(1))
+    out = dict(got["writers"])
+    if not roots or plan not in got["scanned"]:
+        return None
+    for r in [x for x in roots if x not in got["scanned"]]:
+        import knob_writers
+        w = knob_writers.writers(r, keys) if os.path.isdir(r) else None
+        if w is None:
+            return None
+        out.update({k: f"{r}/{f}" for k, f in w.items() if k not in out})
+    return out
+
+
+def env_early_report(sp, spec_path, sh):
+    """`kit_wave.py env-check SPEC`: the early environment check on its own.  rc 3 = this spec will be refused, 0 = nothing certain."""
+    r = env_early_refusal(sp, spec_path, sh)
+    for _, t in r["refuse"]:
+        print("REFUSED  " + t)
+    for t in r["advisory"]:
+        print("ADVISORY " + t)
+    for t in r["later"]:
+        print("LATER    decided after generation: " + t)
+    print(f"ENV-EARLY {'REFUSED' if r['refuse'] else 'OK'} {sp.get('die')}/{sp.get('item')}: {len(r['refuse'])} refusal(s), {len(r['advisory'])} advisory, "
+          f"{len(r['later'])} decided after generation")
+    return 3 if r["refuse"] else 0
+
+
 def placed_geom_check(sp, odb, outline, goal=None):
     """Prepare an exact placement render and defer the GRT probe where review is required."""
     item = sp["item"]
@@ -14568,6 +14666,18 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
     if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates or resumes (every path of run_item passes here)
         return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
+    if not (resume_reviewed or prepared or reviewed_station):
+        try:
+            _ea = env_early_refusal(sp, spec_path, partial(roam_sh, timeout=ENV_EARLY_TIMEOUT_S))
+        except Exception as e:                           # noqa: BLE001 - an early copy of later checks: its own fault never stops a launch
+            print(f"KW_STAGE env_early {now_s()} :: NOT RUN {type(e).__name__}: {e}", flush=True)
+            _ea = {"refuse": []}
+        if _ea["refuse"]:                                # ENV-EARLY 12-25: before bind / kit-RTL / gen
+            _est, _etx = _ea["refuse"][0][0], "; ".join(t for _, t in _ea["refuse"])
+            print(f"KW_STAGE {_est} {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: {_etx}", flush=True)
+            res.update(stage=_est, verdict="FAIL", cls="FLOW", tail=f"LAUNCH-REFUSED (not built, spec check): {_etx}")
+            (out / "result.json").write_text(json.dumps(res, indent=1))
+            return 1
     _s13mode = stack13_resume_mode(sp)
     if (resume_from or resume_reviewed) and _s13mode:
         # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 (env, or the plan) never resumes an M8 kit
@@ -15071,7 +15181,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def place_prepared_kit(runner, core):
         _dg = sp.get("dedup_group") or ""
-        if _dg and sp.get("stop_before_place"):       # STOP-BEFORE-PLACE: this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
+        if _dg and (sp.get("stop_before_place") or sp.get("stop_after_synth")):       # STOP-BEFORE-PLACE (and STOP-AFTER-SYNTH): this unit never places, so it must not claim the kit identity as owner (later identical kits would DEDUP onto it)
             print(f"KW_DEDUP_IGNORED {T}: spec stop_before_place; dedup_group {_dg} not claimed", flush=True)
             _dg = ""
         if _dg:                                       # WF-1 11-14 (friction 7): one build per kit identity
@@ -15153,6 +15263,20 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 res.update(stage="kit_ready", verdict="DRY-PASS", stop_before_place=True, evidence=f"{G}:{K}")
                 (out / "result.json").write_text(json.dumps(res, indent=1))
                 print(f"KW_STOP_BEFORE_PLACE {T}: kit complete (env provenance written); PLACE not started (spec stop_before_place)", flush=True)
+                return 0
+            if sp.get("stop_after_synth"):
+                # STOP-AFTER-SYNTH 12-24 (TOOLFIX): stop_before_place does not cover synthesis (yosys runs INSIDE the place stage, make do-yosys); this
+                # runs the runner's own `synth` goal (run_kit.sh K synth: 1_synth.odb, no floorplan) after every kit stage, then stops
+                if _epw:
+                    return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
+                _sm, _st = sp["place_mem_gb"], sp["place_threads"]
+                _srun = (runner.format(kit=K, work=W) if core else f"{W}/gen/run_kit.sh")
+                _src, _stx = run("synth", otrun(_sm, _st, K, f"bash {q(_srun)} {q(K)} synth {_sm} {_st}", [G], allow_hub=True))
+                if _src:
+                    return fail("synth", _stx, f"{G}:{K}")
+                res.update(stage="synth_done", verdict="DRY-PASS", stop_after_synth=True, evidence=f"{G}:{K}")
+                (out / "result.json").write_text(json.dumps(res, indent=1))
+                print(f"KW_STOP_AFTER_SYNTH {T}: kit complete and synthesised (run_kit.sh synth); floorplan not started (spec stop_after_synth)", flush=True)
                 return 0
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
@@ -15642,6 +15766,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return fail("kit_rtl_reuse", f"KIT_RTL_HANDOFF REFUSED {exc}")
     if core:
+        if sp.get("place_regions_file"):
+            return fail("place_regions_file", "spec place_regions_file is for type kits (gen_phys); the core generator does not read it")
         _, _, gcmd, kfind, runner = core_kit_cmds(sp["core_kit"], tsrc, plan, sp["root"], W, T)
         rgp, rga = region_guide_cmd(sp, True)
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
@@ -15857,6 +15983,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         genv = gen_env_exports(sp.get("gen_env"), q)
         # FLOW-NOADV-R3 11-20: PLACE-SETUP-STOP applies to kit-wave gens only (shell exports, not part of the spec / input hashes); re-sign picks are exempt
         genv += "export OT_KIT_WAVE=1; " + ("export OT_RESIGN=1; " if sp.get("resign") else "")
+        if sp.get("place_regions_file"):             # TOOLFIX hints file: shell export only (gen_phys merges it into place_regions_data.tcl and records its sha256); the plan and its sha stay
+            _prf = sp["place_regions_file"]
+            if not (isinstance(_prf, str) and _prf.startswith("/") and "\n" not in _prf):
+                return fail("place_regions_file", f"spec place_regions_file {_prf!r} must be an absolute path (as seen on the gen host {G})")
+            genv += f"export OT_PLACE_REGIONS_FILE={q(_prf)}; "
         if reviewed_station:
             station_record = sp["reviewed_station_prepare"]
             genv += (f"export OT_REVIEWED_STATION_PREPARE={q(station_record['path'])}; "
@@ -15938,6 +16069,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))
         if rc:
             return fail("gen", txt)
+        _prl = re.findall(r"(?m)^PLACE-REGIONS-FILE ([0-9a-f]{12}) (\S+)\s*$", txt or "")
+        if _prl:                                     # TOOLFIX hints file: the file the generator merged, by sha (full record: K/place_regions_file.json, kit_env_provenance.json)
+            res["place_regions_file"] = {"sha12": _prl[-1][0], "path": _prl[-1][1]}
+            print(f"KW_PLACE_REGIONS_FILE {T}: {_prl[-1][0]} {_prl[-1][1]}", flush=True)
+        elif sp.get("place_regions_file"):
+            return fail("gen", f"PLACE-REGIONS-FILE: spec place_regions_file {sp['place_regions_file']} was set but the generator did not report using it "
+                               f"(a gen.py without OT_PLACE_REGIONS_FILE support: the kit would silently lack the hints)\n" + (txt or "")[-600:])
         rc, _ = run("gen_kit", idempotent=True, argv=remote(f"test -f {q(K)}/config.mk || test -f {q(K)}/freeze.json"))
         if rc:
             return fail("gen", txt + "\nGEN_NO_KIT: gen.py exit 0 but wrote no kit for this type (hard type? see gen --hard-wrappers)")
@@ -16403,7 +16541,16 @@ def signed_export_restore(cfg, vmiss, run, remote, G, ER):
             return json.loads(t[t.index("{"):])
         except ValueError:
             return None
-    items, _bad = ER.plan([(m["path"], m["by"]) for m in vmiss[:200]], prov, rows, root)
+    def exists(path):
+        cmd = f"test -f {shlex.quote(path)}"
+        rc = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", host, cmd] if host else ["sh", "-c", cmd], capture_output=True, timeout=60).returncode
+        if rc not in (0, 1):
+            raise OSError("export host %s did not answer (rc %d)" % (host, rc))
+        return rc == 0
+    corr = os.path.expanduser(cfg.get("corrections") or "~/coord/lanes/ARCHIVE-INDEX-CORRECTIONS.tsv")
+    items, bad = ER.plan([(m["path"], m["by"]) for m in vmiss[:200]], prov, rows, root, ER.load_corrections(corr) if os.path.exists(corr) else (), exists)
+    for path, why in bad:
+        print(f"KW_KIT_SNAP_EXPORT_SKIP {path} ({why})"[:400], flush=True)
     done, _fail = ER.restore([(os.path.join(tmp, "stage", i[0].lstrip("/")), *i[1:]) for i in items], fetch, tmp)
     placed = []
     for d in done:
@@ -19594,6 +19741,12 @@ OTA_STAGES = frozenset(("kit_rtl", "type_overlay", "kit_topology", "gen", "gen_l
 OTA_TOOL_ROOT = "/srv/opentallas-scratch2/ot-store/tools"
 
 
+def lef_view_store(sp):
+    """the store of the corrected child LEFs (lef_override.STORE_DEFAULT; the spec's gen_env or this env may name another one)"""
+    ge = sp.get("gen_env") if isinstance(sp.get("gen_env"), dict) else {}
+    return str(ge.get("OT_LEF_VIEW_STORE") or os.environ.get("OT_LEF_VIEW_STORE") or "/srv/opentallas-scratch2/claude/lef_view_store").rstrip("/")
+
+
 def action_cache_on(sp):
     """DEFAULT ON (COORD ruling 506f8ff 11-29): spec field action_cache, else OT_ACTION_CACHE, else on; false / 0 / off turns it off"""
     v = sp.get("action_cache")
@@ -19677,6 +19830,8 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False)
             args += f" --refs {q(str(bo).rstrip('/') + '/provenance_bind.json')}"  # ot_action resolves it on the run host
             for n in ("asbuilt_sources.json", "bind.f"):  # and the recorded sources kit_rtl compares with (as-built + bind filelist)
                 args += f" --ref-files {q(str(bo).rstrip('/') + '/' + n)}"
+        args += f" --input {q(lef_view_store(sp))}"    # LEF-VIEW-STOP 12-25: corrected child LEFs (gen, and kit_topology / kit_rtl through type_macros); undeclared
+        # the store looked absent inside the sandbox.  Every stage, not a list of stages.  --input: the files read are part of the action key by content
         args += f" --immutable {q(snap_root_of(W))}"   # kit-store snaps/<id> are content-addressed: a snap's name is its content
         if stage == "gen_lint":                        # kit_gen_lint elaborates in the flow image, mounting only the kit dir (under W)
             img = ((sp.get("gen_env") or {}) if isinstance(sp.get("gen_env"), dict) else {}).get("OT_ORFS_IMAGE") \
@@ -28178,6 +28333,8 @@ def main(argv=None):
     s_.add_argument("--dry-run", action="store_true")
     cc_ = sub.add_parser("control-call", help="S1: run one control function of THIS rt (the driver of an older rt calls rt/current at stage start)")
     cc_.add_argument("name"); cc_.add_argument("args_json")
+    ec_ = sub.add_parser("env-check", help="ENV-EARLY 12-25: judge the environment of a spec.json before launching it (read-only, seconds); rc 3 = it will be refused")
+    ec_.add_argument("spec")
     r = sub.add_parser("run-item")
     r.add_argument("spec")
     r.add_argument("--resume-reviewed", action="store_true", help="continue an exact held private placement without rebuilding it")
@@ -28328,6 +28485,17 @@ def main(argv=None):
         return private_provenance_cmd(a)
     if a.cmd == "control-call":
         return control_call_cmd(a.name, a.args_json)
+    if a.cmd == "env-check":
+        _sp = json.loads(Path(a.spec).read_text())
+
+        def _sh(host, cmd):
+            argv = [] if host in (None, "localhost", self_alias()) else _ssh(host, None)
+            try:
+                p = subprocess.run((argv + [cmd]) if argv else ["bash", "-c", cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=ENV_EARLY_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                return 124, ""
+            return p.returncode, p.stdout or ""
+        return env_early_report(_sp, os.path.abspath(a.spec), _sh)
     if a.cmd == "run-item":
         try:
             global RUN_ITEM_GOAL

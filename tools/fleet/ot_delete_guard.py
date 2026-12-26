@@ -1048,6 +1048,79 @@ def keep_tree_below(target, scan_s=None, now=None):
     return None
 
 
+# SEALED-BELOW 12-25 (COORD, DISK red controls KV-HGI-WIDE/tree_i2 and KV-AREA/hgiland): sealed_refusal() looks at the target and ABOVE it, so a parent of a sealed tree was
+# deletable together with the tree.  Every marker of SEALED_MARKERS counts, but a SHA256SUMS only beside one of SOURCE_DIRS: most are ordinary checksum lists of job or result
+# folders (epyc9 12-25: 310 of 312).  A tree_mat/source_* folder below counts without a marker, as it does for a target inside it.
+SEALED_BELOW_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")
+SOURCE_DIRS = ("rtl", "tools", "physical")
+# KEEP-STAGE-ODBS 12-25 (COORD, FLEET): ot-sweep deleted four folders on epyc10 with a kit below them whose .keep_stage_odbs keeps its step databases.  It is most often empty, and
+# holds the kit's folder, everything in it and every folder above it; whoever set it takes it away.
+STAGE_KEEP = ".keep_stage_odbs"
+MARKERS_CHECKED = False      # ot-delete sets it: it has asked keep_markers.check, which knows this marker too and may hold a release for the path
+
+
+def stage_keep_up(target, ptext=None):
+    """-> a refusal reason when target, or a folder above it up to the lane dir, holds a .keep_stage_odbs; None otherwise"""
+    if MARKERS_CHECKED:
+        return None
+    ab = os.path.abspath(target)
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        parts = p.split("/")
+        for n in range(len(parts), 4, -1):
+            d = "/".join(parts[:n])
+            if os.path.lexists(os.path.join(d, STAGE_KEEP)) and not _in_free_partial(d, ptext):
+                return "step databases are kept (%s holds %s)" % (d, STAGE_KEEP)
+    return None
+
+
+def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None, inner=()):
+    """one walk below a directory target for KEEP-TREE and for the markers of a sealed tree; a walk that cannot finish refuses.  sealed_ok = the target's own marker is answered
+    by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.
+    inner = marker files further below that the USER-approved manifest of the target lists itself (sealed_delete.user_approved_delete): these don't refuse either.  A marker inside an abandoned replicate partial does not count."""
+    cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
+    ab = os.path.abspath(target)
+    names = [KEEP_TREE, *SEALED_BELOW_MARKERS, *([] if MARKERS_CHECKED else [STAGE_KEEP])]
+    pred = [x for n in names for x in ("-o", "-name", n)][1:]
+    for p in dict.fromkeys([ab, os.path.realpath(ab)]):
+        if not os.path.isdir(p) or os.path.islink(p):
+            continue
+        r, err = run_find(["-P", p, "(", "-type", "d", "-path", "*/tree_mat/source_*", "-prune", "-o", *pred, ")", "-print0"], cap, {})
+        if r is None:
+            return "KEEP-TREE / sealed-tree scan below %s %s: cannot tell whether a %s or a sealed tree is in it (retried next pass)" % (p, err, KEEP_TREE)
+        for m in sorted(x for x in r.stdout.split("\0") if x):
+            d, name = os.path.split(m)
+            if name == KEEP_TREE:
+                why = keep_tree_read(m, now)
+                if why:
+                    return "a directory below keeps the tree: " + why
+            elif name == STAGE_KEEP:
+                if not _in_free_partial(d, ptext):
+                    return "step databases below it are kept (%s holds %s)" % (d, STAGE_KEEP)
+            elif name not in SEALED_BELOW_MARKERS:
+                if not _in_free_partial(m, ptext):
+                    return "a sealed source tree lies below it (%s)" % m
+            elif name == "SHA256SUMS" and not any(os.path.isdir(os.path.join(d, x)) for x in SOURCE_DIRS):
+                continue
+            elif not (sealed_ok and (d == p or m in inner)) and not _in_free_partial(d, ptext):
+                return "a sealed source tree lies below it (%s holds %s)" % (d, name)
+    return None
+
+
+def _in_free_partial(d, ptext=None):
+    """True when d is at or below a `*.replicating-<pid>` partial that nothing holds: its copied marker seals nothing (sealed_refusal, FLEET-FIX 12-18)"""
+    parts = d.split("/")
+    for n in range(5, len(parts) + 1):
+        if REPLICATING.match(parts[n - 1]):
+            return _partial_holder("/".join(parts[:n]), ptext) is None
+    return False
+
+
+def protected_below(target, protected):
+    """entries of the protected list at or below target.  Information only (OWNER 12-06: listings do not hold a folder back)"""
+    t = canon(os.path.abspath(target))
+    return sorted(p for p in protected or () if p == t or p.startswith(t + "/"))
+
+
 def keep_tree_refusal(target, scan_s=None, now=None):
     """-> a refusal reason when `target` (or its real path) is at or below a directory holding KEEP-TREE, is a KEEP-TREE file, or is a directory with a KEEP-TREE below it; None otherwise"""
     return keep_tree_up(target, now) or keep_tree_below(target, scan_s, now)
@@ -2145,7 +2218,7 @@ def log_liveness(row, path=None):
     try:
         p = path or os.environ.get("OT_LIVENESS_LOG")
         if not p:
-            if not str(row.get("path", "")).startswith("/srv/"):
+            if not str(row.get("path", "")).startswith(("/srv/", "/dev/shm/")):
                 return False
             p = LIVENESS_LOG
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -2183,16 +2256,39 @@ def live_export(proc="/proc"):
 _LEGACY_SAID = []
 
 
-def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
+def keep_dbs_refusal(target):
+    """KEEP-DBS 12-25 (COORD): no rule set, switch or marker lets a target go that holds a database of COUNT's keep list (keep_dbs.py beside this file; without it
+    nothing is deleted)"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        if here not in sys.path:
+            sys.path.append(here)
+        import keep_dbs
+        return keep_dbs.refusal(os.path.abspath(target), hosts={os.uname().nodename, self_alias()})
+    except Exception as e:                            # noqa: BLE001  whatever goes wrong here must not let a database go
+        return "KEEP-DBS: the check against COUNT's keep list failed (%s: %s): nothing is deleted" % (type(e).__name__, str(e)[:160])
+
+
+def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, parts=None, inner=()):
+    """_refuse_rules(), and when these let the target go, COUNT's keep list.  parts = the paths of the target that would go, when a folder nobody can list stays
+    behind (sealed_delete.user_approved_delete): every other rule still looks at the whole target.  inner: see below_refusal()"""
+    why = _refuse_rules(target, protected, ptext, why_list, current, allow, trimmed_dirs, sealed_ok, inner)
+    if not why:
+        why = keep_dbs_refusal(target) if parts is None else next(filter(None, map(keep_dbs_refusal, parts)), None)
+        EVID["why"] = why
+    return why
+
+
+def _refuse_rules(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, inner=()):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
-    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    EXCEPT the rule for sealed trees, KEEP-TREE and .keep_stage_odbs below the target (12-25) and the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
     says so on stderr and in alerts.log whenever it refuses."""
-    kt0_ = keep_tree_up(target)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
+    kt0_ = keep_tree_up(target) or stage_keep_up(target, ptext)                           # KEEP-TREE 12-22: the cheap half first (target + ancestors), in the running-only and the legacy rule set alike
     if kt0_:
         EVID.clear()
         EVID["why"] = kt0_
@@ -2206,11 +2302,11 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
             sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
             guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
             return cd_
-        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or keep_tree_below(target)
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or below_refusal(target, ptext, sealed_ok, inner=inner)      # the legacy switch does not turn the walk below off
     EVID.clear()
     why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
-        why = keep_tree_below(target)                     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
+        why = below_refusal(target, ptext, sealed_ok, inner=inner)     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
     return why
 
@@ -2465,6 +2561,55 @@ def load_archived(path=None, now=None):
         return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
+HELD_MAX_AGE_H = 3.0      # a fleet copy proven to be on hold longer ago than this no longer counts
+
+
+def trials_only(path=None, now=None):
+    """FLEET 12-25: {sha: [(host, path)]} of the databases whose verified archive copy lies only in the trials archive (source 'agidock-trials'), with the fleet
+    copies of the same bytes that were proven to be on hold without an end date (rows 'held', path = /<host>:<path>).  {} for a list load_archived() does not trust."""
+    now = time.time() if now is None else now
+    if load_archived(path, now)[0] is None:
+        return {}
+    trials, held = {}, []
+    try:
+        with open(path or ARCHIVED_LIST) as f:
+            f.readline()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) != 5 or not re.fullmatch(r"[0-9a-f]{64}", a[0]) or not a[4].isdigit() or a[1] not in ("agidock-trials", "held"):
+                    continue
+                age = now - int(a[4])
+                if a[1] == "agidock-trials" and -600 <= age <= ARCHIVED_MAX_AGE_H * 3600:
+                    trials[a[0]] = []
+                m = re.fullmatch(r"/([\w.-]+):(/.+)", a[2])
+                if a[1] == "held" and m and -600 <= age <= HELD_MAX_AGE_H * 3600:
+                    held.append((a[0], m.group(1), m.group(2)))
+    except (OSError, UnicodeDecodeError):
+        return {}
+    for s_, host, p in held:
+        if s_ in trials:
+            trials[s_].append((host, p))
+    return trials
+
+
+def other_held_copy(copies, target, p):
+    """a proven held copy that survives the deletion of `target` (which contains the file p), or None: on another host, or here neither p itself (by path or
+    inode) nor anything below the target"""
+    here, top = os.uname().nodename, os.path.realpath(target)
+    for host, q in copies:
+        if host != here:
+            return "%s:%s" % (host, q)
+        try:
+            if os.path.samefile(q, p):
+                continue
+        except OSError:
+            continue                                  # gone, or not readable: it proves nothing
+        rq = os.path.realpath(q)
+        if rq != top and not rq.startswith(top + "/"):
+            return "%s:%s" % (host, q)
+    return None
+
+
 def archived_paths(sha, path=None, now=None):
     """-> [AGIdock paths] of `sha` in a list load_archived() trusts (header, age) with a row seen within ARCHIVED_MAX_AGE_H; [] otherwise"""
     now = time.time() if now is None else now
@@ -2565,7 +2710,7 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
     not VERIFIED (archived_dbs.txt, ARCHIVED-BYTES 12-16).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list refuses any *.odb (a stale
     parseable one is used, with an alert past LIST_WARN_AGE_H); an archived list that cannot be trusted (load_archived) releases nothing, so every counted
     database is refused, with an alert; a file that cannot be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is
-    refused; the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
+    refused; a copy in the trials archive only releases a file while another fleet copy of the same bytes is on hold (trials_only); the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
     same sha in a trusted archived_dbs.txt."""
     if not os.path.lexists(t) or os.path.islink(t):
         return None
@@ -2582,9 +2727,10 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
         counted = c
         if now - built > LIST_WARN_AGE_H * 3600:
             guard_alert("counted-db guard: counted_dbs.txt is %.1f h old (> %g h); still used, matching shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    untrusted = ""
+    untrusted, trials = "", {}
     if archived is None:
         archived, why = load_archived(now=now)
+        trials = trials_only(now=now)
         if archived is None:
             guard_alert("counted-db guard FAIL-CLOSED: %s; no counted database is released" % why, alert_path)
             archived, untrusted = set(), "; archive list untrusted, nothing released: " + why
@@ -2617,6 +2763,12 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
         except OSError:
             hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
             break
+        if sh in pending and trials.get(sh) and other_held_copy(trials[sh], t, p):
+            continue                                  # archived in the trials archive only, and another fleet copy stays on hold
+        if sh in pending and sh in trials:
+            hit = ("counted unit %s database %s (sha256 %s) is archived in the trials archive only, and no OTHER fleet copy is proven to be on hold without an end date: %s"
+                   % (pending[sh] or "?", f, sh[:12], p))
+            break
         if sh in pending:
             hit = "counted unit %s database %s (sha256 %s) is not archived (no verified archive copy in archived_dbs.txt%s): %s" % (pending[sh] or "?", f, sh[:12], untrusted, p)
             break
@@ -2625,12 +2777,63 @@ def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_pa
     return hit
 
 
+SHM = "/dev/shm"
+SHM_OK = False                       # ot-delete sets it (it has asked who the caller is); for every other caller of refuse() a path near /dev/shm stays too shallow
+
+
+def _sudo_grep(text, files):
+    return subprocess.run(["sudo", "-n", "env", "LC_ALL=C", "grep", "-lF", "--", text] + files, capture_output=True, text=True, timeout=60)
+
+
+def shm_refusal(t):
+    """SHM 12-25 (FLEET: lanes' own folders /dev/shm/NAME filled the quota and nothing could remove them): why t is not a folder or file below /dev/shm that is
+    wholly ours and mapped by nobody, or None.  All other rules (open files, markers, counted databases, COUNT's keep list) are asked as for every path"""
+    if not t.startswith(SHM + "/") or os.path.realpath(t) != t or not (os.path.isdir(t) or os.path.isfile(t)):
+        return "not a folder or regular file below %s" % SHM
+    uid, dev = os.getuid(), os.lstat(SHM).st_dev
+
+    def stop(e):
+        raise e
+    try:
+        for r, ds, fs in os.walk(t, onerror=stop) if os.path.isdir(t) else [(t, [], [])]:
+            for p in [r] + [os.path.join(r, n) for n in ds + fs]:
+                st = os.lstat(p)
+                if st.st_uid != uid:
+                    return "%s belongs to another user" % p
+                if st.st_dev != dev:
+                    return "%s is on another file system" % p
+        rest = []
+        for q in os.listdir("/proc"):
+            if q.isdigit():
+                try:
+                    with open("/proc/%s/maps" % q, errors="replace") as f:
+                        if any(" %s/" % t in ln or ln.rstrip("\n").endswith(" " + t) for ln in f):
+                            return "pid %s has a file of it mapped" % q
+                except (FileNotFoundError, ProcessLookupError):
+                    continue
+                except PermissionError:
+                    rest.append("/proc/%s/maps" % q)
+        if rest:                                            # other users' processes; one that has ended meanwhile is not an error
+            r = _sudo_grep(" %s%s" % (t, "/" if os.path.isdir(t) else ""), rest)
+            if r.stdout.strip():
+                return "%s has a file of it mapped" % r.stdout.split()[0]
+            if any("No such" not in ln for ln in r.stderr.splitlines()):
+                return "the mapped files of other users' processes can't be read: %s" % r.stderr.strip()[:120]
+    except (OSError, subprocess.SubprocessError) as e:
+        return "%s can't be checked (%s)" % (getattr(e, "filename", None) or t, type(e).__name__)
+    return None
+
+
 def _refuse_running_only(target, ptext=None, sealed_ok=False):
     ab = os.path.abspath(target)
     t = canon(ab)
     if os.path.islink(target) or canon(os.path.realpath(target)) != t:
         return "symlink or realpath differs"
-    if len([x for x in t.split("/") if x]) < 5:
+    if ab.startswith(SHM + "/"):
+        why = shm_refusal(ab)
+        if why:
+            return why
+    if len([x for x in t.split("/") if x]) < 5 and not (SHM_OK and ab.startswith(SHM + "/")):
         return "too shallow to be a job folder"
     sr_ = sealed_refusal(t, ptext, root_marker_ok=sealed_ok)
     if sr_:

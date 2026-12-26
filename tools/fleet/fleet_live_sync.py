@@ -14,6 +14,8 @@ usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-pu
 import argparse, concurrent.futures as cf, fcntl, inspect, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import approved_list as AL
+import keep_dbs as KD
 import ot_input_holder as H
 from ot_delete_guard import HOST_ALIAS, cmd_targets
 
@@ -246,13 +248,32 @@ def main(argv=None):
     except Exception as e:  # noqa: BLE001
         want = None
         print("holder list not rebuilt: %s" % e, file=sys.stderr)
+    try:                                              # KEEP-DBS 12-25: COUNT's keep list and releases; not rebuilt -> the hosts' copy ages and the guard refuses
+        text_ = KD.build()
+        kl = os.path.join(a.state, "keep_dbs.tsv")
+        open(kl + ".tmp", "w").write(text_)
+        os.replace(kl + ".tmp", kl)
+        files.append((kl, ".local/state/ot-delete-guard/keep_dbs.tsv"))
+        keep_rows = text_.count("\nkeep\t")
+    except (OSError, ValueError) as e:
+        keep_rows = None
+        print("keep list not rebuilt: %s" % e, file=sys.stderr)
+    try:                                              # APPROVED-LIST 12-25: not rebuilt -> the hosts' copy ages and approves nothing
+        ad = os.path.join(a.state, "approved"); os.makedirs(ad, exist_ok=True)
+        for name, text_ in AL.build():
+            with open(os.path.join(ad, name + ".tmp"), "w") as f:
+                f.write(text_)
+            os.replace(os.path.join(ad, name + ".tmp"), os.path.join(ad, name))
+            files.append((os.path.join(ad, name), ".local/state/ot-delete-guard/approved/" + name))
+    except (OSError, ValueError) as e:
+        print("approved lists not rebuilt: %s" % e, file=sys.stderr)
     pushed, pulled = {}, {}
     if not a.no_push:
         with cf.ThreadPoolExecutor(len(hosts) or 1) as ex:
             pushed = dict(zip(hosts, ex.map(lambda h: push(h, files), hosts)))
             pulled = dict(zip(hosts, ex.map(pull_liveness, hosts)))
     s = {"t": int(time.time()), "answered": sorted(h for h, v in got.items() if v), "silent": sorted(h for h, v in got.items() if not v), "ages_s": ages,
-         "paths": text.count("\n") - 2, "holder_paths": None if want is None else len(want),
+         "paths": text.count("\n") - 2, "holder_paths": None if want is None else len(want), "keep_rows": keep_rows,
          "push_failed": sorted(h for h, v in pushed.items() if not v), "liveness_pull_failed": sorted(h for h, v in pulled.items() if not v)}
     with open(os.path.join(a.state, "sync.jsonl"), "a") as f:
         f.write(json.dumps(s) + "\n")

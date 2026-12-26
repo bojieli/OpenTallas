@@ -81,3 +81,31 @@ def test_broadcast_root_guards_both_native_s2_exceptions(monkeypatch):
     assert _errs(f"{text}{reset}\n{start}\n{start}\n", ctx)
     assert _errs(f"{text}{reset.replace('sync_rst_n', '.*')}\n{start}\n", ctx)
     assert _errs(f"{text}{reset}\n{start}\n", {**ctx, "root_async_reset": False})
+
+
+def _root_pins(block, names):
+    """what `get_pins -hierarchical -regexp` of the block finds among the RESETN pins (the same answers as OpenSTA, tried 12-25 on four small netlists)"""
+    import re
+    return [[n for n in names if re.search(rx, n)] for rx in re.findall(r"-regexp \{(.*?)\}\]", block)]
+
+
+def test_the_root_below_u_bound_is_found_and_two_roots_stop():
+    from sdc_lint import root_s2_async_block
+    pins = lambda pre, last: [f"{pre}u_rst_root.{r}$_DFF_PN0_/RESETN" for r in ("p[0]", last)]                       # noqa: E731
+    block = root_s2_async_block("arst_n", "u_rst_root")
+    assert [len(x) for x in _root_pins(block, pins("", "p[1]"))] == [1, 1]
+    assert [len(x) for x in _root_pins(block, pins("u_bound.", "sync_rst_n"))] == [1, 1]
+    assert [len(x) for x in _root_pins(block, pins("", "p[1]") + pins("u_bound.", "sync_rst_n"))] == [2, 2]          # llength != 1: the SDC stops
+    assert [len(x) for x in _root_pins(block, pins("u_other.", "p[1]"))] == [0, 0]
+    assert "!= 1" in block and "error" in block
+
+
+def test_a_kit_written_before_the_wrapper_level_still_lints(monkeypatch):
+    from sdc_lint import root_s2_async_block
+    text, ctx = _kit(TINY)
+    ctx.update(root_async_reset=True, root_async_start=True)
+    old = [root_s2_async_block(p, r, rf"^{r}[./]") for p, r in (("arst_n", "u_rst_root"), ("start_i", "u_run_root"))]
+    new = [root_s2_async_block(p, r) for p, r in (("arst_n", "u_rst_root"), ("start_i", "u_run_root"))]
+    assert _errs(text + "\n".join(old) + "\n", ctx) == []
+    assert _errs(text + "\n".join(old + new[:1]) + "\n", ctx)                                                        # never two exceptions of one port
+    assert _errs(text + "\n".join(old).replace("^u_rst_root", "^.*u_rst_root") + "\n", ctx)

@@ -84,13 +84,21 @@ def test_an_own_type_with_several_instances_refuses_when_only_the_second_has_the
     assert S.split_foreign_port_errors([e], ["TC"], RAW) == ([], [e])        # not a TC port
 
 
-def test_a_port_on_a_lane_that_passes_through_the_own_type_refuses():
+def test_a_port_between_two_other_blocks_on_a_lane_through_the_own_type_is_set_aside_and_the_own_port_of_that_lane_refuses():
     ea, eb = "port lane_a: window lo >= hi", "port lane_b: window lo >= hi"
-    assert S.split_foreign_port_errors([ea, eb], ["TA"], RAW) == ([ea, eb], [])   # lane_a touches no TA partition but shares lane L1 with lane_b (a0)
+    assert S.split_foreign_port_errors([ea, eb], ["TA"], RAW) == ([eb], [ea])     # both on lane L1: lane_a ends on d0 and c0 (foreign), lane_b on a0 (own)
     assert S.split_foreign_port_errors([ea], ["TD"], RAW) == ([ea], [])           # TD owns d0 = lane_a's own end
     e = "port far_p: window lo >= hi"                         # lane L2 has no port of TA
     assert S.split_foreign_port_errors([e], ["TA"], RAW) == ([], [e])
     assert S.split_foreign_port_errors([e], [], RAW) == ([e], [])            # no selection: nothing is foreign
+
+
+def test_an_error_on_a_shared_lane_between_other_blocks_refuses_without_the_scope(monkeypatch, tmp_path):
+    """the kit is not a DO_NOT_COUNT kit (no scope): the same port error stops the generation"""
+    e = "port lane_a: window lo >= hi"
+    _stub_validate(monkeypatch, [e])
+    with pytest.raises(gen_rtl.GenError, match="lane_a"):
+        gen_rtl.write_rtl(RAW, tmp_path / "o", types=["TA"], validate_types=["TA"])
 
 
 def test_scope_mode_default_and_opt_in():

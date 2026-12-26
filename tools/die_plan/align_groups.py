@@ -107,12 +107,14 @@ def collect(B, groups, lane_delta=None, extra=None):
     lane_delta = lane_delta or {}
     F = B.F
     errs = []
+    late = B.station_relay_cycles() if hasattr(B, "station_relay_cycles") else {}   # STATION-RELAY 12-25
 
-    def depth_of(ci, pn, d):
+    def depth_of(ci, pn, d, i):
         key = (d[1], d[6], d[2], d[3], d[4])
         L = B.bitpos[key][0] if key in B.bitpos else {}
         lane = L.get("lane") or ("spine" if L.get("spine") else "UNPLANNED")
-        st = B.bitcyc[key] + (d[7] if len(d) > 7 else 0) + int(extra(B, ci, pn) or 0) + int(lane_delta.get(lane, 0))
+        st = B.bitcyc[key] + (d[7] if len(d) > 7 else 0) + int(extra(B, ci, pn) or 0) + int(lane_delta.get(lane, 0)) \
+            + late.get((ci, pn, i), 0)
         return st, lane
 
     want_types = {g["type"] for g in groups.values()}
@@ -161,10 +163,10 @@ def collect(B, groups, lane_delta=None, extra=None):
                             continue
                         lbl = f"{inst}.{port}[{b}]"
                         if side == "sources":
-                            ds = [depth_of(sci, spn, x) + (f"{F.cells[sci].path}.{spn}[{si}]",)
+                            ds = [depth_of(sci, spn, x, si) + (f"{F.cells[sci].path}.{spn}[{si}]",)
                                   for sci, spn, si, x in fanout.get((ci, port, b), ())]
                         else:
-                            ds = [depth_of(ci, port, x) + (f"{F.cells[x[2]].path}.{x[3]}[{x[4]}]",)
+                            ds = [depth_of(ci, port, x, b) + (f"{F.cells[x[2]].path}.{x[3]}[{x[4]}]",)
                                   for x in _xdescs(B.sinks.get((ci, port, b)))]
                         per[p].append(dict(bit=lbl, side=side[:-1], depths=sorted(set(ds))))
         out[name] = dict(per)

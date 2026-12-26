@@ -37,6 +37,16 @@ module qfd_sys_face_mu_dhobs_obs1 #(
     output wire [46:0]  obs_res,                  // user of the latest RESULT h_start (held)
     output wire         mu_fault                   // sticky: a face h_start off the compiled stage list
 );
+`ifdef OT_QC_GS_MUF
+    // S81-RTL-MAIN 12-25: two landing registers for the sticky fault on its way to the die pin (QC glue: 1,196 um): mu_fault is seen 2 cycles later
+    wire mu_fault_c;
+    (* keep = "true", dont_touch = "true" *) reg [1:0] mu_flt_l;
+    always @(posedge ck or negedge rst_n) if (!rst_n) mu_flt_l <= 2'd0; else mu_flt_l <= {mu_flt_l[0], mu_fault_c};
+    assign mu_fault = mu_flt_l[1];
+ `define OT_QC_MUF_NET mu_fault_c
+`else
+ `define OT_QC_MUF_NET mu_fault
+`endif
     wire [1:0] res_user;
     wire [44:0] res_obs;
     assign obs_res={res_obs[44],res_user,res_obs[43:0]};
@@ -55,7 +65,7 @@ module qfd_sys_face_mu_dhobs_obs1 #(
     assign dh_user = (DHREG != 0) ? dh_user_q : dh_user_c;
     qfd_sys_face_mu_dhuser_obs1 #(.NU(NU), .NS(NS), .USER_SEQ(USER_SEQ), .STG_SEQ(STG_SEQ), .RES_SEQ(RES_SEQ), .OPSEG(0),
                              .LAST_STAGE(LAST_STAGE), .MUT(MUT)) u_obs (
-        .ck(ck), .rst_n(rst_n), .dh_run(seq_dh[43:0]), .dh_user(dh_user_c), .res_user(res_user), .res_obs(res_obs), .mu_fault(mu_fault),
+        .ck(ck), .rst_n(rst_n), .dh_run(seq_dh[43:0]), .dh_user(dh_user_c), .res_user(res_user), .res_obs(res_obs), .mu_fault(`OT_QC_MUF_NET),
         .op_v(op_v), .op_user(op_user), .op_stage(op_stage), .op_first(op_first), .op_cnt(op_cnt), .op_ff(op_ff),
         .op_fcode(op_fcode));
 endmodule

@@ -201,3 +201,65 @@ def test_parallel_pre_uses_provenance_before_bind(monkeypatch, tmp_path, previou
     finally:
         os.close(read_fd)
         os.close(write_fd)
+
+
+@pytest.mark.parametrize("how", ["BindError", "KeyError", "exit3", "exit0", "gate_done", "term_blocked"])
+def test_a_stopped_bind_says_so_at_once_and_ends_its_gate_child(monkeypatch, tmp_path, capfd, request, how):
+    """BIND-EARLY-STOP 12-25: three binds died in the first minute and looked alive for up to 3 h, because main() waited for the gate"""
+    import os
+    import time
+    import signal
+    worker = tmp_path / "worker"
+    if how == "term_blocked":                                                        # as below `unshare --kill-child`: the gate child and its worker inherit it
+        old = signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGTERM])
+        request.addfinalizer(lambda: signal.pthread_sigmask(signal.SIG_SETMASK, old))
+
+    def gate(a):
+        print("GATE-LINE")
+        if how == "gate_done":
+            return 0
+        w = os.fork()                                                                # a pool worker of the gate
+        if w == 0:
+            time.sleep(60)
+            os._exit(0)
+        worker.write_text(str(w))
+        time.sleep(2 if how == "exit0" else 60)
+        return 0
+
+    def cmd(a):
+        t = time.time()
+        while time.time() - t < 10 and not (worker.exists() and worker.read_text() if how != "gate_done" else os.waitid(
+                os.P_PID, bind._PG_CHILD["pid"], os.WEXITED | os.WNOHANG | os.WNOWAIT)):
+            time.sleep(0.02)
+        raise {"BindError": bind.BindError("no asbuilt.json"), "gate_done": bind.BindError("late"), "term_blocked": bind.BindError("no asbuilt.json"), "KeyError": KeyError("x"),
+               "exit3": SystemExit(3), "exit0": SystemExit(0)}[how]
+    monkeypatch.setattr(bind, "_plan_gate_pre", gate)
+    monkeypatch.setattr(bind, "cmd_bind", cmd)
+    monkeypatch.delenv("PYTEST_CURRENT_TEST")
+    for k in ("OT_PLAN_GATE_PRE_SERIAL", "OT_PLAN_GATE_PRE"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OT_TREE_PRECHECK", "off")
+    argv, t0 = ["bind", str(tmp_path / "p.json"), "--out", str(tmp_path / "o")], time.time()
+    if how in ("BindError", "gate_done", "term_blocked"):
+        assert bind.main(argv) == 2
+    else:
+        with pytest.raises({"KeyError": KeyError}.get(how, SystemExit)):
+            bind.main(argv)
+    out = capfd.readouterr().out
+    assert time.time() - t0 < 15 and not bind._PG_CHILD.get("pid")
+    ended = "was still running and is ended" in out
+    if how == "exit0":                                                               # split_lane_reference_export ends the bind on purpose: the gate is waited for
+        os.kill(int(worker.read_text()), 9)
+        assert not ended and "GATE-LINE" in out
+        return
+    if how == "gate_done":
+        assert not ended and "GATE-LINE" in out
+        return
+    assert ended and out.index("no asbuilt.json" if how in ("BindError", "term_blocked") else "bind: STOPPED") < out.index("is ended")
+    stat = Path(f"/proc/{worker.read_text()}/stat")
+    for _ in range(100):
+        if not stat.exists() or stat.read_text().rsplit(")", 1)[1].split()[0] == "Z":
+            break
+        time.sleep(0.02)
+    else:
+        raise AssertionError("the gate's worker still runs")

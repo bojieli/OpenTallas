@@ -417,3 +417,48 @@ def test_a_type_normalize_could_not_legalise_stops_the_gate_before_g0(w):
     w.fail("normfail", False)
     rc, ran, rec = w.run()                                     # the fork is kept: the rerun resumes at normalize and then goes on
     assert (rc, rec["verdict"]) == (0, "READY") and ran[0] == "normalize" and "g0" in ran
+
+
+def test_a_fork_carries_the_run_id_of_its_gate_folder_and_ot_delete_is_told(tmp_path, monkeypatch):
+    """OWN-FORK 12-25: the id is in GATE-FORK.json for the life of the fork; a fork of an earlier runtime has none and gets no release"""
+    said = []
+    monkeypatch.setattr(RG.subprocess, "run", lambda argv, **k: said.append(argv[1:]) or type("P", (), dict(returncode=0))())
+    t = tmp_path / "tree"
+    t.mkdir()
+    (t / ".fork.json").write_text("{}")
+    RG.ot_delete(t, tmp_path / "log")
+    RG.fork_state_write(tmp_path, "k", "d", "fork", run="a" * 32)
+    RG.fork_state_write(tmp_path, "k", "d", "fork", failed_step="bind")
+    RG.ot_delete(t, tmp_path / "log")
+    (t / ".fork.json").unlink()
+    RG.ot_delete(t, tmp_path / "log")
+    assert RG.fork_run(tmp_path) == "a" * 32
+    assert said == [[str(t)], ["--own-fork", str(t), "a" * 32, str(t)], [str(t)]]
+
+
+def test_a_finished_gate_deletes_its_fork_through_the_real_ot_delete(tmp_path, monkeypatch):
+    """the whole way: ot-tree-fork writes the id, the gate names it, ot-delete compares; a second fork made by hand from the same source stays"""
+    real = RG.ot_delete                                                       # World() replaces it with a stand-in
+    w = World(tmp_path, monkeypatch, sealed=True)
+    install(w.env, monkeypatch.setattr)
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_GB", "0")
+    monkeypatch.setenv("OT_TREE_FORK_GUARD_PCT", "0")
+    monkeypatch.setenv("OT_TREE_FORK_FLOOR_GB", "0")                           # a few files: the fork must not ask for 50 GB free where the tests run (/dev/shm)
+    tool = tmp_path / "ot-delete"
+    tool.write_text("#!%s -I\nimport importlib.machinery as M, importlib.util as U, sys\nl = M.SourceFileLoader('od', %r)\nm = U.module_from_spec(U.spec_from_loader('od', l)); l.exec_module(m)\n"
+                    "class G:\n    refuse = lambda s, t, p=None, sealed_ok=False: None if sealed_ok else 'sealed source tree'\n    live_usage_refusal = lambda s, *a, **k: None\n"
+                    "sys.exit(m.main(sys.argv[1:], guard=G()))\n" % (sys.executable, str(REPO / "tools/fleet/ot-delete")))
+    tool.chmod(0o755)
+    monkeypatch.setattr(RG, "OT_DELETE", [str(tool)])
+    monkeypatch.setattr(RG, "ot_delete", real)
+    for k in ("OT_MARKER_REFUSAL_LOG", "OT_MARKER_RELEASE_LOG"):
+        monkeypatch.setenv(k, str(tmp_path / k))
+    monkeypatch.setenv("OT_DELETE_MANIFEST_DIR", str(tmp_path / "mf"))
+    rc, _ran, r = w.run()
+    log = (w.out / "logs/gate.log").read_text()
+    assert rc == 0 and r["tree_deleted"] and not (w.out / "tree").exists() and not (w.out / "launch").exists() and log.count("\nDELETED ") + log.startswith("DELETED ") == 2, log[-1500:]
+    other = tmp_path / "mine"
+    import subprocess
+    subprocess.run([sys.executable, "-I", str(w.rt / "tools/fleet/ot-tree-fork"), str(w.src), str(other)], check=True, capture_output=True)
+    RG.ot_delete(other, w.out / "logs/gate.log")
+    assert other.is_dir()

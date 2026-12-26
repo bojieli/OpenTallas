@@ -4,6 +4,7 @@ This is not a macro exemption: the child landing is re-proved from its captured
 synthesis netlist, and the parent must connect each declared bit directly to
 that child's corresponding input and its declared forwarded clock.
 """
+import collections
 import copy
 import hashlib
 import json
@@ -33,6 +34,31 @@ def digest(path):
 
 def read(path):
     return json.loads(Path(path).read_text())
+
+
+def _split_obs(text):
+    """LEF text -> (all lines outside OBS, Counter of (layer, shape line) inside OBS)"""
+    out, obs, inside, layer = [], collections.Counter(), False, None
+    for ln in text.splitlines():
+        t = ln.split()
+        if not inside and t == ['OBS']:
+            inside, layer = True, None
+        elif inside and t == ['END']:
+            inside = False
+        elif not inside:
+            out.append(t)
+        elif t[:1] == ['LAYER']:
+            layer = ' '.join(t[1:])
+        elif t:
+            obs[layer, ' '.join(t)] += 1
+    return [t for t in out if t], obs
+
+
+def only_more_blockages(signed, parent):
+    """CORE-CUTS 12-25: the parent's macro LEF is the signed one plus blockages (the via cuts of the routed child, core_view_db.py): every line outside OBS
+    equal, every blockage of the signed view still there.  Size, pins, classes and properties are then exactly the signed ones"""
+    (a, oa), (b, ob) = _split_obs(Path(signed).read_text()), _split_obs(Path(parent).read_text())
+    return a == b and not oa - ob
 
 
 def prove(directory):
@@ -71,7 +97,7 @@ def prove(directory):
     for name in (m['lef'], m['lib']):
         if digest(d / name) != p['export']['files_sha256'][name]:
             raise ValueError('hard landing selected view is not the signed export')
-        if digest(d.parents[1] / name) != digest(d / name):
+        if digest(d.parents[1] / name) != digest(d / name) and not (name == m['lef'] and only_more_blockages(d / name, d.parents[1] / name)):
             raise ValueError('parent macro view differs from the proved child view')
     land = F.kit_land(d / 'land_slots.json')
     plain = m.get('base') == PLAIN_BASE

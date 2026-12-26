@@ -196,6 +196,26 @@ def hbc_payload(context, booking, host_slots, nwords, ks_date):
                          dict(receiver_boot_capture_edge=commit,payload512=f'{header(1,commit,1,0):0128x}')])
 
 
+def bound_transport(bookings, root):
+    """mu_c / mu_rc lane depths of the bind the bookings name, or None; the booked transport_edges have to equal them"""
+    from layer_prog import bound_ctl_lanes as BCL
+    bind = bookings.get('native_mu_bind_latency')
+    return BCL.hwin_bound_transport(BCL.load(Path(root) / bind)) if bind else None
+
+
+def rx_latency(bookings, booking, mu, root):
+    """(gaps, advisory record): RL of the real boot words against the last mu_rt this die receives.  RL is an output of the
+    program compiler (KIT issue + fixed seqhost offset), so only a need that does not fit the boot register is a gap."""
+    from layer_prog import bound_ctl_lanes as BCL
+    bind = bookings.get('native_mu_bind_latency')
+    if not bind:
+        return [], dict(not_known=['native_mu_bind_latency (bound lane depths)'], advisories=[])
+    r = BCL.judge_return_latency(BCL.mu_transport(BCL.load(Path(root) / bind)), booking.get('native_mu_rx_book'),
+                                 mu['return_latency'])
+    return ([dict(cause='native_MU_return_latency_exceeds_boot_field', required_RL=r['required_RL'],
+                  field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
+
+
 def compile_pipeline(calendar, bookings, root, out):
     """Emit actual booked packets; report every missing full-production authority."""
     graph = calendar.get('pipeline_graph')
@@ -207,9 +227,11 @@ def compile_pipeline(calendar, bookings, root, out):
     slots = {s['user']: s for s in calendar['slots']}
     if bookings.get('tp_ranks') != [0, 1, 2, 3]:
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
+    from layer_prog.reset_after_fault import check as reset_after_fault
+    reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
-    covered, coverage, compiled, gaps = set(), {}, [], []
+    covered, coverage, compiled, gaps, advisories = set(), {}, [], [], []
     root = Path(root)
     out = Path(out); out.mkdir(parents=True, exist_ok=False)
     from layer_prog.native_mu_calendar import bind_contract,check_job
@@ -220,6 +242,8 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.head_root_boot import pipeline_guard
     head_boot,head_gaps=pipeline_guard(bookings,root)
     gaps.extend(head_gaps)
+    # u_vq holds one mode register and does not report a command that comes too early: no layer states the distance to the next one yet
+    gaps.append(dict(cause='u_vq_distance_between_layers_unknown'))
     reset_contract = None
     reset_ref = bookings.get('reset_boot_contract')
     if reset_ref:
@@ -294,7 +318,12 @@ def compile_pipeline(calendar, bookings, root, out):
                 else:
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
-                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
+                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource,
+                                                                              bound_transport(bookings,root)))
+                stop,note=rx_latency(bookings,booking,mu,root)
+                gaps.extend(dict(p,job=index,resource=list(resource))for p in stop)
+                if note['advisories'] or note['not_known']:
+                    advisories.append(dict(note,job=index,resource=list(resource)))
             except (ValueError,KeyError,OSError,TypeError)as exc:
                 gaps.append(dict(job=index,cause='selected_native_MU_return_calendar_unqualified',detail=str(exc)))
         first_cmd = seq_ks + D.SEQ['job_to_age0'] + job['first_command_issue']
@@ -439,7 +468,7 @@ def compile_pipeline(calendar, bookings, root, out):
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],
-        jobs=compiled, gaps=gaps, reset_boot_contract=reset_contract, head_root_boot_contract=head_boot, production_enabled=False,
+        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, reset_after_fault=reset_hold, head_root_boot_contract=head_boot, production_enabled=False,
         full_token=False, full_pipeline_RTL=False,
         next='Execute emitted real HOST/KS packets on the selected receiver/issuer; bind missing native stages and lifecycle')
     (out/'manifest.json').write_text(json.dumps(result,indent=1)+'\n')

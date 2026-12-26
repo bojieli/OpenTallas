@@ -281,35 +281,6 @@ def test_bench_image_and_layer_events_carry_the_half_dates(tmp_path, monkeypatch
     assert r['svc_jobs'][0]['passes'][1]['pv_last_half'] == s['passes'][1]['pv_last_half']
 
 
-# ------------------------------------------------------------------------------------------------------- layer compiler
-def test_layer_compiler_ties_the_table_to_the_bind(tmp_path):
-    sys.path.insert(0, str(HERE.parent))
-    import dv_layer_compile as DC
-    tab, plan = files(tmp_path)
-    assert DC.svc_cycles_ctx(tab, plan, SC.plan_sha(plan)) == dict(table=str(tab), plan=str(plan))
-    for sha in ('0' * 64, None):
-        with pytest.raises(ValueError, match='the bind was made from plan'):
-            DC.svc_cycles_ctx(tab, plan, sha)
-    with pytest.raises(ValueError, match='needs --bound-data'):
-        DC.compile_layer('L00', tmp_path / 'out', tmp_path, svc_cycles=tab)
-    assert not (tmp_path / 'out').exists()
-
-
-def test_a_final_bound_compile_without_the_table_is_refused_and_recorded(tmp_path):
-    sys.path.insert(0, str(HERE.parent))
-    import dv_layer_compile as DC
-    strict = dict(dir=tmp_path / 'bind', manifest='m.json')
-    with pytest.raises(ValueError, match='SVC_CYCLES_MISSING'):
-        DC.compile_layer('L00', tmp_path / 'out', tmp_path, bound_data=strict, fixtures=tmp_path)
-    rec = json.loads((tmp_path / 'out/svc_cycles_refused.json').read_text())
-    assert rec['code'] == 'SVC_CYCLES_MISSING' and rec['bind'] == str(tmp_path / 'bind')
-    need = lambda *a: DC.svc_cycles_required(*a, tmp_path / 'other')
-    assert 'without --svc-cycles' in need(None, dict(strict, diagnostic=True), tmp_path)      # goes on, named in the manifest
-    assert need('t.json', strict, tmp_path) is None                                          # a table is there
-    assert need(None, None, tmp_path) is None and need(None, strict, None) is None           # nominal die / no svc programme
-    assert not (tmp_path / 'other').exists()
-
-
 def test_the_bind_table_is_complete_only_with_the_measured_numbers(tmp_path):
     tab, plan = files(tmp_path)
     ref = json.loads(Path(tab).read_text())

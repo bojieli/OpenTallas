@@ -413,6 +413,7 @@ def plan(txt, t, pins=(), c=None, tag="", *, clock_sites=()):
         if x["D"] >= c["min_d"]:
             by_bus.setdefault(x["bus"], []).append(n)
     chunks, skipped, placed = [], [], []
+    srings = plan_strap_rings(txt, t, geom, placed, c) if "ot_dp_dly_ram_cnt" in txt else []
     k = 0
     order = sorted(by_bus, key=lambda b: -sum(cand[n]["D"] for n in by_bus[b]))
     for bus in order:
@@ -536,11 +537,12 @@ def plan(txt, t, pins=(), c=None, tag="", *, clock_sites=()):
                  wide_resid_flops=sum(x["bits"] * x["resid"] for x in wchunks))
     if c.get("v4n_channel"):
         _v4n_channel(chunks, t, pins, clock_sites, geom, c)
-    return chunks, stats, cand
+    return chunks + srings, stats, cand
 
 
 def rewrite(txt, chunks, cand):
     """apply the chunks to txt -> new text (each candidate statement replaced in place, RAMs before endmodule)"""
+    chunks = [ch for ch in chunks if ch.get("kind") != "strap"]      # already in the bound text
     if not chunks:
         return txt
     edits, decl, rams = [], [], []
@@ -647,9 +649,73 @@ def macros_of(chunks):
              ch["origin_um"][0], ch["origin_um"][1], "R0") for ch in chunks if not ch.get("dead")]
 
 
-def extra_sources():
+def has_strap_ring(t):
+    import strap_pads
+    return strap_pads.has_ring(t)
+
+
+def strap_ring_sources(base):
+    """files a bind with strap rings needs: the ring cell (beside this tool) and the SRAM black box of the source tree"""
+    return [str(Path(__file__).resolve().parent / "ot_dp_dly_ram_cnt.sv"), str(Path(base).resolve() / f"{MACRO_DIR}/{MACRO}_bb.v")]
+
+
+STRAP_RING = re.compile(r"^\s*ot_dp_dly_ram_cnt #\(\.W\((\d+)\)\) (u_(r8b_\w+)_[sx](\d+)) \(.*// strap_pads ring of (\w+) \(", re.M)
+
+
+def plan_strap_rings(txt, t, geom, placed, c):
+    """PAD-RING 12-25: one macro site per ot_dp_dly_ram_cnt of the bound text (the RTL is not touched).  Site = the plan rows'
+    sites_um (one per macro of the bus, in statement order) or the free site nearest to the readers.  A ring without a site is an
+    error: its hardware is already in the netlist."""
+    import strap_pads
+    rings = [dict(inst=m[2], q=m[3], bus=m[5], bits=int(m[1])) for m in STRAP_RING.finditer(txt)]
+    if len(rings) != len(re.findall(r"^\s*ot_dp_dly_ram_cnt\b", txt, re.M)):
+        raise LkError("strap ring: an ot_dp_dly_ram_cnt statement is not in the bind's form")
+    if not rings:
+        return []
+    _wide, core_conn, _dpin = scan.wide
+    rows, own = {}, {}
+    for r in strap_pads.rows_of(t):
+        if r.get("form") == "ring":
+            rows.setdefault(strap_pads.stem(r), r)
+            own.setdefault(strap_pads.stem(r), []).extend(r.get("sites_um") or [])
+    declared = {b for b, v in own.items() if v}
+    W, H = geom["outline"]
+    mw, mh = MACRO_UM
+    out = []
+    for r in rings:
+        cores = sorted({_norm(n) for n, ex in core_conn if any(r["q"] in IDENT.findall(e) for e in ex)} & set(geom["centre"]))
+        pts = [geom["centre"][x] for x in cores] or [_bus_pin(geom, r["bus"]) or (W / 2, H / 2)]      # a sender bank: at its out pins
+        target = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        if r["bus"] in declared:
+            if not own[r["bus"]]:
+                raise LkError(f"strap ring {r['inst']}: bus {r['bus']} has fewer sites_um than macros")
+            org = tuple(own[r["bus"]].pop(0))
+            box = (org[0], org[1], org[0] + mw, org[1] + mh)
+            if not (0 <= box[0] and 0 <= box[1] and box[2] <= W and box[3] <= H) or not _free(box, geom["obstacles"] + placed, 0):
+                raise LkError(f"strap ring {r['inst']}: plan site {list(org)} is outside the type or on a macro or seat")
+        else:
+            org = site(geom, target, placed, c)
+            if org is None:
+                raise LkError(f"strap ring {r['inst']}: no free macro site")
+        placed.append((org[0], org[1], org[0] + mw, org[1] + mh))
+        cx, cy = org[0] + mw / 2, org[1] + mh / 2
+        pin, row = _bus_pin(geom, r["bus"]), rows.get(r["bus"], {})
+        hop_in = (abs(pin[0] - cx) + abs(pin[1] - cy)) / (row.get("lead", 0) + 1) if pin else None
+        hop_out = max(abs(x - cx) + abs(y - cy) for x, y in pts) / (row.get("trail", 0) + 1)
+        out.append(dict(r, kind="strap", cores=cores, target=[round(v, 2) for v in target], origin_um=list(org),
+                        hop_in_um=round(hop_in, 1) if pin else None, hop_out_um=round(hop_out, 1),
+                        long_hop=bool(max(hop_in or 0, hop_out) > c["hop_um"]), physical_inst=f"u_bound.{r['inst']}.g_b[0].u_m"))
+    left = {b: len(own[b]) for b in declared if own[b]}
+    if left:
+        raise LkError(f"strap ring: sites_um without a macro {left}")
+    return out
+
+
+def extra_sources(t=None):
     """files the rewritten RTL needs: the delay-ring cell (beside this pass: it travels with the rt tools) and the SRAM
     black box (a design-root path: gen_phys resolves it like the macro views)"""
+    if t is not None and has_strap_ring(t) and not cfg_of(t):
+        return [], []                              # strap rings only: the bound kit already lists both files
     return [Path(__file__).resolve().parent / "ot_dp_dly_ram.sv"], [f"{MACRO_DIR}/{MACRO}_bb.v"]
 
 
@@ -658,6 +724,12 @@ def plan_kit(rtl_files, t, pins=(), *, clock_sites=()):
     c = cfg_of(t)
     out = {}
     if not c:
+        for f in map(Path, rtl_files if has_strap_ring(t) else ()):      # PAD-RING 12-25: only macro sites, the RTL stays as bound
+            txt = f.read_text() if f.name.endswith("_bound.sv") else ""
+            if "ot_dp_dly_ram_cnt" in txt:
+                cand, _readers = scan(txt)
+                rings = plan_strap_rings(txt, t, type_geom(t, pins, clock_sites), [], dict(DEFAULTS))
+                out[f.name] = (txt, rings, dict(chunks=len(rings), ram_flops=0, lead_flops=0, resid_flops=0), cand)
         return out
     if c.get("v4n_channel"):
         rtl_files = list(rtl_files)

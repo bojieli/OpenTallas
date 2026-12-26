@@ -41,3 +41,18 @@ def test_reject_non_macro_tokens(value):
     raw=tiny();raw['partition_types']['src']['verilog_defines']=value
     assert schema.validate(raw)
     with pytest.raises(ValueError): GP.type_verilog_defines(raw['partition_types']['src'])
+
+
+def test_unread_lep_define_stops_the_kit(tmp_path):
+    raw=tiny();raw['partition_types']['src']['verilog_defines']=['OT_S81SL_LEP_TXQ3']
+    source=tmp_path/'top.sv';source.write_text('module top; endmodule // OT_S81SL_LEP_TXQ3 in a comment is no read\n')
+    with pytest.raises(ValueError,match='OT_S81SL_LEP_TXQ3'): GP.write_type_kit(schema.Plan(raw),'src',tmp_path,[source])
+    source.write_text('module top;\n`ifdef OT_S81SL_LEP_TXQ3\n`endif\nendmodule\n')
+    assert '-DOT_S81SL_LEP_TXQ3' in (GP.write_type_kit(schema.Plan(raw),'src',tmp_path,[source])/'config.mk').read_text()
+
+
+def test_both_slice_lep_copies_read_every_planned_selector():
+    import type_define_effect as TDE
+    root=Path(__file__).resolve().parents[2]
+    for f in ('physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lep.sv','rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice_lep.sv'):
+        assert {'OT_S81SL_LEP_'+x for x in ('CRP2','WREP5','RIP1','RIP3','ROS3','RXQ1','TXP3','TXQ3')} <= TDE.readers_of((root/f).read_text())

@@ -2,7 +2,8 @@
 """Date gate for the P.V words of the S81 service block: every word must leave its entry in exactly the cycle the compiler dated.
 
   pv_date_gate.py TABLE LOG...                 exit 0 all right, 1 a word beside its date, missing or extra, 2 log or table unusable
-  pv_date_gate.py --make TABLE CYCLES PLAN     writes TABLE from lower_svc and the plan's cycles table (svc_cycles v3)
+  pv_date_gate.py --make TABLE CYCLES PLAN     writes TABLE from lower_svc and the plan's cycles table (svc_cycles v3);
+                                               needs svc_cycles.py and lower_svc --svc-cycles (PR #1445)
 
 The dates come from the compiler's programme and the lanes of the plan, never from a simulation that was called nominal: a fault
 that all runs share would be the reference there.  A word one cycle beside its date raises no fault in the hardware (RTL bench
@@ -132,8 +133,11 @@ def programme(L, SC, H, cycles, plan):
 def make(table, cycles, plan, name):
     import json
     sys.path[:0] = [str(Path(__file__).resolve().parent)]
+    try:
+        import svc_cycles as SC
+    except ImportError:
+        raise SystemExit("pv_date_gate --make: svc_cycles.py is not in this tree (PR #1445); judging a log does not need it")
     import lower_svc as L
-    import svc_cycles as SC
     import test_lower_svc_h8 as H
     was = L.SVC_STAGES
     L.set_stage_dates(1)                                        # the common stage set of the placed blocks

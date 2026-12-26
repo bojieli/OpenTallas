@@ -249,6 +249,16 @@ def _outputs(mod, sl, kd):
     return res
 
 
+def _clock_ports_24nm(out):
+    """the one wanted difference to BASE_REF (12-25): clock ports on M5 are 24 nm wide, 48 nm is no legal width"""
+    import re
+    rx = re.compile(r"^(ot_ci_port .*)\{0\.048 0\.48\}$", re.M)
+
+    def new(v):
+        return rx.sub(r"\1{0.024 0.48}", v.decode()).encode() if isinstance(v, bytes) else rx.sub(r"\1{0.024 0.48}", v) if isinstance(v, str) else v
+    return {k: new(v) for k, v in out.items()}
+
+
 def test_iv_default_outputs_byte_identical_to_base(tmp_path):
     base = _base_module(tmp_path)
     cases = _fixtures() + _repo_slices()
@@ -256,4 +266,4 @@ def test_iv_default_outputs_byte_identical_to_base(tmp_path):
     for k, (name, sl) in enumerate(cases):
         a = _outputs(base, sl, tmp_path / "b" / str(k))
         b = _outputs(CI, sl, tmp_path / "n" / str(k))
-        assert a == b, name
+        assert _clock_ports_24nm(a) == b, name

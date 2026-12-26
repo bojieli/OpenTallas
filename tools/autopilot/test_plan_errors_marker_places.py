@@ -47,6 +47,26 @@ def test_tally_marks_the_row_through_the_real_publish_path(tmp_path):
     assert "plan_errors" in tsv.splitlines()[1].split("\t") and MARK in tsv
 
 
+def test_plan_gate_mark_reaches_the_published_tally_without_a_count_change(tmp_path):
+    """GATE-SCOPE 12-25: from the tier row of the cited record; also for a unit credited through its alias"""
+    import stage1_tally as ST
+    import tally_marks as M
+    text = "PLAN GATE PARTLY UNJUDGED (plan ab): findings on glue were not judged"
+    base, _ = T._publish(tmp_path / "a", [T.item("mod_d", src=SRC, odb_sha256=DB)])
+    rows, lanes = T._publish(tmp_path / "b", [T.item("mod_d", src=SRC, odb_sha256=DB, plan_unjudged=text)])
+    b, d = T.by_unit(base)["d"], T.by_unit(rows)["d"]
+    assert d["plan_unjudged"] == text and M.is_marked(d) and ("plan-gate-partly-unjudged", text) in M.mark_classes(d) and not M.is_marked(b)
+    assert (d["stage1"], d["signed"], d["basis"]) == (b["stage1"], b["signed"], b["basis"]) and M.CLASS_FIX["plan-gate-partly-unjudged"]
+    assert text in (lanes / "STAGE1-TALLY.tsv").read_text()
+    rep = dict(d, die="KV", unit="r", record="x")
+    twin = dict(d, die="KV", unit="t", stage1="no", basis="", record="", plan_unjudged="")
+    if d["basis"] == ST.EVIDENCE:
+        ST.apply_aliases([rep, twin], {("KV", "t"): "r"})
+        assert twin["plan_unjudged"] == text
+    else:
+        raise AssertionError(d["basis"])
+
+
 def test_tally_other_markers_and_other_databases_are_not_plan_errors(tmp_path):
     put(tmp_path, [krow(DB, "LAYER_PROBE"), krow(OTHER)])
     rows, _ = T._publish(tmp_path, [T.item("mod_d", src=SRC, odb_sha256=DB)])

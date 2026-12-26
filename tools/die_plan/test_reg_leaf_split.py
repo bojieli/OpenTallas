@@ -242,3 +242,27 @@ def test_one_copy_resites_whole_leaf_and_chains(tmp_path):
 def test_schema_accepts_one_copy_row():
     sub = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["reg_leaf_split"]
     assert sub["items"]["properties"]["copies"]["minItems"] == 1
+
+
+def _seat_kit(tmp_path, seated):
+    """a kit whose istations.tcl seats `seated` bits of copy u_t2_rls_a one by one (relay_sites), then installs the split"""
+    seats = " ".join(f"{{u_t2_rls_a.q[{k}]}} {{{k}.0 7.0}}" for k in range(seated))
+    # near-miss names of another register and another copy must not be taken for u_t2_rls_a
+    other = " ".join(f"{{x_u_t2_rls_a.q[{k}]}} {{1.0 1.0}} {{u_t2_rls_ab.q[{k}]}} {{2.0 2.0}}" for k in range(8))
+    (tmp_path / "istations.tcl").write_text(f"rs_place_all [dict create {seats} {other}]\nclose $is_fh\n")
+    copies = [dict(name=n, inst=f"u_t2_rls_{n}", bits=4, pins=[], site_um=[10.0, 20.0]) for n in "ab"]
+    R.install(tmp_path, dict(type="t", leaves=[dict(leaf="u_t2", bits=8, copies=copies)]))
+    return [ln for ln in (tmp_path / "istations.tcl").read_text().split("\n") if ln.startswith("is_place")]
+
+
+def test_copy_with_a_seat_for_every_bit_keeps_them(tmp_path):
+    """RLS-SEAT 12-25: is_place after the relay_sites seats pulled 807 seated registers back onto one point (hop 607 um)"""
+    lines = _seat_kit(tmp_path, 4)
+    assert len(lines) == 1 and "u_t2_rls_b" in lines[0]
+
+
+@pytest.mark.parametrize("seated", [0, 3])
+def test_copy_without_a_seat_for_every_bit_is_placed_whole(tmp_path, capsys, seated):
+    lines = _seat_kit(tmp_path, seated)
+    assert len(lines) == 2 and "u_t2_rls_a" in lines[0]
+    assert ("only 3 of 4 bits" in capsys.readouterr().out) == (seated == 3)

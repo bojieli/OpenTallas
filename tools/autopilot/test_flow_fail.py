@@ -51,7 +51,9 @@ def test_design_is_never_resumed():
     for text, cls in (("PLACE-SETUP-STOP wns -356.85\nrc=137", "timing"), ("[ERROR GRT-0116] Global routing finished with congestion", "congestion"),
                       ("FAIL_POSTCTS FF structural hold gate: OT_HOLD_GATE FAIL worst -231", "timing"), ("lec: NOT EQUIVALENT", "lec"),
                       ("AP_AUTO_GEOM AUTO-GEOM FAIL grt=FAIL(12)", "geom"), ("OT_DRT_NO_PROGRESS markers 13528", "no-progress"),
-                      ("FAIL_POSTCTS something measured: FAIL", "gate")):
+                      ("FAIL_POSTCTS something measured: FAIL", "gate"),
+                      ("FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused\nmake: *** Error 7", "stage-site"),
+                      ("Error: global_place.tcl, 5 OT_STAGE_SITE_CHECK: 1 ft stages are more than 50.0 um from their planned site", "stage-site")):
         v = F.classify(text, 1)
         assert (v.origin, v.cls) == ("design", cls), (text, v)
         assert not v.resume and not v.auto

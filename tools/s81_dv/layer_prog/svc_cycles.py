@@ -13,6 +13,9 @@ u_rsv_11).  The table names those added cycles for ONE plan; this module reads i
          after dn + rt, reported done after dn + up.
          paths_of() makes this section from the res.json of tools/die_plan/svc_arrival_check.py.
 
+level() turns the res.json of an arrival check into the values of the boot CFG frame (start offsets and P.V pads by slice) and the P.V
+part of this table; lower_svc.boot_record() makes the frame, lower_svc.check_boot() compares a frame with a bind.
+
 It refuses (ValueError) when
   * the table was made for another plan than the bound one (sha256 of the uncompressed plan json bytes);
   * an owner slice of a half does not return its P.V after exactly the half's latency.  The hardware does not catch every
@@ -109,6 +112,59 @@ def paths_of(res):
         out[s] = {'dn': dn, 'in': r['cut_d'] + r['seam_in'], 'out': r['cut_d'] + r['seam_out'],
                   'pv': r['cut_d'] + r['seam_pv'] + pad.get(s, 0), 'rt': rt, 'up': up, 'start': start.get(s, 0)}
     return out
+
+
+START_MAX = PAD_MAX = 511                                # 9 bits a slice in the boot CFG frame
+HOP = 5                                                  # registers of one slice-to-slice hop inside the RTL (svc_arrival_check INTERNAL_HOP)
+CHECK = 'opentallas.die_plan.svc_arrival.v1'
+ON_PATH = ('dn', 'pr', 'up', 'sg', 'ss', 'seam')         # words whose cycles go into an offset, a pad or a date
+
+
+def _by_slice(name, v, top):
+    if not isinstance(v, dict) or sorted(v) != SIDS:
+        raise ValueError(f'svc boot: {name} for slices {sorted(v) if isinstance(v, dict) else v!r}, not 00..15')
+    bad = [f'{s}={v[s]!r}' for s in SIDS if type(v[s]) is not int or not 0 <= v[s] <= top]
+    if bad:
+        raise ValueError(f'svc boot: {name} outside 0..{top} cycles: ' + ', '.join(bad))
+    return {s: v[s] for s in SIDS}
+
+
+def level(res, provisional=False):
+    """the boot values of one bind from its svc_arrival_check res.json: start offsets, the P.V pads that let every slice of a half return
+    its words after the same delay, and that delay.  One GO starts both halves, so the check has to run with --go-offset 0: the offsets
+    then also carry the difference between the halves and the root node needs no second GO.
+    A torn word on the way (its bits arrive in different cycles) has no one delay: refused, or with provisional=True dated by the
+    majority of its bits and named in the result."""
+    if res.get('schema') != CHECK:
+        raise ValueError(f'svc boot: schema {res.get("schema")!r}, expected {CHECK}')
+    if res.get('e_minus_w') != 0:
+        raise ValueError(f'svc boot: arrival check with E - W GO offset {res.get("e_minus_w")!r}; run it with --go-offset 0 (one GO for both halves)')
+    if not (res.get('start_offsets_used') or {}).get('used'):
+        raise ValueError('svc boot: the check did not count start offsets (the bind has no OT_SVC_GDX)')
+    if res.get('rom_hop') != HOP:
+        raise ValueError(f'svc boot: role table for {res.get("rom_hop")!r} registers a hop, the stretches count {HOP}')
+    torn = [t['word'] for t in res.get('torn') or [] if t['word'].split('_')[0] in ON_PATH]
+    other = [e for e in res.get('errors') or [] if e.get('code') != 'SVC_TORN_WORD'] + list(res.get('undetermined') or [])
+    if other or res.get('misaligned_nodes') != 0:
+        raise ValueError(f'svc boot: the arrival check does not close: {res.get("misaligned_nodes")} nodes, '
+                         + '; '.join(f'{e.get("code")} {e.get("why") or e.get("sid", "")}' for e in other))
+    if torn and not provisional:
+        raise ValueError('svc boot: torn words on the way of GO, scores or P.V: ' + ', '.join(torn))
+    start = _by_slice('start offsets', res.get('start_offsets'), START_MAX)
+    slices = {s: dict(r) for s, r in res['slices'].items()}
+    for s, r in slices.items():
+        # the P.V word crosses the att seam together with the other att outputs; when that seam is not torn, its delay is theirs
+        if 'seam_pv' not in r:
+            if f'seam_out_{s}' in torn:
+                raise ValueError(f'svc boot: slice {s}: torn att output seam, the P.V word alone is not in this record')
+            r['seam_pv'] = r['seam_out']
+    paths = paths_of(dict(res, slices=slices, start_offsets=start, pv_pad=None))
+    own = {s: sum(paths[s][k] for k in DRIFT) for s in SIDS}
+    lat = {h: max(own[s] for s in SIDS if sid_half(s) == h) for h in HALVES}
+    pad = _by_slice('P.V pads', {s: lat[sid_half(s)] - own[s] for s in SIDS}, PAD_MAX)
+    paths = {s: dict(paths[s], pv=paths[s]['pv'] + pad[s]) for s in SIDS}
+    return dict(start_offsets=start, pv_pad=pad, pv_lat_add=lat, pv_drift={s: lat[sid_half(s)] for s in SIDS}, so_paths=paths,
+                e_minus_w=0, torn=torn, provisional=bool(torn))
 
 
 def bind_table(res, plan_sha256):

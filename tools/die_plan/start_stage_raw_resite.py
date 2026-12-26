@@ -10,11 +10,17 @@ can be millimetres from the stage: kv3_hgi_v4 ft0_o stages 6 and 7 at (4.32, 20.
 Rule: a stage whose raw relay is farther than --reach (default 405 um, Manhattan) from the stage xy_um takes the NEAREST
 relay of the same tree that (a) has the same wavefront depth (the release edge does not move), (b) is a tap output
 (rst_n_t<k>) when the old one was, (c) does not drive an output port (face_guard 'shared'), (d) is within --reach.
-Nothing qualifies: the stage is reported as unresolved and left unchanged.  The relay table is the tree the bind
+Nothing qualifies: the stage is reported as unresolved and left unchanged.
+rr_t<k> is the registered raw copy of tap k (same relay site, emitted for every tap a row names; QC rows use these names): it is
+resited like rst_n_t<k> and stays an rr_t name.  A name that is in neither form and no relay of the tree is reported as unknown and
+fails (exit 1): it was skipped without a word, so a type with 133 stale rr_t stages (cbf_q00_s2, up to 1,397 um) passed --check.  The relay table is the tree the bind
 emitted (BIND_RTL_DIR/<type>_part.reset_tree.json); run it on the base bind before the event bind, and with --check on
-the new bind (exit 1 when a stage is still out of reach).  A plan with no such stage is written back byte-identical."""
+the new bind (exit 1 when a stage is still out of reach
+or a type has no emitted tree: it was not checked).  A plan with no such stage is written back byte-identical."""
 import argparse, json, os, re, sys
 
+TAP = re.compile(r"rst_n_t\d+")
+RAW = re.compile(r"rr_t\d+")
 KEYS = ("landing_writer_start", "landing_reader_start")
 
 
@@ -23,6 +29,8 @@ def relay_table(tree_json):
     out = {}
     for r in (tree_json.get("tree") or {}).get("relays") or []:
         out[r["q"]] = dict(xy=(float(r["xy"][0]), float(r["xy"][1])), depth=int(r["depth"]), tap=r.get("tap"), kind=r.get("kind"))
+    for q in [q for q in out if TAP.fullmatch(q)]:
+        out.setdefault("rr_t" + q[len("rst_n_t"):], dict(out[q], raw_of=q))
     return out
 
 
@@ -31,17 +39,17 @@ def ported_nets(bound_sv):
 
 
 def pick(raw, xy, relays, ported, reach):
-    """-> (new raw, distance of the old one, why).  why: None = kept in reach / unknown name, 'resited', 'unresolved'."""
+    """-> (new raw, distance of the old one, why).  why: None = kept in reach, 'resited', 'unresolved', 'unknown' (no relay of the tree)."""
     if raw not in relays:
-        return raw, None, None
+        return raw, None, "unknown"
     dist = lambda q: abs(relays[q]["xy"][0] - xy[0]) + abs(relays[q]["xy"][1] - xy[1])   # noqa: E731
     d0 = dist(raw)
     if d0 <= reach:
         return raw, d0, None
-    tap = bool(re.fullmatch(r"rst_n_t\d+", raw))
+    form = lambda q: "tap" if TAP.fullmatch(q) else "raw" if RAW.fullmatch(q) else None   # noqa: E731
     cand = sorted((dist(q), q) for q, r in relays.items()
                   if q != raw and r["depth"] == relays[raw]["depth"] and q not in ported
-                  and bool(re.fullmatch(r"rst_n_t\d+", q)) == tap)
+                  and r.get("raw_of") not in ported and form(q) == form(raw))
     if cand and cand[0][0] <= reach:
         return cand[0][1], d0, "resited"
     return raw, d0, "unresolved"
@@ -59,7 +67,7 @@ def resite_type(tn, t, relays, ported, reach):
                     continue
                 new, d0, why = pick(raw, xy, relays, ported, reach)
                 if why:
-                    rec.append(dict(type=tn, key=key, bus=bus, stage=i, xy_um=xy, was=raw, was_um=round(d0, 1), raw=new, result=why,
+                    rec.append(dict(type=tn, key=key, bus=bus, stage=i, xy_um=xy, was=raw, was_um=None if d0 is None else round(d0, 1), raw=new, result=why,
                                     **({"now_um": round(abs(relays[new]["xy"][0] - xy[0]) + abs(relays[new]["xy"][1] - xy[1]), 1)}
                                        if why == "resited" else {})))
                     if why == "resited":
@@ -87,13 +95,16 @@ def main(argv=None):
         sv = tj[:-len(".reset_tree.json")] + ".sv"
         rec += resite_type(tn, t, relay_table(json.load(open(tj))), ported_nets(open(sv).read() if os.path.exists(sv) else ""), a.reach)
     res = [r for r in rec if r["result"] == "resited"]; unr = [r for r in rec if r["result"] == "unresolved"]
+    unk = [r for r in rec if r["result"] == "unknown"]
     if a.report:
-        json.dump(dict(schema="opentallas.start_stage_raw_resite.v1", reach_um=a.reach, resited=res, unresolved=unr, no_tree=missing),
+        json.dump(dict(schema="opentallas.start_stage_raw_resite.v1", reach_um=a.reach, resited=res, unresolved=unr, unknown=unk, no_tree=missing),
                   open(a.report, "w"), indent=1)
     if a.out and not a.check:
         open(a.out, "w").write(json.dumps(plan) if res else text)
-    print(f"START_RAW_RESITE resited {len(res)} unresolved {len(unr)} no_tree {len(missing)} types {len(set(r['type'] for r in rec))}")
-    return 1 if (a.check and (res or unr)) else 0
+    print(f"START_RAW_RESITE resited {len(res)} unresolved {len(unr)} unknown {len(unk)} no_tree {len(missing)} types {len(set(r['type'] for r in rec))}")
+    for r in unk[:10]:
+        print(f"START_RAW_RESITE UNKNOWN {r['type']} {r['key']} {r['bus']} stage {r['stage']}: raw_reset {r['was']} is no relay of the emitted tree")
+    return 1 if (unk or (a.check and (res or unr or missing))) else 0
 
 
 if __name__ == "__main__":

@@ -13,8 +13,8 @@ from pathlib import Path
 DIR = Path(__file__).resolve().with_name("lef_overrides")
 # A row with "external": true keeps its corrected LEF OUT of git, in a content-addressed store <STORE>/<sha256>/<plan LEF name> shipped to
 # every kit-gen host (ABSTRACT-EXPORT 12-18: exact M4-M6 views are ~10 MB each).  The pinned sha256 + md5 are checked on every
-# use (a mismatch stops the gen); a view absent on this host falls back to the plan view with a loud advisory, never silently,
-# and the kit receipt lists the fallback.
+# use (a mismatch stops the gen); a view absent on this host stops the gen too (LEF-VIEW-STOP 12-25: until then it kept the plan view with
+# an advisory nobody read, and the action-cache sandbox, which did not show the store, made every absent view look normal).
 STORE_DEFAULT = "/srv/opentallas-scratch2/claude/lef_view_store"
 _map = None
 APPLIED = {}
@@ -29,8 +29,8 @@ def _hex(row, key, n, name):
 
 
 def strict():
-    """OT_LEF_STRICT=1: an external view absent on this host stops the gen instead of keeping the plan view (default off)"""
-    return os.environ.get("OT_LEF_STRICT", "") not in ("", "0")
+    """default on: an external view absent on this host stops the gen; OT_LEF_STRICT=0 keeps the plan view (receipt: NOT APPLIED), for a test or a study only"""
+    return os.environ.get("OT_LEF_STRICT", "").strip() != "0"
 
 
 # The store is populated by write <name>.partial, sha-check, rename, then chmod a-w (read-only); a use re-hashes the file against
@@ -64,6 +64,8 @@ def select(lef, resolve, log=print):
     plan = Path(resolve(lef))
     if not plan.is_file():
         return lef
+    if _hash(plan, "sha256") == row["sha256"]:
+        return lef                                       # the plan carries the corrected view itself
     if _hash(plan, "sha256") != row["base_sha256"]:
         log("OT_LEF_OVERRIDE " + json.dumps(dict(lef=name, action="not applied: plan LEF is not the base of this correction")))
         return lef
@@ -77,7 +79,8 @@ def select(lef, resolve, log=print):
             if plan.with_suffix(suf).exists():
                 raise ValueError(f"LEF override {name}: the plan view has a sibling {plan.with_suffix(suf).name} that the store dir does not carry")
         if not f.is_file() and strict():
-            raise ValueError(f"LEF override {name}: OT_LEF_STRICT=1 and the corrected view {f} is absent on this host")
+            raise ValueError(f"LEF override {name}: OT_LEF_STRICT: the corrected view {f} is absent on this host or not visible in this sandbox; the plan view is NOT used instead. "
+                             f"Copy the store {store_dir()} to the host, or declare it as an input of the action")
         if not f.is_file():
             FALLBACK[str(lef)] = dict(lef=name, plan_lef=str(lef), base_sha256=row["base_sha256"], sha256=row["sha256"],
                                       store=str(store_dir()), action="NOT APPLIED: corrected view absent on this host, plan view kept")

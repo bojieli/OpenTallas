@@ -51,3 +51,20 @@ def test_a_declared_native_limit_never_stops_the_run(tmp_path, std, limit, waive
     result, count = run_cap(tmp_path, std, 0, limit, waiver)
     assert result.returncode == 0, result.stderr
     assert count['stdcells'] == std
+
+
+# FP-METRICS-SIZE 12-25: the floorplan timing report is left out only above the size limit
+@pytest.mark.parametrize('std,macros,env,skipped', [(100, 5, '100', False), (101, 0, '100', True), (101, 0, '0', False), (90, 50, '100', False), (5000, 0, None, False), (5000, 0, 'x', False)])
+def test_floorplan_metrics_skipped_only_above_the_limit(tmp_path, std, macros, env, skipped):
+    script = Path(__file__).with_name('native_cell_cap.tcl').read_text().replace('/work/', str(tmp_path) + '/')
+    pre = 'unset -nocomplain ::env(SKIP_REPORT_METRICS) ::env(OT_FP_METRICS_MAX_CELLS)\n' + (f'set ::env(OT_FP_METRICS_MAX_CELLS) {env}\n' if env else '')
+    p = tmp_path / 'fm.tcl'
+    p.write_text(MOCK.replace('STD', str(std)).replace('MAC', str(macros)) + pre + script + '\nputs "SKIP=[info exists ::env(SKIP_REPORT_METRICS)]"\n')
+    r = subprocess.run(['tclsh', str(p)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert f'SKIP={int(skipped)}' in r.stdout and ('OT_FP_METRICS skipped' in r.stdout) == skipped
+
+
+def test_floorplan_metrics_default_limit():
+    text = Path(__file__).with_name('native_cell_cap.tcl').read_text()
+    assert 'set ot_cap_fm 2000000\n' in text

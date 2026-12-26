@@ -66,7 +66,7 @@ def model_lite(m):
     rs = dict(m.get('relay_stages') or {})
     fs = dict(m.get('fork_stages') or {})
     forks = {b: [list(x) for x in v] for b, v in (m.get('forks') or {}).items()}
-    plan = dict(ahub_ages=KSD.ahub_ages(m) if KSD.AHUB_STATIC and 'ks_ahs' in rs else None,
+    plan = dict(ahub_ages=KSD.ahub_ages(m, *KSD.AHUB_AS_NATIVE) if KSD.AHUB_STATIC and 'ks_ahs' in rs else None,
                 astk_eread=KSD.astk_eread(m) if KSD.ASTK_ST else None,
                 attn_fault=KSD.afault_latency(m))
     seq = None
@@ -262,7 +262,7 @@ def params(model, rs, fs):
     mm = dict(relay_stages={k: v for k, v in rs.items() if v is not None},
               fork_stages={k: v for k, v in fs.items() if v is not None},
               forks={k: [tuple(x) for x in v] for k, v in (model.get('forks') or {}).items()})
-    out = dict(ahub_ages=KSD.ahub_ages(mm) if model['flags'].get('ahub_static') and 'ks_ahs' in mm['relay_stages'] else None,
+    out = dict(ahub_ages=KSD.ahub_ages(mm, *KSD.AHUB_AS_NATIVE) if model['flags'].get('ahub_static') and 'ks_ahs' in mm['relay_stages'] else None,
                astk_eread=KSD.astk_eread(mm) if model.get('plan', {}).get('astk_eread') is not None else None,
                attn_fault=KSD.afault_latency(mm) if model['flags'].get('afault') else None)
     sq = model.get('seq_kvn')

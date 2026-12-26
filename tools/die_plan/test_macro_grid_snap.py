@@ -150,7 +150,7 @@ def test_unrealizable_orient_is_receipted_and_refused(tmp_path):
         raise AssertionError("not refused")
     except ValueError as e:
         assert "ORIENT-OFF-TRACK" in str(e) and "R180 -> MX" in str(e)
-    M.refuse_unrealizable("t", [{"inst": "u", "unresolved": "no on-track origin within 4.32 um"}])   # distance: no stop
+    M.refuse_unrealizable("t", [{"inst": "u", "unresolved": "no on-track origin within 4.32 um", "clock_off_track": []}])   # data pins, distance: no stop
     M.refuse_unrealizable("t", [{"inst": "u", "unrealizable": {"axes": ["x"], "use_orient": None,
                                                                 "realizable_orients": []}}])   # core-view defect: no stop
 
@@ -172,3 +172,77 @@ def test_signed_hcpost_lane_lef_on_plan_tracks():
     s = M.lef_master(lefp, "ot_dsrom_su_hcpost_lane_pr")
     assert M.realizable_orients(s, tr) == ["R0", "MX"]
     assert M.axis_phases(s, "R0", tr, "x")[0] == [108]
+
+
+def clocked(tmp, width, centre, use="    USE CLOCK ;\n", name="clk", data=5.0, layer="M5"):
+    """one data pin on M5 centred at `data`, one clock pin of `width` centred at `centre`"""
+    p = Path(tmp) / "pk.lef"
+    pin = "  PIN {0}\n    DIRECTION INPUT ;\n{1}    PORT\n      LAYER {2} ;\n        RECT {3:.4f} {4} {5:.4f} {6} ;\n    END\n  END {0}\n"
+    p.write_text("MACRO PK\n  CLASS BLOCK ;\n  SIZE 10 BY 10 ;\n" + pin.format("d", "", "M5", data - .012, 0, data + .012, .192)
+                 + pin.format(name, use, layer, centre - width / 2, 4, centre + width / 2, 4.48) + "END PK\n")
+    return p
+
+
+def verdict(p, outline=(400.0, 400.0), x=108.0):
+    out, rows = M.snap_all([pl(p, x, 100.0)], outline, TRACKS)
+    try:
+        M.refuse_unrealizable("t", rows)
+        return "goes on", out[0], rows
+    except ValueError as e:
+        assert "CLOCK-PIN-OFF-TRACK" in str(e) and "clk" in str(e), e
+        return "stops", out[0], rows
+
+
+def test_clock_pin_on_the_phase_of_the_data_pins_goes_on(tmp_path):
+    how, at, rows = verdict(clocked(tmp_path, .024, 5.004 + 0.048 * 7, data=5.004))
+    assert how == "goes on" and "snapped_um" in rows[0]
+    spec = M.lef_master(tmp_path / "pk.lef", "PK")
+    assert M.off_track(spec, at["x"], at["y"], "R0", TRACKS) == {"x": 0, "y": 0}
+
+
+def test_clock_pin_with_no_margin_stops(tmp_path):
+    for off in (0.006, -0.006, 0.012):                   # 24 nm: one shift must serve the data pins and the clock pin
+        how, _, rows = verdict(clocked(tmp_path, .024, 5.004 + 0.048 * 7 + off, data=5.004))
+        assert how == "stops" and rows[0]["clock_off_track"] == ["clk"], off
+
+
+def test_a_48_nm_clock_pin_may_use_its_margin_and_no_more(tmp_path):
+    for off, want in ((0.006, "goes on"), (0.012, "goes on"), (0.018, "stops"), (0.024, "stops")):
+        assert verdict(clocked(tmp_path, .048, 5.004 + 0.048 * 7 + off, data=5.004))[0] == want, off
+
+
+def test_clock_pin_found_by_name_when_the_lef_names_no_clock(tmp_path):
+    for n in ("clk", "ck", "clk_c0", "g_t_12_u_l8__clk[0]", "ck_rt3"):
+        p = clocked(tmp_path, .024, 5.0, use="", name=n)
+        assert M.clock_pins(p, "PK") == {n}, n
+    assert M.clock_pins(clocked(tmp_path, .024, 5.0, name="phi1"), "PK") == {"phi1"}         # the LEF says so
+    for n in ("clken", "block", "ck_en_o", "track"):
+        assert M.clock_pins(clocked(tmp_path, .024, 5.0, use="", name=n), "PK") == set(), n
+
+
+def test_a_clock_pin_needs_one_reachable_shape(tmp_path):
+    spec = (10, 10, [("clk", "M5", .012, 0, .036, 1), ("clk", "M5", .020, 2, .044, 3), ("ck2", "M5", .020, 4, .044, 5)])
+    assert M.clock_off_track(spec, {"clk", "ck2"}, 0, 0, "R0", TRACKS) == ["ck2"]
+
+
+def test_data_pins_alone_out_of_reach_stay_a_finding(tmp_path):
+    p = clocked(tmp_path, .024, 5.004, data=5.004)           # the clock pin sits like the data pins, there is only no room to move
+    out, rows = M.snap_all([pl(p, 0.0, 0.0)], (10.0, 10.0), TRACKS)
+    assert rows[0]["clock_off_track"] == ["clk"]             # here the clock pin is off as well: stop
+    p = lef(tmp_path, pins_m5=(("d", 1.0, 0, 1.024, 1), ("e", 1.054, 0, 1.078, 1)))
+    out, rows = M.snap_all([pl(p, 0.0, 0.0)], (400.0, 400.0), TRACKS)
+    assert "unresolved" in rows[0] and rows[0]["clock_off_track"] == []
+    M.refuse_unrealizable("t", rows) if not (rows[0].get("unrealizable") or {}).get("use_orient") else None
+
+
+def test_a_horizontal_clock_pin_without_a_track_stops(tmp_path):
+    """M4 and M6 clock pins count like M5 ones: the phase across the wire direction is judged on every layer that has tracks"""
+    tracks = M.tracks_for("".join(f"make_tracks {n} -x_offset {o} -x_pitch {p} -y_offset {o} -y_pitch {p}\n"
+                                  for n, o, p in (("M4", .024, .048), ("M5", .024, .048), ("M6", .032, .064))))
+    for layer, width, pitch in (("M4", .024, .048), ("M6", .032, .064)):
+        assert tracks[layer][0] == "H"
+        for off, want in ((0.0, []), (pitch / 4, ["clk"])):
+            y = 10 * pitch + pitch / 2 + off               # centre of the clock pin across the wire; the core sits at 0, 0
+            spec = (10, 10, [("d", "M5", .012, 0, .036, .192), ("clk", layer, 4, y - width / 2, 4.48, y + width / 2)])
+            assert M.clock_off_track(spec, {"clk"}, 0, 0, "R0", tracks) == want, (layer, off)
+            assert M.clock_blocked(spec, {"clk"}, 0, 0, "R0", tracks) == want, (layer, off)

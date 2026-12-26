@@ -37,7 +37,7 @@ from pathlib import Path
 EPS = 1e-9
 LAND_CLEAR_UM = 8.0          # landing-pin escape corridor, from the pin inward
 LAND_MARGIN_UM = 2.0         # stand-off added to the landing corridor (far end and both sides): router jog / via-enclosure room
-LAND_PIN_LEN_UM = 0.432      # landing pin stub length (kv3_phy_v1 M7 0.08 x 0.432)
+LAND_PIN_LEN_UM = 0.432      # landing pin stub length (landing_contract.PIN_H_UM)
 
 
 def load(rt):

@@ -41,10 +41,13 @@ module dsdv_gunit #(
   // PIN_COPY / CONTROL_SAFE / Q4 / FANOUT_SAFE / NAT32 = 1 (its kit PARAMS) + -DOT_S81_VE_LOADSAFE5 (its kit define).
   // Hardened (DSDV_GUNIT_HARD) the parent carries no #() on hard children: the macro view IS that configuration and
   // RTL benches of the landed form pass the same values as -DOT_S81_GUNIT_*=1 (lp spec "defines").
+  // S81-GUNIT 12-25: the l1c database in use (c295dfdfac28) was built with OLAT 2 (falling-edge output flops), the module default is 1.
+  `define DSDV_GU_L1C #(.MUT(MUT), .OLAT(2))
   `define DSDV_GU_L5 #(.MUT(MUT), .PIN_COPY(1), .CONTROL_SAFE(1), .Q4(1), .FANOUT_SAFE(1), .NAT32(1))
 `else
   `define DSDV_GU_MUT
   `define DSDV_GU_L5
+  `define DSDV_GU_L1C
 `endif
     // S81-KITS-RTLC 10-24 (OWNER DECISION 8): leaf seams carry no constant / unread bits -- CTL rows packed to 170 bits
     // (h5_b, h4_b, h0_b, r_b, w_b), hp_a / hp_b [243:40], dl_a / dl_b packed 237, c45_a / c21_a packed 8, rw_x [191:0],
@@ -125,11 +128,12 @@ module dsdv_gunit #(
                 .o_v(fo_v[gq]), .o_f(fo_f[gq]), .o_l(fo_l[gq]), .o_g(fo_g[gq]), .o_d(fo_d[245 * gq +: 245]), .o_flt(fo_flt[gq]));
         end
     endgenerate
-    dsdv_gunit_l1c `DSDV_GU_MUT u_l1c (.clk(clk), .rst_n(rst_n), .f_v(fo_v[0]), .f_f(fo_f[0]), .f_l(fo_l[0]), .f_g(fo_g[0]),
+    dsdv_gunit_l1c `DSDV_GU_L1C u_l1c (.clk(clk), .rst_n(rst_n), .f_v(fo_v[0]), .f_f(fo_f[0]), .f_l(fo_l[0]), .f_g(fo_g[0]),
         .f_d(fo_d), .f_flt(fo_flt), .g_go(g_go), .g_hit(g_hit), .g_a(g_a), .i_v(i_v), .i_ids(i_ids), .s_v(gs_v),
         .s_d(gs_d), .fault(f1c));
     dsdv_gunit_l3 `DSDV_GU_MUT u_l3 (.clk(clk), .rst_n(rst_n), .rn_i(d13), .rn_o(u31), .rw_st(rw_st), .rw_v(rw_v),
         .rw_l(rw_l), .rw_x(rw_x), .rw_scale(rw_scale), .rw_row(rw_row), .rw_lm(rw_lm), .rw_sm(rw_sm), .sid_i(s13),
         .w_v(w_v), .w_b(w_b), .fault(f3), .vo_s(vo_s), .vi_s(vi_s));
 `undef DSDV_GU_MUT
+`undef DSDV_GU_L1C
 endmodule

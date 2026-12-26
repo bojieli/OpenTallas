@@ -21,13 +21,15 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 
-def compose(program, control, timing, cadence, *, mux_config=None, host_booking=None, seqhost_receipt=None):
+def compose(program, control, timing, cadence, *, mux_config=None, host_booking=None, seqhost_receipt=None, reset_after_fault=None):
     """Return manifest and named concrete HOST word arrays; never writes SEAL.
 
     control is the current bound_control.compile_control JSON. Host bookings
     name sink-pin event dates; external host/reset route adoption remains held.
     Missing programme-specific MU data does not suppress actual command encoding.
     """
+    from layer_prog.reset_after_fault import check as check_reset
+    reset_hold=check_reset(reset_after_fault)     # refuses a missing or short reset
     if program['die_sha256']!=control['die_sha256']:
         raise ValueError('programme/control bound top identity differs')
     if control['schema']!='opentallas.s81.bound_control_compile.v1':
@@ -140,7 +142,7 @@ def compose(program, control, timing, cadence, *, mux_config=None, host_booking=
         programme_schema=program['schema'],programme_sha256=digest(program),
         bound_control_sha256=digest(control),local_timing_sha256=digest(timing),
         measured_local_ages=ages,host_word_spacing_edges=5,
-        measured_reset_phase_contract=timing.get('seqhost_input_clock'),
+        measured_reset_phase_contract=timing.get('seqhost_input_clock'),reset_after_fault=reset_hold,
         actual_control_paths=control['paths'],commands=control.get('commands',[]),
         mandatory_mux_initialization=mux,source_header_contract=program.get('native_boot_contract'),
         required_mux_csrs=dict(slot_gap_and_RL='0x15',window_events='8 explicit rows via0x16'),
@@ -207,10 +209,12 @@ def main():
     ap.add_argument('--mux-config',type=Path)
     ap.add_argument('--host-booking',type=Path)
     ap.add_argument('--seqhost-receipt',type=Path)
+    ap.add_argument('--reset-after-fault',type=Path,required=True)
     a=ap.parse_args()
     read=lambda p:json.loads(p.read_text()) if p else None
     report=emit(read(a.program),read(a.control),read(a.timing),read(a.cadence),a.out,
-        mux_config=read(a.mux_config),host_booking=read(a.host_booking),seqhost_receipt=read(a.seqhost_receipt))
+        mux_config=read(a.mux_config),host_booking=read(a.host_booking),seqhost_receipt=read(a.seqhost_receipt),
+        reset_after_fault=read(a.reset_after_fault))
     print('BOUND_NATIVE_BOOT UNSEALED_PROTOTYPE',len(report['files']),'files',sum(x['words'] for x in report['files'].values()),'words exact decode + mutant caught')
 
 

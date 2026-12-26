@@ -40,6 +40,9 @@ COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 COLS += ("mdrc_core",)  # MDRC-CORE 12-24 (COORD): advisory LABEL, report only: the core shas of the merged-DRC PASS against the counted core dbs; never a mark class, never a count change
 COLS += ("kit_marker",)  # COORD 12-23: advisory LABEL (kit_marker_label.py, bound by database sha); never a mark class, never a count change
 
+COLS += ("plan_unjudged",)  # GATE-SCOPE 12-25 (COORD): PLAN GATE PARTLY UNJUDGED, from the cited record; a mark, never a count change
+MARK_COLS += ("plan_unjudged",)
+
 
 def is_marked(r):
     """a row carries a mark: any mark column, or equivalence unproven / not equivalent"""
@@ -82,6 +85,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
     "plan-errors": ("re-route", "the kit was generated with OT_PLAN_VALIDATE_SCOPE=type (die plan port-geometry errors on other blocks were set aside, DO_NOT_COUNT_PLAN_ERRORS): regenerate it from a plan without those errors"),
+    "plan-gate-partly-unjudged": ("check-only", "a full plan gate that passes on a plan with this type unchanged (bind_gate_scope.py clear), then the record judged again"),
     "trim-spacing": ("re-route", "KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record"),
     "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
@@ -184,6 +188,8 @@ def mark_classes(r):
         out.append(("trim-spacing", r["trim_spacing"]))
     if r.get("plan_errors"):
         out.append(("plan-errors", r["plan_errors"]))
+    if r.get("plan_unjudged"):
+        out.append(("plan-gate-partly-unjudged", r["plan_unjudged"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -325,6 +331,7 @@ def drc_fail_line(rows):
 
 
 _ROW_TOTAL = {}      # (odb sha256, real count) -> total markers of the sweep row that gave that count
+_TRUTH_TOTAL = {}    # the same for an applied drc_truth row (its markers column); a waiver may name either total, the pass 1 report must have exactly that many blocks
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
@@ -487,7 +494,7 @@ def _one_truth_row(n, c, ev, bad):
     if lbx["real_before"] != int(real_before): bad(n, "real_before %s, result.json %s" % (real_before, lbx["real_before"]))
     if d["report_markers"] != int(markers): bad(n, "markers %s, result.json report_markers %s" % (markers, d["report_markers"]))
     if not (_uint(d.get("eol_m4_m7_confirmed")) and _uint(d.get("eol_m4_m7_unjudged"))): bad(n, "eol_m4_m7_confirmed / eol_m4_m7_unjudged missing")
-    return dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"])
+    return dict(sha=sha, unit=unit, real=int(real), real_before=int(real_before), unjudged=d["eol_m4_m7_unjudged"], markers=int(markers))
 
 
 def drc_truth_check(lanes, rows):
@@ -513,7 +520,7 @@ def skipped_lines():
 
 
 def _apply_drc_truth(lanes, rows=()):
-    _TRUTH.clear(); del _TRUTH_CHANGES[:]
+    _TRUTH.clear(); _TRUTH_TOTAL.clear(); del _TRUTH_CHANGES[:]
     for t in (drc_truth_check(lanes, rows) if rows else drc_truth_rows(lanes)):
         old = _SWEEP.get(t["sha"])
         new = t["real"]
@@ -522,6 +529,7 @@ def _apply_drc_truth(lanes, rows=()):
         if applied:
             _SWEEP[t["sha"]] = new
             _TRUTH[t["sha"]] = new
+            _TRUTH_TOTAL[(t["sha"], new)] = t["markers"]
         _TRUTH_CHANGES.append((t["unit"], t["sha"][:12], old, new, applied))
     for u, s12, why in _TRUTH_SKIPPED:
         print("TALLY WARNING DRC-TRUTH-RESULTS: SKIPPED ROW %s %s: %s" % (u, s12, why), file=sys.stderr)
@@ -536,7 +544,7 @@ def _apply_drc_truth(lanes, rows=()):
 def set_sweep(lanes, rows=()):
     """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
     ev = Path(lanes) / "evidence"
-    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
+    _SWEEP.clear(); _ROW_TOTAL.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
     seen = {}
     # Judged files fill _SWEEP (a sha two judged rows disagree on takes the worse count); a caveat row or the FAM file only fills _CAVEAT, so a judged row always beats it.
     for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv", "S81-FAM-RECORD-DRC-RESULTS.tsv"):
@@ -587,7 +595,7 @@ def _edge_waive(lanes):
     """OWNER 12-23 ("may I dismiss layout errors that appear only at the edge of the checker's own window? yes"): one row per database in
     lanes/DRC-EDGE-WAIVER.tsv (columns EDGE_COLUMNS, header row first) sets that database's sweep real count to 0 ONLY when every point holds:
     the sha is a full 64-hex sha with a judged (not caveat) sweep row; sweep_real equals the count the sweep rows give now (a newer, worse sweep
-    cancels the row); artefact equals sweep_total (every marker of the sweep is accounted for by the SEAM-REVIEW verdict); real, undecided and
+    cancels the row); sweep_total is the raw total of the sweep or drc_truth row and artefact + real are the distinct markers of the pass 1 report (every marker is accounted for by the SEAM-REVIEW verdict); real, undecided and
     anomaly are all 0; the basis is exactly EDGE_BASIS; seam_verdict and seam_sha256 are named.  Anything else is refused and logged, never
     partly applied.  Not a general switch: a database without its own row keeps its count."""
     _EDGE.clear(); _EDGE_BAD.clear(); _EDGE_STRAP.clear()
@@ -613,15 +621,15 @@ def _edge_waive(lanes):
         elif v is None: why = "a count is not a number"
         elif sha not in _SWEEP: why = "no judged sweep row for this database"
         elif v[0] != _SWEEP[sha] or v[0] <= 0: why = "sweep_real %s is not the current sweep count %s" % (v[0], _SWEEP[sha])
-        elif _ROW_TOTAL.get((sha, v[0])) != v[1]: why = "sweep_total %d is not the sweep row's own total %s" % (v[1], _ROW_TOTAL.get((sha, v[0])))
+        elif v[1] not in (_ROW_TOTAL.get((sha, v[0])), _TRUTH_TOTAL.get((sha, v[0]))):
+            why = "sweep_total %d is not the sweep row's own total %s (drc_truth row: %s)" % (v[1], _ROW_TOTAL.get((sha, v[0])), _TRUTH_TOTAL.get((sha, v[0])))
         elif r.get("basis") not in (EDGE_BASIS, STRAP_BASIS): why = "basis is not the owner's"
-        elif r.get("basis") == EDGE_BASIS and v[2] != v[1]: why = "artefact %d != sweep_total %d (not every marker is accounted for)" % (v[2], v[1])
         elif r.get("basis") == EDGE_BASIS and (v[3] or v[4] or v[5]): why = "real/undecided/anomaly not all 0"
-        elif r.get("basis") == STRAP_BASIS and (v[3] < 1 or v[2] + v[3] != v[1]): why = "strap-margin row: real %d must be >= 1 and artefact %d + real must be sweep_total %d" % (v[3], v[2], v[1])
+        elif r.get("basis") == STRAP_BASIS and v[3] < 1: why = "strap-margin row: real %d must be >= 1" % v[3]
         elif r.get("basis") == STRAP_BASIS and (v[4] or v[5]): why = "undecided/anomaly not 0"
         elif not r.get("seam_verdict") or not re.fullmatch(r"[0-9a-f]{64}", r.get("seam_sha256", "")): why = "SEAM verdict file or its sha256 missing"
         if not why:
-            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1], strap_real=v[3] if r.get("basis") == STRAP_BASIS else 0)
+            why = _edge_verdict_why(Path(lanes), sha, r["seam_sha256"], v[1], v[2] + v[3], strap_real=v[3] if r.get("basis") == STRAP_BASIS else 0)
         if why:
             _EDGE_BAD.append((unit, why)); continue
         _EDGE[sha] = v[0]; _SWEEP[sha] = 0
@@ -636,10 +644,20 @@ def edge_dismissed(lanes):
     return dict(_EDGE)
 
 
-def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
+def _first_pass_counts(lanes, sha):
+    """(violation blocks, distinct markers) of the pass 1 report; None when it is missing or unreadable (then _edge_markers_why refuses)"""
+    try:
+        keys = _rpt_keys((lanes / "evidence" / "EDGE-WAIVER" / sha / "p1.rpt").read_text())
+    except (OSError, ValueError):
+        return None
+    return None if keys is None else (len(keys), len(set(keys)))
+
+
+def _edge_verdict_why(lanes, sha, seam_sha, total, accounted, strap_real=0):
     """COORD 12-23: the row's assertions are not the only control.  The SEAM-REVIEW verdict file must sit at lanes/evidence/EDGE-WAIVER/<full db sha>.json, its sha256 must be
-    the row's seam_sha256, and its content must give: first-pass markers == the sweep total, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
-    summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  -> why not, '' when it holds"""
+    the row's seam_sha256, and its content must give: first-pass markers == the DISTINCT markers of the pass 1 report, every verdict of every pass ARTEFACT (no REAL / UNDECIDED key), the verdict counts
+    summing to the markers of all passes, anomaly 0 and pass1_real / pass1_undecided 0.  WAIVER-DUP 12-25 (slw_fe_v2__cle312294d: 1125 blocks, 1087 distinct, 38 printed twice): total is the RAW count of the sweep or
+    drc_truth row and must be the block count of the pass 1 report; accounted (artefact + real of the row) must be the distinct count.  -> why not, '' when it holds"""
     import hashlib
     f = lanes / "evidence" / "EDGE-WAIVER" / (sha + ".json")
     try:
@@ -648,11 +666,17 @@ def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
         return "no SEAM verdict copy at evidence/EDGE-WAIVER/%s.json" % sha[:12]
     if hashlib.sha256(raw).hexdigest() != seam_sha:
         return "the SEAM verdict copy's sha256 is not the row's seam_sha256"
+    first = _first_pass_counts(lanes, sha)
+    if first and first[0] != total:
+        return "sweep_total %d is not the %d violation blocks of the pass 1 report" % (total, first[0])
+    distinct = first[1] if first else total
+    if accounted != distinct:
+        return "artefact + real %d is not the %d distinct markers of the first pass (not every marker is accounted for)" % (accounted, distinct)
     try:
         d = json.loads(raw)
         marks, ver = d["markers"], d["verdicts"]
         okv = (lambda k: k.endswith(": ARTEFACT") or (strap_real > 0 and k.endswith((": REAL", ": UNDECIDED"))))
-        ok = (isinstance(marks, list) and marks and marks[0] == total and isinstance(ver, dict) and ver
+        ok = (isinstance(marks, list) and marks and marks[0] == distinct and isinstance(ver, dict) and ver
               and all(okv(k) for k in ver)
               and d["anomaly"] == 0
               and ((d["pass1_real"] == 0 and d["pass1_undecided"] == 0 and not d.get("pass1_real_or_undecided")) if not strap_real
@@ -660,7 +684,7 @@ def _edge_verdict_why(lanes, sha, seam_sha, total, strap_real=0):
     except (ValueError, KeyError, TypeError, AttributeError):
         return "the SEAM verdict copy is not a readable verdict"
     if not ok:
-        return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of total %d)" % (marks[0] if marks else "-", total)
+        return "the SEAM verdict copy does not show every marker of every pass ARTEFACT (first pass %s of %d distinct)" % (marks[0] if marks else "-", distinct)
     return _edge_markers_why(lanes, sha, marks, ver, d.get("reported_per_pass"), strap_real=strap_real)
 
 
@@ -672,6 +696,16 @@ def _rpt_keys(text):
     heads = text.count("violation type:")
     out = [(m.group(1).strip(), m.group(6), *(round(float(m.group(i)) * 1000) for i in (2, 3, 4, 5))) for m in _RPT_BLOCK.finditer(text)]
     return out if len(out) == heads else None
+
+
+def _rpt_conflict(text, keys):
+    """the first (rule, layer, box) that two blocks of one report share while their texts differ (another net or source: two violations, not one printed
+    twice), None when every repeated block is a word for word repeat.  keys = _rpt_keys(text)"""
+    seen = {}
+    for k, block in zip(keys, text.split("violation type:")[1:]):
+        if seen.setdefault(k, block.split()) != block.split():
+            return k
+    return None
 
 
 def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
@@ -698,6 +732,9 @@ def _edge_markers_why(lanes, sha, marks, ver, rpp=None, strap_real=0):
         m = re.search(r"\bmarkers=(\d+)", done)
         if keys is None:
             return "pass %d report has a violation block without a bbox line" % i
+        clash = _rpt_conflict(text, keys)
+        if clash:
+            return "pass %d: marker %s is printed twice with different texts (another net or source), these are two violations" % (i, clash)
         if not m or int(m.group(1)) != len(keys):
             return "pass %d: done.txt markers=%s is not the report's %d blocks" % (i, m.group(1) if m else "-", len(keys))
         if rpp is not None and len(set(keys)) != rpp[i - 1]:
@@ -1600,11 +1637,12 @@ def apply(rows, lanes):
         print("tally_marks: " + _w, file=sys.stderr)
     mcore = mdrc_core_table(rows, lanes)
     for r in rows:
+        unjudged = r.get("plan_unjudged", "")
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
-        r["record_drc"] = rdrc
+        r["record_drc"], r["plan_unjudged"] = rdrc, unjudged
         sha_ = r.get("odb_sha256") or ""
         if (r["die"], r["unit"]) in gates and sha_ not in passed:
             r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"

@@ -74,7 +74,9 @@ def test_band_rects_emission_and_validation():
     assert LP.band_rects("T", "b", one) == [[1, 2, 3, 4]]
     multi = {"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 30], [40, 20, 50, 30]]}
     assert LP.band_rects("T", "b", multi, {"outline_um": [100, 100]}) == multi["rects_um"]
-    for bad in ({"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 30]]},
+    for bad in ({"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 31]]},
+                {"rect_um": [20, 20, 30, 30], "rects_um": [None]},
+                {"rect_um": [20, 20, 30, 30], "rects_um": []},
                 {"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 30], [25, 25, 35, 35]]},
                 {"rect_um": [40, 20, 50, 30], "rects_um": [[20, 20, 30, 30], [40, 20, 50, 30]]},
                 {"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 30], [90, 20, 110, 30]]},
@@ -89,6 +91,23 @@ def test_band_rects_emission_and_validation():
     groups = re.findall(r"^  \{(u_cland_b) \{([^}]*)\} (\S+)\}$", txt, re.M)
     assert [g[2] for g in groups] == ["ring:b+ff", "ring:b+ff"]
     assert [list(map(float, g[1].split())) for g in groups] == multi["rects_um"]
+
+
+@pytest.mark.parametrize("extra", [{}, {"fill_axis": "x", "ring_place": "ff"}, {"ff_rect_um": [21, 21, 29, 29], "ring_place": "ff"}])
+def test_a_one_entry_list_equal_to_the_band_is_the_band_without_the_list(extra):
+    """ONE-RECT-BAND 12-25: the emitted Tcl is byte-identical to that of the same band without rects_um, and the plan is not changed"""
+    t = {"outline_um": [100, 100], "buses": [{"name": "b", "order": "lsb_low"}]}
+    plain = dict({"rect_um": [20, 20, 30, 30]}, **extra)
+    listed = dict(plain, rects_um=[[20.0, 20, 30, 30]])
+    assert LP.band_rects("T", "b", listed, t) == LP.band_rects("T", "b", plain, t)
+    assert "rects_um" in listed
+    tcl = [LP._dataflow_tcl("T", {"monitor": "dataflow", "bands": {"b": dict(b, ring_place="ff")}}, t) for b in (plain, listed)]
+    assert tcl[0] == tcl[1] and "u_cland_b" in tcl[0]
+
+
+def test_a_one_entry_list_that_is_another_box_stops_and_names_both():
+    with pytest.raises(ValueError, match=r"T\.b: the only rects_um entry \[20, 20, 30, 31\] is not the band's rect_um \[20, 20, 30, 30\]"):
+        LP.band_rects("T", "b", {"rect_um": [20, 20, 30, 30], "rects_um": [[20, 20, 30, 31]]}, {"outline_um": [100, 100]})
 
 
 # packer mock: 1 row band rects of 2000 dbu x 4 rows, site 54, row 270 (as test_landing_band_fit)

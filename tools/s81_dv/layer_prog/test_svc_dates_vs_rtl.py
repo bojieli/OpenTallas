@@ -16,9 +16,8 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(HERE), str(ROOT / 'tools/die_plan')]
+sys.path.insert(0, str(HERE))
 import lower_svc as L  # noqa: E402
-import svc_arrival_check as A  # noqa: E402
 import svc_cycles as SC  # noqa: E402
 import test_lower_svc_h8 as H8  # noqa: E402
 
@@ -121,22 +120,21 @@ def around(plan, seams=True):
 
 
 # -------------------------------------------------------------------------------------------------------- compiler side
+def check_record(plan, start):
+    """what svc_arrival_check.py --go-offset 0 writes for these lanes, as far as svc_cycles.level reads it"""
+    return dict(schema=SC.CHECK, e_minus_w=0, start_offsets_used=dict(used=True), rom_hop=SC.HOP, torn=[], errors=[], undetermined=[],
+                misaligned_nodes=0, lanes=plan['lanes'], slices=plan['slices'], start_offsets={f'{s:02d}': v for s, v in start.items()})
+
+
 def offsets(plan, mode):
-    """start offsets and pads as svc_arrival_check derives them.  mode 0 = no offset, 'plan', 'limit' = all later until the largest is 511"""
-    sl = {int(k): v for k, v in plan['slices'].items()}
-    cut, sin, sout, spv = ({s: sl[s][k] for s in S} for k in ('cut_d', 'seam_in', 'seam_out', 'seam_pv'))
-    roles, zero = dict(rs=RS, sx=SX), dict.fromkeys(S, 0)
-    m = A.Model(roles, lambda k, a, b: plan['lanes'][f'{k}_{a:02d}_{b:02d}'], cut, sin, sout, 0, spv)
-    if mode:
-        m.solve_start(across=True)
-        if mode == 'limit':
-            more = A.START_MAX - max(m.start.values())
-            m.start = {s: v + more for s, v in m.start.items()}
-    nominal = A.Model(roles, lambda k, a, b: 0, zero, zero, zero, 0)
-    late = {s: m.pv_at_entry(s, 0) - nominal.pv_at_entry(s, 0) for s in S}
-    lat = {h: max(late[s] for s in S if HALF[s] == h) for h in 'WE'}
-    start = {s: (m.start or {}).get(s, 0) for s in S}
-    return start, {s: lat[HALF[s]] - late[s] for s in S}, lat
+    """start offsets of the plan's arrival check, pads as svc_cycles.level derives them.  mode 0 = no offset, 'plan', 'limit' = all later
+    until the largest is 511"""
+    start = {s: plan['start_offsets'][f'{s:02d}'] if mode else 0 for s in S}
+    if mode == 'limit':
+        more = SC.START_MAX - max(start.values())
+        start = {s: v + more for s, v in start.items()}
+    v = SC.level(check_record(plan, start))
+    return start, {s: v['pv_pad'][f'{s:02d}'] for s in S}, v['pv_lat_add']
 
 
 def table(tmp_path, plan, start, pad, lat, paths=None):
@@ -249,7 +247,6 @@ def test_every_date_is_where_the_rtl_puts_the_event(tmp_path, name, mode):
         assert any(d for _, d in w['met'])                                       # why the offsets exist
         plan['PIO'], plan['P_ARR'] = 999, 999                                    # exchange not aligned: only the other dates count
     if mode == 'plan':
-        assert {f'{s:02d}': v for s, v in start.items()} == plan['start_offsets']
         assert {f'{s:02d}': v for s, v in pad.items()} == plan['pv_pad']
     if mode == 'limit':
         assert max(start.values()) == 511

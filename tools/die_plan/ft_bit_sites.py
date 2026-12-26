@@ -132,6 +132,41 @@ def site_findings(slots, core_box, site_w=0.054, row_h=0.27):
     return dict(offcore=off, collide=col, sample=sample)
 
 
+class PlacedMacroOverlap(ValueError):
+    """an explicit FT site lies on a final place_macro box (a missing LEF size stays a plain ValueError)"""
+
+
+def clear_placed_macros(slots, placed, core_box, blocks=(), fixed=(), halo=1.08, radius_um=16.2):
+    """FT-SITE-FINAL-MACRO 12-25 (S81 svc_hi rs t6_rs): check_placed_macros, with one second attempt.
+
+    The sites are snapped around the PLANNED core boxes; PINBAND-1 and the track snap move cores afterwards (t6_rs
+    dsdv_svc_sx_hrow y +3.468 um), so 12 ft2 sites that cleared the planned box lay on the moved core and the kit stopped.
+    First check passes: slots are returned as they are (same object, byte-identical kit).  It refuses: legalize_slots
+    keeps every site whose footprint is free and moves the others to the nearest free grid site off the planned (blocks)
+    and the final core boxes + halo, off each other and off fixed (internal-station sites), at most radius_um away
+    (it raises when there is none).  The check then runs again and refuses as before.  Positions only, 0 cycles.
+    -> (slots, moves), moves = [(slot,stage,bit as in ft_bit_sites.tcl, from, to, manhattan um)]."""
+    try:
+        check_placed_macros(slots, placed)
+        return slots, []
+    except PlacedMacroOverlap:
+        pass
+    import macro_grid_snap as grid
+    final = []
+    for p in placed:
+        size = (*grid.lef_master(p['lef'], p['master'])[:2], ())
+        a, b, c, d = grid._box(size, float(f"{p['x']:.4f}"), float(f"{p['y']:.4f}"), p['o'])
+        final.append((a - halo, b - halo, c + halo, d + halo))
+    out, moves = legalize_slots(slots, core_box[:2], core_box, blocks=[*blocks, *final], fixed=fixed, radius_um=radius_um)
+    check_placed_macros(out, placed)
+    first = {s['name']: 0 if len(s['bit_sites_um']) == int(s.get('stations', 1)) else 1 for s in out if s.get('bit_sites_um')}
+    named = []
+    for lab, frm, to, um in moves:
+        name, j, bit = lab.rsplit(',', 2)
+        named.append((f"{name},{int(j) + first[name]},{bit}", frm, to, um))
+    return out, named
+
+
 def check_placed_macros(slots, placed):
     """Reject explicit FT footprints inside final place_macro boxes, including epoch cells.
 
@@ -180,7 +215,7 @@ def check_placed_macros(slots, placed):
                             samples.append(f"{s['name']},{j},{bit} at ({x:g},{y:g}) overlaps {hit}")
                         break
     if count:
-        raise ValueError(f"{count} explicit FT site(s) overlap final macro placement: " + "; ".join(samples))
+        raise PlacedMacroOverlap(f"{count} explicit FT site(s) overlap final macro placement: " + "; ".join(samples))
 
 
 def table(slots):

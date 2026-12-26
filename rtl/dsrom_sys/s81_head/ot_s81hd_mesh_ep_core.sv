@@ -88,6 +88,13 @@ module ot_s81hd_mesh_ep_core #(
     output wire [63:0]   m_rx_o
 );
     localparam integer WW = 110;
+    // RBL 1 makes every replay one clock longer: in the bench (records 7 clocks apart) copy B then holds up to 10 records,
+    // a FIFO of 7 loses one and faults.
+    // The first line stops synthesis and elaboration, the second a Verilator run built with -Wno-fatal.
+    if (RBL != 0 && BQ < 10) begin : g_bq_short
+        $fatal(1, "ot_s81hd_mesh_ep_core: RBL 1 needs BQ >= 10");
+        initial $fatal(1, "ot_s81hd_mesh_ep_core: RBL 1 needs BQ >= 10");
+    end
     wire [1:0] rr;
     ot_rst_relay_tree3 #(.REGIONS(2)) u_rr (.clk(ck), .rst_n_in(rst_n), .rst_n(rr));
     wire r_tx = rr[0], r_rx = rr[1];

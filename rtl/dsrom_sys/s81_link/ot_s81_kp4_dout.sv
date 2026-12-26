@@ -7,7 +7,19 @@
 // the beat phase; apply / o_unc / o_ne / fs and cw cross the same seam, so DC does not depend on the seam latency.
 // Regional synchronous reset, no datapath reset.
 // ---------------------------------------------------------------------------------------------------------------
-module ot_s81_kp4_dout (
+// CQ (S81-DIE-R3 D8e CQ, FABLE-FIX-S81-SERDES2 row 1; default 0 = the old form, OT_S81_KP4_CMEM_CQ = 1): a 544-bit
+// read-data register cq_d right at the u_cmem read port.  The mask SRAM is read one word EARLIER (address ptr - (DC - CQ))
+// and cq_d is that read registered, so c_rd carries the same mask on the same cycle as before (the ot_s81_kp4_ddly RQ form):
+// ZERO added cycles, decoder latency and the lane / LATCHECK rows unchanged.  Routed H17 serdes__t13: u_cmem clk->q 338 ps
+// + 501 ps wire/logic to cwo (u_out.bsrc) = 839 ps on the 833 ps period (TT -117.47); with cq_d the SRAM drives only its
+// own register row.  DC - CQ >= 2: the word is written before the earlier read and kept 32 - DC + CQ cycles.
+// The routed serdes types were built from a copy of this file with default 1: their rebuilds need OT_S81_KP4_CMEM_CQ.
+`ifdef OT_S81_KP4_CMEM_CQ
+`define OT_S81_KP4_CQ_DEFAULT 1
+`else
+`define OT_S81_KP4_CQ_DEFAULT 0
+`endif
+module ot_s81_kp4_dout #(parameter integer CQ = `OT_S81_KP4_CQ_DEFAULT) (
     input  wire          clk,
     input  wire          rst_n,
     input  wire [543:0]  d_q,
@@ -32,9 +44,21 @@ module ot_s81_kp4_dout (
     // ================= correction-mask SRAM delay (write and read every cycle; fixed distance DC)
     reg  [4:0] ptr;                      // free-running cycle pointer
     always @(posedge clk) if (!rs_n[0]) ptr <= 5'd0; else ptr <= ptr + 5'd1;
-    wire [4:0] rd_c = ptr - DC[4:0];
-    wire [545:0] c_rd;
-    ot_sram_1r1w_32x546_m1 u_cmem (.clk(clk), .r_ce_in(1'b1), .r_addr_in(rd_c), .rd_out(c_rd),
+`ifdef CQMUT_NOEARLY
+    wire [4:0] rd_c = ptr - DC[4:0];                 // bench mutant: cq_d without the earlier read (masks one word late)
+`else
+    wire [4:0] rd_c = ptr - DC[4:0] + CQ[4:0];       // CQ: one word earlier
+`endif
+    wire [545:0] c_rm;                               // u_cmem read port
+    wire [543:0] c_rd;                               // the mask of this cycle (same word, same cycle as without CQ)
+    generate if (CQ != 0) begin : g_cq
+        (* keep = 1, dont_touch = 1 *) reg [543:0] cq_d;
+        always @(posedge clk) cq_d <= c_rm[543:0];
+        assign c_rd = cq_d;
+    end else begin : g_cn
+        assign c_rd = c_rm[543:0];
+    end endgenerate
+    ot_sram_1r1w_32x546_m1 u_cmem (.clk(clk), .r_ce_in(1'b1), .r_addr_in(rd_c), .rd_out(c_rm),
         .w_ce_in(1'b1), .w_addr_in(ptr), .wd_in({2'b00, cw}), .w_mask_in({546{1'b1}}));
     (* keep *) reg [9:0] os [0:NRO-1];   // one-hot beat index: os[*][k] at T' + 57 + k
     always @(posedge clk)

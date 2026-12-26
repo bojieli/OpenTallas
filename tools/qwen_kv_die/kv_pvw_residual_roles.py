@@ -57,7 +57,7 @@ if FLOOR:
         FRAME = 'rtl/qwen_sys/split_20261014/qkd_pvw_die_t_bfw.sv'
         CTL = 'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfw.sv'
         SOURCES.update({FRAME: 'f5cc5ad5b83058dd00970382df7e8b5e4f592843c36a928fa9e5a8be7bff993b',
-                        CTL: '704bc1f6b34da08d17ec014426897b2c7128ffb6f36ad4557b5ea0bc0adc6bb3'})
+                        CTL: '197a0a426200f00a36809cfb9154a166e9109a0a533a6b1cc8ebcb2d850f3b1b'})
         CTL_MASTER = 'ot_qwen_tp8_pv_wide_ctl_tbfw'
 PARENT = re.compile(r'^(pvw_[01])__(?:g_ok_)?(u_\w+)$')
 CLASSES = [

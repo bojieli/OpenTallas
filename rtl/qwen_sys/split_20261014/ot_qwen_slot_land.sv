@@ -28,11 +28,12 @@
 //       ARRIVES, not when its slot is next read
 //   [2] read of a slot that has not arrived (arrival LATER than the read date: slack exhausted, or frame lost)
 //   [3] overwrite: a frame lands on an entry that still holds an unread frame (duplicate slot, or more than D early)
-// Storage: D x FW payload flops (no reset), D x 6 tag flops, D present flops, 6 arrival-count flops.  D = OT_PAIR_ELASTIC_DEPTH (default 64 =
-// one entry per slot: no aliasing, the tag compare is then redundant and kept only as a check).
+// Storage: D x FW payload flops (no reset), D x 6 tag flops, D present flops, 6 arrival-count flops.  D = OT_PAIR_ELASTIC_DEPTH, default 16
+// since 2026-12-25 (link slack 5; no plan, bind or kit passes a value, so both dies build this default; the binder stops when
+// the plan row or the tools name another depth: tools/die_plan/pair_cdc.py).  64 = one entry per slot, no aliasing.
 // =====================================================================================================================
 `ifndef OT_PAIR_ELASTIC_DEPTH
- `define OT_PAIR_ELASTIC_DEPTH 64
+ `define OT_PAIR_ELASTIC_DEPTH 16
 `endif
 module ot_qwen_slot_land #(
     parameter integer FW=548, CW=16, PW=FW+19+CW, D=`OT_PAIR_ELASTIC_DEPTH
@@ -79,3 +80,59 @@ module ot_qwen_slot_land #(
             if(land_wr && !over)present[fslot[AW-1:0]]<=1'b1;
         end
 endmodule
+`ifdef OT_QC_GS_LINK
+// S81-RTL-MAIN 2026-12-25 (QC glue timing): ot_qwen_slot_land with the CRC result and the slot select taken from registers beside rf.  Its own module:
+// the other users of ot_qwen_slot_land are untouched by the switch.  Same fault, take, present and data of every take, same cycles
+// (tools/qwen_split/record32/prove_link_stages.sh L2).
+module ot_qwen_slot_land_gs #(
+    parameter integer FW=548, CW=16, PW=FW+19+CW, D=`OT_PAIR_ELASTIC_DEPTH
+)(
+    input  wire          clk, rst_n,
+    input  wire          epoch_begin, epoch_abort,
+    input  wire          rv,              // registered pin valid
+    input  wire [PW-1:0] rf,              // registered pin frame {CRC, 0, epoch8, 0, data-valid1, slot8, payload}
+    input  wire          crc_ne_i,        // CRC(rf[FW+18:0]) != rf's CRC field, from ot_qwen_crc_split_ne, aligned with rf
+    input  wire [5:0]    fslot_n,         // slot field of the frame one register earlier (rf's own D)
+    input  wire [7:0]    re,              // this end's epoch (registered)
+    input  wire          ev,              // compiled read of slot es (the RX calendar event, registered)
+    input  wire [5:0]    es,
+    output wire [3:0]    fault,           // {overwrite, not arrived, format/epoch, crc}
+    output wire          take,            // the read finds its frame: rx_v next edge
+    output wire [FW-1:0] data             // rx_flit next edge
+);
+    localparam integer AW=$clog2(D);
+    initial if(!(D==16 || D==32 || D==64))$error("ot_qwen_slot_land_gs: D must be 16, 32 or 64");
+    reg [D-1:0]  present;
+    reg [FW-1:0] mem [0:D-1];
+    reg [5:0]    tag [0:D-1];             // full slot of the resident frame
+    wire [5:0] fslot=rf[FW+5:FW];
+    wire crc_ne=crc_ne_i;
+    wire fmt_ne=(rf[FW+7:FW+6]!==2'b00 || rf[FW+17-:8]!==re || rf[FW+8]!==1'b1 || rf[FW+9]!==1'b0 || rf[FW+18]!==1'b0);
+    reg [5:0] acnt;                       // frames accepted this epoch mod 64 = the slot the next frame must carry
+    wire ord_ne=(rf[FW+5:FW]!==acnt);
+    wire f_ok=rv && !crc_ne && !fmt_ne && !ord_ne;   // the next frame of THIS epoch, proven by its own header
+    wire hit=present[es[AW-1:0]] && tag[es[AW-1:0]]==es;
+    wire byp=f_ok && ev && fslot==es && !hit;
+    wire land_wr=f_ok && !byp && !epoch_abort;
+    wire over=land_wr && present[fslot[AW-1:0]];
+    assign fault={over, ev && !hit && !byp, rv && !crc_ne && (fmt_ne || ord_ne), rv && crc_ne};
+    assign take=ev && (hit || byp);
+    // S81-RTL-MAIN 12-25: neither the read mux nor the 554 x D write enables wait for the frame check.  Read: without a hit the only data
+    // that can be taken is the frame on the pins (take needs byp).  Write: an entry that holds no unread frame is written with any
+    // frame; `present`, set only by a checked frame, alone says that the entry counts.  take, fault, present and the data of every take: unchanged.
+    assign data=hit ? mem[es[AW-1:0]] : rf[FW-1:0];
+    reg [D-1:0] fsel;                     // one-hot fslot, registered with rf
+    always @(posedge clk) fsel<={{(D-1){1'b0}},1'b1}<<fslot_n[AW-1:0];
+    for(genvar k=0;k<D;k=k+1)begin:g_w
+        always @(posedge clk)if(fsel[k] && rv && !present[k])begin mem[k]<=rf[FW-1:0];tag[k]<=fslot; end
+    end
+    always @(posedge clk or negedge rst_n)
+        if(!rst_n)begin present<={D{1'b0}};acnt<=6'd0; end
+        else if(epoch_begin)begin present<={D{1'b0}};acnt<=6'd0; end
+        else if(!epoch_abort)begin
+            if(f_ok)acnt<=acnt+6'd1;
+            if(ev && hit)present[es[AW-1:0]]<=1'b0;
+            if(land_wr && !over)present[fslot[AW-1:0]]<=1'b1;
+        end
+endmodule
+`endif

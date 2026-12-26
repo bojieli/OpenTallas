@@ -3,6 +3,12 @@ refuses the sdc_lint.json: kitless writes the APPLIED values (hold_out_min_appli
 and sdc_lint checks every output's min delay against the applied value.  No overlay line = no such context; a --plan that contradicts in_min refuses.
 Also: kitless imports ring_tags from its own directory under python3 -I; a post-route SDC the tags cannot be read from refuses (RingTagsError)."""
 import json
+
+
+def ports_of(d):
+    c = json.loads(d.read_text())
+    return {k: c.get(k, []) for k in ("clock_ports", "inputs", "outputs")}
+
 import re
 import subprocess
 import sys
@@ -175,7 +181,7 @@ def test_the_signoff_lint_line_names_the_sources_and_the_absent_fields(tmp_path)
     d.write_text(json.dumps(dict(c)))
     s = tmp_path / "c.sdc"
     s.write_text(txt)
-    res = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})
+    res = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), ports_of(d))
     assert "out_min split unknown" in res["mode"] and "plan-context keys absent" in res["mode"] and "io_floor_ps" in res["mode"]
 
 
@@ -220,8 +226,8 @@ def test_the_mode_line_carries_every_source_key(tmp_path):
     d.write_text(json.dumps(dict(K.synth_sdc_lint(rec(-90.0, 50.0)), kit_context_source="KCS-X", fwd_ring_source="FRS-X")))
     s = tmp_path / "c.sdc"
     s.write_text(txt)
-    mode = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})["mode"]
+    mode = signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), ports_of(d))["mode"]
     assert "NOT copied" not in mode
     d.write_text(json.dumps(dict(json.loads(d.read_text()), kit_context_not_copied=["seam_hold_ps"])))
-    assert "NOT copied (the record's value is used): seam_hold_ps" in signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), {})["mode"]
+    assert "NOT copied (the record's value is used): seam_hold_ps" in signoff.run_sdc_lint(dict(sdc=str(s), sdc_lint_ctx=str(d), sdc_source="t"), ports_of(d))["mode"]
     assert "KCS-X" in mode and "FRS-X" in mode and "seam_hold_source" in mode and "hold_out_min_source" in mode

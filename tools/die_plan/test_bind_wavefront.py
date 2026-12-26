@@ -319,3 +319,32 @@ endmodule
         return int(re.search(r'BAD (\d+)',out).group(1))
     assert run(tmp_path/'good', 'bootstrap') == 0
     assert run(tmp_path/'mutant', 'mission') > 0
+
+
+def _landing(settle):
+    """collector r <- a over a seam: START may leave at release + 21 + 5 + 21 + 21"""
+    return {'count_aligned': {'root_settle_cycles': settle},
+            'collector': {'root': 'r', 'boot_budget': {'ring_train_max_cycles': 21, 'local_registered_depths': {'r': 21, 'a': 5}},
+                          'edges': [{'src': 'a', 'dst': 'r', 'seam': True, 'boot_transport_extra_cycles': 3}]}}
+
+
+def test_the_bind_stops_when_start_can_leave_before_the_last_reset_release(tmp_path, monkeypatch, capsys):
+    """BIND-SETTLE-STOP 12-25: also with the plan gate switched off; a bind of some types does not build the die START"""
+    monkeypatch.setenv('OT_PLAN_GATE_PRE', 'off')
+    monkeypatch.delenv('OT_BIND_ONLY_TYPES', raising=False)
+
+    def run(settle, name):
+        b = emitter(plan())
+        b.errors = []
+        if settle is not None:
+            b._clock_landing_table = _landing(settle)
+        b.emit(tmp_path/name)
+        return b.errors, json.loads((tmp_path/name/'bind_reset.json').read_text())['max_release']
+    errors, release = run(None, 'n')
+    assert errors == [] and 'START_SETTLE not compared' in capsys.readouterr().out
+    bound = release + 68
+    assert run(bound, 'ok')[0] == [] and f'bound {bound} at release {release}' in capsys.readouterr().out
+    errors = run(bound - 1, 'late')[0]
+    assert len(errors) == 1 and f'START_SETTLE root_settle_cycles {bound - 1} < {bound}' in errors[0]
+    monkeypatch.setenv('OT_BIND_ONLY_TYPES', sorted(plan()['partition_types'])[0])
+    assert run(bound - 1, 'scoped')[0] == []

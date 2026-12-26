@@ -2,6 +2,8 @@
 set -euo pipefail
 out=$1
 mkdir -p "$out"
+# the bench below builds the RTL without defines
+. tools/s81_dv/selected_defines.sh; ot_s81_use_defines none "this bench build" || exit 2
 profile=()
 if [ "${UNIFORM:-0}" = 1 ];then profile=(--uniform);fi
 python3 tools/s81_dv/layer_prog/qf_producer/compile_headers.py --out "$out/input" "${profile[@]}"

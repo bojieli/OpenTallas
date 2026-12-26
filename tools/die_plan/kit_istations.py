@@ -1645,8 +1645,47 @@ proc rs_unbuf {net} {
   }
   return $n
 }
+# RELAY-SPLIT-STOP (S81-LEAF, COORD 12-25: ten of eleven T29 leaf rows named connections that do not exist; the misses were one word in a log line and
+# reset hops up to 773 um stayed): an entry that is not found or not applied stops the kit, with the named source and the real driver of the sink.
+# Only a name in the row's own absent_ok list may miss.
+proc rs_real_driver {s} {
+  set out {}
+  foreach it [$s getITerms] {
+    if {[$it isOutputSignal]} continue
+    set mt [$it getMTerm]; set pin [$mt getName]
+    if {[$mt getSigType] in {POWER GROUND CLOCK} || $pin eq "CLK"} continue
+    set n [$it getNet]
+    if {$n eq "NULL" || $n eq ""} { lappend out "$pin<-(no net)"; continue }
+    set cells 0; set d ""
+    while {$cells <= 20} {
+      set d ""
+      foreach o [$n getITerms] { if {[$o isOutputSignal]} { set d [$o getInst]; break } }
+      if {$d eq "" || ![regexp {^(BUF|INV|HB|CKINV)} [[$d getMaster] getName]]} break
+      set up ""
+      foreach i [$d getITerms] { if {![$i isOutputSignal] && [[$i getMTerm] getSigType] ni {POWER GROUND}} { set up [$i getNet] } }
+      if {$up eq "" || $up eq "NULL"} break
+      set n $up; incr cells
+    }
+    if {$d ne ""} { set w [$d getName] } elseif {[llength [$n getBTerms]]} { set w "port [[lindex [$n getBTerms] 0] getName]" } else { set w "net [$n getName] without driver" }
+    lappend out "$pin<-$w[expr {$cells ? " through $cells buffers" : {}}]"
+  }
+  set k [llength $out]
+  return "[join [lrange $out 0 5] {, }][expr {$k > 6 ? " and [expr {$k - 6}] more pins" : {}}]"
+}
+proc rs_split_stop {bad} {
+  global rs_split_ok
+  if {![info exists rs_split_ok]} { set rs_split_ok [dict create] }
+  set n 0
+  foreach b $bad {
+    lassign $b fk key why
+    if {[dict exists $rs_split_ok $fk] && $key in [dict get $rs_split_ok $fk]} { puts "OT_RELAY_SPLIT_ABSENT_OK source $fk entry $key: $why"; continue }
+    puts "OT_RELAY_SPLIT_MISS source $fk entry $key: $why"; incr n
+  }
+  if {$n} { error "OT_RELAY_SPLIT_STOP $n relay_split entries were not found or not applied (OT_RELAY_SPLIT_MISS lines above): correct the row, or name them in its absent_ok" }
+}
 proc rs_split_all {rows} {
   global ff_blk is_miss
+  set bad {}
   set by [dict create]; set dup [dict create]; set byf [dict create]; set dupf [dict create]
   foreach i [$ff_blk getInsts] {
     set isff [string match "*DFF*" [[$i getMaster] getName]]
@@ -1660,13 +1699,13 @@ proc rs_split_all {rows} {
   foreach row $rows {
     set ub ""; lassign $row fk clones ub
     set fa [string map {/ .} $fk]
-    if {![dict exists $byf $fa] || [dict exists $dupf $fa]} { lappend miss "flop:$fk"; continue }
+    if {![dict exists $byf $fa] || [dict exists $dupf $fa]} { lappend miss "flop:$fk"; lappend bad [list $fk $fk "source register [expr {[dict exists $byf $fa] ? {is not unique} : {is not in the netlist}}]"]; continue }
     set f [dict get $byf $fa]
     set n0 ""; set qm ""
     foreach it [$f getITerms] {
       if {[$it isOutputSignal] && [$it getNet] ne "NULL" && [$it getNet] ne ""} { set n0 [$it getNet]; set qm [[$it getMTerm] getName]; break }
     }
-    if {$n0 eq ""} { lappend miss "q:$fk"; continue }
+    if {$n0 eq ""} { lappend miss "q:$fk"; lappend bad [list $fk $fk "source register drives no net"]; continue }
     # single-load BUF / INV chain after the flop (<= 4 cells): the sinks hang on its last net
     set chain {}; set qn $n0
     for {set h 0} {$h < 4} {incr h} {
@@ -1700,7 +1739,7 @@ proc rs_split_all {rows} {
       if {[regexp {^(.*?)(\$_[A-Za-z0-9_]*)$} $raw -> b t]} { set cn "$b$suf$t" } else { set cn "$raw$suf" }
       set cf [odb::dbInst_create $ff_blk [$f getMaster] $cn]
       is_dff_reset
-      if {$cf eq "NULL" || $cf eq ""} { lappend miss "clone:$ck"; continue }
+      if {$cf eq "NULL" || $cf eq ""} { lappend miss "clone:$ck"; lappend bad [list $fk $ck "copy could not be made (name in use?)"]; continue }
       foreach it [$f getITerms] {
         if {[$it isOutputSignal]} continue
         set st [[$it getMTerm] getSigType]
@@ -1730,7 +1769,7 @@ proc rs_split_all {rows} {
       incr nc; set icp [dict create]
       foreach sk $sinks {
         set sa [string map {/ .} $sk]
-        if {[dict exists $byf $sa] && ![dict exists $dupf $sa]} { set s [dict get $byf $sa] } elseif {[dict exists $by $sa] && ![dict exists $dup $sa]} { set s [dict get $by $sa] } else { lappend miss "sink:$sk"; continue }
+        if {[dict exists $byf $sa] && ![dict exists $dupf $sa]} { set s [dict get $byf $sa] } elseif {[dict exists $by $sa] && ![dict exists $dup $sa]} { set s [dict get $by $sa] } else { lappend miss "sink:$sk"; lappend bad [list $fk $sk "sink (copy $ck) is not in the netlist or not unique"]; continue }
         set hit 0
         foreach it [$s getITerms] {
           if {[$it isOutputSignal]} continue
@@ -1750,13 +1789,14 @@ proc rs_split_all {rows} {
           }
           $it disconnect; $it connect [dict get $icp $nk]; set hit 1
         }
-        if {$hit} { incr nm } else { lappend miss "pin:$sk" }
+        if {$hit} { incr nm } else { lappend miss "pin:$sk"; lappend bad [list $fk $sk "source does not drive the sink (copy $ck); real driver: [rs_real_driver $s]"] }
       }
     }
   }
   if {$nub} { puts "OT_RELAY_SPLIT_UNBUF $nub fan-out BUF cells dissolved, $nic INV copies" }
   puts "OT_RELAY_SPLIT [llength $rows] flops, $nc copies, $nm sink pins moved (missing: [llength $miss] [lrange $miss 0 7])"
   if {[llength $miss]} { lappend is_miss "relay_split:[llength $miss]" }
+  rs_split_stop $bad
 }
 """
 
@@ -1764,7 +1804,9 @@ proc rs_split_all {rows} {
 def _split_call(rows):
     def b(x):
         return "{" + x + "}"
-    return "rs_split_all [list " + " ".join(
+    ok = " ".join(b(r["flop"]) + " " + b(" ".join(b(x) for x in r["absent_ok"])) for r in rows if r.get("absent_ok"))
+    ok = "set rs_split_ok [dict create " + ok + "]\n" if ok else ""
+    return ok + "rs_split_all [list " + " ".join(
         b(b(r["flop"]) + " " + b(" ".join(b(b(c["name"]) + " " + b(" ".join(b(s) for s in c["sinks"]))) for c in r["clones"])) + (" 1" if r.get("unbuffer") else ""))
         for r in rows) + "]"
 
@@ -1777,6 +1819,10 @@ def _check_split(tn, rows):
         f = r.get("flop") if isinstance(r, dict) else None
         if not isinstance(f, str) or not f or bad.search(f) or not isinstance(r.get("clones"), list) or not r["clones"]:
             raise SystemExit(f"kit_istations: {tn}: relay_split row {r!r}: needs flop and clones")
+        ok = r.get("absent_ok", [])
+        named = {f} | {x for c in r["clones"] if isinstance(c, dict) for x in [c.get("name"), *(c.get("sinks") or [])]}
+        if not isinstance(ok, list) or not all(isinstance(x, str) and x in named for x in ok) or (ok and not str(r.get("note") or "").strip()):
+            raise SystemExit(f"kit_istations: {tn}: relay_split[{f}] absent_ok {ok!r}: a list of names of this row, with a note that says why")
         for c in r["clones"]:
             n, ss = c.get("name"), c.get("sinks")
             if not (isinstance(n, str) and re.fullmatch(re.escape(f) + r"__rs\d+", n)) or not ss or \

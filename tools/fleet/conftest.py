@@ -81,3 +81,14 @@ def _hermetic_counted_db_lists(monkeypatch, tmp_path):
     monkeypatch.setattr(G, "ARCHIVED_LIST", str(d / "archived_dbs.txt"))
     monkeypatch.setattr(G, "GUARD_ALERTS", str(d / "alerts.log"))
     monkeypatch.setattr(G, "ODB_SHA_CACHE", str(d / "odb_sha_cache.json"))
+
+# KEEP-DBS 12-25: the guard compares every target with COUNT's keep list below the user's home and refuses without one.  The tests of the other rules get a valid list
+# that holds none of their files; test_keep_dbs_1225.py makes its own.  Set on the module, because the tool itself has no switch.
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import keep_dbs as _keep_dbs  # noqa: E402
+_kd = tempfile.TemporaryDirectory(prefix="ot-keep-dbs-test-")
+_keep_dbs.LOCAL, _keep_dbs.SEEN, _keep_dbs.CACHE = (os.path.join(_kd.name, n) for n in ("list", "seen", "cache"))
+_keep_dbs.MAX_AGE_S = 7 * 86400
+with open(_keep_dbs.LOCAL, "w") as _f2:
+    _f2.write(_keep_dbs.HEAD % (__import__("time").time(), 1) + "\nkeep\t%s\t-\ttest\n# end\n" % ("0" * 64))

@@ -27,6 +27,7 @@ COMPOSE RECIPE (every plan event / manifest change of a die that sets asbuilt.la
     4. commit the derived table in the event's tree (runtime file), not as a side package.
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -48,18 +49,17 @@ def options(table):
                 stage_cycles=float(ld.get("stage_cycles", 0.5)), over=ld.get("over_margin", "keep"))
 
 
-def derive(raw, bg, opts):
+def derive(raw, bg, opts, plan_sha=None):
     """(table text, summary) = exactly what `r8.py pads` writes for these options"""
     R8.configure(opts["exempt"], opts["landed"], opts["window"], opts["stage_cycles"], opts["over"])
     with tempfile.TemporaryDirectory() as td:
-        p, sm = R8.write_pads(raw, bg, td, opts["replica"], opts["bus"])
+        p, sm = R8.write_pads(raw, bg, td, opts["replica"], opts["bus"], plan_sha)
         return p.read_text(), sm
 
 
 def pinned(text, pre, extra):
     """DIE-QC-102 deliberate R8 pin (pin_r8_v2.py) applied on a derivation: returns the pinned table text"""
     import pin_r8_v2 as P
-    import hashlib
     t = P.apply_pin(json.loads(text), P.load(pre), extra, log=lambda *a: None, pre_sha256=hashlib.sha256(Path(pre).read_bytes()).hexdigest())
     return json.dumps(t, indent=1) + "\n"
 
@@ -129,7 +129,7 @@ def main(argv=None):
     raw = S.load(a.plan)
     bg = json.loads(Path(a.bus_groups).read_text())
     ref = json.loads(Path(a.like if a.cmd == "derive" else a.table).read_text())
-    text, sm = derive(raw, bg, options(ref))
+    text, sm = derive(raw, bg, options(ref), hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
     import pin_r8_v2 as P
     if a.pin_pre:
         text = pinned(text, a.pin_pre, a.pin_extra)
@@ -142,7 +142,6 @@ def main(argv=None):
                options=options(ref), summary=sm, diff=d)
     if a.cmd == "derive":
         write_atomic(a.out, text)
-        import hashlib
         rep["out"] = str(a.out)
         rep["out_sha256"] = hashlib.sha256(text.encode()).hexdigest()
         print(f"LAND_R8 DERIVED {a.out} sha256 {rep['out_sha256'][:12]}: members {d['members_new']}, changed "

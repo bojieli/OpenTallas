@@ -51,17 +51,27 @@
 `else
 `define OT_S81SL_VP_SR_DEFAULT 0
 `endif
-// CFX (FABLE-FIX-S81-LEAF 11-19, r713 close by construction; S81 leaf vp-glue TT class): ONE more cycle on the hc_post POST path so
-// the coefficient rows are written register to register.  Measured on leaf t27 (D8e, station fold fixed, TT): the q0 / q1 row mux
-// (one dodd flop) and the 5 cfs flops drive the 640 cf flops, which sit at the group HI stations 600 to 800 um from the store
-// (390 failing ends, worst -227 ps).  With CFX = 1:
+// WRP (TL-LEAF42SETUP 11-14, 0 cycles): the leaf-store WRITE port is decoded before its flops (g_wr1 / ot_s81sl_vpw below)
+// instead of muxed after the pin flops.  OT_S81SL_VP_WRITEPORT sets the default 1; 0 = the netlist above exactly.
+// The routed S81 leaves were built from a copy of this file whose default was 1: their rebuilds need OT_S81SL_VP_WRITEPORT.
+`ifdef OT_S81SL_VP_WRITEPORT
+`define OT_S81SL_VP_WRP_DEFAULT 1
+`else
+`define OT_S81SL_VP_WRP_DEFAULT 0
+`endif
+`ifdef OT_S81SL_VP_XR
+`define OT_S81SL_VP_XR_DEFAULT 1
+`else
+`define OT_S81SL_VP_XR_DEFAULT 0
+`endif
+// S81-STRIP-XR: XR = write-port input stage (see ot_s81sl_vpw)
+// CFX (FABLE-FIX-S81-LEAF 11-19 / 11-20 overlay, r713 close by construction; S81 leaf vp-glue TT class): ONE more cycle on the
+// hc_post POST path so the coefficient rows are written register to register.  With CFX = 1:
 //   cf is written one edge later, from yrow_d[0] (= q1r one edge later, a flop beside the store) under cfs one edge later;
 //   the POST lanes issue one edge later (lane_v, ly from the y-row line one stage deeper, lr from hq held one edge);
 //   the write-back tag waits one edge more.  hr (the vn read request) and the pin-time fault terms keep their cycle.
-// Contract: ot_s81sl_vp #(.CFX(1)) == ot_s81sl_vp #(.CFX(0)) with the hc_post write-back (hw_v / hw_j / hw_hf / hw_d of a lane result)
-// exactly one clk later and every other output in the same cycle, for EVERY input stream: a lane issued at T + 1 reads
-// cf_new(T + 1) = cf(T), ly and lr of T.  Only a write-back that collides with an HLOAD (already a fault at CFX 0) can differ.
-// The parent pays the cycle on the POST write-back (compiler pin-cycle table: vp hc_post write-back latency + 1).
+// Contract: ot_s81sl_vp #(.CFX(1)) == ot_s81sl_vp #(.CFX(0)) with the hc_post write-back (hw_v / hw_j / hw_hf / hw_d of a lane
+// result) exactly one clk later and every other output in the same cycle.  The parent pays the cycle on the POST write-back.
 `ifdef OT_S81SL_VP_CFX
 `define OT_S81SL_VP_CFX_DEFAULT 1
 `else
@@ -77,6 +87,7 @@
 `define OT_S81SL_VP_RQ_DEFAULT 0
 `endif
 module ot_s81sl_vp #(
+    parameter integer XR = `OT_S81SL_VP_XR_DEFAULT,
     parameter integer ML = 7,
     parameter integer AL = 6,
     parameter integer HPL = 1 + ML + 4 * AL + 1,     // lane_pr latency: pin flop + mul + 4 adds + BF16 output register
@@ -99,7 +110,7 @@ module ot_s81sl_vp #(
     parameter integer HQX = 0,
     parameter integer RQ = `OT_S81SL_VP_RQ_DEFAULT,   // read-row address registers, 0 cycles (see RQ above)
     parameter integer CFX = `OT_S81SL_VP_CFX_DEFAULT,  // +1 cycle on the hc_post POST path, cf written register to register (see CFX above)
-    parameter integer SR = `OT_S81SL_VP_SR_DEFAULT, parameter integer CFR = 0  // CFR (TYPE-SAFE-5 11-10): the SR cf row-select flops alone (0 cycles; see g_cfs)
+    parameter integer SR = `OT_S81SL_VP_SR_DEFAULT, parameter integer CFR = 0, parameter integer WRP = `OT_S81SL_VP_WRP_DEFAULT, parameter integer SELREP = `ifdef OT_S81SL_VP_SELREP 1 `else 0 `endif  // WRP: see g_wr1; CFR (TYPE-SAFE-5 11-10): the SR cf row-select flops alone (0 cycles; see g_cfs)
 ) (
     input  wire          clk,
     input  wire          rst_n,
@@ -137,10 +148,22 @@ module ot_s81sl_vp #(
     output reg           wl_v, output reg [2:0] wl_i, output reg [255:0] wl_d,
     output reg           fault
 );
+    // XR delays the store write by the input stage of ot_s81sl_vpw; without WRP the write would not move while the lanes do.
+    generate if (XR != 0 && WRP == 0) begin : g_bad_xr $error("ot_s81sl_vp: XR needs WRP (OT_S81SL_VP_WRITEPORT)"); end endgenerate
     localparam [3:0] OP_GAIN = 4'd1, OP_POST = 4'd2, OP_HLOAD = 4'd3, OP_HSTORE = 4'd4, OP_NORM = 4'd5, OP_RDOUT = 4'd6, OP_NORMR = 4'd7;
-    wire [3:0] rsv;
-    ot_rst_relay #(.REGIONS(4), .SYNC_STAGES(2), .TREE_STAGES(1)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rsv));
+    // XR: one more local HI stage per lane and one more reset relay stage.
+    localparam integer CS_HI_E = CS_HI_D + XR;
+    localparam integer RREG = (XR != 0) ? 20 : 4;
+    wire [RREG-1:0] rsv;
+    ot_rst_relay #(.REGIONS(RREG), .SYNC_STAGES(2), .TREE_STAGES(1 + XR)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rsv));
     wire rs_c = rsv[0], rs_s = rsv[1], rs_p = rsv[2], rs_o = rsv[3];
+    // Same reset edge as rs_p, one kept driver per lane at XR1.
+    wire [15:0] rs_ln;
+    generate if (XR != 0) begin : g_lane_reset
+        assign rs_ln = rsv[19:4];
+    end else begin : g_common_reset
+        assign rs_ln = {16{rs_p}};
+    end endgenerate
     // PATH-S81 (10-25): loop / temp integers are block-local (one module-scope i, k was written by four always blocks:
     // a multiply-driven variable for slang -> 12,800 MULTI_DRIVEN bits in the v10 strict bind, 160 a leaf)
 
@@ -220,6 +243,7 @@ module ot_s81sl_vp #(
     reg [1:0] wv; reg [8:0] wa [0:1]; reg [127:0] wd [0:1]; reg [127:0] wm [0:1]; reg wcol;
     reg hs_v; reg [9:0] hs_a; reg [255:0] hs_d;    // HSTORE write-back (registered from hq)
     reg [2:0] nw [0:1];
+    generate if (WRP == 0) begin : g_wr0
     always @(*) begin : b_wr
         integer i, k;
         wv = 2'b00; wcol = 1'b0;
@@ -254,6 +278,7 @@ module ot_s81sl_vp #(
         end
         wcol = (nw[0] > 3'd1) || (nw[1] > 3'd1);
     end
+    end endgenerate
     wire [127:0] rq0, rq1;
     // SR: the store pins leave flops (m_* = what the macros see); SR 0: wires
     wire m_re_e, m_re_o, m_wv0, m_wv1; wire [8:0] m_ra_e, m_ra_o, m_wa0, m_wa1; wire [127:0] m_wd0, m_wd1, m_wm0, m_wm1;
@@ -296,7 +321,7 @@ module ot_s81sl_vp #(
         assign t_srun = srun; assign t_xrv = xrv_c; assign t_op = sop; assign t_si = si; assign t_xsw = xra_c[0];
         assign t_odd = re_o && !re_e; assign t_swp = swp; assign t_mq = {sqb, sa1[7:0]};
     end endgenerate
-    always @(posedge clk) begin q0 <= rq0; q1 <= rq1; xsw1 <= t_xsw; xsw2 <= xsw1; end
+    always @(posedge clk) begin q0 <= rq0; q1 <= rq1; xsw1 <= t_xsw; xsw2 <= xsw1; end  localparam integer XSWPRE = `ifdef OT_S81SL_VP_XSWPRE 1 `else 0 `endif ; wire [255:0] xq_pre; generate if (XSWPRE != 0) begin : g_xqp wire [255:0] xqp_a = {rq0, rq1}, xqp_b = {rq1, rq0}; for (genvar gp = 0; gp < 8; gp = gp + 1) begin : g_b (* keep *) reg s; reg [31:0] r; always @(posedge clk) begin s <= t_xsw; r <= s ? xqp_a[32 * gp +: 32] : xqp_b[32 * gp +: 32]; end assign xq_pre[32 * gp +: 32] = r; end end else begin : g_nxqp assign xq_pre = 256'd0; end endgenerate  /* S81-VP-XSWPRE */  wire [255:0] xq_sel; generate if (SELREP != 0) begin : g_xsr (* keep *) reg [7:0] q; always @(posedge clk) q <= {8{xsw1}}; wire [255:0] xq_a = {q0, q1}, xq_b = {q1, q0}; genvar gx; for (gx = 0; gx < 8; gx = gx + 1) begin : g_x assign xq_sel[32 * gx +: 32] = q[gx] ? xq_a[32 * gx +: 32] : xq_b[32 * gx +: 32]; end end else begin : g_nxsr assign xq_sel = 256'd0; end endgenerate  // S81-VP-SELREP
     always @(posedge clk or negedge rs_s) if (!rs_s) begin xr1 <= 1'b0; xr2 <= 1'b0; end else begin xr1 <= t_xrv; xr2 <= xr1; end
     always @(posedge clk or negedge rs_s)
         if (!rs_s) begin dv1 <= 1'b0; dv <= 1'b0; end
@@ -305,8 +330,22 @@ module ot_s81sl_vp #(
         dop1 <= t_op; dsi1 <= t_si; dodd1 <= t_odd; dswp1 <= t_swp; dmq1 <= t_mq;
         dop <= dop1; dsi <= dsi1; dodd <= dodd1; dswp <= dswp1; dmq <= dmq1;
     end
-    wire [127:0] qe = dswp ? q1 : q0, qo = dswp ? q0 : q1;   // rows a0 + 2i (first) / a0 + 2i + 1 (second)
-    wire [127:0] q1r = dodd ? q1 : q0;                        // POST: the one row read this step
+    // S81-STRIP-XR DSR (FABLE-PD-S81-STRIP fix 3, t62 dswp -> hw_d -548 ps): dswp selects all 3 x 256 output
+    // register bits (hw_d / wl_d / lo_d).  With XR the select is DSR kept copies of the dswp flop, one per
+    // 128 / DSR bits of qe / qo, loaded from dswp1 like dswp itself: dswp_q[g](t) == dswp(t), cycle-exact.
+    localparam integer DSR = (XR != 0) ? 16 : 1;
+    wire [127:0] qe, qo;
+    generate if (DSR > 1) begin : g_dsr
+        (* keep *) reg [DSR-1:0] dswp_q;
+        always @(posedge clk) dswp_q <= {DSR{dswp1}};
+        for (genvar g = 0; g < DSR; g = g + 1) begin : g_g
+            assign qe[g * (128 / DSR) +: 128 / DSR] = dswp_q[g] ? q1[g * (128 / DSR) +: 128 / DSR] : q0[g * (128 / DSR) +: 128 / DSR];
+            assign qo[g * (128 / DSR) +: 128 / DSR] = dswp_q[g] ? q0[g * (128 / DSR) +: 128 / DSR] : q1[g * (128 / DSR) +: 128 / DSR];
+        end
+    end else begin : g_ndsr
+        assign qe = dswp ? q1 : q0; assign qo = dswp ? q0 : q1;
+    end endgenerate   // rows a0 + 2i (first) / a0 + 2i + 1 (second)
+    wire [127:0] q1r; generate if (XSWPRE != 0) begin : g_q1p for (genvar go = 0; go < 8; go = go + 1) begin : g_b (* keep *) reg s; reg [15:0] r; always @(posedge clk) begin s <= t_odd; r <= s ? rq1[16 * go +: 16] : rq0[16 * go +: 16]; end assign q1r[16 * go +: 16] = r; end end else begin : g_nq1p assign q1r = dodd ? q1 : q0; end endgenerate                        // POST: the one row read this step
 
     // ---------------------------------------------------------------- hc_post: coefficients, operands, lanes
     reg [31:0] cf [0:19];
@@ -382,6 +421,7 @@ module ot_s81sl_vp #(
         if (CS_HI_GS < 0 || CS_HI_GS > CS_HI_D || CS_HO_GS < 0 || CS_HO_GS > CS_HO_D || HQX < 0)
             $fatal(1, "ot_s81sl_vp: station depths must satisfy 0 <= CS_H*_GS <= CS_H*_D, HQX >= 0");
         if (SR != 0 && SR != 1) $fatal(1, "ot_s81sl_vp: SR must be 0 or 1");
+        if (WRP != 0 && WRP != 1) $fatal(1, "ot_s81sl_vp: WRP must be 0 or 1");
     end
     wire [4095:0] hi_s, hi_g; wire [NG-1:0] hiv_g;            // lane input bundles at the glue / after the group stages
     wire [16 * 18 - 1:0] ho_l;                               // lane output bundles {fault, vo, o[31:16]} after the per-lane stages
@@ -412,18 +452,18 @@ module ot_s81sl_vp #(
 `else
         localparam integer HIM = (gl == 5) ? 1 : 0;   // bench mutant: lane 5 one input station deeper than its peers
 `endif
-        ot_s81sl_cst #(.W(256), .V(1), .D(CS_HI_D - CS_HI_GS + HIM)) u_cst_hi (.clk(clk), .rst_n(rs_p),
+        ot_s81sl_cst #(.W(256), .V(1), .D(CS_HI_E - CS_HI_GS + HIM)) u_cst_hi (.clk(clk), .rst_n(rs_ln[gl]),
             .d(hi_g[256 * gl +: 256]), .dv(hiv_g[gl / CS_H_G]), .q(li), .qv(liv));
 `ifndef OT_S81SL_VP_HARD
-        ot_dsrom_su_hcpost_lane_pr #(.ML(ML), .AL(AL)) u_l (.clk(clk), .rst_n(rs_p), .v(liv),
+        ot_dsrom_su_hcpost_lane_pr #(.ML(ML), .AL(AL)) u_l (.clk(clk), .rst_n(rs_ln[gl]), .v(liv),
 `else
         // hardened cluster: the closed s81sl_hcpl view (its kit fixes ML 7 / AL 6; no #() on a hard child)
-        ot_dsrom_su_hcpost_lane_pr u_l (.clk(clk), .rst_n(rs_p), .v(liv),
+        ot_dsrom_su_hcpost_lane_pr u_l (.clk(clk), .rst_n(rs_ln[gl]), .v(liv),
 `endif
             .r0(li[15:0]), .r1(li[31:16]), .r2(li[47:32]), .r3(li[63:48]),   // V1: BF16 rows, width-exact pins
             .y(li[95:64]), .c0(li[127:96]), .c1(li[159:128]), .c2(li[191:160]), .c3(li[223:192]), .p(li[255:224]),
             .vo(lvn), .o(lon), .fault(lfn));
-        ot_s81sl_cst #(.W(16), .V(2), .D(CS_HO_D - CS_HO_GS + SRO)) u_cst_ho (.clk(clk), .rst_n(rs_p), .d(lon), .dv({lfn, lvn}),
+        ot_s81sl_cst #(.W(16), .V(2), .D(CS_HO_D - CS_HO_GS + SRO)) u_cst_ho (.clk(clk), .rst_n(rs_ln[gl]), .d(lon), .dv({lfn, lvn}),
             .q(lq), .qv(lqv));
         assign ho_l[18 * gl +: 18] = {lqv, lq};
         assign lo[gl] = ho_g[18 * gl +: 16]; assign lv[gl] = ho_g[18 * gl + 16]; assign lf[gl] = ho_g[18 * gl + 17];
@@ -449,8 +489,8 @@ module ot_s81sl_vp #(
     end
     wire [3:0] widx; wire wvl;
     // S81-PLAN R3: + the lane station depths (both directions); the tag also waits the vn seam's HQX (lane_v does)
-    ot_hdc_delay #(.W(4), .D(HPL + HQX + CS_HI_D + CS_HO_D + SRO + (CFX != 0 ? 1 : 0))) u_wi (.clk(clk), .rst_n(rs_p), .d(pidx), .q(widx));
-    ot_hdc_delay #(.W(1), .D(HPL + CS_HI_D + CS_HO_D + SRO), .RESET(1)) u_wv (.clk(clk), .rst_n(rs_p), .d(lane_v), .q(wvl));
+    ot_hdc_delay #(.W(4), .D(HPL + HQX + CS_HI_E + CS_HO_D + SRO + (CFX != 0 ? 1 : 0))) u_wi (.clk(clk), .rst_n(rs_p), .d(pidx), .q(widx));
+    ot_hdc_delay #(.W(1), .D(HPL + CS_HI_E + CS_HO_D + SRO), .RESET(1)) u_wv (.clk(clk), .rst_n(rs_p), .d(lane_v), .q(wvl));
 
     // ---------------------------------------------------------------- vn seam (registered outputs)
     reg hrq_v; reg [3:0] hrq_i;                  // h read request this cycle (POST / HSTORE)
@@ -474,13 +514,26 @@ module ot_s81sl_vp #(
     always @(posedge clk) if (cv_c && op == OP_HSTORE) hs_base <= a0;
     always @(posedge clk or negedge rs_o) if (!rs_o) hs_v <= 1'b0; else hs_v <= hsv_q[HA] && hqv_c;
     always @(posedge clk) begin hs_a <= hs_base + {hsi_q[HA], 1'b0}; hs_d <= hqd_c; end
+    // WRP = 1: the write port (wv / wa / wd / wm / wcol) comes from ot_s81sl_vpw's flops (writers decoded + merged before the
+    // register, hs_* are the D inputs of the hs_v / hs_a / hs_d flops above); the sw / cw / xw pin flops above and hs_* have
+    // no load and are removed by synthesis, x_wd keeps its pin flop (xwd_c).
+    generate if (WRP != 0) begin : g_wr1
+        wire [1:0] p_wv; wire [8:0] p_wa0, p_wa1; wire [127:0] p_wd0, p_wd1, p_wm0, p_wm1; wire p_wcol;
+        ot_s81sl_vpw #(.XR(XR)) u_w (.clk(clk), .rst_n(rs_c), .sw_v(sw_v), .sw_a(sw_a), .sw_m(sw_m), .sw_d(sw_d), .cw_v(cw_v), .cw_a(cw_a),
+            .cw_d(cw_d), .x_wv(x_wv), .x_wa(x_wa), .x_wm(x_wm), .xwd(xwd_c), .hs_v(hsv_q[HA] && hqv_c),
+            .hs_a(hs_base + {hsi_q[HA], 1'b0}), .hs_d(hqd_c), .wv(p_wv), .wa0(p_wa0), .wa1(p_wa1), .wd0(p_wd0), .wd1(p_wd1),
+            .wm0(p_wm0), .wm1(p_wm1), .wcol(p_wcol));
+        always @(*) begin
+            wv = p_wv; wa[0] = p_wa0; wa[1] = p_wa1; wd[0] = p_wd0; wd[1] = p_wd1; wm[0] = p_wm0; wm[1] = p_wm1; wcol = p_wcol;
+        end
+    end endgenerate
 
     wire nr_done = dv && dop == OP_NORMR;          // NORMR: the hc_pre row is at q this cycle
     // SR: the command-flop outputs (NORM n_go / m_v / n_pre, SU s_v / s_d) and the pin-time fault terms wait one edge
-    wire e_nm, e_su, e_flt; wire [159:0] e_cd;
+    wire e_nm, e_su, e_flt; wire [159:0] e_cd; wire [127:0] npre_d; localparam integer SRP = (SELREP != 0 && SR != 0) ? 1 : 0;  // S81-VP-SELREP
     wire flt_pin = wcol | busy_hit | xrcol | (hsv_q[HA] && !hqv_c) | (ydv[YA] && !hqv_c);
     generate if (SR != 0) begin : g_sre
-        reg nm_r, su_r, flt_r; reg [159:0] cd_r;
+        reg nm_r, su_r, flt_r; reg [159:0] cd_r;  if (SRP != 0) begin : g_nmr (* keep *) reg [7:0] q; always @(posedge clk or negedge rs_o) if (!rs_o) q <= 8'd0; else q <= {8{cv_c && op == OP_NORM}}; genvar gq; for (gq = 0; gq < 8; gq = gq + 1) begin : g_q assign npre_d[16 * gq +: 16] = q[gq] ? e_cd[32 + 16 * gq +: 16] : nr_done ? q1r[16 * gq +: 16] : n_pre[16 * gq +: 16]; end end else begin : g_nnmr assign npre_d = 128'd0; end  // S81-VP-SELREP
         always @(posedge clk or negedge rs_o) if (!rs_o) begin nm_r <= 1'b0; su_r <= 1'b0; flt_r <= 1'b0; end
             else begin nm_r <= cv_c && op == OP_NORM; su_r <= cv_c && op[3]; flt_r <= flt_pin; end
         always @(posedge clk) cd_r <= cd_c;
@@ -491,7 +544,7 @@ module ot_s81sl_vp #(
 `endif
         assign e_su = su_r; assign e_flt = flt_r; assign e_cd = cd_r;
     end else begin : g_nsre
-        assign e_nm = cv_c && op == OP_NORM; assign e_su = cv_c && op[3]; assign e_flt = flt_pin; assign e_cd = cd_c;
+        assign e_nm = cv_c && op == OP_NORM; assign e_su = cv_c && op[3]; assign e_flt = flt_pin; assign e_cd = cd_c; assign npre_d = 128'd0;
     end endgenerate
     always @(posedge clk or negedge rs_o)
         if (!rs_o) begin hw_v <= 1'b0; hr_v <= 1'b0; n_go <= 1'b0; m_v <= 1'b0; wl_v <= 1'b0; lo_v <= 1'b0; s_v <= 1'b0; x_qv <= 1'b0; end
@@ -515,10 +568,10 @@ module ot_s81sl_vp #(
             hw_j <= dsi[3:1]; hw_hf <= dsi[0]; hw_d <= {qo, qe};
         end
         hr_j <= hrq_i[3:1]; hr_hf <= hrq_i[0];
-        if (e_nm) begin n_pre <= e_cd[159:32]; m_q <= e_cd[24]; m_b <= e_cd[25]; m_i <= e_cd[21:14]; end
+        if (SRP != 0) n_pre <= npre_d; if (e_nm) begin if (SRP == 0) n_pre <= e_cd[159:32]; m_q <= e_cd[24]; m_b <= e_cd[25]; m_i <= e_cd[21:14]; end
         else if (nr_done) begin
 `ifndef OT_S81SL_VP_MUT_NORMIMM
-            n_pre <= q1r;
+            if (SRP == 0) n_pre <= q1r;
 `else
             n_pre <= 128'd0;                       // bench mutant: NORMR ignores the row (the old imm-only NORM)
 `endif
@@ -527,7 +580,7 @@ module ot_s81sl_vp #(
         wl_i <= dsi[2:0]; wl_d <= {qo, qe};
         lo_d <= {qo, qe};
         s_d <= e_cd;
-        x_qd <= xsw2 ? {q0, q1} : {q1, q0};
+        x_qd <= (XSWPRE != 0) ? xq_pre : (SELREP != 0) ? xq_sel : xsw2 ? {q0, q1} : {q1, q0};
     end
 
     // ---------------------------------------------------------------- faults
@@ -578,4 +631,286 @@ module ot_s81sl_cst #(parameter integer W = 1, parameter integer V = 1, paramete
 `endif
     end endgenerate
 endmodule
+// S81-VPW-XRB (tools/die_plan/s81_vpw_xrb_overlay.py): per-bank XR write-port copies, 0 cycles; opt-in by OT_S81SL_VP_XRB.
+`ifndef OT_S81SL_VP_XRB_DEFAULT
+`ifdef OT_S81SL_VP_XRB
+`define OT_S81SL_VP_XRB_DEFAULT 1
+`else
+`define OT_S81SL_VP_XRB_DEFAULT 0
+`endif
+`endif
 /* verilator lint_on UNUSEDSIGNAL */
+
+// ---------------------------------------------------------------------------------------------------------------------
+// ot_s81sl_vpw (TL-LEAF42SETUP 11-14): the registered, pre-decoded leaf-store write port of ot_s81sl_vp (WRP = 1), 0 cycles.
+// Old form: every writer's pins were flopped and muxed AFTER the flops (last writer wins a bank: sw < cw0 < cw1 < xw < hs);
+// the select cone (xwa_c[0], the masks) fanned out to 2 x 266 macro inputs, 1,066 ps of data into u_b0 wd_in at routed TT
+// (-260.6 ps on S81 ot_s81sl_leaf__t42, 185 of 220 endpoints below -42 ps at window 0; t6 the same, LEAF-HOLD-1).
+// New form: valid / address / mask (control only) and the sw / cw / hs data are decoded and merged BEFORE the register, with the
+// SAME last-writer priority and the same collision flag; the macro sees the same write in the same cycle.  Only x_wd (pin flop
+// xwd, slack 38 ps behind the vs macro) takes one AND-OR level after its flop, its two half-selects registered and replicated.
+// ---------------------------------------------------------------------------------------------------------------------
+module ot_s81sl_vpw #(parameter integer REP = 8, parameter integer XR = 0, parameter integer SLR = XR,
+                       parameter integer XRB = `OT_S81SL_VP_XRB_DEFAULT) (
+    input  wire clk, input wire rst_n,
+    input  wire sw_v, input wire [9:0] sw_a, input wire [7:0] sw_m, input wire [255:0] sw_d,
+    input  wire [1:0] cw_v, input wire [23:0] cw_a, input wire [63:0] cw_d,
+    input  wire x_wv, input wire [9:0] x_wa, input wire [7:0] x_wm, input wire [255:0] xwd,
+    input  wire hs_v, input wire [9:0] hs_a, input wire [255:0] hs_d,
+    output wire [1:0] wv, output wire [8:0] wa0, output wire [8:0] wa1,
+    output wire [127:0] wd0, output wire [127:0] wd1, output wire [127:0] wm0, output wire [127:0] wm1, output wire wcol
+);
+    // S81-STRIP-XR: XR adds exactly one edge to every writer and its payload (priorities and collisions unchanged).
+    wire [0:0] sw_v_i;
+    wire [9:0] sw_a_i;
+    wire [7:0] sw_m_i;
+    wire [255:0] sw_d_i;
+    wire [1:0] cw_v_i;
+    wire [23:0] cw_a_i;
+    wire [63:0] cw_d_i;
+    wire [0:0] x_wv_i;
+    wire [9:0] x_wa_i;
+    wire [7:0] x_wm_i;
+    wire [255:0] xwd_i;
+    wire [0:0] hs_v_i;
+    wire [9:0] hs_a_i;
+    wire [255:0] hs_d_i;
+    generate if (XR != 0) begin : g_xr
+        reg [0:0] sw_v_q;
+        always @(posedge clk or negedge rst_n) if (!rst_n) sw_v_q <= 1'd0; else sw_v_q <= sw_v;
+        assign sw_v_i = sw_v_q;
+        reg [9:0] sw_a_q;
+        always @(posedge clk) sw_a_q <= sw_a;
+        assign sw_a_i = sw_a_q;
+        reg [7:0] sw_m_q;
+        always @(posedge clk) sw_m_q <= sw_m;
+        assign sw_m_i = sw_m_q;
+        reg [255:0] sw_d_q;
+        always @(posedge clk) sw_d_q <= sw_d;
+        assign sw_d_i = sw_d_q;
+        reg [1:0] cw_v_q;
+        always @(posedge clk or negedge rst_n) if (!rst_n) cw_v_q <= 2'd0; else cw_v_q <= cw_v;
+        assign cw_v_i = cw_v_q;
+        reg [23:0] cw_a_q;
+        always @(posedge clk) cw_a_q <= cw_a;
+        assign cw_a_i = cw_a_q;
+        reg [63:0] cw_d_q;
+        always @(posedge clk) cw_d_q <= cw_d;
+        assign cw_d_i = cw_d_q;
+        reg [0:0] x_wv_q;
+        always @(posedge clk or negedge rst_n) if (!rst_n) x_wv_q <= 1'd0; else x_wv_q <= x_wv;
+        assign x_wv_i = x_wv_q;
+        reg [9:0] x_wa_q;
+        always @(posedge clk) x_wa_q <= x_wa;
+        assign x_wa_i = x_wa_q;
+        reg [7:0] x_wm_q;
+        always @(posedge clk) x_wm_q <= x_wm;
+        assign x_wm_i = x_wm_q;
+        reg [255:0] xwd_q;
+        always @(posedge clk) xwd_q <= xwd;
+        assign xwd_i = xwd_q;
+        reg [0:0] hs_v_q;
+        always @(posedge clk or negedge rst_n) if (!rst_n) hs_v_q <= 1'd0; else hs_v_q <= hs_v;
+        assign hs_v_i = hs_v_q;
+        reg [9:0] hs_a_q;
+        always @(posedge clk) hs_a_q <= hs_a;
+        assign hs_a_i = hs_a_q;
+        reg [255:0] hs_d_q;
+        always @(posedge clk) hs_d_q <= hs_d;
+        assign hs_d_i = hs_d_q;
+    end else begin : g_nxr
+        assign sw_v_i = sw_v;
+        assign sw_a_i = sw_a;
+        assign sw_m_i = sw_m;
+        assign sw_d_i = sw_d;
+        assign cw_v_i = cw_v;
+        assign cw_a_i = cw_a;
+        assign cw_d_i = cw_d;
+        assign x_wv_i = x_wv;
+        assign x_wa_i = x_wa;
+        assign x_wm_i = x_wm;
+        assign xwd_i = xwd;
+        assign hs_v_i = hs_v;
+        assign hs_a_i = hs_a;
+        assign hs_d_i = hs_d;
+    end endgenerate
+    // S81-VPW-XRB: bank k's b_dec iteration, slice muxes and x-data AND-OR read bank k's own copy of every XR write-port
+    // input (see tools/die_plan/s81_vpw_xrb_overlay.py).  The copies load from the raw pins on the XR edge, so they
+    // equal the g_xr flops in every cycle.
+    wire [0:0] sw_v_b [0:1];
+    wire [9:0] sw_a_b [0:1];
+    wire [7:0] sw_m_b [0:1];
+    wire [255:0] sw_d_b [0:1];
+    wire [1:0] cw_v_b [0:1];
+    wire [23:0] cw_a_b [0:1];
+    wire [63:0] cw_d_b [0:1];
+    wire [0:0] x_wv_b [0:1];
+    wire [9:0] x_wa_b [0:1];
+    wire [7:0] x_wm_b [0:1];
+    wire [255:0] xwd_b [0:1];
+    wire [0:0] hs_v_b [0:1];
+    wire [9:0] hs_a_b [0:1];
+    wire [255:0] hs_d_b [0:1];
+    generate if (XR != 0 && SLR != 0 && XRB != 0) begin : g_xrb
+        genvar kb;
+        for (kb = 0; kb < 2; kb = kb + 1) begin : g_b
+            (* keep *) reg [0:0] sw_v_q;
+            always @(posedge clk or negedge rst_n) if (!rst_n) sw_v_q <= 1'd0; else sw_v_q <= sw_v;
+            (* keep *) reg [9:0] sw_a_q;
+            always @(posedge clk) sw_a_q <= sw_a;
+            (* keep *) reg [7:0] sw_m_q;
+            always @(posedge clk) sw_m_q <= sw_m;
+            (* keep *) reg [255:0] sw_d_q;
+            always @(posedge clk) sw_d_q <= sw_d;
+            (* keep *) reg [1:0] cw_v_q;
+            always @(posedge clk or negedge rst_n) if (!rst_n) cw_v_q <= 2'd0; else cw_v_q <= cw_v;
+            (* keep *) reg [23:0] cw_a_q;
+            always @(posedge clk) cw_a_q <= cw_a;
+            (* keep *) reg [63:0] cw_d_q;
+            always @(posedge clk) cw_d_q <= cw_d;
+            (* keep *) reg [0:0] x_wv_q;
+            always @(posedge clk or negedge rst_n) if (!rst_n) x_wv_q <= 1'd0; else x_wv_q <= x_wv;
+            (* keep *) reg [9:0] x_wa_q;
+            always @(posedge clk) x_wa_q <= x_wa;
+            (* keep *) reg [7:0] x_wm_q;
+            always @(posedge clk) x_wm_q <= x_wm;
+            (* keep *) reg [255:0] xwd_q;
+            always @(posedge clk) xwd_q <= xwd;
+            (* keep *) reg [0:0] hs_v_q;
+            always @(posedge clk or negedge rst_n) if (!rst_n) hs_v_q <= 1'd0; else hs_v_q <= hs_v;
+            (* keep *) reg [9:0] hs_a_q;
+            always @(posedge clk) hs_a_q <= hs_a;
+            (* keep *) reg [255:0] hs_d_q;
+            always @(posedge clk) hs_d_q <= hs_d;
+            assign sw_v_b[kb] = sw_v_q;
+            assign sw_a_b[kb] = sw_a_q;
+            assign sw_m_b[kb] = sw_m_q;
+            assign sw_d_b[kb] = sw_d_q;
+            assign cw_v_b[kb] = cw_v_q;
+            assign cw_a_b[kb] = cw_a_q;
+            assign cw_d_b[kb] = cw_d_q;
+            assign x_wv_b[kb] = x_wv_q;
+            assign x_wa_b[kb] = x_wa_q;
+            assign x_wm_b[kb] = x_wm_q;
+            assign xwd_b[kb] = xwd_q;
+            assign hs_v_b[kb] = hs_v_q;
+            assign hs_a_b[kb] = hs_a_q;
+            assign hs_d_b[kb] = hs_d_q;
+        end
+    end else begin : g_nxrb
+        assign sw_v_b[0] = sw_v_i; assign sw_v_b[1] = sw_v_i;
+        assign sw_a_b[0] = sw_a_i; assign sw_a_b[1] = sw_a_i;
+        assign sw_m_b[0] = sw_m_i; assign sw_m_b[1] = sw_m_i;
+        assign sw_d_b[0] = sw_d_i; assign sw_d_b[1] = sw_d_i;
+        assign cw_v_b[0] = cw_v_i; assign cw_v_b[1] = cw_v_i;
+        assign cw_a_b[0] = cw_a_i; assign cw_a_b[1] = cw_a_i;
+        assign cw_d_b[0] = cw_d_i; assign cw_d_b[1] = cw_d_i;
+        assign x_wv_b[0] = x_wv_i; assign x_wv_b[1] = x_wv_i;
+        assign x_wa_b[0] = x_wa_i; assign x_wa_b[1] = x_wa_i;
+        assign x_wm_b[0] = x_wm_i; assign x_wm_b[1] = x_wm_i;
+        assign xwd_b[0] = xwd_i; assign xwd_b[1] = xwd_i;
+        assign hs_v_b[0] = hs_v_i; assign hs_v_b[1] = hs_v_i;
+        assign hs_a_b[0] = hs_a_i; assign hs_a_b[1] = hs_a_i;
+        assign hs_d_b[0] = hs_d_i; assign hs_d_b[1] = hs_d_i;
+    end endgenerate
+    localparam integer SL = 128 / REP;
+    reg [1:0] n_wv; reg [8:0] n_wa [0:1]; reg [3:0] n_wm [0:1]; reg [127:0] n_wdo [0:1]; reg n_xl [0:1]; reg n_xh [0:1];
+    reg n_wcol;
+    always @(*) begin : b_dec
+        integer b;
+        reg bb, a_sw, a_c0, a_c1, a_xw, a_hs, hi_sw, hi_xw, hi_hs, s_sw, s_c0, s_c1, s_xw, s_hs;
+        reg [2:0] cnt;
+        n_wcol = 1'b0;
+        for (b = 0; b < 2; b = b + 1) begin
+            bb = (b == 1);
+            hi_sw = (sw_a_b[b][0] != bb); hi_xw = (x_wa_b[b][0] != bb); hi_hs = (hs_a_b[b][0] != bb);
+            a_sw = sw_v_b[b] && (hi_sw ? |sw_m_b[b][7:4] : |sw_m_b[b][3:0]);       // lo row -> bank a[0], hi row -> the other bank
+            a_c0 = cw_v_b[b][0] && (cw_a_b[b][2] == bb);
+            a_c1 = cw_v_b[b][1] && (cw_a_b[b][14] == bb);
+            a_xw = x_wv_b[b] && (hi_xw ? |x_wm_b[b][7:4] : |x_wm_b[b][3:0]);
+            a_hs = hs_v_b[b];
+            s_hs = a_hs;
+            s_xw = a_xw && !a_hs;
+            s_c1 = a_c1 && !a_xw && !a_hs;
+            s_c0 = a_c0 && !a_c1 && !a_xw && !a_hs;
+            s_sw = a_sw && !a_c0 && !a_c1 && !a_xw && !a_hs;
+            cnt = {2'b00, a_sw} + {2'b00, a_c0} + {2'b00, a_c1} + {2'b00, a_xw} + {2'b00, a_hs};
+            if (cnt > 3'd1) n_wcol = 1'b1;                           // two writers on one bank port: schedule violation
+            n_wv[b] = a_sw || a_c0 || a_c1 || a_xw || a_hs;
+            n_wa[b] = 9'd0; n_wm[b] = 4'd0; n_wdo[b] = 128'd0; n_xl[b] = 1'b0; n_xh[b] = 1'b0;
+            if (s_sw) begin
+                n_wa[b] = hi_sw ? sw_a_b[b][9:1] + {8'd0, sw_a_b[b][0]} : sw_a_b[b][9:1];
+                n_wdo[b] = hi_sw ? sw_d_b[b][255:128] : sw_d_b[b][127:0];
+                n_wm[b] = hi_sw ? sw_m_b[b][7:4] : sw_m_b[b][3:0];
+            end
+            if (s_c0) begin n_wa[b] = cw_a_b[b][3 +: 9]; n_wdo[b] = {4{cw_d_b[b][31:0]}}; n_wm[b][cw_a_b[b][1:0]] = 1'b1; end
+            if (s_c1) begin n_wa[b] = cw_a_b[b][15 +: 9]; n_wdo[b] = {4{cw_d_b[b][63:32]}}; n_wm[b][cw_a_b[b][13:12]] = 1'b1; end
+            if (s_xw) begin
+                n_wa[b] = hi_xw ? x_wa_b[b][9:1] + {8'd0, x_wa_b[b][0]} : x_wa_b[b][9:1];
+                n_wm[b] = hi_xw ? x_wm_b[b][7:4] : x_wm_b[b][3:0];
+                n_xl[b] = !hi_xw; n_xh[b] = hi_xw;                   // data: x_wd after its pin flop (xl_q / xh_q)
+            end
+            if (s_hs) begin n_wa[b] = hs_a_b[b][9:1]; n_wdo[b] = hi_hs ? hs_d_b[b][255:128] : hs_d_b[b][127:0]; n_wm[b] = 4'hF; end
+        end
+    end
+    // S81-VPW-SLR: per (bank, slice) kept copies of the 14 writer-control bits and their own select decode (0 cycles; see
+    // tools/die_plan/s81_vpw_slr_overlay.py).  sv_q / sa_q load from the raw pins on the XR edge, so they equal the g_xr flops.
+    wire [127:0] n_wdo_s [0:1];
+    generate if (XR != 0 && SLR != 0) begin : g_slr
+        wire [4:0] sv_d = {hs_v, x_wv, cw_v[1], cw_v[0], sw_v};
+        wire [8:0] sa_d = {hs_a[0], |x_wm[3:0], |x_wm[7:4], x_wa[0], cw_a[14], cw_a[2], |sw_m[3:0], |sw_m[7:4], sw_a[0]};
+        genvar sb, sr;
+        for (sb = 0; sb < 2; sb = sb + 1) begin : g_b
+            for (sr = 0; sr < REP; sr = sr + 1) begin : g_r
+                (* keep *) reg [4:0] sv_q;
+                (* keep *) reg [8:0] sa_q;
+                always @(posedge clk or negedge rst_n) if (!rst_n) sv_q <= 5'd0; else sv_q <= sv_d;
+                always @(posedge clk) sa_q <= sa_d;
+                wire bb = (sb == 1);
+                wire hi_sw = (sa_q[0] != bb), hi_xw = (sa_q[5] != bb), hi_hs = (sa_q[8] != bb);
+                wire a_sw = sv_q[0] && (hi_sw ? sa_q[1] : sa_q[2]);
+                wire a_c0 = sv_q[1] && (sa_q[3] == bb);
+                wire a_c1 = sv_q[2] && (sa_q[4] == bb);
+                wire a_xw = sv_q[3] && (hi_xw ? sa_q[6] : sa_q[7]);
+                wire a_hs = sv_q[4];
+                wire s_hs = a_hs;
+                wire s_c1 = a_c1 && !a_xw && !a_hs;
+                wire s_c0 = a_c0 && !a_c1 && !a_xw && !a_hs;
+                wire s_sw = a_sw && !a_c0 && !a_c1 && !a_xw && !a_hs;
+                wire [127:0] c0_w = {4{cw_d_b[sb][31:0]}}, c1_w = {4{cw_d_b[sb][63:32]}};
+                // the b_dec if-chain: sw, then c0, then c1 override; xw leaves the data; hs last (the selects are one-hot)
+                assign n_wdo_s[sb][SL * sr +: SL] =
+                    s_hs ? (hi_hs ? hs_d_b[sb][128 + SL * sr +: SL] : hs_d_b[sb][SL * sr +: SL]) :
+                    s_c1 ? c1_w[SL * sr +: SL] :
+                    s_c0 ? c0_w[SL * sr +: SL] :
+                    s_sw ? (hi_sw ? sw_d_b[sb][128 + SL * sr +: SL] : sw_d_b[sb][SL * sr +: SL]) : {SL{1'b0}};
+            end
+        end
+    end else begin : g_nslr
+        assign n_wdo_s[0] = n_wdo[0]; assign n_wdo_s[1] = n_wdo[1];
+    end endgenerate
+    reg [1:0] wv_q; reg wcol_q; reg [8:0] wa_q [0:1]; reg [3:0] wmw_q [0:1]; reg [127:0] wdo_q [0:1];
+    (* keep *) reg [REP-1:0] xl_q [0:1];                             // bank b takes xwd_i[127:0]
+    (* keep *) reg [REP-1:0] xh_q [0:1];                             // bank b takes xwd_i[255:128]
+    always @(posedge clk or negedge rst_n) if (!rst_n) begin wv_q <= 2'b00; wcol_q <= 1'b0; end
+        else begin wv_q <= n_wv; wcol_q <= n_wcol; end
+    integer k;
+    always @(posedge clk)
+        for (k = 0; k < 2; k = k + 1) begin
+            wa_q[k] <= n_wa[k]; wmw_q[k] <= n_wm[k]; wdo_q[k] <= n_wdo_s[k];
+            xl_q[k] <= {REP{n_xl[k]}}; xh_q[k] <= {REP{n_xh[k]}};
+        end
+    genvar gb, gr;
+    wire [127:0] wdx [0:1]; wire [127:0] wmx [0:1];
+    generate for (gb = 0; gb < 2; gb = gb + 1) begin : g_b
+        for (gr = 0; gr < REP; gr = gr + 1) begin : g_r
+            assign wdx[gb][SL * gr +: SL] = ({SL{xl_q[gb][gr]}} & xwd_b[gb][SL * gr +: SL]) | ({SL{xh_q[gb][gr]}} & xwd_b[gb][128 + SL * gr +: SL]) |
+                                            wdo_q[gb][SL * gr +: SL];
+        end
+        for (gr = 0; gr < 4; gr = gr + 1) begin : g_m
+            assign wmx[gb][32 * gr +: 32] = {32{wmw_q[gb][gr]}};
+        end
+    end endgenerate
+    assign wv = wv_q; assign wcol = wcol_q; assign wa0 = wa_q[0]; assign wa1 = wa_q[1];
+    assign wd0 = wdx[0]; assign wd1 = wdx[1]; assign wm0 = wmx[0]; assign wm1 = wmx[1];
+endmodule

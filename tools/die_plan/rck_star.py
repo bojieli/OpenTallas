@@ -175,12 +175,25 @@ def _centre(pts, rows):
 
 
 def _starts(centre, ks, dest, rows, s0_pitch, ncol=16):
-    """first-station sites of the legs that leave one driver: a compact grid next to it, ordered by destination"""
+    """first-station sites of the legs that leave one driver: a compact grid next to it, ordered by destination.  Every site is
+    its own point, at least a cell width apart on one row (RCK-STAR-UNIQUE 12-25).  Next to a macro edge an illegal column is
+    moved in 1-um steps and 5 columns of 2.4 um are 12 steps, so two legs met on one point; TritonCTS keeps ONE sink per
+    location, the other leg lost its input net and the registers behind it their clock (19 legs of 7 routed serdes units)."""
     order = sorted(ks, key=lambda k: (dest[k][0], dest[k][1]))
     out = {}
-    for i, k in enumerate(order):
-        r, c = divmod(i, ncol)
-        out[k] = rows.nearest(centre[0] + (c - (ncol - 1) / 2) * s0_pitch, centre[1] - r * 0.54, toward=centre, step=1.0)
+    used = []
+    slot = 0
+    for k in order:
+        while True:
+            if slot >= 64 * ncol + len(order):
+                raise ValueError(f'rck_star: no free first-station site for leg {k} near ({centre[0]:.1f}, {centre[1]:.1f})')
+            r, c = divmod(slot, ncol)
+            slot += 1
+            p = rows.nearest(centre[0] + (c - (ncol - 1) / 2) * s0_pitch, centre[1] - r * 0.54, toward=centre, step=1.0)
+            if all(abs(p[0] - q[0]) >= s0_pitch - 0.15 or abs(p[1] - q[1]) >= 0.27 - 1e-6 for q in used):
+                break
+        used.append(p)
+        out[k] = p
     return out
 
 
@@ -402,6 +415,19 @@ def plan(g, max_sinks=200, max_extent=100.0, hop=92.0, cell='BUFx24_ASAP7_75t_R'
         owner[(s_[2], s_[3])] = k
         entries[k]['macros'].append((s_[4], s_[3]))
     assign = [owner[(s_[2], s_[3])] for s_ in g['sinks']]
+    # fail closed (RCK-STAR-UNIQUE): the buffers one driver feeds sit on different points
+    feeds = {}
+    for h in sub_rows:
+        feeds.setdefault('hub', []).append((h['stations'][0], h['name']))
+    for e in entries:
+        feeds.setdefault(e['parent'], []).append((e['stations'][0], e['name']))
+    for src, v in feeds.items():
+        seen = {}
+        for p, n in v:
+            q = (round(p[0], 3), round(p[1], 3))
+            if q in seen:
+                raise ValueError(f'rck_star: {seen[q]} and {n} (driver {src}) start at the same point {q}')
+            seen[q] = n
     paths = [[hub] + h['stations'] + [h['xy']] for h in sub_rows]
     paths += [[(subs[e['parent']] if e['parent'] >= 0 else hub)] + e['stations'] + [e['xy']] for e in entries]
     dens, dens_at = leg_density(paths)

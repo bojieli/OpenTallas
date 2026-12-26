@@ -93,6 +93,7 @@ RULES = (
     (2, "bind", D, "none", False,
      r"\bELAB_FAIL\b|\bRC_ELAB [1-9]|\bBIND_RC [1-9]|bind: plan_gate_pre[^\n]* refused|bind: ERROR kit-rtl: no partition type|\bRC_BIND [1-9]|compare FAIL|\bEMIT \S+: "),
     (2, "rtl-error", D, "none", False, r"%Error: Exiting due to|%Error(?:-\w+)?: [^\n]*\.s?v:\d+|syntax error[^\n]*\.s?v"),
+    (2, "stage-site", D, "none", False, r"\bFAIL_STAGE_SITE\b|OT_STAGE_SITE_CHECK: \d+ ft stages"),   # planned against placed ft stages: fix the plan row
     (2, "geom", D, "none", False, r"AUTO-GEOM FAIL|GEOM VERDICT[^\n]*\bBAD\b"),
     (2, "drc", D, "none", False, r"MERGED_GDS_DRC[^\n]*FAIL|merged[- ]DRC FAIL|\bdrc[= ]+FAIL|M\d\.S\.\d|shorts? [1-9]\d* "),
     (2, "legalize", D, "none", False, r"\[ERROR DPL-\d+\]|Error: [^\n]*\bDPL-\d+"),
@@ -165,7 +166,7 @@ def is_tool_failure(text, rc=None):
 
 
 STAGE_RULES = (
-    ("cts", r"FAIL_POSTCTS"), ("place", r"FAIL_POSTPLACE"), ("floorplan", r"FAIL_PREFLOOR"), ("route", r"FAIL_route"), ("grt", r"FAIL_GRT_MODE"),
+    ("cts", r"FAIL_POSTCTS"), ("place", r"FAIL_POSTPLACE"), ("floorplan", r"FAIL_PREFLOOR"), ("route", r"FAIL_STAGE_SITE"), ("place", r"OT_STAGE_SITE_CHECK: "), ("route", r"FAIL_route"), ("grt", r"FAIL_GRT_MODE"),
     ("bind", r"KIT_SIGNOFF_BIND|native_bind|bind_core|bind_toolskew|bind_landing|bind_plan"),
     ("push", r"ot-push-main|PUSH-(?:CONFLICT|GATE|REFUSED)"),
     ("export", r"auto_export|export_view|EXPORT\.json|signed_compress|archive"),

@@ -672,10 +672,18 @@ module ot_s81sl_ve_sp #(parameter integer LM = 5, LA = 4, MUT = 0) (
     output wire         fault
 );
     wire m_v, m_pre, f_m, f_s; wire [127:0] m_hh, m_kk, m_dd;
-    ot_s81sl_ve_m #(.LM(LM), .LA(LA), .MUT(MUT)) u_m (.clk(clk), .rst_n(rst_n), .r_v(r_v), .r_c(r_c), .r_h(r_h),
+    // D8E-RSTRELAY: one kept relay per hard-core reset pin (u_m, u_s), +1 reset edge, 0 data cycles
+`ifdef OT_S81SL_CRR
+    wire rs_crr_m, rs_crr_s;
+    ot_s81sl_crr u_crr_m (.clk(clk), .d(rst_n), .q(rs_crr_m));
+    ot_s81sl_crr u_crr_s (.clk(clk), .d(rst_n), .q(rs_crr_s));
+`else
+    wire rs_crr_m = rst_n, rs_crr_s = rst_n;
+`endif
+    ot_s81sl_ve_m #(.LM(LM), .LA(LA), .MUT(MUT)) u_m (.clk(clk), .rst_n(rs_crr_m), .r_v(r_v), .r_c(r_c), .r_h(r_h),
         .r_k(r_k), .r_w(r_w), .a_v(a_v), .a_c(a_c), .a_h(a_h), .a_val(a_val), .a_g(a_g), .o_v(o_v), .o_c(o_c), .o_y(o_y),
         .m_v(m_v), .m_pre(m_pre), .m_hh(m_hh), .m_kk(m_kk), .m_dd(m_dd), .fault(f_m));
-    ot_s81sl_ve_s #(.LM(LM), .LA(LA), .MUT(MUT)) u_s (.clk(clk), .rst_n(rst_n), .m_v(m_v), .m_pre(m_pre), .m_hh(m_hh),
+    ot_s81sl_ve_s #(.LM(LM), .LA(LA), .MUT(MUT)) u_s (.clk(clk), .rst_n(rs_crr_s), .m_v(m_v), .m_pre(m_pre), .m_hh(m_hh),
         .m_kk(m_kk), .m_dd(m_dd), .p_v(p_v), .p_c(p_c), .p_hh(p_hh), .p_kk(p_kk), .p_dd(p_dd), .fault(f_s));
     assign fault = f_m | f_s;
 endmodule

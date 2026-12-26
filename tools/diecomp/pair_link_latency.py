@@ -27,7 +27,7 @@ qkd_d2d_cal_seq EP_SKEW "package bump edges").  A measured package replaces that
         exact.  A frame only has to ARRIVE NO LATER THAN its compiled read date, on both dies:
           C->K margin = (image phy - image CAL_OFS) - (as-built C->K hop - derived CAL_OFS)   >= 0
           K->C margin = (image phy + image CAL_OFS) - (as-built K->C hop + derived CAL_OFS)   >= 0
-        and less than DEPTH - 1 edges early (landing store entries, default 64).  The margins are the edges of package /
+        and less than DEPTH - 1 edges early (landing store entries, default 16).  The margins are the edges of package /
         relay / station depth the pair still absorbs in each direction; exit 1 only outside the window.  The profile knobs
         must then equal the IMAGE (the compile), not the derived as-built values.
 Stdlib only."""
@@ -43,7 +43,9 @@ PROFILE = HERE / "pair_profile.json"
 QC_PART, QC_PHY_PART, QC_TOP = "qfd_qc_glue_part.sv", "ot_qkvd_ucie_x64_phy_part.sv", "qwen_compute_bound_top.sv"
 KV_PART = "kv3_sys_c_part.sv"
 ST = re.compile(r"\bot_dp_st\s*#\(\.W\(\d+\)\)\s*(\w+)\s*\((.*?)\);", re.S)
-DLY = re.compile(r"\bot_dp_dly\s*#\(\.W\(\d+\),\s*\.D\((\d+)\)\)\s*(\w+)\s*\((.*?)\);", re.S)
+DEPTH = 16                      # default of OT_PAIR_ELASTIC_DEPTH in ot_qwen_slot_land.sv (die_plan/pair_cdc.py compares them at the bind)
+# the crossing cells of the forwarded epoch / reset stand in place of an ot_dp_dly of the same D (die_plan/pair_cdc.py)
+DLY = re.compile(r"\b(?:ot_dp_dly|ot_pair_strobe_tx|ot_pair_strobe_rx|ot_pair_rst_rx)\s*#\(\.W\(\d+\),\s*\.D\((\d+)\)\)\s*(\w+)\s*\((.*?)\);", re.S)
 
 
 class LinkError(ValueError):
@@ -208,7 +210,7 @@ def image_values(text):
     return dict(LINK_PHY=int(m.group(1)) if m else 5, CAL_OFS=int(o.group(1)) if o else 0)
 
 
-def elastic_window(d, iv, depth=64):
+def elastic_window(d, iv, depth=DEPTH):
     """PAIR-ELASTIC: -> (findings, {margins}) of an image against the as-built pair with the latency-insensitive receive"""
     c2k = (iv["LINK_PHY"] - iv["CAL_OFS"]) - (d["phy"]["c_to_k"] - d["CAL_OFS"])
     k2c = (iv["LINK_PHY"] + iv["CAL_OFS"]) - (d["phy"]["k_to_c"] + d["CAL_OFS"])
@@ -250,8 +252,8 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["derive", "check"])
     ap.add_argument("--qc-bind", required=True); ap.add_argument("--kv-bind", required=True)
     ap.add_argument("--profile"); ap.add_argument("--image"); ap.add_argument("--json")
-    ap.add_argument("--elastic", nargs="?", type=int, const=64, default=None, metavar="DEPTH",
-                    help="check: window check for a pair built with +define+OT_PAIR_ELASTIC (landing store entries, default 64)")
+    ap.add_argument("--elastic", nargs="?", type=int, const=DEPTH, default=None, metavar="DEPTH",
+                    help="check: window check for a pair built with +define+OT_PAIR_ELASTIC (landing store entries, default 16)")
     a = ap.parse_args(argv)
     try:
         d = derive(a.qc_bind, a.kv_bind, a.profile)

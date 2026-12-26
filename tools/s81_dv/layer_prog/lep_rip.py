@@ -60,6 +60,48 @@ def lep_ri_rip(defines, rtl=RTL):
     return lep_knob(defines, 'RIP', rtl)
 
 
+# RXQ1 (lepw_mu / lepw_mus, 12-25): one register at the receive SRAM head.  Everything read from the receive FIFO leaves the lep one edge
+# later: ri, mu_rt, ca / cb, ql, tp_o (and ml_w*, inside the slice).  The type OUT buses that carry them:
+RXQ_OUT_BUSES = ('lepk_o', 'ctrl_o', 'ca_o', 'cb_o', 'ql_o', 'tp_o')
+
+
+def lep_rx_rxq(defines, rtl=RTL):
+    """1 when the define list selects OT_S81SL_LEP_RXQ1; an RTL that does not read the define is an error"""
+    names = {(d[2:] if d.startswith('-D') else d).partition('=')[0] for d in defines}
+    other = sorted(n for n in names if n.startswith('OT_S81SL_LEP_RXQ') and n != 'OT_S81SL_LEP_RXQ1')
+    if other:
+        raise ValueError(f'unknown receive-register selector {other}')
+    if 'OT_S81SL_LEP_RXQ1' not in names:
+        return 0
+    if '`ifdef OT_S81SL_LEP_RXQ1' not in Path(rtl).read_text():
+        raise ValueError(f'OT_S81SL_LEP_RXQ1 selected but {rtl} does not read it')
+    return 1
+
+
+# TXP (12-25): TXP<n> register stages on lo*_v / lo*_d of every lane, so the link lanes of the type (coll_o*) carry the same beats n edges later.
+TXP_OUT_BUSES = ('coll_o',)
+
+
+def lep_tx_txp(defines, rtl=RTL):
+    """n when the define list selects OT_S81SL_LEP_TXP<n> (n = 1..4); an RTL that does not read the define is an error"""
+    names = {(d[2:] if d.startswith('-D') else d).partition('=')[0] for d in defines}
+    sel = sorted(n for n in names if n.startswith('OT_S81SL_LEP_TXP'))
+    if not sel:
+        return 0
+    if len(sel) > 1 or not re.fullmatch(r'OT_S81SL_LEP_TXP[1-4]', sel[0]):
+        raise ValueError(f'transmit-stage selectors {sel}: exactly one of OT_S81SL_LEP_TXP1..4')
+    if not re.search(rf'`(if|els)(def|if) {sel[0]}\b', Path(rtl).read_text()):
+        raise ValueError(f'{sel[0]} selected but {rtl} does not read it')
+    return int(sel[0][-1])
+
+
+def lep_out_cycles(defines, bus, rtl=RTL):
+    """soft cycles of the lep in front of one type OUT bus: RIP on the ring output, RXQ1 on every receive-side output, TXP on the link lanes"""
+    return ((lep_ri_rip(defines, rtl) if bus.startswith('lepk_o') else 0) +
+            (lep_rx_rxq(defines, rtl) if bus.startswith(RXQ_OUT_BUSES) else 0) +
+            (lep_tx_txp(defines, rtl) if bus.startswith(TXP_OUT_BUSES) else 0))
+
+
 # ROS (FAM-S81-LEPE 11-21, ot_s81sl_slice_lep g_inpipe): ROS extra face stages on ALL FOUR lep input ports ro / t_host / t_kd /
 # mu_c and their valid copies.  In the bound LP piece (bind wrapper s81p_dsdv_slice_lep*_LP) they are fed from the type IN buses
 #   ro     = {lepf_i0[0], lepk_i0[1103:1]}        mu_c = unit_i0[44:11]

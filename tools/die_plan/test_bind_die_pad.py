@@ -75,7 +75,8 @@ def _plan_edit(tmp_path, extra=None, at_die=False):
 
 def _bind(tmp_path, **kw):
     out = tmp_path / "o"
-    rc = TB.run(TB.plan_copy(tmp_path, "die_plan_lanes.json", _plan_edit(tmp_path, **kw)), out, "elab", "bind")
+    plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", _plan_edit(tmp_path, **kw))
+    rc = TB.run(TB.name_plan(plan, *tmp_path.glob("r8*.json")), out, "elab", "bind")
     return rc, out
 
 
@@ -152,7 +153,7 @@ def _two_sink_bind(tmp_path, pad_a, die_a, pad_c, die_c):
     pj["asbuilt"]["base"] = str(ex)
     plan.write_text(json.dumps(pj))
     out = tmp_path / "o"
-    return TB.run(plan, out, "elab", "bind"), out
+    return TB.run(TB.name_plan(plan, *tmp_path.glob("r8*.json")), out, "elab", "bind"), out
 
 
 def test_two_consumers_same_die_stages_bind(tmp_path):
@@ -182,7 +183,7 @@ def test_expected_stages_listed_and_skipped_member_is_an_error(tmp_path):
         _plan_edit(tmp_path, extra=1, at_die=True)(p)
         p["asbuilt"]["land_align_exclude"] = [r"snk\.d0"]
     out2 = tmp_path / "o2"
-    TB.run(TB.plan_copy(tmp_path, "die_plan_lanes.json", excl), out2, "elab", "bind")
+    TB.run(TB.name_plan(TB.plan_copy(tmp_path, "die_plan_lanes.json", excl), *tmp_path.glob("r8*.json")), out2, "elab", "bind")
     errs = " ".join(TB.report(out2)["errors"])
     assert "DIEPAD expected 5 die stages, applied 0" in errs and "land_align_exclude" in errs
     assert json.loads((out2 / "bind_die_pads.json").read_text())["expected_stages"]["skipped"][0]["reason"] == "land_align_exclude"
@@ -218,7 +219,7 @@ def _split_bind(tmp_path, die):
         ab["land_pad_at_die"] = True
     plan.write_text(json.dumps(p))
     out = tmp_path / f"o{die}"
-    return TB.run(plan, out, "elab", "bind", "verify"), out
+    return TB.run(TB.name_plan(plan, *tmp_path.glob("r8*.json")), out, "elab", "bind", "verify"), out
 
 
 def _geometry_keep_ts(p):

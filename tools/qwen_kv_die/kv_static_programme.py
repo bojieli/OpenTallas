@@ -302,6 +302,64 @@ if CONTROLLER_CORE:
     V_CMDS = [(-math.ceil(-o * ratio), kw) for o, kw in V_CMDS]
     CMD_LEAD = math.ceil(CMD_LEAD * ratio)
 
+# PCC-RF4 12-25: controller cores with the static window and the read-banks-first refresh order (rf_kv4_static_window.py).
+# The controller calendar starts CTRL_LEAD edges before the K fetch root: a bank refresh that began just before the layer
+# (tRFCpb 241 edges at 833 ps) is over before the first K row command, reads and landing keep their absolute edges.
+# The write window opens STATIC_AFTER edges after the last V read; without it a KV write or embedding read is a fault.
+# Measured on the core RTL (tb_kv_window_all, 128 start points a value): +192 one fault, +208 .. +304 none.
+PCC_RF4 = os.environ.get('OT_KV_PCC_RF4', '0') == '1'
+CTRL_LEAD_MIN, CTRL_LEAD_DEFAULT = 224, 240
+STATIC_AFTER = 15               # window entry: edges after the last V RD reservation
+STATIC_MIN = 450                # shortest write window: four waiting KV words behind a bank refresh (measured: 300 fails 34 of 1,024 runs, 350 none of 2,048)
+
+
+def ctrl_lead(rf4=None, raw=None):
+    """edges between the controller calendar root (ctrl_go) and the K fetch root (kgo)"""
+    rf4 = PCC_RF4 if rf4 is None else rf4
+    raw = os.environ.get('OT_KV_CTRL_LEAD') if raw is None else raw
+    if not rf4:
+        if raw not in (None, '', '0'):
+            raise ValueError('OT_KV_CTRL_LEAD needs OT_KV_PCC_RF4=1: the earlier cores fault at every lead')
+        return 0
+    if not CONTROLLER_CORE:
+        raise ValueError('OT_KV_PCC_RF4=1 needs the common clock controller (OT_KV_CONTROLLER_CORE=1)')
+    v = CTRL_LEAD_DEFAULT if raw in (None, '') else int(raw)
+    if v < CTRL_LEAD_MIN:
+        raise ValueError(f'controller lead {v} < {CTRL_LEAD_MIN}: a refresh before the layer can cover the first K read')
+    return v
+
+
+CTRL_LEAD = ctrl_lead()
+
+
+def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=None, age=0, last_write=None):
+    """Interleaved users share the PC controllers.  Refuse a frame in which a controller calendar starts before the last one
+    is done and its write window was open STATIC_MIN edges (busy = edges ctrl_go -> that point), or in which a token's
+    embedding fetch [begin + fetch[0], begin + fetch[1]) does not lie inside an open window (window = ctrl_go -> open;
+    age = edges ctrl_go -> controller, so a calendar closes the window at ctrl_go + age)."""
+    from tools.qwen_static_schedule import mu_calendar as MC
+    _, _, _, gos, begins = MC.kv_programme_events(rows, gaps, starts, period, detail=True)
+    go = sorted({c % period for c, _, _, _, root in gos if root == 'ctrl_go'})
+    n = sum(1 for g in gos if g[4] == 'ctrl_go')
+    if len(go) != n:
+        raise MC.ScheduleError('two controller calendars start on one edge')
+    gap = min((b - a) for a, b in zip(go, go[1:] + [go[0] + period]))
+    if gap < busy:
+        raise MC.ScheduleError(f'controller calendars {gap} edges apart, a layer holds the PC controllers for {busy}')
+    room = None
+    if fetch is not None:
+        for u, _, s, b in begins:
+            if s != 1:
+                continue
+            b0 = (b + fetch[0]) % period
+            before = min((b0 - g - age) % period for g in go)            # since the last calendar reached the controllers
+            after = min((g + age - b0) % period or period for g in go)   # until the next one does
+            m = min(before - window, after - (fetch[1] - fetch[0]) - 1)
+            room = m if room is None else min(room, m)
+            if m < 0:
+                raise MC.ScheduleError(f'user {u}: embedding fetch outside the write window by {-m} edges')
+    return dict(controller_starts=n, closest=gap, busy=busy, fetch_room=room)
+
 
 
 def sha(p):
@@ -401,6 +459,11 @@ def link_image_check(words, cal=None, img=None, root=None):
 
 ES_CFG_TARGETS, ES_CFG_WORDS = (12, 13), (1024, 8)
 ES_CFG_CTRL_LAT = 92          # KVJ-C3 bench model of the controller es -> er latency (open: measured per-PC value owed)
+# PCC-RF4 12-25: worst controller es -> er latency measured on the core RTL behind a per-bank refresh (code read 378, scale
+# read ES_SCALE_GAP edges behind it 428; 3,072 runs over 32 PCs), with reserve
+ES_CTRL_LAT_MEASURED, ES_CTRL_LAT_RESERVE, ES_SCALE_GAP = 428, 1.25, None
+if os.environ.get('OT_KV_PCC_RF4', '0') == '1':
+    ES_CFG_CTRL_LAT, ES_SCALE_GAP = math.ceil(ES_CTRL_LAT_MEASURED * ES_CTRL_LAT_RESERVE), 8
 
 
 def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 0, 0, 0)):
@@ -409,7 +472,7 @@ def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 
     a = {stack[1:0], pc[4:0], reg[2:0]} (the dispatcher's es_cfg_addr = a[7:0]; data[17:16] = stack is checked against
     a[9:8]); target 13 word a = beat segment a (8 words, unused segments {len 0, off 0} = never a slot)."""
     import kvjc3_pc_chain as C3
-    words = C3.boot_words(C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay))
+    words = C3.boot_words(C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP))
     pc, beat = [None] * ES_CFG_WORDS[0], [(1 << 62)] * ES_CFG_WORDS[1]
     for addr, data in words:
         if data >> 62 == 0:
@@ -587,7 +650,7 @@ def emb_fill(layout, deltas, die=None, ctrl_lat=ES_CFG_CTRL_LAT):
         raise ValueError(f'emb_fill: join start {-skew} edges after the fan root start: beat calendar has no law for it')
     down = [x + hl['chain'] for x in d['down']]
     ret = [x + hl['embedding'] + skew for x in d['ret']]
-    cal = C3.emb_calendar(ctrl_lat, down, return_relay=ret)
+    cal = C3.emb_calendar(ctrl_lat, down, return_relay=ret, scale_gap=ES_SCALE_GAP)
     eb = layout['hbm_embedding_budget']
     r = eb['result_at_kv_host'] + d['svc_root']
     last = r + cal['last_word'] + deltas['emb_join']
@@ -595,6 +658,7 @@ def emb_fill(layout, deltas, die=None, ctrl_lat=ES_CFG_CTRL_LAT):
     deadline = hdr + d['slot']
     margin = deadline - (last + 1)
     return dict(result_at_kv_host=eb['result_at_kv_host'], root_start=r, down=down, ret=ret, root_join_skew=skew,
+                controller_span=[r + min(p['absolute']['ISS'] for p in cal['pcs'].values()), r + max(p['absolute'][x] for k, p in cal['pcs'].items() for x in (('RET', 'SRET') if k.endswith('_0') else ('RET',)))],
                 last_word_rel=cal['last_word'], pipe_join=deltas['emb_join'], last_word=last, header_slot=hdr,
                 row_tx_slot=deadline, margin=margin, embed_window=layout['embed']['cycles'],
                 embed_window_needed=layout['embed']['cycles'] + max(0, -margin), token_period=layout.get('token_period'),
@@ -722,6 +786,40 @@ def result_face_delay(ages):
     return next(iter(delays.values()), 1)
 
 
+# The calendar block of hub_C sends RESULT beat 0 for a service end of 1777 + SERVICE_PAD (qkd_attn_cal_gen_r18 SERVICE_END, k_se).
+# The link pad OT_KV_ATTN_SERVICE_PAD counts from the slot this link calendar gives at pad 0, which moves with the lanes: the two pads
+# are different numbers, only the two service ends must be equal (checked in attention_calendar).
+HUB_SERVICE_END = 1777
+
+
+def hub_boot_terms(ofs, environ=None):
+    """the calendar terms from the boot values of hub_C: OT_KV_HUB_BOOT_VALUES = value file of kv_hub_boot_fields (all fields).
+    Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
+    constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY, so its export offset is
+    FR_OFS - HUB_START_DLY; everything that is given twice must agree."""
+    env = os.environ if environ is None else environ
+    path = env.get('OT_KV_HUB_BOOT_VALUES', '')
+    if not path:
+        return {}
+    if path == 'none':
+        return dict(exp_add=0, pv_lag=0)
+    from tools.qwen_kv_die import kv_hub_boot_fields as HB
+    v = json.loads(Path(path).read_text())
+    v = v.get('values', v)
+    HB.pack(v)                                               # every field present and in range
+    if ofs is None:
+        raise ValueError('OT_KV_HUB_BOOT_VALUES without OT_KV_AHUB_OFS: the hub binding is missing')
+    fr = v['FR_OFS'] - v['HUB_START_DLY']
+    bad = [f'{n}: {a} against {b}' for n, a, b in (
+        ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
+        ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),
+        ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD'])) if a != b]
+    if bad:
+        raise ValueError('hub_C boot values disagree: ' + '; '.join(bad))
+    return dict(fr_ofs=fr, exp_add=v['EXP_ADD'], pv_lag=v['PV_LAG'], pv_result_extra=v['D_RL_ADD'], astk_zb_add=v['Z_ADD'],
+                service_end_hub=HUB_SERVICE_END + v['SERVICE_PAD'])
+
+
 def profile(kind, ages=None):
     if kind == 'component':
         return dict(kind='component', start_relays=0, att=0, rx=0, writer=0, kvn=0, groups=0, crossing=False,
@@ -747,6 +845,8 @@ def profile(kind, ages=None):
                 pv_floor=PV_FLOOR,
                 # DIE-KV-97 11-09: the bound ZB_ADD of qkd_kvs_attn_fl (bind param_regen.json; run_mu833.sh exports it)
                 astk_zb_add=int(os.environ.get('OT_KV_ASTK_ZB_ADD', '0')))
+    pr['hub_unbound'] = ofs is None and os.environ.get('OT_KV_HUB_UNBOUND', '') == '1'
+    pr.update(hub_boot_terms(ofs))
     if CONTROLLER_CORE:
         # One clock tree; no reset-relative beat origin. SAME_CLOCK RTL retains
         # the transport pipeline, with its first destination edge one cycle later.
@@ -781,6 +881,30 @@ def kv_params(pr):
 #    reports those contexts and kv_static_params FAILS (ATTN_CALENDAR PVFIN_PAIR_SKEW) until the RTL absorbs the skew.
 HUB_EXPORT_AFTER_PUB = 3
 PVFIN_SKEW = 1            # kv_static_die bindings qkd_pvfin SKEW
+# KV-HG 12-25: qkd_ahub_static_dw publishes the reciprocals 75 edges after HUB_RECIP, two later than the hub the law was measured on (73); one
+# edge too early faults every service (attention path with the real sequencer, stack control and hub: 73 faults, 75 is clean).  A profile
+# that binds the dw hub (fr_ofs known) carries the two edges; qkd_attn_cal_gen_r18 has them as a fixed value.
+HUB_DW_PUB_ADD = 2
+HUB_DW_PUB_AFTER_RECIP = 75
+
+
+def hub_pub_add(pr):
+    pr = pr or {}
+    if pr.get('fr_ofs') is None and pr.get('kind') == 'die' and not pr.get('hub_unbound'):
+        raise ValueError('die profile without fr_ofs: the hub binding is missing (unbound estimate: hub_unbound=True)')
+    return HUB_DW_PUB_ADD if pr.get('fr_ofs') is not None else 0
+
+
+def age_term(pr, key):
+    """a boot value of hub_C that moves the calendar.  With a bound hub (fr_ofs) it must be given; 0 has to be said."""
+    v = pr.get(key)
+    if v is None:
+        if pr.get('fr_ofs') is not None:
+            raise ValueError(f'{key} missing: the profile binds the attention hub (fr_ofs {pr["fr_ofs"]}); give the boot value of hub_C, 0 included')
+        v = 0
+    if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+        raise ValueError(f'{key} must be a nonnegative integer, not {v!r}')
+    return v
 
 
 def rz_margin(pr):
@@ -802,7 +926,9 @@ def attention_calendar(T, pr, service_end=None):
         for f, k in (('LMAX', 'dLMAX'), ('HUB_LMAX', 'dLMAX'), ('EXP', 'dEXP'), ('Z', 'dZ'), ('HUB_Z', 'dZ'),
                      ('HUB_RECIP', 'dZ'), ('HUB_PUB', 'dZ')):
             c[f] += law[k]
-        d_gap, d_erl = astk_pv_gap_shift(T, law), law['dERL']
+        # bound hub: D_RL + D_RL_ADD is the whole age of the pair results (measured with the real tile, both neighbours fault), so
+        # the law's own estimate of the e-read lanes must not be added to it
+        d_gap, d_erl = astk_pv_gap_shift(T, law), 0 if pr.get('service_end_hub') else law['dERL']
     zb = pr.get('astk_zb_add') or 0
     if zb:
         # DIE-KV-97 / KV-TRANSPORT-FIX 11-09: qkd_attn_cal_gen_r17 ZB_ADD (bind hook kv_ep_offset_regen.py, the bound ASTK
@@ -812,6 +938,12 @@ def attention_calendar(T, pr, service_end=None):
             raise ValueError(f'astk_zb_add must be a nonnegative integer, not {zb!r}')
         for f in ('Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
             c[f] += zb - (law['dZ'] if law else 0)
+    # boot values of hub_C: EXP_ADD moves EXP and everything behind it; the dw hub publishes two edges later
+    for f in ('EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
+        c[f] += age_term(pr, 'exp_add')
+    c['HUB_PUB'] += hub_pub_add(pr)
+    if hub_pub_add(pr) and c['HUB_PUB'] - c['HUB_RECIP'] != HUB_DW_PUB_AFTER_RECIP:
+        raise ValueError(f"HUB_PUB - HUB_RECIP is {c['HUB_PUB'] - c['HUB_RECIP']}, the dw hub needs {HUB_DW_PUB_AFTER_RECIP}")
     po = [AC.w16_pair_out(T, 0) + pr['d_rl'] + d_erl, AC.w16_pair_out(T, 1) + pr['d_rl'] + d_erl]
     if pr.get('pv_floor'):
         # KV-FLOOR1: ctl_tbf ends FEED / publishes out_age on pair 0's issue count for both pairs (pv_floor_bench: P1 = P0
@@ -824,11 +956,21 @@ def attention_calendar(T, pr, service_end=None):
     result_extra = pr.get('pv_result_extra', 0)
     if not isinstance(result_extra, int) or result_extra < 0:
         raise ValueError('PV result-trunk extra age must be a nonnegative integer')
-    po = [p + result_extra for p in po]
+    # PV_LAG: edges the pair control starts after the calendar's own start (attention lanes); the pairs end that much later
+    po = [p + result_extra + age_term(pr, 'pv_lag') for p in po]
     mg = rz_margin(pr)
-    pv = max(c['EXP'] + AC.pv_after_exp_w16(T) + d_gap, c['HUB_PUB'] + mg - max(po))
+    pv0 = c['EXP'] + AC.pv_after_exp_w16(T) + d_gap
+    if zb:
+        # the generator counts PV_START from its Z age, so the bound Z base moves it by all of zb (qkd_attn_cal_gen_r17 / r18: pv8 = z7 + pvo7;
+        # compared over every context by rtl/test/kv_hubboot_1225/attn_cal_vs_compiler.py); the law's own estimate is not used then
+        pv0 += zb - d_gap - (law['dEXP'] if law else 0)
+    pv = max(pv0, c['HUB_PUB'] + mg - max(po))
     r = max(max(po), c['HUB_PUB'] + mg - pv)
     if service_end is not None:
+        want = pr.get('service_end_hub')
+        if want and service_end != want:
+            raise ValueError(f'the link slot ends the service at {service_end}, the boot values of hub_C at {want}: '
+                             f'OT_KV_ATTN_SERVICE_PAD has to change by {want - service_end:+d}')
         # service_cycles = PV_START + max(P, R) + 16 + 32 + F_DLY (KV-BOOTAGE: the face's RESULT_AGE PV_START + R + 16 +
         # F_DLY stays on the link slot service_end - 32; F_DLY 1 = the closed law service_end - 49 - PV_START)
         r_link = service_end - 48 - pr.get('f_dly', 1) - pv
@@ -1325,7 +1467,9 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         kvn_age = wdie['kvn_relays']
         wdie['writer_start_kvn_age'] = dict(ages_table=pr['kvn'], compiled=kvn_age)
     writer_ev = kvn[0]['rx_out'] + LR.D2D_OUT + kvn_age - LR.WRITER_T0 - pr['writer']
-    rel = dict(ctrl_go=kgo_ev, kgo=kgo_ev, vgo=kgo_ev + d_v, attention_issue=run_ev - LR.ISSUE_TO_RUN - pr['att'],
+    if kgo_ev < CTRL_LEAD:
+        raise ValueError(f'K fetch root {kgo_ev} edges after the layer start: no room for the controller lead {CTRL_LEAD}')
+    rel = dict(ctrl_go=kgo_ev - CTRL_LEAD, kgo=kgo_ev, vgo=kgo_ev + d_v, attention_issue=run_ev - LR.ISSUE_TO_RUN - pr['att'],
                attention_run=run_ev - pr['att'], writer_start=writer_ev, link_start=LR.LINK_START,
                expected_quiet=st[0]['cyc'] + 1)
     lead = LR.START_LEAD - pr['start_relays']
@@ -1412,7 +1556,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
 
     # ---- per-PC controller calendars (targets 6..9): K and V RD reservations + the command template ----
     e_v = e_k + d_hbm_floor + (1 if pr['crossing'] else 0)
-    ctrl = {}
+    ctrl, ctl_open = {}, 0
     pads = pr.get('pc_group_pads') or {}
     pc_pad = {SKC.physical_pc(s, g, q): pads.get(f'{stn}_{g}', 0)
               for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
@@ -1422,11 +1566,18 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         for pcl in range(32):
             pc = 32 * s + pcl
             pl = plans[pc]
-            kr = runs_from_edges(pl['k']['issue'], e_k + pc_pad[pc] - pl['k']['issue'][0], 1)
-            vr = runs_from_edges(pl['v']['issue'], e_v + pc_pad[pc] - pl['v']['issue'][0], 1)
+            kr = runs_from_edges(pl['k']['issue'], e_k + CTRL_LEAD + pc_pad[pc] - pl['k']['issue'][0], 1)
+            vr = runs_from_edges(pl['v']['issue'], e_v + CTRL_LEAD + pc_pad[pc] - pl['v']['issue'][0], 1)
             k0, v0 = kr[0].edge, vr[0].edge
             cmds = [CCI.Run(k0 + o, **kw) for o, kw in K_CMDS] + [CCI.Run(v0 + o, **kw) for o, kw in V_CMDS]
-            runs = sorted(cmds + kr + vr, key=lambda r: r.edge)
+            # the first command of a calendar stays at its edge right after the start: it closes the last layer's window
+            cmds[0] = CCI.Run(cmds[0].edge - CTRL_LEAD, **K_CMDS[0][1])
+            win = []
+            if PCC_RF4:
+                last = v0 + pl['v']['issue'][-1] - pl['v']['issue'][0]
+                win = [CCI.Run(last + STATIC_AFTER, mask=2)]
+                ctl_open = max(ctl_open, last + STATIC_AFTER)
+            runs = sorted(cmds + kr + vr + win, key=lambda r: r.edge)
             z = CCI.compile_image(runs, deadline=65535, capacity=16)
             want = {k0 + (e - pl['k']['issue'][0]) for e in pl['k']['issue']} | {v0 + (e - pl['v']['issue'][0]) for e in pl['v']['issue']}
             got = {e for e, ev in z['events'].items() if ev['mask'] == 1}
@@ -1500,7 +1651,17 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
              [dict(target=0, program=prog[:sfi_pw], descriptors=prog[sfi_pw:])]
     mu = None
     if MU:              # MU-KV-BOOT 10-19 (OT_KV_MU=1): target 1 MU form + target 3 MU ownership roots (mu_calendar)
-        mu = mu_images(layer_words, own, lead=own_lead, att_end=tx_end - LR.RX_CMD,
+        ctl = None
+        if PCC_RF4:         # the shared PC controllers as an exclusive resource of the frame + the embedding fetch in an open window
+            f0 = emb_fill(prog_cal, cd, die_emb_relays(_die_rs) if _die_rs else None)
+            ctl = dict(busy=ctl_open + STATIC_MIN, window=ctl_open, fetch=f0['controller_span'],
+                       age=1 + pr['groups'] + 1 + cal_pin_edges(pr))
+            # every KV word of a layer must wait at its controller when the window opens: STATIC_MIN serves waiting words only
+            lastw = (rel['writer_start'] + max(t) + 2 + (wdie['worst_ctrl_es_age'] if wdie else 0)) - (rel['ctrl_go'] + ctl['age'])
+            if lastw >= ctl_open:
+                raise ValueError(f'last KV word reaches its controller {lastw} edges after the calendar start, window opens at {ctl_open}')
+            ctl['last_write'] = lastw
+        mu = mu_images(layer_words, own, lead=own_lead, att_end=tx_end - LR.RX_CMD, ctl=ctl,
                        phase=None if not pr['phase'] else dict(PH0=pr['phase']['PH0'], lo=pr['phase']['SAFE_LOW_U'],
                                                                hi=pr['phase']['SAFE_HIGH_U'], groups=pr['groups'],
                                                                core_u=CORE_U, beat_u=HBM_U))   # TOK-QK-MUFS: this compile's ticks
@@ -1536,12 +1697,13 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
 MU = __import__('os').environ.get('OT_KV_MU', '0') == '1'
 
 
-def mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, phase=None):
+def mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, phase=None, ctl=None):
     """KV-PROG17 10-20: the frame compiler runs on THIS compile's attention busy end and phase-launch profile (PH0, SAFE
     window, lprg -> group relay edges); mu_calendar's module defaults are the committed 10-17 die report (groups 67), so a
     die whose relays moved got every user-0 launch judged on stale phases."""
     from tools.qwen_static_schedule import mu_calendar as MC
     keep = MC.KV_ATT_END, dict(MC.KV_PHASE), MC.KV_LINK
+    keep_ctl = MC.KV_CTL
     try:
         if phase is not None:
             MC.KV_PHASE.update(phase)
@@ -1551,15 +1713,17 @@ def mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, phase
             # from the pair link calendar this build compiled beside OT_KV_LINK_IMAGE (mu_kv_link_check)
             img = Path(env['OT_KV_LINK_IMAGE'])
             MC.KV_LINK = MC.kv_link_params(json.loads((img.parent / 'program/calendar.json').read_text()), img.read_text())
-        return _mu_images(layer_words, own_words, receipt, lead, att_end)
+        MC.KV_CTL = dict(busy=ctl['busy'], fetch=(ctl['fetch'][0] - ctl['age'], ctl['fetch'][1] - ctl['age'])) if ctl else None
+        return _mu_images(layer_words, own_words, receipt, lead, att_end, ctl)
     finally:
         MC.KV_ATT_END = keep[0]
+        MC.KV_CTL = keep_ctl
         MC.KV_LINK = keep[2]
         MC.KV_PHASE.clear()
         MC.KV_PHASE.update(keep[1])
 
 
-def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None):
+def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, ctl=None):
     """the 4-user forms of targets 1 and 3 from the single-user ones: target 1 = rows + digest + epoch + the GAP[4][36]
     block compiled by mu_calendar (kv_frame_of_record on these rows) + seal at 470 (qkd_static_kv_layer_programme_mu,
     loaded through qkd_static_kv_boot_dispatch_mu); target 3 = enter 3, leave / deadline = the max over users
@@ -1574,6 +1738,7 @@ def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None):
             raise ValueError(f'attention busy end {att_end} != mu_calendar.KV_ATT_END {MC.KV_ATT_END} without the r16 tile')
         MC.KV_ATT_END = att_end
     rows = MC.kv_rows_from_image(list(layer_words))
+    accept = (lambda g, st, H: controller_frame_check(rows, g, st, H, **ctl)) if ctl else None
     if LINK_EMB_WIN or attn_r16()['on']:
         # KV-EMBWIN16 10-20: the filler first starts KV_FRAME_STARTS were searched on the priced-window (272) frame; on a
         # grown window the stage frame moves, so the same deterministic search (kv_frame_search seed 1) picks them here
@@ -1582,10 +1747,11 @@ def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None):
         # frame: kv_frame_search fails), priced 9,300.6 vs 11,982.4 tok/s aggregate (u0 unchanged) -- COORD decision.
         F = int(os.environ.get('OT_KV_MU_FRAME_F', MC.KV_FRAME_F))
         ft = 1 if F > MC.KV_FRAME_F else None
-        fs, _ = MC.kv_frame_search(rows, F, filler_tokens=ft)
+        fs, _ = MC.kv_frame_search(rows, F, filler_tokens=ft, accept=accept)
         cal, gaps, starts, chk, per_user = MC.kv_frame_of_record(rows, F, tuple(fs), filler_tokens=ft)
     else:
         cal, gaps, starts, chk, per_user = MC.kv_frame_of_record(rows)
+    ctl_rec = controller_frame_check(rows, gaps, starts, cal['H'], **ctl) if ctl else None     # refuses the compile
     own, per = MC.kv_ownership_roots_mu(rows, gaps)
     if list(own_words) != [3, per['leave_per_user'][0] + lead, per['deadline_per_user'][0], MC.KV_OWN_SEAL]:
         raise ValueError(f'single-user ownership roots {own_words} differ from the layer rows')
@@ -1598,7 +1764,7 @@ def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None):
     out['frame'] = None if not isinstance(cal, dict) else dict(F=cal['frame_tokens'], H=cal['H'], T=cal['T'], tokens_per_frame=cal['tokens_per_frame'],
                         aggregate_tok_s=round(cal['aggregate_tok_s'], 1), user_tok_s=[round(u['tok_s'], 1) for u in cal['users']],
                         first_starts=[u['first_start'] for u in cal['users']], att_end=MC.KV_ATT_END,
-                        phase_groups=MC.KV_PHASE['groups'])
+                        phase_groups=MC.KV_PHASE['groups'], **(dict(controllers=dict(ctl_rec, **ctl)) if ctl else {}))
     if receipt:
         out['receipt'] = MC.kv_gap_receipt(list(layer_words))
     return out

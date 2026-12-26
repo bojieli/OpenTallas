@@ -41,6 +41,8 @@ import re
 import shutil
 from pathlib import Path
 
+import pin_width as PW
+
 SCHEMA = "opentallas.master_plan_slice.v1"
 KINDS = ("partition", "core")
 KEEPOUT_KINDS = ("island", "in_core_bay", "clock_shield", "hard_core",
@@ -532,7 +534,7 @@ def kit_apply(kd, name, outline_um, slice_dir=None, plan_raw=None, trial=False, 
 # refresh, run by the core runner after the synth ODB export).  Exact sinks -> nothing rewritten (byte-identical hooks).
 SINK_REFRESH_SLICE = "core_infra_slice.json"
 SINK_REFRESH_TOOLS = ("core_sink_census.py", "core_infra.py", "master_slice.py", "ft_ports.py", "sdc_lint.py",
-                      "core_clock_routing.py")
+                      "core_clock_routing.py", "pin_width.py")
 
 
 def stage_sink_refresh(kd, sl):
@@ -599,9 +601,10 @@ def slice_pins(sl, clock_port=None):
 
 
 # Clock entry port geometry (COORD GEOM-21 10-27): the centre clock entry is one full-width M5 shape
-# (>= 0.048 x 0.48 um) whose centre lies ON a routing track of its layer, so detailed route can reach the root driver
+# (CLOCK_PIN_SIZE, 0.024 x 0.48 um) whose centre lies ON a routing track of its layer, so detailed route can reach the root driver
 # (DRT-0255 = small AND off-track entry; the 0.048-wide shape alone sat 12 nm off the M5 track in the c15b kits).
-CLOCK_PIN_SIZE = (0.048, 0.48)
+# The width is the legal minimum of the M5 width table; 0.048 (until 2026-12-25) breaks M5.W.3.
+CLOCK_PIN_SIZE = PW.CLOCK_ENTRY_SIZE
 _VERTICAL = {"M1", "M3", "M5", "M7", "M9"}           # ASAP7 preferred direction: odd metals vertical (track grid in x)
 # ASAP7 platform make_tracks (openRoad/make_tracks.tcl), used only when the kit has no make_tracks.tcl of its own.
 _ASAP7_TRACKS = {"M1": (0.009, 0.036, 0.009, 0.036), "M3": (0.009, 0.036, 0.009, 0.036),
@@ -774,11 +777,15 @@ def check_kit(kd, slice_path=None, tol=1e-3):
                 want = ft_ports.from_core_infra_plan(json.loads(json.dumps(plan)))
                 if not fp.is_file() or json.loads(fp.read_text()).get("sha256") != want["sha256"]:
                     issues.append("ft_ports.json missing or not the slice ft declaration (12.2a1 die-timed ports)")
-            if (kd / "master_core_infra.tcl").read_text() != CI.emit_tcl(eff, kd):
-                issues.append("master_core_infra.tcl not generated from this slice")
-            impl = (kd / "core_infra_impl.tcl").read_text()
-            if impl != (Path(__file__).with_name("core_infra.tcl")).read_text():
-                issues.append("core_infra_impl.tcl differs from the shared tools/die_plan/core_infra.tcl")
+            have = [(kd / f).read_text() for f in ("master_core_infra.tcl", "core_infra_impl.tcl")]
+            want = [CI.emit_tcl(eff, kd), Path(__file__).with_name("core_infra.tcl").read_text()]
+            if have != want and have == [PW.retired(t) for t in want]:      # a kit drawn before 12-25: its database holds these pins, a refresh of the tools must not stop it
+                checks["clock_pin_width"] = f"WARNING {PW.RETIRED_CLOCK_WIDTH} um clock pins (retired 2026-12-25), the same in both files; redraw before the core is signed"
+            else:
+                if have[0] != want[0]:
+                    issues.append("master_core_infra.tcl not generated from this slice")
+                if have[1] != want[1]:
+                    issues.append("core_infra_impl.tcl differs from the shared tools/die_plan/core_infra.tcl")
             checks["pushdown"] = dict(cells=len(plan["cells"]), ft_ports=len(plan["ports"]),
                                       tree=bool(plan.get("core_tree")), bay_cells=len(plan["bays"]),
                                       reserved_bays=len(plan.get("reserved_bays", [])),

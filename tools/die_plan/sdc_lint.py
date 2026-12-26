@@ -377,16 +377,18 @@ def _num(x, what):
         raise SdcLintError(f"{what}: not a number: {x}")
 
 
-def hard_clock_source_sdc(row):
-    """The only permitted SDC form for a declared related macro source."""
+def hard_clock_source_sdc(row, port=None):
+    """The only permitted SDC form for a declared related macro source.  port: the database name of the source port when it is a one-bit
+    vector (sdc_bit0 writes 'ck[0]'); default = the declared name."""
     src = row['source_port']
-    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{src}}}] "
+    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{port or src}}}] "
             f"-multiply_by {row['multiply_by']} [get_pins {{{row['instance']}/{row['pin']}}}]")
 
 
-def root_s2_async_block(port, root):
-    """An unbound whole-die S2 root can use either native final-register name."""
-    stem = rf"^{root}[./]"
+def root_s2_async_block(port, root, stem=None):
+    """An unbound whole-die S2 root can use either native final-register name.  The root sits at the top or, in a bound type with a wrapper, below
+    u_bound (12-25, slw_sc_v1 4fe56771b3d7: u_bound.u_rst_root, and the block written before stopped every timing run); one root in all, or it stops."""
+    stem = rf"^(u_bound[./])?{root}[./]" if stem is None else stem
     first = stem + r"p\[0\]\$_DFF_PN0_/RESETN$"
     final = stem + r"(p\[1\]|sync_rst_n)\$_DFF_PN0_/RESETN$"
     return "\n".join((
@@ -484,6 +486,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             ):
                 block = root_s2_async_block(port, name)
                 count = text.count(block)
+                if not count:                          # a kit written before 12-25: the same block without the wrapper level
+                    block = root_s2_async_block(port, name, rf"^{name}[./]")
+                    count = text.count(block)
                 if count != 1:
                     err.append(f"root CDC: expected exactly one guarded {port} exception; found {count}")
                 else:
@@ -552,6 +557,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     pad_env = set()
     ft_env = set()                    # ft ports reached by set_load / set_driving_cell
     clk_src = {}                      # port -> clock
+    clk_tok = {}            # clock -> the port names of its create_clock as written
     latency = {}                      # clock -> source latency (ps)
     port_lat = {}                     # clock port -> source latency (ps) (CP2 early core taps)
     port_win = {}                     # clock port -> {"early"|"late": ps} (plan clock.tap_window)
@@ -707,7 +713,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 name = w[2]
                 row = hard_sources[name]
                 source = row['source_port']
-                if cmd.strip() != hard_clock_source_sdc(row):
+                # the source port spelled exactly as in the master's own create_clock: 'ck', or 'ck[0]' for a one-bit vector (sdc_bit0)
+                tok = clk_tok.get(source, [source])
+                if tok not in ([source], [source + "[0]"]) or cmd.strip() != hard_clock_source_sdc(row, tok[0]):
                     err.append(f"hard_clock: {name} differs from its declared macro pin and synchronous source")
                 elif name in ctx.clocks or name in ctx.gclocks or clk_src.get(source) != source:
                     err.append(f"hard_clock: {name} duplicates a clock or has no declared source port {source}")
@@ -872,6 +880,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     if p in clk_src:
                         err.append(f"clocks: port {p} is the source of two clocks")
                     clk_src[p] = nm
+                clk_tok[nm] = _port_tokens(ctx, obj, src) if obj is not None else []
                 continue
             if c == "set_clock_latency":
                 if "-source" not in w:
@@ -1329,6 +1338,10 @@ def kit_context(P, tn):
             for s_ in sel_:
                 if ck_ in fall_ and s_.split("[")[0] in ft_:
                     floor[s_.split("[")[0]] = gen_phys._ft_in_max_ps(P, float(rh_["ft_ring_max_ps"]), port=s_.split("[")[0], tn=tn)
+    import seam_sum                          # clock.seam_sum: the ports' limits come from the table of both sides
+    lim = seam_sum.limits(P, tn)
+    floor.update({p: r["max"] - gen_phys.tap_window_io_shift(P, tn)[0] for p, r in lim.get("in", {}).items()})
+    floor.update({p: per - r["max"] for p, r in lim.get("out", {}).items()})
     ib = gen_phys.insertion_binding(P, tn)
     import hard_clock_source as HCS
     hard_sources = HCS.sources(P, tn)
@@ -1409,6 +1422,8 @@ def _io_hold_ctx(P, tn):
         import landing_contract as LC
         snd = LC.ring_sender_ps(P, tn)
         m.update({s.split("[")[0]: snd for _ck, sel in LC.ring_input_ports(P, tn) for s in sel})
+    import seam_sum
+    m.update({p: r["min"] for p, r in seam_sum.limits(P, tn).get("in", {}).items() if r["min"] is not None})
     return dict(hold_in_min_ports_ps=dict(sorted(m.items()))) if m else {}
 
 

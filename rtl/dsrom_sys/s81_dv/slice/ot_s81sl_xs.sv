@@ -72,11 +72,39 @@
 //   back-pressure exists; one stream word and three gather beats per edge as before).
 //   Mutants (negative controls): OT_S81SL_XS_MUT_XBWD (write data of macro (1, 3) one stage short), _XBWPAR (A = 2: parity
 //   taken on the late edge), _XBFRAME (frame bits one stage short), _XBRA (read port of macro (2, 5) one stage short).
+// Longer wires (lane XS4-RTL 12-25): A = 1 .. 6 (OT_S81SL_XS_XBPIPE1 .. 6) and OT_S81SL_XS_RDHOP1 .. 6 = H, only with XBPIPE.
+//   A >= 3  A - 2 further registers per macro on every port bit, between the write mux (and the bank read stage) and the
+//           macro port register (u_xp_*): the wire mux -> macro has A - 1 registers.
+//   H       H further registers per macro on the read data behind u_xb_rl (u_xp_rl).
+//   xw_v / xw_d / fault = the default form A + 2 + H edges later.  ot_s81sl_xs4 reads the same defines: same count, same delay.
 `ifndef OT_S81SL_XS_XBPIPE
-`ifdef OT_S81SL_XS_XBPIPE2
+`ifdef OT_S81SL_XS_XBPIPE6
+`define OT_S81SL_XS_XBPIPE 6
+`elsif OT_S81SL_XS_XBPIPE5
+`define OT_S81SL_XS_XBPIPE 5
+`elsif OT_S81SL_XS_XBPIPE4
+`define OT_S81SL_XS_XBPIPE 4
+`elsif OT_S81SL_XS_XBPIPE3
+`define OT_S81SL_XS_XBPIPE 3
+`elsif OT_S81SL_XS_XBPIPE2
 `define OT_S81SL_XS_XBPIPE 2
 `elsif OT_S81SL_XS_XBPIPE1
 `define OT_S81SL_XS_XBPIPE 1
+`endif
+`endif
+`ifndef OT_S81SL_XS_RDHOP
+`ifdef OT_S81SL_XS_RDHOP6
+`define OT_S81SL_XS_RDHOP 6
+`elsif OT_S81SL_XS_RDHOP5
+`define OT_S81SL_XS_RDHOP 5
+`elsif OT_S81SL_XS_RDHOP4
+`define OT_S81SL_XS_RDHOP 4
+`elsif OT_S81SL_XS_RDHOP3
+`define OT_S81SL_XS_RDHOP 3
+`elsif OT_S81SL_XS_RDHOP2
+`define OT_S81SL_XS_RDHOP 2
+`elsif OT_S81SL_XS_RDHOP1
+`define OT_S81SL_XS_RDHOP 1
 `endif
 `endif
 `ifdef OT_S81SL_XS_XBPIPE
@@ -100,6 +128,23 @@
 `else
 `define OT_S81SL_XS_ROM(n) ot_rom_4096x72_m8 #(.INSTANCE(INSTANCE == "" ? n : {INSTANCE, ".", n}))
 `endif
+`ifdef OT_S81SL_XS_XBPIPE
+// N kept register stages (N = 0: a wire); AR = 1: async reset (enables)
+module ot_s81sl_xs_hop #(parameter integer W = 1, parameter integer N = 0, parameter integer AR = 0) (
+    input  wire         clk,
+    input  wire         arst_n,
+    input  wire [W-1:0] d,
+    output wire [W-1:0] q
+);
+    wire [W-1:0] c [0:N];
+    assign c[0] = d;
+    genvar i;
+    generate for (i = 0; i < N; i = i + 1) begin : g_st
+        ot_v41_kreg #(.W(W), .AR(AR)) u_r (.clk(clk), .arst_n(arst_n), .d(c[i]), .q(c[i+1]));
+    end endgenerate
+    assign q = c[N];
+endmodule
+`endif
 module ot_s81sl_xs #(parameter INSTANCE = "") (
     input  wire          clk,
     input  wire          rst_n,
@@ -117,10 +162,22 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
     DSFD_PQ_STATIC_X2_required_for_the_dsfd_pq_lx_static_frame_word u_missing_define ();
 `endif
 `ifdef OT_S81SL_XS_XBPIPE
-    localparam integer XB_A = `OT_S81SL_XS_XBPIPE, XB_N = XB_A + 2;   // port stages; output edges added
-    generate if (XB_A < 1 || XB_A > 2) begin : g_xb_bad
-        OT_S81SL_XS_XBPIPE_must_be_1_or_2 u_bad_define ();
+`ifdef OT_S81SL_XS_RDHOP
+    localparam integer XB_H = `OT_S81SL_XS_RDHOP;                     // read-data stages behind the macro register
+    generate if (XB_H < 1 || XB_H > 6) begin : g_xh_bad
+        OT_S81SL_XS_RDHOP_must_be_1_to_6 u_bad_define ();
     end endgenerate
+`else
+    localparam integer XB_H = 0;
+`endif
+    localparam integer XB_A = `OT_S81SL_XS_XBPIPE, XB_N = XB_A + 2 + XB_H;   // port stages; output edges added
+    localparam integer XB_P = XB_A > 2 ? XB_A - 2 : 0;                // further port stages per macro
+    localparam integer XB_S = XB_A + 1 + XB_H;                        // shared stages of the read selects
+    generate if (XB_A < 1 || XB_A > 6) begin : g_xb_bad
+        OT_S81SL_XS_XBPIPE_must_be_1_to_6 u_bad_define ();
+    end endgenerate
+`elsif OT_S81SL_XS_RDHOP
+    OT_S81SL_XS_RDHOP_needs_OT_S81SL_XS_XBPIPE u_bad_define ();
 `endif
     // reset relay: one region per <= ~256 reset loads (issue / gates / fault + lane / 4 arrival tables / write state)
     wire [7:0] rsv;
@@ -398,27 +455,34 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
             assign s_re = mr_ev; assign s_ra = mr_av;
         end
         for (gm = 0; gm < 8; gm = gm + 1) begin : g_mac
-            wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [255:0] p_wd, p_rd; wire [3:0] p_wm;
+            wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [255:0] p_wd, p_rd, p_rl; wire [3:0] p_wm;
             wire [3:0] wm4 = {mw_m[gs][gm][192], mw_m[gs][gm][128], mw_m[gs][gm][64], mw_m[gs][gm][0]};   // one mask per 64 b
 `ifdef OT_S81SL_XS_MUT_XBRA
             if (gs == 2 && gm == 5) begin : g_mra
                 assign {p_re, p_ra} = {s_re[gm], s_ra[7*gm +: 7]};        // mutant: read port one stage short
             end else begin : g_mra
 `endif
-            ot_v41_kreg #(.W(1), .AR(1)) u_xb_re (.clk(clk), .arst_n(rs_g), .d(s_re[gm]), .q(p_re));
-            ot_v41_kreg #(.W(7)) u_xb_ra (.clk(clk), .arst_n(1'b1), .d(s_ra[7*gm +: 7]), .q(p_ra));
+            wire h_re; wire [6:0] h_ra;
+            ot_s81sl_xs_hop #(.W(1), .N(XB_P), .AR(1)) u_xp_re (.clk(clk), .arst_n(rs_g), .d(s_re[gm]), .q(h_re));
+            ot_s81sl_xs_hop #(.W(7), .N(XB_P)) u_xp_ra (.clk(clk), .arst_n(1'b1), .d(s_ra[7*gm +: 7]), .q(h_ra));
+            ot_v41_kreg #(.W(1), .AR(1)) u_xb_re (.clk(clk), .arst_n(rs_g), .d(h_re), .q(p_re));
+            ot_v41_kreg #(.W(7)) u_xb_ra (.clk(clk), .arst_n(1'b1), .d(h_ra), .q(p_ra));
 `ifdef OT_S81SL_XS_MUT_XBRA
             end
 `endif
-            ot_v41_kreg #(.W(1), .AR(1)) u_xb_we (.clk(clk), .arst_n(rs_g), .d(mw_e[gs][gm]), .q(p_we));
-            ot_v41_kreg #(.W(7)) u_xb_wa (.clk(clk), .arst_n(1'b1), .d(mw_a[gs][gm]), .q(p_wa));
-            ot_v41_kreg #(.W(4)) u_xb_wm (.clk(clk), .arst_n(1'b1), .d(wm4), .q(p_wm));
+            wire h_we; wire [6:0] h_wa; wire [3:0] h_wm; wire [255:0] h_wd;
+            ot_s81sl_xs_hop #(.W(1), .N(XB_P), .AR(1)) u_xp_we (.clk(clk), .arst_n(rs_g), .d(mw_e[gs][gm]), .q(h_we));
+            ot_s81sl_xs_hop #(.W(267), .N(XB_P)) u_xp_w (.clk(clk), .arst_n(1'b1), .d({mw_a[gs][gm], wm4, mw_d[gs][gm]}),
+                .q({h_wa, h_wm, h_wd}));
+            ot_v41_kreg #(.W(1), .AR(1)) u_xb_we (.clk(clk), .arst_n(rs_g), .d(h_we), .q(p_we));
+            ot_v41_kreg #(.W(7)) u_xb_wa (.clk(clk), .arst_n(1'b1), .d(h_wa), .q(p_wa));
+            ot_v41_kreg #(.W(4)) u_xb_wm (.clk(clk), .arst_n(1'b1), .d(h_wm), .q(p_wm));
 `ifdef OT_S81SL_XS_MUT_XBWD
             if (gs == 1 && gm == 3) begin : g_mwd
-                assign p_wd = mw_d[gs][gm];                               // mutant: write data one stage short
+                assign p_wd = h_wd;                                       // mutant: write data one stage short
             end else begin : g_mwd
 `endif
-            ot_v41_kreg #(.W(256)) u_xb_wd (.clk(clk), .arst_n(1'b1), .d(mw_d[gs][gm]), .q(p_wd));
+            ot_v41_kreg #(.W(256)) u_xb_wd (.clk(clk), .arst_n(1'b1), .d(h_wd), .q(p_wd));
 `ifdef OT_S81SL_XS_MUT_XBWD
             end
 `endif
@@ -427,7 +491,8 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
                 .w_ce_in(p_we), .w_addr_in(p_wa), .wd_in(p_wd),
                 .w_mask_in({{64{p_wm[3]}}, {64{p_wm[2]}}, {64{p_wm[1]}}, {64{p_wm[0]}}}),
                 .rr_en(2'b0), .rr_addr(14'b0), .cr_en(2'b0), .cr_sel(16'b0));
-            ot_v41_kreg #(.W(256)) u_xb_rl (.clk(clk), .arst_n(1'b1), .d(p_rd), .q(rl[gs][gm]));
+            ot_v41_kreg #(.W(256)) u_xb_rl (.clk(clk), .arst_n(1'b1), .d(p_rd), .q(p_rl));
+            ot_s81sl_xs_hop #(.W(256), .N(XB_H)) u_xp_rl (.clk(clk), .arst_n(1'b1), .d(p_rl), .q(rl[gs][gm]));
         end
     end endgenerate
 `else
@@ -469,9 +534,9 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
 `endif
     always @(posedge clk) begin r2_e0 <= ex[r1_ei0]; r2_e1 <= ex[r1_ei1]; end
 `ifdef OT_S81SL_XS_XBPIPE
-    // read selects {gate, source, macro} of the ten streams (0 q0, 1 q1, 2 + 2 k + h = BF group k, lo / hi half): XB_A + 1
+    // read selects {gate, source, macro} of the ten streams (0 q0, 1 q1, 2 + 2 k + h = BF group k, lo / hi half): XB_S
     // shared stages, then kept {hit, macro} copies per source bank (one per 32-b q slice / 64-b BF slice)
-    wire [9:0]  xg_c [0:XB_A+1]; wire [49:0] xs_c [0:XB_A+1];
+    wire [9:0]  xg_c [0:XB_S]; wire [49:0] xs_c [0:XB_S];
     assign xg_c[0][1:0] = r1_qg;
     assign xs_c[0][4:0] = {q_s0m, r1_qm0}; assign xs_c[0][9:5] = {q_s1, r1_qm1};
     generate for (gs = 0; gs < 4; gs = gs + 1) begin : g_xsel
@@ -479,7 +544,7 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
         assign xs_c[0][5*(2 + 2*gs) +: 5] = {b_slo[gs], r1_bm[gs]};
         assign xs_c[0][5*(3 + 2*gs) +: 5] = {b_shi[gs], r1_bm[gs]};
     end
-    for (gs = 0; gs < XB_A + 1; gs = gs + 1) begin : g_xst
+    for (gs = 0; gs < XB_S; gs = gs + 1) begin : g_xst
         ot_v41_kreg #(.W(10), .AR(1)) u_xb_cg (.clk(clk), .arst_n(rs_g), .d(xg_c[gs]), .q(xg_c[gs+1]));
         ot_v41_kreg #(.W(50)) u_xb_cs (.clk(clk), .arst_n(1'b1), .d(xs_c[gs]), .q(xs_c[gs+1]));
     end endgenerate
@@ -488,15 +553,15 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
     generate for (gx = 0; gx < 3; gx = gx + 1) begin : g_xm
         wire [9:0] hit;                                                   // this bank feeds stream t
         for (gt = 0; gt < 10; gt = gt + 1) begin : g_hit
-            assign hit[gt] = xg_c[XB_A+1][gt] && xs_c[XB_A+1][5*gt + 3 +: 2] == 2'(gx);
+            assign hit[gt] = xg_c[XB_S][gt] && xs_c[XB_S][5*gt + 3 +: 2] == 2'(gx);
         end
         wire [255:0] d0, d1; wire [1023:0] db;
         for (gt = 0; gt < 8; gt = gt + 1) begin : g_q
             wire h0, h1; wire [1:0] m0, m1;                               // q0 lives in macros 0-3, q1 in macros 4-7
             ot_v41_kreg #(.W(1), .AR(1)) u_xb_h0 (.clk(clk), .arst_n(rs_g), .d(hit[0]), .q(h0));
             ot_v41_kreg #(.W(1), .AR(1)) u_xb_h1 (.clk(clk), .arst_n(rs_g), .d(hit[1]), .q(h1));
-            ot_v41_kreg #(.W(2)) u_xb_n0 (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_A+1][1:0]), .q(m0));
-            ot_v41_kreg #(.W(2)) u_xb_n1 (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_A+1][6:5]), .q(m1));
+            ot_v41_kreg #(.W(2)) u_xb_n0 (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_S][1:0]), .q(m0));
+            ot_v41_kreg #(.W(2)) u_xb_n1 (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_S][6:5]), .q(m1));
             assign d0[32*gt +: 32] = h0 ? rl[gx][{1'b0, m0}][32*gt +: 32] : 32'd0;
             assign d1[32*gt +: 32] = h1 ? rl[gx][{1'b1, m1}][32*gt +: 32] : 32'd0;
         end
@@ -504,7 +569,7 @@ module ot_s81sl_xs #(parameter INSTANCE = "") (
             localparam integer T = 2 + 2 * (gt / 4) + (gt % 4) / 2;
             wire hb; wire [2:0] mb;
             ot_v41_kreg #(.W(1), .AR(1)) u_xb_hb (.clk(clk), .arst_n(rs_g), .d(hit[T]), .q(hb));
-            ot_v41_kreg #(.W(3)) u_xb_nb (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_A+1][5*T +: 3]), .q(mb));
+            ot_v41_kreg #(.W(3)) u_xb_nb (.clk(clk), .arst_n(1'b1), .d(xs_c[XB_S][5*T +: 3]), .q(mb));
             assign db[64*gt +: 64] = hb ? rl[gx][mb][64*(gt % 4) +: 64] : 64'd0;
         end
         ot_v41_kreg #(.W(256)) u_xb_m0 (.clk(clk), .arst_n(1'b1), .d(d0), .q(xm0[gx]));

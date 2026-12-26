@@ -12,13 +12,16 @@ module ot_s81hd_host_fw_bank(input wire rec0,input wire[2:0] rec31,input wire co
  assign fw=rec0&&rec31==3'd6&&context_valid;
 endmodule
 
-module ot_s81hd_host_frame_mux #(parameter integer MUT=0,parameter integer CS_COPIES=0)(
+module ot_s81hd_host_frame_mux #(parameter integer MUT=0,parameter integer CS_COPIES=0,parameter integer FW_COPIES=0)(
  input wire ck,rst_n,context_valid,
  input wire host0_v,host1_v,input wire[552:0]host0_d,host1_d,
  // HEAD-TYPES-O 11-16 (hw3 routed TT -80.84: l1rx_d[552] -> cs decode -> BUFx2 64 loads -> ctl_rx_d mux): CS_COPIES>0 takes
  // the cs decode as CS_COPIES registered copies computed by the parent one cycle early (cycle-exact with the internal
  // decode); copy g selects ctl_rx_d bits [64g+63:64g].  CS_COPIES=0 keeps the internal decode (host1_cs_q unused).
  input wire[(CS_COPIES>0?CS_COPIES:1)-1:0]host1_cs_q,
+ // FW_COPIES>0 (with CS_COPIES>0; 0 or CS_COPIES): host0 frame decode and the select "record && not held back" come as registers
+ // from ot_s81hd_boot_ctx PRE=1, cycle-exact with the internal decode.  FW_COPIES=0 ignores both inputs.
+ input wire host0_hf_q,input wire[(FW_COPIES>0?FW_COPIES:1)-1:0]host0_fw_q,
  input wire[1103:0]local_ring,input wire[16:0]source_fault,
  input wire ctl_v,input wire[552:0]ctl_d,
  output wire[1103:0]from_prev,
@@ -26,10 +29,10 @@ module ot_s81hd_host_frame_mux #(parameter integer MUT=0,parameter integer CS_CO
  output wire[1:0]lane_tx_v,output wire[1105:0]lane_tx_d,
  output reg[16:0]fault
 );
- wire hf=host0_v&&host0_d[552]&&host0_d[3:0]==7;
+ wire hf=(FW_COPIES>0)?host0_hf_q:(host0_v&&host0_d[552]&&host0_d[3:0]==7);
  assign from_prev={571'd0,host0_d[527:16],8'd0,4'd0,5'd1,3'd6,hf};
  wire fw_record=local_ring[0]&&local_ring[3:1]==6;
- wire fw=fw_record&&context_valid;
+ wire fw=((FW_COPIES>0)?host0_fw_q[0]:fw_record)&&context_valid;   // context_valid implies the check's own valid
  wire cs=(CS_COPIES>0)?host1_cs_q[0]:(host1_v&&host1_d[552]&&host1_d[3:0]==6);
  wire cfg=cs&&(context_valid||MUT==1);
  wire result=ctl_v&&ctl_d[552]&&ctl_d[3:0]==9;
@@ -45,7 +48,7 @@ module ot_s81hd_host_frame_mux #(parameter integer MUT=0,parameter integer CS_CO
   genvar gi,gk;
   wire[CS_COPIES-1:0]fw_b;
   for(gk=0;gk<CS_COPIES;gk=gk+1)begin:g_fw
-   ot_s81hd_host_fw_bank u_fw(.rec0(local_ring[0]),.rec31(local_ring[3:1]),.context_valid(context_valid),.fw(fw_b[gk]));
+   ot_s81hd_host_fw_bank u_fw(.rec0((FW_COPIES>0)?host0_fw_q[gk<FW_COPIES?gk:0]:local_ring[0]),.rec31((FW_COPIES>0)?3'd6:local_ring[3:1]),.context_valid(context_valid),.fw(fw_b[gk]));
   end
   for(gi=0;gi<553;gi=gi+1)begin:g_b
    wire cfg_g=host1_cs_q[(gi/64)<CS_COPIES?(gi/64):CS_COPIES-1]&&(context_valid||MUT==1);
@@ -126,7 +129,7 @@ module ot_s81hd_host_ep_core #(
   (|return_fault),(|hbc_stage_fault),(|hbc_fault),crtxf,crxf,
   3'd0,lf1,lf0};
  wire[16:0]host_fault;
- ot_s81hd_host_frame_mux #(.MUT(MUT))u_mux(.ck(ck),.rst_n(rst_n),.context_valid(ctxv),
+ ot_s81hd_host_frame_mux #(.MUT(MUT))u_mux(.ck(ck),.rst_n(rst_n),.context_valid(ctxv),.host0_hf_q(1'b0),.host0_fw_q(1'b0),
   .host0_v(lv[0]),.host1_v(lv[1]),.host0_d(ld[552:0]),.host1_d(ld[1105:553]),
   .local_ring(to_local),.source_fault(source_fault),.ctl_v(cv),.ctl_d(cd),
   .from_prev(from_prev),.ctl_rx_v(rxv),.ctl_rx_d(rxframe),

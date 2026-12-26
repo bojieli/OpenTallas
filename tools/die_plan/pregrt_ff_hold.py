@@ -38,6 +38,7 @@ The in-flow GRT FF repair stays and takes the residual; sign-off FF hold >= 0 st
 hold_gate.tcl verbatim (same contract, same overlay), so the kit carries the head of its own hold_gate.tcl."""
 import os
 import re
+import sys
 from pathlib import Path
 
 MARK = "# A separate FF-only process: do not impersonate the shared multi-mode context.\n"
@@ -79,11 +80,59 @@ if {$pg_two} {
 }
 """
 TAIL = r"""# R-CLOCK HOLD BUILD: repair + legalize on the context above, then replace 4_cts.odb (fail-safe: FALLBACK writes nothing)
+# HOLD-SETTINGS 12-25: the runner calls openroad directly and hands over a fixed list of variables.  A hold setting that stands only in the
+# kit's config.mk (kv3_bb_pc_WS_4__3: OT_HOLD_PAD_SCOPE = zlxt) was lost without a word and the step padded 13,000 ends.  Every setting
+# of this step that config.mk exports is now taken from there unless the environment has it (run-time env wins), and is printed with its
+# source; one this step does not know ends it (exit 200: no 4_cts.odb goes to the route).
+proc ot_hp_settings {dir} {
+  if {[catch {set f [open [file join $dir config.mk]]}]} { puts "OT_PREGRT_FF_HOLD settings: no config.mk beside the step"; return }
+  set t [read $f]; close $f
+  set f [open [info script]]; set me [read $f]; close $f
+  foreach {- k v} [regexp -all -inline -line {^export (OT_HOLD_PAD_\w+|OT_PREGRT_HOLD_\w+|OT_HOLD_SETUP_GUARD_PS|OT_HOLD_TWOSCENE|OT_HOLD2_\w+) *[:?]?= *(.*?) *$} $t] {
+    if {$v eq ""} { continue }
+    if {![regexp "\\m$k\\M" $me]} {
+      # OT_HOLD2_* and the like are the settings of tt_setup_repair.tcl / hold_after_tt.sh (kit_flags.py names the consumer)
+      if {![regexp {^OT_(HOLD_PAD|PREGRT_HOLD)_} $k]} { puts "OT_PREGRT_FF_HOLD setting $k = $v is for another step, not used here"; continue }
+      puts "OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names $k = $v, which this step does not know: 4_cts.odb unchanged"
+      flush stdout; exit 200
+    }
+    set last($k) $v
+  }
+  foreach k [lsort [array names last]] {
+    if {[info exists ::env($k)] && $::env($k) ne ""} {
+      puts "OT_PREGRT_FF_HOLD setting $k = $::env($k) (environment[expr {$::env($k) eq $last($k) ? "" : ", config.mk says $last($k)"}])"
+    } else {
+      set ::env($k) $last($k)
+      puts "OT_PREGRT_FF_HOLD setting $k = $last($k) (config.mk)"
+    }
+  }
+}
+ot_hp_settings [file dirname [file normalize [info script]]]
 set pg_guard [expr {[info exists ::env(OT_PREGRT_HOLD_GUARD)] && [string is double -strict $::env(OT_PREGRT_HOLD_GUARD)] ? $::env(OT_PREGRT_HOLD_GUARD) : 45.0}]
 set pg_blk [ord::get_db_block]
 # FIX-HOLDSTALL 11-14 AUTO: the build runs only when the kit has >= AUTO_MIN register-to-register FF hold violators (a real
 # internal debt the in-flow GRT repair would grind through for hours); fewer, or port-only hold (advisory), leave 4_cts.odb
 # untouched and rc 0.  AUTO_MIN is baked in at install (-1 = plan opt-in, always runs).
+# HOLD-GROUP-STOP: an opt-in port group must be built or the kit must stop.  Exit 200: run_kit.sh sends no 4_cts.odb to GRT for a step rc >= 128,
+# while any smaller rc (or a FALLBACK line) lets the route go on without the margin.
+proc ot_hp_group_cfg {var} {
+  if {[info exists ::env($var)] && [string trim $::env($var)] ne ""} { return $::env($var) }
+  set t ""
+  if {![catch {set f [open [file join [file dirname [file normalize [info script]]] config.mk]]}]} { set t [read $f]; close $f }
+  set v ""
+  if {[regexp -line "^\\s*\[^#\\n]*\\m$var\\M" $t] && (![regexp -line "^export $var *= *(.*)\$" $t -> v] || [string trim $v] eq "")} {
+    ot_hp_group_stop "$var is in config.mk but not as a line 'export $var = <groups>'"
+  }
+  return $v
+}
+proc ot_hp_group_stop {why} {
+  puts "OT_PREGRT_FF_HOLD PORT-GROUP STOP $why: 4_cts.odb unchanged, no route without the ordered port margins"
+  flush stdout; exit 200
+}
+proc ot_hp_group_guard {why} {
+  if {[string trim "[ot_hp_group_cfg OT_PREGRT_HOLD_PORT_GROUP][ot_hp_group_cfg OT_PREGRT_HOLD_OUT_GROUP]"] ne ""} { ot_hp_group_stop $why }
+}
+ot_hp_group_cfg OT_PREGRT_HOLD_PORT_GROUP; ot_hp_group_cfg OT_PREGRT_HOLD_OUT_GROUP   ;# a setting that cannot be read stops here, not after the build
 set pg_auto @PG_AUTO_MIN@
 if {$pg_auto >= 0} {
   set pg_nrr -1
@@ -94,6 +143,7 @@ if {$pg_auto >= 0} {
   } pg_err]} { puts "OT_PREGRT_FF_HOLD AUTO: register-to-register count unavailable ($pg_err); the build runs"; set pg_nrr $pg_auto }
   if {$pg_nrr < $pg_auto} {
     puts "OT_PREGRT_FF_HOLD AUTO skip: $pg_nrr register-to-register hold violators < $pg_auto (port-only hold is advisory; the in-flow GRT repair takes the rest)"
+    ot_hp_group_guard "the AUTO rule skipped the hold build"
     exit 0
   }
   puts "OT_PREGRT_FF_HOLD AUTO run: $pg_nrr register-to-register hold violators >= $pg_auto"
@@ -187,6 +237,7 @@ set pg_skip [expr {[info exists ::env(OT_PREGRT_SKIP_SETUP_PS)] && $::env(OT_PRE
 if {[string is double -strict $pg_skip] && $pg_s0 < $pg_skip} {
   puts "OT_PREGRT_FF_HOLD SKIP setup $pg_s0 < $pg_skip: setup failure, hold repair not run"
   catch {set pg_f [open /work/HOLD_SKIPPED_SETUP w]; puts $pg_f "setup_wns $pg_s0 skip_below $pg_skip"; close $pg_f}
+  ot_hp_group_guard "the hold build was skipped (setup $pg_s0)"
   exit 0
 }
 # the clock network and its sinks keep their sites: FIRM while hold cells are seated and legalized
@@ -211,12 +262,20 @@ set pg_fail ""; set pg_xt "nan"
 set pg_taps [dict create]
 if {[info exists hg_txt]} {
   set pg_skip {}; set pg_ffe [dict create]
+  # CORE-LAUNCH 12-25 (S81-GUNIT, COORD): OT_PREGRT_HOLD_CORE_LAUNCH=1 (plan clock.pregrt_hold_core_launch, off by default) also widens
+  # the core taps.  Early source latency is read at the LAUNCH clock pin only, so this guards exactly the paths a core launches into another
+  # tap; before it they kept the family margin (leaf t15: 18 of 28 routed hold misses start at a core, 0 are guarded pairs).
+  # value = the overlay's early value as read in file order (a plain line sets early too, a later -early line replaces it).
+  set pg_core [dict create]
   set pg_cf [file join [file dirname $hg_gold] core_taps_ff.sdc]
   if {[file exists $pg_cf]} {
     set pg_f [open $pg_cf]
     foreach pg_l [split [read $pg_f] "\n"] {
-      if {![regexp {^set_clock_latency -source (-early |-late )?-clock \S+ (-?[0-9.]+) \[get_ports \{?([^\}\]]+)\}?\]\s*$} $pg_l -> pg_k pg_e pg_pl]} continue
-      foreach pg_p $pg_pl { if {$pg_k eq ""} { lappend pg_skip $pg_p } elseif {$pg_k eq "-early "} { dict set pg_ffe $pg_p $pg_e } }
+      if {![regexp {^set_clock_latency -source (-early |-late )?-clock (\S+) (-?[0-9.]+) \[get_ports \{?([^\}\]]+)\}?\]\s*$} $pg_l -> pg_k pg_ck pg_e pg_pl]} continue
+      foreach pg_p $pg_pl {
+        if {$pg_k eq ""} { lappend pg_skip $pg_p } elseif {$pg_k eq "-early "} { dict set pg_ffe $pg_p $pg_e }
+        if {$pg_k eq "" || ($pg_k eq "-early " && [dict exists $pg_core $pg_p])} { dict set pg_core $pg_p [list $pg_ck $pg_e] }
+      }
     }
     close $pg_f
   }
@@ -226,6 +285,11 @@ if {[info exists hg_txt]} {
       if {$pg_p in $pg_skip || ![llength [get_ports -quiet $pg_p]]} continue
       if {[dict exists $pg_ffe $pg_p]} { dict set pg_taps $pg_p [list $pg_ck [dict get $pg_ffe $pg_p]] } else { dict set pg_taps $pg_p [list $pg_ck $pg_e] }
     }
+  }
+  if {[info exists ::env(OT_PREGRT_HOLD_CORE_LAUNCH)] && $::env(OT_PREGRT_HOLD_CORE_LAUNCH) eq "1"} {
+    set pg_ncl 0
+    dict for {pg_p pg_v} $pg_core { if {[llength [get_ports -quiet $pg_p]]} { dict set pg_taps $pg_p $pg_v; incr pg_ncl } }
+    puts "OT_PREGRT_FF_HOLD core launch guard on: $pg_ncl core taps widened with the grid taps"
   }
 }
 set pg_pm [expr {[info exists ::env(OT_PREGRT_HOLD_PORT_MARGIN)] && [string is double -strict $::env(OT_PREGRT_HOLD_PORT_MARGIN)] ? $::env(OT_PREGRT_HOLD_PORT_MARGIN) : 5.0}]
@@ -304,13 +368,32 @@ proc pg_h2_args {} {
   if {[info exists ::env(OT_HOLD2_SETUP_MARGIN)] && [string is double -strict $::env(OT_HOLD2_SETUP_MARGIN)]} { set m $::env(OT_HOLD2_SETUP_MARGIN) }
   return [list -setup_margin $m]
 }
-if {![info exists ::env(OT_HOLD_TWOSCENE)]} {
-  set pg_cfg_h2 0
-  catch {
-    set pg_h2f [open [file join [file dirname [file normalize [info script]]] config.mk]]
-    set pg_cfg_h2 [regexp -line {^export OT_HOLD_TWOSCENE = 1\s*$} [read $pg_h2f]]
-    close $pg_h2f
-  }
+# HOLD-SETUP-RESERVE 12-25 (S81-GUNIT): run_kit.sh hands this session a fixed list of variables, so OT_HOLD2_SETUP_MARGIN and
+# OT_HOLD_PAD_SETUP_FLOOR of the kit config.mk never arrived: a margin of 60 ran as 0 without a word.  Both are read here when the environment
+# has none.  OT_PREGRT_HOLD_SETUP_RESERVE = <ps> turns the two-scene arm on for THIS build only, with the reserve as margin and as pad floor;
+# OT_HOLD_TWOSCENE in config.mk would also switch hold_after_tt.sh after global route.  A named setting that cannot be used stops the kit (exit 200).
+proc pg_h2_stop {why} {
+  puts "OT_PREGRT_FF_HOLD SETUP-RESERVE STOP $why: 4_cts.odb unchanged"
+  flush stdout; exit 200
+}
+proc pg_h2_num {var low} {
+  if {[info exists ::env($var)] && [string trim $::env($var)] ne ""} { set v [string trim $::env($var)]
+  } elseif {![regexp -line "^\\s*\[^#\\n]*\\m$var\\M" $::pg_h2_mk]} { return ""
+  } elseif {![regexp -line "^export $var *= *(\\S+)\\s*\$" $::pg_h2_mk -> v]} { pg_h2_stop "$var is in config.mk but not as a line 'export $var = <ps>'" }
+  if {![regexp {^-?[0-9]+(\.[0-9]*)?$} $v] || $v < $low} { pg_h2_stop "$var '$v' is not a number of ps[expr {$low == 0 ? " of 0 or more" : ""}]" }
+  return $v
+}
+set pg_h2_mk ""
+if {![catch {open [file join [file dirname [file normalize [info script]]] config.mk]} pg_h2f]} { set pg_h2_mk [read $pg_h2f]; close $pg_h2f }
+if {![info exists ::env(OT_HOLD_TWOSCENE)]} { set pg_cfg_h2 [regexp -line {^export OT_HOLD_TWOSCENE = 1\s*$} $pg_h2_mk] }
+foreach pg_h2v {OT_HOLD2_SETUP_MARGIN OT_HOLD_PAD_SETUP_FLOOR} {
+  if {[set pg_h2n [pg_h2_num $pg_h2v -1e9]] ne ""} { set ::env($pg_h2v) $pg_h2n }
+}
+set pg_h2n [pg_h2_num OT_PREGRT_HOLD_SETUP_RESERVE 0]
+if {$pg_h2n ne "" && $pg_h2n > 0} {
+  if {!$pg_two} { pg_h2_stop "OT_PREGRT_HOLD_SETUP_RESERVE $pg_h2n needs the TT libraries (TLIBS), none given" }
+  set ::env(OT_HOLD_TWOSCENE) 1; set ::env(OT_HOLD2_SETUP_MARGIN) $pg_h2n; set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_h2n
+  puts "OT_PREGRT_FF_HOLD setup reserve $pg_h2n ps: two-scene arm and pad floor, this build only"
 }
 if {[llength [pg_h2_args]]} { puts "OT_PREGRT_FF_HOLD two-scene hold arm: [pg_h2_args]" }
 proc pg_repair_hold {tag margin insts} {
@@ -416,6 +499,62 @@ if {[catch {
     pg_np_apply
   }
   pg_np_end
+  # HOLD-PORT-GROUP 12-25 (hd_lep0N): OT_PREGRT_HOLD_PORT_GROUP = "margin setup_floor glob ... ; margin setup_floor glob ..." builds the FF hold
+  # of the named input ports to a margin of their own with the planned pad only (a sender whose clock taps may arrive apart needs more than the
+  # rest).  OT_PREGRT_HOLD_PORT_MARGIN is no substitute: it is the base margin of EVERY path, so 35 there sends all ordinary register pairs
+  # through repair_timing (hd_lep0N: 2,600 cells in 16 min, thousands of ends left).  A pad never leaves less than the TT setup floor; ends still
+  # below their margin are listed in pregrt_hold_port_group.tsv.  Unset = no pass.  run_kit.sh hands this session a fixed list of variables, so
+  # config.mk is read when the environment has none.
+  set pg_g_cfg [ot_hp_group_cfg OT_PREGRT_HOLD_PORT_GROUP]
+  # HOLD-OUT-GROUP: OT_PREGRT_HOLD_OUT_GROUP, same form, names output ports (receiver already built: its hold need cannot be padded over there).
+  # The margin is the FF slack against this block's own set_output_delay -min.
+  set pg_o_cfg [ot_hp_group_cfg OT_PREGRT_HOLD_OUT_GROUP]
+  if {[string trim $pg_g_cfg$pg_o_cfg] ne ""} {
+    set pg_g_floor [expr {[info exists ::env(OT_HOLD_PAD_SETUP_FLOOR)] ? $::env(OT_HOLD_PAD_SETUP_FLOOR) : ""}]
+    set pg_g_dir [file dirname [file normalize [info script]]]; set pg_g_i 0
+    catch {file delete [file join $pg_g_dir pregrt_hold_port_group.tsv]}
+    set pg_g_all {}; set pg_g_bad {}; set pg_g_keep [concat [array get ::env OT_HOLD_PAD_CELL] [array get ::env OT_HOLD_PAD_FF_PS] [array get ::env OT_HOLD_PAD_TT_PS]]
+    foreach pg_g_one [split $pg_g_cfg ";"] { lappend pg_g_all [list ::ot_hp_from $pg_in -from $pg_g_one] }
+    foreach pg_g_one [split $pg_o_cfg ";"] { lappend pg_g_all [list ::ot_hp_to $pg_out -to $pg_g_one] }
+    foreach pg_g_rec $pg_g_all {
+      lassign $pg_g_rec pg_g_v pg_g_set pg_g_opt pg_g_one
+      unset -nocomplain ::ot_hp_from ::ot_hp_to
+      # a word cell=NAME,ff_ps,tt_ps picks another pad cell for this group (a finer step where one more default cell breaks the receiver's setup)
+      array unset ::env OT_HOLD_PAD_CELL; array unset ::env OT_HOLD_PAD_FF_PS; array unset ::env OT_HOLD_PAD_TT_PS; array set ::env $pg_g_keep
+      if {[regexp {\scell=([^\s,]+),([0-9.]+),([0-9.]+)(?=\s|$)} $pg_g_one pg_x ::env(OT_HOLD_PAD_CELL) ::env(OT_HOLD_PAD_FF_PS) ::env(OT_HOLD_PAD_TT_PS)]} {
+        set pg_g_one [string map [list $pg_x " "] $pg_g_one]
+      }
+      set pg_g_w [regexp -all -inline {\S+} $pg_g_one]
+      if {![llength $pg_g_w]} { continue }
+      incr pg_g_i
+      if {[catch {
+        lassign $pg_g_w pg_g_m pg_g_f
+        if {![string is double -strict [expr {$pg_g_opt eq "-to" ? [lindex [split $pg_g_m @] 0] : $pg_g_m}]] || ![string is double -strict $pg_g_f] || [llength $pg_g_w] < 3} { error "want: margin setup_floor glob ..." }
+        set $pg_g_v {}
+        foreach pg_p $pg_g_set { foreach pg_g [lrange $pg_g_w 2 end] { if {[string match $pg_g [get_full_name $pg_p]]} { lappend $pg_g_v $pg_p; break } } }
+        if {![llength [set $pg_g_v]]} { error "no [expr {$pg_g_opt eq "-to" ? "output" : "input"}] port matches [lrange $pg_g_w 2 end]" }
+        if {$pg_g_opt eq "-to"} { set pg_g_m [ot_hp_out_margin $pg_g_m $::ot_hp_to] }
+        set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_g_f
+        for {set pg_ps 1} {$pg_ps <= 3} {incr pg_ps} {
+          set pg_g_n [ot_hold_pad port_group${pg_g_i}_$pg_ps $pg_g_m 0 $pg_g_dir]
+          puts "OT_PREGRT_FF_HOLD port group $pg_g_i pass $pg_ps [string range $pg_g_opt 1 end] ports [llength [set $pg_g_v]] margin $pg_g_m setup_floor $pg_g_f cells $pg_g_n"
+          if {$pg_g_n <= 0} { break }
+        }
+        set pg_f [open [file join $pg_g_dir pregrt_hold_port_group.tsv] a]; set pg_g_n 0
+        foreach pg_pe [find_timing_paths -path_delay min $pg_g_opt [set $pg_g_v] -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$pg_g_m - 1e-3}]] {
+          puts $pg_f "$pg_g_m	[format %.2f [get_property $pg_pe slack]]	[get_full_name [get_property $pg_pe startpoint]]	[get_full_name [get_property $pg_pe endpoint]]"; incr pg_g_n
+        }
+        close $pg_f
+        puts "OT_PREGRT_FF_HOLD port group $pg_g_i ends below $pg_g_m after the build: $pg_g_n"
+      } pg_g_err]} { puts "OT_PREGRT_FF_HOLD port group $pg_g_i ERROR [lindex [split $pg_g_err "
+"] 0]"; lappend pg_g_bad $pg_g_i }
+    }
+    if {!$pg_g_i} { lappend pg_g_bad "setting is empty," }
+    if {[llength $pg_g_bad]} { ot_hp_group_stop "group [join $pg_g_bad {, }] failed, see the ERROR lines" }
+    if {$pg_g_floor eq ""} { unset -nocomplain ::env(OT_HOLD_PAD_SETUP_FLOOR) } else { set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_g_floor }
+    array unset ::env OT_HOLD_PAD_CELL; array unset ::env OT_HOLD_PAD_FF_PS; array unset ::env OT_HOLD_PAD_TT_PS; array set ::env $pg_g_keep
+    unset -nocomplain ::ot_hp_from ::ot_hp_to
+  }
   # repair_timing seats a hold cell at its driver, on a macro in a macro-dominated tile (V1: 23 cells): legalize all of them
   set pg_nh 0
   foreach pg_i [$pg_blk getInsts] {
@@ -456,6 +595,7 @@ if {$pg_fail eq ""} {
 }
 if {$pg_fail ne ""} {
   puts "OT_PREGRT_FF_HOLD FALLBACK $pg_fail: 4_cts.odb unchanged, the in-flow GRT hold repair takes the whole debt"
+  ot_hp_group_guard "the hold build fell back ($pg_fail)"
 } else {
   set pg_open [file join [file dirname [file normalize [info script]]] pregrt_ff_hold_open.tsv]
   if {[catch {pg_classes after $pg_open} pg_err]} { catch {pg_classes after}; puts "OT_PREGRT_FF_HOLD open list not written ($pg_err)" }
@@ -617,7 +757,7 @@ def set_die_clock(clock):
     """gen_phys calls this once after the plan validates: DIE-level clock.pregrt_ff_hold / pregrt_hold_guard_ps become the default
     of every type that does not name its own (type-level wins).  Absent = unchanged behaviour."""
     DIE_CLOCK.clear()
-    DIE_CLOCK.update({k: v for k, v in (clock or {}).items() if k in ("pregrt_ff_hold", "pregrt_hold_guard_ps")})
+    DIE_CLOCK.update({k: v for k, v in (clock or {}).items() if k in ("pregrt_ff_hold", "pregrt_hold_guard_ps", "pregrt_hold_core_launch")})
 
 
 def _clock_val(t, key):
@@ -665,11 +805,31 @@ def guard_ps(t):
     return g
 
 
+RESERVE_ENV = "OT_PREGRT_HOLD_SETUP_RESERVE"
+
+
+def _env_ps(name, allowed=None):
+    """a generator setting as a number >= 0 (or one of ALLOWED); None when unset, anything else refuses the kit"""
+    v = os.environ.get(name, "").strip()
+    if not v:
+        return None
+    if not re.fullmatch(r"[0-9]+(\.[0-9]*)?", v) or (allowed and float(v) not in allowed):
+        raise ValueError(f"{name}={v!r} is not {'one of ' + str(allowed) if allowed else 'a number of 0 or more'}")
+    return float(v)
+
+
 def config_lines(t):
     """config.mk lines of the build; [] when the type opts out."""
     if not enabled(t):
+        for k in (RESERVE_ENV, "OT_PREGRT_HOLD_CORE_LAUNCH", "OT_HOLD_PAD_SETUP_FLOOR"):
+            if os.environ.get(k, "").strip():
+                print(f"NOTE {k} is set, but this type has no hold build before global route (clock.pregrt_ff_hold): no effect", file=sys.stderr)
         return []
     lines = [CONFIG, f"export OT_PREGRT_HOLD_GUARD = {guard_ps(t):g}"]
+    # CORE-LAUNCH 12-25: plan clock.pregrt_hold_core_launch true = the cross-tap guard also covers paths launched at a core tap; absent or false = no line
+    # or gen env OT_PREGRT_HOLD_CORE_LAUNCH=1 for this kit (released rows without the plan key)
+    if _clock_val(t, "pregrt_hold_core_launch") is True or _env_ps("OT_PREGRT_HOLD_CORE_LAUNCH", (0, 1)):
+        lines.append("export OT_PREGRT_HOLD_CORE_LAUNCH = 1")
     # S81-COL-HOLD-MARGIN 11-17 (COORD): per-item knob OT_PREGRT_HOLD_PORT_MARGIN_PS (kit_wave item_env) sets the pre-GRT same-tap /
     # port hold margin (tcl default 5 ps) of THIS kit only; unset or empty = today's behaviour (no line, the tcl default applies).
     pm = os.environ.get("OT_PREGRT_HOLD_PORT_MARGIN_PS", "").strip()
@@ -683,6 +843,14 @@ def config_lines(t):
         if sc not in ("vclk", "ctl"):
             raise ValueError(f"OT_PREGRT_HOLD_PORTS_SCOPE: '{sc}' is not 'vclk' or 'ctl'")
         lines.append(f"export OT_PREGRT_HOLD_PORTS = {sc}")
+    # HOLD-SETUP-RESERVE 12-25: TT setup slack (ps) this build leaves on every path; see the tcl.  Unset = no line.
+    if (rs := _env_ps(RESERVE_ENV)) is not None:
+        lines.append(f"export {RESERVE_ENV} = {rs:g}")
+    fl = os.environ.get("OT_HOLD_PAD_SETUP_FLOOR", "").strip()
+    if fl:
+        if rs:
+            raise ValueError(f"{RESERVE_ENV} sets the pad floor: OT_HOLD_PAD_SETUP_FLOOR beside it is not used")
+        lines.append(f"export OT_HOLD_PAD_SETUP_FLOOR = {float(fl):g}")
     if pad_scope():         # KV-HOLD-STRUCT: evidence line + what refresh() reads back
         lines.append(f"export {PAD_SCOPE_ENV} = {pad_scope()}")
     if same_leaf_on():      # HOLD-SAMELEAF-1: evidence line, and the switch the GRT / route stage reads (hold_guard_grt.tcl)

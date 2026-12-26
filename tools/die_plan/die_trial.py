@@ -272,6 +272,7 @@ def core_obs(t):
 # windows in every instance (12.2a1 type identity).  A window over a planned hard core is NOT opened (the core's
 # OBS stays): that site needs an in-core pushdown island (12.2a1), reported as island_in_core.
 ISLAND_CELL_UM = (1.62, 0.27)     # BUFx24_ASAP7_75t_R footprint (die_clock_mesh BUF_W x ROW_Y)
+ISLAND_BODY_MAX_UM = (2.052, 0.27)  # CKINVDCx20_ASAP7_75t_R, the widest die clock cell (--clock-cell inv*)
 ISLAND_SNAP_UM = 0.5              # die_clock_128.SITE_SNAP_UM: plan site -> placed cell
 ISLAND_MARGIN_UM = 0.25           # pin stack pads (M2 0.019) + OBS spacing, rounded up
 ISLAND_GRID_UM = (0.054, 0.27)    # site width / row height (ASAP7 7.5T)
@@ -579,12 +580,14 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             d = "INPUT" if name.startswith("ri_") else "OUTPUT" if name.startswith("rs_") else "INOUT"
             L += pin(name, d, "SIGNAL", [(ln, x - hw, y - .216, x + hw, y + .216)])
     if landing_infra:
+        import landing_contract
         import landing_route
-        for p in landing_route.scalar_pins(P, tn):
-            x,y = p['xy_um']
+        for p in landing_route.scalar_pins(P, tn):       # box as landing_contract.io_tcl draws it: on the track, drawn width
+            x,y = landing_contract.on_track(P, p['layer'], *p['xy_um'])
+            hw,hh = (float(v)/2 for v in landing_contract.pin_size(p['layer']).split())
             L += pin(p['name'], 'INPUT' if p['dir']=='in' else 'OUTPUT',
                      'CLOCK' if p['kind']=='clock' else 'SIGNAL',
-                     [(p['layer'], x-.04, y-.216, x+.04, y+.216)])
+                     [(p['layer'], x-hw, y-hh, x+hw, y+hh)])
     # PG: the kit's M7 stripes only, as pdngen builds them (kit_pg_m7)
     for net, rects in kit_pg_m7(t).items():
         rects = [("M7", *r) for r in rects]
@@ -677,36 +680,22 @@ TAP_PIN_PG_GAP_OVERRIDE = None
 
 
 def die_m8_stripes(P):
-    """sorted (y0, y1, x0, x1) of every die M8 PG stripe: the die grid (pg_stripes) and the grids of die.pg.domains"""
-    out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
-    for dom in (P.die.get("pg", {}).get("domains") or []):
-        rx0, ry0, rx1, ry1 = dom["rect_um"]
-        import pg_regions
-        dom_out = []
-        for g in pg_regions.stack13_rows(P.die, dom.get("grid", [])):
-            if g["layer"] != "M8":
-                continue
-            k = max(1, len(g.get("nets", ["VDD", "VSS"])))
-            pos = ry0 + g["offset_um"]
-            while pos < ry1:
-                for j in range(k):
-                    c = pos + j * g["pitch_um"] / k
-                    if c - g["width_um"] / 2 < ry1:
-                        dom_out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
-                pos += g["pitch_um"]
-        # die.pg.domains[].gaps_um (pg_regions.gap_cuts, same cut as the PDN script): the domain's M8 stripes lose the gap's x extent
-        for gp in ([] if pg_regions.no_die_m8m9(P.die) else dom.get("gaps_um") or []):
-            if gp["layer"] != "M8":
-                continue
-            gr = gp["rect_um"]
-            cut = []
-            for y0, y1, x0, x1 in dom_out:
-                if y1 > gr[1] and y0 < gr[3]:
-                    cut += [(y0, y1, a, b) for a, b in pg_regions.cut_span(x0, x1, gr[0], gr[2])]
-                else:
-                    cut.append((y0, y1, x0, x1))
-            dom_out = cut
-        out += dom_out
+    """sorted (y0, y1, x0, x1) of every die M8 PG stripe.  A plan without die.pg.domains: the die grid (pg_stripes).  A plan with domains: the
+    pdngen model of the real PDN script (pg_regions.model_rects, the ONE PDN RULE): the domain stripes sit on the DIE lattice (offset + n*pitch/2
+    from the die origin, not from the domain's lower edge), the die grid exists only outside the domain regions (pg_regions.regions), and a stripe
+    end on an inner region edge is trimmed to its last same-net crossing, and die.pg.domains[].gaps_um is cut (model_rects), so model and PDN cannot differ."""
+    import pg_regions
+    if not (P.die.get("pg", {}).get("domains") or []):
+        return sorted((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")
+    die = dict(P.die, outline_um=[P.W, P.H])
+    # a stripe the die grid already had keeps the float values pg_stripes gave it (pos += pitch drifts by ~1e-9 um at 25 mm): tap_pin_pg_clear
+    # decides exact 0.16 um clearances with a 1e-9 tolerance, so re-deriving the same metal from integer dbu would flip taps that sit on that edge
+    keep = {tuple(round(v, 6) for v in t): t for t in ((b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8")}
+    out = []
+    for _n, L, x0, y0, x1, y1 in pg_regions.model_rects(die):
+        if L == "M8":
+            t = (y0 / pg_regions.DBU, y1 / pg_regions.DBU, x0 / pg_regions.DBU, x1 / pg_regions.DBU)
+            out.append(keep.get(tuple(round(v, 6) for v in t), t))
     return sorted(out)
 
 
@@ -1525,6 +1514,10 @@ def clock_site(P):
         import clock_bay_legal
         site.bay = clock_bay_legal.BayNear(P, BAY_MAPS)
     if DME_ACTUAL_MAX_UM is None and not CLOCK_BODY_SITES:
+        # a die clock island (channel with clock_channel true) has rows and supply only inside its rectangle: the whole cell
+        # must lie in it, not just its lower-left corner (in_part's 0.5 um margin let a 2.052-um inverter stick out 1.55 um)
+        isl = {tuple(c["rect_um"]) for c in P.die.get("channels", []) or [] if c.get("rect_um") and c.get("clock_channel") is True}
+        site.parts = [(a, b, c - (ISLAND_BODY_MAX_UM[0] - 0.5), d - max(0.0, ISLAND_BODY_MAX_UM[1] - 0.5)) if (a, b, c, d) in isl else (a, b, c, d) for a, b, c, d in site.parts]
         return site
     w, h = ISLAND_CELL_UM
     site.parts = [(a,b,c-w,d-h) for a,b,c,d in site.parts]
@@ -5684,6 +5677,14 @@ def check_tree_form(P, tree_form, waiver=None):
                      f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
 
 
+def tree_root(nodes):
+    """the root node of a clock tree = its only node without a parent.  A stamped tree may number it freely."""
+    roots = [i for i, nd in nodes.items() if nd["parent"] is None]
+    if len(roots) != 1:
+        raise ValueError(f"clock tree has {len(roots)} roots: {roots[:5]}")
+    return nodes[roots[0]]
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
@@ -5946,7 +5947,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "read_verilog /work/clock/ctree.v", "link_design ctree",
            f"initialize_floorplan -die_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -core_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -site asap7sc7p5t",
            "source /work/clock/make_tracks.tcl"]
-    root = nodes[0]
+    root = tree_root(nodes)
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
     require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra}, report_dir=out)      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
@@ -5968,8 +5969,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
             "puts OT_DONE"]
     (out / "ctree.tcl").write_text("\n".join(tcl) + "\n")
     meta = dict(leaf_um=leaf_um, rep_um=rep_um, **({"full_depth": True} if full_depth else {}),
-                **({"tree_form": tree_form, "spine_dme": nodes[0].get("spine_dme"),
-                    **({"link_feed": nodes[0]["link_feed"]} if "link_feed" in nodes[0] else {})}
+                **({"tree_form": tree_form, "spine_dme": root.get("spine_dme"),
+                    **({"link_feed": root["link_feed"]} if "link_feed" in root else {})}
                    if tree_form != "htree" else {}),
                 **({"region_trees": len({n.get("region_root") for n in nodes.values()} - {None})} if regions else {}), buffer=BUF, clock_cell=clock_cell, **({"edge_alt": True} if EDGE_ALT else {}), wire_r_kohm_um=wire_r, wire_c_ff_um=wire_c,
                 **({"clock_rc": clock_rc} if clock_rc != "ndr" else {}),
@@ -7759,7 +7760,8 @@ def bump_grid(P, io, pitch=None, size=60.0, pads=False):
     Opt-in die.pg.bumps.fields (QC-PG-5): fine-pitch fields replace the base bumps near them; pads=True returns
     (net, x, y, pad_um) so bumps_tcl applies each bump's own pad.  No fields -> output byte-identical."""
     # between-only crossing channels (R16 delta: seam ports declared by partition pair) carry no rect of their own
-    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c] + [w["rect_um"] for w in io]
+    # clock_channel true = free area reserved for die clock cells (islands): M12 / M13 supply runs over it, its power bumps stay
+    keep = [c["rect_um"] for c in P.die.get("channels", []) if "rect_um" in c and c.get("clock_channel") is not True] + [w["rect_um"] for w in io]
     out = []
     cfg = bump_contract(P)
     pitch = cfg["pitch_um"] if pitch is None else pitch
@@ -8214,6 +8216,63 @@ def closed_view_candidates(P, views):
         else:
             ok[tn] = v
     return ok, refused
+
+
+def plan_closed_types(P):
+    """`--require-views all`: the types the PLAN marks as built / closed.  The plan has no per-type "built" flag; the marker a counted view leaves
+    in it is clock.view_taps (the view's own clock pins, view_taps.py) or a signed_parent_source.views entry.  Sorted type names."""
+    return sorted(tn for tn, t in P.types.items()
+                  if (t.get("clock", {}) or {}).get("view_taps") or (t.get("signed_parent_source") or {}).get("views"))
+
+
+def parse_require_views(spec, P):
+    """--require-views LIST: comma list of type names, @FILE (one type per line, blank lines and # comments skipped), or `all`
+    (plan_closed_types).  A name that is not a type of the plan stops the kit.  -> sorted unique type names."""
+    spec = (spec or "").strip()
+    if spec == "all":
+        names = plan_closed_types(P)
+    elif spec.startswith("@"):
+        f = Path(spec[1:])
+        if not f.is_file():
+            raise SystemExit(f"--require-views: list file {f} not found")
+        names = [ln.split("#", 1)[0].strip() for ln in f.read_text().splitlines()]
+    else:
+        names = [x.strip() for x in spec.split(",")]
+    names = sorted({n for n in names if n})
+    if not names:
+        raise SystemExit(f"--require-views {spec!r}: no type named")
+    bad = [n for n in names if n not in P.types]
+    if bad:
+        raise SystemExit("--require-views: not a type of the plan: " + ", ".join(bad))
+    return names
+
+
+def check_required_views(P, views, ok, refused, spec):
+    """--require-views: every listed type must be in `ok` (its closed view is used) AND carry database.sha256 next to the view; else
+    SystemExit naming each type and the reason (no view file / SIZE refused vs the plan outline / no database.sha256).  Without it a
+    missing or refused view silently falls back to the plan abstract (db pin x 731.344 vs plan 653.584 on slice_station__t51).
+    -> record for kit.json meta: option, list, per type view path, source_lef_sha256, database.sha256 content."""
+    names = parse_require_views(spec, P)
+    why, rows = {}, {}
+    for tn in names:
+        if tn in refused:
+            r = refused[tn]
+            why[tn] = f"SIZE refused: view SIZE {r['view_size_um']} != plan outline {r['outline_um']} ({r['view']})"
+        elif tn not in ok:
+            exp = (Path(views) / tn / f"{P.types[tn]['module']}.lef") if views else None
+            why[tn] = (f"no file {exp}" if exp else "no --views directory given, so no file views/<type>/<module>.lef")
+        else:
+            side = Path(ok[tn]).parent / VIEW_DATABASE_SHA
+            txt = side.read_text().strip() if side.is_file() else ""
+            if not txt:
+                why[tn] = f"no {VIEW_DATABASE_SHA} next to the view {ok[tn]}" if not side.is_file() else f"{side} is empty"
+            else:
+                rows[tn] = dict(view=str(ok[tn]), source_lef_sha256=hashlib.sha256(Path(ok[tn]).read_bytes()).hexdigest(),
+                                database_sha256=txt)
+    if why:
+        raise SystemExit(f"--require-views: {len(why)} of {len(names)} required type(s) have no usable closed view (the kit would use the plan abstract): "
+                         + "; ".join(f"{tn}: {w}" for tn, w in sorted(why.items())))
+    return dict(option=spec, types=names, views=rows)
 
 
 def ensure_view_taps(P, view_ok, views, waiver=()):
@@ -8884,7 +8943,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
               cell_paths=False, region_dme_early_merge_only=None, rep_actual_max=None, landing_infra=None, reset_infra=None,
               cut_abstracts=None, cut_max_boxes=None, route_netlist_form=None, bound_top=None, block_metal=None,
               block_metal_gate="fail", block_metal_require=False, block_metal_merge_nm=None, bay_openings=False,
-              view_pins=None, view_pins_require=False, view_pin_waiver=()):
+              view_pins=None, view_pins_require=False, view_pin_waiver=(), require_views=None):
     _kit_stage("plan load")
     netlist_form = route_form(route_netlist_form)
     raw = S.load(plan_path)
@@ -8900,6 +8959,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     except Exception as exc:   # noqa: BLE001 - report only: the gate never aborts a die kit
         print('ft_leg_gate: WARNING cannot judge the plan (%s: %s); die kit continues' % (type(exc).__name__, str(exc)[:200]), flush=True)
     view_ok, view_refused = closed_view_candidates(P, views)
+    req_rec = check_required_views(P, views, view_ok, view_refused, require_views) if require_views is not None else None
     _vt_run, _vt_waived = ensure_view_taps(P, view_ok, views, NO_VIEW_TAPS_WAIVER)
     require_taps_on_pins(P, view_ok, NO_VIEW_TAPS_WAIVER)
     globals()["PORT_CHECK_VIEWS"] = dict(view_ok)       # the written ports are checked against the same counted views (require_written_ports, in clock_kit)
@@ -9000,6 +9060,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             bits[bus] = max(bits[bus], bit + 1)
         type_bits[tn] = dict(bits)
     meta["abstracts"] = ab
+    if req_rec:
+        meta["require_views"] = req_rec
+    _cv_used = sorted(tn for tn, a_ in ab.items() if a_["source"] == "closed view")
+    _cv_plan = sorted(tn for tn, a_ in ab.items() if a_["source"] != "closed view")
+    print(f"closed views: {len(_cv_used)} used, {len(_cv_plan)} plan abstract ({', '.join(_cv_plan) if _cv_plan else 'none'})", flush=True)
     import view_pin_gate        # closed views' pin boxes vs the database they claim (kit4n: 5 stale M7 boxes went unnoticed)
     meta["view_pins"] = view_pin_gate.gate(ab, view_pins, view_pin_waiver, view_pins_require)
     if meta["view_pins"]["status"] != "PASS":
@@ -9764,6 +9829,9 @@ def main(argv=None):
     k.add_argument("plan")
     k.add_argument("--out", required=True)
     k.add_argument("--views")
+    k.add_argument("--require-views", metavar="LIST", help="comma list of types, @FILE (one type per line) or `all` (every type the plan marks closed: "
+                   "clock.view_taps / signed_parent_source): each must use its closed view (file views/<type>/<module>.lef, SIZE equal to the plan "
+                   "outline, database.sha256 next to it) or the kit STOPS naming the type and reason; recorded in kit.json meta.require_views")
     k.add_argument("--abstract-tally", metavar="TSV", default=os.environ.get("OT_ABSTRACT_TALLY"),
                    help="STAGE1-TALLY.tsv: every abstract under --views must name its counted db sha256 (header line 1) equal to col 9 "
                         "(abstract_sha_gate.py); default env OT_ABSTRACT_TALLY")
@@ -10431,6 +10499,7 @@ def main(argv=None):
                           block_metal=a.block_metal, block_metal_gate=a.block_metal_gate, bay_openings=a.bay_openings,
                           block_metal_require=a.block_metal_require, block_metal_merge_nm=a.block_metal_merge_nm,
                           view_pins=a.view_pins, view_pins_require=a.view_pins_require, view_pin_waiver=tuple(a.allow_view_pin_mismatch),
+                          **({"require_views": a.require_views} if a.require_views is not None else {}),
                           route_netlist_form=a.route_netlist, bound_top=a.bound_top,
                           tree_form=a.tree_form,
                           tree_opts={**{k: float(v) for k, v in (o.split("=") for o in a.tree_opt)},

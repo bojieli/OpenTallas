@@ -173,12 +173,14 @@ def die_cfg_join(graph, root=K.ROOT, boot='boot', name='diecfg', nrst=B.DIE_CFG_
     return bound, joins
 
 
-def die_cfg_image(ectl_a, ectl_b, ectl_c, dly, capability, ages=None):
+def die_cfg_image(ectl_a, ectl_b, ectl_c, dly, capability, ages=None, hub_values=None):
     """The dispatcher target-10 image (64-bit words, address = index) for qkd_kv_die_cfg CAP=1: 32 ECTL words, len(dly) reset
     words, the capability word (data[0] = the fused attention-programme capability, RTL-BUILD-KV/FAULT P8), then the seal.
     ectl_*: 32 five-bit values (group 8*stack+g); dly: one 8-bit value per reset region; capability: 0 / 1.
     KV-BOOTAGE 10-19: ages = the 19 static-schedule age words (kv_bootage.image_ages(...)['words']) for qkd_kv_die_cfg_a
-    AGES=1, placed between the capability word and the seal."""
+    AGES=1, placed between the capability word and the seal.
+    KV-HG 12-25: hub_values = the lane values of a hub_C with qkd_kv_hub_boot_ext (kv_hub_boot_fields.derive(table)[0]), placed in
+    data[63:40] of the same words; None = the image of a hub_C without that block, unchanged."""
     if capability not in (0, 1):
         raise ValueError('capability is one bit')
     if not (len(ectl_a) == len(ectl_b) == len(ectl_c) == 32):
@@ -193,6 +195,9 @@ def die_cfg_image(ectl_a, ectl_b, ectl_c, dly, capability, ages=None):
         list(ages or []) + [DIE_CFG_SEAL]
     if len(words) > 256:
         raise ValueError('image exceeds the 8-bit die cfg address')
+    if hub_values is not None:
+        import kv_hub_boot_fields
+        return kv_hub_boot_fields.merge(words, hub_values)
     return words
 
 

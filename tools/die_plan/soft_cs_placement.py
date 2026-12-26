@@ -58,7 +58,16 @@ def emit(rows):
         else:
             specs.append('{{%s} {%s} {%s} %g %g}'%(row['id'],row['cell_glob'],sites,*row['bit_site_cell_um']))
     body = TCL if any(r.get('native_scalars') for r in rows) else LEGACY_TCL
-    return [body, 'is_soft_cs_banks {'+' '.join(specs)+'}']
+    return [body + ALIAS_TCL, 'is_soft_cs_banks {'+' '.join(specs)+'}']
+
+
+# SOFTCS-ALIAS-1225: written by bank_alias.py between synthesis and floorplan; bound to the netlist it was read from.
+ALIAS_TCL = r'''if {[file exists /work/istations_alias.tcl]} {
+  source /work/istations_alias.tcl
+  set is_alias_got [lindex [exec sha256sum /work/1_synth_odb.v] 0]
+  if {$is_alias_got ne $is_soft_alias_netlist} {error "istations_alias.tcl belongs to netlist $is_soft_alias_netlist, this kit has $is_alias_got: run bank_alias.py again"}
+}
+'''
 
 
 TCL=r'''
@@ -233,6 +242,23 @@ proc is_soft_cs_banks {banks} {
         dict set insts $nm $i; lappend names $nm
       }
       set names [lsort -dictionary $names]
+    }
+    # SOFTCS-ALIAS-1225: the flop of a one-bit slice (a bank's valid bits) that synthesis named after another alias of its output wire;
+    # bank_alias.py lists them in /work/istations_alias.tcl (is_soft_alias), with the bits the RTL never reads (is_soft_unused)
+    if {[info exists ::is_soft_alias] && [dict exists $::is_soft_alias $id]} {
+      foreach want [dict get $::is_soft_alias $id] {
+        set hit {}
+        foreach i [$ff_blk getInsts] {if {[string map {\\ {}} [$i getName]] eq $want && [string match *DFF* [[$i getMaster] getName]]} {lappend hit $i}}
+        if {[llength $hit]!=1} {error "soft CS bank $id alias flop not in the netlist: $want"}
+        if {[dict exists $owned $want]} {error "soft CS bank duplicate mapped flop: $want"}
+        dict set owned $want 1
+        dict set insts $want [lindex $hit 0]; lappend names $want
+      }
+    }
+    if {[info exists ::env(OT_SOFT_CS_COMPLETE)] && $::env(OT_SOFT_CS_COMPLETE) eq "1"} {
+      set unused {}
+      if {[info exists ::is_soft_unused] && [dict exists $::is_soft_unused $id]} {set unused [dict get $::is_soft_unused $id]}
+      if {[llength $names]+[llength $unused] != [llength $sites]} {error "soft CS bank $id: [llength $names] flops and [llength $unused] unused bits ($unused) for [llength $sites] sites; bank_alias.py names the missing bits"}
     }
     # SOFTCS-MERGE-1130: synthesis may merge equal native replica flops, so a bank can map to fewer flops than sites (the
     # spare sites stay free); more flops than sites, or none, is still refused
@@ -429,6 +455,23 @@ proc is_soft_cs_banks {banks} {
       dict set insts $nm $i; lappend names $nm
     }
     set names [lsort -dictionary $names]
+    # SOFTCS-ALIAS-1225: the flop of a one-bit slice (a bank's valid bits) that synthesis named after another alias of its output wire;
+    # bank_alias.py lists them in /work/istations_alias.tcl (is_soft_alias), with the bits the RTL never reads (is_soft_unused)
+    if {[info exists ::is_soft_alias] && [dict exists $::is_soft_alias $id]} {
+      foreach want [dict get $::is_soft_alias $id] {
+        set hit {}
+        foreach i [$ff_blk getInsts] {if {[string map {\\ {}} [$i getName]] eq $want && [string match *DFF* [[$i getMaster] getName]]} {lappend hit $i}}
+        if {[llength $hit]!=1} {error "soft CS bank $id alias flop not in the netlist: $want"}
+        if {[dict exists $owned $want]} {error "soft CS bank duplicate mapped flop: $want"}
+        dict set owned $want 1
+        dict set insts $want [lindex $hit 0]; lappend names $want
+      }
+    }
+    if {[info exists ::env(OT_SOFT_CS_COMPLETE)] && $::env(OT_SOFT_CS_COMPLETE) eq "1"} {
+      set unused {}
+      if {[info exists ::is_soft_unused] && [dict exists $::is_soft_unused $id]} {set unused [dict get $::is_soft_unused $id]}
+      if {[llength $names]+[llength $unused] != [llength $sites]} {error "soft CS bank $id: [llength $names] flops and [llength $unused] unused bits ($unused) for [llength $sites] sites; bank_alias.py names the missing bits"}
+    }
     # SOFTCS-MERGE-1130: synthesis may merge equal native replica flops, so a bank can map to fewer flops than sites (the
     # spare sites stay free); more flops than sites, or none, is still refused
     set alloc [llength $sites]

@@ -66,8 +66,14 @@ def test_route_optin_connects_exact_scalar_pins_and_exposes_boundary(monkeypatch
 
 
 def test_abstract_optin_has_exact_physical_pin_rectangle(monkeypatch):
+    """the die trial's pin box is the one landing_contract.io_tcl places: snapped to the track, same width and height"""
+    import re
     import die_trial as DT
+    import landing_contract as LC
     p=fixture(monkeypatch,[])
+    monkeypatch.setitem(sys.modules,'landing_contract',LC)
+    p.layers={'M7':dict(dir='V',pitch_um=.064,offset_um=.032),'M6':dict(dir='H',pitch_um=.064,offset_um=.032)}
+    p.types['src']['clock']['landing_contract']['pins'].append(dict(name='st',dir='in',kind='ctl',layer='M6',xy_um=[5,5.01]))
     p.layer_budget={'partition_signal_max':'M7'}
     p.types['src'].update(outline_um=[100,100],module='m')
     monkeypatch.setattr(DT.gen_phys,'type_pins',lambda p,t:[])
@@ -76,7 +82,14 @@ def test_abstract_optin_has_exact_physical_pin_rectangle(monkeypatch):
     active,_=DT.abstract_lef(p,'src',landing_infra=True)
     assert 'PIN fwd' not in default
     assert 'PIN fwd' in active and 'DIRECTION OUTPUT' in active
-    assert 'RECT 1.9600 1.7840 2.0400 2.2160' in active
+    assert 'RECT 2.0000 1.7840 2.0320 2.2160' in active          # x 2.000 -> track 2.016, 32 nm wide
+    placed={m[1]:(m[2],*map(float,m.groups()[2:])) for m in re.finditer(
+        r'-pin_name \{(\w+)\} -layer (\w+) -location \{(\S+) (\S+)\} -pin_size \{(\S+) (\S+)\}',LC.io_tcl(p,'src'))}
+    drawn={m[1]:(m[2],*map(float,m.groups()[2:])) for m in re.finditer(
+        r'PIN (\w+)\n(?:(?!END).*\n)*? *LAYER (\w+) ;\n *RECT (\S+) (\S+) (\S+) (\S+) ;',active) if m[1] in placed}
+    assert set(placed)==set(drawn)=={'fwd','st'}
+    for n,(layer,x,y,w,h) in placed.items():
+        assert drawn[n][0]==layer and drawn[n][1:]==pytest.approx((x-w/2,y-h/2,x+w/2,y+h/2),abs=1e-4)
 
 
 def test_real_start_launch_is_output_boundary_not_an_input_driver(monkeypatch):

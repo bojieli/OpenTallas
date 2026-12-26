@@ -14,6 +14,7 @@ tools/autopilot/knob_consumers.py declares it with a reference (gen-time-only la
 (kit_wave.env_effect_refusal, every kit and the DEFAULT-FLIP smoke kit) is a hard FAIL: a silent knob is a sign-off-relevant bug.
 
   env_effect.py check --spec SPEC.json --config config.mk       -> mismatches + unreached knobs, rc 3 when any
+  kit_wave.py env-check SPEC.json                                -> the part of this check (and of ENV-PROVENANCE) that the spec alone decides, before generation
   env_effect.py scan [--json]                                     -> also lists, per running kit, every requested knob absent from its config.mk that nothing consumes
   env_effect.py scan [--json]                                     -> static check of the running wave + private kits (reads kits over ssh)
 """

@@ -212,11 +212,11 @@ def run_delete(ot_delete, paths, dry):
     n = 0
     for i in range(0, len(paths), CHUNK):
         chunk = [str(p) for p in paths[i:i + CHUNK]]
-        subprocess.run([sys.executable, "-I", str(ot_delete), "--dry"] + chunk, capture_output=True, text=True)
+        d = subprocess.run([sys.executable, "-I", str(ot_delete), "--dry"] + chunk, capture_output=True, text=True)
         r = subprocess.run([sys.executable, "-I", str(ot_delete)] + chunk, capture_output=True, text=True)
         n += r.returncode == 0
-        for line in (r.stdout + r.stderr).splitlines():
-            if line.startswith(("SKIP", "ot-delete:")):
+        for line in dict.fromkeys((d.stdout + d.stderr + r.stdout + r.stderr).splitlines()):
+            if line.startswith(("SKIP", "ot-delete:")) and not line.endswith("(already refused today)"):       # keep_markers.AGAIN: one line per path and day
                 print(f"REAPER {line[:200]}")
     return n
 

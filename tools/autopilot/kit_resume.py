@@ -60,6 +60,8 @@ SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src
 SKIP_TOP |= {"stage1_fast.jsonl", "STAGE1_ADVISORY.log"}
 # ... and a launch refusal leaves FAIL_PREFLOOR behind: fixing the cause and relaunching must not cost the checkpoints
 SKIP_TOP |= {"FAIL_PREFLOOR"}
+SKIP_TOP |= {"grt_repairs.json", "grt_repairs.json.tmp"}          # GRT-REPAIRS 12-25: written by the runner after the repairs of a global route, read by the runner only
+SKIP_TOP |= {"carry_over.json", "carry_over.json.tmp"}          # the record of an ordered carry-over (CARRY_FILE): read by the planner, never by a step
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
@@ -113,7 +115,7 @@ RUNNER_ROOTS = {"orfs_hold_mm.py": "synth", "native_bb.py": "synth", "partition_
                 "signed_parent_synth_prep.sh": "synth", "tapbal_grt.tcl": "cts", "macro_ff_repair.mk": "grt"}
 # Gates / proofs / sign-off: re-run by run_kit.sh on every invocation (their verdicts are never reused).
 GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json", "LEC_TOOL.json", "kit_preflight.py", "sdc_lint.py", "rtl_lint.py", "rtl_lint.ys", "selrange_gate.py", "port_bind_gate.py",
-              "face_guard.py", "reg_fanout_gate.py", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
+              "face_guard.py", "reg_fanout_gate.py", "net_load_gate.tcl", "hold_gate.tcl", "postcts_gate.tcl", "legacy_gate.py",
               "grt_policy.json", "pin_audit.py", "native_pin_contract.py", "audit_pins.json", "lec.py", "lec_async.sh", "lec_completed_transfer.py", "lec_options.json",
               "lec_async.on", "lec_async.identity", "signoff.py", "lec_options.json", "straps.json",
               "grt183_make.sh", "grt183_resume.tcl"}      # FLOW-28: inert unless a run stops on GRT-0183; a kit with no such stop rebuilds nothing
@@ -122,9 +124,10 @@ GATE_ROOTS = {"PROVENANCE.json", "PROVENANCE.generated.json", "type_overlay.json
 RUNNER_ROOTS["clk_leaf_repeat_default.tcl"] = "cts"
 # KW-FIX-25/AUTORENDER 11-06: advisory renders, read stage ODBs only and write run/layout_review; no stage output depends on them
 GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
+GATE_ROOTS |= {"die_pads_block.py", "odb_short_scan.py", "die_pads_parent.json", "die_pads_parent.tsv", "die_pads_parent_row.json"}   # DIE-PADS 12-25: reads the 5_1_grt database before detailed route, writes a report only
 GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
 # The floorplan hook changes special wires before writing the PDN database.
-PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
+PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_macro_bridge.tcl", "pg_macro_bridge.py", "pg_gunit.tcl", "pg_gunit.py"}
 RUNNER_ROOTS.update({name: "floorplan" for name in PG_FLOORPLAN})
 GATE_ROOTS |= {"failfast_rules.py"}   # FAILFAST-1 11-11: stops a run on progress; inert unless a rule fires
 GATE_ROOTS |= {"kit_reports.py", "stage_odb_cap.py", "kit_resume.py"}   # FLOW-FIX-2045: helpers the wave ships into every kit (report quarantine, ODB cap, this file): no stage output depends on them
@@ -136,6 +139,7 @@ RUNNER_ROOTS["pregrt_ff_hold.tcl"] = "cts"
 RUNNER_VARS = {
     "OT_GUNIT_BF_PG": "floorplan",
     "OT_PG_JOG": "floorplan",
+    "OT_PG_BRIDGE": "floorplan",
     "OT_PG_JOG_MIN_M6OBS": "floorplan",
     "OT_HOLD_FF_MARGIN": "grt",
     "OT_TAP_GRT_PRE": "cts",
@@ -147,7 +151,12 @@ RUNNER_VARS = {
     "OT_PINREG_PAD_TOL": "cts",
     "OT_PREGRT_FF_HOLD": "cts",
     "OT_PREGRT_HOLD_GUARD": "cts",
+    "OT_PREGRT_HOLD_CORE_LAUNCH": "cts",
+    "OT_PREGRT_HOLD_SETUP_RESERVE": "cts",
+    "OT_HOLD_PAD_SETUP_FLOOR": "cts",
     "OT_PREGRT_HOLD_PORT_MARGIN": "cts",
+    "OT_PREGRT_HOLD_PORT_GROUP": "cts",
+    "OT_PREGRT_HOLD_OUT_GROUP": "cts",
     "OT_PREGRT_HOLD_R2R_MARGIN": "cts",
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
@@ -158,6 +167,7 @@ RUNNER_VARS = {
 STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
                    "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
 RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
+RUNNER_VARS["OT_NET_LOAD_GATE"] = "grt"          # net_load_gate.tcl judges the finished 4_cts.odb and changes nothing
 _KNOB = (r"[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT))
 # a knob line: a PLAIN integer value only (the one failfast_rules.config_values reads) -- a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side
 # effects on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.  Its own `# comment` may not end in a
@@ -310,7 +320,7 @@ for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_R
                         "CTS_LIB_NAME CTS_ARGS "
                         # TOOL-RESET T2 11-28: rst_tree.tcl runs inside PRE_CTS, so turning it on resumes a placed kit at CTS
                         "OT_RST_TREE OT_RST_TREE_FANOUT OT_RST_TREE_RADIUS_UM OT_RST_TREE_MIN_SPAN_UM OT_RST_TREE_REACH_UM "
-                        "OT_RST_TREE_LAUNCH_DEPTH OT_RST_TREE_LAUNCH_FANOUT OT_RST_TREE_RESEAT_UM OT_RST_TREE_LEG_TAP OT_RST_TREE_REPAIR OT_RST_TREE_REPAIR_WIRE_UM OT_RST_TREE_REPORT_ONLY OT_RST_TREE_ROUNDS OT_RST_TREE_REPAIR_MARGINS OT_RST_TREE_SYNC_STAGES OT_RST_TREE_BUFNET_MIN OT_RST_REMOVAL OT_RST_REMOVAL_MARGIN_PS OT_RST_REMOVAL_FLOOR_PS OT_RST_REMOVAL_ITERS"),
+                        "OT_RST_TREE_LAUNCH_DEPTH OT_RST_TREE_LAUNCH_FANOUT OT_RST_TREE_RESEAT_UM OT_RST_TREE_LEG_TAP OT_RST_TREE_REPAIR OT_RST_TREE_REPAIR_WIRE_UM OT_RST_TREE_EST OT_RST_TREE_REPORT_ONLY OT_RST_TREE_ROUNDS OT_RST_TREE_REPAIR_MARGINS OT_RST_TREE_SYNC_STAGES OT_RST_TREE_BUFNET_MIN OT_RST_REMOVAL OT_RST_REMOVAL_MARGIN_PS OT_RST_REMOVAL_FLOOR_PS OT_RST_REMOVAL_ITERS"),
                 ("grt", "PRE_GLOBAL_ROUTE_TCL POST_GLOBAL_ROUTE_TCL FASTROUTE_TCL ROUTING_LAYER_ADJUSTMENT "
                         "GLOBAL_ROUTE_ARGS MAX_REPAIR_ANTENNAS_ITER_GRT SKIP_ANTENNA_REPAIR_PRE_GRT OT_PG_TRACK_TRUTH "
                         # TOOLFIX 12-23: ORFS global_route.tcl reads it (the repair after global route); unlisted it fell to synth, so editing it voided a valid placement checkpoint.
@@ -705,6 +715,30 @@ def ck_identity(K, ck):
         except OSError:
             break
     return out
+
+
+HOLD_WRITE_S = 120          # pregrt_ff_hold.tcl prints its last line and then writes and renames 4_cts.odb
+
+
+def hold_repair_wrote_cts(K, ck, old, new, applied):
+    """RESUME-HOLD 12-25 (KV-BRIDGE-PC kv3_bb_pc_EN_0__1 / WS_3__2): the pre-GRT hold repair (OT_PREGRT_FF_HOLD) replaces 4_cts.odb inside the global route run, after
+    resume.json recorded it; the next start then repeated CTS and lost a finished global route.  True only when the log proves that the content now on disk is that write:
+    the last run of the step finished without a fallback, 4_cts.odb is the only output that changed, and it was written right after the log and after the plan.  A later edit
+    has a later time, so CTS runs again as before; so does a copy that lost its file times (resume.json no longer has the time it names itself)."""
+    if not old or not new or not applied or {n for n in set(old) | set(new) if old.get(n) != new.get(n)} != {"4_cts.odb"}:
+        return False
+    log = os.path.join(K, "pregrt_ff_hold.log")
+    try:
+        with open(log, errors="replace") as f:
+            text = f.read()
+        t_log = os.path.getmtime(log)
+        t_db = os.path.getmtime(os.path.join(K, ck["base"], "4_cts.odb"))
+        t_plan = os.path.getmtime(os.path.join(K, RESUME_FILE))
+    except OSError:
+        return False
+    if not re.search(r"^OT_PREGRT_FF_HOLD after ", text, re.M) or "OT_PREGRT_FF_HOLD FALLBACK" in text or ERR_LINE.search(text):
+        return False
+    return abs(t_plan - applied) <= 5 and applied <= t_log <= t_db + 1 and t_db - t_log <= HOLD_WRITE_S
 
 
 def vpw_clock_record_required(K):
@@ -1191,7 +1225,7 @@ def _load_baseline(K):
 
 RT_ROOT = "/srv/opentallas-scratch2/claude/rt"
 TOOLS_MISSING = "KIT_TOOLS_MISSING"   # flow_fail class missing-module
-ROUTE_BINDING = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
+ROUTE_BINDING = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
 
 
 STAGE1_PG = ("pg_connectivity.py", "pg_connectivity.tcl")
@@ -1552,6 +1586,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
         cur_id = ck_identity(K, ck)
         for s in prior.get("reused_steps", []):
             if s in prior["ck_id"] and s in IDX and IDX[s] <= IDX[valid] and cur_id.get(s) != prior["ck_id"][s]:
+                if s == "cts" and hold_repair_wrote_cts(K, ck, prior["ck_id"][s], cur_id.get(s), prior.get("applied")):
+                    print("KW_RESUME_AUTO 4_cts.odb was rewritten by this kit's own pre-GRT hold repair after the earlier plan (pregrt_ff_hold.log): kept", file=sys.stderr)
+                    continue
                 valid = STEPS[max(IDX[s] - 1, 0)]
                 valid_why = f"output of {s} differs from the content the earlier resume plan recorded"
                 if s == "synth":
@@ -1694,6 +1731,16 @@ def auto_write(K, goal="route", *, reviewed_reports=None):
     rec = auto_plan(K, goal, why_out=why, prior=prior, reviewed_reports=reviewed_reports)
     if reviewed_reports is not None and placement_reports(K) != reviewed_reports:
         raise ValueError("reviewed placement reports changed while planning")
+    if os.path.exists(os.path.join(K, CARRY_FILE)) and (rec is None or IDX[rec["start"]] < IDX["grt"]):
+        try:
+            rec = carry_over_plan(K, goal)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"KW_RESUME_AUTO_CARRY_REFUSED {e}", file=sys.stderr)
+    if rec is not None and "cts_repaired" not in rec and os.path.exists(os.path.join(K, CARRY_FILE)):       # the ordinary plan went on: the record still says whose 4_cts.odb it is
+        try:
+            rec["cts_repaired"] = (prior or {}).get("cts_repaired") or carry_over_verify(K).get("cts_repaired")
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     if reviewed_reports is None and rec is None and prior and _prior_valid(K, prior):
         # the plan this kit arrived with is exact by content: keep it, pointing its source at this directory
         rec = dict(prior)
@@ -1720,6 +1767,166 @@ def auto_write(K, goal="route", *, reviewed_reports=None):
             json.dump(rec, f, indent=1)
         os.replace(tmp, p)
     return rec
+
+
+CARRY_FILE = "carry_over.json"
+
+
+def _sha_full(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _rtl_shas(K):
+    out = {}
+    for root, _d, files in os.walk(os.path.join(K, "rtl")):
+        for f in files:
+            p = os.path.join(root, f)
+            out[os.path.relpath(p, K)] = _sha_full(p)
+    return out
+
+
+def _carry_check(path, db, cts_sdc, sdc):
+    """the full check with the new constraints on exactly these files -> its values; ValueError names what is missing"""
+    c = _load(path)
+    if c.get("pass") is not True:
+        raise ValueError("the check result does not say pass: true")
+    for k, v in (("db_sha256", db), ("cts_sdc_sha256", cts_sdc), ("sdc_sha256", sdc)):
+        if c.get(k) != v:
+            raise ValueError(f"the check was made on another file: {k} {str(c.get(k))[:12]} is not {v[:12]}")
+    for corner in ("tt", "ff"):
+        for k in ("setup_wns_ps", "hold_wns_ps", "setup_ends", "hold_ends"):
+            v = (c.get(corner) or {}).get(k)
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(f"the check result has no number {corner}.{k}")
+    if c["ff"]["hold_ends"] != 0:
+        raise ValueError(f"the check still has {c['ff']['hold_ends']} failing hold ends at FF")
+    if not c.get("port_groups") or not c.get("logs"):
+        raise ValueError("the check result needs port_groups and logs")
+    for x in c["logs"]:
+        if _sha_full(x["path"]) != x["sha256"]:
+            raise ValueError(f"the check's log {x['path']} has another content")
+    return {k: c[k] for k in ("tt", "ff")}
+
+
+def _carry_stages(K):
+    bases = glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base"))
+    if len(bases) != 1:
+        raise ValueError(f"{len(bases)} ORFS results dirs in {K}")
+    return {n: _sha_full(os.path.join(bases[0], n)) for s in STEPS[:IDX["cts"] + 1] for n in STEP_OUT[s]}
+
+
+def _carry_state(K):
+    """({stage file: sha256} of synth .. cts, {kit input: sha256}), read from disk"""
+    stages = _carry_stages(K)
+    # kit_resume.py itself is no input of any step
+    return stages, {f: _sha_full(os.path.join(K, f)) for f in input_files(K)[0] if f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)}
+
+
+def carry_over_make(K, src, order, check):
+    """CARRY-OVER 12-25 (COORD, HEAD-REBUILD hd_lep0N): one ORDERED exception to "a changed input repeats the step".  The logic is unchanged, only constraints changed, and the
+    carried 4_cts.odb passed the full check with the new constraints.  Writes K/carry_over.json: who ordered it, the sha256 of every carried stage file and of every kit input,
+    which inputs differ from the kit the stages come from, and the check.  `auto` starts at grt only while all of it is still true."""
+    if not order or len(order.split()) < 4:
+        raise ValueError("--order must say who ordered it, when and why")
+    if os.path.realpath(src) == os.path.realpath(K):
+        raise ValueError("--src is the kit itself: name the kit the stages were built in")
+    a, b = _rtl_shas(K), _rtl_shas(src)
+    if not a or a != b:
+        raise ValueError("the RTL of the two kits differs: " + ", ".join(sorted(f for f in set(a) | set(b) if a.get(f) != b.get(f))[:6]) if a else "the kit has no rtl/")
+    stages, inputs = _carry_state(K)
+    # synth, floorplan and place must be the source kit's files.  4_cts may be another one (hold step repeated with the new constraints): the check is bound to it, and it is disclosed
+    was = _carry_stages(src)
+    bad = [n for n in stages if stages[n] != was[n] and n not in STEP_OUT["cts"]]
+    if bad:
+        raise ValueError(f"stage file {bad[0]} is not the one of --src" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
+    val = _carry_check(check, stages["4_cts.odb"], stages["4_cts.sdc"], inputs["constraint.sdc"])
+    diff = {n: {"kit": stages[n], "source": was[n]} for n in STEP_OUT["cts"] if stages[n] != was[n]}
+    old = {f: _sha_full(os.path.join(src, f)) if os.path.isfile(os.path.join(src, f)) else None for f in inputs}
+    gone = [f for f in input_files(src)[0] if f not in inputs and f != "kit_resume.py" and not AUTO_SKIP_RE.search(f)]
+    rec = {"schema": "opentallas.carry_over.v1", "order": order, "start": "grt", "source_kit": os.path.abspath(src), "written": time.time(), "stages": stages, "inputs": inputs,
+           "cts_differs_from_source": diff,
+           "changed_inputs": sorted([f for f in inputs if inputs[f] != old[f]] + gone), "check": {"path": os.path.abspath(check), "sha256": _sha_full(check), **val}}
+    tmp = os.path.join(K, CARRY_FILE + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(rec, f, indent=1)
+    os.replace(tmp, os.path.join(K, CARRY_FILE))
+    return rec
+
+
+def own_repair_wrote_cts(K, base, was, now, written):
+    """CARRY-REPAIR 12-25 (HEAD-REBUILD hd_lep0N): inside the global route goal the runner repairs setup (tt_setup_repair) and hold (pregrt_ff_hold) on 4_cts.odb itself, so
+    after a clean global route the file is not the one the record names.  -> what proves that the content now on disk is that write, or ValueError naming what is missing:
+    a log of the run after the record, finished without a fallback, the file written between its start of writing and its end; and where the setup repair ran, its copy of the
+    file it started from (4_cts_pre_tt.odb) is the recorded one.  A later edit by hand has a later time and is refused as before."""
+    t_db, ev = os.path.getmtime(os.path.join(base, "4_cts.odb")), {"was": was, "now": now}
+    text = {}
+    for n in ("tt_setup_repair.log", "tt_setup_measure.log", "tt_setup_keep.log", "pregrt_ff_hold.log"):
+        p = os.path.join(K, n)
+        if os.path.isfile(p) and os.path.getmtime(p) >= written:
+            with open(p, errors="replace") as f:
+                text[n] = (f.read(), os.path.getmtime(p))
+    if "tt_setup_repair.log" in text:
+        pre = os.path.join(K, "4_cts_pre_tt.odb")
+        if not os.path.isfile(pre) or _sha_full(pre) != was:
+            raise ValueError("4_cts.odb changed and 4_cts_pre_tt.odb is not the one named in the record")
+        ev["pre_tt"] = "4_cts_pre_tt.odb"
+    hold, t_hold = text.get("pregrt_ff_hold.log", ("", 0))
+    if re.search(r"^OT_PREGRT_FF_HOLD after ", hold, re.M) and "OT_PREGRT_FF_HOLD FALLBACK" not in hold and not ERR_LINE.search(hold) and -1 <= t_db - t_hold <= HOLD_WRITE_S:
+        return dict(ev, by="pregrt_ff_hold", log_sha256=_sha_full(os.path.join(K, "pregrt_ff_hold.log")))
+    keep, rep, mea = (text.get(n, ("", 0)) for n in ("tt_setup_keep.log", "tt_setup_repair.log", "tt_setup_measure.log"))
+    first = next((ln for ln in keep[0].splitlines() if ln.startswith("OT_TT_SETUP_KEEP ")), "")
+    if first.startswith("OT_TT_SETUP_KEEP KEEP ") and not ERR_LINE.search(rep[0]) and rep[1] - HOLD_WRITE_S <= t_db <= mea[1] + 1:
+        return dict(ev, by="tt_setup_repair", log_sha256=_sha_full(os.path.join(K, "tt_setup_repair.log")))
+    raise ValueError("4_cts.odb is not the one named in the record and no log of this kit's own setup or hold repair proves the write")
+
+
+def carry_over_verify(K):
+    """-> the record while every named hash is still true; ValueError with the first difference otherwise.  4_cts.odb may be the runner's own repair of the named file
+    (own_repair_wrote_cts): then the result has cts_repaired with the evidence"""
+    c = _load(os.path.join(K, CARRY_FILE))
+    if c.get("schema") != "opentallas.carry_over.v1" or c.get("start") != "grt" or not c.get("order"):
+        raise ValueError("not a carry-over record")
+    stages, inputs = _carry_state(K)
+    c.pop("cts_repaired", None)
+    if {f for f in set(c["stages"]) | set(stages) if c["stages"].get(f) != stages.get(f)} == {"4_cts.odb"}:
+        c["cts_repaired"] = own_repair_wrote_cts(K, glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base"))[0], c["stages"]["4_cts.odb"], stages["4_cts.odb"], c["written"])
+        stages["4_cts.odb"] = c["stages"]["4_cts.odb"]               # the named check was made on the file the repair started from
+    for name, want, got in (("carried stage file", c["stages"], stages), ("kit input", c["inputs"], inputs)):
+        bad = sorted(f for f in set(want) | set(got) if want.get(f) != got.get(f))
+        if bad:
+            raise ValueError(f"{name} {bad[0]} is not the one named in the record" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
+    if _sha_full(c["check"]["path"]) != c["check"]["sha256"]:
+        raise ValueError("the check result changed")
+    _carry_check(c["check"]["path"], stages["4_cts.odb"], stages["4_cts.sdc"], inputs["constraint.sdc"])
+    return c
+
+
+def carry_over_plan(K, goal):
+    """the resume plan of an ordered carry-over: start at grt; after this kit's own finished global route (every kit input still the recorded one) at route.
+    ValueError when it does not hold"""
+    if goal not in ("grt", "route", "finish"):
+        raise ValueError(f"goal {goal} lies before the global route")
+    c = carry_over_verify(K)
+    ck = checkpoint(K, None)
+    ident = ck_identity(K, ck)
+    if any(s not in ident for s in STEPS[:IDX["cts"] + 1]):
+        raise ValueError("a carried stage is not complete: " + str(next((v.get("why") for v in ck["steps"].values() if v.get("why")), "")))
+    fix = c.get("cts_repaired")
+    routed = goal != "grt" and "grt" in ident and resume_cap(K) not in STEPS[:IDX["grt"] + 1] \
+        and min(v[1] for v in ck["steps"]["grt"]["outputs"].values()) > max(v[1] for v in ck["steps"]["cts"]["outputs"].values()) \
+        and all(os.path.getmtime(p) >= c["written"] for p in glob.glob(os.path.join(K, ck["base"].replace("results", "logs", 1), STEP_LOGS["grt"][0])))
+    last = "grt" if routed else "cts"
+    return {"schema": SCHEMA, "auto": True, "start": STEPS[IDX[last] + 1], "reused_steps": list(STEPS[:IDX[last] + 1]), "route_reuse": None, "resume_from": None,
+            "why": f"ordered carry-over ({c['order'][:160]}); changed inputs: {', '.join(c['changed_inputs'][:12])}"
+                   + (f"; 4_cts.odb {fix['now'][:12]} is this kit's own {fix['by']} of the recorded {fix['was'][:12]}" if fix else "") + ("; its own global route is reused" if routed else ""),
+            "cts_repaired": fix,
+            "source": {"host": os.uname().nodename, "kit": K, "attempt": None, "attempt_dir": K, "relay": False}, "links": [], "changed": [], "applied": time.time(),
+            "applied_on": os.uname().nodename, "n_link": 0, "n_copy": 0, "bytes_link": 0, "bytes_copy": 0, "markers_dropped": [], "keep_created": False, "keep_path": None,
+            "source_checkpoint": {}, "fingerprints": None, "input_sha": {f: _sha(os.path.join(K, f)) for f in c["inputs"] if os.path.getsize(os.path.join(K, f)) <= SHA_MAX}, "ck_id": ident}
 
 
 def drop_markers(K):
@@ -1931,6 +2138,12 @@ def main(argv):
     a = sub.add_parser("rebaseline", help="record the CURRENT content sha of every input whose mtime is not newer than the end of the step that first reads it (the content baseline "
                                           "the stage-local knob check compares against); writes only K/.kit_resume_inputs.json.  Run it BEFORE appending a knob line to config.mk")
     a.add_argument("kit")
+    a = sub.add_parser("carry-over", help="ordered exception (CARRY-OVER 12-25): record that this kit starts at grt on stages carried over from --src although constraints changed; "
+                                          "refuses unless the RTL is the same and --check passed on exactly this 4_cts.odb / 4_cts.sdc / constraint.sdc")
+    a.add_argument("kit")
+    a.add_argument("--src", required=True)
+    a.add_argument("--order", required=True, help="who ordered it, when, why")
+    a.add_argument("--check", required=True, help="json: pass, db_sha256, cts_sdc_sha256, sdc_sha256, tt/ff {setup_wns_ps, hold_wns_ps, setup_ends, hold_ends}, port_groups, logs [{path, sha256}]")
     a = sub.add_parser("clean", help="drop stale .kwrs_done.* step markers (run after cp -al of a kit, before launch)")
     a.add_argument("kit")
     a = sub.add_parser("toolcheck", help="FLOW-RESUME: every signoff bundle member the kit's signoff.py declares is in the kit (copied from the run's rt "
@@ -1967,6 +2180,13 @@ def main(argv):
         if r is None:
             quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"] + (["route"] if r.get("route_reuse") else []), "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
+    elif a.cmd == "carry-over":
+        try:
+            c = carry_over_make(os.path.abspath(a.kit), os.path.abspath(a.src), a.order, a.check)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"CARRY_OVER REFUSED {e}", file=sys.stderr)
+            return 3
+        print("CARRY_OVER " + json.dumps({"start": "grt", "changed_inputs": c["changed_inputs"], "cts_differs_from_source": c["cts_differs_from_source"], "4_cts.odb": c["stages"]["4_cts.odb"], "check": c["check"]}))
     elif a.cmd == "rebaseline":
         K = os.path.abspath(a.kit)
         auto_plan(K, "route", why_out={})              # records the baseline as it plans; writes no resume.json, quarantines nothing

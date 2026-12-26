@@ -49,15 +49,32 @@ case "$MUT" in
   # fault-chain reset: xout4 runs the L0_frst case (fault set at ~451, reset at 520); mutfrst4 (no reset on the fault chain stages) must FAIL it
   mutfrst4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_FRST";;
   mutxout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_XOUT";;
+  # XS4-RTL 12-25: NARROW with the output relay XOUT<n> (env XO, 1..4, default 2), +10+n edges counted here, not read back from the source.
+  # Negative controls: mutnxout (data chain n-1 stages), mutnxerr (reference one edge too late).
+  # No fault-reset case: in the NARROW form the sticky fault passes 10 plain stages first, so the 8-edge sample window of L0_frst stays empty.
+  narrowx|mutnxout|mutnxerr)
+     XO=${XO:-2}; case $XO in [1-4]) ;; *) echo "XO 1..4"; exit 2;; esac
+     R=$((11 + XO)); D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT$XO"
+     case "$MUT" in mutnxout) D="$D +define+OT_S81SL_XS4_MUT_XOUT";; mutnxerr) R=$((R + 1));; esac
+     D="$D +define+XS4_TB_RLY_FORCE=$R";;
+  # XS4-RTL 12-25: the bare plan-row defines OT_S81SL_XS_XBPIPE<A> / RDHOP<H> (env XB_A 1..6, XB_H 0..6): +2 + A + H edges, counted here and
+  # not read back from the source (XS4_TB_RLY_FORCE).  pipen = with NARROW (+10 + A + H).  Negative controls, all FAIL: pipeerr (reference one
+  # edge too late = wrong cycle count), pipeshort (a macro read port stage dropped), pipebank (swapped source bank); pipenerr / pipenshort with NARROW
+  pipe|pipeerr|pipeshort|pipebank|pipen|pipenerr|pipenshort)
+     A=${XB_A:-2}; H=${XB_H:-0}; case $A$H in [1-6][0-6]) ;; *) echo "XB_A 1..6, XB_H 0..6"; exit 2;; esac
+     B=2; D="+define+OT_S81SL_XS_XBPIPE$A"; [ $H = 0 ] || D="$D +define+OT_S81SL_XS_RDHOP$H"
+     case "$MUT" in pipen*) B=10; D="$D +define+OT_S81SL_XS4_NARROW";; esac
+     R=$((1 + B + A + H)); case "$MUT" in *err) R=$((R + 1));; *short) D="$D +define+OT_S81SL_XS4_MUT_PHOP";; *bank) D="$D +define+OT_S81SL_XS_MUT_BANK";; esac
+     D="$D +define+XS4_TB_RLY_FORCE=$R";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
-case "$D" in *RHOP*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
+case "$D" in *RHOP*|*XBPIPE*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
 S=rtl/dsrom_sys/s81_dv/slice
 CAT=results/rtl/dsrom_recovery_20261004/immutable_fullcatalog
 MAC="physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1/ot_sram_1r1w2c_128x64_m1.v"
 # the reference: current main ot_s81sl_xs renamed, mutant defines renamed away
 mkdir -p $O/ref
-sed -e 's/OT_S81SL_XS_MUT_/OT_S81SL_XS_REFNOMUT_/g' -e 's/^module ot_s81sl_xs \([(#]\)/module ot_s81sl_xs_refm \1/' $S/ot_s81sl_xs.sv > $O/ref/ot_s81sl_xs_refm.sv
+sed -e 's/OT_S81SL_XS_MUT_/OT_S81SL_XS_REFNOMUT_/g' -e 's/OT_S81SL_XS_XBPIPE/OT_S81SL_XS_REFNOPIPE/g' -e 's/OT_S81SL_XS_RDHOP/OT_S81SL_XS_REFNOHOP/g' -e 's/OT_XS_/OT_XSREF_/g' -e 's/^module ot_s81sl_xs \([(#]\)/module ot_s81sl_xs_refm \1/' $S/ot_s81sl_xs.sv > $O/ref/ot_s81sl_xs_refm.sv
 grep -q '^module ot_s81sl_xs_refm' $O/ref/ot_s81sl_xs_refm.sv || { echo "ref rename failed"; echo "XS4_EQUIV_BENCH FAIL"; exit 3; }
 SRC="rtl/lib/ot_rst_relay.sv rtl/v41rom/ot_v41_kreg.sv rtl/common/ot_prefix.sv rtl/dsrom_sys/s81_static_control/ot_s81_pq_calendar_reader.sv rtl/dsrom_sys/s81_ph/pq/ot_s81_pq_stream_rom4_sel.sv rtl/dsrom_sys/s81_die_bind/dsfd_sp_pq_n.sv $MAC $S/ot_s81sl_xs_ctl.sv $O/ref/ot_s81sl_xs_refm.sv ${XS4_SRC:-$S/ot_s81sl_xs4.sv} $S/test/tb_s81sl_xs4_equiv.sv"
 $V --cc --exe --build -j ${J:-8} -O2 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --x-assign 0 --x-initial 0 \
@@ -89,7 +106,8 @@ run() {  # case program expect(PASS|FAIL) plusargs...
   local extra="$*"
   case "$extra" in *rstat=*) local rs=$(echo "$extra" | sed 's/.*rstat=\([0-9]*\).*/\1/'); cyc=$((rs + 24 + end + 40));; esac
   (cd $w && $O/obj/tb +stim=$w/stim.txt +OT_ROM_DIR=$w +cycles=$cyc "$@" > $O/case_$n.log 2>&1)
-  local got=FAIL; grep -q '^XS4_EQUIV PASS' $O/case_$n.log && got=PASS
+  local got=FAIL; grep -q '^XS4_EQUIV cycles' $O/case_$n.log 2>/dev/null || got=NOT_RUN   # a negative control only counts when it was simulated
+  grep -q '^XS4_EQUIV PASS' $O/case_$n.log 2>/dev/null && got=PASS
   local ok=0; [ $got = $e ] && ok=1; [ $ok = 1 ] || ALL=0
   echo "XS4_CASE $n $got expected=$e ok=$ok :: $(grep -h '^XS4_EQUIV cycles' $O/case_$n.log)"
   grep -h '^MISMATCH' $O/case_$n.log | head -3
@@ -97,7 +115,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ] || [ "$MUT" = narrowx ] || [ "$MUT" = pipe ] || [ "$MUT" = pipen ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0

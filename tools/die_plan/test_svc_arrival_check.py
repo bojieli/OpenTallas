@@ -31,9 +31,19 @@ endmodule
 """
 
 
-def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None, pv=None, pv_valid=0):
-    """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core;
-    pv: {sid: stages} of a cut slice's P.V output word on the att -> rs seam; pv_valid: extra stages of its valid bit alone"""
+def hbm_beat(s, pc, part=None, late=0, credit_late=0, drop=(), late_port="r_data"):
+    mem, lo = [], 280 * pc
+    for port, w in (("r_beat", 4), ("r_data", 200), ("r_data", 56), ("r_tag", 17), ("rv", 1), ("rk", 1)):
+        n = 11 + (credit_late if port == "rk" else late if port == late_port and w != 200 else 0)
+        if port not in drop:
+            mem.append(dict(source=f"u_ctrl_{s:02d}.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
+                            landed_stages=n, lane="LB" if n > 11 else "LA"))
+        lo += w
+    return dict(sink=f"u_rsv_{s:02d}.u.g_pc[{pc}].u_pc", sink_part=part or f"svc_{s}", src_part=f"hbm_{s}", members=mem)
+
+
+def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
+    """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core"""
     defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {})}
     g72 = "_group72" if group72 else ""
     rs = C.rom_words((ROMS / f"dsdv_svc_rs_roles{g72}.svh").read_text(), "rs_role", 22)
@@ -55,7 +65,7 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None, p
         wires = [f".p{i}(w_{k}_{a:02d}_{b:02d}_lnd[0:0])" for i, (a, b, k) in
                  enumerate((a, b, k) for (a, b), ks in links.items() if b == s for k in sorted(ks))]
         t = (types or {}).get(s, "dsdv_svc_rs_fv_hi" if s in cut else "dsdv_svc_rs_fv_lo")
-        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)});")
+        die.append(f"  {t} #(.X(1)) u_rsv_{s:02d} (.ck(ck), {', '.join(wires)}, .rv({{w_hrd_{s:02d}_lnd[557:557], w_hrd_{s:02d}_lnd[277:277]}}));")
     die.append("endmodule")
 
     def group(sink, source, parts, sink_part="p_rs", src_part="q_rs"):
@@ -78,14 +88,12 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None, p
                 if tear == (kind, a, b) and width > 1:
                     parts = [(1, n), (width - 1, n + 2)]
                 group(f"u_rsv_{b:02d}.${cell}", f"u_rsv_{a:02d}.$9.Y", parts)
+    for s in range(16):                          # HBM controller -> slice, two channels, from a partition of its own
+        for pc in (0, 1):
+            land.append(hbm_beat(s, pc))
     for s in cut:
         group(f"u_rsv_{s:02d}.u.u_att.$driver$cq_v", f"u_rsv_{s:02d}.u.$driver$cs.Q", [(8, 0)], f"svc_{s}", f"svc_{s}_rs")
         group(f"u_rsv_{s:02d}.u.$76", f"u_rsv_{s:02d}.u.u_att.$driver$l_d.Q", [(8, 0)], f"svc_{s}_rs", f"svc_{s}")
-        n = (pv or {}).get(s, 0)                     # the P.V word: data to the denominator stamper, valid to the word count
-        group(f"u_rsv_{s:02d}.u.u_den_stamp", f"u_rsv_{s:02d}.u.u_att.$2.Y", [(200, n), (313, n)], f"svc_{s}_rs", f"svc_{s}")
-        for m in land[-1]["members"]:
-            m["sink_port"] = "pv_d"
-        group(f"u_rsv_{s:02d}.u.$419", f"u_rsv_{s:02d}.u.u_att.$1.Y", [(1, n + pv_valid)], f"svc_{s}_rs", f"svc_{s}")
     (tmp / "die.v").write_text("\n".join(die) + "\n")
     (tmp / "cores.sv").write_text(CORES)
     ys = " ".join(f"-D{k}" for k in defines)
@@ -142,39 +150,6 @@ def test_cut_on_odd_sids_only(tmp_path):
 def test_cut_uniform(tmp_path):
     rc, rep = run(make(tmp_path, cut=tuple(range(16))), go_offset=0)
     assert rc == 0 and not bad(rep)
-
-
-def test_pv_word_equal_owners_pass(tmp_path):
-    """the P.V output word is its own class: +3 on every owner moves no score operand and gives one latency per half"""
-    al = tuple(range(16))
-    rc, rep = run(make(tmp_path, cut=al, pv={s: 3 if s < 8 else 5 for s in al}), go_offset=0)
-    base = run(make(tmp_path, cut=al), go_offset=0)[1]
-    assert rc == 0 and rep["verdict"] == "PASS", rep["errors"][:2]
-    assert {h: rep["pv_lat_add"][h] - base["pv_lat_add"][h] for h in "WE"} == {"W": 3, "E": 5}
-
-
-@pytest.mark.parametrize("sid,half", [(3, "W"), (9, "E")])
-def test_pv_word_unequal_owner_stops(tmp_path, sid, half):
-    d = make(tmp_path, cut=tuple(range(16)), pv={sid: 1})
-    rc, rep = run(d, go_offset=0)
-    assert rc == 1 and rep["misaligned_nodes"] == 0 and rep["torn_words"] == 0
-    assert [(e["code"], e["half"]) for e in rep["errors"]] == [("SVC_PV_UNEQUAL", half)]
-    assert half not in rep["pv_lat_add"]
-    assert any("SVC_PV_UNEQUAL" in x for x in C.bind_check(d, TREE, "1" * 64)["stop"])
-
-
-def test_pv_word_valid_apart_from_data_is_torn(tmp_path):
-    rc, rep = run(make(tmp_path, cut=tuple(range(16)), pv_valid=1), go_offset=0)
-    assert rc == 1 and {t["word"] for t in rep["torn"]} == {f"seam_pv_{s:02d}" for s in range(16)}
-
-
-def test_pv_word_missing_cannot_determine(tmp_path):
-    d = make(tmp_path, cut=(3,))
-    bg = json.loads((d / "bus_groups.json").read_text())
-    bg["landing"] = [g for g in bg["landing"] if not g["sink"].endswith("$419")]
-    (d / "bus_groups.json").write_text(json.dumps(bg))
-    rc, rep = run(d, go_offset=0)
-    assert rc == 2 and "P.V output word" in rep["undetermined"][0]["reason"]
 
 
 def test_uniform_plus3_hop5_rom_fails(tmp_path):
@@ -373,7 +348,7 @@ def _latency_strict(monkeypatch):
     monkeypatch.setenv("OT_LATENCY_STRICT", "1")
 
 
-# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless --allow-torn-words / OT_ALLOW_TORN_WORDS=1 ----
+# ---- SVC-ARRIVAL-STOP: torn words / misaligned nodes stop the bind unless a list names them (--allow-torn-words FILE / OT_ALLOW_TORN_WORDS=FILE) ----
 def _ss(tmp_path):
     tmp_path.mkdir(exist_ok=True)
     base = run(make(tmp_path), go_offset=0)[1]
@@ -397,8 +372,7 @@ def test_stop_misaligned_node(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
     d = make(tmp_path, lane=3)                       # hop 5 ROM with +3 lanes: misaligned nodes (see test_uniform_plus3_hop5_rom_fails)
     res = C.bind_check(d, TREE, "1" * 64)
-    assert res["misaligned_nodes"] and sum("SVC_MISALIGNED_NODE sid" in x for x in res["stop"]) == res["misaligned_nodes"]
-    assert all("SVC_MISALIGNED_NODE sid" in x or "SVC_PV_UNEQUAL half" in x for x in res["stop"])
+    assert res["misaligned_nodes"] and len(res["stop"]) == res["misaligned_nodes"] and all("SVC_MISALIGNED_NODE sid" in x for x in res["stop"] if "NODE" in x)
     with pytest.raises(SystemExit) as e:
         C.enforce(res)
     assert "SVC_MISALIGNED_NODE sid" in str(e.value)
@@ -412,6 +386,64 @@ def test_clean_passes(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bind_svc_arrival.json").read_text())["override"] is None
 
 
+def wordlist(tmp_path, *rows):
+    f = tmp_path / "words.tsv"
+    f.write_text("# approved words\n" + "".join(f"{x}\tnote\n" for x in rows))
+    return str(f)
+
+
+REP = dict(verdict="FAIL", torn=[dict(word="dn_09_08", stages={"a": 1}), dict(word="ss_11_13", stages={"b": 2})],
+           nodes=[dict(status="MISMATCH", sid=4, a=1, b=2, diff=1)], errors=[])
+
+
+@pytest.mark.parametrize("scoped,slices,rows,left,passed", [
+    (False, None, ["dn_09_08", "ss_11_13", "sid 4"], [], 2),
+    (False, None, ["dn_09_08", "ss_11_13"], ["sid 4"], 2),              # a node needs its own entry
+    (False, None, ["dn_09_08", "sid 4"], ["ss_11_13"], 1),              # the word that is not on the list still stops
+    (True, {9}, ["dn_09_08"], [], 1),
+    (True, {11}, ["dn_09_08"], ["ss_11_13"], 0),
+    (True, {9, 11}, ["dn_09_08"], ["ss_11_13"], 1),
+    (True, {9}, ["dn_09_0"], ["dn_09_08"], 0)])                         # exact words, no prefix
+def test_the_list_opens_exactly_its_own_words(monkeypatch, tmp_path, scoped, slices, rows, left, passed):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    f = wordlist(tmp_path, *rows)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices=slices, allow=f, trial=False)
+    assert len(dec["stop"]) == len(left) and all(w in x for w, x in zip(left, dec["stop"]))
+    ov = dec["summary"]["override"]
+    assert (ov["torn_words"] if ov else 0) == passed and (tmp_path / C.TRIAL_MARKER).exists() is bool(passed)
+    sha = __import__("hashlib").sha256(Path(f).read_bytes()).hexdigest()
+    assert any(sha in x for x in dec["logs"]) and (not ov or json.loads((tmp_path / C.TRIAL_MARKER).read_text())["list_sha256"] == sha)
+
+
+def test_a_listed_word_that_is_not_torn_any_more_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=wordlist(tmp_path, "dn_09_08", "ss_11_13", "up_03_01"), trial=False)
+    named = [x for x in dec["logs"] if "listed and not torn" in x]
+    assert dec["stop"] == [] and len(named) == 1 and "up_03_01" in named[0]
+
+
+@pytest.mark.parametrize("bad", [True, "1", "missing.tsv", "empty", "text"])
+def test_the_switch_without_a_usable_list_lets_nothing_through(monkeypatch, tmp_path, bad):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: json.loads(json.dumps(REP)))
+    bad = {"missing.tsv": str(tmp_path / "missing.tsv"), "empty": wordlist(tmp_path)}.get(bad, bad)
+    if bad == "text":
+        bad = wordlist(tmp_path, "dn (805) svc_09 -> svc_08")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=bad, trial=False)
+        assert any("SVC_TORN_WORD dn_09_08" in x for x in dec["stop"]) and any("SVC_TORN_WORD_LIST" in x for x in dec["stop"])
+        assert not (tmp_path / C.TRIAL_MARKER).exists()
+
+
+def test_a_list_does_not_open_a_check_that_did_not_run(monkeypatch, tmp_path):
+    f = wordlist(tmp_path, "dn_09_08")
+    assert C.bind_decision(tmp_path / "nothing", TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+    monkeypatch.setattr(C, "bind_check", lambda *a, **k: 1 / 0)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=f, trial=False)["stop"]
+
+
 @pytest.mark.parametrize("via", ["arg", "env"])
 def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
@@ -419,10 +451,10 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
     (tmp_path / "t").mkdir()
     d = make(tmp_path / "t", tear=("ss", a, b))
     if via == "env":
-        monkeypatch.setenv(C.OVERRIDE_ENV, "1")
+        monkeypatch.setenv(C.OVERRIDE_ENV, wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
         res = C.bind_check(d, TREE, "1" * 64)
     else:
-        res = C.bind_check(d, TREE, "1" * 64, allow=True)
+        res = C.bind_check(d, TREE, "1" * 64, allow=wordlist(tmp_path, f"ss_{a:02d}_{b:02d}"))
     C.enforce(res)                                    # passes
     ov = res["override"]
     assert ov["torn_words"] == 1 and ov["flag"] == "--allow-torn-words" and ov["findings"]
@@ -431,7 +463,7 @@ def test_override_passes_and_is_recorded(tmp_path, monkeypatch, via):
 
 
 def test_override_without_findings_records_nothing(tmp_path):
-    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=True)
+    res = C.bind_check(make(tmp_path), TREE, "1" * 64, allow=wordlist(tmp_path, "dn_09_08"))
     assert res["override"] is None and res["stop"] == []
 
 
@@ -442,7 +474,9 @@ def test_cli_override_rc_and_record(tmp_path, monkeypatch, capsys):
     d = make(tmp_path / "t", tear=("ss", a, b))
     args = [str(d), "--tree", str(TREE), "--go-offset", "0", "--json", str(d / "o.json")]
     assert C.main(args) == 1
-    assert C.main(args + ["--allow-torn-words"]) == 0
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, "dn_01_00")]) == 1 and C.main(args + ["--allow-torn-words", "1"]) == 1
+    capsys.readouterr()
+    assert C.main(args + ["--allow-torn-words", wordlist(tmp_path, f"ss_{a:02d}_{b:02d}")]) == 0
     assert "OVERRIDE torn words allowed: 1 words, 0 nodes" in capsys.readouterr().out
     assert json.loads((d / "o.json").read_text())["override"]["torn_words"] == 1
 
@@ -471,15 +505,49 @@ def test_full_bind_stops(tmp_path, monkeypatch):
     assert dec["stop"] and "open_die_obligation" in dec["summary"] and dec["summary"]["open_die_obligation"] is None
 
 
-def test_scoped_bind_records_obligation_and_does_not_stop(tmp_path, monkeypatch):
+def test_scoped_bind_stops_on_its_own_torn_word_only(tmp_path, monkeypatch):
     monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
     d = _torn_dir(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == []
-    ob = dec["summary"]["open_die_obligation"]
-    assert ob["torn_words"] == 1 and ob["findings"]
-    assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind, not stopped): 1 words, 0 nodes" in dec["logs"]
-    assert json.loads((d / "bind_svc_arrival.json").read_text())["open_die_obligation"]["torn_words"] == 1
+    full = C.bind_decision(d, TREE, "1" * 64)
+    a, b = sorted(C.word_slices(full["summary"]["stop"][0].split()[1]))
+    other = next(s for s in range(16) if s not in (a, b))
+    for slices, stops in (({a}, True), ({b, other}, True), (None, True), ({other}, False), (set(), False)):
+        dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=slices)
+        assert bool(dec["stop"]) is stops, slices
+        ob = dec["summary"]["open_die_obligation"]
+        assert ob["torn_words"] == 1 and ob["findings"]
+        assert "bind: SVC-ARRIVAL OPEN DIE OBLIGATION (scoped bind): 1 words, 0 nodes" in dec["logs"]
+        assert not (d / C.TRIAL_MARKER).exists()
+
+
+def test_scoped_svc_bind_stops_when_the_check_cannot_read_its_input(tmp_path, monkeypatch):
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
+    kw = dict(scoped=True)
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, **kw)["stop"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices=set(), **kw)["stop"] == []
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, slices={8}, trial=True, **kw)["stop"] == []
+
+
+def test_unequal_seam_lanes_alone_do_not_stop_a_scoped_bind(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    rep = lambda w: dict(verdict="FAIL", torn=[dict(word=w, stages={"asbuilt 0 landed 2": 1884, "asbuilt 0 landed 15": 514})], nodes=[], errors=[])
+    for word, stops in (("seam_out_09", False), ("dn_09_08", True)):
+        monkeypatch.setattr(C, "report", lambda *a, _w=word, **k: rep(_w))
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={9}, allow=False, trial=False)
+        assert bool(dec["stop"]) is stops and dec["summary"]["open_die_obligation"]["torn_words"] == 1
+        named = [x for x in dec["logs"] if "SEAM NOT JUDGED" in x]
+        assert len(named) == (0 if stops else 1) and all(word in x and "1884" in x for x in named)      # by name, with its bit counts
+
+
+def test_scoped_trial_env_passes_with_marker(tmp_path, monkeypatch):
+    monkeypatch.setenv(C.TRIAL_ENV, "1")
+    d = _torn_dir(tmp_path)
+    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=None)
+    assert dec["stop"] == [] and dec["summary"]["override"]["flag"] == "--trial"
+    assert json.loads((d / C.TRIAL_MARKER).read_text())["findings"]
+    assert C.bind_decision(d, TREE, "1" * 64)["stop"], "--trial does not open a full bind"
 
 
 def test_scoped_clean_has_no_obligation(tmp_path):
@@ -489,7 +557,9 @@ def test_scoped_clean_has_no_obligation(tmp_path):
 
 
 def test_override_in_full_bind_via_decision(tmp_path):
-    dec = C.bind_decision(_torn_dir(tmp_path), TREE, "1" * 64, allow=True)
+    d = _torn_dir(tmp_path)
+    word = C.bind_decision(d, TREE, "1" * 64)["stop"][0].split()[1].rstrip(":")
+    dec = C.bind_decision(d, TREE, "1" * 64, allow=wordlist(tmp_path, word))
     assert dec["stop"] == [] and dec["summary"]["override"]["torn_words"] == 1
     assert "bind: OVERRIDE torn words allowed: 1 words, 0 nodes" in dec["logs"]
 
@@ -507,9 +577,10 @@ def test_unreadable_input_is_loud_stops_full_records_scoped(tmp_path):
     empty.mkdir()                                    # no bus_groups.json: report() turns it into a cannot-determine record
     (empty / "bus_groups.json").write_text("{}")     # readable but nothing recognisable
     full = C.bind_decision(empty, TREE, "1" * 64)
-    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(empty, TREE, "1" * 64, scoped=True, slices=set())          # emits no svc slice
+    unknown = C.bind_decision(empty, TREE, "1" * 64, scoped=True)                       # svc slices not recognised
     assert any("SVC-ARRIVAL UNDETERMINED:" in x for x in full["logs"] + scoped["logs"])
-    assert full["stop"] and scoped["stop"] == []
+    assert full["stop"] and scoped["stop"] == [] and unknown["stop"] == full["stop"]
 
 
 def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
@@ -517,208 +588,48 @@ def test_raised_check_full_stops_scoped_records(monkeypatch, tmp_path):
         raise RuntimeError("boom")
     monkeypatch.setattr(C, "bind_check", boom)
     full = C.bind_decision(tmp_path, TREE, "1" * 64)
-    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)
+    scoped = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=set())
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True)["stop"] == full["stop"]
     assert full["stop"] and "boom" in full["stop"][0] and full["logs"] == ["bind: SVC-ARRIVAL CHECK RAISED: RuntimeError: boom"]
     assert scoped["stop"] == [] and scoped["logs"] == full["logs"] and scoped["summary"]["verdict"] == "UNDETERMINED"
 
 
-# ---- SO gather dates: per-slice stretches against the P.V drift (SVC_SO_PATH) ----
-def _so(rep):
-    return [e for e in rep["errors"] if e["code"] == "SVC_SO_PATH"]
+@pytest.mark.parametrize("raises", [False, True])
+@pytest.mark.parametrize("slices,own", [({9}, True), (None, True), (set(), False)])
+@pytest.mark.parametrize("flag", ["", "trial", "list"])
+def test_scoped_bind_that_cannot_tell(monkeypatch, tmp_path, raises, slices, own, flag):
+    """undetermined or raised: a bind with own (or unrecognised) svc slices stops; --trial lets it pass with the marker, a word
+    list does not; one without svc
+    slices passes unmarked"""
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
 
-
-def test_so_paths_add_up_and_the_bind_writes_the_cycles_table(tmp_path):
-    al = tuple(range(16))
-    d = make(tmp_path, cut=al, pv={s: 3 if s < 8 else 5 for s in al})
-    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
-    rep = json.loads((d / "bind_svc_arrival.json").read_text())
-    assert dec["stop"] == [] and not _so(rep)
-    for s, v in rep["pv_drift"].items():
-        assert sum(rep["so_paths"][s][k] for k in ("dn", "start", "in", "pv", "rt")) == v
-    tab = json.loads((d / "svc_cycles.json").read_text())
-    assert tab["plan_sha256"] == "1" * 64 and tab["paths"] == rep["so_paths"] and tab["pv_drift"] == rep["pv_drift"]
-    assert tab["adds"]["PIO"] is None and tab["adds"]["P_ARR"] is None      # measured, never invented by the bind
-    with pytest.raises((ValueError, TypeError)):                          # so the compiler does not take it as it is
-        C.svc_cycles.load(tab, "1" * 64)
-
-
-def test_so_paths_add_up_with_cut_slices_and_unequal_lanes(tmp_path):
-    """other findings (nodes, unequal halves) do not matter here: the two derivations must agree on any lanes"""
-    base = run(make(tmp_path), go_offset=0)[1]
-    bump = {(k[:2], int(k[3:5]), int(k[6:8])): i % 5 for i, k in enumerate(sorted(base["lanes"]))}
-    rep = run(make(tmp_path, lane=1, bump=bump, cut=(1, 4, 9, 14), pv={1: 5, 4: 2, 9: 7, 14: 1}), go_offset=0)[1]
-    assert not _so(rep) and len(set(rep["pv_drift"].values())) > 4
-    assert all(sum(rep["so_paths"][s][k] for k in ("dn", "start", "in", "pv", "rt")) == v for s, v in rep["pv_drift"].items())
-
-
-def test_one_return_lane_off_its_drift_stops_the_full_bind(tmp_path, monkeypatch):
-    """red control: one pr lane one cycle longer in the lanes only, pv_drift as before"""
-    real = C.svc_cycles.paths_of
-
-    def longer(res):
-        lanes = dict(res["lanes"])
-        k = sorted(x for x in lanes if x.startswith("pr_"))[0]
-        lanes[k] += 1
-        return real(dict(res, lanes=lanes))
-    d = make(tmp_path)
-    monkeypatch.setattr(C.svc_cycles, "paths_of", longer)
-    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
-    assert any(x.startswith("SVC_SO_PATH slice ") for x in dec["stop"])
-    assert not (d / "svc_cycles.json").exists()
-    assert C.report(d, TREE)["adoption_ok"] is False
-
-
-def test_slice_without_a_way_to_its_entry_stops(tmp_path, monkeypatch):
-    real = C.svc_cycles.paths_of
-
-    def cutoff(res):
-        k = sorted(x for x in res["lanes"] if x.startswith("pr_"))[0]
-        return real(dict(res, lanes={x: v for x, v in res["lanes"].items() if x != k}))
-    monkeypatch.setattr(C.svc_cycles, "paths_of", cutoff)
-    d = make(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, allow=False)
-    assert any(x.startswith("SVC_SO_PATH") for x in dec["stop"]) and not (d / "svc_cycles.json").exists()
-
-
-def test_scoped_bind_records_the_so_path_and_writes_no_table(tmp_path, monkeypatch):
-    monkeypatch.setattr(C.svc_cycles, "path_mismatches", lambda p, d: ["slice 03 off"])
-    d = make(tmp_path)
-    (d / "svc_cycles.json").write_text("stale")
-    dec = C.bind_decision(d, TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == [] and "SVC_SO_PATH slice 03 off" in dec["summary"]["open_die_obligation"]["findings"]
-    assert not (d / "svc_cycles.json").exists()
-
-
-def test_override_records_the_so_path_and_writes_no_table(tmp_path, monkeypatch):
-    monkeypatch.setattr(C.svc_cycles, "path_mismatches", lambda p, d: ["slice 03 off"])
-    d = make(tmp_path)
-    dec = C.bind_decision(d, TREE, "1" * 64, allow=True)
-    assert "SVC_SO_PATH slice 03 off" in dec["summary"]["override"]["findings"] and not (d / "svc_cycles.json").exists()
-
-
-def test_scoped_clean_bind_writes_no_table(tmp_path):
-    dec = C.bind_decision(make(tmp_path), TREE, "1" * 64, scoped=True)
-    assert dec["stop"] == [] and not dec["summary"]["open_die_obligation"] and not (tmp_path / "svc_cycles.json").exists()
-
-
-# ------------------------------------------------------------------ start offsets (-DOT_SVC_GDX)
-UNEVEN = dict(lane=1, cut=(1, 3, 4, 9, 12, 14))
-
-
-def uneven(tmp_path, **kw):
-    base = run(make(tmp_path), go_offset=0)[1]
-    bump = {(k[:2], int(k[3:5]), int(k[6:8])): (7 * i) % 11 for i, k in enumerate(sorted(base["lanes"]))}
-    return make(tmp_path, bump=bump, **UNEVEN, **kw)
-
-
-def gdx(d, *more):
-    rc = C.main([str(d), "--tree", str(TREE), "--start-offsets", "--json", str(d / "o.json"), *more])
-    return rc, json.loads((d / "o.json").read_text())
-
-
-def test_start_offsets_align_uneven_lanes(tmp_path):
-    d = uneven(tmp_path)
-    assert len(bad(run(d, go_offset=4)[1])) > 5                            # without offsets most nodes miss
-    rc, rep = gdx(d, "--go-offset", "4")
-    off = rep["start_offsets"]
-    assert not bad(rep) and rep["misaligned_nodes"] == 0 and all(n["diff"] == 0 for n in rep["nodes"])
-    assert min(off.values()) == 0 and 0 < max(off.values()) <= C.START_MAX
-    assert not _so(rep)                                                    # both derivations of the dates count the offsets
-    assert {s: p["start"] for s, p in rep["so_paths"].items()} == {s: off[s] for s in rep["so_paths"]}
-
-
-def test_start_offsets_are_zero_on_nominal_lanes(tmp_path):
-    rc, rep = gdx(make(tmp_path), "--go-offset", "0")
-    assert rc == 0 and set(rep["start_offsets"].values()) == {0} and not any(rep["pv_pad"].values())
-
-
-def test_wrong_start_offset_is_seen(tmp_path):
-    """red control: each offset one cycle off breaks a node"""
-    d = uneven(tmp_path)
-    seen = {}
-    real = C.Model.solve_start
-
-    def off_by_one(self, across):
-        real(self, across)
-        self.start[seen["s"]] += 1
-        return dict(self.start)
-    C.Model.solve_start = off_by_one
-    try:
-        for seen["s"] in range(16):
-            assert bad(gdx(d, "--go-offset", "4")[1]), seen
-    finally:
-        C.Model.solve_start = real
-
-
-def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
-    rc, rep = gdx(uneven(tmp_path))
-    root = [n for n in rep["nodes"] if n["cross"]]
-    assert not bad(rep) and len(root) == 1 and root[0]["status"] == "UNDETERMINED"
-    for h in (range(8), range(8, 16)):
-        assert min(rep["start_offsets"][f"{s:02d}"] for s in h) == 0
-
-
-def test_pv_pad_levels_the_halves(tmp_path):
-    """the slice drains pad cycles later: the return is level, and the SO dates (which do not pass the pad) still add up"""
-    rc, rep = gdx(uneven(tmp_path), "--go-offset", "4")
-    pad, own = rep["pv_pad"], {"W": [f"{s:02d}" for s in range(8)], "E": [f"{s:02d}" for s in range(8, 16)]}
-    assert rc == 0 and rep["verdict"] == "PASS" and not _so(rep)
-    for h, sids in own.items():
-        assert len({rep["pv_drift"][s] for s in sids}) == 1 and rep["pv_lat_add"][h] == rep["pv_drift"][sids[0]]
-        assert min(pad[s] for s in sids) == 0 and any(pad[s] for s in sids)
-    real = C.svc_cycles.paths_of                                          # red control: one pad one cycle off in the frame
-    C.svc_cycles.paths_of = lambda r: real(dict(r, pv_pad=dict(r["pv_pad"], **{"06": r["pv_pad"]["06"] + 1})))
-    try:
-        rc, rep = gdx(tmp_path, "--go-offset", "4")
-        assert rc == 1 and [e["why"][:8] for e in rep["errors"]] == ["slice 06"]
-    finally:
-        C.svc_cycles.paths_of = real
-
-
-def test_unequal_return_still_stops_without_the_define(tmp_path):
-    rep = run(uneven(tmp_path), go_offset=4)[1]
-    assert any(e["code"] == "SVC_PV_UNEQUAL" for e in rep["errors"])
-
-
-def test_pv_pad_out_of_range_stops(tmp_path):
-    al = tuple(range(16))
-    for extra, stops in ((511, False), (512, True)):
-        rc, rep = gdx(make(tmp_path, cut=al, pv={3: extra}), "--go-offset", "0")
-        hit = [e for e in rep["errors"] if e["code"] == "SVC_PV_PAD_RANGE"]
-        assert bool(hit) == stops == (rc == 1)
-        if stops:
-            assert any(x.startswith("SVC_PV_PAD_RANGE a P.V pad above 511") for x in C.stop_lines(*C.stop_findings(rep)))
-
-
-def test_start_offset_out_of_range_stops(tmp_path):
-    base = run(make(tmp_path), go_offset=0)[1]
-    k = sorted(x for x in base["lanes"] if x.startswith("sg_"))[0]
-    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 700})
-    rc, rep = gdx(d, "--go-offset", "0")
-    assert rc == 1 and any(e["code"] == "SVC_START_RANGE" for e in rep["errors"]) and C.stop_findings(rep)[1]
-
-
-def test_offsets_only_with_the_define(tmp_path):
-    d = uneven(tmp_path)
-    assert run(d, go_offset=4)[1]["start_offsets"] is None
-    ys = (d / "asbuilt.ys").read_text()
-    (d / "asbuilt.ys").write_text(ys.replace("read_slang ", "read_slang -DOT_SVC_GDX ", 1))
-    rep = run(d, go_offset=4)[1]
-    assert rep["start_offsets"] and not bad(rep)
+    def rep(*a, **k):
+        if raises:
+            raise ValueError("no bus_groups")
+        return dict(verdict="UNDETERMINED", torn=[], nodes=[], errors=[], undetermined=[dict(reason="cannot read")])
+    monkeypatch.setattr(C, "report", rep)
+    dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, allow=wordlist(tmp_path, "dn_09_08") if flag == "list" else None, trial=flag == "trial")
+    assert bool(dec["stop"]) is (own and flag != "trial")
+    d = C.bind_do_not_count(tmp_path)
+    assert bool(d) is (own and flag == "trial")
+    if d:
+        assert ("no bus_groups" if raises else "cannot read") in d["findings"][0] and any("DO_NOT_COUNT" in x for x in dec["logs"])
 
 
 # ---- HBM read beat and the slices named with a torn word (SVC-RTL 12-25) ----
-def add_hbm(d, late=0, credit_late=0, drop=()):
-    f = d / "bus_groups.json"
-    bg = json.loads(f.read_text())
-    mem, lo = [], 0
-    for port, w, n in (("r_beat", 4, 11), ("r_data", 200, 11), ("r_data", 56, 11 + late), ("r_tag", 17, 11), ("rv", 1, 11), ("rk", 1, 11 + credit_late)):
-        if port not in drop:
-            mem.append(dict(source="u_ctrl_13.rd", sink_port=port, source_bits=[[lo, lo + w - 1]], sink_bits=[[0, w - 1]], asbuilt_stages=22,
-                            landed_stages=n, lane="LB" if n > 11 else "LA"))
-        lo += w
-    bg["landing"].append(dict(sink="u_rsv_13.u.g_pc[1].u_pc", sink_part="svc_13_att", src_part="hbm_13", members=mem))
-    f.write_text(json.dumps(bg))
+def edit_groups(d, f):
+    """f(list of landing groups) changes it in place"""
+    p = d / "bus_groups.json"
+    bg = json.loads(p.read_text())
+    f(bg["landing"])
+    p.write_text(json.dumps(bg))
+
+
+def add_hbm(d, pc=1, **kw):
+    """slice 13's own beat on one channel, sunk in svc_13_att"""
+    def f(land):
+        land[:] = [g for g in land if not g["sink"].startswith("u_rsv_13.u.g_pc")] + [hbm_beat(13, k, "svc_13_att", **(kw if k == pc else {})) for k in (0, 1)]
+    edit_groups(d, f)
 
 
 def test_hbm_read_beat(tmp_path):
@@ -733,7 +644,8 @@ def test_hbm_credit_may_arrive_apart(tmp_path):
 
 def test_hbm_read_beat_missing_a_port_cannot_determine(tmp_path):
     add_hbm(make(tmp_path), drop=("r_tag",))
-    assert run(tmp_path)[1]["verdict"] == "UNDETERMINED"
+    rep = run(tmp_path)[1]
+    assert rep["verdict"] == "UNDETERMINED" and "HBM read beat of slice 13" in str(rep["undetermined"])      # not only the open root offset
 
 
 def test_torn_hbm_read_beat_names_its_slices(tmp_path):
@@ -741,12 +653,270 @@ def test_torn_hbm_read_beat_names_its_slices(tmp_path):
     rc, rep = run(tmp_path)
     assert rc == 1 and [t["word"] for t in rep["torn"]] == ["hbm_13_pc1"]
     assert rep["torn"][0]["slices"] == ["svc_13_att"] and rep["torn"][0]["slices_complete"] is False       # no bit-to-lane map
-    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(280)]
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
     buses = [dict(lane="LA", src="hbm_13", dst="svc_13_att", source_bits=leaf), dict(lane="L0", src="hbm_13", dst="svc_12", source_bits=leaf),
-             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(280)])]
+             dict(lane="LB", src="svc_12", dst="svc_13_att", source_bits=[["forward", "L0", b] for b in range(560)])]
     lat = tmp_path / "bind_latency.json"
     lat.write_text(json.dumps(dict(buses=buses)))
     t = run(tmp_path)[1]["torn"][0]
     assert t["slices"] == ["svc_12", "svc_13_att"] and t["slices_complete"] is True
     os.utime(lat, (1, 1))                                                                                    # map of an older bind: not used
     assert run(tmp_path)[1]["torn"][0]["slices_complete"] is False
+
+
+def test_a_listed_word_does_not_hide_a_check_that_cannot_tell(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "groups_sha256", lambda d: "0" * 64)
+    monkeypatch.setattr(C, "report", lambda *a, **k: dict(json.loads(json.dumps(REP)), nodes=[], undetermined=[dict(reason="cannot read")]))
+    f = wordlist(tmp_path, "dn_09_08", "ss_11_13")
+    for scoped in (False, True):
+        dec = C.bind_decision(tmp_path, TREE, "1" * 64, scoped=scoped, slices={9}, allow=f, trial=False)
+        assert dec["stop"] == ["SVC_ARRIVAL_UNDETERMINED cannot read"]
+
+
+def test_a_torn_hbm_read_beat_stops_its_own_slice(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    for slices, stops in (({13}, True), ({12}, False)):
+        assert bool(C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices=slices, trial=False)["stop"]) is stops
+
+
+@pytest.mark.parametrize("pc", [0, 1])
+@pytest.mark.parametrize("port", ["r_beat", "r_data", "r_tag", "rv"])
+def test_each_port_of_the_beat_can_tear_it(tmp_path, pc, port):
+    add_hbm(make(tmp_path), pc=pc, late=1, late_port=port)
+    assert [t["word"] for t in run(tmp_path)[1]["torn"]] == [f"hbm_13_pc{pc}"]
+
+
+def test_a_map_without_the_lane_or_the_bit_is_not_complete(tmp_path):
+    add_hbm(make(tmp_path), late=2)
+    leaf = [["leaf", "u_ctrl_13", "rd", b] for b in range(560)]
+    la, lb = (dict(lane=n, src="hbm_13", dst="svc_13_att", source_bits=leaf) for n in ("LA", "LB"))
+    for buses, full in (([la, lb], True), ([la], False), ([la, dict(lb, source_bits=leaf[:300])], False)):
+        (tmp_path / "bind_latency.json").write_text(json.dumps(dict(buses=buses)))
+        assert run(tmp_path)[1]["torn"][0]["slices_complete"] is full
+
+
+def rename(a, b, key="sink"):
+    def f(land):
+        n = 0
+        for g in land:
+            if a in g[key]:
+                g[key] = g[key].replace(a, b)
+                n += 1
+        assert n
+    return f
+
+
+def drop(a):
+    def f(land):
+        n = len(land)
+        land[:] = [g for g in land if a not in g["sink"]]
+        assert len(land) < n
+    return f
+
+
+@pytest.mark.parametrize("change, says", [
+    (rename("u_pc", "u_pcx"), "HBM read beat of 2 channel(s) not found"),
+    (rename("u_rsv_05.u.g_pc[0].u_pc", "u_rsv_05.u.g_qc[0].u_pc"), "HBM read beat of 1 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc"), "HBM read beat of 2 channel(s) not found"),
+    (drop("u_rsv_05.u.g_pc[1]"), "HBM read beat of 1 channel(s) not found"),
+    (rename("g_pc[1]", "g_pc[2]"), "the die text has 2"),
+    (rename(".$", ".x$"), "no unique"),
+    (lambda land: (rename(".u_att.", ".u_atx.")(land), [m.update(source=m["source"].replace(".u_att.", ".u_atx.")) for g in land for m in g["members"]]), "no att seam"),
+])
+def test_a_word_whose_receiver_is_not_found_is_never_clean(tmp_path, change, says):
+    edit_groups(make(tmp_path, cut=(3,)), change)
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+    assert C.bind_decision(tmp_path, TREE, "1" * 64, scoped=True, slices={5}, trial=False)["stop"]
+
+
+@pytest.mark.parametrize("old, new, says", [("w_dn_", "w_dx_", "not found in the die text"), ("w_ss_", "w_sx_", "not found in the die text"),
+                                            (".rv(", ".rvx(", "no HBM read valid port")])
+def test_a_port_the_die_text_does_not_name_is_never_clean(tmp_path, old, new, says):
+    f = make(tmp_path) / "die.v"
+    assert old in f.read_text()
+    f.write_text(f.read_text().replace(old, new))
+    rep = run(tmp_path, go_offset=0)[1]
+    assert rep["verdict"] == "UNDETERMINED" and says in str(rep["undetermined"]), rep["undetermined"]
+
+
+@pytest.mark.parametrize("gone, verdict", [("u_rsv_05.u.g_pc", "PASS"), ("u_rsv_05.u.g_pc[0]", "UNDETERMINED")])
+def test_slice_and_controller_in_one_partition_have_no_beat_to_judge(tmp_path, gone, verdict):
+    def f(land):
+        drop(gone)(land)
+        one = dict(asbuilt_stages=0, landed_stages=0, sink_bits=[[0, 0]])
+        land.append(dict(sink="u_rsv_05.u.x", sink_part="svc_5", src_part="eng", members=[dict(one, source="eng.q")]))
+        land.append(dict(sink="u_phy_hbm", sink_part="phy_hbm", src_part="svc_5", members=[dict(one, source="u_ctrl_05.k_v")]))
+        for g in land:
+            g["sink_part"] = "svc_5" if g["sink"].startswith("u_rsv_05") else g["sink_part"]
+            g["src_part"] = "svc_5" if g["members"][0]["source"].startswith(("u_rsv_05", "u_ctrl_05")) else g["src_part"]
+    edit_groups(make(tmp_path), f)
+    assert run(tmp_path, go_offset=0)[1]["verdict"] == verdict
+
+
+def test_a_beat_with_the_right_bit_count_but_a_missing_port_cannot_tell(tmp_path):
+    def f(land):
+        for g in land:
+            for m in g["members"]:
+                if g["sink"].startswith("u_rsv_05.u.g_pc[0]") and m["sink_port"] == "rv":
+                    m["sink_port"] = "r_tag"
+    edit_groups(make(tmp_path), f)
+    assert "bits of" in str(run(tmp_path, go_offset=0)[1]["undetermined"])
+
+
+# ------------------------------------------------------------------ OT_SVC_SOX_10 / _12: one more register on part of two scatter words
+FMS = ("0110101001 4224242442 1111101001 c66c2c2cc2 3333101001 c66c0e0ee0 9999101001 c66c868448 1221101001 a44aa42442 a33a101001 "
+       "6aa60e0ee0 8888101001 aaaa868668 1111101001 cccc848448").split()          # face masks of the 16 slices of the die
+SX_NEW = "module dsdv_svc_sx ();\n`ifdef OT_SVC_SOX_10\nif (1) begin : g_sox end\n`elsif OT_SVC_SOX_12\nif (1) begin : g_sox end\n`endif\nendmodule\n"
+SX_OLD = "module dsdv_svc_sx ();\nendmodule\n"
+
+
+def sox_bind(tmp, defines, short, fms=FMS, sx=SX_NEW):
+    """short: {(a, b): n}: the valid and the n low bits of ss_a_b travel on lanes one cycle shorter"""
+    make(tmp, types={s: f"dsdv_svc_rs_fv_x{s:02d}" for s in range(16)})
+    (tmp / "cores.sv").write_text(CORES + "".join(
+        f"module dsdv_svc_rs_fv_x{s:02d} ();\n    dsdv_svc_rs_c #(.ENTRY(0), .FM(40'h{fm}), .H(8)) u (.ck(ck));\nendmodule\n" for s, fm in enumerate(fms)))
+    (tmp / "sx.sv").write_text(sx)
+    ys = (tmp / "asbuilt.ys").read_text().replace("read_slang ", "read_slang " + "".join(f"-D{d} " for d in defines))
+    (tmp / "stubs.sv").write_text("module dsdv_svc_sx ();\nendmodule\n")          # the bind elaborates the exchange as a closed leaf
+    (tmp / "asbuilt.ys").write_text(ys.rstrip() + f" {tmp}/stubs.sv\n")
+    f = str(tmp / "sx.sv")
+    (tmp / "asbuilt_sources.json").write_text(json.dumps(dict(lib=[f], full=[], sha256={f: hashlib.sha256(sx.encode()).hexdigest()})))
+    d = json.loads((tmp / "bus_groups.json").read_text())
+    for g in d["landing"]:
+        m = re.fullmatch(r"u_rsv_(\d\d)\.\$(\d+)", g["sink"])
+        if not m:
+            continue
+        a, b, n = int(g["members"][0]["source"][6:8]), int(m[1]), len(g["members"])
+        for x in g["members"]:
+            x["source"], x["source_bits"] = f"u_rsv_{a:02d}.${m[2]}.Y", x["sink_bits"]
+        cells = sorted(int(h["sink"].split("$")[1]) for h in d["landing"] if h["sink"].startswith(f"u_rsv_{b:02d}.$")
+                       and int(h["members"][0]["source"][6:8]) == a)
+        if (a, b) in short and int(m[2]) in cells[-2:] and n == 1:          # the scatter word: the last valid and the last data cell
+            x, lanes = g["members"][0], x["landed_stages"] + 1
+            hi, k = x["sink_bits"][0][1], short[(a, b)] - 1
+            x["landed_stages"] = lanes - 1
+            if hi and k < hi:
+                x["sink_bits"] = x["source_bits"] = [[0, k]]
+                g["members"].append(dict(x, sink_bits=[[k + 1, hi]], source_bits=[[k + 1, hi]], landed_stages=lanes))
+    (tmp / "bus_groups.json").write_text(json.dumps(d))
+    return tmp
+
+
+SHORT = {(10, 12): 18, (12, 10): 1033}
+BOTH = ("OT_SVC_SOX_10=18", "OT_SVC_SOX_12=1033")
+
+
+def torn(rep):
+    return sorted(t["word"] for t in rep["torn"])
+
+
+@pytest.mark.parametrize("defines, left", [
+    (BOTH, []), ((), ["ss_10_12", "ss_12_10"]), (BOTH[:1], ["ss_12_10"]), (BOTH[1:], ["ss_10_12"]),
+    (("OT_SVC_SOX_10=17", BOTH[1]), ["ss_10_12"]), (("OT_SVC_SOX_10=19", BOTH[1]), ["ss_10_12"]),        # one bit too few / too many
+    ((BOTH[0], "OT_SVC_SOX_12=1032"), ["ss_12_10"]), (("OT_SVC_SOX_10=0", BOTH[1]), ["ss_10_12"])])
+def test_output_register_levels_exactly_its_bits(tmp_path, defines, left):
+    rc, rep = run(sox_bind(tmp_path, defines, SHORT), go_offset=0)
+    assert rep["undetermined"] == [] and torn(rep) == left and rc == (1 if left else 0)
+    if defines == BOTH:
+        assert [(r["word"], r["bits"]) for r in rep["output_registers"]] == [("ss_10_12", 19), ("ss_12_10", 1034)]
+        assert all("NOT seen in the bound netlist" in r["evidence"] for r in rep["output_registers"])
+
+
+def test_output_register_on_level_lanes_tears_the_word(tmp_path):
+    _, rep = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"]
+
+
+def test_output_register_helps_no_other_face_and_no_other_slice(tmp_path):
+    """a word of slice 10 over another face, and the slice's masks moved to another slice: the short lanes stay torn"""
+    base = run(sox_bind(tmp_path, BOTH, {}), go_offset=0)[1]
+    a, b = next((int(k[3:5]), int(k[6:8])) for k in sorted(base["lanes"]) if k.startswith("ss_10_") and k != "ss_10_12")
+    assert f"ss_{a:02d}_{b:02d}" in torn(run(sox_bind(tmp_path, BOTH, {**SHORT, (a, b): 18}), go_offset=0)[1])
+    fms = list(FMS)
+    fms[10], fms[12] = "1111101001", "1111101001"
+    _, rep = run(sox_bind(tmp_path, BOTH, SHORT, fms=fms), go_offset=0)
+    assert torn(rep) == ["ss_10_12", "ss_12_10"] and rep["output_registers"] == []
+
+
+@pytest.mark.parametrize("kw, says", [(dict(sx=SX_OLD), "has no such register"), (dict(fms=["zz"] * 16), "face masks of slice 00")])
+def test_output_register_without_its_evidence_cannot_tell(tmp_path, kw, says):
+    rc, rep = run(sox_bind(tmp_path, BOTH, SHORT, **kw), go_offset=0)
+    assert rc == 2 and says in rep["undetermined"][0]["reason"]
+
+
+def test_output_register_source_changed_after_the_elaboration_cannot_tell(tmp_path):
+    d = sox_bind(tmp_path, BOTH, SHORT)
+    (d / "sx.sv").write_text(SX_NEW + "// later\n")
+    rc, rep = run(d, go_offset=0)
+    assert rc == 2 and "is not the file the elaboration read" in rep["undetermined"][0]["reason"]
+
+
+def test_output_registers_reach_the_bind_summary(tmp_path):
+    res = C.bind_check(sox_bind(tmp_path, BOTH, SHORT), TREE, "1" * 64)
+    assert res["torn_words"] == 0 and [r["define"] for r in res["output_registers"]] == list(BOTH)
+
+
+# ------------------------------------------------------------------ start offsets (OT_SVC_GDX), from #1445
+def uneven(tmp_path, **kw):
+    base = run(make(tmp_path), go_offset=0)[1]
+    bump = {(k[:2], int(k[3:5]), int(k[6:8])): (7 * i) % 11 for i, k in enumerate(sorted(base["lanes"]))}
+    return make(tmp_path, bump=bump, lane=1, cut=(1, 3, 4, 9, 12, 14), **kw)
+
+
+def gdx(d, *more):
+    rc = C.main([str(d), "--tree", str(TREE), "--start-offsets", "--json", str(d / "o.json"), *more])
+    return rc, json.loads((d / "o.json").read_text())
+
+
+def test_start_offsets_align_uneven_lanes(tmp_path):
+    d = uneven(tmp_path)
+    assert len(bad(run(d, go_offset=4)[1])) > 5                            # without offsets most nodes miss
+    rc, rep = gdx(d, "--go-offset", "4")
+    off = rep["start_offsets"]
+    assert rc == 0 and rep["misaligned_nodes"] == 0 and all(n["diff"] == 0 for n in rep["nodes"])
+    assert min(off.values()) == 0 and 0 < max(off.values()) <= C.START_MAX
+
+
+def test_start_offsets_are_zero_on_nominal_lanes(tmp_path):
+    rc, rep = gdx(make(tmp_path), "--go-offset", "0")
+    assert rc == 0 and set(rep["start_offsets"].values()) == {0}
+
+
+def test_wrong_start_offset_is_seen(tmp_path, monkeypatch):
+    """red control: the offset of any one slice one cycle off misaligns a node"""
+    d, real = uneven(tmp_path), C.Model.solve_start
+    for s in range(16):
+        monkeypatch.setattr(C.Model, "solve_start", lambda self, across, s=s: (real(self, across), self.start.update({s: self.start[s] + 1}), dict(self.start))[2])
+        rc, rep = gdx(d, "--go-offset", "4")
+        assert rc == 1 and bad(rep) and any(x.startswith("SVC_MISALIGNED_NODE") for x in C.stop_lines(*C.stop_findings(rep))), s
+
+
+def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
+    rc, rep = gdx(uneven(tmp_path))
+    root = [n for n in rep["nodes"] if n["cross"]]
+    assert rc == 2 and not bad(rep) and len(root) == 1 and root[0]["status"] == "UNDETERMINED"
+    for h in (range(8), range(8, 16)):
+        assert min(rep["start_offsets"][f"{s:02d}"] for s in h) == 0
+
+
+def test_start_offset_out_of_range_stops(tmp_path):
+    base = run(make(tmp_path), go_offset=0)[1]
+    k = sorted(x for x in base["lanes"] if x.startswith("sg_"))[0]
+    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 700})
+    rc, rep = gdx(d, "--go-offset", "0")
+    assert rc == 1 and any(x.startswith("SVC_START_RANGE a start offset above 511") for x in C.stop_lines(*C.stop_findings(rep)))
+
+
+def test_offsets_only_with_the_define_and_the_output_says_which(tmp_path, capsys):
+    d = uneven(tmp_path)
+    rep = run(d, go_offset=4)[1]
+    assert rep["start_offsets"] is None and "start offsets NOT counted: no OT_SVC_GDX" in capsys.readouterr().out
+    stop = C.bind_check(d, TREE, "1" * 64)
+    assert stop["start_offsets_used"]["used"] is False and stop["stop"]
+    ys = (d / "asbuilt.ys").read_text()
+    (d / "asbuilt.ys").write_text(ys.replace("read_slang ", "read_slang -DOT_SVC_GDX ", 1))
+    rep, out = run(d, go_offset=4)[1], capsys.readouterr().out
+    assert rep["start_offsets"] and not bad(rep) and "start offsets COUNTED: OT_SVC_GDX in" in out and "the boot frame must load: 00=" in out
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["start_offsets_used"]["used"] is True and res["start_offsets"] and res["stop"] == []

@@ -10,13 +10,26 @@ grow_chain.py runs it after the append step, before the tap check."""
 import collections, copy, json, os, sys
 
 
-def check_relay_names(raw, tn):
-    """-> list of problem strings (empty = clean)"""
+def warm(P, types):
+    """RELAYNAMES-FAST 12-25: solve the trees of `types` that no earlier class solved, in reset_tree.prewarm's fork pool.  -> the types whose tree for_type(P, tn) then
+    reads from the process-wide cache.  The others (not cacheable, cache off, pool failed) need a fresh Plan of their own, as before"""
+    import reset_tree
+    try:
+        reset_tree.prewarm(P, types)
+        return {tn for tn in types if reset_tree._xp_key(P, tn, None) in reset_tree._XP_TREES}
+    except Exception as exc:            # costs only time: check_relay_names solves and judges every type itself
+        print(f"relay_names_check: warm-up skipped: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return set()
+
+
+def check_relay_names(raw, tn, P=None):
+    """-> list of problem strings (empty = clean).  P: a schema.Plan of raw that holds the solved tree of tn (warm); without it a fresh Plan is built, and a
+    wavefront plan then solves the reset of the whole die again for this one type"""
     import schema, reset_tree
     if tn not in (raw.get("partition_types") or {}):
         return [f"NAMES {tn}: no such partition type in the plan (names like svc_hi_dsdv_svc_rs__t4_att; e.g. {sorted(raw.get('partition_types') or {})[:2]})"]
     try:
-        tree = reset_tree.for_type(schema.Plan(copy.deepcopy(raw)), tn)
+        tree = reset_tree.for_type(P if P is not None else schema.Plan(copy.deepcopy(raw)), tn)
     except Exception as exc:           # the stand-in rules (name beyond every generated relay, parent, reach) raise ResetError here
         return [f"NAMES {tn}: the reset tree cannot be built: {exc}"]
     relays = tree.get("relays") or []

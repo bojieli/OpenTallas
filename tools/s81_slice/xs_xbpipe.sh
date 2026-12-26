@@ -1,5 +1,5 @@
 #!/bin/bash
-# xs_xbpipe.sh <outdir> <1|2> [mut] (cwd = repo root), lane IQ-LEPW 12-24: ot_s81sl_xs in its XBPIPE = A form against the default form of the
+# xs_xbpipe.sh <outdir> <1..6> [mut] (cwd = repo root), lane IQ-LEPW 12-24: ot_s81sl_xs in its XBPIPE = A form against the default form of the
 # same file fed A + 2 edges later (tb_s81sl_xs4_equiv.sv, XS_TB_XBPIPE): xw_v / xw_d / fault compared on every edge.
 # Cases as xs4_equiv.sh: production L0 / L2 programs in near / far / random ring order, late-beat programs (must fault on the same
 # edge), fault-injection classes, in-flight reset with restart.  Those programs never change a parity with beats in flight and never
@@ -7,19 +7,21 @@
 # corner counters XS_COVER must all be nonzero.
 # [mut] = xbwd | xbwpar | xbframe | xbra: negative control, at least one legal case must FAIL.  XS_DEF = further defines
 # (e.g. "+define+OT_S81SL_XS_GFLOCAL", applied to both sides).  XS_REF / XS_SRC = other source file for the reference / the DUT.
+# XB_H = 0..6 (env): RDHOP read-data stages, + H edges.  XB_ERR (env, default 0): the reference waits XB_ERR edges too many
+# (wrong cycle count, negative control: every case must FAIL).  bank = swapped source bank.
 # Final line XS_XBPIPE_BENCH PASS|FAIL.
-set -u; O=$(realpath -m $1); A=${2:?1 or 2}; MUT=${3:-}; mkdir -p $O; rm -f $O/case_*.log
-case $A in 1|2) ;; *) echo "XBPIPE must be 1 or 2"; exit 2;; esac
+set -u; O=$(realpath -m $1); A=${2:?1..6}; H=${XB_H:-0}; MUT=${3:-}; mkdir -p $O; rm -f $O/case_*.log
+case $A$H in [1-6][0-6]) ;; *) echo "XBPIPE must be 1..6, XB_H 0..6"; exit 2;; esac
 V=verilator; [ -x ~/.local/opentallas-tools/verilator-5.050/bin/verilator ] && V=~/.local/opentallas-tools/verilator-5.050/bin/verilator
 $V --version | tee $O/verilator_version.log
-D="+define+OT_S81SL_XS_XBPIPE$A +define+XS_TB_XBPIPE=$((A + 2)) ${XS_DEF:-}"
-case "$MUT" in "") ;; xbwd|xbwpar|xbframe|xbra) D="$D +define+OT_S81SL_XS_MUT_${MUT^^}";; *) echo "unknown mutant $MUT"; exit 2;; esac
+D="+define+OT_S81SL_XS_XBPIPE$A +define+XS_TB_XBPIPE=$((A + 2 + H + ${XB_ERR:-0})) ${XS_DEF:-}"; [ $H = 0 ] || D="$D +define+OT_S81SL_XS_RDHOP$H"
+case "$MUT" in "") ;; xbwd|xbwpar|xbframe|xbra|bank) D="$D +define+OT_S81SL_XS_MUT_${MUT^^}";; *) echo "unknown mutant $MUT"; exit 2;; esac
 S=rtl/dsrom_sys/s81_dv/slice
 CAT=results/rtl/dsrom_recovery_20261004/immutable_fullcatalog
 MAC="physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1/ot_sram_1r1w2c_128x64_m1.v"
 # the reference: current main ot_s81sl_xs renamed, mutant defines renamed away
 mkdir -p $O/ref
-sed -e 's/OT_S81SL_XS_MUT_/OT_S81SL_XS_REFNOMUT_/g' -e 's/OT_S81SL_XS_XBPIPE/OT_S81SL_XS_REFNOPIPE/g' -e 's/OT_XS_/OT_XSREF_/g' -e 's/^module ot_s81sl_xs \([(#]\)/module ot_s81sl_xs_refm \1/' ${XS_REF:-$S/ot_s81sl_xs.sv} > $O/ref/ot_s81sl_xs_refm.sv
+sed -e 's/OT_S81SL_XS_MUT_/OT_S81SL_XS_REFNOMUT_/g' -e 's/OT_S81SL_XS_XBPIPE/OT_S81SL_XS_REFNOPIPE/g' -e 's/OT_S81SL_XS_RDHOP/OT_S81SL_XS_REFNOHOP/g' -e 's/OT_XS_/OT_XSREF_/g' -e 's/^module ot_s81sl_xs \([(#]\)/module ot_s81sl_xs_refm \1/' ${XS_REF:-$S/ot_s81sl_xs.sv} > $O/ref/ot_s81sl_xs_refm.sv
 grep -q '^module ot_s81sl_xs_refm' $O/ref/ot_s81sl_xs_refm.sv || { echo "ref rename failed"; echo "XS4_EQUIV_BENCH FAIL"; exit 3; }
 SRC="rtl/lib/ot_rst_relay.sv rtl/v41rom/ot_v41_kreg.sv rtl/common/ot_prefix.sv rtl/dsrom_sys/s81_static_control/ot_s81_pq_calendar_reader.sv rtl/dsrom_sys/s81_ph/pq/ot_s81_pq_stream_rom4_sel.sv rtl/dsrom_sys/s81_die_bind/dsfd_sp_pq_n.sv $MAC $S/ot_s81sl_xs_ctl.sv $O/ref/ot_s81sl_xs_refm.sv ${XS_SRC:-$S/ot_s81sl_xs.sv} $S/test/tb_s81sl_xs4_equiv.sv"
 $V --cc --exe --build -j ${J:-8} -O2 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --x-assign 0 --x-initial 0 \

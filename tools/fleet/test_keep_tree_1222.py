@@ -272,7 +272,7 @@ def test_ot_delete_still_deletes_an_unmarked_tree_and_says_so_in_a_dry_run(tmp_p
 
 def test_the_tools_name_the_marker_in_one_place():
     src = (HERE / "ot_delete_guard.py").read_text()
-    assert src.count('KEEP_TREE = "KEEP-TREE"') == 1 and "kt0_ = keep_tree_up(target)" in src and "keep_tree_below(target)" in src
+    assert src.count('KEEP_TREE = "KEEP-TREE"') == 1 and "kt0_ = keep_tree_up(target)" in src and src.count("below_refusal(target, ptext, sealed_ok)") == 2
     assert 'if "KEEP-TREE" in why' in (HERE / "ot_sweep.py").read_text() and '"PROTECTED" if "KEEP-TREE" in why' in (HERE / "ot-delete").read_text()
 
 
@@ -415,9 +415,9 @@ def test_the_walk_comes_after_every_cheap_rule_and_is_skipped_when_one_refuses(t
     root, lane = tree(tmp_path)
     walks = []
     monkeypatch.setattr(G, "run_find", lambda args, cap, ev: walks.append(args) or (None, "x"))
-    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: "a running job uses it")
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None, sealed_ok=False: "a running job uses it")
     assert G.refuse(str(lane / "free")) == "a running job uses it" and walks == []        # a tree a job uses is refused with NO walk
-    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None: None)
+    monkeypatch.setattr(G, "_refuse_running_only", lambda t, p=None, sealed_ok=False: None)
     G.refuse(str(lane / "free"))
     assert len(walks) == 1 and walks[0][:1] == ["-P"] and "KEEP-TREE" in walks[0]
     walks.clear()

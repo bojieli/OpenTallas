@@ -104,3 +104,37 @@ def test_legacy_does_not_accept_local_pass_label(tmp_path, monkeypatch):
     monkeypatch.setenv('OT_SIGNOFF_PROFILE', 'legacy')
     with pytest.raises(ValueError, match='profile-qualified'):
         H.prove(evidence(tmp_path, receipt()))
+
+
+LEF = ('MACRO top\n  SIZE 10.000 BY 10.000 ;\n  PIN d\n    DIRECTION INPUT ;\n    PORT\n      LAYER M4 ;\n        RECT 0.000 1.000 0.100 1.024 ;\n    END\n  END d\n'
+       '  OBS\n    LAYER M4 ;\n      RECT 1.000 1.000 9.000 9.000 ;\n    LAYER V4 ;\n      RECT 2.000 2.000 2.024 2.024 ;\n  END\nEND top\n')
+CUT = '      RECT 2.000 2.000 2.024 2.024 ;\n'
+
+
+@pytest.mark.parametrize('name,change,ok', [
+    ('added cut', (CUT, CUT + '      RECT 3.000 3.000 3.024 3.024 ;\n'), True),
+    ('added layer', (CUT, CUT + '    LAYER V3 ;\n      RECT 3.000 3.000 3.024 3.024 ;\n'), True),
+    ('blockage lost', (CUT, ''), False),
+    ('blockage moved to another layer', ('    LAYER V4 ;\n', '    LAYER V5 ;\n'), False),
+    ('pin moved', ('0.000 1.000 0.100 1.024', '0.000 2.000 0.100 2.024'), False),
+    ('size', ('SIZE 10.000', 'SIZE 11.000'), False),
+    ('pin shape added', ('1.024 ;\n    END', '1.024 ;\n        RECT 0.000 3.000 0.100 3.024 ;\n    END'), False)], ids=lambda x: x if isinstance(x, str) else '')
+def test_the_parent_view_may_only_have_more_blockages(tmp_path, monkeypatch, name, change, ok):
+    """CORE-CUTS 12-25: the kit's view of a routed landing gets the blockages of its real via cuts; the landing proof needs everything else unchanged"""
+    monkeypatch.setenv('OT_SIGNOFF_PROFILE', 'minimal')
+    d = evidence(tmp_path, receipt())
+    for f in ('manifest.json', 'provenance.json'):
+        m = json.loads((d / f).read_text())
+        (d / 'top.lef').write_text(LEF)
+        if f == 'provenance.json': m['export']['files_sha256']['top.lef'] = H.digest(d / 'top.lef')
+        (d / f).write_text(json.dumps(m))
+    m = json.loads((d / 'manifest.json').read_text())
+    m['sha256'] = {n: H.digest(d / n) for n in m['sha256']}
+    (d / 'manifest.json').write_text(json.dumps(m))
+    assert LEF.count(change[0]) == 1
+    (d.parents[1] / 'top.lef').write_text(LEF.replace(*change))
+    if ok:
+        assert H.prove(d)[1]['verdict'] == 'PASS'
+    else:
+        with pytest.raises(ValueError, match='differs from the proved'):
+            H.prove(d)

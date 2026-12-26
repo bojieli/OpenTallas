@@ -95,8 +95,30 @@ def rxh_core(core):
   if k==0:raise ValueError('RXH: g_rxm no longer reads '+n)
  return core[:a]+blk+core[b:]
 
+def default_form(text):
+ """the lep text without the S81 opt-in registers OT_S81SL_LEP_RXQ1 / OT_S81SL_LEP_TXP<n> (12-25) and the mutant OT_S81SL_LEP_MUT_TXQ: their `ifdef blocks and the
+ LEP_RXF / LEP_RPL name macros resolved as undefined.  HEAD does not use them; the text patches below find the lines they always did."""
+ own=re.compile(r'`ifdef (OT_S81SL_LEP_(?:RXQ1|TXP[1-4]?|KST|MUT_TXQ))\s*$');out=[];skip=[]            # skip: per open own block, True = drop this branch
+ depth=[]
+ for l in text.splitlines(keepends=True):
+  w=l.split('//')[0].split()
+  k=w[0] if w else ''
+  if k in ('`ifdef','`ifndef'):
+   mine=bool(own.match(l.strip())) and not any(skip);depth.append(mine)
+   if mine:skip.append(True);continue
+  elif k in ('`else','`elsif') and depth and depth[-1]:
+   if k=='`else':skip[-1]=False
+   continue
+  elif k=='`endif' and depth:
+   if depth.pop():skip.pop();continue
+  if not any(skip):out.append(l)
+ t=re.sub(r'`LEP_R(?:XF|PL)\((\w+)\)',r'\1',''.join(out))
+ t=re.sub(r'(?m)^`define LEP_R(?:XF|PL)\(x\) x\n','',t)
+ return re.sub(r'(?m)^// (?:TXP \(12-25\)|round trip \+ TXP|RXQ1 / TXP register).*\n','',t)
+
 def derive(root,txp=None):
  src=[(root/p).read_text() for p in SOURCES]
+ src[0]=default_form(src[0])
  core=module(src[0],'ot_s81sl_lep_core').replace('module ot_s81sl_lep_core','module ot_s81hd_lep_core_nr',1)
  # Slang requires a declared generate index even in the inactive SAFE_FIFO branch.
  core=core.replace('for(c=0;c<NA;c=c+1)', 'for(genvar c=0;c<NA;c=c+1)')

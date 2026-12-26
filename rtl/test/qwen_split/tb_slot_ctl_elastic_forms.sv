@@ -76,6 +76,8 @@ module tb_slot_ctl_elastic_forms;
                 errs = errs + 1; if (errs < 6) $display("ERR form %0d differs from base at cyc %0d: v %b/%b ab %b/%b fc %h/%h", k, cyc, v[k], v[0], ab[k], ab[0], fc[8*k +: 8], fc[0 +: 8]); end
         // sfm3 STATUS header copies must follow the delivered word
         if (v[5] && (he !== {NG{d[5*FW + 517 +: 16]}})) begin errs = errs + 1; if (errs < 6) $display("ERR sfm3 he_c at %0d", cyc); end
+        // sfm: all 13 abort copies agree, also the west ones that OT_KV_SYSC_WEST_ABORT_CRC_EARLY builds from the early CRC compare
+        if (u4.abc !== {13{u4.abc[0]}}) begin errs = errs + 1; if (errs < 6) $display("ERR sfm abort copies differ at cyc %0d: %b", cyc, u4.abc); end
         if (v[0]) begin
             if (cyc < 1 || !r_v[cyc - 1] || d0 !== r_d[cyc - 1]) begin wrong = wrong + 1; if (wrong < 4) $display("ERR wrong / unplanned payload at cyc %0d", cyc); end
             else got = got + 1;

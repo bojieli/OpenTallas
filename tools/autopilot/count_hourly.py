@@ -63,7 +63,10 @@ HOME = Path.home()
 # tree that is not the hub (that needs COUNT_COORD_ALLOW_NONHUB=1, deliberately and separately).
 COORD = Path(os.environ.get(hub_coord.COORD_ENV) or hub_coord.HUB_COORD)
 CACHE = Path(os.environ.get("COUNT_CACHE", str(HOME / ".local/state/fleet-viz/release_tree_plan_cache.json")))
-COUNTER = os.environ.get("COUNT_TOOL", str(COORD / "tools" / "release_tree_plan.py"))
+# COUNTER-FROM-TREE 12-24 (COORD): the default counter is release_tree_plan.py of THIS tree (tools/fleet beside tools/autopilot), not the flat
+# ~/coord/tools copy: that copy was from Dec 16 (no WAIVED handling, an old merged_drc_gate beside it), so counter PRs merged and promoted since
+# never took effect on the published count.  $COUNT_TOOL still overrides (a shadow comparison names its own copy).
+COUNTER = os.environ.get("COUNT_TOOL", str((fleet_tools if (fleet_tools / "release_tree_plan.py").is_file() else tools) / "release_tree_plan.py"))
 COMMIT = os.environ.get("COUNT_COMMIT", str(COORD / "bin" / "coord-commit.sh"))
 STATE = Path(os.environ.get("COUNT_STATE", str(HOME / ".local/state/fleet-viz")))
 RATE = "lanes/SIGN-RATE.tsv"
@@ -819,6 +822,37 @@ def _take_lock(lock, wait_s=None, step_s=10):
             time.sleep(step_s)
 
 
+def _sha12(path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
+    except OSError:
+        return "unreadable"
+
+
+def counter_identity(counter=None):
+    """-> (log line, [problem]): path + sha of the counter file and of the merged_drc_gate it will load (release_tree_plan._mdrc_gate looks BESIDE itself
+    first, then ../autopilot), and the problems: a gate or other sibling that is not the one of this tree.  A flat copy of the counter whose sibling gate is
+    older reads WAIVED rows as nothing and counts without noticing; this makes that loud."""
+    c = Path(counter or COUNTER).resolve()
+    here = c.parent
+    gate = next((q for q in (here / "merged_drc_gate.py", here.parent / "autopilot" / "merged_drc_gate.py") if q.is_file()), None)
+    mine = (tools / "merged_drc_gate.py").resolve()
+    problems = []
+    if gate is None:
+        problems.append("the counter %s finds no merged_drc_gate.py beside it or in ../autopilot" % c)
+    elif _sha12(gate) != _sha12(mine):
+        problems.append("the counter %s would load merged_drc_gate %s (sha12 %s), not the one of this tree %s (sha12 %s)" % (c, gate.resolve(), _sha12(gate), mine, _sha12(mine)))
+    if here != fleet_tools.resolve() and here != tools.resolve():
+        for q in sorted(here.glob("*.py")):
+            t = tools / q.name
+            if q.name.startswith("test_") or q.resolve() == c or q.name == "merged_drc_gate.py" or not t.is_file():
+                continue
+            if _sha12(q) != _sha12(t):
+                problems.append("sibling %s (sha12 %s) differs from this tree's %s (sha12 %s)" % (q, _sha12(q), t, _sha12(t)))
+    line = "count_hourly: counter %s sha12 %s, gate %s sha12 %s" % (c, _sha12(c), gate.resolve() if gate else "none", _sha12(gate) if gate else "-")
+    return line, problems
+
+
 def run(now=None, scan=None, commit=None, force=None):
     """-> process exit code"""
     given_now = now
@@ -847,6 +881,15 @@ def run(now=None, scan=None, commit=None, force=None):
         print("count_hourly: cache unreadable before the scan: %s" % e)
     if force is None:
         force = "--force" in sys.argv[1:]   # COUNT-DIAG-1118: --force used to be ignored, a cache under 30 min old was read as is
+    ident, foreign = counter_identity()
+    print(ident)                                      # the counter that produced (or would produce) the published count: path + sha
+    if foreign and os.environ.get("COUNT_ALLOW_FOREIGN_SIBLINGS") != "1":
+        for f in foreign:
+            print("count_hourly: FOREIGN SIBLING: " + f, file=sys.stderr)
+        print("count_hourly: the counter would run with files of another tree: no scan, no row (COUNT_ALLOW_FOREIGN_SIBLINGS=1 only for a deliberate shadow comparison)", file=sys.stderr)
+        return 2
+    for f in foreign:
+        print("count_hourly: FOREIGN SIBLING (allowed by COUNT_ALLOW_FOREIGN_SIBLINGS=1): " + f, file=sys.stderr)
     if force or before is None or now - before >= FRESH_S:
         rc = (scan or _scan)()
         if rc:

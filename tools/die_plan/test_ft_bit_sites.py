@@ -1,4 +1,5 @@
 import copy
+import math
 import sys
 from pathlib import Path
 import pytest
@@ -235,3 +236,82 @@ def test_final_placement_needs_size_only_for_explicit_sites(tmp_path):
     check_placed_macros([GOOD], [])
     with pytest.raises(ValueError, match='missing LEF dimensions'):
         check_placed_macros([GOOD], [macro])
+
+
+def test_core_moved_after_the_plan_check_gets_its_sites_placed_again(tmp_path):
+    """S81 svc_hi rs t6_rs: PINBAND-1 moves a core north by 3.456 um onto sites that cleared its planned box"""
+    from ft_bit_sites import check_placed_macros, clear_placed_macros
+    core = (4.32, 4.32, 1663.2, 3771.36)
+    macro = _placed(tmp_path)
+    top = macro['y'] + 164.16
+    planned = [(macro['x'] - 1.08, macro['y'] - 1.08, macro['x'] + 139.32, top + 1.08)]
+    y0 = 4.32 + .27 * math.ceil((top + 1.08 - 4.32) / .27)
+    bits = [[round(4.32 + .054 * (11600 + 40 * (i // 6)), 6), round(y0 + .27 * (i % 6), 6)] for i in range(24)]
+    slot = dict(GOOD, width=24, bit_sites_um=[bits + [[4.32, 4.32]]])
+    same, moves = clear_placed_macros([slot], [macro], core, blocks=planned)
+    assert same[0] is slot and moves == []                            # a kit that passes keeps the identical table
+    macro['y'] += 3.456
+    with pytest.raises(ValueError, match='overlap final macro placement'):
+        check_placed_macros([slot], [macro])
+    before = copy.deepcopy(slot)
+    out, moves = clear_placed_macros([slot], [macro], core, blocks=planned)
+    assert slot == before                                             # the plan row is not edited
+    check_placed_macros(out, [macro])
+    assert moves and max(m[3] for m in moves) <= 16.2
+    new = out[0]['bit_sites_um'][0]
+    gone = {m[0]: m[2] for m in moves}
+    for bit, (old, xy) in enumerate(zip(slot['bit_sites_um'][0], new)):
+        assert gone.get(f'ft0,1,{bit}', old) == xy                    # stage 1 as in ft_bit_sites.tcl; unlisted sites did not move
+        assert abs((xy[0] - 4.32) / .054 - round((xy[0] - 4.32) / .054)) < 1e-4 and abs((xy[1] - 4.32) / .27 - round((xy[1] - 4.32) / .27)) < 1e-4
+        assert xy[0] >= macro['x'] + 139.32 - 1e-6 or xy[0] + 1.404 <= macro['x'] - 1.08 + 1e-6 or xy[1] >= macro['y'] + 165.24 - 1e-6 or bit == 24
+    boxes = sorted((y, x) for x, y in new)
+    assert all(b[0] - a[0] > .26 or b[1] - a[1] >= 1.404 - 1e-6 for a, b in zip(boxes, boxes[1:]))    # no two cells overlap
+    assert f'{{ft0,1,{moves[0][0].rsplit(",", 1)[1]}}} {{{moves[0][2][0]:.9g} {moves[0][2][1]:.9g}}}' in table(out)
+
+
+def test_second_attempt_without_a_free_site_still_stops(tmp_path):
+    from ft_bit_sites import clear_placed_macros
+    macro = _placed(tmp_path)
+    mid = [macro['x'] + 69.12, macro['y'] + 82.08]                    # more than radius_um inside the core
+    slot = dict(GOOD, bit_sites_um=[[mid, [4.32, 4.32]]])
+    with pytest.raises(ValueError, match='no free grid site within'):
+        clear_placed_macros([slot], [macro], (4.32, 4.32, 1663.2, 3771.36))
+    with pytest.raises(ValueError, match='missing LEF dimensions'):
+        clear_placed_macros([slot], [dict(macro, master='unknown')], (4.32, 4.32, 1663.2, 3771.36))
+
+
+def test_the_generator_uses_the_second_attempt_and_its_sites():
+    src = Path(__file__).with_name('gen_phys.py').read_text()
+    call = src.index('ft_kit_slots, ft_final_moves = clear_placed_macros(ft_kit_slots, placed if macros else [], _fca')
+    assert call < src.index('(kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))')
+    assert 'check_placed_macros(ft_kit_slots' not in src
+
+
+def _one_site_on_a_moved_core(tmp_path):
+    macro = _placed(tmp_path)
+    # on the core grid, one row below the top edge of the core: the nearest free site is north of the halo
+    x, y = 4.32 + .054 * 11600, 4.32 + .27 * math.floor((macro['y'] + 164.16 - 4.32) / .27)
+    slot = dict(GOOD, bit_sites_um=[[[round(x, 6), round(y, 6)], [4.32, 4.32]]])
+    return slot, macro, (4.32, 4.32, 1663.2, 3771.36)
+
+
+@pytest.mark.parametrize('taken_by', ['internal station', 'planned core box'])
+def test_second_attempt_keeps_off_internal_stations_and_planned_boxes(tmp_path, taken_by):
+    from ft_bit_sites import clear_placed_macros
+    slot, macro, core = _one_site_on_a_moved_core(tmp_path)
+    free, _ = clear_placed_macros([slot], [macro], core)
+    x, y = free[0]['bit_sites_um'][0][0]                              # the nearest free place, now taken
+    taken = (dict(fixed=[('ist:u_x,0,0', x, y, 1.404, .27)]) if taken_by == 'internal station'
+             else dict(blocks=[(x, y, x + 1.404, y + .27)]))
+    out, moves = clear_placed_macros([slot], [macro], core, **taken)
+    u, v = out[0]['bit_sites_um'][0][0]
+    assert [m[0] for m in moves] == ['ft0,1,0'] and [u, v] != [x, y]
+    assert abs(u - x) >= 1.404 - 1e-6 or abs(v - y) >= .27 - 1e-6     # no overlap with what is there
+
+
+def test_second_attempt_is_checked_again(tmp_path, monkeypatch):
+    import ft_bit_sites as F
+    slot, macro, core = _one_site_on_a_moved_core(tmp_path)
+    monkeypatch.setattr(F, 'legalize_slots', lambda slots, *a, **k: (slots, []))    # an attempt that clears nothing
+    with pytest.raises(F.PlacedMacroOverlap, match='1 explicit FT'):
+        F.clear_placed_macros([slot], [macro], core)

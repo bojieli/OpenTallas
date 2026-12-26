@@ -195,8 +195,19 @@ def integer_expr(expr, params):
     return walk(tree.body)
 
 
+# KV-PC-LDPR 12-25: opt-in RTL parameters a join may leave out (the RTL default 0 then holds and the emitted text is the one
+# written before the parameter existed).  Every other parameter must be given.
+# OT_KV_LCAL_LDX=1 (default off; tile file suffix '_ldx'): landing calendar LDX=1 = landing delay LD 0..16 (boot word 3 bits [8:4]).
+LCAL_LDX = __import__('os').environ.get('OT_KV_LCAL_LDX', '0') == '1'
+OPT_IN_PARAMETERS = {'qkd_kv_landing_cal': {'LDX'}}
+
+
+def required_parameters(spec, params):
+    return set(spec['parameters'])-(OPT_IN_PARAMETERS.get(spec['module'],set())-set(params))
+
+
 def ports(spec, params):
-    if set(params)!=set(spec['parameters']) or any(type(v) is not int for v in params.values()):
+    if set(params)!=required_parameters(spec,params) or any(type(v) is not int for v in params.values()):
         raise ValueError(f'{spec["module"]}: supply every parameter explicitly: {spec["parameters"]}')
     out={}
     for p in spec['ports']:
@@ -451,7 +462,7 @@ def template(root=ROOT):
         'phase_launch':dict(PH0=None,SAFE_LOW_U=None,SAFE_HIGH_U=None,META_HOLD_CORE=None,MUT=0,SAME_CLOCK=1 if core_clock else 0),
         'ownership':dict(MUT=0,**({'MU':1} if MU else {})),'drain_guard':dict(MUT=0),
         'pc_path':dict(MU=1 if MU else 0,CORE_CLOCK=1 if core_clock else 0),'landing':dict(MUT=0,HOP_MUT=0),
-        'landing_calendar':dict(MUT=0,PH0=0,SAME_CLOCK=1 if core_clock else 0),'front_calendar':dict(MUT=0),
+        'landing_calendar':dict(MUT=0,PH0=0,SAME_CLOCK=1 if core_clock else 0,**({'LDX':1} if LCAL_LDX else {})),'front_calendar':dict(MUT=0),
         'k_issuer':dict(RESPONSE_LAT=None,MUT=0),
         'vport':dict(MUT=0,DQ=None,RT=None),
         'ectla':dict(STATIC_QK=1,QK_ISSUE_AGE=34,ROW_RETURN_LAT=None,HXK=QKH32.capture_hxk()),
@@ -573,7 +584,7 @@ def template(root=ROOT):
         external_inputs=[],external_outputs=[],instances=instances)
     gaps=dict(schema='opentallas.qwen_kv_static.open_joins.v1',
         instance_count=len(instances),unbound_inputs={i['name']:[p for p,v in i['inputs'].items() if v is None] for i in instances if any(v is None for v in i['inputs'].values())},
-        source_parameter_gaps={i['name']:dict(required=sorted(i['parameters']),supported=specs[i['name']]['parameters']) for i in instances if set(i['parameters'])!=set(specs[i['name']]['parameters'])},
+        source_parameter_gaps={i['name']:dict(required=sorted(i['parameters']),supported=specs[i['name']]['parameters']) for i in instances if set(i['parameters'])!=required_parameters(specs[i['name']],i['parameters'])},
         unpriced_parameters={i['name']:[p for p,v in i['parameters'].items() if v is None] for i in instances if any(v is None for v in i['parameters'].values())},
         missing=['embedding token-run calendar boot image (KVJ-C3 RTL + kvjc3_pc_chain.py constants): no boot dispatcher target for the root / join4_cal cfg',
                  'actual sequencer/boot/config/metadata producers and reset/clock source graph',

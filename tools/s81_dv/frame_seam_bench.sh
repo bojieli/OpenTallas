@@ -27,6 +27,8 @@
 # FRAME_SCHED (passed to frame_bench.sh): the landed schedule of the twin under test (e.g. a pin-cycle twin's own extracted
 # schedule); default the committed one.
 set -u
+# frame_bench.sh builds the frame alone with this one RTL define of the die list; the compiler must date the same build
+. "$(dirname "$0")/selected_defines.sh"; ot_s81_use_defines DSFD_PQ_STATIC_X2 "the frame_bench.sh build" || exit 2
 O=$1; M=${2:-h9}; MASTER=col_$M; mkdir -p $O
 TW=${TWIN:-rtl/dsrom_sys/s81_dv/frame_lp/vgcs/${MASTER}_l4_lp_rf3r.sv}
 case $M in h9) LATE="9 13";; h10) LATE="17 32";; *) echo "unknown M=$M"; exit 3;; esac

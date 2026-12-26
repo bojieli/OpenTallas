@@ -1,5 +1,7 @@
 # S81 per-layer RTL pass on the current die (TOKEN-PASS-S81, 2026-10-18)
 
+> **Older programme, not today's die (12-25):** its dates were compiled without the two vector-processor stages of the built S81 die (`OT_S81SL_VP_SRAMREG`, `OT_S81SL_VP_CFX`). Do not use its dates for T28 or later. The files are kept unchanged; their sha256 stay valid.
+
 **Status: BLOCKED. No layer has been measured on the current die.** The current die is p4l, the landed DV die with
 half-cycle hops (bind9: 40 masters, 7,489 instances, strict DIE_PORT_BIND PASS). The 10-13/14 layer vehicle
 `tb_s81_die_layer` cannot be moved onto it, because the DV die contains none of that vehicle's masters:

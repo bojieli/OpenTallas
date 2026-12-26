@@ -184,6 +184,43 @@ module ot_s81sl_cr_relay #(parameter integer N = 0) (input wire clk, input wire 
         assign q = r[N-1];
     end endgenerate
 endmodule
+// TXP (12-25): TXP kept register stages on lo*_v / lo*_d of every lane, behind the transmit output registers (issue -> lo_v 3 + TXP edges, credit
+// round trip + TXP).  Same frames in the same order; all lanes of a pair move together.  Bare selectors OT_S81SL_LEP_TXP1..4, default none.
+`ifdef OT_S81SL_LEP_TXP1
+`define OT_S81SL_LEP_TXP 1
+`define OT_S81SL_LEP_KST
+`elsif OT_S81SL_LEP_TXP2
+`define OT_S81SL_LEP_TXP 2
+`define OT_S81SL_LEP_KST
+`elsif OT_S81SL_LEP_TXP3
+`define OT_S81SL_LEP_TXP 3
+`define OT_S81SL_LEP_KST
+`elsif OT_S81SL_LEP_TXP4
+`define OT_S81SL_LEP_TXP 4
+`define OT_S81SL_LEP_KST
+`endif
+`ifdef OT_S81SL_LEP_RXQ1
+`define OT_S81SL_LEP_KST
+`endif
+// RXQ1 / TXP register: its own kept module, so opt_merge cannot fold copies and the count can be read after synthesis
+`ifdef OT_S81SL_LEP_KST
+(* keep_hierarchy *)
+module ot_s81sl_lep_rxq #(parameter integer W = 1, parameter integer AR = 0) (
+    input wire clk, input wire rn, input wire [W-1:0] d, output reg [W-1:0] q);
+    generate if (AR != 0) begin : g_ar
+        always @(posedge clk or negedge rn) if (!rn) q <= '0; else q <= d;
+    end else begin : g_nar
+        always @(posedge clk) q <= d;
+    end endgenerate
+endmodule
+`endif
+`ifdef OT_S81SL_LEP_RXQ1
+`define LEP_RXF(x) x``_f
+`define LEP_RPL(x) x``_d
+`else
+`define LEP_RXF(x) x
+`define LEP_RPL(x) x
+`endif
 module ot_s81sl_lep_core #(
     parameter integer DT = 512,        // TX landing FIFO depth per lane (flits; SRAM macro depth)
     parameter integer DR = 8,          // RX landing FIFO depth per lane (flits, flops) = the lane sender's CRED 8
@@ -713,7 +750,11 @@ module ot_s81sl_lep_core #(
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_memory(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_group[c]),.rd(rd_group[c]));
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_state(
+`ifdef OT_S81SL_LEP_MUT_TXQ
+                    .push(1'b1),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));   // MUTANT: the counter counts a push every cycle
+`else
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_update),.rd(rd_update));
+`endif
                   (* keep=1 *) ot_s81sl_std_tx_qualify #(.AT(AT),.CW(CW),.DT(DT)) u_pointer(
                     .push(push_group[2*c+t/2]),.count(count_r),.credit(credit_r),.wr(wr_pointer),.rd(rd_pointer));
                 end else begin:g_existing_qualify
@@ -773,7 +814,20 @@ module ot_s81sl_lep_core #(
             assign inq = inf; assign qd = q;
         end
         always @(posedge clk) od <= qd;
+`ifdef OT_S81SL_LEP_TXP
+        wire [H+1:0] tp [0:`OT_S81SL_LEP_TXP];
+        assign tp[0] = {od, ov};
+        for (genvar x = 0; x < `OT_S81SL_LEP_TXP; x = x + 1) begin : g_txp
+            ot_s81sl_lep_rxq #(.W(1), .AR(1)) u_v (.clk(clk), .rn(rt), .d(tp[x][0]), .q(tp[x+1][0]));
+`ifdef OT_S81SL_LEP_MUT_TXPDROP
+            if (x == 0 && t == 1) begin : g_mut assign tp[x+1][H+1:1] = tp[x][H+1:1]; end else      // MUTANT: lane 1 data one edge early
+`endif
+            ot_s81sl_lep_rxq #(.W(H+1)) u_d (.clk(clk), .rn(1'b1), .d(tp[x][H+1:1]), .q(tp[x+1][H+1:1]));
+        end
+        assign lo_v[t] = tp[`OT_S81SL_LEP_TXP][0]; assign lo_d[t * (H + 1) +: H + 1] = tp[`OT_S81SL_LEP_TXP][H+1:1]; assign ovf[t] = of;
+`else
         assign lo_v[t] = ov; assign lo_d[t * (H + 1) +: H + 1] = od; assign ovf[t] = of;
+`endif
     end
     if (NL == 2) begin : g_txnb                         // AB_EN 0: no pair-B lanes (lo2 / lo3 unread outputs = 0)
         assign lo_v[3:2] = 2'b00; assign lo_d[4*(H+1)-1:2*(H+1)] = '0;
@@ -809,6 +863,47 @@ module ot_s81sl_lep_core #(
     end endgenerate
     wire rel = relp[0] || relp[1];
     wire rpb = relp[1] && !relp[0];                    // the released pair is B
+`ifdef OT_S81SL_LEP_RXQ1
+    // RXQ1 (S81 lepw_mu / lepw_mus, 12-25): one kept register between the receive SRAM head and everything that reads it.  The receive FIFOs
+    // pop by themselves (rel = both lanes of the pair hold a row; no ready), so the whole head bundle -- data, valid, next-head look-ahead,
+    // land / ring / tag / host decodes -- moves one edge later as one unit, and the replay beat (ml_rv / ml_rd) moves with it: selects, mcol
+    // and the parity / kind checks see the same alignment as before.  Pops, credits (li*_r) and the FIFO-full check stay on the original edge.
+    // Dates: ri, mu_rt, ml_wv / ml_wd, f_host / f_ks, ca / cb and ql + 1; transmit side and li*_r + 0.
+    wire ml_rv_d; wire [1103:0] ml_rd_d;
+    wire [NL-1:0] rne_f, rnex_f, rne_return_f, rhostx_f, rksx_f, rhkx_f, rringx_f, rtagx_f, rhk_f;
+    wire [NL*(H+1)-1:0] rhd_f; wire [NL*4-1:0] ring_meta_regions_f; wire [1:0] relp_f;
+`ifdef OT_S81SL_LEP_MUT_NOPAIR
+    assign relp_f[0] = rne_f[0];
+`else
+    assign relp_f[0] = rne_f[0] && rne_f[1];
+`endif
+    generate if (NL == 4) begin : g_relbf
+        assign relp_f[1] = rne_f[2] && rne_f[3];
+    end else begin : g_nrelbf
+        assign relp_f[1] = 1'b0;
+    end
+    if (MU_EN == 0 || RX_SRAM == 0) begin : g_rxq_bad
+        OT_S81SL_LEP_RXQ1_needs_MU_EN_1_and_RX_SRAM_1 u_bad_define ();
+    end
+    for (genvar q = 0; q < NL; q = q + 1) begin : g_rxq
+        wire rq = SAFE_CONTROL ? rr[NATIVE32_RXRSTBASE+q] : rnx;
+`ifdef OT_S81SL_LEP_MUT_RXQDROP
+        assign rhd[q*(H+1) +: H+1] = rhd_f[q*(H+1) +: H+1];      // MUTANT: data one edge ahead of its selects
+`else
+        ot_s81sl_lep_rxq #(.W(H+1)) u_d (.clk(clk), .rn(1'b1), .d(rhd_f[q*(H+1) +: H+1]), .q(rhd[q*(H+1) +: H+1]));
+`endif
+        ot_s81sl_lep_rxq #(.W(3), .AR(1)) u_v (.clk(clk), .rn(rq), .d({rne_f[q], rnex_f[q], rne_return_f[q]}), .q({rne[q], rnex[q], rne_return[q]}));
+        ot_s81sl_lep_rxq #(.W(10)) u_m (.clk(clk), .rn(1'b1),
+            .d({rhostx_f[q], rksx_f[q], rhkx_f[q], rringx_f[q], rtagx_f[q], rhk_f[q], ring_meta_regions_f[4*q +: 4]}),
+            .q({rhostx[q], rksx[q], rhkx[q], rringx[q], rtagx[q], rhk[q], ring_meta_regions[4*q +: 4]}));
+    end endgenerate
+`ifdef OT_S81SL_LEP_MUT_RXQREPLAY
+    assign ml_rv_d = ml_rv; assign ml_rd_d = ml_rd;                // MUTANT: replay not moved with the head
+`else
+    ot_s81sl_lep_rxq #(.W(1), .AR(1)) u_rxq_mv (.clk(clk), .rn(rnx), .d(ml_rv), .q(ml_rv_d));
+    ot_s81sl_lep_rxq #(.W(1104)) u_rxq_md (.clk(clk), .rn(1'b1), .d(ml_rd), .q(ml_rd_d));
+`endif
+`endif
     genvar c;
     generate for (t = 0; t < NL; t = t + 1) begin : g_rx
         wire rx_state_reset=(SAFE_FIFO)?rr[CTRL_RSTBASE+t]:rnx;
@@ -817,18 +912,18 @@ module ot_s81sl_lep_core #(
         wire pop;
         if(SAFE_CONTROL) begin:g_native_pop
 `ifdef OT_S81SL_LEP_MUT_NOPAIR
-          wire pair_b=(t==0)?1'b1:rne[2*(t/2)+1];
+          wire pair_b=(t==0)?1'b1:`LEP_RXF(rne)[2*(t/2)+1];
 `else
-          wire pair_b=rne[2*(t/2)+1];
+          wire pair_b=`LEP_RXF(rne)[2*(t/2)+1];
 `endif
-          (* keep=1 *) ot_s81sl_lep_pair_ready u_ready(.a(rne[2*(t/2)]),.b(pair_b),.q(pop));
-        end else begin:g_legacy_pop assign pop=relp[t/2] && nz;end
+          (* keep=1 *) ot_s81sl_lep_pair_ready u_ready(.a(`LEP_RXF(rne)[2*(t/2)]),.b(pair_b),.q(pop));
+        end else begin:g_legacy_pop assign pop=`LEP_RXF(relp)[t/2] && nz;end
         wire full = n == (AR+1)'(DR);
         wire wr = vq && !full;
         wire [AR-1:0] wp_nx = wr ? ((wp == AR'(DR - 1)) ? '0 : wp + 1'b1) : wp;
         wire [AR-1:0] rp_nx = pop ? ((rp == AR'(DR - 1)) ? '0 : rp + 1'b1) : rp;
         wire [AR:0] n_nx = n + (AR+1)'(wr) - (AR+1)'(pop);
-        assign rnex[t]=n_nx!=0;
+        assign `LEP_RXF(rnex)[t]=n_nx!=0;
         integer k;
         always @(posedge clk or negedge rx_state_reset)
             if (!rx_state_reset) begin wp <= 0; rp <= 0; n <= 0; vq <= 1'b0; nz <= 1'b0; cr <= 1'b0; f <= 1'b0; we <= DR'(1); end
@@ -845,9 +940,9 @@ module ot_s81sl_lep_core #(
           always @(posedge clk or negedge reset_c)
             if(!reset_c) begin addr_nz<=0;meta_nz<=0;return_nz<=0;end
             else begin addr_nz<=n_nx!=0;meta_nz<=n_nx!=0;return_nz<=n_nx!=0;end
-          assign rne_addr[t]=addr_nz;assign rne_meta[t]=meta_nz;assign rne_return[t]=return_nz;
+          assign rne_addr[t]=addr_nz;assign rne_meta[t]=meta_nz;assign `LEP_RXF(rne_return)[t]=return_nz;
         end else begin:g_nonempty_shared
-          assign rne_addr[t]=rne[t];assign rne_meta[t]=rne[t];assign rne_return[t]=rne[t];
+          assign rne_addr[t]=`LEP_RXF(rne)[t];assign rne_meta[t]=`LEP_RXF(rne)[t];assign `LEP_RXF(rne_return)[t]=`LEP_RXF(rne)[t];
         end
         always @(posedge clk) dq<=li_d[t*(H+1)+:H+1];
         if(!SAFE_FIFO) begin:g_legacy_mem
@@ -862,7 +957,7 @@ module ot_s81sl_lep_core #(
                 (* keep = "true" *) reg [AR-1:0] rpc;
                 always @(posedge clk or negedge rx_state_reset) if (!rx_state_reset) rpc <= 0; else rpc <= rp_nx;
                 wire [H:0] row = mem[rpc];
-                assign rhd[t * (H + 1) + LO +: HI - LO] = row[HI-1:LO];
+                assign `LEP_RXF(rhd)[t * (H + 1) + LO +: HI - LO] = row[HI-1:LO];
             end
         end
         // MU-S81-2/RX (10-19): SHOW-AHEAD head register (MU_EN 1).  hd = mem[rp] at every cycle, from flops: on each edge
@@ -890,16 +985,16 @@ module ot_s81sl_lep_core #(
             wire [AR-1:0] host_ra=meta_read_next[0+:AR],ring_ra=meta_read_next[AR+:AR],land_ra=meta_read_next[2*AR+:AR];
             wire host_d=(t==0) && !dq[0] && dq[3:1]==3'd1;
             wire ks_d=(t==0) && !dq[0] && dq[3:1]==3'd2;
-            assign rhostx[t]=we[host_ra]?host_d:mhost[host_ra];
-            assign rksx[t]=we[host_ra]?ks_d:mks[host_ra];
+            assign `LEP_RXF(rhostx)[t]=we[host_ra]?host_d:mhost[host_ra];
+            assign `LEP_RXF(rksx)[t]=we[host_ra]?ks_d:mks[host_ra];
             wire rd=(t%2==0)?dq[0]:1'b0;
             wire td=(t%2!=0)?dq[TG-H]:1'b0;
-            assign rringx[t]=we[ring_ra]?rd:mrk[ring_ra];
-            assign rtagx[t]=we[ring_ra]?td:mtk[ring_ra];
+            assign `LEP_RXF(rringx)[t]=we[ring_ra]?rd:mrk[ring_ra];
+            assign `LEP_RXF(rtagx)[t]=we[ring_ra]?td:mtk[ring_ra];
 `ifdef OT_S81SL_LEP_MUT_STALEHD
-            assign rhkx[t]=mk[rp];
+            assign `LEP_RXF(rhkx)[t]=mk[rp];
 `else
-            assign rhkx[t]=we[land_ra]?kd:mk[land_ra];
+            assign `LEP_RXF(rhkx)[t]=we[land_ra]?kd:mk[land_ra];
 `endif
             integer jk;
             always @(posedge clk) begin
@@ -910,7 +1005,7 @@ module ot_s81sl_lep_core #(
                 hk <= we[land_ra] ? kd : mk[land_ra];
 `endif
             end
-            assign rhk[t] = hk;
+            assign `LEP_RXF(rhk)[t] = hk;
             if(RX_SRAM!=0) begin:g_true_sram
                 wire [H:0] head;
 `ifdef OT_S81SL_LEP_MUT_STALEHD
@@ -926,7 +1021,7 @@ module ot_s81sl_lep_core #(
 `else
                     .advance_b(rne_addr[2*(t/2)+1]));
 `endif
-                assign rhd[t*(H+1)+:H+1]=head;
+                assign `LEP_RXF(rhd)[t*(H+1)+:H+1]=head;
             end else begin:g_old_head
             for (c = 0; c < RREP; c = c + 1) begin : g_h
                 localparam integer LO = c * SW, HI = ((c + 1) * SW > H + 1) ? H + 1 : (c + 1) * SW;
@@ -942,19 +1037,19 @@ module ot_s81sl_lep_core #(
 `else
                         hd <= we[rpn] ? dq[HI-1:LO] : row[HI-1:LO];
 `endif
-                    assign rhd[t * (H + 1) + LO +: HI - LO] = hd;
+                    assign `LEP_RXF(rhd)[t * (H + 1) + LO +: HI - LO] = hd;
                 end
             end
             end // g_old_head
         end
-        assign rne[t] = nz; assign lir[t] = cr; assign rxf[t] = f;
+        assign `LEP_RXF(rne)[t] = nz; assign lir[t] = cr; assign rxf[t] = f;
     end endgenerate
     generate for(genvar rh=0;rh<NL;rh=rh+1) begin:g_ring_meta
       if(SAFE_CONTROL) begin:g_native
         for(genvar rg=0;rg<4;rg=rg+1) begin:g_copy
-          (* keep=1 *) ot_s81sl_lep_vcopy u_copy(.clk(clk),.d(rringx[rh]),.q(ring_meta_regions[4*rh+rg]));
+          (* keep=1 *) ot_s81sl_lep_vcopy u_copy(.clk(clk),.d(`LEP_RXF(rringx)[rh]),.q(`LEP_RXF(ring_meta_regions)[4*rh+rg]));
         end
-      end else begin:g_shared assign ring_meta_regions[4*rh+:4]={4{rhd[rh*(H+1)]}};end
+      end else begin:g_shared assign `LEP_RXF(ring_meta_regions)[4*rh+:4]={4{`LEP_RXF(rhd)[rh*(H+1)]}};end
     end endgenerate
     wire [3:0] active_ring_flags=rpb?ring_meta_regions[2*4+:4]:ring_meta_regions[0+:4]; // selrange-ok: ring_meta_regions[8+:4] exists at NL=4; NL=2/AB_EN=0 ties relp[1]=0, so rpb=0 selects low flags; RTL-SELRANGE triage ~/coord/lanes/RTL-SELRANGE.md section3
     assign li0_r = lir[0]; assign li1_r = lir[1];
@@ -1041,7 +1136,7 @@ module ot_s81sl_lep_core #(
         begin tagd = b[0] && (b[3:1] == K_XB || b[3:1] == K_XQ) && b[TG]; end
     endfunction
     reg mrv, mcol, mwv; reg [1103:0] mrd, mwd; reg [31:0] rtq;
-    always @(posedge clk) mrd <= ml_rd;
+    always @(posedge clk) mrd <= `LEP_RPL(ml_rd);
     // MU-S81-2/RX: selects straight from the show-ahead flops.  Per pair X: gX = X releases a ring beat (pair A wins a
     // collision, as rpb), lX = its pre-decoded land bit (lane 0 XB / XQ ring beat && lane 1 tag && land); sX = deliver
     // X's beat on ri, sM = deliver the replayed beat (cut-through wins a collision, mcol fault as before).
@@ -1102,7 +1197,7 @@ module ot_s81sl_lep_core #(
 `else
     wire a_tag_next=rhkx[0] && rtagx[1];
     wire bt_next=b_tag_next;
-    wire m_tag_next=tagd(ml_rd);
+    wire m_tag_next=tagd(`LEP_RPL(ml_rd));
 `endif
     localparam integer CG=(OREP+7)/8;
     wire [CG*6-1:0] control_local;
@@ -1111,7 +1206,7 @@ module ot_s81sl_lep_core #(
         for(genvar cg=0;cg<CG;cg=cg+1) begin:g_group
             (* keep=1 *) ot_s81sl_lep_rx_control u_ctrl(.ne({{(4-NL){1'b0}},rnex}),.ring({{(4-NL){1'b0}},rringx}),
                 .hk({{(4-NL){1'b0}},rhkx}),.tag({{(4-NL){1'b0}},rtagx}),
-                .mv(ml_rv),.mt({ml_rd[TG],ml_rd[3:0]}),.sel(control_local[cg*6+:6]));
+                .mv(`LEP_RPL(ml_rv)),.mt({`LEP_RPL(ml_rd)[TG],`LEP_RPL(ml_rd)[3:0]}),.sel(control_local[cg*6+:6]));
             if(NATIVE32!=0 && NL==4) begin:g_pb
                 (* keep=1 *) ot_s81sl_lep_bsel_next u_pb(.ne(rnex),.q(pb_next[cg]));
             end else begin:g_npb assign pb_next[cg]=1'b0; end
@@ -1196,7 +1291,7 @@ module ot_s81sl_lep_core #(
     always @(posedge clk or negedge rnx)
         if (!rnx) begin riv <= 1'b0; mrv <= 1'b0; mcol <= 1'b0; mwv <= 1'b0; end
         else begin
-            mrv <= ml_rv;
+            mrv <= `LEP_RPL(ml_rv);
             riv <= rr_dlv || mrv;
             mwv <= rr_land;
             if (rr_dlv && mrv) mcol <= 1'b1;            // replay against a cut-through beat

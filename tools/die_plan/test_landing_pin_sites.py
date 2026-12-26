@@ -165,7 +165,7 @@ def test_s81_t7_split_start_is_fixed_once_for_all_consumers(tmp_path, monkeypatc
     xy = [1440.736, 1226.464]
     assert GP.landing_contract_metadata(P, a)["pins"][0]["xy_um"] == xy
     io = LC.io_tcl(P, a)
-    assert "-location {1440.7360 1226.4640} -pin_size {0.0800 0.4320}" in io
+    assert "-location {1440.7360 1226.4640} -pin_size {0.0320 0.4320}" in io
     monkeypatch.setattr(GP, "tap_pins", lambda *_: [])
     monkeypatch.setattr(GP, "reset_out_pins", lambda *_: [])
     recs = GP.plan_pin_records(P, a, [])

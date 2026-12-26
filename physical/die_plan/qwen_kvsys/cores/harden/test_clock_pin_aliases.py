@@ -8,7 +8,7 @@ def test_existing_one_bit_clock_keeps_plan_center_and_gets_clock_geometry():
     assert clock_pin_aliases(cj,pins)==[dict(logical='ck',physical='ck[0]',role='clk',added_cycles=0)]
     assert cj['pin_class']=={'ck[0]':'clk'}
     text,rows=io_tcl(pins,190.08,181.44,'astk',cj['pin_class'])
-    assert len(rows)==1 and rows[0]['clock'] and rows[0]['size']==[0.048,0.48]
+    assert len(rows)==1 and rows[0]['clock'] and rows[0]['size']==[0.024,0.48]
     assert '{95.0640 90.7200}' in text
 
 

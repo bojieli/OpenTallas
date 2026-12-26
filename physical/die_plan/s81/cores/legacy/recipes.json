@@ -294,6 +294,8 @@
  "ot_s81sl_cap_tr": {
   "child_of": "ot_s81sl_capc5r",
   "ref_tile": "physical/ref_tile/s81sl_cap_tr",
+  "defines": ["OT_S81_CAP_TR_FACE_REGS"],
+  "defines_why": "S81-LEAF-LIBS 12-25: the signed core (views/captr_signed_1030/ot_s81sl_cap_tr/source_contract.json) was built with this define; without it the kit gives another netlist and FACE_GUARD fails on 17 of 347 port bits (rt reserved bits, rt valid bits, fault). With it a kit from the signing commit 2b99abb3bd5 gives 1_synth.v 3d295ddde046, the signed netlist (later synthesis hooks give another one); test_signed_child_defines.py.",
   "lef_contract": "physical/ref_tile/s81sl_cap_tr/views/ot_s81sl_cap_tr/ot_s81sl_cap_tr.lef",
   "multi_master": true,
   "suffix": "r1t",

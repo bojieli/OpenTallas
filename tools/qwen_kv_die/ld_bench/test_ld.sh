@@ -20,6 +20,6 @@ for v in 0 1; do
   OT_KV_LD_PER_GROUP=$v python3 physical/die_plan/qwen_kvsys/boot_v36/kv_boot_v36.py compile $A --out $D/ld_out$v > $D/ld_out$v.log 2>&1 || { tail -5 $D/ld_out$v.log; exit 1; }
   python3 - <<PY
 w=[int(x,16) for x in open('$D/ld_out$v/target4.hex').read().split()]
-print('OT_KV_LD_PER_GROUP=$v word3 LD by group:', [ (g, (w[6*g+3]>>4)&15) for g in (0,1,2,8,9,16,17,24,25)])
+print('OT_KV_LD_PER_GROUP=$v word3 LD by group:', [ (g, (w[6*g+3]>>4)&31) for g in (0,1,2,8,9,16,17,24,25)])
 PY
 done

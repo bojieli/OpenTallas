@@ -31,9 +31,19 @@ module ot_qwen_status_obs_v1_state(
     wire full_lo,full_hi;
     ot_qwen_status_obs_full32 u_full_lo(.lo(base_lo),.hi(base_hi),.full(full_lo));
     ot_qwen_status_obs_full32 u_full_hi(.lo(base_lo),.hi(base_hi),.full(full_hi));
+`ifdef OT_QC_GS_LINK
+    // S81-RTL-MAIN 12-25: same function; the counter is advanced without waiting for the epoch comparison, which only selects (base 0 -> 0 + event)
+    wire hfull=(&count_lo)&&(&count_hi);
+    wire same=!ch_lo&&!ch_hi;
+    wire [15:0] hold_lo=count_lo+{15'd0,obs_native[59]}, hold_hi=count_hi+{15'd0,(obs_native[59]&&(&count_lo))};
+    wire [15:0] next_lo=ch_lo?{15'd0,obs_native[59]}:(obs_native[59]&&hfull&&same)?16'hffff:hold_lo;
+    wire [15:0] next_hi=(obs_native[59]&&hfull&&same)?16'hffff:ch_hi?{15'd0,(obs_native[59]&&!ch_lo&&(&count_lo))}:ch_lo?count_hi:hold_hi;
+    wire overflow_now=(!ch_id&&overflow)||(obs_native[59]&&hfull&&same);
+`else
     wire [15:0] next_lo=(obs_native[59]&&full_lo)?16'hffff:base_lo+{15'd0,obs_native[59]};
     wire [15:0] next_hi=(obs_native[59]&&full_hi)?16'hffff:base_hi+{15'd0,(obs_native[59]&&(&base_lo))};
     wire overflow_now=(!ch_id&&overflow)||(obs_native[59]&&full_lo);
+`endif
     always @(posedge ck or negedge rst_n[0])
         if(!rst_n[0]) begin ep_lo<=0;count_lo<=0;end
         else begin ep_lo<=epoch16;count_lo<=next_lo;end
@@ -134,7 +144,10 @@ module ot_qwen_d2d_status_tx_s7_obs1 #(parameter integer SFMUT = 0) (
     assign fault=base_fault|obs_fault;
 endmodule
 
-module qfd_d2d_static_core_s7_obs1 #(parameter [31:0] TXDP = {8'd2, 8'd1, 8'd2, 8'd1}, parameter integer SFMUT = 0, parameter integer HEAD_CONTEXT = 0) (
+module qfd_d2d_static_core_s7_obs1 #(parameter [31:0] TXDP = {8'd2, 8'd1, 8'd2, 8'd1}, parameter integer SFMUT = 0, parameter integer HEAD_CONTEXT = 0, parameter integer TXDP_MAX = 0) (
+`ifdef OT_TXDP_SEL
+    input  wire [31:0]  txdp_sel,     // TXDP-SEL strap: per-port capture delay (port p = byte p)
+`endif
     input wire [61:0] obs_ctx, input wire [46:0] obs_res, input wire [59:0] obs_native,
     input  wire         ck,
     input  wire         por_n, rst_n,
@@ -193,7 +206,10 @@ module qfd_d2d_static_core_s7_obs1 #(parameter [31:0] TXDP = {8'd2, 8'd1, 8'd2, 
         ot_d2d_kffr u_eb (.ck(ck), .rst_n(lr[1]), .d(fq_c[2]), .q(eb_k[e]));
     end
     assign phy_rst_n = own_rst_n & fwd_link_rst_n;
-    ot_qwen_d2d_static_end_s7 #(.TXD(TXDP), .SFMUT(SFMUT)) u_end (
+    ot_qwen_d2d_static_end_s7 #(.TXD(TXDP), .SFMUT(SFMUT), .TXDP_MAX(TXDP_MAX)) u_end (
+`ifdef OT_TXDP_SEL
+        .txdp_sel(txdp_sel),
+`endif
         .ck({5{ck}}), .rst_n(lr[27:2]), .cfg_tx_we(cfg_tx_we), .cfg_rx_we(cfg_rx_we), .cfg_addr(cfg_addr),
         .cfg_data_t(cfg_data_t), .cfg_data_r(cfg_data_r), .cfg_seg_t(cfg_seg_t), .cfg_seg_r(cfg_seg_r),
         .eb_k(eb_k[17:0]), .epoch(ep), .cal_start_k(cal_start_k), .cal_seg_k(cal_seg_k),
@@ -238,7 +254,11 @@ module qfd_d2d_static_core_s7_obs1 #(parameter [31:0] TXDP = {8'd2, 8'd1, 8'd2, 
     assign fault = endf | st_f | kvn_f;
 endmodule
 module qfd_d2d_static_ovl_sf7_obs1 #(parameter integer MUT = 0, parameter integer PR = 1, parameter [31:0] TXDP = 32'd0,
-    parameter integer SFMUT = 0, parameter integer HEAD_CONTEXT = 0) (
+    parameter integer SFMUT = 0, parameter integer HEAD_CONTEXT = 0,
+    parameter integer TXDP_MAX = 0) (   // TXDP-SEL 12-25: 0 = delays fixed by TXDP (as built); > 0 = selected by txdp_sel, 1..TXDP_MAX
+`ifdef OT_TXDP_SEL
+    input  wire [31:0]  txdp_sel,     // TXDP-SEL strap: per-port capture delay (port p = byte p)
+`endif
     input wire [61:0] obs_ctx, input wire [46:0] obs_res, input wire [59:0] obs_native,
     input  wire ck,
     input  wire por_n,
@@ -583,7 +603,11 @@ module qfd_d2d_static_ovl_sf7_obs1 #(parameter integer MUT = 0, parameter intege
     reg q_fault;
     always @(posedge ck) q_fault <= c_fault;
     assign fault = PR ? q_fault : c_fault;
-    qfd_d2d_static_core_s7_obs1 #(.TXDP(PR ? TXDP : {8'd2, 8'd1, 8'd2, 8'd1}), .SFMUT(SFMUT), .HEAD_CONTEXT(HEAD_CONTEXT)) u_core (.obs_ctx(c_obs_ctx),.obs_res(c_obs_res),.obs_native(c_obs_native),.ck(ck), .por_n(por_n), .rst_n(rst_n), .cfg_tx_we(c_cfg_tx_we), .cfg_rx_we(c_cfg_rx_we), .cfg_addr(c_cfg_addr), .cfg_data_t(k_cfg_data_t), .cfg_data_r(k_cfg_data_r), .cfg_seg_t(k_cfg_seg_t), .cfg_seg_r(k_cfg_seg_r), .cal_start_k(k_cal_start_k), .cal_seg_k(k_cal_seg_k), .cal_start_rx_k(k_cal_start_rx_k), .cal_seg_rx_k(k_cal_seg_rx_k), .cal_user_tx(c_cal_user_tx), .cal_user_rx(c_cal_user_rx), .tx_user(c_tx_user), .rx_user(c_rx_user), .fwd_epoch(c_fwd_epoch), .fwd_link_rst_n(c_fwd_link_rst_n), .native_tx_slot(c_native_tx_slot), .native_tx_slot_kind(c_native_tx_slot_kind), .native_tx_slot_beat(c_native_tx_slot_beat), .native_tx_v(c_native_tx_v), .native_tx_payload(c_native_tx_payload), .rx_payload(c_rx_payload), .native_rx_v(c_native_rx_v), .native_rx_slot(c_native_rx_slot), .native_rx_slot_kind(c_native_rx_slot_kind), .native_rx_slot_beat(c_native_rx_slot_beat), .prog_witness_slot(c_prog_witness_slot), .prog_head_context_slot(c_prog_head_context_slot), .prog_auth_slot(c_prog_auth_slot), .prog_context_slot(c_prog_context_slot), .prog_tx_observed_v(c_prog_tx_observed_v), .prog_tx_record(c_prog_tx_record), .prog_rx_v(c_prog_rx_v), .emb_rx_v(c_emb_rx_v), .emb_rx_slot(c_emb_rx_slot), .kv_x3_slot(c_kv_x3_slot), .x3(c_x3), .x3_identity(c_x3_identity), .x3_generation(c_x3_generation), .status_epoch16(c_status_epoch16), .vm_drained(c_vm_drained), .collective_drained(c_collective_drained), .collective_busy(c_collective_busy), .crom_fault(c_crom_fault), .execution_active(c_execution_active), .admit_ready(c_admit_ready), .result_v_k(k_result_v_k), .result_done(c_result_done), .result_fault(c_result_fault), .result_cause(c_result_cause), .result_tag(c_result_tag), .result_gen(c_result_gen), .result_token(c_result_token), .result_value(c_result_value), .result_cycles(c_result_cycles), .fdi_tx_up(c_fdi_tx_up), .fdi_tx_v(c_fdi_tx_v), .fdi_tx_flit(c_fdi_tx_flit), .fdi_rx_v(c_fdi_rx_v), .fdi_rx_flit(c_fdi_rx_flit), .phy_rst_n(c_phy_rst_n), .epoch_abort(c_epoch_abort), .transport_fault(c_transport_fault), .fault(c_fault));
+    qfd_d2d_static_core_s7_obs1 #(.TXDP(PR ? TXDP : {8'd2, 8'd1, 8'd2, 8'd1}), .SFMUT(SFMUT), .HEAD_CONTEXT(HEAD_CONTEXT), .TXDP_MAX(TXDP_MAX)) u_core (
+`ifdef OT_TXDP_SEL
+        .txdp_sel(txdp_sel),
+`endif
+        .obs_ctx(c_obs_ctx),.obs_res(c_obs_res),.obs_native(c_obs_native),.ck(ck), .por_n(por_n), .rst_n(rst_n), .cfg_tx_we(c_cfg_tx_we), .cfg_rx_we(c_cfg_rx_we), .cfg_addr(c_cfg_addr), .cfg_data_t(k_cfg_data_t), .cfg_data_r(k_cfg_data_r), .cfg_seg_t(k_cfg_seg_t), .cfg_seg_r(k_cfg_seg_r), .cal_start_k(k_cal_start_k), .cal_seg_k(k_cal_seg_k), .cal_start_rx_k(k_cal_start_rx_k), .cal_seg_rx_k(k_cal_seg_rx_k), .cal_user_tx(c_cal_user_tx), .cal_user_rx(c_cal_user_rx), .tx_user(c_tx_user), .rx_user(c_rx_user), .fwd_epoch(c_fwd_epoch), .fwd_link_rst_n(c_fwd_link_rst_n), .native_tx_slot(c_native_tx_slot), .native_tx_slot_kind(c_native_tx_slot_kind), .native_tx_slot_beat(c_native_tx_slot_beat), .native_tx_v(c_native_tx_v), .native_tx_payload(c_native_tx_payload), .rx_payload(c_rx_payload), .native_rx_v(c_native_rx_v), .native_rx_slot(c_native_rx_slot), .native_rx_slot_kind(c_native_rx_slot_kind), .native_rx_slot_beat(c_native_rx_slot_beat), .prog_witness_slot(c_prog_witness_slot), .prog_head_context_slot(c_prog_head_context_slot), .prog_auth_slot(c_prog_auth_slot), .prog_context_slot(c_prog_context_slot), .prog_tx_observed_v(c_prog_tx_observed_v), .prog_tx_record(c_prog_tx_record), .prog_rx_v(c_prog_rx_v), .emb_rx_v(c_emb_rx_v), .emb_rx_slot(c_emb_rx_slot), .kv_x3_slot(c_kv_x3_slot), .x3(c_x3), .x3_identity(c_x3_identity), .x3_generation(c_x3_generation), .status_epoch16(c_status_epoch16), .vm_drained(c_vm_drained), .collective_drained(c_collective_drained), .collective_busy(c_collective_busy), .crom_fault(c_crom_fault), .execution_active(c_execution_active), .admit_ready(c_admit_ready), .result_v_k(k_result_v_k), .result_done(c_result_done), .result_fault(c_result_fault), .result_cause(c_result_cause), .result_tag(c_result_tag), .result_gen(c_result_gen), .result_token(c_result_token), .result_value(c_result_value), .result_cycles(c_result_cycles), .fdi_tx_up(c_fdi_tx_up), .fdi_tx_v(c_fdi_tx_v), .fdi_tx_flit(c_fdi_tx_flit), .fdi_rx_v(c_fdi_rx_v), .fdi_rx_flit(c_fdi_rx_flit), .phy_rst_n(c_phy_rst_n), .epoch_abort(c_epoch_abort), .transport_fault(c_transport_fault), .fault(c_fault));
 endmodule
 // Each kept leaf owns its grammar decision and <=16 payload capture bits.
 // Caller supplies same-phase regional reset copies; no data/event edge is added.

@@ -75,3 +75,77 @@ def test_local_caps_reuse_current_file_and_refresh_on_change(tmp_path, monkeypat
 
     config.write_text("malformed")
     assert HD.load_caps(now=1000, fetch=lambda: '{"host_drain": {"epyc9": 400}}') == {"epyc9": 400}
+
+
+# ---- DRAIN-OFFHUB 12-25 (FLEET): load_caps() returned {} on the workstation, whose old checkout holds a file at the hub's path
+HUB_CFG = '{"host_drain": {"epyc9": 150, "epyc10": 150, "epyc13": 150}}'
+FRESH = {"epyc9": 150, "epyc10": 150, "epyc13": 150}
+
+
+def _off_hub(tmp_path, monkeypatch, local='{"host_drain": {}}', cache=None, host="workstation"):
+    f = tmp_path / "kit_wave.json"
+    if local is not None:
+        f.write_text(local)
+    monkeypatch.setattr(HD, "KIT_WAVE_JSON", str(f))
+    monkeypatch.setattr(HD, "DEFAULT_KIT_WAVE_JSON", str(f))
+    monkeypatch.setattr(HD, "CACHE", str(tmp_path / "c/drain.json"))
+    monkeypatch.setattr(HD.socket, "gethostname", lambda: host)
+    monkeypatch.setattr(HD, "_SAID", set())
+    if cache is not None:
+        (tmp_path / "c").mkdir()
+        (tmp_path / "c/drain.json").write_text(json.dumps(cache))
+
+
+def test_a_stale_local_file_off_the_hub_does_not_replace_the_hub(tmp_path, monkeypatch, capsys):
+    _off_hub(tmp_path, monkeypatch)
+    assert HD.load_caps(now=1000, fetch=lambda: HUB_CFG) == FRESH and capsys.readouterr().err == ""
+    _never = lambda: (_ for _ in ()).throw(AssertionError("fetched"))
+    assert HD.load_caps(now=1030, fetch=_never) == FRESH                                      # its own fresh copy
+    monkeypatch.setattr(HD.socket, "gethostname", lambda: HD.HUB_HOSTNAME)
+    assert HD.load_caps(now=1200, fetch=_never) == {}                                         # on the hub the file decides
+    monkeypatch.setattr(HD.socket, "gethostname", lambda: "workstation")
+    monkeypatch.setattr(HD, "DEFAULT_KIT_WAVE_JSON", "/elsewhere")
+    assert HD.load_caps(now=1200, fetch=_never) == {}                                         # a file named on purpose ($OT_KIT_WAVE_JSON) decides too
+
+
+def test_hub_unreachable_with_a_copy_of_known_age(tmp_path, monkeypatch, capsys):
+    _off_hub(tmp_path, monkeypatch, local='{"host_drain": {"epyc9": 90, "epyc8": 120}}', cache={"t": 1000, "caps": {"epyc9": 150, "epyc8": 100}})
+    assert HD.load_caps(now=1900, fetch=lambda: "") == {"epyc9": 150, "epyc8": 100} and capsys.readouterr().err == ""      # 15 min: used as it is
+    assert HD.load_caps(now=2500, fetch=lambda: "") == {"epyc9": 150, "epyc8": 120}           # older: the stricter limit per host
+    err = capsys.readouterr().err
+    assert "WARNING" in err and "does not answer" in err and "25 min old" in err and '"epyc8": 120' in err
+    assert HD.load_caps(now=500, fetch=lambda: "") == {"epyc9": 150, "epyc8": 120}            # a copy from the future is not fresh
+
+
+def test_hub_unreachable_without_a_copy_is_said(tmp_path, monkeypatch, capsys):
+    _off_hub(tmp_path, monkeypatch, local=None)
+    assert HD.load_caps(now=1000, fetch=lambda: "") == {}
+    err = capsys.readouterr().err
+    assert "WARNING" in err and "no copy" in err and "NO host limits are known" in err
+    (tmp_path / "kit_wave.json").write_text('{"host_drain": {"epyc9": 90}}')
+    assert HD.load_caps(now=1000, fetch=lambda: "not json") == {"epyc9": 90}
+    assert '"epyc9": 90' in capsys.readouterr().err
+    (tmp_path / "c").mkdir(exist_ok=True)
+    (tmp_path / "c/drain.json").write_text("[]")                                              # a damaged copy counts as none
+    assert HD.load_caps(now=1000, fetch=lambda: "") == {"epyc9": 90}
+
+
+def test_a_damaged_copy_never_stops_a_start_and_is_fetched_again(tmp_path, monkeypatch, capsys):
+    """PR #1226 review: {"caps": [..]} or a text as limit raised in load_caps() / cap_of() and ended ot-run"""
+    _off_hub(tmp_path, monkeypatch, local='{"host_drain": {"epyc9": 90}}')
+    (tmp_path / "c").mkdir()
+    f = tmp_path / "c/drain.json"
+    for text in ('[]', '5', '{"t": 1000, "caps": [1]}', '{"t": 1000, "caps": "abc"}', '{"t": 1000, "caps": {"epyc9": "x"}}', '{"t": 1000, "caps": {"epyc9": null}}',
+                 '{"t": 1000, "caps": {"epyc9": 150, "epyc8": -1}}', '{"t": "a", "caps": {}}', '{"t": 1000, "ca', '\xff'):
+        for now in (1010, 1500, 9000):
+            f.write_bytes(text.encode("latin1"))
+            assert HD.load_caps(now=now, fetch=lambda: "") == {"epyc9": 90}, (text, now)
+            assert HD.load_caps(now=now, fetch=lambda: HUB_CFG) == FRESH, (text, now)
+    assert "no copy" in capsys.readouterr().err
+    f.unlink()
+    for answer in ('[1]', '{"dies": [1]}', '{"host_drain": [1]}', 'null'):                    # the hub's own file damaged: as if it did not answer
+        assert HD.load_caps(now=1000, fetch=lambda: answer) in ({"epyc9": 90}, {}), answer
+        if f.exists():
+            f.unlink()
+    (tmp_path / "kit_wave.json").write_text('{"host_drain": [1]}')
+    assert HD.load_caps(now=1000, fetch=lambda: "") == {}

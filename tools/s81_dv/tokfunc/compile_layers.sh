@@ -6,10 +6,13 @@
 # <fix>/<L0|L2|L14|L20|HEAD|MTP> (dv_layer_fixtures.py, manifests results/rtl/s81_layer_tput_1018/fixtures).
 # LAYER: L0 L2 L14 L20 (single user, --fixtures) and L0:mu etc. (multi-user: --mu-cal <out>/mu_cal.json --mu-ctx).
 set -u
-ROOT=$(realpath $1); T=$(realpath $2); F=$(realpath $3); O=$(realpath -m $4); shift 4
+H=$(cd "$(dirname "$0")" && pwd); ROOT=$(realpath $1); T=$(realpath $2); F=$(realpath $3); O=$(realpath -m $4); shift 4
 LAYERS=${*:-L0 L2 L14 L20}
 mkdir -p $O
 cd "$ROOT"
+# The define list of the build: OT_S81_SELECTED_DEFINES, or the manifest of the bound die; without either nothing is compiled.
+. "$H/../selected_defines.sh"; if [ -n "${OT_BOUND_DATA_MANIFEST:-}" ]; then ot_s81_manifest_defines "$OT_BOUND_DATA_MANIFEST" || exit 2
+elif [ -z "${OT_S81_SELECTED_DEFINES:-}" ]; then echo "compile_layers.sh: set OT_S81_SELECTED_DEFINES (the defines of the die in <tree>, or none)" >&2; exit 2; fi
 # LP parents add per-path ages: never compile against stale flat/archive timing.
 # Explicit caller models remain subject to lower_xs source-hash validation.
 if [ -z "${OT_XS_FRAME_SCHEDULE_DIR:-}" ]; then
@@ -47,9 +50,16 @@ for L in $LAYERS; do
   args=(--layer "$layer_arg" --out $O/prog_${base}_$mode --die-src $T --svc-timing-profile "$PROFILE")
   [ -d "$F/$fixture_name" ] && args+=(--fixtures "$F/$fixture_name")
   if [ "$mode" = mu ]; then args+=(--mu-cal $O/mu_cal.json --mu-ctx); fi
+  # multi-user HEAD / MTP: only the slot table is written, nothing else is used there
+  if [ "$mode" = mu ]; then case "$layer_arg" in head|mtp_draft)
+    ( python3 tools/s81_dv/dv_layer_compile.py --layer "$layer_arg" --out $O/prog_${base}_mu --mu-cal $O/mu_cal.json > $O/cc_${base}_mu.log 2> $O/cc_${base}_mu.err
+      status=$?; echo "CC $L rc $status $(tail -n 1 $O/cc_${base}_mu.log | cut -c1-200)"; exit "$status" ) &
+    pids+=("$!"); continue ;; esac; fi
   # TOK-S81-2 (opt-in): re-age every die link from one strict bind (dv_layer_compile --bound-data); default unchanged
   if [ -n "${OT_BOUND_DATA:-}" ]; then
     args+=(--bound-data "$OT_BOUND_DATA" --bound-data-manifest "${OT_BOUND_DATA_MANIFEST:?OT_BOUND_DATA needs OT_BOUND_DATA_MANIFEST}")
+    if [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" != 1 ]; then : "${OT_LEAF_ROUTES:?a bound plan needs OT_LEAF_ROUTES, the emitted_leaf_routes report of its bind}"; fi
+    [ -n "${OT_LEAF_ROUTES:-}" ] && args+=(--leaf-routes "$OT_LEAF_ROUTES")
     [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" = 1 ] && args+=(--bound-data-diagnostic)
   fi
   ( /usr/bin/time -v -o $O/cc_${base}_$mode.time python3 tools/s81_dv/dv_layer_compile.py "${args[@]}" > $O/cc_${base}_$mode.log 2> $O/cc_${base}_$mode.err

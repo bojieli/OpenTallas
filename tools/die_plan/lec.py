@@ -885,12 +885,17 @@ def gold_script(env, kit, frontend, lib_bbs, stubs, wrap, lecff, out, slang_extr
 GATE_PHYSICAL_FF_KEEP = "setattr -set keep 1 t:$*ff* t:$_*FF*_"
 
 
+# LEC-GATE-MULTIDRV 12-25 (KV-PV-S2): an inserted register whose new net goes to an output port, while the old net keeps the port's name, reads in the written
+# netlist as two drivers of one bit.  opt_clean then keeps one of them (here: without the register), so another circuit than the built one would be compared.
+GATE_DRIVER_CHECK = "check"
+
+
 def gate_script(env, netlist, stubs, wrap, lecff, out):
     s = [f"read_liberty -ignore_miss_func {NLDM}/{l}" for l in STD_LIBS]
     s += [f"read_verilog {env['_LEC_ICG_V']}"] if env.get("_LEC_ICG_V") else []
     s += [f"read_verilog {stubs}", f"read_verilog {netlist}", f"read_verilog {wrap}", f"hierarchy -check -top {WRAP}",
           "setattr -mod -unset keep_hierarchy", "setattr -unset keep_hierarchy", "proc",
-          GATE_PHYSICAL_FF_KEEP, "flatten -noscopeinfo", "opt_clean", "techmap", "opt_clean"]
+          GATE_DRIVER_CHECK, GATE_PHYSICAL_FF_KEEP, "flatten -noscopeinfo", GATE_DRIVER_CHECK, "opt_clean", "techmap", "opt_clean"]
     return "\n".join(s + seq_tail(out, lecff, split_seq(env))) + "\n"
 
 
@@ -8318,14 +8323,35 @@ def run_gold(env, kit, gold_fe, lib_bbs, out, log, rec):
         return run_side(env, gold_script(*args, slang_extra=["--no-implicit-memories"]), out, "gold", log, rec)
 
 
+def several_drivers(script, out, side, rec):
+    """Unproven when the `check` of a gate script named a bit with several drivers.  Before flatten it names nets and cells of the netlist, after it also sees
+    conflicts across modules"""
+    if side != "gate" or GATE_DRIVER_CHECK not in script.splitlines():
+        return
+    try:
+        text = Path(str(out / f"{side}.ys") + ".log").read_text(errors="replace")
+    except OSError as e:
+        raise Unproven(f"{side}: the yosys log can't be read, so bits with several drivers can't be ruled out: {e}") from None
+    if "multiple conflicting drivers" not in text:
+        return
+    bits = multi_driven_bits(text)
+    first = [f"{b} (cells {', '.join(c for c, _t in d)})" if d else b for b, d in list(bits.items())[:20]]
+    rec["multi_driven_bits"] = {side: {"n": len(bits), "first": first}}
+    raise Unproven(f"{side}: bits of the netlist have several drivers ({len(bits)} reports) and yosys keeps only one of them, so another circuit would be compared: "
+                   f"{'; '.join(first[:6])}. If two nets share a name in the netlist, rename the old net of each such port in the database and write the netlist again; if equal cells really drive one "
+                   "net in parallel, renaming doesn't help and this check can't prove the netlist")
+
+
 def run_side(env, script, out, side, log, rec):
     """one side's AIG: one yosys run, or with clock gates phase A -> icg_to_enable -> phase B."""
     try:
         r = run_yosys(script, out / f"{side}.ys", log)
     except Unproven as e:
+        several_drivers(script, out, side, rec)
         if RENAME_ASSERT not in str(e):
             raise
         raise Unproven(rename_collision_reason(script, out, side, log, rec, str(e))) from None
+    several_drivers(script, out, side, rec)
     if not split_seq(env):
         return r
     pre = out / f"{side}"
@@ -10224,8 +10250,10 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         # reused: they are re-derived, so a reuse run can never return EQUIVALENT without the attribute compare
         reuse_ok = reuse and all((out / f).is_file() for f in ("gold.aig", "gold.map", "gate.aig", "gate.map",
                                                                 "gold.ffattr.rtlil", "gate.ffattr.rtlil"))
+        # LEC-GATE-MULTIDRV: nor are AIGs built before the driver check
+        reuse_ok = reuse_ok and (out / "gate.ys").is_file() and GATE_DRIVER_CHECK in (out / "gate.ys").read_text().splitlines()
         if reuse and not reuse_ok:
-            log.append("not reusing the AIGs: missing files (flop-attribute dumps from FLOP-ATTR-1 included)")
+            log.append("not reusing the AIGs: missing files (flop-attribute dumps from FLOP-ATTR-1 included) or built without the driver check")
         if reuse_ok and \
                 not (sf.is_file() and sf.read_text().strip() != stamp):
             log.append("reusing gold / gate AIGs")

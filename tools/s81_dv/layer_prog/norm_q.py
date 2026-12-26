@@ -82,8 +82,8 @@ def _clog2(x):
 
 def finish_root(dl, delivery_cycles=0):
     """dl = {flit base (5 sid): the edge its dl_v is high} -> the edge the root (node 1) is written back (wr_v)"""
-    if delivery_cycles not in (0, 1):
-        raise ValueError('xfin delivery depth must be 0 or 1')
+    if type(delivery_cycles) is not int or not 0 <= delivery_cycles <= 17:
+        raise ValueError(f'xfin delivery depth must be 0 to 17 (DLV + RLV + DLQ), got {delivery_cycles!r}')
     vd = {}                                   # node -> first cycle VD is 1
     for b, a in dl.items():
         for k in range(NVL):

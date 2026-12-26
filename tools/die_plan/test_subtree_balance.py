@@ -413,3 +413,101 @@ def test_port_offset_raises_only_that_tap():
     out2, arr2 = _run_common("set ::env(OT_STB_COMMON) 1\nset ::env(OT_STB_PORT_OFFSETS) clk_t1=20\n")
     assert "OT_STB_COMMON target 40.0 over 2 tap ports" in out2, out2
     assert 60 - 8 - 20 < arr2["g1"] <= 60 and 40 - 8 - 20 < arr2["h0"] <= 40, (arr2, out2)
+
+
+FCLK_TREE = """
+port fclk_in_a p0
+cell a0 M_BUFx2_ASAP7_75t_R p0 p_a0 5
+cell a1 M_BUFx2_ASAP7_75t_R p_a0 p_a1 5
+for {set i 0} {$i < 120} {incr i} { cell r$i M_DFFHQNx1_ASAP7_75t_R p_a1 "" }
+cell a2 M_BUFx2_ASAP7_75t_R p_a0 p_a2 70
+cell ro M_DFFHQNx1_ASAP7_75t_R p_a2 ""
+set ::env(OT_STB_PORTS) {clk clk_t1 fclk_in_a}
+set ::env(OT_STB_CAP_PORTS_RE) {^(clk(_[a-z]+[0-9]+)?|fclk_in_a)$}
+set ::env(OT_STB_COMMON) tap
+"""
+
+
+def test_clock_guard_rehomes_only_inside_the_own_clock():
+    """STB-CLOCK-GUARD 12-25: with a forwarded ring clock in the balanced family, a late sink never leaves its clock.  The mock puts
+    all cells at one place, so without the guard the first candidate (a clk leaf) wins and the ring sink ro changes its clock."""
+    out, _ = _run_common(FCLK_TREE)
+    assert "OT_STB ERROR" not in out, out
+    moves = [ln.split() for ln in out.splitlines() if ln.startswith("OT_STB_REHOME move")]
+    assert any(m[3] == "ro/CLK" for m in moves) and any(m[3] == "fo/CLK" for m in moves), out
+    for m in moves:
+        dst = m[m.index("->") + 1]
+        assert (m[2] == "fclk_in_a") == (dst == "fclk_in_a"), (m, out)
+
+
+def test_taps_equal_and_fclk_floor():
+    """STB-TAPS-EQUAL 12-25: all taps of the tap clock get the latest tap's target; the ring clock is raised to the floor.  Off = per tap."""
+    out, _ = _run_common(FCLK_TREE)
+    assert "OT_STB_COMMON tap clk target 10.0" in out and "OT_STB_COMMON tap clk_t1 target 40.0" in out, out
+    assert "OT_STB_COMMON tap fclk_in_a target 10.0" in out, out
+    out, arr = _run_common(FCLK_TREE + "set ::env(OT_STB_TAPS_EQUAL) 1\nset ::env(OT_STB_FCLK_MIN_PS) 55\n")
+    assert "OT_STB_COMMON tap clk target 40.0" in out and "OT_STB_COMMON tap clk_t1 target 40.0" in out, out
+    assert "OT_STB_COMMON tap fclk_in_a target 55.0" in out, out
+    assert 40 - 8 - 20 < arr["h0"] <= 40, (arr, out)
+
+
+
+# ck3: r0 -> leaf (d 10) -> x1..x6 AND max_length buffer b9 (d 95) -> far.  The leaf is "on time" through b9 only.
+MIXED = r"""
+port ck3 q0
+cell r0 M_BUFx2_ASAP7_75t_R q0 n_r0
+cell leaf M_BUFx2_ASAP7_75t_R n_r0 n_leaf
+foreach k {1 2 3 4 5 6} { cell x$k M_DFFHQNx1_ASAP7_75t_R n_leaf "" }
+cell b9 M_BUFx2_ASAP7_75t_R n_leaf n_b9 95
+cell far M_DFFHQNx1_ASAP7_75t_R n_b9 ""
+set ::env(OT_STB_PORTS) ck3
+set ::env(OT_STB_EST) placement
+"""
+MIXED_SHOW = ('puts "XARR [get_property x1.CLK a] [get_property x6.CLK a] [get_property far.CLK a]"\n'
+              'puts "SAME [expr {$A(x1.CLK,net) eq $A(x6.CLK,net)}]"\nputs "N $::stb::added"\n')
+
+
+@pytest.mark.parametrize("pair", [0, 1])
+def test_mixed_leaf_own_registers_share_one_chain(pair):
+    out, _ = _run(MIXED + f"set ::env(OT_STB_MIXED_LEAF) 1\nset ::env(OT_STB_PAIR) {pair}\n", after=MIXED_SHOW)
+    assert "OT_STB ERROR" not in out and "OT_STB mixed leaf ck3 leaf" in out, out
+    x1, x6, far = (float(x) for x in out.split("XARR ")[1].split()[:3])
+    assert x1 == x6 and far == 115.0 and (-25 if pair else 0) <= far - x1 < 8 + 40, out     # the far register did not move; mock pair = 40 ps, twice the stage
+    assert "SAME 1" in out and int(out.split("\nN ")[1].split()[0]) <= 5, out
+
+
+def test_mixed_leaf_is_opt_in_and_stays_early_without_it():
+    out, _ = _run(MIXED, after=MIXED_SHOW)
+    x1, x6, far = (float(x) for x in out.split("XARR ")[1].split()[:3])
+    assert "mixed leaf" not in out and (x1, x6, far) == (20.0, 20.0, 115.0), out
+
+
+def _mixed(extra, hook=HOOK):
+    out, _ = _run(MIXED + "set ::env(OT_STB_MIXED_LEAF) 1\n" + extra, hook=hook, after=MIXED_SHOW)
+    assert "OT_STB ERROR" not in out, out
+    return out, tuple(float(x) for x in out.split("XARR ")[1].split()[:3]), int(out.split("\nN ")[1].split()[0])
+
+
+def test_mixed_leaf_leaves_a_protected_node_alone(tmp_path):
+    spine, hook = tmp_path / "ot_rt_spine.tsv", tmp_path / "subtree_balance.tcl"
+    text = Path(HOOK).read_text()
+    assert text.count("/work/ot_rt_spine.tsv") >= 2
+    hook.write_text(text.replace("/work/ot_rt_spine.tsv", str(spine)))
+    spine.write_text("leaf\tspine\n")
+    out, arr, n = _mixed("", hook)
+    assert "mixed leaf" not in out and arr == (20.0, 20.0, 115.0) and n == 0, out
+    spine.write_text("other\tspine\n")          # control: the file names another cell
+    out, arr, n = _mixed("", hook)
+    assert "mixed leaf ck3 leaf" in out and arr[0] > 20 and n > 0, out
+
+
+def test_mixed_leaf_leaves_a_dont_touch_register_alone():
+    out, arr, n = _mixed("set A(x1,dnt) 1\n")
+    assert arr[0] == 20.0 and arr[1] > 20 and "SAME 0" in out and "for 5 of 6 own registers" in out, out
+
+
+def test_mixed_leaf_keeps_the_cell_budget():
+    _, arr, need = _mixed("")
+    assert need > 1 and arr[0] > 20
+    out, arr, n = _mixed("set ::env(OT_STB_MAX_BUF) 1\n")
+    assert n <= 1 and arr[0] == 20.0 and "mixed leaf" not in out, out

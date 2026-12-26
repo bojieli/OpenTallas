@@ -348,7 +348,7 @@ def _run(a):
                 r8.require_extra_applied(a.asbuilt, a.land_r8_extra, "gen.py latency", plan_raw=raw)
             except ValueError as e:
                 raise SystemExit(f"latency: {e}")
-            lp, sm = r8.write_pads(raw, bg, out, a.replica, a.bus)
+            lp, sm = r8.write_pads(raw, bg, out, a.replica, a.bus, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest())
             if a.land_r8_extra:
                 lj, xinfo = r8.overlay_extra(json.loads(lp.read_text()), a.land_r8_extra)
                 lp.write_text(json.dumps(lj, indent=1) + "\n")

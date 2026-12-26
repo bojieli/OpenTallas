@@ -21,6 +21,7 @@ module ot_s81eng_xq_n32 #(
     input  wire [263:0] o_d,
     input  wire [275:0] vi_a, output reg [275:0] vo_a,
     input  wire [275:0] vi_b, output reg [275:0] vo_b,
+    output wire [71:0]  ia_o, ib_o,          // first rung registers (a, b), for the boot word of core E; else open
     output reg          fault
 );
     wire [127:0] rl;
@@ -243,6 +244,7 @@ module ot_s81eng_xq_n32 #(
     reg  [1:0] pa, pb;                     // pass-through train fragments still to come (a -> b, b -> a)
     reg  [275:0] ia, ib_;
     always @(posedge ck) begin ia <= vi_a; ib_ <= vi_b; end
+    assign ia_o = ia[71:0], ib_o = ib_[71:0];
     wire pva = ia[0] || pa != 2'd0, pvb = ib_[0] || pb != 2'd0;
     integer oi;
     always @(posedge ck `OT_ARST(rl[2]))

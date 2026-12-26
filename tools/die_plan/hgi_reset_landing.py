@@ -82,7 +82,7 @@ def clear(plan, name, x, y):
 
 def interfaces(plan, name, x, y):
     expected = (f"place_pin -pin_name {{{PORT}}} -layer M7 -location "
-                f"{{{x:.4f} {y:.4f}}} -pin_size {{0.0800 0.4320}}")
+                f"{{{x:.4f} {y:.4f}}} -pin_size {{{LC.pin_size('M7')}}}")
     parent, = [p for p in landing_route.scalar_pins(plan, name) if p["name"] == PORT]
     if (LC.io_tcl(plan, name).count(expected) != 1 or parent["xy_um"] != [x, y]
             or parent["layer"] != "M7"):

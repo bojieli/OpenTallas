@@ -78,11 +78,11 @@ def test_gap_cuts_model_script_and_real_pdngen_agree():
     die = syn(GAP)
     assert R.gap_errors(die) == []
     P = plan_of(die)
-    # model: the die_m8_stripes domain stripe at y 20.64..22.56 (width 1.92) is cut at 40..42, every other domain stripe whole
+    # model: the die_m8_stripes domain stripe at y 20.64..22.56 (width 1.92; the pdngen model ends it at the last M9 crossing, x 29.28..74.4) is cut at 40..42, every other domain stripe whole
     st = [(round(a, 3), round(b, 3), x0, x1) for a, b, x0, x1 in D.die_m8_stripes(P) if b - a > 1.9]
-    assert (20.64, 22.56, 20, 40) in st and (20.64, 22.56, 42, 80) in st and (20.64, 22.56, 20, 80) not in st
+    assert (20.64, 22.56, 29.28, 40) in st and (20.64, 22.56, 42, 74.4) in st and (20.64, 22.56, 29.28, 74.4) not in st
     base = [(round(a, 3), round(b, 3), x0, x1) for a, b, x0, x1 in D.die_m8_stripes(plan_of(syn())) if b - a > 1.9]
-    assert sorted(set(base) - set(st)) == [(20.64, 22.56, 20, 80)] and sorted(set(st) - set(base)) == [(20.64, 22.56, 20, 40), (20.64, 22.56, 42, 80)]
+    assert sorted(set(base) - set(st)) == [(20.64, 22.56, 29.28, 74.4)] and sorted(set(st) - set(base)) == [(20.64, 22.56, 29.28, 40), (20.64, 22.56, 42, 74.4)]
     # model_rects (pdngen model of the script) == the real pdngen dump
     got = {tuple(int(v) for v in r[2:]) for r in R.model_rects(die) if r[1] == 'M8' and r[0] == 'VDDPHY'}
     assert got == REAL_PDNGEN
@@ -93,7 +93,7 @@ def test_gap_cuts_model_script_and_real_pdngen_agree():
         assert 'rename pdngen ot_pdngen_pre_gaps' in text
         assert ('proc pdngen {args} {\n  uplevel 1 [list ot_pdngen_pre_gaps {*}$args]\n  ot_pg_gaps_cut\n}') in text
         assert text.index('define_pdn_grid') < text.index('set ot_pg_gaps')
-    assert {(a, b) for _y0, _y1, a, b in [s for s in st if s[0] == 20.64]} == {(20, 40), (42, 80)}
+    assert {(a, b) for _y0, _y1, a, b in [s for s in st if s[0] == 20.64]} == {(29.28, 40), (42, 74.4)}
 
 
 def test_m9_gap_cuts_along_y_and_needs_m8_crossings():

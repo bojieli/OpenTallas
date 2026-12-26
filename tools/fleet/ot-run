@@ -2282,11 +2282,29 @@ def default_dir_refusal(row):
     return host_refusal(dict(row, dir_onroot=None)) if row.get("dir_onroot") is False else ""
 
 
+HOLDER_Q = ("import json,os,time;s=json.load(open(os.path.expanduser('~/.local/state/ot-input-holder/status.json')));"
+            "print(json.dumps([time.time()-s['t'],os.path.exists('/proc/%d'%s['pid']),s.get('not_held',0)]))")
+
+
+def holder_note(host, run=subprocess.run):
+    """COORD 12-25: what --status says about the host's input holder when it does not protect every listed path ('' = it does)"""
+    try:
+        r = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, "python3 -I -c " + shlex.quote(HOLDER_Q)], stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=30)
+        age, alive, miss = json.loads(r.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+        return " HOLDER state unreadable"
+    if not alive or age > 300:
+        return f" HOLDER NOT RUNNING (status {age / 60:.0f} min old): nothing listed in paths.d is protected"
+    return f" HOLDER FULL: {miss} listed paths NOT held" if miss else ""
+
+
 def status(hosts):
     """one line an agent can read before choosing where to launch: memory nobody has claimed, per host"""
     held = held_hosts() if not os.environ.get("OT_RUN_INCLUDE_HELD") else {}
     with cf.ThreadPoolExecutor(len(hosts)) as ex:
         res = dict(ex.map(lambda h: probe(h, STATUS_DIR if dir_aware(h) else None), hosts))   # KW-FIX-44 disks-all: dir-aware hosts report as for a scratch2 job
+        notes = dict(zip(hosts, ex.map(lambda h: "" if h in TERMINATED_HOSTS else holder_note(h), hosts)))
     out = []
     for h in hosts:
         if h in held:
@@ -2313,6 +2331,7 @@ def status(hosts):
     except Exception:
         _dr = {}
     out = [x + (f" DRAINING ({_dr[x.split()[0]][0]} of {_dr[x.split()[0]][1]} GB, new job dirs refused)" if x.split()[0] in _dr else "") for x in out]
+    out = [x + ("" if "unreachable" in x else notes.get(x.split()[0], "")) for x in out]
     live = {h: r for h, r in res.items() if h not in held and r and not r.get("error") and r.get("ncpu")
             and r["disk_gb"] >= 20 and physically_capable(r, 32) and not host_refusal(r) and h not in _dr}
     # STATUSGUARD_1111 (KW-FIX-44, COORD 11-11 20:0x): the next-job choice applies the same DISK GUARD as --pick for a
@@ -2383,15 +2402,24 @@ def drain_state(hosts, d=None):
     return HD, HD.draining(caps, res)
 
 
+DRAIN_WHY = {}          # host -> why the job's folder counts (or not) as work already on it
+
+
 def dir_has_data(host, d):
-    """the job's --dir exists and is not empty on host (a draining host keeps running its existing work)"""
-    q = shlex.quote(d)
-    c = f"test -d {q} && [ -n \"$(ls -A {q} 2>/dev/null | head -1)\" ]"
+    """the job's --dir (or its kit) is work that already ran on host: a draining host keeps running it (drain_work.py).  Until 12-25 any folder with a file in it counted,
+    also one made a minute earlier.  No answer = no"""
+    src = os.path.join(os.path.dirname(os.path.realpath(__file__)), "drain_work.py")
+    c = f"python3 -I - {shlex.quote(d)}"
     try:
-        r = subprocess.run(["bash", "-c", c], capture_output=True, timeout=30) if host == "localhost" else ssh_sh(host, c, timeout=30)
-        return r.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+        with open(src) as f:
+            text = f.read()
+        argv = ["bash", "-c", c] if host == "localhost" else ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, c]
+        r = subprocess.run(argv, input=text, capture_output=True, text=True, timeout=60)
+        a, _, why = r.stdout.strip().partition(" ")
+    except (OSError, subprocess.SubprocessError) as e:
+        a, why = "", str(e)[:120]
+    DRAIN_WHY[host] = why or "no answer from the host"
+    return a == "YES"
 
 
 def drain_hosts(hosts, d, job, held=None, fallback=None):
@@ -2404,10 +2432,10 @@ def drain_hosts(hosts, d, job, held=None, fallback=None):
     kept, dropped = HD.filter_hosts(hosts, dr, keep=lambda h: exist and dir_has_data(h, d))
     for h in kept:
         if h in dr:
-            print(f"ot-run: DRAIN: {HD.describe({h: dr[h]})}: --dir {d} already holds data there, the job may run there", file=sys.stderr)
+            print(f"ot-run: DRAIN: {HD.describe({h: dr[h]})}: --dir {d} already holds data there ({DRAIN_WHY.get(h, 'work already on it')}), the job may run there", file=sys.stderr)
     if not dropped:
         return hosts
-    print(f"ot-run: DRAIN: {HD.describe({h: dr[h] for h in dropped})}: not used for this job (new job dir)", file=sys.stderr)
+    print(f"ot-run: DRAIN: {HD.describe({h: dr[h] for h in dropped})}: {''.join(f'{h}: {DRAIN_WHY[h]}; ' for h in dropped if h in DRAIN_WHY)}not used for this job (new job dir)", file=sys.stderr)        # both line ends are read by ot_deathclass.py
     if not kept:
         fb = fallback() if fallback else None
         if fb:
@@ -2459,6 +2487,15 @@ def sender(pid):
 EVIDENCE_TAIL_SH = ('if [ $rc != 0 ]; then _ef=$(find . -maxdepth 3 -name "*.log" -mmin -$((SECONDS/60+2)) -printf "%T@ %p\\n" 2>/dev/null | sort -n | tail -1 | cut -d" " -f2-); '
                     'if [ -n "$_ef" ]; then tail -n 6 "$_ef" 2>/dev/null | cut -c1-300 | sed "s|^|OT-RUN-EVIDENCE $_ef: |" >&2; fi; fi;')
 KILL_LEDGER_TAIL_SH = ('if [ $rc = 143 ] || [ $rc = 137 ]; then sleep 1; tail -n 12 ~/.local/state/ot-kill-ledger.jsonl 2>/dev/null | sed "s/^/OT-KILL-LEDGER /" >&2; fi;')
+
+
+def step_record_sh(d):
+    """the job's start, end and exit code into the host's own list, so that a later job in this folder is known as its next step (drain_work.py)"""
+    try:
+        import drain_work
+        return drain_work.record_sh(d) if d else ""
+    except ImportError:
+        return ""
 
 
 def log_signal(line):
@@ -3747,7 +3784,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     workdir_guard = (f"test -d {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "")
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
-        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {KILL_LEDGER_TAIL_SH} {EVIDENCE_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
+        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {step_record_sh(d)} {KILL_LEDGER_TAIL_SH} {EVIDENCE_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
     p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False

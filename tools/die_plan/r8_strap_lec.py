@@ -27,6 +27,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BANK_RE = re.compile(r"^\s*ot_dp_dly_cnt #\(\.W\((\d+)\), \.DMAX\((\d+)\)(?:, \.CW\((\d+)\))?\) (\w+) \(\.clk\(clk\), "
                      r"\.strap_cnt\((strap_r8pad_\w+)\), \.d\(([^;]*?)\), \.q\((\w+)\)\);.*$", re.M)
+RING_RE = re.compile(r"^\s*ot_dp_dly_ram_cnt #\(\.W\((\d+)\)\) (\w+) \(\.clk\(clk\), \.strap_cnt\((strap_r8pad_\w+)\), "
+                     r"\.d\(([^;]*?)\), \.q\(([^;]*?)\)\);.*$", re.M)       # PAD-RING 12-25 (strap_pads.py)
+FIXED_RE = re.compile(r"^\s*ot_dp_dly_ram_cnt #\(\.W\(\d+\)\) u_r8b_strap_r8pad_\w+_x\d+ \(\.clk\(clk\), \.strap_cnt\(7'd\d+\), .*$", re.M)   # fixed_ring
 PORT_RE = re.compile(r"^\s*input wire \[(\d+):0\] (strap_r8pad_\w+)\b.*$", re.M)
 INST_RE = re.compile(r"(?m)^\s*([A-Za-z_]\w*)\s*(?:#\s*\((?:[^()]|\([^()]*\))*\))?\s*([A-Za-z_]\w*)\s*\(")
 DLY = """module ot_dp_dly #(parameter integer W = 1, parameter integer D = 1) (
@@ -51,11 +54,19 @@ def banks_of(text):
 
 def structure_ok(text):
     """(1): removing the strap port lines and the bank lines leaves the module the parameter form also has"""
-    stripped = re.sub(r"//[^\n]*", "", PORT_RE.sub("", BANK_RE.sub("", text)))
+    stripped = re.sub(r"//[^\n]*", "", PORT_RE.sub("", FIXED_RE.sub("", RING_RE.sub("", BANK_RE.sub("", text)))))
     # no other use of a strap pin (the bank output wires r8b_strap_r8pad_* are ordinary names)
     widths = {m[2]: int(m[1]) + 1 for m in PORT_RE.finditer(text)}
     return ("ot_dp_dly_cnt" not in stripped and not re.search(r"(?<!\w)strap_r8pad_\w+", stripped)
+            and "ot_dp_dly_ram_cnt" not in stripped and all(widths.get(m[3]) == 7 for m in RING_RE.finditer(text))
             and all(widths.get(b["site"]) == b.get("CW", 4) for b in banks_of(text)))
+
+
+def ring_ties(sites, rings, values):
+    """PAD-RING: [error] of one instance's rings.  The ring cell is proven for every strap value (test_dly_ram_cnt.py); here the tie must
+    be the table pad minus the fixed stages (lead + trail + 4) of the bind report, and inside 0..126."""
+    return [f"{sp}: tie {values[sp]} + base {sites[sp]['base']} != table pad {sites[sp]['pad']}" for sp in rings
+            if values[sp] + sites[sp]["base"] != sites[sp]["pad"] or not 0 <= values[sp] <= 126]
 
 
 def harness(tn, banks, gold, ties, tag):
@@ -119,7 +130,7 @@ def main(argv=None):
     out.mkdir(exist_ok=True)
     (out / "dly.sv").write_text(DLY)
     (out / "bank.sv").write_text((ROOT / "rtl/common/ot_dp_dly_cnt.sv").read_text())
-    jobs, structure = [], {}
+    jobs, structure, ring_errs, n_rings = [], {}, [], 0
     for tn, ports in sorted(man["types"].items()):
         r8 = sorted(p for p, d in ports.items() if d.get("kind") == "r8pad_strap")
         if not r8:
@@ -130,9 +141,18 @@ def main(argv=None):
         mod = rep["types"][tn]["module"]
         text = (bo / "rtl" / f"{mod}.sv").read_text()
         banks = banks_of(text)
+        rings = sorted({m[3] for m in RING_RE.finditer(text)})
         structure[tn] = dict(module=mod, banks=len(banks), sites=len(r8), ok=structure_ok(text)
-                             and {b["site"] for b in banks} == set(r8))
+                             and {b["site"] for b in banks} | set(rings) == set(r8), **({"rings": len(rings)} if rings else {}))
         insts = sorted(i for i, m in inst_mod.items() if m == mod)
+        if rings:
+            n_rings += len(rings)
+            for i in insts:
+                pick = {sp: dict(base=sites[base_tn][sp]["base"], pad=sites[base_tn][sp]["pads"][i]) for sp in rings}
+                ring_errs += [f"{i}.{e}" for e in ring_ties(pick, rings, {sp: man["instances"][i][sp]["value"] for sp in rings})]
+            r8 = [sp for sp in r8 if sp not in rings]
+            if not r8:
+                continue
         variants = {}
         for i in insts:
             ties = {sp: man["instances"][i][sp]["value"] for sp in r8}
@@ -156,11 +176,11 @@ def main(argv=None):
         rows = list(ex.map(lambda j: run(j, out, a.image, a.timeout), jobs))
     eq = [r for r in rows if r["kind"] == "eq"]
     mu = [r for r in rows if r["kind"] == "mutant"]
-    ok = all(r["pass_"] for r in rows) and all(s["ok"] for s in structure.values()) and bool(rows)
+    ok = all(r["pass_"] for r in rows) and all(s["ok"] for s in structure.values()) and bool(rows or n_rings) and not ring_errs
     res = dict(schema="opentallas.r8_strap_type_lec.v1", bind=str(bo), types=len(structure), structure=structure,
                variants=len(eq), equivalent=sum(r["pass_"] for r in eq), mutants=len(mu),
                mutants_caught=sum(r["pass_"] for r in mu), undecided=sum(r["undecided"] for r in rows),
-               verdict="PASS" if ok else "FAIL", rows=rows)
+               verdict="PASS" if ok else "FAIL", rows=rows, **(dict(rings=n_rings, ring_errors=ring_errs) if n_rings else {}))
     (out / "receipt.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k not in ("rows", "structure")}))
     return 0 if ok else 1

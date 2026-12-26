@@ -506,7 +506,16 @@ def _site_clear(a,b,ha=.432,hb=.432):
 # build (same: HEAD hd_spn_end rst_start_raw_5, hd_host_e rst_start_raw_0/2).  pg_access.pin_ok: an interior pin on a
 # vertical layer holds an M6 (M7) / M5 (M6) track >= 0.072 um from every PG stripe inside its extent, and its own crossing
 # track is off the stripes.  Hard types keep their LEF sites (the core owner fixes the view).
-PIN_W_UM,PIN_H_UM=.08,.432   # io_tcl -pin_size
+PIN_W_UM,PIN_H_UM=.08,.432   # site reservation of one pin: every spacing / overlap test above and below keeps using it, so no site moves
+# Drawn width (PIN-WIDTH 12-25): the LEF table width of the layer.  80 nm is in no WIDTHTABLE, and it is a wide shape: two
+# pins 48 nm apart break the 72 nm rule (kv3_pv v3e / v5e / v6ne).  Same centre, so parents land on the same track;
+# VIA67 and VIA78 have M7 metal exactly 32 nm wide.  Every other layer stays as it was.
+PIN_DRAWN_W_UM={"M7":.032}
+
+
+def pin_size(layer):
+    """-pin_size words of one scalar landing pin"""
+    return f"{PIN_DRAWN_W_UM.get(layer,PIN_W_UM):.4f} {PIN_H_UM:.4f}"
 
 
 def _pg_tracks(P):
@@ -719,7 +728,7 @@ def io_tcl(P,tn):
         if p["name"] in input_clocks:continue # existing edge_clock_pins handles these
         x,y=on_track(P,p["layer"],*p["xy_um"])
         out.append(f"place_pin -pin_name {{{p['name']}}} -layer {p['layer']} -location {{{x:.4f} {y:.4f}}} "
-                   "-pin_size {0.0800 0.4320} ;# real scalar landing infrastructure pin")
+                   f"-pin_size {{{pin_size(p['layer'])}}} ;# real scalar landing infrastructure pin")
     return "\n".join(out)+("\n" if out else "")
 
 

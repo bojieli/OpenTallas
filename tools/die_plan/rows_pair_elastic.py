@@ -5,7 +5,7 @@ Enables the latency-insensitive receive of the QC <-> KV pair link on the die wh
 that holds the die's D2D master (KV qwen_kvsys: module kv3_sys_c_part, master qkd_d2d_static_sfm; compute qwen_compute:
 module qfd_qc_glue_part, master qfd_d2d_static_ovl_sf7_obs1) gets the Verilog define OT_PAIR_ELASTIC.  With it the
 master's slot control receives through rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv (a slot-addressed landing
-store: 64 entries, 35,526 flops): a frame is accepted on its own header whenever it arrives and the RX calendar event is
+store: 16 entries, 8,886 flops): a frame is accepted on its own header whenever it arrives and the RX calendar event is
 the READ date, so the pair no longer depends on the exact package edge count or on either die's link register depth.
 0 added data cycles on the die (rx_v / rx_flit keep their cycle); no port, lane, station or latency entry changes.
 
@@ -35,8 +35,8 @@ from pathlib import Path
 
 DEFINE = "OT_PAIR_ELASTIC"
 LAND_FILE = "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv"
-ENTRIES, FLOPS = 64, 35526                       # results/rtl/pair_elastic_1206/landing_store_yosys_stat.txt
-CELLS = 73000                                    # same record: 72,963 generic cells (flops + read mux + compare), rounded up
+ENTRIES, FLOPS = 16, 8886                        # results/rtl/pair_elastic_1206/landing_store_yosys_stat.txt (D=16)
+CELLS = 19000                                    # same record: 18,783 generic cells (flops + read mux + compare), rounded up
 SLACK = 5                                        # results/rtl/pair_elastic_1206/linked_bound_cases.tsv: package -2..+3 pass
 MASTERS = {"kv3_sys_c_part": ("qwen_kvsys", "qkd_d2d_static_sfm"),
            "qfd_qc_glue_part": ("qwen_compute", "qfd_d2d_static_ovl_sf7_obs1")}

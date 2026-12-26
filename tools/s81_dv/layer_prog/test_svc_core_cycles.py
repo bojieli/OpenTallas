@@ -183,3 +183,32 @@ def test_build_reads_the_plan_of_the_table(tmp_path, monkeypatch):
             build(both)
     finally:
         L.set_core_dates(0, 0)
+
+
+def test_set_2_counts_the_pv_stages_once(tmp_path, monkeypatch):
+    """set 2 (T29.1) has MERGE_PR 2 and PVQ_WR 4 in its KPV: the cores add the softmax cycles only, and other values of the two stop"""
+    tab, p = TC.files(tmp_path)
+    p.write_text(json.dumps(plan()))
+    t = json.loads(tab.read_text())
+    tab.write_text(json.dumps(dict(t, plan_sha256=SC.plan_sha(p))))
+    monkeypatch.setitem(sys.modules, 'dv_layer_compile', types.SimpleNamespace(SEQ=dict(svc_to_sj=2)))
+    L.set_stage_dates(2)
+    try:
+        jobs = [H8.synth(8) for _ in range(4)]
+        for j in jobs:
+            j.timing_profile, j.timing = 'closing_allq_stages2', L.SERVICE_TIMING['closing_allq_stages2']
+        monkeypatch.setattr(L, 'Job', lambda *a, **k: jobs.pop())
+        monkeypatch.setattr(L, '_ages', lambda *a: dict(TC.AG))
+        monkeypatch.setattr(L, '_op_t', lambda *a: None)
+        build = lambda cyc: L.build(None, None, 0, cycles=cyc)[1]['passes'][0]
+        monkeypatch.setenv('OT_S81_SELECTED_DEFINES', ','.join(PR + ('OT_SVC_PVQ_WR=4',)))
+        a, b = build(None), build(dict(table=tab, plan=p))
+        assert b['pio'] - a['pio'] == TC.ADDS['PIO'] + 6
+        assert b['pvo'] - a['pvo'] == TC.ADDS['PIO'] + TC.ADDS['P_ARR'] + 6 and L.KPV_CORE == 0
+        for d in ((), ('OT_SVC_PVQ_WR=3',)):
+            monkeypatch.setenv('OT_S81_SELECTED_DEFINES', ','.join(PR + d))
+            with pytest.raises(ValueError, match='set 2 has dates for MERGE_PR / PVQ_WR'):
+                build(dict(table=tab, plan=p))
+    finally:
+        L.set_core_dates(0, 0)
+        L.set_stage_dates(0)
