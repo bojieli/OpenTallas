@@ -1,0 +1,413 @@
+# COUNT 12-25: ot_sram/ot_rom libraries named in the records of signed S81, HEAD and QC units (left out of CORE-LIBS-PATHS-1225.tsv). READ = file of that path, sha from the file; the record itself holds a sha only where record_sha256 is filled. Not compared with a proven library. Units whose record names no library at all are at the end.
+die	unit	counted_db_sha256	memory	corner	state	hosts	path	file_sha256	record_sha256	bytes	clock_tree_path_groups	hold_groups
+HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	ot_sram_1r1w_64x512_m1_r2c2	ff	READ	epyc10	/srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/kitpar/hd_ctl/macros/ot_sram_1r1w_64x512_m1_r2c2_ff.lib	b15626b72d40256d4dec034212ad2a8541af7c839f3ef2c2f2b8fa8e9fbd0c16	-	29400	0	10
+HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	ot_sram_1r1w_64x512_m1_r2c2	tt	READ	epyc10	/srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/kitpar/hd_ctl/macros/ot_sram_1r1w_64x512_m1_r2c2_tt.lib	bcd68206a8602806e80881a7c2067076cca9dbcbd21611fae97ab49f3a930879	-	29398	0	10
+HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	ot_sram_1r1w2c_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/HEAD-FULL-DIE/HOSTE/eco4/eco/x1/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	-	-	-	-	-
+HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	ot_sram_1r1w2c_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/HEAD-FULL-DIE/HOSTE/eco4/eco/x1/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	-	-	-	-	-
+HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	ot_sram_1r1w2c_256x64_m1	ff	READ	epyc7,epyc8,epyc9,epyc14	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/kit/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	8c99c107d228cf14046215feb2443e35d3327a296c2254722b7f05725f76fc6f	-	20113	0	6
+HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	ot_sram_1r1w2c_256x64_m1	tt	READ	epyc7,epyc8,epyc9,epyc14	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/kit/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	fb26470c4a3e6353bd4f17203ce4ecec3b37b994bf1101697ec96ff139e077d3	-	20110	0	6
+HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	ot_sram_1r1w2c_32x64_m1	ff	READ	epyc7,epyc8,epyc9,epyc14	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/kit/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	a2fc1ab2421ecf212aaaecec108a5b1a8d0fd3010c9b584c3648ffd96f2b5989	-	20084	0	6
+HEAD	hd_host_w	babf48a7ce5904d7aaaf603f2145e4ec9b39bcea1c8ff671f6a90bbc8de49237	ot_sram_1r1w2c_32x64_m1	tt	READ	epyc7,epyc8,epyc9,epyc14	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_host_w/armA_move/kit/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7	-	20081	0	6
+HEAD	hd_lep0N_w	3f2844b7b7bec8030ea147d99c1d0c89d59309a6660e832a5b7ff97844bcdd03	ot_sram_1r1w_512x128_m4_r0c0	ff	READ	intel2,epyc8,epyc9	/srv/opentallas-scratch2/claude/HEAD-LEP0N/so327/kitL/macros/ot_sram_1r1w_512x128_m4_r0c0_ff.lib	3b6e6dbe88c2be0645178f18a7bd7f040ecdf048cd70af4febf0499c32072450	3b6e6dbe88c2be0645178f18a7bd7f040ecdf048cd70af4febf0499c32072450	19568	0	6
+HEAD	hd_lep0N_w	3f2844b7b7bec8030ea147d99c1d0c89d59309a6660e832a5b7ff97844bcdd03	ot_sram_1r1w_512x128_m4_r0c0	tt	READ	intel2,epyc8,epyc9	/srv/opentallas-scratch2/claude/HEAD-LEP0N/so327/kitL/macros/ot_sram_1r1w_512x128_m4_r0c0_tt.lib	4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f	4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f	19566	0	6
+HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	ot_sram_1r1w2c_256x64_m1	ff	READ	epyc8	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/kit/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	8c99c107d228cf14046215feb2443e35d3327a296c2254722b7f05725f76fc6f	-	20113	0	6
+HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	ot_sram_1r1w2c_256x64_m1	tt	READ	epyc8	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/kit/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	fb26470c4a3e6353bd4f17203ce4ecec3b37b994bf1101697ec96ff139e077d3	-	20110	0	6
+HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	ot_sram_1r1w2c_32x64_m1	ff	READ	epyc8	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/kit/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	a2fc1ab2421ecf212aaaecec108a5b1a8d0fd3010c9b584c3648ffd96f2b5989	-	20084	0	6
+HEAD	hd_mesh	b995800a32fcfd284246b199c6dd7a925ac564927155bb2bb3dae421ced29c6a	ot_sram_1r1w2c_32x64_m1	tt	READ	epyc8	/srv/opentallas-scratch2/claude/SIGN-HEAD/mesh_b995/kit/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7	-	20081	0	6
+HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	ot_sram_1r1w2c_64x546_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/kit/macros/ot_sram_1r1w2c_64x546_m1_ff.lib	-	-	-	-	-
+HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	ot_sram_1r1w2c_64x546_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/kit/macros/ot_sram_1r1w2c_64x546_m1_tt.lib	-	-	-	-	-
+HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	ot_sram_1r1w_32x546_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/kit/macros/ot_sram_1r1w_32x546_m1_ff.lib	-	-	-	-	-
+HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	ot_sram_1r1w_32x546_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_serdes_7853/kit/macros/ot_sram_1r1w_32x546_m1_tt.lib	-	-	-	-	-
+HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	ot_rom_4096x274_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/A1p/eco_cn1/i1/macros/ot_rom_4096x274_m8_ff.lib	-	-	-	-	-
+HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	ot_rom_4096x274_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/A1p/eco_cn1/i1/macros/ot_rom_4096x274_m8_tt.lib	-	-	-	-	-
+HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	ot_rom_4096x274_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/B2p/eco_ce1115/i1/macros/ot_rom_4096x274_m8_ff.lib	-	-	-	-	-
+HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	ot_rom_4096x274_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/B2p/eco_ce1115/i1/macros/ot_rom_4096x274_m8_tt.lib	-	-	-	-	-
+HEAD	ot_s81hd_he_epc	1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc	ot_sram_1r1w2c_256x64_m1	ff	READ	intel3	/srv/opentallas-scratch3/claude/HEAD-DRC-FIX/he_so/kit/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	8c99c107d228cf14046215feb2443e35d3327a296c2254722b7f05725f76fc6f	8c99c107d228cf14046215feb2443e35d3327a296c2254722b7f05725f76fc6f	20113	0	6
+HEAD	ot_s81hd_he_epc	1d9d8d2b865eabafab94d1827edd27f5fa9e7b71387a0562169e3d4545c7eabc	ot_sram_1r1w2c_256x64_m1	tt	READ	intel3	/srv/opentallas-scratch3/claude/HEAD-DRC-FIX/he_so/kit/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	fb26470c4a3e6353bd4f17203ce4ecec3b37b994bf1101697ec96ff139e077d3	fb26470c4a3e6353bd4f17203ce4ecec3b37b994bf1101697ec96ff139e077d3	20110	0	6
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	ot_sram_1r1w2c_256x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-1122/pair/kit/ot_s81hd_lep_pair_kit/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	-	-	-	-	-
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	ot_sram_1r1w2c_256x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-1122/pair/kit/ot_s81hd_lep_pair_kit/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	-	-	-	-	-
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	ot_sram_1r1w2c_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-1122/pair/kit/ot_s81hd_lep_pair_kit/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	-	-	-	-	-
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	ot_sram_1r1w2c_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-head-lep0n-1122/pair/kit/ot_s81hd_lep_pair_kit/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	-	-	-	-	-
+QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	ot_sram_1r1w2c_64x546_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_c1p_coll_a_rows_r6_1125/items/coll_n/gen/coll_n/eco_20261125_231441_1318253/i1/macros/ot_sram_1r1w2c_64x546_m1_ff.lib	-	-	-	-	-
+QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	ot_sram_1r1w2c_64x546_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_c1p_coll_a_rows_r6_1125/items/coll_n/gen/coll_n/eco_20261125_231441_1318253/i1/macros/ot_sram_1r1w2c_64x546_m1_tt.lib	-	-	-	-	-
+QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	ot_sram_1r1w_64x512_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_c1p_coll_a_rows_r6_1125/items/coll_n/gen/coll_n/eco_20261125_231441_1318253/i1/macros/ot_sram_1r1w_64x512_m1_r2c2_ff.lib	-	-	-	-	-
+QC	coll_n	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	ot_sram_1r1w_64x512_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_c1p_coll_a_rows_r6_1125/items/coll_n/gen/coll_n/eco_20261125_231441_1318253/i1/macros/ot_sram_1r1w_64x512_m1_r2c2_tt.lib	-	-	-	-	-
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	ot_sram_1r1w2c_64x546_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/coll_s/attempt_8/gen/coll_s/eco_20261119_082543_1059002/i1/macros/ot_sram_1r1w2c_64x546_m1_ff.lib	-	-	-	-	-
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	ot_sram_1r1w2c_64x546_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/coll_s/attempt_8/gen/coll_s/eco_20261119_082543_1059002/i1/macros/ot_sram_1r1w2c_64x546_m1_tt.lib	-	-	-	-	-
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	ot_sram_1r1w_64x512_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/coll_s/attempt_8/gen/coll_s/eco_20261119_082543_1059002/i1/macros/ot_sram_1r1w_64x512_m1_r2c2_ff.lib	-	-	-	-	-
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	ot_sram_1r1w_64x512_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/coll_s/attempt_8/gen/coll_s/eco_20261119_082543_1059002/i1/macros/ot_sram_1r1w_64x512_m1_r2c2_tt.lib	-	-	-	-	-
+QC	native59	c9a484041d47ee93280ecbae7f6e7b5e6cd6f23a40a4906407761a1ac6844e91	ot_sram_1r1w_32x512_m1	ff	READ	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-REST/native59_trim/so/kit/macros/ot_sram_1r1w_32x512_m1_ff.lib	c02e3852c2cd479bbf17a474bec2f0f37ec9711bc6197cdbdb241d2a84aa7d31	c02e3852c2cd479bbf17a474bec2f0f37ec9711bc6197cdbdb241d2a84aa7d31	19516	0	6
+QC	native59	c9a484041d47ee93280ecbae7f6e7b5e6cd6f23a40a4906407761a1ac6844e91	ot_sram_1r1w_32x512_m1	tt	READ	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-REST/native59_trim/so/kit/macros/ot_sram_1r1w_32x512_m1_tt.lib	301a96e90885249af4cf7f0f9c23ec3ef5d3d84a9b747c0e76f4bec9031b655a	301a96e90885249af4cf7f0f9c23ec3ef5d3d84a9b747c0e76f4bec9031b655a	19514	0	6
+QC	qfd_dv_s8_crh_rp1	a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	ff	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/crh_mif1_m4fix_release_1208/macros/ot_sram_1r1w_1024x256_m1b2_r2c2_ns_ff.lib	4ec5c91bf23f9ee8a734a4be1bd2d92c8df597fd9ada297014e6ca2f0814b8f7	-	29566	0	10
+QC	qfd_dv_s8_crh_rp1	a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	tt	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/crh_mif1_m4fix_release_1208/macros/ot_sram_1r1w_1024x256_m1b2_r2c2_ns_tt.lib	a243dd3e030b269aa0aba3780257e0b20ae5b8daba4aa1dd96deb2873cb6519c	-	29564	0	10
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/sourcecheck/project/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/sourcecheck/project/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3/sourcecheck/rebound_project/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3/sourcecheck/rebound_project/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n7_s8_bt3/sourcecheck/full_project/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n7_s8_bt3/sourcecheck/full_project/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n9_s10_bt3/sourcecheck/full_project/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n9_s10_bt3/sourcecheck/full_project/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	qfd_dv_s8x_btab	aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-QFD/qfd_dv_s8x_btab/kitf0/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	29421	0	10
+QC	qfd_dv_s8x_btab	aba225c442d947e3851d251005eb8a59bf9cc9a7eaefa30bdac0996a053e27b9	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-QFD/qfd_dv_s8x_btab/kitf0/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	29419	0	10
+QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	ot_sram_1r1w_256x256_m2_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/die-qc-55/prog/kit_v2r/macros/ot_sram_1r1w_256x256_m2_r2c2_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	ot_sram_1r1w_256x256_m2_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/die-qc-55/prog/kit_v2r/macros/ot_sram_1r1w_256x256_m2_r2c2_tt.lib	-	-	-	-	-
+QC	qfd_dv_s8x_vmr	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/die-qc-44/vmrV1/kit/macros/ot_sram_1r1w_1024x256_m1b2_r2c2_ns_ff.lib	-	-	-	-	-
+QC	qfd_dv_s8x_vmr	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	ot_sram_1r1w_1024x256_m1b2_r2c2_ns	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/die-qc-44/vmrV1/kit/macros/ot_sram_1r1w_1024x256_m1b2_r2c2_ns_tt.lib	-	-	-	-	-
+QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l0/qfd_qc_su_lane_w_l0_we96f11/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l0/qfd_qc_su_lane_w_l0_we96f11/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l1	a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l1/qfd_qc_su_lane_w_l1_w0e61bf/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l1	a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l1/qfd_qc_su_lane_w_l1_w0e61bf/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l2	88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l2/qfd_qc_su_lane_w_l2_w3e1dda/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l2	88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l2/qfd_qc_su_lane_w_l2_w3e1dda/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l3	71b7774d9cdbae0a1ff9a48f1359727572610d8e3f8ac010374010b1aede000c	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l3/qfd_qc_su_lane_w_l3_w3a64f4/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l3	71b7774d9cdbae0a1ff9a48f1359727572610d8e3f8ac010374010b1aede000c	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc7	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l3/qfd_qc_su_lane_w_l3_w3a64f4/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l4	b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc7,epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l4/qfd_qc_su_lane_w_l4_wd7e00f/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l4	b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc7,epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l4/qfd_qc_su_lane_w_l4_wd7e00f/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l5	a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l5/qfd_qc_su_lane_w_l5_wc62a94/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l5	a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l5/qfd_qc_su_lane_w_l5_wc62a94/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc9,epyc10	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l6/qfd_qc_su_lane_w_l6_w3b7dc5/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc9,epyc10	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l6/qfd_qc_su_lane_w_l6_w3b7dc5/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	qfd_qc_su_lane_w_l7	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	ot_sram_1r1w2c_128x64_m1	ff	READ	epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l7/qfd_qc_su_lane_w_l7_we89441/macros/ot_sram_1r1w2c_128x64_m1_ff.lib	4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4	-	20108	0	6
+QC	qfd_qc_su_lane_w_l7	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	ot_sram_1r1w2c_128x64_m1	tt	READ	epyc9	/srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l7/qfd_qc_su_lane_w_l7_we89441/macros/ot_sram_1r1w2c_128x64_m1_tt.lib	419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e	-	20099	0	6
+QC	sle_st_a_v1__cl67389ecd	19e249e2b0a9ea2f5a01d5e4e3247ebd5a19eb39eca8d8f4dd4281f3f8ea8da3	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl67389ecd/attempt_2/gen__s2aff/sle_st_a_v1__cl67389ecd/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	29421	0	10
+QC	sle_st_a_v1__cl67389ecd	19e249e2b0a9ea2f5a01d5e4e3247ebd5a19eb39eca8d8f4dd4281f3f8ea8da3	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl67389ecd/attempt_2/gen__s2aff/sle_st_a_v1__cl67389ecd/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	29419	0	10
+QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1ad69a27ac5e14294210a6d3a460f0463027d9205ace9bfe5a65f	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	intel2,epyc13,epyc14	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cl98_so_i2/kit/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	29421	0	10
+QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1ad69a27ac5e14294210a6d3a460f0463027d9205ace9bfe5a65f	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	intel2,epyc13,epyc14	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cl98_so_i2/kit/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	29419	0	10
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6bd9b8ea856f3f24eeee34c111fecba287a68f6d1953c9a04ee365	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv30dda31f__pv88773f93-route-outgoing-giraffe-1101089-1796984125/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6bd9b8ea856f3f24eeee34c111fecba287a68f6d1953c9a04ee365	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv30dda31f__pv88773f93-route-outgoing-giraffe-1101089-1796984125/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e715fc5f7259e6b34fc38068f38d877424dbe9c619563296bc677ae	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	intel3	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v2__pv30dda31f__pvd2ec7769/attempt_8/gen__s2aff/sle_st_a_v2__pv30dda31f__pvd2ec7769/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	29421	0	10
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e715fc5f7259e6b34fc38068f38d877424dbe9c619563296bc677ae	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	intel3	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v2__pv30dda31f__pvd2ec7769/attempt_8/gen__s2aff/sle_st_a_v2__pv30dda31f__pvd2ec7769/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	29419	0	10
+QC	sle_st_a_v2__pv4242de79	6f9520954736f078fef7e4bafcbe6134048b472a5dec48a990133b3f66e8c333	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	epyc10	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-route-civil-redfish-2134896-1796831096/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	29421	0	10
+QC	sle_st_a_v2__pv4242de79	6f9520954736f078fef7e4bafcbe6134048b472a5dec48a990133b3f66e8c333	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	epyc10	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-route-civil-redfish-2134896-1796831096/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	29419	0	10
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v1__pv0e7b1dcc_1124053259/gen/sle_st_b_v1__pv0e7b1dcc/eco_20261125_092112_274675/i1/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v1__pv0e7b1dcc_1124053259/gen/sle_st_b_v1__pv0e7b1dcc/eco_20261125_092112_274675/i1/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	5d728816edae0b3ad7170caf1d4deb4b46cdf99fdab173970a0c632af66309a1	ot_sram_1r1w_32x64_m1	ff	READ	epyc7,epyc8	/srv/opentallas-scratch2/claude/QC-SIGN-A/sle_st_b_pv384_5d728816/kit/macros/ot_sram_1r1w_32x64_m1_ff.lib	ebe2aed586912740f38d23fddb0751c032e3a5a04393b58d1a865ecaf0f3e963	ebe2aed586912740f38d23fddb0751c032e3a5a04393b58d1a865ecaf0f3e963	19448	0	6
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	5d728816edae0b3ad7170caf1d4deb4b46cdf99fdab173970a0c632af66309a1	ot_sram_1r1w_32x64_m1	tt	READ	epyc7,epyc8	/srv/opentallas-scratch2/claude/QC-SIGN-A/sle_st_b_pv384_5d728816/kit/macros/ot_sram_1r1w_32x64_m1_tt.lib	89e8a678c954a540f86a2c2571edfa312f8ff1ac3171a08556a7eeaa23670672	89e8a678c954a540f86a2c2571edfa312f8ff1ac3171a08556a7eeaa23670672	19446	0	6
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4_1124053350/gen/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4/eco_20261125_082938_54055/i1/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4_1124053350/gen/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4/eco_20261125_082938_54055/i1/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/QC-RELAUNCH-R1/sle_st_b_v2__cl14c98df5__pv41c959f3_1121214413/gen/sle_st_b_v2__cl14c98df5__pv41c959f3/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/QC-RELAUNCH-R1/sle_st_b_v2__cl14c98df5__pv41c959f3_1121214413/gen/sle_st_b_v2__cl14c98df5__pv41c959f3/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v2__cl14c98df5__pvcd986c42_1124053442/gen/sle_st_b_v2__cl14c98df5__pvcd986c42/eco_20261125_094206_1890550/i1/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_st_b_v2__cl14c98df5__pvcd986c42_1124053442/gen/sle_st_b_v2__cl14c98df5__pvcd986c42/eco_20261125_094206_1890550/i1/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R4A4/items/sle_st_b_v2__clfde1249e/attempt_2/gen/sle_st_b_v2__clfde1249e/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R4A4/items/sle_st_b_v2__clfde1249e/attempt_2/gen/sle_st_b_v2__clfde1249e/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sle_stm_v1__cl27746664	aed3309975c8b17a9cd7ae10a5c8024e10fa189f7aa42ab70d65f1681c40aec4	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_stm_v1__cl27746664/attempt_6/gen__s2aff/sle_stm_v1__cl27746664/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	sle_stm_v1__cl27746664	aed3309975c8b17a9cd7ae10a5c8024e10fa189f7aa42ab70d65f1681c40aec4	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_stm_v1__cl27746664/attempt_6/gen__s2aff/sle_stm_v1__cl27746664/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a83735afc6274806544d641143ec225126ec194c2b8a31e86d0c5	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/qc1d/sle_stm_v1__clbe630b9c/kit/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a83735afc6274806544d641143ec225126ec194c2b8a31e86d0c5	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/AUTO-CLOSE/qc1d/sle_stm_v1__clbe630b9c/kit/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	sle_stm_v2__cl55be2264	5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c44605b6d38261	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_stm_v2__cl55be2264/kit/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	sle_stm_v2__cl55be2264	5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c44605b6d38261	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_stm_v2__cl55be2264/kit/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_stm_v2__cl7b3062fa_1124053536/gen/sle_stm_v2__cl7b3062fa/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_stm_v2__cl7b3062fa_1124053536/gen/sle_stm_v2__cl7b3062fa/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_stm_v3_1124053718/gen/sle_stm_v3/eco_20261124_165709_1862160/i1/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_stm_v3_1124053718/gen/sle_stm_v3/eco_20261124_165709_1862160/i1/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	slw_st_a_v1__clb036e152	efd2331074f1e89437636f1ecebf827bd50123834afdc6ccd42ba2e574a53845	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/ot-jobs/slw_st_a_v1__clb036e152-route-loved-redfish-2395511-1796548537/work/eco2_20261207_014553_2699960/x1/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+QC	slw_st_a_v1__clb036e152	efd2331074f1e89437636f1ecebf827bd50123834afdc6ccd42ba2e574a53845	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/ot-jobs/slw_st_a_v1__clb036e152-route-loved-redfish-2395511-1796548537/work/eco2_20261207_014553_2699960/x1/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce56a97a26869decf836ee2b141f5b245e3e875340369bc09831614	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	epyc8	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvdf8e5ca4-route-outgoing-giraffe-2966107-1796831174/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	29421	0	10
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce56a97a26869decf836ee2b141f5b245e3e875340369bc09831614	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	epyc8	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvdf8e5ca4-route-outgoing-giraffe-2966107-1796831174/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	29419	0	10
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad6544075bb2849c1b8f00f9c698add3d1a5e1e9086c90811a3b02029be8	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002j_1130/items/slw_st_a_v1__clfc5867a6__pvf82a6c28/attempt_10/gen/slw_st_a_v1__clfc5867a6__pvf82a6c28/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad6544075bb2849c1b8f00f9c698add3d1a5e1e9086c90811a3b02029be8	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002j_1130/items/slw_st_a_v1__clfc5867a6__pvf82a6c28/attempt_10/gen/slw_st_a_v1__clfc5867a6__pvf82a6c28/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8701b4bef7e8d51b865e9e32c37a13777ebf1d9932c481dedff96	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/cs9f/kitp/kit/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	-	-	-
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8701b4bef7e8d51b865e9e32c37a13777ebf1d9932c481dedff96	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/cs9f/kitp/kit/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	-	-	-
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FAM-QC-HCST-R3/slw_st_b_v1__cl6357f1cc__pv6ace3e48_1121205410/gen/slw_st_b_v1__cl6357f1cc__pv6ace3e48/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FAM-QC-HCST-R3/slw_st_b_v1__cl6357f1cc__pv6ace3e48_1121205410/gen/slw_st_b_v1__cl6357f1cc__pv6ace3e48/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/slw_st_b_v1__cl6357f1cc__pvffd43fdc/attempt_7/gen/slw_st_b_v1__cl6357f1cc__pvffd43fdc/eco_20261119_181707_430821/i1/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N4/items/slw_st_b_v1__cl6357f1cc__pvffd43fdc/attempt_7/gen/slw_st_b_v1__cl6357f1cc__pvffd43fdc/eco_20261119_181707_430821/i1/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/items/slw_st_b_v1__cle6023ec2/attempt_2/gen/slw_st_b_v1__cle6023ec2/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/items/slw_st_b_v1__cle6023ec2/attempt_2/gen/slw_st_b_v1__cle6023ec2/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FAM-QC-HCST-R3/slw_st_b_v2__pva66d0f22__pv3d7bec84_1121205955/gen/slw_st_b_v2__pva66d0f22__pv3d7bec84/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V2/private/FAM-QC-HCST-R3/slw_st_b_v2__pva66d0f22__pv3d7bec84_1121205955/gen/slw_st_b_v2__pva66d0f22__pv3d7bec84/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V1/items/slw_st_b_v2__pva66d0f22__pvb80e2003/attempt_4/gen/slw_st_b_v2__pva66d0f22__pvb80e2003/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V1/items/slw_st_b_v2__pva66d0f22__pvb80e2003/attempt_4/gen/slw_st_b_v2__pva66d0f22__pvb80e2003/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/slw_st_b_v2__pvc2ec5bfb/gen/slw_st_b_v2__pvc2ec5bfb/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46C/items/slw_st_b_v2__pvc2ec5bfb/gen/slw_st_b_v2__pvc2ec5bfb/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v2__cl1ca9c415_1124055230/gen/slw_stm_v2__cl1ca9c415/eco_20261125_040243_2843749/i1/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v2__cl1ca9c415_1124055230/gen/slw_stm_v2__cl1ca9c415/eco_20261125_040243_2843749/i1/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc04f7ba3ad646cc7792c384d81fae6ddc64c7d15ab3a080a6b3ad7	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v2__cl9beb65e6_1124083043/gen/slw_stm_v2__cl9beb65e6/eco_20261124_215436_3656110/i1/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc04f7ba3ad646cc7792c384d81fae6ddc64c7d15ab3a080a6b3ad7	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v2__cl9beb65e6_1124083043/gen/slw_stm_v2__cl9beb65e6/eco_20261124_215436_3656110/i1/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v3_1124055320/gen/slw_stm_v3/eco_20261125_073745_2194631/i1/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/slw_stm_v3_1124055320/gen/slw_stm_v3/eco_20261125_073745_2194631/i1/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h15_n9_s11_bt3/kits/sta_region_nb0_h15_n9_s11_bt3_synth0/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sta_region_nb0_h15_n9_s11_bt3	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h15_n9_s11_bt3/kits/sta_region_nb0_h15_n9_s11_bt3_synth0/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677	ot_sram_1r1w_32x64_m1	ff	READ	epyc7,epyc13	/srv/opentallas-scratch2/claude/SIGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3/kitl_pr/macros/ot_sram_1r1w_32x64_m1_ff.lib	ebe2aed586912740f38d23fddb0751c032e3a5a04393b58d1a865ecaf0f3e963	-	19448	0	6
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6eda5655290be3aac760de8c53d7f581e51dfe420f92bd62b58677	ot_sram_1r1w_32x64_m1	tt	READ	epyc7,epyc13	/srv/opentallas-scratch2/claude/SIGN-QC-REST/sta_region_nb0_h17_n7_s8_bt3/kitl_pr/macros/ot_sram_1r1w_32x64_m1_tt.lib	89e8a678c954a540f86a2c2571edfa312f8ff1ac3171a08556a7eeaa23670672	-	19446	0	6
+QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	ot_sram_1r1w_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h18_n7_s8_bt3/kits/sta_region_nb0_h18_n7_s8_bt3_synth0/macros/ot_sram_1r1w_32x64_m1_ff.lib	-	-	-	-	-
+QC	sta_region_nb0_h18_n7_s8_bt3	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	ot_sram_1r1w_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/QC-STA-BTLAT3/cores/sta_region_nb0_h18_n7_s8_bt3/kits/sta_region_nb0_h18_n7_s8_bt3_synth0/macros/ot_sram_1r1w_32x64_m1_tt.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_rom_4096x266_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_rom_4096x266_m8_ff.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_rom_4096x266_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_rom_4096x266_m8_tt.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_rom_4096x72_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_rom_4096x72_m8_ff.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_rom_4096x72_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_rom_4096x72_m8_tt.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_sram_1r1w_32x128_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_sram_1r1w_32x128_m1_ff.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_sram_1r1w_32x128_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_sram_1r1w_32x128_m1_tt.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_sram_1r1w_64x512_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_sram_1r1w_64x512_m1_r2c2_ff.lib	-	-	-	-	-
+QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	ot_sram_1r1w_64x512_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm/macros/ot_sram_1r1w_64x512_m1_r2c2_tt.lib	-	-	-	-	-
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/die-s81-54-eco/run/bk_g2/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/die-s81-54-eco/run/bk_g2/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	ot_sram_1r1w_128x256_m1_r2c2_p192_mir	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-bksel/fx6/hei_fable/eco3/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_p192_mir_ff.lib	-	-	-	-	-
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	ot_sram_1r1w_128x256_m1_r2c2_p192_mir	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-bksel/fx6/hei_fable/eco3/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_p192_mir_tt.lib	-	-	-	-	-
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	ot_sram_1r1w_32x128_m1_p192_rc	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-bksel/fx6/hei_fable/eco3/i1/macros/ot_sram_1r1w_32x128_m1_p192_rc_ff.lib	-	-	-	-	-
+S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	ot_sram_1r1w_32x128_m1_p192_rc	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/fable-fix-bksel/fx6/hei_fable/eco3/i1/macros/ot_sram_1r1w_32x128_m1_p192_rc_tt.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_rom_4096x72_m8	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_rom_4096x72_m8_ff.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_rom_4096x72_m8	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_rom_4096x72_m8_tt.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_128x256_m1_r0c0_pc	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_128x256_m1_r0c0_pc_ff.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_128x256_m1_r0c0_pc	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_128x256_m1_r0c0_pc_tt.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_512x128_m4_r0c0_pc	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_512x128_m4_r0c0_pc_ff.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_512x128_m4_r0c0_pc	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_512x128_m4_r0c0_pc_tt.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_64x512_m1_r0c0_pc	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_64x512_m1_r0c0_pc_ff.lib	-	-	-	-	-
+S81	dsdv_eng_rr_e	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	ot_sram_1r1w_64x512_m1_r0c0_pc	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/die-s81-78/engrr/codex-engrr-1551/vJ_eco1_restage/i1/macros/ot_sram_1r1w_64x512_m1_r0c0_pc_tt.lib	-	-	-	-	-
+S81	dsdv_gunit_l1f_ba0	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/type-gunit-l1f/ba/dsdv_gunit_l1f_ba0_fwps2/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	dsdv_gunit_l1f_ba0	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/type-gunit-l1f/ba/dsdv_gunit_l1f_ba0_fwps2/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	dsdv_gunit_l1f_ba1	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/type-gunit-l1f/ba/dsdv_gunit_l1f_ba1_fwp/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	dsdv_gunit_l1f_ba1	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/type-gunit-l1f/ba/dsdv_gunit_l1f_ba1_fwp/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	ot_sram_1r1w2c_32x64_m1	ff	READ	intel2	/srv/opentallas-scratch2/claude/ss29/resign/kit_gl5/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	a2fc1ab2421ecf212aaaecec108a5b1a8d0fd3010c9b584c3648ffd96f2b5989	-	20084	0	6
+S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	ot_sram_1r1w2c_32x64_m1	tt	READ	intel2	/srv/opentallas-scratch2/claude/ss29/resign/kit_gl5/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7	-	20081	0	6
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	ot_sram_1r1w_1024x256_m2_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/s81-idx-b5/vg/eco_vg/i1/macros/ot_sram_1r1w_1024x256_m2_r2c2_ff.lib	-	-	-	-	-
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	ot_sram_1r1w_1024x256_m2_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/s81-idx-b5/vg/eco_vg/i1/macros/ot_sram_1r1w_1024x256_m2_r2c2_tt.lib	-	-	-	-	-
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	ot_sram_1r1w2c_256x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/e/cert_input1/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	-	-	-	-	-
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	ot_sram_1r1w2c_256x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/e/cert_input1/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	-	-	-	-	-
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	ot_sram_1r1w2c_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/e/cert_input1/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	-	-	-	-	-
+S81	dsfd_coll_lane_e_safe8_ntf	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	ot_sram_1r1w2c_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/e/cert_input1/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	-	-	-	-	-
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	ot_sram_1r1w2c_256x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/w/cert_input1/macros/ot_sram_1r1w2c_256x64_m1_ff.lib	-	-	-	-	-
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	ot_sram_1r1w2c_256x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/w/cert_input1/macros/ot_sram_1r1w2c_256x64_m1_tt.lib	-	-	-	-	-
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	ot_sram_1r1w2c_32x64_m1	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/w/cert_input1/macros/ot_sram_1r1w2c_32x64_m1_ff.lib	-	-	-	-	-
+S81	dsfd_coll_lane_w_safe8_ntf	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	ot_sram_1r1w2c_32x64_m1	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-colle-exact-hold-1106/w/cert_input1/macros/ot_sram_1r1w2c_32x64_m1_tt.lib	-	-	-	-	-
+S81	ot_s81sl_vn_a	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vn_a_rt22p_hxh2/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	ot_s81sl_vn_a	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vn_a_rt22p_hxh2/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	ot_s81sl_vn_b	6f5aa3e40382a34fa3aac532a9c2943df2cb6c576e5139443b36862b52012efe	ot_sram_1r1w_128x256_m1_r2c2	ff	READ	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/ot_s81sl_vn_b/kitl/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49	29421	0	10
+S81	ot_s81sl_vn_b	6f5aa3e40382a34fa3aac532a9c2943df2cb6c576e5139443b36862b52012efe	ot_sram_1r1w_128x256_m1_r2c2	tt	READ	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/ot_s81sl_vn_b/kitl/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48	29419	0	10
+S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vq_rt6e_hx3/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	ot_s81sl_vq	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/s81ck5/kits/ot_s81sl_vq_rt6e_hx3/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-s81-vsw-2302/eco/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	ot_s81sl_vsw	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/codex-s81-vsw-2302/eco/i1/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	ot_v41_bf_col3_c	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	ot_rom_4096x274_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/die-s81-56/eco/run/col3c6/i1/macros/ot_rom_4096x274_m8_ff.lib	-	-	-	-	-
+S81	ot_v41_bf_col3_c	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	ot_rom_4096x274_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/die-s81-56/eco/run/col3c6/i1/macros/ot_rom_4096x274_m8_tt.lib	-	-	-	-	-
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	ot_rom_4096x274_m8	ff	FILE GONE	-	/srv/opentallas-scratch3/claude/s81-romq-b4/he_tgt/macros/ot_rom_4096x274_m8_ff.lib	-	-	-	-	-
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	ot_rom_4096x274_m8	tt	FILE GONE	-	/srv/opentallas-scratch3/claude/s81-romq-b4/he_tgt/macros/ot_rom_4096x274_m8_tt.lib	-	-	-	-	-
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	ot_rom_4096x274_m8	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/s81-romq-b5/hw_x8/macros/ot_rom_4096x274_m8_ff.lib	-	-	-	-	-
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	ot_rom_4096x274_m8	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/s81-romq-b5/hw_x8/macros/ot_rom_4096x274_m8_tt.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w2c_16x257_m1_p192	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w2c_16x257_m1_p192_ff.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w2c_16x257_m1_p192	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w2c_16x257_m1_p192_tt.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w2c_16x289_m1_p192	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w2c_16x289_m1_p192_ff.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w2c_16x289_m1_p192	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w2c_16x289_m1_p192_tt.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w_128x256_m1_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w_128x256_m1_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w_512x128_m4_r2c2	ff	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w_512x128_m4_r2c2_ff.lib	-	-	-	-	-
+S81	seqhost__t1	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	ot_sram_1r1w_512x128_m4_r2c2	tt	FILE GONE	-	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_row_S81-OWN-SEQHOST_1201/private/S81-OWN-SEQHOST/seqhost__t1_1202073556/gen/nearmiss_eco/x1/macros/ot_sram_1r1w_512x128_m4_r2c2_tt.lib	-	-	-	-	-
+# NO LIBRARY NAMED	HEAD	hd_ctl_e	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_ctl_n	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_host_n	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_mesh_e	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn_end	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn_eshim_rx	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn_eshim_tx	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn_wshim_rx	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_spn_wshim_tx	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_k5	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_m	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_n3_transit	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_n3_turn	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_n4	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_str	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_st_turn	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_turn_a	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	hd_turn_b	record names no macro libraries
+# NO LIBRARY NAMED	HEAD	ot_s81_kp4_dchn	record names no macro libraries
+# NO LIBRARY NAMED	QC	coll_ft__cl78c7b300	record names no macro libraries
+# NO LIBRARY NAMED	QC	coll_ft__cla4a25d77	record names no macro libraries
+# NO LIBRARY NAMED	QC	coll_ftc	record names no macro libraries
+# NO LIBRARY NAMED	QC	coll_ftm	record names no macro libraries
+# NO LIBRARY NAMED	QC	coll_ftn	record names no macro libraries
+# NO LIBRARY NAMED	QC	ot_coll_fold_slice	record names no macro libraries
+# NO LIBRARY NAMED	QC	qc_cland_w515_n_d8_local32_codex	record names no macro libraries
+# NO LIBRARY NAMED	QC	qc_cland_w515_n_d8_nb_codex	record names no macro libraries
+# NO LIBRARY NAMED	QC	qc_cland_w515_n_d8_rsf_codex	record names no macro libraries
+# NO LIBRARY NAMED	QC	qc_cland_w517_s_d4_bci00_codex	record names no macro libraries
+# NO LIBRARY NAMED	QC	qc_cland_w517_s_d4_bci10_codex	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_ctl_repair4_leaf	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_red2_leaf	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_sc2_leaf	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_sc2_leaf_dn0	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_sc2_leaf_up0	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s5_su8_rst3	record names no macro libraries
+# NO LIBRARY NAMED	QC	qfd_dv_s8_tap_bounded	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w120_s_s3	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w2104_s_s34	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w257_e_s6	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w269_w_s6	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w2_e_200	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w457_e_s9	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w457_s_s9	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w515_n	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w515_n_300	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w515_n_301	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w515_s_200	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w515_s_201	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_n_200	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_n_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_n_s10_1	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_n_s10_2	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_s_300	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w517_s_301	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w537_e_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w537_s_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w537_w_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w653_w_s12	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w765_e_200	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w767_e_200	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_cland_w94_s_s3	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fe_v1__cl1cbb7497	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fe_v1__cl8210183c	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fe_v3	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fw_v1__cl9d029624	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fw_v1__clf58b4dfb	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fw_v2__cl6740750e	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fw_v2__cl69f5e854	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_fw_v3	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc0__cl05696ed1	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc0__cl929603c0__cl38badc56	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc1__cl22c1ff36__pve230954c	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc1__cl22c1ff36__pve289215f	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc1__cl7d360508__pv77c16c8a	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc1__cl7d360508__pv97423966	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc2__cl9c4c4509__cl3edce1b8	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	record names no macro libraries
+# NO LIBRARY NAMED	QC	sle_hc2__clcc5e3e61	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fe_v1__cl95cd1d0c	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fe_v1__clfe325744__cl08d14f0d	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fe_v1__clfe325744__cldb4efe33	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fe_v2__cle312294d	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fe_v2__clf110fab2	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fw_v1__clf51c11d8__cl592e3d37	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fw_v2__cl8537f156	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fw_v2__cl8f84514c	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_fw_v3	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc0__cl1bc59e1c	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc0__cl4f54b7a3__pvde134a90	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc1__cl3449ea95	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc1__cl68f9248e__cl144ee7b3	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc1__cl68f9248e__cle683a076	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc2__cl6bcaba89	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc2__cla3497502__cl16607c7a	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc2__cla3497502__cldc737267	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc3__clccfc3e6b__pv39aac7a1	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc3__clccfc3e6b__pvcca9ff41	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc3__cld86a7ad4__pv6c2c33ed	record names no macro libraries
+# NO LIBRARY NAMED	QC	slw_hc3__cld86a7ad4__pvfd488b8f	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w1081_e_s18	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w1574_e_s26	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w259_s_s6	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w515_s_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w515_s_s10_1	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w515_s_s10_2	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w515_s_s10_3	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w537_s_s10	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w537_s_s10_1	record names no macro libraries
+# NO LIBRARY NAMED	QC	sta_cland_w632_e_s11	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_bksel_c	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_eng_rr_h0	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_eng_rr_h1	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l0	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l0r	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l1	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l1c	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l1f_bf	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l2	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l3	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l4	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l4r	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_gunit_l5f	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsdv_svc_sx_hrow	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_bf_front_roots	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_cfifo_crs4	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_node_LLd	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_node_LLfd	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_node_LLfu	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_node_NNfd	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_node_NNfu	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_qbank_N	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_qbank_S	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_rstg	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_su_t_rxsb	record names no macro libraries
+# NO LIBRARY NAMED	S81	dsfd_su_t_rxsf	record names no macro libraries
+# NO LIBRARY NAMED	S81	iqf__t1	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_dsrom_su_hcpost_lane_pr	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_cfg7_seq	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_cfg7_seq_bfp	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_kp4_dchn	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_mu72_lnland	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_mu72_lnland_nst	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_sstn_base566	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_sstn_payload536	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_su_smc	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_su_smd_fold2	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_su_sml_fold2	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_su_smr	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_svc_idx_hslice_fp	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81_svc_merge_h4	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81c_attn_hcore	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81dv_eng_finish	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81dv_norm_finish	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_egg	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_egn	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_ve_m	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_ve_s	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_vs	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_xrt1	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_s81sl_xrt3	record names no macro libraries
+# NO LIBRARY NAMED	S81	ot_v41_bf16_half	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t12	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t14	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t17	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t18	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t20	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t21	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t22	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t23	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t24__cl64811a5d	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t24__cl66b71008	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t24__cleece78ec	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t25	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t26	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t28	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t29__cl2e5c855a	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t29__clc7772371	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t30__cl1653104c	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t30__cl6a190133	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t30__clcedefe91	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t31	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t37	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t38	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t40__cl1ea9de02	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t40__clc8fb2c8c	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t41	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t42__cl4bd1432c	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t42__clcf44e680	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t44	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t45	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t46	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t47	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t48	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t49	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t50__cl39451317	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t50__cld84c9e24	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t51	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t52	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t6__cl0755c26e	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t6__cl54a9ceeb	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t7__cl362204c4	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t7__cl503f4913	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t7__cl945bc067	record names no macro libraries
+# NO LIBRARY NAMED	S81	slice_station__t8	record names no macro libraries
