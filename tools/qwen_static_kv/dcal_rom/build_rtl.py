@@ -6,6 +6,20 @@ ROOT = Path(__file__).resolve().parents[3]
 D = ROOT / "rtl/qwen_sys/d2d_static_20261015"
 
 
+HOLD = """    // EPOCH_HOLD > 0 (version 3): after an abort the link end still shows halt when the next epoch's strobe arrives, and halt wins, so the
+    // calendar stayed stopped until a second strobe or a reset.  halt is ignored on the strobe edge and for EPOCH_HOLD edges after it.  The
+    // abort is a level that lasts until the next epoch begins, so a new one in that window still stops the calendar at its end, and the first
+    // start of an epoch comes later than the window (ADM_OFS).  0 = as before.
+    reg [5:0] hold_n;
+    wire hold_go = epoch_go && !epoch_go_q;
+    wire hold = (EPOCH_HOLD != 0) && (hold_go || hold_n != 0);
+    always @(posedge ck or negedge land1[0])
+        if (!land1[0]) hold_n <= 0; else if (hold_go) hold_n <= EPOCH_HOLD[5:0]; else if (hold_n != 0) hold_n <= hold_n - 6'd1;
+    always @(posedge ck or negedge land1[0])
+        if (!land1[0]) halt_q <= 1; else halt_q <= halt && !hold;
+"""
+
+
 def drop_auto_go(core):
     """KV-KITS-5 10-27 (COORD sys_c LEC ruling): auto_go and tok_start have the same next state (both cleared every
     edge, both set at e == E_TOK - GO_OFS - 2 and at pcnt == rom_period under AUTO && eact && !halt) and the same reset
@@ -52,6 +66,10 @@ def build():
     top = (D / "qkd_d2d_cal_seq_bc4.sv").read_text()
     top = top.replace("module qkd_d2d_cal_seq_pin_bc4 #(", "module qkd_d2d_cal_seq_pin_rom64 #(parameter VIAMAP = \"\", parameter INSTANCE = \"kv_dcal\", ")
     top = re.sub(r"    `include \"d2d_cal_image_mu.svh\"\n", "", top)
+    old_head = "parameter integer EP_SKEW = 3, parameter integer MUT = 0) ("
+    old_halt = "    always @(posedge ck or negedge land1[0])\n        if (!land1[0]) halt_q <= 1; else halt_q <= halt;\n"
+    assert top.count(old_head) == 1 and top.count(old_halt) == 1, "halt capture of the tile changed"
+    top = top.replace(old_head, old_head[:-3] + ",\n                                parameter integer EPOCH_HOLD = 0) (").replace(old_halt, HOLD)
     a = top.index("    ot_qwen_d2d_cal_seq_bc4 #(")
     z = top.index("    // ---- merge", a)
     inst = """    wire [5:0] profile_li;
