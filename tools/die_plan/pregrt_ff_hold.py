@@ -80,6 +80,32 @@ if {$pg_two} {
 }
 """
 TAIL = r"""# R-CLOCK HOLD BUILD: repair + legalize on the context above, then replace 4_cts.odb (fail-safe: FALLBACK writes nothing)
+# HOLD-SETTINGS 12-25: the runner calls openroad directly and hands over a fixed list of variables.  A hold setting that stands only in the
+# kit's config.mk (kv3_bb_pc_WS_4__3: OT_HOLD_PAD_SCOPE = zlxt) was lost without a word and the step padded 13,000 ends.  Every setting
+# of this step that config.mk exports is now taken from there unless the environment has it (run-time env wins), and is printed with its
+# source; one this step does not know ends it (exit 200: no 4_cts.odb goes to the route).
+proc ot_hp_settings {dir} {
+  if {[catch {set f [open [file join $dir config.mk]]}]} { puts "OT_PREGRT_FF_HOLD settings: no config.mk beside the step"; return }
+  set t [read $f]; close $f
+  set f [open [info script]]; set me [read $f]; close $f
+  foreach {- k v} [regexp -all -inline -line {^export (OT_HOLD_PAD_\w+|OT_PREGRT_HOLD_\w+|OT_HOLD_SETUP_GUARD_PS|OT_HOLD_TWOSCENE|OT_HOLD2_\w+) *[:?]?= *(.*?) *$} $t] {
+    if {$v eq ""} { continue }
+    if {![regexp "\\m$k\\M" $me]} {
+      puts "OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names $k = $v, which this step does not know: 4_cts.odb unchanged"
+      flush stdout; exit 200
+    }
+    set last($k) $v
+  }
+  foreach k [lsort [array names last]] {
+    if {[info exists ::env($k)] && $::env($k) ne ""} {
+      puts "OT_PREGRT_FF_HOLD setting $k = $::env($k) (environment[expr {$::env($k) eq $last($k) ? "" : ", config.mk says $last($k)"}])"
+    } else {
+      set ::env($k) $last($k)
+      puts "OT_PREGRT_FF_HOLD setting $k = $last($k) (config.mk)"
+    }
+  }
+}
+ot_hp_settings [file dirname [file normalize [info script]]]
 set pg_guard [expr {[info exists ::env(OT_PREGRT_HOLD_GUARD)] && [string is double -strict $::env(OT_PREGRT_HOLD_GUARD)] ? $::env(OT_PREGRT_HOLD_GUARD) : 45.0}]
 set pg_blk [ord::get_db_block]
 # FIX-HOLDSTALL 11-14 AUTO: the build runs only when the kit has >= AUTO_MIN register-to-register FF hold violators (a real
