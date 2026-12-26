@@ -15,6 +15,18 @@ class NativeStations(unittest.TestCase):
   with self.assertRaises(ValueError):native_istations.annotate(b)
   b,L=self.fixture();L['cycles']=9
   with self.assertRaises(ValueError):native_istations.annotate(b)
+ def test_sender_declared_later_exit_is_priced_once(self):
+  # SOFT-OUT-NATIVE 12-25 (S81 x_ lanes): soft_latency.out of the sender is lane depth built in the sender; never a receiver pad as well
+  b,L=self.fixture();b.types['sys']['soft_latency']={'out':{'o':3},'inst':'u_c','note':'later exit'}
+  with self.assertRaisesRegex(ValueError,'source 8 [+] source soft 3'):native_istations.annotate(b)      # not priced in the lane: stop
+  b.plan['lanes'][0]['fixed_cycles']=11;native_istations.annotate(b)
+  self.assertEqual(L['internal_source_cycles'],11);self.assertEqual(2+bind.lane_pad(L)+11,22)
+  b,L=self.fixture();b.types['sys']['soft_latency']={'out':{'other':3},'inst':'u_c','note':'another bus'}
+  native_istations.annotate(b);self.assertEqual(L['internal_source_cycles'],8)
+  b,L=self.fixture();b.plan['lanes'][0]['fixed_cycles']=11                                               # priced but not declared: stop
+  with self.assertRaises(ValueError):native_istations.annotate(b)
+  b,L=self.fixture();b.types['sys']['soft_latency']={'out':{'o':3},'inst':'u_c','note':'later exit'};b.plan['lanes'][0]['fixed_cycles']=11;L['cycles']=12
+  with self.assertRaisesRegex(ValueError,'priced lane depth'):native_istations.annotate(b)
  def test_signed_clock_landing_budget(self):
   # Reset landing removes both generic boundary stages; the real source stations remain.
   b,L=self.fixture();L.update(cycles=8,clock_landing_cycles=-2)
@@ -96,7 +108,7 @@ class NativeStations(unittest.TestCase):
   b.parts['q']={'type':'receiver'};b.out_bus['q']=[];L.update(dst='q',iname='i');b.plan['lanes'][0]['fixed_cycles']=9
   native_istations.annotate(b);self.assertEqual(L['internal_source_cycles'],2);self.assertEqual(2+bind.lane_pad(L)+2,22)
   b.plan['lanes'][0]['fixed_cycles']=8
-  with self.assertRaisesRegex(ValueError,r'source 2 \+ destination 7'):native_istations.annotate(b)
+  with self.assertRaisesRegex(ValueError,r'source 2 \+ source soft 0 \+ destination 7'):native_istations.annotate(b)
  def test_native_source_with_soft_receiver_charges_each_stage_once(self):
   b, link = self.fixture()
   b.types["sys"]["internal_stations"][0]["regs_um"] = [[0, 0], [1, 0]]

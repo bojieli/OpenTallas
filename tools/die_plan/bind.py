@@ -1969,6 +1969,30 @@ class Binder:
         if self.pc:
             self.pc.apply_sinks()
 
+    def _ifdef_absent_ports(self, D, text, f):
+        """IFDEF-PORT 12-26 (S81: l_th / l_vh of dsdv_svc_sx under `ifdef OT_SVC_LSX, set by nobody): {module: header ports that this
+        build does not have}.  parse_modules lists the ports of every `ifdef branch.  A port is absent only when it is missing from the
+        header under the as-built defines, under these plus each single type's verilog_defines, AND under these plus all of them; a
+        header that cannot be parsed after the preprocessing removes nothing (the port is then judged as before)."""
+        if "`if" not in text:
+            return {}
+        import hard_core_param_all as HP
+        name = lambda x: str(x).split("=", 1)[0].strip()
+        used = set(re.findall(r"`(?:ifn?def|elsif)\s+(\w+)", text))
+        base = {name(x) for x in self.ab.get("defines", [])}
+        per = {frozenset(name(x) for x in (t.get("verilog_defines") or [])) & used for t in self.types.values()}
+        sets = [base, base.union(*per)] + [base | p for p in sorted(per, key=sorted) if p - base]
+        absent = None
+        try:
+            full = {x.name: set(x.ports) for x in D.parse_modules(text, f)}
+            for defs in sets:
+                have = {x.name: set(x.ports) for x in D.parse_modules(HP.preprocess(text, defs), f)}
+                gone = {n: ps - have[n] for n, ps in full.items() if n in have}
+                absent = gone if absent is None else {n: gone.get(n, set()) & v for n, v in absent.items()}
+        except (ValueError, KeyError, IndexError):
+            return {}
+        return {n: v for n, v in absent.items() if v}
+
     def _leaf_input_widths(self, c):
         """{input port: width or None} of leaf cell c's master at THIS instance's parameters, or None (no interface).
         An unspecialized blackbox stub carries default-parameter widths only: an instance with overrides (and a variant /
@@ -1988,7 +2012,7 @@ class Binder:
             sys.path.insert(0, str(HERE.parent))
             import die_port_bind as D
             if not hasattr(self, "_liw_idx"):
-                self._liw_mods, self._liw_pick = {}, {}
+                self._liw_mods, self._liw_pick, self._liw_absent = {}, {}, {}
                 self._liw_idx = E.module_index(self.ab.get("rtl_roots", ["rtl"]), self.ab.get("files", []), self.base)
                 self._liw_pref = [f if Path(f).is_absolute() else str(Path(self.base) / f) for f in self.ab.get("prefer", [])]
             if c.module not in self._liw_pick:
@@ -1998,13 +2022,16 @@ class Binder:
             if f is not None:
                 try:
                     if f not in self._liw_mods:
-                        self._liw_mods[f] = {x.name: x for x in D.parse_modules(Path(f).read_text(errors="replace"), f)}
+                        text = Path(f).read_text(errors="replace")
+                        self._liw_mods[f] = {x.name: x for x in D.parse_modules(text, f)}
+                        self._liw_absent[f] = self._ifdef_absent_ports(D, text, f)
                     m = self._liw_mods[f].get(c.module)
                 except (ValueError, KeyError, IndexError, OSError):
                     m = None
             if m is not None:
                 env = m.env({k: (int(v) if re.fullmatch(r"-?\d+", str(v)) else v) for k, v in c.params.items() if k in m.params})
-                res = {pn: m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input"}
+                gone = self._liw_absent.get(f, {}).get(c.module, ())
+                res = {pn: m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input" and pn not in gone}
             elif same:
                 # header not parseable: presence is still judged, widths are not
                 res = {pn: None for pn in rec[0]}
@@ -2459,6 +2486,13 @@ class Binder:
         toks = [t for t in re.split(r"[_.\[\]]+", s) if t and not re.fullmatch(r"Q|N|p|[EW][NS]|[NS]|\d+", t)]
         return "".join(toks).lower()
 
+    def _pair_types(self, sp, dp):
+        """UNPLANNED-OWNER 12-26: ' [type A, type B]' of the two partitions of a crossing.  Unplanned bits change only the wrappers
+        of these two partitions, so the error belongs to their types (_error_owner_types reads the `type T` phrases): it still refuses
+        both of them, and no longer every other type.  A partition the plan does not know -> '' (the error then blocks every type)."""
+        ts = [(self.parts.get(p) or {}).get("type") for p in (sp, dp)]
+        return f" [type {ts[0]}, type {ts[1]}]" if all(ts) else ""
+
     def build_buses(self):
         """every crossing bit rides plan lanes from its source partition to each sink partition.
 
@@ -2702,7 +2736,8 @@ class Binder:
                 self.links.append(L)
         for sp, dp in sorted(self.unplanned):
             self.errors.append(f"UNPLANNED {sp} -> {dp}: {self.unplanned[(sp, dp)]} as-built crossing bits with no plan lane "
-                               f"path ({sum(L['cap'] for L in lanes.get((sp, dp), []))} b planned on direct lanes)")
+                               f"path ({sum(L['cap'] for L in lanes.get((sp, dp), []))} b planned on direct lanes)"
+                               + self._pair_types(sp, dp))
         # direct pairs (no lane): one per (src part, dst part, src cell port), named by the source pin / first sink pin
         dl = []
         for sp, dp, sci, spn, bl in direct:
@@ -7363,6 +7398,9 @@ def _error_owner_types(e, known, path_types):
     if tn in known:
         return {tn}
     named = {m for m in _TYPE_WORD.findall(str(e)) if m in known}
+    if named and toks[0] == "UNPLANNED":
+        # written before check_types() splits a type: the instance concerned may be any variant T__vN, so all of them are refused
+        named |= {k for k in known if re.sub(r"__v\d+$", "", k) in named}
     if named:
         return named
     if path_types and tok:
