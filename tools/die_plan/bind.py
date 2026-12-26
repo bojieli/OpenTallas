@@ -7949,6 +7949,26 @@ def unknown_plan_keys(raw):
     return sorted((k, n, p) for k, (n, p) in seen.items())
 
 
+def _qc_lane_boot(B, rep, files, out):
+    """QC su lane cores with loadable memory wait (qc_lane_boot_check.py): a bind that holds them needs proven boot values, or it stops."""
+    import bind_release as BR
+    import qc_lane_boot_check as LB
+    land = B.ab.get("land_r8")
+    land = (Path(land) if Path(land).is_absolute() else Path(B.base) / land) if land else \
+        B.plan_dir / "r8" / f"{B.plan['die']['name']}_r8_landing.json"
+    cores = [h for t in getattr(B, "types", {}).values() for h in t.get("hard_cores") or []]
+    errs, rec = LB.bind_gate(files, B.ab, B.base, land, cores, trial=BR.is_trial())
+    mark = out / "DO_NOT_COUNT_LANE_BOOT.json"
+    mark.unlink(missing_ok=True)
+    if rec is None:
+        return
+    rep["qc_lane_boot"] = rec
+    B.errors.extend(errs)
+    print(f"bind: QC_LANE_BOOT {rec['verdict']}" + (" DO_NOT_COUNT" if "DO_NOT_COUNT" in rec else ""), flush=True)
+    if "DO_NOT_COUNT" in rec:
+        _fresh_write_text(mark, json.dumps(rec, indent=1) + "\n")
+
+
 def cmd_bind(a):
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
@@ -8082,6 +8102,7 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    _qc_lane_boot(B, rep, fl + [str(f) for k in ("full", "tops") for f in srcs.get(k) or []], out)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     Binder._param_all_check(B, hard_core_param_all, out, fl)
