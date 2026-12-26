@@ -87447,3 +87447,13 @@ intel3: ok
 - 2026-12-25 20:24 PST DIED [S81-SLICE-GUNIT] ot-run oth-ubuntu-772733-1798258684 on mighty-parakeet: rc=143 after 399 s, ended 04:24:40, log /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t29/bind.log, cmd: --mem 60 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t29 -- bash /srv/opentallas-scratch2/claude/S81-S | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=S81-GUNIT (ot-heavy-stop, class manual): DIE-S81/COORD: end T29 binds, 24 lanes stop every bind, new tree t29c follows | evidence=./bind.log: ot-run: -> epyc13 ./bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0209011334 (current; TOOLSTALE reference for the whole run) ./bind.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-772733-1798258684 after 1 s ./bind.log: ot-heavy
 - 2026-12-25 20:24 PST DIED [C1X-A] ot-run oth-ubuntu-3842482-1798258571 on civil-redfish: rc=143 after 539 s, ended 04:24:58, log /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t4/bind.log, cmd: --mem 73 --threads 16 --hosts civil-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t4 -- env -u OT_BI | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./bind.log: bind: HEAD compared the elaboration record with this tree and manifest 30.4 s ./bind.log: bind: HEAD loaded netlist and topology 34.5 s ./bind.log: bind: ELAB_FRESH OK: 154 source file(s), checked sources, includes, settings, ports; /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t4/bound
 - 2026-12-25 20:25 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3958139-1798258736 on civil-redfish: rc=7 after 370 s, ended 04:25:02, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/b29/prov_lepw_mus.log, cmd: --mem 74 --threads 4 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/b29/run_lepw_mus_C__t1 -- b | class=NO-PATTERN cause=B29_END
+- 2026-12-25 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 83G; epyc14 98% 148G; epyc9 98% 152G; epyc10 98% 167G; epyc7 99% 76G; intel3 98% 89G;
+# UNIT-FAIL 2026-12-25 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-2000591-1798257560.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-417393-1798254492.scope,oth-ubuntu-869003-1798254930.scope
+epyc13: oth-ubuntu-1046746-1798258952.scope
+epyc14: ok
+intel3: oth-ubuntu-2836336-1798255677.scope
