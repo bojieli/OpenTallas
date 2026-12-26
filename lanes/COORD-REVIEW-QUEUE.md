@@ -88392,3 +88392,4 @@ intel3: ok
 - 2026-12-25 23:57 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 23:59 PST trend: intel3 scratch2 147165 MB.
 - 2026-12-25 23:59 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=2.71 avg60=2.41; load 246.49
+- 2026-12-26 00:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 953 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
