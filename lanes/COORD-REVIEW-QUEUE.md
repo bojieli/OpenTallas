@@ -90217,3 +90217,13 @@ intel3: ok
 - OPS-LANE 06:23 PST trend: epyc10 scratch2 190118 MB (floor 50 GB), epyc14 scratch2 78175 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 06:23 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:23Z
 - 2026-12-26 06:24 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-846324-1798295052 on tolerant-swine: rc=9 after 13 s, ended 06:24:15, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/pv13_v0.log, cmd: --mem 24 --threads 4 --disk 10 --hosts epyc13 --priority die --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/pv13 -- bash /srv/opentallas-s | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind_n30w7d_kv3_pv_v4_DO_NOT_COUNT/bind.log: EMIT 0/1 types (types, 0 s); job log tail: ./bind_n30w7d_kv3_pv_v4_DO_NOT_COUNT/bind.log: ft_leg_gate: cannot judge (no-window) type kv3_pve slot ft1: has stations but no in/out window: leg not judged ./bind_n30w7d_kv3_pv_v4_DO_NOT_COUNT/bind.log: ft_leg_gate: cannot judge (no-windo
+- 2026-12-26 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 93G; epyc14 99% 76G; epyc9 98% 185G; epyc10 98% 186G; epyc7 98% 150G; intel3 96% 145G;
+# UNIT-FAIL 2026-12-26 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-2472558-1798289778.scope,oth-ubuntu-3154776-1798291095.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-950808-1798287567.scope
