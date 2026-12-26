@@ -91467,3 +91467,9 @@ intel3: ok
 - 2026-12-26 11:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 11:51 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:51Z
 - 2026-12-26 11:51 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 11:52 PST trend: epyc10 scratch2 105727 MB (floor 50 GB), epyc14 scratch2 77383 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 11:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 11:52 PST: 53 running jobs, PROGRESSING 46, PLATEAU 0, SLOW 3, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip short stage 7.3 h job 7.3 h: no new meaningful log line for 7.3 h; last: n_signal_pins": 433}
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 113.3 h: no stage log, cpu idle 0.0 cores, job 113.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 112.6 h: no stage log, cpu idle 0.01 cores, job 112.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 113.3 h: no stage log, cpu idle 0.0 cores, job 113.3 h (hung)
