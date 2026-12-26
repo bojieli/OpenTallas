@@ -1,0 +1,3 @@
+# COORD 26 Dec: both totals. +191 = 166 street stations, 5 PHY bridges, phy__t1, coll_ucie, 18 KV HBM bridges. Update when any of them enters the unit list (COUNT)
+{routed} of {units} units in today's list are routed. All blocks of the four dies: {routed} of {units+191}.
+Not in today's list: 166 street stations, 5 PHY bridges, phy__t1, coll_ucie (none counted as routed) and 18 KV HBM bridges (5 routed, not counted, HBM parked).
