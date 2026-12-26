@@ -54,6 +54,25 @@ SIDES = (("S", "pvw_0"), ("N", "pvw_1"))
 CTL_MODULE = r"ot_qwen_tp8_pv_wide_ctl_tbf\w*"
 
 
+JOIN = "ot_qwen_tp8_pv_join_t"
+
+
+def join_inner(plan, tn):
+    """registers a pv type puts between its face and join_go of its join blocks (0 = none): clock.core_link_pipe, or relay_depth of the row.  Such a
+    join sends y_valid / fault that many cycles later, which no crossing shows; the flag total has to count them (KV-HG rule, DIE-KV 12-25)."""
+    c = ((plan or {}).get("clock") or {}).get("core_link_pipe") or {}
+    pipe = ((c.get("modules") or {}).get(JOIN) or {}).get("join_go", 0) if tn in (c.get("types") or ()) else 0
+    if not isinstance(pipe, int):
+        raise ValueError(f"{tn}: core_link_pipe {JOIN}.join_go {pipe!r} is no single stage count")
+    row = {e["inst"]: int(e.get("D") or 0) for e in (((plan or {}).get("partition_types") or {}).get(tn) or {}).get("relay_depth") or []
+           if e.get("port") == "join_go" and re.search(r"_g\d_j$", e.get("inst", ""))}
+    if pipe and any(row.values()):
+        raise ValueError(f"{tn}: join_go registers in core_link_pipe ({pipe}) and in relay_depth {row}")
+    if row and (len(row) != 4 or len(set(row.values())) != 1):
+        raise ValueError(f"{tn}: relay_depth gives the four join blocks different join_go registers {row}")
+    return pipe or max(row.values(), default=0)
+
+
 def _col(path):
     return int(re.search(r"_s(\d+)_[jb]", path).group(1))
 
@@ -67,6 +86,7 @@ def plan(B, min_pad=0):
     if TD is None or FD is None:
         raise SystemExit("as-built TRUNK_D / FLAG_D of the PV ctl not found in the bind")
     TD, FD = int(TD), int(FD)
+    inner = getattr(B, "inner", {})                            # "pvw_<k>.s<c>" -> join_go registers inside the column's type (absent = 0)
     sides = {}
     for side, pvw in SIDES:
         cmd = B.members(source=rf"^{pvw}__u_ctl\.cmd$", sink=rf"^{pvw}__u_s\d+_(j|b\d+)$", port=r"^(join_go|bc|bcx)$")
@@ -86,14 +106,14 @@ def plan(B, min_pad=0):
                                  "(one depth per column required before padding)")
             (ca, cl), = v["cmd"]
             (fa, fl), = v["flag"]
-            v.update(cmd_asb=ca, cmd_landed=cl, flag_asb=fa, flag_landed=fl, dcmd=cl - ca)
+            v.update(cmd_asb=ca, cmd_landed=cl, flag_asb=fa, flag_landed=fl, dcmd=cl - ca, inner=inner.get(f"{pvw}.s{c}", 0))
         c0 = cols[min(cols)]
         sides[side] = dict(pvw=pvw, cols=cols, k0=c0["cmd_asb"] + c0["flag_asb"] - FD - TD)
     if int(min_pad) < 0:
         raise SystemExit("--min-pad must be >= 0")
     C = max(v["dcmd"] for s in sides.values() for v in s["cols"].values()) + int(min_pad)
     # flag total each side must reach: every column after its command pad, then one FLAG_D for both sides
-    need = {k: max(v["cmd_asb"] + C + v["flag_landed"] for v in s["cols"].values()) for k, s in sides.items()}
+    need = {k: max(v["cmd_asb"] + C + v["inner"] + v["flag_landed"] for v in s["cols"].values()) for k, s in sides.items()}
     trunk = TD + C
     flag = max(need[k] - sides[k]["k0"] for k in sides) - trunk
     rows, members = {}, []
@@ -101,11 +121,13 @@ def plan(B, min_pad=0):
         tot = trunk + flag + s["k0"]
         for c, v in sorted(s["cols"].items()):
             cmd_t = v["cmd_asb"] + C
-            flag_t = tot - cmd_t
+            flag_t = tot - cmd_t - v["inner"]
             assert cmd_t >= v["cmd_landed"] and flag_t >= v["flag_landed"], (side, c)
             rows[f"{s['pvw']}.s{c}"] = dict(cmd_asb=v["cmd_asb"], cmd_landed=v["cmd_landed"], cmd_pad=cmd_t - v["cmd_landed"],
                                            flag_asb=v["flag_asb"], flag_landed=v["flag_landed"],
-                                           flag_pad=flag_t - v["flag_landed"], total=cmd_t + flag_t)
+                                           flag_pad=flag_t - v["flag_landed"], total=cmd_t + v["inner"] + flag_t)
+            if v["inner"]:
+                rows[f"{s['pvw']}.s{c}"]["join_inner"] = v["inner"]
             for kind, m in v["members"]:
                 members.append((m, cmd_t if kind == "cmd" else flag_t))
     return dict(TRUNK_D_asb=TD, FLAG_D_asb=FD, C=C, TRUNK_D=trunk, FLAG_D=flag,
@@ -117,7 +139,16 @@ class LegView:
 
     def __init__(self, ctx):
         F = ctx.F
-        self.ms = []
+        self.ms, self.inner = [], {}
+        plan_, by = getattr(ctx, "plan", None), {}
+        if plan_:
+            for ci, c in enumerate(F.cells):
+                m = re.fullmatch(r"(pvw_\d)__u_s(\d+)_j", c.path)
+                if m and ci in ctx.cpart:
+                    tn = ctx.parts[ctx.cpart[ci]]["type"]
+                    by[tn] = by[tn] if tn in by else join_inner(plan_, tn)
+                    if by[tn]:
+                        self.inner[f"{m[1]}.s{m[2]}"] = by[tn]
         for (ci, pn, i), d in ctx.sinks.items():
             if d[0] != "x":
                 continue

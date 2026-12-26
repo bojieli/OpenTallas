@@ -214,3 +214,75 @@ def _w(f, obj):
 
 
 # FABLE-FIX-KV-PV class D 11-19
+
+
+def _hook():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("hook_inner", HERE / "kv_pv_col_regen.py")
+    H = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(H)
+    return H
+
+
+def _stops(ctx):
+    try:
+        _hook().pv_trunk(ctx)
+    except ValueError as e:
+        return str(e)
+    return ""
+
+
+JPLAN = {"clock": {"core_link_pipe": {"modules": {P.JOIN: {"join_go": 3}}, "types": ["t_pipe"]}},
+         "partition_types": {"t": {}, "t_pipe": {},
+                             "t_row": {"relay_depth": [dict(inst=f"pv_u_g{n}_j", port="join_go", D=3) for n in range(4)]}}}
+
+
+def _inner_ctx(groups, types, plan=JPLAN):
+    """the bind context with a plan: column c of pair 1 in type types[c], every other cell in type t"""
+    x = _ctx(groups)
+    x.plan, x.parts, x.cpart = plan, {}, {}
+    for ci, c in enumerate(x.F.cells):
+        k = c.path[len("pvw_1__u_s"):].split("_")[0] if c.path.startswith("pvw_1__u_s") else ""
+        x.cpart[ci] = f"part_{types.get(int(k), 't') if k else 't'}"
+        x.parts[x.cpart[ci]] = dict(type=x.cpart[ci][5:])
+    return x
+
+
+def test_hook_counts_join_registers_inside_a_type():
+    """kv3_pv_v1n (relay_depth) and kv3_pv_v12e (core_link_pipe), plan n30w7 12-25: join_go passes 3 registers inside the type, so the flags leave 3
+    cycles later and their pad is 3 smaller.  The hook must accept exactly that table and stop on the one without it."""
+    types = {1: "t_row", 9: "t_row", 15: "t_pipe"}
+    with tempfile.TemporaryDirectory() as t:
+        g = landing()
+        write_bind(Path(t), g)
+        tab = P.pads(Path(t), r8_table(g))
+    less = json.loads(json.dumps(tab))
+    n = 0
+    for m in less["members"]:
+        if m["sink"] == "pvw_1__u_ctl" and any(f"__u_s{c}_j." in m["source"] for c in types):
+            assert m["pad"] >= 3, m
+            m["pad"] -= 3
+            m["landed"] -= 3
+            n += 1
+    assert n == 2 * len(types)
+    right, plain = _inner_ctx(apply(landing(), less), types), _inner_ctx(apply(landing(), tab), types)
+    params, _ = _hook().pv_trunk(right)
+    assert params["pvw_1__u_ctl"] == dict(TRUNK_D=tab["summary"]["TRUNK_D"], FLAG_D=tab["summary"]["FLAG_D"])
+    assert "not equalised" in _stops(plain)                                     # flags would arrive 3 cycles late
+    assert "not equalised" in _stops(_inner_ctx(apply(landing(), less), {}))    # no such register: 3 cycles early
+    del right.plan
+    assert "not equalised" in _stops(right)                                     # a context without a plan keeps the old rule
+
+
+def test_join_inner_refuses_unclear_rows():
+    assert [P.join_inner(JPLAN, t) for t in ("t", "t_pipe", "t_row", "absent")] == [0, 3, 3, 0] and P.join_inner(None, "t") == 0
+    both = json.loads(json.dumps(JPLAN))
+    both["clock"]["core_link_pipe"]["types"].append("t_row")
+    uneven = json.loads(json.dumps(JPLAN))
+    uneven["partition_types"]["t_row"]["relay_depth"][2]["D"] = 2
+    for p in (both, uneven):
+        try:
+            P.join_inner(p, "t_row")
+            raise AssertionError("must refuse")
+        except ValueError:
+            pass
