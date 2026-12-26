@@ -89371,3 +89371,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 03:25 PST trend: intel3 scratch2 153092 MB.
+- 2026-12-26 03:25 PST DIED [S81-LEAF] ot-run oth-ubuntu-797518-1798283814 on civil-redfish: rc=143 after 522 s, ended 11:25:26, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t1x/xp3.g1.log, cmd: --mem 56 --threads 6 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t1x -- bash xp3.sh g1 t10 t2 t17 t28  | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./xp3.n1.log: ot-run: DRAIN: epyc10 DRAINING (141 of 150 GB scratch free): --dir /srv/opentall
