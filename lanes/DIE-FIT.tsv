@@ -977,3 +977,5 @@ S81	ot_s81_sstn_base566	no	no	99ff370c0b5e	FITS	0	0	0	plan ports vs pin dump (di
 KV	kv3_head_eighth_e0	no	no	32a775dc20c7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=26a50ce5044c
 QC	coll_ftc	no	no	7cd23c372935	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=e9e5cbd3ef33
 QC	slw_st_a_v2__clf4365a62	no	no	6fafb946a33f	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=165a87404671
+S81	dsfd_coll_lane_e_safe8_ntf	no	no	966ac2f5b6d1	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8cf9949aa3fc
+S81	dsfd_coll_lane_w_safe8_ntf	no	no	5dce6a8b42ab	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8cf9949aa3fc
