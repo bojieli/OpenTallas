@@ -258,7 +258,13 @@ def compile_pipeline(calendar, bookings, root, out):
                 detail=reset_contract.get('readiness_gaps', [])))
     else:
         gaps.append(dict(cause='published_local_reset_BOOT_contract_missing'))
+    first_start_dates = []
+    if bookings['jobs']:
+        from layer_prog import first_start
+        ref = bookings.get('first_start_record')
+        start_record = first_start.load(root / ref if ref else None, bookings.get('selected_physical_plan_fingerprint'))
     for index, booking in enumerate(bookings['jobs']):
+        first_start_dates.append(first_start.check(start_record, booking))    # refuses a start before the die is ready
         stage = booking['stage']; user = uint(booking, 'user', 10)
         pos = uint(booking, 'position_index', 3)
         rank = uint(booking['context'], 'rank', 2)
@@ -468,7 +474,7 @@ def compile_pipeline(calendar, bookings, root, out):
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],
-        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, reset_after_fault=reset_hold, head_root_boot_contract=head_boot, production_enabled=False,
+        jobs=compiled, gaps=gaps, MU_return_latency_advisories=advisories, reset_boot_contract=reset_contract, reset_after_fault=reset_hold, first_start=first_start_dates, head_root_boot_contract=head_boot, production_enabled=False,
         full_token=False, full_pipeline_RTL=False,
         next='Execute emitted real HOST/KS packets on the selected receiver/issuer; bind missing native stages and lifecycle')
     (out/'manifest.json').write_text(json.dumps(result,indent=1)+'\n')
