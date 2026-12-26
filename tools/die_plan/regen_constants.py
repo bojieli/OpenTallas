@@ -286,18 +286,22 @@ class Out:
                 r["mismatch"] = f"bind applied {bad} on {len([1 for i, b in got if not _same_value(b, exp)])} inst, regen {exp}"
 
     def rtl_check(self, table):
-        """the bound RTL itself (BIND_DIR/rtl) must carry the regenerated values: table = [(constant, module_re, param)];
-        every instance of the module must hold the constant's value (as integers), else MISMATCH."""
+        """the bound RTL itself (BIND_DIR/rtl) must carry the regenerated values: table = [(constant, module_re, param
+        [, instance_re])]; every instance of the module (matching instance_re) must hold the constant's value (as
+        integers), else MISMATCH.  A constant that is split per PV pair (FLAG_D_pvw_*) is checked by those rows only."""
         if not self.B or not (self.B.dir / "rtl").is_dir():
             return
-        for name, mod, param in table:
+        for name, mod, param, *inst_re in table:
+            if f"{name}_pvw_0" in self.c:
+                continue                                         # the law number; the per-pair rows carry the RTL value
             r = self.c.get(name)
             if not r or r["status"] not in ("OK", "WARN") or r["value"] is None:
                 continue
             want = _int(r["sv_literal"]) if "sv_literal" in r else r["value"]   # TXDP / AP_OFS literals -> int
             if isinstance(want, list):
                 continue
-            insts = {i: v for i, v in self.B.rtl_insts(mod).items() if param in v["params"]}
+            insts = {i: v for i, v in self.B.rtl_insts(mod).items()
+                     if param in v["params"] and (not inst_re or re.search(inst_re[0], i))}
             got = {}
             for i, v in insts.items():
                 try:
@@ -1321,7 +1325,10 @@ RTL_CHECK = {
     "qwen_kvsys": [("RESPONSE_LAT", r"qkd_ectl3_kiss_st\w*", "RESPONSE_LAT"), ("QK_ISSUE_AGE", r"qkd_ectl3_kiss_st\w*", "QK_ISSUE_AGE"),
                    ("AP_OFS", r"qkd_ahub_static_dw\w*", "AP_OFS"), ("FR_OFS", r"qkd_ahub_static_dw\w*", "FR_OFS"),
                    ("KVN_A0", r"qkd_seq_core_static_s\w*", "KVN_A0"), ("TRUNK_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "TRUNK_D"),
-                   ("FLAG_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D"), ("D2D_TXDP_K", r"qkd_d2d_static\w*", "TXDP")],
+                   ("FLAG_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D"),
+                   ("FLAG_D_pvw_0", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D", r"pvw_0__u_ctl$"),
+                   ("FLAG_D_pvw_1", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D", r"pvw_1__u_ctl$"),
+                   ("D2D_TXDP_K", r"qkd_d2d_static\w*", "TXDP")],
 }
 
 

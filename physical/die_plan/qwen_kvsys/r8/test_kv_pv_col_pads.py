@@ -216,6 +216,30 @@ def test_min_pad_lifts_every_column_and_keeps_the_law():
         assert json.loads((Path(t) / "o.json").read_text())["summary"]["C"] == s["C"]
 
 
+def test_rtl_check_is_per_pair():
+    """the bound RTL holds law FLAG_D + k0 on each tile: that passes, one law number on both tiles does not"""
+    with tempfile.TemporaryDirectory() as t:
+        g = landing()
+        write_bind(Path(t) / "b0", g)
+        tab = P.pads(Path(t) / "b0", r8_table(g))
+        v = tiles(tab)
+        assert tab["law"]["k0"]["S"] or tab["law"]["k0"]["N"]
+        for name, flag, want in (("ok", (v["FLAG_D.0"], v["FLAG_D.1"]), {"OK"}),
+                                 ("law", (tab["summary"]["FLAG_D"],) * 2, {"MISMATCH"})):
+            d = Path(t) / name
+            write_bind(d, apply(landing(), tab), v)
+            (d / "rtl").mkdir()
+            (d / "rtl" / "top.sv").write_text("".join(
+                f"ot_qwen_tp8_pv_wide_ctl_tbfl #(.TRUNK_D({v['TRUNK_D']}), .FLAG_D({flag[k]})) pvw_{k}__u_ctl (.clk(clk));\n"
+                for k in (0, 1)))
+            o = RC.Out("qwen_kvsys", RC.Bound(d))
+            RC.kv_pv_trunk(o)
+            o.rtl_check(RC.RTL_CHECK["qwen_kvsys"])
+            got = {o.c[f"FLAG_D_pvw_{k}"]["status"] for k in (0, 1) if tab["law"]["k0"]["SN"[k]]}
+            assert got == want and o.c["FLAG_D"]["status"] == "OK", (name, o.c)
+            assert all(o.c[f"FLAG_D_pvw_{k}"]["rtl_bound"]["instances"] == 1 for k in (0, 1))
+
+
 def _w(f, obj):
     f.write_text(json.dumps(obj))
     return str(f)
