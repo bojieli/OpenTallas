@@ -48,6 +48,7 @@ def _simple(monkeypatch):
     monkeypatch.setattr(G, "hold_out_min_sdc_ps", lambda P, tn=None: 0.0)
     monkeypatch.setattr(G, "insertion_binding", lambda P, tn: {"tt": 450.0, "ff": 364.5})
     monkeypatch.delenv("OT_BIND_TRIAL", raising=False)
+    monkeypatch.delenv(S.WARN_ENV, raising=False)
     monkeypatch.setattr(S.cbc_rules, "REACH_UM_PER_HOP", 300.0)                # tools/conftest.py sets another reach for the whole suite
     monkeypatch.setenv("OT_FT_IN_BUDGET", "fixed")
 
@@ -284,6 +285,108 @@ def test_only_the_neighbourhood_of_the_asked_type_is_worked_out(monkeypatch):
     assert asked == []
     S.limits(P, "leaf")
     assert ("up2", "dn_i") in asked and ("up2", "b_i") not in asked
+
+
+def _short():
+    """up -> up2 with a clock lead 330 ps smaller than its neighbour's: 333 - 330 = 3 ps, less the 40 um wire"""
+    return _plan(dict(CFG, pin_lead_ps={"up": {"tt": 120.0, "ff": 90.0}}))
+
+
+BASE = "set_input_delay -max 0.1 -clock vclk $non_clk_in\nset_output_delay -max 0.1 -clock vclk [all_outputs]\n"
+
+
+def test_a_short_seam_warns_only_at_the_named_port(monkeypatch, capsys):
+    P = _short()
+    with pytest.raises(ValueError, match="at least 100"):
+        S.limits(P, "up")
+    monkeypatch.setenv(S.WARN_ENV, "up:bus2,up:o")
+    try:
+        lim = S.limits(P, "up")["out"]
+    except ValueError as e:                                  # o has room: naming it must stop
+        assert "nothing to warn about" in str(e)
+        monkeypatch.setenv(S.WARN_ENV, "up:bus2")
+        lim = S.limits(P, "up")["out"]
+    real = lim["bus2"]["max"]
+    assert real < 100.0 and lim["bus2"]["warn"]
+    text = S.sdc_lines(P, "up")
+    assert "# seam_sum WARN up bus2 %.1f ps, short by %.1f ps" % (real, 100.0 - real) in text and "seam_sum WARN" in capsys.readouterr().err
+    assert "-max %.4f -clock vclk [get_ports {bus2}]" % G.t_lib(round(T - real, 4)) in text      # the calculated time, not the floor
+    assert S.check_sdc(P, "up", BASE + text) == []
+
+
+@pytest.mark.parametrize("entry", ["leaf:bus2", "up:dn_i", "up2:bus2"])
+def test_another_name_does_not_open_the_seam(monkeypatch, entry):
+    monkeypatch.setenv(S.WARN_ENV, entry)
+    with pytest.raises(ValueError):
+        S.limits(_short(), "up")
+
+
+@pytest.mark.parametrize("entry", ["up", "up:", ":bus2", "up:*", "up:a:b", "up:bus2[0]"])
+def test_a_malformed_entry_stops(monkeypatch, entry):
+    monkeypatch.setenv(S.WARN_ENV, entry)
+    with pytest.raises(ValueError, match="is not TYPE:PORT"):
+        S.limits(_plan(), "up")
+
+
+def test_an_entry_without_a_reason_stops(monkeypatch):
+    monkeypatch.setenv(S.WARN_ENV, "up:o")
+    with pytest.raises(ValueError, match="nothing to warn about"):
+        S.limits(_plan(), "up")
+    monkeypatch.setenv(S.WARN_ENV, "up2:dn_i")               # another type's entry is not judged in this kit
+    assert "warn" not in S.limits(_plan(), "up")["out"]["o"]
+
+
+def test_a_long_seam_warns_with_the_price_of_its_full_length(monkeypatch):
+    P = _plan(gap=350.0)
+    with pytest.raises(ValueError, match="more than one hop"):
+        S.limits(P, "leaf")
+    monkeypatch.setenv(S.WARN_ENV, "leaf:ft0_o")
+    r = S.limits(P, "leaf")["out"]["ft0_o"]
+    assert r["warn"] and S._wire(P, "x1")[0] == pytest.approx(350.0 * S.cbc_rules.SEAM_PS_PER_UM)
+    assert "350.0 um" in S.sdc_lines(P, "leaf")
+
+
+def test_a_missing_lead_stops_with_the_switch_too(monkeypatch):
+    P = _with({"leaf": {"in": {"ft0_i": {"max": 395.0}}}})
+    P.clock["seam_sum"]["pin_lead_ps"] = {}
+    monkeypatch.setenv(S.WARN_ENV, "up:o")
+    with pytest.raises(ValueError, match="pin_lead_ps"):
+        S.limits(P, "up")
+
+
+@pytest.mark.parametrize("named, other", [("bus2", "o"), ("o", "bus2")])
+def test_naming_one_short_port_leaves_the_other_stopping(monkeypatch, named, other):
+    P = _plan(dict(CFG, pin_lead_ps={"up": {"tt": 60.0, "ff": 45.0}}))
+    monkeypatch.setenv(S.WARN_ENV, f"up:{named}")
+    with pytest.raises(ValueError, match=rf"up {other} would have .*at least 100"):
+        S.limits(P, "up")
+    monkeypatch.setenv(S.WARN_ENV, "up:o,up:bus2")           # both are short: with both named the kit goes on
+    out = S.limits(P, "up")["out"]
+    assert all(out[p]["max"] < 100.0 and len(out[p]["warn"]) == 1 for p in ("o", "bus2"))
+
+
+@pytest.mark.parametrize("named, other", [("dn_i", "x2"), ("b_i", "x1")])
+def test_naming_one_long_seam_leaves_the_other_stopping(monkeypatch, named, other):
+    P = _plan(gap=350.0)
+    monkeypatch.setenv(S.WARN_ENV, f"up2:{named}")
+    with pytest.raises(ValueError, match=rf"{other}\b.*more than one hop"):
+        S.limits(P, "up2")
+    monkeypatch.setenv(S.WARN_ENV, "up2:dn_i,up2:b_i")
+    assert all(r["warn"] for r in S.limits(P, "up2")["in"].values())
+
+
+def test_the_full_length_uses_the_plans_own_rate():
+    assert S._wire(_plan(dict(CFG, wire_ps_per_um=0.4), gap=350.0), "x1")[0] == pytest.approx(140.0)
+
+
+def test_a_warning_does_not_stay_after_the_switch_is_gone(monkeypatch):
+    P = _short()
+    monkeypatch.setenv(S.WARN_ENV, "up:bus2")
+    assert S.limits(P, "up")["out"]["bus2"]["warn"] == S.limits(P, "up")["out"]["bus2"]["warn"]
+    monkeypatch.delenv(S.WARN_ENV)
+    with pytest.raises(ValueError, match="at least 100"):
+        S.limits(P, "up")
+    assert all("warn" not in r for side in S.limits(P, "leaf").values() for r in side.values())
 
 
 # ---------------------------------------------------------------------------------- OT_SEAM_LEAD_FIX (DIE-S81 12-26)
