@@ -910,6 +910,26 @@ def type_sites(t):
         yield f"reset.local_taps_um[{j}]", p
     if rs.get("tap_um"):
         yield "reset.tap_um", rs["tap_um"]
+    ck = t.get("clock") or {}
+    for sec in ("landing_reader_start", "landing_writer_start"):        # START relay flops: the held leaf t1 row of S81 (12-26) had 20 of them inside cores, unseen
+        c = ck.get(sec) or {}
+        br = c.get("branches") or {}
+        for name, b in [("trunk", c)] + list(br.items() if isinstance(br, dict) else ((b.get("name", i) if isinstance(b, dict) else i, b) for i, b in enumerate(br))):
+            for j, st in enumerate((b.get("stages") if isinstance(b, dict) else b) or []):
+                if isinstance(st, dict) and st.get("xy_um"):
+                    yield f"clock.{sec}.{name}.stages[{j}]", st["xy_um"]
+
+
+def listed_sites(t):
+    """(name, (x, y)) of the generated places that are listed when they lie inside a hard core, not refused: counted plans of all four dies have some, and the
+    placer may have moved the cell or the pin may be meant to sit on the core's edge"""
+    ck = t.get("clock") or {}
+    lc = ck.get("landing_contract") or {}
+    for cls, rows, nk, pk in (("landing_local_resets", ck.get("landing_local_resets"), "name", "xy_um"), ("landing_contract.pins", lc.get("pins"), "name", "xy_um"),
+                              ("collector_tree.relays", (lc.get("collector_tree") or {}).get("relays"), "q", "xy")):
+        for j, r in enumerate(rows or []):
+            if isinstance(r, dict) and r.get(pk):
+                yield f"{cls}[{r.get(nk, j)}]", r[pk]
 
 
 def core_boxes(t):
@@ -924,7 +944,7 @@ def core_boxes(t):
     return out
 
 
-def geom_overlaps(raw, halo=0.0):
+def geom_overlaps(raw, halo=0.0, sites=type_sites):
     """[(type, site name, (x, y), core inst, box)] for every site strictly inside (halo-grown) a hard-core box of ITS OWN type."""
     out = []
     for tn, t in (raw.get("partition_types") or {}).items():
@@ -933,7 +953,7 @@ def geom_overlaps(raw, halo=0.0):
         boxes = core_boxes(t)
         if not boxes:
             continue
-        for name, p in type_sites(t):
+        for name, p in sites(t):
             try:
                 x, y = float(p[0]), float(p[1])
             except (TypeError, ValueError, IndexError):
@@ -998,8 +1018,45 @@ def geom_exceptions(t):
     return out, bad
 
 
+START_BUILT = "start_in_core_built.json"           # next to this file: [{"type", "row_sha" (_canon_sha of the type row), "registers", "note"}], blocks built before the START check
+START_SITE = re.compile(r"^clock\.landing_(?:reader|writer)_start\.")
+
+
+def start_built(types, hits, path=None, scope=None):
+    """COORD 12-26: a type that was built with START registers inside its cores passes as long as its row is byte-for-byte the built one and has exactly the
+    counted number of them -> ({type: note}, [lines]).  hits = {type: START sites inside cores}.  A changed row, another count or a broken entry gives no
+    exception (WARN says why), so a new row is refused like any other.  A broken entry refuses only the type it names (scope as in check_geom); one that
+    names no type of this plan, or a list that cannot be read, is a WARN: it exempts nothing, so the types it was meant for are refused by their own lines."""
+    f = Path(path) if path else Path(__file__).resolve().parent / START_BUILT
+    ok, out, why, rows = {}, [], {}, []
+    try:
+        rows = list(json.loads(f.read_text())["entries"]) if f.is_file() else []
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        out.append(f"WARN GEOM-START-BUILT {f.name} cannot be read ({type(err).__name__}: {str(err)[:80]}): no exception for any type")
+    for i, e in enumerate(rows):
+        if not (isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip() for k in ("type", "row_sha", "note"))
+                and type(e.get("registers")) is int and e["registers"] > 0):
+            t = e.get("type") if isinstance(e, dict) else None
+            if isinstance(t, str) and t in types:
+                out.append(f"{'FAIL' if scope is None or t in scope else 'WARN'} GEOM-START-BUILT type {t}: entry {i} of {f.name} is broken and gives no exception, "
+                           "it needs row_sha, registers and note")
+            else:
+                out.append(f"WARN GEOM-START-BUILT {f.name} entry {i} is broken and names no type of this plan: it gives no exception, it needs type, row_sha, "
+                           "registers and note")
+        elif hits.get(e["type"]):
+            t, n, sha = e["type"], hits[e["type"]], _canon_sha(types[e["type"]])
+            if (sha, n) == (e["row_sha"], e["registers"]):
+                ok[t] = e["note"].strip()
+            else:
+                why.setdefault(t, []).append(f"row {e['row_sha']} with {e['registers']}")
+    out += [f"WARN GEOM-START-BUILT type {t}: no exception, this row is {_canon_sha(types[t])} with {hits[t]} START registers inside cores, listed as built: "
+            + ", ".join(v) for t, v in sorted(why.items()) if t not in ok]
+    out += [f"WARN GEOM-START-BUILT type {t}: {hits[t]} START registers inside hard cores allowed, the row is the built one ({n})" for t, n in sorted(ok.items())]
+    return ok, out
+
+
 def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, scope=None):
-    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop site inside ANY hard core's box of its own type is refused by default,
+    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop / START stage site inside ANY hard core's box of its own type is refused by default,
     for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
     name, position and core (inherited, one WARN line counts them), and a site named in the type row's `station_in_core_exceptions` with a reason (one WARN
     line each: printed and recorded).  --strict-cores refuses the inherited ones too.  One LIST GEOM-MODE line says which mode ran.  `refuse` is ignored."""
@@ -1015,7 +1072,16 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         excs[tn] = e
         out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
     n_inh, n_exc, n_off = 0, 0, 0
-    for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
+    over = geom_overlaps(raw, halo)
+    hits = {}
+    for tn, name, xy, *_ in over:
+        if START_SITE.match(name):
+            hits.setdefault(tn, set()).add((name, tuple(xy)))
+    built, lines = start_built(types, {tn: len(v) for tn, v in hits.items()}, scope=scope)
+    out += lines
+    for tn, name, (x, y), inst, b in over:
+        if tn in built and START_SITE.match(name):
+            continue
         ex = excs.get(tn, {}).get((name, inst))
         if ex is not None and (ex[1] is None or tuple(float(v) for v in ex[1]) == (float(x), float(y))):      # an entry that names xy is bound to that position
             why = ex[0]
@@ -1039,6 +1105,11 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         for (name, inst), (why, _xy, _sha) in sorted(e.items()):
             if (tn, name, inst) not in used:
                 out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
+    seen = {}
+    for tn, name, (x, y), inst, _b in geom_overlaps(raw, halo, listed_sites):
+        seen.setdefault((tn, name.split("[")[0]), []).append(f"{name} at ({x:g}, {y:g}) in {inst}")
+    out += [f"WARN GEOM-LISTED-IN-CORE type {tn}: {len(v)} {cls} inside hard cores (listed, not refused): {'; '.join(v[:3])}{' ...' if len(v) > 3 else ''}"
+            for (tn, cls), v in sorted(seen.items())]
     if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)
         out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh} scope={'all' if scope is None else len(scope)} offscope_warned={n_off}")
     return out
