@@ -339,3 +339,70 @@ def test_manifest_prefer_chooses_the_body_a_scoped_bind_f_does_not_list(tmp_path
     plan = dict(die="s81", partition_types={"t": dict(module="top_t", hard_cores=[row])})
     assert len(A.check_plan(plan, b, root, registry=reg, allow={})["mismatches"]) == 1
     assert A.check_plan(plan, b, root, registry=reg, allow={}, prefer=["fix/wrap.sv"])["mismatches"] == []
+
+
+DCHN = """`ifndef OT_S81_DCHN_RCSPLIT
+`define OT_S81_DCHN_RCSPLIT 0
+`endif
+module ot_s81_kp4_dchn #(parameter integer MUT = 0, parameter integer ROOT_COUNT_SPLIT = `OT_S81_DCHN_RCSPLIT) (input ck);
+endmodule
+module ot_s81_kp4_dec (input ck); ot_s81_kp4_dchn #(.MUT(0)%s) u_chn (.ck(ck)); endmodule
+"""
+
+
+def _dchn(tmp_path, built=2, mut=0, inst="", body=DCHN):
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl" / "s81p_serdes.sv").write_text("module s81p_serdes (input ck); ot_s81_kp4_dec u_dec (.ck(ck)); endmodule\n")
+    (tmp_path / "core.sv").write_text(body % inst)
+    (tmp_path / "bind.f").write_text(str(tmp_path / "core.sv") + "\n")
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps(dict(entries=[dict(module="ot_s81_kp4_dchn", die="s81", params=dict(MUT=mut, ROOT_COUNT_SPLIT=built),
+                                                 source="netlist")])))
+    row = dict(inst="u_dec.u_chn", module="ot_s81_kp4_dchn", lib="results/x/ot_s81_kp4_dchn_tt.lib")
+    return dict(die="s81", partition_types={"serdes__t12": dict(module="s81p_serdes", hard_cores=[row])}), reg
+
+
+def test_macro_default_warns_and_never_stops(tmp_path):
+    """#1606 / #1682: the die value of ROOT_COUNT_SPLIT comes from OT_S81_DCHN_RCSPLIT; a list without it is a warning, not a stop"""
+    plan, reg = _dchn(tmp_path)
+
+    def run(defines):
+        r = A.check_plan(plan, tmp_path, None, registry=reg, defines=defines)
+        assert r["mismatches"] == [] and r["rows"] == [] and r["rows_checked"] == 1
+        return r["warnings"]
+    for defines, value in ((["OTHER"], 0), (["OT_S81_DCHN_RCSPLIT=0"], 0), (["OT_S81_DCHN_RCSPLIT=3"], 3), (["OT_S81_DCHN_RCSPLIT"], 1)):
+        w = run(defines)
+        assert len(w) == 1 and "type serdes__t12 row u_dec.u_chn" in w[0], defines
+        assert f"ROOT_COUNT_SPLIT die {value} (`OT_S81_DCHN_RCSPLIT), hardened 2" in w[0], w
+    assert run(["OT_S81_DCHN_RCSPLIT=2"]) == []
+
+
+def test_macro_default_other_registry_value_warns(tmp_path):
+    plan, reg = _dchn(tmp_path, built=3)
+    assert len(A.check_plan(plan, tmp_path, None, registry=reg, defines=["OT_S81_DCHN_RCSPLIT=2"])["warnings"]) == 1
+
+
+def test_macro_default_leaves_the_real_comparisons_alone(tmp_path):
+    """an instance that sets the parameter, and MUT, stay stops; a macro no define list and no file defines stays unresolved"""
+    for k, (kw, stop) in enumerate(((dict(inst=", .ROOT_COUNT_SPLIT(0)"), ["ROOT_COUNT_SPLIT"]), (dict(mut=1), ["MUT"]),
+                                    (dict(body=DCHN[DCHN.index("module"):]), []))):
+        d = tmp_path / str(k)
+        d.mkdir()
+        plan, reg = _dchn(d, **kw)
+        r = A.check_plan(plan, d, None, registry=reg, defines=["X"] if k != 1 else ["OT_S81_DCHN_RCSPLIT=2"])
+        assert [x["param"] for x in r["rows"]] == stop and r["warnings"] == [], kw
+
+
+def test_gate_hook_reports_the_warning_without_an_error(tmp_path, monkeypatch, capsys):
+    plan, reg = _dchn(tmp_path)
+    old = A.check_plan
+    monkeypatch.setattr(A, "check_plan", lambda *a, **k: old(*a, registry=reg, **k))
+    b = type("B", (), dict(ab=dict(defines=["X"]), base=str(tmp_path), plan=plan, types=plan["partition_types"]))()
+    assert A.gate(b, tmp_path, [str(tmp_path / "core.sv")]) == []
+    assert len(b.hcparam_stats["warnings"]) == 1 and b.hcparam_stats["mismatches"] == 0
+    assert "HARD_CORE_PARAM_ALL_WARN type serdes__t12" in capsys.readouterr().out
+
+
+def test_valued_define_selects_its_ifdef_branch():
+    assert A.preprocess("`ifdef W\na\n`else\nb\n`endif", ["W=7"]).split() == ["a"]
+    assert A.preprocess("x `ifdef W 3 `else 4 `endif", ["W=7"]).split() == ["x", "3"]

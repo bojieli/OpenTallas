@@ -38,7 +38,7 @@ def run(w, plan=False):
         J = lambda f, x: x is not None and json.dump(x, open(B + "/" + f, "w"))
         J("bind_report.json", w["rep"]); J("BIND_PROBE_ONLY.json", w["probe"]); J("bind_open_inputs.json", w["opn"]); J("bind_latency.json", dict(buses=w["lat"]))
         J("provenance_bind.json", dict(provenance=dict(plan=w.get("plan_path", d + "/plan.json"))))
-        J("asbuilt_sources.json", dict(files=[dict(path="rtl/" + w["source"], sha256=hashlib.sha256(w["src"].encode()).hexdigest())]))
+        J("asbuilt_sources.json", dict(files=[] if w.get("nosrc") else [dict(path="rtl/" + w["source"], sha256=hashlib.sha256(w["src"].encode()).hexdigest())]))
         if w["rtl"]:
             open(B + "/rtl/%s.sv" % w["rtl"], "w").write("module %s; endmodule\n" % w.get("text", w["rtl"]))
         p = subprocess.run([sys.executable, "-W", "ignore", "-I", TOOL, B, T] + ([d + "/plan.json"] if plan else []), capture_output=True, text=True)
@@ -131,6 +131,9 @@ class OneType(unittest.TestCase):
         w = world(); w["source"] = "qkd_x.sv"; self.red(w, "dsdv_svc_sx.sv not listed")                        # no die named: S81 rules
         w = world(); w["source"] = "qkd_x.sv"; w["rep"]["die"] = "s81"; w["plan"]["die"] = dict(name="s81"); self.red(w, "dsdv_svc_sx.sv not listed")
         w = world(); w["rep"]["die"] = "qwen_kvsys"; self.red(w, "is not the die of its plan")                 # an S81 plan cannot take the KV rules
+
+    def test_red_no_source_compared(self):
+        w = kv(); w["nosrc"] = True; self.red(w, "no source compared")
 
     def test_plan_path_relative_to_the_tree(self):
         w = world(); w["plan_path"] = "plan.json"; self.assertEqual(run(w)[0], 0)

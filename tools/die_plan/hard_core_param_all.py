@@ -51,11 +51,12 @@ def strip_comments(t):
     return _CMT.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else re.sub(r"[^\n]", " ", m.group(0)), t)
 
 
-def preprocess(text, defines):
-    """`ifdef/`ifndef/`elsif/`else/`endif resolved against `defines`; other directives dropped"""
+def preprocess(text, defines, macros=None):
+    """`ifdef/`ifndef/`elsif/`else/`endif resolved against `defines` ("NAME" or "NAME=VALUE"); other directives dropped.
+    macros: a dict that receives the macros defined at the end of the file, {NAME: VALUE}"""
     if "`" not in text:
         return text
-    defs = {d: "1" for d in defines}
+    defs = {n: v or "1" for n, _, v in (str(d).partition("=") for d in defines)}
     # one-line `ifdef X a `else b `endif (a parameter default with a fallback) is resolved first
     text = re.sub(r"`ifn?def\s+(\w+)\s+([^\n`]*?(?:`\w+[^\n`]*?)*?)\s*`else\s+([^\n]*?)\s*`endif",
                   lambda m: m.group(2) if (m.group(1) in defs) == (m.group(0).startswith("`ifdef")) else m.group(3), text)
@@ -83,7 +84,10 @@ def preprocess(text, defines):
             out.append(""); continue
         out.append(line if active else "")
     text = "\n".join(out)
+    if macros is not None:
+        macros.update(defs)
     # a `MACRO use stays as written: the kit build may define it differently, so a value that depends on one is UNRESOLVED
+    # (never a stop); macro_default() only warns about a parameter default that is one bare `MACRO
     return text
 
 
@@ -311,6 +315,7 @@ class Module:
         self.header = header_params          # [(name, expr, local)] in order
         self.body_params = body_params       # [(name, expr, local)] in order
         self._insts = {}
+        self.macros = {}                     # macros defined at the end of this module's file
         self.pnames = [p[0] for p in header_params + body_params if not p[2]]
 
     def all_params(self):
@@ -333,7 +338,8 @@ def _parse_decl_item(it):
 
 
 def parse_modules(text, file, defines=()):
-    text = preprocess(strip_comments(text), defines)
+    macros = {}
+    text = preprocess(strip_comments(text), defines, macros)
     mods = []
     ms = list(_MOD.finditer(text))
     for m in ms:
@@ -365,6 +371,7 @@ def parse_modules(text, file, defines=()):
                 if d:
                     bp.append((d[0], d[1], local or bool(header)))   # a body parameter is a localparam when the header has #()
         mods.append(Module(m.group(1), file, text, header, body, bp))
+        mods[-1].macros = macros
     return mods
 
 
@@ -511,8 +518,8 @@ class Scope:
 
 
 class Found:
-    def __init__(self, path, module, name, explicit, eff, defaults, unresolved_over, declared=True):
-        self.declared = declared
+    def __init__(self, path, module, name, explicit, eff, defaults, unresolved_over, declared=True, mod=None):
+        self.declared, self.mod = declared, mod
         self.path, self.module, self.name = path, module, name
         self.explicit = explicit            # {param: value|None} the instance overrides
         self.eff = eff                      # {param: value|None} effective (overrides + header defaults)
@@ -572,7 +579,7 @@ def elaborate(idx, top, want, reach=None, max_depth=14, top_over=None, extra=())
                 eff = {n: sc.get(n) for n, _, loc in tgt.all_params() if not loc}
                 dfl = {n: sc.default(n) for n, _, loc in tgt.all_params() if not loc}
                 found.append(Found(".".join(p2), inst.module, inst.name, explicit, eff, dfl,
-                                   [p for p, v in explicit.items() if v is None]))
+                                   [p for p, v in explicit.items() if v is None], mod=tgt))
             rec(tgt, sc, p2, depth + 1)
 
     topmod = idx.get(top)
@@ -736,6 +743,21 @@ def compare(found, built):
     return out, unres
 
 
+def macro_default(found, built, mod):
+    """[(param, macro, built, die value)]: parameters no instance sets whose header default is one bare `MACRO (S81 dchn
+    ROOT_COUNT_SPLIT = `OT_S81_DCHN_RCSPLIT) and whose value, from the die's define list or else the file's own `define, is not the
+    built one.  compare() leaves them UNRESOLVED; this is a WARNING, never a mismatch."""
+    out = []
+    for n, e, loc in (mod.all_params() if mod else ()):
+        m = re.fullmatch(r"`(\w+)", e.strip())
+        if loc or not m or n not in built or n in LABELS or n in found.explicit or m.group(1) not in mod.macros:
+            continue
+        v = norm(evaluate(mod.macros[m.group(1)], lambda _: None))
+        if v is not None and v != norm(built[n]):
+            out.append((n, m.group(1), norm(built[n]), v))
+    return out
+
+
 def match_rows(rows, found):
     """row -> [Found] (the instances of the row's module that can be the row)"""
     res = {}
@@ -822,7 +844,7 @@ def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, o
     die = die_name(plan)
     owner = die_owner(plan)
     allowed = load_allow(allow) if not isinstance(allow, dict) else allow
-    res = dict(mismatches=[], rows=[], macro=0, allowed=0, no_record={}, no_built=0, no_built_why={}, shared=0, not_found=0, unresolved=0, rows_checked=0, rows_total=0, no_rtl=[], unsigned=0, owner=owner, die=die)
+    res = dict(mismatches=[], warnings=[], rows=[], macro=0, allowed=0, no_record={}, no_built=0, no_built_why={}, shared=0, not_found=0, unresolved=0, rows_checked=0, rows_total=0, no_rtl=[], unsigned=0, owner=owner, die=die)
     views = {}
     full = full_reach = None
     typed = {}                                   # type `sources` tuple -> (index, reach)
@@ -902,6 +924,11 @@ def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, o
                 d, u = compare(f, bp)
                 un += u
                 bad_all.append((f, d))
+                for p, mac, bv, v in macro_default(f, bp, f.mod):
+                    w = (f"type {tn} row {row.get('inst')} ({f.path}) module {row['module']}: {p} die {v} (`{mac}), hardened {bv} "
+                         f"[MACRO_DEFAULT]; built from {src}")
+                    if w not in res["warnings"]:
+                        res["warnings"].append(w)
             res["unresolved"] += un
             if all(d for _, d in bad_all):
                 if key in seen:
@@ -988,6 +1015,9 @@ def gate(binder, out, files):
     binder.hcparam_stats["unchecked_no_record_modules"] = len(res["no_record"])
     binder.hcparam_stats["mismatches"] = len(res["mismatches"])
     binder.hcparam_stats["owner"] = res["owner"]
+    binder.hcparam_stats["warnings"] = res["warnings"]      # the full text: the report cuts its general warnings list at 500
+    for w in res["warnings"]:
+        print("HARD_CORE_PARAM_ALL_WARN", w, flush=True)
     return ["HARD_CORE_PARAM_ALL " + m for m in res["mismatches"]]
 
 
@@ -1033,6 +1063,8 @@ def main(argv=None):
                      remap=[tuple(x.split("=", 1)) for x in a.src_remap])
     for m in res["mismatches"]:
         print("HARD_CORE_PARAM_ALL", m)
+    for w in res["warnings"]:
+        print("HARD_CORE_PARAM_ALL_WARN", w)
     print("HARD_CORE_PARAM_ALL_SUM", str(bd), "die", res["die"], "owner", res["owner"], "rows", res["rows_total"], "checked",
           res["rows_checked"], "macro", res["macro"], "unsigned_future_views", res["unsigned"], "unchecked_allowlisted", res["allowed"], "no_record_modules",
           len(res["no_record"]), "no_built_record", res["no_built"], "not_found", res["not_found"], "unresolved_values",

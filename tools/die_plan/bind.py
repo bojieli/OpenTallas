@@ -1946,6 +1946,7 @@ class Binder:
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
         self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
+        self.intra_bit_hit = {}                              # (type, rule index) -> {part: {bits seen}} of the intra_bit_stages rules
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1971,6 +1972,7 @@ class Binder:
         if report_open_inputs:
             self.open_input_report()
         self.intra_extra_unmatched()
+        self.intra_bit_audit()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2160,6 +2162,10 @@ class Binder:
                     import leaf_output_via
                     if leaf_output_via.drives(lov_t, c.path, pn):
                         continue                        # the row connects it, bind_verify checks what arrives
+                if lov_t.get("leaf_input_copies"):
+                    import leaf_input_copies
+                    if leaf_input_copies.drives(lov_t, c.path, pn):
+                        continue                        # likewise
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
                             for i in range(w)] if rules else [None]
@@ -2259,6 +2265,65 @@ class Binder:
                         f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
                         f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
+    def _intra_bit_stages(self, p, sci, spn, sb, ci, st):
+        """KV-HUB-HGI 12-25: budgets.intra_bit_stages sets the TOTAL depth of a kept intra-partition transport pipe per source bit.  Needed where
+        one bus carries fields that arrive at different times once their lanes are bound (KV attention fan: two of four Q slices come from the
+        other hub).  This departs from the netlist's own depth on purpose, so `native` must name that depth: another netlist is an error, not a
+        silent change.  No rule = the netlist's depth."""
+        rules = ((self.plan.get("budgets") or {}).get("intra_bit_stages") or {})
+        if not rules:
+            return st
+        ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
+        got = None
+        for k, r in enumerate(rules.get(ptype, [])):
+            if not (re.search(r["src"], self.F.cells[sci].path) and re.search(r["port"], spn) and re.search(r["sink"], self.F.cells[ci].path)):
+                continue
+            tag = f"INTRA-BIT-STAGES {ptype} rule={k} {self.F.cells[sci].path}.{spn}[{sb}]"
+            if got is not None:
+                self.errors.append(f"{tag}: more than one rule matches")
+                continue
+            if st != r["native"]:
+                self.errors.append(f"{tag}: the netlist has {st} stages, the rule expects {r['native']}")
+            hit = [n for a, b, n in r["bits"] if a <= sb <= b]
+            got = hit[0] if hit else st                      # a gap is reported by intra_bit_audit
+            self.intra_bit_hit.setdefault((ptype, k), {}).setdefault((p, sci, spn), set()).add(sb)
+        return st if got is None else got
+
+    def intra_bit_audit(self):
+        """every intra_bit_stages rule names a type of the plan, covers 0..width-1 exactly once, matched one bus per partition with all its
+        bits, and brings every field to the same total with the plan's lanes"""
+        lanes = (self.plan.get("latency") or {}).get("lanes") or {}
+        parts = defaultdict(set)
+        for x in self.plan.get("partitions", []):
+            parts[x["type"]].add(x["name"])
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_bit_stages") or {}).items()):
+            if t not in parts:
+                self.errors.append(f"INTRA-BIT-STAGES {t}: no partition of the plan has this type, its rules would be ignored")
+            for k, r in enumerate(rows):
+                tag, W, at = f"INTRA-BIT-STAGES {t} rule={k}", r["width"], 0
+                if len(r["arrive"]) != len(r["bits"]):
+                    self.errors.append(f"{tag}: {len(r['bits'])} bit ranges but {len(r['arrive'])} arrivals")
+                for (a, b, n), (ids, more) in zip(r["bits"], r["arrive"]):
+                    gone = [x for x in ids if x not in lanes]
+                    got = None if gone else sum(int(lanes[x]["cycles"]) for x in ids) + more + n
+                    if got != r["total"]:
+                        self.errors.append(f"{tag} bits [{a}, {b}]: " + (f"lanes {gone} are not in the plan" if gone else
+                                           f"{'+'.join(ids)} + {more} + {n} stages = {got}, the rule needs {r['total']}"))
+                for a, b, _n in sorted(r["bits"]):
+                    if a != at or b < a:
+                        self.errors.append(f"{tag}: bits [{a}, {b}] do not continue at bit {at} (gap or overlap)")
+                    at = b + 1
+                if at != W:
+                    self.errors.append(f"{tag}: the ranges end at bit {at - 1}, the width is {W}")
+                seen = self.intra_bit_hit.get((t, k), {})
+                for p in sorted(parts[t] & {q for q in self.cpart.values()}):
+                    buses = [(key, bits) for key, bits in seen.items() if key[0] == p]
+                    if len(buses) != 1:
+                        self.errors.append(f"{tag}: {len(buses)} buses match in {p}, 1 expected")
+                    for key, bits in buses:
+                        if bits != set(range(W)):
+                            self.errors.append(f"{tag}: {len(bits)} of {W} bits of {self.F.cells[key[1]].path}.{key[2]} have a sink in {p}")
+
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
         k = s[0]
@@ -2269,6 +2334,7 @@ class Binder:
                 cnt["source_unmapped"] += 1
                 return ("err", "source cell unmapped")
             if sp == p:
+                st = self._intra_bit_stages(p, sci, spn, sb, ci, st)
                 st += self._intra_extra_stages(p, sci, spn, ci, pn)
                 if st:
                     self.intra_dly[p].add((sci, spn, st))
@@ -4775,6 +4841,8 @@ class Binder:
                 raise BindError(f"{IS.KEY}: types {[x.pattern for x in lis_cfg['types']]} match no bound type")
             if f"module {TS.KEEP_MODULE} " not in cells:
                 cells += "\n" + TS.KEEP_CELL              # intra stations: keep stage regs (same cell as the tail split)
+        if any(t.get("leaf_input_copies") for t in self.types.values()) and f"module {TS.KEEP_MODULE} " not in cells:
+            cells += "\n" + TS.KEEP_CELL              # leaf_input_copies: the copies must survive opt_merge
         if getattr(self, "pc", None) is not None and self.pc.efs_cfg is not None and f"module {TS.KEEP_MODULE} " not in cells:
             cells += "\n" + TS.KEEP_CELL                  # EFAULT-STAGE: eq station regs (bind_efault_stage.py)
         import gen_rtl
@@ -6537,6 +6605,10 @@ class Binder:
         if self.types[tn].get("leaf_output_via"):      # opt-in: a leaf output bit takes a detour through another leaf (clock crossing)
             import leaf_output_via
             lov = leaf_output_via.Links(self.types[tn], tn, self._et_err)
+        lic = None
+        if self.types[tn].get("leaf_input_copies"):    # opt-in: kept copies of an in-boundary register bit with a wide fan-out
+            import leaf_input_copies
+            lic = leaf_input_copies.Copies(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6722,12 +6794,16 @@ class Binder:
                 conns = lrf.apply(r, conns)
             if lov:
                 conns = lov.apply(r, conns)
+            if lic:
+                conns = lic.apply(r, lambda pn: [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(c.ports.get(pn) or ()))], conns, body, decl)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
         if lrf:
             decl.extend(lrf.finish())
         if lov:
             decl.extend(lov.finish())
+        if lic:
+            lic.finish()
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:
@@ -7444,6 +7520,20 @@ def _error_owner_types(e, known, path_types):
     return set()
 
 
+def pre_emit_lines(errs, refused, unattributed):
+    """Log lines for the errors known before the emit: every error in full with the types whose stream records it withholds.  A scoped
+    bind turns findings on other types into warnings later, so the log is the place where their text always survives."""
+    owners = defaultdict(set)
+    for tn, es in refused.items():
+        for e in es:
+            owners[str(e)].add(tn)
+    out = [f"bind: BIND_STREAM pre-emit: {e} [withholds: {', '.join(sorted(owners[str(e)])) or 'every type'}]" for e in errs]
+    if refused:
+        out.append(f"bind: BIND_STREAM withheld types: {', '.join(sorted(refused))}")
+    seen = {str(e) for e in errs}
+    return out + [f"bind: BIND_STREAM {e}" for e in unattributed if str(e) not in seen]
+
+
 def probe_scope_split(errs, probe, known_types, module_types=None, path_types=None, *, define_outside=()):
     """SCOPED-BIND-NONEMIT 11-23: on a probe-only OUT (OT_BIND_ONLY_TYPES / --types) an error that names a bound type the probe did NOT
     emit is out of scope: it becomes a WARN-OUT-OF-SCOPE warning and never blocks the in-scope outputs (native_topology.json, receipt).
@@ -8153,6 +8243,8 @@ def cmd_bind(a):
             print(f"bind: BIND_STREAM {len(B.errors)} pre-emit error(s): "
                   + (f"{len(_pun)} name no type -> no stream records" if _pun else f"records withheld for {len(_pre)} type(s)"),
                   flush=True)
+            for _ln in pre_emit_lines(B.errors, _pre, _pun):
+                print(_ln, flush=True)
         files = B.emit(out)
     except BindError as e:
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: gaps before the stop
@@ -8161,6 +8253,10 @@ def cmd_bind(a):
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: every recorded gap
         if getattr(B, "emit_gaps", None) and not getattr(a, "all_gaps", False):
             files = []                       # strict default: downstream sees exactly what a first-error stop left it
+    if B.ab.get("txdp_pair") and files:         # opt-in: link delays of both dies against the one pair image, from the emitted netlist
+        import txdp_pair_bind
+        B.errors.extend(txdp_pair_bind.errors(B.ab["txdp_pair"], B.types, B.base, out, _elab_trial(a),
+                                              only_types_select(B.by_type, B.types)))
     n_tied = sum(len(v) for v in B.tied_pins.values())
     if n_tied > 200:
         # the per-bit TIED list is capped at 200 lines; state the true count so a strict report is honest
@@ -8207,6 +8303,10 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: the type with the link leaf needs the record's TXDP and gets a mark
+    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a), out)
+    B.errors.extend(_ppe)
+    B.warns.extend(_ppw)
     _qc_lane_boot(B, rep, fl + [str(f) for k in ("full", "tops") for f in srcs.get(k) or []], out)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
@@ -8426,8 +8526,8 @@ def cmd_bind(a):
         if outside_bits:
             _oos.append(f"WARN-OUT-OF-SCOPE TIED_TOTAL {outside_bits} tied bits on non-emitted types "
                         "(full list bind_tied.json)")
+        rep["warnings"] = _oos + B.warns[:500]       # first and never cut: 498 GLUE_SOURCE_AMBIGUOUS lines had pushed them out of the report
         B.warns.extend(_oos)
-        rep["warnings"] = B.warns[:500]
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
@@ -10210,6 +10310,15 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; without a mark gen_phys marks the kit as not signable
+    try:
+        _ppm = pair_programme_pending.kit_mark(out, key, btxt)
+    except ValueError as exc:               # COORD 12-26: never stops a kit from building
+        _ppm = {}
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME WARNING the kit cannot be signed: {exc}", flush=True)
+    if _ppm:
+        man["pair_programme"] = _ppm
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME {_ppm}", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.

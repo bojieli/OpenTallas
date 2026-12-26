@@ -898,6 +898,9 @@ def cmd_verify(a):
     lov = LOV.verify_maps(raw, [(c.path.split(".")[0], names.get(c.path)) for ci, c in enumerate(F.cells)
                                 if G.kind[ci] == "leaf" and names.get(c.path)]) if any(
         t.get(LOV.KEY) for t in (raw.get("partition_types") or {}).values()) else None
+    import leaf_input_copies as LIC    # opt-in leaf_input_copies: every bit of the added port must see the source and stages of the pin it copies
+    lic = LIC.verify_map(raw, [(c.path.split(".")[0], names.get(c.path)) for ci, c in enumerate(F.cells)
+                               if G.kind[ci] == "leaf" and names.get(c.path)])
     for ci, c in enumerate(F.cells):
         if G.kind[ci] in ("transport", "reducer", "source", "glue"):
             continue
@@ -911,6 +914,8 @@ def cmd_verify(a):
             for i, b in enumerate(bits):
                 key = f"{ap}.{pn}[{i}]"
                 want = bin_want.get(key) or sinks.get(key)
+                if key in lic and want is None:
+                    want = sinks.get(lic[key]) or ["pin", f"{lic[key]}: not in the as-built map", 0, False]
                 if lrf:
                     want = LRF.wanted(lrf.get(c.path.split(".")[0]), ap, pn, want)
                 if lov:

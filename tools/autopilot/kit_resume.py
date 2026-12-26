@@ -138,6 +138,7 @@ RUNNER_ROOTS["pregrt_ff_hold.tcl"] = "cts"
 # run_kit.sh reads these config variables itself (outside the ORFS make steps)
 RUNNER_VARS = {
     "OT_GUNIT_BF_PG": "floorplan",
+    "OT_LANDING_PIN_PADS": "floorplan",          # landing_pads.py's pdn.tcl block (2_4)
     "OT_PG_JOG": "floorplan",
     "OT_PG_BRIDGE": "floorplan",
     "OT_PG_JOG_MIN_M6OBS": "floorplan",
