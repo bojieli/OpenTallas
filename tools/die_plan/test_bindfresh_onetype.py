@@ -43,7 +43,7 @@ class OneType(unittest.TestCase):
         self.assertEqual(rc, 1, out); self.assertIn("BIND_FRESH FAIL 1:", out, "exactly the one broken thing"); self.assertIn(text, out)
 
     def open_at(self, w, **k):
-        e = dict(w["opn"]["undriven"][0], path="u_x", port="d", bits=[0], n=1, **k)
+        e = dict(w["opn"]["undriven"][0], **{**dict(path="u_x", port="d", bits=[0], n=1), **k})
         w["opn"]["undriven"].append(e); w["opn"]["n_undriven"] += 1; w["rep"]["proof"]["undriven"] += 1; w["rep"]["proof"]["unbound"] += 1
 
     def test_green_lists_and_records_the_others(self):
@@ -57,8 +57,12 @@ class OneType(unittest.TestCase):
     def test_red_neighbour_end_partly_open(self):
         w = world(); self.open_at(w, type="N", partition="n0", absent=False); self.red(w, "OPEN neighbour n0")
 
+    def test_red_far_port_partly_driven(self):
+        w = world(); self.open_at(w, type="F", partition="f0", absent=False); self.red(w, "partly driven port")
+
     def test_neighbour_end_open_port(self):
-        w = world(); self.open_at(w, type="N", partition="n0", absent=True)
+        w = world(); self.open_at(w, type="N", partition="n0", absent=True); self.red(w, "open only beside the built type")
+        w = world(); self.open_at(w, type="N", partition="n0", absent=True, port="l_th")      # the same port is open on the far type F too
         rc, out, _ = run(copy.deepcopy(w)); self.assertEqual(rc, 0, out)          # no wire reaches it and every lane is complete
         a = copy.deepcopy(w); a["lat"][0]["width"] = 7; self.red(a, "lanes to it not complete")
         b = copy.deepcopy(w); b["lat"] = b["lat"][1:]; self.red(b, "planned lane that carries nothing")

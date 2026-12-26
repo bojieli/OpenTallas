@@ -36,13 +36,15 @@ def scoped():
         for b in lat:
             for a,z in ((b['src'],b['dst']),(b['dst'],b['src'])):
                 if a in mine and z not in mine: near.setdefault(z,[]).append(b)
+        far={(x['module'],x['port']) for x in ud if x['absent'] and x['partition'] not in near and x['partition'] not in mine}      # ports open away from the built type too: a gap of the service itself, not our wire
         other=[]
         for x in ud:
             t,q=x['type'],x['partition']
             if ty.get(q)!=t: e.append('OPEN %s.%s: type %s and partition %s do not fit the plan'%(x['path'],x['port'],t,q)); continue
             if t in em: e.append('OPEN %s.%s %d bit(s) of the built type %s'%(x['path'],x['port'],x['n'],t)); continue
-            if q in near:                                       # neighbour: only a port that no wire reaches at all, with every lane to it complete, is not our wire
-                if not x['absent']: e.append('OPEN neighbour %s %s.%s %d bit(s), partly driven port beside the built type'%(q,x['path'],x['port'],x['n'])); continue
+            if not x['absent']: e.append('OPEN %s %s.%s %d bit(s), partly driven port: a word may be forwarded from the built type'%('neighbour '+q if q in near else q,x['path'],x['port'],x['n'])); continue
+            if q in near:                                       # neighbour: listed only if no wire reaches the port, the same port is open away from the built type too, and every lane to it is complete
+                if (x['module'],x['port']) not in far: e.append('OPEN neighbour %s %s.%s %d bit(s), open only beside the built type'%(q,x['path'],x['port'],x['n'])); continue
                 k=[b['lane'] for b in near[q] if b['width']!=b['planned_width'] or b['bound_stages']!=b['plan_cycles']]
                 if k: e.append('OPEN neighbour %s %s.%s %d bit(s), lanes to it not complete %s'%(q,x['path'],x['port'],x['n'],k[:4])); continue
             other.append(dict(type=t,partition=q,pin=x['path']+'.'+x['port'],bits=x['n'],why='undriven',beside_built_type=q in near))
