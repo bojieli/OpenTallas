@@ -87511,3 +87511,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:42 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 20:43 PST trend: intel3 scratch2 88466 MB.
 - 2026-12-25 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 758 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 20:45 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1345284-1798260242 on civil-redfish: rc=3 after 70 s, ended 04:45:06, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/gap/v1_c.drc.otrun, cmd: --mem 18 --threads 8 --disk 5 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/gap/v1_c -- env OT_DRC_TRUTH_LOAD_BOX=1 pytho | class=TOOL-TRACEBACK cause=DRC_TRUTH FAILED CalledProcessError: step c.tcl exit 137: ults/asap7/qgap_v_w1fe_w0fw/base:/d:ro', '-v', '/srv
