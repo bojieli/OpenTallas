@@ -662,10 +662,23 @@ OPMAP = [
 #   OPS = [regex ...];  lower(die, op, ctx) -> dict(status, unit, insts, gap, rows, templates, gunit_rows, svc_jobs,
 #   files, events, bench).  A family result replaces the OPMAP row for the ops it claims; it may report LOWERED only
 #   with a committed unit / slice bench (bench = its results dir, check.json PASS + a mutant fail witness).
+def svc_lowering():
+    """the one lower_svc of this process.  Its dates are module state (set_stage_dates), and lower_idx imports it by name: a second copy
+    would keep the dates of the engine without stages"""
+    import importlib
+    d = str(ROOT / 'tools/s81_dv/layer_prog')
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    return importlib.import_module('lower_svc')
+
+
 def family_lowerings():
     import importlib.util
     out = []
     for f in sorted((ROOT / 'tools/s81_dv/layer_prog').glob('lower_*.py')):
+        if f.stem == 'lower_svc':
+            out.append(('svc', svc_lowering()))
+            continue
         spec = importlib.util.spec_from_file_location(f.stem, f)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
@@ -1030,10 +1043,12 @@ def vq_mode_check(die, prog, sub, leaf_waits):
            for e in prog.events if e.get('kind') == 'VS' and 'busy until' in str(e.get('payload'))}
     vec = {}
     for r in prog.rows:
+        if r['eng'] not in (ENG['VN'], ENG['VS']):          # a service row has no template
+            continue
         t = prog.templates[r['tix']]
         op = t >> 26 & 15
         norm, quant = op in (5, 7), op == 9 or (op == 8 and t >> (26 + 32 + 11) & 1)
-        if r['eng'] not in (ENG['VN'], ENG['VS']) or t >> 16 & 31 or not (norm or quant):
+        if t >> 16 & 31 or not (norm or quant):
             continue
         for sid in (i for i in range(16) if t >> i & 1):
             inst, lat = by_sid[sid]
@@ -1337,7 +1352,7 @@ def _with_stage_dates(fn):
 
     @functools.wraps(fn)
     def run(*args, **kw):
-        import lower_svc as LSVC
+        LSVC = svc_lowering()
         before = LSVC.SVC_STAGES
         on = LSVC.SERVICE_TIMING.get(sig.bind(*args, **kw).arguments.get('svc_timing_profile'), {}).get('stages')
         try:
@@ -1366,7 +1381,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-A1: an SRX build (-DOT_SVC_SRX=<n>) runs the tile subsystem n edges later; only n = 0 / 7 have dates
         srx = {int(d.split('=', 1)[1]) for d in defines if d.startswith('OT_SVC_SRX=')} or {0}
         # SVC-STAGES: the frozen common stage set (-DOT_SVC_SRX=16 ... all of it, layer_prog/lower_svc.STAGE_SET) has one profile
-        import lower_svc as LSVC
+        LSVC = svc_lowering()
         svc_stages = LSVC.stages_of_defines(defines)
         if svc_stages:
             if expected != 'closing_allq' or not {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'} <= defines:
@@ -1454,7 +1469,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                svc_allq=('OT_SVC_ALLQ' in XTIER.selected_defines()) if svc_timing_profile is not None else None, line_avoid={k: frozenset(v) for k, v in (line_avoid or {}).items()})
     if bound_data is not None:
         if fixtures is not None:                 # lane cycles table and boot CFG frame of the service slices (layer_prog/lower_svc.bound_inputs)
-            import lower_svc as LSVC
+            LSVC = svc_lowering()
             svc_in = LSVC.bound_inputs(out, XTIER.selected_defines(), svc_cycles, svc_arrival, xmid_plan, B['provenance'].get('plan_sha256'),
                                        bound_data['dir'], bound_data.get('diagnostic', False))
             if svc_in is not None:
