@@ -46,8 +46,12 @@ def _names_in(files):
 COMPILER_DEFINES = frozenset({'SVCQ_ENG_FG3'})       # read by dv_layer_compile itself (engine calendar), by no RTL of today
 
 
+UNDATED_DEFINES = frozenset({'OT_SVC_SCANX'})       # the RTL reads it (T30), the calendar has no dates for it yet: the scan wait must grow with it
+
+
 def check_defines_are_read(defines, root):
-    """stop on a name no RTL source reads: a misspelt or retired define would be scheduled as if it did nothing.  Benches do not count."""
+    """stop on a name no RTL source reads: a misspelt or retired define would be scheduled as if it did nothing.  Benches do not count.
+    Stop also on a name in UNDATED_DEFINES: it would be scheduled with the as-built dates."""
     files = tuple(sorted(str(f) for d in ('rtl', 'physical/die_plan/s81/bind') for e in ('*.sv', '*.v', '*.svh', '*.vh')
                          for f in (Path(root) / d).rglob(e)
                          if f.is_file() and f.stat().st_size < 4_000_000 and not f.name.startswith('tb_')))
@@ -55,6 +59,9 @@ def check_defines_are_read(defines, root):
     unknown = sorted(names - COMPILER_DEFINES - _names_in(files)) if names else []
     if unknown:
         raise ValueError('OT_S81_SELECTED_DEFINES names defines no source reads: ' + ', '.join(unknown))
+    undated = sorted(names & UNDATED_DEFINES)
+    if undated:
+        raise ValueError('OT_S81_SELECTED_DEFINES names defines that have no service timing dates yet: ' + ', '.join(undated))
 
 
 def preprocess(text, defines=None):
