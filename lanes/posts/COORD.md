@@ -11563,3 +11563,4 @@
 - 2026-12-25 22:09 PST FLEET ALERT epyc8 scratch2 free 110 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-25 22:10 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
 - 2026-12-25 22:17 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 109 GB, load 165.47 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-25 22:19 PST FLEET watch: epyc8 MemAvailable 9.2% (line 10%, level 1). Top 3 by memory: 93 GB /prd-s2eco-dp_kv3_pve-3740590 paused=false oth-ubuntu-3736462-1798252471;41 GB /dpkit-ot_s81sl_leaf__t15-4104447 paused=false oth-ubuntu-4054632-1798253017;40 GB /prd-s2eco-dp_col_h9_r1__t1__cl49d7a23e__pva2370bfd-3210834 paused=false oth-ubuntu-2996805-1798256786; No action by me.
