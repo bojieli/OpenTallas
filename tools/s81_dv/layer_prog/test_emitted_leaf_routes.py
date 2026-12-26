@@ -1,4 +1,5 @@
 """Crossing receipts include receiver padding. Local XR delays are separate."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -116,11 +117,102 @@ def test_duplicate_receiver_pad_is_refused(tmp_path, monkeypatch):
         routes.collect(None, latency)
 
 
+def stations(tmp_path, monkeypatch, count=2, own=2, far=1, cycles=6, old=None, new=None, sha=None, lane=None):
+    """lane dn_s_5N_L0 with `count` emitted u_ist stations; the plan has `own` in the slice and `far` in the leaf"""
+    wrapper, latency = fixture(tmp_path, monkeypatch, 1)
+    text = wrapper.read_text().replace("lane dn_s_5N_L0, 3 cycles", f"lane dn_s_5N_L0, {cycles} cycles")
+    text = text.replace(".d(cmd0)", f".d(st{count - 1})")
+    for j in range(count):
+        text += f"\nwire [160:0] st{j};\not_dp_st #(.W(161)) u_ist_dn0_{j} (.d({f'st{j - 1}' if j else 'cmd0'}), .q(st{j}));"
+    if old:
+        assert text.count(old) == 1
+        text = text.replace(old, new)
+    wrapper.write_text(text)
+    d = json.loads(latency.read_text())
+    bus = next(b for b in d["buses"] if b["lane"] == "dn_s_5N_L0")
+    bus.update(bound_stages=cycles, bus_in="leaf_i")
+    latency.write_text(json.dumps(d))
+
+    def row(bus, n):
+        return [dict(conn="bus:" + bus, regs_um=[[0, 0]] * n)]
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(dict(
+        partitions=[dict(name="s_5N_C", type="C"), dict(name="s_5N_L0", type="L")],
+        partition_types=dict(C=dict(internal_stations=row("dn0", own)), L=dict(internal_stations=row("leaf_i", far))),
+        latency=dict(lanes=dict(dn_s_5N_L0=dict(dict(boundary=2, clock_landing=1, fixed=own + far, stations=0, pad=0, cycles=cycles),
+                                                **(lane or {}))))))))
+    (tmp_path / "provenance_bind.json").write_text(json.dumps(dict(provenance=dict(
+        plan_sha256=sha or hashlib.sha256(plan.read_bytes()).hexdigest()))))
+    return latency, plan
+
+
+def test_priced_stations_add_no_edge_of_their_own(tmp_path, monkeypatch):
+    latency, plan = stations(tmp_path, monkeypatch)
+    leaf = routes.collect(None, latency, plan)["leaves"][0]
+    assert (leaf["xr_command_to_leaf_boundary_edges"], leaf["local_command_edges"]) == (6 + 2, 2)
+
+
+def test_stations_without_a_price_stop(tmp_path, monkeypatch):
+    latency, plan = stations(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="without a price"):
+        routes.collect(None, latency)
+
+
+@pytest.mark.parametrize("change,reason", [
+    (dict(count=3), "without a price"),                                      # one more in the wrapper than in the plan
+    (dict(own=3, far=0), "without a price"),                                 # the same sum, other places
+    (dict(own=3, cycles=6), "do not add up"),
+    (dict(cycles=7), "do not add up"),
+    (dict(lane=dict(fixed=2, stations=1)), "do not add up"),                 # the sum fits, the rows do not
+    (dict(lane=dict(stations=1, cycles=7)), "do not add up"),                # the plan fits itself, the bind has 6
+    (dict(sha="0"), "not the plan of this bind"),
+    (dict(old=".d(st1)", new=".d({st1[160:1], st0[0]})"), "every station"),
+])
+def test_station_controls(tmp_path, monkeypatch, change, reason):
+    latency, plan = stations(tmp_path, monkeypatch, **change)
+    with pytest.raises(ValueError, match=reason):
+        routes.collect(None, latency, plan)
+
+
+def test_other_users_of_the_wiring_do_not_pass_a_station(tmp_path, monkeypatch):
+    stations(tmp_path, monkeypatch)
+    w = routes.Wiring((tmp_path / "bound.sv").read_text())
+    with pytest.raises(ValueError, match="lacks a direct driver"):
+        w.trace(("st1", 0), {"cv", "cd"})
+
+
+def test_crossings_without_a_lane_are_not_duplicates(tmp_path, monkeypatch):
+    wrapper, latency = fixture(tmp_path, monkeypatch, 1)
+    d = json.loads(latency.read_text())
+    d["buses"] += [dict(lane=None), dict(lane=None)]
+    latency.write_text(json.dumps(d))
+    assert len(routes.collect(None, latency)["leaves"]) == 5
+    d["buses"].append(d["buses"][0])
+    latency.write_text(json.dumps(d))
+    with pytest.raises(ValueError, match="duplicate actual lane"):
+        routes.collect(None, latency)
+
+
+def test_cascaded_landing_is_read(tmp_path, monkeypatch):
+    wrapper, latency = fixture(tmp_path, monkeypatch, 1)
+    text = wrapper.read_text().replace(".d(up0[32:0]), .q(in0), .ea(up0[33])", ".d(land0[32:0]), .q(in0), .ea(land0[33])") + """
+    wire [33:0] land0;
+    ot_dp_clk_landing_cas #(.W(34), .DEPTH(4)) u_cland_up0 (
+        .fclk(f), .t_rst_n(r), .clk(clk), .d(up0), .q(land0),
+        .ready(rd));
+    """
+    wrapper.write_text(text)
+    assert routes.collect(None, latency)["leaves"][0]["local_partial_edges"] == 1
+    wrapper.write_text(text.replace(".q(land0),", ".q({land0[32:0], land0[33]}),"))
+    with pytest.raises(ValueError):
+        routes.collect(None, latency)
+
+
 def test_unpriced_postkit_station_is_not_treated_as_local_wiring(tmp_path, monkeypatch):
     wrapper, latency = fixture(tmp_path, monkeypatch, 1)
     wrapper.write_text(wrapper.read_text().replace(".d(cmd0)", ".d(station_q)") + """
     wire [160:0] station_q;
     ot_dp_st #(.W(161)) u_ist_dn0_0 (.d(cmd0), .q(station_q));
     """)
-    with pytest.raises(ValueError, match="actual selected command bit missing/duplicated"):
+    with pytest.raises(ValueError, match="without a price"):
         routes.collect(None, latency)
