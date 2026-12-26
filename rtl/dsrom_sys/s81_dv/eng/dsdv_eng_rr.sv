@@ -216,7 +216,8 @@ endmodule
 endmodule
 
 // one 22-b bit slice of both lanes' hold rings and of the response-chain payload register
-(* keep_hierarchy = 1 *) module dsdv_eng_tap_hs #(parameter integer MUT = 0, parameter integer W = 22) (
+(* keep_hierarchy = 1 *) module dsdv_eng_tap_hs #(parameter integer MUT = 0, parameter integer W = 22, parameter integer PCX = 0) (
+    input  wire        ms_x,            // PCX > 0: this copy's own-slot flag, a register beside it (else 0, unused)
     input  wire        ck, input wire rn0, input wire rn1, input wire [3:0] sid,
     input  wire        pv_in, input wire [3:0] own,
     input  wire        bv0, input wire [9:0] bt0, input wire bv1, input wire [9:0] bt1,
@@ -226,9 +227,10 @@ endmodule
     localparam integer EH = 6;
     reg [3:0] sq;
     always @(posedge ck) sq <= sid;
-    wire myslot, e0, e1;
+    wire myslot, ms_c, e0, e1;
+    assign myslot = PCX != 0 ? ms_x : ms_c;
     wire [1:0] tk_d, tk_c;
-    dsdv_eng_tap_slot u_sl (.pv_in(pv_in), .own(own), .sq(sq), .myslot(myslot));
+    dsdv_eng_tap_slot u_sl (.pv_in(pv_in), .own(own), .sq(sq), .myslot(ms_c));
     dsdv_eng_tap_eng #(.MUT(MUT)) u_e0 (.bv(bv0), .bt(bt0), .eng(e0));
     dsdv_eng_tap_eng #(.MUT(MUT)) u_e1 (.bv(bv1), .bt(bt1), .eng(e1));
     reg [EH-1:0] hw0, hr0, hw1, hr1;
@@ -343,7 +345,8 @@ endmodule
 endmodule
 
 // response control of both lanes: reader-valid demux, held-beat counts (fault copy), expected responses, chain valid
-(* keep_hierarchy = 1 *) module dsdv_eng_tap_rsc #(parameter integer MUT = 0) (
+(* keep_hierarchy = 1 *) module dsdv_eng_tap_rsc #(parameter integer MUT = 0, parameter integer PCX = 0) (
+    input  wire ms_x,
     input  wire ck, input wire rn, input wire [3:0] sid, input wire [5:0] rci,
     input  wire pv_in, input wire [3:0] own,
     input  wire bv0, input wire [9:0] bt0, input wire bv1, input wire [9:0] bt1,
@@ -352,13 +355,14 @@ endmodule
     localparam integer EH = 6;
     reg [3:0] sq;
     always @(posedge ck) sq <= sid;
-    wire h0, h1, e0, e1, myslot;
+    wire h0, h1, e0, e1, myslot, ms_c;
+    assign myslot = PCX != 0 ? ms_x : ms_c;
     wire [1:0] tk;
     dsdv_eng_tap_hit #(.P(0)) u_h0 (.rci(rci), .sq(sq), .hit(h0));
     dsdv_eng_tap_hit #(.P(1)) u_h1 (.rci(rci), .sq(sq), .hit(h1));
     dsdv_eng_tap_eng #(.MUT(MUT)) u_e0 (.bv(bv0), .bt(bt0), .eng(e0));
     dsdv_eng_tap_eng #(.MUT(MUT)) u_e1 (.bv(bv1), .bt(bt1), .eng(e1));
-    dsdv_eng_tap_slot u_sl (.pv_in(pv_in), .own(own), .sq(sq), .myslot(myslot));
+    dsdv_eng_tap_slot u_sl (.pv_in(pv_in), .own(own), .sq(sq), .myslot(ms_c));
     reg [3:0] hn0, hn1;
     reg [5:0] er0, er1;
     dsdv_eng_tap_take u_t (.myslot(myslot), .nz0(hn0 != 4'd0), .nz1(hn1 != 4'd0), .take(tk));
@@ -424,8 +428,36 @@ module dsdv_eng_tap_c #(
     wire [43:0] ew  = {t10, 4'd1, rci[35:6]};
     // response chain slot
     reg [3:0]  gen;
-    wire       pv_in = WEST ? 1'b0 : pci[0];
-    wire [3:0] own   = WEST ? gen : pci[4:1];
+    // S81-SVC-RTL 12-26: OT_SVC_TAP_PCX = N register stages on the response chain in front of the tap (default 0 = as before).
+    // The chain word (valid, owner, payload) is delayed as a whole, so slot order and ownership are unchanged; every row beat
+    // of the taps further west arrives N edges later (the lookup's RETURN_AGE has to cover it).  The last stage holds the
+    // own-slot flag once a payload slice, so no slice decodes the owner from a far register.  West end: no chain input.
+`ifdef OT_SVC_TAP_PCX
+    localparam integer PCX = WEST ? 0 : `OT_SVC_TAP_PCX;
+`else
+    localparam integer PCX = 0;
+`endif
+    // the compiler's round trip check (lower_eng.py) counts 6 stages at every tap: more would not be covered
+    generate if (PCX < 0 || PCX > 6) begin : g_pcx_bad OT_SVC_TAP_PCX_must_be_0_to_6 trap (); end endgenerate
+    wire [267:0] pcx;
+    wire [NS:0]  ms;                  // NS payload slices + response control
+    generate if (PCX == 0) begin : g_pcx0
+        assign pcx = pci; assign ms = '0;
+    end else begin : g_pcx
+        (* keep = "true" *) reg [267:0] x [0:PCX-1];
+        (* keep = "true" *) reg [NS:0]  mq;
+        wire [4:0] xb;                // owner and valid one stage before the last
+        if (PCX == 1) begin : g_b0 assign xb = pci[4:0]; end else begin : g_b1 assign xb = x[PCX-2][4:0]; end
+        reg [3:0] sx;                 // strap, registered like in the slices
+        always @(posedge ck) begin
+            sx <= sid; x[0] <= pci;
+            for (int k = 1; k < PCX; k++) x[k] <= x[k-1];
+            mq <= {(NS+1){!xb[0] && xb[4:1] == sx}};
+        end
+        assign pcx = x[PCX-1]; assign ms = mq;
+    end endgenerate
+    wire       pv_in = WEST ? 1'b0 : pcx[0];
+    wire [3:0] own   = WEST ? gen : pcx[4:1];
     wire [1:0] fl, fxl;
     wire [9:0] bt0 = rri[6 +: 10], bt1 = rri[272 + 6 +: 10];
     wire       bv0 = rri[0], bv1 = rri[272];
@@ -452,16 +484,16 @@ module dsdv_eng_tap_c #(
     wire rro_v0, rro_v1, pco_v;
     assign rro[0] = rro_v0;
     assign rro[272] = rro_v1;
-    dsdv_eng_tap_rsc #(.MUT(MUT)) u_rs (.ck(ck), .rn(rl[5]), .sid(sd[3]), .rci(rci[5:0]), .pv_in(pv_in), .own(own),
+    dsdv_eng_tap_rsc #(.MUT(MUT), .PCX(PCX)) u_rs (.ms_x(ms[NS]), .ck(ck), .rn(rl[5]), .sid(sd[3]), .rci(rci[5:0]), .pv_in(pv_in), .own(own),
         .bv0(bv0), .bt0(bt0), .bv1(bv1), .bt1(bt1), .rro_v0(rro_v0), .rro_v1(rro_v1), .pco_v(pco_v), .fxl(fxl));
     // hold-ring entries {d 256, col 3, atom 4} = {rri d, cell - 1, s3, slot3}
     wire [3:0]   colp0 = bt0[5:2] - 4'd1, colp1 = bt1[5:2] - 4'd1;
     wire [263:0] hin0 = {1'b0, rri[16 +: 256], colp0[2:0], bt0[0], bt0[8:6]};
     wire [263:0] hin1 = {1'b0, rri[272 + 16 +: 256], colp1[2:0], bt1[0], bt1[8:6]};
-    wire [263:0] pcd  = {1'b0, pci[267:5]};
+    wire [263:0] pcd  = {1'b0, pcx[267:5]};
     wire [263:0] pcq;
     generate for (b = 0; b < NS; b = b + 1) begin : g_hs
-        dsdv_eng_tap_hs #(.MUT(MUT),.W(SW)) u_s (.ck(ck), .rn0(rl[6 + 2 * b]), .rn1(rl[7 + 2 * b]), .sid(sd[b%4]), .pv_in(pv_in),
+        dsdv_eng_tap_hs #(.MUT(MUT),.W(SW),.PCX(PCX)) u_s (.ms_x(ms[b]), .ck(ck), .rn0(rl[6 + 2 * b]), .rn1(rl[7 + 2 * b]), .sid(sd[b%4]), .pv_in(pv_in),
             .own(own), .bv0(bv0), .bt0(bt0), .bv1(bv1), .bt1(bt1), .hin0(hin0[SW * b +: SW]),
             .hin1(hin1[SW * b +: SW]), .pci_d(pcd[SW * b +: SW]), .pco_d(pcq[SW * b +: SW]));
     end endgenerate
