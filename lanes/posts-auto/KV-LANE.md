@@ -213,3 +213,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 02:30 PST DONE [KV-HG] ot-run oth-ubuntu-90426-1798280869 on mighty-parakeet: rc=0 after 173 s, ended 10:30:34, log /srv/opentallas-scratch2/claude/KV-HG/sp11/eq2.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/sp11/out/eq2 --mem 16 --threads 1 -- bash /srv/opentallas-scratch2/
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-26 02:38 PST DONE [KV-HG] ot-run oth-ubuntu-1545351-1798277210 on mighty-parakeet: rc=0 after 4300 s, ended 10:38:19, log /srv/opentallas-scratch2/claude/KV-HG/sp11/job.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/sp11 --mem 30 --threads 16 -- bash /srv/opentallas-scratch2/claude/
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
