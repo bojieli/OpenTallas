@@ -91092,3 +91092,5 @@ intel3: ok
 - 2026-12-26 09:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 09:58 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 134 GB < 145. Writers: ;
 - 2026-12-26 10:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 10:00 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
+- 2026-12-26 10:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.8 h old (> 12 h); no counted database is released;
