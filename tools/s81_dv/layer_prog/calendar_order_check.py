@@ -33,7 +33,8 @@ Rules:
   R4 a replayed word never meets a link word that goes straight to the ring
   R5 at s_0N a tp_merge word never meets a pair-B tree word
   R6 at seqhost a passing V word never meets an own V command
-R2 is one edge stricter than the hardware on both sides; ring, host and window words must have fixed dates there (early / late stop).  A window that comes too late raises no fault, its first words stay untagged.
+R2 is one edge stricter than the hardware on both sides; ring and window words must have fixed dates there (early /
+late stop), a host word is judged over its whole range.  A window that comes too late raises no fault, its first words stay untagged.
 The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
 A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none").
 
@@ -151,8 +152,8 @@ def host_in_window(ring, host, wins, nb):
     for lo, _, r in wins:
         mine = [e for e in todo if e > lo][:nb]
         last = mine[-1] if len(mine) == nb else None        # a window that never fills stays open
-        bad += [dict(edge=e, what='host word in an open tag window', source=h['source'], window=r['source'])
-                for e, _, h in host if e >= lo and (last is None or e <= last)]
+        bad += [dict(edge=max(e, lo), what='host word in an open tag window', source=h['source'], window=r['source'])
+                for e, late, h in host if late >= lo and (last is None or e <= last)]
     return bad
 
 
@@ -308,7 +309,7 @@ def check(plan, cal):
                     skipped.append(f'R1 {ep} {a}/{b}')
         mu = lane(plan, f'unit__seqhost__{ep}_LP')
         if 'window' in got and 'ring' in at:
-            for k in ('window', 'ring', 'host') if got['window'] else ():
+            for k in ('window', 'ring') if got['window'] else ():
                 if any(lo != hi for lo, hi, _ in got.get(k, [])):
                     raise Bad(f'{ep}.{k}: R2 needs fixed dates, no early or late')
             wins = shift(got['window'], mu)

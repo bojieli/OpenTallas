@@ -268,7 +268,7 @@ def test_host_words_only_at_s_0N():
         C.check(p, c)
 
 
-@pytest.mark.parametrize('group,at', [('host', 1003 - 8), ('ring', 1000), ('window', 1008 - 4 - 105)])
+@pytest.mark.parametrize('group,at', [('ring', 1000), ('window', 1008 - 4 - 105)])
 @pytest.mark.parametrize('side', ['early', 'late'])
 def test_a_word_that_can_move_is_refused_beside_a_window(group, at, side):
     c = move(cal(), 's_0N', group, 0, at)
@@ -297,3 +297,21 @@ def test_host_word_meets_a_tree_or_query_word(group):
 
 def test_host_word_on_the_last_word_of_a_window():
     assert rules(move(cal(), 's_0N', 'host', 0, 1187 - 8)) == (2, ['R1', 'R2'])
+
+
+@pytest.mark.parametrize('at,k,want', [
+    (1003, dict(), []), (1003, dict(late=1), ['R2']), (1000, dict(late=3), []), (1000, dict(late=4), ['R2']),      # window opens at 1004
+    (1188, dict(), []), (1188, dict(early=1), ['R1', 'R2']), (1198, dict(early=10, late=50), []),                # its last word is at 1187
+    (1091, dict(early=2), []), (1091, dict(early=3), ['R1'])])                                                   # tree word in slot 1090
+def test_the_whole_range_of_a_host_word_counts(at, k, want):
+    c = move(cal(), 's_0N', 'host', 0, at - 8)
+    c['endpoints']['s_0N']['host'][0].update(k)
+    c['endpoints']['s_0N']['query'] = []
+    assert rules(c)[1] == want
+
+
+def test_host_range_that_covers_a_whole_window():
+    ring, wins = C.words([w(10, count=80)], 'ring'), C.words([w(6)], 'window')
+    hit = C.host_in_window(ring, C.words([w(0, late=200)], 'host'), wins, 80)
+    assert [h['edge'] for h in hit] == [6]
+    assert C.host_in_window(ring, C.words([w(0, late=5), w(90, late=200)], 'host'), wins, 80) == []
