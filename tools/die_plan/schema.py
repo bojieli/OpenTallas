@@ -2132,6 +2132,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # FIX-KV-PV-MESOFIFO 11-23 (kit_dly_ram.py): landing-pad trunks of the type held in SRAM rings at GEN; absent = unchanged kits
 # KV-IDSTRAP 11-30 (rows_kv_idfalse.py): hard-core input pins whose bound driver cone const_id_legs.py proved constant;
 # gen_phys writes set_false_path -through on exactly these pins (sdc_lint accepts no other form)
+# leaf_output_via.py 12-26 (opt-in): one output bit of a leaf takes a detour through another leaf of the type before its readers
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_output_via"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "via", "in", "out"],
+                                              "properties": {k: {"type": "string", "minLength": 1} for k in ("leaf", "pin", "via", "in", "out")}}}
 # leaf_reset_from.py 12-26 (opt-in): a hard core reset pin driven by a reset output of another leaf of the type
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_reset_from"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["load", "pin", "source", "port"],

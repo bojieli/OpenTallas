@@ -2155,6 +2155,11 @@ class Binder:
                 decl[tn]["dead"] += len(bits) - len(live)
                 if not live:
                     continue
+                lov_t = (getattr(self, "types", None) or {}).get(tn) or {}      # the audit also runs without a plan
+                if lov_t.get("leaf_output_via"):
+                    import leaf_output_via
+                    if leaf_output_via.drives(lov_t, c.path, pn):
+                        continue                        # the row connects it, bind_verify checks what arrives
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
                             for i in range(w)] if rules else [None]
@@ -6528,6 +6533,10 @@ class Binder:
         if self.types[tn].get("leaf_reset_from"):      # opt-in: a hard core's reset pin from another leaf's reset output
             import leaf_reset_from
             lrf = leaf_reset_from.Links(self.types[tn], tn, self._et_err)
+        lov = None
+        if self.types[tn].get("leaf_output_via"):      # opt-in: a leaf output bit takes a detour through another leaf (clock crossing)
+            import leaf_output_via
+            lov = leaf_output_via.Links(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6711,10 +6720,14 @@ class Binder:
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
             if lrf:
                 conns = lrf.apply(r, conns)
+            if lov:
+                conns = lov.apply(r, conns)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
         if lrf:
             decl.extend(lrf.finish())
+        if lov:
+            decl.extend(lov.finish())
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:
