@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 15. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 16. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -73,20 +73,20 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   strict DRC with three grids 0 errors, 0 shorts, pin gap and supply vias clean, two hashed copies on two machines.
   S81   dsdv_eng_rr_h0  e85ca92d5794 -> 4bfa92b21275
   S81   dsdv_gunit_l0   e6f3fe53fc6c -> 308142268c92
+  S81   dsdv_gunit_l1   086790649bec -> 8ba6362b976e
   S81   dsdv_gunit_l4   bd39039f564b -> cb96bc35ba6e
+  S81   ot_s81sl_egn    1864cc3e9ddd -> b2ffa454af0e
+  S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a
   QC    qfd_dv_s8x_btab aba225c442d9 -> 4bc4f616620d   the netlist is identical to the counted one, that's the proof used here;
         its 4 memories are views, their inside isn't covered by the checks; face guard and antenna check not run
-  Condition for all four: the joint simulation leaves the numbers unchanged. QUEUED. It also holds the five blocks of 4a.
+  Condition for all seven: the joint simulation leaves the numbers unchanged. QUEUED. It also holds the two blocks of 4a.
 
 =====================================================================
 4. EXCHANGES WAITING
 =====================================================================
-4a. Only the supply via record of the new database is missing (DRC-FIX, 22:45 PST)
-  S81   dsdv_gunit_l1        086790649bec -> 8ba6362b976e
+4a. Only the supply via record of the new database is missing. egg was running on epyc14, which has let nobody log in since 21:20 PST.
   S81   ot_s81dv_eng_finish  5a5c86d969e9 -> 62632dbdb708
   S81   ot_s81sl_egg         5ea83db0b52c -> cb96efd3c1f1
-  S81   ot_s81sl_egn         1864cc3e9ddd -> b2ffa454af0e
-  S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a
 4b. Other open points
   S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence to the source proven with
         the settings the blocks were built with, which differ from the die (6g); missing: supply via record and the
@@ -165,7 +165,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
      data and clock still arrive together there is being checked, result 26 Dec 06:00 PST. No fault known, no mark.
   j. The two signed collective lanes, dsfd_coll_lane_e_safe8_ntf 78b18bc6b81d and dsfd_coll_lane_w_safe8_ntf 1dd595852586, send each word
      one clock later than the source in T29. Whether the die accepts that is being simulated: RESULT OPEN (due 23:30 PST). Both stay
-     signed without a mark. LIST OF THE BLOCKS THAT CONTAIN THEM: OUTSTANDING.
+     signed without a mark. In the die the w core is used 8 times (slices s_0N, s_0S), the e core 6 times (s_7N, s_7S).
+     LIST OF THE BLOCKS THAT CONTAIN THEM: OUTSTANDING.
   k. The QC block glue (72c0145581d8), routed, not signed: its calendar for the link to the KV die is fixed in the netlist, and one period
      of that calendar is going to change (final value not before 01:15 PST). If it changes, the block has to be replaced by the
      version with the calendar in a ROM. Which period the database holds hasn't been read yet. No mark.
