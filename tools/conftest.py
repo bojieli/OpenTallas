@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 
 os.environ["OT_UNDER_TEST"] = "1"
+os.environ.setdefault("OT_DELETE_CALLER", "tests")          # CALLER 12-25: ot-delete deletes nothing without a name; its own tests take the name away
 FLEET_TOOLS = {"ssh", "scp", "systemd-run", "ot-run", "ot-heavy", "ot-delete", "ot-push-main"}
 _WRAP = {"timeout", "nice", "env", "setsid", "nohup", "ionice", "stdbuf", "chrt", "taskset"}
 

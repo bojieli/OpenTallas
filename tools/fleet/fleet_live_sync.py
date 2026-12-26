@@ -14,6 +14,7 @@ usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-pu
 import argparse, concurrent.futures as cf, fcntl, inspect, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import approved_list as AL
 import keep_dbs as KD
 import ot_input_holder as H
 from ot_delete_guard import HOST_ALIAS, cmd_targets
@@ -257,6 +258,15 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         keep_rows = None
         print("keep list not rebuilt: %s" % e, file=sys.stderr)
+    try:                                              # APPROVED-LIST 12-25: not rebuilt -> the hosts' copy ages and approves nothing
+        ad = os.path.join(a.state, "approved"); os.makedirs(ad, exist_ok=True)
+        for name, text_ in AL.build():
+            with open(os.path.join(ad, name + ".tmp"), "w") as f:
+                f.write(text_)
+            os.replace(os.path.join(ad, name + ".tmp"), os.path.join(ad, name))
+            files.append((os.path.join(ad, name), ".local/state/ot-delete-guard/approved/" + name))
+    except (OSError, ValueError) as e:
+        print("approved lists not rebuilt: %s" % e, file=sys.stderr)
     pushed, pulled = {}, {}
     if not a.no_push:
         with cf.ThreadPoolExecutor(len(hosts) or 1) as ex:

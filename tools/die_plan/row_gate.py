@@ -443,7 +443,8 @@ def ot_delete(path, log):
         return 0
     run = fork_run(Path(path).parent) if os.path.isfile(os.path.join(path, ".fork.json")) else ""
     with open(log, "a") as lf:
-        return subprocess.run([_tool(OT_DELETE)] + (["--own-fork", str(path), run] if run else []) + [str(path)], stdout=lf, stderr=subprocess.STDOUT).returncode
+        return subprocess.run([_tool(OT_DELETE)] + (["--own-fork", str(path), run] if run else []) + [str(path)], stdout=lf, stderr=subprocess.STDOUT,
+                              env=dict(os.environ, OT_DELETE_CALLER="row-gate")).returncode
 
 
 FORK_STATE = "GATE-FORK.json"
