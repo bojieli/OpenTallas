@@ -28,3 +28,11 @@ def test_only_the_named_tree_goes():
 def test_refusals(val, txt, why):
     with pytest.raises(SystemExit, match=why):
         K.station_trees_off("t", T, txt, {"OT_STATION_TREES_OFF": val})
+
+
+def test_a_bus_name_with_a_double_underscore():
+    """the binder writes one underscore in the trunk's instance name, so the instance name cannot be compared with the bus (i_astk_W__u_strip in kv3_pv_v3)"""
+    c = "i_a__u_p"
+    txt = _txt().replace(A + "_q", c + "_q").replace("u_lpad_" + A, "u_lpad_" + c).replace("_" + A + "_", "_i_a_u_p_")
+    assert "u_pd115_i_a_u_p_0_t_118" in txt and c + "_q[0]" in txt
+    assert K.station_trees_off("t", {"station_trees": [{"bus": c, "nodes": []}]}, txt, {"OT_STATION_TREES_OFF": "t:" + c})[0] == []

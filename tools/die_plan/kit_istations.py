@@ -2660,7 +2660,7 @@ def station_trees_off(tn, t, txt, env=None):
         n = re.escape(gen_rtl.sv_id(b))
         reads = [ln.strip() for ln in txt.split("\n") if re.search(rf"\b{n}_q\b", ln) and not re.match(r"\s*(?:wire|logic|reg)\b", ln)]
         drv = [ln for ln in reads if re.match(rf"ot_dp_dly #\(.*?\) u_lpad_{n} \(", ln)]
-        other = [ln for ln in reads if ln not in drv and not re.match(rf"ot_dp_dly(?:_keep)? #\(\.W\(1\), \.D\(\d+\)\) u_pd\d+_{n}_\d+_t_\d+ \(\.clk\(\w+\), \.d\({n}_q\[\d+\]\), .*// landing pad trunk", ln)]
+        other = [ln for ln in reads if ln not in drv and not re.match(rf"ot_dp_dly(?:_keep)? #\(\.W\(1\), \.D\(\d+\)\) u_pd\d+_\w+_t_\d+ \(\.clk\(\w+\), \.d\({n}_q\[\d+\]\), .*// landing pad trunk", ln)]
         if len(drv) != 1 or other or len(reads) < 2:
             raise SystemExit(f"kit_istations: {tn} {b}: OT_STATION_TREES_OFF refused: {len(drv)} packed delay(s), {len(reads) - len(drv) - len(other)} landing pad trunk read(s), "
                              f"{len(other)} other read(s){': ' + other[0][:120] if other else ''}")
