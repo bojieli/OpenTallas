@@ -87732,3 +87732,14 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:34 PST DIED [DIE-HEAD-QC] ot-run otrun-civil-redfish-3412786 on civil-redfish: rc=78 after 0 s, ended 05:34:03, log none, cmd: --mem 12 --threads 1 --disk 1 --hosts epyc10 --dir /dev/shm/dhq_rs -- bash /dev/shm/dhq_rs/rowscan_dhq.sh | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/dhq_rs is under /dev/shm, a RAM filesystem (its records spend memory and its disk hold 
 - OPS-LANE 21:34 PST trend: epyc10 scratch2 427668 MB (floor 50 GB), epyc14 scratch2 147429 MB (floor 150 GB).
 - 2026-12-25 21:34 PST DIED [QC-REBUILD-B] ot-run otrun-ubuntu-3228188 on ubuntu: rc=78 after 6 s, ended 21:34:09, log none, cmd: --mem 48 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll -- bash /srv/opentallas-scratch2/claude | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll/grt3
+- 2026-12-25 21:36 PST FLEET-FIX HOST TABLE 05:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 391 GB | 0 | 100 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 0 GB | 5 (118 GB, oldest 0.0 h) | 164 GB free | new folders ok |
+  | epyc8 | 47 GB | 5 (120 GB, oldest 0.1 h) | 116 GB free | new folders ok |
+  | epyc9 | 36 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 195 GB | 2 (48 GB, oldest 0.0 h) | 420 GB free | new folders ok |
+  | epyc13 | 19 GB | 3 (90 GB, oldest 0.0 h) | 396 GB free | new folders ok |
+  | epyc14 | 98 GB | 0 | 143 GB free | new folders ok |
+  | intel3 | 296 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
