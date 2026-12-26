@@ -1,2 +1,7 @@
 {"about": "types built with START relay registers planned inside a hard core, before plan_gate_pre checked them (COORD 12-26). An entry holds only for this exact plan row (row_sha = first 16 hex digits of the sha256 of the sorted compact JSON of the type row) and this number of registers. No entry for a type whose row is to be repaired.",
- "entries": []}
+ "entries": [
+  {"type": "cbf_q11", "row_sha": "00ad65f2b81886de", "registers": 1, "note": "QC, signed db f7e6717e7a4a: START stage 0 of bc_i22 is one register outside u_t22, about 38 um below it; longest leg 220 um, setup TT at least +354 ps, hold FF at least +59 ps (QC-SIGN-B 12-26)"},
+  {"type": "cbn_q11__cl5cc92dfe", "row_sha": "ebe9f8b393b14558", "registers": 1, "note": "QC, signed db b353a1f9b2a1: START stage 0 of bc_i22 is one register outside u_t22, about 38 um below it; longest leg 220 um, setup TT at least +346 ps, hold FF at least +60 ps (QC-SIGN-B 12-26)"},
+  {"type": "cbn_q11__cl49ae4555", "row_sha": "ff1221a5d05b3389", "registers": 1, "note": "QC, signed db 9d13c03eed0d: START stage 0 of bc_i22 is one register outside u_t22, about 38 um below it; longest leg 212 um, setup TT at least +250 ps, hold FF at least +45 ps (QC-SIGN-B 12-26)"},
+  {"type": "coll_s", "row_sha": "c55a76ba0bbfaadb", "registers": 4, "note": "QC, signed db 58d05a2d1e29: its 92 START registers all lie outside the cores, the four planned inside u_g_face_4 u_rx.u_mem 13 to 53 um beside their places; longest hop 288 um; timing is that of the signed run (DIE-S81-A 12-26)"}
+ ]}

@@ -1022,16 +1022,27 @@ START_BUILT = "start_in_core_built.json"           # next to this file: [{"type"
 START_SITE = re.compile(r"^clock\.landing_(?:reader|writer)_start\.")
 
 
-def start_built(types, hits, path=None):
+def start_built(types, hits, path=None, scope=None):
     """COORD 12-26: a type that was built with START registers inside its cores passes as long as its row is byte-for-byte the built one and has exactly the
     counted number of them -> ({type: note}, [lines]).  hits = {type: START sites inside cores}.  A changed row, another count or a broken entry gives no
-    exception (WARN says why), so a new row is refused like any other."""
+    exception (WARN says why), so a new row is refused like any other.  A broken entry refuses only the type it names (scope as in check_geom); one that
+    names no type of this plan, or a list that cannot be read, is a WARN: it exempts nothing, so the types it was meant for are refused by their own lines."""
     f = Path(path) if path else Path(__file__).resolve().parent / START_BUILT
-    ok, out, why = {}, [], {}
-    for i, e in enumerate(json.loads(f.read_text())["entries"] if f.is_file() else []):
+    ok, out, why, rows = {}, [], {}, []
+    try:
+        rows = list(json.loads(f.read_text())["entries"]) if f.is_file() else []
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        out.append(f"WARN GEOM-START-BUILT {f.name} cannot be read ({type(err).__name__}: {str(err)[:80]}): no exception for any type")
+    for i, e in enumerate(rows):
         if not (isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip() for k in ("type", "row_sha", "note"))
                 and type(e.get("registers")) is int and e["registers"] > 0):
-            out.append(f"FAIL GEOM-START-BUILT {f.name} entry {i}: needs type, row_sha, registers and note")
+            t = e.get("type") if isinstance(e, dict) else None
+            if isinstance(t, str) and t in types:
+                out.append(f"{'FAIL' if scope is None or t in scope else 'WARN'} GEOM-START-BUILT type {t}: entry {i} of {f.name} is broken and gives no exception, "
+                           "it needs row_sha, registers and note")
+            else:
+                out.append(f"WARN GEOM-START-BUILT {f.name} entry {i} is broken and names no type of this plan: it gives no exception, it needs type, row_sha, "
+                           "registers and note")
         elif hits.get(e["type"]):
             t, n, sha = e["type"], hits[e["type"]], _canon_sha(types[e["type"]])
             if (sha, n) == (e["row_sha"], e["registers"]):
@@ -1066,7 +1077,7 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
     for tn, name, xy, *_ in over:
         if START_SITE.match(name):
             hits.setdefault(tn, set()).add((name, tuple(xy)))
-    built, lines = start_built(types, {tn: len(v) for tn, v in hits.items()})
+    built, lines = start_built(types, {tn: len(v) for tn, v in hits.items()}, scope=scope)
     out += lines
     for tn, name, (x, y), inst, b in over:
         if tn in built and START_SITE.match(name):

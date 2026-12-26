@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_gate_scope as GSC  # noqa: E402
 import plan_gate_pre as G  # noqa: E402
 
 CORE = {"inst": "u_c", "origin_um": [100.0, 100.0], "outline_um": [50.0, 50.0]}
@@ -130,7 +131,45 @@ def test_a_broken_built_entry_is_named_and_gives_nothing(tmp_path, monkeypatch, 
     e = dict(type="ty", row_sha=G._canon_sha(json.loads(p.read_text())["partition_types"]["ty"]), registers=2, note="n")
     built(monkeypatch, tmp_path, [dict(e, **bad)])
     x = fails(p)
-    assert "FAIL GEOM-START-BUILT" in x[0] and sum("GEOM-STATION-IN-CORE" in z for z in x) == 2
+    assert "FAIL GEOM-START-BUILT type ty: entry 0" in x[0] and sum("GEOM-STATION-IN-CORE" in z for z in x) == 2
+
+
+def two_types(tmp):
+    """ta has a START register inside its core; tb shares a port with it; tc is far away"""
+    ts = {n: dict(outline_um=[300, 300], module="m_" + n, hard_cores=[CORE], clock=two_stages() if n == "ta" else {}) for n in ("ta", "tb", "tc")}
+    raw = dict(die="x", partition_types=ts, partitions=[dict(name="p" + n, type=n, origin_um=[x, 0]) for n, x in (("ta", 0), ("tb", 5000), ("tc", 9000))],
+               ports=[dict(id="q", src=dict(part="pta", bus="o"), dst=dict(part="ptb", bus="i"))], lanes=[dict(id="l", ports=["q"])])
+    f = Path(tmp) / "two.json"
+    f.write_text(json.dumps(raw))
+    return f, raw
+
+
+@pytest.mark.parametrize("entries", [[], [dict(type="ta", registers=1)], [dict(type=["ta"])], ["ta"], [dict(registers=1)], [dict(type="gone")]])
+@pytest.mark.parametrize("bound, stops", [("ta", True), ("tb", False), ("tc", False), (None, True)])
+def test_a_register_in_a_core_stops_its_own_type_and_the_full_bind_only(tmp_path, monkeypatch, entries, bound, stops):
+    built(monkeypatch, tmp_path, entries)
+    p, raw = two_types(tmp_path)
+    x = G.check_geom(p)                                                                          # the bind judges the whole plan and then takes its part
+    keep, aside = (x, {}) if bound is None else GSC.Scope(raw, (bound,)).split(x)
+    assert "tb" in GSC.Scope(raw, ("ta",)).why and "tc" not in GSC.Scope(raw, ("ta",)).why
+    bad = [z for z in keep if z.startswith("FAIL")]
+    assert bool(bad) is stops and all("type ta:" in z for z in bad)
+    named = entries and isinstance(entries[0], dict) and entries[0].get("type") == "ta"
+    assert sum("GEOM-STATION-IN-CORE" in z for z in bad) == (2 if stops else 0) and sum("GEOM-START-BUILT" in z for z in bad) == (1 if stops and named else 0)
+    if not stops:
+        assert set(aside) == {"ta"} and all("NOT JUDGED HERE (ta, not bound; it lies inside" in z for z in GSC.listing(aside))
+    assert sum("GEOM-START-BUILT" in z for z in x) == (1 if entries else 0)                      # a broken entry is always named
+    s = G.check_geom(p, scope={bound} if bound else None)                                        # the gate itself with --types
+    assert bool([z for z in s if z.startswith("FAIL")]) is stops
+
+
+@pytest.mark.parametrize("text", ["{", "[]", '{"entries": 3}'])
+def test_an_unreadable_list_exempts_nothing_and_stops_nobody_else(tmp_path, monkeypatch, text):
+    built(monkeypatch, tmp_path, [])
+    (tmp_path / "b.json").write_text(text)
+    p, _ = two_types(tmp_path)
+    x = G.check_geom(p)
+    assert [z for z in x if z.startswith("WARN GEOM-START-BUILT b.json cannot be read")] and len(fails(p)) == 2 and fails(p, scope={"tb"}) == []
 
 
 def test_the_shipped_list_is_well_formed():
