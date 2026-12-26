@@ -24,9 +24,11 @@ import sys
 
 try:
     import route_geom as G
+    import wire_form
 except ImportError:                                      # run as a script inside the container
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import route_geom as G
+    import wire_form
 
 SCHEMA = "opentallas.route_digest.v2"
 DROP_ATTRS = ("PROPERTY", "SOURCE", "WEIGHT", "ORIGINAL", "ESTCAP", "FREQUENCY")
@@ -370,6 +372,7 @@ def dump(path, tmp, tag):
     f = os.path.join(tmp, tag)
     odb.write_def(db.getChip().getBlock(), f + ".def")
     extra = unserialised_metal(db.getChip().getBlock())
+    form = wire_form.scan(odb, db.getChip().getBlock(), cap=20)     # wires that the router's DRC would read on another layer than the database holds
     odb.write_tech_lef(db.getTech(), f + ".tech.lef")
     lib = []
     for i, library in enumerate(db.getLibs()):
@@ -379,7 +382,9 @@ def dump(path, tmp, tag):
     odb.dbDatabase.destroy(db)
     with open(f + ".tech.lef", errors="replace") as fh:
         t = fh.read()
-    return Side(lambda: open(f + ".def", errors="replace"), "\n".join(lib), t, extra)
+    side = Side(lambda: open(f + ".def", errors="replace"), "\n".join(lib), t, extra)
+    side.wire_form = form
+    return side
 
 
 def cache_file():
@@ -387,7 +392,7 @@ def cache_file():
     if not (d and sha):
         return None
     me = hashlib.sha256()
-    for n in ("route_digest.py", "route_geom.py"):
+    for n in ("route_digest.py", "route_geom.py", "wire_form.py"):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), n), "rb") as fh:
             me.update(fh.read())
     return os.path.join(d, "%s.%s.json.gz" % (sha, me.hexdigest()[:16]))
@@ -398,28 +403,29 @@ def main():
     metal = os.environ.get("OT_RD_METAL") == "1"
     os.makedirs(tmp, exist_ok=True)
     try:
-        half, side, cf = None, None, None if metal else cache_file()
+        half, side, seed_form, cf = None, None, None, None if metal else cache_file()
         if cf and os.path.isfile(cf):
             try:
                 with gzip.open(cf, "rt") as fh:
                     c = json.load(fh)
-                half = (c["table"], set(c["names"]), [tuple(r) for r in c["rows"]])
+                half, seed_form = (c["table"], set(c["names"]), [tuple(r) for r in c["rows"]]), c["wire_form"]
             except (OSError, ValueError, KeyError, TypeError, EOFError):
                 half = None
         cached = half is not None
         if half is None:
             side = dump(seed, tmp, "seed")
-            half = seed_half(side, metal)
+            half, seed_form = seed_half(side, metal), side.wire_form
             if cf:
                 try:
                     with gzip.open(cf + ".tmp%d" % os.getpid(), "wt", compresslevel=1) as fh:
-                        json.dump(dict(table=half[0], names=sorted(half[1]), rows=half[2]), fh)
+                        json.dump(dict(table=half[0], names=sorted(half[1]), rows=half[2], wire_form=seed_form), fh)
                     os.replace(cf + ".tmp%d" % os.getpid(), cf)
                 except OSError:
                     pass
         f = dump(final, tmp, "final")
         res = sides_result(half, f, side, os.environ.get("OT_RD_OPENS", "differ"), metal)
         res["seed_cached"] = cached
+        res["wire_form"] = dict(seed=seed_form, final=f.wire_form)
         wanted = os.environ.get("OT_RD_MARKERS")
         if wanted:
             with open(wanted) as fh:

@@ -370,6 +370,19 @@ def test_check_only_applies_the_open_net_and_hidden_metal_rules_of_the_binding(t
     assert RB.receipts(tmp_path / "base") == [] and not list((tmp_path / "base").rglob("after.odb"))
 
 
+@pytest.mark.parametrize("side", ["seed", "final"])
+def test_check_only_refuses_a_database_whose_wires_the_router_misreads(tmp_path, monkeypatch, side):
+    clean = dict(wires=5, nets=dict(wrong_layer=0, unread_patch=0), first=[])
+    bad = dict(wires=5, nets=dict(wrong_layer=1, unread_patch=0), first=[dict(net="n7", after_via="VIA45", layer="M4", read_as="M5", at=[1, 2])])
+    p = odb(tmp_path / "base" / "6_final.odb")
+    monkeypatch.setattr(RB.Session, "digest", lambda self, *a, **k: dict(CLEAN_DIGEST, wire_form=dict(dict(seed=clean, final=clean), **{side: bad})))
+    with pytest.raises(RB.Refused, match="NOT PROVABLE.*n7 after VIA45 on M4 read as M5") as e:
+        RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    assert e.value.code == "wire-form" and RB.receipts(tmp_path / "base") == []
+    assert "NOT PROVABLE" in RB.hidden_metal(dict(wire_form={side: bad}))       # bind() asks here: the database stays unbound
+    assert RB.hidden_metal(dict(wire_form=dict(seed=clean, final=clean))) == ""
+
+
 def test_check_only_without_the_iteration_copy_is_not_a_receipt(tmp_path, digest_equal):
     p = odb(tmp_path / "base" / "6_final.odb")
     with pytest.raises(RuntimeError, match="no database copy"):
@@ -487,3 +500,8 @@ def test_the_hold_eco_recount_runs_only_when_the_refill_ran():
     src = (HERE / "hold_eco_internal_run.py").read_text()
     i = src.rindex('obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")')
     assert src[:i].rstrip().splitlines()[-1].strip().startswith("if n_removed:")
+
+
+def test_the_binding_code_sha_covers_every_file_of_the_digest():
+    """an iteration-0 result or a cached seed half of another wire_form.py must not be used again"""
+    assert set(RB.DIGEST_FILES) <= set(RB.TOOL_FILES) and "wire_form.py" in RB.DIGEST_FILES

@@ -40,7 +40,7 @@ def fake_runner(lines_by_odb):
         elif "/w/probe.tcl" in joined:
             log.write_text(body + "OT_PROBE_DONE\n")
         elif "route_digest.py" in joined:
-            (work / "check_digest.json").write_text(json.dumps(dict(schema="opentallas.route_digest.v2", equal=True,
+            (work / "check_digest.json").write_text(json.dumps(dict(schema="opentallas.route_digest.v2", equal=True, wire_form=dict(seed=dict(nets={}), final=dict(nets={})),
                                                                   opens=dict(open=0, checked=7, unresolved=0))))
             log.write_text("")
         else:
