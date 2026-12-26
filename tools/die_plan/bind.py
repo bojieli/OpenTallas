@@ -5508,7 +5508,7 @@ class Binder:
                     core_reset_rows.setdefault((candidates[0], mpin), []).append(target["inst"])
                     continue
                 sub_hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"]), None)
-                sub_leaf = self.sub_core_leaf_of(sub_hc, tn) if sub_hc and getattr(self, "sub_core_leaf", None) else None
+                sub_leaf = self.sub_core_leaf_of(sub_hc, t.get("split_of", tn)) if sub_hc and getattr(self, "sub_core_leaf", None) else None
                 if sub_leaf:
                     # One leaf reset port feeds all subs of the parent through its glue: one tap, same release edge.
                     # DIE-QC-76 11-05: hard core field sub_core_leaf_pin = the leaf's own port for this sub (absent: the sub's
