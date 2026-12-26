@@ -91842,3 +91842,4 @@ intel3: ok
 - 2026-12-26 13:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 14:00 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
 - 2026-12-26 14:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1793 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 14:00 PST SMELL [SMELL-WATCH -> IQ-LEPW-KV512; cc COORD] 1 kit-class(es): dsdv_slice_iq_C__t1 3_3_place_gp [PLACE] epyc9: timing-driven repair looping: 23 timing-driven passes (> 8); render host-unfit: /srv/opentallas-scratch2 has 107 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
