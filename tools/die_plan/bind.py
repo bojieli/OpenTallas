@@ -1261,7 +1261,8 @@ def optional_gen_cells(raw, cells):
                             (__import__("spine_relays").uses(raw), "ot_dp_rrelay_aa", __import__("spine_relays").CELL_RTL),
                             (PEP.uses(raw), "ot_dp_rrelay_ph", PEP.CELL_RTL),
                             (PEP.uses_hb(raw), "ot_dp_rrelay_ph_hb", PEP.CELL_RTL_HB),
-                            (gen_rtl.uses_relay_lockup(raw, "negedge"), "ot_dp_rrelay_nl", gen_rtl.LOCKUP_CELLS)):
+                            (gen_rtl.uses_relay_lockup(raw, "negedge") or gen_rtl.uses_die_relay_fall(raw), "ot_dp_rrelay_nl",
+                             gen_rtl.LOCKUP_CELLS)):
         if used and not re.search(r"^\s*module\s+" + re.escape(mod) + r"\b", cells, re.M):
             cells += "\n" + text
     return cells
