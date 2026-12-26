@@ -1,4 +1,5 @@
-# Core views drawn from another version of the core than the one in use.  A kit gets the right view where core_cuts.tsv has one, else its generation stops;
+# Core views drawn from another version of the core than the one in use, or with metal the core does not have.  A kit gets the right view where core_cuts.tsv has one, else its generation stops;
 # lef_view_check.py calls them WRONG and no setting accepts them (tools/die_plan/core_view_db.py wrong_views).
 # name	sha256	db_sha256	reason
 dsdv_svc_sx_hrow.lef	935fc6b5f6e02c68e03da20e74e2f40489cbe4acab2f7268eff9c6a47101b997	18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	drawn from database 18c4522527f3, which has the role table for 16 heads instead of 8
+ot_s81_cfg7_seq_bfp.lef	117d2223099d855615c75942736a0f6ad5c66b03f93c5b48e21d7e134f7ce862	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	clk[0] has 11.5 x 1.5 um of M5 (4.464,29.365 to 15.960,30.899) that the core does not have
