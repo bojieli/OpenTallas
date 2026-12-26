@@ -3,7 +3,8 @@ The user was asked on version 64 (USER-LIST-2315-1225.v64-FROZEN.txt, sha e1c2eb
 Changed since then:
   - QUESTION 8 IS WITHDRAWN (COORD, about 22:58 PST). A "yes to all" does not include it; COORD asks it again with the right figures (point 7).
   - Question 5 concerns 59 blocks instead of 58 (point 6).
-  - Question 6: the 23 blocks stay. Three more instead of two are being checked, so up to 26 and 821 instead of 25 and 822 (point 8).
+  - Question 6: the 23 blocks stay in it. One more is proven since (sle_ctl__cla4f6f12f, point 11): 24 blocks and 823. Two are still being
+    checked, so at most 26 and 821 (point 8).
 
 1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): a second place with a wrong delay (XS4-RTL). In the
    source kit of 7 December for this type, one half of the x words (266 bits) has one register stage more than the other, at two receivers,
@@ -41,3 +42,8 @@ Changed since then:
 10. QC coll_s 58d05a2d1e29: the check is finished (DIE-HEAD-QC). It stays among the 59 blocks of question 5: read of faces 3 and 4 built 387, needed 388;
    expected arrival of face 4 built 381, needed 383; face 3 fits. coll_n is confirmed the same way. A common cure for both is calculated, not
    simulated, about 5,800 registers, so 422,000 instead of 416,000 in all. The plan part can be ready by 28 December; the simulation has no date.
+11. QC sle_ctl__cla4f6f12f e27a4a4b9636 (routed, not signed), in 2f "being checked": now proven, it joins question 6. Its supply wires on M5 lie on
+   signal and clock wires inside the core qfd_dv_s5_ctl_repair4_leaf (counted version 4a7cfd4f3e83), 982 pairs of nets, and the core's own supply
+   isn't connected. Cause: built with an outdated view of the core (67b3ec4b3dff); all 148 supply wires over the core fit that view. Read twice by
+   TOOLFIX's helper; the merged layout check in the ledger fails to match. Question 6 is then 24 proven blocks, 847 to 823, calculated, not
+   simulated. Signed 411, proven 201 and the layout check of signed blocks don't change through it. The rebuild runs with the right view.
