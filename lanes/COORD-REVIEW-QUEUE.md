@@ -86638,3 +86638,4 @@ intel3: ok
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-26T00:05Z | 31 | 31 | 0 | 0 | 173 | 170 | 0 | 3 | 201 | +13 |
+- 2026-12-25 16:05 PST HOST-REPORT 2026-12-25 16:05 | tolera L7.11/112 units0 free136G | loved- L3.55/96 units0 free99G | outgoi L6.11/96 units5 free92G | renewe L14.43/96 units3 free148G | civil- L7.69/96 units2 free184G | mighty L4.65/96 units2 free93G | exact- L36.24/96 units5 free177G | helped L4.33/112 units2 free131G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
