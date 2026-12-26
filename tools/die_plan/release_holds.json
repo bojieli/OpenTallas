@@ -1,0 +1,15 @@
+{
+ "plans": {
+  "bdda63a0aac8e24a8752dea7e7867bc968460d53abd05d78565b75d8a31d4afb": {
+   "plan": "KV die plan n30, release 12-25 (n30t10.json)",
+   "types": {
+    "kv3_pv_v1e": "tap census: 44 tap offsets without a tap, 449 registers with a last reset leg over 300 um (longest 766)",
+    "kv3_pv_v3ne": "tap census: 2 registers with a last reset leg of 334 um, no register places, tap load can't be counted",
+    "kv3_pv_v4e": "tap census: no register places, tap load can't be counted",
+    "kv3_pv_v5e": "tap census: tap limit 1,200 instead of 1,000, too few register places at its own V port",
+    "kv3_pv_v6e": "tap census: no register places, tap load can't be counted",
+    "kv3_pv_v8": "tap census: 20 tap offsets without a tap, 688 registers with a last reset leg over 300 um (longest 670)"
+   }
+  }
+ }
+}
