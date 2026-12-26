@@ -91954,3 +91954,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 116.3 h: no stage log, cpu idle 0.0 cores, job 116.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 115.6 h: no stage log, cpu idle 0.01 cores, job 115.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 116.3 h: no stage log, cpu idle 0.0 cores, job 116.3 h (hung)
+- 2026-12-26 14:52 PST DIED [PVSO] ot-run oth-ubuntu-1892223-1798325551 on mighty-parakeet: rc=2 after 16 s, ended 22:52:42 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/hookchk/chk.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --hosts mighty-parakeet - | class=TOOL-TRACEBACK cause=Error: chk.tcl, 3 invalid command name "ord::get_db_chip"
