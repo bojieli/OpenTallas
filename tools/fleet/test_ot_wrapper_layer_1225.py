@@ -144,3 +144,41 @@ def test_an_ot_run_named_directly_is_still_judged(tmp_path):
     w = lane(tmp_path)
     k = w + "/dsdv_eng_rr_e_hw16"
     assert "M6" in H.refusal(w, ["ot-run", "--dir", k, "--", "bash", k + "/run_kit.sh", k, "grt"])
+
+
+# a value that goes on over lines, as S81-STREET's t29_streets.sh has it (12-26): only its first word stands on the assignment's line
+MULTILINE = """S={W}; T=$S/dsdv_eng_rr_e_hw16
+V='import sys,json; R=sys.argv[1]; sys.path[:0]=[R+"/tools",R]
+import schema; json.dump(list(map(str,schema.validate(json.load(open(sys.argv[2]))))),open(sys.argv[3],"w"))'
+python3 -I -c "$V" $S "$1" "$S/err.json" > "$S/err.log" 2>&1 & VP=$!
+stop() { echo "STOP $1"; [ -n "${2:-}" ] && tail -6 "$2" | cut -c1-300; exit 1; }
+AW=" ${ALLOW:-} "; D=(); for w in ${T29W-}; do case "$AW" in *" $w "*) ;; *) D+=(--allow "$w");; esac; done
+if L "$S/a.json" t29 "${D[@]}" > "$S/t29.log" 2>&1; then grep "^raise" "$S/t29.log" | sort > "$S/t29.r"; comm -23 "$S/t28.r" "$S/t29.r" | sed "s/^raise/T28 ONLY (T29 lane filling):/"; echo "extra cycles $(tail -1 "$S/level.log" | sed 's/.*cycles //'), without the words $(tail -1 "$S/t29.log" | sed 's/.*cycles //')"; else echo "note not available (see t29.log)"; fi
+for r in 1 2 3; do
+  python3 -I $S/a.py "$1" "$S/b$r.json" > "$S/a.log" 2>&1 || stop "round $r (a)" "$S/a.log"
+  python3 -I $S/b.py "$S/b$r.json" > "$S/b.log" 2>&1 || stop "it's not legal (b)" "$S/b.log"; tail -1 "$S/b.log" | sed "s/$/ (round $r)/" | sed 's/a b/c d/'
+done
+{LAST}
+"""
+
+
+@pytest.mark.parametrize("quote", ["'", '"'])
+def test_a_plan_script_with_a_value_over_several_lines_is_no_routing_run(tmp_path, quote):
+    text = MULTILINE.replace("{LAST}", 'echo "done (all)"')
+    if quote == '"':
+        text = text.replace("V='import sys,json; R=sys.argv[1]; sys.path[:0]=[R+\"/tools\",R]", 'V="import sys,json; R=sys.argv[1]').replace('open(sys.argv[3],"w"))\'', 'open(sys.argv[3]))"')
+    w = lane(tmp_path, text=text)
+    runs, _ = H.wrapped_runs(w, ["bash", w + "/go.sh", "/x/plan.json"])
+    assert runs == [] and H.refusal(w, ["bash", w + "/go.sh", "/x/plan.json"]) == ""
+
+
+@pytest.mark.parametrize("last", ["bash $T/run_kit.sh $T grt", 'bash "$S/dsdv_eng_rr_e_hw16/run_kit.sh" "$T" route', "K=$T; bash $K/run_kit.sh $K finish", "cd $T && make 5_2_route",
+                                  'bash -c "bash $T/run_kit.sh $T route"', "for u in dsdv_eng_rr_e_hw16; do bash $S/$u/run_kit.sh $S/$u route; done"])
+def test_a_routing_build_behind_such_a_value_is_still_held(tmp_path, last):
+    w = lane(tmp_path, text=MULTILINE.replace("{LAST}", last))
+    assert H.refusal(w, ["bash", w + "/go.sh", "/x/plan.json"]).startswith("HELD")
+
+
+def test_a_routing_build_inside_the_value_run_by_a_shell_is_held(tmp_path):
+    w = lane(tmp_path, text="T={W}/dsdv_eng_rr_e_hw16\nbash -c 'cd {W}\nbash {W}/dsdv_eng_rr_e_hw16/run_kit.sh {W}/dsdv_eng_rr_e_hw16 route'\n")
+    assert H.refusal(w, ["bash", w + "/go.sh"]).startswith("HELD")
