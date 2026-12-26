@@ -38,6 +38,7 @@ The in-flow GRT FF repair stays and takes the residual; sign-off FF hold >= 0 st
 hold_gate.tcl verbatim (same contract, same overlay), so the kit carries the head of its own hold_gate.tcl."""
 import os
 import re
+import sys
 from pathlib import Path
 
 MARK = "# A separate FF-only process: do not impersonate the shared multi-mode context.\n"
@@ -339,13 +340,32 @@ proc pg_h2_args {} {
   if {[info exists ::env(OT_HOLD2_SETUP_MARGIN)] && [string is double -strict $::env(OT_HOLD2_SETUP_MARGIN)]} { set m $::env(OT_HOLD2_SETUP_MARGIN) }
   return [list -setup_margin $m]
 }
-if {![info exists ::env(OT_HOLD_TWOSCENE)]} {
-  set pg_cfg_h2 0
-  catch {
-    set pg_h2f [open [file join [file dirname [file normalize [info script]]] config.mk]]
-    set pg_cfg_h2 [regexp -line {^export OT_HOLD_TWOSCENE = 1\s*$} [read $pg_h2f]]
-    close $pg_h2f
-  }
+# HOLD-SETUP-RESERVE 12-25 (S81-GUNIT): run_kit.sh hands this session a fixed list of variables, so OT_HOLD2_SETUP_MARGIN and
+# OT_HOLD_PAD_SETUP_FLOOR of the kit config.mk never arrived: a margin of 60 ran as 0 without a word.  Both are read here when the environment
+# has none.  OT_PREGRT_HOLD_SETUP_RESERVE = <ps> turns the two-scene arm on for THIS build only, with the reserve as margin and as pad floor;
+# OT_HOLD_TWOSCENE in config.mk would also switch hold_after_tt.sh after global route.  A named setting that cannot be used stops the kit (exit 200).
+proc pg_h2_stop {why} {
+  puts "OT_PREGRT_FF_HOLD SETUP-RESERVE STOP $why: 4_cts.odb unchanged"
+  flush stdout; exit 200
+}
+proc pg_h2_num {var low} {
+  if {[info exists ::env($var)] && [string trim $::env($var)] ne ""} { set v [string trim $::env($var)]
+  } elseif {![regexp -line "^\\s*\[^#\\n]*\\m$var\\M" $::pg_h2_mk]} { return ""
+  } elseif {![regexp -line "^export $var *= *(\\S+)\\s*\$" $::pg_h2_mk -> v]} { pg_h2_stop "$var is in config.mk but not as a line 'export $var = <ps>'" }
+  if {![regexp {^-?[0-9]+(\.[0-9]*)?$} $v] || $v < $low} { pg_h2_stop "$var '$v' is not a number of ps[expr {$low == 0 ? " of 0 or more" : ""}]" }
+  return $v
+}
+set pg_h2_mk ""
+if {![catch {open [file join [file dirname [file normalize [info script]]] config.mk]} pg_h2f]} { set pg_h2_mk [read $pg_h2f]; close $pg_h2f }
+if {![info exists ::env(OT_HOLD_TWOSCENE)]} { set pg_cfg_h2 [regexp -line {^export OT_HOLD_TWOSCENE = 1\s*$} $pg_h2_mk] }
+foreach pg_h2v {OT_HOLD2_SETUP_MARGIN OT_HOLD_PAD_SETUP_FLOOR} {
+  if {[set pg_h2n [pg_h2_num $pg_h2v -1e9]] ne ""} { set ::env($pg_h2v) $pg_h2n }
+}
+set pg_h2n [pg_h2_num OT_PREGRT_HOLD_SETUP_RESERVE 0]
+if {$pg_h2n ne "" && $pg_h2n > 0} {
+  if {!$pg_two} { pg_h2_stop "OT_PREGRT_HOLD_SETUP_RESERVE $pg_h2n needs the TT libraries (TLIBS), none given" }
+  set ::env(OT_HOLD_TWOSCENE) 1; set ::env(OT_HOLD2_SETUP_MARGIN) $pg_h2n; set ::env(OT_HOLD_PAD_SETUP_FLOOR) $pg_h2n
+  puts "OT_PREGRT_FF_HOLD setup reserve $pg_h2n ps: two-scene arm and pad floor, this build only"
 }
 if {[llength [pg_h2_args]]} { puts "OT_PREGRT_FF_HOLD two-scene hold arm: [pg_h2_args]" }
 proc pg_repair_hold {tag margin insts} {
@@ -757,13 +777,30 @@ def guard_ps(t):
     return g
 
 
+RESERVE_ENV = "OT_PREGRT_HOLD_SETUP_RESERVE"
+
+
+def _env_ps(name, allowed=None):
+    """a generator setting as a number >= 0 (or one of ALLOWED); None when unset, anything else refuses the kit"""
+    v = os.environ.get(name, "").strip()
+    if not v:
+        return None
+    if not re.fullmatch(r"[0-9]+(\.[0-9]*)?", v) or (allowed and float(v) not in allowed):
+        raise ValueError(f"{name}={v!r} is not {'one of ' + str(allowed) if allowed else 'a number of 0 or more'}")
+    return float(v)
+
+
 def config_lines(t):
     """config.mk lines of the build; [] when the type opts out."""
     if not enabled(t):
+        for k in (RESERVE_ENV, "OT_PREGRT_HOLD_CORE_LAUNCH", "OT_HOLD_PAD_SETUP_FLOOR"):
+            if os.environ.get(k, "").strip():
+                print(f"NOTE {k} is set, but this type has no hold build before global route (clock.pregrt_ff_hold): no effect", file=sys.stderr)
         return []
     lines = [CONFIG, f"export OT_PREGRT_HOLD_GUARD = {guard_ps(t):g}"]
     # CORE-LAUNCH 12-25: plan clock.pregrt_hold_core_launch true = the cross-tap guard also covers paths launched at a core tap; absent or false = no line
-    if _clock_val(t, "pregrt_hold_core_launch") is True:
+    # or gen env OT_PREGRT_HOLD_CORE_LAUNCH=1 for this kit (released rows without the plan key)
+    if _clock_val(t, "pregrt_hold_core_launch") is True or _env_ps("OT_PREGRT_HOLD_CORE_LAUNCH", (0, 1)):
         lines.append("export OT_PREGRT_HOLD_CORE_LAUNCH = 1")
     # S81-COL-HOLD-MARGIN 11-17 (COORD): per-item knob OT_PREGRT_HOLD_PORT_MARGIN_PS (kit_wave item_env) sets the pre-GRT same-tap /
     # port hold margin (tcl default 5 ps) of THIS kit only; unset or empty = today's behaviour (no line, the tcl default applies).
@@ -778,6 +815,14 @@ def config_lines(t):
         if sc not in ("vclk", "ctl"):
             raise ValueError(f"OT_PREGRT_HOLD_PORTS_SCOPE: '{sc}' is not 'vclk' or 'ctl'")
         lines.append(f"export OT_PREGRT_HOLD_PORTS = {sc}")
+    # HOLD-SETUP-RESERVE 12-25: TT setup slack (ps) this build leaves on every path; see the tcl.  Unset = no line.
+    if (rs := _env_ps(RESERVE_ENV)) is not None:
+        lines.append(f"export {RESERVE_ENV} = {rs:g}")
+    fl = os.environ.get("OT_HOLD_PAD_SETUP_FLOOR", "").strip()
+    if fl:
+        if rs:
+            raise ValueError(f"{RESERVE_ENV} sets the pad floor: OT_HOLD_PAD_SETUP_FLOOR beside it is not used")
+        lines.append(f"export OT_HOLD_PAD_SETUP_FLOOR = {float(fl):g}")
     if pad_scope():         # KV-HOLD-STRUCT: evidence line + what refresh() reads back
         lines.append(f"export {PAD_SCOPE_ENV} = {pad_scope()}")
     if same_leaf_on():      # HOLD-SAMELEAF-1: evidence line, and the switch the GRT / route stage reads (hold_guard_grt.tcl)
