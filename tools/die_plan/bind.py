@@ -2874,6 +2874,8 @@ class Binder:
             ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
             if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
                 inst_vals[("r8pad", ring[0])] = ring[1]
+            for site, _js in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
+                inst_vals[("r8pad", site)] = 0
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -4239,6 +4241,9 @@ class Binder:
             try:
                 *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
                 self.strap_out, outs = SP.out_sites(self, by_type, short_id)
+                self.strap_out_bits, more = SP.out_bit_sites(self, by_type, short_id)      # QC gap registers 12-25: out_bus rows with bits
+                for tn, new in more.items():
+                    outs.setdefault(tn, {}).update(new)
                 for tn, new in outs.items():
                     if set(new) & set(self.strap_pad_sites.get(tn, {})):
                         raise ValueError(f"{tn} strap_pads: strap names collide {sorted(set(new) & set(self.strap_pad_sites[tn]))}")
@@ -5579,6 +5584,14 @@ class Binder:
         def out_ring(n, d):
             """PAD-RING 12-25: the out bus's own delay bank between its drivers and u_bout_<n>; without a row d itself"""
             ring = getattr(self, "strap_out", {}).get((p, n))
+            some = getattr(self, "strap_out_bits", {}).get((p, n))
+            if some:
+                import strap_pads as SP
+                w = next(L["width"] for L in obus if L["oname"] == n)
+                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js in some], d)
+                decl.extend(sd)
+                body.extend(sbody)
+                return nb
             if not ring:
                 return d
             import strap_pads as SP
@@ -5589,7 +5602,7 @@ class Binder:
             return nb
         for L in obus:
             n, W = L["oname"], L["width"]
-            if (p, n) in getattr(self, "strap_out", {}) and (reg or n in lob_bus):
+            if ((p, n) in getattr(self, "strap_out", {}) or (p, n) in getattr(self, "strap_out_bits", {})) and (reg or n in lob_bus):
                 raise BindError(f"{tn} strap_pads: out_bus {n}: not possible on registered pins or land_intra_stations buses")
             ports.append(f"    output wire [{W}:0] {n}   // {W} data + epoch [{W}]: {_bus_note(L, 'out')}")
             if L.get("spine"):
@@ -8021,7 +8034,7 @@ def cmd_bind(a):
     omit_sinks = getattr(a, "omit_sink_sidecar", False)
     if omit_sinks and not only_types_select(B.by_type, B.types):
         raise BindError("--omit-sink-sidecar requires a resolved nonempty type scope")
-    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None):
+    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None) or getattr(B, "strap_out_bits", None):
         # OWNER 10-28 R8 strap pads: the strap-count bank master (rtl/common, LEC'd per used constant)
         B.extra_lib.append(str(Path(B.base).resolve() / "rtl/common/ot_dp_dly_cnt.sv"))
         if any(x["form"] == "ring" for v in getattr(B, "strap_pad_sites", {}).values() for x in v.values()):
