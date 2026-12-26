@@ -33,9 +33,14 @@ CTRL = """    always @* begin
       assume (hgo_b == {12{hgo}}); assume (trc == {7{tr[TQA-1:0]}}); assume (trd == {3{tr1}}); assume (col_bank_t == {2{col_bank}});
     end
 """
-CHAIN = """        always @* begin assume (v0 == c[F_V]); assume (v1 == c[F_V + 1]); assume (p0 == c[F_PC0 +: 5]); assume (p1 == c[F_PC1 +: 5]); assume (sp == spc); end
+# the old writer word as a ghost: whenever wes[0] is set the new data equal it; it takes the port's place in the comparison ...
+GHOST = """    reg [287:1] wes_g;
+    always @(posedge ck) if (h0 | h1) wes_g <= {c[F_SV], c[F_SV], c[F_AD +: 29], h0 ? c[F_D0 +: 256] : c[F_D1 +: 256]};
+    always @* assume (!wes_v || {wes_a, wes_d} == wes_g);
+    assign wes = {wes_g, wes_v};
 """
-MERGE = "    always @* assume (own_c == {4{own}});\n"
+# ... and the reader (unchanged) gives the same result with any other data while wes[0] is 0
+JUNK = '    wire [287:1] junk;      // free\n    always @(posedge ck) es[287:1] <= w_first ? (wes[0] ? wes[287:1] : junk) :'
 FRONT = "    always @* assume (ra_c == {NG{rp[AW-1:0]}});\n"
 FRONTB = "        always @* begin assume (lvb == land_v); assume (wpb == wp[AW-1:0]); end\n"
 
@@ -47,10 +52,10 @@ def sched(inv, right, wrong):
 SCHED = sched(TIMING, '(wr_ok ? wq_n[WQW:1] != 0 : wq_nz)', '(wr_ok ? wq_n[WQW:1] != 1 : wq_nz)')
 SCHEDH = sched(TIMINGH, '(s_v && s_r) ? sq_n != 0 : sq_n != 1)', '(s_v && s_r) ? 1\'b1 : sq_n != 1)')      # the underflow case
 def chain(p):
-    return ('qkd_kv_pc_chain_station_b' + p, 'rst_n', {f'qkd_kv_pc_chain_station_b{p}.sv': [('        assign h0g[wg] =', CHAIN)]},
-            (f'qkd_kv_pc_chain_station_b{p}.sv', 'p1 <= di[F_PC1 +: 5];', 'p1 <= di[F_PC0 +: 5];'))
-MRG = ('qkd_static_kv_pc_es_merge_b', 'rst_n', {'qkd_static_kv_pc_es_merge_b.sv': [('    wire [260:0] er_e =', MERGE)]},
-       ('qkd_static_kv_pc_es_merge_b.sv', "own_c <= {4{!emb_boot_ready}}", "own_c <= {1'b1, {3{!emb_boot_ready}}}"))
+    return ('qkd_kv_pc_chain_station_b' + p, 'rst_n', {f'qkd_kv_pc_chain_station_b{p}.sv': [('    assign wes = {wes_a, wes_d, wes_v};\n', GHOST, '')]},
+            (f'qkd_kv_pc_chain_station_b{p}.sv', 'wes_l <= {4{h0}};', 'wes_l <= {h1, {3{h0}}};'))
+MRG = ('qkd_static_kv_pc_es_merge_b', 'rst_n', {'qkd_static_kv_pc_es_merge_b.sv': [('    always @(posedge ck) es[287:1] <= w_first ? wes[287:1] :', JUNK, '')]},
+       ('qkd_static_kv_pc_es_merge_b.sv', ': wes[0];', ': wes[0] | hq[0];'))
 FRT = ('qkd_kv_hbm_elastic_front_mc_nc', 'hrst', {'qkd_static_kv_pc_path_nc.sv': [('    always @(posedge pll_hbm) if(take)out_q<=mem_rd;', FRONT),
                                                                                    ('        // RF-KV1 (DIE-KV-64', FRONTB)]},
        ('qkd_static_kv_pc_path_nc.sv', 'if (lvb) wpb <=', 'if (land_v || co_in[0]) wpb <='))
@@ -91,9 +96,9 @@ def prove(old, new, work, core, item, broken):
         if broken and f.name == bad[0]:
             assert s.count(bad[1]) == 1, bad
             s = s.replace(bad[1], bad[2])
-        for a, t in ins.get(f.name, []):
+        for a, t, *keep in ins.get(f.name, []):
             assert s.count(a) == 1, (f.name, a, s.count(a))
-            s = s.replace(a, t + a)
+            s = s.replace(a, t + (keep[0] if keep else a))
         (N / f.name).write_text(quiet(s))
         files.append(N / f.name)
     half = '; '.join(['proc', 'flatten', 'memory -nomap', 'memory_map', 'async2sync', 'opt_clean', 'check'])
@@ -107,8 +112,10 @@ def prove(old, new, work, core, item, broken):
             return core, mod, broken, 'does not elaborate'
     hold = ' '.join(f'-set-at {t} {rst} 0' for t in range(1, 7))
     ind = f'read_rtlil {w}/gate.il\nchformal -assume2assert\nsetattr -unset keep w:* c:*\ndelete -port o:*\nopt_clean -purge\nstat\n'      # only what the copies depend on
-    base = run('base', ind + f'sat -verify -seq 7 -prove-skip 6 -prove-asserts {hold}\n', w)
-    step = run('step', ind + 'sat -verify -tempinduct-inductonly -maxsteps 1 -prove-asserts\n', w)
+    if not any('assume' in x[1] for v in ins.values() for x in v):
+        ind = None                                # no copy in this module: only old == new
+    base = ind is None or run('base', ind + f'sat -verify -seq 7 -prove-skip 6 -prove-asserts {hold}\n', w)
+    step = ind is None or run('step', ind + 'sat -verify -tempinduct-inductonly -maxsteps 1 -prove-asserts\n', w)
     # h_c1[33:18] is read by nothing and tied to 0 in the new core: compare what h_c1 feeds (e_sec, e_row), not the wire itself
     unread = 'cd gate\nrename h_c1 h_c1_new\ncd ..\n' if mod == 'qkd_ctrl_pc_sched_nc' else ''
     same = run('equal', f'read_rtlil {w}/gold.il\nread_rtlil {w}/gate.il\n{unread}equiv_make gold gate equiv\nhierarchy -top equiv\n'

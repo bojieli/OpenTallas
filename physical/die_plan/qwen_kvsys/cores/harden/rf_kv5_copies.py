@@ -7,7 +7,8 @@ holds the value its name says of the current state.  rf_kv5_copies_proof.py prov
        queue counts: wq_nz == (wq_n != 0), sq_nz == (sq_n != 0); the held write head hb_oh stands for the queue entry it was read from
        (head form: a pointer copy instead, and flags exact for an underflow too)
        context mux of the static queue, tag queue reads, open row read: own pointer copies
-       chain tap: the matched valid and PC number once per 64 data bits; embedding return gate: one copy per 65 bits
+       chain station: the writer word's data no longer waits for the PC compare (both lanes captured, selected one edge later); an
+       input pin may drive one register only, so no copy is loaded from a pin
   pcf  32 read pointer copies (16 before); one write pointer and write enable per storage bank
 """
 import re
@@ -131,31 +132,22 @@ def ctrl(s, name):
 
 
 def chain(s, name):
-    const = 'spc <= PC;' in s                       # plan variant: the PC number is a constant
-    old = ('        if (h0 | h1) wes[287:1] <= {c[F_SV], c[F_SV], c[F_AD +: 29], h0 ? c[F_D0 +: 256] : c[F_D1 +: 256]};\n'
-           '        if (h0 | h1) ctx_a <= c[F_CTX +: 61];\n')
-    new = ('        for (integer q = 0; q < 4; q = q + 1)\n'
-           '            if (h0g[q] | h1g[q]) wes[1 + 64*q +: 64] <= h0g[q] ? c[F_D0 + 64*q +: 64] : c[F_D1 + 64*q +: 64];\n'
-           '        if (h0g[4] | h1g[4]) begin wes[287:257] <= {c[F_SV], c[F_SV], c[F_AD +: 29]}; ctx_a <= c[F_CTX +: 61]; end\n')
-    tap = ('    // RF5: h0 / h1 once per 64 data bits (0..3) and for address and context (4), each from its own copy of the hop register\n'
-           '    wire [4:0] h0g, h1g;\n    genvar wg;\n    generate for (wg = 0; wg < 5; wg = wg + 1) begin : g_tap\n'
-           '        (* keep *) reg v0, v1; (* keep *) reg [4:0] p0, p1;\n'
-           + ('        wire [4:0] sp = spc;\n' if const else '        (* keep *) reg [4:0] sp;\n        always @(posedge ck) sp <= pc;\n') +
-           '        always @(posedge ck) begin p0 <= di[F_PC0 +: 5]; p1 <= di[F_PC1 +: 5]; end\n'
-           "        always @(posedge ck or negedge rs_q) if (!rs_q) begin v0 <= 1'b0; v1 <= 1'b0; end else begin v0 <= di[F_V]; v1 <= di[F_V + 1]; end\n"
-           '        assign h0g[wg] = v0 && ((p0 & pm) == (sp & pm));\n        assign h1g[wg] = v1 && ((p1 & pm) == (sp & pm));\n'
-           '    end endgenerate\n')
+    """wes[287:1] is read only when wes[0] is set (qkd_static_kv_pc_es_merge_b), so no data bit has to wait for the PC compare: both
+    lanes are captured on every edge and the registered compare result selects one edge later, in front of the es register"""
+    s, n = re.subn(r'output reg( *\[287:0\] *)wes,', r'output wire\1wes,             // RF5: [287:1] valid with [0] only', s)
+    if n != 1:
+        sys.exit(f'{name}: port wes found {n} times')
     a = '    wire x0 = ev0 && c[F_EPC0 +: 5] == spc;\n'
-    return edit(s, [(old, new), (a, tap + a)], name)
-
-
-def merge(s, name):
     return edit(s, [
-        ('    reg own;\n', '    reg own;\n    (* keep *) reg [3:0] own_c;      // RF5: copies of own for the return gate\n'),
-        ("if (!rs_q) own <= 1'b1; else own <= !emb_boot_ready;",
-         "if (!rs_q) begin own <= 1'b1; own_c <= 4'hf; end else begin own <= !emb_boot_ready; own_c <= {4{!emb_boot_ready}}; end"),
-        ("wire [260:0] er_e = (own && MUT != 4) ? 261'd0 : er;",
-         'wire [260:0] er_e = er & ~((MUT != 4) ? {{66{own_c[3]}}, {65{own_c[2]}}, {65{own_c[1]}}, {65{own_c[0]}}} : 261\'d0);'),
+        (a, '    // RF5: writer word: both lanes on every edge; wes_l = lane 0 hit, one copy per 64 bits\n'
+            '    reg wes_v; reg [30:0] wes_a; reg [255:0] wes_d0, wes_d1; (* keep *) reg [3:0] wes_l;\n    wire [255:0] wes_d;\n    genvar wg;\n'
+            '    generate for (wg = 0; wg < 4; wg = wg + 1) begin : g_wes\n'
+            '        assign wes_d[64*wg +: 64] = wes_l[wg] ? wes_d0[64*wg +: 64] : wes_d1[64*wg +: 64];\n    end endgenerate\n'
+            '    assign wes = {wes_a, wes_d, wes_v};\n' + a),
+        ('        if (h0 | h1) wes[287:1] <= {c[F_SV], c[F_SV], c[F_AD +: 29], h0 ? c[F_D0 +: 256] : c[F_D1 +: 256]};\n',
+         '        wes_a <= {c[F_SV], c[F_SV], c[F_AD +: 29]}; wes_d0 <= c[F_D0 +: 256]; wes_d1 <= c[F_D1 +: 256]; wes_l <= {4{h0}};\n'),
+        ("if (!rs_q) begin wes[0] <= 1'b0;", "if (!rs_q) begin wes_v <= 1'b0;"),
+        ('else begin wes[0] <= h0 | h1;', 'else begin wes_v <= h0 | h1;'),
     ], name)
 
 
@@ -174,8 +166,7 @@ FRONT = [
      'sub-slices of <=19 bits (RF5: 8 of <=10), sub-slice s addressed by\n        // its own read-pointer copy bank*8+s (all 32 copies advance identically on take) -> ~300 mux loads per copy.'),
 ]
 
-PCC = {'ot_qkd_static_kv_timing.sv': timing, 'ot_qkd_static_ctrl_pc_emb.sv': wrapper, 'qkd_ctrl_pc_nc.sv': ctrl,
-       'qkd_static_kv_pc_es_merge_b.sv': merge}
+PCC = {'ot_qkd_static_kv_timing.sv': timing, 'ot_qkd_static_ctrl_pc_emb.sv': wrapper, 'qkd_ctrl_pc_nc.sv': ctrl}
 
 
 def apply(out, pcc):

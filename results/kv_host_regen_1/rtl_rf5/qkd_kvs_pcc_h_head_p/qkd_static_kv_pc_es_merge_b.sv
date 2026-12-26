@@ -66,14 +66,13 @@ module qkd_static_kv_pc_es_merge_b #(
     always @(posedge ck) rs_q <= rst_n;
     // phase: own = boot window (the slice owns the controller face)
     reg own;
-    (* keep *) reg [3:0] own_c;      // RF5: copies of own for the return gate
-    always @(posedge ck or negedge rs_q) if (!rs_q) begin own <= 1'b1; own_c <= 4'hf; end else begin own <= !emb_boot_ready; own_c <= {4{!emb_boot_ready}}; end
+    always @(posedge ck or negedge rs_q) if (!rs_q) own <= 1'b1; else own <= !emb_boot_ready;
     // slice word pin flop
     reg [287:0] hq;
     always @(posedge ck) hq[287:1] <= hes[287:1];
     always @(posedge ck or negedge rs_q) if (!rs_q) hq[0] <= 1'b0; else hq[0] <= hes[0];
     // the embedding endpoint (unchanged master), er steered by phase
-    wire [260:0] er_e = er & ~((MUT != 4) ? {{66{own_c[3]}}, {65{own_c[2]}}, {65{own_c[1]}}, {65{own_c[0]}}} : 261'd0);
+    wire [260:0] er_e = (own && MUT != 4) ? 261'd0 : er;
     wire [287:0] ees;
     wire         emb_fault;
     qkd_embedding_static_pc_strap #(.ROW0(ROW0), .MUT(MUT == 2 ? 2 : 0), .RETIME(RETIME)) u_emb (.ck(ck), .rst_n(rs_q),
