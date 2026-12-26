@@ -3785,7 +3785,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
         + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {step_record_sh(d)} {KILL_LEDGER_TAIL_SH} {EVIDENCE_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
-    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
+    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE, **({} if JOB_STDIN is None else dict(stdin=JOB_STDIN)))
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
     unblock = lambda: signal.pthread_sigmask(signal.SIG_UNBLOCK, SIGS)
@@ -4250,8 +4250,28 @@ def tmpfs_dir_problem(path):
         return ""
     return "is on a %s filesystem (RAM)" % t if t in ("tmpfs", "ramfs") else ""
 
+JOB_STDIN = None   # the caller's stdin, held for the job's ssh only (hold_stdin); None: the job inherits fd 0
+
+
+def hold_stdin():
+    """TOOLFIX 12-26 (S81-LINT: data piped into ot-run arrived short): every other child of this client (policy ssh calls without -n, watchers) inherited
+    the caller's stdin, and an ssh that inherits it reads ahead up to its 2 MiB window and throws the bytes away.  Keep the stream for the job alone."""
+    global JOB_STDIN
+    if JOB_STDIN is not None:
+        return
+    try:
+        JOB_STDIN = os.dup(0)
+    except OSError:
+        return
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, 0)
+    if null:
+        os.close(null)
+
+
 def main():
     self_ssh_local()
+    hold_stdin()
     a = sys.argv[1:]
     if a[:1] == ["--status"] and len(a) >= 2 and not a[1].startswith("-"):
         code, ln = unit_status(a[1])
@@ -5244,6 +5264,8 @@ def reexec_if_runtime_changed(t0, argv=None, real=None, execv=None, env=None):
     e.setdefault("OT_RUN_T0", repr(float(t0)))
     log_signal(f"ot-run RELOAD {m.group(2)} -> {new} waiting dir {os.environ.get('OT_RUN_DIR_NOTE', '')}")
     print(f"ot-run: RELOAD: runtime {m.group(2)} -> {new}; re-exec", file=sys.stderr)
+    if JOB_STDIN is not None:
+        os.dup2(JOB_STDIN, 0)        # the successor takes the caller's stream and holds it again (hold_stdin)
     (execv or os.execve)(sys.executable, [sys.executable, "-I", tool] + (ORIG_ARGV if argv is None else argv), e)
     return True
 
