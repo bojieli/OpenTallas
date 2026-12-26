@@ -91409,3 +91409,13 @@ intel3: ok
   | epyc13 | 414 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 287 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 531 GB | 0 | 150 GB free | new folders ok |
+- 2026-12-26 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 106G; epyc14 99% 85G; epyc9 99% 110G; epyc10 99% 105G; epyc7 99% 143G; intel3 96% 151G;
+# UNIT-FAIL 2026-12-26 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
