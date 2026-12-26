@@ -72,7 +72,8 @@ def build(a, srx, mut, nkv, np_, ref=False):
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if tm else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    sc = "s" if a.sel_copy else ""
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if tm else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}{sc}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     mpr = -1 if (ref or cur or not a.merge_pr) else (0 if mut == 20 else a.merge_pr)     # --merge-pr: DUT only; control 20 = the source as built
     if mpr >= 0:
         tag += f"_mpr{mpr}"
@@ -137,7 +138,7 @@ endmodule
            *(["+define+OT_SVC_BCAST"] if (a.bcast and not ref) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_REACH" if a.bandt == 5 else "+define+OT_S81C_TILE_STAGE"] if (a.hcore and band and a.bandt) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_CORE"] if (a.tile_core and not ref) else []),
-           *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}", f"+define+OT_SVC_CC_W={a.cc_w}", f"+define+OT_SVC_CC_MASK={a.cc_mask}"] if cc >= 0 else []),
+           *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}", f"+define+OT_SVC_CC_W={a.cc_w}", f"+define+OT_SVC_CC_MASK={a.cc_mask}", *(["+define+OT_S81C_TILE_SELCOPY"] if a.sel_copy else [])] if cc >= 0 else []),
            *([f"+define+OT_SVC_SRXB={a.srxb}"] if (a.srxb and srxa) else []),
            *([f"+define+OT_SVC_SRXO={a.srxo}"] if (a.srxo and srxa) else []),
            *([f"+define+OT_SVC_MERGE_PR={mpr}"] if mpr >= 0 else []),
@@ -214,7 +215,8 @@ def main():
     ap.add_argument("--tile-mut", action="store_true", help="with --tile-core: negative control, core 3 never loaded; the run must report FAIL")
     ap.add_argument("--srxa", type=lambda x: int(x, 0), default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
     ap.add_argument("--xsx", type=int, default=0, help="with --ref-current: engine XSX (extra tile output stages of the service stage set) on both sides")
-    ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 11), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..10 = its negative controls, the run must report FAIL (5 changes no cycle)")
+    ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 13), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..10 = its negative controls, the run must report FAIL (5 changes no cycle)")
+    ap.add_argument("--sel-copy", action="store_true", help="with --core-copy: +define+OT_S81C_TILE_SELCOPY (half select and held half per branch, 0 cycles); --core-copy 11, 12 = its controls")
     ap.add_argument("--cc-w", type=int, default=0, help="with --core-copy: OT_SVC_CC_W, the stage list, e.g. 44442")
     ap.add_argument("--cc-mask", type=int, default=240, help="with --core-copy: OT_SVC_CC_MASK, 240 or 204")
     ap.add_argument("--merge-pr", type=int, default=0, choices=(0, 2), help="with --ref-current: the DUT's merge core gets pin registers (+2 edges) and the "
@@ -281,7 +283,7 @@ def main():
         tags = list(ex.map(lambda sm: build(a, sm[0], sm[1], nkv, np_, sm[2]), [(0, 0, True)] + [(a.srx, m, False) for m in muts]))
     ref_tag = tags[0]
     ref, rs = run(a, ref_tag)
-    rec = dict(tool="svc_srx_lockstep.py", merge_pr=a.merge_pr, core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
+    rec = dict(tool="svc_srx_lockstep.py", merge_pr=a.merge_pr, core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, sel_copy=a.sel_copy, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
                ref=dict(tag=ref_tag, summary=rs, beats_sc=len(ref["BSC"]), beats_pv=len(ref["BPV"])), runs={})
     rec["analyze_only"] = a.analyze_only
     rec["p_feed_shift"] = p_feed_shift

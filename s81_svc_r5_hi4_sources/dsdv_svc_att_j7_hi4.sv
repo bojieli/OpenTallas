@@ -1281,7 +1281,14 @@ module dsdv_svc_att_j7_hi4 #(
     // ------------------------------------------------------------------ P.V words (owner slices)
     localparam integer PVB = 8 + NT*H*32 + NT*H;
     localparam integer PA = $clog2(PVQ);
-`ifndef OT_SVC_PVQ_MACRO
+`ifdef OT_SVC_PVQ_WR
+    wire pw_we;                                          // a beat of this owner is written into the buffer at this edge
+`ifdef OT_SVC_PVQ_MACRO
+    // no such module = compile error in every tool ($fatal is only a warning under -Wno-fatal)
+    OT_SVC_PVQ_WR_excludes_OT_SVC_PVQ_MACRO u_bad_macro ();
+`endif
+`elsif OT_SVC_PVQ_MACRO
+`else
     reg [PVB-1:0] pvq [0:PVQ-1];
 `endif
     reg [PA:0] pvw, pvr;
@@ -1305,9 +1312,173 @@ module dsdv_svc_att_j7_hi4 #(
     wire [PVB-1:0] pb;
     dsdv_svc_mem_ar #(.W(PVB), .DEPTH(PVQ), .AW(PA), .MUT(PVQ_MUT)) u_pvq_mem (
         .clk(clk), .ra_n(pvr_n[PA-1:0]), .we(pv_v), .wa(pvw[PA-1:0]), .wd({pv_c, pv_y, pv_f}), .rd(pb));
+`elsif OT_SVC_PVQ_WR
+    // SVC-RTL 12-25 (opt-in; undefined = as built): OT_SVC_PVQ_WR = 1 .. 4 register stages between the engine's P.V output and the
+    // P.V buffer, for a buffer placed far from it.  As built, pv_v and pvw drive the enables of all PVQ x PVB flops (8 x 1,064
+    // on H8).  Here the buffer is cut into groups that follow the P.V merges (ot_s81_svc_merge_h4: 4 heads of one tile, 128
+    // bits): 2 groups of 64 bits a merge, and per head half one group with its flags (the lower half also holds pv_c).  Every
+    // group has its own data stages, its own valid stages, its own one-hot row pointer and a registered row enable, so an
+    // enable drives the bits of one group in one row and no group spans two merges.
+    // Dates: every beat is written OT_SVC_PVQ_WR cycles later; the drain slot does not move, so the compiled PVO must leave that
+    // many cycles between the first beat and its slot.  pvw counts the delayed writes: a beat not yet written at its slot
+    // is fault 19 and a write into a full buffer is fault 15, as today.
+    // The registers sit in kept hierarchies: the flat synthesis merges equal registers of one module.
+    // Bench negative controls (OT_SVC_PVQ_WR_MUT): 1 = group 3 writes the wrong row, 2 = every write one more cycle late,
+    // 3 = group 3 is never written.
+`ifdef OT_SVC_PVQ_WR_MUT
+    localparam integer PWM = `OT_SVC_PVQ_WR_MUT;
+`else
+    localparam integer PWM = 0;
+`endif
+    localparam integer PWN = `OT_SVC_PVQ_WR + ((PWM == 2) ? 1 : 0);
+    localparam integer PWY = NT*H/2;                     // word groups of 64 bits
+    localparam integer PWH = H/4;                        // flag groups, one per head half (H8)
+    if (`OT_SVC_PVQ_WR < 1 || `OT_SVC_PVQ_WR > 4 || PVQ != 2**PA || H % 4 != 0) begin : g_pw_bad
+        OT_SVC_PVQ_WR_must_be_1_to_4 u_bad ();
+    end
+    wire [PVB-1:0] pvd = {pv_c, pv_y, pv_f};
+    wire [PVB-1:0] pb;
+    wire [PWN:0] pw_c;
+    assign pw_c[0] = pv_v && pvown;
+    assign pw_we = pw_c[PWN];
+    for (genvar gn = 1; gn <= PWN; gn = gn + 1) begin : g_pwc
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rn_a), .d(pw_c[gn-1]), .q(pw_c[gn]));
+    end
+    for (genvar gq = 0; gq < PWY + PWH; gq = gq + 1) begin : g_pvq
+        localparam integer HH = (gq < PWY) ? 0 : gq - PWY;
+        localparam integer W = (gq < PWY) ? 64 : (HH == 0) ? NT*4 + 8 : NT*4;
+        wire [W*(PWN+1)-1:0] dc;                         // data, stage by stage
+        wire [PWN-1:0] vc;                               // valid, one stage ahead of the data
+        wire [W-1:0] rd;
+        if (gq < PWY) begin : g_y
+            assign dc[0 +: W] = pvd[NT*H + 64*gq +: 64];
+            assign pb[NT*H + 64*gq +: 64] = rd;
+        end else begin : g_f
+            for (genvar gt = 0; gt < NT; gt = gt + 1) begin : g_t
+                assign dc[4*gt +: 4] = pvd[H*gt + 4*HH +: 4];
+                assign pb[H*gt + 4*HH +: 4] = rd[4*gt +: 4];
+            end
+            if (HH == 0) begin : g_c
+                assign dc[NT*4 +: 8] = pvd[PVB-1 -: 8];
+                assign pb[PVB-1 -: 8] = rd[NT*4 +: 8];
+            end
+        end
+        assign vc[0] = pw_c[0];
+        for (genvar gn = 1; gn <= PWN; gn = gn + 1) begin : g_s
+            if (gn < PWN) begin : g_v
+                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rn_a), .d(vc[gn-1]), .q(vc[gn]));
+            end
+            ot_hdc_v41x_kreg #(.W(W), .R(0)) u_d (.clk(clk), .rst_n(1'b1), .d(dc[W*(gn-1) +: W]), .q(dc[W*gn +: W]));
+        end
+        // row of the next beat, one-hot; bit 0 is stored inverted, so the reset to 0 selects row 0
+        wire [PVQ-1:0] rq, rw, re;
+        assign rw = rq ^ PVQ'(1);
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_rw (.clk(clk), .rst_n(rn_a),
+            .d((vc[PWN-1] ? {rw[PVQ-2:0], rw[PVQ-1]} : rw) ^ PVQ'(1)), .q(rq));
+        wire [PVQ-1:0] rn = (PWM == 1 && gq == 3) ? {rw[PVQ-2:0], rw[PVQ-1]} : (PWM == 3 && gq == 3) ? {PVQ{1'b0}} : rw;
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_re (.clk(clk), .rst_n(rn_a), .d({PVQ{vc[PWN-1]}} & rn), .q(re));
+        reg [W-1:0] m [0:PVQ-1];
+        for (genvar gw = 0; gw < PVQ; gw = gw + 1) begin : g_w
+            always @(posedge clk) if (re[gw]) m[gw] <= dc[W*PWN +: W];
+        end
+`ifdef OT_SVC_PVQ_HEAD
+        // Head word of this group as a register (OT_SVC_PVQ_HEAD, see below), fed by the delayed write.  The advance of the read
+        // row (p_i 4) is known at p_i 0, because a drain never pauses: it comes through 4 registers per group, and every group
+        // has its own one-hot read row.
+        wire [4:0] ha;
+        wire [PVQ-1:0] hq, hr, hx;
+        assign ha[0] = pvown && dr_on && p_i == 3'd0;
+        for (genvar gn = 1; gn <= 4; gn = gn + 1) begin : g_ha
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_a (.clk(clk), .rst_n(rn_a), .d(ha[gn-1]), .q(ha[gn]));
+        end
+        assign hr = hq ^ PVQ'(1);
+        assign hx = ha[4] ? {hr[PVQ-2:0], hr[PVQ-1]} : hr;   // the head row after this edge
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_hr (.clk(clk), .rst_n(rn_a), .d(hx ^ PVQ'(1)), .q(hq));
+        wire [W*(PVQ+1)-1:0] hs;
+        assign hs[0 +: W] = {W{1'b0}};
+        for (genvar gw = 0; gw < PVQ; gw = gw + 1) begin : g_h
+            assign hs[W*(gw+1) +: W] = hs[W*gw +: W] | (m[gw] & {W{hr[(gw + PVQ - 1) % PVQ]}});   // the row behind the head
+        end
+`ifdef OT_SVC_PVQ_HEAD_MUT
+        wire hh = 1'b0;
+`else
+        wire hh = |(re & hx);
+`endif
+        reg [W-1:0] h;
+        always @(posedge clk)
+            if (hh) h <= dc[W*PWN +: W];
+            else if (ha[4]) h <= hs[W*PVQ +: W];
+        assign rd = h;
+`ifdef OT_SVC_MEM_COV
+        if (gq == 0) begin : g_cov
+            integer hcv_w = 0, hcv_adv = 0, hcv_hit0 = 0, hcv_hit1 = 0, hcv_rd = 0, hcv_bad = 0;
+            always @(posedge clk) if (rn_a) begin
+                if (|re) hcv_w <= hcv_w + 1;
+                if (ha[4]) hcv_adv <= hcv_adv + 1;
+                if (hh && !ha[4]) hcv_hit0 <= hcv_hit0 + 1;
+                if (hh && ha[4]) hcv_hit1 <= hcv_hit1 + 1;
+                if (dr_on && pvr != pvw) begin
+                    hcv_rd <= hcv_rd + 1;
+                    if (h !== m[pvr[PA-1:0]]) hcv_bad <= hcv_bad + 1;
+                end
+            end
+            final $display("PVH_COV %m writes=%0d advances=%0d write_into_head=%0d write_at_advance=%0d reads=%0d reads_wrong=%0d",
+                           hcv_w, hcv_adv, hcv_hit0, hcv_hit1, hcv_rd, hcv_bad);
+        end
+`endif
+`else
+        assign rd = m[pvr[PA-1:0]];
+`endif
+    end
 `else
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
+`ifdef OT_SVC_PVQ_HEAD
+    // SVC-RTL 12-25 (opt-in; undefined = as built): the P.V head entry as a register in front of the p_i word select (was
+    // pvr -> PVQ:1 mux of PVB bits -> p_i select -> drain word).  pvh is the flop-array word pvq[pvr] in every cycle in which
+    // that entry has been written since the reset: on the advance it takes entry pvr + 1 (pvr1, a pointer flop of its own),
+    // and a write that hits the entry which is the head after this edge goes into pvh as well.  Zero added cycles.  Only an
+    // underflowing drain after a warm reset (fault 19, the entry was never written) can show another stale word than the array.
+    // Bench negative control: OT_SVC_PVQ_HEAD_MUT = the write into the head entry is not captured.
+    reg  [PVB-1:0] pvh;
+    reg  [PA-1:0]  pvr1;
+    wire pvh_adv = pvown && dr_on && p_i == 3'd4;
+`ifdef OT_SVC_PVQ_HEAD_MUT
+    wire pvh_hit = 1'b0;
+`else
+    wire pvh_hit = pv_v && (pvh_adv ? pvw[PA-1:0] == pvr1 : pvw[PA-1:0] == pvr[PA-1:0]);
+`endif
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) pvr1 <= PA'(1);
+        else if (pvh_adv) pvr1 <= pvr1 + 1'b1;
+    always @(posedge clk)
+        if (pvh_hit) pvh <= {pv_c, pv_y, pv_f};
+        else if (pvh_adv) pvh <= pvq[pvr1];
+    wire [PVB-1:0] pb = pvh;
+`ifdef OT_SVC_MEM_COV
+    integer hcv_w = 0, hcv_adv = 0, hcv_hit0 = 0, hcv_hit1 = 0, hcv_rd = 0, hcv_bad = 0;
+    always @(posedge clk) if (rn_a) begin
+        if (pv_v) hcv_w <= hcv_w + 1;
+        if (pvh_adv) hcv_adv <= hcv_adv + 1;
+        if (pvh_hit && !pvh_adv) hcv_hit0 <= hcv_hit0 + 1;
+        if (pvh_hit && pvh_adv) hcv_hit1 <= hcv_hit1 + 1;
+        if (dr_on && pvr != pvw) begin
+            hcv_rd <= hcv_rd + 1;
+            if (pvh !== pvq[pvr[PA-1:0]]) hcv_bad <= hcv_bad + 1;
+        end
+    end
+    final $display("PVH_COV %m writes=%0d advances=%0d write_into_head=%0d write_at_advance=%0d reads=%0d reads_wrong=%0d",
+                   hcv_w, hcv_adv, hcv_hit0, hcv_hit1, hcv_rd, hcv_bad);
+`endif
+`else
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
+`endif
+`endif
+`ifdef OT_SVC_PVQ_HEAD
+`ifdef OT_SVC_PVQ_MACRO
+    if (1) begin : g_bad_pvq
+        $error("OT_SVC_PVQ_HEAD and OT_SVC_PVQ_MACRO exclude each other: the macro form has no flop array to read the next entry from");
+    end
+`endif
 `endif
     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
@@ -1437,6 +1608,20 @@ module dsdv_svc_att_j7_hi4 #(
         if (LR_MUT != 1 && (sw_adv ? nb_h1 : nb_h0)) begin sw_nh <= sw_pay_n; sw_bh <= sw_pay_b; end
         else if (sw_adv) begin sw_nh <= sw_n[sw_r1]; sw_bh <= sw_base[sw_r1]; end
     assign sw_nc = sw_nh; assign sw_bc = sw_bh;
+`ifdef OT_SVC_MEM_COV
+    integer rcv_step = 0, rcv_adv = 0, rcv_psh = 0, rcv_emp = 0, rcv_ref = 0, rcv_full = 0, rcv_ring = 0;
+    always @(posedge clk) if (rn_a) begin
+        if (sw_step) rcv_step <= rcv_step + 1;
+        if (sw_adv) rcv_adv <= rcv_adv + 1;
+        if (fq_push) rcv_psh <= rcv_psh + 1;
+        if (fq_push && fq_w[sid_g[8]] == fq_r[sid_g[8]] + 5'(nf[sid_g[8]])) rcv_emp <= rcv_emp + 1;
+        if (nf != 0) rcv_ref <= rcv_ref + 1;
+        if (sw_have && g_own && f_full) rcv_full <= rcv_full + 1;
+        if ((nwin != 0 || nsc != 0) && ring != 0) rcv_ring <= rcv_ring + 1;
+    end
+    final $display("RDP_COV %m scan_steps=%0d scan_entries_done=%0d fifo_pushes=%0d push_into_empty_head=%0d fifo_pops=%0d full_stalls=%0d ring_requests=%0d",
+                   rcv_step, rcv_adv, rcv_psh, rcv_emp, rcv_ref, rcv_full, rcv_ring);
+`endif
 `else
     assign sw_nc = sw_n[sw_r[4:0]]; assign sw_bc = sw_base[sw_r[4:0]];
     dsdv_svc_mem_la #(.W(512), .AW(5), .MUT(MEM_MUT)) u_sw_mem (
@@ -1819,8 +2004,18 @@ module dsdv_svc_att_j7_hi4 #(
                 pv_n <= pv_n + 1'b1;
                 if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
             end
+`ifdef OT_SVC_PVQ_WR
+            // the owner is asked when the beat enters the stages; from there it is written and counted whatever the owner is
+            if (pw_we) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
+`ifdef OT_SVC_PVQ_HEAD
+            // the head rows moved without the read pointer or the reverse (only if the owner changes inside a drain)
+            if (g_pvq[0].ha[4] != (pvown && dr_on && p_i == 3'd4)) fc[19] <= 1'b1;
+`endif
+`endif
             if (pvown) begin
+`ifndef OT_SVC_PVQ_WR
                 if (pv_v) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
+`endif
                 // compiled drain window: 8 beats x 5 words from PVO + pvs, back to back
 `ifdef OT_SVC_LX_L5
                 if (lx_hit_q) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end

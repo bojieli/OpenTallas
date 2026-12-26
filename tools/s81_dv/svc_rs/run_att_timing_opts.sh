@@ -80,6 +80,6 @@ echo "BUILT $(date -u +%T)"
 rc=0; pids=(); for s in $SEEDS; do "$O/obj/Vtb_svc_att_land_prog" +seed=$s $ARGS > "$O/run_s$s.log" 2>&1 & pids+=("$!"); done
 for p in "${pids[@]}"; do wait "$p" || rc=1; done
 for s in $SEEDS; do echo "== seed $s"
-  grep -E "^LAND_|^FIRST_MISMATCH|^PASS|^FAIL|^CAUGHT|^MISSED|^TIMEOUT|^RDP_COV|^PVH_COV|^RNX_CHK" "$O/run_s$s.log" | sed -E 's/tb_svc_att_land_prog\.//' || true
+  grep -E "^LAND_|^FIRST_MISMATCH|^PASS|^FAIL|^CAUGHT|^MISSED|^TIMEOUT|^RDP_COV|^PVW_FREE|^PVH_COV|^RNX_CHK" "$O/run_s$s.log" | sed -E 's/tb_svc_att_land_prog\.//' || true
   grep -q "^LAND_PROG_VERDICT PASS " "$O/run_s$s.log" || rc=1; done
 echo "TIMING_OPTS rc $rc $(date -u +%T)"; exit "$rc"
