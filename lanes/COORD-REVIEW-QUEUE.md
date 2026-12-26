@@ -91197,3 +91197,4 @@ intel3: ok
 - 2026-12-26 10:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.3 h old (> 12 h); no counted database is released;
 - 2026-12-26 10:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 10:20 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9002 min, rt/current c8a7a7e38784: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 10:21 PST trend: epyc10 scratch2 110802 MB (floor 50 GB), epyc14 scratch2 107569 MB (floor 150 GB).
