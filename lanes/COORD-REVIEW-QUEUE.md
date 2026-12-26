@@ -91869,3 +91869,4 @@ intel3: ok
   epyc14 | 533 / 1007 | 69 | 8.81 / 96 | ? / ? | -
   intel3 | 479 / 1007 | 142 | 7.86 / 112 | ? / ? | -
   intel2 | 593 / 1007 | 129 | 7.84 / 112 | ? / ? | -
+- 2026-12-26 14:10 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
