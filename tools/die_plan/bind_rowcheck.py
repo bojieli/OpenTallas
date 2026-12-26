@@ -29,6 +29,7 @@ import json
 import os
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 MAX_LINES = 12
 
@@ -320,13 +321,61 @@ def _map_parts(ab, ab_path=None):
     return {k: v for k, v in parts.items() if isinstance(v, (list, tuple)) and len(v) == 2}
 
 
+def _station_row(plan, ab, tn, row):
+    """STATION-RELAY 12-25: True when the row names a native station the bind builds (native_istations.relay_station, the bind's own
+    rule: type selected, bus with internal_stations, index below its register count), pin d, sink side, bits inside the bus."""
+    if row.get("side") != "sink" or row.get("port") != "d" or row.get("lockup") or row.get("lockup_cycles"):
+        return False
+    import native_istations
+    st = native_istations.relay_station(SimpleNamespace(types=plan["partition_types"], ab=ab or {}), tn, row["inst"])
+    if not st:
+        return False
+    w = [b.get("width") for b in plan["partition_types"][tn].get("buses") or [] if b.get("name") == st[0] and b.get("dir") == "out"]
+    lo, hi = row.get("bits") or (0, 0)
+    return len(w) == 1 and 0 <= int(lo) <= int(hi) < int(w[0])
+
+
+def _core_split_cells(cells, ab):
+    """RELAYSINK-SPLIT-1225: {instance path: (master, ports)} as bind holds them when it matches relay_depth rows.  The elaborated die
+    is from before asbuilt.core_splits (bind_core_split.apply: PCC keeps the path, PCF is <path>_f), which runs after substitute_inst.
+    Ports come from the same bind_core_split.split_ports; a leaf that split refuses keeps its as-built ports, so its rows still FAIL."""
+    by = {s["from"]: s for s in (ab or {}).get("core_splits") or []}
+    if not by:
+        return cells
+    import bind_core_split
+    subs = [(re.compile(r["inst"]), r["module"]) for r in ab.get("substitute_inst") or [] if r.get("inst") and r.get("module")]
+    out = {}
+    for path, (master, ports) in cells.items():
+        s = by.get(next((m for rx, m in reversed(subs) if rx.fullmatch(path)), master))
+        if s is None:
+            out[path] = (master, ports)
+            continue
+        # widths are not known here: every split / shared / view_parts port gets as many bits as its spec names
+        w = {p: 1 for p in ports}
+        for port, m in s["split"].items():
+            w[port] = len(m["pcc"]) + len(m["pcf"])
+        for sel_of in [s.get("shared") or {}] + [{p: [b for v in parts.values() for b in v]} for p, parts in (s.get("view_parts") or {}).items()]:
+            for port, sel in sel_of.items():
+                w[port] = max(w.get(port, 1), max(sel or [0]) + 1)
+        have = {p: list(range(w[p])) for p in ports}
+        try:
+            pc, _, pf, _ = bind_core_split.split_ports(path, have, {p: "" for p in have}, s, [])
+        except bind_core_split.CoreSplitError:
+            out[path] = (master, ports)
+            continue
+        out[path] = (s["pcc"], set(pc) - set(s.get("view_drop") or ()))
+        out[path + "_f"] = (s["pcf"], set(pf))
+    return out
+
+
 def check_relaysink(plan, ab, yjs, ab_path=None):
     """FAIL RELAYSINK lines: relay_depth rows whose leaf / port the elaborated die lacks (bind EMIT 'matched no internal sink')"""
     rows = [(tn, row) for tn, ty in ((plan or {}).get("partition_types") or {}).items() if isinstance(ty, dict)
             for row in (ty.get("relay_depth") or []) if isinstance(row, dict) and row.get("inst")]
     if not rows:
         return []
-    cells = leaf_paths(yjs, ab["top"], ab.get("substitute_parent", []))
+    _raw = leaf_paths(yjs, ab["top"], ab.get("substitute_parent", []))
+    cells = _core_split_cells(_raw, ab)
     sv = {}
     for path, (master, ports) in cells.items():
         sv.setdefault(_bind_sv(path), []).append((master, ports))
@@ -335,6 +384,8 @@ def check_relaysink(plan, ab, yjs, ab_path=None):
     for path, (part, rel_) in _map_parts(ab, ab_path).items():
         if path in cells and rel_:
             sv.setdefault(_bind_sv(rel_), []).append(cells[path])
+            if path + "_f" in cells and path + "_f" not in _raw:          # RELAYSINK-SPLIT-1225: bind_core_split names it <rel>_f
+                sv.setdefault(_bind_sv(rel_ + "_f"), []).append(cells[path + "_f"])
     by_tail = {}                                         # last '_' token -> leaf keys (a key ending in '_' + s shares s's last token)
     for k in sv:
         by_tail.setdefault(k.rsplit("_", 1)[-1], []).append(k)
@@ -347,6 +398,8 @@ def check_relaysink(plan, ab, yjs, ab_path=None):
             continue
         if s.startswith("lpad_") and row.get("side") == "sink" and port == "d":
             n_pad += 1
+            continue
+        if s.startswith("ist_") and _station_row(plan, ab, tn, row):     # exists only after the bind's materialize()
             continue
         hits = sv.get(s) or [h for k in by_tail.get(s.rsplit("_", 1)[-1], ()) if k.endswith("_" + s) for h in sv[k]]
         if not hits and "__" in port:
