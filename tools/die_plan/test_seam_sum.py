@@ -377,7 +377,7 @@ def _bits(tmp_path, monkeypatch, named="2+4", vals=BITS, head="# database up " +
     f.write_text(head + "port\tbit\tlatest_ps_TT\tstate\n" + "".join(rows or [f"o\t{i}\t{v}\tok\n" for i, v in enumerate(vals)]))
     monkeypatch.setenv(S.IN_BITS, f"leaf:{port}:{named}@{f}:{sha or hashlib.sha256(f.read_bytes()).hexdigest()}")
     P = _with({"up": {"zero": "clock pin", "out": {"o": {"max": built - 450.0}}}})      # _with adds the 450 back
-    P.ports["x0"]["width"] = 8
+    P.ports["x0"].update(width=7, kind="data")                                      # seven data bits and the epoch bit
     return P
 
 

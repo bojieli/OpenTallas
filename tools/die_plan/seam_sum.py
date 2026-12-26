@@ -262,7 +262,7 @@ def _in_bits(P, tn, port, r, bits, path, sha):
         if len(f) != 4 or f[0] != sb or f[3] != "ok" or not f[1].isdigit() or int(f[1]) in t or not re.fullmatch(r"-?\d+(\.\d+)?", f[2]):
             no(f"line {ln!r} is not '{sb}<tab>new bit<tab>ps<tab>ok'")
         t[int(f[1])] = float(f[2])
-    width = {int(P.ports[x[0]]["width"]) for x in seams if P.ports[x[0]].get("width")}
+    width = {int(P.ports[x[0]]["width"]) + bool(gen_rtl.S.has_epoch(P.ports[x[0]])) for x in seams if P.ports[x[0]].get("width")}      # the epoch bit is a bit of the port
     if sorted(t) != list(range(len(t))) or len(t) < 2 or (width and width != {len(t)}):
         no(f"has {len(t)} bit(s), the port has {'/'.join(map(str, sorted(width))) or 'an unknown number'}: every bit needs its time")
     top = max(t.values())
