@@ -1,0 +1,1 @@
+- 2026-12-26 08:54 PST DONE [C3X-O] ot-run oth-ubuntu-1507900-1798303731 on mighty-parakeet: rc=0 after 350 s, ended 16:54:31 env=wave+14, log /srv/opentallas-scratch2/claude/C3X-O/k291/dbm_c3x.log, cmd: --mem 20 --threads 1 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-O/k291 -- bash -c python3 -B /srv/ope
