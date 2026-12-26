@@ -795,6 +795,22 @@ def recorded_blocks(option, given, recorded, folder):
     return recorded
 
 
+def recorded_spots(given, layers, recorded, path):
+    """a resume takes the die spots its first run recorded, by itself: -> the record or None.  The saved insert was placed around exactly these spots, so a --die-spots that says
+    something else, and a spots.tsv that is gone or changed, stop"""
+    if given is not None and not recorded:
+        raise SystemExit("--resume-route-from: --die-spots given, but the first run had none: its pad cells were placed without them, start afresh")
+    if not recorded:
+        return None
+    if not path.is_file():
+        raise SystemExit("--resume-route-from: the first run had die spots, but %s is missing" % path)
+    if recorded.get("sha256") and file_sha256(path) != recorded["sha256"]:
+        raise SystemExit("--resume-route-from: %s is not the recorded spot list (sha256 %s, recorded %s)" % (path, file_sha256(path), recorded["sha256"]))
+    if given is not None and (Path(given).read_bytes() != path.read_bytes() or layers != recorded["layers"]):
+        raise SystemExit("--resume-route-from: --die-spots %s on %s differs from the first run's %s on %s" % (given, layers, path, recorded["layers"]))
+    return recorded
+
+
 def copy_blocks(src, record, dst):
     """the recorded files, and nothing else, into <out>/ins/blocks; the copy must be the bytes that were checked"""
     dst.mkdir()
@@ -1531,6 +1547,8 @@ def main(argv=None):
     if a.allow_port_nets and not a.plan_file:
         raise SystemExit("--allow-port-nets needs --plan-file")
     supplied = read_pad_table(a.plan_file) if a.plan_file and custom is None else None
+    if a.die_spots and not Path(a.die_spots).is_file():
+        raise SystemExit("--die-spots: %s is missing" % a.die_spots)
     rt, base, kit, out = Path(a.rt), Path(a.base).resolve(), Path(a.kit).resolve(), Path(a.out).resolve()
     ro = rt / "tools/die_plan/post_route_drv"
     sys.path.insert(0, str(rt / "tools/die_plan"))      # hold_eco_internal (HB4 constants) of the SAME checkout as the Tcl, not of this file
@@ -1567,7 +1585,9 @@ def main(argv=None):
     user = ["-u", "%d:%d" % (os.getuid(), os.getgid())]
     dry = a.dry_run
     blocks, blocks_from = None, None
+    spots = None
     if prior is not None:
+        spots = recorded_spots(a.die_spots, a.die_spots_layers, prior.get("die_spots"), previous / "ins/spots.tsv")
         blocks_from = previous / "ins/blocks"
         blocks = recorded_blocks("--resume-route-from", a.block_dir, prior.get("blocks"), blocks_from)
     elif a.block_dir is not None:
@@ -1582,6 +1602,9 @@ def main(argv=None):
     if blocks:
         copy_blocks(blocks_from, blocks, out / "ins/blocks")          # mounted as /out/blocks in the route session
         res["blocks"] = blocks
+    if spots:
+        shutil.copyfile(previous / "ins/spots.tsv", out / "ins/spots.tsv")
+        res["die_spots"] = spots
 
     def finish(code, why):
         return write_result(out, res, code, why)
@@ -1704,7 +1727,8 @@ def main(argv=None):
         if a.die_spots:
             shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
             driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
-            res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers}
+            res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers,
+                                "sha256": file_sha256(out / "ins" / "spots.tsv")}
         if boxes:
             driver = retry_driver(driver, boxes)
             res["avoid_short_scan"] = {"file": str(a.avoid_short_scan.resolve()), "boxes": len(boxes),
@@ -1778,7 +1802,7 @@ def main(argv=None):
     (out / "ins" / "route").mkdir(exist_ok=True)
     allow_cong_flag = a.allow_congestion
     freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
-    env = route_env(a.threads, kit, allow_cong_flag, a.drt_end_iter, fz_env, a.die_spots_layers if a.die_spots else None, blocks=blocks)
+    env = route_env(a.threads, kit, allow_cong_flag, a.drt_end_iter, fz_env, res["die_spots"]["layers"] if res.get("die_spots") else None, blocks=blocks)
     allow_cong = allow_cong_flag or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
     res["limits"]["freeze_unrelated"] = bool(freeze)
     res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
