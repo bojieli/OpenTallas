@@ -32,8 +32,11 @@ proc ot_pg_short_v56_free {b seg net x0 y0 x1 y1} { ;# "" or what lies in the wa
     foreach g $L {
       if {[$g isVia]} { return "via shape of [$i getName]" }
       set l [$g getTechLayer]; if {$l eq "NULL" || [$l getName] ne "M5"} { continue }
-      set r [odb::Rect]; $r init [$g xMin] [$g yMin] [$g xMax] [$g yMax]; $tr apply $r
-      if {[$r xMin] < $x1 && [$r xMax] > $x0 && [$r yMin] < $y1 && [$r yMax] > $y0} { return "block [$i getName]" }
+      lassign [$tr getOffset] ox oy; set o [$tr getOrient]
+      if {$o ni {R0 R180 MX MY}} { return "turned block [$i getName]" }
+      set fx [expr {$o in {R180 MY} ? -1 : 1}]; set fy [expr {$o in {R180 MX} ? -1 : 1}]
+      set a [expr {$ox + $fx * [$g xMin]}]; set d [expr {$ox + $fx * [$g xMax]}]; set c [expr {$oy + $fy * [$g yMin]}]; set e [expr {$oy + $fy * [$g yMax]}]
+      if {min($a, $d) < $x1 && max($a, $d) > $x0 && min($c, $e) < $y1 && max($c, $e) > $y0} { return "block [$i getName]" }
     }
   }
   return ""

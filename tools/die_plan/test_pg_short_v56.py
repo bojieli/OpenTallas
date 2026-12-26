@@ -79,9 +79,16 @@ odb::dbSBox_create $sw $vr [d 2000] [d 3000] STRIPE
 NEAR = """set n2 [odb::dbNet_create $b VSS]; $n2 setSigType GROUND; $n2 setSpecial
 odb::dbSBox_create [odb::dbSWire_create $n2 ROUTED] $m5 [d 2120] [d 400] [d 2240] [d 900] STRIPE
 """
+# a block over the place, mirrored (MX): its M5 obstruction lies on the extension only when the mirroring is applied, or only when it is not
+BLOCK = """set lib [odb::dbLib_create $db l $tech]; set m [odb::dbMaster_create $lib blk]; $m setType BLOCK; $m setWidth [d 1000]; $m setHeight [d 1000]
+odb::dbBox_create $m $m5 [d 400] [d {lo}] [d 600] [d {hi}]; $m setFrozen
+set i [odb::dbInst_create $b $m u]; $i setOrient MX; $i setLocation [d 1500] [d 200]; $i setPlacementStatus PLACED
+"""
 
 
-@pytest.mark.parametrize("extra,after,word", [(ROW, "AFTER 9 0", "REPLACED VDD"), (ROW + NEAR, "AFTER 8 2", "KEPT VDD")])
+@pytest.mark.parametrize("extra,after,word", [
+    (ROW, "AFTER 9 0", "REPLACED VDD"), (ROW + NEAR, "AFTER 8 2", "KEPT VDD"),
+    (ROW + BLOCK.format(lo=100, hi=300), "AFTER 8 2", "KEPT VDD"), (ROW + BLOCK.format(lo=600, hi=900), "AFTER 9 0", "REPLACED VDD")])
 def test_row_past_the_last_full_via(tmp_path, extra, after, word):
     o = run_grid(tmp_path, 4, extra)
     assert "BEFORE 8 2" in o and after in o and word in o, o[-1500:]
