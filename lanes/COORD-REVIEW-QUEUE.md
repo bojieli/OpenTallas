@@ -87122,3 +87122,4 @@ intel3: ok
   epyc14 | 521 / 1007 | 169 | 73.44 / 96 | ? / ? | -
   intel3 | 579 / 1007 | 119 | 141.10 / 112 | ? / ? | -
   intel2 | 509 / 1007 | 125 | 21.21 / 112 | ? / ? | -
+- 2026-12-25 19:05 PST DIED [IQ-LEPW-KV512] ot-run otrun-civil-redfish-256838 on civil-redfish: rc=78 after 0 s, ended 03:05:14, log none, cmd: --mem 24 --threads 1 --hosts epyc10 --strict-host --dir /dev/shm/IQ-LEPW-KV512/syn_kv -- docker run --rm --name iqlk-syn-syn_kv --memory 24g | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/IQ-LEPW-KV512/syn_kv is under /dev/shm, a RAM filesystem (its records spend memory and 
