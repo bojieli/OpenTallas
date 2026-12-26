@@ -4,7 +4,9 @@
 // Issue authority is compiled START dates; physical codecs are in ot_s81hd_ctl_core.
 // The current spine root already merges north/south; feeding both comparison inputs the same
 // root record preserves that record exactly and retains the established two-edge pick latency.
-module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT_STATIC=0, parameter integer MUT_DRAFT_EARLY=0, parameter integer ING_STAGE=0, parameter integer SEQ_WB=0, parameter integer SEQ_FAN=0, parameter integer SEQ_RST=0, parameter integer SEQ_RST_COPIES=1, parameter integer SRAM_RAW_CAPTURE=0, parameter integer SRAM_PARTIAL_CAPTURE=0, parameter integer CTL_PRE=0, parameter integer CTL_WINDOW_PRE=0, parameter integer MCHK_LOCAL=0, parameter integer SRAM_WRITE_CAPTURE=0) (
+// HOST_EXIT 1 (T30, S81-RTL-MAIN; default 0 = unchanged): a host frame (kind 6) that comes back from the last stage is not sent round
+// again.  A RETURN frame is packed into the STATUS frame to the host (ot_s81hd_host_exit), any other one is a fault.
+module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT_STATIC=0, parameter integer MUT_DRAFT_EARLY=0, parameter integer ING_STAGE=0, parameter integer SEQ_WB=0, parameter integer SEQ_FAN=0, parameter integer SEQ_RST=0, parameter integer SEQ_RST_COPIES=1, parameter integer SRAM_RAW_CAPTURE=0, parameter integer SRAM_PARTIAL_CAPTURE=0, parameter integer CTL_PRE=0, parameter integer CTL_WINDOW_PRE=0, parameter integer MCHK_LOCAL=0, parameter integer SRAM_WRITE_CAPTURE=0, parameter integer HOST_EXIT=0) (
     input wire start_i, input wire adapter_fault,
     output wire job_active_o,
     input  wire              ck,
@@ -154,7 +156,8 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     reg [6:0]  fcnt;                                                   // forwarded XB beats of the open message
     wire       p1_xw  = p1_xb && p1_own;                               // x store write
     wire p1_dft=ri_v_p1 && ri_p1[3:1]==3'd7 && (ri_p1[16:13]==4'd4 || ri_p1[16:13]==4'd5);
-    wire       p1_fw  = ri_v_p1 && !p1_xw && !p1_dft;                                // forward
+    wire       p1_host = HOST_EXIT != 0 && ri_v_p1 && ri_p1[3:1] == K_HOST;
+    wire       p1_fw  = ri_v_p1 && !p1_xw && !p1_dft && !p1_host;                                // forward
     wire       p1_op  = (CTL_PRE != 0 && ING_STAGE != 0) ? (op_pre_p1 && fcnt == 7'd0)
                                                              : (p1_xb && !p1_own && p1_tv && fcnt == 7'd0);  // first forwarded beat of a tagged message
     // P2..P5 forward pipeline (unconditional data), P2 write port
@@ -723,6 +726,13 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     assign ro = {ro_q[1103:1], ro_v};
     // host lane 0 TX: RESULT copy of every token sent; host lane 1 TX: STATUS
     reg [FW-1:0] htd0_q, htd1_q; reg htv1_q, spend;
+    wire s_send, hx_v, hx_bad; wire [1:0] hx_busy; wire [144:0] hx_d;
+    generate if (HOST_EXIT != 0) begin : g_hx
+        ot_s81hd_host_exit u_hx (.ck(ck), .rn(rr[19]), .v(p1_host), .p(ri_p1[532:21]), .sent(s_send), .pend(hx_v), .busy(hx_busy),
+                                 .rec(hx_d), .bad(hx_bad));
+    end else begin : g_nohx
+        assign hx_v = 1'b0; assign hx_busy = 2'b00; assign hx_bad = 1'b0; assign hx_d = 145'd0;
+    end endgenerate
     wire [63:0] acc_h;
     ot_s81hd_hreg32 u_ah0 (.ck(ck), .en(t_acc[55]), .d(t_acc[31:0]), .q(acc_h[31:0]));
     ot_s81hd_hreg32 u_ah1 (.ck(ck), .en(t_acc[55]), .d({7'd0, t_acc[56:32]}), .q(acc_h[63:32]));
@@ -736,10 +746,10 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     always @(*) begin lflt=0; for (i = 0; i < 9; i = i + 1) lflt[4*i +: 4] = mfl_q[i]; end
     always @(posedge ck) begin
         htd0_q <= frm(T_RES, c_rank, c_grp, {24'd0, tk_q});
-        htd1_q <= frm(T_STAT, c_rank, c_grp, {390'd0, c_grp, c_rank, acc_h[56:0], lflt, 16'd0, fv});
+        htd1_q <= frm(T_STAT, c_rank, c_grp, {245'd0, hx_d, c_grp, c_rank, acc_h[56:0], lflt, 16'd0, fv});
     end
     reg [16:0] fv_l; reg acc_l;
-    wire s_send = spend && !htv1_q;
+    assign s_send = HOST_EXIT != 0 ? !htv1_q && (spend ? !hx_busy[1] : hx_v && !hx_busy[0]) : spend && !htv1_q;
     always @(posedge ck or negedge rr[19])
         if (!rr[19]) begin htv0_q <= 1'b0; htv1_q <= 1'b0; spend <= 1'b0; acc_l <= 1'b0; end
         else begin
@@ -789,12 +799,57 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
         fset[14] = (dq_l && qpend && !q_cr) || (dw_l && wpend && !w_cr) || (|(dq_n & (dq_n - 1'd1))) || (|(dw_n & (dw_n - 1'd1)))
                    || (|dq_n && |dw_n);
         fset[15] = (o3 && window_open) || (lw_v && lpend);
-        fset[16] = (csr_input&&!csr_w) || schedule_fault || adapter_fault || (|dx_n) || (hrv_q[1] && hrd1_q[3:0] != T_CSRW) || (hrv_q[0] && hrd0_q[3:0] != T_HFWD)
+        fset[16] = hx_bad || (csr_input&&!csr_w) || schedule_fault || adapter_fault || (|dx_n) || (hrv_q[1] && hrd1_q[3:0] != T_CSRW) || (hrv_q[0] && hrd0_q[3:0] != T_HFWD)
                    || (|(mrv_q & ~sl_en[5:0]));
     end
     always @(posedge ck or negedge rr[22]) if (!rr[22]) fv <= 17'd0; else fv <= fv | fset;
     always @(posedge ck or negedge rr[23]) if (!rr[23]) ctlf_q <= 1'b0; else ctlf_q <= |fv;
     assign ctl_f = ctlf_q;
+endmodule
+
+// HOST_EXIT: host frames that arrive from the last stage.  Two RETURN records are held; one leaves with each STATUS frame.  No
+// STATUS frame within 8 clocks after one with a record, and no record alone within 8 clocks after any: the host lane behind takes one frame
+// in three clocks and results go first.  Without RETURN frames every STATUS frame leaves in the same clock as with HOST_EXIT 0.
+// rec: [76:0] t_host  [130:77] t_kd  [138:131] stage  [140:139] rank  [141] copy  [142] record valid
+//      [143] a record was lost (sticky)  [144] a frame other than a RETURN came round (sticky).  Both are also head faults (bit 16).
+module ot_s81hd_host_exit (
+    input  wire         ck,
+    input  wire         rn,
+    input  wire         v,
+    input  wire [511:0] p,
+    input  wire         sent,
+    output wire         pend,
+    output wire [1:0]   busy,           // [0] a STATUS frame left less than 8 clocks ago  [1] and it carried a record
+    output wire [144:0] rec,
+    output reg          bad
+);
+    reg v1, body, isret;                                               // body: this frame is the body of the header before it
+    reg [141:0] d1, q0, q1;
+    reg q0v, q1v, lost, stray, cr; reg [2:0] cool;
+    wire hbe = p[31:0] == 32'h31454248 && p[35:32] == 4'd2, hbc = p[31:0] == 32'h31434248;
+    always @(posedge ck) begin
+        d1 <= {p[413], p[49:48], p[47:40], p[404:351], p[350:274]};
+        isret <= hbe && p[39:36] == 4'd3 && p[75:66] == 10'd131 && !(|p[511:414]) && !body;
+        if (sent || !q0v) q0 <= q1v ? q1 : d1;
+        if (!q1v || sent) q1 <= d1;
+    end
+    wire put = v1 && isret;
+    wire [1:0] n = {1'b0, q0v && !sent} + {1'b0, q1v};                 // records left after this clock
+    always @(posedge ck or negedge rn)
+        if (!rn) begin v1 <= 1'b0; body <= 1'b0; q0v <= 1'b0; q1v <= 1'b0; lost <= 1'b0; stray <= 1'b0; bad <= 1'b0; cool <= 3'd0; cr <= 1'b0; end
+        else begin
+            v1 <= v;
+            if (v) body <= (hbe || hbc) && p[39:36] == 4'd0 && !body;
+            q0v <= n != 2'd0 || put;
+            q1v <= n == 2'd2 || (n == 2'd1 && put);
+            if (put && n == 2'd2) lost <= 1'b1;
+            if (v1 && !isret) stray <= 1'b1;
+            bad <= (put && n == 2'd2) || (v1 && !isret);
+            if (sent) cr <= q0v;
+            cool <= sent ? 3'd7 : cool - {2'd0, cool != 3'd0};
+        end
+    assign pend = q0v; assign busy = {cr, 1'b1} & {2{cool != 3'd0}};
+    assign rec = {stray, lost, q0v, q0 & {142{q0v}}};
 endmodule
 
 // grant-protocol receiver (ot_dsrom_mtp_lrx/_ltx link pair, sender = ot_dsrom_mtp_ltx inside dsfd_mtp_seq): one grant
