@@ -90442,3 +90442,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
   | epyc14 | 516 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 573 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 07:18 PST DIED [S81-SLICE] ot-run otrun-civil-redfish-1216213 on civil-redfish: rc=78 after 2 s, ended 15:18:31, log /srv/opentallas-scratch2/claude/S81-SLICE/lpk/pin_musLP4_0.out, cmd: --mem 24 --threads 1 --hosts civil-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-SLICE/lpk/kit_musLP4/gen/dsdv_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (147 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 07:18 PST trend: epyc10 scratch2 150691 MB (floor 50 GB), epyc14 scratch2 75384 MB (floor 150 GB). ALARM epyc14 below 90 GB;
