@@ -41,3 +41,16 @@ def test_item_env_narrow_capture_path_support():
         dict(OT_NATIVE_RESET_SCOPE='selected',OT_NATIVE_PRODUCER_CONTEXT='/tmp/$(touch_BAD)'),
     ):
         with pytest.raises(ValueError): K.item_env(dict(item_env={'T':bad}),'T')
+
+
+def test_station_trees_off_reaches_the_topology_stage():
+    off = 'kv3_pv_v3:i_a,i_b'
+    assert K.topology_env_prefix(dict(gen_env=dict(OT_STATION_TREES_OFF=off, OTHER='$(bad)'))) == f'OT_STATION_TREES_OFF={off} '
+    both = K.topology_env_prefix(dict(gen_env=dict(OT_STATION_TREES_OFF=off, OT_NATIVE_RESET_SCOPE='selected')))
+    assert both == f'OT_STATION_TREES_OFF={off} OT_NATIVE_RESET_SCOPE=selected '
+
+
+@pytest.mark.parametrize('value', ['', 'kv3_pv_v3', 'kv3_pv_v3:', 'kv3_pv_v3:a b', 'kv3_pv_v3:a;id', '$(bad):a', 'kv3_pv_v3:a\n', 7])
+def test_station_trees_off_refuses_other_text(value):
+    with pytest.raises(ValueError):
+        K.topology_env_prefix(dict(gen_env=dict(OT_STATION_TREES_OFF=value)))

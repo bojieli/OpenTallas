@@ -6131,8 +6131,23 @@ ENV_KEY_RE, ENV_VAL_RE = re.compile(r"OT_[A-Z0-9_]+"), re.compile(r"[A-Za-z0-9_.
 
 
 def topology_env_prefix(sp):
-    """Forward the one opt-in native-topology selector, never arbitrary gen env."""
+    """Forward the opt-in native-topology selector and the left-out station trees, never arbitrary gen env."""
     env = sp.get("gen_env") or {}
+    return station_trees_off_prefix(env) + native_reset_scope_prefix(env)
+
+
+def station_trees_off_prefix(env):
+    """OT_STATION_TREES_OFF for the topology stage: it applies the station forms (kit_istations), so it must leave out the same
+    trees as kit_rtl did (KV-PV 12-26: without it kv3_pv_v3 stopped there).  "" when the spec does not set it."""
+    value = env.get("OT_STATION_TREES_OFF")
+    if value is None:
+        return ""
+    if not isinstance(value, str) or not re.fullmatch(r"\w+:\w+(?:,\w+)*", value, re.A):
+        raise ValueError(f"OT_STATION_TREES_OFF={value!r} is not TYPE:BUS[,BUS ...]")
+    return "OT_STATION_TREES_OFF=" + shlex.quote(value) + " "
+
+
+def native_reset_scope_prefix(env):
     value = env.get("OT_NATIVE_RESET_SCOPE")
     capture = env.get("OT_NATIVE_PRODUCER_CONTEXT")
     if value is None:
