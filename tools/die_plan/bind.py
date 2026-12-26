@@ -5112,6 +5112,55 @@ class Binder:
             raise BindErrors(errs)
         return out
 
+    def _solo_core_split(self, p, tn, t, cfg, tab, cons, readers, psplit, psink, row):
+        """SOLO-CORE (bind_pad_tail_split.py): fills psplit / psink for the named ports of the named core modules.  cons = the
+        splittable pins {(source cell, port, stages, bit): [(cell, pin, bit)]}, readers = all pins per pipe.  ValueError = stop."""
+        F = self.F
+        if tn not in cfg["solo_from_um"]:
+            raise ValueError("solo_from_um has no start point for this type")
+        src, boxes = cfg["solo_from_um"][tn], TS.core_boxes(
+            (t.get("hard_cores") or []) + [c for c in t.get("contents") or [] if c.get("origin_um") and c.get("outline_um")])
+        where = {u: key for key, us in cons.items() for u in us}
+        row["solo"] = []
+        for mod, ports in sorted(cfg["solo_cores"].items()):
+            inst = TS.solo_core(t.get("hard_cores"), mod)
+            cells = [ci for ci in self.members[p] if F.cells[ci].module == mod]
+            if len(cells) != 1:
+                raise ValueError(f"solo core {mod}: {len(cells)} netlist cells of this module, need exactly 1")
+            ci, pipes = cells[0], defaultdict(dict)
+            for pn in ports:
+                if len(F.cells[ci].ports.get(pn, ())) != 1:
+                    raise ValueError(f"solo core {mod}: {pn} is not a one-bit port")
+                key = where.get((ci, pn, 0))
+                if key is None:
+                    raise ValueError(f"solo core {mod}: {pn} does not read a kept delay pipe of 2 or more stages "
+                                     f"(its source: {self.sinks.get((ci, pn, 0))})")
+                xy = (tab.get(inst, {}).get(pn) or {})
+                xy = xy.get("", xy.get("0"))
+                if xy is None:
+                    raise ValueError(f"solo core {mod}: no plan pin position of {inst}/{pn}")
+                pipes[key][(pn, 0)] = xy
+            for key, pins in sorted(pipes.items(), key=lambda z: (F.cells[z[0][0]].path, z[0][1:])):
+                pk, bit = key[:3], key[3]
+                if pk in psplit:
+                    raise ValueError(f"solo core {mod}: the pipe {F.cells[pk[0]].path}.{pk[1]} is already split")
+                k, copies = TS.solo_split(pk[2], src, pins, boxes, t["outline_um"], cfg)
+                psplit[pk] = dict(k=k, shared=readers[pk] > len(pins), cent={}, solo={})
+                for g, c in enumerate(copies):
+                    tag = f"{inst}_{g}"
+                    rec = dict(core=inst, pins=[q[0] for q in c["pins"]], source=f"{F.cells[pk[0]].path}.{pk[1]}[{bit}]",
+                               stages=pk[2], copy_stages=k, max_hop_um=c["hop_um"])
+                    psplit[pk]["solo"][(bit, tag)] = dict(seats=c["seats"], rec=rec)
+                    row["solo"].append(rec)
+                    for pn, i in c["pins"]:
+                        psink[(ci, pn, i)] = (pk, bit, tag)
+                row["split_pipes"] += 1
+                row["split_bits"] += 1
+                row["copies"] += len(copies)
+                row["extra_flops"] += len(copies) * k - (0 if psplit[pk]["shared"] else k * len(F.cells[pk[0]].ports[pk[1]]))
+                row["shared_tail_pipes"] += int(psplit[pk]["shared"])
+                row["tail_depths"][str(k)] = row["tail_depths"].get(str(k), 0) + 1
+
     def _emit_type(self, tn, p):
         t = self.types[tn]
         F, G = self.F, self.G
@@ -5625,7 +5674,7 @@ class Binder:
         # several hard cores more than min_spread_um apart -> trunk D = N - K, the old name as the D = K tail of the readers
         # that are not split, one kept K-stage copy per (bit, consumer core).  Depth per sink stays N; self.sinks untouched.
         psplit, psink, pcopies, ps_row = {}, {}, {}, None
-        if ts_on and ts_cfg["pipes"]:
+        if ts_on and (ts_cfg["pipes"] or ts_cfg["solo_cores"]):
             ps_row = dict(pipes=len(self.intra_dly[p]), split_pipes=0, split_bits=0, copies=0, extra_flops=0,
                           max_spread_um=0.0, tail_depths={}, shared_tail_pipes=0,
                           not_covered=dict(depth1=0, inner_strap=0, port_pipe=0, registered=0))
@@ -5658,7 +5707,7 @@ class Binder:
                         else:
                             ps_bad[why].add(pk + (d[3],))
             ps_bits = defaultdict(dict)                     # pipe -> {bit: (spread, {consumer ci: core}, {core: centroid})}
-            for key in sorted(ps_cons, key=lambda k: (F.cells[k[0]].path, k[1], k[2], k[3])):
+            for key in sorted(ps_cons, key=lambda k: (F.cells[k[0]].path, k[1], k[2], k[3])) if ts_cfg["pipes"] else ():
                 by, per = {}, {}
                 for ci, pn, i in ps_cons[key]:
                     inst, xy = TS.pin_xy(ts_tab, self.rel_of(ci), pn, i, len(F.cells[ci].ports[pn]))
@@ -5691,6 +5740,11 @@ class Binder:
                 ps_row["shared_tail_pipes"] += int(shared)
                 ps_row["max_spread_um"] = max(ps_row["max_spread_um"], round(max(v[0] for v in ps_bits[pk].values()), 3))
                 ps_row["tail_depths"][str(kd)] = ps_row["tail_depths"].get(str(kd), 0) + 1
+            if ts_cfg["solo_cores"]:
+                try:
+                    self._solo_core_split(p, tn, t, ts_cfg, ts_tab, ps_cons, ps_all, psplit, psink, ps_row)
+                except ValueError as exc:
+                    raise BindError(f"{TS.KEY} {tn}: {exc}") from exc
         dly_w = {}
         for (sci, spn, st) in sorted(self.intra_dly[p], key=lambda x: (F.cells[x[0]].path, x[1], x[2])):
             W = len(F.cells[sci].ports[spn])
@@ -5839,6 +5893,14 @@ class Binder:
                         nm = short_id(f"pd{kd}_{wn}_{pbit}_{sv_id(tag)}_{pk[2]}", 100)
                         pcopies[ckey] = nm
                         decl.append(f"    wire [0:0] {nm};")
+                        solo = psplit[pk].get("solo", {}).get((pbit, tag))
+                        if solo is not None:        # SOLO-CORE: seats walk to the core; no tail-copy marker (see TS)
+                            rows = TS.solo_site_rows(f"u_{nm}", solo["seats"])
+                            ps_row.setdefault("sites", {}).update(rows)
+                            solo["rec"].update(inst=f"u_{nm}", sites=rows)
+                            body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({kd})) u_{nm} (.clk(clk), .d({wn}_t[{pbit}]), "
+                                        f".q({nm}));  // solo-core copy {tag}: pipe tail, as-built relative timing")
+                            return f"{nm}[0]"
                         if tag in psplit[pk]["cent"].get(pbit, {}):
                             ps_row.setdefault("sites", {}).update(TS.site_rows(f"u_{nm}", kd, psplit[pk]["cent"][pbit][tag]))
                         body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({kd})) u_{nm} (.clk(clk), .d({wn}_t[{pbit}]), "

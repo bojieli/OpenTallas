@@ -65,6 +65,17 @@ wire, r[] / q register names): every site keeps its own chain, so the placer can
 base + count is unchanged (R8 table, bind_latency, LATCHECK, r8_strap_lec untouched; ot_dp_dly_keep == ot_dp_dly).
 bind_pad_tail_split.json records the groups as types.<type>.r8_keep.
 
+SOLO-CORE (C3X-LEPE 12-25), optional sub-keys "solo_cores": {core module: [scalar input port, ..]} and "solo_from_um":
+{partition type: [x, y]} (absent = byte-identical output).  The pipe rule above needs two hard cores.  In the S81 slices with a
+delayed reset one core reads the pipe beside soft readers: u_d6_u_s_7N_8_Y.q drives the five reset pins of u_cap and the reset
+bits of the leafdn buses, 636..1,035 um of wire to four of the pins in one cycle (lepe_mu T28 placement).  The named ports get
+their own kept copy of all but the first stage, walked from solo_from_um (where the pipe starts) to the core; pins that one
+last stage cannot reach within hop_um get a copy each.  The other readers keep the old name.  Depth per pin is unchanged.
+Fail closed (bind error) when a selected type has no start point, the module is not there exactly once, a named port does not read
+such a pipe (a pin on the type reset, e.g. moved by reset.leaf_clusters or by an own reset tap, is one), or a hop / place is not
+possible.  The rows of the seats are in the record (pipes_split.sites / solo): put them into the plan's relay_sites.  The copies do
+NOT carry the tail-copy marker: tail_copy_anchor.tcl would site them round the core and leave the long first hop.
+
 REACH (FABLE-FIX-KV-PV class D 11-19), optional sub-keys "route": true and "require_reach": true (absent or false =
 byte-identical output).  Measured on kv3_pv_v8 (pv_N_0, the end of the PV command chain: column pads 0 / 1): K is capped
 by the pad, so 1,474 copy hops were over 380 um (max 870) and the pad-0 consumers read the in-boundary flop over 2.5 mm.
@@ -160,13 +171,131 @@ def centroids(by_core):
     return {c: (sum(p[0] for p in v) / len(v), sum(p[1] for p in v) / len(v)) for c, v in by_core.items()}
 
 
+HALO_UM = 9.0          # tail_copy_anchor.tcl: macro halo of the copy sites and the channel offset of a Z route
+PIN_INSET_UM = 3.0     # a pin sits on (or just inside) its core edge: boxes shrink by this for the crossing test
+
+
+def solo_config(c):
+    """SOLO-CORE sub-keys, checked: solo_cores {core module: [scalar input port, ..]}, solo_from_um {partition type: [x, y]}"""
+    sc, sf = c.get("solo_cores", {}), c.get("solo_from_um", {})
+    if ("solo_cores" in c) != ("solo_from_um" in c):
+        raise ValueError(f"asbuilt.{KEY}: solo_cores and solo_from_um are used together")
+    if "solo_cores" in c and (not isinstance(sc, dict) or not sc or not all(
+            isinstance(m, str) and m and isinstance(v, list) and v and len(set(map(str, v))) == len(v)
+            and all(isinstance(x, str) and x for x in v) for m, v in sc.items())):
+        raise ValueError(f"asbuilt.{KEY}.solo_cores: expected {{core module: [port, ..]}}, not empty")
+    if "solo_from_um" in c and (not isinstance(sf, dict) or not sf or not all(
+            isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(q, (int, float)) and not isinstance(q, bool) for q in v)
+            for v in sf.values())):
+        raise ValueError(f"asbuilt.{KEY}.solo_from_um: expected {{partition type: [x, y]}}, not empty")
+    return dict(solo_cores={m: tuple(v) for m, v in sc.items()}, solo_from_um={t: tuple(map(float, v)) for t, v in sf.items()})
+
+
+def _clear(p, boxes, outline, halo=HALO_UM):
+    return halo <= p[0] <= outline[0] - halo and halo <= p[1] <= outline[1] - halo and \
+        not any(b[0] - halo < p[0] < b[2] + halo and b[1] - halo < p[1] < b[3] + halo for b in boxes)
+
+
+def _along(path, d):
+    """the point d um along the Manhattan polyline"""
+    for a, b in zip(path, path[1:]):
+        ln = md(a, b)
+        if d <= ln or b is path[-1]:
+            f = min(1.0, d / ln) if ln else 1.0
+            return (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+        d -= ln
+    return path[-1]
+
+
+def _paths(a, b, boxes, step=HALO_UM):
+    """Manhattan ways a -> b: the two L shapes and a Z beside every box one of them crosses"""
+    c = [[a, (b[0], a[1]), b], [a, (a[0], b[1]), b]]
+    hit = {bx for p in c for bx in _path_hits(p, boxes)}
+    for x0, y0, x1, y1 in sorted(hit):
+        c += [[a, (x, a[1]), (x, b[1]), b] for x in (x0 - step, x1 + step)]
+        c += [[a, (a[0], y), (b[0], y), b] for y in (y0 - step, y1 + step)]
+    return c
+
+
+def _solo_end(pins, boxes, outline, lim):
+    """(reach um, place) of ONE last copy stage beside the core for these pins, or None when a pin stays over lim"""
+    best = None
+    ctr = l1_centre(pins)
+    for q in [ctr, *pins]:
+        cand = [push_out(q, boxes)]
+        for x0, y0, x1, y1 in boxes:              # all four sides of a core the point lies in, not only the nearest
+            if x0 - HALO_UM < q[0] < x1 + HALO_UM and y0 - HALO_UM < q[1] < y1 + HALO_UM:
+                cand += [(x0 - HALO_UM, q[1]), (x1 + HALO_UM, q[1]), (q[0], y0 - HALO_UM), (q[0], y1 + HALO_UM)]
+        for e in cand:
+            r = max(md(e, p) for p in pins)
+            if r <= lim and _clear(e, boxes, outline) and (best is None or (r, e) < best):
+                best = (r, e)
+    return best
+
+
+def solo_split(n, src, pins, boxes, outline, cfg):
+    """SOLO-CORE: the copy chains for the pins {(port, bit): (x, y)} of one core that read an n-stage pipe whose first stage
+    stands at src.  One trunk stage stays shared, every copy has K = n - 1 stages.  -> (K, [{pins, seats [(x, y)] * K, hop_um}]).
+    Raises ValueError when no set of places keeps every register -> register and register -> pin run within hop_um with
+    every stage inside the outline and clear of the hard macros: never a silent fall back to the unsplit pipe."""
+    lim, k = cfg["hop_um"], n - 1
+    if k < 1:
+        raise ValueError(f"a pipe of {n} stage(s) has no stage to copy")
+    groups = [([p], _solo_end([xy], boxes, outline, lim)) for p, xy in sorted(pins.items())]
+    bad = [g[0][0] for g, e in groups if e is None]
+    if bad:
+        raise ValueError(f"no free place within {lim:g} um of pin(s) {', '.join(bad)}")
+    while len(groups) > 1:                        # join the pair with the shortest common reach while one last stage serves it
+        c = []
+        for i in range(len(groups)):
+            for j in range(i + 1, len(groups)):
+                g = groups[i][0] + groups[j][0]
+                e = _solo_end([pins[p] for p in g], boxes, outline, lim)
+                if e:
+                    c.append((e, i, j, g))
+        if not c:
+            break
+        e, i, j, g = min(c, key=lambda z: (z[0][0], z[1], z[2]))
+        groups = [x for q, x in enumerate(groups) if q not in (i, j)] + [(g, e)]
+    out = []
+    for g, (r, end) in sorted(groups, key=lambda z: z[0]):
+        best = None
+        for path in _paths(src, end, boxes):
+            ln = sum(md(a, b) for a, b in zip(path, path[1:]))
+            seats = [push_out(_along(path, ln * (i + 1) / k), boxes) for i in range(k - 1)] + [end]
+            h = max([md(a, b) for a, b in zip([src, *seats], seats)] + [r])
+            if all(_clear(p, boxes, outline) for p in seats) and (best is None or h < best[0]):
+                best = (h, seats)
+        if best is None or best[0] > lim + 1e-6:
+            raise ValueError(f"{k} copy stages from ({src[0]:g}, {src[1]:g}) to pin(s) {', '.join(p for p, _i in g)}: "
+                             + ("no way with free places" if best is None else f"longest hop {best[0]:.0f} um > {lim:g} um"))
+        out.append(dict(pins=g, seats=best[1], hop_um=round(best[0], 3)))
+    return k, out
+
+
+def solo_core(hard_cores, module):
+    """the ONE plan hard core of this module.  The plan name of an S81 slice core (u_c.u_cap) is not its netlist path
+    (u_s_7N.u_sl.u_cap), so the module is the key; none or several = ValueError"""
+    h = [c for c in hard_cores or [] if c.get("module") == module]
+    if len(h) != 1:
+        raise ValueError(f"solo core {module}: {len(h)} plan hard cores of this module, need exactly 1")
+    return h[0]["inst"]
+
+
+def solo_site_rows(inst, seats):
+    """plan relay_sites rows of one copy chain: stage i (r[0..K-2], then q) at its own seat"""
+    names = [f"{inst}.r[{i}]" for i in range(len(seats) - 1)] + [f"{inst}.q"]
+    return {nm: [round(p[0], 3), round(p[1], 3)] for nm, p in zip(names, seats)}
+
+
 def config(ab):
     """the checked option, or None when the key is absent"""
     c = (ab or {}).get(KEY)
     if c is None:
         return None
     if not isinstance(c, dict) or not isinstance(c.get("types"), list) or not c["types"] or \
-            set(c) - {"types", "min_spread_um", "hop_um", "wire_leaves", "pipes", "route", "require_reach", "r8_keep", "trunk_seats"} or \
+            set(c) - {"types", "min_spread_um", "hop_um", "wire_leaves", "pipes", "route", "require_reach", "r8_keep", "trunk_seats",
+                      "solo_cores", "solo_from_um"} or \
             not all(isinstance(c.get(k, False), bool) for k in ("pipes", "route", "require_reach", "r8_keep", "trunk_seats")):
         raise ValueError(f"asbuilt.{KEY}: expected {{types: [regex..], min_spread_um, hop_um[, wire_leaves][, pipes: bool]}}")
     wl = c.get("wire_leaves", [])
@@ -176,6 +305,7 @@ def config(ab):
                hop_um=float(c.get("hop_um", 380.0)), wire_leaves=frozenset(wl), pipes=bool(c.get("pipes", False)),
                route=bool(c.get("route", False)), require_reach=bool(c.get("require_reach", False)),
                r8_keep=bool(c.get("r8_keep", False)), trunk_seats=bool(c.get("trunk_seats", False)))
+    out.update(solo_config(c))
     if out["hop_um"] <= 0 or out["min_spread_um"] < 0:
         raise ValueError(f"asbuilt.{KEY}: hop_um must be > 0 and min_spread_um >= 0")
     return out
@@ -282,8 +412,7 @@ def tail_depth(pad, by_core, cfg, boxes=None):
 
 
 # ---- REACH (class D 11-19): the pad a bus bit needs from geometry ------------------------------------------------------
-HALO_UM = 9.0          # tail_copy_anchor.tcl: macro halo of the copy sites and the channel offset of a Z route
-PIN_INSET_UM = 3.0     # a pin sits on (or just inside) its core edge: boxes shrink by this for the crossing test
+
 
 
 def md(a, b):
