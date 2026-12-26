@@ -148,30 +148,71 @@ module ot_s81_su_smq #(
     end
 
     // ------------------------------------------------------------------ result rows (one a cycle; no staging needed)
+    // OT_SVC_SMQX = N (opt-in, 1 to 4): N register stages between the pin registers and the write row.  Everything the row
+    // and the status read is delayed alike, so every w_* and o_* leaves exactly N cycles later (o_alive as before) and
+    // the parameter / operand side is unchanged.  The row select has one register per 32 bits of w_d in the last stage;
+    // without it ov_q alone selects 512 bits.
+`ifdef OT_SVC_SMQX
+    localparam integer SMQX = `OT_SVC_SMQX;
+`else
+    localparam integer SMQX = 0;
+`endif
+    wire         ev_r, ov_r, dv_r, st_r, ofault_r;
+    wire [7:0]   f_r, jid_r;
+    wire [3:0]   jkind_r;
+    wire [13:0]  obase_r;
+    wire [511:0] ed_r;
+    wire [255:0] od_r;
+    wire [16:0]  ov_c;                                          // [k] = 32 bits k of w_d, [16] = address and mask
+    generate if (SMQX == 0) begin : g_x0
+        assign {ev_r, ov_r, dv_r, st_r, ofault_r, f_r, jid_r, jkind_r} = {ev_q, ov_q, dv_q, st_q, ofault, f_q, jid, jkind};
+        assign obase_r = obase; assign ed_r = ed_q; assign od_r = od_q; assign ov_c = {17{ov_q}};
+    end else begin : g_x
+        reg  [24:0]  cx [0:SMQX-1];
+        reg  [781:0] dx [0:SMQX-1];
+        integer i;
+        always @(posedge clk or negedge rst_n)
+            if (!rst_n) for (i = 0; i < SMQX; i = i + 1) cx[i] <= 25'd0;
+            else begin
+                cx[0] <= {ev_q, ov_q, dv_q, st_q, ofault, f_q, jid, jkind};
+                for (i = 1; i < SMQX; i = i + 1) cx[i] <= cx[i-1];
+            end
+        always @(posedge clk) begin
+            dx[0] <= {obase, ed_q, od_q};
+            for (i = 1; i < SMQX; i = i + 1) dx[i] <= dx[i-1];
+        end
+        assign {ev_r, ov_r, dv_r, st_r, ofault_r, f_r, jid_r, jkind_r} = cx[SMQX-1];
+        assign {obase_r, ed_r, od_r} = dx[SMQX-1];
+        wire ov_l;
+        if (SMQX == 1) begin : g_l1 assign ov_l = ov_q; end else begin : g_ln assign ov_l = cx[SMQX-2][23]; end
+        for (genvar k = 0; k < 17; k = k + 1) begin : g_ov      // kept: synthesis must not merge the copies
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_ov (.clk(clk), .rst_n(rst_n), .d(ov_l), .q(ov_c[k]));
+        end
+    end endgenerate
     reg  [15:0] oc;
     reg         ufs, ovf, dn;
-    wire        se_ev = ev_q && jkind == K_SE;
+    wire        se_ev = ev_r && jkind_r == K_SE;
     wire        hi = (MUT == 2) ? ~g[0] : g[0];
     always @(posedge clk) begin
-        if (ov_q) begin
-            w_a <= obase + oc[13:0] * 14'd8 + {11'd0, g[3:1]};
+        if (ov_c[16]) begin
+            w_a <= obase_r + oc[13:0] * 14'd8 + {11'd0, g[3:1]};
             w_m <= hi ? 16'hFF00 : 16'h00FF;
-            w_d <= hi ? {od_q, 256'd0} : {256'd0, od_q};
         end else begin
-            w_a <= obase + oc[13:0] * 14'd16 + {10'd0, g};
+            w_a <= obase_r + oc[13:0] * 14'd16 + {10'd0, g};
             w_m <= 16'hFFFF;
-            w_d <= ed_q;
         end
+        for (integer k = 0; k < 16; k = k + 1)
+            w_d[32*k +: 32] <= !ov_c[k] ? ed_r[32*k +: 32] : (hi == (k >= 8)) ? od_r[32*(k % 8) +: 32] : 32'd0;
     end
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin w_v <= 0; oc <= 0; ufs <= 0; ovf <= 0; dn <= 0; o_fu <= 0; o_fo <= 0; o_alive <= 0; o_den <= 0; o_rjid <= 0; end
         else begin
-            w_v <= se_ev || ov_q;
-            if (se_ev && ov_q) ovf <= 1'b1;                     // two rows in one cycle (smt: staging overflow)
-            if (st_q) oc <= 0; else if (se_ev || ov_q) oc <= oc + 1;
-            if (st_q) dn <= 1'b0; else if (dv_q) dn <= 1'b1;
-            if (|f_q) ufs <= 1'b1;
-            o_fu <= ufs; o_fo <= ovf || ofault; o_alive <= 1'b1; o_den <= dn; o_rjid <= jid;
+            w_v <= se_ev || ov_r;
+            if (se_ev && ov_r) ovf <= 1'b1;                     // two rows in one cycle (smt: staging overflow)
+            if (st_r) oc <= 0; else if (se_ev || ov_r) oc <= oc + 1;
+            if (st_r) dn <= 1'b0; else if (dv_r) dn <= 1'b1;
+            if (|f_r) ufs <= 1'b1;
+            o_fu <= ufs; o_fo <= ovf || ofault_r; o_alive <= 1'b1; o_den <= dn; o_rjid <= jid_r;
         end
     end
 endmodule
