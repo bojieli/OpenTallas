@@ -12070,6 +12070,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
+    if t.get("closed_strips") is not None:   # CLOSED-STRIPS 12-25: declared narrow gaps without cells and signal wires; key absent = nothing read or written
+        import closed_strips
+        closed_strips.install(kd, tn, t, macros, planned_pins, tap_pins(P, tn), _last_hook, lambda p: _CR.resolve(p, root))
     if (t.get("reset") or {}).get("pin_entry_delay"):   # PIN-ENTRY-RECOUNT 12-25: the entry's delay buffers counted again after CTS and after detailed route
         import pin_entry_delay
         pin_entry_delay.install_recount(kd, tn, t, _last_hook)
