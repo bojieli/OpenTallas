@@ -88391,3 +88391,4 @@ intel3: ok
 - 2026-12-25 23:57 PST DIED [S81-LEAF-LIBS] ot-run otrun-mighty-parakeet-1468810 on mighty-parakeet: rc=78 after 99 s, ended 07:57:08, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_ve_s.new24/R0_0_plane_g6/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81sl_ve_s.new24/ | class=SSH-DROP cause=Connection reset by 84.32.189.120 port 22)
 - 2026-12-25 23:57 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 23:59 PST trend: intel3 scratch2 147165 MB.
+- 2026-12-25 23:59 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=2.71 avg60=2.41; load 246.49
