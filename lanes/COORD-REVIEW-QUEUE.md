@@ -87881,3 +87881,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 22:09 PST DIED [SVC-HI] ot-run oth-ubuntu-1311722-1798265320 on outgoing-giraffe: rc=1 after 34 s, ended 06:09:09, log none, cmd: --mem 16 --threads 1 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t291 -- bash /srv/opentallas-scratch2/claude/S | class=NO-LOG cause=rc 1 after 34 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-25 22:09 PST FLEET ALERT epyc8 scratch2 free 110 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 22:09 PST trend: epyc10 scratch2 434523 MB (floor 50 GB), epyc14 scratch2 129882 MB (floor 150 GB).
+- 2026-12-25 22:10 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
