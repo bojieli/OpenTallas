@@ -127,7 +127,7 @@ GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
 GATE_ROOTS |= {"die_pads_block.py", "odb_short_scan.py", "die_pads_parent.json", "die_pads_parent.tsv", "die_pads_parent_row.json"}   # DIE-PADS 12-25: reads the 5_1_grt database before detailed route, writes a report only
 GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
 # The floorplan hook changes special wires before writing the PDN database.
-PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
+PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_macro_bridge.tcl", "pg_macro_bridge.py", "pg_gunit.tcl", "pg_gunit.py"}
 RUNNER_ROOTS.update({name: "floorplan" for name in PG_FLOORPLAN})
 GATE_ROOTS |= {"failfast_rules.py"}   # FAILFAST-1 11-11: stops a run on progress; inert unless a rule fires
 GATE_ROOTS |= {"kit_reports.py", "stage_odb_cap.py", "kit_resume.py"}   # FLOW-FIX-2045: helpers the wave ships into every kit (report quarantine, ODB cap, this file): no stage output depends on them
