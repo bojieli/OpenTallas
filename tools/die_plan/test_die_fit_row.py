@@ -92,34 +92,34 @@ def test_each_real_row_class_reproduces_the_12_10_verdict_counts_and_examples(cl
 def test_port_missing_by_hand_and_the_decision_order():
     P = {"pins": {"a[0]": pp(), "b[0]": pp(), "clk[0]": pp()}, "errors": []}
     db = {"a[0]": ["M5", 0.0, 0.0]}
-    assert D.fit_verdict(P, db, [0, 0, 1, 1], None)[0] == "PORT-MISSING"
+    assert D.fit_verdict(P, db, [0, 0, 1, 1], (1.0, 1.0))[0] == "PORT-MISSING"
     # a missing port beats a moved one (a missing port reported as moved is the wrong class)
     P2 = {"pins": {"a[0]": pp(), "b[0]": pp()}, "errors": []}
-    v, miss, tap, moved, soft = D.fit_verdict(P2, {"a[0]": ["M5", 0.0, 5.0]}, [0, 0, 1, 1], None)
+    v, miss, tap, moved, soft = D.fit_verdict(P2, {"a[0]": ["M5", 0.0, 5.0]}, [0, 0, 1, 1], (1.0, 1.0))
     assert (v, miss, moved) == ("PORT-MISSING", ["b[0]"], ["a[0]"])
     # moved beats tap-only, tap-only beats soft, OUTLINE beats everything
     P3 = {"pins": {"a[0]": pp(), "clk[0]": pp(), "s[0]": pp(face="x")}, "errors": []}
     db3 = {"a[0]": ["M5", 0.0, 5.0], "s[0]": ["M5", 9.0, 9.0]}
-    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], None)[0] == "PIN-MOVED"
+    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], (1.0, 1.0))[0] == "PIN-MOVED"
     db3["a[0]"] = ["M5", 0.0, 0.0]
-    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], None)[0] == "CLOCK-TAP-ONLY"
+    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], (1.0, 1.0))[0] == "CLOCK-TAP-ONLY"
     del P3["pins"]["clk[0]"]
-    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], None)[0] == "STRAP-OR-TAP-POSITION"
+    assert D.fit_verdict(P3, db3, [0, 0, 1, 1], (1.0, 1.0))[0] == "STRAP-OR-TAP-POSITION"
     assert D.fit_verdict(P3, db3, [0, 0, 1, 1], (5.0, 5.0))[0] == "OUTLINE"
     assert D.fit_verdict(P2, {"a[0]": ["M5", 0.0, 0.0]}, [0, 0, 1, 1], (5.0, 5.0))[0] == "OUTLINE"
 
 
 def test_not_checked_rules():
     P = {"pins": {"a[0]": pp()}, "errors": []}
-    assert D.fit_verdict(P, {}, [0, 0, 1, 1], None)[0] == "NOT-CHECKED layout not read"
-    assert D.fit_verdict(None, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], None)[0] == "NOT-CHECKED no plan ports"
-    assert D.fit_verdict({"pins": {"a": pp()}, "errors": ["bad"]}, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], None)[0] == "NOT-CHECKED no plan ports"
-    assert D.fit_verdict({"pins": {"a": pp()}, "errors": ["interior pins 3"]}, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], None)[0] == "FITS"
-    assert D.fit_verdict(P, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], None, sha=False)[0].startswith("NOT-CHECKED no database")
+    assert D.fit_verdict(P, {}, [0, 0, 1, 1], (1.0, 1.0))[0] == "NOT-CHECKED layout not read"
+    assert D.fit_verdict(None, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], (1.0, 1.0))[0] == "NOT-CHECKED no plan ports"
+    assert D.fit_verdict({"pins": {"a": pp()}, "errors": ["bad"]}, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], (1.0, 1.0))[0] == "NOT-CHECKED no plan ports"
+    assert D.fit_verdict({"pins": {"a": pp()}, "errors": ["interior pins 3"]}, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], (1.0, 1.0))[0] == "FITS"
+    assert D.fit_verdict(P, {"a[0]": ["M5", 0, 0]}, [0, 0, 1, 1], (1.0, 1.0), sha=False)[0].startswith("NOT-CHECKED no database")
 
 
 def one(face, plan, got, layer="M5"):
-    return D.fit_verdict({"pins": {"p[0]": [layer] + plan + [face]}, "errors": []}, {"p[0]": ["M5"] + got}, [0, 0, 1, 1], None)[0]
+    return D.fit_verdict({"pins": {"p[0]": [layer] + plan + [face]}, "errors": []}, {"p[0]": ["M5"] + got}, [0, 0, 1, 1], (1.0, 1.0))[0]
 
 
 @pytest.mark.parametrize("face,along,across", [("E", 1, 0), ("W", 1, 0), ("N", 0, 1), ("S", 0, 1)])
@@ -145,12 +145,37 @@ def test_outline_tolerance():
     assert D.fit_verdict(P, db, [0, 0, 100.009, 50], (100.0, 50.0))[0] == "FITS"
     assert D.fit_verdict(P, db, [0, 0, 100.011, 50], (100.0, 50.0))[0] == "OUTLINE"
     assert D.fit_verdict(P, db, [0, 0, 100, 50.011], (100.0, 50.0))[0] == "OUTLINE"
-    assert D.fit_verdict(P, db, [0, 0, 100.0, 50], None)[0] == "FITS"
+
+
+@pytest.mark.parametrize("unit, built, slot", [("kv3_io_ft", (1200.96, 1036.8), (3741.12, 1036.8)), ("kv3_io_ft_v1", (1278.72, 1036.8), (3818.88, 1036.8))])
+def test_a_block_without_a_slot_line_is_not_checked_and_never_fits(tmp_path, capsys, unit, built, slot):
+    """COORD 12-26: both got FITS because their slot lines are commented out"""
+    P, db = {"pins": {"a[0]": pp()}, "errors": []}, {"a[0]": ["M5", 0.0, 0.0]}
+    v = D.fit_verdict(P, db, [0, 0, *built], None)
+    assert v[0] == "NOT-CHECKED no slot outline for this block"
+    assert D.fit_verdict(P, db, [0, 0, *built], slot)[0] == "OUTLINE"               # with today's slot line the misfit is seen
+    assert D.fit_verdict(P, {"b[0]": ["M5", 0, 0]}, [0, 0, *built], None)[0].startswith("NOT-CHECKED") and D.fit_verdict(P, {"b[0]": ["M5", 0, 0]}, [0, 0, *built], None)[1] == ["a[0]"]
+    # through the command line: a slot list that names other blocks only; no row in a dry run, none with --write
+    pf, qf, tf, sf, ff = make(tmp_path)
+    sf.write_text("# KV u plan row unknown: no slot compared\nKV\tsomebody_else\t10.0\t5.0\tp\n")
+    before = ff.read_bytes()
+    for extra in ((), ("--write",)):
+        assert D.main(args(pf, qf, tf, sf, ff, *extra)) == 2 and "NOT-CHECKED no slot outline" in capsys.readouterr().err
+    assert ff.read_bytes() == before
+
+
+def test_the_read_only_report_names_a_fits_without_a_slot_line(tmp_path, capsys):
+    pf, qf, tf, sf, ff = make(tmp_path)
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 0
+    sf.write_text("KV\tsomebody_else\t10.0\t5.0\tp\n")
+    capsys.readouterr()
+    assert D.main(["stale", "--file", str(ff), "--slot-outlines", str(sf), "--ports", "KV=%s" % pf]) == 0
+    assert "FITS-NO-SLOT KV u db 555555555555" in capsys.readouterr().out
 
 
 def test_clock_tap_regex_is_anchored_and_narrow():
     def v(name):
-        return D.fit_verdict({"pins": {name: pp()}, "errors": []}, {"zz[0]": ["M5", 0, 0]}, [0, 0, 1, 1], None)[0]
+        return D.fit_verdict({"pins": {name: pp()}, "errors": []}, {"zz[0]": ["M5", 0, 0]}, [0, 0, 1, 1], (1.0, 1.0))[0]
     for ok in ("ck_t18[0]", "clk[0]", "clk_c3[0]", "ck[0]", "clk_t7"):
         assert v(ok) == "CLOCK-TAP-ONLY", ok
     for bad in ("clkx[0]", "ck_x18[0]", "myclk[0]", "clk_t18[1]", "clk_t[0]", "clk_t18x[0]"):
@@ -159,7 +184,7 @@ def test_clock_tap_regex_is_anchored_and_narrow():
 
 def test_names_without_an_index_normalise():
     P = {"pins": {"a": pp(), "b[0]": pp()}, "errors": []}
-    assert D.fit_verdict(P, {"a[0]": ["M5", 0.0, 0.0], "b": ["M5", 0.0, 0.0]}, [0, 0, 1, 1], None)[0] == "FITS"
+    assert D.fit_verdict(P, {"a[0]": ["M5", 0.0, 0.0], "b": ["M5", 0.0, 0.0]}, [0, 0, 1, 1], (1.0, 1.0))[0] == "FITS"
 
 
 # ------------------------------------------------------------------ the CLI and the writer
