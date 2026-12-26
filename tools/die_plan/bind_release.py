@@ -10,6 +10,9 @@ The release file lies beside the plan: <plan stem>.release.json (t29.json -> t29
              it is checked; a file under rtl/ or tools/ that it does not name stops too (a stale module could be picked up), one under physical/ is only named
   not_run_ok {"CLASS": "reason"}: pre-check classes the release accepts as not run
 
+The as-built file's split_lane_reference must have been made for the as-built file's own source lists (same source_rules_sha256).  The strict bind asks that
+too, but only after the elab; KV's t10 was released with a reference of an older `prefer` list (12-25).  Compared here for every plan with a release file.
+
 release_holds.json beside this file: {"plans": {"<plan sha256>": {"plan": name, "types": {TYPE: reason}}}}.  A counting bind that contains such a type stops.
 
 The sha256 of the release file itself comes with the bind: --release-sha or OT_BIND_RELEASE_SHA, as COORD names it at the release.  A counting bind without it
@@ -129,6 +132,26 @@ def landing_path(repo, asbuilt):
     return base / t if t else None
 
 
+def reference_findings(repo, asbuilt):
+    """-> [stop lines]: the split-lane reference is bound to these source lists (split_source_guard.source_rules_fingerprint); [] when none is named"""
+    import split_source_guard as SSG
+    from types import SimpleNamespace
+    try:
+        ab = json.loads(Path(asbuilt).read_text())
+        ref = ab.get("split_lane_reference")
+        if ref is None or ref is False:
+            return []
+        b = ab.get("base")
+        base = Path(repo) if b is None else Path(b) if Path(b).is_absolute() else Path(asbuilt).resolve().parent / b
+        name = "in the as-built file" if isinstance(ref, dict) else ref
+        want = (ref if isinstance(ref, dict) else json.loads((base / ref).read_text())).get("source_rules_sha256")
+        have = SSG.source_rules_fingerprint(SimpleNamespace(ab=ab, base=base.resolve()))
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        return [f"RELEASE-REFERENCE can't be compared with the as-built file: {type(e).__name__}: {str(e)[:200]}"]
+    return [] if want == have else [f"RELEASE-REFERENCE {name} was made for the source lists {str(want)[:12]}, the as-built file has {have[:12]}: "
+                                    "carry it (split_reference_carry.py) or export a new one"]
+
+
 def collector_findings(repo, plan, asbuilt, die, requested, trial=False):
     """-> ([stop lines], [notes]): the plan's collector rows against the landing table's (collector_row.py).  A counting s81 bind of some types stops on a
     difference of those types.  A full bind also holds blocks routed long ago, a trial never counts, the other dies are not measured yet: notes there."""
@@ -219,6 +242,7 @@ def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     cmp("landing", land)
+    err += reference_findings(repo, asbuilt)
     if "tree" in rel:
         e, n = _tree_errors(repo, plan, rel["tree"])
         err += e

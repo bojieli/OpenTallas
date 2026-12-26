@@ -227,3 +227,35 @@ def test_the_bind_command_calls_it(rel, monkeypatch, capsys):
     (rel.tree / "tools/die_plan/schema.py").write_text("old\n")
     rc = B.main(["bind", rel.plan, "--asbuilt", rel.asbuilt, "--out", rel.out])
     assert rc == 2 and "STOP RELEASE-SHA schema_py" in capsys.readouterr().out
+
+
+def with_reference(a, prefer, made_for):
+    """the as-built file with this source list and a split-lane reference made for that one; the release names it"""
+    import split_source_guard as SSG
+    from types import SimpleNamespace as NS
+    p = a.nb / "asbuilt.json"
+    ab = dict(json.loads(p.read_text()), prefer=prefer, split_lane_reference="physical/die_plan/s81/native_bind/ref.json")
+    p.write_text(json.dumps(ab))
+    (a.nb / "ref.json").write_text(json.dumps({"source_rules_sha256": SSG.source_rules_fingerprint(NS(ab=dict(ab, prefer=made_for), base=a.tree))}))
+    write(a, asbuilt=sha(p))
+
+
+def test_a_reference_made_for_these_source_lists_passes(rel, capsys):
+    with_reference(rel, ["rtl/a.sv", "rtl/x_ldx.sv"], ["rtl/a.sv", "rtl/x_ldx.sv"])
+    assert B._bind_release(rel) == 0, capsys.readouterr().out
+
+
+@pytest.mark.parametrize("trial", [False, True])
+def test_a_reference_of_an_older_source_list_stops_before_the_elab(rel, capsys, trial):
+    """KV's t10 (12-25): one file of `prefer` was replaced by its _ldx form, the reference stayed; every sha of the release was right"""
+    with_reference(rel, ["rtl/a.sv", "rtl/x_ldx.sv"], ["rtl/a.sv", "rtl/x.sv"])
+    rel.trial = trial
+    assert B._bind_release(rel) == 2
+    assert "STOP RELEASE-REFERENCE" in capsys.readouterr().out
+
+
+def test_a_named_reference_that_is_missing_stops(rel, capsys):
+    with_reference(rel, ["rtl/a.sv"], ["rtl/a.sv"])
+    (rel.nb / "ref.json").unlink()
+    assert B._bind_release(rel) == 2
+    assert "STOP RELEASE-REFERENCE can't be compared" in capsys.readouterr().out

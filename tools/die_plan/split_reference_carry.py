@@ -3,7 +3,7 @@
 the same lane payload.
 
     split_reference_carry.py snapshot OUT.json[.gz] [--also PATH.PIN[BIT]]... -- bind PLAN --asbuilt AB ...   (once per set)
-    split_reference_carry.py carry REF.json OLD_SNAPSHOT NEW_SNAPSHOT OUT.json --added prefer=FILE,FILE...
+    split_reference_carry.py carry REF.json OLD_SNAPSHOT NEW_SNAPSHOT OUT.json [--added prefer=FILE,FILE...] [--replaced prefer:OLD=NEW]
                              [--redirected-module M,M] [--changed-cell PATH,PATH] [--changed-lane L1,L2]
                              [--moved-driver LANE:PATH.PIN[BIT]=PATH.PIN[BIT]]...
 
@@ -17,7 +17,8 @@ for every payload bit of the reference the partitions and stage counts of its re
 
 CARRY writes a NEW reference only when all of this holds, else it writes nothing:
   1. both snapshots are of this reference, this plan and this tree; the OLD set passes the unchanged guard;
-  2. every rule difference is a list addition named with --added, order of the old entries kept; nothing else differs;
+  2. every rule difference is a list addition named with --added, order of the old entries kept, or one entry replaced in its place
+     by one that was not in the list, named with --replaced FIELD:OLD=NEW; nothing else differs;
   3. no module that existed before is read from another file, or gets its first file, unless named with --redirected-module;
   4. every driver cell of the reference has the same fingerprint and partition in the new set, unless it is named with
      --changed-cell: a named cell keeps its path and partition, and every output port that drives a payload bit keeps its width;
@@ -29,8 +30,10 @@ CARRY writes a NEW reference only when all of this holds, else it writes nothing
      new one (measured with --also in the new snapshot) must be an output in the partition of the old driver and have exactly the
      readers the old bit had.  The bit keeps its place on the lane; the payload hash is recomputed and the new driver's cell and
      module receipt are added.
+  7. a driver module that is now read from another file (--redirected-module) keeps its receipt only when its text there has exactly the
+     sha of the receipt; the receipt then names the new file, as the bind's guard asks.  Another text refuses.
 Names that are not needed refuse too.  Other lanes and receipts are copied untouched; the two hashes and the fingerprints of the named
-cells change, to the values measured in the new set.  Whether the carried reference fits is decided by the bind's own guard and
+cells and the file of redirected receipts change, to the values measured in the new set.  Whether the carried reference fits is decided by the bind's own guard and
 prefill, which stay as they are.  A named cell is another module: that its port bits still MEAN the same is for the design owner to
 show, not this tool.  The record beside the output lists added, removed and changed cells of the whole die: those are NOT judged."""
 import argparse
@@ -133,7 +136,7 @@ def snapshot(reference, b, plan_sha, also=()):
                          for m, f in picked.items()})
 
 
-def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=()):
+def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=(), replaced=None):
     """The facts for the record; raises CarryRefused with the first reason."""
     for name, s in (("old", old), ("new", new)):
         if s.get("schema") != SCHEMA or s.get("reference_sha256") != _sha(reference):
@@ -148,17 +151,23 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         if old[key] != reference[key]:
             raise CarryRefused(f"old snapshot {key} is not the reference's")
     differ = {k for k in set(old["rules"]) | set(new["rules"]) if old["rules"].get(k) != new["rules"].get(k)}
-    if differ != set(added):
-        raise CarryRefused(f"rule fields differ {sorted(differ)}, named {sorted(added)}")
+    replaced = dict(replaced or {})
+    if differ != set(added) | set(replaced):
+        raise CarryRefused(f"rule fields differ {sorted(differ)}, named {sorted(set(added) | set(replaced))}")
     for key in sorted(differ):
         a, b = old["rules"].get(key) or [], new["rules"].get(key) or []
         if not isinstance(a, list) or not isinstance(b, list):
             raise CarryRefused(f"rule {key} is not a list: only named list additions can be carried")
+        if key in replaced:
+            was, now = replaced[key]
+            if a.count(was) != 1 or now in a or was in b or was == now:
+                raise CarryRefused(f"rule {key}: {was} must be there once in the old list and {now} only in the new one")
+            a = [now if x == was else x for x in a]
         plus = [x for x in b if x not in a]
         if [x for x in b if x in a] != a or len(set(map(str, b))) != len(b):
             raise CarryRefused(f"rule {key}: old entries removed, repeated or reordered")
-        if sorted(map(str, plus)) != sorted(added[key]):
-            raise CarryRefused(f"rule {key} adds {sorted(map(str, plus))}, named {sorted(added[key])}")
+        if sorted(map(str, plus)) != sorted(added.get(key, [])):
+            raise CarryRefused(f"rule {key} adds {sorted(map(str, plus))}, named {sorted(added.get(key, []))}")
     moved = {m for m in set(old["modules"]) & set(new["modules"])
              if old["modules"][m] != new["modules"][m]} | {m for m in set(old["modules"]) - set(new["modules"])}
     if moved != set(redirected):
@@ -213,33 +222,52 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         raise CarryRefused(f"lanes whose bits have other readers {sorted(lanes)}, first {json.dumps(dict(list(sorted(lanes.items()))[:4]))} "
                            f"({len(lanes)}), named {sorted(changed_lanes)}")
     A, B = old["cells"], new["cells"]
-    return dict(added_rules={k: sorted(v) for k, v in added.items()}, redirected_modules={m: [old["modules"][m], new["modules"].get(m)] for m in sorted(moved)},
+    return dict(added_rules={k: sorted(v) for k, v in added.items()}, replaced_rules={k: list(v) for k, v in replaced.items()}, redirected_modules={m: [old["modules"][m], new["modules"].get(m)] for m in sorted(moved)},
                 changed_driver_cells=other, moved_drivers=[moved_bits[k] for k in sorted(moved_bits)], changed_lanes=lanes, driver_cells=len(reference["cells"]), lanes=len(reference["lanes"]),
                 bits=sum(len(r["drivers"]) for r in reference["lanes"]), new_set_guard_before=new["guard"],
                 cells_added={p: B[p] for p in sorted(set(B) - set(A))}, cells_removed={p: A[p] for p in sorted(set(A) - set(B))},
                 cells_changed={p: [A[p], B[p]] for p in sorted(set(A) & set(B)) if A[p] != B[p]})
 
 
-def carry(ref_path, old_path, new_path, out_path, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=()):
+def _relative(file, base):
+    path = Path(file).resolve()
+    return str(path.relative_to(base)) if path.is_relative_to(base) else str(path)
+
+
+def redirect(receipts, new, redirected):
+    """(receipts, record): the receipt of a redirected module follows to its new file, only with exactly the text it names"""
+    out, record = [], {}
+    for e in receipts:
+        m = e.get("module")
+        if e.get("kind") == "module" and m in redirected:
+            chosen = new["modules"].get(m)
+            if not chosen or chosen[1] != e["sha256"]:
+                raise CarryRefused(f"driver module {m}: its text in {chosen and chosen[0]} is not the one of the receipt ({e['file']})")
+            file = _relative(chosen[0], new["base"])
+            record[m] = [e["file"], file]
+            e = dict(e, file=file)
+        out.append(e)
+    return out, record
+
+
+def carry(ref_path, old_path, new_path, out_path, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=(), replaced=None):
     ref_path, out_path = Path(ref_path), Path(out_path)
     record_path = Path(str(out_path) + ".carry.json")
     if out_path.exists() or record_path.exists():
         raise CarryRefused(f"{out_path} or its record exists: a carried reference is a NEW file")
     reference, old, new = (_read(p) for p in (ref_path, old_path, new_path))
-    facts = compare(reference, old, new, added, redirected, changed_lanes, changed_cells, moved_drivers)
+    facts = compare(reference, old, new, added, redirected, changed_lanes, changed_cells, moved_drivers, replaced)
     out = dict(reference, source_rules_sha256=new["source_rules_sha256"], source_graph_sha256=new["source_graph_sha256"],
                cells={p: (dict(v, fingerprint=new["cells"][p][0]) if p in changed_cells else v) for p, v in reference["cells"].items()})
+    out["rtl_sources"], facts["redirected_receipts"] = redirect(reference["rtl_sources"], new, redirected)
     if facts["moved_drivers"]:
         out["lanes"] = [dict(r, drivers=list(r["drivers"])) for r in out["lanes"]]
-        out["rtl_sources"] = list(out["rtl_sources"])
         for m in facts["moved_drivers"]:
             new_driver, (module, file, sha) = driver(m["new"]), m["module"]
             next(r for r in out["lanes"] if r["id"] == m["lane"])["drivers"][m["position"]] = list(new_driver)
             out["cells"].setdefault(new_driver[0], dict(fingerprint=m["cell"][0], part=m["cell"][1]))
             if not any(e.get("module") == module for e in out["rtl_sources"]):
-                rel = Path(file).resolve()
-                rel = str(rel.relative_to(new["base"])) if rel.is_relative_to(new["base"]) else str(rel)
-                out["rtl_sources"].append(dict(kind="module", module=module, sha256=sha, file=rel))
+                out["rtl_sources"].append(dict(kind="module", module=module, sha256=sha, file=_relative(file, new["base"])))
         import split_bind_routes as SBR
         out["payload_sha256"] = SBR.payload_sha256(out["lanes"])
     files = {n: [str(p), hashlib.sha256(Path(p).read_bytes()).hexdigest()] for n, p in (("reference", ref_path), ("old", old_path), ("new", new_path))}
@@ -295,6 +323,7 @@ def main(argv=None):
     for name in ("reference", "old", "new", "out"):
         ap.add_argument(name)
     ap.add_argument("--added", action="append", default=[], metavar="FIELD=FILE,...")
+    ap.add_argument("--replaced", action="append", default=[], metavar="FIELD:OLD=NEW")
     ap.add_argument("--redirected-module", default="")
     ap.add_argument("--changed-cell", default="")
     ap.add_argument("--changed-lane", default="")
@@ -306,6 +335,12 @@ def main(argv=None):
         if not eq or key in added or not files:
             ap.error(f"--added {item}: want FIELD=FILE,... once per field")
         added[key] = [f for f in files.split(",") if f]
+    replaced = {}
+    for item in a.replaced:
+        m = re.fullmatch(r"([^:=]+):([^=]+)=([^=]+)", item)
+        if not m or m[1] in replaced:
+            ap.error(f"--replaced {item}: want FIELD:OLD=NEW once per field")
+        replaced[m[1]] = (m[2], m[3])
     drivers = []
     for item in a.moved_driver:
         m = re.fullmatch(r"([^:]+):([^=]+)=([^=]+)", item)
@@ -314,7 +349,7 @@ def main(argv=None):
         drivers.append(m.groups())
     names = lambda s: [x for x in s.split(",") if x]
     try:
-        facts = carry(a.reference, a.old, a.new, a.out, added, names(a.redirected_module), names(a.changed_lane), names(a.changed_cell), drivers)
+        facts = carry(a.reference, a.old, a.new, a.out, added, names(a.redirected_module), names(a.changed_lane), names(a.changed_cell), drivers, replaced)
     except CarryRefused as exc:
         print(f"SPLIT_REFERENCE_CARRY REFUSED {exc}")
         return 3
