@@ -23,7 +23,7 @@ order(){ run "$@" +TR=1 +TL=6200 | grep -E '^(R|LAST|BOOT)'; }
 read2(){ local o=$(run $2 $3 $4 $5 +D=$6 +B1=$7 +B2=$8); echo "$1 $2_$3_$4_$5_$6_$7_$8 $(grep -q '^BOOT PASS' <<< "$o" && grep ^PAIR <<< "$o")"; }
 export -f run order read2; mkdir -p "$W/order"
 for k in $(seq 0 "$STEP" 4607); do for g in 2 37 128; do for s in 0 1 5 12; do for b in 0 12 15 22 23; do echo "$g $b $s $k"; done; done; done; done |
-  xargs -P "$J" -L1 bash -c 'order "$@" > "$W/order/$1_$2_$3_$4.txt"' x
+  xargs -P "$J" -L1 bash -c 'order "$@" > "$W/order/$1_$2_$3_$4.txt"' x || { echo "BOOT-THEN-EMB FAIL: an order run failed"; exit 1; }
 python3 "$B/boot_then_emb.py" cases "$W/order" > "$W/reads.txt" || exit 1
-xargs -a "$W/reads.txt" -P "$J" -L1 bash -c 'read2 "$@"' x > "$W/lat.txt"
-python3 "$B/boot_then_emb.py" check "$W/order" "$W/reads.txt" "$W/lat.txt"
+xargs -a "$W/reads.txt" -P "$J" -L1 bash -c 'read2 "$@"' x > "$W/lat.txt" || { echo "BOOT-THEN-EMB FAIL: a read run failed"; exit 1; }
+python3 "$B/boot_then_emb.py" check "$W/order" "$W/reads.txt" "$W/lat.txt" "$STEP"

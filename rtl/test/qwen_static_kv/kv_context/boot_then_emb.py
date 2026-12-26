@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""boot_then_emb.py cases ORDER_DIR | check ORDER_DIR READS LATENCIES : see run_boot_then_emb.sh"""
+"""boot_then_emb.py cases ORDER_DIR | check ORDER_DIR READS LATENCIES STEP : see run_boot_then_emb.sh"""
 import re
 import sys
 from pathlib import Path
@@ -27,6 +27,11 @@ def load(folder):
     return good, bad
 
 
+def expected(step):
+    """names of the order runs run_boot_then_emb.sh starts at STEP: 60 per refresh phase (rate, bank pattern, first bank)"""
+    return {f'{g}_{b}_{s}_{k}' for k in range(0, 4608, step) for g in (2, 37, 128) for s in (0, 1, 5, 12) for b in (0, 12, 15, 22, 23)}
+
+
 def main():
     good, bad = load(sys.argv[2])
     pairs = sent()
@@ -44,6 +49,9 @@ def main():
                 print('wait', *n.split('_')[:3], off, PTF.EMB_BOOT_WAIT, a, b)
         return
     out = [f'{len(bad)} runs with a fault, a lost word or no result: {bad[:5]}'] if bad or not good else []
+    want_runs, ran = expected(int(sys.argv[5])), set(good) | set(bad)
+    if ran != want_runs:          # a run that left no file at all is in neither list above
+        out.append(f'order runs: {len(want_runs - ran)} of {len(want_runs)} missing, {len(ran - want_runs)} unexpected: {sorted(want_runs ^ ran)[:5]}')
     end = max([r[0] for r in risky] + [0]) + REACH
     lat = [re.match(r'(\w+) (\S+) PAIR issue (\d+) banks \d+ \d+ answers (\d) after (-?\d+) (-?\d+)', x) for x in Path(sys.argv[4]).read_text().splitlines()]
     want = [x.split() for x in Path(sys.argv[3]).read_text().splitlines()]
