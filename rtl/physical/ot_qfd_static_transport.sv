@@ -18,7 +18,12 @@ module qfd_static_ch546 #(parameter integer PTRREP = 0) (
  // One reset capture point per domain. The compiler starts its calendar
  // after the fixed two-edge deassertion guard in both domains; reset does
  // not fan from a die pin across the whole publication checker.
+`ifdef OT_COLL_FACE_RST3
+ wire w_rst_2; ot_reset_sync u_wreset(.clk(wck),.async_rst_n(rst_n),.sync_rst_n(w_rst_2));
+ ot_coll_rst_third u_wreset3(.clk(wck),.d(w_rst_2),.q(w_rst_n));
+`else
  ot_reset_sync u_wreset(.clk(wck),.async_rst_n(rst_n),.sync_rst_n(w_rst_n));
+`endif
  // Two kept second-stage copies retain the same two-edge release while
  // separating the 256 publication synchronizer flops from the read control.
  (* async_reg="true" *) reg r_reset_meta;
@@ -27,7 +32,12 @@ module qfd_static_ch546 #(parameter integer PTRREP = 0) (
   if(!rst_n) begin r_reset_meta<=0;r_reset_q<=0;end
   else begin r_reset_meta<=1;r_reset_q<={2{r_reset_meta}};end
  end
+`ifdef OT_COLL_FACE_RST3
+ ot_coll_rst_third u_rreset3(.clk(rck),.d(r_reset_q[0]),.q(r_rst_n));
+ ot_coll_rst_third u_rpub3(.clk(rck),.d(r_reset_q[1]),.q(r_pub_rst_n));
+`else
  assign r_rst_n=r_reset_q[0];assign r_pub_rst_n=r_reset_q[1];
+`endif
  reg wp,rp;reg [5:0] wa,ra;reg wv,rv;
  reg [545:0] wd,rd_stage;
  reg [63:0] published, seen;

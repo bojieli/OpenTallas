@@ -2950,7 +2950,7 @@ def record(m):
                 join_instances=len(ins()), unpriced=_G.get('unpriced'),
                 static_buses=len(ks), static_relay_stages_max=max(ks.values()) if ks else 0,
                 open_tile_inputs=sorted(opens.values(), key=lambda r: (r['owner'] or '', r['master'], r['port'])),
-                **({'ahub_ages': ahub_ages(m)} if AHUB_STATIC and 'ks_ahs' in m.get('relay_stages', {}) else {}),
+                **({'ahub_ages': ahub_ages(m, *AHUB_AS_NATIVE)} if AHUB_STATIC and 'ks_ahs' in m.get('relay_stages', {}) else {}),
                 attn_fault=afault_latency(m),
                 pc_chain=pc_chain_ages(m),
                 face_land=dict(enabled=FACE_LAND, selected=sorted(FACE_LAND_SEL),
@@ -2994,27 +2994,34 @@ def astk_eread(m):
     return out
 
 
-def ahub_ages(m, pv_lead=0, stack_start_lag=None):
+# the native service's own placement: no PV lead, every stack starts with the attention root (records made before a bind; a bound die
+# passes its lanes)
+AHUB_AS_NATIVE = (0, dict(WS=0, WN=0, ES=0, EN=0))
+
+
+def ahub_ages(m, pv_lead=None, stack_start_lag=None):
     """KV-INTEG/AHUB: qkd_ahub_static_dw parameters from the plan's relay stages (D = registered die relay stages,
     pin registers excluded; bench tb_qkd_ahub_static_dw proves both formulas edge-exact):
       FR_OFS   = D(ks_pvfst) - PV_LEAD - D(ks_ahfr) - D(ks_ahs) - 1   -> fr lands on pvfin's R slot (cal R after start_pv)
       AP_OFS_s = 2 + L_s + D(ap_s) - D(ks_ahs)  (ap pin flops)         -> hub input ages of stack s = the native
                                                                           service's LMAX / Z input ages
-    L_s = the stack's start lag behind the attention root's start_qk (compiler; 0 if not given).  The hub's am word
+    L_s = the stack's start lag behind the attention root's start_qk (compiler).  The hub's am word
     reaches astk_s L_h + D(am_s) - L_s edges after the service's (L_h = D(ks_ahs) + 1): the compiler's EXP_START must
     cover it (am_lag_edges)."""
     st = m.get('relay_stages', {})
-    lag = stack_start_lag or {}
+    lag = stack_start_lag
+    if pv_lead is None or lag is None or set(lag) != set(STACKS):
+        raise ValueError(f'ahub_ages: PV_LEAD and the start lag of all four stacks must be given (got {pv_lead}, {lag}); 0 has to be said')
     dh, df, dp = st.get('ks_ahs', 0), st.get('ks_ahfr', 0), st.get('ks_pvfst', 0)
     lh = dh + 1
-    ap = {s: 2 + lag.get(s, 0) + st.get(f'ap_{s}', 0) - dh for s in STACKS}   # KV-AHUBDW: + 1 = the hub's ap pin flops
+    ap = {s: 2 + lag[s] + st.get(f'ap_{s}', 0) - dh for s in STACKS}   # KV-AHUBDW: + 1 = the hub's ap pin flops
     return dict(schema='opentallas.qwen_kv.ahub_ages.v1', module='qkd_ahub_static_dw', file=AHUB_FILE,
                 relays=dict(ks_ahs=dh, ks_ahfr=df, ks_pvfst=dp, **{f'ap_{s}': st.get(f'ap_{s}', 0) for s in STACKS},
                             **{f'am_{s}': st.get(f'am_{s}', 0) for s in STACKS}),
                 PV_LEAD=pv_lead, FR_OFS=dp - pv_lead - df - dh - 1,
                 AP_OFS=[ap[s] for s in STACKS], AP_OFS_hex='{' + ', '.join(f"16'h{ap[s] & 0xffff:04x}" for s in reversed(STACKS)) + '}',
-                am_lag_edges={s: lh + st.get(f'am_{s}', 0) - lag.get(s, 0) for s in STACKS},
-                stack_start_lag={s: lag.get(s, 0) for s in STACKS},
+                am_lag_edges={s: lh + st.get(f'am_{s}', 0) - lag[s] for s in STACKS},
+                stack_start_lag={s: lag[s] for s in STACKS},
                 bench='tools/qwen_kv_die/ahub_static_dw_bench.sh (results/rtl/qwen_kv_static_ahub_1018)')
 
 

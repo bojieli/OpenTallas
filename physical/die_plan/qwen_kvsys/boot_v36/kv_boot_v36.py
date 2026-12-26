@@ -22,6 +22,7 @@ import gzip
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -129,7 +130,9 @@ def bound_value(asb_value, members, key):
         return asb_value, dict(key=key, asbuilt=asb_value, bound=asb_value, cls='INTRA_OR_UNMAPPED', members=0)
     a = max(m['asb'] for m in members)
     b = max(m['bnd'] for m in members)
-    if asb_value == a:
+    if asb_value == a or re.fullmatch(r'(pvrq|O)_\w\w_\d', key):
+        # V port request / return: the as-built count has two stages per landing cell (qkd_landsh), the as-built table one.  The bound lanes are
+        # plain registers, so the landed count is the age; the old value plus the change was up to 5 short (n30: FIRST_INPUT_AGE 356 for 360).
         v, cls = b, 'LANDED'
     else:
         v, cls = asb_value + (b - a), 'DELTA'
@@ -369,6 +372,36 @@ def service_pad(a):
     print(json.dumps(r, indent=1))
 
 
+K_STAGES = ('KS_RXV', 'KS_RXP', 'KS_TXS', 'KS_TXK', 'KS_TXB', 'SK_TXV', 'SK_TXP')      # the order kst.py prints
+
+
+def image_fits_die(image, lanes, hxk, head_hxk):
+    """what the image takes for granted about the die -> list of differences.  image = text of d2d_cal_image.svh; lanes = the seven landed
+    depths of the command and result lanes (kst.py); hxk = score tag depth of the die's endpoint controllers; head_hxk = the depth the compile
+    ran with (kv_head_kst.hxk(13)).  D_QK = 3 + hxk - 13 at the default issue age, so a wrong hxk is a wrong D_QK."""
+    m = re.search(r'die stages (\{[^}]*\})', image)
+    if not m:
+        return ['the image names no die stages']
+    s = json.loads(m[1].replace("'", '"'))
+    bad = [f'{k}: image {s.get(k)}, die {n}' for k, n in zip(K_STAGES, lanes, strict=True) if s.get(k) != n]
+    if head_hxk != hxk:
+        bad.append(f'HXK: compile {head_hxk} (OT_KV_HEAD_KST, OT_KV_RANK_EDGES), die {hxk}: D_QK would be {head_hxk - hxk:+d} off')
+    return bad
+
+
+def check_image(a):
+    if a.groups is None or a.hxk is None:
+        raise ValueError('an image of record needs --groups and --hxk: lane stages and D_QK are checked against the die')
+    from tools.qwen_kv_die import kv_head_kst
+    from tools.qwen_kv_die import kv_static_programme as P
+    p = subprocess.run([sys.executable, str(Path(__file__).with_name('kst.py')), str(a.groups)], capture_output=True, text=True)
+    if p.returncode:
+        raise ValueError(f'kst.py: {p.stderr.strip()}')
+    bad = image_fits_die(Path(P.LINK_IMAGE).read_text(), [int(x) for x in p.stdout.split(',')], a.hxk, kv_head_kst.hxk(13))
+    if bad:
+        raise ValueError('the image does not fit the die: ' + '; '.join(bad))
+
+
 def compile_(a):
     from tools.qwen_kv_die import kv_static_programme as P
     P.MU = bool(P.LINK_MU if a.mu is None else a.mu)     # Native MU1 RTL requires the compiler's real 471-word MU layer image.
@@ -381,6 +414,7 @@ def compile_(a):
     pr = P.profile('die', ages)
     die_cfg = native_die_config(a.die_config) if a.die_config else None
     if a.native_contract:
+        check_image(a)
         if a.die_config or a.capability is None:
             raise ValueError('native contract requires explicit --capability and no separate --die-config')
         contract=json.loads(Path(a.native_contract).read_text())
@@ -437,6 +471,8 @@ if __name__ == '__main__':
     c.add_argument('--die-config', type=Path, help='producer target10 hex: 32 ECTL + 43 reset + capability + 19 ages + seal')
     c.add_argument('--native-contract', type=Path, help='actual source-derived native_die_cfg_contract JSON')
     c.add_argument('--capability',type=int,choices=[0,1],help='explicit selected native fused-programme capability')
+    c.add_argument('--groups', type=Path, help='bus_groups.json of the bind: the image must have its command / result lane stages')
+    c.add_argument('--hxk', type=int, help='HXK of the endpoint controllers in the bound die: fixes D_QK')
     s = sp.add_parser('service-pad', help='DIE-KV-18: attention-service pad the ages need (JSON on stdout)')
     s.add_argument('--ages', required=True)
     s.add_argument('--rs', required=True)

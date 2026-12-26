@@ -1,0 +1,25 @@
+{
+ "rule": "A ring is added here only by a reviewed pull request, after the reviewer has run landing_lib_record.py again (derive and tie) and got the same shas of library, database and sign-offs.",
+ "rings": {
+  "kv_cland_w257_ns_69586": {
+   "library_sha256": "4f496ad41ee7d3bdfd1181995fd8a254bbc8b652365dc9b39ce34ee210376992",
+   "derivation_sha256": "3eb518dfc279e4737cab7be091b3e50bb9129e036a535da62a08d4cad5513c42",
+   "tie_sha256": "525f569df233d4b4093b0a21a7f43d3de4eee183baeaf79d0c1c8506825d4dcc"
+  },
+  "kv_cland_w259_ns_fce84": {
+   "library_sha256": "91d30af0c7fae62762e8c9add445d7b1c22309bbeeda4c1167bf78b90bbb13f6",
+   "derivation_sha256": "4338e9b34f51b20a6f3d0a55c1bf8466b8610ac92092d47459f5a1d4461d8611",
+   "tie_sha256": "52bbbc4829e03e382a9dfa199dac04784e61cd0f784866ad3291208e292a52ff"
+  },
+  "kv_cland_w525_ns_4e51a": {
+   "library_sha256": "1194c4928ac17c50efe657a40aebc1f09ca55bd6cd5cca1c30b16aff2556f159",
+   "derivation_sha256": "2c7d611200e5b12e59beccaa1822a3d8be3d5594e89b0dbe8cabe419e2003036",
+   "tie_sha256": "606c9570651e8bab82fb53b763d89a8ae3a5ddfc0d9eb0ba445a675e0e34095d"
+  },
+  "kv_cland_w672_ns_3ae78": {
+   "library_sha256": "b0c066b3ee24ff0e289602bf80f1f336f56bf28439207672af2f395acab14806",
+   "derivation_sha256": "e5c1dddc79f9257bcd3c55bf29f4079d6edf2137cf1aa13141d56edbee9d87fc",
+   "tie_sha256": "78d77f4b5cebac2d511fc2f590225d2e3bbdaf7f831035e35b9490a8feb01a8f"
+  }
+ }
+}

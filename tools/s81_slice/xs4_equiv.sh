@@ -49,6 +49,14 @@ case "$MUT" in
   # fault-chain reset: xout4 runs the L0_frst case (fault set at ~451, reset at 520); mutfrst4 (no reset on the fault chain stages) must FAIL it
   mutfrst4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_FRST";;
   mutxout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_XOUT";;
+  # XS4-RTL 12-25: NARROW with the output relay XOUT<n> (env XO, 1..4, default 2), +10+n edges counted here, not read back from the source.
+  # Negative controls: mutnxout (data chain n-1 stages), mutnxerr (reference one edge too late).
+  # No fault-reset case: in the NARROW form the sticky fault passes 10 plain stages first, so the 8-edge sample window of L0_frst stays empty.
+  narrowx|mutnxout|mutnxerr)
+     XO=${XO:-2}; case $XO in [1-4]) ;; *) echo "XO 1..4"; exit 2;; esac
+     R=$((11 + XO)); D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT$XO"
+     case "$MUT" in mutnxout) D="$D +define+OT_S81SL_XS4_MUT_XOUT";; mutnxerr) R=$((R + 1));; esac
+     D="$D +define+XS4_TB_RLY_FORCE=$R";;
   # XS4-RTL 12-25: the bare plan-row defines OT_S81SL_XS_XBPIPE<A> / RDHOP<H> (env XB_A 1..6, XB_H 0..6): +2 + A + H edges, counted here and
   # not read back from the source (XS4_TB_RLY_FORCE).  pipen = with NARROW (+10 + A + H).  Negative controls, all FAIL: pipeerr (reference one
   # edge too late = wrong cycle count), pipeshort (a macro read port stage dropped), pipebank (swapped source bank); pipenerr / pipenshort with NARROW
@@ -98,7 +106,8 @@ run() {  # case program expect(PASS|FAIL) plusargs...
   local extra="$*"
   case "$extra" in *rstat=*) local rs=$(echo "$extra" | sed 's/.*rstat=\([0-9]*\).*/\1/'); cyc=$((rs + 24 + end + 40));; esac
   (cd $w && $O/obj/tb +stim=$w/stim.txt +OT_ROM_DIR=$w +cycles=$cyc "$@" > $O/case_$n.log 2>&1)
-  local got=FAIL; grep -q '^XS4_EQUIV PASS' $O/case_$n.log && got=PASS
+  local got=FAIL; grep -q '^XS4_EQUIV cycles' $O/case_$n.log 2>/dev/null || got=NOT_RUN   # a negative control only counts when it was simulated
+  grep -q '^XS4_EQUIV PASS' $O/case_$n.log 2>/dev/null && got=PASS
   local ok=0; [ $got = $e ] && ok=1; [ $ok = 1 ] || ALL=0
   echo "XS4_CASE $n $got expected=$e ok=$ok :: $(grep -h '^XS4_EQUIV cycles' $O/case_$n.log)"
   grep -h '^MISMATCH' $O/case_$n.log | head -3
@@ -106,7 +115,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ] || [ "$MUT" = pipe ] || [ "$MUT" = pipen ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ] || [ "$MUT" = narrowx ] || [ "$MUT" = pipe ] || [ "$MUT" = pipen ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0

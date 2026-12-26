@@ -7,7 +7,7 @@ die-level distribution from the die clock root to EVERY tap port, balanced by co
     die_clock.py run    PLAN --out DIR [--leaf-um 1000] [--rep-um 450] [--core-early off|pad]   # build+sta+report
     die_clock.py build  PLAN --out DIR [--leaf-um 1000] [--rep-um 450] [--core-early off|pad]
     die_clock.py sta    DIR [--corner TT --corner FF] [--libdir D]     # OpenSTA on ctree.v + ctree.spef (light)
-    die_clock.py report DIR --plan PLAN                                 # pair skew, CPPR, spine_<corner>.json
+    die_clock.py report DIR --plan PLAN                                 # pair skew, CPPR, spine_<corner>.json, clock pulse (exit 1 = FAIL)
     die_clock.py render DIR --plan PLAN                                 # tree + taps + keep-outs PNG
 
 Structure (all die-level cells are BUFx24, all wires on M8 (horizontal) / M9 (vertical) with a 2W2S NDR + shields):
@@ -55,6 +55,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import clock_pulse  # noqa: E402
 import schema as S  # noqa: E402
 
 BUF = "BUFx24_ASAP7_75t_R"
@@ -1591,7 +1592,7 @@ def balance(a, out, pads=None):
     tree["meta"]["delay_stages"] = st
     (out / "tree.json").write_text(json.dumps(tree) + "\n")
     (out / "pads.json").write_text(json.dumps([[k[0], k[1], round(v, 3)] for k, v in sorted(pads.items())]) + "\n")
-    return cmd_report(argparse.Namespace(dir=str(out), plan=a.plan))
+    return cmd_report(argparse.Namespace(**{**vars(a), "dir": str(out)}))
 
 
 # ------------------------------------------------------------------------------------------------------------ report
@@ -1744,6 +1745,16 @@ def pctl(v, q):
     return v[min(len(v) - 1, int(math.ceil(q * len(v))) - 1)]
 
 
+def pulse_check(a, d):
+    """PULSE-CHECK 12-25 (COORD, hard on all four dies): clock_pulse.check on the arrivals of DIR"""
+    try:
+        libdir = find_libdir(getattr(a, "libdir", None))
+    except SystemExit:
+        libdir = None                                   # no libraries on this host: the check says so and fails
+    return clock_pulse.check(d, libdir, sram=getattr(a, "sram", None), plan=a.plan, block_ps=getattr(a, "block_ps", None),
+                             noise_ps=getattr(a, "noise_ps", None), margin_ps=getattr(a, "margin_ps", clock_pulse.MARGIN_PS), period_ps=PERIOD_PS)
+
+
 def cmd_report(a):
     d = Path(a.dir)
     P = S.Plan(S.load(a.plan), Path(a.plan).resolve())
@@ -1860,11 +1871,13 @@ def cmd_report(a):
                     "OWNER 12.25; die clock gate = die_sta_related summary.die_clock_gate)",
                     target="MET" if m <= TARGET_PS else "MISSED")
     res["verdict"] = v
+    res["pulse_check"] = pulse_check(a, d)
     (d / "clock_report.json").write_text(json.dumps(res, indent=1) + "\n")
     short = {c: {k: (x if not isinstance(x, dict) else {kk: vv for kk, vv in x.items() if kk not in ("worst", "worst_ocv_info")})
                  for k, x in cr.items()} for c, cr in res["corners"].items()}
     print(json.dumps(dict(verdict=v, corners=short), indent=1))
-    return 0
+    print("\n".join(clock_pulse.lines(res["pulse_check"])), flush=True)
+    return int(res["pulse_check"]["verdict"] == "FAIL")           # everything above is written either way
 
 
 # ------------------------------------------------------------------------------------------------------------ render
@@ -1994,6 +2007,9 @@ def main(argv=None):
     r = sub.add_parser("report")
     r.add_argument("dir")
     r.add_argument("--plan", required=True)
+    r.add_argument("--libdir")
+    for x in (u, k, r):
+        clock_pulse.add_args(x)
     g = sub.add_parser("render")
     g.add_argument("dir")
     g.add_argument("--plan", required=True)

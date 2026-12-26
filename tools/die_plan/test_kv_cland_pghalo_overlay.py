@@ -10,6 +10,7 @@ examples/tiny_plan.json; the origins that lie outside that outline in the C5 pla
 signed view kvhg1_views_1116/kv_cland_w259_ns_fce84.lef (sha256 4b25c2cf5300...) verbatim, signal pins dropped; the other
 masters get the same M5 PG form at their real SIZE (their views are not in this checkout)."""
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -675,20 +676,33 @@ def test_census_is_silent_without_ns_cores(plan, capsys):
     assert "PG-EDGE-HALO-2" not in capsys.readouterr().err
 
 
-def _kit_pdn(plan, out, **kw):
-    import gen_phys as GP
-    GP.write_phys(copy.deepcopy(plan), out, trial=True, skip_ir=True, types=["mid"], **kw)
-    return (out / "mid" / "pdn.tcl").read_bytes().replace(str(out).encode(), b"<OUT>")
-
-
-def test_kit_level_keyless_pdn_equals_overlay_kit_pdn(plan, tmp_path):
-    """the default is locked at kit level: a keyless plan's pdn.tcl is byte-identical to the one built from the overlay"""
+def _libs(plan, tmp_path):
     for hc in plan["partition_types"]["mid"]["hard_cores"]:
         lib = tmp_path / f"{hc['module']}_tt.lib"
         txt = "library(x) {\n cell(%s) { area : 200; }\n}\n" % hc["module"]
         lib.write_text(txt)
         (tmp_path / f"{hc['module']}_ff.lib").write_text(txt)
         hc["lib"] = str(lib)
+
+
+def _own_views(plan):
+    """OT_CORE_VIEW_UNPROVEN for exactly the PG views this test wrote (<name>.lef:<sha256>): they bear real core names, so the kit's core view check
+    (core_view_db.stage_kit) rightly takes them for views nobody compared with a database"""
+    views = {Path(hc["lef"]) for hc in plan["partition_types"]["mid"]["hard_cores"]}
+    return ",".join(sorted(f"{v.name}:{hashlib.sha256(v.read_bytes()).hexdigest()}" for v in views))
+
+
+def _kit_pdn(plan, out, **kw):
+    import gen_phys as GP
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("OT_CORE_VIEW_UNPROVEN", _own_views(plan))
+        GP.write_phys(copy.deepcopy(plan), out, trial=True, skip_ir=True, types=["mid"], **kw)
+    return (out / "mid" / "pdn.tcl").read_bytes().replace(str(out).encode(), b"<OUT>")
+
+
+def test_kit_level_keyless_pdn_equals_overlay_kit_pdn(plan, tmp_path):
+    """the default is locked at kit level: a keyless plan's pdn.tcl is byte-identical to the one built from the overlay"""
+    _libs(plan, tmp_path)
     ov, _ = KO.make_overlay(plan, "mid")
     ovp = tmp_path / "ov.json"
     ovp.write_text(json.dumps(ov))
@@ -701,6 +715,19 @@ def test_kit_level_keyless_pdn_equals_overlay_kit_pdn(plan, tmp_path):
         hc["pg_halo_um"] = 0
     legacy = _kit_pdn(off, tmp_path / "c")                    # explicit 0 = the legacy -halo {0} kit
     assert legacy != keyless and b"-halo {1.296}" not in legacy
+
+
+def test_kit_stops_on_the_test_views_without_the_exception(plan, tmp_path, monkeypatch):
+    """the exception above is needed and stays narrow: without it, or with another sha, the kit stops on these views"""
+    import gen_phys as GP
+    _libs(plan, tmp_path)
+    for i, accept in enumerate((None, f"{W259}.lef:" + "0" * 64)):
+        monkeypatch.delenv("OT_CORE_VIEW_UNPROVEN", raising=False)
+        if accept:
+            monkeypatch.setenv("OT_CORE_VIEW_UNPROVEN", accept)
+        with pytest.raises(ValueError, match="CORE-VIEW-UNPROVEN") as e:
+            GP.write_phys(copy.deepcopy(plan), tmp_path / f"s{i}", trial=True, skip_ir=True, types=["mid"])
+        assert f"{W259}.lef" in str(e.value)
 
 
 def test_shared_class_and_value_exist_once():
@@ -729,12 +756,7 @@ def test_adv_pg_edge_pin_skips_defaulted_cores(plan, monkeypatch):
 def test_receipt_core_pg_connect_false_prints_through_write_phys(plan, tmp_path, capsys):
     """write_type_kit never calls core_pg_grids when core_pg_connect is false: the receipt must come from the kit path"""
     plan["partition_types"]["mid"]["core_pg_connect"] = False
-    for hc in plan["partition_types"]["mid"]["hard_cores"]:
-        lib = tmp_path / f"{hc['module']}_tt.lib"
-        txt = "library(x) {\n cell(%s) { area : 200; }\n}\n" % hc["module"]
-        lib.write_text(txt)
-        (tmp_path / f"{hc['module']}_ff.lib").write_text(txt)
-        hc["lib"] = str(lib)
+    _libs(plan, tmp_path)
     _kit_pdn(plan, tmp_path / "k")
     err = capsys.readouterr().err
     assert "PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 0 of 5 kv_cland _ns core(s) landed" in err

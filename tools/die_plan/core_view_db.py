@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """core_view_db.py: does a core view (LEF) tell the parent router the truth about the counted core database?  (COORD 12-25, S81-COL / KV-HUB-HGI)
 
-  openroad -python -exit core_view_db.py            CVD_ODB=6_final.odb CVD_OUT=x.json.gz: pins, cuts V3-V7 and metal M4-M9 of the database
+  openroad -python -exit core_view_db.py            CVD_ODB=6_final.odb CVD_OUT=x.json.gz: pins, cuts V1-V7 and metal M1-M9 of the database; M1-M3, V1, V2
+                                                    also inside its standard cells and macros (VIEW-LOW 12-26)
   core_view_db.py compare VIEW.lef TRUTH.json.gz    one line per finding; exit 0 faithful, 1 not, 2 cannot compare
   core_view_db.py form VIEW.lef TRUTH.json.gz OUT   VIEW + the missing cut blockages (nothing else changes); the result is compared again
   core_view_db.py stage KIT                         what gen_phys does with every new kit: macros/<name>.lef -> the proven view of the same core build
@@ -21,6 +22,11 @@ from pathlib import Path
 NEAR = 50
 CUTS = {"V3": ("M3", "M4"), "V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7"), "V7": ("M7", "M8")}
 METALS = ("M4", "M5", "M6", "M7", "M8", "M9")
+# VIEW-LOW 12-26 (KV-HG, KV-PV): the blanket blockage of M1-M3 of qkd_ectlk_q3 89f5f528f043 ends 1.153 um below the outline; the core's M2 / M3 above it was in no
+# view, the parent kv3_hg_v3 routed over it (21 shorts), and this comparison started at M4
+LOW = ("M1", "M2", "M3")
+LOW_CUTS = {"V1": ("M1", "M2"), "V2": ("M2", "M3")}
+SCHEMA = "opentallas.core_view_db.v2"     # v1: extracts without M1-M3; they cannot prove a view and are refused
 PG = ("POWER", "GROUND")
 _NUM = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
@@ -120,7 +126,9 @@ def read_truth(path):
     op = gzip.open if str(path).endswith(".gz") else open
     with op(path, "rt") as f:
         d = json.load(f)
-    if d.get("schema") != "opentallas.core_view_db.v1":
+    if d.get("schema") == "opentallas.core_view_db.v1":
+        raise ValueError(f"{path}: extract without M1 to M3 (made before 12-26): read the database again")
+    if d.get("schema") != SCHEMA:
         raise ValueError(f"{path}: not a core_view_db extract")
     return d
 
@@ -139,7 +147,7 @@ def _foreign_shapes(shapes, bad, metal, cuts):
                 q = (max(r[0], g[0]), max(r[1], g[1]), min(r[2], g[2]), min(r[3], g[3]))
                 if q[0] > q[2] or q[1] > q[3]:
                     continue
-                cl = next((c for c, pair in CUTS.items() if {L, M} == set(pair)), None)
+                cl = next((c for c, pair in {**CUTS, **LOW_CUTS}.items() if {L, M} == set(pair)), None)
                 if L == M or (cl and any(c[0] >= q[0] and c[1] >= q[1] and c[2] <= q[2] and c[3] <= q[3] for c in cuts[cl].hits(q))):
                     good.append(x)
                     rest.remove(x)
@@ -148,10 +156,23 @@ def _foreign_shapes(shapes, bad, metal, cuts):
     return [x for x in bad if x not in good]
 
 
+def _split_at_pin(bad, idx):
+    """a view may draw the database pin and the wire behind it as one rectangle: what counts is the covered area, not the list of rectangles (cfg7_seq_bfp 117d2223,
+    12-25: 525 false pin differences).  -> {shape: (its pieces on the database pin, the rest of it)}"""
+    out = {}
+    for L, r in bad:
+        on, rest = [], [r]
+        for h in idx[L].hits(r) if L in idx else ():
+            on.append((L, (max(r[0], h[0]), max(r[1], h[1]), min(r[2], h[2]), min(r[3], h[3]))))
+            rest = [x for y in rest for x in _minus(y, h)]
+        out[(L, r)] = (on, [(L, x) for x in rest])
+    return out
+
+
 def compare(view, truth):
     """-> dict(macro, size, pins, cuts {layer: [rect]}, open_cuts {layer: n}, metal {layer: n}, counts)"""
     v = read_lef(view) if not isinstance(view, dict) else view
-    out = dict(macro=v["macro"], size=[], pins=[], cuts={}, open_cuts={}, metal={}, need={})
+    out = dict(macro=v["macro"], size=[], pins=[], cuts={}, open_cuts={}, metal={}, need={}, low={}, where={})
     if v["macro"] != truth["block"]:
         raise ValueError(f"view {v['macro']} against database of {truth['block']}")
     W, H = v["size"]
@@ -161,8 +182,8 @@ def compare(view, truth):
     for n in sorted(tp):
         if n not in v["pins"] or not v["pins"][n]["shapes"]:
             out["pins"].append(f"{n} missing in the view")
-    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in METALS}
-    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in CUTS}
+    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in LOW + METALS}
+    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in (*CUTS, *LOW_CUTS)}
     for n, p in sorted(v["pins"].items()):
         if n not in tp:
             out["pins"].append(f"{n} not in the database")
@@ -172,8 +193,14 @@ def compare(view, truth):
             idx.setdefault(L, []).append(tuple(r))
         idx = {L: Index(rs) for L, rs in idx.items()}
         bad = [(L, r) for L, r in p["shapes"] if L not in idx or not idx[L].covers(r)]
-        if bad and len(bad) < len(p["shapes"]):
-            bad = _foreign_shapes(p["shapes"], bad, metal, cutidx)
+        parts = _split_at_pin(bad, idx)
+        # power may be offered on another layer than the database pin's, joined to it by real cuts (qkd_ahub: M6 straps below its M7 pins)
+        seed = [(L, tuple(r)) for L, *r in tp[n]["shapes"]] if p["use"] in PG else []
+        if len(bad) < len(p["shapes"]) or seed or any(on for on, _off in parts.values()):
+            good = [x for x in p["shapes"] if x not in bad] + [q for on, _off in parts.values() for q in on]
+            off = [q for _on, rest in parts.values() for q in rest]
+            wrong = set(_foreign_shapes(good + seed + off, off, metal, cutidx))
+            bad = [x for x in bad if wrong & set(parts[x][1])]
         if bad:
             out["pins"].append(f"{n}: {len(bad)} of {len(p['shapes'])} shapes not on the database pin, e.g. {bad[0][0]} {bad[0][1]}")
     obs = {L: Index(rs) for L, rs in v["obs"].items()}
@@ -217,8 +244,91 @@ def compare(view, truth):
                 n += not own or not Index(idx.hits(r) + own).covers(r)
         if n:
             out["metal"][L] = n
+    for L in LOW:
+        rs = hidden_low(v, truth, L)
+        if rs:
+            out["metal"][L] = len(rs)
+            out["low"][L] = [sum(1 for _r, cell in rs if not cell), sum(1 for _r, cell in rs if cell)]
+            out["where"][L] = sides([r for r, _cell in rs], W, H)
+    for cl, metals in LOW_CUTS.items():
+        v.setdefault("low_obs", {}).update((m, Index(v["obs"].get(m, ()))) for m in metals if m not in v.get("low_obs", {}))
+        rs = [r for r, _cell in real_shapes(v, truth, cl) if via_open(v, r, metals)]
+        if rs:
+            out["cuts"][cl], out["open_cuts"][cl], out["need"][cl] = rs, len(rs), len(rs)
     out["ok"] = not (out["size"] or out["pins"] or out["cuts"] or out["metal"])
     return out
+
+
+def _place(r, orient, w, h):
+    """rectangle of a master (w x h) -> the same in an instance with that orientation, from the lower left of the instance"""
+    a, b, c, d = r
+    return {"R0": (a, b, c, d), "MX": (a, h - d, c, h - b), "MY": (w - c, b, w - a, d), "R180": (w - c, h - d, w - a, h - b), "R90": (h - d, a, h - b, c),
+            "R270": (b, w - c, d, w - a), "MXR90": (b, a, d, c), "MYR90": (h - d, w - c, h - b, w - a)}[orient]
+
+
+def _view_index(v, layer):
+    """(blockages and pins of the view on the layer, the large ones among them)"""
+    k = v.setdefault("low_index", {})
+    if layer not in k:
+        rs = [tuple(r) for r in v["obs"].get(layer, ())] + [r for p in v["pins"].values() for L, r in p["shapes"] if L == layer]
+        k[layer] = (Index(rs), sorted(rs, key=lambda r: (r[0] - r[2]) * (r[3] - r[1]))[:4])
+    return k[layer]
+
+
+def real_shapes(v, truth, layer):
+    """[(rect, in a cell?)] of the database on M1-M3 / V1 / V2, from the nets and from inside the placed cells, that neither a blockage nor a pin of the view covers"""
+    idx, big = _view_index(v, layer)
+
+    def inside(q):
+        return any(b[0] <= q[0] and b[1] <= q[1] and q[2] <= b[2] and q[3] <= b[3] for b in big)
+    out = {}
+    for r in list(truth["metal"].get(layer, ())) + list(truth["cuts"].get(layer, ())):
+        r = tuple(r)
+        if not inside(r) and not idx.covers(r):
+            out[r] = False
+    cells = truth.get("cells") or dict(masters=[], insts=[])
+    shapes = {}
+    for m, orient, x, y in cells["insts"]:
+        k = (m, orient)
+        if k not in shapes:
+            M = cells["masters"][m]
+            rs = [_place(s[1:], orient, *M["size"]) for s in M["shapes"] if s[0] == layer]
+            shapes[k] = (rs, (min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)) if rs else None)
+        rs, box = shapes[k]
+        if not rs or inside((x + box[0], y + box[1], x + box[2], y + box[3])):
+            continue
+        for a, b, c, d in rs:
+            r = (x + a, y + b, x + c, y + d)
+            if r not in out and not idx.covers(r):
+                out[r] = True
+    return sorted(out.items())
+
+
+def hidden_low(v, truth, layer):
+    """real_shapes without the metal that continues a signal pin and stays within its surroundings (own_window), as for M4 and above"""
+    idx = _view_index(v, layer)[0]
+    out = []
+    for r, cell in real_shapes(v, truth, layer):
+        own = own_window(v, layer, r)
+        if not own or not Index(idx.hits(r) + own).covers(r):
+            out.append((r, cell))
+    return out
+
+
+def via_open(v, r, metals):
+    """is a V1 / V2 of the core unprotected?  Its spacing (18 nm) is that of M1-M3: where a blockage covers the cut on one of its two metals, the metal spacing keeps
+    every parent via away, and the cut needs no blockage of its own"""
+    return not any(v["low_obs"][m].covers(r) for m in metals)
+
+
+def sides(rs, W, H, band=2000):
+    """where the shapes lie: number within `band` nm of each edge of the outline (a corner counts at both edges) and in the inside"""
+    o = dict(west=0, east=0, south=0, north=0, inside=0)
+    for a, b, c, d in rs:
+        at = [k for k, t in (("west", a < band), ("east", c > W - band), ("south", b < band), ("north", d > H - band)) if t]
+        for k in at or ["inside"]:
+            o[k] += 1
+    return {k: n for k, n in o.items() if n}
 
 
 # asap7_tech_1x_201209.lef: default via of each cut layer (cut half width, half length; pad on the metal above, half), every cut spacing 34 nm
@@ -343,8 +453,8 @@ def trim_pins(v, truth):
     """pin extensions that are longer than the real wire (a parent via there would land on nothing) cut back to the real metal connected to the pin.
     -> {(pin, layer, rect): [rect]} for the pins that also have a shape on the database pin; the rest of the real wire goes to the OBS (missing metal)"""
     out = {}
-    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in METALS}
-    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in CUTS}
+    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in LOW + METALS}
+    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in (*CUTS, *LOW_CUTS)}
     for n, p in v["pins"].items():
         db = {}
         for L, *r in (truth["pins"].get(n) or {}).get("shapes", ()):
@@ -431,6 +541,16 @@ def missing_metal(v, truth):
             for h in pi.hits(r) + own_window(v, L, r):       # a blockage that touches the pin takes the router's access (ot_s81c_attn_hcore ld_wp[43])
                 rest = [q for x in rest for q in _minus(x, h)]
             out.setdefault(L, []).extend(rest)
+    for L in LOW:
+        pi = Index([r for p in v["pins"].values() for M, r in p["shapes"] if M == L])
+        got = set()
+        for r, _cell in hidden_low(v, truth, L):
+            rest = [r]
+            for h in pi.hits(r) + own_window(v, L, r):
+                rest = [q for x in rest for q in _minus(x, h)]
+            got.update(rest)
+        if got:
+            out[L] = sorted(got)
     return out
 
 
@@ -482,6 +602,7 @@ def repair(path, truth, text=None, open_access=False, keep=()):
         text = add_obs(text, v["macro"], add)
         rec["metal_added"] = {L: len(r) for L, r in sorted(add.items())}
         v = parse_lef(text, path)
+        before["cuts"] = compare(v, truth)["cuts"]          # a V1 / V2 needs no blockage of its own where the metal is blocked now
     drop, add, pins = open_pins(v, truth) if open_access else ({}, {}, [])
     if drop:
         text = add_obs(drop_obs(text, v["macro"], drop), v["macro"], add)
@@ -516,12 +637,14 @@ def keep_access(view, missing):
     A pin in the second part has a real core cut so close that no legal via of the default size fits (merged DRC would flag it): the core needs a
     longer pin shape there.  Its cuts stay unblocked, so that the router can still connect the pin, and the pin is listed"""
     v = read_lef(view) if not isinstance(view, dict) else view
+    low = {L: list(rs) for L, rs in missing.items() if L in LOW_CUTS}        # below the pins' own layer: they never take a landing from above
+    missing = {L: rs for L, rs in missing.items() if L in CUTS}
     have = {L: list(rs) for L, rs in v["obs"].items() if L in CUTS}
     before = access(v, have)
     after = access(v, {L: have.get(L, []) + [tuple(r) for r in missing.get(L, ())] for L in set(have) | set(missing)})
     lost = {n: g["cut"] for n, g in after.items() if g["cut"] < RUN and (n not in before or before[n]["cut"] >= RUN)}
     if not lost:
-        return {L: list(rs) for L, rs in missing.items()}, {}
+        return {**low, **{L: list(rs) for L, rs in missing.items()}}, {}
     zone = {}
     for n in lost:
         for L, (a, b, c, d) in v["pins"][n]["shapes"]:
@@ -529,7 +652,7 @@ def keep_access(view, missing):
                 zone.setdefault(UP[L], []).append((a - CUT_SPACE, b - CUT_SPACE, c + CUT_SPACE, d + CUT_SPACE))
     zone = {L: Index(rs) for L, rs in zone.items()}
     keep = {L: [r for r in rs if L not in zone or not zone[L].hits(r)] for L, rs in missing.items()}
-    return {L: rs for L, rs in keep.items() if rs}, lost
+    return {**low, **{L: rs for L, rs in keep.items() if rs}}, lost
 
 
 def report(res):
@@ -542,6 +665,8 @@ def report(res):
         o.append(f"cuts: {len(rs)} of {res['need'][L]} {L} cuts a parent via can come close to have no blockage ({len(rs) - k} at pins or the outline, {k} in open area)")
     if res["metal"]:
         o.append("metal: " + ", ".join(f"{n} {L} shapes" for L, n in sorted(res["metal"].items())) + " neither blocked nor a pin")
+    for L, (net, cell) in sorted(res.get("low", {}).items()):
+        o.append(f"low metal: {L}: {net} of nets, {cell} inside cells; by edge (2 um) " + ", ".join(f"{k} {n}" for k, n in res["where"][L].items()))
     return o
 
 
@@ -567,6 +692,25 @@ def add_obs(text, macro, cuts):
     return "".join(out)
 
 
+def wire_patches(odb, wire):
+    """(tech layer, x0, y0, x1, y1) of every RECT patch of a routed wire: dbWirePathItr returns segments and vias only (as in merged_landing_check.py)"""
+    D = odb.dbWireDecoder
+    dec, pt = D(), None
+    dec.begin(wire)
+    while True:
+        op = dec.next()
+        if op == D.END_DECODE:
+            return
+        if op == D.POINT:
+            pt = dec.getPoint()
+        elif op == D.POINT_EXT:
+            pt = dec.getPoint_ext()[:2]
+        elif op == D.RECT and pt is not None:
+            j = dec.getJunctionId()
+            a, b, c, d = (wire.getData(j + i) for i in range(4))
+            yield dec.getLayer(), pt[0] + min(a, c), pt[1] + min(b, d), pt[0] + max(a, c), pt[1] + max(b, d)
+
+
 def extract(odb, blk):
     """openroad: the database as the comparison needs it (nm, origin at the lower left of the die area)"""
     if blk.getDbUnitsPerMicron() != 1000:
@@ -577,9 +721,9 @@ def extract(odb, blk):
 
     def put(L, a, b, c, d):
         r = (a - X, b - Y, c - X, d - Y)
-        if L in CUTS:
+        if L in CUTS or L in LOW_CUTS:
             cuts.setdefault(L, set()).add(r)
-        elif L in METALS:
+        elif L in METALS or L in LOW:
             metal.setdefault(L, set()).add(r)
 
     def via(v, p):
@@ -611,6 +755,24 @@ def extract(odb, blk):
                         via(v, s.getViaXY())
                 else:
                     put(s.getTechLayer().getName(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+        for L, a, b, c, d in wire_patches(odb, w):
+            put(L.getName(), a, b, c, d)
+    masters, insts, no, low = [], [], {}, set(LOW) | set(LOW_CUTS)
+    for i in blk.getInsts():
+        if not i.isPlaced():
+            raise ValueError(f"{i.getName()} is not placed: not a finished core")
+        m = i.getMaster()
+        if m.getName() not in no:
+            ox, oy = m.getOrigin() if isinstance(m.getOrigin(), (tuple, list)) else (m.getOrigin().x(), m.getOrigin().y())
+            if ox or oy:
+                raise ValueError(f"cell {m.getName()} with an origin of its own")
+            boxes = list(m.getObstructions()) + [b for t in m.getMTerms() for q in t.getMPins() for b in q.getGeometry()]
+            rs = {(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in boxes if b.getTechLayer() is not None}
+            no[m.getName()] = len(masters)
+            masters.append(dict(name=m.getName(), size=[m.getWidth(), m.getHeight()], shapes=sorted(r for r in rs if r[0] in low)))
+        if masters[no[m.getName()]]["shapes"]:
+            b = i.getBBox()
+            insts.append([no[m.getName()], str(i.getOrient()), b.xMin() - X, b.yMin() - Y])
     for t in blk.getBTerms():
         p = pins.setdefault(t.getName(), dict(use=str(t.getSigType()), shapes=[]))
         for bp in t.getBPins():
@@ -619,7 +781,7 @@ def extract(odb, blk):
                 if L is not None:
                     p["shapes"].append([L.getName(), b.xMin() - X, b.yMin() - Y, b.xMax() - X, b.yMax() - Y])
     hard = sum(1 for i in blk.getInsts() if i.getMaster().isBlock())
-    return dict(schema="opentallas.core_view_db.v1", block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, pins=pins,
+    return dict(schema=SCHEMA, cells=dict(masters=masters, insts=insts), block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, pins=pins,
                 cuts={k: sorted(v) for k, v in sorted(cuts.items())}, metal={k: sorted(v) for k, v in sorted(metal.items())})
 
 
@@ -639,11 +801,12 @@ def extract_main():
 
 
 TABLE = Path(__file__).resolve().with_name("lef_overrides") / "core_cuts.tsv"
+WRONG = TABLE.with_name("wrong_views.tsv")
 RECEIPT = "core_cuts.json"
 
 
 def table(path=None):
-    """{(LEF name, sha256): row} of the committed table for the present views, and for the proven ones.  Row: name, base_sha256, sha256, db_sha256"""
+    """{(LEF name, sha256): row} of the committed table for the present views, and for the proven ones.  Row: name, base_sha256, sha256, db_sha256[, note]"""
     out = {}
     for ln in Path(path or TABLE).read_text().splitlines():
         if not ln.strip() or ln.startswith("#"):
@@ -652,10 +815,27 @@ def table(path=None):
         if len(t) < 4 or not all(re.fullmatch(r"[0-9a-f]{64}", x) for x in t[1:4]):
             raise ValueError(f"{path or TABLE}: bad row {ln[:80]!r}")
         row = dict(name=t[0], base_sha256=t[1], sha256=t[2], db_sha256=t[3])
+        if len(t) > 4 and t[4].strip():
+            row["note"] = t[4].strip()
         if out.get((t[0], t[1]), row) != row:
             raise ValueError(f"{path or TABLE}: two rows for {t[0]} {t[1][:12]}")
         out[(t[0], t[1])] = row
         out.setdefault((t[0], t[2]), row)
+    return out
+
+
+def wrong_views(path=None):
+    """{(LEF name, sha256): dict(db_sha256, reason)}: views drawn from another version of the core than the one in use.  No setting accepts them.  Row: name, sha256, db_sha256, reason"""
+    out = {}
+    for ln in Path(path or WRONG).read_text().splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        t = ln.split("\t")
+        if len(t) != 4 or not all(re.fullmatch(r"[0-9a-f]{64}", x) for x in t[1:3]) or not t[3].strip():
+            raise ValueError(f"{path or WRONG}: bad row {ln[:80]!r}")
+        if (t[0], t[1]) in out:
+            raise ValueError(f"{path or WRONG}: two rows for {t[0]} {t[1][:12]}")
+        out[(t[0], t[1])] = dict(db_sha256=t[2], reason=t[3].strip())
     return out
 
 
@@ -664,27 +844,79 @@ def _sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def stage_kit(kit, rows=None, store=None, log=print):
+ACCEPT = "OT_CORE_VIEW_UNPROVEN"            # "core.lef:0123456789ab,..." = these unproven views, by sha, are accepted for this kit; it stands in the receipt
+
+
+def _source_sha(path):
+    try:
+        return _sha(Path(path).read_bytes()) if path else None
+    except OSError:
+        return None
+
+
+def named_db(lef):
+    """the database that KIT/macros/<master>.odb.sha names for the view (gen_phys.name_core_databases), or None"""
+    import view_sources
+    f = lef.with_name(view_sources.macro_of(lef) + ".odb.sha")
+    if not f.is_file():
+        return f, None
+    t = f.read_text().split()
+    return f, t[0] if t and re.fullmatch(r"[0-9a-f]{64}", t[0]) else None
+
+
+def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None, sources=None):
     """every kit macros/<name>.lef that is a listed present view becomes the proven view of the same core build (cut blockages added; pins, size and
     netlist view unchanged).  A proven view that the store lacks stops: a kit must not silently keep the view without cuts.
-    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | unknown (listed core, another view of it: not touched)"""
+    12-25 (COORD, ot_s81_cfg7_seq_bfp c480e4ed3a22): another view of a listed core stops too, and so does a view whose kit names another database than the
+    one it was proven against.  OT_CORE_VIEW_UNPROVEN accepts single views by sha.  The kit then names the proven database in macros/<master>.odb.sha.
+    A view of wrong_views.tsv is replaced where core_cuts.tsv has the right one, else it stops; it can't be accepted.
+    sources {name: the file the staged view was copied from}: a view the generator itself rewrote (pruned pins, opened or added blockages) has a sha nobody
+    can list; it is reported, not stopped (COORD 12-25).  Without a readable source the view counts as untouched.
+    -> receipt rows (KIT/core_cuts.json): replaced | proven (was already the proven view) | accepted (unproven, named in OT_CORE_VIEW_UNPROVEN) | rewritten"""
     import lef_override
     rows = table() if rows is None else rows
     store = Path(store or lef_override.store_dir())
-    names = {n for n, _s in rows}
-    out = []
+    wrong = wrong_views() if wrong is None else wrong
+    names = {n for n, _s in rows} | {n for n, _s in wrong}
+    accept = {x.strip() for x in (os.environ.get(ACCEPT, "") if accept is None else accept).split(",") if x.strip()}
+    bad = sorted(x for x in accept if not re.fullmatch(r"[^:\s]+\.lef:[0-9a-f]{12,64}", x))
+    if bad:
+        raise ValueError(f"{ACCEPT}: {bad[0]!r} is not <name>.lef:<at least 12 digits of its sha256>")
+    out, stop, todo = [], [], []
     for lef in sorted((Path(kit) / "macros").glob("*.lef")):
         if lef.name not in names:
             continue
         have = _sha(lef.read_bytes())
         row = rows.get((lef.name, have))
-        if row is None:
-            out.append(dict(name=lef.name, status="unknown", sha256=have))
-            log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide via cuts. "
-                f"Compare it: tools/die_plan/core_view_db.py compare")
+        side, db = named_db(lef)
+        w = wrong.get((lef.name, have))
+        if w and row and have != row["sha256"]:           # the kit gets the right view, so the database it names may be the wrong view's
+            log(f"OT_CORE_CUTS WRONG VIEW {lef.name} {have[:12]} replaced: {w['reason']}")
+            db = None if db == w["db_sha256"] else db
+        elif w:
+            stop.append(f"{lef.name} {have[:12]}: WRONG VIEW, {w['reason']}")
             continue
+        if row is None:
+            src = _source_sha((sources or {}).get(lef.name))
+            if (lef.name, src) in wrong:
+                stop.append(f"{lef.name} {have[:12]}: rewritten from the WRONG VIEW {src[:12]}, {wrong[(lef.name, src)]['reason']}")
+            elif any(lef.name == x.split(":")[0] and have.startswith(x.split(":")[1]) for x in accept):
+                out.append(dict(name=lef.name, status="accepted", sha256=have, db_sha256=db, by=ACCEPT))
+                log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: unproven view of this core, accepted by {ACCEPT}")
+            elif src and src != have:
+                out.append(dict(name=lef.name, status="rewritten", sha256=have, source_sha256=src, source=str(sources[lef.name]), source_listed=(lef.name, src) in rows, db_sha256=db))
+                log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: rewritten by the generator from {src[:12]}, never compared with the core's database")
+            else:
+                stop.append(f"{lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide its metal and via cuts")
+            continue
+        if db and db != row["db_sha256"]:
+            stop.append(f"{lef.name} {have[:12]}: the kit names core database {db[:12]}, the proven view was compared with {row['db_sha256'][:12]}")
+            continue
+        if row.get("note"):
+            log(f"OT_CORE_CUTS NOTE {lef.name} {row['sha256'][:12]}: {row['note']}")
         if have == row["sha256"]:
             out.append(dict(name=lef.name, status="proven", sha256=have, db_sha256=row["db_sha256"]))
+            todo.append((lef, None, side, row))
             continue
         f = store / row["sha256"] / lef.name
         if not f.is_file():
@@ -693,10 +925,17 @@ def stage_kit(kit, rows=None, store=None, log=print):
         b = f.read_bytes()
         if _sha(b) != row["sha256"]:
             raise ValueError(f"core view {lef.name}: {f} does not match its sha256 {row['sha256']}")
-        tmp = lef.with_name(lef.name + ".cvd.tmp")
-        tmp.write_bytes(b)
-        os.replace(tmp, lef)
         out.append(dict(name=lef.name, status="replaced", base_sha256=have, sha256=row["sha256"], db_sha256=row["db_sha256"]))
+        todo.append((lef, b, side, row))
+    if stop:
+        raise ValueError("CORE-VIEW-UNPROVEN " + "; ".join(stop) + ".  Compare it (tools/die_plan/core_view_db.py compare) and add the proven view to the store and to "
+                         f"{TABLE.name}; TOOLFIX does both on request.  A single trial kit: {ACCEPT}=<name>.lef:<sha>; never for a WRONG VIEW")
+    for lef, b, side, row in todo:                     # only now: a stopped kit keeps its files as they were
+        if b is not None:
+            tmp = lef.with_name(lef.name + ".cvd.tmp")
+            tmp.write_bytes(b)
+            os.replace(tmp, lef)
+        side.write_text(f"{row['db_sha256']} {row['sha256']}\n")
     if out:
         (Path(kit) / RECEIPT).write_text(json.dumps(dict(schema="opentallas.core_cuts.v1", rows=out), indent=1) + "\n")
         n = {}
@@ -719,7 +958,7 @@ def main(argv):
         except (OSError, ValueError) as e:
             print(f"STOPPED: {e}")
             return 2
-        return 1 if any(r["status"] == "unknown" for r in rows) else 0
+        return 1 if any(r["status"] == "accepted" for r in rows) else 0
     if len(argv) not in (3, 4) or argv[0] not in ("compare", "form") or (argv[0] == "form") != (len(argv) == 4):
         print(__doc__, file=sys.stderr)
         return 2
@@ -747,6 +986,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    here = str(Path(__file__).resolve().parent)        # python3 -I leaves the script's folder out: view_eol_rule and lef_override were not found
+    if here not in sys.path:
+        sys.path.insert(0, here)
     if os.environ.get("CVD_ODB"):
         extract_main()
     else:

@@ -95,6 +95,12 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   wire kvhw_fl_boot_go_raw;
   wire kvhw_fl_boot_go_m0;
   wire kvhw_fl_boot_go_m1;
+  wire kvrg_core_link_rst_n;
+  wire kvrg_core_die_rst_n;
+  wire [1:0] kvrg_core_link_up;
+  wire kvrg_start_ok;
+  wire kvrg_drain_timeout;
+  wire kvrg_image_ready_raw;
   wire [5:0] host_upstream_quiet;
   output d2d_boot_begin;
   wire d2d_boot_begin;
@@ -3566,7 +3572,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _0007_ = ! boot_image_target;
   assign _0008_ = \g_mu.u_rank.g_mu.replay_done  && _0024_;
   assign _0009_ = _0008_ && _0025_;
-  assign boot_image_ready = _0009_ && _0026_;
+  assign kvrg_image_ready_raw = _0009_ && _0026_;
   assign program_begin_v = \g_mu.u_rank.g_mu.begin_image  && _0003_;
   assign \g_mu.u_rank.program_auth_v  = \g_mu.u_rank.g_mu.auth_v  && _0004_;
   assign _0010_ = \g_mu.program_commit_v  && _0005_;
@@ -3584,7 +3590,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _0021_ = _0020_ && _0034_;
   assign program_installed_local = _0021_ && _0035_;
   assign \g_mu.u_rank.g_mu.u_control.por_n  = por_n && pll_locked;
-  assign \g_mu.u_rank.g_mu.u_control.service_ready  = \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [146] && program_ready;
+  assign \g_mu.u_rank.g_mu.u_control.service_ready  = (\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [146] && program_ready) && kvrg_start_ok;
   assign _0022_ = por_n && pll_locked;
   assign _0023_ = $signed(32'd1) && \g_mu.u_rank.g_mu.native_protocol_fault ;
   assign _0024_ = ! \g_mu.u_rank.g_mu.program_fault ;
@@ -10460,7 +10466,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign \g_mu.u_rank.execution_active  = _2063_ || \g_mu.native_context_owned ;
   assign _2064_ = \g_mu.physical_fault  | _2065_;
   assign \g_mu.u_rank.physical_fault  = _2064_ | _2066_;
-  assign \g_mu.physical_fault  = { 7'h00, link_physical_fault } << die_id;
+  assign \g_mu.physical_fault  = { 7'h00, (link_physical_fault | kvrg_drain_timeout) } << die_id;
   assign _2065_ = { 7'h00, \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [2] } << die_id;
   assign _2066_ = _2062_ << die_id;
   qkd_hr_cdc_ch host__qkd_hr_cdc_ch (
@@ -10747,7 +10753,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_peer_codec__result_value(\g_mu.native_result_value ),
     .u_peer_codec__retrained(native_retrained),
     .u_peer_codec__service_epoch(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [164:149]),
-    .u_peer_codec__service_ready(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [146]),
+    .u_peer_codec__service_ready((\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [146] && kvrg_start_ok)),
     .u_peer_codec__step_client_tag(\g_mu.step_client_tag ),
     .u_peer_codec__step_issue_v(\g_mu.step_issue_v ),
     .u_peer_codec__step_pos(\g_mu.step_pos ),
@@ -10778,7 +10784,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_control__cq_token(\g_mu.cq_token ),
     .u_control__crom_fault(crom_fault),
     .u_control__die_id(die_id),
-    .u_control__die_rst_n(kvhw_rr_die_rst_n_raw),
+    .u_control__die_rst_n(kvrg_core_die_rst_n),
     .u_control__fault_src(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [70:39]),
     .u_control__hbm_rst_n(kvhw_rr_hbm_rst_n_raw),
     .u_control__hc({ \g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [567:425], \g_mu.u_rank.g_mu.u_control.g_mu.raw_hc [38:0] }),
@@ -10788,8 +10794,8 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_control__ingest_permission(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148]),
     .u_control__irq(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [5]),
     .u_control__kst8(\g_mu.u_rank.g_mu.u_control.g_mu.kst8 ),
-    .u_control__link_rst_n(kvhw_rr_link_rst_n_raw),
-    .u_control__link_up(link_up),
+    .u_control__link_rst_n(kvrg_core_link_rst_n),
+    .u_control__link_up(kvrg_core_link_up),
     .u_control__m_araddr(\g_mu.u_rank.g_mu.u_control.g_mu.m_araddr ),
     .u_control__m_arready(\g_mu.u_rank.g_mu.u_control.g_mu.m_arready ),
     .u_control__m_arvalid(\g_mu.u_rank.g_mu.u_control.g_mu.m_arvalid ),
@@ -10940,7 +10946,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_marker_consumer__marker_v(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [612]),
     .u_marker_consumer__rst_n(kvhw_rr_host_rst_n_c_qkd_hr_core_queue),
     .u_marker_consumer__source_fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_hc.fault ),
-    .u_queue__allow(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148]),
+    .u_queue__allow((\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [148] && kvrg_start_ok)),
     .u_queue__fault(\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.flt [20]),
     .u_queue__in_cls(\g_mu.u_rank.g_mu.ing_cls ),
     .u_queue__in_crn(\g_mu.u_rank.g_mu.ing_crn ),
@@ -12166,9 +12172,11 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   kvhw_rflop u_kvhw_rr_die_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m0), .d(kvhw_rr_die_rst_n_m0), .q(kvhw_rr_die_rst_n_m1));
   kvhw_rflop u_kvhw_rr_die_rst_n_comb (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m1), .d(kvhw_rr_die_rst_n_m1), .q(kvhw_rr_die_rst_n_comb));
   kvhw_rflop u_kvhw_rr_die_rst_n_port (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_m1), .d(kvhw_rr_die_rst_n_m1), .q(die_rst_n));
-  kvhw_rflop u_kvhw_fl_boot_go_0 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_raw), .q(kvhw_fl_boot_go_m0));
-  kvhw_rflop u_kvhw_fl_boot_go_1 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_m0), .q(kvhw_fl_boot_go_m1));
-  kvhw_rflop u_kvhw_fl_boot_go_2 (.clk(ck_csr), .arst_n(kvhw_rr_die_rst_n_raw), .d(kvhw_fl_boot_go_m1), .q(boot_go));
+  kvhw_rflop u_kvhw_fl_boot_go_0 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_raw), .d(kvhw_fl_boot_go_raw), .q(kvhw_fl_boot_go_m0));
+  kvhw_rflop u_kvhw_fl_boot_go_1 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_raw), .d(kvhw_fl_boot_go_m0), .q(kvhw_fl_boot_go_m1));
+  kvhw_rflop u_kvhw_fl_boot_go_2 (.clk(ck_csr), .arst_n(kvhw_rr_link_rst_n_raw), .d(kvhw_fl_boot_go_m1), .q(boot_go));
+  // KV-SIGN: reset counter, admission gate, link-up mask, quiet wait and boot image gate around the signed core
+  (* keep = "true" *) qkd_hubwi_rst_glue #(.HOLD(512), .LMASK(512), .LRST(64), .QLIM(65536), .QUIET(1024)) u_kvrg (.clk(ck_csr), .por_n(kvhw_rr_host_rst_n_comb), .core_link_rst_n(kvrg_core_link_rst_n), .core_die_rst_n(kvrg_core_die_rst_n), .link_up(link_up), .tx_v(phy_tx_v), .rx_v(phy_rx_v_w | phy_rx_v_e), .link_rst_n(kvhw_rr_link_rst_n_raw), .die_rst_n(kvhw_rr_die_rst_n_raw), .start_ok(kvrg_start_ok), .core_link_up(kvrg_core_link_up), .drain_timeout(kvrg_drain_timeout), .image_ready_i(kvrg_image_ready_raw), .image_ready_o(boot_image_ready));
 endmodule
 
 // KV-HR-DEEPCLK: D reset-less register stages (boundary station, +D cycles declared in parent_stations.json)

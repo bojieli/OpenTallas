@@ -92,7 +92,7 @@ def hop_only(stages):
     return {wl: t * 1e6 / (t * 1e6 / a + add) for wl, (a, t) in ANCHOR.items()}
 
 
-def dv_deltas(doc, g, pinreg=8, su_scale=0.0, basis_scale=1.0, hbm_rt=False, host=(), *, xfin_delivery_cycles=0):
+def dv_deltas(doc, g, pinreg=8, su_scale=0.0, basis_scale=1.0, hbm_rt=False, host=(), *, xfin_delivery_cycles=0, xfin_eng_cycles=0):
     """per-node delta (cycles) and a per-rule audit"""
     st = lambda um: math.ceil(um / g['hop_um'])
     xchg = g['scalar_exchange_stages']
@@ -109,7 +109,7 @@ def dv_deltas(doc, g, pinreg=8, su_scale=0.0, basis_scale=1.0, hbm_rt=False, hos
         note = n.get('src', {}).get('note', '') or ''
         op, nid, cls = n.get('op', ''), n['id'], n.get('cls')
         if ENG_SLICE and op in ENG_SLICE_EST:
-            add(nid, 'eng_slice_est', ENG_SLICE_EST[op] + xfin_delivery_cycles - n['cycles'])
+            add(nid, 'eng_slice_est', ENG_SLICE_EST[op] + xfin_eng_cycles - n['cycles'])
             continue
         if cls == 'su':
             if 'hub in 33 / out 23' in note:

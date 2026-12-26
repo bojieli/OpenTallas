@@ -78,11 +78,38 @@ def test_a_pad_without_table_value_needs_the_wanted_depth():
     assert hit[(1, "x", 2)][3] == 5 and B.sinks[(1, "x", 2)][7] == 9        # the table wins where it has a pad
 
 
+@pytest.mark.parametrize("msb,ok", [(6, True), (5, False), (3, False), (7, False)])
+def test_a_ring_port_must_be_seven_bits(msb, ok):
+    t = (f"module m (\n    input wire clk,\n    input wire [{msb}:0] strap_r8pad_i_s_0,\n    input wire a, output wire q);\n"
+         "    ot_dp_dly_ram_cnt #(.W(1)) u_r8b_x_s0 (.clk(clk), .strap_cnt(strap_r8pad_i_s_0), .d(a), .q(q));  // strap_pads ring\nendmodule\n")
+    assert LEC.structure_ok(t) is ok
+
+
+def test_a_bit_that_owes_die_stages_is_refused():
+    B = _binder({"a": [9] * 4}, [dict(ROW, bits=[[1, 2]])])
+    B.die_bits = {(1, "x", 3): 2}                    # another bit: no matter
+    assert SP.plan_sites(B, {"T": ["a"]}, bind.short_id)[0]
+    B.die_bits = {(1, "x", 2): 2}
+    with pytest.raises(ValueError, match=r"i_s\[2\] also owes die stages"):
+        SP.plan_sites(B, {"T": ["a"]}, bind.short_id)
+
+
+def test_the_older_strap_sites_leave_claimed_bits_alone():
+    B = _binder({"a": [9] * 4, "b": [12] * 4}, [dict(ROW, bits=[[0, 1]])])
+    B.errors = []
+    B.r8_strap_sites({"T": ["a", "b"]})
+    assert {k[2] for k in B.r8sp} == {0, 1, 2, 3}    # without the claim every bit is offered
+    B.strap_pad_bits = SP.plan_sites(B, {"T": ["a", "b"]}, bind.short_id)[:2]
+    B.r8_strap_sites({"T": ["a", "b"]})
+    assert {k[2] for k in B.r8sp} == {2, 3} and [r["bits"] for r in B.r8_sites["T"].values()] == [[2, 3]] and not B.errors
+
+
 @pytest.mark.parametrize("pad,row,msg", [
     (3, ROW, r"pad 3 is outside 4\.\.130"), (131, ROW, r"pad 131 is outside 4\.\.130"), (8, dict(ROW, form="registers"), r"outside 0\.\.7"),
     (9, dict(ROW, bits=[[0, 4]]), "outside the 4-bit bus"), (9, dict(ROW, bits=[[0, 2], [2, 3]]), "named twice"),
     (9, dict(ROW, bus="i_z"), "no in-bus i_z"), (9, dict(ROW, form="fifo"), "is not ring or registers"),
-    (9, dict(ROW, form="registers", lead=1), "belong to form ring"), (9, dict(ROW, depth=9), "unknown keys"),
+    (9, dict(ROW, form="registers", trail=1), "belongs to form ring"), (9, dict(ROW, form="registers", lead=1), r"outside 1\.\.8"),
+    (2, dict(ROW, form="registers", lead=3), r"pad 2 is outside 3\.\.10"), (9, dict(ROW, depth=9), "unknown keys"),
     (9, {"form": "ring"}, "either bus or source"), (9, {"form": "ring", "source": "u.o"}, "no leaf output")])
 def test_refused_rows(pad, row, msg):
     with pytest.raises(ValueError, match=msg):
@@ -294,7 +321,7 @@ def _run_out(tmp_path, monkeypatch, tag, row, cycles, cmds=("elab", "bind", "ver
         p["latency"]["lanes"][lane]["cycles"] = c
     p["asbuilt"]["lint_split"] = True
     if row is not None:
-        p["partition_types"]["ta"]["strap_pads"] = [row]
+        p["partition_types"]["ta"]["strap_pads"] = row if isinstance(row, list) else [row]
     if dst:
         p["partition_types"]["ts"].update(dst)
     g = tmp_path / f"plan_{tag}.json"
@@ -373,7 +400,7 @@ def test_out_ring_wrong_tie_fails_verify(tmp_path, monkeypatch):
 
 @T.needs_yosys
 @pytest.mark.parametrize("cycles,row,msg", [(7, OUT, "are left for the sender"), (300, OUT, "are left for the sender"),
-                                           (30, dict(OUT, pad=9), "not allowed"), (30, dict(OUT, bits=[[0, 1]]), "not allowed"),
+                                           (30, dict(OUT, pad=9), "not allowed"), (30, dict(OUT, bits=[[0, 1]]), "takes form registers"),
                                            (30, dict(OUT, out_bus="zz_o"), "needs exactly one plan lane")])
 def test_out_ring_refused_rows(tmp_path, monkeypatch, capsys, cycles, row, msg):
     rc, _out, _l = _run_out(tmp_path, monkeypatch, "obad", row, cycles, cmds=("elab", "bind"))
@@ -457,3 +484,86 @@ def test_kit_refuses_a_ring_it_cannot_place(tmp_path):
 
 def test_bound_straps_reach_the_kit_with_their_width():
     assert BR.declared is not None and SP.RING_SPAN.bit_length() == 7
+
+
+# ---------------------------------------------------------------- QC gap registers 12-25: span, and out_bus rows with bits
+GAP = {"out_bus": "ys_o", "form": "registers", "bits": [[1, 2]], "span": 2}
+
+
+def test_register_span():
+    assert SP.base_span({"bus": "i_s", "form": "registers"}) == (0, 7) and SP.base_span({"bus": "i_s", "form": "registers", "span": 31}) == (0, 31)
+    for bad in (0, 32, True, "7"):
+        with pytest.raises(ValueError, match="span"):
+            SP.base_span({"bus": "i_s", "form": "registers", "span": bad})
+    with pytest.raises(ValueError, match="span"):
+        SP.base_span({"bus": "i_s", "form": "ring", "span": 8})
+    B, hit, _hin, sites, _r = _sites({"a": [20, 20, 3, 3], "b": [4, 4, 3, 3]}, [{"bus": "i_s", "form": "registers", "span": 20}])
+    (big, small) = (sites["T"][f"strap_r8pad_i_s_{n}"] for n in (0, 1))
+    assert big["counts"] == {"a": 20, "b": 4} and small["counts"] == {"a": 3, "b": 3}
+    B.strap_pad_sites = sites
+    assert B.r8_pad_width("T", "strap_r8pad_i_s_0") == 5
+    assert ".DMAX(20), .CW(5)" in SP.bank_rtl("s", big)[1][0] and "CW" not in SP.bank_rtl("s", dict(big, span=15))[1][0]
+    with pytest.raises(ValueError, match="outside 0..19"):
+        _sites({"a": [20, 20, 3, 3]}, [{"bus": "i_s", "form": "registers", "span": 19}])
+
+
+@T.needs_yosys
+def test_long_register_bank_binds_and_verifies(tmp_path, monkeypatch):
+    rc, out = _run(tmp_path, monkeypatch, "span", [{"bus": "d0_i", "form": "registers", "span": 20}], split=False)
+    assert rc == 0 and _verdict(out) == "PASS"
+    assert "input wire [4:0] strap_r8pad_d0_i_0," in _rtl(out) and ".DMAX(20), .CW(5)" in _rtl(out)
+
+
+def test_register_bank_with_fixed_front():
+    _B, _hit, _hin, sites, _r = _sites({"a": [43] * 4, "b": [49] * 4}, [{"bus": "i_s", "form": "registers", "lead": 36, "span": 15}])
+    rec = sites["T"]["strap_r8pad_i_s_0"]
+    assert rec["base"] == 36 and rec["counts"] == {"a": 7, "b": 13}
+    _d, body, _w = SP.bank_rtl("s", rec)
+    assert ".D(36)) u_r8b_s_f " in body[0] and ".DMAX(15)) u_r8b_s " in body[1] and ".d(r8b_s_i)" in body[1]
+    with pytest.raises(ValueError, match="lead is not possible"):
+        SP.base_span(dict(GAP, lead=1))
+
+
+@T.needs_yosys
+def test_fixed_front_binds_and_verifies(tmp_path, monkeypatch):
+    rc, out = _run(tmp_path, monkeypatch, "lead", [{"bus": "d0_i", "form": "registers", "lead": 2, "span": 9}], split=False)
+    assert rc == 0 and _verdict(out) == "PASS" and re.search(r"ot_dp_dly #\(\.W\(\d+\), \.D\(2\)\) u_r8b_strap_r8pad_d0_i_0_f ", _rtl(out))
+
+
+@T.needs_yosys
+def test_out_bits_are_hardware_with_a_zero_tie(tmp_path, monkeypatch):
+    rc0, base, lane = _run_out(tmp_path, monkeypatch, "gbase", None, 30)
+    rc, out, _ = _run_out(tmp_path, monkeypatch, "gap", GAP, 30)
+    assert rc0 == rc == 0 and _verdict(out) == "PASS"
+    v = _sender(out, "A1")
+    assert re.search(r"ot_dp_dly_cnt #\(\.W\(2\), \.DMAX\(2\)\) u_r8b_strap_r8pad_out_ys_o_0 .*\.d\(\{obp_ys_o\[2\], obp_ys_o\[1\]\}\)", v), v[-3000:]
+    assert re.search(r"assign obq_ys_o = \{.*r8b_strap_r8pad_out_ys_o_0\[1\], r8b_strap_r8pad_out_ys_o_0\[0\], obp_ys_o\[0\]\};", v)
+    assert _lat(out, lane) == _lat(base, lane)                       # tie 0: the lane accounting does not move
+    top = next((out / "rtl").glob("*_bound_top.sv"))
+    m = re.search(r"\.strap_r8pad_out_ys_o_0\(4'b0000\)", top.read_text())
+    assert m
+    top.write_text(top.read_text().replace(m[0], m[0].replace("0000", "0001")))
+    assert T._bind(tmp_path / "plan_gap.json", out, "verify") != 0 or _verdict(out) != "PASS"
+
+
+@T.needs_yosys
+def test_out_bits_take_the_rows_pad(tmp_path, monkeypatch):
+    """QC peer-slot bit 12-25: one bit of an output bus 2 clocks later; every instance is tied to the row's pad and nothing else moves"""
+    rc0, base, lane = _run_out(tmp_path, monkeypatch, "gbase", GAP, 30)
+    rc, out, _ = _run_out(tmp_path, monkeypatch, "gpad", dict(GAP, pad=2), 30)
+    assert rc0 == rc == 0 and _verdict(out) == "PASS" and _lat(out, lane) == _lat(base, lane)
+    assert _sender(out, "A1") == _sender(base, "A1")                  # the hardware does not depend on the pad
+    top = next((out / "rtl").glob("*_bound_top.sv"))
+    ties = re.findall(r"\.strap_r8pad_out_ys_o_0\((4'b\d+)\)", top.read_text())
+    assert ties and set(ties) == {"4'b0010"}
+    top.write_text(top.read_text().replace("strap_r8pad_out_ys_o_0(4'b0010)", "strap_r8pad_out_ys_o_0(4'b0000)"))
+    assert T._bind(tmp_path / "plan_gpad.json", out, "verify") != 0 or _verdict(out) != "PASS"
+
+
+@T.needs_yosys
+@pytest.mark.parametrize("row,msg", [(dict(GAP, pad=3), "outside 0..2"), (dict(GAP, bits=[[0, 999]]), "outside the"),
+                                     (dict(GAP, out_bus="zz_o"), "must exist once"), ([OUT, GAP], "a row for the whole bus and one with bits"),
+                                     ([GAP, dict(GAP, bits=[[2, 3]])], "a bit is named by two rows"), (dict(GAP, lead=1), "lead is not possible")])
+def test_out_bits_refused_rows(tmp_path, monkeypatch, capsys, row, msg):
+    rc, _out, _l = _run_out(tmp_path, monkeypatch, "gbad", row, 30, cmds=("elab", "bind"))
+    assert rc != 0 and msg in "".join(capsys.readouterr())

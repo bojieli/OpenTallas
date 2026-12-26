@@ -173,3 +173,16 @@ def test_unsupported_source_descriptor_fails_closed(b):
 def test_reference_cannot_omit_rtl_closure(b):
     ref = reference(b); ref["rtl_sources"] = []
     with pytest.raises(SourceGuardError, match="nonempty rtl_sources"): validate_guard(ref, b)
+
+
+def test_a_wrong_kv_base_stops_the_guard(b):
+    """the tree declares a KV base whose receipt is another one: validate_guard raises, it does not only report"""
+    import kv_base_check as K
+    ref = reference(b)
+    assert validate_guard(ref, b)["enabled"]
+    table = Path(b.base) / K.TABLE
+    table.parent.mkdir(parents=True)
+    table.write_text(json.dumps(dict(base=dict(receipt="n30base", vport_bounds=dict(DQ=104, RT=150)), references={})))
+    with pytest.raises(SourceGuardError, match="KV_BASE_CHECK the base names receipt n30base") as e:
+        validate_guard(ref, b)
+    assert K.VPORT not in str(e.value)          # the ports get their bounds only after the lanes: bind.py asks then

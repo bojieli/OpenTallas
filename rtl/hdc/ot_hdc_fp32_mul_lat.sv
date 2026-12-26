@@ -22,6 +22,9 @@
 // Every prefix adder is ot_hdc_ksadd_k (rtl/hdc/ot_hdc_prefix.sv, (* keep *) levels).
 // Uses ot_hdc_w11_cut (rtl/hdc/ot_hdc_fp32_add_lat.sv).
 // ---------------------------------------------------------------------------
+`ifndef OT_HDC_MUL_L3S2
+ `define OT_HDC_MUL_L3S2 0
+`endif
 module ot_hdc_fp32_mul_lat #(
     parameter integer LAT = 3,
     // CUTS >= 0 picks the extra cuts explicitly, bit k-1 = C<k> (LAT must be 3 + their count); -1: by LAT as above.
@@ -33,7 +36,10 @@ module ot_hdc_fp32_mul_lat #(
     // identical (every copy captures the same a_n / b_n); no added cycle.  Needs CUT1.
     parameter integer KCP = 1,
     // Opt-in: reset only valid bits at extra cuts; payload is ignored until valid.
-    parameter integer DRST = 1
+    parameter integer DRST = 1,
+    // L3S2 = 1: the third carry-save level (11 -> 8 rows) sits behind the s1 register instead of in front of it.
+    // Same clocks, same values; 144 more register bits. For cores whose stage S1b is short of time (S2a has room).
+    parameter integer L3S2 = `OT_HDC_MUL_L3S2
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -111,7 +117,7 @@ module ot_hdc_fp32_mul_lat #(
     wire [11:0] power;
     wire power_c;
     ot_hdc_ksadd_k #(.W(12)) u_pw (.a(p_ap), .b(p_bp), .cin(1'b0), .s(power), .cout(power_c));
-    wire [48*8-1:0] rows;
+    wire [48*((L3S2 != 0) ? 11 : 8)-1:0] rows;
     generate if (KCP > 1 && CUT1 != 0) begin : g_kcp
         wire [KCP*24-1:0] ka, kb;
         genvar k;
@@ -123,14 +129,18 @@ module ot_hdc_fp32_mul_lat #(
                 .d({a_n, b_n}),
 `endif .q({ka[24*k +: 24], kb[24*k +: 24]}));
         end
-        ot_hdc_mul24_rows_k #(.K(KCP)) u_rows (.a(ka), .b(kb), .rows(rows));
+        ot_hdc_mul24_rows_k #(.K(KCP), .L3S2(L3S2)) u_rows (.a(ka), .b(kb), .rows(rows));
+    end else if (L3S2 != 0) begin : g_nokcp_l3s2
+        ot_hdc_mul24_rows_k #(.K(1), .L3S2(L3S2)) u_rows (.a(p_a), .b(p_b), .rows(rows));
     end else begin : g_nokcp
         ot_hdc_mul24_rows u_rows (.a(p_a), .b(p_b), .rows(rows));
     end endgenerate
 
     reg        s1_v, s1_byp, s1_sign;
     reg [1:0]  s1_err;
-    reg [48*8-1:0] s1_rows;
+    localparam integer NR = (L3S2 != 0) ? 11 : 8;
+    reg [48*NR-1:0] s1_rows;
+    wire [48*8-1:0] s1_r8;
     reg signed [11:0] s1_power;
     always @(posedge clk `OT_ARST(rst_n)) begin
         if (!rst_n) s1_v <= 1'b0;
@@ -146,11 +156,19 @@ module ot_hdc_fp32_mul_lat #(
     wire [48*3-1:0] l6;
     wire [48*2-1:0] l7;
     genvar i;
+    generate if (L3S2 != 0) begin : g_l3s2
+        for (i = 0; i < 3; i = i + 1) begin : g_l3
+            assign s1_r8[96*i +: 96] = csa(s1_rows[144*i +: 48], s1_rows[144*i + 48 +: 48], s1_rows[144*i + 96 +: 48]);
+        end
+        assign s1_r8[288 +: 96] = s1_rows[432 +: 96];
+    end else begin : g_l3s1
+        assign s1_r8 = s1_rows;
+    end endgenerate
     generate
         for (i = 0; i < 2; i = i + 1) begin : g_l4
-            assign l4[96*i +: 96] = csa(s1_rows[144*i +: 48], s1_rows[144*i + 48 +: 48], s1_rows[144*i + 96 +: 48]);
+            assign l4[96*i +: 96] = csa(s1_r8[144*i +: 48], s1_r8[144*i + 48 +: 48], s1_r8[144*i + 96 +: 48]);
         end
-        assign l4[192 +: 96] = s1_rows[288 +: 96];
+        assign l4[192 +: 96] = s1_r8[288 +: 96];
         for (i = 0; i < 2; i = i + 1) begin : g_l5
             assign l5[96*i +: 96] = csa(l4[144*i +: 48], l4[144*i + 48 +: 48], l4[144*i + 96 +: 48]);
         end
@@ -313,10 +331,10 @@ module ot_hdc_mul_kcp48 (input wire clk, input wire rst_n, input wire [47:0] d, 
 endmodule
 
 // ot_hdc_mul24_rows with the operands supplied as K copies: partial product i reads copy i*K/24 (identical values)
-module ot_hdc_mul24_rows_k #(parameter integer K = 2) (
+module ot_hdc_mul24_rows_k #(parameter integer K = 2, parameter integer L3S2 = 0) (
     input  wire [K*24-1:0] a,
     input  wire [K*24-1:0] b,
-    output wire [48*8-1:0] rows
+    output wire [48*((L3S2 != 0) ? 11 : 8)-1:0] rows
 );
     function automatic [95:0] csa;
         input [47:0] r0, r1, r2;
@@ -340,9 +358,13 @@ module ot_hdc_mul24_rows_k #(parameter integer K = 2) (
             assign l2[96*i +: 96] = csa(l1[144*i +: 48], l1[144*i + 48 +: 48], l1[144*i + 96 +: 48]);
         end
         assign l2[480 +: 48] = l1[720 +: 48];
+        if (L3S2 != 0) begin : g_l3s2
+            assign rows = l2;
+        end else begin : g_l3s1
         for (i = 0; i < 3; i = i + 1) begin : g_l3
             assign rows[96*i +: 96] = csa(l2[144*i +: 48], l2[144*i + 48 +: 48], l2[144*i + 96 +: 48]);
         end
         assign rows[288 +: 96] = l2[432 +: 96];
+        end
     endgenerate
 endmodule

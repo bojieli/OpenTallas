@@ -37,6 +37,10 @@ STATIC CHECKS (every emission; a failed check raises CalendarFault):
   layer level  the op segments of one slice field in execution order: an op's first accept after the previous op's
                last retire (tags / element banks / stream port / CAP domain never shared by two ops); calendar ROM
                rows of all segments <= 4096; is_d words on distinct edges, delay line <= ND over the whole layer.
+  phases       (frame_phase_sequence, as-built frames) for EVERY frame of the slice: the return words of all phases, at
+               their real starts, in one calculation of that frame's traced return tree: no collision, lost word or wrong
+               merge, inside an op and between ops.  A BF column that starts later (start_shift) lengthens the op's minimum
+               period by the same edges.
   multi-user   (mu_check) the MU slot calendar (dv_mu_calendar, 46 AR / 10+1 MTP): user k runs the layer at
                shift_k; every field window of every user, expanded modulo the period, must be disjoint from every other
                user's on the same die field (brute force), and every user's field busy span <= the slot spacing.
@@ -164,11 +168,42 @@ def _t(w):
     return w >> 75
 
 
-def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False):
+def check_phase_sequence(cals_at, where):
+    """cals_at: [(calendar, edge its rows are moved by)] of one slice.  Refuse phases that disturb each other in the return
+    tree of any as-built frame of the slice (frame_phase_sequence); returns {frame: groups of overlapping phases checked}"""
+    import frame_phase_sequence as SQ
+    out = {}
+    for fr in sorted({f for c, _ in cals_at for f in c.get('frame_plans') or {}}):
+        topo, ph = None, []
+        for c, at in cals_at:
+            if not c.get('frame_plans'):
+                raise CalendarFault((where, 'no frame plans for', c['op'], 'its return words cannot be checked against the other ops'))
+            if fr not in c['frame_plans']:
+                raise CalendarFault((where, 'no plan of frame', fr, 'for', c['op']))
+            topo, plans = c['frame_plans'][fr]
+            for p in c['phases']:
+                if p['phase'] not in plans:
+                    raise CalendarFault((where, 'no plan of phase', p['phase'], 'of', c['op'], 'in', fr))
+                ph.append((f'{c["op"]} phase {p["phase"]}', at + p['launch'], plans[p['phase']]))
+        try:
+            out[fr] = SQ.check(topo, ph, fr)
+        except SQ.PhaseSequenceFault as e:
+            raise CalendarFault((where, str(e))) from e
+    return out
+
+
+def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD, allow_below_floor=False, frame_plans=None):
     """the pipelined slice xs calendar of one op's field phases (global field phase indices `phases` into the phase
     ROM words `phase` / stream ROM words `stream`).  Returns rows, segment-relative is_d words, per-phase records,
-    static checks and the predicted span."""
+    static checks and the predicted span.  frame_plans {frame: (return topology, {phase: plan})}: the phases are also
+    checked against each other in every one of these frames."""
     fam, floor, _fail, tail, _ev = floor_rec(op)
+    if frame_plans and fam == 'bf16':
+        import frame_phase_sequence as SQ
+        base, floor = floor, max([SQ.bf_min_distance(floor, pl) for _, plans in frame_plans.values() for pl in plans.values()] + [floor])
+        late = floor - base
+    else:
+        late = 0
     P = floor if period is None else period
     try:
         pipe = XC.compile_pipeline(phase, stream, list(phases), slc, P, cfg_lead=cfg_lead)
@@ -182,8 +217,10 @@ def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD
         per.append(dict(p, sbase=pw['sbase']))
     cal = dict(op=op, fam=fam, mode='pipeline', period=P, cfg_lead=cfg_lead, packed=list(pipe['packed']),
                iss=dict(pipe['iss']), phases=per, stream_words=len(stream), nphases=len(per), cal_rows=pipe['cal_rows'],
-               floor=floor)
+               floor=floor, **({'frame_plans': frame_plans} if frame_plans else {}))
     cal['static'] = static_checks(cal, allow_below_floor)
+    if frame_plans:
+        cal['phase_sequence_groups'] = check_phase_sequence([(cal, 0)], op)
     if op == 'attn.wq_b' and XO.get('OT_XS_QPAIRS') == '12':
         # FSEQ uses the same u_sp.go input -> frame-root RET origin as this
         # record. The full12-pair8-row release vehicle measures1189 at P126:
@@ -215,6 +252,10 @@ def op_calendar(op, phase, stream, phases, slc=0, period=None, cfg_lead=CFG_LEAD
         tail += COLROM_INPUT_STAGE
         cal['span_tail'] = tail
         cal['span_evidence'] = (cal.get('span_evidence') or 'base tail') + ' + colrom cfg ROM-input stage (1 lc edge)'
+    if late:
+        tail += late
+        cal['span_tail'] = tail
+        cal['span_evidence'] = (cal.get('span_evidence') or 'base tail') + f' + latest start of a BF column ({late} edges)'
     cal['predicted_span'] = (len(per) - 1) * P + tail
     return cal
 
@@ -302,6 +343,8 @@ def layer_calendar(cals, starts=None, gap=0):
         bad.append(('layer_isd_delay_line_le_ND',))
     if bad:
         raise CalendarFault(('layer calendar compile fault', bad))
+    if any(c.get('frame_plans') for c in order):
+        check_phase_sequence([(c, w['start']) for c, w in zip(order, win)], 'layer calendar')
     if segmented:
         from xs_calendar_pack import pack_layer
         try:
@@ -351,7 +394,7 @@ def write_layer_images(lc, phase, stream, out):
 
 def record(cal):
     keep = ('op', 'fam', 'mode', 'period', 'cfg_lead', 'floor', 'nphases', 'cal_rows', 'stream_words', 'static',
-            'predicted_span', 'span_tail', 'span_metric', 'span_evidence')
+            'predicted_span', 'span_tail', 'span_metric', 'span_evidence', 'phase_sequence_groups')
     r = {k: cal[k] for k in keep if k in cal}
     r['phases'] = [{k: p[k] for k in ('phase', 'tag', 'accept', 'cfg', 'launch', 'stream', 'retire', 'nb', 'stall_edges')}
                    for p in cal['phases']]
@@ -389,6 +432,24 @@ def frame_field(die, frame, fixd, ops, iters=None):
     return _FIELD[key]
 
 
+def slice_frame_plans(die, sl, fixd, ops, iters=None):
+    """{frame: (return topology, {phase: plan}, {op: phases})} of EVERY frame of the slice whose schedule is as-built (one
+    calendar drives them all, but each has its own return lines); {} for a slice without as-built frames"""
+    import lower_xs as LX
+    import xs_bf as XB
+    out = {}
+    for fr in die.frames_of(sl):
+        master = die.inst[fr]['master']
+        if XB.frame_variant(master) not in ('asb_x', 'asb_nx'):
+            continue
+        rec = frame_field(die, fr, fixd, ops, iters)[3]
+        by_op = {}
+        for p in rec['phases']:
+            by_op.setdefault(p['op'], {})[p['phase']] = p['plan']
+        out[fr] = (XB.frame_topology(LX.base_master(master), XB.frame_variant(master), fr), by_op)
+    return out
+
+
 def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, iters=None):
     import xs_place as XP
     ops = XP.XS_OPS.get(layer, XP.XS_OPS['L0']) + XP.BF_OPS.get(layer, XP.BF_OPS['L0'])
@@ -396,6 +457,7 @@ def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, ite
     phase, stream, by_op, rec = frame_field(die, fr0, fixd, ops, iters)
     g = __import__('lower_xs').slice_index(die, sl)
     cals, skipped = [], {}
+    plans = slice_frame_plans(die, sl, fixd, ops, iters)
     for op in ops:
         phs = by_op.get(op, [])
         if op not in FLOORS:
@@ -405,7 +467,8 @@ def compile_ops(die, sl, fixd, layer, periods=None, allow_below_floor=False, ite
             skipped[op] = f'{len(phs)} phase(s): nothing to overlap'
             continue
         cals.append(op_calendar(op, phase, stream, phs, slc=g, period=(periods or {}).get(op),
-                                allow_below_floor=allow_below_floor))
+                                allow_below_floor=allow_below_floor,
+                                frame_plans={f: (t, b.get(op, {})) for f, (t, b) in plans.items()} or None))
     return dict(ops=ops, frame=fr0, phase=phase, stream=stream, by_op=by_op, cals=cals, skipped=skipped,
                 field_phases=len(rec['phases']))
 

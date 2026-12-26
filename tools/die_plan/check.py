@@ -1231,8 +1231,8 @@ def tap_sink_loads(P):
     inventory of the type (taps.sink_sites: the firm-planned face registers + ft stations + control sinks, plus
     clock.sink_sites_um and clock.sink_bins_file when the plan carries them, weights summed) assigned to the type's
     taps (schema.tap_grid) by the kit's nearest-tap rule (taps.tap_loads, no cap re-assignment, so an overloaded tap
-    shows).  Without a sink_bins_file / sink_sites_um inventory this is a LOWER BOUND (interior synthesized flops are
-    not in the plan): a tap over the cap is certain, a tap under it is not proven.  A type whose inventory cannot be
+    shows).  The registers the row seats (internal_stations, relay_sites) count since DIE-KV 12-26.  Without a sink_bins_file
+    this is a LOWER BOUND (interior synthesized flops are not in the plan): a tap over the cap is certain, a tap under it is not proven.  A type whose inventory cannot be
     built is counted `uncomputable` (never guessed)."""
     import gen_phys
     import taps as TP
@@ -1243,7 +1243,7 @@ def tap_sink_loads(P):
         stats["types"] += 1
         try:
             tp = S.tap_grid(P, tn)
-            sinks = TP.sink_sites(P, tn)
+            sinks = TP.load_sites(P, tn)                      # the seated stations and relay registers too (taps.load_sites)
             loads = TP.tap_loads([(x, y) for _n, x, y in tp], sinks)
         except Exception as ex:
             stats["uncomputable"] += 1

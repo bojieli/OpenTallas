@@ -1185,7 +1185,7 @@ endmodule
 // =====================================================================================================================
 module ot_s81sl_cmp_pool #(
     parameter integer LM = 7, LA = 6, MUT = 0,
-    parameter integer HARD = 0, // ot_s81sl_kv_leaf HARD select: the safe pool has only the soft lanes
+    parameter integer HARD = 0, // ot_s81sl_kv_leaf HARD select: 0 = soft lanes, 1 = eight blocks dsfd_sl_t_cplsa
     parameter integer TQB = 3   // ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)
 ) (
     input  wire         clk,
@@ -1208,8 +1208,8 @@ module ot_s81sl_cmp_pool #(
     output wire [255:0] dbg_y32,
     output wire [15:0]  dbg_age
 );
-    generate if (HARD != 0) begin : g_unsupported_hard_lanes
-        initial $error("pool_safe_alternate only supports HARD=0");
+    generate if (HARD != 0 && (HARD != 1 || LM != 7 || LA != 6 || MUT != 0)) begin : g_unsupported_hard_lanes
+        initial $error("pool_safe_alternate: HARD is 0 or 1, and HARD=1 needs LM 7, LA 6, MUT 0");
     end endgenerate
     generate if (TQB != 3) begin : g_unsupported_tag_queue
         initial $error("pool_safe_alternate only supports TQB=3");
@@ -1276,9 +1276,14 @@ module ot_s81sl_cmp_pool #(
     (* keep *) reg [7:0] l_v; (* keep *) reg [15:0] l_role; (* keep *) reg [255:0] l_d;
     wire [7:0] lo_v, lf;
     wire [255:0] lo_y, lo_y32;
-    generate for (l = 0; l < 8; l = l + 1) begin : g_lane
+    generate for (l = 0; l < ((HARD != 0) ? 0 : 8); l = l + 1) begin : g_lane
         ot_s81sl_cmp_pool_lane #(.LM(LM), .LA(LA), .MUT(MUT)) u_l (
             .clk(clk), .rst_n(rl[4 + l]), .i_v(l_v[l]), .i_role(l_role[2*l +: 2]), .i_d(l_d[32 * l +: 32]),
+            .o_v(lo_v[l]), .o_y(lo_y[32 * l +: 32]), .o_y32(lo_y32[32 * l +: 32]), .fault(lf[l]));
+    end
+    for (l = 0; l < ((HARD != 0) ? 8 : 0); l = l + 1) begin : g_lanec
+        dsfd_sl_t_cplsa u_l (
+            .ck(clk), .rst(rl[4 + l]), .i_v(l_v[l]), .i_role(l_role[2*l +: 2]), .i_d(l_d[32 * l +: 32]),
             .o_v(lo_v[l]), .o_y(lo_y[32 * l +: 32]), .o_y32(lo_y32[32 * l +: 32]), .fault(lf[l]));
     end endgenerate
     assign dbg_y32 = lo_y32;
@@ -1369,4 +1374,15 @@ module ot_s81sl_cmp_pool #(
     always @(posedge clk or negedge rl[12]) if (!rl[12]) sb0 <= 10'd0; else if (go[7]) sb0 <= b0;
     always @(posedge clk or negedge rl[12]) if (!rl[12]) sb1 <= 10'd0; else if (go[8]) sb1 <= b1;
     always @(posedge clk or negedge rl[13]) if (!rl[13]) sob <= 10'd0; else if (go[9]) sob <= ob;
+endmodule
+
+// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6.
+// Not dsfd_sl_t_cpl: that is the LM 5 / LA 4 lane of ot_s81sl_cmp_pool.sv, which has another number of cycles.
+module dsfd_sl_t_cplsa (
+    input  wire        ck, rst,
+    input  wire        i_v, input wire [1:0] i_role, input wire [31:0] i_d,
+    output wire        o_v, output wire [31:0] o_y, output wire [31:0] o_y32, output wire fault
+);
+    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0)) u_l (
+        .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
 endmodule

@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PLAN = "plan_row_KVREBIND.json"
-ENV = {"PYTHONDONTWRITEBYTECODE": "1", "OT_WIREPIPE": "0", "OT_RST_COPIES_MAX": "64", "OT_PLAN_GATE_PRE": "warn"}
+ENV = {"PYTHONDONTWRITEBYTECODE": "1", "OT_WIREPIPE": "0", "OT_RST_COPIES_MAX": "64"}
 
 
 def overlay_argv(a, passdir):
@@ -41,6 +41,14 @@ def compose(head_bg, base_bg):
         out["internal"] = base_bg["internal"]
         out["summary"] = dict(out["summary"], internal_changed_edges=len(base_bg["internal"]))
     return out
+
+
+def reused_gate(out):
+    """how the plan gate ran in an earlier OUT; until 12-25 it always ran on warn, and nothing said so"""
+    try:
+        return json.loads((Path(out) / "rebind.json").read_text()).get("plan_gate")
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def stale(r8_log):
@@ -82,7 +90,7 @@ def inside(a):
                                  "--mem", str(a.mem)], stdout=f, stderr=subprocess.STDOUT).returncode
         if rc and not (c == "r8-prepass" and rc == 3 and (bind / "bus_groups.json").is_file()):
             if c != "r8-prepass" or not (bind / "bus_groups.json").is_file():
-                print((passdir / f"{c}.log").read_text()[-2000:])
+                print((passdir / f"{c}.log").read_text()[-8000:])          # with the whole stop message of the plan gate
                 return 1
     return 0
 
@@ -96,6 +104,8 @@ def parser():
     ap.add_argument("--pre-row", action="append", default=[])
     ap.add_argument("--reuse", help="an earlier --out: its elab and derived table start pass 2 directly")
     ap.add_argument("--signed-view-sha", default="physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json")
+    ap.add_argument("--plan-gate", choices=("refuse", "warn"), default="refuse",
+                    help="warn: go on past findings of the plan gate; OUT/bind is then marked and no kit made from it is ever counted")
     ap.add_argument("--yosys", default=os.path.expanduser("~/.local/opentallas-tools/yosys-0.68/bin/yosys"))
     ap.add_argument("--mem", type=int, default=84)
     ap.add_argument("--inside", help=argparse.SUPPRESS)
@@ -112,7 +122,9 @@ def main(argv=None):
         raise SystemExit("kv_rebind_head: --base-bind is required")
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, **ENV, OT_BIND_YOSYS=a.yosys, OT_SIGNED_VIEW_SHA=str(Path(a.src).resolve() / a.signed_view_sha))
+    env = dict(os.environ, **ENV, OT_BIND_YOSYS=a.yosys, OT_SIGNED_VIEW_SHA=str(Path(a.src).resolve() / a.signed_view_sha),
+               OT_PLAN_GATE_PRE=a.plan_gate)
+    gate = "warn" if a.plan_gate == "warn" or (a.reuse and reused_gate(a.reuse) != "refuse") else "refuse"
     prev = Path(a.reuse).resolve() / "pass1" if a.reuse else None
     history = []
     first = 2 if a.reuse else 1
@@ -148,7 +160,10 @@ def main(argv=None):
     for n in ("bind_core_input_pipe.json", "param_regen.json"):
         if (base / n).is_file():
             shutil.copyfile(base / n, out / "bind" / n)
-    (out / "rebind.json").write_text(json.dumps(dict(passes=history, base_bind=str(base), lag=a.lag, from_base=[
+    sys.path.insert(0, str(REPO / "tools/die_plan"))
+    import svc_arrival_check as SAC
+    SAC.note_gate_mode(out / "bind", prev / "plan.json", "bind", gate)
+    (out / "rebind.json").write_text(json.dumps(dict(passes=history, plan_gate=gate, base_bind=str(base), lag=a.lag, from_base=[
         "internal", "bind_core_input_pipe.json", "param_regen.json"]), indent=1) + "\n")
     print("kv_rebind_head: PASS", json.dumps(history))
     return 0

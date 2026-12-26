@@ -137,7 +137,7 @@ def _taps_and_sinks(P, tn):
     elif mode == "density": tp = taps.density_taps(P, tn)
     elif mode in ("grid", "grid+sinks", "sinks"): tp = schema._grid_taps(P, tn)
     else: return None, None, f"tap_mode {mode}"
-    sinks = taps.sink_sites(P, tn)
+    sinks = taps.load_sites(P, tn)
     note = ""
     if not P.types[tn].get("hard"):
         try:

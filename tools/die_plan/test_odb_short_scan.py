@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import odb_short_scan as O  # noqa: E402
@@ -163,6 +165,38 @@ def test_macro_shapes_are_a_separate_class_and_a_net_on_its_own_pin_is_not_repor
         ("net145045", "inst:u_s13:OBS"), ("net2", "inst:u_s13:PIN:net145045")}
     assert [s for s in rep["macro_sites"] if s["b"].endswith("OBS")][0]["w_nm"] == 46
     assert rep["shorts"] == 1 and (rep["sites"][0]["a"], rep["sites"][0]["b"]) == ("net145045", "net2")
+
+
+def _landing(wire, foreign=None):
+    """a macro whose abstract blocks the metal behind its pin P (x 100..292, y 40..64): `wire` is the parent's wire end"""
+    S = O.Shapes()
+    n, obs, pin = S.owner("ci[103]"), S.owner("inst:u_e1:OBS"), S.owner("inst:u_e1:PIN:ci[103]")
+    S.add("M4", -1800, -8, 292, 112, obs)
+    S.add("M4", 100, 40, 292, 64, pin)
+    S.cover = {(obs, foreign and S.owner(foreign) or n, "M4"): [(100, 40, 292, 64)]}
+    S.add("M4", *wire, n)
+    return O.scan(S)
+
+
+def test_the_end_of_a_wire_on_its_own_macro_pin_is_listed_apart():
+    rep = _landing((89, 40, 135, 64))                       # S81 column d53b346e4e5e: 46 nm long, 11 nm past the pin
+    assert rep["macro_overlaps"] == 0 and rep["shorts"] == 0 and rep["own_pin_end"] == 1
+    assert rep["own_pin_end_sites"][0]["cls"] == "own_pin_end" and rep["own_pin_end_sites"][0]["w_nm"] == 46
+
+
+@pytest.mark.parametrize("wire", ((82, 40, 135, 64),        # 18 nm past the pin: another net's metal could be there
+                                  (89, 39, 135, 64),        # outside the pin's long edge
+                                  (89, 41, 135, 65),
+                                  (90, 40, 100, 64),        # only abuts the pin
+                                  (280, 40, 310, 64 + 24)))
+def test_any_other_wire_over_the_obstruction_stays_an_overlap(wire):
+    rep = _landing(wire)
+    assert rep["macro_overlaps"] >= 1 and rep["own_pin_end"] == 0
+
+
+def test_the_end_of_a_wire_on_another_nets_pin_stays_an_overlap():
+    rep = _landing((89, 40, 135, 64), foreign="ci[104]")
+    assert rep["macro_overlaps"] >= 1 and rep["own_pin_end"] == 0
 
 
 def test_cli_on_def_writes_the_report_and_an_unreadable_input_is_not_zero(tmp_path):

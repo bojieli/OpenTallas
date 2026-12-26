@@ -236,3 +236,41 @@ def test_router_default_1206():
     with tempfile.TemporaryDirectory() as d:
         assert GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": "asap7lock-ot5"}) == "openroad/orfs:asap7lock-ot5"
     assert GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "asap7lock-ot5"}) == []          # explicit arm: no default WRONGWAY mixed in
+
+
+# ---------------------------------------------------------------------------------- ROUTER-BY-BUILD 12-26 (SVC-LO-A): the router fix follows the image
+WW = "export OT_DRT_TOP_WRONGWAY = 1"
+
+
+@pytest.mark.parametrize("image", ["openroad/orfs:asap7lock-ot6", "asap7lock-ot6", "openroad/orfs:asap7lock-ot6-e13-0ccf995a", "openroad/orfs:asap7lock-ot6-e7ba2281",
+                                   "openroad/orfs:kvlane-ba2281ec", "openroad/orfs:asap7lock-ot7-report64-1210"])
+def test_a_named_image_with_the_patch_gets_the_router_fix(image):
+    assert WW in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image})
+    assert WW in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image, "OT_GRT_NET_LAYERS": "100 M6-M8"})         # with other knobs of its own
+    assert WW in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image, "OT_ORPATCH_PROFILE": "ot5-res"})
+    assert "OT_DRT_TOP_WRONGWAY" not in " ".join(GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image, "OT_ORPATCH_ROUTER": "stock"}))
+    assert "OT_DRT_TOP_WRONGWAY" not in " ".join(GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image, "OT_ORPATCH_PROFILE": "stock"}))
+    assert GP.orpatch_env({"OT_KIT_ORFS_IMAGE": image})["OT_KIT_ORFS_IMAGE"] == image                      # the image stays the named one
+
+
+@pytest.mark.parametrize("image", ["openroad/orfs:asap7lock-ot5", "openroad/orfs:asap7lock-ot1", "openroad/orfs:asap7lock", "openroad/orfs:latest", "opentallas/orfs:asap7lock-grtT3"])
+def test_a_named_image_without_the_patch_does_not(image, monkeypatch):
+    monkeypatch.setattr(GP.subprocess, "run", lambda *a, **k: pytest.fail("a known image needs no docker"))
+    assert "OT_DRT_TOP_WRONGWAY" not in " ".join(GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": image}))
+
+
+@pytest.mark.parametrize("rc, label, want, warn", [(0, "6cb3f2b+80-drt-top-wrongway.patch:411f", True, False), (0, "6cb3f2b+72-x.patch:1", False, False), (1, "", False, True)])
+def test_an_unknown_image_is_asked_for_its_label(rc, label, want, warn, monkeypatch, capsys):
+    from types import SimpleNamespace
+    monkeypatch.setattr(GP.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=rc, stdout=label + "\n", stderr=""))
+    assert (WW in GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "openroad/orfs:mine"})) is want
+    assert ("ROUTER WARN" in capsys.readouterr().err) is warn
+
+
+def test_the_default_is_unchanged():
+    assert GP.orpatch_env({}) == GP.ORPATCH_ROUTER_DEFAULT and GP.orpatch_env({"OT_ORPATCH_ROUTER": "stock"}) == {"OT_ORPATCH_ROUTER": "stock"}
+
+
+def test_a_knob_set_by_hand_wins():
+    env = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "0"}
+    assert GP.orpatch_env(env)["OT_DRT_TOP_WRONGWAY"] == "0"

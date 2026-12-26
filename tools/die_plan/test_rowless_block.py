@@ -67,7 +67,7 @@ proc ::ord::get_db_block {} { return BLK }
 proc BLK {m args} { switch -- $m {
   getDbUnitsPerMicron {return 1000} getCoreArea {return CORE} getRows {return $::ROWS} getInsts {return $::INSTS} getBlockages {return $::BLKS}
   default {error "BLK: no method $m"} } }
-proc ::odb::dbBlockage_create {b x0 y0 x1 y1} { lappend ::created [list $x0 $y0 $x1 $y1]; set n BK[incr ::nbk]; box ${n}_bb $x0 $y0 $x1 $y1; obj $n [list getBBox ${n}_bb]; lappend ::BLKS $n; return $n }
+proc ::odb::dbBlockage_create {b x0 y0 x1 y1} { lappend ::created [list $x0 $y0 $x1 $y1]; set n BK[incr ::nbk]; box ${n}_bb $x0 $y0 $x1 $y1; obj $n [list getBBox ${n}_bb getId $::nbk]; lappend ::BLKS $n; return $n }
 proc ::odb::dbBlockage_destroy {b} { lappend ::destroyed $b; set ::BLKS [lsearch -all -inline -not -exact $::BLKS $b] }
 proc ::odb::dbStringProperty_find {b n} { if {[dict exists $::PROP $n]} { proc ::PROP_$n {m} "return \[dict get \$::PROP $n\]"; return ::PROP_$n }; return NULL }
 proc ::odb::dbStringProperty_create {b n v} { dict set ::PROP $n $v; return ::PROP_$n }
@@ -79,6 +79,7 @@ row ROW1 60000 0 100000 10000
 row ROW2 0 10000 100000 20000
 set ::ROWS {ROW0 ROW1 ROW2}
 set ::INSTS {}
+proc check_placement {args} { puts "CHECK args=$args blks=[llength $::BLKS]"; if {[info exists ::CHECK_FAILS]} { error "DPL-0033" }; return 0 }
 proc inst {name x0 y0 x1 y1 block status} { box ${name}_bb $x0 $y0 $x1 $y1; obj ${name}_m [list isBlock $block]
   obj $name [list getName $name getMaster ${name}_m getBBox ${name}_bb isPlaced 1 getPlacementStatus $status] }
 """
@@ -196,7 +197,7 @@ def test_the_record_of_the_pre_blockages_lives_in_the_database(tmp_path):
 def test_release_destroys_only_its_own_blockages_then_runs_the_kits_hook(tmp_path):
     h = hooks(tmp_path, fixed=False)
     (tmp_path / "rowless_boxes.txt").write_text("40000 0 60000 10000\n")           # side file only (no property in this db)
-    mock = "box BBB 1 3 2 4\nobj BKB {getBBox BBB}\nbox BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA BKB}\n"
+    mock = "box BBB 1 3 2 4\nobj BKB {getBBox BBB getId 901}\nbox BBA 40000 0 60000 10000\nobj BKA {getBBox BBA getId 902}\nset ::BLKS {BKA BKB}\n"
     out = run_ok(mock + h["release"] + "\nputs \"DESTROYED $::destroyed\"\n", tmp_path)
     assert "released 1 blockage(s)" in out and "DESTROYED BKA" in out and "BKB" not in out.split("DESTROYED")[1]
     assert out.index("released") < out.index("KIT_DPL_RAN") and "off rows after global placement: 0 of 0" in out
@@ -205,7 +206,7 @@ def test_release_destroys_only_its_own_blockages_then_runs_the_kits_hook(tmp_pat
 def test_release_without_any_record_fails_loudly(tmp_path):
     """PR-REVIEW-2: a 3_5 run in a fresh kit dir (no side file) used to say 'released 0' and leave the blockages in the final db"""
     h = hooks(tmp_path, fixed=False)
-    rc, out, err = run_tcl("box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA}\n" + h["release"], tmp_path)
+    rc, out, err = run_tcl("box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA getId 902}\nset ::BLKS {BKA}\n" + h["release"], tmp_path)
     assert rc != 0 and "no record of the ot_rowless_boxes blockages" in out + err and "KIT_DPL_RAN" not in out
 
 
@@ -218,7 +219,7 @@ def test_release_finds_the_record_in_the_database_when_the_side_file_is_gone(tmp
 def test_a_blockage_that_cannot_be_destroyed_is_an_error(tmp_path):
     h = hooks(tmp_path, fixed=False)
     (tmp_path / "rowless_boxes.txt").write_text("40000 0 60000 10000\n")
-    stuck = "box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA}\nset ::BLKS {BKA}\nproc ::odb::dbBlockage_destroy {b} { }\n"
+    stuck = "box BBA 40000 0 60000 10000\nobj BKA {getBBox BBA getId 902}\nset ::BLKS {BKA}\nproc ::odb::dbBlockage_destroy {b} { }\n"
     rc, out, err = run_tcl(stuck + h["release"], tmp_path)
     assert rc != 0 and "remain after the release" in out + err
 
@@ -230,9 +231,9 @@ FIXED = ("inst TAP1 0 0 1000 1000 0 FIRM\ninst TAP2 0 1000 1000 2000 0 FIRM\nins
 def test_fixed_cells_become_merged_blockages_in_release_and_only_those_leave_in_post(tmp_path):
     h = hooks(tmp_path)
     out = run_ok(FIXED + h["pre"] + h["release"] + "\nputs \"AFTER_REL [llength $::BLKS]\"\n"
-                 "box KIT 7 8 9 10\nobj KITBK {getBBox KIT}\nlappend ::BLKS KITBK\n" + h["post"] + "\nputs \"AFTER_POST $::BLKS\"\n", tmp_path)
+                 "box KIT 7 8 9 10\nobj KITBK {getBBox KIT getId 903}\nlappend ::BLKS KITBK\n" + h["post"] + "\nputs \"AFTER_POST $::BLKS\"\n", tmp_path)
     assert "fixed std cells 3 -> 2 blockage(s)" in out              # FIRM + LOCKED count, PLACED and block instances do not; TAP1+TAP2 merge vertically
-    assert (tmp_path / "rowless_fixed_boxes.txt").read_text().split() == ["0", "0", "1000", "2000", "5000", "0", "6000", "1000"]
+    assert "{0 0 1000 2000} {5000 0 6000 1000}" in run_ok(FIXED + h["pre"] + h["release"] + '\nputs "CREATED $::created"\n', tmp_path)
     assert "AFTER_REL 2" in out and "removed 2 fixed-cell blockage(s)" in out
     assert "AFTER_POST KITBK" in out                                  # a blockage of the kit survives the post hook
     assert out.index("removed 2") < out.index("KIT_POST_RAN")
@@ -256,3 +257,46 @@ def test_the_last_band_is_clamped_to_the_core_top(tmp_path):
     # core 15000 high with a 10000 row pitch: the second band is only 5000 high, its blockage must end at the core top, not at 20000
     out = pre_run(tmp_path, setup="box CORE 0 0 100000 15000\nrow ROW2 0 10000 40000 15000\nrow ROW3 60000 10000 100000 15000\nset ::ROWS {ROW0 ROW1 ROW2 ROW3}\n")
     assert "CREATED {40000 0 60000 15000}" in out
+
+
+# CHECK-ORDER 12-25: ORFS runs check_placement right after the legalizer, before the post hook; the old hook left its boxes over the fixed cells there (DPL-0033 with 0 violations)
+def test_the_placement_check_sees_no_blockage_of_the_hook_and_runs_with_its_own_arguments_and_result(tmp_path):
+    h = hooks(tmp_path)
+    out = run_ok(FIXED + h["pre"] + h["release"] + '\nputs "RET [check_placement -verbose]"\nputs "AGAIN [check_placement]"\n' + h["post"], tmp_path)
+    assert "CHECK args=-verbose blks=0" in out and "RET 0" in out and "CHECK args= blks=0" in out
+    assert out.index("removed 2 fixed-cell blockage(s) before the placement check") < out.index("CHECK args=-verbose")
+    assert out.count("before the placement check") == 1 and "removed 0 fixed-cell blockage(s) after detailed placement" in out
+
+
+def test_a_real_placement_error_still_stops(tmp_path):
+    h = hooks(tmp_path)
+    rc, out, err = run_tcl(FIXED + "set ::CHECK_FAILS 1\n" + h["pre"] + h["release"] + "\ncheck_placement -verbose\nputs NOT_REACHED\n", tmp_path)
+    assert rc != 0 and "DPL-0033" in err and "NOT_REACHED" not in out
+
+
+def test_a_pin_register_released_by_the_kits_hook_gets_no_blockage_on_its_seat(tmp_path):
+    h = hooks(tmp_path)
+    (tmp_path / "kit_dpl.tcl").write_text('puts "KIT_DPL_RAN boxes=[llength $::BLKS]"\ninst TAP3 5000 0 6000 1000 0 PLACED\n')
+    out = run_ok(FIXED + h["pre"] + "set ::created {}\n" + h["release"] + '\nputs "CREATED $::created"\n', tmp_path)
+    assert "KIT_DPL_RAN boxes=0" in out and "CREATED {0 0 1000 2000}\n" in out
+
+
+def test_a_foreign_blockage_with_the_box_of_a_fixed_cell_is_not_removed(tmp_path):
+    h = hooks(tmp_path)
+    foreign = "box FB 0 0 1000 2000\nobj FOREIGN {getBBox FB getId 950}\nlappend ::BLKS FOREIGN\n"
+    out = run_ok(FIXED + foreign + h["pre"] + h["release"] + '\ncheck_placement\nputs "LEFT $::BLKS"\n' + h["post"], tmp_path)
+    assert "LEFT FOREIGN\n" in out
+
+
+def test_a_cell_fixed_or_released_after_the_boxes_were_laid_changes_nothing_in_what_is_removed(tmp_path):
+    """the v2 hook derived the boxes again from the cells fixed at the end: boxes of cells released or moved since stayed in the database"""
+    h = hooks(tmp_path)
+    out = run_ok(FIXED + h["pre"] + h["release"] + "\ninst TAP3 7000 0 8000 1000 0 PLACED\ninst FILL 9000 0 9500 1000 0 FIRM\n" + h["post"] + '\nputs "LEFT [llength $::BLKS]"\n', tmp_path)
+    assert "LEFT 0" in out
+
+
+def test_a_blockage_that_vanished_or_stays_before_the_check_is_an_error(tmp_path):
+    h = hooks(tmp_path)
+    for broken in ("proc ::odb::dbBlockage_destroy {b} { }\n", "set ::BLKS [lrange $::BLKS 1 end]\n"):
+        rc, out, err = run_tcl(FIXED + h["pre"] + h["release"] + "\n" + broken + "check_placement\nputs NOT_REACHED\n", tmp_path)
+        assert rc != 0 and "NOT_REACHED" not in out and "OT_ROWLESS" in err

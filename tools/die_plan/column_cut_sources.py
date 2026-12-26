@@ -21,6 +21,8 @@ UNRESOLVED = "ot_s81_cfg7_seq_bfp"
 # PR 581 deliberately changes a signal pin. It needs separate entry-point evidence.
 CFIFO_EDGE = "ac00801b92c07a1ed4dafd09f0c99d2900a95175b43c7c933e2ad52479011b69"
 MANIFEST = HERE / "column_cut_sources.json"
+# The columns were built from views of their day. A view that new kits no longer take (not in map.json) keeps its producer record in the second file.
+REGISTRIES = ("EXTERNAL-VIEWS.tsv", "EXTERNAL-VIEWS-RETIRED.tsv")
 
 
 def digest(data):
@@ -35,8 +37,10 @@ def require(ok, why):
 def verify_sources():
     """Cross-check every source against its producer receipt or the external view registry."""
     entries = json.loads(MANIFEST.read_text())
-    with (HERE / "lef_overrides/EXTERNAL-VIEWS.tsv").open() as f:
-        registry = list(csv.DictReader(f, delimiter="\t"))
+    registry = []
+    for name in REGISTRIES:
+        with (HERE / "lef_overrides" / name).open() as f:
+            registry += csv.DictReader(f, delimiter="\t")
     require(len(entries) == 16 and UNRESOLVED not in entries, "unexpected master inventory")
     for master, row in entries.items():
         require(re.fullmatch(r"\w+", master), "invalid master")

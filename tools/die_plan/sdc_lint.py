@@ -377,10 +377,11 @@ def _num(x, what):
         raise SdcLintError(f"{what}: not a number: {x}")
 
 
-def hard_clock_source_sdc(row):
-    """The only permitted SDC form for a declared related macro source."""
+def hard_clock_source_sdc(row, port=None):
+    """The only permitted SDC form for a declared related macro source.  port: the database name of the source port when it is a one-bit
+    vector (sdc_bit0 writes 'ck[0]'); default = the declared name."""
     src = row['source_port']
-    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{src}}}] "
+    return (f"create_generated_clock -name {row['name']} -master_clock {src} -source [get_ports {{{port or src}}}] "
             f"-multiply_by {row['multiply_by']} [get_pins {{{row['instance']}/{row['pin']}}}]")
 
 
@@ -556,6 +557,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     pad_env = set()
     ft_env = set()                    # ft ports reached by set_load / set_driving_cell
     clk_src = {}                      # port -> clock
+    clk_tok = {}            # clock -> the port names of its create_clock as written
     latency = {}                      # clock -> source latency (ps)
     port_lat = {}                     # clock port -> source latency (ps) (CP2 early core taps)
     port_win = {}                     # clock port -> {"early"|"late": ps} (plan clock.tap_window)
@@ -570,6 +572,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     add_seen = set()                  # written_sdc: (command, object text, clock, side) of every -add_delay line
     propagated = set()                # written_sdc: clocks the flow marked propagated (recorded, not judged)
     clk_names = set()
+    bit_max = {}                      # "port[bit]" -> (clk, ps): the last max input delay given for one bit
     idly = {p: {} for p in ctx.allp}  # port -> {"max": (clk, ps), "min": ...}
     odly = {p: {} for p in ctx.allp}
     refs = []
@@ -711,7 +714,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 name = w[2]
                 row = hard_sources[name]
                 source = row['source_port']
-                if cmd.strip() != hard_clock_source_sdc(row):
+                # the source port spelled exactly as in the master's own create_clock: 'ck', or 'ck[0]' for a one-bit vector (sdc_bit0)
+                tok = clk_tok.get(source, [source])
+                if tok not in ([source], [source + "[0]"]) or cmd.strip() != hard_clock_source_sdc(row, tok[0]):
                     err.append(f"hard_clock: {name} differs from its declared macro pin and synchronous source")
                 elif name in ctx.clocks or name in ctx.gclocks or clk_src.get(source) != source:
                     err.append(f"hard_clock: {name} duplicates a clock or has no declared source port {source}")
@@ -876,6 +881,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     if p in clk_src:
                         err.append(f"clocks: port {p} is the source of two clocks")
                     clk_src[p] = nm
+                clk_tok[nm] = _port_tokens(ctx, obj, src) if obj is not None else []
                 continue
             if c == "set_clock_latency":
                 if "-source" not in w:
@@ -996,11 +1002,25 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                     if not allowed:
                         err.append(f'pad_clock: generated clock {ck} may time only its declared output data pads')
                 tab = idly if c == "set_input_delay" else odly
+                if c == "set_input_delay" and "max" in mm:      # a whole-port line takes back earlier lines on its bits
+                    toks_ = _port_tokens(ctx, rest[1], ps)
+                    one_ = [m_ for m_ in map(BITSEL.match, toks_) if m_ and m_.group(1) in ctx.port_exact]
+                    if len(one_) == len(toks_):
+                        bit_max.update({m_.group(0): (ck, val) for m_ in one_})
+                    else:                                    # by the ports it resolves to: a variable or all_inputs names no bit
+                        for old_ in [x for x in bit_max if x.partition("[")[0] in ps]:
+                            del bit_max[old_]
                 bitsel = rest[1].startswith("[get_ports") and all(
                     BITSEL.match(x) for x in _words(rest[1][1:-1])[1:][-1].strip("{}").split())
                 if bitsel and not written_sdc:
                     # CLOCK-KV-R21: per-bit lines may only TIGHTEN a bus-level -min (hold demand die_sta); the bus
                     # record keeps the bus-level value (the max over its bits) for the checks below
+                    # OT_SEAM_IN_BITS 12-26: an input bit may get a LATER -max than its bus (stricter); a declared one must (io_floor_ps "port[bit]")
+                    if mm == ["max"] and c == "set_input_delay":
+                        for p in ps:
+                            if "max" not in tab[p] or val < tab[p]["max"][1] - EPS or tab[p]["max"][0] != ck:
+                                err.append(f"relaxation: per-bit {c} -max {val:g} ps on {p} relaxes or precedes its bus-level -max ({tab[p].get('max')})")
+                        continue
                     if mm != ["min"]:
                         err.append(f"ports: per-bit {c} must be -min only: {cmd}")
                     for p in ps:
@@ -1196,6 +1216,12 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             err.append(f"hold: output {p} min output delay {odly[p]['min'][1]:g} ps > {out_lim + tw:g} ps "
                        "(sender hold check waived)")
     for p, fl in (io_floor_ps or {}).items():
+        mb_ = BITSEL.match(p)
+        if mb_ and mb_.group(1) in ctx.inputs + ctx.ft_in:      # seam_sum per-bit limit of an input
+            got_ = bit_max.get(p)
+            if got_ is None or got_[1] < fl - tw_in - EPS:
+                err.append(f"relaxation: {p} max delay {'missing' if got_ is None else '%g ps' % got_[1]}, below its own limit {fl:g} ps")
+            continue
         tab = idly if p in ctx.inputs else odly
         if "max" in tab.get(p, {}) and tab[p]["max"][1] < fl - (tw_in if p in ctx.inputs else 0.0) - EPS:
             err.append(f"relaxation: {p} max delay {tab[p]['max'][1]:g} ps below its IO budget {fl:g} ps")
@@ -1333,6 +1359,12 @@ def kit_context(P, tn):
             for s_ in sel_:
                 if ck_ in fall_ and s_.split("[")[0] in ft_:
                     floor[s_.split("[")[0]] = gen_phys._ft_in_max_ps(P, float(rh_["ft_ring_max_ps"]), port=s_.split("[")[0], tn=tn)
+    import seam_sum                          # clock.seam_sum: the ports' limits come from the table of both sides
+    lim = seam_sum.limits(P, tn)
+    shift_ = gen_phys.tap_window_io_shift(P, tn)[0]
+    floor.update({p: r.get("base", r["max"]) - shift_ for p, r in lim.get("in", {}).items()})
+    floor.update({f"{p}[{b}]": v - shift_ for p, r in lim.get("in", {}).items() for b, v in r.get("bits", {}).items()})
+    floor.update({p: per - r["max"] for p, r in lim.get("out", {}).items()})
     ib = gen_phys.insertion_binding(P, tn)
     import hard_clock_source as HCS
     hard_sources = HCS.sources(P, tn)
@@ -1413,6 +1445,8 @@ def _io_hold_ctx(P, tn):
         import landing_contract as LC
         snd = LC.ring_sender_ps(P, tn)
         m.update({s.split("[")[0]: snd for _ck, sel in LC.ring_input_ports(P, tn) for s in sel})
+    import seam_sum
+    m.update({p: r["min"] for p, r in seam_sum.limits(P, tn).get("in", {}).items() if r["min"] is not None})
     return dict(hold_in_min_ports_ps=dict(sorted(m.items()))) if m else {}
 
 

@@ -2043,6 +2043,10 @@
          "type": "integer",
          "minimum": 1
         },
+        "start_stations": {
+         "type": "integer",
+         "minimum": 1
+        },
         "regs_um": {
          "type": "array",
          "items": {
@@ -2945,6 +2949,47 @@
         "type": "integer",
         "minimum": 1
        },
+       "tap_link_final": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "radius_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "group": {
+          "type": "integer",
+          "minimum": 2
+         },
+         "max_links": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       },
+       "link_delay": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+         },
+         "max_cells": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       },
        "tap_span_um": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -3258,6 +3303,9 @@
          "early",
          "internal"
         ]
+       },
+       "core_tap_every_core": {
+        "type": "boolean"
        },
        "core_tap_resite": {
         "type": [
@@ -3858,6 +3906,10 @@
              "type": "string",
              "minLength": 1
             },
+            "clock_name": {
+             "type": "string",
+             "minLength": 1
+            },
             "cdc": {
              "enum": [
               "synchronized"
@@ -4388,6 +4440,9 @@
         "minimum": 0,
         "maximum": 100
        },
+       "pregrt_hold_core_launch": {
+        "type": "boolean"
+       },
        "landing_origin_export_copy": {
         "type": "boolean"
        },
@@ -4597,6 +4652,15 @@
           "type": "boolean"
          },
          "freg_buses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "pattern": "^[A-Za-z_]\\w*$"
+          }
+         },
+         "start_reg_buses": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -5408,6 +5472,24 @@
              "type": "integer",
              "minimum": 0,
              "maximum": 63
+            }
+           }
+          },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
             }
            }
           },
@@ -6989,6 +7071,24 @@
             }
            }
           },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
+            }
+           }
+          },
           "sid": {
            "type": "object",
            "required": [
@@ -7785,6 +7885,108 @@
        }
       }
      },
+     "leaf_output_via": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "via",
+        "in",
+        "out"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "via": {
+         "type": "string",
+         "minLength": 1
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "out": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
+     "leaf_input_copies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "in",
+        "copies"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "pattern": "^[A-Za-z_]\\w*\\[[0-9]+\\]$"
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "copies": {
+         "type": "integer",
+         "minimum": 2,
+         "maximum": 1024
+        }
+       }
+      }
+     },
+     "leaf_reset_from": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "load",
+        "pin",
+        "source",
+        "port"
+       ],
+       "properties": {
+        "load": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
      "const_false_path": {
       "type": "array",
       "items": {
@@ -8053,6 +8255,14 @@
         "unbuffer": {
          "type": "boolean"
         },
+        "absent_ok": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
         "clones": {
          "type": "array",
          "minItems": 1,
@@ -8181,6 +8391,74 @@
          "hold": {
           "type": "integer",
           "minimum": 2048
+         }
+        }
+       },
+       "rom_out": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "inst",
+         "rom_rst_n",
+         "fwd_epoch",
+         "fwd_lrst_n"
+        ],
+        "properties": {
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "rom_rst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_epoch": {
+          "type": "string",
+          "minLength": 1
+         },
+         "fwd_lrst_n": {
+          "type": "string",
+          "minLength": 1
+         },
+         "ck": {
+          "type": "string",
+          "minLength": 1
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         },
+         "flush": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1023
+         },
+         "stages": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+         }
+        }
+       },
+       "start_out": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "inst",
+         "face"
+        ],
+        "properties": {
+         "inst": {
+          "type": "string",
+          "minLength": 1
+         },
+         "face": {
+          "type": "string",
+          "minLength": 1
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
          }
         }
        }
@@ -8469,6 +8747,54 @@
        }
       }
      },
+     "closed_strips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "rect_um",
+        "top_layer"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "rect_um": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "number",
+          "minimum": 0
+         }
+        },
+        "top_layer": {
+         "enum": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
      "gpl_routability": {
       "enum": [
        "on",
@@ -8652,6 +8978,85 @@
       "type": "integer",
       "minimum": 15,
       "description": "Declared capacity of this type's R8 static pad banks; binder emits enough count bits and DMAX stages. Absent = 15."
+     },
+     "strap_pads": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "form"
+       ],
+       "properties": {
+        "bus": {
+         "type": "string",
+         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "out_bus": {
+         "type": "string",
+         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "source": {
+         "type": "string",
+         "pattern": "^[^ ]+\\.\\w+$"
+        },
+        "form": {
+         "enum": [
+          "ring",
+          "registers"
+         ]
+        },
+        "bits": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "lead": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "trail": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "fixed_ring": {
+         "type": "integer",
+         "minimum": 4,
+         "maximum": 130
+        },
+        "span": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 31
+        },
+        "pad": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        },
+        "sites_um": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         }
+        }
+       }
+      }
      },
      "reach_homes": {
       "type": "array",
@@ -10937,6 +11342,151 @@
       }
      }
     },
+    "seam_sum": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ft_ps",
+      "bus_ps",
+      "pin_lead_ps",
+      "lead_ff_per_tt",
+      "built"
+     ],
+     "properties": {
+      "ft_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "bus_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "floor_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "wire_ps_per_um": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "note": {
+       "type": "string"
+      },
+      "wire_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "lead_ff_per_tt": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "pin_lead_ps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "tt",
+         "ff"
+        ],
+        "properties": {
+         "tt": {
+          "type": "number"
+         },
+         "ff": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "built": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "in": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "out": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "max"
+           ],
+           "properties": {
+            "max": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "note": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "note": {
+          "type": "string"
+         },
+         "zero": {
+          "enum": [
+           "clock pin"
+          ]
+         },
+         "planned_insertion_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         },
+         "measured_clock_ps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "tt": {
+            "type": "number"
+           },
+           "ff": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
     "face_xing": {
      "enum": [
       "budgeted",
@@ -11899,6 +12449,9 @@
      "type": "number",
      "minimum": 0,
      "maximum": 100
+    },
+    "pregrt_hold_core_launch": {
+     "type": "boolean"
     }
    }
   },
@@ -13279,6 +13832,91 @@
           "rb",
           "rv"
          ]
+        }
+       }
+      }
+     }
+    },
+    "intra_bit_stages": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "src",
+        "port",
+        "sink",
+        "native",
+        "width",
+        "bits",
+        "arrive",
+        "total"
+       ],
+       "properties": {
+        "src": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        },
+        "sink": {
+         "type": "string",
+         "minLength": 1
+        },
+        "native": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "width": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        },
+        "total": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "arrive": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+           {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "type": "string",
+             "pattern": "^L[0-9]+$"
+            }
+           },
+           {
+            "type": "integer",
+            "minimum": 0
+           }
+          ]
+         }
+        },
+        "bits": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
         }
        }
       }

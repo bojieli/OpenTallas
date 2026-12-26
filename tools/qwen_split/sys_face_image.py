@@ -30,6 +30,7 @@ CAL_OUT_EDGES = 1           # start-sampling edge -> calendar ev register (dt ed
 CLASS_OF = dict(T={0, 1, 5}, L={1, 2, 3, 4}, E={6, 7})
 BURST = {2, 6}              # classes whose consecutive-cycle events may merge into one burst entry (beat increments)
 SEED = 0x51484f5354505247
+T_GAP_EXT = (0, 3)          # token calendar gap: 14 bits, or 17 with rep[2:0] as its high bits (face built with mk_glue_gap.py, GX 3)
 GO_OFS = 3                  # qfd_sys_face GO_OFS default: the T token-run flag (arg 128) sits at this cycle
 
 
@@ -44,14 +45,22 @@ def image_digest(words):
     return d
 
 
-def entry(dt, last, port, kind, beat, rep=0):
+def entry(dt, last, port, kind, beat, rep=0, gap_ext=0):
+    if gap_ext:
+        if rep:
+            raise ValueError(f'calendar entry: rep {rep} in a calendar whose rep bits extend the gap')
+        if not 1 <= dt < 1 << (14 + gap_ext):
+            raise ValueError(f'calendar entry out of range: gap {dt} > {(1 << (14 + gap_ext)) - 1}')
+        return entry(dt & 0x3FFF or 1, last, port, kind, beat) & 0x3FFFF | (dt & 0x3FFF) << 18 | dt >> 14
     if not (1 <= dt < (1 << 14) and 0 <= port < 8 and 0 <= kind < 16 and 0 <= beat < 32 and 0 <= rep < 32 and beat + rep < 32):
         raise ValueError(f'calendar entry out of range: dt {dt} port {port} kind {kind} beat {beat} rep {rep}')
     return (dt << 18) | (last << 17) | (port << 14) | (kind << 10) | (beat << 5) | rep
 
 
-def compile_cal(name, events):
+def compile_cal(name, events, gap_ext=0):
     """events: [(cycle, class, arg)] relative to the calendar start edge (consumer-pin cycles)."""
+    if gap_ext not in T_GAP_EXT or (gap_ext and name != 'T'):
+        raise ValueError(f'{name}: gap extension {gap_ext} not legal (T only, {T_GAP_EXT})')
     ev = sorted((int(c) - CAL_OUT_EDGES, int(k), int(a)) for c, k, a in events)
     if not ev:
         return []
@@ -75,7 +84,7 @@ def compile_cal(name, events):
         bursts.append((c, k, a, 0))
     out, prev = [], 0
     for i, (c, k, a, r) in enumerate(bursts):
-        out.append(entry(c - prev, int(i == len(bursts) - 1), k, a >> 5, a & 31, r))
+        out.append(entry(c - prev, int(i == len(bursts) - 1), k, a >> 5, a & 31, r, gap_ext))
         prev = c + r
     if len(out) > NE[name]:
         raise ValueError(f'{name}: {len(out)} entries > NE {NE[name]}')
@@ -101,7 +110,7 @@ def bench_program():
     return w
 
 
-def build(events, program, d2d_image=None):
+def build(events, program, d2d_image=None, t_gap_ext=0):
     if len(program) != PW + DW:
         raise ValueError('program image must be PW1024 + DW8 words')
     rows = {i: w for i, w in enumerate(program)}
@@ -127,7 +136,7 @@ def build(events, program, d2d_image=None):
     dual_l = 'L0' in events or 'L1' in events
     if dual_l and ('L0' not in events or 'L1' not in events or 'L' in events):
         raise ValueError('dual L image requires explicit L0 and L1 patterns, with no ambiguous L alias')
-    cal = {n: compile_cal(n, events.get(n, [])) for n in ('T', 'L', 'E')}
+    cal = {n: compile_cal(n, events.get(n, []), t_gap_ext if n == 'T' else 0) for n in ('T', 'L', 'E')}
     l_contexts = None
     if dual_l:
         l0, l1 = compile_cal('L', events['L0']), compile_cal('L', events['L1'])
@@ -151,6 +160,8 @@ def build(events, program, d2d_image=None):
                       calendars={n: [f'{v:08x}' for v in img] for n, img in cal.items()},
                       program_digest=f'{image_digest(program):016x}', program_footer=f'{program[PW - 1]:016x}',
                       cal_out_edges=CAL_OUT_EDGES)
+    if t_gap_ext:
+        record['t_gap_bits'] = 14 + t_gap_ext
     if dual_l:
         record['l_contexts'] = l_contexts
     return rows, record
@@ -162,6 +173,7 @@ def main():
     ap.add_argument('--program')
     ap.add_argument('--bench-program', action='store_true')
     ap.add_argument('--d2d-image', help='d2d_cal_image.svh: enforce D2D_FIRST_TOKEN / D2D_TOKEN_PERIOD')
+    ap.add_argument('--t-gap-ext', type=int, choices=T_GAP_EXT, default=0, help='extra gap bits of the token calendar: 3 only for a face built with mk_glue_gap.py')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     ev = json.loads(Path(a.events).read_text())
@@ -169,7 +181,7 @@ def main():
         prog = bench_program()
     else:
         prog = [int(x, 16) for x in Path(a.program).read_text().split()]
-    rows, rec = build(ev, prog, a.d2d_image)
+    rows, rec = build(ev, prog, a.d2d_image, a.t_gap_ext)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / 'sys_face_cfg.viamap.hex').write_text(viamap(rows))
     (out / 'program.memh').write_text(''.join(f'{w:016x}\n' for w in prog))

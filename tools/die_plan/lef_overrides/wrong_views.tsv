@@ -1,0 +1,5 @@
+# Core views drawn from another version of the core than the one in use, or withdrawn because they hide metal of the core.  A kit gets the right view where core_cuts.tsv has one, else its generation stops;
+# lef_view_check.py calls them WRONG and no setting accepts them (tools/die_plan/core_view_db.py wrong_views).
+# name	sha256	db_sha256	reason
+dsdv_svc_sx_hrow.lef	935fc6b5f6e02c68e03da20e74e2f40489cbe4acab2f7268eff9c6a47101b997	18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	drawn from database 18c4522527f3, which has the role table for 16 heads instead of 8
+ot_s81c_attn_hcore.lef	a67dbb5a1c83c3c3665463b394c8cdc1646869187b0a434e0945ec2e5837d8e5	ed03731ae5ac2bf64cf0b5f465eba35b6a1c44f808b6bb8f341c5bb3939d993c	withdrawn by S81-LEAF-LIBS on 12-26: hides 54 pieces of M4 metal (router patches the view tool did not read then)

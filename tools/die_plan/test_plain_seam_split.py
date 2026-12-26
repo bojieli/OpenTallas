@@ -51,14 +51,18 @@ def test_small_window_binds_written_cap(monkeypatch):
     assert s["in"]["rx"]["a_i"] == 570.0 and s["out"]["tx"]["a_o"] == 263.0
 
 
-def test_seam_sum_never_exceeds_period(monkeypatch):
-    s = _run(monkeypatch, {"rx_in_max_ps": 480.0, "rx_in_raw_max_ps": 580.0}, W={"rx": 90.0})
+def test_slot_to_slot_seams_add_up_to_the_period(monkeypatch):
+    """safe = the sender's latest arrival T - O is not later than the receiver's input delay I: O + I >= T"""
+    s = _run(monkeypatch, {"rx_in_max_ps": 480.0, "rx_in_raw_max_ps": 580.0}, W={"rx": 90.0}, ring=())
     P, _ = _plan(None, {})
+    n = 0
     for pr in P.ports.values():
         rt, st = P.parts[pr["dst"]["part"]]["type"], P.parts[pr["src"]["part"]]["type"]
         i = s["in"].get(rt, {}).get(pr["dst"]["bus"], 0.84 * 833.0)
         o = s["out"].get(st, {}).get(pr["src"]["bus"], 0.16 * 833.0)
-        assert o + i <= 833.0 + 1e-6
+        assert o + i >= 833.0 - 1e-6
+        n += 1
+    assert n == 4
 
 
 def test_delay_lines_group_by_value():

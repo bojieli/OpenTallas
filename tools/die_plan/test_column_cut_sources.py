@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import sys
@@ -14,6 +15,15 @@ def test_checked_inventory():
     assert len(entries) == 16 and tool.UNRESOLVED not in entries
     assert entries["ot_s81_cfg7_seq"]["lef"] == "1bf0c532046e9b65edcd1e492ff3ac4d4010035200b7dd61b0079f399b44450d"
     assert entries["dsfd_cfifo_crs4"]["lef"] != tool.CFIFO_EDGE
+
+
+def test_he_rom_libraries_are_the_reproduced_ones():
+    # Both files were rebuilt byte-identical from database 8096babd0bb2 on 2026-12-25.
+    master = "ot_v41_rom_elem_q_qxpq_w10_gb_he"
+    row = json.loads(tool.MANIFEST.read_text())[master]
+    views = tool.HERE.parents[1] / "physical/die_plan/s81/cores/views/romq_he_1225"
+    for corner in ("tt", "ff"):
+        assert tool.digest((views / f"{master}_{corner}.lib").read_bytes()) == row[corner]
 
 
 def test_overlay_inverse():

@@ -427,6 +427,41 @@ def transit_placeholder(c, bd):
             and not any(c.get(k) for k in ("lef", "lib", "view", "physical_inst", "sources", "src")))
 
 
+BOOT_ID_CORES = ("ot_s81hd_host_w_core", "ot_s81hd_host_ep_core")
+
+
+def _param_int(v):
+    """An integer plan parameter: a number, or a sized Verilog literal such as 48'hffffffffffff."""
+    if isinstance(v, (int, bool)):
+        return int(v)
+    m = re.fullmatch(r"\s*(?:\d+)?\s*'s?([bodhBODH])([0-9a-fA-F_]+)\s*", str(v))
+    if m:
+        return int(m.group(2).replace("_", ""), {"b": 2, "o": 8, "d": 10, "h": 16}[m.group(1).lower()])
+    return int(str(v).replace("_", ""), 0)
+
+
+def check_boot_identity(tn, c, bd):
+    """HEAD host boot loader (12-25): hd_host_w babf48a7ce was built with the core's defaults, which mean "not set"
+    (stage 255, rank 4, identity 0, dates all ones) and reject every boot record.  Refuse such a wrapper: either the
+    parameters are real, or ID_RECORD=1 takes the identity from the host's LOAD record (then link_ok_i must be the ready of
+    the lane 0 landing ring)."""
+    par = {k: _param_int(v) for k, v in (c.get("params") or {}).items()
+           if k in ("LOCAL_STAGE", "LOCAL_RANK", "PHASE_BOUND", "CLOCK_RESET_ID", "BOOT_HEADER_EDGE", "BOOT_COMMIT_EDGE", "ID_RECORD")}
+    who = f"type {tn}: {c['inst']} ({c['module']})"
+    if par.get("ID_RECORD", 0) == 0:
+        never = (1 << 48) - 1
+        head, commit = par.get("BOOT_HEADER_EDGE", never), par.get("BOOT_COMMIT_EDGE", never)
+        bad = [k for k, ok in (("LOCAL_STAGE", 0 <= par.get("LOCAL_STAGE", 255) <= 240), ("LOCAL_RANK", 0 <= par.get("LOCAL_RANK", 4) <= 3),
+                               ("PHASE_BOUND", par.get("PHASE_BOUND", 0) != 0), ("CLOCK_RESET_ID", par.get("CLOCK_RESET_ID", 0) != 0),
+                               ("BOOT_HEADER_EDGE", head != never), ("BOOT_COMMIT_EDGE", commit != never and commit > head + 6)) if not ok]
+        if bad:
+            raise GenError(f"{who}: boot identity not set ({', '.join(bad)}): with these values the block rejects every "
+                           "boot record; set them or use ID_RECORD=1")
+        return
+    if not str(bd.get("link_ok_i", "")).startswith("landed:"):
+        raise GenError(f"{who}: ID_RECORD=1 needs link_ok_i bound to landed:<bus of the lane 0 input>")
+
+
 def wrapper(P, tn, epochs, rtl_root=None):
     t = P.types[tn]
     mod = t["module"]
@@ -687,6 +722,12 @@ def wrapper(P, tn, epochs, rtl_root=None):
         if inst not in binds or port in binds[inst]:
             raise GenError(f"type {tn}: duplicate/unknown infrastructure leaf {ip['leaf']}")
         binds[inst][port] = f"infra:{ip['name']}"
+    # landed:<bus> = the input bus's own landing ring is ready and has no fault.  Without a ring there is nothing to wait for;
+    # clock_landings.type_rtl replaces the constant when the ring is emitted.
+    for b in buses:
+        if b["dir"] == "in" and any(k == f"landed:{b['name']}" for bd in binds.values() for k in bd.values()):
+            decl.append(f"    wire landed_ok_{sv_id(b['name'])} = 1'b1;")
+            sig[f"landed:{b['name']}"] = f"landed_ok_{sv_id(b['name'])}"
     use = {}
     for inst, bd in binds.items():
         for port, key in bd.items():
@@ -742,6 +783,8 @@ def wrapper(P, tn, epochs, rtl_root=None):
             bad = sorted(p for p, k in bd.items() if k.startswith("ftspare:") and lp[p][0] != "output")
             if bad:
                 raise GenError(f"type {tn}: {c['inst']} ft spare binds non-output ports {bad}")
+        if c["module"] in BOOT_ID_CORES:
+            check_boot_identity(tn, c, bd)
         par = c.get("params", {})
         ps = (" #(" + ", ".join(f".{k}({v})" for k, v in par.items()) + ")") if par else ""
         conns = ",\n".join(f"        .{p}({sig[k]})" for p, k in sorted(bd.items()))

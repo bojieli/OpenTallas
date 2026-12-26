@@ -1,6 +1,7 @@
 """S81-PLAN-1 11-10: the S81 static control lanes are scheduled from the bound depths (bound_ctl_lanes); +-1 on any lane
 moves exactly its terms, a missing / unbound lane fails closed, and lower_bk's rank tree dates the query fan-out and
 the child legs from them."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -256,6 +257,61 @@ def test_query_relay_cycle_must_be_booked():
     assert [BC.query_offset(t1, h) - BC.query_offset(t0, h) for h in range(4)] == [0, 0, 1, 2]
 
 
+def rate_record(d, **kw):
+    """a complete record of the index readers' rate; kw overrides its fields (None = field left out)"""
+    log = d / 'rate.log'
+    log.write_text('late 0\n')
+    r = dict(schema=LB.RATE_SCHEMA, P=9, T0=1200, late_words=0,
+             conditions=dict(controller_rtl=True, refresh=True, reader_load=True, address_sequence=True),
+             sources=[dict(file='rate.log', sha256=hashlib.sha256(log.read_bytes()).hexdigest())])
+    r.update(kw)
+    f = d / 'rate.json'
+    f.write_text(json.dumps({k: v for k, v in r.items() if v is not None}))
+    return f
+
+
+def _scan(tmp_path, rec):
+    fx = tmp_path / f'fixtures{len(list(tmp_path.glob("fixtures*")))}'
+    fx.mkdir()
+    _fx(fx)
+    straps = dict(uid=0x5B, ik=4, ek=5)
+    die = type('Die', (), dict(links={}, strap=lambda self, inst, k: straps[k]))()
+    return LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0),
+                    dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=3, **({} if rec is None else dict(idx_reader_rate=rec))))
+
+
+COND = dict(controller_rtl=True, refresh=True, reader_load=True, address_sequence=True)
+
+
+@pytest.mark.parametrize('kw,why', [
+    (None, 'none given'), (dict(schema='x'), 'no record of schema'), (dict(P=None), 'P None'), (dict(P=1), 'P 1'), (dict(P=16), 'P 16'),
+    (dict(P=True), 'P True'), (dict(T0=3), 'T0 3'), (dict(T0=1 << 16), 'T0 65536'), (dict(late_words=1), 'late_words 1'),
+    (dict(late_words=None), 'late_words None'), (dict(sources=[]), 'no sources'), (dict(sources=[dict(file='nix', sha256='0')]), 'not found'),
+    (dict(sources=[dict(file='rate.log', sha256='0' * 64)]), 'not the file')]
+    + [(dict(conditions=dict(COND, **{k: False})), 'measured without ' + k) for k in COND])
+def test_scan_job_needs_a_measured_rate(tmp_path, kw, why):
+    r = _scan(tmp_path, None if kw is None else rate_record(tmp_path, **kw))
+    assert 'index scan job not emitted' in r['gap']['missing'] and why in r['gap']['missing']
+    assert 'idx_frame' not in r and not r.get('events') and not r.get('rows') and 'tx_job' not in r
+
+
+def test_scan_job_carries_the_measured_rate(tmp_path):
+    a, b = (_scan(tmp_path, rate_record(tmp_path, P=p, T0=t0)) for p, t0 in ((9, 1200), (12, 1500)))
+    for r, p, t0 in ((a, 9, 1200), (b, 12, 1500)):
+        spec = int(r['idx_frame'][1], 16)
+        assert (spec >> 81 & 0xFFFF, spec >> 97 & 0xF) == (t0, p) and r['reader_rate']['P'] == p
+    ev = [next(e for e in r['events'] if e['port'] == 'vi_s') for r in (a, b)]
+    assert ev[1]['cycle'] - ev[0]['cycle'] == 300                      # first beat follows T0
+    w = [e['words'] for e in ev]
+    words = -(-LB.shard_range(512, 3, 0)[1] // 16)                   # die 0 starts at key 0
+    assert (w[1][-1][0] - w[1][0][0]) - (w[0][-1][0] - w[0][0][0]) == 3 * (words - 1)     # P cycles a word
+
+
+def test_scan_frame_has_no_default_rate():
+    with pytest.raises(TypeError):
+        LB.idx_tree_frame({}, 0x30)
+
+
 def _relay_plan(*types):
     """types = (name, RXQ1 selected); each has a query port and books what it selects"""
     return dict(latency=dict(lanes={}, lep_query_relay={n: dict(cycles=1) for n, on in types if on}),
@@ -278,7 +334,7 @@ def test_booked_query_relay_reaches_the_reader_start(tmp_path):
     def starts(*types):
         f = tmp_path / 'plan.json'
         f.write_text(json.dumps(_relay_plan(*types)))
-        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, **C.bound_control_ctx(tmp_path / 'bind', f))
+        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, idx_reader_rate=rate_record(tmp_path), **C.bound_control_ctx(tmp_path / 'bind', f))
         out = {}
         for d in depth:
             r = LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0), dict(ctx, shard_die=d))

@@ -48,6 +48,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import sys
 from pathlib import Path
@@ -704,9 +705,138 @@ def docker_common(user, so1, previous, dry):
     return common
 
 
-def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_layers=None, environ=None):
-    """the -e list of the ECO route container: OT_HEI_* entries, the kit's max layer and route options, allow_congestion, the drt end iteration, the freeze env and the
-    die-spot obstruction layers (None = no die spots).  The one construction of the normal run and --release-only (RELEASE-ONLY 12-24)."""
+# BLOCK-DIR 12-25 (S81-COL): rects per layer that the ECO route may not use.  The names and the row pattern are the ones hold_eco_internal_route.tcl reads
+# (OT_HEI_BLOCK_DIR); the Tcl passes over anything else without a word, so everything else stops here, before a container runs.
+BLOCK_FILE = re.compile(r"block_(M[0-9]+)\.tsv")
+BLOCK_ROW = re.compile(r"\s*(-?[0-9.]+)\s+(-?[0-9.]+)\s+(-?[0-9.]+)\s+(-?[0-9.]+)(?:\s+[^{}\"\\]*)?")
+
+
+def read_block_dir(path):
+    """--block-dir: -> [{name, layer, rows, sha256, rects}], rects = (line, x0, y0, x1, y1) in um.  SystemExit names the file and the line of what the route could not use"""
+    path = Path(path)
+    if not path.is_dir():
+        raise SystemExit("--block-dir: %s is not a directory" % path)
+    got = []
+    for f in sorted(path.iterdir()):
+        m = BLOCK_FILE.fullmatch(f.name)
+        if not m or not f.is_file():
+            raise SystemExit("--block-dir: %s is not a block_M<n>.tsv file: the route would pass over it (keep the folder for these files alone)" % f)
+        data = f.read_bytes()
+        rects = []
+        for no, ln in enumerate(data.decode(errors="replace").split("\n"), 1):
+            if not ln.strip() or ln.lstrip().startswith("#"):
+                continue
+            r = BLOCK_ROW.fullmatch(ln.rstrip("\r"))
+            try:
+                x0, y0, x1, y1 = [float(v) for v in r.groups()]
+            except (AttributeError, ValueError):
+                raise SystemExit('--block-dir: %s:%d is not an "x0 y0 x1 y1" row in um: %r' % (f, no, ln[:120]))
+            rects.append((no, x0, y0, x1, y1))
+        got.append({"name": f.name, "layer": m.group(1), "rows": len(rects), "sha256": hashlib.sha256(data).hexdigest(), "rects": rects})
+    if not sum(b["rows"] for b in got):
+        raise SystemExit("--block-dir: no file in %s has a row" % path)
+    return got
+
+
+def check_blocks(path, blocks, dbu, layers):
+    """the rects against the technology of the routed database: a layer it lacks, or a rect without area on the database grid (rounded as the route Tcl does), stops"""
+    def grid(v):
+        return int(math.copysign(math.floor(abs(v * dbu) + 0.5), v))
+    for b in blocks:
+        if b["layer"] not in layers:
+            raise SystemExit("--block-dir: %s: the technology has no routing layer %s (it has %s)" % (Path(path) / b["name"], b["layer"], " ".join(layers)))
+        for no, x0, y0, x1, y1 in b["rects"]:
+            if grid(x1) <= grid(x0) or grid(y1) <= grid(y0):
+                raise SystemExit("--block-dir: %s:%d: the rect %g %g %g %g has no area (x0 < x1 and y0 < y1 on the grid of 1/%d um)" % (Path(path) / b["name"], no, x0, y0, x1, y1, dbu))
+
+
+BLOCK_TECH = """read_db /in.odb
+set l {}
+foreach x [[ord::get_db_tech] getLayers] { if {[$x getType] eq "ROUTING"} { lappend l [$x getName] } }
+puts "OT_BLOCK_TECH [[ord::get_db_block] getDbUnitsPerMicron] $l"
+exit
+"""
+
+
+def block_tech(user, image, odb):
+    """-> (database units per um, routing layer names) of a database, read in a container of its own"""
+    with tempfile.TemporaryDirectory(prefix="ot_hei_blocks_") as d:
+        (Path(d) / "tech.tcl").write_text(BLOCK_TECH)
+        o = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/in.odb:ro" % Path(odb).resolve(), "-v", "%s:/t:ro" % d,
+                           image, OPENROAD, "-no_init", "-exit", "/t/tech.tcl"], capture_output=True, text=True).stdout
+    for ln in o.splitlines():
+        w = ln.split()
+        if len(w) > 2 and w[0] == "OT_BLOCK_TECH" and w[1].isdigit():
+            return int(w[1]), w[2:]
+    raise SystemExit("--block-dir: the routing layers of %s could not be read, the blocks are not checked" % odb)
+
+
+def block_record(blocks):
+    return [{k: b[k] for k in ("name", "layer", "rows", "sha256")} for b in blocks]
+
+
+def recorded_blocks(option, given, recorded, folder):
+    """a resume or --release-only takes the blocks its first run recorded, by itself: -> the record or None.  A --block-dir that says something else, or saved files that
+    are gone or changed, stop"""
+    if given is not None and block_record(read_block_dir(given)) != (recorded or []):
+        raise SystemExit("%s: --block-dir %s differs from what the first run recorded (%s)"
+                         % (option, given, ", ".join("%s %s" % (b["name"], b["sha256"][:12]) for b in recorded) if recorded else "no blocks"))
+    if not recorded:
+        return None
+    for b in recorded:
+        f = Path(folder) / b["name"]
+        if not f.is_file():
+            raise SystemExit("%s: the recorded block file %s is missing" % (option, f))
+        if file_sha256(f) != b["sha256"]:
+            raise SystemExit("%s: %s is not the recorded block file (sha256 %s, recorded %s)" % (option, f, file_sha256(f), b["sha256"]))
+    extra = sorted({f.name for f in Path(folder).iterdir()} - {b["name"] for b in recorded})
+    if extra:
+        raise SystemExit("%s: %s holds files the first run did not record: %s" % (option, folder, ", ".join(extra)))
+    return recorded
+
+
+def recorded_spots(given, layers, recorded, path):
+    """a resume takes the die spots its first run recorded, by itself: -> the record or None.  The saved insert was placed around exactly these spots, so a --die-spots that says
+    something else, and a spots.tsv that is gone or changed, stop"""
+    if given is not None and not recorded:
+        raise SystemExit("--resume-route-from: --die-spots given, but the first run had none: its pad cells were placed without them, start afresh")
+    if not recorded:
+        return None
+    if not path.is_file():
+        raise SystemExit("--resume-route-from: the first run had die spots, but %s is missing" % path)
+    if recorded.get("sha256") and file_sha256(path) != recorded["sha256"]:
+        raise SystemExit("--resume-route-from: %s is not the recorded spot list (sha256 %s, recorded %s)" % (path, file_sha256(path), recorded["sha256"]))
+    if given is not None and (Path(given).read_bytes() != path.read_bytes() or layers != recorded["layers"]):
+        raise SystemExit("--resume-route-from: --die-spots %s on %s differs from the first run's %s on %s" % (given, layers, path, recorded["layers"]))
+    return recorded
+
+
+def copy_blocks(src, record, dst):
+    """the recorded files, and nothing else, into <out>/ins/blocks; the copy must be the bytes that were checked"""
+    dst.mkdir()
+    for b in record:
+        shutil.copyfile(Path(src) / b["name"], dst / b["name"])
+        if file_sha256(dst / b["name"]) != b["sha256"]:
+            raise SystemExit("--block-dir: %s changed while it was copied" % (Path(src) / b["name"]))
+
+
+def blocks_not_laid(record, log_text, spots=None):
+    """what the route log says about the recorded blocks: "" = every file was laid with its row count, else what differs.  A route resumed at the detail route lays nothing: its
+    checkpoint already holds the rects, together with the die spots' (rows x layers), and the log names their number"""
+    ck = re.findall(r"^OT_HEI_ROUTE checkpoint block rects present: ([0-9]+) of ", log_text, re.M)
+    if ck:
+        want = sum(b["rows"] for b in record) + (spots["rows"] * len(spots["layers"].split()) if spots else 0)
+        return "" if ck == [str(want)] else "the checkpoint holds %s temporary rect(s), recorded %d" % (" / ".join(ck), want)
+    have = sorted((f, l, int(n)) for n, l, f in re.findall(r"^OT_HEI_ROUTE blocked ([0-9]+) rect\(s\) on (M[0-9]+) from (\S+) for this route", log_text, re.M))
+    want = sorted((b["name"], b["layer"], b["rows"]) for b in record)
+    if have == want:
+        return ""
+    return "laid %s, recorded %s" % (" ".join("%s:%d" % (f, n) for f, _l, n in have) or "nothing", " ".join("%s:%d" % (f, n) for f, _l, n in want))
+
+
+def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_layers=None, environ=None, blocks=None):
+    """the -e list of the ECO route container: OT_HEI_* entries, the kit's max layer and route options, allow_congestion, the drt end iteration, the freeze env, the
+    die-spot obstruction layers (None = no die spots) and the recorded --block-dir files (None = none).  The one construction of the normal run and --release-only (RELEASE-ONLY 12-24)."""
     environ = os.environ if environ is None else environ
     env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
            "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % threads]
@@ -727,11 +857,13 @@ def route_env(threads, kit, allow_congestion, drt_end_iter, fz_env, die_spots_la
     env += fz_env
     if die_spots_layers:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + die_spots_layers]
+    if blocks:
+        env += ["-e", "OT_HEI_BLOCK_DIR=/out/blocks"]
     return env
 
 
-RELEASE_CAP = 200
 RELEASE_END_ITER = 12
+RELEASE_LIST_BYTES = 120000
 _RELEASE_SKIP_NAME = re.compile(r"clk|clock|rst|reset|^VDD|^VSS", re.I)
 
 
@@ -750,10 +882,11 @@ def drc_markers(rpt_text):
     return out
 
 
-def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
+def release_candidates(rpt_text, selected):
     """S81-COL-STAGE2 12-22 (COORD): the frozen nets to release for a second route pass.  A marker between a selected net and a frozen net names that
     frozen net; markers on a cell pin / macro / power net / one net alone, and markers between two selected or two frozen nets, name nothing.  Names that
-    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, at most `cap`."""
+    look like a clock or a reset (or a power net) are never released; the database check (release_check.tcl) judges the rest.  Sorted, and always all of them: a list cut at 200
+    left col_h9_r1 pv4ef1b59c, which needed 297, with 176 shorts the second report did not show (COORD 12-25)."""
     sel = {s.replace("\\", "") for s in selected}
     rel = set()
     for _t, _layer, src in drc_markers(rpt_text):
@@ -763,7 +896,37 @@ def release_candidates(rpt_text, selected, cap=RELEASE_CAP):
         flags = [n in sel for n in nets[:2]]
         if any(flags) and not all(flags):
             rel.update(n for n in nets[:2] if n not in sel and not _RELEASE_SKIP_NAME.search(n))
-    return sorted(rel)[:cap]
+    return sorted(rel)
+
+
+def marker_blocks(rpt_text):
+    """the report cut into its markers, text unchanged; as many as drc_markers() counts"""
+    out = []
+    for b in re.split(r"(?m)^(?=violation type:)", rpt_text):
+        out += [b] * (len(drc_markers(b)) == 1)
+    return out
+
+
+def marker_nets(block):
+    """the signal nets a marker names"""
+    return [s[4:] for s in drc_markers(block)[0][2] if s.startswith("net:") and not re.match(r"^(VDD|VSS)", s[4:])]
+
+
+def release_partners(rpt_text, selected, released):
+    """FROZEN-PAIR 12-25 (S81-COL): the ECO's own nets to route again as well: those of every marker that names no net of `released`.  Pass 2 fixes every net that
+    is not released, and the router does not judge fixed against fixed, so a short against a clock net was gone from the report and still in the database"""
+    sel, rel, out = {s.replace("\\", "") for s in selected}, set(released), set()
+    for b in marker_blocks(rpt_text):
+        nets = marker_nets(b)
+        if not rel.intersection(nets):
+            out.update(sel.intersection(nets))
+    return sorted(out)
+
+
+def unjudged_markers(rpt_text, routed_again):
+    """the markers of pass 1 none of whose nets pass 2 routed again: still in the database, whatever the report of pass 2 says"""
+    done = set(routed_again)
+    return [b for b in marker_blocks(rpt_text) if not done.intersection(marker_nets(b))]
 
 
 def relchk_ok(text):
@@ -836,9 +999,10 @@ def release_env(env, extra, end_iter=RELEASE_END_ITER):
 
 def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil.copyfile, end_iter=RELEASE_END_ITER):
     """S81-COL-STAGE2 12-22 (COORD): after a frozen ECO route that ended with DRC markers, release the frozen nets that touch a selected-vs-frozen marker
-    (database-checked, cap 200) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
+    (database-checked, all of them) and route once more from the routed database (end iteration `end_iter`, default 12).  Measured on col_h9_r1 pva2370bfd: the frozen route
     ended at 169 violations; releasing 122 nets gave 1432, 47, 19, 0.  The second result replaces ins/route/hei_routed.odb + hei_drc.rpt only if it has fewer
-    markers; the first stays in ins/route_pass1.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
+    markers; the first stays in ins/route_pass1.  FROZEN-PAIR 12-25: a marker whose frozen net may not be released gets the ECO's own net routed again, and a
+    marker with no net routed again stays in the adopted report and count.  Returns the record for RESULT.json.  `runner(cmd, log)` runs a command and returns its exit code."""
     route = ins / "route"
     rpt = (route / "hei_drc.rpt").read_text(errors="replace") if (route / "hei_drc.rpt").is_file() else ""
     n1 = len(drc_markers(rpt))
@@ -846,22 +1010,37 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if n1 == 0:
         rec["skipped"] = "no DRC markers"
         return rec
-    names = release_candidates(rpt, (route / "selected_nets.txt").read_text().split())
+    selected = (route / "selected_nets.txt").read_text().split()
+    names = release_candidates(rpt, selected)
     rec["candidates"] = len(names)
-    if not names:
-        rec["skipped"] = "no selected-vs-frozen marker names a releasable net"
-        return rec
     p2 = ins / "pass2"
     p2.mkdir(exist_ok=True)
-    (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
-    chk = p2 / "relchk.log"
-    rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
-                          image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
-    ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+    ok = []
+    if names:
+        (p2 / "rel_in.txt").write_text("\n".join(names) + "\n")
+        chk = p2 / "relchk.log"
+        rc = runner(common + ["-v", "%s:/out" % ins, "-v", "%s:/ro:ro" % ro, "-e", "OT_REL_ODB=/out/ins.odb", "-e", "OT_REL_LIST=/out/pass2/rel_in.txt",
+                              image, openroad, "-no_init", "-exit", "/ro/release_check.tcl"], chk)
+        ok = relchk_ok(chk.read_text(errors="replace")) if chk.is_file() else []
+        if rc:
+            rec["skipped"] = "release check failed (pass2/relchk.log)"
+            return rec
     rec["released"] = len(ok)
     rec["dropped"] = len(names) - len(ok)
-    if rc or not ok:
-        rec["skipped"] = "release check failed or accepted no net (pass2/relchk.log)"
+    partners = release_partners(rpt, selected, ok)          # no database check: pass 1 routed them already
+    rec["own_nets_again"] = len(partners)
+    ok = ok + partners
+    if not ok:
+        rec["skipped"] = "no marker names a net that may be routed again"
+        return rec
+    left = unjudged_markers(rpt, ok)
+    rec["markers_not_judged"] = len(left)
+    print("RELEASE-PASS: %d marker(s) of pass 1; %d frozen net(s) to release, %d released, %d refused by the database check (pass2/relchk.log); %d own net(s) routed "
+          "again; %d marker(s) not judged again, kept in the count" % (n1, rec["candidates"], rec["released"], rec["dropped"], rec["own_nets_again"], len(left)), flush=True)
+    size = len(release_extra_nets(ok))
+    if size > RELEASE_LIST_BYTES:                           # one argument of a command holds 128 KiB
+        rec["skipped"] = "%d nets to route again, their list of %d bytes does not fit into one command argument (%d): the first result stays" % (len(ok), size, RELEASE_LIST_BYTES)
+        print("RELEASE-PASS: STOP, " + rec["skipped"], flush=True)
         return rec
     copy(route / "hei_routed.odb", p2 / "in.odb")
     (p2 / "cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
@@ -873,7 +1052,10 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     if rc or "OT_HEI_ROUTE_DONE" not in log2 or not (r2 / "hei_routed.odb").is_file() or not (r2 / "hei_drc.rpt").is_file():
         rec["skipped"] = "second route failed (pass2/route.log): the first result stays"
         return rec
-    n2 = len(drc_markers((r2 / "hei_drc.rpt").read_text(errors="replace")))
+    rpt2 = (r2 / "hei_drc.rpt").read_text(errors="replace")
+    again = set(marker_blocks(rpt2))
+    left = [b for b in left if b not in again]
+    n2 = len(drc_markers(rpt2)) + len(left)
     rec["markers_pass2"] = n2
     if n2 >= n1:
         rec["skipped"] = "second route has no fewer markers: the first result stays"
@@ -882,6 +1064,9 @@ def release_pass(ins, common, env, ro, kit, image, openroad, runner, copy=shutil
     for f in ("hei_routed.odb", "hei_drc.rpt"):
         os.replace(route / f, ins / "route_pass1" / f)
         os.replace(r2 / f, route / f)
+    if left:                                                # the report every reader counts from
+        (r2 / "hei_drc.rpt").write_text(rpt2)
+        (route / "hei_drc.rpt").write_text(rpt2 + ("" if rpt2.endswith("\n") or not rpt2 else "\n") + "".join(b if b.endswith("\n") else b + "\n" for b in left))
     rec["adopted"] = True
     return rec
 
@@ -972,8 +1157,29 @@ ROUTE_FLOOR_ON = False
 ROUTE_FLOOR_GB = ((1.8e9, 68), (2.2e9, 90))      # (database bytes up to, GiB)
 
 
-def ask_floor_gb(phase, db_bytes=None, on=None):
+# COLUMN-FLOOR 12-25 (COORD): S81 columns, every phase: the highest measured peak plus a quarter, rounded up to 5.  Peaks in GiB; "cgroup" = memory.peak of the router's
+# container, read while it ran (so a lower bound; the two on epyc7 were stopped by a disk guard at 09:44 PST before they ended), "router log" = the router's own number (DRT-0267).  The two sign-off corners take about 15 each, at the same time.  ot-run gives
+# every container the job's limit as its own --memory: one that needs more is killed (rc 137), named in RESULT.json, and the host is not touched.
+COLUMN_PEAKS_GB = {"col_h9_r0_p6__t1__pv082a7609": (48.9, "cgroup, epyc7 prd-s2eco-dp_col_h9_r0_p6__t1__pv082a7609-2896536"),
+                   "col_h10_r0_p4__t1__pvd8c0565f": (45.2, "cgroup, epyc7 prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-2904892"),
+                   "col_h10_r2__t1__clac068e56": (42.0, "router log"),
+                   "col_h9_r2__t1__clce45cab5__pvf390b1f5": (40.2, "router log, epyc9"),
+                   "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455": (40.0, "router log")}
+
+
+def column_floor_gb():
+    return 5 * math.ceil(1.25 * max(gb for gb, _ in COLUMN_PEAKS_GB.values()) / 5)
+
+
+def is_column(name):
+    """an S81 column block by its unit name, with or without the export prefix dp_"""
+    return re.match(r"(?:dp_)?col_h\d+_r\d+(?:_p\d+)?__t\d+(?:__|$)", str(name)) is not None
+
+
+def ask_floor_gb(phase, db_bytes=None, on=None, column=False):
     """the memory ask floor in GiB of one job: phase "whole" (insert to sign-off), "route" or "signoff"; db_bytes None = unknown size"""
+    if column:
+        return column_floor_gb()
     if phase == "route" and (ROUTE_FLOOR_ON if on is None else on) and db_bytes is not None:
         for upto, gb in ROUTE_FLOOR_GB:
             if db_bytes <= upto:
@@ -1016,7 +1222,7 @@ def check_ask_floor(limit_gb, floor_gb=HOLD_ECO_ASK_FLOOR_GB, environ=None):
         print("hold_eco_internal_run: ASK-FLOOR override: ask %.0f GiB < %d GiB, reason: %s" % (limit_gb, floor_gb, why), flush=True)
         return None
     if floor_gb != HOLD_ECO_ASK_FLOOR_GB:
-        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB of a route job on a database of this size.  Resubmit with "
+        return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB, below the floor of %d GiB for this class of job.  Resubmit with "
                 "ot-run --mem %d (GiB), or set OT_HEI_ALLOW_SMALL_ASK='<reason>'" % (limit_gb, floor_gb, floor_gb))
     return ("hold_eco_internal_run: refusing, this job's memory limit is %.1f GiB; the hold-ECO route peaks at 83-92 GiB (class ask %d GiB, "
             "MEM-ASK-1224) and a 60 GB ask was killed by earlyoom at 82.9 GiB.  Resubmit with ot-run --mem %d (GiB), or set "
@@ -1126,14 +1332,16 @@ def release_only(a, rt, base, kit, out, ro, user):
         spots_layers = rec_spots["layers"] if rec_spots else a.die_spots_layers
         if a.die_spots and not rec_spots and Path(a.die_spots).read_bytes() != (out / "ins/spots.tsv").read_bytes():
             raise SystemExit("--release-only: --die-spots differs from %s/ins/spots.tsv" % out)
+    blocks = recorded_blocks("--release-only", a.block_dir, res.get("blocks"), out / "ins/blocks")
     so1 = Path(a.first_signoff).resolve() if a.first_signoff else out / "so_first"
     if not (so1 / "tt" / "cmd.sh").is_file():
         raise SystemExit("--release-only: no %s/tt/cmd.sh (give --first-signoff): the /nomcap mount of the libraries is read from it" % so1)
     common = docker_common(user, so1, out if res.get("resumed_from") else None, False)       # a resumed first run mounted /nomcap only when its libs.txt names it
-    env = route_env(a.threads, kit, allow, lim.get("drt_end_iter", a.drt_end_iter), freeze_env_args(rt), spots_layers)
+    env = route_env(a.threads, kit, allow, lim.get("drt_end_iter", a.drt_end_iter), freeze_env_args(rt), spots_layers, blocks=blocks)
     ins = out / "ins"
     drv_log = (ins / "drv.log").read_text(errors="replace") if (ins / "drv.log").is_file() else ""
     rec = release_pass(ins, common, env, ro, kit, a.image, OPENROAD, lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
+    not_laid = blocks_not_laid(blocks, (ins / "pass2/route.log").read_text(errors="replace")) if blocks and rec.get("adopted") else ""
     obs_in = count_obstructions(user, out, a.image, out / "in", "6_final.odb")
     obs_out = count_obstructions(user, out, a.image, ins / "route", "hei_routed.odb")
     ok = obs_in is not None and obs_in == obs_out
@@ -1146,6 +1354,8 @@ def release_only(a, rt, base, kit, out, ro, user):
             "next": "GATES NOT RUN: refill/sign-off still to be run on the new hei_routed.odb. Sign-off tail NOT run: it is not idempotent from existing files. Take ins/route/hei_routed.odb (%s) as the routed database; the filler refill "
                     "(only when filler_removed > 0 and fill.log is absent) and the sign-off must be run on it, and any so_out/so_run listed in tail_artifacts_present was "
                     "measured on the FIRST-pass database%s" % ("replaced by pass 2" if rec.get("adopted") else "unchanged: pass 2 was not adopted", " and is stale" if rec.get("adopted") and tail else "")}
+    if blocks:
+        info["blocks"], info["blocks_not_laid"] = blocks, not_laid
     (out / "RELEASE-ONLY.json").write_text(json.dumps(info, indent=1) + "\n")
     if (out / "RESULT.json").is_file():
         shutil.copy(out / "RESULT.json", out / "RESULT.json.pre-release")
@@ -1157,6 +1367,9 @@ def release_only(a, rt, base, kit, out, ro, user):
         (out / "RESULT.json").write_text(json.dumps(old, indent=1) + "\n")
     print("RELEASE-ONLY", json.dumps(rec))
     print("RELEASE-ONLY next:", info["next"])
+    if not_laid:
+        print("OT_LIMIT block_dir: %s (ins/pass2/route.log): the second route ran without the recorded blocks, do not use it" % not_laid)
+        return 4
     if not ok:
         print("OT_LIMIT pg_obstructions_left input %s output %s (the route step's temporary PG obstructions must all be gone)" % (obs_in, obs_out))
         return 4
@@ -1265,7 +1478,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
-    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (cap 200, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
+    ap.add_argument("--release-pass", action="store_true", help="after a frozen ECO route that ended with DRC markers: release the frozen nets that touch a selected-vs-frozen marker (all of them, database-checked, never clock / reset) and route once more from the routed database, end iteration 12")
     ap.add_argument("--release-end-iter", type=int, default=RELEASE_END_ITER, metavar="N", help="end iteration of the release pass's second route (OT_ECO_DRT_MAX_ITER, 1-22; default %d); with --release-pass or --release-only" % RELEASE_END_ITER)
     ap.add_argument("--release-only", action="store_true", help="RELEASE-ONLY 12-24: run ONLY the release pass on an existing --out of a frozen ECO run (no insert, no first route, no sign-off tail); refuses when ins/route/hei_routed.odb, hei_drc.rpt, selected_nets.txt or the first route's result are missing, or the original run was not frozen; needs --first-signoff or out/so_first for the /nomcap mount. EXIT CODES of --release-only: 5 = release pass done but the final gates (filler refill, sign-off) have NOT run, never read it as signed; 4 = obstruction count differs; 3/other = refusal (SystemExit text); 0 is never returned")
     ap.add_argument("--release-only-force-tail-exists", action="store_true", help="with --release-only: go on although so_run / so_out / fill.log exist (the first-pass database may then have been refilled and the sign-off was measured on it); recorded in RELEASE-ONLY.json")
@@ -1279,6 +1492,7 @@ def main(argv=None):
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
     ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
+    ap.add_argument("--block-dir", help="BLOCK-DIR 12-25: folder of block_M<n>.tsv files (x0 y0 x1 y1 um, block frame) and nothing else: the ECO route may not use these rects, each file on its own layer (temporary obstructions, removed before the database is written). Copied to ins/blocks and recorded with row count and sha256; a resume and --release-only take the recorded ones by themselves. Default: none")
     ap.add_argument("--wire-window", action="store_true",
                     help="After ordinary insertions, retry skipped two-terminal hard macro inputs along their own existing wire. Anchor within min(radius,20um), chain within min(radius,8um).")
     ap.add_argument("--macro-entry-search", action="store_true",
@@ -1298,7 +1512,8 @@ def main(argv=None):
     if not a.dry_run:
         phase = "route" if a.stop_after_route else "signoff" if a.signoff_only else "whole"
         dbs = [f for f in (Path(a.base) / "6_final.odb", Path(a.base) / "5_route.odb") if f.is_file()]
-        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None))
+        refuse = check_ask_floor(own_memory_limit_gb(), ask_floor_gb(phase, dbs[0].stat().st_size if dbs else None,
+                                                                       column=is_column(a.name)))
         if refuse:
             raise SystemExit(refuse)
     if not 1 <= a.release_end_iter <= 22:
@@ -1332,6 +1547,8 @@ def main(argv=None):
     if a.allow_port_nets and not a.plan_file:
         raise SystemExit("--allow-port-nets needs --plan-file")
     supplied = read_pad_table(a.plan_file) if a.plan_file and custom is None else None
+    if a.die_spots and not Path(a.die_spots).is_file():
+        raise SystemExit("--die-spots: %s is missing" % a.die_spots)
     rt, base, kit, out = Path(a.rt), Path(a.base).resolve(), Path(a.kit).resolve(), Path(a.out).resolve()
     ro = rt / "tools/die_plan/post_route_drv"
     sys.path.insert(0, str(rt / "tools/die_plan"))      # hold_eco_internal (HB4 constants) of the SAME checkout as the Tcl, not of this file
@@ -1367,9 +1584,27 @@ def main(argv=None):
         raise SystemExit("--resume-route-from needs a matching legal insert and --first-signoff")
     user = ["-u", "%d:%d" % (os.getuid(), os.getgid())]
     dry = a.dry_run
+    blocks, blocks_from = None, None
+    spots = None
+    if prior is not None:
+        spots = recorded_spots(a.die_spots, a.die_spots_layers, prior.get("die_spots"), previous / "ins/spots.tsv")
+        blocks_from = previous / "ins/blocks"
+        blocks = recorded_blocks("--resume-route-from", a.block_dir, prior.get("blocks"), blocks_from)
+    elif a.block_dir is not None:
+        blocks_from = Path(a.block_dir)
+        found = read_block_dir(blocks_from)
+        if not dry:
+            check_blocks(blocks_from, found, *block_tech(user, a.image, routed))
+        blocks = block_record(found)
     for d in ("in", "ins", "dump"):
         (out / d).mkdir(parents=True, exist_ok=True)
     res = {"base": str(base), "routed": str(routed), "kit": str(kit), "name": a.name, "steps": {}}
+    if blocks:
+        copy_blocks(blocks_from, blocks, out / "ins/blocks")          # mounted as /out/blocks in the route session
+        res["blocks"] = blocks
+    if spots:
+        shutil.copyfile(previous / "ins/spots.tsv", out / "ins/spots.tsv")
+        res["die_spots"] = spots
 
     def finish(code, why):
         return write_result(out, res, code, why)
@@ -1492,7 +1727,8 @@ def main(argv=None):
         if a.die_spots:
             shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
             driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
-            res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers}
+            res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers,
+                                "sha256": file_sha256(out / "ins" / "spots.tsv")}
         if boxes:
             driver = retry_driver(driver, boxes)
             res["avoid_short_scan"] = {"file": str(a.avoid_short_scan.resolve()), "boxes": len(boxes),
@@ -1566,7 +1802,7 @@ def main(argv=None):
     (out / "ins" / "route").mkdir(exist_ok=True)
     allow_cong_flag = a.allow_congestion
     freeze, fz_env = route_freeze_env(rt, a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
-    env = route_env(a.threads, kit, allow_cong_flag, a.drt_end_iter, fz_env, a.die_spots_layers if a.die_spots else None)
+    env = route_env(a.threads, kit, allow_cong_flag, a.drt_end_iter, fz_env, res["die_spots"]["layers"] if res.get("die_spots") else None, blocks=blocks)
     allow_cong = allow_cong_flag or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
     res["limits"]["freeze_unrelated"] = bool(freeze)
     res["limits"]["freeze_reason"] = freeze_why(a.freeze_unrelated, a.no_freeze_unrelated, grt_checkpoint(previous) if previous is not None else None)
@@ -1589,6 +1825,9 @@ def main(argv=None):
     routed2 = out / "ins" / "route" / "hei_routed.odb"
     if route_rc or not routed2.is_file() or "OT_HEI_ROUTE_DONE" not in (out / "ins" / "route.log").read_text():
         return finish(3, "incremental route failed (ins/route.log)")
+    not_laid = blocks_not_laid(blocks, (out / "ins/route.log").read_text(errors="replace"), prior.get("die_spots") if prior is not None else None) if blocks else ""
+    if not_laid:
+        return finish(4, "REFUSED: --block-dir: %s (ins/route.log)" % not_laid)
 
     res["limits"]["first_route"] = {"hei_routed_sha256": file_sha256(routed2), "base_db": str(routed), "base_sha256": file_sha256(routed),
                                     "image": a.image, "rt": str(rt), "rt_sha": rt_sha(rt)}        # RELEASE-ONLY 12-24: what a later --release-only verifies
@@ -1598,6 +1837,10 @@ def main(argv=None):
     if a.release_pass and freeze:
         res["limits"]["release_pass"] = release_pass(out / "ins", common, env, ro, kit, a.image, OPENROAD,
                                                      lambda cmd, log: run(cmd, log), end_iter=a.release_end_iter)
+        if blocks and res["limits"]["release_pass"].get("adopted"):
+            not_laid = blocks_not_laid(blocks, (out / "ins/pass2/route.log").read_text(errors="replace"))
+            if not_laid:
+                return finish(4, "REFUSED: --block-dir: %s (ins/pass2/route.log)" % not_laid)
     obs_in, obs_out = obstructions(out / "in", "6_final.odb"), obstructions(out / "ins" / "route", "hei_routed.odb")
     res["limits"]["obstructions_in"], res["limits"]["obstructions_out"] = obs_in, obs_out
     if obs_in is None or obs_out is None or obs_in != obs_out:

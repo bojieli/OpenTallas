@@ -303,7 +303,7 @@ def token_units(p, segs, grp, filler, layers=36):
             if front and i == 0:
                 w = l0_front_windows(w, front)
             if kvr:
-                w = _merge(w, kv_lp_windows(kvr[i], 0, p.get("emb_wait") is not None))
+                w = _merge(w, kv_lp_windows(kvr[i], 0, p.get("emb_wait") is not None, i == 0))
             out.append((f"L{i}", dict(windows=w, length=blk["length"], kind="layer", stage=i + 1,
                                       **({"kv_begin": 0} if kvr else {}), **({"play_ofs": wait} if wait else {}))))
             continue
@@ -323,7 +323,7 @@ def token_units(p, segs, grp, filler, layers=36):
             kb = {}
             if kvr and "kvs" in gw:                                     # rigid with this group's kvs window
                 kb = dict(kv_begin=gw["kvs"][0][0] - kv0)                 # the KV stage begin, from the group start
-                gw = _merge(gw, kv_lp_windows(kvr[i], kb["kv_begin"], p.get("emb_wait") is not None))
+                gw = _merge(gw, kv_lp_windows(kvr[i], kb["kv_begin"], p.get("emb_wait") is not None, i == 0))
             if p.get("emb_wait") is not None:                        # opt-in: the leaf ROM's prefetch spacing
                 gw = _merge(gw, _leaf_gap(cp))
             out.append((f"L{i}.{g}", dict(windows=gw, length=b - a, kind="group",
@@ -352,11 +352,16 @@ def l0_front_windows(w, front):
     """opt-in (KV-CAL-B 12-03) "dv_l0_reserve": the L0 image plays rigid from the L0 front (playback "dv_l0_front"), so
     the L0 command-plane edges and the rmsnorm1 stream-unit window are reserved there (the other L0 windows already sit
     behind the front: the qkv window carries it)"""
-    return {r: [(a + front, b + front) if r.startswith("cp.") or (r == "su" and a < 15) else (a, b) for a, b in iv]
-            for r, iv in w.items()}
+    out = {r: [(a + front, b + front) if r.startswith("cp.") or (r == "su" and a < 15) else (a, b) for a, b in iv]
+           for r, iv in w.items()}
+    # PCC-RF4 12-25 (M.KV_CTL only): the L0 matrix window is booked over the whole front although its commands play after it
+    # (KV-CAL-C note in mu_calendar); keep the part behind the front, so a filler can start where the controllers are free
+    if M.KV_CTL and "me" in out:
+        out["me"] = [(a + front, b) if a < front and b > a + front else (a, b) for a, b in out["me"]]
+    return out
 
 
-def kv_lp_windows(row, b, es=False):
+def kv_lp_windows(row, b, es=False, first=False):
     """MU-KV-BOOT 10-19: unit windows of one KV layer-programme stage that begins at b (stage_start, the 8 roots,
     stage_done = b + stage_end): qkd_static_kv_layer_programme_mu faults when two users' events share an edge"""
     offs = sorted({0, row["stage_end"]} | {row[k] for k in M.KV_LP_ROOTS[:8]})
@@ -364,7 +369,9 @@ def kv_lp_windows(row, b, es=False):
     return {**({M.KV_ES: [(b + row["writer_start"], b + row["expected_quiet"])]} if es else {}),
             "kv.lp": [(b + o, b + o + (M.KV_META_HOLD + 1 if o in go else 1)) for o in offs],
             # the attention programme's exclusive busy span [issue, run + 1784] on the KV programme's own frame
-            "kv.att": [(b + row["attention_issue"], b + row["attention_run"] + M.KV_ATT_END + 1)]}
+            "kv.att": [(b + row["attention_issue"], b + row["attention_run"] + M.KV_ATT_END + 1)],
+            **({"kv.ctl": ([(b + M.KV_CTL["fetch"][0], b + M.KV_CTL["fetch"][1])] if first else []) +
+                          [(b + row["ctrl_go"], b + row["ctrl_go"] + M.KV_CTL["busy"])]} if M.KV_CTL else {})}
 
 
 # ---------------------------------------------------------------------------------------------------- frame compile

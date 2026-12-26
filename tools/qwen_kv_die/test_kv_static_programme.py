@@ -5,6 +5,10 @@ import sys
 import unittest
 from pathlib import Path
 
+import os  # noqa: E402
+# these profiles are the die before the boot-loaded hub: no bound hub, all hub_C boot values 0 (both have to be said, see hub_boot_terms)
+os.environ.setdefault('OT_KV_HUB_UNBOUND', '1')
+os.environ.setdefault('OT_KV_HUB_BOOT_VALUES', 'none')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kv_static_programme as C
 import kv_static_ages as A_  # noqa: E402
@@ -94,6 +98,35 @@ class Programme(unittest.TestCase):
             self.assertGreaterEqual(b['PV_START'], a['PV_START'])
         with self.assertRaises(ValueError):
             C.attention_calendar(8192, dict(pr, astk_zb_add=-1))
+
+    def test_dw_hub_publishes_two_edges_later_and_boot_terms(self):
+        """KV-HG 12-25: HUB_PUB = HUB_RECIP + 75 with the dw hub (73 faults every service), EXP_ADD and PV_LAG move what they name"""
+        old = dict(d_qk=0, d_rl=0, pv_floor=True)
+        for T in (1, 128, 129, 2048, 5000, 7936, 8192):
+            a = C.attention_calendar(T, old)
+            b = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=0, pv_lag=0))
+            self.assertEqual((a['HUB_PUB'] - a['HUB_RECIP'], b['HUB_PUB'] - b['HUB_RECIP']), (73, 75))
+            self.assertGreaterEqual(b['PV_START'] + b['R'], b['HUB_PUB'] + C.HUB_EXPORT_AFTER_PUB)
+            self.assertEqual({f: b[f] - a[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP')}, dict(LMAX=0, EXP=0, Z=0, HUB_Z=0, HUB_RECIP=0))
+            c = C.attention_calendar(T, dict(old, fr_ofs=0, exp_add=70, pv_lag=0))
+            self.assertEqual([c[f] - b[f] for f in ('LMAX', 'EXP', 'Z', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB')], [0, 70, 70, 70, 70, 70])
+            d = C.attention_calendar(T, dict(old, fr_ofs=0, pv_lag=149, exp_add=0))
+            self.assertEqual((d['P0'] - b['P0'], d['P1'] - b['P1'], d['EXP'], d['HUB_PUB']), (149, 149, b['EXP'], b['HUB_PUB']))
+        for bad in (dict(exp_add=-1), dict(pv_lag=1.5), dict(exp_add=True)):
+            with self.assertRaises(ValueError):
+                C.attention_calendar(100, dict(old, **bad))
+        for miss in (dict(exp_add=0), dict(pv_lag=0), dict(exp_add=None, pv_lag=0)):   # a bound hub without one of its boot values stops
+            with self.assertRaisesRegex(ValueError, 'missing'):
+                C.attention_calendar(100, dict(old, fr_ofs=0, **miss))
+        with self.assertRaisesRegex(ValueError, 'hub binding is missing'):
+            C.attention_calendar(100, dict(old, kind='die', fr_ofs=None))
+        keep = C.HUB_DW_PUB_ADD
+        try:
+            C.HUB_DW_PUB_ADD = 1              # red control: one edge short must stop the compiler
+            with self.assertRaises(ValueError):
+                C.attention_calendar(100, dict(old, fr_ofs=0, exp_add=0, pv_lag=0))
+        finally:
+            C.HUB_DW_PUB_ADD = keep
 
     def test_attention_words_follow_the_link_slot(self):
         for r in (self.comp, self.die):

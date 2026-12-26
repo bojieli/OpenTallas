@@ -42,6 +42,15 @@ arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis
    slices s_3S / s_4S, and the common emission time upstream is not a lane property.  Unless given (--go-offset N or
    BIND_DIR/svc_go_arrival.json {"e_minus_w": N}) the root is UNDETERMINED and the required offset is reported.
 
+Start offsets (OT_SVC_GDX, from #1445 b8e31edf123, 1bb48636b45, d5df7995c1c).  Every slice has a start offset (0..511 cycles, loaded by the
+boot CFG frame).  The check derives the smallest offsets that make all nodes meet (start_offsets) and judges the nodes with them; the
+frame must load exactly these values, which this check cannot see: the record names them as a condition (BOOT_START_OFFSETS).  While the E - W GO offset is not given, they hold inside each half
+only.  start_offsets_used says whether they were counted.  P.V pads and SO dates with offsets: #1445, not here.
+
+Output register of two scatter words (OT_SVC_SOX_10 / OT_SVC_SOX_12, dsdv_svc_sx.sv, SVC-RTL 12-25): the valid and the n low bits of the
+word a slice sends over one face leave one cycle later.  output_registers() adds that cycle to exactly these bits, so a word whose die
+lanes differ by it is whole, and one whose lanes do not is torn.  The slice is told by its face masks, as in the RTL.
+
 Line references (live formG2f tree): dsdv_svc_rs.sv:190-195 (p0/p1), :230-241 (cs, o0/o1); dsdv_svc_sx.sv:98-103 (IN, NR),
 :123-127 (OUT, NR + 1); dsdv_svc_sx_hrow.sv:159-161 (pin flop), :234-237 (go register); ot_s81_land.sv:20-24 (E + 1);
 die_j6_h8_gp1076.v:9397 (ld_dn_03_01 .k(3'd2)).  Bound example: lane rsv__svc_0__svc_1 delivers 6 edges (partition face 1 +
@@ -66,7 +75,9 @@ import sys
 from pathlib import Path
 
 INTERNAL_HOP, FX = 5, 5
+START_MAX = 511                                          # 9 bits a slice in the boot CFG frame
 ROOT = "ROOT_GO_UNPROVEN"
+BOOT = "BOOT_START_OFFSETS"                               # condition: the boot CFG frame loads the start offsets the nodes were judged with
 FACES = "nesw"
 KIND_W = {805: "dn", 16: "up", 514: "pr"}
 
@@ -402,6 +413,62 @@ def read_lanes(bg, links):
     return words, seams, other, mem
 
 
+# (SO, SI, GO, GI) face masks of the slice -> (define, face the register sits on); the same table is in dsdv_svc_sx.sv
+SOX = {0xA33A: ("OT_SVC_SOX_10", 1), 0x8888: ("OT_SVC_SOX_12", 3)}
+
+
+def output_registers(src, types, words, mem):
+    """Add the extra output register to its bits of the scatter word (`words` is changed in place).  -> records for the report, [] = no
+    define set.  The evidence is the as-built define list, the as-built source text and the slice's face masks: the exchange is a closed
+    module in the bound netlist, so the register itself cannot be seen there."""
+    on = [d for d, _ in SOX.values() if d in src.defines]
+    if not on:
+        return []
+    rec = src.bind / "asbuilt_sources.json"              # the exchange is a leaf: asbuilt.ys reads its port stub, this record names its source
+    need(rec.is_file(), f"{', '.join(on)} set, but {rec} is missing")
+    rec, texts = json.loads(rec.read_text()), []
+    for name in sorted({*rec.get("lib", ()), *rec.get("full", ())}):
+        p = src.rebase(name)
+        raw = p.read_bytes() if p.is_file() else b""
+        if re.search(rb"^\s*module\s+dsdv_svc_sx\b", raw, re.M):
+            need(hashlib.sha256(raw).hexdigest() == rec.get("sha256", {}).get(name), f"{p} is not the file the elaboration read")
+            texts.append(raw.decode(errors="replace"))
+    need(len(texts) == 1, f"{', '.join(on)} set, but {len(texts)} as-built sources define dsdv_svc_sx")
+    body = preprocess(texts[0], src.defines)[0]
+    out = []
+    for s, t in sorted(types.items()):
+        need(t in src.mods, f"module {t} not among the bound sources")
+        fm = {int(x, 16) >> 24 for x in re.findall(r"\.FM\s*\(\s*40'h([0-9a-fA-F]{10})\s*\)", src.mods[t][1])}
+        need(len(fm) == 1, f"{', '.join(on)} set, but the face masks of slice {s:02d} ({t}) are not found")
+        define, face = SOX.get(fm.pop(), (None, 0))
+        if define not in on:
+            continue
+        need(re.search(r"`(?:ifdef|elsif)\s+%s\b" % define, texts[0]) and re.search(r"begin\s*:\s*g_sox\b", body),
+             f"{define} set, but the as-built dsdv_svc_sx has no such register")
+        n, key = int_expr(src.defines[define], src.defines), ("ss", s, nbr(s, face))
+        need(0 <= n <= 1076 and key in words, f"{define}={n}: no scatter word ss_{s:02d}_{nbr(s, face):02d} or width out of range")
+        if not n:
+            continue
+        size, st, moved = {}, {}, 0
+        for _, _, m in mem[key]:
+            size[m["source"]] = size.get(m["source"], 0) + nbits(m["sink_bits"])
+        need(sorted(size.values()) == [1, 1076], f"ss_{key[1]:02d}_{key[2]:02d}: valid and data are not told apart in bus_groups ({sorted(size.values())})")
+        for _, _, m in mem[key]:
+            bits = m.get("source_bits")
+            need(bits and nbits(bits) == nbits(m["sink_bits"]), f"ss_{key[1]:02d}_{key[2]:02d}: a member without its source bits")
+            w = nbits(bits)
+            late = w if size[m["source"]] == 1 else sum(max(0, min(h, n - 1) - lo + 1) for lo, h in bits)
+            for extra, k in ((1, late), (0, w - late)):
+                if k:
+                    q = (m["asbuilt_stages"], m["landed_stages"] + extra)
+                    st[q] = st.get(q, 0) + k
+            moved += late
+        words[key] = st
+        out.append(dict(slice=f"{s:02d}", word=f"ss_{key[1]:02d}_{key[2]:02d}", define=f"{define}={n}", bits=moved, cycles=1,
+                        evidence="as-built define, source and face masks; NOT seen in the bound netlist (dsdv_svc_sx is a closed module there)"))
+    return out
+
+
 HBM_PORTS = {"r_data": 256, "r_tag": 17, "r_beat": 4, "rv": 1}      # one read beat; rk (credit) and wd (write done) are pulses of their own
 
 
@@ -482,9 +549,10 @@ class Routes:
 
 # ------------------------------------------------------------------ arrival
 class Model:
-    def __init__(self, roles, lane, cut, sin, sout, e_off=0):
+    def __init__(self, roles, lane, cut, sin, sout, e_off=0, start=None):
         self.rs, self.sx, self.lane, self.cut, self.sin, self.sout = roles["rs"], roles["sx"], lane, cut, sin, sout
         self.e_off = e_off
+        self.start = dict(start or {})                   # start offset of the slice's program behind gd (RTL OT_SVC_GDX)
         self._cs = {}
 
     def cs(self, s):
@@ -504,7 +572,9 @@ class Model:
     def share(self, s):
         t, terms, e = self.cs(s)
         gd = self.rs[s] >> 14
-        return t + gd + self.cut[s] + self.sin[s], terms + [f"gd{s:02d}={gd}", f"in cut {self.cut[s]}+seam {self.sin[s]}"], e
+        k = self.start.get(s, 0)
+        return (t + gd + k + self.cut[s] + self.sin[s],
+                terms + [f"gd{s:02d}={gd}"] + ([f"start offset {k}"] if k else []) + [f"in cut {self.cut[s]}+seam {self.sin[s]}"], e)
 
     def leaf(self, s):
         t, terms, e = self.share(s)
@@ -573,6 +643,42 @@ class Model:
             cur = p
         return t - self.cs(cur)[0]
 
+    def leaves(self, u, code, depth=0):
+        """the slices whose own score beat is in the operand of slice u with source code `code`"""
+        need(depth < 40 and 1 <= code <= 5, f"sx role: bad source code {code} at {u}")
+        if code == 1:
+            return {u}
+        f = code - 2
+        n = nbr(u, f)
+        c = (self.sx[n] >> (6 + 3 * ((f + 2) % 4))) & 7
+        if c == 6:
+            return self.leaves(n, self.sx[n] & 7, depth + 1) | self.leaves(n, (self.sx[n] >> 3) & 7, depth + 1)
+        return self.leaves(n, c, depth + 1)
+
+    def solve_start(self, across):
+        """the smallest start offsets that make both operands of every node meet.  The nodes form one binary tree over the 16
+        slices, so delaying all slices of the earlier operand never disturbs a node below it.  across = False: the node that
+        joins the two halves is left alone (the E - W GO offset is not known) and each half starts at offset 0."""
+        half = lambda ls: {x >= 8 for x in ls}
+        pairs = []
+        for s in range(16):
+            ga, gb = self.sx[s] & 7, (self.sx[s] >> 3) & 7
+            if ga:
+                pairs.append((s, ga, gb, self.leaves(s, ga), self.leaves(s, gb)))
+        self.start = {s: 0 for s in range(16)}
+        for s, ga, gb, la, lb in sorted(pairs, key=lambda p: len(p[3] | p[4])):
+            need(not la & lb, f"sx role: node {s} adds a slice to itself")
+            if half(la) != half(lb) and not across:
+                continue
+            d = self.operand(s, ga)[0] - self.operand(s, gb)[0]
+            for x in (lb if d > 0 else la):
+                self.start[x] += abs(d)
+        for grp in ([range(16)] if across else [range(8), range(8, 16)]):
+            low = min(self.start[x] for x in grp)
+            for x in grp:
+                self.start[x] -= low
+        return dict(self.start)
+
 
 def cite(tree, rel, pat):
     f = Path(tree) / rel
@@ -621,7 +727,8 @@ def census(tree, roles, m, m0):
     ]
 
 
-def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
+    """start: True = the slices have start offsets (default: the bind defines OT_SVC_GDX); derived here, reported, and the nodes judged with them"""
     bind = Path(bind)
     src = Sources(bind, tree)
     roles = load_roles(src)
@@ -631,6 +738,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     miss = sorted(f"{k}_{a:02d}_{b:02d}" for (a, b), ks in want.items() for k in ks - links.get((a, b), set()))
     need(not miss, f"links of the role ROMs not found in the die text: {miss}")
     words, seams, other, mem = read_lanes(bg, links)
+    registers = output_registers(src, types, words, mem)
     for s in range(16):
         here = {p for p in parts_of(bg, f"u_rsv_{s:02d}") if p.startswith("svc_")}
         need(len(here) < 2 or {(s, "in"), (s, "out")} <= set(seams), f"slice {s:02d} sits in {sorted(here)} but no att seam was found in bus_groups")
@@ -672,8 +780,16 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     if use_go_file and e_off is None and gof.is_file():
         e_off, src_off = int(json.loads(gof.read_text())["e_minus_w"]), str(gof)
     m = Model(roles, lane, cut, sin, sout, e_off or 0)
+    why = "OT_SVC_GDX in the as-built defines" if "OT_SVC_GDX" in src.defines else "no OT_SVC_GDX in the as-built defines"
+    if start is not None:
+        why = f"--start-offsets given ({why})"
+    start = "OT_SVC_GDX" in src.defines if start is None else start
+    offs = m.solve_start(across=e_off is not None) if start else None
     nodes = m.nodes()
     errors, undet = [], []
+    if offs and max(offs.values()) > START_MAX:
+        errors.append(dict(code="SVC_START_RANGE", why=f"a start offset above {START_MAX} cycles is needed: "
+                           + ", ".join(f"{s:02d}={v}" for s, v in sorted(offs.items()) if v > START_MAX)))
     for n in nodes:
         if n["cross"] and e_off is None:
             need(n["a_halves"] and set(n["a_halves"]) != set(n["b_halves"]), "root node halves")
@@ -697,23 +813,25 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     nominal = roles["hop"] - INTERNAL_HOP
     m0 = Model(roles, lambda k, a, b: nominal, zero, zero, zero, 0)
     verdict = "FAIL" if errors else "UNDETERMINED" if undet else "PASS"
+    boot = [f"{BOOT} " + " ".join(f"{s:02d}={v}" for s, v in sorted(offs.items()))] if offs and any(offs.values()) else []
     # no authenticated producer receipt for the E/W GO offset exists: a given offset is a model, never a proof
     return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict=verdict, baseline=baseline, bind=str(bind),
-                adoption_ok=not errors and baseline == "bound", conditions=[ROOT], functional_signoff_ok=False,
+                adoption_ok=not errors and baseline == "bound", conditions=[ROOT] + boot, functional_signoff_ok=False,
                 rom_sha256=roles["sha256"],
                 tree=str(tree), rom_hop=roles["hop"], rom_files=roles["files"],
                 e_minus_w=e_off, e_minus_w_source=src_off,
                 misaligned_nodes=sum(n["status"] == "MISMATCH" for n in nodes), torn_words=len(torn),
-                errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other,
+                errors=errors, undetermined=undet, nodes=nodes, torn=torn, other_unequal_svc_sinks=other, output_registers=registers,
+                start_offsets=offs and {f"{s:02d}": v for s, v in sorted(offs.items())}, start_offsets_used=dict(used=bool(start), why=why),
                 slices={f"{s:02d}": cores[s] for s in cores},
                 lanes={f"{k}_{a:02d}_{b:02d}": lane(k, a, b) for k, a, b in sorted(words)},
                 census=census(tree, roles, m, m0))
 
 
-def report(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+def report(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     """run(), with anything that cannot be read or recognised turned into an UNDETERMINED record"""
     try:
-        return run(bind, tree, baseline, e_off, use_go_file)
+        return run(bind, tree, baseline, e_off, use_go_file, start)
     except Exception as e:  # noqa: BLE001 - a crash is "cannot determine", never a pass
         return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict="UNDETERMINED", bind=str(bind), errors=[],
                     adoption_ok=False, conditions=[ROOT], functional_signoff_ok=False,
@@ -775,12 +893,16 @@ def stop_findings(rep):
     torn = list(rep.get("torn") or [])
     nodes = [n for n in rep.get("nodes") or [] if n.get("status") == "MISMATCH"]
     nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_ARRIVAL_MISMATCH" and e.get("a") is None]   # per-node errors repeat the MISMATCH nodes
+    nodes += [e for e in rep.get("errors") or [] if e.get("code") == "SVC_START_RANGE"]     # the boot CFG frame cannot carry the offset
     return torn, nodes
 
 
 def stop_lines(torn, nodes):
     out = [f"SVC_TORN_WORD {t['word']}: stage counts {t['stages']}" for t in torn]
     for n in nodes:
+        if n.get("code") == "SVC_START_RANGE":
+            out.append(f"{n['code']} {n['why']}")
+            continue
         out.append(f"SVC_MISALIGNED_NODE sid {n.get('sid')} a {n.get('a')} b {n.get('b')} diff {n.get('diff')}"
                    + (f" required_e_minus_w {n['required_e_minus_w']}" if n.get("required_e_minus_w") else ""))
     return out
@@ -790,17 +912,36 @@ TRIAL_ENV = "OT_BIND_TRIAL"                # = bind.py --trial: a DO_NOT_COUNT b
 TRIAL_MARKER = "DO_NOT_COUNT_TORN_WORDS.json"
 ELAB_MARKER = "DO_NOT_COUNT_OLD_ELABORATION.json"  # = elab_fresh.MARKER
 PADS_MARKER = "DO_NOT_COUNT_STALE_PADS.json"       # = pad_table_check.MARKER; spelled out, this file also travels alone (publish_apply.py)
+VPORT_MARKER = "DO_NOT_COUNT_VPORT_LIMITS.json"         # vport_limits.bind_check: a trial beyond a V port's compiled limits
+GATE_ENV = "OT_PLAN_GATE_PRE"
+GATE_WARN_MARKER = "DO_NOT_COUNT_PLAN_GATE_WARN.json"   # GATE-WARN 12-25 (COORD): the plan gate of this bind only warned
 
 
 def trial_from_env(env=None):
     return (os.environ if env is None else env).get(TRIAL_ENV) == "1"
 
 
+def gate_warn_line(plan_sha):
+    return f"PLAN-GATE-WARN {GATE_ENV}=warn: the plan gate of die plan {plan_sha} only warned, its findings stopped nothing; never export"
+
+
+def note_gate_mode(out, plan, cmd, mode):
+    """GATE-WARN 12-25 (COORD): a bind or elab with OT_PLAN_GATE_PRE=warn marks OUT, so that every kit made from it is marked, whoever starts the kit and with
+    whatever environment.  Only a bind whose gate refuses again takes the marker away; `off` and a new elab leave it."""
+    marker = Path(out) / GATE_WARN_MARKER
+    if mode == "warn":
+        sha = hashlib.sha256(Path(plan).read_bytes()).hexdigest()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(json.dumps(dict(do_not_count=True, flag=f"{GATE_ENV}=warn", plan_sha256=sha, findings=[gate_warn_line(sha)]), indent=1) + "\n")
+    elif mode != "off" and cmd in ("bind", "all"):
+        marker.unlink(missing_ok=True)
+
+
 def bind_do_not_count(out):
-    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options) as one dict, {} without one; an unreadable marker
+    """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options, plan gate on warn) as one dict, {} without one; an unreadable marker
     still counts as one"""
     got = []
-    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, ELAB_MARKER):
+    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER, GATE_WARN_MARKER):
         p = Path(out) / name
         if not p.is_file():
             continue
@@ -939,6 +1080,11 @@ def bind_check(out, tree, plan_sha256, allow=None, scoped=False, slices=None, tr
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
     res = {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
+    for k in ("start_offsets_used", "start_offsets"):
+        if rep.get(k):
+            res[k] = rep[k]
+    if rep.get("output_registers"):
+        res["output_registers"] = rep["output_registers"]
     res.update(override=override, stop=rep["stop"], torn_word_list=rep["torn_word_list"], open_die_obligation=rep.get("open_die_obligation"),
                undetermined_reasons=rep["undetermined_reasons"])
     return res
@@ -1081,6 +1227,8 @@ def main(argv=None):
     ap.add_argument("--tree", required=True)
     ap.add_argument("--baseline", choices=("bound", "asbuilt"), default="bound")
     ap.add_argument("--go-offset", type=int, help="cs(rsv_11) - cs(rsv_05) in cycles")
+    ap.add_argument("--start-offsets", action="store_true",
+                    help="judge as if the bind had -DOT_SVC_GDX (default: only when it defines it): derive the slices' start offsets")
     ap.add_argument("--json")
     ap.add_argument("--tsv")
     ap.add_argument("--event-base", help="the live plan the switch replaces")
@@ -1092,7 +1240,7 @@ def main(argv=None):
         r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
         print("SVC_APPLY " + json.dumps(r))
         return 0 if r["admit"] else 1
-    rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
+    rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset, start=a.start_offsets or None)
     torn, nodes = stop_findings(rep)
     lst = a.allow_torn_words or allow_from_env()
     try:
@@ -1114,10 +1262,17 @@ def main(argv=None):
     print(f"svc_arrival_check: {rep['verdict']} baseline={a.baseline} misaligned_nodes={rep.get('misaligned_nodes')} "
           f"torn_words={rep.get('torn_words')}")
     print("   conditions:", ", ".join(rep.get("conditions", [])), "(blocks svc functional sign-off / count only)")
+    if rep.get("start_offsets_used"):
+        used = rep["start_offsets_used"]
+        print(f"   start offsets {'COUNTED' if used['used'] else 'NOT counted'}: {used['why']}")
+    if rep.get("start_offsets"):
+        print("   the boot frame must load:", " ".join(f"{s}={v}" for s, v in rep["start_offsets"].items()), "(cycles; not compared with the frame)")
+    for r in rep.get("output_registers", []):
+        print(f"   output register {r['define']}: {r['bits']} bits of {r['word']} +1 cycle ({r['evidence']})")
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
     for e in rep.get("errors", []):
-        print("  ", e["code"], f"sid {e['sid']:02d} a {e['a']} b {e['b']} diff {e['diff']}" if "sid" in e else f"{e['word']} {e['stages']}")
+        print("  ", e["code"], f"sid {e['sid']:02d} a {e['a']} b {e['b']} diff {e['diff']}" if "sid" in e else e["why"] if "why" in e else f"{e['word']} {e['stages']}")
     if allowed:
         print(f"OVERRIDE torn words allowed: {len(torn)} words, {len(nodes)} nodes")
         return 0
