@@ -87844,3 +87844,14 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 22:06 PST DONE 22:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-25 22:06 PST DIED [S81-SLICE] ot-run oth-ubuntu-1647392-1798261287 on renewed-glider: rc=1 after 3896 s, ended 06:06:10, log /srv/opentallas-scratch2/claude/S81-SLICE/t29/dsdv_slice_lepe_nh_mus_LP__t1/bind.log, cmd: --mem 74 --threads 4 --hosts renewed-glider --strict-host --dir /srv/opentallas-scratch2/claude/S81-SLICE/t29/dsdv_slice_lepe_nh_mus_LP__t1  | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: MEMPEAK 72656125952; job log tail: ./bind.log: Signals delivered: 0 ./bind.log: Page size (bytes): 4096 ./bind.log: Exit status: 1 ./bind.log: BIND rc=1 ./bind.log: Sat Dec 26 06:06:10 UTC 2026 ./bind.log: MEMPEAK 72656125952
 - 2026-12-25 22:06 PST DIED [SVC-RTL] ot-run otrun-ubuntu-3515429 on ubuntu: rc=78 after 5 s, ended 22:06:11, log none, cmd: --hosts epyc8 --mem 8 --threads 6 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h3run -- bash /dev/shm/SVC-RTL-h3/sk/k2.sh | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-RTL/h3run exists on none of the candidate hosts (epyc
+- 2026-12-25 22:06 PST FLEET-FIX HOST TABLE 06:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 456 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 199 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 4 GB | 4 (96 GB, oldest 0.1 h) | 110 GB free | new folders ok |
+  | epyc9 | 386 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 372 GB | 5 (284 GB, oldest 0.1 h) | 427 GB free | new folders ok |
+  | epyc13 | 155 GB | 0 | 364 GB free | new folders ok |
+  | epyc14 | 198 GB | 0 | 130 GB free | new folders ok |
+  | intel3 | 349 GB | 0 | 155 GB free | new folders ok |
