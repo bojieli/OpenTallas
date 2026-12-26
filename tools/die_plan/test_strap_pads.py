@@ -547,7 +547,21 @@ def test_out_bits_are_hardware_with_a_zero_tie(tmp_path, monkeypatch):
 
 
 @T.needs_yosys
-@pytest.mark.parametrize("row,msg", [(dict(GAP, pad=1), "takes form registers"), (dict(GAP, bits=[[0, 999]]), "outside the"),
+def test_out_bits_take_the_rows_pad(tmp_path, monkeypatch):
+    """QC peer-slot bit 12-25: one bit of an output bus 2 clocks later; every instance is tied to the row's pad and nothing else moves"""
+    rc0, base, lane = _run_out(tmp_path, monkeypatch, "gbase", GAP, 30)
+    rc, out, _ = _run_out(tmp_path, monkeypatch, "gpad", dict(GAP, pad=2), 30)
+    assert rc0 == rc == 0 and _verdict(out) == "PASS" and _lat(out, lane) == _lat(base, lane)
+    assert _sender(out, "A1") == _sender(base, "A1")                  # the hardware does not depend on the pad
+    top = next((out / "rtl").glob("*_bound_top.sv"))
+    ties = re.findall(r"\.strap_r8pad_out_ys_o_0\((4'b\d+)\)", top.read_text())
+    assert ties and set(ties) == {"4'b0010"}
+    top.write_text(top.read_text().replace("strap_r8pad_out_ys_o_0(4'b0010)", "strap_r8pad_out_ys_o_0(4'b0000)"))
+    assert T._bind(tmp_path / "plan_gpad.json", out, "verify") != 0 or _verdict(out) != "PASS"
+
+
+@T.needs_yosys
+@pytest.mark.parametrize("row,msg", [(dict(GAP, pad=3), "outside 0..2"), (dict(GAP, bits=[[0, 999]]), "outside the"),
                                      (dict(GAP, out_bus="zz_o"), "must exist once"), ([OUT, GAP], "a row for the whole bus and one with bits"),
                                      ([GAP, dict(GAP, bits=[[2, 3]])], "a bit is named by two rows"), (dict(GAP, lead=1), "lead is not possible")])
 def test_out_bits_refused_rows(tmp_path, monkeypatch, capsys, row, msg):

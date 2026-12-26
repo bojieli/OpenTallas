@@ -5459,6 +5459,24 @@
             }
            }
           },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
+            }
+           }
+          },
           "sid": {
            "type": "object",
            "required": [
@@ -7037,6 +7055,24 @@
             }
            }
           },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
+            }
+           }
+          },
           "sid": {
            "type": "object",
            "required": [
@@ -7829,6 +7865,38 @@
         },
         "lockup_regions": {
          "type": "boolean"
+        }
+       }
+      }
+     },
+     "leaf_reset_from": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "load",
+        "pin",
+        "source",
+        "port"
+       ],
+       "properties": {
+        "load": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
         }
        }
       }

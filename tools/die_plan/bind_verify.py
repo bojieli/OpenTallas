@@ -853,6 +853,8 @@ def cmd_verify(a):
                  raw_matched_credited_mismatch=0, mismatched_both=0, matched_both=0, by_lane={},
                  cut_by_lane={lane: n for n, lane in kcuts.values()},
                  dest_core_lanes=len(dcuts), dest_core_stations=sum(n for n, _ in dcuts.values()))
+    import leaf_reset_from as LRF
+    lrf = LRF.verify_map(raw)      # opt-in leaf_reset_from: a named pin must see exactly the named reset output
     for ci, c in enumerate(F.cells):
         if G.kind[ci] in ("transport", "reducer", "source", "glue"):
             continue
@@ -866,6 +868,8 @@ def cmd_verify(a):
             for i, b in enumerate(bits):
                 key = f"{ap}.{pn}[{i}]"
                 want = bin_want.get(key) or sinks.get(key)
+                if lrf:
+                    want = LRF.wanted(lrf.get(c.path.split(".")[0]), ap, pn, want)
                 dpipe = core_pipe.get(f"{ap}.{pn}[{i}]") or core_pipe.get(f"{ap}.{pn}")    # KV-PVGEN: per-bit records
                 if want and want[0] == "pin" and dpipe:
                     want = list(want[:2]) + [want[2] + int(dpipe)] + list(want[3:])
