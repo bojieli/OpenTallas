@@ -52,8 +52,8 @@
     "DV_OPT_STREAM_RESIDUAL": "1"
    },
    "expected": "FAIL",
-   "verdict": "FAIL",
-   "clocks": null,
+   "verdict": "FAIL 12/31",
+   "clocks": 85418,
    "station_fault_flag": false
   }
  ],
