@@ -88444,3 +88444,13 @@ intel3: ok
   | intel3 | 227 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 00:09 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1183926-1798271188 on mighty-parakeet: rc=1 after 1562 s, ended 08:09:38, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/bind8_def.log, cmd: --mem 32 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind -- bash /srv/opentallas-scratch2/claude/DIE-HEAD-QC | class=NO-PATTERN cause=TXBDONE def rc 1
 - 2026-12-26 00:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:09Z: MemAvailable 120 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 00:09 PST FLEET HOSTS TABLE 2026-12-26 00:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 386 / 1007 | 208 | 91.26 / 96 | ? / ? | -
+  epyc8 | 108 / 1007 | 106 | 167.79 / 96 | ? / ? | -
+  epyc9 | 350 / 1007 | 188 | 96.96 / 96 | ? / ? | -
+  epyc10 | 116 / 1007 | 238 | 189.80 / 96 | ? / ? | -
+  epyc13 | 297 / 1007 | 402 | 189.41 / 96 | ? / ? | -
+  epyc14 | 418 / 1007 | 173 | 82.85 / 96 | ? / ? | -
+  intel3 | 416 / 1007 | 143 | 77.55 / 112 | ? / ? | -
+  intel2 | 525 / 1007 | 140 | 112.89 / 112 | ? / ? | -
