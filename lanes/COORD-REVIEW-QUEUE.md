@@ -91274,3 +91274,8 @@ intel3: ok
 - 2026-12-26 10:51 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 18:51Z
 - OPS-LANE 10:51 PST trend: epyc10 scratch2 107456 MB (floor 50 GB), epyc14 scratch2 101109 MB (floor 150 GB).
 - 2026-12-26 10:52 PST DIED [TOOLFIX] ot-run otrun-mighty-parakeet-1707611 on mighty-parakeet: rc=78 after 1 s, ended 18:52:15, log /srv/opentallas-scratch2/claude/TOOLFIX-O/s81col/v2/ot.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-O/s81col/v2 --mem 40 --threads 4 -- bash run3.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (133 of 150 GB scratch free); a draining host takes 
+- 2026-12-26 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 10:52 PST: 47 running jobs, PROGRESSING 39, PLATEAU 0, SLOW 4, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip short stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: n_signal_pins": 433}
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 112.3 h: no stage log, cpu idle 0.01 cores, job 112.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 111.6 h: no stage log, cpu idle 0.01 cores, job 111.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 112.3 h: no stage log, cpu idle 0.0 cores, job 112.3 h (hung)
