@@ -38,6 +38,8 @@ from layer_prog.kv_bank_contract import kv_timing, seam_word, t2_relayed_timing
 T2B_V5D=dict(KV_XD="48'h131230006620",KV_KST="64'h2668123621154115",KV_XST="64'h7444441144115532",
     KV_XMRG=1,KV_YBASE=1,KV_CPQ=4,OT_S81_KVLEAF_INPUT_RELAYS=1,OT_S81_KVLEAF_EXIT_RELAYS=1)
 # Unit receipt sha -> what that bench run measured.  parameters = exact values the binding must carry.
+# what a receipt with relay stages has to name: each of these moves a date or chooses the relay places
+RELAY_PARAMETERS={'KV_SEAM','KV_XD','KV_KST','KV_XST','KV_XMRG','KV_YBASE','KV_CPQ'}
 UNIT_RECEIPTS={
     '0576658123f753e2dace8e3549bca06ccd11a6155a9d11ca49c44abcd3eff3aa':dict(hard_rq=0,seam=(0,0)),
     '4d169bcd4bc1edb34574ef4a2cd41c14927eae4bfc865438b3567d1bf9513aee':dict(hard_rq=1,seam=(0,0)),
@@ -78,6 +80,8 @@ def check_unit_profile(selected,parameters):
     # KV_SEAM moves every date: a word the receipt did not measure stops here, also when the receipt names no parameters.
     if seam_word(parameters.get('KV_SEAM'))!=seam_word(selected.get('parameters',{}).get('KV_SEAM')):
         raise ValueError('bound kv_leaf KV_SEAM differs from the measured source profile')
+    if seam_word(parameters.get('KV_SEAM')) and not RELAY_PARAMETERS<=set(selected['parameters']):
+        raise ValueError('the receipt of a kv_leaf with relay stages must name '+', '.join(sorted(RELAY_PARAMETERS)))
     for key,value in selected.get('parameters',{}).items():
         if key!='KV_SEAM' and parameters.get(key)!=value:
             raise ValueError('bound kv_leaf parameter differs from the measured source profile '+key)

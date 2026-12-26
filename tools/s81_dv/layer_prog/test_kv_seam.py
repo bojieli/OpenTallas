@@ -43,6 +43,16 @@ def test_t2_relayed_dates():
     assert KC.t2_relayed_timing()['done']['KV'] == 1153
 
 
+def test_t2_relayed_vp_sr_moves(monkeypatch):
+    """The registered leaf-store pins move the relayed leaf by the same edges as the uncut one, commit and read-ready included."""
+    monkeypatch.setattr(KC, 'T2_RELAYED_VP_SR', (0, 1))
+    t, u = [KC.t2_relayed_timing(sr) for sr in (0, 1)], [KC.kv_timing(vp_sr=sr) for sr in (0, 1)]
+    for k in ('done', 'first_native_write', 'last_read_completion_bound'):
+        assert {j: t[1][k][j] - t[0][k][j] for j in t[0][k]} == {j: u[1][k][j] - u[0][k][j] for j in u[0][k]}, k
+    assert [(x['native_write_commit_after_done'], x['native_read_ready_after_done']) for x in t] == [(1, 2), (2, 3)]
+    assert KC.T2_RELAYED['done']['CP'] == 436
+
+
 @pytest.fixture
 def chains(tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'derive_profile', B.derive_profile)
@@ -132,9 +142,12 @@ def test_relayed_profile_only_for_its_own_word_and_vp_form():
     sel = dict(hard_rq=2, seam=(0, 0), vlat=4, parameters=T2_KV)
     B.check_unit_profile(sel, dict(T2_KV))
     B.check_unit_profile(sel, dict(T2_KV, KV_SEAM=0xB2123B88))
-    for k, v in (('KV_SEAM', 0), ('KV_SEAM', "32'h00123B88"), ('KV_KST', "64'h0"), ('KV_SEAM_IN', 2)):
+    for k, v in (('KV_SEAM', 0), ('KV_SEAM', "32'h00123B88"), ('KV_KST', "64'h0"), ('KV_CPQ', 2), ('KV_XD', "48'h0"), ('KV_SEAM_IN', 2)):
         with pytest.raises(ValueError):
             B.check_unit_profile(sel, dict(T2_KV, **{k: v}))
+    for k in B.RELAY_PARAMETERS - {'KV_SEAM'}:            # an entry that leaves one out would accept any value of it
+        with pytest.raises(ValueError, match='must name'):
+            B.check_unit_profile(dict(sel, parameters={n: v for n, v in T2_KV.items() if n != k}), dict(T2_KV))
     done = KC.t2_relayed_timing()['done']
     lines = [f'SUKV_JOB x kind={n} finish_edges={done[k] + 1} reads=1' for n, k in ((1, 'KV'), (7, 'GK'), (12, 'CN'), (13, 'IK'), (14, 'CP'))]
     unit = dict(results=dict(L14=dict(lines=lines)), params=dict({k: str(v) for k, v in T2_KV.items()}, VLAT=4, HARD_RQ=2))

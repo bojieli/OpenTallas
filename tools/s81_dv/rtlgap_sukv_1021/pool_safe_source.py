@@ -75,7 +75,23 @@ module dsfd_sl_t_cplsa (
         .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
 endmodule
 """
-HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD))
+# KVLEAF 12-26: the ALTERNATE pool also takes a tag queue of 16 entries (TQB 4).  A read is open for POUT + PIN + VM latency + 1
+# edges: 8 in kv_leaf t2 at VM latency 4, but 9 with the registered leaf-store pins (OT_S81SL_VP_SRAMREG), one more than TQB 3
+# holds.  TQB 3 stays the default and the same netlist.
+TAG_STEPS = (
+    ("// ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)",
+     "// ot_s81sl_kv_leaf KV_CPQ: tag queue of 2^TQB open reads, 3 or 4"),
+    ("generate if (TQB != 3) begin : g_unsupported_tag_queue", "generate if (TQB != 3 && TQB != 4) begin : g_unsupported_tag_queue"),
+    ('$error("pool_safe_alternate only supports TQB=3")', '$error("pool_safe_alternate: TQB is 3 or 4")'),
+    ("(* keep *) reg [1:0] tq [0:7];", "(* keep *) reg [1:0] tq [0:(1 << TQB) - 1];"),
+    ("(* keep *) reg [2:0] tw, tr; (* keep *) reg [3:0] tn;", "(* keep *) reg [TQB-1:0] tw, tr; (* keep *) reg [TQB:0] tn;"),
+    ("tn == 4'd8 && push", "tn == (1 << TQB) && push"),
+    ("if (!rl[2]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (!rl[2]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("if (go[5]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (go[5]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("tw <= tw + 3'd1;", "tw <= tw + 1'b1;"),
+    ("tr <= tr + 3'd1;", "tr <= tr + 1'b1;"),
+    ("tn <= tn + {3'd0, push} - {3'd0, pop};", "tn <= tn + {{TQB{1'b0}}, push} - {{TQB{1'b0}}, pop};"))
+HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD)) + TAG_STEPS
 
 
 def add_hard_lanes(text):

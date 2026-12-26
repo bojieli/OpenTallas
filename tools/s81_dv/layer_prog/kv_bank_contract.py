@@ -75,8 +75,13 @@ def t2_relayed_timing(vp_sr=0, relay=T2_RELAY_WORD):
         raise ValueError(f'KV_SEAM {seam_word(relay):08X} has no measured timing; run the kv_leaf bench first')
     if vp_sr not in T2_RELAYED_VP_SR:
         raise ValueError(f'kv_leaf t2 relays are not measured at vp SR {vp_sr}; run the kv_leaf bench at VLAT {4 + int(vp_sr)} first')
-    return dict({k: dict(v) for k, v in T2_RELAYED.items()}, seam_in=0, seam_out=0, vp_sr=vp_sr, relay=T2_RELAY_WORD,
-                native_write_commit_after_done=1, native_read_ready_after_done=2)
+    t = {k: dict(v) for k, v in T2_RELAYED.items()}
+    # registered leaf-store pins: the same moves as kv_timing's vp_sr, one per edge the read or the write goes through
+    t['done']['CP'] += vp_sr
+    t['first_native_write'] = {k: v + (2 * vp_sr if k == 'CP' else vp_sr) for k, v in t['first_native_write'].items()}
+    t['last_read_completion_bound'] = {k: v + vp_sr for k, v in t['last_read_completion_bound'].items()}
+    return dict(t, seam_in=0, seam_out=0, vp_sr=vp_sr, relay=T2_RELAY_WORD,
+                native_write_commit_after_done=1 + vp_sr, native_read_ready_after_done=2 + vp_sr)
 
 
 def program_timing(program):
