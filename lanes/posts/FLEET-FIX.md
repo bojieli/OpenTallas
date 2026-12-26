@@ -6054,3 +6054,4 @@
 - 2026-12-26 01:24 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 09:24Z
 - 2026-12-26 01:26 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 3 GB free (step 5 GB: at 0 every lane stops) at 2026-12-26T09:25:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +115MB; /tmp/claude-1000 +157MB; /tmp/pytest-of-ubuntu +4554MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=25471MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
 - 2026-12-26 01:29 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 09:29Z
+- 2026-12-26 01:38 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (11 GB) at 2026-12-26T09:35:01Z.
