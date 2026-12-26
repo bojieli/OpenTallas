@@ -31,6 +31,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import cores as _CR
@@ -10190,9 +10191,15 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # FIX-KV-PV-MESOFIFO 11-23 (plan partition_types[t].pad_ram, kit_dly_ram.py; absent = nothing): landing-pad trunks held in
     # SRAM rings (ot_dp_dly_ram, cycle-exact).  Planned on the bound source here so its RAM macros join the plan macros (staged,
     # placed, track-snapped and PG'd like any content macro); applied to the staged copy below, before kit_dly_lockup.
-    import kit_dly_ram as _KDR
-    dram_plan = (_KDR.plan_kit(rtl_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
-                 if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
+    # DLY-TRIM 12-26 (plan partition_types[t].dly_trim or OT_DLY_TRIM_TYPES, kit_dly_trim.py; absent = nothing): delay lines hold
+    # only their read bits; before the rings and the lockup segments, which would keep the unread ones.
+    import dly_trim_kit as _DTK
+    dtk_cfg = _DTK.cfg_of(t, tn, P.types)
+    with tempfile.TemporaryDirectory(prefix="dly_trim_") as _dtk_tmp:
+        dtk_files, dtk_plan = _DTK.plan_kit(rtl_files, dtk_cfg, _dtk_tmp)
+        import kit_dly_ram as _KDR
+        dram_plan = (_KDR.plan_kit(dtk_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
+                     if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
     for _src, _chunks, _st, _cand in dram_plan.values():
         macros = list(macros) + _KDR.macros_of(_chunks)
     # A physical abstract alone leaves macro paths untimed and prevents load-driven
@@ -10349,6 +10356,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     rls_rec, rls_cells = _RLS.apply(kd / "rtl", tn, t)
     # XTAP-C 11-20 (FABLE-FIX-KV-PV, budgets.r_dly_lockup): pad delay lines split into segments + hop lockup latches, on the
     # staged bound RTL; the bound statement of a tail copy stays as a record line (tail_copies.tsv below).  Absent = nothing.
+    if dtk_cfg:
+        dtk_rec = _DTK.apply_kit(kd / "rtl", dtk_plan)
+        print(f"gen phys: type {tn}: OT_DLY_TRIM " + json.dumps(_DTK.write_record(kd, dtk_cfg, dtk_rec)))
     if dram_plan:
         dram_rec = _KDR.apply_kit(kd / "rtl", dram_plan)
         cells, bbs = _KDR.extra_sources(t)

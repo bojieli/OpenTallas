@@ -2160,6 +2160,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["dly_alt_pol"] = {
     "oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False,
                                      "properties": {"min_d": {"type": "integer", "minimum": 2}}}]}
+# DLY-TRIM 12-26 (kit_dly_trim.py): ot_dp_dly delay lines of the type are built with their read bits only at GEN; true = defaults
+# (min_d 2); absent = unchanged kits
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["dly_trim"] = {
+    "oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False,
+                                     "properties": {"min_d": {"type": "integer", "minimum": 2}}}]}
 # AUTOLOOP MCP (rows_autoloop_lane.py scope mcp:): multicycle access between EXISTING registers (form A); gen_phys writes
 # set_multicycle_path setup c / hold c-1 into constraint.sdc through tools/diecomp/constructs/emit.py; absent = unchanged
 _MCP_GLOBS = {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": r"^[A-Za-z0-9_.$*]+(/[A-Za-z0-9_.$*]+)?$"}}
@@ -3368,6 +3373,13 @@ def valid_dpl_window_cap(value):
             and 0 <= value <= sys.float_info.max)
 
 
+def valid_dly_trim(v):
+    """partition_types[t].dly_trim: true / false, or {"min_d": n} with n >= 2 (kit_dly_trim.py)"""
+    if isinstance(v, bool):
+        return True
+    return isinstance(v, dict) and set(v) <= {"min_d"} and all(type(n) is int and n >= 2 for n in v.values())
+
+
 def validate_structure(obj):
     errs = []
     opt = isinstance(obj, dict) and obj.get("station_model_keys") is True
@@ -3376,6 +3388,9 @@ def validate_structure(obj):
     budgets = obj.get("budgets") if isinstance(obj, dict) else None
     if isinstance(budgets, dict) and "dpl_window_cap_um" in budgets and not valid_dpl_window_cap(budgets["dpl_window_cap_um"]):
         errs.append("$.budgets.dpl_window_cap_um: expected a finite nonnegative number or false")
+    for tn, t in (obj.get("partition_types") or {}).items() if isinstance(obj, dict) and isinstance(obj.get("partition_types"), dict) else ():
+        if isinstance(t, dict) and "dly_trim" in t and not valid_dly_trim(t["dly_trim"]):
+            errs.append(f"$.partition_types.{tn}.dly_trim: expected true, false or {{\"min_d\": whole number of at least 2}}")
     if opt and not errs:
         errs += station_model_errors(obj)
     if not errs and isinstance(obj, dict) and any(t.get("pad_landing") for t in obj.get("partition_types", {}).values()):
