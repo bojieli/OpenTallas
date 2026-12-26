@@ -91948,3 +91948,9 @@ intel3: ok
 - 2026-12-26 14:49 PST DIED [PVSO] ot-run oth-ubuntu-1802534-1798325376 on mighty-parakeet: rc=1 after 26 s, ended 22:49:56 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/hookchk/chk.log, cmd: --mem 48 --threads 2 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --hosts mighty-parakeet - | class=TOOL-TRACEBACK cause=Error: chk.tcl, 3 can't read "::env(DESIGN_NAME)": no such variable
 - 2026-12-26 14:50 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
 - 2026-12-26 14:50 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 22:50Z
+- 2026-12-26 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 14:52 PST: 35 running jobs, PROGRESSING 28, PLATEAU 0, SLOW 2, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip short stage 10.3 h job 10.3 h: no new meaningful log line for 10.3 h; last: n_signal_pins": 433}
+  NO-PROGRESS epyc13 recip2bf drc stage 8.8 h job 8.8 h: no new meaningful log line for 8.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 116.3 h: no stage log, cpu idle 0.0 cores, job 116.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 115.6 h: no stage log, cpu idle 0.01 cores, job 115.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 116.3 h: no stage log, cpu idle 0.0 cores, job 116.3 h (hung)
