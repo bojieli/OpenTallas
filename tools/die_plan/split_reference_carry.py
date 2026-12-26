@@ -22,6 +22,7 @@ CARRY writes a NEW reference only when all of this holds, else it writes nothing
   4. every driver cell of the reference has the same fingerprint and partition in the new set, unless it is named with
      --changed-cell: a named cell keeps its path and partition, and every output port that drives a payload bit keeps its width;
   5. every payload bit has readers in the same partitions with the same stages, unless its lane is named with --changed-lane.
+     A named lane may only GAIN readers, and only in the partition of the bit's own driver: nothing new crosses a boundary.
      Cells the binder puts in no partition (relay glue it looks through) are not readers.
   6. --moved-driver: a new cell was put in front of a lane, so its bit now comes from there.  The old bit must be on that lane; the
      new one (measured with --also in the new snapshot) must be an output in the partition of the old driver and have exactly the
@@ -197,10 +198,14 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         if len(a) != len(r["drivers"]) or len(b) != len(a):
             raise CarryRefused(f"lane {r['id']}: snapshot has another number of bits")
         bits = [i for i, (x, y) in enumerate(zip(a, b)) if [q[:2] for q in x] != [q[:2] for q in y] and (r["id"], i) not in moved_bits]
+        for i in bits if r["id"] in changed_lanes else ():
+            was, now, home = Counter(tuple(q[:2]) for q in a[i]), Counter(tuple(q[:2]) for q in b[i]), old["cells"][r["drivers"][i][0]][1]
+            if was - now or any(q[0] != home for q in now - was):
+                raise CarryRefused(f"lane {r['id']} bit {r['drivers'][i]}: a named lane may only gain readers in {home}, had {a[i][:6]}, now {b[i][:6]}")
         if bits:
             lanes[r["id"]] = dict(bits=len(bits), first=[r["drivers"][bits[0]], a[bits[0]], b[bits[0]]])
     if set(lanes) != set(changed_lanes):
-        raise CarryRefused(f"lanes whose bits have other readers {json.dumps(dict(list(sorted(lanes.items()))[:8]))} "
+        raise CarryRefused(f"lanes whose bits have other readers {sorted(lanes)}, first {json.dumps(dict(list(sorted(lanes.items()))[:4]))} "
                            f"({len(lanes)}), named {sorted(changed_lanes)}")
     A, B = old["cells"], new["cells"]
     return dict(added_rules={k: sorted(v) for k, v in added.items()}, redirected_modules={m: [old["modules"][m], new["modules"].get(m)] for m in sorted(moved)},

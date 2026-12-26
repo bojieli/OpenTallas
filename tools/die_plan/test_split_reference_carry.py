@@ -19,7 +19,7 @@ class Cell:
         self.path, self.module, self.ports, self.dirs, self.params = path, module, ports, dirs, params or {}
 
 
-def die(tmp_path, extra=False, prefer=("a.sv",), swap=False, params=None, stages=0):
+def die(tmp_path, extra=False, prefer=("a.sv",), swap=False, params=None, stages=0, tap=None):
     """a drives two bits to b and c; with extra=True a new cell h reads and drives nets of its own"""
     for name, mod in (("a.sv", "ma"), ("b.sv", "mb"), ("h.sv", "mh")):
         (tmp_path / name).write_text(f"module {mod}(input i, output o);\nendmodule\n")
@@ -30,6 +30,8 @@ def die(tmp_path, extra=False, prefer=("a.sv",), swap=False, params=None, stages
     if extra:
         cells.append(Cell("h", "mh", {"d": [9], "q": [7]}, {"d": "input", "q": "output"}))
         part[3] = "p1"
+        if tap:                                    # h also reads bit 0 of the driver, inside partition `tap`
+            cells[3].ports["d"], part[3] = [1], tap
     at = {n: (ci, pn, k) for ci, c in enumerate(cells) for pn, v in c.ports.items() if c.dirs[pn] == "output" for k, n in enumerate(v)}
     source = lambda n: ("pin", *at[n], stages) if n in at else ("top", "rst", 0, 0)
     ab = dict(prefer=list(prefer), files=["a.sv", "b.sv"], rtl_roots=[])
@@ -110,13 +112,21 @@ def test_an_added_file_that_takes_over_an_old_module_must_be_named(tmp_path):
 
 
 def test_changed_lanes_pass_only_by_name_and_unneeded_names_refuse(tmp_path):
-    ref, old, new, _ = pair(tmp_path, swap=True)
-    assert set(C.compare(ref, old, new, ADDED, changed_lanes=["L1", "L2"])["changed_lanes"]) == {"L1", "L2"}
-    with pytest.raises(C.CarryRefused, match="other readers"):
-        C.compare(ref, old, new, ADDED, changed_lanes=["L1"])
+    ref, old, new, _ = pair(tmp_path, tap="p0")
+    assert set(C.compare(ref, old, new, ADDED, changed_lanes=["L1"])["changed_lanes"]) == {"L1"}
+    for named in ([], ["L2"], ["L1", "L2"]):
+        with pytest.raises(C.CarryRefused, match="other readers"):
+            C.compare(ref, old, new, ADDED, changed_lanes=named)
     ref, old, new, _ = pair(tmp_path)
     with pytest.raises(C.CarryRefused, match="other readers"):
         C.compare(ref, old, new, ADDED, changed_lanes=["L1"])
+
+
+@pytest.mark.parametrize("new", [dict(tap="p2"), dict(swap=True), dict(stages=1)])
+def test_a_named_lane_may_only_gain_readers_beside_its_driver(tmp_path, new):
+    ref, old, snap, _ = pair(tmp_path, **new)
+    with pytest.raises(C.CarryRefused, match="may only gain readers in p0"):
+        C.compare(ref, old, snap, ADDED, changed_lanes=["L1", "L2"])
 
 
 def test_a_changed_driver_cell_passes_only_by_name_with_the_same_outputs(tmp_path):
