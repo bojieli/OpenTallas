@@ -148,6 +148,19 @@ def _foreign_shapes(shapes, bad, metal, cuts):
     return [x for x in bad if x not in good]
 
 
+def _split_at_pin(bad, idx):
+    """a view may draw the database pin and the wire behind it as one rectangle: what counts is the covered area, not the list of rectangles (cfg7_seq_bfp 117d2223,
+    12-25: 525 false pin differences).  -> {shape: (its pieces on the database pin, the rest of it)}"""
+    out = {}
+    for L, r in bad:
+        on, rest = [], [r]
+        for h in idx[L].hits(r) if L in idx else ():
+            on.append((L, (max(r[0], h[0]), max(r[1], h[1]), min(r[2], h[2]), min(r[3], h[3]))))
+            rest = [x for y in rest for x in _minus(y, h)]
+        out[(L, r)] = (on, [(L, x) for x in rest])
+    return out
+
+
 def compare(view, truth):
     """-> dict(macro, size, pins, cuts {layer: [rect]}, open_cuts {layer: n}, metal {layer: n}, counts)"""
     v = read_lef(view) if not isinstance(view, dict) else view
@@ -172,8 +185,14 @@ def compare(view, truth):
             idx.setdefault(L, []).append(tuple(r))
         idx = {L: Index(rs) for L, rs in idx.items()}
         bad = [(L, r) for L, r in p["shapes"] if L not in idx or not idx[L].covers(r)]
-        if bad and len(bad) < len(p["shapes"]):
-            bad = _foreign_shapes(p["shapes"], bad, metal, cutidx)
+        parts = _split_at_pin(bad, idx)
+        # power may be offered on another layer than the database pin's, joined to it by real cuts (qkd_ahub: M6 straps below its M7 pins)
+        seed = [(L, tuple(r)) for L, *r in tp[n]["shapes"]] if p["use"] in PG else []
+        if len(bad) < len(p["shapes"]) or seed or any(on for on, _off in parts.values()):
+            good = [x for x in p["shapes"] if x not in bad] + [q for on, _off in parts.values() for q in on]
+            off = [q for _on, rest in parts.values() for q in rest]
+            wrong = set(_foreign_shapes(good + seed + off, off, metal, cutidx))
+            bad = [x for x in bad if wrong & set(parts[x][1])]
         if bad:
             out["pins"].append(f"{n}: {len(bad)} of {len(p['shapes'])} shapes not on the database pin, e.g. {bad[0][0]} {bad[0][1]}")
     obs = {L: Index(rs) for L, rs in v["obs"].items()}

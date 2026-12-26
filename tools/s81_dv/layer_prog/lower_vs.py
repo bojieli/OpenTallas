@@ -180,6 +180,9 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
         w_bound = w_vo + gl + (lat - head) + 1 - lat + GUARD
     w_row = (gu.GU_ROWS['router'] + 1) if gu is not None else None
     bias = fx(fixtures, 'weights/gate.bias.bin') if fixtures else None
+    import leaf_wait as LW
+    doc = LW.load()
+    arrivals = None if doc is None else next(v for v in doc['slices'].values() if v['sid'] == sid)
     out = {}
     free = [0] * 5                                     # per leaf: first edge a new command may arrive
     order = [o for o in ('attn.q_rope', 'attn.z_quant', 'ffn.softplus_sqrt', 'ffn.bias', 'ffn.shared_swiglu',
@@ -250,8 +253,14 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
             rec['rows'].append(dict(eng=eng, issue=edges[i], arg=len(rec['templates']) - 1,
                                     what=f'vs {name} target-5 {what} leaves {lmk:05b}'))
         cmd_edges = iter(edges[len(pre):])
+        spread = None
+        if arrivals is not None and all(kind[:2] in LW.VS_STREAM for ks in cmds.values() for _, kind, _ in ks):
+            if any(len(ks) != 1 for ks in cmds.values()):
+                raise ValueError(f'{name}: one stream command for several leaves, their beats cannot be kept apart')
+            taken = set(avoid) | set(edges[:len(pre)])
+            spread = LW.vs_offsets(arrivals, taken, t, [ks[0][0] for ks in cmds.values()])
         for c, ks in cmds.items():
-            t = next(cmd_edges)
+            t = next(cmd_edges) if spread is None else spread[ks[0][0]]
             lm = sum(1 << k for k, _, _ in ks)
             rec['templates'].append((f'{name}.{ks[0][1][:2]}.s{sid}m{lm:02x}', ctl_payload(1 << sid, 0, lm, c)))
             rec['rows'].append(dict(eng=eng, issue=t, arg=len(rec['templates']) - 1,

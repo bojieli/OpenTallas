@@ -11,6 +11,10 @@ the gen env as "env", the exported value as "config_ot".
 """
 
 KIT_FLAGS = {
+    "OT_GEN_BRIDGE_CTS": {
+        "set": "generation environment =1, only for the five phy_bridge types (bridge_cts.py); any other type or value stops the generation",
+        "budgets": (), "config": "OT_GEN_BRIDGE_CTS",
+        "consumer": "bridge_cts_post.tcl", "default": "off (kit byte-identical)"},
     "OT_DPL_DEFER_PERIOD_REPORTS": {
         "set": "generation environment =1 to omit only detailed-place period and Fmax reports",
         "budgets": (), "config": "OT_DPL_DEFER_PERIOD_REPORTS",

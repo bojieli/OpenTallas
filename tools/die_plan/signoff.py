@@ -613,7 +613,7 @@ DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py", "routed_tier_check.py",
                   "netlist_alias_check.py", "fwd_pad_check.py",
-                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
+                  "route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
                   "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py", "kit_hooks_check.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
@@ -668,7 +668,7 @@ def _common_flow(source, name):
 
 # the route-binding family of SIGNOFF_BUNDLE.  A bundle copy needs all of it; a RUN without it (a kit whose signoff.py was refreshed
 # alone) goes on: the DRC verdict is the router's record and the record says it was not re-measured (bind_route)
-ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
+ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
 
 
 def signoff_bundle_sources(source=HERE, running=False):
@@ -3933,7 +3933,8 @@ def insertion_band_record(kit):
                                      and (d.get("pinreg_n") or 0) > 0),
                           gate_verdict=d.get("verdict"), band_verdict=d.get("band_verdict"),
                           band_policy=d.get("band_policy"), parasitics=d.get("parasitics"),
-                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"))
+                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"),
+                          **({"setup_below_report_limit_ps": d.get("setup_limit_ps")} if d.get("setup_below_limit") else {}))
     grt_ff = None
     f = kd / "vclk_measured_band.json"
     if f.is_file():
@@ -5129,6 +5130,23 @@ def summary_line(rec):
 FLOW_TAG_RE = re.compile(r"^flow-\d{8}-[a-z]+(?:-(?:qc|s81|head|kv|hbm))?$")
 
 
+def put_carry_over(rec, kit):
+    """an ordered carry-over (kit_resume.py carry-over) is disclosed in the record: stages up to CTS were built with other inputs than the kit's.  Unreadable = said so, never left out"""
+    p = Path(kit or "/nonexistent") / "carry_over.json"
+    if not p.is_file():
+        return rec
+    try:
+        c = json.loads(p.read_text())
+        rec["carry_over"] = {"order": c["order"], "source_kit": c["source_kit"], "changed_inputs": c["changed_inputs"], "check": c["check"], "cts_odb_sha256": c["stages"]["4_cts.odb"],
+                             "cts_differs_from_source": c["cts_differs_from_source"]}
+        if c["cts_differs_from_source"]:
+            rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
+    print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")
+    return rec
+
+
 def stamp_flow_tag(rec):
     """P-SIGNED-UNVERSIONED (RESIGN-R2 11-26): the sign-off record names the released flow tag it ran at (--flow-tag /
     $OT_FLOW_TAG, set by the kit runners and resign.py), so a record is not born without one and later needing a re-sign
@@ -5483,6 +5501,7 @@ def cmd_run(a):
             print(f"CHILD_CLOCK_WITNESS FAILED: {exc}")
     collect_related_pairs(out)
     stamp_flow_tag(rec)
+    put_carry_over(rec, disc.get("kit"))
     rec["orfs_image"] = image_record(a.image, a.docker)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
@@ -5591,6 +5610,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
     put_gate_scope_mark(rec, disc.get("kit"))
+    put_carry_over(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
