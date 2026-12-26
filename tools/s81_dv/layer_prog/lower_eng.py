@@ -32,6 +32,66 @@ def latency(return_age):
                 last_fragment=return_age + 139, ii=return_age + 64)
 
 
+# Engram round trip: requests run eng -> svc_14 -> .. -> svc_0, answers svc_0 -> .. -> svc_14 -> eng, each through all taps
+CHAIN = ['eng'] + [f'svc_{i}' for i in range(14, -1, -2)]
+TAPS_WITH_STAGES, MAX_TAP_STAGES = 15, 6      # OT_SVC_TAP_PCX 0..6 (dsdv_eng_tap_c refuses more); the west end tap has none
+SERVICE = 401       # measured age 920 with the 519 lane registers of the T29 plan (HBM 160 ns fixed, hash wait 16, no other load); under load longer
+
+
+CORE_WAITS = 'physical/die_plan/s81/cores/eng/core_waits.json'
+
+
+def core_wait(plan, root=None, table=None):
+    """the record of the finished engine core a plan binds (plan file or its dict): return_age and hash_wait built into it.
+    ValueError if the plan binds no single engine core, the core has no record, or its timing view has other bytes"""
+    import hashlib
+    import json
+    import re
+    from pathlib import Path
+    root = Path(root) if root else Path(__file__).resolve().parents[3]
+    if not isinstance(plan, dict):
+        plan = json.loads(Path(plan).read_text())
+    libs = {h.get('lib') for t in plan.get('partition_types', {}).values() for h in t.get('hard_cores') or [] if h.get('module') == 'dsdv_eng_rr_e'}
+    if len(libs) != 1 or None in libs:
+        raise ValueError(f'the plan names {len(libs)} timing views of dsdv_eng_rr_e, needs one')
+    lib = libs.pop()
+    table = json.loads(Path(table or root / CORE_WAITS).read_text())
+    hit = [c for c in table['cores'] if c['module'] == 'dsdv_eng_rr_e' and c['lib'] == lib]
+    if len(hit) != 1 or any(type(hit[0].get(k)) is not int for k in ('return_age', 'hash_wait')):
+        raise ValueError(f'no record of the waits built into engine core {lib} ({CORE_WAITS})')
+    if not re.fullmatch('[0-9a-f]{12}', str(hit[0].get('db_sha12'))):
+        raise ValueError(f'the record of engine core {lib} names no finished database (db_sha12): a wait read from a netlist or the source is not enough')
+    f = root / lib
+    if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() != hit[0]['lib_sha256']:
+        raise ValueError(f'engine core {lib} is not the recorded one (other sha256)')
+    return hit[0]
+
+
+def round_trip(bind, hash_wait=16):
+    """longest age of an Engram answer in a bind (dir, bind_latency.json or its dict): bound lanes + most tap stages + SERVICE,
+    + every edge the core waits longer for the hash than in the measurement (16)"""
+    import json
+    import re
+    from pathlib import Path
+    if not isinstance(bind, dict):
+        p = Path(bind)
+        bind = json.loads((p / 'bind_latency.json' if p.is_dir() else p).read_text())
+    hop = {}
+    for b in bind.get('buses', []):
+        m = re.fullmatch(r'(?:unit|attn|idx)__(eng|svc_\d+)__(eng|svc_\d+)', str(b.get('lane')))
+        if m:
+            if type(b.get('bound_stages')) is not int:
+                raise ValueError(f'{b["lane"]}: no bound_stages')
+            hop[m[1], m[2]] = max(hop.get((m[1], m[2]), 0), b['bound_stages'])       # which lane carries the chain differs: the longest
+    need = list(zip(CHAIN, CHAIN[1:])) + list(zip(CHAIN[::-1], CHAIN[::-1][1:]))
+    miss = [f'{a} -> {b}' for a, b in need if (a, b) not in hop]
+    if miss:
+        raise ValueError('Engram round trip unknown, the bind has no lane ' + ', '.join(miss))
+    lanes, late = sum(hop[x] for x in need), max(0, hash_wait - 16)
+    return dict(lanes=lanes, tap_stages=TAPS_WITH_STAGES * MAX_TAP_STAGES, service=SERVICE + late,
+                total=lanes + TAPS_WITH_STAGES * MAX_TAP_STAGES + SERVICE + late)
+
+
 ENG_RE = r'(?<![\w$])(?<!module )(dsdv_eng_rr(?:_e)?)\s*(?:#\s*\((.*?)\))?\s*(\w+)\s*\('
 
 
@@ -90,6 +150,22 @@ def lower(die, op, ctx):
     name = op['op']
     ev = []
     LAT = lat_for(ctx)
+    if ctx.get('bound_eng') is not None:
+        # an answer that is older than the wait built into the finished core is refused there and raises the fault
+        be = ctx['bound_eng']
+        try:
+            core = core_wait(be.get('plan') or {}, be.get('root'), be.get('core_waits'))
+            rt, bad = round_trip(be.get('bind') or {}, core['hash_wait']), None
+            if core['return_age'] != LAT['return_age']:
+                bad = f'the bound source waits {LAT["return_age"]} edges for Engram answers, the finished core {core["lib"]} {core["return_age"]}'
+            elif rt['total'] > core['return_age']:
+                bad = (f'Engram answers take up to {rt["total"]} edges ({rt["lanes"]} lanes, {rt["tap_stages"]} tap stages, {rt["service"]} '
+                       f'memory without other load), the finished core waits {core["return_age"]}')
+        except (OSError, ValueError, KeyError) as x:
+            bad = f'{type(x).__name__}: {x}'
+        if bad:
+            return dict(status='GAP', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[], svc_jobs=[], files={},
+                        events=[], latency=LAT, gap=dict(module='lower_eng', port='u_eng RETURN_AGE', missing=bad))
     if name == 'eng.lead_flit':
         ev.append(dict(cycle=t, inst='u_eng', port='f_ks', dir='in', kind='KS', tag=name, plan_only=True,
                        payload='{start, user, tok, pos} of the token start (tap of the s_7N -> seqhost start lane)'))
@@ -100,7 +176,7 @@ def lower(die, op, ctx):
         ev.append(dict(cycle=t + LAT['first_fragment'], inst='u_eng', port='vo_s / vo_n (column 6 V rung)', dir='out',
                        kind='XQ', tag=name, plan_only=True, payload='24 XQ x beats idx 24 rank .. +23, 4 fragments each'))
     return dict(status='PARTIAL', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[],
-                svc_jobs=[], files={}, events=ev, latency=LAT,
+                svc_jobs=[], files={}, events=ev, latency=LAT, engram_starts=[t] if name == 'eng.lead_flit' else [],
                 gap=dict(module='die netlist (S81-LINK5 / LEAD-S81-G3 G4)', port='u_eng / u_etap_* bindings',
                          missing='dsdv_eng_rr + 16 taps not bound in the 72-frame die yet; closed lookup view is '
                                  'RETURN_AGE 128, needs the RETURN_AGE 512 re-kit (critical tile: coordinator)'))

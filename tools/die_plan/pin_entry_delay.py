@@ -5,6 +5,7 @@ The function is an identity, with no added FF or whole-cycle latency. Timing and
 boot/count-window qualification remain on the actual routed type/phase class.
 """
 import copy,math
+from pathlib import Path
 
 CELL='BUFx4_ASAP7_75t_R'
 CELL_RTL='''(* keep_hierarchy, keep *)
@@ -164,3 +165,72 @@ def placement_tcl(T):
         boxes=' '.join('{'+ ' '.join(f'{v:.9g}' for v in b)+'}' for b in T.get('pin_entry_delay_blockages',[]))
         out.append(f'ot_pin_entry_delay_place {entry} {s[sig]} {{{sites}}} {s["max_hop_um"]:.9g} {{{boxes}}}')
     return '\n'.join(out)+'\n'
+
+
+# PIN-ENTRY-RECOUNT 12-25 (S81-LEAF): the chain is the hold margin of the entry pin; hold repair, buffer removal or the router must not have shortened it.
+# After the clock step a shortened chain stops the kit; after detailed route it is only reported, so that no finished route is lost.
+RECOUNT_HOOKS = (("POST_CTS_TCL", "pin_entry_recount_cts.tcl", "after the clock step's hold repair"),
+                 ("POST_DETAIL_ROUTE_TCL", "pin_entry_recount_drt.tcl", "after detailed route"))
+RECOUNT_TCL = r'''# GENERATED (plan reset.pin_entry_delay): every delay buffer is still there and still in the path, read from the nets, not from the names alone.
+proc ot_ped_driver {net} {
+    if {$net eq "NULL"} {return NULL}
+    foreach t [$net getITerms] {if {[$t getIoType] eq "OUTPUT"} {return $t}}
+    return NULL
+}
+proc ot_pin_entry_recount {entry count when} {
+    set cap {};set have 0
+    foreach i [[ord::get_db_block] getInsts] {
+        set nm [string map {\\[ [ \\] ] \\ {}} [$i getName]]
+        if {![regexp [format {(^|[/.])%s[/.]} $entry] $nm]} continue
+        if {[string match *DFF* [[$i getMaster] getName]]} {lappend cap $i}
+        if {[regexp {g_delay\[[0-9]+\][/.]u_delay$} $nm]} {incr have}
+    }
+    if {[llength $cap]!=1} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: [llength $cap] capture registers, need 1"}
+    if {$have!=$count} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: $have of $count delay buffers are left"}
+    set at [[lindex $cap 0] findITerm D];set extra 0
+    for {set k [expr {$count-1}]} {$k>=0} {incr k -1} {
+        while 1 {
+            if {$at eq "NULL"} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: stage $k is not in the path to the register"}
+            set d [ot_ped_driver [$at getNet]]
+            if {$d eq "NULL"} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: stage $k is not in the path to the register"}
+            set i [$d getInst];set nm [string map {\\[ [ \\] ] \\ {}} [$i getName]];set m [[$i getMaster] getName]
+            set at NULL;set nin 0
+            foreach t [$i getITerms] {if {[$t getIoType] eq "INPUT" && [[$t getMTerm] getSigType] ni {POWER GROUND}} {incr nin;set at $t}}
+            if {[regexp {g_delay\[([0-9]+)\][/.]u_delay$} $nm -> j] && [regexp [format {(^|[/.])%s[/.]} $entry] $nm]} {
+                if {$j!=$k} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: stage $j stands where stage $k belongs"}
+                if {$m ne "BUFx4_ASAP7_75t_R"} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: stage $k is now $m, not BUFx4_ASAP7_75t_R"}
+                break
+            }
+            # a buffer the tools added between two stages only adds delay; anything else ends the path
+            if {$nin!=1 || ![regexp {^(BUF|HB[0-9])} $m]} {error "PIN_ENTRY_RECOUNT FAIL $entry $when: stage $k is not in the path to the register ([$i getName] $m)"}
+            incr extra
+        }
+    }
+    puts "PIN_ENTRY_RECOUNT $entry $when: all $count delay buffers in the path, $extra added between them"
+}
+'''
+
+
+def install_recount(kd, tn, t, last_hook):
+    """wrap the kit's last hook after the clock step and after detailed route with the recount; key absent = nothing written"""
+    s = (t.get("reset") or {}).get("pin_entry_delay")
+    calls = [(e, s[k]) for k, e in (("reset", "u_rst_in"), ("start", "u_run_in")) if s.get(k)] if s else []
+    if not calls:
+        return []
+    cfg = Path(kd) / "config.mk"
+    lines, add = cfg.read_text().splitlines(), []
+
+    def line(e, n, when, routed):
+        call = f"ot_pin_entry_recount {e} {n} {{{when}}}"
+        return call + "\n" if not routed else f"if {{[catch {{{call}}} ot_pe]}} {{ puts \"$ot_pe; the route is kept, the sign-off judges the hold of this pin\" }}\n"
+    (Path(kd) / "pin_entry_recount.tcl").write_text(RECOUNT_TCL)
+    for var, f, when in RECOUNT_HOOKS:
+        base = last_hook(lines, var)
+        (Path(kd) / f).write_text(f"# GENERATED (plan reset.pin_entry_delay): the kit's {var}{'' if base else ' (none)'}, then the recount\n"
+                                  "if {[info level] > 0} { uplevel #0 [list source [info script]]; return }\n" + (f"source {base}\n" if base else "") +
+                                  "source /work/pin_entry_recount.tcl\n" + "".join(line(e, n, when, "ROUTE" in var) for e, n in calls))
+        add.append(f"override export {var} = /work/{f}\n")
+    with cfg.open("a") as fh:
+        fh.write("# PIN-ENTRY-RECOUNT 12-25: the entry's delay buffers are counted again after the clock step and after detailed route\n" + "".join(add))
+    print(f"PIN_ENTRY_RECOUNT type {tn}: " + ", ".join(f"{e} {n} buffers" for e, n in calls), flush=True)
+    return calls

@@ -183,6 +183,10 @@ _parent_id_straps = {"type": "object", "additionalProperties": False, "propertie
                           "value": {"type": "integer", "minimum": 0,
                                     **({"maximum": (1 << _physical_id_widths[name])-1} if name in _physical_id_widths else {})}}}
     for name in ("tile_id", "tile_tid", "map_lane_j", "lane_lane_id", "sidx", "strap_lane_id", *_physical_id_widths)}}
+# TXDP-SEL 2026-12-25: selectable link delay, 32 bits = one byte per TX port (exact masters: parent_id_straps.TXDP_SEL_MASTERS)
+_parent_id_straps["properties"]["txdp_sel"] = {
+    "type": "object", "additionalProperties": False, "required": ["width", "value"],
+    "properties": {"width": {"const": 32}, "value": {"type": "integer", "minimum": 0x01010101, "maximum": 0xffffffff}}}
 _parent_id_straps["properties"]["sid"] = {
     "type": "object", "required": ["width", "value"], "additionalProperties": False,
     "properties": {"width": {"type": "integer", "const": 4},
@@ -701,6 +705,8 @@ SCHEMA = {
                                        "turnaround": {"type": "boolean"},  # explicit registered same-face path
                                        "width": {"type": "integer", "minimum": 1},
                                        "stations": {"type": "integer", "minimum": 1},
+                                       # START-STATIONS (opt-in, absent = stations): start relays of a street leg, count_align_bind.street_legs
+                                       "start_stations": {"type": "integer", "minimum": 1},
                                        "regs_um": {"type": "array", "items": _xy},   # station sites, type frame
                                        "explicit_stage0": {"type": "boolean"},  # opt-in consumer of planned station0
                                        "keep_firm": {"type": "boolean"},  # opt-in preserve FT sites through DPL
@@ -1011,6 +1017,9 @@ SCHEMA = {
                         # latency) early, so the core's internal flops see the common latency.  Absent: taps[] are
                         # plan records only (unchanged kits).
                         "core_taps": {"enum": ["early", "internal"]},
+                        # CORE-TAP-OWN 12-25 (S81-LEAF, opt-in, needs core_taps early): every hard_cores[] block must have a core tap of its own;
+                        # the generator names each block without one and stops.  Off: a block without one takes the nearest register tap.
+                        "core_tap_every_core": {"type": "boolean"},
                         "core_tap_resite": {**_CORE_TAP_RESITE, "type": ["object", "array"],
                                             "minItems": 1, "uniqueItems": True, "items": _CORE_TAP_RESITE},
                         # PLAN-READERS-1 11-14: G0 completeness R4 exemption: this type keeps its own insertion_ps (serdes 450),
@@ -2125,6 +2134,19 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # FIX-KV-PV-MESOFIFO 11-23 (kit_dly_ram.py): landing-pad trunks of the type held in SRAM rings at GEN; absent = unchanged kits
 # KV-IDSTRAP 11-30 (rows_kv_idfalse.py): hard-core input pins whose bound driver cone const_id_legs.py proved constant;
 # gen_phys writes set_false_path -through on exactly these pins (sdc_lint accepts no other form)
+# leaf_output_via.py 12-26 (opt-in): one output bit of a leaf takes a detour through another leaf of the type before its readers
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_output_via"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "via", "in", "out"],
+                                              "properties": {k: {"type": "string", "minLength": 1} for k in ("leaf", "pin", "via", "in", "out")}}}
+# leaf_input_copies.py 12-26 (opt-in): kept copies of the in-boundary register of a leaf input bit with a wide fan-out
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_input_copies"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "in", "copies"],
+                                              "properties": {"leaf": {"type": "string", "minLength": 1}, "pin": {"type": "string", "pattern": r"^[A-Za-z_]\w*\[[0-9]+\]$"},
+                                                             "in": {"type": "string", "minLength": 1}, "copies": {"type": "integer", "minimum": 2, "maximum": 1024}}}}
+# leaf_reset_from.py 12-26 (opt-in): a hard core reset pin driven by a reset output of another leaf of the type
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_reset_from"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["load", "pin", "source", "port"],
+                                              "properties": {k: {"type": "string", "minLength": 1} for k in ("load", "pin", "source", "port")}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["const_false_path"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "port", "width"],
         "properties": {"inst": {"type": "string", "pattern": "^u_[A-Za-z0-9_]+$"},
@@ -2254,6 +2276,13 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
     "properties": {"rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
                    "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
                    "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
+# CLOSED-STRIPS (S81-LEAF 12-25; absent = unchanged kit): gaps that stay empty: hard placement blockage + routing obstructions on the signal layers, supply metal
+# allowed (closed_strips.py / .tcl).  top_layer = closed up to this layer, wires above may cross; always named.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["closed_strips"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["name", "rect_um", "top_layer"],
+    "properties": {"name": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+                   "rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}},
+                   "top_layer": {"enum": ["M%d" % i for i in range(2, 12)]}, "reason": {"type": "string"}, "note": {"type": "string"}}}}
 # GPL-ROUTABILITY (12-23; absent = the run-wide setting): per-type GPL_ROUTABILITY_DRIVEN, overrides --gpl-plain / OT_GPL_PLAIN_OPTIN.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["gpl_routability"] = {"enum": ["on", "off"]}
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental
@@ -2683,6 +2712,16 @@ _B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {
 _B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
     "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0},
     "class": {"enum": ["rf", "rb", "rv"]}}}}}   # QC-PIPE-RTL 12-24: su_c status-net class (red_fault / red_busy / rd_v), read by Binder.intra_extra_class_depths; bind ignores it
+# KV-HUB-HGI 12-25 (bind.py _intra_bit_stages): total register stages per bit range of one intra-partition bus, {partition type: [rule]}.  native = the
+# stages the bound netlist has on that bus (the bind stops when it has others); bits = [first, last, stages], together every bit 0..width-1 exactly once.
+# arrive has one [lanes, more] per entry of bits: the lanes the field crosses before the pipe, plus cycles outside the lane table (landing pads).
+# The bind stops unless lanes + more + stages = total for every field, so a changed lane cannot leave the depths behind
+_B["intra_bit_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+    "required": ["src", "port", "sink", "native", "width", "bits", "arrive", "total"], "properties": {"src": {"type": "string", "minLength": 1}, "port": {"type": "string", "minLength": 1},
+    "sink": {"type": "string", "minLength": 1}, "native": {"type": "integer", "minimum": 0}, "width": {"type": "integer", "minimum": 1}, "note": {"type": "string"}, "total": {"type": "integer", "minimum": 1},
+    "arrive": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [
+        {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^L[0-9]+$"}}, {"type": "integer", "minimum": 0}]}},
+    "bits": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": 0}}}}}}}
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}
@@ -2758,6 +2797,9 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
                    "freg": {"type": "boolean"},
                    "freg_buses": {"type": "array", "minItems": 1, "uniqueItems": True,
                                   "items": {"type": "string", "pattern": "^[A-Za-z_]\\w*$"}},
+                   # START-REG-1: buses with a falling-edge START flop at the pin (u_cland_ws_<bus>); subset of buses, one more K
+                   "start_reg_buses": {"type": "array", "minItems": 1, "uniqueItems": True,
+                                       "items": {"type": "string", "pattern": "^[A-Za-z_]\\w*$"}},
                    "write_chunk": {"type": "integer", "enum": [1, 2, 4, 8, 16, 32, 64]},
                    "read_chunk": {"type": "integer", "minimum": 0, "maximum": 64},
                    "write_tail": {"type": "boolean"},
@@ -4810,6 +4852,8 @@ def validate(raw):
                     iw, ow = s.get("in_window_um"), s.get("out_window_um")
                     if iw is None or ow is None or min(iw[1], ow[1]) > max(iw[0], ow[0]):
                         errs.append(f"type {tn} slot {s['name']}: turnaround needs disjoint in/out windows")
+            if s.get("start_stations", 1) > s.get("stations", 1):
+                errs.append(f"type {tn} slot {s['name']}: start_stations {s['start_stations']} > {s.get('stations', 1)} stations")
             if "regs_um" in s and len(s["regs_um"]) != s.get("stations", 1):
                 errs.append(f"type {tn} slot {s['name']}: {len(s['regs_um'])} regs_um for {s.get('stations', 1)} "
                             "stations")

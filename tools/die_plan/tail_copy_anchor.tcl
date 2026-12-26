@@ -143,14 +143,14 @@ proc tcs_copy_of {nm copies} {
   if {[regexp {^(.*)_sg[0-9]+$} $c -> c0] && [dict exists $copies $c0]} { return $c0 }
   return ""
 }
-# tail_copies.tsv rows `copy K group tag` -> dict copy -> {K group}
+# tail_copies.tsv rows `copy K group tag [kind]` -> dict copy -> {K group [kind]}; kind strap = the copy of a strap_pads ring
 proc tcs_read_tsv {path} {
   set out [dict create]
   set fh [open $path r]
   foreach ln [split [read $fh] "\n"] {
     if {$ln eq "" || [string index $ln 0] eq "#"} continue
-    lassign [split $ln "\t"] c k g
-    dict set out $c [list $k $g]
+    lassign [split $ln "\t"] c k g tag kind
+    dict set out $c [expr {$kind eq "" ? [list $k $g] : [list $k $g $kind]}]
   }
   close $fh
   return $out
@@ -188,6 +188,20 @@ proc tcs_macro_src {n} {
     set n [lindex $ins 0]
   }
   return ""
+}
+# the unary BUF/INV/HB cells between the driver of net n and n
+proc tcs_reps_before {n} {
+  set reps {}
+  for {set h 0} {$h < 6} {incr h} {
+    if {$n eq "" || $n eq "NULL"} break
+    set drv ""
+    foreach it [$n getITerms] { if {[[$it getMTerm] getIoType] eq "OUTPUT"} { set drv [$it getInst] } }
+    if {$drv eq "" || ![tcs_isrep $drv]} break
+    lappend reps $drv
+    set n ""
+    foreach it [$drv getITerms] { if {[[$it getMTerm] getIoType] eq "INPUT" && [[$it getMTerm] getName] ne "CLK"} { set n [$it getNet] } }
+  }
+  return $reps
 }
 proc tcs_sinks {n} {
   set s {}
@@ -267,13 +281,48 @@ proc tcs_out_pos {pin dist_um dbu} {
 # two copies, cannot be moved: "[ERROR ODB-0359] Attempt to change the origin of FIRM instance" stopped 3_3 on kv3_hgi_v1.  The tail
 # site is the later, consumer-side decision, so it wins: release, move, FIRM again (counted in ::tcs_refix).
 set ::tcs_refix 0
+# TAIL-COPY-REGION 12-25 (KV-PV): a cell the plan gave to a placement region (place_regions.tcl ran before this hook)
+proc tcs_in_region {i} {
+  set g [$i getGroup]
+  if {$g eq "" || $g eq "NULL"} { return 0 }
+  set r [$g getRegion]
+  return [expr {$r ne "" && $r ne "NULL"}]
+}
 proc tcs_unfix {cell} {
   if {[$cell getPlacementStatus] in {FIRM LOCKED}} { $cell setPlacementStatus PLACED; incr ::tcs_refix }
+}
+# the output register of a strap ring beside its memory output pin, with the buffers between them: {{x y} cells set, clear of the cores}.
+# A register an earlier hook made FIRM or a region holds is not moved; a FIRM one gives its own place as the start of the route.
+proc tcs_ring_site {rf ms raw core ox oy sw sh dbu out} {
+  if {[$rf getPlacementStatus] in {FIRM LOCKED COVER}} { set b [$rf getBBox]; return [list [list [$b xMin] [$b yMin]] 0 1] }
+  lassign [tcs_out_pos $ms 1.5 $dbu] x y
+  lassign [tcs_push_out $x $y $raw $sw] x y clear
+  set p [tcs_snap $x $y $core $ox $oy $sw $sh]
+  if {[tcs_in_region $rf]} { return [list $p 0 $clear] }
+  set n 0
+  foreach cell [concat [list $rf] [tcs_reps_before [tcs_dnet $rf]]] {
+    tcs_unfix $cell; $cell setLocation {*}$p; $cell setPlacementStatus FIRM; puts $out [$cell getName]; incr n
+  }
+  return [list $p $n $clear]
+}
+# TAIL-COPY-STRAP: 1 when the kit RTL holds copies bind marked `strap_pads trail` (gen_phys lists those with kind strap)
+proc tcs_rtl_strap {dir} {
+  foreach f [glob -nocomplain -directory $dir *.sv *.v] {
+    set fh [open $f r]; set hit 0
+    while {[gets $fh ln] >= 0} { if {[regexp {landing pad tail copy for core [^: ]+:\s*strap_pads trail} $ln]} { set hit 1; break } }
+    close $fh
+    if {$hit} { return 1 }
+  }
+  return 0
 }
 proc tcs_run {} {
   if {![file exists /work/tail_copies.tsv]} { return }
   set copies [tcs_read_tsv /work/tail_copies.tsv]
   if {![dict size $copies]} { return }
+  set marked 0; dict for {c kv} $copies { if {[lindex $kv 2] eq "strap"} { set marked 1; break } }
+  if {!$marked && [tcs_rtl_strap /work/rtl]} {
+    error "OT_TAIL_SITE FAIL: the kit RTL has strap_pads trail copies and tail_copies.tsv marks none of them: the kit comes from an older gen_phys.py, which would start their route at the wrong point.  Generate the kit again"
+  }
   set blk [ord::get_db_block]
   set dbu [$blk getDbUnitsPerMicron]
   set hop_um [expr {[info exists ::env(OT_TAIL_SITE_HOP_UM)] ? $::env(OT_TAIL_SITE_HOP_UM) : 380.0}]
@@ -294,12 +343,20 @@ proc tcs_run {} {
     if {$c ne ""} { dict lappend cff $c $i }
   }
   # per copy: ordered stages, its core pin; per group: the pins of all its copies
-  set ok [dict create]; set merged 0; set badout 0; set nocell 0
+  set ok [dict create]; set nregion 0; set lonely {}; set merged 0; set badout 0; set nocell 0
   set gpins [dict create]
   dict for {c kv} $copies {
-    lassign $kv k g
+    lassign $kv k g kind
     if {![dict exists $cff $c]} { incr nocell; continue }
     set ffs [dict get $cff $c]
+    # TAIL-COPY-REGION: the plan's region places this copy; a copy with one stage in a region is left alone as a whole
+    set inreg 0; foreach f $ffs { if {[tcs_in_region $f]} { set inreg 1; break } }
+    if {$inreg} {
+      incr nregion
+      # the ring's output register is no stage of the copy: it is set beside its memory below also when every copy is in a region
+      if {$kind eq "strap"} { foreach f $ffs { set d [tcs_ffdriver [tcs_dnet $f]]; if {[llength $d] && [lsearch -exact $ffs [lindex $d 0]] < 0} { lappend lonely [lindex $d 0] } } }
+      continue
+    }
     if {[llength $ffs] != $k} { incr merged; continue }
     # chain order: the first stage's D comes from outside the copy, stage s+1's D from stage s (through unary cells)
     set prev [dict create]; set first ""
@@ -322,7 +379,7 @@ proc tcs_run {} {
     set macs {}
     foreach it $s { set m [$it getInst]; if {![[$m getMaster] isBlock]} { set macs {}; break }; if {[lsearch -exact $macs $m] < 0} { lappend macs $m } }
     if {[llength $macs] != 1} { incr badout; continue }
-    dict set ok $c [list $chain $s $g]
+    dict set ok $c [list $chain $s $g $kind]
     foreach it $s { dict lappend gpins $g [tcs_pin_xy $it] }
   }
   set out [open $::env(RESULTS_DIR)/ot_face_flops.txt a]
@@ -335,10 +392,28 @@ proc tcs_run {} {
     if {!$clear} { incr inside }
     dict set tends $g [tcs_snap $tx $ty $core $ox $oy $sw $sh]
   }
-  set tdone [dict create]
+  set tdone [dict create]; set nstrap 0; set nring 0; set nnomem 0; set rdone [dict create]
   dict for {c rec} $ok {
-    lassign $rec chain s g
+    lassign $rec chain s g kind
     set t [dict get $tends $g]
+    # TAIL-COPY-STRAP 12-25 (KV-PV): the copies of a strap_pads ring hang on the output register of its memory (ot_dp_dly_ram_cnt q_r), and
+    # their stages are bought for the way memory -> core.  Started at the centre of the fed pins they left that way to the one register
+    # (kv3_pv_v3 ES ring: 2,056 um).  The register goes beside its memory output pin and the route starts there; a register an
+    # earlier hook or a region placed is not moved.  No memory behind the register: the old start, counted in the log.
+    if {$kind eq "strap"} {
+      set rg_ [tcs_ffdriver [tcs_dnet [lindex $chain 0]]]; set ms_ ""
+      if {[llength $rg_]} { set ms_ [tcs_macro_src [tcs_dnet [lindex $rg_ 0]]] }
+      if {$ms_ eq ""} { incr nnomem } else {
+        set rf_ [lindex $rg_ 0]; set rn_ [$rf_ getName]
+        if {![dict exists $rdone $rn_]} {
+          lassign [tcs_ring_site $rf_ $ms_ $raw $core $ox $oy $sw $sh $dbu $out] p_ n_ clear
+          if {!$clear} { incr inside }
+          if {$n_} { incr nring; incr ncell $n_ }
+          dict set rdone $rn_ $p_
+        }
+        set t [dict get $rdone $rn_]; incr nstrap
+      }
+    }
     # the pin nearest the trunk end; last stage 1.5 um outside it
     set pin ""; set best 1e30
     foreach it $s { set dd [tcs_md [tcs_pin_xy $it] $t]; if {$dd < $best} { set best $dd; set pin $it } }
@@ -429,8 +504,19 @@ proc tcs_run {} {
       }
     }
   }
+  foreach rf_ $lonely {
+    if {[dict exists $rdone [$rf_ getName]]} continue
+    set ms_ [tcs_macro_src [tcs_dnet $rf_]]
+    if {$ms_ eq ""} { incr nnomem; dict set rdone [$rf_ getName] ""; continue }
+    lassign [tcs_ring_site $rf_ $ms_ $raw $core $ox $oy $sw $sh $dbu $out] p_ n_ clear
+    if {!$clear} { incr inside }
+    if {$n_} { incr nring; incr ncell $n_ }
+    dict set rdone [$rf_ getName] $p_
+  }
   close $out
   if {$nsrc} { puts "OT_TAIL_SITE $nsrc single-stage copies fed by a hard macro sited at $sfrac of the source -> pin route" }
+  if {$nstrap || $nnomem || $nring} { puts "OT_TAIL_SITE STRAP $nstrap copies start at their ring memory ($nring output registers set beside it), $nnomem without a memory" }
+  if {$nregion} { puts "OT_TAIL_SITE REGION $nregion copies left to their placement region" }
   if {$::tcs_refix} { puts "OT_TAIL_SITE re-sited $::tcs_refix cell(s) an earlier hook had FIRM" }
   puts [format "OT_TAIL_SITE copies %d of %d sited (%d cells, %d trunk ends, %d groups) merged %d no_cells %d bad_out %d max_hop %.1f um routed_hop %.1f um over_%g %d core_crossing %d in_halo %d (FIRM, released for DPL)" \
           $ncopy [dict size $copies] $ncell $ntrunk [dict size $gpins] $merged $nocell $badout $maxhop $maxrhop $hop_um $rover $crossing $inside]

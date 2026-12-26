@@ -61,6 +61,7 @@ proc ot_pg_macro_jog {} {
   foreach inst [$b getInsts] {
     set mst [$inst getMaster]
     if {![$mst isBlock]} continue
+    if {[info exists ::env(OT_PG_BRIDGE)] && [$mst getName] in $::env(OT_PG_BRIDGE)} continue   ;# pg_macro_bridge.tcl feeds these
     set pgl {}; foreach mt [$mst getMTerms] { if {[$mt getSigType] in {POWER GROUND}} { foreach mp [$mt getMPins] { foreach s [$mp getGeometry] { if {![$s isVia]} { lappend pgl [[$s getTechLayer] getName] } } } } }
     if {![llength $pgl] || [llength [lsort -unique $pgl]] != 1 || [lindex $pgl 0] ne "M5"} continue
     set org [$inst getOrigin]; set ox [lindex $org 0]; set oy [lindex $org 1]

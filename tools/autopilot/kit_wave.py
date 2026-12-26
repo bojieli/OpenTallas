@@ -6131,8 +6131,31 @@ ENV_KEY_RE, ENV_VAL_RE = re.compile(r"OT_[A-Z0-9_]+"), re.compile(r"[A-Za-z0-9_.
 
 
 def topology_env_prefix(sp):
-    """Forward the one opt-in native-topology selector, never arbitrary gen env."""
+    """Forward the opt-in native-topology selector and the station settings, never arbitrary gen env."""
     env = sp.get("gen_env") or {}
+    return station_env_prefix(env) + native_reset_scope_prefix(env)
+
+
+# KV-PV 12-26: the topology stage runs kit_istations again and writes the istations.tcl the kit keeps, so it needs the settings that change
+# that file.  Without them kv3_pv_v3 stopped there (trees), and the added register places were silently missing from the kit (sites).
+STATION_ENV = {"OT_STATION_TREES_OFF": (r"\w+:\w+(?:,\w+)*", "TYPE:BUS[,BUS ...]"),
+               "OT_RELAY_SITES_FILE": (r"/[^\s,:]+:[0-9a-f]{64}(?:,/[^\s,:]+:[0-9a-f]{64})*", "/PATH:SHA256[,/PATH:SHA256 ...]")}
+
+
+def station_env_prefix(env):
+    """The set STATION_ENV settings for the topology command; "" when the spec sets none.  Other text is refused."""
+    out = ""
+    for key, (form, text) in STATION_ENV.items():
+        value = env.get(key)
+        if value is None or value == "":           # as in kit_istations: empty is unset
+            continue
+        if not isinstance(value, str) or not re.fullmatch(form, value, re.A):
+            raise ValueError(f"{key}={value!r} is not {text}")
+        out += f"{key}={shlex.quote(value)} "
+    return out
+
+
+def native_reset_scope_prefix(env):
     value = env.get("OT_NATIVE_RESET_SCOPE")
     capture = env.get("OT_NATIVE_PRODUCER_CONTEXT")
     if value is None:

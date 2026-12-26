@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Order rules of the S81 end slices and of the seqhost rung, checked for a token calendar on the lanes of a die plan.
+
+    calendar_order_check.py PLAN CALENDAR.json [--out RESULT.json]
+    exit 0 every given group holds, 1 a rule is broken, 2 unusable input
+
+These ports have no ready: when two words meet in one slot, one of them is lost and a sticky fault rises.  The dates of the
+words come from the calendar, the way to the meeting point from the plan's lanes, so a new plan can break an old calendar.
+
+CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at the SOURCE pin; a group is a list of
+{at, count=1, step=1, source} (tags: also user, land, ab; elastic words from the link: early, late = how far the date can move).
+  period            optional: the calendar repeats; every word is also laid one period later
+  endpoints.<s_0N>  ring      words of the hub for the link (ro)
+                    window    tag windows (mu_c at seqhost)
+                    tree      tree words (tl from bk_sel; s_7N, s_7S: tp from bk_sel)
+                    query     first beat of a 2-beat query word (qc from iqf), s_0N only
+                    replay    replay commands (mu_rc at seqhost), with user
+                    landed    link words that go to the landing store, date = write pin of the store, with user
+                              "at": "after_landed" lets this tool place the command (see below)
+                    landed_path  {plan_lanes, edges, rbl, lanes}: the dates of `landed` are edges at the start of the path to the
+                              store; plan_lanes = names of the bound plan's lanes on it (cycles read from the plan, a missing one
+                              stops); edges = the rest of the path up to the write pin of the store; rbl = 1 with the extra read register (RBL 1), else
+                              0; lanes = collective lanes the words pass on that path.  RBL 1 costs 0 to 2 edges per lane
+                              (measured, three dies, 60 % and 100 % load): the check holds for both ends
+                    link      link words given to the ring in the same slot a replayed one would use (elastic)
+                    tp_merge  words of s_0S for the tree at s_0N (tm); pair_b: link words of pair B, date = release (elastic)
+  seqhost           north / south: own V commands, date = issue; vi_s / vi_n: words that pass, date = source pin
+Rules:
+  R1 ring, tree and query words never leave an end slice in the same slot
+  R2 a tag window opens at least 2 edges before its first ring word, takes exactly NB words, no second one while open
+  R3 a replay finds a complete message of its user, no replay while one runs, no landed word in a full store
+  R4 a replayed word never meets a link word that goes straight to the ring
+  R5 at s_0N a tp_merge word never meets a pair-B tree word
+  R6 at seqhost a passing V word never meets an own V command
+R2 is one edge stricter than the hardware on both sides.  A window that comes too late raises no fault, its first words stay untagged.
+The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
+A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none")."""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+SCHEMA = 'opentallas.s81.calendar_order.v1'
+NB, MIN_LEAD = 80, 2
+# edges from the input pin of the end slice to the slot in which the word is sent (ot_s81sl_slice_lep, IN_PIPE 1):
+# measured by tools/s81_slice/lep_order.sh: ro 2 (face, rov), tl 3 (pin, face, iq_r), qc 3 after its second beat = 4 after the first
+PIN_TO_SLOT = dict(ring=2, tree=3, query=4)
+RBL_LATE = 2                                                # most edges RBL 1 adds per collective lane
+AFTER = 'after_landed'
+REPLAY_TO_SLOT = 5          # dsdv_mu_land: rc pin -> first word 4 edges, lep replay flop 1
+TP_TO_CA, PAIR_B_TO_CA = 3, 2
+OWN_TO_FACE = dict(north=7, south=8)   # dv_layer_compile SEQ v_cmd_to_vo, + vo_s_land on the south face
+PASS_TO_FACE = 4            # dsdv_seq_host_c: vi_s -> vo_n and vi_n -> vo_s
+TREE_LANE = dict(s_0N='tl__bk_sel__s_0N_LP', s_7N='tp__bk_sel__s_7N_LP', s_7S='tp__bk_sel__s_7S_LP')
+
+
+class Bad(ValueError):
+    pass
+
+
+def lane(plan, name):
+    c = (((plan.get('latency') or {}).get('lanes') or {}).get(name) or {}).get('cycles')
+    if type(c) is not int or c < 0:
+        raise Bad(f'plan latency.lanes has no cycles for {name}')
+    return c
+
+
+def words(rows, what, period=None):
+    """[(lo, hi, row)] sorted; lo = hi unless the word is elastic"""
+    out = []
+    for i, r in enumerate(rows):
+        for k, d in (('at', None), ('count', 1), ('step', 1), ('early', 0), ('late', 0)):
+            v = r.get(k, d)
+            if type(v) is not int or (k in ('count', 'step') and v < 1) or (k in ('early', 'late') and v < 0):
+                raise Bad(f'{what}[{i}]: {k} {v!r}')
+        if not str(r.get('source') or '').strip():
+            raise Bad(f'{what}[{i}]: source missing')
+        for shift in (0,) if period is None else (0, period):
+            row = dict(r, first_word_at_pin=r['first_word_at_pin'] + shift) if 'first_word_at_pin' in r else r
+            for n in range(r.get('count', 1)):
+                e = r['at'] + shift + n * r.get('step', 1)
+                out.append((e - r.get('early', 0), e + r.get('late', 0), row))
+    return sorted(out, key=lambda x: x[:2])
+
+
+def meet(a, b):
+    """pairs of words of two groups that can share an edge; a, b = (name, [(lo, hi, row)])"""
+    hits, j = [], 0
+    A, B = a[1], b[1]
+    longest = max((hi - lo for lo, hi, _ in B), default=0)
+    for lo, hi, r in A:
+        while j < len(B) and B[j][0] < lo - longest:
+            j += 1
+        k = j
+        while k < len(B) and B[k][0] <= hi:
+            if B[k][1] >= lo:
+                hits.append(dict(edge=max(lo, B[k][0]), first=[a[0], r['source']], second=[b[0], B[k][2]['source']]))
+            k += 1
+    return hits
+
+
+def shift(ws, n):
+    return [(lo + n, hi + n, r) for lo, hi, r in ws]
+
+
+def ring_lane(plan, ep):
+    """both lanes of the ring word; the later one counts, a difference is a finding of its own"""
+    a, b = lane(plan, f'kd_{ep}'), lane(plan, f'lepf__{ep}_C__{ep}_LP')
+    return max(a, b), a != b
+
+
+def windows(ring, wins, nb):
+    """R2: ring / wins at the input pins of the end slice"""
+    bad, todo = [], [e for e, _, _ in ring]
+    i = 0
+    free = None                                             # edge of the last word of the window before
+    for lo, _, r in wins:
+        while i < len(todo) and todo[i] <= lo:
+            i += 1                                          # words before the window: not tagged
+        if free is not None and lo <= free:
+            bad.append(dict(edge=lo, what='second window while one is open', source=r['source']))
+        mine = todo[i:i + nb]
+        if len(mine) < nb:
+            bad.append(dict(edge=lo, what=f'window gets {len(mine)} of {nb} ring words', source=r['source']))
+            free = None if not mine else mine[-1]
+            i += len(mine)
+            continue
+        if mine[0] - lo < MIN_LEAD:
+            bad.append(dict(edge=lo, what=f'window opens {mine[0] - lo} edges before its first ring word', source=r['source']))
+        want = r.get('first_word_at_pin')
+        if want is not None and want != mine[0]:
+            bad.append(dict(edge=lo, what=f'window tags the word at {mine[0]}, meant is {want}', source=r['source']))
+        free = mine[-1]
+        i += nb
+    return bad
+
+
+def landed_at_pin(plan, rows, path):
+    """landed words at the write pin of the store; path None = the calendar gives them there already"""
+    if path is None:
+        return rows
+    if not isinstance(path, dict) or set(path) != {'plan_lanes', 'edges', 'rbl', 'lanes'}:
+        raise Bad('landed_path needs plan_lanes, edges, rbl and lanes')
+    names = path['plan_lanes']
+    if not isinstance(names, list) or not names or len(set(names)) != len(names):
+        raise Bad('landed_path.plan_lanes: names of the lanes of the plan')
+    if any(type(path[k]) is not int for k in ('edges', 'rbl', 'lanes')) or path['edges'] < 0 or path['rbl'] not in (0, 1) or path['lanes'] < 1:
+        raise Bad(f'landed_path {path}')
+    late = RBL_LATE * path['rbl'] * path['lanes']
+    way = path['edges'] + sum(lane(plan, n) for n in names)
+    return [(lo + way, hi + way + late, r) for lo, hi, r in rows]
+
+
+def place_replays(rows, landed, mu, nb):
+    """rows with "at": "after_landed" get the earliest date at seqhost whose command finds the whole message in the store.
+    One command per message, in the order of the messages; a user without a complete message left stops the run."""
+    if not any(r.get('at') == AFTER for r in rows):
+        return rows, []
+    if not all(r.get('at') == AFTER for r in rows):
+        raise Bad('replay: either every command is placed by this tool or none')
+    if len(landed) != nb * len(rows):
+        raise Bad(f'replay: {len(rows)} commands for {len(landed)} landed words, a message has {nb}')
+    out = []
+    for i, r in enumerate(rows):
+        if r.get('count', 1) != 1:
+            raise Bad(f'replay[{i}]: a placed command stands for one message')
+        msg = landed[nb * i:nb * (i + 1)]
+        if {w[2].get('user') for w in msg} != {r.get('user')}:
+            raise Bad(f'replay[{i}]: message {i} is not one of user {r.get("user")}')
+        out.append(dict(r, at=max(hi for _, hi, _ in msg) + 1 - mu))     # a word written at t counts from t + 1
+    return out, [dict(source=r['source'], user=r.get('user'), at=r['at']) for r in out]
+
+
+def landing(landed, replay, nb):
+    """R3 with every landed word at its earliest and at its latest date"""
+    first, played = landing_at([(lo, lo, r) for lo, _, r in landed], replay, nb)
+    last, _ = landing_at([(hi, hi, r) for _, hi, r in landed], replay, nb)
+    return first + [h for h in last if h not in first], played
+
+
+def landing_at(landed, replay, nb):
+    """R3: the landing store (one message): (findings, words it replays).  replay at the store's rc pin"""
+    bad, out = [], []
+    ev = sorted([(lo + 1, 0, r) for lo, _, r in landed] + [(lo + 1, 1, r) for lo, _, r in replay], key=lambda x: (x[0], -x[1]))
+    cnt, user, busy_to = 0, None, None                      # registered state: a word written at t counts from t + 1
+    for t, kind, r in ev:
+        if busy_to is not None and t > busy_to:
+            cnt, busy_to = 0, None
+        if kind:
+            if busy_to is not None:
+                bad.append(dict(edge=t, what='replay while one is running', source=r['source']))
+            elif cnt != nb or user != r.get('user'):
+                bad.append(dict(edge=t, what=f'replay of user {r.get("user")}: store holds {cnt} of {nb} words of user {user}',
+                                source=r['source']))
+            else:
+                busy_to = t + nb
+                out += [(t - 1 + REPLAY_TO_SLOT + n,) * 2 + (r,) for n in range(nb)]
+        elif cnt == nb:
+            bad.append(dict(edge=t, what='landed word while the store is full', source=r['source']))
+        elif cnt and user != r.get('user'):
+            bad.append(dict(edge=t, what='landed word of another user', source=r['source']))
+        else:
+            cnt, user = cnt + 1, r.get('user')
+    return bad, out
+
+
+def check(plan, cal):
+    if cal.get('schema') != SCHEMA:
+        raise Bad(f'calendar of schema {SCHEMA} required')
+    period = cal.get('period')
+    if period is not None and (type(period) is not int or period < 1):
+        raise Bad('period')
+    done, skipped, bad, placed = [], [], [], {}
+
+    def note(rule, where, hits):
+        done.append(f'{rule} {where}')
+        bad.extend(dict(h, rule=rule, at=where) for h in hits)
+
+    for ep, g in (cal.get('endpoints') or {}).items():
+        if ep not in ('s_0N', 's_0S', 's_7N', 's_7S'):
+            raise Bad(f'{ep} is no end slice')
+        nb = g.get('nb', NB)
+        g = {k: v for k, v in g.items() if k != 'nb'}
+        path = g.pop('landed_path', None)
+        if any(r.get('at') == AFTER for r in g.get('replay') or []):
+            if path is None:
+                raise Bad(f'{ep}: landed_path is needed to place a replay command')
+            first = landed_at_pin(plan, words(g.get('landed') or [], f'{ep}.landed'), path)
+            g['replay'], placed[ep] = place_replays(g['replay'], first, lane(plan, f'unit__seqhost__{ep}_LP'), nb)
+        got = {k: words(g[k], f'{ep}.{k}', period) for k in g}
+        if 'landed' in got:
+            got['landed'] = landed_at_pin(plan, got['landed'], path)
+        at = {}                                             # words at the input pins of the end slice
+        if 'ring' in got:
+            d, torn = ring_lane(plan, ep)
+            at['ring'] = shift(got['ring'], d)
+            if torn:
+                bad.append(dict(rule='R0', at=ep, what='ring word is torn in the plan, the later lane is used'))
+        if got.get('tree') and ep not in TREE_LANE:
+            raise Bad(f'{ep} has no tree input')
+        if 'tree' in got:
+            at['tree'] = shift(got['tree'], lane(plan, TREE_LANE[ep]) if got['tree'] else 0)
+        if got.get('query') and ep != 's_0N':
+            raise Bad(f'{ep} has no query input')
+        if 'query' in got:
+            at['query'] = shift(got['query'], lane(plan, 'qc__iqf__s_0N_LP') if got['query'] else 0)
+        need = ['ring'] + (['tree'] if ep in TREE_LANE else []) + (['query'] if ep == 's_0N' else [])
+        for i, a in enumerate(need):
+            for b in need[i + 1:]:
+                if a in at and b in at:
+                    note('R1', f'{ep} {a}/{b}', meet((a, shift(at[a], PIN_TO_SLOT[a])), (b, shift(at[b], PIN_TO_SLOT[b]))))
+                else:
+                    skipped.append(f'R1 {ep} {a}/{b}')
+        mu = lane(plan, f'unit__seqhost__{ep}_LP')
+        if 'window' in got and 'ring' in at:
+            note('R2', ep, windows(at['ring'], shift(got['window'], mu), nb))
+        else:
+            skipped.append(f'R2 {ep}')
+        if 'landed' in got and 'replay' in got:
+            hits, played = landing(got['landed'], shift(got['replay'], mu), nb)
+            note('R3', ep, hits)
+            if 'link' in got:
+                note('R4', ep, meet(('replay', played), ('link', got['link'])))
+            else:
+                skipped.append(f'R4 {ep}')
+        else:
+            skipped += [f'R3 {ep}', f'R4 {ep}']
+        if ep == 's_0N':
+            if 'tp_merge' in got and 'pair_b' in got:
+                tm = shift(got['tp_merge'], lane(plan, 'tp__s_0S_LP__s_0N_LP') + TP_TO_CA)
+                note('R5', ep, meet(('tp_merge', tm), ('pair_b', shift(got['pair_b'], PAIR_B_TO_CA))))
+            else:
+                skipped.append(f'R5 {ep}')
+    skipped += [f'all rules at {e}' for e in ('s_0N', 's_0S', 's_7N', 's_7S') if e not in (cal.get('endpoints') or {})]
+    sh = cal.get('seqhost') or {}
+    for own, via, name in (('north', 'vi_s', 'xtier__bk_sel__seqhost'), ('south', 'vi_n', 'xtier__s_4N_C__seqhost')):
+        if own in sh and via in sh:
+            a = shift(words(sh[own], own, period), OWN_TO_FACE[own])
+            b = shift(words(sh[via], via, period), lane(plan, name) + PASS_TO_FACE)
+            note('R6', f'seqhost {own}/{via}', meet((own, a), (via, b)))
+        else:
+            skipped.append(f'R6 seqhost {own}/{via}')
+    return dict(schema='opentallas.s81.calendar_order_result.v1', result='FAIL' if bad else 'PASS' if not skipped else 'INCOMPLETE',
+                checked=done, not_checked=skipped, findings=len(bad), first=bad[:20],
+                replay_placed=placed)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('plan', type=Path)
+    ap.add_argument('calendar', type=Path)
+    ap.add_argument('--out', type=Path)
+    a = ap.parse_args(argv)
+    raw = a.plan.read_bytes()
+    try:
+        r = check(json.loads(raw), json.loads(a.calendar.read_text()))
+    except Bad as exc:
+        print(f'UNUSABLE: {exc}', file=sys.stderr)
+        return 2
+    r.update(plan_sha256=hashlib.sha256(raw).hexdigest(), calendar_sha256=hashlib.sha256(a.calendar.read_bytes()).hexdigest())
+    text = json.dumps(r, indent=1)
+    if a.out:
+        a.out.write_text(text + '\n')
+    print(text)
+    return 1 if r['findings'] else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

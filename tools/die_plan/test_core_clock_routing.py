@@ -77,13 +77,13 @@ proc M3 {method} {return 18}
 proc M4 {method} {return 24}
 proc M5 {method} {return 24}
 proc ndr {method layer} {return rule_$layer}
-proc rule_M3 {method} {if {$::stale} {return 18}; return 36}
-proc rule_M4 {method} {return 48}
-proc rule_M5 {method} {return 48}
-ot_ci_clock_ndr actual 2 2 {M3 M4 M5}
+proc rule_M3 {method} {if {$::stale} {return 18}; return 90}
+proc rule_M4 {method} {return 120}
+proc rule_M5 {method} {return 120}
+ot_ci_clock_ndr actual 5 5 {M3 M4 M5}
 set ::stale 1
-if {![catch {ot_ci_clock_ndr actual 2 2 {M3 M4 M5}} msg] || $msg ne "OT_CORE_INFRA_CLOCK_NDR_RULE_MISMATCH actual/M3"} {error "stale M3 default accepted: $msg"}
-if {![catch {ot_ci_clock_ndr actual 2 2 {M2 M4 M5}} msg]} {error "unsupported layer accepted"}
+if {![catch {ot_ci_clock_ndr actual 5 5 {M3 M4 M5}} msg] || $msg ne "OT_CORE_INFRA_CLOCK_NDR_RULE_MISMATCH actual/M3"} {error "stale M3 default accepted: $msg"}
+if {![catch {ot_ci_clock_ndr actual 5 5 {M2 M4 M5}} msg]} {error "unsupported layer accepted"}
 '''.replace('SOURCE','{'+str(source)+'}')
     result=subprocess.run(['tclsh'],input='if {[catch {\n'+script+'\n} msg]} {puts stderr $msg; exit 1}\n',text=True,capture_output=True)
     assert result.returncode == 0,result.stderr

@@ -30,6 +30,8 @@
 // boot-clock dates (ot_s81hd_boot_ctx); PHASE_BOUND, LOCAL_*, CLOCK_RESET_ID and BOOT_*_EDGE are then unused.  link_ok_i = ready && !fault
 // of the block's own coll_i0 landing: until then the lane receiver sees the link as down, so words from before a reset that the
 // landing ring still holds cannot reach the freshly reset endpoint.  ID_RECORD=0 is the previous circuit; link_ok_i is then unused.
+// FW_PRE (default: on with ID_RECORD=1): decode and held-back comparison of the host0 frames one register earlier, 0 added clocks, see
+// ot_s81hd_boot_ctx PRE.  Needs the lane0 stage (L0_STAGE).  FW_PRE=0 is the circuit before; ID_RECORD=0 never uses it.
 module ot_s81hd_host_w_core #(
  parameter[1:0]CH_B=2'b11,
  parameter integer LOCAL_STAGE=255,LOCAL_RANK=4,PHASE_BOUND=0,
@@ -38,6 +40,7 @@ module ot_s81hd_host_w_core #(
  parameter integer L0_STAGE=1,
  parameter integer TX_STAGE=1,
  parameter integer ID_RECORD=0,
+ parameter integer FW_PRE=ID_RECORD,
  parameter[63:0]CLOCK_RESET_ID=0,
  parameter[47:0]BOOT_HEADER_EDGE=48'hffffffffffff,
  parameter[47:0]BOOT_COMMIT_EDGE=48'hffffffffffff
@@ -93,6 +96,8 @@ module ot_s81hd_host_w_core #(
  end else begin:g_seam
   assign l1_tx_o={l1tx_v,l1tx_d};
  end endgenerate
+ localparam integer FWP=(FW_PRE!=0&&ID_RECORD!=0&&L0_STAGE!=0&&SPLIT_MUT!=5)?1:0;
+ wire hf0_q;wire[8:0]fw0_q;
  wire cv,crxf,ctxv;wire[552:0]cd,rxframe;wire rxv,crtxf;
  wire rxv_m;wire[552:0]rxframe_m;   // u_mux output (before the optional TX stage)
  ot_s81hd_host276_rx u_ctl_rx(.ck(ck),.rn(rst_n),.lane(h_tx_i[275:0]),.v(cv),.frame(cd),.fault(crxf));
@@ -103,12 +108,14 @@ module ot_s81hd_host_w_core #(
  wire[514:0]f_host;wire[52:0]ks;wire[2:0]ks_slot;wire[5:0]arm_mask;wire arm_commit;
  wire[47:0]receiver_edge,boot_edge;
  generate if(ID_RECORD!=0)begin:g_id
-  ot_s81hd_boot_ctx u_boot(.ck(ck),.rst_n(rst_n),.job_active(job_active_pin),
+  ot_s81hd_boot_ctx #(.PRE(FWP)) u_boot(.ck(ck),.rst_n(rst_n),.job_active(job_active_pin),
+   .nx_v(FWP!=0&&l0v_q&&l0d_q[552]&&l0d_q[3:0]==4'd7),.nx_p((FWP!=0)?l0d_q[527:16]:512'd0),.hf_q(hf0_q),.fw_q(fw0_q),
    .ring_i(from_prev),.local_ring(to_local),.context_valid(ctxv),.fault(hbc_fault));
   assign next_ro=local_ro;assign return_fault=4'd0;assign hbc_stage_fault=12'd0;
   assign f_host=515'd0;assign ks=53'd0;assign ks_slot=3'd0;assign arm_mask=6'd0;assign arm_commit=1'b0;
   assign receiver_edge=48'd0;assign boot_edge=48'd0;
  end else begin:g_dates
+  assign hf0_q=1'b0;assign fw0_q=9'd0;
  dsdv_hostb_stage_hbc #(.ENABLE(1),.LOCAL_STAGE(LOCAL_STAGE),.LOCAL_RANK(LOCAL_RANK),
   .PHASE_BOUND(PHASE_BOUND),.RETURN_LOCAL(0),.RX_ONLY(1),.HOST_FRAMES(1),.CLOCK_RESET_ID(CLOCK_RESET_ID),
   .BOOT_HEADER_EDGE(BOOT_HEADER_EDGE),.BOOT_COMMIT_EDGE(BOOT_COMMIT_EDGE))u_hbc(
@@ -125,7 +132,8 @@ module ot_s81hd_host_w_core #(
   (|return_fault),(|hbc_stage_fault),(|hbc_fault),crtxf,crxf,
   3'd0,lf1,lf0};
  wire[16:0]host_fault;
- ot_s81hd_host_frame_mux #(.MUT(MUT),.CS_COPIES(CS_COPIES))u_mux(.ck(ck),.rst_n(rst_n),.context_valid(ctxv),.host1_cs_q(l1cs_q),
+ ot_s81hd_host_frame_mux #(.MUT(MUT),.CS_COPIES(CS_COPIES),.FW_COPIES((FWP!=0&&CS_COPIES>0)?CS_COPIES:0))u_mux(.ck(ck),.rst_n(rst_n),.context_valid(ctxv),.host1_cs_q(l1cs_q),
+  .host0_hf_q(hf0_q),.host0_fw_q(fw0_q[((FWP!=0&&CS_COPIES>0)?CS_COPIES:1)-1:0]),
   .host0_v(lv[0]),.host1_v(lv[1]),.host0_d(ld[552:0]),.host1_d(ld[1105:553]),
   .local_ring(to_local),.source_fault(source_fault),.ctl_v(cv),.ctl_d(cd),
   .from_prev(from_prev),.ctl_rx_v(rxv_m),.ctl_rx_d(rxframe_m),
