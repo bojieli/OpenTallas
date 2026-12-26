@@ -8673,6 +8673,11 @@ def replica_keep_wires(rtl_dir, extra=None, stations=None, relay=()):
         # FLOW-OPS-1300 item 6 / FABLE-CLOSURE-1320 lever 2: relay / station / landing / reset-sync registers never merge
         if os.environ.get("OT_CLASS_KEEP", "1").strip() != "0":
             names.extend(_RK.class_regs(rtl_dir))
+        # KEEP-LIST 12-26 (leaf t5_r2: lanes 6 and 7 kept 3 of 771 flops each): relay stages, entry registers and equal copies that the binder
+        # wrote into the bound module without keep, and that nothing above names.  Unread registers stay free to go.  OT_BOUND_KEEP=0 omits them.
+        if os.environ.get("OT_BOUND_KEEP", "1").strip() != "0":
+            import bound_reg_keep as _BRK
+            names.extend(_BRK.keep_names(rtl_dir, names + (extra or "").replace(",", " ").split()))
     names.extend((extra or "").replace(",", " ").split())
     return list(dict.fromkeys(names))
 
@@ -11934,7 +11939,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     shutil.copyfile(Path(__file__).with_name("lec_async.sh"), kd / "lec_async.sh")
     shutil.copyfile(Path(__file__).with_name("stage_odb_cap.py"), kd / "stage_odb_cap.py")   # STAGE-CAP 11-17
     shutil.copyfile(Path(__file__).with_name("kit_reports.py"), kd / "kit_reports.py")
-    for _ka in ("kit_advisory.py", "kit_m9_cap_check.py", "tap_group_sinks_check.py"):   # GRT-TOOLING: pre-launch G0 advisory (report-only)
+    for _ka in ("kit_advisory.py", "kit_m9_cap_check.py", "tap_group_sinks_check.py", "bound_reg_keep.py"):   # GRT-TOOLING: pre-launch G0 advisory (report-only)
         shutil.copyfile(Path(__file__).with_name(_ka), kd / _ka)
     shutil.copyfile(Path(__file__).resolve().parents[1] / "fleet" / "seal_gate.py", kd / "seal_gate.py")           # FLEET-OPS 11-25 F-06: run_kit.sh seal gate
     shutil.copyfile(Path(__file__).resolve().parents[1] / "autopilot" / "kit_resume.py", kd / "kit_resume.py")           # FLOW-FIX-2045: run_kit.sh writes its own resume file for an in-place restart       # FLOW-FIX-2045: run_kit.sh quarantines reports that are not this kit's own
