@@ -7,6 +7,13 @@
 //    changes back can send one more frame with the current value; a change is never lost).
 module qkd_host_peer_rank_codec_r3 #(parameter[2:0]RANK=0)(
  input wire ck,por_n,
+`ifdef OT_KV_PEER_DIEID
+ // Rank of this die, registered and static (qkd_host_peer_die_sel_r3). Replaces parameter RANK.
+ input wire[2:0]die_rank,
+`define OT_PEER_RANK die_rank
+`else
+`define OT_PEER_RANK RANK
+`endif
  output wire tx_valid,output reg[511:0]tx_data,input wire tx_ready,
  input wire rx_valid,input wire[511:0]rx_data,output wire rx_ready,
  input wire request_v,input wire[58:0]request_tag,input wire[1:0]request_gen,
@@ -44,10 +51,10 @@ module qkd_host_peer_rank_codec_r3 #(parameter[2:0]RANK=0)(
   else if(cq_pending)begin choice=7;tx_data=cq_word;end
   else if(cert_pending)begin choice=9;tx_data=cert_word;end
   else if(status_dirty)begin choice=3;tx_data[136:30]=status;end
-  tx_data[7:0]={4'd0,choice};tx_data[10:8]=RANK;tx_data[13:11]=0;tx_data[29:14]=tx_seq;
+  tx_data[7:0]={4'd0,choice};tx_data[10:8]=`OT_PEER_RANK;tx_data[13:11]=0;tx_data[29:14]=tx_seq;
  end
  wire rx_fire=rx_valid&&rx_ready;
- wire hdr_bad=rx_data[10:8]!=0||rx_data[13:11]!=RANK||rx_data[29:14]!=rx_seq;
+ wire hdr_bad=rx_data[10:8]!=0||rx_data[13:11]!=`OT_PEER_RANK||rx_data[29:14]!=rx_seq;
  wire op81=rx_data[7:0]==8'h81,op82=rx_data[7:0]==8'h82,op83=rx_data[7:0]==8'h83,op84=rx_data[7:0]==8'h84,op85=rx_data[7:0]==8'h85,op86=rx_data[7:0]==8'h86;
  wire rx_tag_req=rx_data[88:30]!=req_word[88:30]||rx_data[90:89]!=req_word[90:89];
  wire rx_tag_can=rx_data[88:30]!=cancel_word[88:30]||rx_data[90:89]!=cancel_word[90:89];
@@ -85,13 +92,13 @@ module qkd_host_peer_rank_codec_r3 #(parameter[2:0]RANK=0)(
     else begin result_busy<=0;credit_pending<=1;end
    end
    if(step_issue_v)begin
-    if(RANK!=0||step_pending)fault<=1;else begin step_pending<=1;step_word<=0;step_word[45:30]<=step_client_tag;step_word[53:46]<=step_slot;step_word[71:54]<=step_pos;end
+    if(`OT_PEER_RANK!=0||step_pending)fault<=1;else begin step_pending<=1;step_word<=0;step_word[45:30]<=step_client_tag;step_word[53:46]<=step_slot;step_word[71:54]<=step_pos;end
    end
    if(step_retire_v)begin
-    if(RANK!=0||retire_pending)fault<=1;else begin retire_pending<=1;retire_word<=0;retire_word[45:30]<=step_retire_client_tag;retire_word[53:46]<=step_retire_slot;retire_word[71:54]<=step_retire_pos;retire_word[89:72]<=step_retire_token;retire_word[90]<=step_retire_cq;end
+    if(`OT_PEER_RANK!=0||retire_pending)fault<=1;else begin retire_pending<=1;retire_word<=0;retire_word[45:30]<=step_retire_client_tag;retire_word[53:46]<=step_retire_slot;retire_word[71:54]<=step_retire_pos;retire_word[89:72]<=step_retire_token;retire_word[90]<=step_retire_cq;end
    end
    if(cq_commit_v)begin
-    if(RANK!=0||cq_pending)fault<=1;else begin cq_pending<=1;cq_word<=0;cq_word[45:30]<=cq_client_tag;cq_word[53:46]<=cq_slot;cq_word[71:54]<=cq_pos;cq_word[89:72]<=cq_token;end
+    if(`OT_PEER_RANK!=0||cq_pending)fault<=1;else begin cq_pending<=1;cq_word<=0;cq_word[45:30]<=cq_client_tag;cq_word[53:46]<=cq_slot;cq_word[71:54]<=cq_pos;cq_word[89:72]<=cq_token;end
    end
    if(certificate_v)begin
     if(cert_pending)fault<=1;else begin cert_pending<=1;cert_word<=0;cert_word[95:30]<=certificate;cert_word[127:96]<=certificate_prefix;cert_word[143:128]<=service_epoch;end
@@ -123,3 +130,4 @@ module qkd_host_peer_rank_codec_r3 #(parameter[2:0]RANK=0)(
   end
  end
 endmodule
+`undef OT_PEER_RANK

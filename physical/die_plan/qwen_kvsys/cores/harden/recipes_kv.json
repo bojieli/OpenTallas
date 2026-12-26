@@ -327,6 +327,8 @@
   "defines": [
    "OT_KV_PEER_DIEID"
   ],
+  "require_files": ["rtl/qwen_sys/peer_rf_r3_1105/ot_qwen_tp8_token_cohort_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/ot_qwen_tp8_token_epoch_allocator_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_coordinator_services_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_lifecycle_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_coordinator_codec_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_die_sel_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_link_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_rank_codec_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_root_mux_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_post_collector_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_tp8_coordinator_r3.sv", "rtl/qwen_sys/peer_rf_r3_1105/qkd_hr_core_peer.sv"],
+  "require_files_why": "KV-PEER 12-26: the counted core 8ef3c8866570 is built from the _r3/_r4 set; the older wrappers_s core json would drop that timing re-form",
   "require_ports": [
    "die_id"
   ],

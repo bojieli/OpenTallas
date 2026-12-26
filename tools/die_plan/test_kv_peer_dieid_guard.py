@@ -1,5 +1,6 @@
 """KV-PEER 12-26: each one-sided die_id build is refused; both-on and both-off pass."""
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -92,3 +93,15 @@ def test_control_parent_without_connection_is_refused(tmp_path):
 def test_committed_recipe_and_pins_have_the_option():
     rec = json.loads((CORES / "harden/recipes_kv.json").read_text())[G.MODULE]
     assert G.defined(rec["defines"]) and G.pins_file_has(NEW_PINS)
+
+
+def test_control_core_json_with_older_sources_is_refused():
+    sys.path.insert(0, str(CORES / "harden"))
+    import gen_core_kit_kv as K
+    rec = K.resolve_recipe(json.loads((CORES / "harden/recipes_kv.json").read_text()), G.MODULE)
+    good = json.loads((REPO / "rtl/qwen_sys/peer_rf_r3_1105/qkd_hr_core_peer_core.json").read_text())
+    K.check_required_ports(good, rec, G.MODULE)
+    old = json.loads((REPO / "physical/die_plan/qwen_kvsys/bind/kv_host_wi/wrappers_s/qkd_hr_core_peer"
+                      "/qkd_hr_core_peer_core.json").read_text())
+    with pytest.raises(SystemExit, match="older sources"):
+        K.check_required_ports(old, rec, G.MODULE)

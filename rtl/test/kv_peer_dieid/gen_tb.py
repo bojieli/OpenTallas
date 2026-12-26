@@ -16,7 +16,8 @@ from pathlib import Path
 
 repo, out = Path(sys.argv[1]), Path(sys.argv[2])
 t = (repo / "rtl/test/mu_qwen_1018/tb_mu_peer_e2e.sv").read_text()
-w = (repo / "physical/die_plan/qwen_kvsys/bind/kv_host_wi/wrappers_s/qkd_hr_core_peer/qkd_hr_core_peer.sv").read_text()
+WRAPPER = sys.argv[3] if len(sys.argv) > 3 else "physical/die_plan/qwen_kvsys/bind/kv_host_wi/wrappers_s/qkd_hr_core_peer/qkd_hr_core_peer.sv"
+w = (repo / WRAPPER).read_text()
 
 
 def sub(s, a, b, n=1):
@@ -135,12 +136,12 @@ fab += """ integer n_alloc[0:7],n_ready[0:7],n_bad[0:7],n_gv[0:7];reg av_z[0:7],
    gv_z[d]<=st_token_grant_valid[d][0];
    if(ts_tgr[d])n_ready[d]=n_ready[d]+1;
    // a rank 1..7 die hands its hub the codec's allocation (white box)
-   if(d!=0&&!ALL0&&d!=WRONG_D)begin
+   if(d!=0&&!ALL0&&d!=WRONG_D&&g_rk[d].c.u_peer_die_sel.ready_q===1'b1)begin   // from the edge the die number is in force
     if(co_o_allocated_valid[d]!==g_rk[d].c.u_peer_codec.allocated_valid
      ||co_o_token_grant_valid[d]!==(g_rk[d].c.u_peer_codec.allocated_valid&&!g_rk[d].c.u_peer_codec.allocated_delivered)
      ||co_o_token_request_ready[d]!==g_rk[d].c.u_peer_codec.allocated_valid
      ||co_o_token_grant_epoch[d]!==g_rk[d].c.u_peer_codec.allocated_epoch
-     ||co_o_identity_fault[d]!==g_rk[d].c.u_peer_codec.fault)n_bad[d]=n_bad[d]+1;
+     ||co_o_identity_fault[d]!==g_rk[d].c.u_peer_codec.fault)begin n_bad[d]=n_bad[d]+1;if(n_bad[d]<=3)$display("BADSEL die %0d t %0t av %b/%b gv %b rr %b epoch %h/%h idf %b/%b",d,$time,co_o_allocated_valid[d],g_rk[d].c.u_peer_codec.allocated_valid,co_o_token_grant_valid[d],co_o_token_request_ready[d],co_o_token_grant_epoch[d],g_rk[d].c.u_peer_codec.allocated_epoch,co_o_identity_fault[d],g_rk[d].c.u_peer_codec.fault);end
    end
   end
  end
@@ -177,4 +178,9 @@ n = n.replace("$finish;", "begin summary;$finish; end ")
 # a die fault, a missing allocation or a selection error fails the run even where die 0's job checks pass
 n = sub(n, "   if(fails==0)$display(\"PASS MU_PEER_ABORT", "   if(fails==0&&die_bad(0)==0)$display(\"PASS MU_PEER_ABORT")
 n = sub(n, "  else if(fails==0)\n", "  else if(fails==0&&die_bad(0)==0)\n")
+if "qkd_host_peer_rank_codec_r3" in w:          # the _r3 coordinator has the same names without the generate scopes
+    for a, b in (("u_coordinator.g_mu.u_lifecycle.g_mu.u_lifecycle.g_mu.", "u_coordinator.u_lifecycle.u_lifecycle."),
+                 ("u_coordinator.g_mu.u_lifecycle.post_", "u_coordinator.post_"), ("u_coordinator.g_mu.", "u_coordinator."), ("u_coordinator.u_peer.g_mu.", "u_coordinator.u_peer.")):
+        n = n.replace(a, b)
+    assert "u_coordinator.g_mu" not in n
 out.write_text(n)

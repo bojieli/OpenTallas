@@ -9,6 +9,10 @@
 //  Data registers (normal_rx_d, tx_d, peer_word, pq, nq, phd, nhd) carry no reset: every one is valid qualified.
 module qkd_host_peer_link_r3 #(parameter integer MUT=0,parameter integer KCONST=0)(
  input wire ck,rst_n,
+`ifdef OT_KV_PEER_DIEID
+ // registered, static: this die is rank 1..7 and its own codec words reach this link unchanged
+ input wire die_bypass,
+`endif
  input wire rx_v,input wire[527:0]rx_d,output reg rx_cr,
  output reg normal_rx_v,output reg[527:0]normal_rx_d,input wire normal_rx_cr,
  output wire peer_rx_valid,output wire[511:0]peer_rx_data,input wire peer_rx_ready,
@@ -45,7 +49,12 @@ module qkd_host_peer_link_r3 #(parameter integer MUT=0,parameter integer KCONST=
   if(nq_wr)nq[nw]<=normal_tx_d;
   if(n_load)nhd<=nq[nr];
   if(take_peer)peer_word<=peer_tx_data;
+`ifdef OT_KV_PEER_DIEID
+  // a rank 1..7 word carries its source rank in [10:8] and opcodes 8/9 in [3]: those bits are not literals there
+  tx_d<=choose_peer?{4'd9,12'd0,(peer_word&~(die_bypass?PW_M&~512'h708:PW_M)) ^ 512'(MUT==1)}:nhd;
+`else
   tx_d<=choose_peer?{4'd9,12'd0,(peer_word&~PW_M) ^ 512'(MUT==1)}:nhd;
+`endif
  end
  always @(posedge ck or negedge rst_n)begin
   if(!rst_n)begin nw<=0;nr<=0;pw<=0;pr<=0;nn<=0;pn<=0;nf<=0;pf<=0;physical<=4;peer_pending<=0;rr<=0;returns<=0;rx_cr<=0;normal_rx_v<=0;normal_tx_cr<=0;tx_v<=0;fault<=0;rx_pk_q<=0;rx_pk_bad_q<=0;phd_v<=0;nhd_v<=0;end

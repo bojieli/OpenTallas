@@ -1271,6 +1271,10 @@ def clamp_face_columns(ff):
 
 
 def check_required_ports(cj, rec, mod):
+    old = [f for f in rec.get("require_files", []) if f not in cj.get("files", [])]
+    if old:
+        raise SystemExit(f"{mod}: core json lacks {len(old)} source(s) required by the recipe, e.g. {old[:2]}: it names "
+                         "older sources (recipe require_files)")
     """recipe "require_ports": ports the core must have (with its "defines"). A core json bound to older sources lacks
     them, and building it would silently drop the logic behind them (core_peer die_id: every die acted as die 0)."""
     missing = [p for p in rec.get("require_ports", []) if p not in cj["port_decl"]]

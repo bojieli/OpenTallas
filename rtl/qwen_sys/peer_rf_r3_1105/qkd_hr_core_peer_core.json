@@ -32,11 +32,11 @@
  "clock_unknown": [],
  "sameclk": [],
  "const_input_bits": 0,
- "ports": 116,
- "pin_bits": 3844,
+ "ports": 117,
+ "pin_bits": 3847,
  "classes": {
   "clk": 1,
-  "in": 1827,
+  "in": 1830,
   "out": 2016
  },
  "port_decl": {
@@ -618,6 +618,11 @@
   "ck": [
    "input",
    0,
+   0
+  ],
+  "die_id": [
+   "input",
+   3,
    0
   ]
  },
@@ -4466,7 +4471,10 @@
   "u_coordinator__program_consensus[0]": "out",
   "u_coordinator__identity_fault[0]": "out",
   "u_coordinator__recovery_complete[0]": "out",
-  "u_coordinator__fault[0]": "out"
+  "u_coordinator__fault[0]": "out",
+  "die_id[0]": "in",
+  "die_id[1]": "in",
+  "die_id[2]": "in"
  },
  "pins_check": {
   "pins_file": "cores/qkd_hr_core_peer_pins_r26q5.json",
@@ -4484,17 +4492,18 @@
   "gap_bits": []
  },
  "files": [
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/ot_qwen_tp8_token_cohort_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/ot_qwen_tp8_token_epoch_allocator_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_coordinator_services_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_lifecycle_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_peer_coordinator_codec_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_peer_link_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_peer_rank_codec_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_peer_root_mux_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_post_collector_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_host_tp8_coordinator_r3.sv",
-  "results/kv_peer_rf_1105/rtl/qkd_hr_core_peer/qkd_hr_core_peer.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/ot_qwen_tp8_token_cohort_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/ot_qwen_tp8_token_epoch_allocator_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_coordinator_services_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_lifecycle_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_coordinator_codec_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_link_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_rank_codec_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_root_mux_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_peer_die_sel_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_post_collector_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_host_tp8_coordinator_r3.sv",
+  "rtl/qwen_sys/peer_rf_r3_1105/qkd_hr_core_peer.sv",
   "rtl/qwen_sys/emb_hbm_20261008/ot_qfd_emb_pkg.sv",
   "results/kv_host_regen_1/rtl/qkd_kvs_ctl/bind_cells.sv",
   "rtl/lib/ot_reset_sync.sv",

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """With OT_KV_PEER_DIEID off the changed RTL must be what it was.
 
-    python3 check_off_identity.py BASE_TREE NEW_TREE [--verilator V]
+    python3 check_off_identity.py BASE_TREE NEW_TREE [--verilator V] [--r3 ORIG_DIR]
+
+--r3: also compare the files of rtl/qwen_sys/peer_rf_r3_1105 with the unchanged copies in ORIG_DIR
+(main results/kv_peer_rf_1105/rtl/qkd_hr_core_peer), with a planted change of their own.
 
 Each changed file is preprocessed without the define in both trees; the token streams must be equal (equal
 preprocessed source gives an equal elaborated netlist).  Control: one planted change in the root mux must be found.
@@ -44,6 +47,21 @@ def main():
     found = tokens(v, planted) != tokens(v, base / FILES[1])
     print(f"planted difference found: {found}")
     bad += not found
+    if "--r3" in sys.argv:
+        orig, d = Path(sys.argv[sys.argv.index("--r3") + 1]), new / "rtl/qwen_sys/peer_rf_r3_1105"
+        names = ["qkd_host_peer_rank_codec_r3.sv", "qkd_host_peer_root_mux_r3.sv", "qkd_host_peer_link_r3.sv",
+                 "qkd_hr_core_peer.sv"]
+        for f in sorted(p.name for p in orig.glob("*.sv")):
+            a, b = tokens(v, orig / f), tokens(v, d / f)
+            on = tokens(v, d / f, ("-DOT_KV_PEER_DIEID",))
+            print(f"{'SAME' if a == b else 'DIFF'} off={len(b)} base={len(a)} on_differs={on != a} r3/{f}")
+            bad += a != b or (on != a) != (f in names) or not a
+        text = (d / names[1]).read_text()
+        assert "rr_hit=rr_hit|({3{g[r]}}&3'(r%7));" in text
+        planted.write_text(text.replace("&3'(r%7));", "&3'(r%6));", 1))
+        found = tokens(v, planted) != tokens(v, orig / names[1])
+        print(f"r3 planted difference found: {found}")
+        bad += not found
     print("OFF-IDENTITY", "FAIL" if bad else "PASS")
     return 1 if bad else 0
 
