@@ -983,7 +983,7 @@ class Job:
         """earliest GO after the id scan by the lanes of the bound plan (svc_window_wait.py); 0 without them"""
         from svc_window_wait import scan_wait, scanned
         w = self.window_wait or {}
-        return at['WIN_LOAD'] + scan_wait(w, w['need'], scanned(at, words)) if w.get('selected') else 0
+        return at['WIN_LOAD'] + scan_wait(w, w['need'], scanned(at, words)) if w.get('selected') and 'need' in w else 0
 
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
     cycles = None                # svc_cycles.load() record of the bound plan's lane cycles; None = nominal lanes

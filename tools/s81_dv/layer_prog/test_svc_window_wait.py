@@ -175,6 +175,19 @@ def test_the_schedule_waits_for_the_scan(heads):
     assert have == 3000 + end and W.check_go(s, 600, rec) == have and go(None)[0] < have
 
 
+@pytest.mark.parametrize('heads', [16, 8])
+def test_ids_without_measured_lanes_are_scheduled(heads):
+    import lower_svc as L
+    rec = W.window_wait(560, bound=False, env={}, T=130, ids=group(2))[1]
+    assert rec['selected'] == 2 and 'need' not in rec
+    j = T.synth(heads)
+    j.w_slack, j.window_wait = 600, rec
+    k = [n for n, _ in j.frames].index('WIN_LOAD') + 1
+    j.frames = j.frames[:k] + [('SEL_IDS', [L.hdr(7, 1, j.tag, spec=1 << 10), 5])] + j.frames[k:]
+    s = T.run(j)
+    assert W.check_go(s, 600, rec) == s['go'] - s['at']['WIN_LOAD']
+
+
 def test_go_of_the_built_schedule():
     s = dict(go=2000, at=dict(WIN_LOAD=500))
     assert W.check_go(s, 1500) == 1500

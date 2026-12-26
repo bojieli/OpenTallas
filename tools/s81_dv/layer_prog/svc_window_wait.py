@@ -236,7 +236,7 @@ def scanned(schedule_at, words):
 def check_go(schedule, wait, record=None):
     """the built schedule itself: no GO closer to WIN_LOAD than the wait"""
     have = schedule['go'] - schedule['at']['WIN_LOAD']
-    if record and record.get('selected'):
+    if record and record.get('selected') and 'need' in record:          # without measured lanes the record counts the ids only
         wait = max(wait, scan_wait(record, record['need'], scanned(schedule['at'], len(schedule['frame_words']['SEL_IDS']))))
     if have < wait:
         raise WindowWaitError(f'GO leaves {have} cycles after WIN_LOAD, the window needs {wait}')
