@@ -1,0 +1,149 @@
+"""kv_group_start: start shift, H0 and windows of the 32 PC groups.  Each limit is broken by one step and must stop with the group's name."""
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.qwen_kv_die import kv_group_start as GS
+
+RUN, PV, SS = 639, 1359, dict(WS=131, WN=70, ES=126, EN=66)
+CHAIN = (7, 6, 3, 2, 1, 0, 5, 4)                # order in which the start word visits the groups of a stack
+# lane table n30t4 (2026-12-25): shift and V request minus shift per group, traced by hand before the tool existed
+SHIFT = dict(WS=[26, 29, 35, 31, -38, -37, 7, 5], WN=[-33, -38, -38, -38, -98, -93, -56, -59],
+             ES=[17, 23, 23, 17, -44, -43, -1, -4], EN=[-36, -41, -41, -41, -101, -95, -59, -62])
+V_LESS_SHIFT = dict(WS=[95, 115, 145, 163, 108, 143, 202, 221], WN=[178, 196, 225, 239, 180, 209, 273, 296],
+                    ES=[106, 140, 153, 188, 134, 159, 196, 228], EN=[183, 214, 233, 261, 203, 225, 276, 307])
+
+
+def vals():
+    """lane values that give the traced table (go 0)"""
+    out = {}
+    for st in GS.STACKS:
+        for i in range(8):
+            s = SHIFT[st][i]
+            v = V_LESS_SHIFT[st][i] + s - (16 if st[0] == 'E' else 0) - i % 2
+            out[f'{st}_{i}'] = dict(go=0, k=s + 429 + 314 - RUN - 3 - SS[st], v=v, vport='x')
+    return out
+
+
+def doc(**kw):
+    return dict(dict(kgo=429, vgo=1827, stack_start=dict(SS), pc_stages={g: [3, 3] for g in GS.GROUPS}), **kw)
+
+
+def bus(chain=CHAIN, vreq=(9, 9)):
+    """a lane table with one lane length per port: hroot 5, chain hop 2, qi 40, kreq 9, vreq as given"""
+    land = []
+
+    def add(sink, port, src, n):
+        land.append(dict(sink=sink, members=[dict(sink_port=port, source=src, landed_stages=n)]))
+    for st in GS.STACKS:
+        add(f'kvs_hroot_{st}', 'i_ctl', 'kvs_attn.o', 5)
+        for n, i in enumerate(chain):
+            add(f'slg_{st}_{i}', 'i_ctl', f'slg_{st}_{chain[n - 1]}.o_dn' if n else f'kvs_hroot_{st}.o', 2)
+            add(f'astk_{st}__u_strip_u_strip_g_ep_{i}__u_ep', 'qi', 'q', 40)
+            add(f'slg_{st}_{i}', 'kreq', 'k', 9)
+            add(f'slg_{st}_{i}', 'vreq', f'vport_{st}_{i // 2}.o_valid', vreq[0])
+            add(f'slg_{st}_{i}', 'vreq', f'vport_{st}_{i // 2}.o_row', vreq[1])
+    return dict(landing=land)
+
+
+AGES = dict(vport={f'vport_{s}_{k}': dict(WP=80, DQ=20) for s in GS.STACKS for k in range(4)})
+
+
+class Windows(unittest.TestCase):
+    def stops(self, text, d=None, v=None, lead=335, pv=None):
+        with self.assertRaises(ValueError) as e:
+            GS.solve(d or doc(), v or vals(), RUN, lead, pv or {8192: PV})
+        self.assertIn(text, str(e.exception))
+        return str(e.exception)
+
+    def test_traced_table(self):
+        r = GS.solve(doc(), vals(), RUN, 335, {T: PV for T in (1, 8192)})
+        for g in GS.GROUPS:
+            s = SHIFT[g[:2]][int(g[3])]
+            self.assertEqual((r[g]['shift'], r[g]['h0_front'], r[g]['h0_landing'], r[g]['ld'], r[g]['rc']), (s, 211 + s, 214 + s, 10, 4))
+            self.assertEqual(r[g]['v_request'], [V_LESS_SHIFT[g[:2]][int(g[3])] + 169] * 2)
+        self.assertEqual(min(x['v_spare'][0] for x in r.values()), 21)
+        self.assertEqual(min(x['v_spare'][1] for x in r.values()), 15)
+
+    def test_v_window_both_ends(self):
+        GS.solve(doc(vgo=1827 + 11), vals(), RUN, 335, {8192: PV})
+        self.assertIn('WS_0', self.stops('first V request', doc(vgo=1827 + 12)))
+        GS.solve(doc(vgo=1827 - 5), vals(), RUN, 335, {8192: PV})
+        self.assertIn('EN_7', self.stops('first V request', doc(vgo=1827 - 6)))
+
+    def test_context_decides_pv_start(self):
+        # without a fixed start a short context asks up to 495 cycles earlier
+        m = self.stops('contexts fail (1..1)', pv={1: PV - 495, 8192: PV})
+        self.assertIn('first V request -231..264', m)
+
+    def test_k_window(self):
+        s = {g: SHIFT[g[:2]][int(g[3])] for g in GS.GROUPS}
+        GS.solve(doc(shift=dict(s, WN_3=s['WN_3'] + 4)), vals(), RUN, 335, {8192: PV})
+        self.assertIn('WN_3', self.stops('first K request 309', doc(shift=dict(s, WN_3=s['WN_3'] + 5))))
+        GS.solve(doc(shift=dict(s, WN_3=s['WN_3'] - 3)), vals(), RUN, 335, {8192: PV})
+        self.stops('first K request 318', doc(shift=dict(s, WN_3=s['WN_3'] - 4)))
+        self.stops('32 groups', doc(shift=dict(WN_3=0)))
+
+    def test_shift_top_and_lead(self):
+        self.assertIn('WS_2', self.stops('shift 36 above 35', doc(kgo=428)))
+        GS.solve(doc(), vals(), RUN, 333, {8192: PV})
+        self.assertIn('EN_4', self.stops('needs ctrl_go 333 before kgo, compiled 332', lead=332))
+
+    def test_pc_stages(self):
+        p = {g: [3, 3] for g in GS.GROUPS}
+        self.stops('ES_5: PC bus stages [3, 4]', doc(pc_stages=dict(p, ES_5=[3, 4])))
+        self.stops('ES_5: PC bus stages None', doc(pc_stages={g: x for g, x in p.items() if g != 'ES_5'}))
+
+    def test_propose(self):
+        self.assertEqual(GS.propose(vals(), SS, RUN, PV), (429, 1830))
+        v = vals()
+        v['EN_7']['v'] += 17
+        with self.assertRaises(ValueError):
+            GS.propose(v, SS, RUN, PV)
+
+
+class Compiler(unittest.TestCase):
+    def test_pc_number_follows_group_order(self):
+        # strip order 4 5 0 1 2 3 6 7: PC 0..3 belong to group 4, not to group 0
+        from tools.qwen_kv_die import kv_static_programme as C
+        m = C.pc_start_shift(GS.solve(doc(), vals(), RUN, 335, {8192: PV}))
+        for s, st in enumerate(GS.STACKS):
+            self.assertEqual([m[32 * s + p] for p in range(32)], [SHIFT[st][g] for g in (4, 5, 0, 1, 2, 3, 6, 7) for _ in range(4)])
+        self.assertEqual(set(C.pc_start_shift(None).values()), {0})
+
+
+class Lanes(unittest.TestCase):
+    def test_chain_position(self):
+        r = GS.lane_values(bus(), AGES)
+        for n, i in enumerate(CHAIN):
+            self.assertEqual(r[f'ES_{i}'], dict(go=5 + 2 * (n + 1), vport=f'vport_ES_{i // 2}', v=109, k=49))
+
+    def test_refused_tables(self):
+        with self.assertRaisesRegex(ValueError, 'different length'):
+            GS.lane_values(bus(vreq=(9, 10)), AGES)
+        b = bus()
+        b['landing'] = [x for x in b['landing'] if x['sink'] != 'slg_WN_4' or x['members'][0]['sink_port'] != 'kreq']
+        with self.assertRaisesRegex(ValueError, 'slg_WN_4.kreq'):
+            GS.lane_values(b, AGES)
+
+    def test_file_belongs_to_table(self):
+        with tempfile.TemporaryDirectory() as t:
+            b, f = Path(t) / 'b.json', Path(t) / 'f.json'
+            b.write_text(json.dumps(bus()))
+            d = doc(schema=GS.SCHEMA, stack_start_from='bench', bus_groups_sha256=hashlib.sha256(b.read_bytes()).hexdigest())
+            f.write_text(json.dumps(d))
+            GS.load(f, b)
+            for k in ('schema', 'stack_start_from', 'bus_groups_sha256', 'vgo'):
+                f.write_text(json.dumps({x: y for x, y in d.items() if x != k}))
+                with self.assertRaises(ValueError):
+                    GS.load(f, b)
+            f.write_text(json.dumps(d))
+            b.write_text(json.dumps(bus(vreq=(8, 8))))
+            with self.assertRaisesRegex(ValueError, 'made for bus groups'):
+                GS.load(f, b)
+
+
+if __name__ == '__main__':
+    unittest.main()
