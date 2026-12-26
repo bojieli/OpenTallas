@@ -1,0 +1,34 @@
+# DRAFT by COUNT, NOT LIVE. Marks proposed by DIE-KV for the frozen KV plan n30 t10 bdda63a0aac8. Shas from the live count, NOT compared with the plan yet (KV-PC-ROWS 22:45). No unit leaves the count, no signature changes.
+unit	counted_db_sha256	signed	mark	name
+kv3_pv	ae1455c4bfa80d1b316dda1b6d3a8884ed88f4a6a04a588b0a7521b0d3e33f46	no	row changed in n30, repair ordered	exact name
+kv3_pv_v8	3f96c1f9aa0358c38928734b824fda3f6388a87884fa1b6ef00aa8291291feee	no	row changed in n30, repair ordered	exact name
+kv3_pv_v8e	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	no	rebuild ordered (n30)	exact name
+kv3_pv_v2	3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v3e	c1fea24e75d81679d78a6f986dbcfc8865b86122bd059797bbd5f675df7932c8	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v4	b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v5	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v6	3c1202c8b6fe74ddf8ae1f00d8f66feebd970c618b9c068a4f35adaa9476a5c0	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v7	7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v12	b9f534315a957c3325adce571c3e8d7aacfc50316a84d69009551275661c6dc2	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v12e	f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v2e	1aaa5b470ae438d3952a3dd3e9967a3762e04b2bc56f50d1089649ea5d0142b4	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v4e	bfe98de623ce67c43b9bd2e959db700ab19b3287f3327ac43f51a9e0a805e6c8	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v5e	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v6e	846df5ca9b50afe8b91d709e5f97eb3514c196ef88f856fc73c7bf1c77d3aae9	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v7e	362766d5e37681ef913708a31e505d39bed53e977b2fae54391f7e7fd187ceb3	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v2n	8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v3n	6d4788474567b1cda164fe942b6c5303dcb560dff775369314ac223a7088a577	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v4n	11382bee7e2523b20a2573be9cb686c09219d141aed9253d273bd5c86ef38402	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v5n	8c8a628d6759f84804abbfa83cd2b723a93022016ee64a6342ff216fc70c4bd3	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v6n	e4071e3b6f433d338e8ea796e6cac144ff24db3cca5bd0d6849017b47d4bcf89	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v2ne	64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v3ne	457c7ced7c2d0df051d1bf980c94a3d6d7e2eba720db3eb2629c7831dc9f1a66	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v4ne	24ceb8982f85e3c034e7e22a2142373640bb6e0d28d7d501b73f2e4443513ba7	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v5ne	40ef808068128f61af041d73cbfba9ec861282a8f36ae1b56f0841bcfb11b980	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_pv_v6ne	ce236b2b84ba2bad3ab397ae9fc9f38b1680b1df3ad83639274fd0e396e579f3	no	row changed in n30, repair ordered; lacks the trunk registers	exact name
+kv3_hub_Eo	49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	no	routed, doesn't fit n30: old outline, new build planned	exact name
+kv3_hub_Wo	edf4290de338c77e911efbd4cf829c77d862b9b16deb00eb4a532e0dcfac9406	no	routed, doesn't fit n30: old outline, new build planned	exact name
+kv3_hub_Wi	b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	no	routed, doesn't fit n30: old outline, new build planned	exact name
+kv3_hub_C	7cb4e4e38c9b957b3d3985d3b3a8d9c4403caee7b0b5a5233abbf7831949f4e0	no	routed, doesn't fit n30: old outline, new build planned	exact name
+kv3_io_ft	7e9e4e8583f5c175edb57fba51439f01fe6c4211cbc6492c9b8fc20662af3124	yes	signed, 2,540.16 um narrower than plan n30, 6 instead of 12 registers per bit; new build prepared	exact name
+kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	yes	signed, 2,540.16 um narrower than plan n30, 6 instead of 12 registers per bit; new build prepared	exact name
