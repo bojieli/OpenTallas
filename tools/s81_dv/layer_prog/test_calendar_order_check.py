@@ -256,10 +256,35 @@ def test_missing_host_words_are_a_gap():
     del c['endpoints']['s_0N']['host']
     r = C.check(plan(), c)
     assert {'R1 s_0N ring/host', 'R1 s_0N host/tree', 'R1 s_0N host/query', 'R2 s_0N host'} <= set(r['not_checked'])
+
+
+def test_host_words_only_at_s_0N():
+    p = plan(kd_s_7N=8, lepf__s_7N_C__s_7N_LP=8, unit__seqhost__s_7N_LP=105, tp__bk_sel__s_7N_LP=40)
     c = cal()
-    c['endpoints']['s_7N'] = dict(host=[w(1)])
-    with pytest.raises(C.Bad):
-        C.check(plan(kd_s_7N=1, lepf__s_7N_C__s_7N_LP=1), c)
+    c['endpoints']['s_7N'] = dict(ring=[w(1000)], host=[])
+    assert C.check(p, c)['findings'] == 0
+    c['endpoints']['s_7N']['host'] = [w(1)]
+    with pytest.raises(C.Bad, match='s_7N has no host input'):
+        C.check(p, c)
+
+
+@pytest.mark.parametrize('group,at', [('host', 1003 - 8), ('ring', 1000), ('window', 1008 - 4 - 105)])
+@pytest.mark.parametrize('side', ['early', 'late'])
+def test_a_word_that_can_move_is_refused_beside_a_window(group, at, side):
+    c = move(cal(), 's_0N', group, 0, at)
+    assert rules(c) == (0, [])
+    c['endpoints']['s_0N'][group][0][side] = 3
+    with pytest.raises(C.Bad, match='R2 needs fixed dates'):
+        C.check(plan(), c)
+    c['endpoints']['s_0N']['window'] = []                                                            # no window: nothing to judge
+    C.check(plan(), c)
+
+
+def test_host_word_after_a_window_that_never_fills():
+    c = cal()
+    c['endpoints']['s_0N']['ring'][1]['count'] = 79                                                  # the second window stays open
+    what = [b['what'] for b in C.check(plan(), c)['first']]
+    assert what == ['window gets 79 of 80 ring words', 'host word in an open tag window']
 
 
 @pytest.mark.parametrize('group', ['tree', 'query'])
