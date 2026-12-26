@@ -91913,3 +91913,6 @@ intel3: ok
   | epyc14 | 437 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 446 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 14:28 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 22:28Z
+- OPS-LANE 14:28 PST trend: intel3 scratch2 145901 MB.
+- OPS-LANE 14:29 PST trend: epyc10 scratch2 102345 MB (floor 50 GB), epyc14 scratch2 70959 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 14:28 PST [PLACE-S81-LEAF watch] LIVE
