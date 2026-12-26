@@ -54,7 +54,7 @@ module qkd_ctrl_pc_sched_nc #(
     input  wire         fi,
     output wire         fo,
     output wire         fo_g,
-    input wire static_cmd_owner,input wire [42:0] static_cmd,input wire reserved_rd,input wire reserved_static_col,input wire reserved_write_col,
+    input wire static_cmd_owner,input wire [8:0] static_tag,input wire [42:0] static_cmd,input wire reserved_rd,input wire reserved_static_col,input wire reserved_write_col,
     input wire [15:0] static_epoch,input wire expected_raw_valid,
     output wire [15:0] corrected_epoch,
     // Registered observations only. A parent drain barrier must join BOTH
@@ -177,6 +177,15 @@ module qkd_ctrl_pc_sched_nc #(
     wire [346:0] col_context;
     reg  [3:0]  cr;
     reg         f_cmd, f_early;
+    // RF4: a static write for another layer or user than the running one came too late (its window is over)
+    (* keep *) reg [8:0] lw_tag; reg [8:0] lw_run, lw_row; reg lw_v, lw_bad;
+    always @(posedge hclk) begin lw_tag <= static_tag; lw_run <= lw_tag; lw_row <= {c_d[265:264], c_d[262:256]}; end
+    always @(posedge hclk or negedge h_rn)
+      if (!h_rn) begin lw_v <= 1'b0; lw_bad <= 1'b0; end
+      else begin
+        lw_v <= c_v && c_d[285] && static_owner_q;
+        lw_bad <= lw_v && (lw_row[6:0] != {1'b1, lw_run[5:0]} || (lw_run[8] && lw_row[8:7] != lw_run[7:6]));
+      end
     wire        cmd_credit,ctl_phase_idle;
     reg static_owner_d;
     always @(posedge hclk or negedge h_rn)if(!h_rn)static_owner_d<=0;else static_owner_d<=static_owner_q;
@@ -200,6 +209,7 @@ module qkd_ctrl_pc_sched_nc #(
             if (cmd_v && cr == 4'd0) f_cmd <= 1'b1;
             if(static_owner_d&&boot_win&&static_v_q&&(s_pending||c_v))f_cmd<=1'b1;   // RF4: a static word was not served in its window
             if(srslot_q&&static_v_q)f_cmd<=1'b1;                                     // RF4: image error, a window opens on the edge of a calendar command
+            if(lw_bad)f_cmd<=1'b1;                                                   // RF4: a static write came after its layer
             if(&s_age)f_cmd<=1'b1;                                                   // RF4: a static word found no window at all
             if((static_owner_q&&tc_v)||(!static_owner_q&&static_v_q))f_cmd<=1'b1;
             if(static_owner_q!=static_owner_d && (!ctl_phase_idle||tw!=tr||c_v))f_cmd<=1'b1;
@@ -569,7 +579,7 @@ module qkd_ctrl_pc_host_static_nc #(
     input  wire         fi,
     output wire         fo,
     output wire         fo_g,
-    input wire static_cmd_owner,input wire [42:0] static_cmd,input wire reserved_rd,input wire reserved_static_col,input wire reserved_write_col,
+    input wire static_cmd_owner,input wire [8:0] static_tag,input wire [42:0] static_cmd,input wire reserved_rd,input wire reserved_static_col,input wire reserved_write_col,
     input wire [15:0] static_epoch,input wire expected_raw_valid,
     input wire [1:0] cfg_stack,
     input wire [317:0] es_context,
@@ -604,7 +614,7 @@ module qkd_ctrl_pc_host_static_nc #(
     qkd_ctrl_pc_sched_nc #(.CORE_CLOCK(CORE_CLOCK),.ROW0(ROW0),.CVL(CVL),.HOFF(HOFF),.WDONE(WDONE),.LATE(LATE),.PROFILE(PROFILE),.EVMUT(EVMUT),.MUT(MUT),.ELASTIC(ELASTIC),.RAW_WD(RAW_WD),.STRAP_CDC(STRAP_CDC),.DRAIN_PIPE(DRAIN_PIPE),.TQD(TQD),.CONTEXT_DESC(CONTEXT_DESC),.STATIC_REFRESH(STATIC_REFRESH)) u_sched (
         .pll_hbm(pll_hbm), .hrst(hrst), .pc(pc),
         .po(po), .po_i(po_i), .pi_v(p_rv), .ki(ki), .ko(ko), .fi(fi), .fo(fo), .fo_g(fo_g),
-        .static_cmd_owner(static_cmd_owner), .static_cmd(static_cmd), .reserved_rd(reserved_rd),
+        .static_cmd_owner(static_cmd_owner), .static_tag(static_tag), .static_cmd(static_cmd), .reserved_rd(reserved_rd),
         .reserved_static_col(reserved_static_col), .reserved_write_col(reserved_write_col),
         .static_epoch(static_epoch), .expected_raw_valid(expected_raw_valid), .corrected_epoch(corrected_epoch),
         .idle_hbm(idle_hbm), .drain_fault_hbm(drain_fault_hbm),

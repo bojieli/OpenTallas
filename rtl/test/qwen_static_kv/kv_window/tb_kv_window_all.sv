@@ -141,6 +141,7 @@ module tb_kv_window_all;
   for (integer x=0;x<4;x++) begin word(x,wl); repeat(WG) @(negedge ck); end end end
  initial begin wait(run); if (ERPC==PCN) for (el=0;el<ns;el++) if (sg[el]==1) begin while (en<b0+st[el]-BOF+EAT) @(negedge hck);
   @(negedge ck); erq[0]=1; @(negedge ck); erq=0; if (EG>0) begin repeat(EG-1) @(negedge ck); e2=1; erq[0]=1; @(negedge ck); erq=0; e2=0; end end end
+ integer EPU=0; initial void'($value$plusargs("EPU=%d",EPU));   // +EPU=1: every layer runs for user 1, the writer writes for user 0: the core must fault
  integer tr=0,tw=0,tc=0,te=0,ter=0,ters=0,tb=0,tf=0,mr=0,mw0=999999,mw1=0,ml=0,f0=-1;
  initial begin
   void'($value$plusargs("T=%d",T)); void'($value$plusargs("AT=%d",AT)); void'($value$plusargs("DAT=%d",DAT));
@@ -163,7 +164,7 @@ module tb_kv_window_all;
   b0=en; run=1;
   for (integer l=0;l<ns;l++) begin
    while (en<b0+st[l]) @(negedge hck);
-   lay=6'(sg[l]-1); ep=16'(100+4*l); go=1; g0=en; @(negedge hck); go=0;
+   lay=6'(sg[l]-1); ep=16'(100+4*l+EPU); go=1; g0=en; @(negedge hck); go=0;
   end
   while (en<g0+LPER) @(negedge hck);
   repeat(TAIL) @(negedge hck);
