@@ -1,0 +1,101 @@
+"""every order rule: a calendar that holds, the same one with one word moved into the forbidden slot, and a longer lane"""
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from layer_prog import calendar_order_check as C  # noqa: E402
+
+LANES = dict(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8, tl__bk_sel__s_0N_LP=112, qc__iqf__s_0N_LP=76, unit__seqhost__s_0N_LP=105,
+             tp__s_0S_LP__s_0N_LP=40, xtier__bk_sel__seqhost=161, xtier__s_4N_C__seqhost=95)
+
+
+def plan(**over):
+    return dict(latency=dict(lanes={k: dict(cycles=v) for k, v in dict(LANES, **over).items()}))
+
+
+def w(at, **k):
+    return dict(at=at, source=f'word {at}', **k)
+
+
+def cal():
+    # ring words reach the pin at 1008..1087 and 1108..1187, slots + 2; the store fills at 2000..2079
+    return dict(schema=C.SCHEMA, endpoints=dict(s_0N=dict(
+        ring=[w(1000, count=80), w(1100, count=80)],
+        window=[w(1008 - 4 - 105, first_word_at_pin=1008), w(1108 - 4 - 105, first_word_at_pin=1108)],
+        tree=[w(1090 - 3 - 112)], query=[w(1091 - 4 - 76)],
+        landed=[w(2000, count=80, user=3)], replay=[w(2080 - 105, user=3)], link=[w(2300, count=10, early=5, late=5)],
+        tp_merge=[w(3000)], pair_b=[w(3060, early=8, late=8)])),
+        seqhost=dict(north=[w(5000)], vi_s=[w(4841)], south=[w(6000)], vi_n=[w(5908)]))
+
+
+def move(c, ep, group, i, to):
+    c = copy.deepcopy(c)
+    (c['endpoints'][ep] if ep else c['seqhost'])[group][i]['at'] = to
+    return c
+
+
+def rules(c, p=None):
+    r = C.check(p or plan(), c)
+    return r['findings'], sorted({b['rule'] for b in C.check(p or plan(), c)['first']})
+
+
+def test_good_calendar():
+    r = C.check(plan(), cal())
+    assert r['findings'] == 0 and r['result'] == 'INCOMPLETE'            # the other three end slices are not given
+    assert {x.split()[0] for x in r['checked']} == {'R1', 'R2', 'R3', 'R4', 'R5', 'R6'}
+    assert not [x for x in r['not_checked'] if 's_0N' in x or 'seqhost' in x]
+
+
+@pytest.mark.parametrize('group,i,to,rule', [
+    ('tree', 0, 1089 - 3 - 112, 'R1'), ('query', 0, 1089 - 4 - 76, 'R1'), ('query', 0, 1090 - 4 - 76, 'R1'),
+    ('window', 0, 1008 - 1 - 105, 'R2'), ('window', 0, 1008 - 105, 'R2'), ('window', 1, 1087 - 105, 'R2'),
+    ('replay', 0, 2079 - 105, 'R3'), ('link', 0, 2080 + 5 + 79 + 5, 'R4'),
+    ('tp_merge', 0, 3060 + 2 - 40 - 3 - 8, 'R5'), ('tp_merge', 0, 3060 + 2 - 40 - 3 + 8, 'R5')])
+def test_one_word_in_the_forbidden_slot(group, i, to, rule):
+    n, r = rules(move(cal(), 's_0N', group, i, to))
+    assert n and r == [rule]
+
+
+@pytest.mark.parametrize('group,i,to', [
+    ('window', 0, 1008 - 2 - 105), ('window', 1, 1088 - 105), ('link', 0, 2080 + 5 + 80 + 5),
+    ('tp_merge', 0, 3060 + 2 - 40 - 3 + 9)])
+def test_the_slot_beside_it_holds(group, i, to):
+    assert rules(move(cal(), 's_0N', group, i, to)) == (0, [])
+
+
+def test_seqhost_rung():
+    assert rules(move(cal(), None, 'vi_s', 0, 4842)) == (1, ['R6'])      # 4842 + 161 + 4 = 5000 + 7
+    assert rules(move(cal(), None, 'vi_n', 0, 5909)) == (1, ['R6'])      # 5909 + 95 + 4 = 6000 + 8
+    assert rules(cal(), plan(xtier__bk_sel__seqhost=162)) == (1, ['R6'])
+    assert rules(cal(), plan(xtier__s_4N_C__seqhost=96)) == (1, ['R6'])
+
+
+def test_store():
+    c = cal()
+    c['endpoints']['s_0N']['replay'][0]['user'] = 4
+    assert rules(c) == (1, ['R3'])
+    c = cal()
+    c['endpoints']['s_0N']['replay'].append(w(2160 - 105, user=3))       # the last word still leaves
+    assert rules(c) == (1, ['R3'])
+    c = cal()
+    c['endpoints']['s_0N']['landed'].append(w(2085, count=1, user=5))
+    assert rules(c) == (1, ['R3'])
+
+
+def test_period_torn_word_and_missing_groups():
+    assert rules(dict(cal(), period=10000)) == (0, [])
+    assert 'R1' in rules(dict(cal(), period=80))[1]
+    assert rules(cal(), plan(kd_s_0N=7)) == (1, ['R0'])
+    c = cal()
+    del c['endpoints']['s_0N']['tree']
+    r = C.check(plan(), c)
+    assert 'R1 s_0N ring/tree' in r['not_checked'] and r['findings'] == 0
+    c = cal()
+    del c['endpoints']['s_0N']['ring'][0]['source']
+    with pytest.raises(C.Bad):
+        C.check(plan(), c)
+    with pytest.raises(C.Bad):
+        C.check(plan(tl__bk_sel__s_0N_LP=None), cal())
