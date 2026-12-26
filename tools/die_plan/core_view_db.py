@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """core_view_db.py: does a core view (LEF) tell the parent router the truth about the counted core database?  (COORD 12-25, S81-COL / KV-HUB-HGI)
 
-  openroad -python -exit core_view_db.py            CVD_ODB=6_final.odb CVD_OUT=x.json.gz: pins, cuts V3-V7 and metal M4-M9 of the database
+  openroad -python -exit core_view_db.py            CVD_ODB=6_final.odb CVD_OUT=x.json.gz: pins, cuts V1-V7 and metal M1-M9 of the database; M1-M3, V1, V2
+                                                    also inside its standard cells and macros (VIEW-LOW 12-26)
   core_view_db.py compare VIEW.lef TRUTH.json.gz    one line per finding; exit 0 faithful, 1 not, 2 cannot compare
   core_view_db.py form VIEW.lef TRUTH.json.gz OUT   VIEW + the missing cut blockages (nothing else changes); the result is compared again
   core_view_db.py stage KIT                         what gen_phys does with every new kit: macros/<name>.lef -> the proven view of the same core build
@@ -21,6 +22,11 @@ from pathlib import Path
 NEAR = 50
 CUTS = {"V3": ("M3", "M4"), "V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7"), "V7": ("M7", "M8")}
 METALS = ("M4", "M5", "M6", "M7", "M8", "M9")
+# VIEW-LOW 12-26 (KV-HG, KV-PV): the blanket blockage of M1-M3 of qkd_ectlk_q3 89f5f528f043 ends 1.153 um below the outline; the core's M2 / M3 above it was in no
+# view, the parent kv3_hg_v3 routed over it (21 shorts), and this comparison started at M4
+LOW = ("M1", "M2", "M3")
+LOW_CUTS = {"V1": ("M1", "M2"), "V2": ("M2", "M3")}
+SCHEMA = "opentallas.core_view_db.v2"     # v1: extracts without M1-M3; they cannot prove a view and are refused
 PG = ("POWER", "GROUND")
 _NUM = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
@@ -120,7 +126,9 @@ def read_truth(path):
     op = gzip.open if str(path).endswith(".gz") else open
     with op(path, "rt") as f:
         d = json.load(f)
-    if d.get("schema") != "opentallas.core_view_db.v1":
+    if d.get("schema") == "opentallas.core_view_db.v1":
+        raise ValueError(f"{path}: extract without M1 to M3 (made before 12-26): read the database again")
+    if d.get("schema") != SCHEMA:
         raise ValueError(f"{path}: not a core_view_db extract")
     return d
 
@@ -139,7 +147,7 @@ def _foreign_shapes(shapes, bad, metal, cuts):
                 q = (max(r[0], g[0]), max(r[1], g[1]), min(r[2], g[2]), min(r[3], g[3]))
                 if q[0] > q[2] or q[1] > q[3]:
                     continue
-                cl = next((c for c, pair in CUTS.items() if {L, M} == set(pair)), None)
+                cl = next((c for c, pair in {**CUTS, **LOW_CUTS}.items() if {L, M} == set(pair)), None)
                 if L == M or (cl and any(c[0] >= q[0] and c[1] >= q[1] and c[2] <= q[2] and c[3] <= q[3] for c in cuts[cl].hits(q))):
                     good.append(x)
                     rest.remove(x)
@@ -164,7 +172,7 @@ def _split_at_pin(bad, idx):
 def compare(view, truth):
     """-> dict(macro, size, pins, cuts {layer: [rect]}, open_cuts {layer: n}, metal {layer: n}, counts)"""
     v = read_lef(view) if not isinstance(view, dict) else view
-    out = dict(macro=v["macro"], size=[], pins=[], cuts={}, open_cuts={}, metal={}, need={})
+    out = dict(macro=v["macro"], size=[], pins=[], cuts={}, open_cuts={}, metal={}, need={}, low={}, where={})
     if v["macro"] != truth["block"]:
         raise ValueError(f"view {v['macro']} against database of {truth['block']}")
     W, H = v["size"]
@@ -174,8 +182,8 @@ def compare(view, truth):
     for n in sorted(tp):
         if n not in v["pins"] or not v["pins"][n]["shapes"]:
             out["pins"].append(f"{n} missing in the view")
-    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in METALS}
-    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in CUTS}
+    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in LOW + METALS}
+    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in (*CUTS, *LOW_CUTS)}
     for n, p in sorted(v["pins"].items()):
         if n not in tp:
             out["pins"].append(f"{n} not in the database")
@@ -236,8 +244,91 @@ def compare(view, truth):
                 n += not own or not Index(idx.hits(r) + own).covers(r)
         if n:
             out["metal"][L] = n
+    for L in LOW:
+        rs = hidden_low(v, truth, L)
+        if rs:
+            out["metal"][L] = len(rs)
+            out["low"][L] = [sum(1 for _r, cell in rs if not cell), sum(1 for _r, cell in rs if cell)]
+            out["where"][L] = sides([r for r, _cell in rs], W, H)
+    for cl, metals in LOW_CUTS.items():
+        v.setdefault("low_obs", {}).update((m, Index(v["obs"].get(m, ()))) for m in metals if m not in v.get("low_obs", {}))
+        rs = [r for r, _cell in real_shapes(v, truth, cl) if via_open(v, r, metals)]
+        if rs:
+            out["cuts"][cl], out["open_cuts"][cl], out["need"][cl] = rs, len(rs), len(rs)
     out["ok"] = not (out["size"] or out["pins"] or out["cuts"] or out["metal"])
     return out
+
+
+def _place(r, orient, w, h):
+    """rectangle of a master (w x h) -> the same in an instance with that orientation, from the lower left of the instance"""
+    a, b, c, d = r
+    return {"R0": (a, b, c, d), "MX": (a, h - d, c, h - b), "MY": (w - c, b, w - a, d), "R180": (w - c, h - d, w - a, h - b), "R90": (h - d, a, h - b, c),
+            "R270": (b, w - c, d, w - a), "MXR90": (b, a, d, c), "MYR90": (h - d, w - c, h - b, w - a)}[orient]
+
+
+def _view_index(v, layer):
+    """(blockages and pins of the view on the layer, the large ones among them)"""
+    k = v.setdefault("low_index", {})
+    if layer not in k:
+        rs = [tuple(r) for r in v["obs"].get(layer, ())] + [r for p in v["pins"].values() for L, r in p["shapes"] if L == layer]
+        k[layer] = (Index(rs), sorted(rs, key=lambda r: (r[0] - r[2]) * (r[3] - r[1]))[:4])
+    return k[layer]
+
+
+def real_shapes(v, truth, layer):
+    """[(rect, in a cell?)] of the database on M1-M3 / V1 / V2, from the nets and from inside the placed cells, that neither a blockage nor a pin of the view covers"""
+    idx, big = _view_index(v, layer)
+
+    def inside(q):
+        return any(b[0] <= q[0] and b[1] <= q[1] and q[2] <= b[2] and q[3] <= b[3] for b in big)
+    out = {}
+    for r in list(truth["metal"].get(layer, ())) + list(truth["cuts"].get(layer, ())):
+        r = tuple(r)
+        if not inside(r) and not idx.covers(r):
+            out[r] = False
+    cells = truth.get("cells") or dict(masters=[], insts=[])
+    shapes = {}
+    for m, orient, x, y in cells["insts"]:
+        k = (m, orient)
+        if k not in shapes:
+            M = cells["masters"][m]
+            rs = [_place(s[1:], orient, *M["size"]) for s in M["shapes"] if s[0] == layer]
+            shapes[k] = (rs, (min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)) if rs else None)
+        rs, box = shapes[k]
+        if not rs or inside((x + box[0], y + box[1], x + box[2], y + box[3])):
+            continue
+        for a, b, c, d in rs:
+            r = (x + a, y + b, x + c, y + d)
+            if r not in out and not idx.covers(r):
+                out[r] = True
+    return sorted(out.items())
+
+
+def hidden_low(v, truth, layer):
+    """real_shapes without the metal that continues a signal pin and stays within its surroundings (own_window), as for M4 and above"""
+    idx = _view_index(v, layer)[0]
+    out = []
+    for r, cell in real_shapes(v, truth, layer):
+        own = own_window(v, layer, r)
+        if not own or not Index(idx.hits(r) + own).covers(r):
+            out.append((r, cell))
+    return out
+
+
+def via_open(v, r, metals):
+    """is a V1 / V2 of the core unprotected?  Its spacing (18 nm) is that of M1-M3: where a blockage covers the cut on one of its two metals, the metal spacing keeps
+    every parent via away, and the cut needs no blockage of its own"""
+    return not any(v["low_obs"][m].covers(r) for m in metals)
+
+
+def sides(rs, W, H, band=2000):
+    """where the shapes lie: number within `band` nm of each edge of the outline (a corner counts at both edges) and in the inside"""
+    o = dict(west=0, east=0, south=0, north=0, inside=0)
+    for a, b, c, d in rs:
+        at = [k for k, t in (("west", a < band), ("east", c > W - band), ("south", b < band), ("north", d > H - band)) if t]
+        for k in at or ["inside"]:
+            o[k] += 1
+    return {k: n for k, n in o.items() if n}
 
 
 # asap7_tech_1x_201209.lef: default via of each cut layer (cut half width, half length; pad on the metal above, half), every cut spacing 34 nm
@@ -362,8 +453,8 @@ def trim_pins(v, truth):
     """pin extensions that are longer than the real wire (a parent via there would land on nothing) cut back to the real metal connected to the pin.
     -> {(pin, layer, rect): [rect]} for the pins that also have a shape on the database pin; the rest of the real wire goes to the OBS (missing metal)"""
     out = {}
-    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in METALS}
-    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in CUTS}
+    metal = {L: Index([tuple(r) for r in truth["metal"].get(L, ())]) for L in LOW + METALS}
+    cutidx = {L: Index([tuple(r) for r in truth["cuts"].get(L, ())]) for L in (*CUTS, *LOW_CUTS)}
     for n, p in v["pins"].items():
         db = {}
         for L, *r in (truth["pins"].get(n) or {}).get("shapes", ()):
@@ -450,6 +541,16 @@ def missing_metal(v, truth):
             for h in pi.hits(r) + own_window(v, L, r):       # a blockage that touches the pin takes the router's access (ot_s81c_attn_hcore ld_wp[43])
                 rest = [q for x in rest for q in _minus(x, h)]
             out.setdefault(L, []).extend(rest)
+    for L in LOW:
+        pi = Index([r for p in v["pins"].values() for M, r in p["shapes"] if M == L])
+        got = set()
+        for r, _cell in hidden_low(v, truth, L):
+            rest = [r]
+            for h in pi.hits(r) + own_window(v, L, r):
+                rest = [q for x in rest for q in _minus(x, h)]
+            got.update(rest)
+        if got:
+            out[L] = sorted(got)
     return out
 
 
@@ -501,6 +602,7 @@ def repair(path, truth, text=None, open_access=False, keep=()):
         text = add_obs(text, v["macro"], add)
         rec["metal_added"] = {L: len(r) for L, r in sorted(add.items())}
         v = parse_lef(text, path)
+        before["cuts"] = compare(v, truth)["cuts"]          # a V1 / V2 needs no blockage of its own where the metal is blocked now
     drop, add, pins = open_pins(v, truth) if open_access else ({}, {}, [])
     if drop:
         text = add_obs(drop_obs(text, v["macro"], drop), v["macro"], add)
@@ -535,12 +637,14 @@ def keep_access(view, missing):
     A pin in the second part has a real core cut so close that no legal via of the default size fits (merged DRC would flag it): the core needs a
     longer pin shape there.  Its cuts stay unblocked, so that the router can still connect the pin, and the pin is listed"""
     v = read_lef(view) if not isinstance(view, dict) else view
+    low = {L: list(rs) for L, rs in missing.items() if L in LOW_CUTS}        # below the pins' own layer: they never take a landing from above
+    missing = {L: rs for L, rs in missing.items() if L in CUTS}
     have = {L: list(rs) for L, rs in v["obs"].items() if L in CUTS}
     before = access(v, have)
     after = access(v, {L: have.get(L, []) + [tuple(r) for r in missing.get(L, ())] for L in set(have) | set(missing)})
     lost = {n: g["cut"] for n, g in after.items() if g["cut"] < RUN and (n not in before or before[n]["cut"] >= RUN)}
     if not lost:
-        return {L: list(rs) for L, rs in missing.items()}, {}
+        return {**low, **{L: list(rs) for L, rs in missing.items()}}, {}
     zone = {}
     for n in lost:
         for L, (a, b, c, d) in v["pins"][n]["shapes"]:
@@ -548,7 +652,7 @@ def keep_access(view, missing):
                 zone.setdefault(UP[L], []).append((a - CUT_SPACE, b - CUT_SPACE, c + CUT_SPACE, d + CUT_SPACE))
     zone = {L: Index(rs) for L, rs in zone.items()}
     keep = {L: [r for r in rs if L not in zone or not zone[L].hits(r)] for L, rs in missing.items()}
-    return {L: rs for L, rs in keep.items() if rs}, lost
+    return {**low, **{L: rs for L, rs in keep.items() if rs}}, lost
 
 
 def report(res):
@@ -561,6 +665,8 @@ def report(res):
         o.append(f"cuts: {len(rs)} of {res['need'][L]} {L} cuts a parent via can come close to have no blockage ({len(rs) - k} at pins or the outline, {k} in open area)")
     if res["metal"]:
         o.append("metal: " + ", ".join(f"{n} {L} shapes" for L, n in sorted(res["metal"].items())) + " neither blocked nor a pin")
+    for L, (net, cell) in sorted(res.get("low", {}).items()):
+        o.append(f"low metal: {L}: {net} of nets, {cell} inside cells; by edge (2 um) " + ", ".join(f"{k} {n}" for k, n in res["where"][L].items()))
     return o
 
 
@@ -586,6 +692,25 @@ def add_obs(text, macro, cuts):
     return "".join(out)
 
 
+def wire_patches(odb, wire):
+    """(tech layer, x0, y0, x1, y1) of every RECT patch of a routed wire: dbWirePathItr returns segments and vias only (as in merged_landing_check.py)"""
+    D = odb.dbWireDecoder
+    dec, pt = D(), None
+    dec.begin(wire)
+    while True:
+        op = dec.next()
+        if op == D.END_DECODE:
+            return
+        if op == D.POINT:
+            pt = dec.getPoint()
+        elif op == D.POINT_EXT:
+            pt = dec.getPoint_ext()[:2]
+        elif op == D.RECT and pt is not None:
+            j = dec.getJunctionId()
+            a, b, c, d = (wire.getData(j + i) for i in range(4))
+            yield dec.getLayer(), pt[0] + min(a, c), pt[1] + min(b, d), pt[0] + max(a, c), pt[1] + max(b, d)
+
+
 def extract(odb, blk):
     """openroad: the database as the comparison needs it (nm, origin at the lower left of the die area)"""
     if blk.getDbUnitsPerMicron() != 1000:
@@ -596,9 +721,9 @@ def extract(odb, blk):
 
     def put(L, a, b, c, d):
         r = (a - X, b - Y, c - X, d - Y)
-        if L in CUTS:
+        if L in CUTS or L in LOW_CUTS:
             cuts.setdefault(L, set()).add(r)
-        elif L in METALS:
+        elif L in METALS or L in LOW:
             metal.setdefault(L, set()).add(r)
 
     def via(v, p):
@@ -630,6 +755,24 @@ def extract(odb, blk):
                         via(v, s.getViaXY())
                 else:
                     put(s.getTechLayer().getName(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+        for L, a, b, c, d in wire_patches(odb, w):
+            put(L.getName(), a, b, c, d)
+    masters, insts, no, low = [], [], {}, set(LOW) | set(LOW_CUTS)
+    for i in blk.getInsts():
+        if not i.isPlaced():
+            raise ValueError(f"{i.getName()} is not placed: not a finished core")
+        m = i.getMaster()
+        if m.getName() not in no:
+            ox, oy = m.getOrigin() if isinstance(m.getOrigin(), (tuple, list)) else (m.getOrigin().x(), m.getOrigin().y())
+            if ox or oy:
+                raise ValueError(f"cell {m.getName()} with an origin of its own")
+            boxes = list(m.getObstructions()) + [b for t in m.getMTerms() for q in t.getMPins() for b in q.getGeometry()]
+            rs = {(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in boxes if b.getTechLayer() is not None}
+            no[m.getName()] = len(masters)
+            masters.append(dict(name=m.getName(), size=[m.getWidth(), m.getHeight()], shapes=sorted(r for r in rs if r[0] in low)))
+        if masters[no[m.getName()]]["shapes"]:
+            b = i.getBBox()
+            insts.append([no[m.getName()], str(i.getOrient()), b.xMin() - X, b.yMin() - Y])
     for t in blk.getBTerms():
         p = pins.setdefault(t.getName(), dict(use=str(t.getSigType()), shapes=[]))
         for bp in t.getBPins():
@@ -638,7 +781,7 @@ def extract(odb, blk):
                 if L is not None:
                     p["shapes"].append([L.getName(), b.xMin() - X, b.yMin() - Y, b.xMax() - X, b.yMax() - Y])
     hard = sum(1 for i in blk.getInsts() if i.getMaster().isBlock())
-    return dict(schema="opentallas.core_view_db.v1", block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, pins=pins,
+    return dict(schema=SCHEMA, cells=dict(masters=masters, insts=insts), block=blk.getName(), size=[die.dx(), die.dy()], macros_inside=hard, pins=pins,
                 cuts={k: sorted(v) for k, v in sorted(cuts.items())}, metal={k: sorted(v) for k, v in sorted(metal.items())})
 
 
