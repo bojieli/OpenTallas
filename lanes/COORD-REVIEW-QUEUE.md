@@ -91063,3 +91063,8 @@ intel3: ok
 - OPS-LANE 09:50 PST trend: epyc10 scratch2 110504 MB (floor 50 GB), epyc14 scratch2 168185 MB (floor 150 GB).
 - 2026-12-26 09:51 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 17:51Z
 - 2026-12-26 09:51 PST FLEET ALERT epyc8 scratch2 free 86 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 09:52 PST trend: intel3 scratch2 159411 MB.
+- 2026-12-26 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 09:52 PST: 61 running jobs, PROGRESSING 52, PLATEAU 0, SLOW 6, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 111.3 h: no stage log, cpu idle 0.0 cores, job 111.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 110.6 h: no stage log, cpu idle 0.01 cores, job 110.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 111.3 h: no stage log, cpu idle 0.0 cores, job 111.3 h (hung)
