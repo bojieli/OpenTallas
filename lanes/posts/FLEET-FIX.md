@@ -6245,3 +6245,4 @@
   intel2  samples  95 min  329 GB P5  420 P50  534 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min  203 GB P5  338 P50  495 | <100 GB:  0 samples  <80 GB:  0 samples ()
 - 2026-12-26 06:03 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:03Z
+- 2026-12-26 06:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-26T14:05:01Z.
