@@ -2874,6 +2874,8 @@ class Binder:
             ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
             if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
                 inst_vals[("r8pad", ring[0])] = ring[1]
+            for site, _js in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
+                inst_vals[("r8pad", site)] = 0
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -3812,7 +3814,12 @@ class Binder:
             return ("int", (nm or self.rel_of)(d[1]), d[2], d[3], d[4])
         if k == "x":
             L, j = self.bitpos[(d[1], p, d[2], d[3], d[4])]
-            return ("bus", L["iname"], j) + ((d[7],) if len(d) > 7 else ())
+            if len(d) <= 7:
+                return ("bus", L["iname"], j)
+            # DIEPAD: the die stages of this lane bit are stations in the die top, not contents of the unit; a pad that is
+            # all die stages reads like an unpadded bit, or equal units split by what stands in front of them
+            die = getattr(self, "die_lane", {}).get((p, L["iname"], j), (0,))[0]
+            return ("bus", L["iname"], j) + ((d[7] - die,) if d[7] - die or not die else ())
         if k == "strap":
             inst_vals[("strap",) + where] = d[1]
             return ("strap",)
@@ -4239,6 +4246,9 @@ class Binder:
             try:
                 *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
                 self.strap_out, outs = SP.out_sites(self, by_type, short_id)
+                self.strap_out_bits, more = SP.out_bit_sites(self, by_type, short_id)      # QC gap registers 12-25: out_bus rows with bits
+                for tn, new in more.items():
+                    outs.setdefault(tn, {}).update(new)
                 for tn, new in outs.items():
                     if set(new) & set(self.strap_pad_sites.get(tn, {})):
                         raise ValueError(f"{tn} strap_pads: strap names collide {sorted(set(new) & set(self.strap_pad_sites[tn]))}")
@@ -5579,6 +5589,14 @@ class Binder:
         def out_ring(n, d):
             """PAD-RING 12-25: the out bus's own delay bank between its drivers and u_bout_<n>; without a row d itself"""
             ring = getattr(self, "strap_out", {}).get((p, n))
+            some = getattr(self, "strap_out_bits", {}).get((p, n))
+            if some:
+                import strap_pads as SP
+                w = next(L["width"] for L in obus if L["oname"] == n)
+                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js in some], d)
+                decl.extend(sd)
+                body.extend(sbody)
+                return nb
             if not ring:
                 return d
             import strap_pads as SP
@@ -5589,7 +5607,7 @@ class Binder:
             return nb
         for L in obus:
             n, W = L["oname"], L["width"]
-            if (p, n) in getattr(self, "strap_out", {}) and (reg or n in lob_bus):
+            if ((p, n) in getattr(self, "strap_out", {}) or (p, n) in getattr(self, "strap_out_bits", {})) and (reg or n in lob_bus):
                 raise BindError(f"{tn} strap_pads: out_bus {n}: not possible on registered pins or land_intra_stations buses")
             ports.append(f"    output wire [{W}:0] {n}   // {W} data + epoch [{W}]: {_bus_note(L, 'out')}")
             if L.get("spine"):
@@ -7645,7 +7663,7 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     for _m in EPW.bind_report(yjs, B.ab, out):
         print(f"   {_m}")
     import type_define_effect as TDE          # TYPE-DEFINES-1123: every requested per-type define took effect
-    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base)
+    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base, trial=trial)
     B.errors.extend(_td_err)
     B.warns.extend(_td_warn)
     for _m in _td_err + _td_warn:
@@ -7949,6 +7967,26 @@ def unknown_plan_keys(raw):
     return sorted((k, n, p) for k, (n, p) in seen.items())
 
 
+def _qc_lane_boot(B, rep, files, out):
+    """QC su lane cores with loadable memory wait (qc_lane_boot_check.py): a bind that holds them needs proven boot values, or it stops."""
+    import bind_release as BR
+    import qc_lane_boot_check as LB
+    land = B.ab.get("land_r8")
+    land = (Path(land) if Path(land).is_absolute() else Path(B.base) / land) if land else \
+        B.plan_dir / "r8" / f"{B.plan['die']['name']}_r8_landing.json"
+    cores = [h for t in getattr(B, "types", {}).values() for h in t.get("hard_cores") or []]
+    errs, rec = LB.bind_gate(files, B.ab, B.base, land, cores, trial=BR.is_trial())
+    mark = out / "DO_NOT_COUNT_LANE_BOOT.json"
+    mark.unlink(missing_ok=True)
+    if rec is None:
+        return
+    rep["qc_lane_boot"] = rec
+    B.errors.extend(errs)
+    print(f"bind: QC_LANE_BOOT {rec['verdict']}" + (" DO_NOT_COUNT" if "DO_NOT_COUNT" in rec else ""), flush=True)
+    if "DO_NOT_COUNT" in rec:
+        _fresh_write_text(mark, json.dumps(rec, indent=1) + "\n")
+
+
 def cmd_bind(a):
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
@@ -7987,6 +8025,8 @@ def cmd_bind(a):
         print(f"bind: WARN BIND_STREAM off ({type(exc).__name__}: {exc})", flush=True)
     B.uniform_inner()
     B.regen_params()
+    import param_expect                         # asbuilt.param_regen.expect (opt-in): bound value = named value = calendar image, also when the hook failed
+    B.errors.extend(param_expect.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
     import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)
@@ -7999,7 +8039,7 @@ def cmd_bind(a):
     omit_sinks = getattr(a, "omit_sink_sidecar", False)
     if omit_sinks and not only_types_select(B.by_type, B.types):
         raise BindError("--omit-sink-sidecar requires a resolved nonempty type scope")
-    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None):
+    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None) or getattr(B, "strap_out_bits", None):
         # OWNER 10-28 R8 strap pads: the strap-count bank master (rtl/common, LEC'd per used constant)
         B.extra_lib.append(str(Path(B.base).resolve() / "rtl/common/ot_dp_dly_cnt.sv"))
         if any(x["form"] == "ring" for v in getattr(B, "strap_pad_sites", {}).values() for x in v.values()):
@@ -8080,6 +8120,7 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    _qc_lane_boot(B, rep, fl + [str(f) for k in ("full", "tops") for f in srcs.get(k) or []], out)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     Binder._param_all_check(B, hard_core_param_all, out, fl)

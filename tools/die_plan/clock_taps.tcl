@@ -1411,6 +1411,14 @@ if {[info exists ::env(OT_TAP_RELAY_COHORT)] && $::env(OT_TAP_RELAY_COHORT) eq "
  source [file join [file dirname [info script]] tap_relay_cohort.tcl]
 }
 if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::checkpoint relay_cohort $ct_taps }  ;# TOOL-TAPASSIGN span guard: no-op unless an assignment was applied
+# QC-REBUILD-B 12-25 (default off, plan clock.tap_link_final / clock.link_delay): real short register links on one tap and a count that
+# stops the step (tap_link_final.tcl), then one delay cell in every very short link (link_delay.tcl).  After every pass above.
+if {[info exists ::env(OT_TAP_LINK_FINAL)] && $::env(OT_TAP_LINK_FINAL) eq "1" && [llength $ct_taps] >= 2} {
+ source [file join [file dirname [info script]] tap_link_final.tcl]
+}
+if {[info exists ::env(OT_LINK_DELAY)] && $::env(OT_LINK_DELAY) eq "1"} {
+ source [file join [file dirname [info script]] link_delay.tcl]
+}
 # every tap that got NO sink is DROPPED: its port stays (plan pins unchanged) but carries no tree, and the die
 # assembly (gen.py assembly, views/<type>/ot_clock_taps.json) leaves it unconnected, so the spine makes no dead drop.
 if {[llength $ct_taps] >= 2} {

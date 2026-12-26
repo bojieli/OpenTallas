@@ -20,6 +20,7 @@ t14: ot_s81sl_vpw #(.SPR(0), .XRB(0)) under a requested OT_S81SL_VP_SPR / _XRB).
     python3 tools/die_plan/type_define_effect.py census --plan P.json --asbuilt AB.json --elab-out DIR [--json OUT]
 """
 import argparse
+import ast
 import hashlib
 from collections import Counter
 import json
@@ -554,8 +555,45 @@ def _elab_pass(plan, ab, base, out, mem, part_of, elab_fn, load_fn, flatten_fn, 
     return rec
 
 
-def bind_check(plan, ab, out, base, roots=None):
+# the modules that build kits and bound RTL.  A checker, a test, an advisory or the row script that SETS a switch only names it
+# (kit_define_parity lists OT_SVC_ATT_LAND_SRAM), so naming it there must not excuse a switch that has no effect.
+GENERATORS = ("bind.py", "gen.py", "gen_phys.py", "gen_rtl.py", "pair_cdc.py", "seat_match.py")
+
+
+def tool_readers(names, tool_dir=None):
+    """{switch: [generator module]}: which of `names` a kit / bind generator module itself uses (OT_DLY_CPL: gen_phys picks
+    cells by it, no RTL reads it).  Only string literals of GENERATORS count, no comment or doc text."""
+    want = {n: re.compile(r"(?<![A-Za-z0-9_])" + re.escape(n) + r"(?![A-Za-z0-9_])") for n in names}
+    out = {n: [] for n in want}
+    for f in [Path(tool_dir or Path(__file__).resolve().parent) / g for g in GENERATORS] if want else []:
+        text = f.read_text(errors="replace") if f.is_file() else ""
+        near = [n for n in want if n in text]
+        if not near:
+            continue
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        docs = {id(x.value) for x in ast.walk(tree) if isinstance(x, ast.Expr)}
+        lits = [x.value for x in ast.walk(tree) if isinstance(x, ast.Constant) and isinstance(x.value, str) and id(x) not in docs]
+        for n in near:
+            if any(want[n].search(v) for v in lits):
+                out[n].append(f.name)
+    return out
+
+
+def unread_switches(rows, tool_dir=None):
+    """rows of OT_ switches that select nothing: no RTL the build takes reads them (DEAD, NOT_SELECTED) and no generator
+    module uses them.  The type would be built without the feature its plan row asks for."""
+    bad = [r for r in rows if r["verdict"] in ("DEAD", "NOT_SELECTED") and r["define"].startswith("OT_")]
+    tools = tool_readers({r["define"] for r in bad}, tool_dir)
+    return [r for r in bad if not tools[r["define"]]]
+
+
+def bind_check(plan, ab, out, base, roots=None, trial=False):
     """bind-time assertion: every requested per-type define took effect.  -> (errors, warnings) as strings.
+    TYPE_DEFINE_UNREAD (12-25, OT_KV_PC_SLICEPIPE: set on 24 types, source never merged, only warned) is an error in every
+    mode but `off`, in every stage; a trial bind (its kits never count) gets it as a warning.
     A realized pair counts only when the receipt's adopted asbuilt.json is the one in OUT now."""
     out = Path(out)
     if mode() == "off" or not has_defines(plan) or not (out / "asbuilt_sources.json").is_file():
@@ -577,7 +615,11 @@ def bind_check(plan, ab, out, base, roots=None):
         return [f"TYPE_DEFINE_SOURCES_MISSING {e} (the reused ELAB names host-local paths: bind on the host that has "
                 f"them, or re-run the elab here)"], []
     rows = classify(plan, ab, sources, roots or [str(Path(base) / "rtl")], prefer=pref)
-    msgs = [f"TYPE_DEFINE_NOEFFECT {describe(r)}" for r in failures(rows, realized)]
+    unread = unread_switches(rows)
+    stop = [f"TYPE_DEFINE_UNREAD {describe(r)}, and no generator module uses it: bring its source into the bind tree or take "
+            f"the switch out of the plan" for r in unread]
+    seen = {(r["type"], r["define"]) for r in unread}
+    msgs = [f"TYPE_DEFINE_NOEFFECT {describe(r)}" for r in failures(rows, realized) if (r["type"], r["define"]) not in seen]
     if rec.get("verdict") == "CONFLICT":
         msgs.append(f"TYPE_DEFINE_CONFLICT added {rec.get('added')} changes types outside at least one requesting scope: "
                     f"{json.dumps(rec.get('outside'))[:600]} (make the RTL read the define only inside the requesting "
@@ -593,11 +635,12 @@ def bind_check(plan, ab, out, base, roots=None):
             try:                                          # STAGE1-PROFILE: a define without effect is a lint finding in stage 1
                 import stage_profile as _SP
                 if _SP.advisory("TYPE_DEFINE_NOEFFECT", f"{len(noeff)} define(s) without effect; first: {noeff[0][:200]}"):
-                    return [m for m in msgs if m not in noeff], noeff
+                    keep = [m for m in msgs if m not in noeff]
+                    return (keep, stop + noeff) if trial else (stop + keep, noeff)
             except ImportError:
                 pass
-        return (msgs, [])
-    return ([], msgs)
+        return (msgs, stop) if trial else (stop + msgs, [])
+    return ([], stop + msgs) if trial else (stop, msgs)
 
 
 

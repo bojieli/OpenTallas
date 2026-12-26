@@ -336,15 +336,16 @@ def kit_reference_refusal(tree, depth=KIT_DEPTH):
     return None
 
 
-def refusals(tree, ents, g, protected=None, now=None, min_age_s=None, parts=None, inner=()):
-    """the stays-in-force checks; first reason or None"""
+def refusals(tree, ents, g, protected=None, now=None, min_age_s=None, parts=None, inner=(), released=False):
+    """the stays-in-force checks; first reason or None.  released: ot-delete has already asked for every .keep at, above and in the tree (keep_markers.check) and logged a
+    --release that names exactly this tree; the .keep itself stays for its neighbours"""
     now = time.time() if now is None else now
     age = MIN_AGE_S if min_age_s is None else min_age_s
     kw = dict(sealed_ok=True, **({} if parts is None else {"parts": parts}), **({"inner": inner} if inner else {}))
     why = g.refuse(tree, protected, **kw) if protected is not None else g.refuse(tree, **kw)
     if why:
         return why
-    if hasattr(g, "keep_refusal"):
+    if hasattr(g, "keep_refusal") and not released:
         why = g.keep_refusal(tree)
         if why:
             return why
@@ -501,7 +502,7 @@ def carry_out(tree, ents, sig, g, proof, rmtree=None, out=print, again=None, sta
     return 0
 
 
-def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, now=None, min_age_s=None, rmtree=None, out=print):
+def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, now=None, min_age_s=None, rmtree=None, out=print, released=False):
     """USER-APPROVED 12-25: a sealed tree whose content is NOT archived, on the user's own written yes.  -> exit code.
     al = approved_list; the approval replaces the archive proof of sealed_delete() and nothing else: refusals() (guard, protected list, .keep, lease, 48 h, kits that name
     the tree) stays, and the tree must be the one in the manifest whose sha256 the approval names (tree_manifest.py), before and after the rename.
@@ -541,7 +542,7 @@ def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, 
     # comparison below proves they are still those.  KEEP-TREE, .keep_stage_odbs and a tree_mat/source_* folder inside keep refusing
     seals = sorted(r for r, v in want.items() if os.path.dirname(r) and os.path.basename(r) in getattr(g, "SEALED_BELOW_MARKERS", ()) and v[0] in "fl")
     try:
-        why = refusals(tree, ents, g, protected, now, min_age_s, parts, frozenset(os.path.join(tree, r) for r in seals)) or TM.difference(tree, want)
+        why = refusals(tree, ents, g, protected, now, min_age_s, parts, frozenset(os.path.join(tree, r) for r in seals), released) or TM.difference(tree, want)
         shared = {} if why else outside_links(tree)
         if shared and protected is None:                           # the command line hands over a list only with OT_GUARD_LIST
             protected, err = g.load_list()

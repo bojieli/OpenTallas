@@ -5677,6 +5677,14 @@ def check_tree_form(P, tree_form, waiver=None):
                      f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
 
 
+def tree_root(nodes):
+    """the root node of a clock tree = its only node without a parent.  A stamped tree may number it freely."""
+    roots = [i for i, nd in nodes.items() if nd["parent"] is None]
+    if len(roots) != 1:
+        raise ValueError(f"clock tree has {len(roots)} roots: {roots[:5]}")
+    return nodes[roots[0]]
+
+
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
               tree_opts=None, slice_spine=False, spine_top_leaf_um=50.0, slice_rows=None, tap_pad=None, clock_rc="ndr",
               slice_balance=False, region_dme=False, region_dme_only=None, region_dme_early=None,
@@ -5939,7 +5947,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "read_verilog /work/clock/ctree.v", "link_design ctree",
            f"initialize_floorplan -die_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -core_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -site asap7sc7p5t",
            "source /work/clock/make_tracks.tcl"]
-    root = nodes[0]
+    root = tree_root(nodes)
     tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
     require_written_ports(P, tap_ports, NO_VIEW_TAPS_WAIVER, {e["part"] for e in extra}, report_dir=out)      # the parts --extra-taps declared (START stage taps) are skipped, any other unknown part stops
     for inst, x, y in place:
@@ -5961,8 +5969,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
             "puts OT_DONE"]
     (out / "ctree.tcl").write_text("\n".join(tcl) + "\n")
     meta = dict(leaf_um=leaf_um, rep_um=rep_um, **({"full_depth": True} if full_depth else {}),
-                **({"tree_form": tree_form, "spine_dme": nodes[0].get("spine_dme"),
-                    **({"link_feed": nodes[0]["link_feed"]} if "link_feed" in nodes[0] else {})}
+                **({"tree_form": tree_form, "spine_dme": root.get("spine_dme"),
+                    **({"link_feed": root["link_feed"]} if "link_feed" in root else {})}
                    if tree_form != "htree" else {}),
                 **({"region_trees": len({n.get("region_root") for n in nodes.values()} - {None})} if regions else {}), buffer=BUF, clock_cell=clock_cell, **({"edge_alt": True} if EDGE_ALT else {}), wire_r_kohm_um=wire_r, wire_c_ff_um=wire_c,
                 **({"clock_rc": clock_rc} if clock_rc != "ndr" else {}),
