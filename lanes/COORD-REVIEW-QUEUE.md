@@ -90280,3 +90280,14 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:46 PST SMELL [SMELL-WATCH -> S81-LEAF-LIBS; cc COORD] 1 kit-class(es): kit gate_b.ys [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 06:46 PST trend: intel3 scratch2 148021 MB.
 - 2026-12-26 06:46 PST RENDER [SMELL-WATCH -> KV-BRIDGE; cc COORD] 1 checkpoint render(s) started: kv3_bb_pc_ES_3__2 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/KV-BRIDGE/kit_w7d2/kv3_bb_pc_ES_3__2/kit/gen/kv3_bb_pc_ES_3__2/vis_review/place-gp-1226-0645PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-26 06:47 PST FLEET-FIX HOST TABLE 14:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 125 GB | 0 | 147 GB free | new folders ok |
+  | epyc7 | 556 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 406 GB | 0 | 91 GB free | new folders ok |
+  | epyc9 | 181 GB | 0 | 166 GB free | new folders ok |
+  | epyc10 | 175 GB | 3 (270 GB, oldest 0.0 h) | 149 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 36 GB | 1 (72 GB, oldest 0.0 h) | 224 GB free | new folders ok |
+  | epyc14 | 438 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 571 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
