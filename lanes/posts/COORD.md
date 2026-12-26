@@ -11582,3 +11582,4 @@
 - 2026-12-25 22:58 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 105 GB, load 199.25 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 22:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=12.15 avg60=13.89; load 152.56
 - 2026-12-25 23:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
+- 2026-12-25 23:10 PST FLEET epyc14 scratch2 free 87 GB (< 150): fleet floor alarm
