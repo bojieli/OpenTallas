@@ -285,6 +285,19 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
     assert [g for g in m['gaps'] if g['cause'] == FIXED] == [dict(cause=FIXED, dies_passed=2, job=0)]
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
+    order = {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')}
+    assert order == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_head_edges_missing'}
+
+    def at_head(b, j, words=(100, 104, 116, 120, 132, 136)):
+        j['load_head_edges'] = [10, 14, 50]
+        for s, a, c in zip(j['host_slots'], words[::2], words[1::2]):
+            s.update(head_header_edge=a, head_body_edge=c)
+    run(at_head, 'order')
+    m = json.loads((tmp_path / 'order' / 'manifest.json').read_text())
+    assert {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')} == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_passed_die_not_booked'}
+    with pytest.raises(ValueError, match='HOST_ORDER: frames of job 0 do not leave'):
+        run(lambda b, j: at_head(b, j, (45, 104, 116, 120, 132, 136)), 'order_bad')
+    assert not (tmp_path / 'order_bad' / 'manifest.json').exists()
     cal['slots'][0]['copy']['S002'] = 'B'
     assert run(lambda b, j: None, 'copy') == ('PARTIAL', {'host_ring_no_way_to_copy_die'})
 
