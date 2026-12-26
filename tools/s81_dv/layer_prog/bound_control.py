@@ -198,6 +198,7 @@ def _leaf_route_table(die, leaf_routes):
     for sl,s in table.items():
         if die.slices()[sl]['sid']!=s['sid']:
             raise ValueError('leaf route report SID differs from source: '+sl)
+    LT.with_inner(table,{sl:die.slices()[sl].get('params','')for sl in table})
     return table
 
 
@@ -319,6 +320,11 @@ def compile_control(*, layer, out, bound, inventory, timing, source_root, asbuil
     from layer_prog.bound_die import BoundDie
     out=Path(out)
     if out.exists():raise ValueError('preserve previous native compiler result; choose a fresh output')
+    if entry_program is not None and leaf_routes is None:
+        raise ValueError('norm commands for a bound plan need --leaf-routes, the depths of its leaf buses')
+    if isinstance(leaf_routes,(str,Path)):
+        from layer_prog.leaf_transport import load as load_routes
+        leaf_routes=load_routes(leaf_routes)
     die=BoundDie(bound,inventory)
     control=BoundControl(die,timing,source_root,asbuilt_manifest)
     paths={}

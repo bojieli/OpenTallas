@@ -70,7 +70,7 @@ def _case(name, t):
     man = {k: json.loads((ROOT / BIND / f).read_text())['defines'] for k, f in dict(
         coll='asbuilt_b178_coll.json', gb='asbuilt_b178_gb_image_candidate_1450.json', tok17='asbuilt_b178_gb_image_candidate_tok17.json').items()}
     if name == 'boot':
-        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, OUT=t / 'o', RESET_AFTER_FAULT=t / 'reset.json'), {'dv_layer_compile.py'}, man['coll']
+        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, LEAF_ROUTES=t / 'routes.json', OUT=t / 'o', RESET_AFTER_FAULT=t / 'reset.json'), {'dv_layer_compile.py'}, man['coll']
     if name == 'seqhost':
         return 'layer_prog/run_seqhost_prog.sh', (ROOT, _prog(t / 'p', selected_defines=['A', 'B']), t / 'o'), {}, {'check_seqhost.py'}, ['A', 'B']
     if name == 'seqhost_old':
@@ -91,7 +91,7 @@ def _case(name, t):
     if name == 'layers':
         return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_S81_SELECTED_DEFINES='A,B'), {'dv_layer_compile.py', 'prepare_frame_schedules.py'}, ['A', 'B']
     if name == 'layers_bound':
-        return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_BOUND_DATA=t, OT_BOUND_DATA_MANIFEST=BIND + 'asbuilt_b178_coll.json'), \
+        return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_BOUND_DATA=t, OT_BOUND_DATA_MANIFEST=BIND + 'asbuilt_b178_coll.json', OT_LEAF_ROUTES=t / 'routes.json'), \
             {'dv_layer_compile.py', 'prepare_frame_schedules.py'}, man['coll']
     if name == 'qf':
         return 'layer_prog/qf_producer/run.sh', (t / 'o',), {}, {'compile_headers.py'}, ['none']
@@ -106,6 +106,17 @@ def test_boot_hands_over_the_reset_length_and_stops_without_it(run, tmp_path):
     del env['RESET_AFTER_FAULT']
     r, calls, _ = run(script, *args, **env)
     assert r.returncode != 0 and not calls and 'RESET_AFTER_FAULT' in r.stderr
+
+
+@pytest.mark.parametrize('name,var', [('boot', 'LEAF_ROUTES'), ('layers_bound', 'OT_LEAF_ROUTES')])
+def test_a_bound_plan_hands_over_its_leaf_depths_and_stops_without_them(name, var, run, tmp_path):
+    script, args, env, _, _ = _case(name, tmp_path)
+    _, calls, _ = run(script, *args, **env)
+    a = [c[2] for c in calls if c[0] == 'dv_layer_compile.py'][0]
+    assert a[a.index('--leaf-routes') + 1] == str(tmp_path / 'routes.json'), a
+    del env[var]
+    r, calls, _ = run(script, *args, **env)
+    assert r.returncode != 0 and 'dv_layer_compile.py' not in {c[0] for c in calls} and var in r.stderr
 
 
 CASES = ['boot', 'seqhost', 'seqhost_old', 'dense_gb', 'tok17', 'bf_measure', 'seam', 'layers', 'layers_bound', 'qf']
