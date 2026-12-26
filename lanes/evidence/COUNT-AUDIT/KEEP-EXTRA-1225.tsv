@@ -29,3 +29,5 @@ ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	HEAD/hd_st_n3_t
 6085f3c017f9e08e7656d348548a3c1fc7a5b066e068dae61b60ebab96856208	QC/sle_st_b_v1__pv0e7b1dcc	repaired database of QC-SIGN-A, packet to come	-
 3ed55a8f889467408404a9dd27baa5639bc9b0001eac6e667397ae9a76f8e0af	QC/sle_st_b_v2__cl14c98df5__pv41c959f3	repaired database of QC-SIGN-A, packet to come	-
 7d06010beae6e8ab34e801e799791ecb3b2aa5280eeb4366c854b7246672eccc	S81/ot_s81sl_leaf__t15	repaired database of S81-LEAF, waiting for checks	-
+c8011c1e7b50302c8530247ad35ce8ad735a26084532506d90b3012b85a00641	S81/ot_s81sl_leaf__t60	repaired database of S81-LEAF, waiting for checks	-
+48c4815d1b2b1121e721b4a4fd481cd6ff93c6dddb37acd9050cd9fd628b1d5b	S81/ot_s81sl_leaf__t25__cl55642d17	repaired copy of S81-LEAF, not proven yet	-
