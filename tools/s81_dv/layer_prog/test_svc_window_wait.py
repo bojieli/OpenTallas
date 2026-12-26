@@ -50,8 +50,8 @@ def test_covers_every_measured_wait(tmp_path):
 
 def test_only_what_was_measured(tmp_path):
     d = doc()
-    d['slices']['u_rsv_14']['round'] = 132
-    with pytest.raises(W.WindowWaitError, match='u_rsv_14 round: 132 .* measured only up to 131'):
+    d['slices']['u_rsv_14']['round'] = 152
+    with pytest.raises(W.WindowWaitError, match='u_rsv_14 round: 152 .* measured only up to 151'):
         wait(tmp_path, d)
     for job, text in ((dict(T=136), 'T = 136'), (dict(T=64), 'T = 64'), (dict(wb=0x110), '0x110'), (dict(stages=W.stages_of(())), 'the define list has')):
         with pytest.raises(W.WindowWaitError, match=text):

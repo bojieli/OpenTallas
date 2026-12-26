@@ -34,7 +34,9 @@ SCHEMA = 'opentallas.s81.svc_window_lanes.v2'
 READS, OPEN = 64 + 2, 8
 ROUNDS = -(-READS // OPEN)
 SLICES = tuple(f'u_rsv_{i:02d}' for i in range(16))
-MEASURED = {17: 1106, 45: 1323, 57: 1414, 70: 1510, 79: 1578, 83: 1611, 98: 1725, 131: 2024}   # round -> longest wait, cycles of 833 ps
+MEASURED = {17: 1106, 45: 1323, 57: 1414, 70: 1510, 79: 1578, 83: 1611, 98: 1725, 131: 2024, 139: 2101, 151: 2219}   # round -> longest wait, cycles of 833 ps
+# 139 and 151: same bench binary, addresses, slots and refresh phases, 49,152 runs each, all passed; hub evidence
+# SVC-RTL/window-lanes/svcrtl-h2-hbm-window-wait-long-1226.tgz sha256 72736453f48f99e879dfacf158f494ce5ef10e9177601da071e874c74ab01f0e
 ACCESS, RESERVE, FACE_STAGES, T_MEASURED = 106, 10, 5, 128
 LIMIT = 'wait not proven with other readers on the same HBM channels'
 STAGES = ('OT_SVC_MWX', 'OT_SVC_PCPIPE')
