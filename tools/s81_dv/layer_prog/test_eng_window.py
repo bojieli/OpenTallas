@@ -29,6 +29,17 @@ def test_the_numbers_of_the_rule():
     assert (W.WAIT, W.OPEN_MAX, W.FIFO, W.WORDS, W.FIRST_REQUEST, W.LAST_ACCEPTED, W.ANSWER) == (4096, 4, 24, 6, 26, 1400, 7292)
 
 
+@pytest.mark.parametrize('words', [3, 5])
+def test_another_number_of_open_words_needs_its_own_last_acceptance(words):
+    """LAST_ACCEPTED = 1400 holds for 4 open words; with 5 the last request is accepted at about 1,490 (estimate)."""
+    source = Path(W.__file__).read_text()
+    line = f'OPEN_MAX = {W.OPEN_MAX} '
+    assert source.count(line) == 1
+    exec(compile(source, 'eng_window', 'exec'), {'__name__': 'as_it_is'})
+    with pytest.raises(KeyError, match=str(words)):
+        exec(compile(source.replace(line, f'OPEN_MAX = {words} '), 'eng_window', 'exec'), {'__name__': 'changed'})
+
+
 def test_four_open_words_pass_and_one_read_of_five_words_stops():
     assert codes(reader(open=4)) == set() and codes(reader(open=5)) == {'ENGRAM_OPEN_WORDS'}
 

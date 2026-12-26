@@ -39,9 +39,11 @@ FIFO = 24                    # rule 3
 WORDS = 6                    # Engram requests on one channel in one window: 6 rows, the 9 atoms of a row on 9 channels
 FIRST_REQUEST = 26           # token start (f_ks) -> first request (lower_eng)
 # Calculated bounds of S81-RTL-MAIN, hub evidence S81-RTL-MAIN/engram-1226 (no waiting write, response queue never full):
-# token start -> last request accepted with at most OPEN_MAX words ahead: about 1,160 edges on the T29.1 lanes; the rest is room for the
-# tap stages of T30 (estimate)
-LAST_ACCEPTED = 1400
+# token start -> last request accepted, by the open words ahead.  4 words: 1,231 measured (406 + 825) on the T29.1 lanes, in RTL simulation and
+# not on a bound die (hub evidence SVC-RTL/h3-engram-bound-1226/accept/ACCEPT-RESULT.txt).  406 = first request at its channel, 825 = first to
+# last request there; both are the longest found, not a proof.  The rest is room for the tap stages of T30 (estimate).
+# 5 words: about 1,490 (estimate), more than 1,400.  So a new OPEN_MAX needs its own entry here.
+LAST_ACCEPTED = {4: 1400}[OPEN_MAX]
 # last request -> its answer with a full channel: way there and back, refresh already due + reading out, words of other lanes on their way, each word
 # 848 = path through the whole tap chain on the T29.1 lanes, measured by SVC-RTL in RTL simulation (h3-engram-bound-1226/PATH-RESULT.txt); not on a bound die
 ANSWER = 848 + 70 + 134 + 260 * FIFO
