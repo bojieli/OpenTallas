@@ -97,7 +97,13 @@ def prove(directory):
     for name in (m['lef'], m['lib']):
         if digest(d / name) != p['export']['files_sha256'][name]:
             raise ValueError('hard landing selected view is not the signed export')
-        if digest(d.parents[1] / name) != digest(d / name) and not (name == m['lef'] and only_more_blockages(d / name, d.parents[1] / name)):
+        parent = d.parents[1] / name
+        if digest(parent) == digest(d / name):
+            continue
+        if name == m['lib']:  # derived again from the same signed database: only with its whole proof (landing_lib.py)
+            import landing_lib
+            m['library_link'] = landing_lib.newer(master, d, d / name, parent, lambda x: SP.judge(x)['verdict'] == 'SIGNED' if SP.is_minimal() else x.get('verdict') == 'SIGNED')
+        elif not only_more_blockages(d / name, parent):
             raise ValueError('parent macro view differs from the proved child view')
     land = F.kit_land(d / 'land_slots.json')
     plain = m.get('base') == PLAIN_BASE
@@ -166,6 +172,13 @@ def emit(t, land, kit, root):
                 if Path(name).name != name:
                     raise ValueError('invalid portable hard landing evidence path')
                 shutil.copyfile(portable / name, dest / name)
+            records = portable / 'landing_lib'
+            if records.is_dir():  # library derived again after the export: its records, the view's own contract, and the check itself for the kit's later steps
+                shutil.copytree(records, dest / 'landing_lib', dirs_exist_ok=True)
+                if (lef.parent / 'clock_contract.json').is_file():
+                    shutil.copyfile(lef.parent / 'clock_contract.json', dest / 'landing_lib' / 'clock_contract.json')
+                for name in ('landing_lib.py', 'landing_lib_accepted.json'):
+                    shutil.copyfile(Path(__file__).with_name(name), Path(kit) / name)
         else:
             mode = os.environ.get('OT_VIEW_CLOSED_MODE') or VIEW_CLOSED_MODE
             if mode == 'strict':
@@ -178,7 +191,9 @@ def emit(t, land, kit, root):
             selected = Path(kit) / 'macros' / path.name
             if not selected.exists():
                 shutil.copyfile(path, selected)
-        prove(dest)
+        link = prove(dest)[0].get('library_link')
+        if link:
+            (dest / 'landing_lib' / 'link.json').write_text(json.dumps(link, indent=1) + '\n')
         row = dict(form='hard_child', D=depth, instance=inst,
                    master=master, port='d', width=params['W'], clock_pin='fclk',
                    clock_port='fclk_in_' + bus,

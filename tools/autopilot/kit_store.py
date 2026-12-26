@@ -33,6 +33,8 @@ Stdlib only; the wave runs it on a gen host as `python3 - <args> <<EOF <this fil
 """
 import argparse
 import base64
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -63,6 +65,23 @@ DIR_MAX_FILES = 20000                               # a referenced directory big
 TREE_MAX_BYTES = 2 << 30                            # an input's own directory is taken whole up to this size ('tree')
 MIN_LANE_DEPTH = 5                                  # /srv/<scratch>/claude/<lane>/<x>: never a lane root or claude/
 ROOT_FLOOR_GB = 150
+
+
+COPY_WAIT_S = 3600
+COPY_LOCK_BYTES = 32 << 20                 # smaller files are copied without a lock, so tmp/ holds only a few lock files
+
+
+def _wait_lock(f, wait_s):
+    """True = this process holds the lock on f; False = somebody held it for wait_s"""
+    end = time.monotonic() + wait_s
+    while True:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            if time.monotonic() >= end:
+                return False
+            time.sleep(min(1.0, max(0.01, wait_s / 100)))
 
 
 class StoreError(Exception):
@@ -154,18 +173,25 @@ class Store:
         if os.path.exists(b) and not os.path.samestat(st, os.stat(b)):
             return sha, st.st_size
         os.makedirs(os.path.dirname(b), exist_ok=True)
-        tmp = os.path.join(self.root, "tmp", f"{sha}.{os.getpid()}")
-        shutil.copyfile(path, tmp)
-        if sha256_file(tmp) != sha:
-            os.unlink(tmp)
-            raise StoreError(f"content changed while copying {path}")
-        os.chmod(tmp, 0o444)
-        self.bytes_copied += st.st_size
-        ts = os.stat(tmp)
-        self._cache("insert or replace into ino values (?,?,?,?,?)", (ts.st_dev, ts.st_ino, ts.st_size, ts.st_mtime_ns, sha))
-        os.replace(tmp, b)
-        self.files_new += 1
-        return sha, st.st_size
+        # COPY-ONCE 12-26 (FLEET: three kits copied the same 3.8 GB asbuilt.json at once on a 20 MB/s disk): one copy per sha at a time.  The kernel drops the
+        # lock with its process, so a dead copier holds nobody; after COPY_WAIT_S this process copies itself, as before (a stuck copier must not stop a launch).
+        with open(os.path.join(self.root, "tmp", f"{sha}.lock"), "a") if st.st_size >= COPY_LOCK_BYTES else contextlib.nullcontext() as lk:
+            if lk:
+                _wait_lock(lk, COPY_WAIT_S)
+            if os.path.exists(b) and not os.path.samestat(st, os.stat(b)):
+                return sha, st.st_size                          # another process finished it meanwhile
+            tmp = os.path.join(self.root, "tmp", f"{sha}.{os.getpid()}")
+            shutil.copyfile(path, tmp)
+            if sha256_file(tmp) != sha:
+                os.unlink(tmp)
+                raise StoreError(f"content changed while copying {path}")
+            os.chmod(tmp, 0o444)
+            self.bytes_copied += st.st_size
+            ts = os.stat(tmp)
+            self._cache("insert or replace into ino values (?,?,?,?,?)", (ts.st_dev, ts.st_ino, ts.st_size, ts.st_mtime_ns, sha))
+            os.replace(tmp, b)
+            self.files_new += 1
+            return sha, st.st_size
 
     def linkable(self, path):
         """No copy needed only when an independent CAS blob already exists."""
