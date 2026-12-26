@@ -241,3 +241,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-26 07:13 PST DIED [KV-PV] ot-run otrun-mighty-parakeet-2385712 on mighty-parakeet: rc=78 after 6 s, ended 15:13:30, log /srv/opentallas-scratch2/claude/KV-PV/e0x_32a7/run.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV/e0x_32a7 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/claude/KV-PV/e0x_3 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/KV-PV/e0x_32a7/run.sh
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 07:46 PST DONE [KV-HG] ot-run oth-ubuntu-3468332-1798299850 on mighty-parakeet: rc=0 after 155 s, ended 15:46:40, log /srv/opentallas-scratch2/claude/KV-HG/ectlk_m5s/q1__243.648x172.8.cts.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ectlk_m5s/qkd_ectlk_q1__243.648x172.8 --mem 16 --threads 8 -- env O
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
