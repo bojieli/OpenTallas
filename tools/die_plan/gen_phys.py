@@ -228,8 +228,9 @@ def toolplace_lines(env=None, cfg=()):
            *(["export OT_TOOLPLACE_UNSEAT = 1"] if env.get("OT_TOOLPLACE_UNSEAT", "0").strip() == "1" or bound else []),
            *([f"export OT_TOOLPLACE_BOUND_UM = {bound}"] if bound else []),
            *[f"export {k} = {env[k].strip()}" for k in STN_REACH_KNOBS if bound and env.get(k, "").strip()],
-           "export OT_TAP_CAP_CASCADE = 1",
-           f"export OT_TAP_REASSIGN_UM = {reach:g}",
+           # TAP-RADIUS-ROW 12-25: this block is written last and would win; a radius of the plan row stays unless the gen env names a reach itself
+           *([] if TAP_RADIUS_TAG in cfg and not env.get("OT_TOOLPLACE_TAP_REASSIGN_UM", "").strip() else
+             [*([] if "export OT_TAP_CAP_CASCADE = 0" in cfg else ["export OT_TAP_CAP_CASCADE = 1"]), f"export OT_TAP_REASSIGN_UM = {reach:g}"]),
            f"export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}"]
     if not any(re.match(r"\s*export\s+ENABLE_RESISTANCE_AWARE\s*\??=\s*0\s*$", l) for l in cfg):
         out.append("export ENABLE_RESISTANCE_AWARE = 1")
@@ -3578,6 +3579,15 @@ def pg_pin_check_mode():
     return os.environ.get("OT_PG_PIN_CHECK", "").strip() in ("1", "warn")
 
 
+def pg_short_v56_on():
+    """PG-SHORT-V56 (COORD 12-25): gen env OT_PG_SHORT_V56=drop takes out the M5-M6 supply vias pdngen makes at strap ends (32 nm cuts in a
+    288 nm M6 strap, V5.M6.AUX.2).  Default off: a kit generated without it is unchanged."""
+    v = os.environ.get("OT_PG_SHORT_V56", "").strip()
+    if v not in ("", "0", "drop"):
+        raise SystemExit(f"OT_PG_SHORT_V56={v!r}: only drop, 0 or empty")
+    return v == "drop"
+
+
 def pg_rail_check_on():
     """PG-RAIL-CHECK-1 (COORD 11-17): runs on every kit (blocking or advisory: pg_rail_check_blocking); gen env OT_PG_RAIL_CHECK=0 off."""
     return os.environ.get("OT_PG_RAIL_CHECK", "").strip() != "0"
@@ -6093,12 +6103,41 @@ def _tap_cap(t):
     return min(cap, int(g["bank_sinks"])) if g else cap
 
 
+def tap_cascade_exports(t, cfg=()):
+    """clock.tap_cap_cascade of a row without tap_grid: true -> 1; an explicit false -> 0, because clock_taps.tcl switches the chains on by itself
+    once the kit has a reach (TAP-RADIUS-ROW), and toolplace_lines leaves that 0 alone.  No key: no line."""
+    v = (t.get("clock") or {}).get("tap_cap_cascade")
+    if v and not tap_grid_cfg(t):
+        return ["export OT_TAP_CAP_CASCADE = 1"]
+    return ["export OT_TAP_CAP_CASCADE = 0"] if v is False and "export OT_TAP_CAP_CASCADE = 0" not in cfg and not tap_grid_cfg(t) else []
+
+
+TAP_RADIUS_TAG = "# TAP-RADIUS-ROW: clock.tap_radius_um of the plan row"
+
+
+def _tap_radius_lines(t):
+    """TAP-RADIUS-ROW 12-25: a row with explicit taps that sets clock.tap_radius_um gets it as the reach of the kit's cap pass, with ejection chains
+    (they act only on a tap above the cap).  Before, the radius was used for the planned taps only and the kit silently kept half the tap pitch.
+    No key: no line.  tap_cap_cascade false keeps the chains off."""
+    ck = t.get("clock") or {}
+    if ck.get("tap_radius_um") is None:
+        return []
+    r = float(ck["tap_radius_um"])
+    if not (math.isfinite(r) and r > 0):
+        raise ValueError(f"clock.tap_radius_um {ck['tap_radius_um']!r}: a positive distance in um")
+    if ck.get("tap_mode") not in ("explicit", "grid+explicit"):
+        print(f"NOTE clock.tap_radius_um {r:g}: tap_mode {ck.get('tap_mode', 'grid')} takes the reach of the kit's cap pass from the tap pitch, not from this key",
+              file=sys.stderr)
+        return []
+    return [TAP_RADIUS_TAG, f"export OT_TAP_REASSIGN_UM = {r:g}", f"export OT_TAP_CAP_CASCADE = {0 if ck.get('tap_cap_cascade') is False else 1}"]
+
+
 def _density_cfg(t):
     """config.mk lines of a density kit (none otherwise: defaults unchanged).  The kit's cap pass may move a sink at
     most tap_radius_um further (grid kits: half the pitch); the GRT-RC tap hook (clock.tap_balance_rc, default
     grt_report) runs as POST_GLOBAL_ROUTE."""
     if not _density(t):
-        return []
+        return _tap_radius_lines(t)
     ck = t.get("clock", {})
     mode = ck.get("tap_balance_rc", "grt_report")
     out = [f"export OT_TAP_REASSIGN_UM = {float(ck.get('tap_radius_um', 200.0)):g}"]
@@ -10462,6 +10501,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("pg_phy_vss_bridge.tcl"), kd / "pg_phy_vss_bridge.tcl")
         (kd / "pg_phy_vss_bridge_hook.tcl").write_text(phy_vss_bridge_hook_tcl(vss_rects))
         post_pdn.append("/work/pg_phy_vss_bridge_hook.tcl")
+    if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
+        shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
+        post_pdn.append("/work/pg_short_v56.tcl")
     if pg_pin_check_mode():     # PG-PINBAND-1: pin-access check right after PDN (last POST_PDN step), fails the kit early
         shutil.copyfile(Path(__file__).with_name("pg_pin_check.tcl"), kd / "pg_pin_check.tcl")
         shutil.copyfile(Path(__file__).with_name("pg_cell_keepout.tcl"), kd / "pg_cell_keepout.tcl")
@@ -11004,8 +11046,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += tap_span_exports(t)
     cfg += tap_reset_span_exports(t)
     cfg += tap_grid_exports(t)          # TAP-GRID-2130, opt-in (clock.tap_grid)
-    if (t.get("clock") or {}).get("tap_cap_cascade") and not tap_grid_cfg(t):
-        cfg += ["export OT_TAP_CAP_CASCADE = 1"]   # TAP-GRID-R2 11-21, opt-in without the grid (clock.tap_cap_cascade)
+    cfg += tap_cascade_exports(t, cfg)   # TAP-GRID-R2 11-21, without the grid (clock.tap_cap_cascade)
     cfg += tap_balance_to_exports(t)    # TAP-GRID-R5 11-21, opt-in (clock.tap_balance_to slowest)
     if t.get("clock", {}).get("tap_reset_affinity") is True or t.get("clock", {}).get("tap_reset_split") is True:   # S81-SEAM-RST-1115, opt-in, clock pin only
         cfg.append("export OT_TAP_RESET_AFFINITY = 1")
@@ -14506,6 +14547,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             _dnc = json.loads(_kj.read_text()).get("do_not_count") if _kj.is_file() else None
             if _dnc:
                 S.mark_do_not_count(kits[-1], f"the bind is marked DO_NOT_COUNT ({_dnc.get('flag')})", _dnc.get("findings") or [])
+            _ppm = json.loads(_kj.read_text()).get("pair_programme") if _kj.is_file() else None
+            _ppf = Path(kits[-1]) / "PAIR_PROGRAMME_OPEN.json"      # PAIR-IMAGE 12-26 (COORD): the open link image goes with the kit; signoff.pair_image_guard reads it
+            _ppf.unlink(missing_ok=True)
+            (Path(kits[-1]) / "PAIR_PROGRAMME_CLOSED.json").unlink(missing_ok=True)      # a receipt of an earlier kit in this folder
+            if _ppm:
+                _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppm), indent=1) + "\n")
             import bind_gate_scope as GSC            # GATE-SCOPE 12-25: findings the plan gate of a bind of some types did not judge go with the kit
             if GSC.kit_rtl_to_kit(_kj, kits[-1]):
                 print(f"GATE-SCOPE {tn}: the bind's plan gate left findings on other types unjudged ({GSC.NOTE} in the kit); sign-off needs a later full gate")

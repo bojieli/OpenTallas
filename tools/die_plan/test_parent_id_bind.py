@@ -13,7 +13,7 @@ import bind
 pytestmark=pytest.mark.skipif(not shutil.which('docker'),reason='requires Yosys in ORFS docker')
 
 
-def test_parent_ids_match_golden_and_wrong_id_is_caught(tmp_path):
+def test_parent_ids_match_golden_and_wrong_id_is_caught(tmp_path,capsys):
     src=tmp_path/'source';src.mkdir()
     ex=HERE/'examples'/'bind_tiny'
     for name in ['leaves.sv','par.sv','die.v']:
@@ -42,7 +42,11 @@ def test_parent_ids_match_golden_and_wrong_id_is_caught(tmp_path):
     top=bad/'rtl'/'bind_tiny_bound_top.sv'
     text=top.read_text();old=".strap_u_b_tile_id(4'b0110)";assert old in text
     top.write_text(text.replace(old,".strap_u_b_tile_id(4'b0111)"))
-    assert bind.main(['verify',str(plan),'--out',str(bad),'--mem','4'])!=0
+    assert bind.main(['verify',str(plan),'--out',str(bad),'--mem','4'])==2      # VERIFY-OWN-FILES: a copy is refused, it would read the original
+    assert 'verify REFUSED' in capsys.readouterr().out
+    (out/'rtl'/'bind_tiny_bound_top.sv').write_text(top.read_text())            # the wrong id in the bind's own folder is found by the comparison
+    assert bind.main(['verify',str(plan),'--out',str(out),'--mem','4'])==1
+    assert 'verify REFUSED' not in capsys.readouterr().out
 
 
 def test_full_width_partial_literal_id_preserves_internal_connections(tmp_path):

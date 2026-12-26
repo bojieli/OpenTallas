@@ -121,14 +121,14 @@ def test_a_first_word_that_comes_too_early_is_lost(dies, first_word):
         Host(dies(), (0, 1), unchecked(first_word=first_word)).start(FIRST)
 
 
-@pytest.mark.parametrize("bad", [dict(high=7500), dict(high=8000), dict(first_word=8000), dict(first_word=3500)])
+@pytest.mark.parametrize("bad", [dict(high=7500), dict(high=8000), dict(first_word=8000), dict(first_word=3500), dict(first_word=8001), dict(first_word=8999)])
 def test_wrong_times_are_refused(bad):
     with pytest.raises(ValueError, match=next(iter(bad))):
         Times(**bad)
 
 
 def test_times_just_inside_the_limits_are_accepted():
-    Times(high=7499, first_word=8001)
+    Times(high=7499, first_word=9000)
 
 
 def test_the_limit_is_the_one_in_seqhost():
