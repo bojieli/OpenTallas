@@ -3933,7 +3933,8 @@ def insertion_band_record(kit):
                                      and (d.get("pinreg_n") or 0) > 0),
                           gate_verdict=d.get("verdict"), band_verdict=d.get("band_verdict"),
                           band_policy=d.get("band_policy"), parasitics=d.get("parasitics"),
-                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"))
+                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"),
+                          **({"setup_below_report_limit_ps": d.get("setup_limit_ps")} if d.get("setup_below_limit") else {}))
     grt_ff = None
     f = kd / "vclk_measured_band.json"
     if f.is_file():
@@ -5140,6 +5141,12 @@ def put_carry_over(rec, kit):
                              "cts_differs_from_source": c["cts_differs_from_source"]}
         if c["cts_differs_from_source"]:
             rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
+        try:                                                        # the resume plan says when the runner's own setup / hold repair rewrote the named file
+            fix = json.loads((p.parent / "resume.json").read_text()).get("cts_repaired")
+        except (OSError, ValueError):
+            fix = None
+        if fix:
+            rec["carry_over"]["cts_repaired"] = fix
     except (OSError, ValueError, KeyError, TypeError) as e:
         rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
     print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")
