@@ -89077,3 +89077,4 @@ intel3: ok
   - epyc7 pid 2168093 493 h lane CODEX-AC (last post 457 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 493 h lane CODEX-AC (last post 457 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 493 h lane CODEX-AC (last post 457 h ago): bash watch_sta.sh epyc9
+- 2026-12-26 02:17 PST HOST-DOWN epyc14 since 12-26 10:14 UTC: Timeout, server 88.216.197.85 not responding.
