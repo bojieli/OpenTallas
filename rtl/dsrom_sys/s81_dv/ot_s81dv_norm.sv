@@ -878,7 +878,7 @@ module ot_s81dv_xfin #(
     // RSTQ = 1: every finish core (u_f, four u_e) gets its own kept reset-release flop (async assert, released one cycle
     // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
     // many cycles, so no schedule value changes.
-    // RSTQ = N > 1 (S81-RTL-MAIN 12-25, spec C1X-B; +define+OT_S81DV_RSTQ_N=<N>): N kept flops per core in a row, for cores up to
+    // RSTQ = N (S81-RTL-MAIN 12-25, spec C1X-B; +define+OT_S81DV_RSTQ_N=<N>): N kept flops per core in a row, for cores up to
     // N x 300 um from rstn.  Stage 0 is cleared by rstn, stage k by stage k-1: assertion runs through without a clock, release goes
     // one stage a cycle.  Core reset released at R + N (rstn released at R).  Seats: g_crst[<core>].g_q.g_s[<stage>].rq, last stage
     // beside the core; core 0..3 = u_e copy 0..3, 4 = u_f.  The synchroniser rs is kept as well, so that it is not merged with an
@@ -1091,7 +1091,8 @@ module ot_s81dv_xfin #(
     wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
     genvar rk;
     generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
-        if (RSTQ > 1) begin : g_q
+`ifdef OT_S81DV_RSTQ_N
+        if (RSTQ != 0) begin : g_q
             wire [RSTQ:0] c; assign c[0] = rstn; assign crst_n[rk] = c[RSTQ];
             for (genvar kq = 0; kq < RSTQ; kq = kq + 1) begin : g_s
                 (* keep = "true", dont_touch = "true" *) reg rq;
@@ -1105,7 +1106,8 @@ module ot_s81dv_xfin #(
 `endif
                 assign c[kq + 1] = rq;
             end
-        end else if (RSTQ != 0) begin : g_q
+`else       // two forms, not an `else if`: that would rename g_q.rq
+        if (RSTQ != 0) begin : g_q
             (* keep = "true", dont_touch = "true" *) reg rq;
 `ifdef OT_S81DV_MUT_RSTQ    // bench mutant: core reset never released
             always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b0;
@@ -1113,6 +1115,7 @@ module ot_s81dv_xfin #(
             always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b1;
 `endif
             assign crst_n[rk] = rq;
+`endif
         end else begin : g_w
             assign crst_n[rk] = rstn;
         end
