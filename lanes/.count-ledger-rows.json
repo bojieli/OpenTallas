@@ -4,8 +4,8 @@
   "max": 144
  },
  "COUNT-ALIAS.tsv": {
-  "last": 22,
-  "max": 22
+  "last": 32,
+  "max": 32
  },
  "COUNT-DO-NOT-COUNT.tsv": {
   "last": 1249,
@@ -24,12 +24,12 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 150,
-  "max": 150
+  "last": 160,
+  "max": 160
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 700,
-  "max": 704
+  "last": 730,
+  "max": 730
  },
  "EXPORT-HOLD.tsv": {
   "last": 38,
@@ -56,8 +56,8 @@
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
-  "last": 104,
-  "max": 105
+  "last": 167,
+  "max": 167
  },
  "SLOT-OUTLINES.tsv": {
   "last": 1097,
