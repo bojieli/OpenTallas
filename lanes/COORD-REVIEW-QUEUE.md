@@ -87790,3 +87790,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:50 PST FLEET epyc14 scratch2 free 140 GB (< 150): fleet floor alarm
 - 2026-12-25 21:50 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 189.384348888 s (samples 207.940671000,189.384348888,137.470735104, io PSI avg10/avg60 30.79 31.47) at 05:41Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 21:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-25 21:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8252 min, rt/current e4b373f95869: exit 4 (see /home/ubuntu/merge-queue/log)
