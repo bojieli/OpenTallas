@@ -31,6 +31,13 @@ def test_torn_stops_dated_and_equal_go_on_and_the_dates_are_kept(tmp_path, capsy
     assert "XGO-FRAME E3_p6:FAIL" in capsys.readouterr().out
 
 
+def test_a_date_no_programme_can_use_stops(tmp_path):
+    p = json.loads(json.dumps(P))
+    p["partition_types"][GOOD].setdefault("relay_depth", []).append(dict(inst="u_s6", port="lc", D=2, side="sink"))
+    got = X.build_gate(p, ROOT, [GOOD], tmp_path / "r", env={})
+    assert got and any("r1.u_e6 RANGE: x minus go [-2]" in e for e in got), got
+
+
 def test_other_types_are_not_looked_at(tmp_path):
     assert X.build_gate(None, ROOT, ["ot_s81sl_leaf__t11", "sle_su_c"], tmp_path / "n") == [] and not (tmp_path / "n").exists()
 

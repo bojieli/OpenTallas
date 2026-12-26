@@ -9,10 +9,12 @@ What it does: every x / go / cfg / x2 input bit of every element of a frame is t
 column FIFO u_cf.  On the way it adds the D of every relay row (a copy of a relay inherits the relay's row; relay_branch copies[].D is the copy's own existing
 stage and is not added) and it counts the RTL's own stages (relays, trunk stations, landings).  x minus go = rows on x minus rows on go.
 Verdict per element: PASS (0) | TORN (parts of x, or of go/cfg, arrive on different edges: wrong values without a fault bit, no programme cures it) |
-DATED (x whole, but n edges off go: right only with a programme that uses x's real dates; simulated by XS4-RTL 2026-12-26 00:15 for +1 and +2,-1,+1,+1) |
-BF-TORN / BF-DATED (the same at a BF element) | BF-LATE (x whole but later than go at a BF element: go_bf is bit 0 of xb_meta, comes with x2 and is sampled at go; XS4-RTL 2026-12-26) | UNKNOWN.  Frame: PASS all elements 0 | DATES x whole everywhere, some elements DATED: allowed, the programme must use the dates in --tsv | FAIL any TORN | UNKNOWN.
+DATED (x whole, but n edges off go: right only with a programme that uses x's real dates; simulated by XS4-RTL 2026-12-26 for X_MINUS_GO, all 24 elements of both column kinds) |
+RANGE (x whole but outside X_MINUS_GO: wrong values with every programme; at -2 and -3 the first segment of every row is lost without a fault bit) |
+BF-TORN / BF-DATED (the same at a BF element) | BF-LATE (x whole but later than go at a BF element: go_bf is bit 0 of xb_meta, comes with x2 and is sampled at go; XS4-RTL 2026-12-26) |
+BF-EARLY (x whole but earlier than BF_X_MINUS_GO allows: the first word has passed when the column starts) | UNKNOWN.  Frame: PASS all elements 0 | DATES x whole everywhere, some elements DATED: allowed, the programme must use the dates in --tsv | FAIL any TORN or RANGE | UNKNOWN.
 COORD 2026-12-26: unequal parts of one word block, even differences are information for the compiler; --strict-equal blocks DATED too (cured rows).
-BF elements are reported but do NOT block until XS4-RTL's result for the BF front is in (--bf blocks BF-TORN and BF-LATE).  The unmodified RTL is taken as aligned (frame bench); that is an assumption of this check, not a result.
+BF elements are reported but do NOT block before the first plan with the cure (D2, T30; COORD 2026-12-26); --bf blocks BF-TORN, BF-LATE and BF-EARLY.  The unmodified RTL is taken as aligned (frame bench); that is an assumption of this check, not a result.
 UNKNOWN if a link can't be traced, if bits of one word differ, if a frame has not exactly three blocks, or if the blocks are joined by anything but one
 lane with one cycle count (UNKNOWN is never a pass).
 
@@ -22,6 +24,10 @@ exit 0 all checked frames PASS or DATES, 1 FAIL or UNKNOWN, 2 nothing checked.
 """
 import argparse, collections, json, re, sys
 from pathlib import Path
+
+X_MINUS_GO = (-1, 3)             # ROM element, x minus go in edges: the range XS4-RTL simulated (tools/s81_dv/frame_return_plan.py X_MINUS_GO; a test keeps both equal)
+BF_X_MINUS_GO = (-1, 0)          # BF element (tools/s81_dv/frame_schedule_asb.py bf_input_faults)
+
 
 def _par(n):
     """balanced parentheses, n deep"""
@@ -159,7 +165,8 @@ class Frame:
                 D = {h: {a - g for a, y in xv if y == h for g, z in gv if z == h} for h in halves}; d = sorted(set().union(*D.values()))
                 torn = any(len({a for a, y in xv if y == h}) > 1 for h in halves); skew = any(len({g for g, z in gv if z == h}) > 1 for h in halves)
                 v = 'UNKNOWN' if bad or not xv or not gv else 'TORN' if torn or skew or len(d) > 1 else 'PASS' if d == [0] else 'DATED'
-                if bf and v in ('TORN', 'DATED'): v = 'BF-LATE' if v == 'DATED' and max(d) > 0 else 'BF-' + v          # go_bf rides on x2 but is sampled at go
+                if bf and v in ('TORN', 'DATED'): v = 'BF-' + (v if v == 'TORN' else 'LATE' if d[0] > BF_X_MINUS_GO[1] else 'EARLY' if d[0] < BF_X_MINUS_GO[0] else v)          # go_bf rides on x2 but is sampled at go
+                elif v == 'DATED' and not X_MINUS_GO[0] <= d[0] <= X_MINUS_GO[1]: v = 'RANGE'
                 det = ' '.join(f'{p}:' + '/'.join(str(a) for a in sorted({z[0] for z in q})) for p, q in sorted({**X, **G}.items()))
                 out.append((f'r{k}.{i}', d, v, det, bad[:2], bf, sorted({r for v in X.values() for _, r, _ in v}), sorted({r for v in G.values() for _, r, _ in v})))
         for k, R in enumerate(s.rows):                                   # 12-26 (PR-REVIEW): a row the trace never adds is named; on a port the module does not have it is a typing error
@@ -217,7 +224,7 @@ def run(plan, root, rtl=None, only=None, types=None, add=()):
 def verdict(r, strict=False, bf=False):
     V = {x[2] for x in r}
     if 'UNKNOWN' in V: return 'UNKNOWN'
-    if 'TORN' in V or (bf and V & {'BF-TORN', 'BF-LATE'}) or (strict and V & {'DATED', 'BF-DATED', 'BF-LATE'}): return 'FAIL'
+    if V & {'TORN', 'RANGE'} or (bf and V & {'BF-TORN', 'BF-LATE', 'BF-EARLY'}) or (strict and V & {'DATED', 'BF-DATED', 'BF-LATE', 'BF-EARLY'}): return 'FAIL'
     return 'DATES' if V & {'DATED'} else 'PASS'
 
 
@@ -229,14 +236,14 @@ def gate(plan, root, types=None, **kw):
     for f, (b, r) in R.items():
         w = verdict(r, **kw); info[f] = w
         if w in ('FAIL', 'UNKNOWN'):
-            E += [f'XGO-FRAME {f} {b.get(int(x[0][1]), "") if x[0][1:2].isdigit() else ""} {x[0]} {x[2]}: ' + (f'x minus go {x[1]} ({x[3][:160]})' if x[2] != 'UNKNOWN' else f'{x[3][:120]} {x[4]}') for x in r if x[2] in ('TORN', 'UNKNOWN') or (w == 'FAIL' and kw and x[2] != 'PASS')]
+            E += [f'XGO-FRAME {f} {b.get(int(x[0][1]), "") if x[0][1:2].isdigit() else ""} {x[0]} {x[2]}: ' + (f'x minus go {x[1]} ({x[3][:160]})' if x[2] != 'UNKNOWN' else f'{x[3][:120]} {x[4]}') for x in r if x[2] in ('TORN', 'RANGE', 'UNKNOWN') or (w == 'FAIL' and kw and x[2] != 'PASS')]
     if types and not R: E.append(f'XGO-FRAME {col}: type in no frame of the plan')
     return E, dict(gate='BLOCKING', frames=len(R), verdicts=info, errors=len(E))
 
 
 def build_gate(plan, root, types, out=None, trial=False, env=None):
     """bind.py bind / kit-rtl and bindfresh.py -> findings that stop the build of the column types among `types` (none: no other type is looked at).
-    OUT/xgo_dates.tsv keeps every element with its date: a programme for a DATED frame must use it.  A BF element whose x is torn or later than go stops only with
+    OUT/xgo_dates.tsv keeps every element with its date: a programme for a DATED frame must use it.  A BF element whose x is torn or outside BF_X_MINUS_GO stops only with
     OT_XGO_BF=1.  A trial (its result never counts) gets the findings printed and goes on."""
     import os
     env = os.environ if env is None else env
@@ -251,7 +258,7 @@ def build_gate(plan, root, types, out=None, trial=False, env=None):
     if not kw:                                                          # XS4-RTL's rule (COORD 12-26): a warning until the plan rows hold the cure (T30), with frame, column and element
         for f, (b, r) in R.items():
             for x in r:
-                if x[2] in ('BF-TORN', 'BF-LATE'): print(f'XGO-FRAME WARN {f} {b.get(int(x[0][1]), "")} {x[0]} {x[2]}: x minus go {x[1]}', flush=True)
+                if x[2] in ('BF-TORN', 'BF-LATE', 'BF-EARLY'): print(f'XGO-FRAME WARN {f} {b.get(int(x[0][1]), "")} {x[0]} {x[2]}: x minus go {x[1]}', flush=True)
     if out is not None:
         rows = [[f, b.get(int(x[0][1]), '') if re.match(r'^r\d\.', x[0]) else '', x[0], x[2], ','.join(f'{d:+d}' for d in x[1]), x[3]] for f, (b, r) in R.items() for x in r]
         Path(out).mkdir(parents=True, exist_ok=True)

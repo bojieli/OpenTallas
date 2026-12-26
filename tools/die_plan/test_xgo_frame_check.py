@@ -49,3 +49,26 @@ def test_bf_element():
     assert e([]) == ('PASS', [0]) and e(r[2:])[0] == 'BF-TORN' and e(r) == ('BF-LATE', [1]) and e([(b[0], 'u_t0', 'cci', 1)]) == ('BF-DATED', [-1])
     R = [('r0.u_e1', [1], 'BF-LATE', '', [], True, [], [])]; assert X.verdict(R, bf=True) == 'FAIL' and X.verdict(R) == 'PASS'
     assert one('E2_p4', bf=True)[0] == 'FAIL'          # r2.u_e15 is torn as built
+
+
+def test_a_whole_x_outside_the_simulated_range_stops():
+    """XS4-RTL 2026-12-26: ROM right from -1 to +3; at -2 the first segment of every row is lost and no fault bit is set"""
+    b = one('E2_p4')[2]; go = lambda n: [(b[1], 'u_s6', 'lc', n)]; x = lambda n: [(b[1], 'u_bs6', 'i_x0', n), (b[1], 'u_bs6', 'i_x1', n)]
+    for add, want in ((go(1), ('DATED', [-1])), (go(2), ('RANGE', [-2])), (x(3), ('DATED', [3])), (x(4), ('RANGE', [4]))):
+        v, e, _ = one('E2_p4', add=add); assert e['r1.u_e6'] == want and v == ('DATES' if want[0] == 'DATED' else 'FAIL'), (add, v, e['r1.u_e6'])
+
+
+def test_bf_element_two_edges_early():
+    b = one('E2_p4')[2]; e = one('E2_p4', add=[(b[0], 'u_t0', 'cci', 2)])[1]['r0.u_e1']; assert e == ('BF-EARLY', [-2])
+    R = [('r0.u_e1', [-2], 'BF-EARLY', '', [], True, [], [])]; assert X.verdict(R, bf=True) == 'FAIL' and X.verdict(R) == 'PASS'
+
+
+def test_the_limits_are_those_of_the_programme():
+    """the compiler (frame_return_plan.py) and this check must allow the same range; read, not imported: that file loads the whole programme compiler"""
+    import ast
+    f = ROOT / 'tools/s81_dv/frame_return_plan.py'
+    if not f.is_file():
+        import pytest
+        pytest.skip('no tools/s81_dv in this checkout')
+    got = [ast.literal_eval(n.value) for n in ast.parse(f.read_text()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'X_MINUS_GO']
+    assert got == [X.X_MINUS_GO]
