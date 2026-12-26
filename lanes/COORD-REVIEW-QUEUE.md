@@ -89472,3 +89472,5 @@ intel3: ok
 - OPS-LANE 03:50 PST trend: intel3 scratch2 149010 MB.
 - 2026-12-26 03:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 03:50 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 179.377727721 s (samples 205.007915436,179.377727721,177.402553748, io PSI avg10/avg60 28.03 27.55) at 11:41Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 03:51 PST trend: epyc10 scratch2 151301 MB (floor 50 GB), epyc14 scratch2 95855 MB (floor 150 GB).
+- 2026-12-26 03:51 PST DIED [TOOLFIX] ot-run otrun-loved-redfish-389527 on loved-redfish: rc=78 after 4 s, ended 11:51:15, log /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ba12/R0_plane/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/pt/ba12/R0_plane -- docker r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (120 of 150 GB scratch free); a draining host takes n
