@@ -4,15 +4,15 @@
 DIE-S81 12-26: the die reaches these M7 pins only from M8 or above.  stack13.keepout_tcl frees M8..M11 over the clock taps (clk, ck) and the
 reset pins, but over no pin named fclk_* or cland_*, so a block wire above such a pin locks the die out.
 
-The value is LAYERS:HX,HY, e.g. M8,M9:0.2,0.4 = layers, half width and half height in um around the pin centre.
+The value is LAYERS:HX,HY, e.g. M8,M9,M10,M11:0.2,0.2 = layers, half width and half height in um around the pin centre.
 Only the supply grid step (2_4) and the block abstract read it; netlist and floorplan do not depend on it.
 
-  new S81 kits               gen_phys.py puts the block with its value into pdn.tcl (S81_DEFAULT; OT_LANDING_PIN_PADS at generation = another value)
-  a kit that exists already  python3 -I landing_pads.py apply KIT M8,M9:0.2,0.4      at any time before 2_4, before or after synthesis.
+  new S81 kits               gen_phys.py puts the block with its value into pdn.tcl (S81_DEFAULT below; OT_LANDING_PIN_PADS at generation = another value)
+  a kit that exists already  python3 -I landing_pads.py apply KIT M8,M9,M10,M11:0.2,0.2      at any time before 2_4, before or after synthesis.
                              It changes pdn.tcl and the kit's stack13.py, never config.mk: a finished synthesis stays valid for a restart
   config.mk                  override export OT_LANDING_PIN_PADS = VALUE | off        wins over the value in the block
   the step's log             "LANDING-PADS on: N of N landing pins kept free on ..." or "LANDING-PADS off: ..."; no such line = the kit has no block
-  the database after 2_4     LP_ODB=x.odb LP_SPEC=M8,M9:0.2,0.4 [LP_JSON=out.json] openroad -no_init -python -exit landing_pads.py
+  the database after 2_4     LP_ODB=x.odb LP_SPEC=M8,M9,M10,M11:0.2,0.2 [LP_JSON=out.json] openroad -no_init -python -exit landing_pads.py
                              judged from the ports of the database, never from the kit.  exit 0 = every landing pin is free,
                              3 = not; the lines name the pins and, in a routed database, the wires above them
 
@@ -29,7 +29,9 @@ import stack13 as S  # noqa: E402
 
 VERSION = "landing_pads.v1"
 BLOCK = re.compile(r"(?s)\n*# LANDING-PADS BEGIN.*?# LANDING-PADS END\n")
-S81_DEFAULT = ""          # the value every new S81 kit gets; "" until DIE-S81 has measured layers and size
+# the value every new S81 kit gets: the pad the die uses over clock and reset taps too (stack13.TAP_HALF), measured by DIE-S81 12-26.  Not taller: the pin is
+# 768 nm high, and the block's own router lands on its ends on M8
+S81_DEFAULT = "M8,M9,M10,M11:0.2,0.2"
 
 TCL = r"""
 # LANDING-PADS BEGIN @VERSION@: the die lands on the M7 pins fclk_* / cland_* from above; no block wire over them

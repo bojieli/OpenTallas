@@ -144,6 +144,8 @@ def test_off_and_a_kit_without_the_block(tmp_path):
 def test_generation(tmp_path, monkeypatch):
     k = kit(tmp_path)
     assert "3 landing pins, kept free on " + SPEC == L.generate(k, SPEC, PINS) and S.landing_value(k) == SPEC
+    assert S.landing_spec(L.S81_DEFAULT) == (("M8", "M9", "M10", "M11"), S.TAP_HALF, S.TAP_HALF)
+    assert "kept free on M8,M9,M10,M11:0.2,0.2" in L.generate(k, None, PINS) and S.landing_value(k) == L.S81_DEFAULT
     monkeypatch.setattr(L, "S81_DEFAULT", "M9:0.3,0.4")
     assert "kept free on M9" in L.generate(k, None, PINS) and S.landing_value(k) == "M9:0.3,0.4"
     assert "OFF" in L.generate(k, "off", PINS) and S.landing_value(k) == ""
