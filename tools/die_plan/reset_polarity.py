@@ -72,6 +72,7 @@ class Die:
         i = re.search(rf'\bmodule\s+{top}\b', text).start()
         body = clean(text[i:text.index('endmodule', i)])
         self.range, self.pending, self.inst, self.drv, self.end = {}, [], [], {}, {}
+        self.unnamed = set()                                              # instances with a connection that is not .port(net)
         for st in body.split(';'):
             s = ' '.join(st.split())
             m = re.match(r'(?:wire|input|output|inout|logic)\b(?: wire| logic)?\s*(?:\[(\d+):(\d+)\])?\s*(.*)$', s)
@@ -98,7 +99,11 @@ class Die:
                     j += 1
             n = re.match(r'\s*(\\\S+|\w+)\s*\(', s[j:])
             if n:
-                self.inst.append((m[1], n[1], dict(re.findall(r'\.(\w+)\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)', s[j + n.end():]))))
+                rest = s[j + n.end():].rstrip()
+                rest = rest[:-1] if rest.endswith(')') else rest
+                if any(x.strip() and not re.match(r'\s*\.\w+\s*\(.*\)\s*$', x, re.S) for x in split_top(rest)):
+                    self.unnamed.add(n[1])                                  # by position, .name or .*: not read
+                self.inst.append((m[1], n[1], dict(re.findall(r'\.(\w+)\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)', rest))))
 
     def connect(self, transport):
         tab = [(re.compile(m), mp, 0) for m, mp, _ in transport] + [(re.compile(m), mp, i) for m, mp, i in CELLS]
@@ -227,10 +232,21 @@ def check(die, src, origin, gone, passes):
     reader = Reader(src.get, src.macros, None if src.defines is None else src.variants)
     bad, doubt, unknown, good, aside = [], collections.defaultdict(list), collections.defaultdict(list), collections.Counter(), collections.Counter()
     for mod, name, c in die.inst:
+        short = re.sub(r'\d+', 'N', mod)
+        if name in die.unnamed:
+            doubt[short, '*', 'positional or implicit connections'].append(name)
+        else:
+            m = None if reader.LIB.fullmatch(mod) else reader.module(mod)
+            for port, way in getattr(m, 'dir', {}).items():                 # a reset input the instance leaves out
+                if way == 'input' and port not in c and NAME.fullmatch(port):
+                    if gone(mod, port):
+                        aside['on relays the bind replaces'] += 1
+                    else:
+                        doubt[short, port, 'not connected'].append(name)
         for port, e in c.items():
             if passes(mod, port) or src.is_output(mod, port):
                 continue
-            named, short = bool(NAME.fullmatch(port)), re.sub(r'\d+', 'N', mod)
+            named = bool(NAME.fullmatch(port))
             if not named and len(e) > 400:
                 continue
             bits = set(die.bits(e))
@@ -246,8 +262,8 @@ def check(die, src, origin, gone, passes):
                 continue
             if low != {True}:
                 net = next(n for n, _ in ends if not origin(n))
-                pol = {x for x in reader.port(mod, port) if x in (0, 1)}
-                if pol or low == {False, True}:
+                got = reader.port(mod, port)
+                if any(x in (0, 1) or isinstance(x, tuple) for x in got) or low == {False, True}:   # a use nobody could read is not "resets nothing"
                     unknown[re.sub(r'\d+', 'N', net[0])].append((mod, name, port, net[0]))
                 else:
                     aside['named like a reset, from elsewhere, resetting nothing'] += 1

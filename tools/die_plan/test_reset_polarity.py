@@ -163,3 +163,19 @@ def test_die_open(tmp_path, old, new):
         if 'o[2]' in new else None
     rc, out = run(tmp_path, DIE.replace(old, new), kids)
     assert rc == 2 and 'OPEN s81' in out and '0 wrong' in out
+
+
+C = "lo c (.clk(clk), .r(rst_n), .d(d), .q(o[1]));"
+
+
+@pytest.mark.parametrize('new,say', [
+    ('wire n; gone c (.clk(clk), .rst_n(n), .d(d), .q(o[1]));', 'unknown origins'),   # no source, fed from a net nobody drives
+    ('wire n; hi c (.clk(clk), .d(d), .q(o[1]));', 'not connected'),                  # the reset input is left out
+    ('lo c (clk, rst_n, d, o[1]);', 'positional or implicit'),
+    ('lo c (.clk, .r(rst_n), .d, .q(o[1]));', 'positional or implicit'),
+    ('lo c (.*);', 'positional or implicit'),
+])
+def test_die_not_proven(tmp_path, new, say):
+    kids = dict(KIDS, hi=KIDS['hi'])
+    rc, out = run(tmp_path, DIE.replace(C, new), kids)
+    assert rc == 2 and 'OPEN s81' in out and say in out and '0 wrong' in out
