@@ -174,12 +174,13 @@ def main(argv=None):
     ap.add_argument("--map")
     ap.add_argument("--cuts", help="core_cuts.tsv (default: beside the map)")
     ap.add_argument("--wrong", help="wrong_views.tsv (default: beside the map)")
+    ap.add_argument("--no-db", action="store_true", help="do not compare the macro masters inside the kit's databases (db_master.py; needs docker)")
     a = ap.parse_args(argv)
     rows, cuts, wrong_list = load_map(a.map), load_cuts(a.cuts), load_wrong(a.wrong)
     if bool(a.kit) == bool(a.scan):
         ap.error("give kit folders or --scan ROOT")
     kits, unread = kits_below(a.scan, a.since) if a.scan else (a.kit, 0)
-    bad = seen = open_ = none = 0
+    bad = seen = open_ = none = dbdark = 0
     for k in kits:
         if not (Path(k) / "macros").is_dir():
             why = coreless(k)
@@ -216,9 +217,14 @@ def main(argv=None):
                 print(f"NOT CHECKED (memory macros): {', '.join(n for n in rest if MEMORY.match(n))}")
             import core_build_match
             core_build_match.warn_only(k, cuts=cuts)            # a warning for the reader; the exit code stays as it is
+            import db_master      # the views above are FILES: a database written before a LEF changed still holds the old master (c1x t10, 12-26)
+            if not a.no_db and db_master.default_odbs(db_master.base_dir(k)):
+                rc = db_master.check(k)[0]
+                bad += rc == 1
+                dbdark += rc == 2
     if a.scan:
         print(f"END kits {len(kits)} views {seen} bad {bad} not covered {open_} unreadable folders {unread}", flush=True)
-    return 1 if bad else 3 if open_ else 0 if seen or none or a.scan else 2
+    return 1 if bad else 3 if open_ or dbdark else 0 if seen or none or a.scan else 2
 
 
 if __name__ == "__main__":
