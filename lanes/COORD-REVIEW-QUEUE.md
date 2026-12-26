@@ -91644,3 +91644,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 114.3 h: no stage log, cpu idle 0.0 cores, job 114.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 113.6 h: no stage log, cpu idle 0.01 cores, job 113.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 114.3 h: no stage log, cpu idle 0.0 cores, job 114.3 h (hung)
+- 2026-12-26 12:52 PST DIED [C1X-A] ot-run otrun-loved-redfish-1699218 on loved-redfish: rc=78 after 2 s, ended 20:52:42, log /srv/opentallas-scratch2/claude/C1X-A/k/gp_t8/log, cmd: --mem 60 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-A/k/gp_t8 --hosts epyc7 --strict-host --no-spill -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (128 of 150 GB scratch free); a draining host takes n
