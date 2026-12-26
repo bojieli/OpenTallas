@@ -26,6 +26,7 @@ module ot_s81sl_slice_lepw_mab_hbc_prod_mu_72 #(
     // No production clock book is implied by physical source binding.
     // Enable only with the compiled identity, phase and return-arrival authority.
     parameter integer HBC_ENABLE=0,
+    parameter integer HBC_ID_RECORD=0,   // 1: identity from the host's record set, one netlist for every die (dsdv_hbc1_loader_id)
     parameter integer HBC_LOCAL_STAGE=255,HBC_LOCAL_RANK=4,HBC_PHASE_BOUND=0,
     parameter [63:0] HBC_CLOCK_RESET_ID=0,
     parameter [47:0] HBC_BOOT_HEADER_EDGE=48'hffffffffffff,HBC_BOOT_COMMIT_EDGE=48'hffffffffffff,
@@ -173,7 +174,7 @@ module ot_s81sl_slice_lepw_mab_hbc_prod_mu_72 #(
     // real host/KS outputs and booked sequencer status cross the die boundary.
     // The unused external-return arm of RETURN_LOCAL=1 reads actual local_ro;
     // the selected return emitter exclusively captures the real landed status.
-    dsdv_hostb_stage_hbc #(.ENABLE(HBC_ENABLE),.LOCAL_STAGE(HBC_LOCAL_STAGE),.LOCAL_RANK(HBC_LOCAL_RANK),
+    dsdv_hostb_stage_hbc #(.ENABLE(HBC_ENABLE),.ID_RECORD(HBC_ID_RECORD),.LOCAL_STAGE(HBC_LOCAL_STAGE),.LOCAL_RANK(HBC_LOCAL_RANK),
       .PHASE_BOUND(HBC_PHASE_BOUND),.CLOCK_RESET_ID(HBC_CLOCK_RESET_ID),
       .BOOT_HEADER_EDGE(HBC_BOOT_HEADER_EDGE),.BOOT_COMMIT_EDGE(HBC_BOOT_COMMIT_EDGE),
       .VARIABLE_WORDS(1),.ALLOW_RELOAD(1),.RETURN_LOCAL(1),.RETURN_REQUIRE_KIT(1),.RETURN_ARRIVAL_DEADLINE(HBC_RETURN_ARRIVAL_DEADLINE)) u_hbc(
