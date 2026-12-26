@@ -14,35 +14,108 @@ rtl/test/qwen_static_kv/tb_kvjc3_emb_player.sv plays this calendar on the RTL an
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 STACKS = ('WS', 'WN', 'ES', 'EN')
 N = 32                       # PCs per stack chain (slot 31 nearest the root)
 ROOT = 2                     # writer / RESULT output -> root pin flop (+1) -> chain register (+1)
-HOP = 1                      # one registered edge per station
+HOP = 1                      # one registered edge per station: the source station (dout = c).  The bound station has two, see load_chain
 PLAYER = 3                   # chain input present -> pin flop (+1) -> counter 0 (+1) -> output register (+1)
 MERGE = 2                    # player issue -> strap endpoint es (+1) -> es merge (+1): controller es present
 TRAIN_HOP = 2                # return station: two sampled edges per station
 REGS = ('ISS', 'RET', 'CAP', 'TRN', 'SISS', 'SRET', 'SCAP', 'STRN')
 
 
-def chain_in(stack, slot, relay):
-    """Edges from the root input to the chain input of PC `slot` of `stack`."""
-    return ROOT + relay[stack] + HOP * (N - 1 - slot)
+CHAIN_SCHEMA = 'opentallas.kv_pc_chain_registers.v1'
+# the station every chain word passes through.  The head core qkd_kvs_pcc_h_head_p (dout = c, one register) is PC 0 only: the
+# chain ends there and its dout is not a core port, so its form has no effect on any age.
+BOUND_STATION = Path(__file__).resolve().parents[2] / 'results/kv_host_regen_1/rtl_rf5/qkd_kvs_pcc/qkd_kv_pc_chain_station_b.sv'
 
 
-def writer_ages(relay):
+def station_hop(path):
+    """Registers between di and dout of a chain station, read from its RTL: 1 = dout is the hop register c, 2 = c feeds
+    one output register per bit.  Any other form has no law here."""
+    t = re.sub(r'//[^\n]*|/\*.*?\*/', '', Path(path).read_text(), flags=re.S)
+    if not re.search(r'\bc\s*\[W-1:F_V\+2\]\s*<=\s*di\s*\[W-1:F_V\+2\]\s*;', t):
+        raise ValueError(f'{path}: hop register c <= di not found')
+    fwd = re.search(r'\bassign\s+dout\s*=', t)
+    regs = set(re.findall(r'\b(ot_kvpc_pin_(?:ar0|dff))\s+\w+\s*\([^;]*?\.d\(port_fwd_d\[fp\]\),\s*\.q\(dout\[fp\]\)', t))
+    if fwd and not regs:
+        return 1
+    if not fwd and regs == {'ot_kvpc_pin_ar0', 'ot_kvpc_pin_dff'} and re.search(r'\bport_fwd_d\s*=\s*\{bt,\s*c\[', t):
+        return 2
+    raise ValueError(f'{path}: dout has neither the plain nor the registered form')
+
+
+def chain_from_tsv(text, plan_sha256, bus_groups_sha256):
+    """The load_chain document from the plan's link table: tab separated, columns stack, direction (out / return), from, to, cycles
+    (registers from core pin to core pin).  Links to and from the hub are not between PCs: the relay table has them."""
+    rows = [r.split('\t') for r in text.splitlines() if r.strip() and not r.startswith('#')]
+    col = {k: i for i, k in enumerate(rows[0])}
+    st = {s: dict(out={}, back={}) for s in STACKS}
+    for r in rows[1:]:
+        s, d, a, b, n = (r[col[k]] for k in ('stack', 'direction', 'from', 'to', 'cycles'))
+        x, y = (re.fullmatch(rf'kvpc_{s}_(\d+)\.(\w+)', v) for v in (a, b))
+        if not (x and y):
+            continue
+        way = {('out', 'o_prev', 'i_next'): 'out', ('return', 'o_next', 'i_prev'): 'back'}[d, x[2], y[2]]
+        k = f'{x[1]}>{y[1]}'
+        if k in st[s][way]:
+            raise ValueError(f'{s} {way} {k}: named twice')
+        st[s][way][k] = int(n)
+    return dict(schema=CHAIN_SCHEMA, plan_sha256=plan_sha256, bus_groups_sha256=bus_groups_sha256, stacks=st)
+
+
+def load_chain(path, station=BOUND_STATION):
+    """The chain between the PCs of a bound die -> dict(hop, out, back, source).
+    out[s][p]:  registers from kvpc_<p+1>.o_prev to kvpc_<p>.i_next (780 b, outward)
+    back[s][p]: registers from kvpc_<p>.o_next to kvpc_<p+1>.i_prev (299 b, return), p = 0..30.
+    Every register between the two core pins counts once; those inside the cores are HOP / TRAIN_HOP.  File:
+    {schema, plan_sha256, bus_groups_sha256 (the plan's lane table, OT_KV_BUS_GROUPS), stacks: {WS: {out: {"31>30": n, ..}, back: {"0>1": n, ..}}, ..}}.  A pair without a count stops."""
+    doc = json.loads(Path(path).read_text())
+    shas = {k: doc.get(k) for k in ('plan_sha256', 'bus_groups_sha256')}
+    if doc.get('schema') != CHAIN_SCHEMA or not all(re.fullmatch(r'[0-9a-f]{64}', str(v)) for v in shas.values()):
+        raise ValueError(f'{path}: schema {CHAIN_SCHEMA} with the full plan_sha256 and bus_groups_sha256 expected')
+    if set(doc.get('stacks', ())) != set(STACKS):
+        raise ValueError(f'{path}: stacks {sorted(doc.get("stacks", ()))}, expected {sorted(STACKS)}')
+    want = dict(out=[f'{p + 1}>{p}' for p in range(N - 1)], back=[f'{p}>{p + 1}' for p in range(N - 1)])
+    got = dict(out=[], back=[])
+    for st in STACKS:
+        for d, keys in want.items():
+            t = doc['stacks'][st].get(d) or {}
+            bad = [k for k in keys if type(t.get(k)) is not int or not 0 <= t[k] <= 63]
+            if bad or set(t) != set(keys):
+                raise ValueError(f'{path}: {st} {d}: no register count (integer 0..63) for {bad[:6]}, unknown pairs {sorted(set(t) - set(keys))[:6]}')
+            got[d].append([t[k] for k in keys])
+    return dict(hop=station_hop(station), source=str(path), **shas, **got)
+
+
+def chain_in(stack, slot, relay, chain=None):
+    """Edges from the root input to the chain input of PC `slot` of `stack`.  chain None = the unbound source chain (one
+    register per PC, none between them)."""
+    if chain is None:
+        return ROOT + relay[stack] + HOP * (N - 1 - slot)
+    return ROOT + relay[stack] + chain['hop'] * (N - 1 - slot) + sum(chain['out'][stack][slot:])
+
+
+def chain_back(stack, slot, chain=None):
+    """Registers between the PCs on the return way of PC `slot` (the stations themselves are TRAIN_HOP each)."""
+    return 0 if chain is None else sum(chain['back'][stack][slot:])
+
+
+def writer_ages(relay, chain=None):
     """Writer output edge w -> the PC face (wes) and -> the controller es (after the es merge, +1)."""
     out = {}
     for s, st in enumerate(STACKS):
         for p in range(N):
-            a = chain_in(s, p, relay) + 2      # hop pin flop + PC face register
+            a = chain_in(s, p, relay, chain) + 2      # hop pin flop + PC face register
             out[f'{st}_{p}'] = dict(wes_lane01=a, wes_lane23=a + 1, ctrl_es_lane01=a + 1, ctrl_es_lane23=a + 2,
                                     context_lag=1)
     return out
 
 
-def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 0, 0), scale_gap=None):
+def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 0, 0), scale_gap=None, chain=None):
     """Absolute edges relative to r, and each PC's 8 player offsets.  ctrl_lat: controller es -> er (exact).
     scale_gap (PCC-RF4 12-25, None = the scale read waits for the code return): earliest scale issue, edges after the code
     issue; the controller returns one PC's reads in order, so both captures keep their own ctrl_lat after their own issue."""
@@ -51,22 +124,23 @@ def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 
     if len(relay) != 4 or len(return_relay) != 4 or any(x < 0 for x in (*relay, *return_relay)):
         raise ValueError('four nonnegative down / return ages required')
     L = ctrl_lat
-    issue = PLAYER + max(chain_in(s, 0, relay) for s in range(4))       # earliest edge the farthest player can issue
+    issue = PLAYER + max(chain_in(s, 0, relay, chain) for s in range(4))       # earliest edge the farthest player can issue
     ret = issue + MERGE + L
     cap = ret + 1                                                        # strap beat_v = return_slot + 1
-    j0 = cap + 1 + TRAIN_HOP * N + max(return_relay)                                         # first stack's slot 0: T = J0 - 64 = cap + 1
+    j0 = cap + 1 + TRAIN_HOP * N + max(return_relay[s] + chain_back(s, 0, chain) for s in range(4))                                         # first stack's slot 0: T = J0 - 64 = cap + 1
     pcs, beats = {}, []
     u_scale = j0 + 4 * N + 1                                             # one-edge gap after the 128 code beats
     for k, s in enumerate(stack_order):
         for p in range(N):
             u = j0 + N * k + p
-            t = u - TRAIN_HOP * (N - p) - return_relay[s]                                  # transfer: root word at u = t + 2 + 2(31-p)
+            back = TRAIN_HOP * (N - p) + return_relay[s] + chain_back(s, p, chain)
+            t = u - back                                  # transfer: root word at u = t + 2 + 2(31-p)
             i2 = max(ret + 1 if scale_gap is None else issue + scale_gap, t - 2 - L)                                 # scale issue: after the code return, and its
             r2 = i2 + MERGE + L                                          # capture after the code transfer
             c2 = r2 + 1
-            t2 = u_scale - TRAIN_HOP * (N - p) - return_relay[s]
+            t2 = u_scale - back
             assert t >= cap + 1 and c2 >= t + 1 and t2 >= c2 + 1, (s, p)
-            a = chain_in(s, p, relay)
+            a = chain_in(s, p, relay, chain)
             ab = dict(ISS=issue, RET=ret, CAP=cap, TRN=t, SISS=i2, SRET=r2, SCAP=c2, STRN=t2)
             off = {x: ab[x] - a - PLAYER for x in REGS}
             assert all(0 <= v < 0xffff for v in off.values()), (s, p, off)
