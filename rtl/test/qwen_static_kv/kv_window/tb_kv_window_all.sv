@@ -71,7 +71,7 @@ module tb_kv_window_all;
   always @(posedge ck) begin
    if (erq[p]) begin sl.push_back(ecnt+2+LAT); bq.push_back({6'(e2?0:PCN/2),e2,etok}); end
    if (bv) begin bn++; if (bq.size()==0) bbad++; else begin if ({bw,bs,bt}!==bq[0] || bhf!==(bs?1'b0:PCN[0]) || be!==16'h5a00+16'(bn) || bd!==eword(bq[0][17:0],bq[0][18])) begin bbad++; if (bbad<4) $display("BEAT %0d label %h want %h data %h want %h",bn,{bw,bs,bt},bq[0],bd[31:0],eword(bq[0][17:0],bq[0][18])); end void'(bq.pop_front()); end end
-   if (bf && bh<0) begin bh=ecnt; $display("FIRST pc=%0d endpoint fault en=%0d reads out %0d held %0d er[0]=%b er[260:257]=%b slot=%b issue=%b", PCN, en, u_ep.u_emb.np, u_ep.u_emb.nh, er[0], er[260:257], slot, erq[p]); end
+   if (bf && bh<0) begin bh=ecnt; $display("FIRST pc=%0d endpoint fault en=%0d er[0]=%b er[260:257]=%b slot=%b issue=%b", PCN, en, er[0], er[260:257], slot, erq[p]); end
   end
   integer in_=0; always @(posedge ck) if (erq[p]) in_<=in_+1;
   qkd_static_kv_pc_es_merge u_ep(.ck(ck),.rst_n(rsi),.pc(5'(PCN)),.cfg_stack(2'd0),.wes(hit?e:288'd0),.emb_boot_ready(1'b1),
