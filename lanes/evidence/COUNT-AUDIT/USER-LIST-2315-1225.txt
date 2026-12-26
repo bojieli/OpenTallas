@@ -89,7 +89,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a
 4b. Other open points
   S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence to the source proven with
-        the settings the blocks were built with, which differ from the die (6g); missing: supply via record, second copy, and the
+        the settings the blocks were built with, which differ from the die (6g); missing: supply via record and the
         check that the settings fit the die (26 Dec 09:00 PST)
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
