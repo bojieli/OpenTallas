@@ -7506,6 +7506,20 @@ def _error_owner_types(e, known, path_types):
     return set()
 
 
+def pre_emit_lines(errs, refused, unattributed):
+    """Log lines for the errors known before the emit: every error in full with the types whose stream records it withholds.  A scoped
+    bind turns findings on other types into warnings later, so the log is the place where their text always survives."""
+    owners = defaultdict(set)
+    for tn, es in refused.items():
+        for e in es:
+            owners[str(e)].add(tn)
+    out = [f"bind: BIND_STREAM pre-emit: {e} [withholds: {', '.join(sorted(owners[str(e)])) or 'every type'}]" for e in errs]
+    if refused:
+        out.append(f"bind: BIND_STREAM withheld types: {', '.join(sorted(refused))}")
+    seen = {str(e) for e in errs}
+    return out + [f"bind: BIND_STREAM {e}" for e in unattributed if str(e) not in seen]
+
+
 def probe_scope_split(errs, probe, known_types, module_types=None, path_types=None, *, define_outside=()):
     """SCOPED-BIND-NONEMIT 11-23: on a probe-only OUT (OT_BIND_ONLY_TYPES / --types) an error that names a bound type the probe did NOT
     emit is out of scope: it becomes a WARN-OUT-OF-SCOPE warning and never blocks the in-scope outputs (native_topology.json, receipt).
@@ -8199,6 +8213,8 @@ def cmd_bind(a):
             print(f"bind: BIND_STREAM {len(B.errors)} pre-emit error(s): "
                   + (f"{len(_pun)} name no type -> no stream records" if _pun else f"records withheld for {len(_pre)} type(s)"),
                   flush=True)
+            for _ln in pre_emit_lines(B.errors, _pre, _pun):
+                print(_ln, flush=True)
         files = B.emit(out)
     except BindError as e:
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: gaps before the stop
@@ -8480,8 +8496,8 @@ def cmd_bind(a):
         if outside_bits:
             _oos.append(f"WARN-OUT-OF-SCOPE TIED_TOTAL {outside_bits} tied bits on non-emitted types "
                         "(full list bind_tied.json)")
+        rep["warnings"] = _oos + B.warns[:500]       # first and never cut: 498 GLUE_SOURCE_AMBIGUOUS lines had pushed them out of the report
         B.warns.extend(_oos)
-        rep["warnings"] = B.warns[:500]
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
