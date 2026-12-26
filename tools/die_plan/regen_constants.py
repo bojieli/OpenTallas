@@ -715,7 +715,9 @@ def kv_pv_trunk(o):
         c0 = cols[min(cols)]
         trunk = TD + max(dc)
         flag = max(tot.values()) - (c0["cmd_asb"] + c0["flag_asb"] - FD - TD) - trunk
-        regen[side] = dict(TRUNK_D=trunk, FLAG_D=flag, cmd_delta_uniform=len(dc) == 1,
+        # KV-HG 12-26: FLAG_D is the law number (check slot of column 0); the ctl tile samples all flags TRUNK_D + FLAG_D
+        # after the start, so ITS parameter is law + k0 of its own column 0 = max(cmd + flag) - TRUNK_D
+        regen[side] = dict(TRUNK_D=trunk, FLAG_D=flag, FLAG_D_tile=max(tot.values()) - trunk, cmd_delta_uniform=len(dc) == 1,
                            flag_uniform=len(set(tot.values())) == 1)
         per[side] = cols
     same = regen["S"]["TRUNK_D"] == regen["N"]["TRUNK_D"] and regen["S"]["FLAG_D"] == regen["N"]["FLAG_D"]
@@ -740,7 +742,10 @@ def kv_pv_trunk(o):
     o.add("TRUNK_D", law["TRUNK_D"], "rtl", "TRUNK_D_asb + max_s Delta(cmd_s) (pv_trunk_gen)",
           dict(asbuilt=TD, sides=regen), inst=r"pvw_\d__u_ctl$", group="pv", status=st, note=note)
     o.add("FLAG_D", law["FLAG_D"], "rtl", "max_s(D_s + R_s) - TRUNK_D - (D+R - TRUNK_D - FLAG_D)_asb",
-          dict(asbuilt=FD), inst=r"pvw_\d__u_ctl$", group="pv", status=st, note=note)
+          dict(asbuilt=FD), group="pv", status=st, note=note)
+    for side, pvw in (("S", "pvw_0"), ("N", "pvw_1")):
+        o.add(f"FLAG_D_{pvw}", regen[side]["FLAG_D_tile"], "rtl", "max_s(D_s + R_s) - TRUNK_D (law FLAG_D + k0 of column 0)",
+              inst=pvw + r"__u_ctl$", param="FLAG_D", group="pv", status=st, note=note)
 
 
 def kv_vport(o):

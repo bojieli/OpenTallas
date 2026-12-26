@@ -10,12 +10,6 @@ and only parameters that the bound cells really have are returned as RTL paramet
 compiler's own variable) every derived value is compared with that file; a difference stops the hook.  JOIN_GO is not a law of
 one lane: kv_join_go_check.py checks that the bound tiles take it from a boot field, and the file must carry >= 3 for both pairs.
 
-FLAG_D is NOT the law's number (KV-HG 12-26).  The control tile wants all 32 column flags in one cycle, TRUNK_D + FLAG_D after the
-start (rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfl.sv; KV-PC-LDPR's bench: one less or more faults).  The law keeps k0 = the
-amount by which column 0's as-built command + flag lane exceeds the as-built check slot (2 on pair 0, 1 on pair 1, the extra
-start-tree registers CL0_0_r0_x2 / _x3), and kv_pv_col_pads.py pads every column to TRUNK_D + law FLAG_D + k0.  So the boot word
-of a pair carries law FLAG_D + k0 of its side (125 / 124 where the law says 123).
-
 AP_OFS / FR_OFS are NOT derived here: hs_* of the ahub now comes from kvhb_start, so the old delta law has no anchor.  They are
 listed in record.boot_open and come from the value table."""
 import copy
@@ -88,20 +82,6 @@ def compare(boot, values):
     return bad
 
 
-def flag_slot(boot, record):
-    """boot FLAG_D of each pair = law FLAG_D + k0 of its side: the cycle in which the flags of the padded columns do arrive"""
-    k0 = (record.get("pv_trunk") or {}).get("k0") or {}
-    out = []
-    for r in boot:
-        if r["param"] == "FLAG_D":
-            side = "N" if "pvw_1" in r["inst"] else "S"
-            if type(k0.get(side)) is not int:
-                raise ValueError(f"FLAG_D: record.pv_trunk.k0 has no side {side}: {k0}")
-            r = dict(r, law=r["bound"], k0=k0[side], bound=r["bound"] + k0[side])
-        out.append(r)
-    return out
-
-
 def score_depth(params, values):
     """HXK (score tag depth) of every head controller from the value table; the cores refuse a value they were not built at"""
     n = values.get("ECTL_HXK", values.get("values", {}).get("ECTL_HXK"))        # beside the boot fields, not one of them
@@ -126,7 +106,6 @@ def v_start(d):
 def regen(ctx):
     r = _load("kv_pv_col_regen_d24", HERE / "kv_pv_col_regen_d24.py").regen(view(ctx))
     keep, boot = split(ctx, r["params"])
-    boot = flag_slot(boot, r["record"])
     rec = dict(r["record"], boot_values=boot, boot_open=["AP_OFS", "FR_OFS"], hook="physical/die_plan/qwen_kvsys/r8/kv_pv_col_regen_hb.py")
     f = os.environ.get("OT_KV_HUB_BOOT_VALUES")
     if f and f != "none":

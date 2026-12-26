@@ -20,9 +20,9 @@ def design():
                         cell("kvs_attn", H.ATTN), cell("ahub", H.AHUB), cell("x", "other")]), param_defaults={}, ab={})
 
 
-P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123},
+P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 125, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 124},
      "kvs_attn": {"ZB_ADD": 133, "FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 31}}
-V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 123, "FLAG_D.pair1": 123, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
+V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 125, "FLAG_D.pair1": 124, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
 V8 = dict(V, Z_ADD=133, EXP_ADD=70, PV_LAG=149, PV_START_FIX=334)
 W = dict(ECTL_HXK=48, d_qk=154, values=V8)
 
@@ -58,29 +58,27 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
         if name == "kv_pv_col_regen_d24":
             inner = m._load
             m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()},
-                                                                        record={"pv_trunk": {"k0": {"S": 2, "N": 1}}})))[1]
+                                                                        record={})))[1]
         return m
 
     monkeypatch.setattr(H, "_load", fake)
     f = tmp_path / "v.json"
     monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", str(f))
-    f.write_text(json.dumps(W))                              # the law's 123 is refused
+    f.write_text(json.dumps(dict(W, values=dict(V8, **{"FLAG_D.pair0": 123, "FLAG_D.pair1": 123}))))    # the law number is refused
     with pytest.raises(ValueError, match="FLAG_D.pair0: lanes of this bind need 125"):
         H.regen(design())
-    right = dict(V8, **{"FLAG_D.pair0": 125, "FLAG_D.pair1": 124})
-    W2 = dict(W, values=right)
-    f.write_text(json.dumps(W2))
+    f.write_text(json.dumps(W))
     r = H.regen(design())
     assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 31, "HXK": 48}
     assert r["record"]["ectl_hxk"] == dict(value=48, controllers=1)
-    f.write_text(json.dumps({k: x for k, x in W2.items() if k != "ECTL_HXK"}))
+    f.write_text(json.dumps({k: x for k, x in W.items() if k != "ECTL_HXK"}))
     with pytest.raises(ValueError, match="ECTL_HXK"):
         H.regen(design())
     for n in (0, 333, 335):
-        f.write_text(json.dumps(dict(W, values=dict(right, PV_START_FIX=n))))
+        f.write_text(json.dumps(dict(W, values=dict(V8, PV_START_FIX=n))))
         with pytest.raises(ValueError, match="the calendar gives 334"):
             H.regen(design())
-    f.write_text(json.dumps(dict(W, values=dict(right, **{"TRUNK_D.pair1": 112}))))
+    f.write_text(json.dumps(dict(W, values=dict(V8, **{"TRUNK_D.pair1": 112}))))
     with pytest.raises(ValueError, match="TRUNK_D.pair1"):
         H.regen(design())
     monkeypatch.delenv("OT_BIND_PARAM_STRICT", raising=False)
@@ -94,10 +92,12 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
         H.regen(design())
 
 
-def test_flag_slot_is_law_plus_k0_of_the_side():
-    _, boot = H.split(design(), P)
-    got = {r["field"]: r["bound"] for r in H.flag_slot(boot, {"pv_trunk": {"k0": {"S": 2, "N": 1}}})}
-    assert (got["FLAG_D.pair0"], got["FLAG_D.pair1"], got["TRUNK_D.pair0"], got["Z_ADD"]) == (125, 124, 111, 133)
-    for rec in ({}, {"pv_trunk": {"k0": {"S": 2}}}):
-        with pytest.raises(ValueError, match="k0 has no side"):
-            H.flag_slot(boot, rec)
+def test_each_tile_gets_law_flag_plus_the_k0_of_its_pair(monkeypatch):
+    B = H._load("base", H.HERE / "kv_pv_col_regen.py")
+    law = dict(TRUNK_D_asb=54, FLAG_D_asb=58, C=57, TRUNK_D=111, FLAG_D=123, k0={"S": 2, "N": 1},
+               columns={"pvw_0.s0": dict(cmd_pad=0, flag_pad=0)})
+    ctl = {"pvw_0__u_ctl": None, "pvw_1__u_ctl": None}
+    pads = N(SIDES=(("S", "pvw_0"), ("N", "pvw_1")), LegView=lambda ctx: N(ctl=ctl), plan=lambda V: (law, []))
+    monkeypatch.setattr(B, "_load", lambda n, f: pads)
+    params, rec = B.pv_trunk(None)
+    assert [params[p]["FLAG_D"] for p in sorted(ctl)] == [125, 124] and rec["FLAG_D"] == 123
