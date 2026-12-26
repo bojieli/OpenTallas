@@ -89194,3 +89194,4 @@ intel3: ok
   | epyc13 | 52 GB | 0 | 423 GB free | new folders ok |
   | epyc14 | 168 GB | 0 | 158 GB free | new folders ok |
   | intel3 | 399 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 02:43 PST [PLACE-S81-LEAF watch] LIVE
