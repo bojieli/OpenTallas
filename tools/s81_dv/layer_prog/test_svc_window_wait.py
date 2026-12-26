@@ -117,6 +117,7 @@ def test_the_wait_holds_for_the_rows_asked_not_for_one_token(tmp_path):
     w, r = wait(tmp_path, d, job=few, OT_S81_SVC_SELECTED_ROWS='64')
     assert w == wait(tmp_path, d, job=many)[0] == math.ceil(W.SELECTED[lanes][64] * 110 / 100 + 21 - 1e-9)
     assert (r['selected'], r['selected_on_one_channel'], r['dated_for_rows']) == (2, 2, 64)
+    assert r['table'] == {n: dict(lanes=lanes, rows=64, cycles=W.SELECTED[lanes][64]) for n in W.SLICES}      # a later table shows in the record
     w48, r48 = wait(tmp_path, d, job=few, OT_S81_SVC_SELECTED_ROWS='48')
     assert w - w48 == 1017 and r48['dated_for_rows'] == 48                                    # 64 against 48 rows at the longest lanes
     assert wait(tmp_path, d, OT_S81_SVC_SELECTED_ROWS='64')[0] == wait(tmp_path, d)[0]        # a job without selected rows
@@ -295,6 +296,9 @@ def test_the_manifest_says_for_how_many_rows(tmp_path):
     none, plain = dict(window_wait=wait(tmp_path, d)[1]), dict(window_wait=W.window_wait(560, bound=False, env={}, T=130, ids=group(2))[1])
     rows = lambda *jobs: W.programme_rows(jobs)['svc_selected_rows']
     assert rows(job('64')) == 64 and rows(job('64'), none) == 64 and rows(job('64'), job('48')) == 48
+    assert W.programme_rows([job('64'), plain, job('48'), none, {}])['svc_selected_ids'] == [2] and W.programme_rows([none])['svc_selected_ids'] == []
+    many = dict(window_wait=wait(tmp_path, d, job=dict(T=131, ids=group(3)))[1])
+    assert W.programme_rows([many, plain])['svc_selected_ids'] == [2, 3]
     assert rows(job('64'), plain) == 0 and rows(none) is None and rows() is None and rows({}) is None
     assert 'man.update(programme_rows(prog.svc))' in (Path(W.__file__).parents[1] / 'dv_layer_compile.py').read_text()
 

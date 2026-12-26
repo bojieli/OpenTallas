@@ -1546,7 +1546,7 @@ def bench_image(job, s, out, base=60):
     rec = dict(schema='opentallas.s81_dv.svc_bench_image.v1', tb_offset=off, mutant=job.mutant, tag=job.tag,
                timing_profile=job.timing_profile, engine_profile=job.timing['engine_profile'],
                j_arg=arg, j_word=f'{jw:09x}', frames={k: v + off for k, v in s['at'].items()},
-               go=s['go'] + off, pvs=s['pvs'], po=s['po'], pvo=s['pvo'], pio=job.pio, ppath=PPATH, pv_first=s['pv_first'] + off,
+               go=s['go'] + off, pvs=s['pvs'], po=s['po'], pvo=s['pvo'], pio=job.pio, ppath=PPATH, pv_first=s['pv_first'] + off, window_wait=job.window_wait,
                pv_last=s['pv_last'] + off, done_w=s['done_w'] + off, done_e=s['done_e'] + off, anchors=job.anchor, T=job.T, heads=[job.h0, job.h0 + H],
                st=ST, allq=job.allq, npv=s['npv'], so=job.so, **cycles_record(s, off),
                **(dict(so_input_profile='bridge6', so_op0_header_delta=6,
@@ -1795,10 +1795,13 @@ def main(argv=None):
     ap.add_argument('--svc-cycles', default=None,
                     help='lane cycles table of the bound plan (svc_cycles.py): per-half P.V latency, PIO, P_ARR and SO dates')
     ap.add_argument('--svc-plan', default=None, help='the bound plan json itself; its sha must be the one in the table')
+    ap.add_argument('--window-plan-sha256', default=None,
+                    help='sha256 of the bound plan: the wait before GO by its window lanes (OT_S81_SVC_WINDOW_LANES, OT_S81_SVC_SELECTED_ROWS)')
     a = ap.parse_args(argv)
     if (a.svc_cycles is None) != (a.svc_plan is None):
         ap.error('--svc-cycles and --svc-plan go together')
     cycles = dict(table=a.svc_cycles, plan=a.svc_plan) if a.svc_cycles else None
+    window = dict(plan_sha256=a.window_plan_sha256, bound=True) if a.window_plan_sha256 else None
     if cycles and svc_cycles.load(a.svc_cycles, a.svc_plan)['provisional']:
         raise ValueError(f'svc cycles table {a.svc_cycles} is provisional')
     if a.svc_asbuilt:
@@ -1827,12 +1830,12 @@ def main(argv=None):
         muts += ('hb_swap', 'pass_drop', 'pass_swap', 'more_off')
     for mut in muts:
         job, s = build(a.fixtures, sched, die, tag=a.tag, mutant=mut, owner_epoch=owner_epoch,
-                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles)
+                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles, window=window)
         rec = bench_image(job, s, Path(a.out) / (mut or 'base'))
         print(mut or 'base', json.dumps({k: rec[k] for k in ('go', 'pv_first', 'done_w', 'done_e', 'frames')}))
     if a.pio_safe:            # a parallel calibration image: PIO a.pio_safe edges later (same programme otherwise)
         job, s = build(a.fixtures, sched, die, tag=a.tag, owner_epoch=owner_epoch, timing_profile=a.timing_profile, pio_extra=a.pio_safe,
-                       heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles)
+                       heads=a.heads, so_input_profile=a.so_input_profile, cycles=cycles, window=window)
         rec = bench_image(job, s, Path(a.out) / 'base_safe')
         print('base_safe', json.dumps({k: rec[k] for k in ('go', 'pio', 'pv_first', 'done_w', 'done_e')}))
 

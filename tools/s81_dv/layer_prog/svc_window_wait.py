@@ -121,7 +121,7 @@ def _selected(name, lanes, rows):
     n = [x for x in SELECTED[min(L)] if x >= rows]
     if not n:
         raise WindowWaitError(f'{rows} selected rows on one channel, measured only up to {max(SELECTED[min(L)])}')
-    return SELECTED[min(L)][min(n)]
+    return dict(lanes=min(L), rows=min(n), cycles=SELECTED[min(L)][min(n)])
 
 
 def scan_wait(doc, need, scanned):
@@ -149,7 +149,7 @@ def needed(doc, selected=0):
             raise WindowWaitError(f'{n} round: {r} lane cycles, measured only up to {most}: measure it, do not extrapolate')
         time = ROUNDS * (max(r, least) + each)
         if selected:
-            time = max(time, _selected(n, r, selected))
+            time = max(time, _selected(n, r, selected)['cycles'])
         out[n] = -(-time * pct // 100) + _cycles(rows[n].get('odd'), n + ' odd') + once
     return out
 
@@ -180,7 +180,7 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
             raise WindowWaitError('OT_S81_SVC_WINDOW_LANES: a programme for a bound plan needs the window lanes of that plan')
         least, rec, limits = default, dict(status='CONSTANT', note='not checked against any lanes'), [LIMIT + ': constant, no lanes']
         if len(ids):
-            rec['dated_for_rows'] = 0
+            rec.update(dated_for_rows=0, selected=len(ids))
     else:
         with open(path) as f:
             doc = json.load(f)
@@ -199,7 +199,7 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
         slowest, limits = max(need, key=need.get), limits_of(doc, path)
         least, rec = need[slowest], dict(status='DERIVED', need=need, slowest=slowest, hbm=doc['hbm'], stages=doc['stages'], plan_sha256=doc.get('plan_sha256'))
         if len(ids):
-            rec.update(selected=len(ids), selected_on_one_channel=selected_rows(ids), dated_for_rows=rows, slices=doc['slices'])
+            rec.update(selected=len(ids), selected_on_one_channel=selected_rows(ids), dated_for_rows=rows, table={k: _selected(k, v['round'], rows) for k, v in doc['slices'].items()}, slices=doc['slices'])
     wait = least
     if asked:
         if not asked.isdigit():
@@ -220,9 +220,12 @@ def programme_limits(jobs):
 
 def programme_rows(jobs):
     """for the manifest, read by the host before it loads: rows on one channel every job with selected rows of the programme is dated for;
-    0 = a job is not dated for any number (no lanes), None = no job with selected rows"""
+    0 = a job is not dated for any number (no lanes), None = no job with selected rows.  svc_selected_ids: how many ids each such job was
+    compiled with; the scan of the id list and the frames are dated for exactly that many.  The host has to check both for every token:
+    rows on each channel <= svc_selected_rows, and the number of ids is one of svc_selected_ids (the one of that job)"""
     rows = [j['window_wait']['dated_for_rows'] for j in jobs if 'dated_for_rows' in (j.get('window_wait') or {})]
-    return dict(svc_selected_rows=min(rows, default=None))
+    ids = {j['window_wait'].get('selected') for j in jobs if 'dated_for_rows' in (j.get('window_wait') or {})}
+    return dict(svc_selected_rows=min(rows, default=None), svc_selected_ids=sorted(ids))
 
 
 def scanned(schedule_at, words):
