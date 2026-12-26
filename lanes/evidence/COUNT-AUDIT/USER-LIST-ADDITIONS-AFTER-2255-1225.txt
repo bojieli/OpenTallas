@@ -12,6 +12,8 @@ Changed since then:
    so it arrives one clock late. The current S81 plan row has the same stage. Read in the kit; both signals are in the counted database by name, the
    stages weren't counted there, and it isn't simulated on the whole column. This is a different place from the lost result word in 5a. The
    ledger already has it as "word skew possible". No number changes.
+   The fault named in 5a itself (two result words arrive together, one is lost) is now confirmed by a second reading (S81-LINT), calculated from the
+   register table, not simulated. Of the 72 frames this is the only one with it.
 2. The router's own check probably doesn't see spacing errors between two fixed wires. By their records, 9 of the 12 signed blocks without a
    strict layout check rest on such a separate check, all QC; for the other 3 (S81) the record says nothing. These 12 go to the front of the
    strict check. No fault is known and no signature changes for this alone.
@@ -54,3 +56,7 @@ Changed since then:
 13. KV memory channel endpoint (cores pcc and pcc_h_head_p, maybe others): the second embedding read behind a memory refresh can take 652 edges,
    while the compiler allows 535. By calculation that would hit about one token in 1,200. Found by KV-PC-LDPR in 3 of 256 runs, read once, second
    reader open. Which counted blocks contain it isn't known yet. It concerns the design's timing plan, not the routing. No number changes.
+14. 69 routed, unsigned S81 column types: POSSIBLE fault, not proven. By the plan's register rows the column data gets a different number of
+   registers than the start signal "go". In 56 types the difference isn't the same for all elements of a block, so a common start offset
+   can't explain it; in 12 it is the same for all; 1 is open. Read by S81-LINT in the synthesis netlist, not in the counted databases; what it does
+   in the element isn't simulated. No mark and no number changes until that is simulated.
