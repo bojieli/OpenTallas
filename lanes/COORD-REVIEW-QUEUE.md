@@ -89279,3 +89279,4 @@ intel3: ok
   intel3 | 443 / 1007 | 150 | 64.86 / 112 | ? / ? | -
   intel2 | 534 / 1007 | 121 | 32.08 / 112 | ? / ? | -
 - 2026-12-26 03:02 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 241 GB, falling 132 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE would run on epyc7 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
+- 03:02 DIE-QC epyc14 scratch2 free 139 GB, falling 63 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
