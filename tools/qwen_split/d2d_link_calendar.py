@@ -333,6 +333,20 @@ def producer_txd_c(S):
             S["CS_X3S"] + N59_X3 + 1 + S["SC_X3"]]
 
 
+def result_slot_age(slot, cmd_at_programme, rx_cmd, slot_stages):
+    """Age at which the KV attention programme sees the RESULT slot that leaves the d2d end at `slot`.
+
+    The CMD is at the programme's rx pin at age rx_cmd; the slot itself still travels slot_stages (KS_TXS) from the d2d end
+    to the programme.  `slot` and `cmd_at_programme` must be edges of the same place (both core events or both pin events).
+    qkd_native_attention_static_ctl compares slot and expectation on every edge: one edge off is a slot_fault."""
+    return slot + slot_stages - cmd_at_programme + rx_cmd
+
+
+def result_slot_for(age, cmd_at_programme, rx_cmd, slot_stages):
+    """the inverse of result_slot_age: the slot whose RESULT is due at `age`"""
+    return cmd_at_programme + age - rx_cmd - slot_stages
+
+
 def producer_txd(S, host_stages=0, kv_codec=None):
     """raw producer latency per TX port (before the PR pin flops) from the die seam stages S.  kv_codec = the attention
     programme's codec edges as instantiated (HKV-DIE 10-19: OT_KV_ATTN_LAND / .LAND(1) -> 2); never silently 1."""

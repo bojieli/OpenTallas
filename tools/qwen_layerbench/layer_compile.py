@@ -274,7 +274,7 @@ def extension(w, txd, S, kvp, txl, phy):
     q0 = sum(w[:3])
     arr_cmd = q0 + txd['C'][0] - 1 + txl + phy_c
     t_cmd_prog = arr_cmd + 2 + S['KS_RXV']
-    r0_need = t_cmd_prog + (kvp['TX_FIRST'] - kvp['RX_CMD']) - S['KS_TXS']
+    r0_need = L.result_slot_for(kvp['TX_FIRST'], t_cmd_prog, kvp['RX_CMD'], S['KS_TXS'])
     r0_priced = q0 + w[3] - (txl_p + phy_p + 3) - 33
     return dict(X=r0_need - r0_priced, q0=q0, arr_cmd=arr_cmd, cmd_at_programme=t_cmd_prog, r0_needed=r0_need,
                 r0_priced=r0_priced, kv_run=t_cmd_prog - kvp['RX_CMD'] - 1)
