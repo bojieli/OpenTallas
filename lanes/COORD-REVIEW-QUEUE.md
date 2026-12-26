@@ -91499,3 +91499,5 @@ intel3: ok
 - OPS-LANE 12:02 PST trend: epyc10 scratch2 105558 MB (floor 50 GB), epyc14 scratch2 76948 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 12:02 PST DIED [KV-PV] ot-run oth-ubuntu-2141330-1798308485 on outgoing-giraffe: rc=137 after 6897 s, ended 20:02:58 env=wave+20, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT/floorplan.log, cmd: --mem 50 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT -- env OT_STAGE | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./floorplan.log: LEC_ASYNC 2026-12-26 18:07:59 start (1): echo LEC_PREPLACE_DROPPED R-MINIMAL ./floorplan.log: OT_DIE_BAYS_HALO macro_halo_um=4.0 bays=1922 bays_within_4um_of_macro=0 ./floorplan.log: Took 4833 seconds: source /work/post_pdn_bays_chain.tcl ./floorplan.log: Design area 1504672 um^2 15
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 12:03 DIE-QC epyc14 scratch2 free 76 GB, falling 11 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 12:03 PST trend: intel3 scratch2 156443 MB.
