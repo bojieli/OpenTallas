@@ -18,6 +18,9 @@ marker inside a via definition once, however often the definition is used).  A n
   6. the connection is closed: the cut lies inside both metals, a strap of the net runs over a V4, the next via of the
      stack stands on a V2, and another via or wire of the net meets it below.
 Everything else that is narrower BLOCKS, with the first reason that failed.
+The recipe must be the block's own (COORD 2026-12-25): with a kit, --kit-recipe names its pdn.tcl and the hashes must be equal; without one the recipe has
+to come from the repository (--recipe-source COMMIT:PATH).  Either way the new grid must equal the old one in both directions: same net, place, via
+definition, boxes of the definition and number.  One via only in the old or only in the new grid and nothing is covered.
 V5.M6.AUX.2: the deck tests vertical edges on a horizontal layer and so reports a V5 that fills its M6 wire exactly.  Here V5 is judged by geometry:
 as wide as the M6 = legal; narrower = BLOCKS, supply or not (the owner's answer does not name that form).
 Reads only.  exit 0 = nothing blocks, 1 = something blocks, 2 = no verdict (never a pass)."""
@@ -90,16 +93,31 @@ proc ot_vias {b} {
     lappend l "[$n getName] [$v getName] [$z getViaXY]" } } } }
   return $l
 }
-puts "SVC_BEFORE [llength [ot_vias $b]]"
+proc ot_defs {b} {
+  set l {}
+  foreach n [$b getNets] { foreach w [$n getSWires] { foreach z [$w getWires] { if {[$z isVia]} {
+    set v [$z getTechVia]
+    if {$v == "NULL"} { set v [$z getBlockVia] }
+    if {[info exists seen([$v getName])]} { continue }
+    set seen([$v getName]) 1
+    set q {}
+    foreach x [$v getBoxes] { lappend q "[[$x getTechLayer] getName],[$x xMin],[$x yMin],[$x xMax],[$x yMax]" }
+    lappend l "[$v getName] [join [lsort $q] ;]" } } } }
+  return $l
+}
+proc ot_write {name l} { set f [open $name w]; foreach q $l { puts $f $q }; close $f }
+set l [ot_vias $b]
+ot_write $::env(SVC_GRID).old $l
+ot_write $::env(SVC_GRID).olddefs [ot_defs $b]
+puts "SVC_BEFORE [llength $l]"
 pdngen -ripup
 puts "SVC_EMPTY [llength [ot_vias $b]]"
 source $::env(SVC_RECIPE)
 pdngen
 set l [ot_vias $b]
 puts "SVC_AFTER [llength $l]"
-set f [open $::env(SVC_GRID) w]
-foreach q $l { puts $f $q }
-close $f
+ot_write $::env(SVC_GRID).newdefs [ot_defs $b]
+ot_write $::env(SVC_GRID) $l
 """
 
 
@@ -112,6 +130,17 @@ def grid_vias(text):
             raise ValueError("unreadable line in the regenerated grid: %r" % line[:80])
         out.add((f[0], f[1], int(f[2]), int(f[3])))
     return out
+
+
+def same_grid(old, new, old_defs, new_defs):
+    """the two via lists and the boxes of their definitions -> dict(only_old, only_new, definitions_differ, exact, examples); counts with multiplicity"""
+    a, b = (collections.Counter(tuple(x.replace("{", " ").replace("}", " ").split()) for x in t.splitlines()) for t in (old, new))
+    d, e = (dict(x.split(" ", 1) for x in t.splitlines() if x.strip()) for t in (old_defs, new_defs))
+    used = {k[1] for k in a} | {k[1] for k in b}
+    differ = sorted(k for k in used if not d.get(k) or d.get(k) != e.get(k))
+    gone, more = a - b, b - a
+    return dict(only_old=sum(gone.values()), only_new=sum(more.values()), definitions_differ=differ, exact=bool(a) and not gone and not more and not differ,
+                examples=[" ".join(k) for k in sorted(gone)[:5]] + ["+ " + " ".join(k) for k in sorted(more)[:5]])
 
 
 def inside(cut, m):
@@ -300,7 +329,7 @@ def read_lyrdb(path):
     return got
 
 
-def classify(odb, out, markers=None, mem_gb=20, recipe=None):
+def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None):
     """-> the class report of one database (also written to `out`); raises when the database cannot be read"""
     odb, out = Path(odb).resolve(), Path(out).resolve()
     raw = out.with_suffix(".rows.json")
@@ -310,6 +339,11 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None):
     regen, env = None, []
     if recipe:
         recipe = Path(recipe).resolve()
+        if kit_recipe:
+            if hashlib.sha256(Path(kit_recipe).read_bytes()).digest() != hashlib.sha256(recipe.read_bytes()).digest():
+                raise RuntimeError("the recipe is not the kit's %s" % kit_recipe)
+        elif not re.fullmatch(r"[0-9a-f]{7,40}:\S+", source or ""):
+            raise RuntimeError("the recipe's origin is missing: --kit-recipe FILE, or --recipe-source COMMIT:PATH when no kit exists")
         tcl, vias = out.with_suffix(".regen.tcl"), out.with_suffix(".regen.vias")
         tcl.write_text(REGEN)
         vias.unlink(missing_ok=True)
@@ -318,13 +352,18 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None):
         n = dict(re.findall(r"^SVC_(BEFORE|EMPTY|AFTER) (\d+)$", r.stdout, re.M))
         if r.returncode or not vias.is_file() or n.get("EMPTY") != "0" or len(n) != 3:
             raise RuntimeError("the supply grid was not made again (%s): rc %d: %s" % (n, r.returncode, (r.stdout + r.stderr)[-1200:]))
-        regen = dict(recipe_sha256=hashlib.sha256(recipe.read_bytes()).hexdigest(), vias_before=int(n["BEFORE"]), vias_removed_left=0, vias_after=int(n["AFTER"]))
+        regen = dict(recipe_sha256=hashlib.sha256(recipe.read_bytes()).hexdigest(), vias_before=int(n["BEFORE"]), vias_removed_left=0, vias_after=int(n["AFTER"]),
+                     recipe_source=source, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs"))))
+        regen["recipe_check"] = "recipe is the kit's file" if kit_recipe else "recipe not compared with a kit"
+        regen["recipe_check"] += ", grid reproduced exactly" if regen["exact"] else ", grid NOT reproduced"
         env = ["-e", "SVC_GRID=/o/%s" % vias.name]
     cmd = base + env + ["-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode or not raw.is_file():
         raise RuntimeError("supply via dump failed: rc %d: %s" % (r.returncode, (r.stdout + r.stderr)[-1200:]))
     d = json.loads(raw.read_text())
+    if not (regen or {}).get("exact"):                         # a recipe that makes another grid proves nothing about this one
+        d["rows"] = [r[:1] + ["BLOCKS", "the recipe does not reproduce the grid, " + r[2]] + r[3:] if r[1] == "COVERED" else r for r in map(list, d["rows"])]
     raw.unlink()
     h = hashlib.sha256()
     with open(odb, "rb") as fh:
@@ -345,6 +384,8 @@ def main(argv=None):
     ap.add_argument("--odb", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--grid-recipe", help="pdn.tcl that makes this block's supply grid; without it no via is covered")
+    ap.add_argument("--kit-recipe", help="pdn.tcl of the kit that built the block; must be the same file content as --grid-recipe")
+    ap.add_argument("--recipe-source", help="COMMIT:PATH of the generator the recipe comes from, when the kit no longer exists")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--markers", help="new_markers.jsonl of a merged DRC run of this database")
     g.add_argument("--lyrdb", help="deck report of this database")
@@ -352,7 +393,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         marks = [json.loads(x) for x in open(a.markers) if x.strip()] if a.markers else read_lyrdb(a.lyrdb) if a.lyrdb else None
-        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe)
+        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe, a.kit_recipe, a.recipe_source)
     except Exception as e:  # noqa: BLE001 - no verdict is never a pass
         print("SUPPLY_VIA NO-VERDICT %s: %s" % (type(e).__name__, str(e)[:1300]))
         return 2

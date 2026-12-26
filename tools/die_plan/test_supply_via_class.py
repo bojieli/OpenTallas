@@ -142,6 +142,65 @@ def test_the_regenerated_via_list_is_read_whole_or_not_at_all():
         S.grid_vias("VDD VIA45_1_2_58_58 1000\n")
 
 
+SRC = "0fa1bb84c2:physical/die_plan/s81/cores/svc/gen_core_kit_s81.py"
+DEF = "VIA45_1_2_58_58 M4,-1,-1,1,1;V4,-1,-1,1,1\n"
+
+
+def grid(out, old="VDD VIA45_1_2_58_58 1 1\n", new="VDD VIA45_1_2_58_58 1 1\n", olddefs=DEF, newdefs=DEF):
+    v = str(out.with_suffix(".regen.vias"))
+    for k, t in ((".old", old), ("", new), (".olddefs", olddefs), (".newdefs", newdefs)):
+        open(v + k, "w").write(t)
+
+
+V = "VDD VIA45_1_2_58_58 1 1\n"
+
+
+@pytest.mark.parametrize("change,gone,more", [
+    ({}, 0, 0),
+    (dict(old=V + "VDD VIA45_1_2_58_58 {9 9}\n"), 1, 0),        # one via only in the old grid
+    (dict(new=V + "VSS VIA56_3_2_66_58 9 9\n", newdefs=DEF + "VIA56_3_2_66_58 V5,0,0,1,1\n"), 0, 1),
+    (dict(old=V + V), 1, 0),                                     # the same via twice
+    (dict(new="VSS VIA45_1_2_58_58 1 1\n"), 1, 1),               # other net
+    (dict(newdefs=DEF.replace("V4,-1,-1", "V4,-2,-1")), 0, 0)])  # same name, other cut
+def test_the_new_grid_must_equal_the_old_one_both_ways(monkeypatch, tmp_path, change, gone, more):
+    odb, out, rec = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl"
+    odb.write_bytes(b"db")
+    rec.write_text("pdn")
+
+    def run(cmd, **k):
+        if "-python" in cmd:
+            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+        else:
+            grid(out, **change)
+        return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    assert S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec), "--recipe-source", SRC]) == (1 if change else 0)
+    g = json.loads(out.read_text())["regenerated"]
+    assert (g["only_old"], g["only_new"], g["exact"]) == (gone, more, not change)
+    assert g["recipe_check"] == "recipe not compared with a kit, grid " + ("NOT reproduced" if change else "reproduced exactly")
+
+
+@pytest.mark.parametrize("args,code", [([], 2), (["--recipe-source", "my own text"], 2), (["--recipe-source", SRC], 0), (["--kit-recipe", "same"], 0), (["--kit-recipe", "other"], 2)])
+def test_the_recipe_needs_an_origin(monkeypatch, tmp_path, args, code):
+    odb, out, rec = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl"
+    odb.write_bytes(b"db")
+    rec.write_text("pdn")
+    (tmp_path / "same").write_text("pdn")
+    (tmp_path / "other").write_text("pdn ")
+
+    def run(cmd, **k):
+        if "-python" in cmd:
+            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+        else:
+            grid(out)
+        return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    args = [str(tmp_path / a) if a in ("same", "other") else a for a in args]
+    assert S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec)] + args) == code
+    if code == 0:
+        assert json.loads(out.read_text())["regenerated"]["recipe_check"].startswith("recipe is the kit's file" if "--kit-recipe" in args else "recipe not compared with a kit")
+
+
 @pytest.mark.parametrize("left,rc,ok", [(0, 0, True), (3, 0, False), (0, 1, False)])
 def test_a_grid_that_was_not_really_made_again_is_no_verdict(monkeypatch, tmp_path, left, rc, ok):
     odb, out, rec = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl"
@@ -153,10 +212,10 @@ def test_a_grid_that_was_not_really_made_again_is_no_verdict(monkeypatch, tmp_pa
             assert "SVC_GRID=/o/o.regen.vias" in cmd
             out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
             return subprocess.CompletedProcess(cmd, 0, "", "")
-        out.with_suffix(".regen.vias").write_text("VDD VIA45_1_2_58_58 1 1\n")
+        grid(out)
         return subprocess.CompletedProcess(cmd, rc, "SVC_BEFORE 5\nSVC_EMPTY %d\nSVC_AFTER 5\n" % left, "")
     monkeypatch.setattr(S.subprocess, "run", run)
-    assert S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec)]) == (0 if ok else 2)
+    assert S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec), "--recipe-source", SRC]) == (0 if ok else 2)
     assert out.exists() == ok
 
 
@@ -166,11 +225,17 @@ def test_a_marker_the_cuts_do_not_explain_blocks_the_result(monkeypatch, tmp_pat
     odb, out = tmp_path / "x.odb", tmp_path / "o.json"
     odb.write_bytes(b"db")
 
+    rec = tmp_path / "pdn.tcl"
+    rec.write_text("pdn")
+
     def run(cmd, **k):
+        if "-python" not in cmd:
+            grid(out)
+            return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
         out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [1000, 1000, 1024, 1024]), ROW("LEGAL", [5000, 1000, 5024, 1024])])))
         return subprocess.CompletedProcess(cmd, 0, "", "")
     monkeypatch.setattr(S.subprocess, "run", run)
     m = tmp_path / "m.jsonl"
     m.write_text(json.dumps(dict(category="V4.M5.AUX.2", bbox=[x, 1.0, x + .024, 1.024])) + "\n")
-    assert S.main(["--odb", str(odb), "--out", str(out), "--markers", str(m)]) == code
+    assert S.main(["--odb", str(odb), "--out", str(out), "--markers", str(m), "--grid-recipe", str(rec), "--recipe-source", SRC]) == code
     assert json.loads(out.read_text())["verdict"] == ("BLOCKS" if code else "COVERED")
