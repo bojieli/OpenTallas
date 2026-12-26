@@ -1,0 +1,50 @@
+# COUNT 26 Dec (COORD): counted databases that DIE-BOUND/obligation text calls edited (repair, ECO, trim, post-route edit) and that have NO MERGED-DRC.tsv PASS row naming the counted db. core_evidence mdrc-rows/via-list = hard cores known; no-sign-of-cores = neither list names the unit, DEF NOT read. Edit words are text matches, not a geometry comparison (pin trims remove metal).
+die	unit	signed	db12	rows_on_db	core_evidence	unit_rows_any_db	edit_word	note
+S81	dsdv_gunit_l2	yes	aa3bd1980806	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 3a420a53100b; judged sweep real 0 of 137 (tool afbc5313f5
+S81	dsfd_su_t_rxsb	yes	b2a569ff51bb	-	no-sign-of-cores		repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 1a10c8bf8c8f; judged sweep real 0 of 123 (tool 61cc00834b
+S81	ot_s81_cfg7_seq	yes	13aefbfc5d46	-	no-sign-of-cores		repair	core exchange 12-26: 20 VIA12 moved onto their M1 pins (cell-pin M1/V1 places repaired), core only; COORD 12-26; counted
+S81	ot_s81_kp4_dchn	yes	3afdd80f74ad	-	no-sign-of-cores		repair	COUNT-AUDIT 12-23 (COORD GO 12-23 10:5x, HEAD-DRC-FIX dchn5): wire-only repair of the counted database 3afdd80f74ad; rec
+S81	ot_s81sl_kv_leaf__t3	no	caac73d4b90a	FAIL	via-list	FAIL	repair	pad repair record b39a5beb5657 (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
+S81	ot_s81sl_leaf__t51	no	f1deca607355	FAIL	via-list	FAIL	repair	pad repair record 61ae461c9c1c (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
+S81	ot_s81sl_leaf__t70	no	b5e9e244b33a	FAIL	via-list	FAIL	repair	pad repair record d1e254e8fb72 (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
+S81	ot_s81sl_vn_b	yes	6f5aa3e40382	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 80cea5049402; judged sweep real 0 of 412 (tool afbc5313f5
+S81	ot_s81sl_xrt3	yes	622ffe3b922e	-	no-sign-of-cores		repair	core exchange 12-26: M5 clock pin 48 -> 24 nm, pin gap repaired; COORD 12-26; counted db 8509377be625 -> 622ffe3b922e, r
+HEAD	hd_ctl	yes	2504eecda99a	-	mdrc-rows	PASS	ECO	COORD 12-11 conditional go (RECORDS-HYGIENE): repointed from f0936b698c (die-used record hd_ctl__ax_f0936b698c, SIGNED 1
+HEAD	hd_ctl_n	yes	00c6f465f52b	-	no-sign-of-cores		repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 8d2cb5297815; judged sweep real 0 of 125 (tool 61cc00834b
+HEAD	hd_host_n	yes	0bde47c08347	-	mdrc-rows	PASS	repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record bac76b8b7c35; judged sweep real 0 of 56 (tool 61cc00834b7
+HEAD	hd_host_w	no	babf48a7ce59	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 9f68213331c5; judged sweep real 0 of 300 (tool afbc5313f5
+HEAD	hd_mesh	yes	b995800a32fc	-	mdrc-rows	PASS	repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record cbcc42596eb3; judged sweep real 0 of 719 (tool afbc5313f5
+HEAD	hd_mesh_e	yes	19b42862ae4e	-	mdrc-rows	PASS	ECO	SIGN-HQ / COORD 12-10: record 2a90da9d759b SIGNED, exported 12-10 13:42 as hd_mesh_e__ax_19b42862ae; replaces c3b3ab0ed5
+HEAD	hd_spn	yes	be95616542fa	-	mdrc-rows	PASS	pin trim	COUNT-AUDIT (switch_direct.sh): counted db 1bd3fd857837 -> be95616542fa; COUNT-AUDIT 12-24 (COORD GO): M7 pin trim of hd
+HEAD	hd_spn_end	yes	566345b0a030	-	mdrc-rows	PASS	repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 14ff36568e4b; judged sweep real 0 of 146 (tool 61cc00834b
+HEAD	hd_st_n3_turn	yes	162aa24a3d18	-	mdrc-rows	PASS	repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record a89dcd4a6bed; judged sweep real 0 of 57 (tool 61cc00834b7
+HEAD	hd_st_turn	yes	a627f983e54b	-	mdrc-rows	PASS	ECO	COUNT-AUDIT 12-21 (COORD): the frozen single-net clock-leaf ECO of the COUNTED db 03e3f5731316 (KITLESS-ECO: clknet_leaf
+HEAD	hd_turn_a	yes	4a981d6631ad	-	mdrc-rows	PASS	ECO	COUNT-AUDIT 12-21 (COORD R92): repointed from my earlier waiting repoint b3cef4d1c5c0 (raw die plan, no credit) to the f
+HEAD	ot_s81_kp4_dchn	yes	551189309373	-	no-sign-of-cores		repair	COUNT-AUDIT 12-23 (COORD GO 12-23 10:5x, HEAD-DRC-FIX dchn5): wire-only repair of the counted database 3afdd80f74ad; rec
+HEAD	ot_s81hd_he_epc	yes	1d9d8d2b865e	-	no-sign-of-cores		repair	COUNT-AUDIT 12-23 (swap_chain.py): repaired database of record 25b50e5049c3; judged sweep real 0 of 243 (tool 61cc00834b
+QC	coll_ft__cl78c7b300	yes	31f31d5c3f20	-	mdrc-rows	PASS	REPAIR	COORD 12-17 QC-PLACE approved successor to b5a5a736ad2d, record 477ac1a439f3. Same die interface, fresh DEF byte-identic
+QC	coll_ft__cla4a25d77	yes	c8760043925c	-	mdrc-rows	PASS	repair	COUNT-AUDIT 12-24: new row. SIGNED record on the repaired db (SIGN-QC-REST: signoff.json a65131ed, TT +133.8, hold_ff po
+QC	sle_cland_w457_e_s9	yes	dbc8f86a87b7	-	no-sign-of-cores		repair	COUNT-AUDIT dry run: repaired db dbc8f86a (record c2ee9e19, SIGNED 09:47) replaces the 12-12 pin to 83ec8d8b
+QC	sle_cland_w515_s_201	yes	98a58c711347	-	no-sign-of-cores		repair	OPS-LANE 12-12 (COORD): adopt QC-SWEEP-FIX repaired database (QC-HEAD-LANE fresh drc_truth real 0, router drc 0 bound to
+QC	sle_cland_w517_n_s10_2	yes	fc082a9674e9	-	no-sign-of-cores		repair	COUNT-AUDIT dry run: repaired db fc082a96 (record 0bd2451d, SIGNED 09:47) replaces the 12-12 pin to 97b8d14d
+QC	sle_fw_v1__clf58b4dfb	yes	d4e0e2620c13	-	no-sign-of-cores		pin trim	COUNT-AUDIT (switch_direct.sh): counted db 02d93ca52a3f -> d4e0e2620c13; COUNT-AUDIT 12-24 (COORD GO): M7 pin trim of cl
+QC	sle_fw_v2__cl69f5e854	yes	41e7c7c216ae	-	mdrc-rows	PASS	pin trim	COUNT-AUDIT (switch_direct.sh): counted db b41b1774cd54 -> 41e7c7c216ae; COUNT-AUDIT 12-24 (COORD standing GO): M7 pin t
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	3ed55a8f8894	-	no-sign-of-cores		repair	sle_st_b pair 12-26: strict DRC 0 real after repair, record f03e0afd04bc, permission by SWAP-ALLOWED row; COORD 12-26; l
+QC	sle_stm_v1__clbe630b9c	yes	2e8d46819a0a	-	mdrc-rows	PASS	ECO	COORD 12-15 instruction to SIGN-QC-HEAD-R2 (records authorized, posts/SIGN-QC-HEAD-R2.md): repointed from c47ed9723f6d t
+QC	sle_stm_v2__cl55be2264	yes	5b4f03799372	-	mdrc-rows	PASS	ECO	COORD 12-15 instruction to SIGN-QC-HEAD-R2 (records authorized, posts/SIGN-QC-HEAD-R2.md): repointed from 3da739ddf728 t
+QC	sle_su_c	no	2d3912bedd33	UNVERIFIABLE	via-list	UNVERIFIABLE	post-route edit	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original d
+QC	slw_fe_v2__clf110fab2	yes	17c9dd12fb22	-	no-sign-of-cores		pin trim	COUNT-AUDIT (switch_direct.sh): counted db 635db093eaad -> 17c9dd12fb22; M7 pin trim (QC-TRIM-4), 2 pins, 40 access poin
+QC	slw_fw_v2__cl8537f156	yes	5697ba96490a	-	no-sign-of-cores		counted db switched 42825e5bb6	WINDOW-EDGE DISMISSED (OWNER 12-23): 1260 markers (sweep row, db 5697ba96490a, real 16), SEAM verdict b8837d080ce9; coun
+QC	slw_fw_v2__cl8f84514c	yes	5362f9638f7f	-	mdrc-rows	PASS	counted db switched 0897f930cd	WINDOW-EDGE DISMISSED (OWNER 12-23): 1235 markers (sweep row, db 5362f9638f7f, real 11), SEAM verdict 875d94f0c732; coun
+QC	sta_cland_w259_s_s6	yes	8f56ce7d8309	-	no-sign-of-cores		repair	OPS-LANE 12-12 (COORD): adopt QC-SWEEP-FIX repaired database (fresh drc_truth real 0, router drc 0 bound by receipt, SIG
+QC	sta_cland_w515_s_s10	yes	b8d431264282	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record a0706be3c1d0; judged sweep real 0 of 17 (tool 61cc00834b7
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	0831b8de6b6e	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 79cd330e4ff4; judged sweep real 0 of 96 (tool afbc5313f50
+KV	kv3_head_eighth_e6	yes	a1d45d7cb3e9	-	no-sign-of-cores		pin trim	COUNT-AUDIT (switch_direct.sh): counted db 3cae5d9d05c7 -> a1d45d7cb3e9; COUNT 12-25 (COORD: switch e6): pin trim of the
+KV	kv3_pv_pair	yes	6ea2d1561e33	-	no-sign-of-cores		repair	core exchange 12-26: pin gap repaired, M5 clock pins 48 -> 24 nm; COORD 12-26; counted db 5361273f29fd -> 6ea2d1561e33, 
+KV	kv_cland_w1057_ns_94a44	yes	b2e56b46b5ad	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 1cd376199c5e; judged sweep real 0 of 70 (tool afbc5313f50
+KV	kv_cland_w525_ns_4e51a	yes	9bcd23e17a40	-	no-sign-of-cores		repair	PIN REVERTED 12-25 (COUNT, COORD yes): 8ac7be0c5428 -> 9bcd23e17a40, the counted and signed database; its 1 DRC marker o
+KV	qkd_hr_cdc_ci	yes	7412ad1a9036	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record b89666c8c0ae; judged sweep real 0 of 163 (tool afbc5313f5
+KV	qkd_hr_core_guard	yes	26b9c1f683a4	-	no-sign-of-cores		repair	COUNT-AUDIT 12-22 (swap_chain.py): repaired database of record 2c23ddbd6aa2; judged sweep real 0 of 134 (tool afbc5313f5
+KV	qkd_hr_core_order	yes	28051af9d158	-	no-sign-of-cores		repair	COUNT-AUDIT (switch_direct.sh): counted db 0cfa3044f7d8 -> 28051af9d158; COUNT 12-25 (standing GO): repair of 2 nets of 
+KV	qkd_hr_ingest_eng	yes	17e2f6026a05	-	no-sign-of-cores		repair	core exchange 12-26: pin gap repaired, M5 clock pin 48 -> 24 nm; COORD 12-26; counted db 97898d9e017f -> 17e2f6026a05, r
+KV	qkd_hr_phy_pad	yes	550451afc2a1	-	no-sign-of-cores		repair	core exchange 12-26: two M4 corner markers repaired, M5 clock pin 48 -> 24 nm; COORD 12-26; counted db c4e0930fa7b7 -> 5
