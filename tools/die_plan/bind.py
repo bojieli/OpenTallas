@@ -8005,6 +8005,10 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: no counting bind of the type with the link leaf
+    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a))
+    B.errors.extend(_ppe)
+    B.warns.extend(_ppw)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     Binder._param_all_check(B, hard_core_param_all, out, fl)
