@@ -50,12 +50,14 @@ def findings(record, leaf_types, emitted, files, trial):
 
 
 def check_binder(B, emitted, files, trial, prefix="qkd_d2d_static"):
-    """findings() for a Binder; a die whose as-built has no KV pair record is not touched"""
+    """findings() for a Binder.  Which hook the as-built names, or whether it gave a result, does not matter: a die with a KV link leaf is judged
+    on the record of its tree.  Types are the ones the bind emits (B.parts, a variant T__vN included), not the plan's."""
+    leaf = {B.parts[B.cpart[i]]["type"] for i, c in enumerate(B.F.cells) if c.module.startswith(prefix) and B.cpart.get(i) in B.parts}
+    if not leaf:
+        return [], []                                     # another die
     f = Path(B.base) / RECORD_REL
-    if (B.param_regen or getattr(B, "param_pending", None) or {}) == {} or not f.is_file() or "kvbind1025" not in str((B.ab.get("param_regen") or {}).get("file", "")):
-        return [], []
-    ptype = {x["name"]: x["type"] for x in B.plan.get("partitions", [])}
-    leaf = {ptype[B.cpart[i]] for i, c in enumerate(B.F.cells) if c.module.startswith(prefix) and B.cpart.get(i) in ptype}
+    if not f.is_file():
+        return findings({KEY: f"no pair record {RECORD_REL} in {B.base}"}, leaf, emitted, files, trial)
     return findings(json.loads(f.read_text()), leaf, emitted, files, trial)
 
 

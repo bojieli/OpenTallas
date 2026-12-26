@@ -49,17 +49,43 @@ def test_a_source_that_takes_the_programme_stops_every_type(tmp_path, clean, tex
     assert len(err) == 1 and "b.sv" in err[0]
 
 
-def test_check_reads_the_leaf_from_the_binder(tmp_path, clean):
+def _binder(tmp_path, sys_c="kv3_sys_c", module="qkd_d2d_static_sfm", record=REC, **kw):
     f = tmp_path / P.RECORD_REL
-    f.parent.mkdir(parents=True)
-    f.write_text(json.dumps(REC))
-    B = NS(base=tmp_path, param_regen={"x": 1}, ab={"param_regen": {"file": "bind/kvbind1025/regen_kv_2350.py"}}, cpart={0: "sys_c", 1: "pv_N_1"},
-           plan={"partitions": [{"name": "sys_c", "type": "kv3_sys_c"}, {"name": "pv_N_1", "type": "kv3_pv_v3"}]},
-           F=NS(cells=[NS(module="qkd_d2d_static_sfm"), NS(module="qkd_pv16")]))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(record))
+    return NS(**{**dict(base=tmp_path, param_regen={"x": 1}, ab={"param_regen": {"file": "bind/kvbind1025/regen_kv_2350.py"}}, cpart={0: "sys_c", 1: "pv_N_1"},
+                        plan={"partitions": [{"name": "sys_c", "type": "kv3_sys_c"}, {"name": "pv_N_1", "type": "kv3_pv_v3"}]},
+                        parts={"sys_c": {"type": sys_c}, "pv_N_1": {"type": "kv3_pv_v3"}},
+                        F=NS(cells=[NS(module=module), NS(module="qkd_pv16")])), **kw})
+
+
+def test_check_reads_the_leaf_from_the_binder(tmp_path, clean):
+    B = _binder(tmp_path)
     assert P.check_binder(B, {"kv3_pv_v3"}, clean, False) == ([], [])
     assert len(P.check_binder(B, {"kv3_sys_c"}, clean, False)[0]) == 1
-    B.ab = {}                                                                 # another die
-    assert P.check_binder(B, None, clean, False) == ([], [])
+    assert len(P.check_binder(B, None, clean, False)[0]) == 1
+    assert P.check_binder(_binder(tmp_path, record={}), None, clean, False) == ([], [])                   # final record
+    assert P.check_binder(_binder(tmp_path, module="some_other_link"), None, clean, False) == ([], [])    # another die
+
+
+@pytest.mark.parametrize("kw", [dict(ab={"param_regen": {"file": "r8/kv_pv_col_regen.py"}}), dict(param_regen=None), dict(param_regen=None, ab={})])
+def test_no_hook_name_and_no_missing_hook_result_opens_the_stop(tmp_path, clean, kw):
+    """LEPW-ROW's review: three ways round the stop"""
+    B = _binder(tmp_path, **kw)
+    assert len(P.check_binder(B, None, clean, False)[0]) == 1
+    assert len(P.check_binder(B, {"kv3_sys_c"}, clean, False)[0]) == 1
+
+
+def test_a_variant_name_does_not_open_the_stop(tmp_path, clean):
+    err, _w = P.check_binder(_binder(tmp_path, sys_c="kv3_sys_c__v0"), {"kv3_sys_c__v0"}, clean, False)
+    assert len(err) == 1 and "kv3_sys_c__v0" in err[0]
+
+
+def test_missing_record_stops_sys_c(tmp_path, clean):
+    B = _binder(tmp_path)
+    (tmp_path / P.RECORD_REL).unlink()
+    assert len(P.check_binder(B, None, clean, False)[0]) == 1
+    assert P.check_binder(B, {"kv3_pv_v3"}, clean, False) == ([], [])
 
 
 def test_the_record_reaches_only_the_link_leaf(monkeypatch, tmp_path):
