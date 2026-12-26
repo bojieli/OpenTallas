@@ -344,6 +344,33 @@ def test_tie_without_a_true_row_writes_nothing(tmp_path, fault, says):
     assert not (tmp_path / 'out/tie.json').exists()
 
 
+def two_rows(tmp_path):
+    a, e, db = archive(tmp_path)
+    so, d = H.digest(e / 'signoff.json'), a / 'kv/top'
+    rows = [['die', 'element', 'kind', 'record', 'db', 'sha256', 'meta'], ['kv', 'top', 'c', so, '', db, str(d / 'signoff.json')], ['kv', 'top', 't', '', str(d / '6_final.odb'), db, '']]
+    return a, e, db, rows
+
+
+def write_index(a, rows):
+    (a / 'INDEX.tsv').write_text(''.join('\t'.join(r) + '\n' for r in rows))
+
+
+def test_tie_reads_a_signoff_row_and_the_row_of_the_database_beside_it(tmp_path):
+    a, e, db, rows = two_rows(tmp_path)
+    write_index(a, rows + [['kv', 'top', 'c', 'f6' * 32, '', 'e5' * 32, str(a / 'kv/old/signoff.json')]])
+    r = R.tie('top', e, tmp_path / 'out', root=a)
+    assert (r['verdict'], r['database_sha256']) == ('TIED', db) and r['index_row'] == '\t'.join(rows[1]) + '\n' + '\t'.join(rows[2])
+
+
+@pytest.mark.parametrize('row,col,value', [(1, 3, 'f6' * 32), (1, 5, 'f6' * 32), (2, 5, 'f6' * 32), (2, 4, '/elsewhere/6_final.odb'), (2, 2, 'c'), (1, 1, 'top2')])
+def test_tie_needs_both_rows_to_agree(tmp_path, row, col, value):
+    a, e, _, rows = two_rows(tmp_path)
+    rows[row][col] = value
+    write_index(a, rows)
+    with pytest.raises(ValueError, match='0 rows'):
+        R.tie('top', e, tmp_path / 'out', root=a)
+
+
 def test_tie_with_another_signoff_is_not_tied(tmp_path):
     a, e, _ = archive(tmp_path)
     put(e / 'signoff.json', 'LATER SIGNOFF')
@@ -398,3 +425,173 @@ def test_real_derivation(tmp_path, planted):
     print(json.dumps(r, indent=1))
     assert r['verdict'] == ('DIFFERENT' if planted else 'EQUAL') and r['signoff_again'] == 'SIGNED'
     assert (r['library_sha256'] != r['model_sha256']) == planted and r['ff_library_sha256'] == r['ff_model_sha256']
+
+
+# --- one ring exported from another database than the counted one: equivalence record -----------------------------------------------------
+def side(netlist, db=None):
+    z = dict(netlist_sha256=netlist, reference_sha256='d4' * 32, points=7106, proved=7106, open=0, unmatched=0, black_boxes=0, planted='REFUTED')
+    return dict(z, database_sha256=db) if db else z
+
+
+def equal_ring(tmp_path, monkeypatch, first=None):
+    """archive and export: DB; new sign-off and derivation: OTHER"""
+    d, lib = ring(tmp_path, monkeypatch, db=OTHER, first=first)
+    put(d / 'landing_lib/equivalence.json', dict(schema='landing_lib_equivalence/1', ring='top', verdict='EQUIVALENT', reference_sha256='d4' * 32,
+                                                 export=side(H.digest(d / 'netlist.v')), first=side('c3' * 32, DB), counted=side('e5' * 32, OTHER)))
+    accept_equal(d, lib)
+    return d, lib
+
+
+def accept_equal(d, lib):
+    accept(L.ACCEPTED, d, lib)
+    a = json.loads(L.ACCEPTED.read_text())
+    a['rings']['top']['equivalence_sha256'] = H.digest(d / 'landing_lib/equivalence.json')
+    put(L.ACCEPTED, a)
+
+
+@pytest.mark.parametrize('first,link', [(None, 'archive record only'), (DB, 'evidence sign-off and archive record')])
+def test_another_database_with_an_equivalence_record_is_accepted_and_named(tmp_path, monkeypatch, first, link):
+    d, _ = equal_ring(tmp_path, monkeypatch, first)
+    m, face = H.prove(d)
+    assert face['verdict'] == 'PASS' and m['library_link']['database_sha256'] == OTHER
+    assert m['library_link']['database_linked_by'].startswith(f"equivalence record: this database and {DB} of the export hold the same logic; the export's database by {link}")
+
+
+def test_the_evidence_signoff_of_an_equal_ring_must_name_the_archived_database(tmp_path, monkeypatch):
+    d, _ = equal_ring(tmp_path, monkeypatch, OTHER)
+    with pytest.raises(ValueError, match="the databases of the evidence's sign-off and its archive record"):
+        H.prove(d)
+
+
+def test_a_record_the_accepted_list_does_not_name_is_refused(tmp_path, monkeypatch):
+    d, lib = equal_ring(tmp_path, monkeypatch)
+    accept(L.ACCEPTED, d, lib)
+    with pytest.raises(ValueError, match='the databases of sign-off, derivation and archive'):
+        H.prove(d)
+
+
+def test_a_named_record_that_is_missing_is_refused(tmp_path, monkeypatch):
+    d, _ = equal_ring(tmp_path, monkeypatch)
+    (d / 'landing_lib/equivalence.json').unlink()
+    with pytest.raises(ValueError, match='lacks equivalence.json'):
+        H.prove(d)
+
+
+def test_a_record_changed_after_the_review_is_refused(tmp_path, monkeypatch):
+    d, _ = equal_ring(tmp_path, monkeypatch)
+    change(d, 'equivalence.json', 'counted.points', 7105)
+    with pytest.raises(ValueError, match='the equivalence record and the accepted one'):
+        H.prove(d)
+
+
+# each condition broken once, and the broken record accepted: the condition itself has to find it
+@pytest.mark.parametrize('key,value,says', [
+    ('ring', 'ring2', 'record is'),
+    ('verdict', 'NOT_PROVED', 'record is'),
+    ('schema', 'landing_lib_tie/1', 'record is'),
+    ('first.database_sha256', 'f6' * 32, "the export's database"),
+    ('first.database_sha256', DB[:12], "the export's database"),
+    ('counted.database_sha256', 'f6' * 32, 'the counted database'),
+    ('export.netlist_sha256', 'f6' * 32, "the export's netlist"),
+    ('export.reference_sha256', 'f6' * 32, 'the reference RTL'),
+    ('first.reference_sha256', 'f6' * 32, 'the reference RTL'),
+    ('counted.reference_sha256', 'f6' * 32, 'the reference RTL'),
+    ('export.proved', 7104, 'the export netlist'),
+    ('first.proved', 7104, 'the first netlist'),
+    ('counted.proved', 7104, 'the counted netlist'),
+    ('counted.open', 2, 'the counted netlist'),
+    ('counted.unmatched', 1, 'the counted netlist'),
+    ('counted.black_boxes', 1, 'the counted netlist'),
+    ('export.planted', 'OPEN', 'the export netlist'),
+    ('first.planted', 'OPEN', 'the first netlist'),
+    ('counted.planted', 'OPEN', 'the counted netlist'),
+    ('counted.planted', None, 'cannot be read'),
+])
+def test_every_broken_condition_of_the_equivalence_record_is_refused(tmp_path, monkeypatch, key, value, says):
+    d, lib = equal_ring(tmp_path, monkeypatch)
+    change(d, 'equivalence.json', key, value)
+    accept_equal(d, lib)
+    with pytest.raises(ValueError, match=says):
+        H.prove(d)
+
+
+def test_a_proof_without_any_point_is_refused(tmp_path, monkeypatch):
+    d, lib = equal_ring(tmp_path, monkeypatch)
+    for key in ('points', 'proved'):
+        change(d, 'equivalence.json', 'counted.' + key, 0)
+    accept_equal(d, lib)
+    with pytest.raises(ValueError, match='the counted netlist'):
+        H.prove(d)
+
+
+def test_the_record_does_not_excuse_a_new_signoff_of_a_third_database(tmp_path, monkeypatch):
+    d, lib = equal_ring(tmp_path, monkeypatch)
+    change(d, 'derivation.json', 'database_sha256', 'f6' * 32)
+    accept_equal(d, lib)
+    with pytest.raises(ValueError, match='the databases of sign-off and derivation'):
+        H.prove(d)
+
+
+def test_the_real_list_names_an_equivalence_record_for_one_ring_at_most():
+    rings = json.loads((L.Path(L.__file__).with_name('landing_lib_accepted.json')).read_text())['rings']
+    assert {n: a['equivalence_sha256'][:0] for n, a in rings.items() if 'equivalence_sha256' in a} in ({}, {'kv_cland_w1057_ns_94a44': ''})
+
+
+NETLIST = 'module top (a, y);\n' + ''.join(f' NAND2xp33_ASAP7_75t_R g{i} (.A(n{i}), .B(m{i}), .Y(y{i}));\n' for i in range(8)) + 'endmodule\n'
+
+
+def fake_tools(tmp_path, monkeypatch, judge):
+    """equal() with the netlist writer and lec.py replaced; judge(netlist name) -> changes of its verdict"""
+    e, k, rel = tmp_path / 'evidence', tmp_path / 'kit', tmp_path / 'rel/tools/die_plan'
+    put(e / 'netlist.v', NETLIST), put(k / 'config.mk', 'export DESIGN_NAME = top'), put(k / 'rtl/top.sv', 'module top; endmodule'), put(rel / 'lec.py', '#')
+    put(tmp_path / 'a/6_final.odb', 'FIRST'), put(tmp_path / 'b/6_final.odb', 'COUNTED')
+    monkeypatch.setattr(R, 'write_netlist', lambda odb, out, docker: (put(out / 'netlist.v', NETLIST + '// ' + out.name), out / 'netlist.v')[1])
+
+    def run(cmd, **kw):
+        v, o = R.Path(cmd[cmd.index('--netlist') + 1]), R.Path(cmd[cmd.index('--out') + 1])
+        bad = v.stem.endswith('_planted')
+        assert bad == ('(n6)' in v.read_text().split('g2 ')[1].split(';')[0])
+        r = dict(verdict='NOT EQUIVALENT' if bad else 'EQUIVALENT', netlist_sha256=H.digest(v), top='top', black_boxes={},
+                 counts=dict(compare_points=9, proved=8 if bad else 9, differs=int(bad), undecided=0), kept_registers=dict(declared=3, missing=dict(n=0, first=[]), note='none missing', other={}),
+                 mapping=dict(counts=dict(unmapped_gold=0, unmapped_gate=0, unmapped_gate_anon=0)), failing=[dict(point='ff:q', status='differs', cone_unmatched=[])] if bad else [])
+        r.update(judge(v.stem) or {})
+        put(o / 'lec.json', r)
+        return SimpleNamespace(returncode={'EQUIVALENT': 0, 'NOT EQUIVALENT': 1}.get(r['verdict'], 2))
+    monkeypatch.setattr(R.subprocess, 'run', run)
+    return lambda: R.equal('top', e, tmp_path / 'a/6_final.odb', tmp_path / 'b/6_final.odb', k, tmp_path / 'out', tmp_path / 'rel')
+
+
+def test_equal_writes_what_the_check_reads(tmp_path, monkeypatch):
+    r = fake_tools(tmp_path, monkeypatch, lambda name: None)()
+    assert r['verdict'] == 'EQUIVALENT' and r == json.loads((tmp_path / 'out/equivalence.json').read_text())
+    assert r['counted']['registers'] == dict(declared=3, missing=0)
+    assert set(r['reference_files']) == {'config.mk', 'rtl/top.sv'} and r['first']['database_sha256'] == H.digest(tmp_path / 'a/6_final.odb') != r['counted']['database_sha256']
+    d, _ = equal_ring(tmp_path / 'x', monkeypatch)
+    want = json.loads((d / 'landing_lib/equivalence.json').read_text())
+    for side_ in ('export', 'first', 'counted'):
+        assert set(want[side_]) <= set(r[side_]) and all(type(want[side_][k]) is type(r[side_][k]) for k in want[side_]), side_
+
+
+FEW = dict(compare_points=9, proved=8, differs=0, undecided=1)
+@pytest.mark.parametrize('name,change', [
+    ('export', dict(verdict='UNPROVEN', counts=FEW)), ('first', dict(counts=FEW)), ('counted', dict(verdict='NOT EQUIVALENT')), ('counted', dict(black_boxes={'m': 1})),
+    ('counted', dict(mapping=dict(counts=dict(unmapped_gold=1, unmapped_gate=0, unmapped_gate_anon=0)))), ('first', dict(kept_registers=dict(missing=dict(n=1)))),
+    ('counted', dict(counts=dict(compare_points=0, proved=0, differs=0, undecided=0))),
+    ('counted', dict(counts=dict(compare_points=9, proved=8, differs=0, undecided=0))),
+    ('export_planted', dict(verdict='EQUIVALENT')), ('first_planted', dict(verdict='UNPROVEN')), ('counted_planted', dict(failing=[])),
+    ('counted_planted', dict(failing=[dict(point='ff:q', status='differs', cone_unmatched=['x'])])), ('counted_planted', dict(failing=[dict(point='ff:q', status='undecided', cone_unmatched=[])]))])
+def test_equal_proves_nothing_with_one_bad_run(tmp_path, monkeypatch, name, change):
+    assert fake_tools(tmp_path, monkeypatch, lambda n: change if n == name else None)()['verdict'] == 'NOT_PROVED'
+
+
+@pytest.mark.parametrize('change', [dict(netlist_sha256='f6' * 32), dict(top='top2')])
+def test_equal_refuses_a_verdict_on_something_else(tmp_path, monkeypatch, change):
+    with pytest.raises(ValueError, match='another netlist or top'):
+        fake_tools(tmp_path, monkeypatch, lambda n: change)()
+
+
+def test_equal_is_not_for_one_database(tmp_path, monkeypatch):
+    run = fake_tools(tmp_path, monkeypatch, lambda n: None)
+    put(tmp_path / 'b/6_final.odb', 'FIRST')
+    with pytest.raises(ValueError, match='one database'):
+        run()
