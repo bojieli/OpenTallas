@@ -87017,3 +87017,4 @@ intel3: ok
   | intel3 | 704 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
 - 18:32 DIE-QC epyc14 scratch2 free 182 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 18:32 PST trend: intel3 scratch2 133291 MB.
+- 2026-12-25 18:34 PST DIED [S81-SLICE-GUNIT] ot-run oth-ubuntu-1230045-1798252453 on tolerant-swine: rc=127 after 5 s, ended 18:34:15 env=wave+9, log /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/ckspace/run_route.log, cmd: --mem 45 --threads 16 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/ckspace/ot_s81sl_leaf__t15 -- env OT_STAGE=2 OT_A | class=SETUP cause=bash: run_kit.sh: No such file or directory
