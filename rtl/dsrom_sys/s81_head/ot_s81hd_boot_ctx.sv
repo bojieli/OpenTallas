@@ -15,7 +15,8 @@
 //     The date fields [289:242] of header and COMMIT are carried by the host tools and not compared here.
 //
 // Until the context is valid EVERY host-forward frame is claimed and has to be the next record; anything else is a
-// sticky fault, which keeps context_valid low until the next reset and reaches the host in the STATUS frame.  The body has no marker:
+// sticky fault, which keeps context_valid low until the next reset and reaches the host in the STATUS frame.  After that a record
+// with another stage or rank passes unchanged; no other die of the system may carry this die's stage and rank.  The body has no marker:
 // the frame after the header is only a candidate, and counts as body when its CRC32C and programme match the header.
 // A frame less than 3 clocks after the previous record is a fault too
 // (the S81 calendar sends the body 4 and the COMMIT 6 clocks after the record before it, +-1 from the link gearbox).
@@ -23,7 +24,7 @@
 // fault: 0 header malformed                                      1 frame that is no HBC1 LOAD where one is due
 //        2 no body inside BODY_WIN      3 body CRC / shape / programme / stage / rank wrong (lost, foreign or corrupted frame)
 //        4 COMMIT malformed, not matching the header, or another record in its place
-//        5 no COMMIT inside COMMIT_WIN  6 frame too early, boot record after COMMIT, or job active during boot
+//        5 no COMMIT inside COMMIT_WIN  6 frame too early, own boot record after COMMIT, or job active during boot
 //        7 header with an invalid identity (stage above 240 or identity 0)
 module ot_s81hd_boot_ctx #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000)(
  input wire ck,rst_n,job_active,
@@ -35,8 +36,10 @@ module ot_s81hd_boot_ctx #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000)(
  (* keep="true" *)reg[7:0]stage;(* keep="true" *)reg[1:0]rank;(* keep="true" *)reg[63:0]ident;   // from the header, no reset
  wire hv=ring_i[0]&&ring_i[3:1]==3'd6;
  wire[511:0]p=ring_i[532:21];
- // any later boot record, whatever identity it carries (magic, version 1, LOAD or COMMIT)
- wire dup=p[31:0]==32'h31434248&&p[35:32]==4'd1&&p[39:37]==3'd0;
+ // a later boot record of THIS die (magic, version 1, LOAD or COMMIT, own stage and rank).  Records of other dies are
+ // ordinary host-forward frames once the context is valid: the host loads the S81 dies through HEAD.
+ wire own=p[47:40]==stage&&p[49:48]==rank;
+ wire dup=p[31:0]==32'h31434248&&p[35:32]==4'd1&&p[39:37]==3'd0&&own;
  assign local_ring={ring_i[1103:1],ring_i[0]&&!(hv&&(!valid||dup))};
  // candidate banks; loading them decides nothing
  (* keep="true" *)reg[95:0]expected;(* keep="true" *)reg[511:0]body;

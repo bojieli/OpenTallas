@@ -33,6 +33,7 @@ freeze.json; runner = <kit>/run_kit.sh KIT GOAL MEM CPUS (kit_wave config runner
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -109,7 +110,9 @@ def family(module, repo=REPO):
     """-> (family, rtl path) or (None, why)"""
     m = re.fullmatch(r"qfd_qc_su_lane_w_l(\d)", module)
     if m:
-        f = f"rtl/physical/{module}.sv"
+        # OT_QC_SU_LANE_WAITP=1 (default off): the lane with programmable memory wait.  Same module name, pins and outline;
+        # it reports a lasting fault until the start program has loaded and checked its wait values.
+        f = f"rtl/physical/{'su_lane_waitp/' if os.environ.get('OT_QC_SU_LANE_WAITP') == '1' else ''}{module}.sv"
         return ("su_lane", f) if (repo / f).is_file() else (None, f"cut RTL {f} missing")
     if module in SC_LEAF:
         f = SC_LEAF[module][0]
@@ -196,17 +199,32 @@ def plan_core_tap_insertion(plan, module):
 SU_LANE_HOLD_FF_MARGIN = 10.0
 
 
+def su_lane_sites(waitp, lane):
+    """SRAM sites of a su lane core in instance name order (macro_sites assigns them that way)."""
+    if not waitp:
+        return [[190.08, 99.744, "R0"], [190.08, 138.144, "R0"]]
+    s = [[190.08, 99.744, "R0"], [190.08, 138.144, "R0"],                                   # u_h.u_lane.g_native_bank[0..1]
+         [190.08, 61.344, "R0"], [190.08, 176.544, "R0"], [276.48, 176.544, "R0"],         # u_h.u_lane.u_wait.g_b[0..2]
+         [276.48, 99.744, "R0"], [276.48, 138.144, "R0"]]                                  # u_req.g_b[0..1]
+    return ([[276.48, 61.344, "R0"]] if lane == 0 else []) + s                             # g_wrom.u_wreq, lane 0 only
+
+
 def su_lane_recipe(e, out, plan=None):
     m = e["module"]
-    spec = dict(top=m, sources=[f.format(lane=e["rtl"]) for f in SU_LANE_SOURCES], clock_port="clk",
-                reset_ports=["rst_n"], macros=[dict(view=SRAM, count=2, at=[190.08, 99.744], orient="R0")],
+    waitp = "/su_lane_waitp/" in e["rtl"]
+    sites = su_lane_sites(waitp, int(m.rsplit("_l", 1)[1]))
+    src = [f.format(lane=e["rtl"]) for f in SU_LANE_SOURCES]
+    if waitp:
+        src = [f.replace("qfd_dv_lane_h_su_mem9.sv", "qfd_dv_lane_h_su_waitp.sv") for f in src]
+    spec = dict(top=m, sources=src, clock_port="clk",
+                reset_ports=["rst_n"], macros=[dict(view=SRAM, count=len(sites), at=[190.08, 99.744], orient="R0")],
                 params={}, defines=[], route=dict(pd=0.5))
     sd = out / "_spec" / m
     sd.mkdir(parents=True, exist_ok=True)
     (sd / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
     rec = dict(ref_tile=str(sd), plan_pins_contract=True, suffix="w" + e["view"].split("@")[1][:6],
                rtl_patches=SU_LANE_PATCHES, two_mode=True, sram_pincol_halo=True, hold_ff_margin=SU_LANE_HOLD_FF_MARGIN,
-               macro_sites={Path(SRAM).name: [[190.08, 99.744, "R0"], [190.08, 138.144, "R0"]]},
+               macro_sites={Path(SRAM).name: sites},
                lec_hints=su_lane_lec_hints(m),
                _why=f"qc_core_wave su_lane view {e['view']} (DIE-QC-57b): plan pin table {e['pins_file']}")
     ins = plan_core_tap_insertion(plan, m) if plan else None
