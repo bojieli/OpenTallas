@@ -336,11 +336,11 @@ def kit_reference_refusal(tree, depth=KIT_DEPTH):
     return None
 
 
-def refusals(tree, ents, g, protected=None, now=None, min_age_s=None, parts=None):
+def refusals(tree, ents, g, protected=None, now=None, min_age_s=None, parts=None, inner=()):
     """the stays-in-force checks; first reason or None"""
     now = time.time() if now is None else now
     age = MIN_AGE_S if min_age_s is None else min_age_s
-    kw = dict(sealed_ok=True, **({} if parts is None else {"parts": parts}))
+    kw = dict(sealed_ok=True, **({} if parts is None else {"parts": parts}), **({"inner": inner} if inner else {}))
     why = g.refuse(tree, protected, **kw) if protected is not None else g.refuse(tree, **kw)
     if why:
         return why
@@ -537,8 +537,11 @@ def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, 
     if parts == []:
         return skip("nothing in it can be deleted: only folders that can't be listed")
     ents = {r: (k, n, None, links, m) for r, (k, n, m, links) in sig.items()}
+    # a gate folder holds its fork's tree, and that one its overlay: seals inside the tree.  The user's yes names the manifest, which lists them with their content; the
+    # comparison below proves they are still those.  KEEP-TREE, .keep_stage_odbs and a tree_mat/source_* folder inside keep refusing
+    seals = sorted(r for r, v in want.items() if os.path.dirname(r) and os.path.basename(r) in getattr(g, "SEALED_BELOW_MARKERS", ()) and v[0] in "fl")
     try:
-        why = refusals(tree, ents, g, protected, now, min_age_s, parts) or TM.difference(tree, want)
+        why = refusals(tree, ents, g, protected, now, min_age_s, parts, frozenset(os.path.join(tree, r) for r in seals)) or TM.difference(tree, want)
         shared = {} if why else outside_links(tree)
         if shared and protected is None:                           # the command line hands over a list only with OT_GUARD_LIST
             protected, err = g.load_list()
@@ -550,6 +553,8 @@ def user_approved_delete(tree, manifest, execute, g, al, hosts, protected=None, 
         why = str(e)
     if why:
         return skip(why)
+    if seals:
+        out(f"INNER-SEALS {tree}: {len(seals)} marker(s) of sealed folders inside it are in the approved manifest and go too: " + ", ".join(seals[:20]) + (" ..." if len(seals) > 20 else ""))
     if shared:
         out(f"HARD-LINKS {tree}: {len(shared)} file(s) have another name outside the tree, which stays: " + ", ".join(sorted(shared.values())[:20]) + (" ..." if len(shared) > 20 else ""))
     files = sum(1 for v in ents.values() if v[0] != "d")

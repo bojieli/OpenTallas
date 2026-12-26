@@ -278,3 +278,72 @@ def test_the_real_guard_asks_the_keep_list_for_every_part(monkeypatch):
     monkeypatch.setattr(OG, "keep_dbs_refusal", lambda p: asked.append(p) or ("KEEP-DBS" if p == "/b" else None))
     assert OG.refuse("/t", parts=["/a", "/b", "/c"]) == "KEEP-DBS" and asked == ["/a", "/b"]
     assert OG.refuse("/t") is None and asked[2:] == ["/t"]
+
+
+class Real(G):
+    """the real walk below the tree (seals, KEEP-TREE, tree_mat); the rest of the guard needs a host"""
+    SEALED_BELOW_MARKERS = OG.SEALED_BELOW_MARKERS
+
+    def refuse(self, t, protected=None, sealed_ok=False, parts=None, inner=()):
+        self.inner = inner
+        return OG.below_refusal(t, sealed_ok=sealed_ok, inner=inner) or super().refuse(t, protected, sealed_ok, parts)
+
+
+@pytest.fixture
+def gate(t):
+    """a gate folder as on epyc10 / epyc13: no seal of its own, a sealed fork, its overlay, a link to the seal, a plan with a checksum list"""
+    (t / ".fork.json").unlink()
+    for d in ("tree/.cow-upper/rtl", "launch", "tree/plan/rtl"):
+        (t / d).mkdir(parents=True)
+    (t / "tree/.fork.json").write_text('{"sealed": 2}')
+    (t / "tree/.cow-upper/.fork.json").write_text('{"sealed": 3}')
+    (t / "launch/.fork.json").symlink_to(t / "tree/.fork.json")
+    (t / "tree/plan/SHA256SUMS").write_text("0  x\n")
+    age(t)
+    return t
+
+
+def test_seals_inside_go_only_as_the_manifest_lists_them(gate, tmp_path):
+    m = ready(gate, tmp_path)
+    assert "a sealed source tree lies below it" in OG.below_refusal(str(gate), sealed_ok=True)       # every other caller still refuses
+    rc, out = go(gate, m, g=Real())
+    assert rc == 0 and not gate.exists(), out
+    line = next(x for x in out.split("\n") if x.startswith("INNER-SEALS"))
+    assert "4 marker(s)" in line and all(x in line for x in ("tree/.fork.json", "tree/.cow-upper/.fork.json", "launch/.fork.json", "tree/plan/SHA256SUMS"))
+
+
+@pytest.mark.parametrize("change,why", [
+    (lambda t: (t / "physical/.fork.json").write_text("{}"), "a sealed source tree lies below it"),              # a seal the manifest doesn't know
+    (lambda t: (t / "tree/.fork.json").write_text('{"sealed": 9}'), "tree/.fork.json"),                          # same place and size, other content
+    (lambda t: ((t / "launch/.fork.json").unlink(), (t / "launch/.fork.json").symlink_to("/srv/x")), "launch/.fork.json"),
+])
+def test_another_seal_inside_refuses(gate, tmp_path, change, why):
+    m = ready(gate, tmp_path)
+    change(gate); age(gate)
+    rc, out = go(gate, m, g=Real())
+    assert rc == 1 and why in out and "SKIP" in out and (gate / "tree/.fork.json").exists(), out
+
+
+@pytest.mark.parametrize("add,why", [
+    (lambda t: (t / "tree/KEEP-TREE").write_text("owner: COORD\nreason: never delete\n"), "a directory below keeps the tree"),
+    (lambda t: (t / "tree/.keep_stage_odbs").write_text(""), "step databases below it are kept"),
+    (lambda t: (t / "tree/tree_mat/source_ab").mkdir(parents=True), "a sealed source tree lies below it"),
+])
+def test_what_the_manifest_never_answers(gate, tmp_path, add, why):
+    add(gate); age(gate)
+    m = ready(gate, tmp_path)                                                       # listed and approved, and still refused
+    rc, out = go(gate, m, g=Real())
+    assert rc == 1 and why in out and gate.exists(), out
+
+
+def test_the_whole_guard_hands_the_seals_down(gate, tmp_path, monkeypatch):
+    seals = frozenset(str(gate / x) for x in ("tree/.fork.json", "tree/.cow-upper/.fork.json", "launch/.fork.json", "tree/plan/SHA256SUMS"))
+    monkeypatch.setattr(OG, "_refuse_running_only", lambda *a: None)
+    monkeypatch.setattr(OG, "refuse_legacy", lambda *a: None)
+    monkeypatch.setattr(OG, "keep_dbs_refusal", lambda *a: None)
+    monkeypatch.setattr(OG, "counted_db_refusal", lambda *a: None)
+    for legacy in ("0", "1"):
+        monkeypatch.setenv("OT_GUARD_LEGACY", legacy)
+        assert "sealed source tree" in OG.refuse(str(gate), sealed_ok=True)
+        assert "sealed source tree" in OG.refuse(str(gate), inner=seals)                       # only the approved way: sealed_ok
+        assert OG.refuse(str(gate), sealed_ok=True, inner=seals) is None
