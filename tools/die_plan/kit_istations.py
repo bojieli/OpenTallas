@@ -1889,20 +1889,91 @@ def macro_cross_lines(tn, t):
     return [MACRO_CROSS_TCL] + ["mc_drive_all {%s} %s %s" % (e["sink_glob"], e["sink_pin"], e["cell"]) for e in mc]
 
 
+def relay_sites_file_specs(env=None):
+    """OT_RELAY_SITES_FILE = "PATH@SHA256[,PATH@SHA256 ...]" -> [(path, sha256)]; [] when unset (the default: unchanged kits)."""
+    raw = ((os.environ if env is None else env).get("OT_RELAY_SITES_FILE") or "").strip()
+    out = []
+    for e in raw.split(",") if raw else []:
+        m = re.fullmatch(r"(/[^@,\s]+)@([0-9a-f]{64})", e.strip())
+        if not m:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE entry {e!r} is not /absolute/path@<64-digit sha256>")
+        out.append(m.groups())
+    return out
+
+
+PLAN_SHA256 = None              # sha256 of the plan file this process builds from (main here, gen_phys.write_type_kit); judged only with OT_RELAY_SITES_FILE
+
+
+def set_plan_sha(plan):
+    global PLAN_SHA256
+    import hashlib
+    PLAN_SHA256 = hashlib.sha256(Path(plan).read_bytes()).hexdigest() if plan and Path(plan).is_file() else None
+
+
+def merged_relay_sites(tn, t, env=None):
+    """the plan row's relay_sites plus the released addition files of OT_RELAY_SITES_FILE -> (sites, records).  The plan and its sha are untouched.
+    A file is JSON {"type": tn, "plan_sha256": ..., "relay_sites": {key: [x_um, y_um]}, ...}.  Refused (SystemExit): other bytes than the named
+    sha256, another type, another plan (or a plan this process does not know), a key the plan row or an earlier file already has, a site that is not two finite numbers inside the outline."""
+    import hashlib
+    sites = dict(t.get("relay_sites") or {})
+    recs = []
+    for path, sha in relay_sites_file_specs(env):
+        try:
+            raw = Path(path).read_bytes()
+        except OSError as e:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: {e}")
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: sha256 differs from the named {sha[:12]}")
+        try:
+            doc = json.loads(raw)
+        except ValueError as e:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: not JSON ({e})")
+        add = doc.get("relay_sites") if isinstance(doc, dict) else None
+        if not isinstance(add, dict) or not add or doc.get("type") != tn:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: needs type {tn!r} and a non-empty relay_sites object")
+        if not PLAN_SHA256 or doc.get("plan_sha256") != PLAN_SHA256:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: is for plan {str(doc.get('plan_sha256'))[:12]}, this kit builds from {str(PLAN_SHA256)[:12]}")
+        dup = sorted(set(add) & set(sites))
+        if dup:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: {len(dup)} key(s) already have a site, first {dup[0]}")
+        w, h = t["outline_um"]
+        for k, v in add.items():
+            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(a, (int, float)) and not isinstance(a, bool) for a in v)
+                    and 0 <= v[0] <= w and 0 <= v[1] <= h):
+                raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: site of {k} is not [x_um, y_um] inside the outline: {v!r}")
+        sites.update(add)
+        recs.append(dict(path=path, sha256=sha, keys=len(add), plan_sha256=PLAN_SHA256))
+    return sites, recs
+
+
+def _relay_dict_strict(rs):
+    """the keys of the addition files: the same seating, but a key that matches no register, or a register without a free place, stops the hook (the plan's own keys keep their setting).
+    `array set ::env`, not `set ::env(NAME)`: gen_phys.gen_knobs drops every knob that a tcl text of this file assigns by name."""
+    return ("foreach rs_v {OT_RELAY_SITES_UNMATCHED_STOP OT_RELAY_SITES_UNMATCHED_MAX} { if {[info exists ::env($rs_v)]} { set rs_old($rs_v) $::env($rs_v) } }\n"
+            "array set ::env {OT_RELAY_SITES_UNMATCHED_STOP 1 OT_RELAY_SITES_UNMATCHED_MAX 0}; set rs_m0 [llength $::is_miss]\n" + _relay_dict(rs) + "\n"
+            "if {[llength $::is_miss] > $rs_m0} { error \"OT_RELAY_SITES_FILE: [expr {[llength $::is_miss] - $rs_m0}] register(s) of the addition files found no free place: [lrange $::is_miss $rs_m0 [expr {$rs_m0 + 5}]]\" }\n"
+            "foreach rs_v {OT_RELAY_SITES_UNMATCHED_STOP OT_RELAY_SITES_UNMATCHED_MAX} { if {[info exists rs_old($rs_v)]} { set ::env($rs_v) $rs_old($rs_v) } else { unset ::env($rs_v) } }\n"
+            "unset -nocomplain rs_old rs_v rs_m0")
+
+
 def relay_sites_lines(tn, t):
-    """plan relay_sites -> istations.tcl lines (RELAY_TCL + rs_place_all of the non-ring keys); [] when absent"""
-    rs = t.get("relay_sites") or {}
+    """plan relay_sites (+ OT_RELAY_SITES_FILE) -> istations.tcl lines (RELAY_TCL + rs_place_all of the non-ring keys); [] when absent"""
+    rs, recs = merged_relay_sites(tn, t)
     sp = t.get("relay_split") or []
-    if not rs and not sp:
+    if not rs and not sp:                                               # (an addition file always has keys)
         return rank_sites_lines(tn, t)                                  # RANK-SEAT: a rank line needs no per-flop key
     for k, v in rs.items():
         if not (isinstance(v, list) and len(v) == 2 and all(isinstance(a, (int, float)) for a in v)):
             raise SystemExit(f"kit_istations: {tn}: relay_sites[{k}] must be [x_um, y_um]")
     _check_split(tn, sp)
-    pre = {k: v for k, v in rs.items() if not RING_KEY.search(k)}
+    own = t.get("relay_sites") or {}
+    pre = {k: v for k, v in rs.items() if not RING_KEY.search(k) and k in own}
+    add = {k: v for k, v in rs.items() if k not in own}
+    if any(RING_KEY.search(k) for k in add):
+        raise SystemExit(f"kit_istations: {tn}: OT_RELAY_SITES_FILE names a landing ring register, which only the plan row may seat")
     # RESET-RELAY-GEN-1530: the copies exist before rs_place_all seats them (relay_sites keys K__rs<n>)
     # RANK-SEAT: rank lines after the per-flop keys (a keyed sample bit of a rank is re-seated on the line with the rest)
-    return [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + rank_sites_lines(tn, t)
+    return [f"# OT_RELAY_SITES_FILE sha256 {q['sha256']} keys {q['keys']} {q['path']}" for q in recs] + [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + ([_relay_dict_strict(add)] if add else []) + rank_sites_lines(tn, t)
 
 
 def relay_sites_post_tcl(tn, t):
@@ -2662,6 +2733,7 @@ def main(argv):
         raise SystemExit(__doc__)
     plan, tn, kd = argv[0], argv[1], Path(argv[2]).resolve()
     raw = json.load(open(plan))
+    set_plan_sha(plan)
     t = raw["partition_types"][tn]
     man = json.loads((kd / "kit_rtl.json").read_text())
     bfile = next(Path(f) for f in man["files"] if Path(f).stem == man["bound_module"])
@@ -2960,7 +3032,10 @@ def main(argv):
     rs = relay_sites_lines(tn, t)
     if rs:
         tcl.extend(rs)
-        man["kit_relay_sites"] = len(t.get("relay_sites") or {})
+        rs_all, rs_files = merged_relay_sites(tn, t)
+        man["kit_relay_sites"] = len(rs_all)
+        if rs_files:
+            man["kit_relay_sites_files"] = rs_files
         if t.get("relay_rank_sites"):
             man["kit_relay_rank_sites"] = len(t["relay_rank_sites"])
         if t.get("relay_split"):
