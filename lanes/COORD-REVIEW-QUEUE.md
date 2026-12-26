@@ -90229,3 +90229,6 @@ epyc14: ok
 intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:25 PST DIED [TOOLFIX] ot-run otrun-loved-redfish-2115912 on loved-redfish: rc=78 after 4 s, ended 14:25:11, log /srv/opentallas-scratch2/claude/TOOLFIX-O/dbm/t10/launch.out, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-O/dbm/t10 --mem 40 --threads 6 --disk 6 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (149 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 06:26 PST trend: intel3 scratch2 148309 MB.
+- OPS-LANE 06:28 PST trend: epyc10 scratch2 193428 MB (floor 50 GB), epyc14 scratch2 77321 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 06:28 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:28Z: MemAvailable 374 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 06:28 PST [PLACE-S81-LEAF watch] LIVE
