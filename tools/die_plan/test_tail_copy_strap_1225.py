@@ -186,3 +186,34 @@ def test_a_table_of_an_older_generator_stops(tmp_path):
     assert "OT_TAIL_SITE FAIL: the kit RTL has strap_pads trail copies" in log and "OT_TAIL_SITE copies" not in log
     run(tmp_path / "new", rtl=BOUND)                                                      # marked: goes on
     run(tmp_path / "none", rows=plain, rtl=BOUND.replace("strap_pads trail", "as-built"))   # no strap copy in the RTL: goes on
+
+
+def region_of(*pats):
+    """a region that holds only the cells matching one of the patterns"""
+    return REGION.replace('[string match "*pd4_strap*" [$i getName]]', " || ".join(f'[string match "{p}" [$i getName]]' for p in pats))
+
+
+def test_a_region_with_only_the_ring_register_leaves_it_to_the_region(tmp_path):
+    """the copies are sited as ever, the register stays movable where it was"""
+    pos, log, ff = run(tmp_path / "q", pre=region_of("*q_r*"))
+    assert abs(pos[QR][0] - 100) < 1 and pos[QR][2] == "PLACED" and QR not in ff, pos[QR]
+    assert "(0 output registers set beside it)" in log and "REGION" not in log
+    assert all(pos[n][2] == "FIRM" for n in STAGES[1:])
+
+
+def test_one_stage_in_a_region_keeps_the_whole_copy_movable(tmp_path):
+    pos, log, ff = run(tmp_path / "s", pre=region_of("*pd4_strap*sg3*"), sited=2)
+    mine = {n: p for n, p in pos.items() if "pd4_strap" in n}
+    assert len(mine) == 7 and all(p[2] == "PLACED" and abs(p[0] - 100) < 1 for p in mine.values()), mine
+    assert "OT_TAIL_SITE REGION 1 copies left" in log and not [n for n in mine if n in ff]
+
+
+def test_the_ring_register_goes_to_its_memory_when_every_copy_is_in_a_region(tmp_path):
+    """KV-PV v3: all tails in regions, the register is no stage of them"""
+    pos, log, ff = run(tmp_path / "a", pre=region_of("*pd4_strap*", "*pd2_strap*"), sited=1)
+    assert steps(pos, [QR])[0] <= 5 and pos[QR][2] == "FIRM" and QR in ff, pos[QR]
+    assert "STRAP 0 copies start at their ring memory (1 output registers set beside it), 0 without a memory" in log and "REGION 2 copies" in log
+    assert all(p[2] == "PLACED" for n, p in pos.items() if "_strap_" in n)
+    # a region of its own keeps it: nothing of the ring is moved
+    pos, log, ff = run(tmp_path / "b", pre=region_of("*pd4_strap*", "*pd2_strap*", "*q_r*"), sited=1)
+    assert abs(pos[QR][0] - 100) < 1 and pos[QR][2] == "PLACED" and QR not in ff

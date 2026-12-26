@@ -291,6 +291,20 @@ proc tcs_in_region {i} {
 proc tcs_unfix {cell} {
   if {[$cell getPlacementStatus] in {FIRM LOCKED}} { $cell setPlacementStatus PLACED; incr ::tcs_refix }
 }
+# the output register of a strap ring beside its memory output pin, with the buffers between them: {{x y} cells set, clear of the cores}.
+# A register an earlier hook made FIRM or a region holds is not moved; a FIRM one gives its own place as the start of the route.
+proc tcs_ring_site {rf ms raw core ox oy sw sh dbu out} {
+  if {[$rf getPlacementStatus] in {FIRM LOCKED COVER}} { set b [$rf getBBox]; return [list [list [$b xMin] [$b yMin]] 0 1] }
+  lassign [tcs_out_pos $ms 1.5 $dbu] x y
+  lassign [tcs_push_out $x $y $raw $sw] x y clear
+  set p [tcs_snap $x $y $core $ox $oy $sw $sh]
+  if {[tcs_in_region $rf]} { return [list $p 0 $clear] }
+  set n 0
+  foreach cell [concat [list $rf] [tcs_reps_before [tcs_dnet $rf]]] {
+    tcs_unfix $cell; $cell setLocation {*}$p; $cell setPlacementStatus FIRM; puts $out [$cell getName]; incr n
+  }
+  return [list $p $n $clear]
+}
 # TAIL-COPY-STRAP: 1 when the kit RTL holds copies bind marked `strap_pads trail` (gen_phys lists those with kind strap)
 proc tcs_rtl_strap {dir} {
   foreach f [glob -nocomplain -directory $dir *.sv *.v] {
@@ -329,7 +343,7 @@ proc tcs_run {} {
     if {$c ne ""} { dict lappend cff $c $i }
   }
   # per copy: ordered stages, its core pin; per group: the pins of all its copies
-  set ok [dict create]; set nregion 0; set merged 0; set badout 0; set nocell 0
+  set ok [dict create]; set nregion 0; set lonely {}; set merged 0; set badout 0; set nocell 0
   set gpins [dict create]
   dict for {c kv} $copies {
     lassign $kv k g kind
@@ -337,7 +351,12 @@ proc tcs_run {} {
     set ffs [dict get $cff $c]
     # TAIL-COPY-REGION: the plan's region places this copy; a copy with one stage in a region is left alone as a whole
     set inreg 0; foreach f $ffs { if {[tcs_in_region $f]} { set inreg 1; break } }
-    if {$inreg} { incr nregion; continue }
+    if {$inreg} {
+      incr nregion
+      # the ring's output register is no stage of the copy: it is set beside its memory below also when every copy is in a region
+      if {$kind eq "strap"} { foreach f $ffs { set d [tcs_ffdriver [tcs_dnet $f]]; if {[llength $d] && [lsearch -exact $ffs [lindex $d 0]] < 0} { lappend lonely [lindex $d 0] } } }
+      continue
+    }
     if {[llength $ffs] != $k} { incr merged; continue }
     # chain order: the first stage's D comes from outside the copy, stage s+1's D from stage s (through unary cells)
     set prev [dict create]; set first ""
@@ -387,18 +406,9 @@ proc tcs_run {} {
       if {$ms_ eq ""} { incr nnomem } else {
         set rf_ [lindex $rg_ 0]; set rn_ [$rf_ getName]
         if {![dict exists $rdone $rn_]} {
-          lassign [tcs_out_pos $ms_ 1.5 $dbu] x y
-          lassign [tcs_push_out $x $y $raw $sw] x y clear
+          lassign [tcs_ring_site $rf_ $ms_ $raw $core $ox $oy $sw $sh $dbu $out] p_ n_ clear
           if {!$clear} { incr inside }
-          set p_ [tcs_snap $x $y $core $ox $oy $sw $sh]
-          if {[$rf_ getPlacementStatus] in {FIRM LOCKED COVER}} {
-            set b_ [$rf_ getBBox]; set p_ [list [$b_ xMin] [$b_ yMin]]
-          } elseif {![tcs_in_region $rf_]} {
-            foreach cell [concat [list $rf_] [tcs_reps_before [tcs_dnet $rf_]]] {
-              tcs_unfix $cell; $cell setLocation {*}$p_; $cell setPlacementStatus FIRM; puts $out [$cell getName]; incr ncell
-            }
-            incr nring
-          }
+          if {$n_} { incr nring; incr ncell $n_ }
           dict set rdone $rn_ $p_
         }
         set t [dict get $rdone $rn_]; incr nstrap
@@ -494,9 +504,18 @@ proc tcs_run {} {
       }
     }
   }
+  foreach rf_ $lonely {
+    if {[dict exists $rdone [$rf_ getName]]} continue
+    set ms_ [tcs_macro_src [tcs_dnet $rf_]]
+    if {$ms_ eq ""} { incr nnomem; dict set rdone [$rf_ getName] ""; continue }
+    lassign [tcs_ring_site $rf_ $ms_ $raw $core $ox $oy $sw $sh $dbu $out] p_ n_ clear
+    if {!$clear} { incr inside }
+    if {$n_} { incr nring; incr ncell $n_ }
+    dict set rdone [$rf_ getName] $p_
+  }
   close $out
   if {$nsrc} { puts "OT_TAIL_SITE $nsrc single-stage copies fed by a hard macro sited at $sfrac of the source -> pin route" }
-  if {$nstrap || $nnomem} { puts "OT_TAIL_SITE STRAP $nstrap copies start at their ring memory ($nring output registers set beside it), $nnomem without a memory" }
+  if {$nstrap || $nnomem || $nring} { puts "OT_TAIL_SITE STRAP $nstrap copies start at their ring memory ($nring output registers set beside it), $nnomem without a memory" }
   if {$nregion} { puts "OT_TAIL_SITE REGION $nregion copies left to their placement region" }
   if {$::tcs_refix} { puts "OT_TAIL_SITE re-sited $::tcs_refix cell(s) an earlier hook had FIRM" }
   puts [format "OT_TAIL_SITE copies %d of %d sited (%d cells, %d trunk ends, %d groups) merged %d no_cells %d bad_out %d max_hop %.1f um routed_hop %.1f um over_%g %d core_crossing %d in_halo %d (FIRM, released for DPL)" \
