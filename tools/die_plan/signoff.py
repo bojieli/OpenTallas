@@ -630,7 +630,7 @@ PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.c
 OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
-                           "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
+                           "child_clock_witness.py", "parent_boundary.py", "hard_landing.py", "landing_lib.py", "landing_lib_accepted.json",
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
 
