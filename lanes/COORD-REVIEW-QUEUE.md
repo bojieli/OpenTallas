@@ -91298,3 +91298,4 @@ intel3: ok
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - OPS-LANE 10:56 PST trend: epyc10 scratch2 107376 MB (floor 50 GB), epyc14 scratch2 98650 MB (floor 150 GB).
 - 2026-12-26 10:56 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 18:56Z
+- OPS-LANE 10:57 PST trend: intel3 scratch2 146272 MB.
