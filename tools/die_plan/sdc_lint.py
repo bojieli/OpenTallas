@@ -1003,13 +1003,13 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                         err.append(f'pad_clock: generated clock {ck} may time only its declared output data pads')
                 tab = idly if c == "set_input_delay" else odly
                 if c == "set_input_delay" and "max" in mm:      # a whole-port line takes back earlier lines on its bits
-                    for tok_ in _port_tokens(ctx, rest[1], ps):
-                        mb_ = BITSEL.match(tok_)
-                        if mb_ and mb_.group(1) in ctx.port_exact:
-                            bit_max[tok_] = (ck, val)
-                        else:
-                            for old_ in [x for x in bit_max if x.partition("[")[0] == tok_.partition("[")[0]]:
-                                del bit_max[old_]
+                    toks_ = _port_tokens(ctx, rest[1], ps)
+                    one_ = [m_ for m_ in map(BITSEL.match, toks_) if m_ and m_.group(1) in ctx.port_exact]
+                    if len(one_) == len(toks_):
+                        bit_max.update({m_.group(0): (ck, val) for m_ in one_})
+                    else:                                    # by the ports it resolves to: a variable or all_inputs names no bit
+                        for old_ in [x for x in bit_max if x.partition("[")[0] in ps]:
+                            del bit_max[old_]
                 bitsel = rest[1].startswith("[get_ports") and all(
                     BITSEL.match(x) for x in _words(rest[1][1:-1])[1:][-1].strip("{}").split())
                 if bitsel and not written_sdc:

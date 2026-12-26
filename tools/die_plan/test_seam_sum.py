@@ -548,4 +548,7 @@ def test_the_lint_takes_a_stricter_bit_and_wants_the_declared_ones():
     assert any("d[3]" in e and "missing" in e for e in _lint("", fl))
     assert any("d[3]" in e for e in _lint(late.replace("300", "200"), fl))
     assert any("relaxes" in e for e in _lint("set_input_delay -max 50 -clock clk [get_ports {d[3]}]\n", {"d": 100.0}))
-    assert any("d[3]" in e and "missing" in e for e in _lint(late + "set_input_delay -max 100 -clock clk [get_ports {d[*]}]\n", fl))
+    var = "set non_clk_in [remove_from_collection [all_inputs] [get_ports clk]]\n"
+    for whole in ("[get_ports {d[*]}]", "[get_ports d]", "[all_inputs]", "$non_clk_in"):
+        assert any("d[3]" in e and "missing" in e for e in _lint(var + late + f"set_input_delay -max 100 -clock clk {whole}\n", fl)), whole
+    assert _lint(var + "set_input_delay -max 100 -clock clk $non_clk_in\n" + late, fl) == []
