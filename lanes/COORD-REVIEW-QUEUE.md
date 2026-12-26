@@ -91958,3 +91958,5 @@ intel3: ok
 - 2026-12-26 14:52 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 101 GB, falling 18 GB/h, floor 50 GB in 2.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): KV-HUB-HGI 9 GB/h; IQ-LEPW-KV512 7 GB/h; C1X-A 1 GB/h; EPYC13-MEM 0 GB/h; ARCHIVE-SPACE-HG 0 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 14:53 PST trend: intel3 scratch2 143383 MB.
 - 2026-12-26 14:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:54Z: MemAvailable 590 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 14:54 PST trend: epyc10 scratch2 100499 MB (floor 50 GB), epyc14 scratch2 70959 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 14:55 PST FLEET ALERT epyc8 scratch2 free 82 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
