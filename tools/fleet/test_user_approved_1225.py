@@ -407,3 +407,18 @@ def test_a_release_answers_the_keep_file_of_the_lane(t, tmp_path, monkeypatch, c
     capsys.readouterr()
     assert D.main(cmd + ["--release", str(t), "FLEET", "this tree only"], guard=g) == 0, capsys.readouterr().out
     assert not t.exists() and keep.exists()
+
+
+def test_a_release_does_not_replace_the_users_row(t, tmp_path, monkeypatch, capsys):
+    """the same lane, the same .keep, a release and a true manifest, but the user was not asked about this tree"""
+    ready(t, tmp_path)                                                                      # the row is for t
+    other = t.parent / "tree2"
+    subprocess.run(["cp", "-a", str(t), str(other)], check=True)
+    (t.parent / ".keep").write_text(""); age(other)
+    m, _size, _sha = manifest(other, tmp_path)
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    monkeypatch.setattr(D.load_markers(), "SCRATCH", __import__("re").compile(str(tmp_path / "srv")))
+    g = G()
+    g.self_alias, g.keep_refusal = (lambda: "epyc8"), OG.keep_refusal
+    assert D.main(["--caller", "FLEET", "--user-approved", m, "--execute", "--release", str(other), "FLEET", "same broadcast", str(other)], guard=g) == 1
+    assert "no approved list names it" in capsys.readouterr().out and other.is_dir() and t.is_dir()
