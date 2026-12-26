@@ -3066,7 +3066,10 @@ CORE_RESET_PINS = {"dsdv_svc_sx_hrow": "rst", "ot_s81_su_smc": "rst_in", "ot_s81
 
 
 def is_core_reset(module, pin):
-    return pin in CORE_RESET_NAMES or CORE_RESET_PINS.get(module) == pin
+    # RESET-PIN0 12-26 (KV-HG): a one-bit reset port declared as a vector reaches the pin table and the LEF as `rst_n[0]`
+    # (KV qkd_ectlk_q0..q3); it is the same pin.  Only bit 0 of a common name; the declared-by-core names stay exact.
+    base = pin[:-3] if pin.endswith("[0]") else pin
+    return base in CORE_RESET_NAMES or CORE_RESET_PINS.get(module) == pin
 
 
 def core_reset_targets(P, tn):
