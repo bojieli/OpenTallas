@@ -2383,6 +2383,27 @@ def test_defect_marks_go_through_the_real_publish_path_and_change_no_count(tmp_p
         assert out[name][1] == ["MEASURED DEFECT MARKS (counted at stage 1, report only, no count change): LOGIC DEFECT, REBUILD REQUIRED: 1 counted routed units (KV 1), of them signed 0"]
 
 
+def test_total_note_goes_through_the_real_publish_path_and_changes_no_count(tmp_path):
+    """COORD 12-26: a question about the plan total stands under the routed number; without the file, or with comments only, the text is as before"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    out = {}
+    for name, note in (("absent", None), ("comment", b"# nothing open\n\n"), ("note", b"# why\n166 S81 street stations are not in this total;\tstatus being clarified\n"), ("broken", b"\xff\xfe")):
+        lanes = tmp_path / name / "lanes"
+        lanes.mkdir(parents=True)
+        if note is not None:
+            (lanes / S.TOTAL_NOTES).write_bytes(note)
+        _, lanes = _publish(tmp_path / name, [item("mod_d", src=src)])
+        out[name] = (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines()
+    numbers = {n: [ln for ln in v if ln.startswith(("HEADLINE", "SIGNED OFF", "ROUTED, stage 1", "routing\t", "timing\t"))] for n, v in out.items()}
+    assert len(numbers["absent"]) == 5 and all(v == numbers["absent"] for v in numbers.values())
+    noted = {n: [ln for ln in v if ln.startswith("NOTE ON THE TOTAL")] for n, v in out.items()}
+    assert noted["absent"] == noted["comment"] == []
+    assert noted["note"] == ["NOTE ON THE TOTAL: 166 S81 street stations are not in this total; status being clarified"]
+    assert noted["broken"] == ["NOTE ON THE TOTAL: COUNT-TOTAL-NOTES.txt could not be read (UnicodeDecodeError)"]
+    at = next(i for i, ln in enumerate(out["note"]) if ln.startswith("ROUTED, stage 1"))
+    assert out["note"][at + 1] == noted["note"][0]
+
+
 def test_defect_line_counts_split_word_columns_apart_and_only_routed_ones():
     mark = "SPLIT INPUT WORD IN T29.1: parts of one x word arrive at different clocks"
     row = lambda u, s1, m: dict(die="S81", unit=u, stage1=s1, signed="no", die_obligation=m)
