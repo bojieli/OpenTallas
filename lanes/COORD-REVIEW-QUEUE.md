@@ -89513,3 +89513,13 @@ intel3: ok
 - 2026-12-26 04:01 PST FLEET load table: 2026-12-26T12:01:20Z | intel2 19.02/112 562GB MemAvailable, disk 97% used | epyc7 128.81/96 250GB MemAvailable, disk 98% used | epyc8 42.62/96 451GB MemAvailable, disk 99% used | epyc9 148.11/96 176GB MemAvailable, disk 98% used | epyc10 46.60/96 491GB MemAvailable, disk 99% used | epyc13 102.10/96 424GB MemAvailable, disk 96% used | epyc14 49.60/96 497GB MemAvailable, disk 99% used | intel3 80.52/112 348GB MemAvailable, disk 96% used
 - 2026-12-26 04:01 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=30.59 avg60=32.20; load 100.58
 - 04:02 DIE-QC epyc14 scratch2 free 88 GB, falling 31 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-26 04:03 PST FLEET HOSTS TABLE 2026-12-26 04:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 227 / 1007 | 152 | 137.04 / 96 | ? / ? | -
+  epyc8 | 439 / 1007 | 84 | 43.00 / 96 | ? / ? | -
+  epyc9 | 212 / 1007 | 162 | 136.36 / 96 | ? / ? | -
+  epyc10 | 497 / 1007 | 142 | 46.48 / 96 | ? / ? | -
+  epyc13 | 435 / 1007 | 363 | 105.51 / 96 | ? / ? | -
+  epyc14 | 511 / 1007 | 87 | 37.30 / 96 | ? / ? | -
+  intel3 | 350 / 1007 | 148 | 70.78 / 112 | ? / ? | -
+  intel2 | 562 / 1007 | 115 | 15.25 / 112 | ? / ? | -
