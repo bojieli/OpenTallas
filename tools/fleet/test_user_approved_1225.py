@@ -347,3 +347,78 @@ def test_the_whole_guard_hands_the_seals_down(gate, tmp_path, monkeypatch):
         assert "sealed source tree" in OG.refuse(str(gate), sealed_ok=True)
         assert "sealed source tree" in OG.refuse(str(gate), inner=seals)                       # only the approved way: sealed_ok
         assert OG.refuse(str(gate), sealed_ok=True, inner=seals) is None
+
+
+def test_a_dead_link_to_a_seal_of_the_same_tree(gate, tmp_path):
+    """epyc10 hgiland: launch folders link to the .fork.json of a fork that is gone.  Only with the user's yes and a release"""
+    import keep_markers as KM
+    p = gate / "launch/.fork.json"
+    (gate / "tree/.fork.json").unlink()
+    ask = lambda **kw: KM.check(str(gate), **kw)[0]
+    assert ask(released=True, user_ok=True) is None
+    assert "cannot be read" in ask(released=True) and "keep marker" in ask(user_ok=True)
+    for to in (tmp_path / "elsewhere/.fork.json", gate.parent / (gate.name + "2") / ".fork.json"):          # what it named lay outside the tree: unknown
+        p.unlink(); p.symlink_to(to)
+        assert "cannot be read" in ask(released=True, user_ok=True)
+    p.unlink(); os.mkfifo(p)                                                                                # there, but no file
+    assert "cannot be read" in ask(released=True, user_ok=True)
+    p.unlink(); (gate / "launch/KEEP-TREE").symlink_to(gate / "tree/gone")                                  # a real keep marker, not a seal
+    assert "cannot be read" in ask(released=True, user_ok=True)
+
+
+def test_the_command_line_says_whether_the_user_approved(gate, tmp_path, monkeypatch, capsys):
+    (gate / "tree/.fork.json").unlink(); age(gate)
+    m = ready(gate, tmp_path)
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    g = Real()
+    g.self_alias = lambda: "epyc8"
+    rel = ["--release", str(gate), "COORD", "the user said yes to this tree"]
+    assert D.main(["--caller", "FLEET", "--user-approved", m, *rel, str(gate)], guard=g) == 0
+    assert "WOULD-DELETE" in capsys.readouterr().out
+    assert D.main(["--caller", "FLEET", "--dry", *rel, str(gate)], guard=G()) == 0
+    out = capsys.readouterr().out
+    assert "cannot be read" in out and "WOULD-DELETE" not in out
+
+
+def test_a_dead_link_the_manifest_does_not_list(gate, tmp_path):
+    """the release lets it past the marker check; the guard still refuses it as a seal the manifest does not know"""
+    import keep_markers as KM
+    (gate / "tree/.fork.json").unlink(); age(gate)
+    m = ready(gate, tmp_path)
+    (gate / "physical/.fork.json").symlink_to(gate / "tree/.fork.json"); age(gate)
+    assert KM.check(str(gate), released=True, user_ok=True)[0] is None
+    rc, out = go(gate, m, g=Real())
+    assert rc == 1 and "SKIP" in out and "/physical holds .fork.json" in out and gate.exists(), out
+
+
+def test_a_release_answers_the_keep_file_of_the_lane(t, tmp_path, monkeypatch, capsys):
+    """COORD 12-25: the lane folder's .keep (22 Dec broadcast) stays where it is; a release that names the tree lets only this tree go"""
+    m = ready(t, tmp_path)
+    keep = t.parent / ".keep"
+    keep.write_text("")
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    monkeypatch.setattr(D.load_markers(), "SCRATCH", __import__("re").compile(str(tmp_path / "srv")))
+    g = G()
+    g.self_alias, g.keep_refusal = (lambda: "epyc8"), OG.keep_refusal
+    assert ".keep file keeps it" in go(t, m, g=g)[1]                                        # called without ot-delete: as before
+    cmd = ["--caller", "FLEET", "--user-approved", m, "--execute", str(t)]
+    assert D.main(cmd, guard=g) == 1 and "keep marker" in capsys.readouterr().out and t.is_dir()
+    assert D.main(cmd + ["--release", str(t.parent), "FLEET", "the whole lane"], guard=g) != 0 and t.is_dir()          # must name the tree itself
+    capsys.readouterr()
+    assert D.main(cmd + ["--release", str(t), "FLEET", "this tree only"], guard=g) == 0, capsys.readouterr().out
+    assert not t.exists() and keep.exists()
+
+
+def test_a_release_does_not_replace_the_users_row(t, tmp_path, monkeypatch, capsys):
+    """the same lane, the same .keep, a release and a true manifest, but the user was not asked about this tree"""
+    ready(t, tmp_path)                                                                      # the row is for t
+    other = t.parent / "tree2"
+    subprocess.run(["cp", "-a", str(t), str(other)], check=True)
+    (t.parent / ".keep").write_text(""); age(other)
+    m, _size, _sha = manifest(other, tmp_path)
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    monkeypatch.setattr(D.load_markers(), "SCRATCH", __import__("re").compile(str(tmp_path / "srv")))
+    g = G()
+    g.self_alias, g.keep_refusal = (lambda: "epyc8"), OG.keep_refusal
+    assert D.main(["--caller", "FLEET", "--user-approved", m, "--execute", "--release", str(other), "FLEET", "same broadcast", str(other)], guard=g) == 1
+    assert "no approved list names it" in capsys.readouterr().out and other.is_dir() and t.is_dir()

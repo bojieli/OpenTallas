@@ -298,7 +298,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         if why:
             why, marks = "not this gate's own fork: " + why, []
         else:
-            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned)
+            why, marks = km.check(t, released=bool(rel), find=getattr(g, "run_find", None), own=t in owned, **({"user_ok": True} if user_ok else {}))
         if not why and marks and not simulate:
             try:
                 km.log_release(t, rel[0], rel[1], marks, "%s: %s" % (who, _caller()))
@@ -329,7 +329,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         sp = importlib.util.spec_from_file_location("sealed_delete", os.path.join(HERE, "sealed_delete.py"))
         sd = importlib.util.module_from_spec(sp); sp.loader.exec_module(sd)
         if user_ok:
-            return sd.user_approved_delete(targets[0], user_ok, execute and "--dry" not in opts, g, load_approved(), {g.self_alias()} if hasattr(g, "self_alias") else (), prot_)
+            return sd.user_approved_delete(targets[0], user_ok, execute and "--dry" not in opts, g, load_approved(), {g.self_alias()} if hasattr(g, "self_alias") else (), prot_, released=os.path.abspath(targets[0]) in releases)
         return sd.sealed_delete(targets[0], receipt, execute and "--dry" not in opts, g, prot_, allow_all_reference=all_ref)
     if approved or db_copy:
         sp = importlib.util.spec_from_file_location("approved_delete", os.path.join(HERE, "approved_delete.py"))
