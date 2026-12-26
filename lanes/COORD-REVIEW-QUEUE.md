@@ -87342,3 +87342,4 @@ intel3: ok
   | epyc13 | 38 GB | 0 | 174 GB free | new folders ok |
   | epyc14 | 167 GB | 1 (60 GB, oldest 0.0 h) | 109 GB free | new folders ok |
   | intel3 | 207 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-25 20:05 PST HOST-REPORT 2026-12-25 20:05 | tolera L8.94/112 units0 free116G | loved- L25.83/96 units5 free82G | outgoi L169.43/96 units16 free88G | renewe L60.60/96 units27 free145G | civil- L155.22/96 units52 free187G | mighty L74.84/96 units23 free176G | exact- L141.03/96 units49 free108G | helped L246.01/112 units29 free112G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
