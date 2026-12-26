@@ -90557,3 +90557,4 @@ intel3: ok
 - 2026-12-26 07:49 PST DIED [C1X-A] ot-run oth-ubuntu-3973923-1798300154 on loved-redfish: rc=1 after 41 s, ended 15:49:51 env=wave+11, log /srv/opentallas-scratch2/claude/C1X-A/k/bridge_t10/coresup.out, cmd: --mem 24 --threads 1 --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t10/gen/dsdv_slice_c1x | class=DESIGN-FAIL cause=swig/python detected a memory leak of type 'odb::Rect *', no destructor found.
 - 2026-12-26 07:50 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
 - 2026-12-26 07:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 19.7 h old (> 12 h); no counted database is released;
+- 2026-12-26 07:50 PST FLEET ALERT epyc8 scratch2 free 87 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
