@@ -1,0 +1,209 @@
+{
+ "spacing_probes": {
+  "M4": {
+   "layer": "M4",
+   "dbu": 1000,
+   "widths": [
+    24,
+    25,
+    26,
+    120
+   ],
+   "runs": [
+    20,
+    43,
+    44,
+    106,
+    1632
+   ],
+   "spacing": [
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    [
+     72,
+     72,
+     72,
+     72,
+     72
+    ]
+   ]
+  }
+ },
+ "report_markers": 316,
+ "class_a": 246,
+ "class_b": 0,
+ "class_c": 46,
+ "class_d": 13,
+ "class_e": 10,
+ "class_l": 1,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 316,
+    "shape_layers": 21,
+    "shapes": 247338137
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 1750
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 547
+   }
+  ],
+  "shifted_only_undecided": 0,
+  "real_before": 1,
+  "dismissed": 1,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M6",
+    "box": [
+     407877,
+     81776,
+     407877,
+     81808
+    ],
+    "nets": [
+     "u_bound.u_cland_ft3_i/u_ring.dch\\[13\\].u_dsel/_008_",
+     "u_bound.u_cland_ft3_i/u_ring.dch\\[13\\].u_dsel/net44639"
+    ],
+    "nm_to_lines": [
+     0,
+     892,
+     979
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "rule": "Lef58EolKeepOut",
+    "layer": "M6",
+    "box": [
+     407877,
+     81776,
+     407877,
+     81808
+    ],
+    "nets": [
+     "u_bound.u_cland_ft3_i/u_ring.dch\\[13\\].u_dsel/_008_",
+     "u_bound.u_cland_ft3_i/u_ring.dch\\[13\\].u_dsel/net44639"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     0,
+     892,
+     979
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "image": "openroad/orfs:latest",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "pass_odb_sha256": [
+   "e03de4d5ad1a4141e7499edd18e85ef36c35187652e21ec3212906f4288b5365",
+   "07c36570fdf78c14cbfddcca3f868c2b20638aeca9f0937a29a5a95cf869ba2b",
+   "1130be32b924ce611aaf97772f9ca8f573ed4e1391fc7a0bda545f8d7e334c65"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 1,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 9,
+  "ARTIFACT-A Lef58EolKeepOut M3": 140,
+  "ARTIFACT-A Lef58EolKeepOut M4": 24,
+  "ARTIFACT-A Lef58EolKeepOut M5": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 1,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 20,
+  "ARTIFACT-A Lef58SpacingEndOfLine M4": 7,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 1,
+  "ARTIFACT-A Metal Spacing M2": 3,
+  "ARTIFACT-A Metal Spacing M3": 34,
+  "ARTIFACT-A Metal Spacing M4": 3,
+  "ARTIFACT-A Metal Spacing M5": 1,
+  "ARTIFACT-C Corner Spacing M2": 8,
+  "ARTIFACT-C Corner Spacing M3": 26,
+  "ARTIFACT-C Corner Spacing M4": 12,
+  "ARTIFACT-D Min Width M2": 1,
+  "ARTIFACT-D Min Width M3": 12,
+  "ARTIFACT-E Lef58EolKeepOut M2": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 9,
+  "ARTIFACT-L Lef58EolKeepOut M6": 1
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "e03de4d5ad1a4141e7499edd18e85ef36c35187652e21ec3212906f4288b5365",
+ "tool_sha256": "e103b4c57ed10ce8ea1e369a5bd698f6ca27c133e93d729245706dec0200eca5",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}
