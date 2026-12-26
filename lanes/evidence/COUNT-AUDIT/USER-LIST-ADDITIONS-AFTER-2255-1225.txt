@@ -1,6 +1,6 @@
 ADDITIONS AFTER 22:55 PST, 25 December                                   COUNT
 The user was asked on version 64 (USER-LIST-2315-1225.v64-FROZEN.txt, sha e1c2eb09ebf2). That text no longer changes. Later findings go here.
-No number and no question has changed since then.
+Changed since then: question 5 concerns 59 blocks instead of 58 (point 6). Nothing else.
 
 1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): the row of this type in the S81 plan has one wrong
    extra stage, so half of each x word arrives one clock late (XS4-RTL). Being checked: whether the counted database was built from that row, and
@@ -15,3 +15,8 @@ No number and no question has changed since then.
 5. KV kv3_head_eighth_e0 77bf22569002, layout check repeated with the current tool on three grids: 5 of the 6 markers were effects of the window
    edge, one is left (M3 corner, 21.1 nm measured, 20 required; judged legal by DRC-FIX with a control that turns red). It stays among the 34
    with errors until that is entered; then 34 becomes 33.
+6. Question 5: one more block, 59 instead of 58. QC coll_n 35798622b3a6 (signed) was built for an older version of the die plan: it reads the
+   received word after 385 clocks where today's die needs 384, and expects the arrival after 380 where it needs 372. Counted in the database,
+   not simulated. The block has no fault of its own; it needs extra clocks in the die between the blocks and a longer link time in coll_core
+   (not signed). That cure isn't designed yet, and the 416,000 registers don't include it. If all 59 lost the signature (calculated): 352
+   signed, 142 HEAD+QC proven, layout check 318 / 34. coll_s, already among the 58, is being checked for the same, result 26 Dec 03:00 PST.
