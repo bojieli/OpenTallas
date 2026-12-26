@@ -91060,3 +91060,4 @@ intel3: ok
 - 2026-12-26 09:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.7 h old (> 12 h); no counted database is released;
 - 2026-12-26 09:50 PST DIED [C1X-B] ot-run otrun-civil-redfish-1791391 on civil-redfish: rc=78 after 3 s, ended 17:50:46 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-B/t29/k29p_t7_b1/chk2_final.out, cmd: --mem 24 --threads 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t7_b1/work/gen/dsdv_slice_c | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/C1X-B/t29/hk/kit-lib-check
 - 2026-12-26 09:50 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 09:50 PST trend: epyc10 scratch2 110504 MB (floor 50 GB), epyc14 scratch2 168185 MB (floor 150 GB).
