@@ -88346,3 +88346,4 @@ intel3: ok
   [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
 - 2026-12-25 23:48 PST DIED [IQ-LEPW-KV512] ot-run otrun-civil-redfish-1035019 on civil-redfish: rc=78 after 5 s, ended 07:48:03, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer/run_o1.log, cmd: --mem 4 --threads 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer -- bash /srv/opentalla | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer/o1
+- OPS-LANE 23:49 PST trend: intel3 scratch2 151198 MB.
