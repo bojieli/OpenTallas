@@ -10,7 +10,7 @@ S.loader.exec_module(F)
 
 
 def vals():
-    return {n: 400 if n.startswith(("TRUNK_D", "FLAG_D")) else hi for n, lo, hi in F.FIELDS}    # upper limits; check slot <= 1023
+    return {n: 400 if n.startswith(("TRUNK_D", "FLAG_D")) else 0 if n.startswith('RET_PAD') else hi for n, lo, hi in F.FIELDS}    # upper limits; check slot <= 1023
 
 
 def test_header_is_current():
@@ -35,7 +35,7 @@ def test_bad_values_stop(kind):
     elif kind == 'unknown':
         v['X'] = 1
     else:
-        v['RET_PAD.EN_3'] = {'high': 64, 'low': -1, 'text': '3'}[kind]
+        v['RH_PAD.pair1.b1'] = {'high': 64, 'low': -1, 'text': '3'}[kind]
     with pytest.raises(ValueError):
         F.pack(v)
 
@@ -56,15 +56,17 @@ def lane_table(seed=1):
         ps = [f'{s}_{k}' for s in (F.STACKS[p], F.STACKS[p + 2]) for k in range(4)]
         trunk = r.randint(100, 125)
         for n in ps:
-            port[n] = dict(rq=r.randint(40, 70), vport=r.randint(100, 110), ret=r.randint(60, 80), e=r.randint(130, 220))
-        h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + 3
+            port[n] = dict(rq=r.randint(40, 70), ret=r.randint(60, 80))
+        h = max(port[n]['rq'] + port[n]['ret'] for n in ps) + r.randint(200, 230)
         for n in ps:
+            port[n]['vport'] = h - port[n]['rq'] - port[n]['ret']            # DQ and RT of the port even out the round trip
             port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
         pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
         hs.append(h)
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     stack = dict(WS=dict(qi0=76, xo=52, token=70), WN=dict(qi0=73, xo=46, token=60), ES=dict(qi0=73, xo=47, token=60), EN=dict(qi0=73, xo=46, token=60))   # n30r2
-    return dict(hxk=48, qk_age=37, stack=stack, port=port, pair=pair, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
+    er = {s: dict(request=r.randint(60, 96), links=[r.randint(3, 17) for _ in range(7)], late=r.randint(-5, 20)) for s in F.STACKS}
+    return dict(hxk=48, qk_age=37, stack=stack, port=port, pair=pair, eread=er, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
                 attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'PV_START_FIX': 330, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
@@ -78,22 +80,27 @@ def test_derive_aligns_every_lane():
             fia, trunk = v[f'FIRST_INPUT_AGE.pair{p}'], v[f'TRUNK_D.pair{p}']
             for n in ps:
                 q = t['port'][n]
-                assert q['rq'] + q['vport'] + q['ret'] + 3 + v[f'RET_PAD.{n}'] == fia - 1
-                assert v[f"E_DLY.{n}"] + F.E_FIX + q["e"] == fia - 1 + trunk
-        assert min(v[f'RET_PAD.{n}'] for n in t['port']) == 0
+                x = t['eread'][n[:2]]
+                assert q['rq'] + q['vport'] + q['ret'] == fia - 1 and v[f'RET_PAD.{n}'] == 0
+                assert q['rq'] + q['vport'] + q['vb'] == fia - 1 + trunk
+                assert v[f'E_DLY.{n}'] + 5 + x['request'] + 21 + sum(x['links']) + x['late'] == fia - 1
         assert min(v[f'RH_PAD.pair{p}.{n}'] for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')) == 0
         assert facts['shortest reset (cycles)'] > 200
 
 
-@pytest.mark.parametrize('change', ['vb', 'ret', 'e', 'rh', 'port', 'slot', 'join2', 'late2', 'nolate', 'drl+', 'drl-'])
+@pytest.mark.parametrize('change', ['vb', 'ret', 'e', 'e6', 'noe', 'rh', 'port', 'slot', 'join2', 'late2', 'nolate', 'drl+', 'drl-'])
 def test_derive_stops(change):
     t = lane_table()
     if change == 'vb':
         t['port']['ES_2']['vb'] += 1
     elif change == 'ret':
-        t['port']['WS_1']['ret'] = 0
+        t['port']['WS_1']['ret'] -= 3; t['port']['WS_1']['vb'] += 0          # what the 3 registers of a return ring did, seen from the other ports
     elif change == 'e':
-        t["port"]["EN_3"]["e"] = -400          # E delay past its 511
+        t['eread']['EN']['request'] = -400          # E delay past its 511
+    elif change == 'e6':
+        t['eread']['WN']['links'].pop()
+    elif change == 'noe':
+        del t['eread']['ES']
     elif change == 'rh':
         t['pair'][1]['rh']['b1'] += 90
     elif change == 'port':
@@ -110,7 +117,7 @@ def test_derive_stops(change):
     else:
         t['pair'][0]['flag'] = 511
         t['pair'][0]['trunk'] = 511
-    with pytest.raises(ValueError, match={'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_depth', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
+    with pytest.raises(ValueError, match={'ret': 'header at the tile', 'e6': '7 link lengths', 'noe': 'eread.ES', 'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_depth', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
         F.derive(t)
 
 
@@ -250,3 +257,23 @@ def test_compiler_refuses_a_v_start_or_d_qk_of_another_compile(tmp_path):
     f.write_text(json.dumps(dict(v, PV_START_FIX=0)))
     with pytest.raises(ValueError, match='short contexts'):
         C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f)))
+
+
+def test_return_pads_and_the_void_value_file_stop():
+    v = {n: max(lo, 0) for n, lo, hi in F.FIELDS}
+    F.pack(v)
+    with pytest.raises(ValueError, match='RET_PAD is reserved'):
+        F.pack(dict(v, **{'RET_PAD.WN_2': 1}))
+    old = dict(WS=191, WN=213, ES=156, EN=190)
+    bad = dict(v, **{f'E_DLY.{s}_{k}': x for s, x in old.items() for k in range(4)})
+    with pytest.raises(ValueError, match='63884a22c8f5'):
+        F.pack(bad)
+    F.pack(dict(bad, **{f'E_DLY.WS_{k}': 179 for k in range(4)}))
+
+
+def test_e_delays_of_plan_w6():
+    """frozen plan 52a6ea79e406: round trip 359, request lanes and offsets from its tables, read time from the simulated chain"""
+    want = dict(WS=179, WN=196, ES=144, EN=169)
+    simulated = dict(WS=73, WN=68, ES=69, EN=68)                      # rtl/test/kv_astk_read_time, not kv_astk_links
+    req, late = dict(WS=84, WN=81, ES=96, EN=87), dict(WS=18, WN=9, ES=45, EN=30)
+    assert {s: 359 - 5 - req[s] - simulated[s] - late[s] for s in F.STACKS} == want

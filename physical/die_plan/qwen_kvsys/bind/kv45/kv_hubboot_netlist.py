@@ -6,7 +6,8 @@ Input: die_bound_native_mission_lc_kst2.v.gz (asbuilt.netlist of asbuilt_v5_R2e)
   kvs_attn      qkd_kvs_attn_fl -> qkd_kvs_attn_fl_r18: i_ctl 110 bit (bit 109 = D_RL bit 8), cfg_x = 13 boot fields
   kvs_ctl       o_attn 110 bit, dcfg__age_pv 18 bit (the routed wide core 38d497c78203); boot image through kvhb_boot / kvhb_fia
   pvw_<p>__u_ctl  _tbf -> _tbfl: cfg_fia 9 bit = {age_pv[16 + p], age_pv[8p +: 8]}, cfg_trunk / cfg_flag / cfg_join = boot fields
-  pvw_<p>__u_ctl in_*   through 16 return pads kvhb_ret_<st>_<k>
+  pvw_<p>__u_ctl in_*   unchanged: the header lanes go straight to the tile.  (Until 12-25 16 return pads kvhb_ret_* sat here: 3 registers
+                each that neither the plan's round trip nor the V word pads contain, and a pad the V words cannot follow.)
   pvw_<p>__u_RH_r0      through 8 result pads kvhb_rh_<p>_<a0|a1|b0|b1>
   ahub          qkd_ahub_static_dw -> _st: AP_OFS / FR_OFS as strap pins = boot fields; hs_* from kvhb_start (which holds 6 of
                 the 50 as-built ks_ahs registers)
@@ -192,11 +193,8 @@ def derive(text):
             raise ValueError(f'{t}: in_valid order')
         for pin, rng in (('in_valid', '0'), ('in_t', '14:1'), ('in_epoch', '30:15')):
             want = '{' + ', '.join(f'{x.group(1)}[{rng}]' for x in src[::-1]) + '}'
-            if e.repin(t, pin, '{' + ', '.join(f'n_kvhb_ret_{n}[{rng}]' for n in order[::-1]) + '}') != want:
+            if e.pin(t, pin) != want:
                 raise ValueError(f'{t}: {pin} is not the lane of in_valid')
-        for n, x in zip(order, src):
-            e.cell('qkd_kv_lane_ring', f'kvhb_ret_{n}', [('ck', CK), ('n', fld(f'RET_PAD.{n}', 6)), ('d', f'{x.group(1)}[30:0]'),
-                   ('q', e.wire(f'n_kvhb_ret_{n}', 31))], '#(.W(31), .NB(6))')
         rh = f'pvw_{p}__u_RH_r0'
         for h in ('a0', 'a1', 'b0', 'b1'):
             w = 290 if h[0] == 'a' else 258
@@ -317,8 +315,8 @@ def open_inputs(text, rtl_dir=HERE.parents[4] / 'rtl' / 'qwen_sys' / 'kv_hubboot
             bad = sorted(q for q in ports[mod] if not re.search(r'\.%s\(\s*[^)\s]' % q, line))
             if bad or not ports[mod]:
                 raise ValueError(f'{line.split(" (.")[0][-60:]}: open inputs {bad}')
-    if n < 36:
-        raise ValueError(f'only {n} cells of kv_hubboot_20261225 found')
+    if n != 22:
+        raise ValueError(f'{n} cells instead of 22 of kv_hubboot_20261225 found')
 
 
 def derive_map(m, cells):
