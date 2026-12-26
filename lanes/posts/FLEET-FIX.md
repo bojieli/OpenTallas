@@ -5971,3 +5971,4 @@
   | epyc13 | 155 GB | 0 | 364 GB free | new folders ok |
   | epyc14 | 198 GB | 0 | 130 GB free | new folders ok |
   | intel3 | 349 GB | 0 | 155 GB free | new folders ok |
+- 2026-12-25 22:08 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (11 GB) at 2026-12-26T06:05:01Z.
