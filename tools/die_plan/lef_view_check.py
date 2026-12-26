@@ -16,6 +16,7 @@ lef_overrides/core_cuts.tsv (12-25) goes first: it lists views that were compare
   NO-CUTS   the present view of a listed core without its cut blockages: a parent via can land too close to a core cut (kits generated before the table)
 lef_overrides/wrong_views.tsv lists views drawn from another version of the core: always WRONG, with the reason.
   NOT COVERED   a core of the kit that none of the lists names: nobody compared any view of it with its database ('~' in --scan).  Memory macros are only named.
+After the views it prints core_build_match.py's OT_CORE_BUILD lines: do view, database and libraries belong to one core build?  They never change the exit code.
 A kit without a macros folder stops (exit 1), unless its own records all say that its type has no hard core or memory: "NO CORES", exit 0 (12-26, phy_bridge).
 Exit: 0 every core view is OK or the kit provably has none, 1 a view is not, 3 all checked views are OK but a core is NOT COVERED, 2 the kit holds no core view."""
 import argparse
@@ -213,6 +214,8 @@ def main(argv=None):
                 print(f"NOT COVERED {', '.join(nocover)}: nobody compared a view of this core with its database")
             if len(rest) > len(nocover):
                 print(f"NOT CHECKED (memory macros): {', '.join(n for n in rest if MEMORY.match(n))}")
+            import core_build_match
+            core_build_match.warn_only(k, cuts=cuts)            # a warning for the reader; the exit code stays as it is
     if a.scan:
         print(f"END kits {len(kits)} views {seen} bad {bad} not covered {open_} unreadable folders {unread}", flush=True)
     return 1 if bad else 3 if open_ else 0 if seen or none or a.scan else 2
