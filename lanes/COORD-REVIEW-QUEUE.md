@@ -87331,3 +87331,14 @@ intel3: ok
 - 2026-12-25 20:02 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 152 GB, falling 25 GB/h, floor 50 GB in 4.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): DIE-KV 5 GB/h; S81-LEAF-LIBS 4 GB/h; SVC-LO-C 3 GB/h; KV-PC-LDPR 2 GB/h; S81-GUNIT-SCAN 2 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 20:02 PST trend: intel3 scratch2 114128 MB.
 - 2026-12-25 20:03 PST DIED [SVC-RTL] ot-run otrun-ubuntu-2467900 on ubuntu: rc=78 after 3 s, ended 20:03:42, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e9v.res, cmd: --mem 10 --threads 8 --disk 1 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run --hosts epyc9 -- bash /dev/shm/SVC-RTL/h1/vprun.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (139 of 150 GB scratch free); a draining host takes n
+- 2026-12-25 20:04 PST FLEET-FIX HOST TABLE 04:04Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 428 GB | 0 | 115 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 491 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 354 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 356 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 190 GB | 0 | 186 GB free | new folders ok |
+  | epyc13 | 38 GB | 0 | 174 GB free | new folders ok |
+  | epyc14 | 167 GB | 1 (60 GB, oldest 0.0 h) | 109 GB free | new folders ok |
+  | intel3 | 207 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
