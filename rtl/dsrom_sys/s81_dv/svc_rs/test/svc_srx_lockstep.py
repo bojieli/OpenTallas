@@ -243,6 +243,8 @@ def main():
         sys.exit("--core-copy needs --srxa, --hcore and --ref-current")
     if (a.merge_pr and not (a.ref_current and a.dut == "s81")) or (not a.merge_pr and "20" in a.mut.split(",")):
         sys.exit("--merge-pr needs --ref-current and --dut s81; --mut 20 needs --merge-pr")
+    if a.merge_pr and a.bub:
+        sys.exit("--merge-pr needs --bub 0: the bench draws random numbers at every P.V beat, so a later beat changes all bubbles behind it")
     if a.srxo and not a.srxa:
         sys.exit("--srxo needs --srxa")
     if a.srxb and not a.srxa:
@@ -312,13 +314,20 @@ def main():
                 rst = tuple((int(float(f) * length), int(c)) for f, c in (x.split(":") for x in scen.split(",")))
                 rr, sr = run(a, ref_tag, rst)
                 rd, sd = run(a, tags[1], rst)
+                cut = []
+                if a.merge_pr:
+                    # a P.V beat the reference shows in its last npv cycles before a reset is still inside the DUT when the
+                    # reset comes, so the DUT never shows it: only exactly these beats leave the comparison, and they are recorded
+                    lost = lambda c: any(t - npv < c <= t for t, _ in rst)
+                    cut = [x for x in rr["BPV"] if lost(x[0])]
+                    rr["BPV"] = [x for x in rr["BPV"] if not lost(x[0])]
                 cr = compare(rr, rd, 0, npv)
                 last = rst[-1][0] + rst[-1][1]
                 post = sum(1 for c, _ in rr["BSC"] if c > last), sum(1 for c, _ in rr["BPV"] if c > last)
                 ok = (all(v["ok"] for v in cr.values()) and len(rr["RST"]) == len(rst) and len(rd["RST"]) == len(rst)
                       and post[0] > 0 and post[1] > 0)   # the set checker's shadow is not reset: reported only
                 rst_ok = rst_ok and ok
-                rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, beats_after_last_reset=post,
+                rec["reset_pass"].append(dict(resets=rst, ref_length=length, lockstep=ok, pv_cut_by_reset=[x[0] for x in cut], beats_after_last_reset=post,
                                               resets_seen=(len(rr["RST"]), len(rd["RST"])),
                                               setcheck_errors_ref_dut=(sr.get("V41XSETCHK", {}).get("errors"), sd.get("V41XSETCHK", {}).get("errors")), compare=cr,
                                               summary_ref=sr, summary_dut=sd))
