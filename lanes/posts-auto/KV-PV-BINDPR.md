@@ -1,0 +1,1 @@
+- 2026-12-25 18:49 PST DONE [KV-PV-BINDPR] ot-run oth-ubuntu-2010636-1798253161 on tolerant-swine: rc=0 after 206 s, ended 18:49:25, log /srv/opentallas-scratch2/claude/KV-PV-BINDPR/e0kit/tr2.out, cmd: --mem 60 --threads 6 --hosts intel2 --dir /srv/opentallas-scratch2/claude/KV-PV-BINDPR/e0kit -- bash /srv/opentallas-scratch2/claude/KV-PV-B
