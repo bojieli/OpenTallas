@@ -8145,7 +8145,23 @@ def _qc_lane_boot(B, rep, files, out):
         _fresh_write_text(mark, json.dumps(rec, indent=1) + "\n")
 
 
+def _xgo_frame_stop(raw, base, types, out):
+    """XGO-FRAME 12-26 (COORD, S81-LINT): a column type whose frame takes parts of one x word on different clock edges is not built.  bind: the types named by
+    --types, before the long read; kit-rtl: the kit's own type.  A whole-die bind goes on, its columns meet the stop at kit-rtl."""
+    import bind_release
+    import xgo_frame_check
+    stop = xgo_frame_check.build_gate(raw, base, types, out, trial=bind_release.is_trial())
+    if stop:
+        raise BindError(f"XGO-FRAME {len(stop)} finding(s): " + "; ".join(stop[:12]))
+
+
 def cmd_bind(a):
+    want = [s.strip().removeprefix("^").removesuffix("$") for s in os.environ.get("OT_BIND_ONLY_TYPES", "").split(",") if s.strip()]
+    if any("*" in s or "?" in s or "[" in s or s.startswith("col_h") for s in want):
+        import ft_leg_gate as _FL
+        _raw = load_plan(a.plan)
+        _xgo_frame_stop(_raw, plan_base(a.plan, _raw), _FL.resolve_targets(_raw.get("partition_types") or {}, want), Path(a.out))
+        del _raw
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
         return 4
@@ -9818,6 +9834,7 @@ def cmd_kit_rtl(a):
     if key not in rep["types"]:
         raise BindError(f"kit-rtl: bound type {key} not in {out}/bind_report.json (variants: {variants})")
     bmod = rep["types"][key]["module"]
+    _xgo_frame_stop(raw, a.src_tree or plan_base(a.plan, raw), [tn], Path(a.kit) if a.kit else out / "kit_rtl" / tn)
     abi_reference = getattr(a, "svc_lane_abi", None)
     if abi_reference:
         import svc_lane_abi
