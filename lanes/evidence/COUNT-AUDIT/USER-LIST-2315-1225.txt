@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 2, 21:10 PST. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 3, 21:12 PST. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -17,7 +17,7 @@ TOTALS PER GROUP
   2a  11 blocks with shorts or overlaps              836      411      201       377 / 34          simulated
   2b  2a and four blocks with an open clock pin      832      411      201       377 / 34          simulated
   2c  2b and two columns with a short                830      411      201       377 / 34          calculated, simulation running
-  3   seven S81 exchanges                            847      411      201       377 / 34          expected, simulation running
+  3   eight exchanges (seven S81, one QC)            847      411      201       377 / 34          expected, simulation running
   ALL 1a, 1c, 2c together                            830      396      192       366 / 30          calculated, simulation running
   ALL with the five parents (1b instead of 1a)       830      391      187       361 / 30          calculated
 
@@ -69,11 +69,13 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
 3. EXCHANGES READY (repaired database replaces the counted one, no number changes)
 =====================================================================
   In all of them only the clock pin, and in gunit_l0 the inner clock wires too, are narrowed from 48 to 24 nm.
-  Checked for each: signed record on exactly the new database, no internal hold violation at TT and FF, equivalence proven,
+  Checked for each: signed record on exactly the new database, no internal hold violation at TT and FF, equivalence proven (btab: see there),
   strict DRC with three grids 0 errors, 0 shorts, pin gap and supply vias clean, two hashed copies on two machines.
   S81   dsdv_eng_rr_h0  e85ca92d5794 -> 4bfa92b21275
   S81   dsdv_gunit_l0   e6f3fe53fc6c -> 308142268c92
-  Condition for both: the joint simulation leaves the numbers unchanged. RUNNING.
+  QC    qfd_dv_s8x_btab aba225c442d9 -> 4bc4f616620d   the netlist is identical to the counted one, that's the proof used here;
+        its 4 memories are views, their inside isn't covered by the checks; face guard and antenna check not run
+  Condition for all three: the joint simulation leaves the numbers unchanged. QUEUED. It also holds the five blocks of 4a.
 
 =====================================================================
 4. EXCHANGES WAITING
@@ -89,7 +91,6 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
         90 supply vias per lane depend on the user's open via question
-  QC    qfd_dv_s8x_btab aba225c442d9 -> 4bc4f616620d   supply vias and pin gap clean; sign-off record and pin dump not yet in my packet
   QC    slw_fe_v1__clfe325744__cl08d14f0d bbef4a64f1d0 -> 628968b5b503   no equivalence proof, supply vias not checked
   KV    13 cores: qkd_astk_ex_s, qkd_hr_cdc_ch, cdc_ci, cdc_hi, cdc_pc, core_guard, core_order, core_peer, core_queue, core_rx,
         core_tx, qkd_kvs_pcf, pcf_h_head_p. Clock pin narrowed so that the parent's clock wire meets it with the proper spacing;
