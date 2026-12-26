@@ -20,9 +20,9 @@ def design():
                         cell("kvs_attn", H.ATTN), cell("ahub", H.AHUB), cell("x", "other")]), param_defaults={}, ab={})
 
 
-P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123},
+P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 125, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 124},
      "kvs_attn": {"ZB_ADD": 133, "FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 31}}
-V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 123, "FLAG_D.pair1": 123, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
+V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 125, "FLAG_D.pair1": 124, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
 V8 = dict(V, Z_ADD=133, EXP_ADD=70, PV_LAG=149, PV_START_FIX=334, FR_OFS=-45, HUB_START_DLY=126, PUB_GAP=176)
 W = dict(ECTL_HXK=48, d_qk=154, fr_lead=2, values=V8)
 
@@ -57,12 +57,16 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
         m = load(name, f)                                   # the file has to be in the repository
         if name == "kv_pv_col_regen_d24":
             inner = m._load
-            m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()}, record={})))[1]
+            m._load = lambda n, g: (inner(n, g), N(regen=lambda ctx: dict(params={k: dict(v) for k, v in P.items()},
+                                                                        record={})))[1]
         return m
 
     monkeypatch.setattr(H, "_load", fake)
     f = tmp_path / "v.json"
     monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", str(f))
+    f.write_text(json.dumps(dict(W, values=dict(V8, **{"FLAG_D.pair0": 123, "FLAG_D.pair1": 123}))))    # the law number is refused
+    with pytest.raises(ValueError, match="FLAG_D.pair0: lanes of this bind need 125"):
+        H.regen(design())
     f.write_text(json.dumps(W))
     r = H.regen(design())
     assert r["record"]["boot_values_file"] == str(f) and r["params"]["ectl_WS_0"] == {"RESPONSE_LAT": 31, "HXK": 48}
@@ -108,3 +112,14 @@ def test_pvfin_wrapper_with_registers_sets_fr_lead():
         D.fr_lead(dict(substitute_inst=rz, land_intra_stations=dict(nets=old)))
     src = (H.HERE.parents[3] / "rtl/qwen_sys/split_20261014/qkd_pv_fin_s2x8_rz9.sv").read_text()
     assert "localparam integer N = 9;" in src and src.count(".D(N)") == 3
+
+
+def test_each_tile_gets_law_flag_plus_the_k0_of_its_pair(monkeypatch):
+    B = H._load("base", H.HERE / "kv_pv_col_regen.py")
+    law = dict(TRUNK_D_asb=54, FLAG_D_asb=58, C=57, TRUNK_D=111, FLAG_D=123, k0={"S": 2, "N": 1},
+               columns={"pvw_0.s0": dict(cmd_pad=0, flag_pad=0)})
+    ctl = {"pvw_0__u_ctl": None, "pvw_1__u_ctl": None}
+    pads = N(SIDES=(("S", "pvw_0"), ("N", "pvw_1")), LegView=lambda ctx: N(ctl=ctl), plan=lambda V: (law, []))
+    monkeypatch.setattr(B, "_load", lambda n, f: pads)
+    params, rec = B.pv_trunk(None)
+    assert [params[p]["FLAG_D"] for p in sorted(ctl)] == [125, 124] and rec["FLAG_D"] == 123

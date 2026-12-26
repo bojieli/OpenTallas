@@ -20,3 +20,11 @@ def test_native_bundle_uses_preboot_order_and_preserves_age_payload():
  encoded=a['images'][0]['frames528'];assert (int(encoded[77],16)>>19)&((1<<64)-1)==0x12345678
  data[76]^=1;b=ptf.encode_boot_bundle(0x0b0b,images,mu=True,die_cfg_ages=True)
  assert a['images'][0]['digest']!=b['images'][0]['digest']
+
+def test_bundle_tells_the_host_to_wait_before_the_first_token():
+ images=[dict(target=t,program=[0]*n,descriptors=[]) for t,n in ptf.TARGET_WORDS.items() if t<10]+[dict(target=0,program=[0],descriptors=[0])]
+ w=ptf.encode_boot_bundle(1,images)['host_waits']
+ assert [x['core_edges'] for x in w]==[5760] and 4*5760==5*32*144
+ assert ptf.encode_boot_bundle(1,images,emb_wait=9000)['host_waits'][0]['core_edges']==9000
+ for bad in (5759,0,None):
+  with pytest.raises(ValueError,match='5760'):ptf.encode_boot_bundle(1,images,emb_wait=bad)
