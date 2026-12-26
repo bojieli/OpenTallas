@@ -88348,3 +88348,4 @@ intel3: ok
 - 2026-12-25 23:48 PST DIED [IQ-LEPW-KV512] ot-run otrun-civil-redfish-1035019 on civil-redfish: rc=78 after 5 s, ended 07:48:03, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer/run_o1.log, cmd: --mem 4 --threads 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer -- bash /srv/opentalla | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/treer/o1
 - OPS-LANE 23:49 PST trend: intel3 scratch2 151198 MB.
 - 2026-12-25 23:50 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- OPS-LANE 23:51 PST trend: epyc10 scratch2 252425 MB (floor 50 GB), epyc14 scratch2 132415 MB (floor 150 GB).
