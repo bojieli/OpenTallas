@@ -90810,3 +90810,4 @@ intel3: ok
 - 2026-12-26 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1478 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 08:45 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:45Z
 - 2026-12-26 08:46 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-1021457-1798302715 on tolerant-swine: rc=1 after 917 s, ended 08:46:59, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/v3bind4_v6ne.log, cmd: --mem 21 --threads 4 --disk 0 --hosts epyc13 --priority die --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/pv13 -- bash /dev/shm/KV-PC-ROW | class=TOOL-TRACEBACK cause=ValueError: each bit_sites_um stage must contain width+1 payload/epoch sites
+- OPS-LANE 08:47 PST trend: intel3 scratch2 130064 MB.
