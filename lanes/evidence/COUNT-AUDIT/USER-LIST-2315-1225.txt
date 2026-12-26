@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 20. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 21. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -99,9 +99,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
         Both are proven equivalent to the older source they were built from (35,401 points each). They send each word one clock later than
         the source in T29. By simulation the partner block accepts that in all pairings; whether the die does is open (6j). No mark.
   QC    slw_fe_v1__clfe325744__cl08d14f0d bbef4a64f1d0 -> 628968b5b503   no equivalence proof, supply vias not checked
+        (tonight's run gave no verdict, the repeat can't start before 22:45 PST)
   KV    13 cores: qkd_astk_ex_s, qkd_hr_cdc_ch, cdc_ci, cdc_hi, cdc_pc, core_guard, core_order, core_peer, core_queue, core_rx,
         core_tx, qkd_kvs_pcf, pcf_h_head_p. Clock pin narrowed so that the parent's clock wire meets it with the proper spacing;
-        netlist and all other pins unchanged. Supply vias are clean in 10 of 13; open: core_tx, pcf, pcf_h_head_p. Also open for all:
+        netlist and all other pins unchanged. Supply vias are clean in all 13. Open for all:
         final records and the list of the parents (26 Dec 10:00 PST). Each has copies on two machines.
 
 =====================================================================
@@ -131,6 +132,18 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   h. The core pv_join 0b1241897b41 (KV): signed, but no longer in the plan. Simulated without it: 847 and 411, unchanged, because the
      counter then uses the database of the second pv_join entry (ceda73b2ce30) for both entries. If the outdated entry itself goes,
      it is one block less: 846 of 877 routed, 410 signed (calculated).
+  i. 29 signed QC stations (17 cores and st_a blocks, 12 st_b blocks) match their source, but fail in the die as it is connected today: near
+     words arrive 41 clocks too early. By simulation of one slice the cure is on the die and no block has to be rebuilt: 41 clocks more on
+     the near words, for the st_b blocks also one clock more on the bus from st_a. 24 of 24 words are right with it. The 12 st_b blocks and
+     seven of the cores were simulated from the counted databases, the wrappers of the others only in the source. The tiles nk and nl were
+     timing models, and the cure isn't built yet. A 30th station, slw_st_a_v2__clf4365a62 (not signed), has not been simulated.
+  j. Error C16 (QC): the tile nl gets its input 4 clocks too early in all 48 clusters. Simulated in the source: 48 of 48 clusters wrong as
+     built, 48 of 48 right with 4 clocks more. Affected: nl itself (qfd_tile_nl_a0c 2fa6fa0a9c21, signed), which is being rebuilt with 4
+     more registers, and its parents cbx_q10__cl89936551_h e30c31447553 (signed), cbx_q10__cl89936551 and cbx_q10__cl94a12200_h
+     (not signed), which then exchange the core.
+  k. Five signed blocks have a fixed waiting time that is too short for the plan. Calculated, not simulated:
+     KV qkd_ectlk_q0 to q3: below the plan's round trip of 31 clocks (q3: built value not read yet); all four are being rebuilt.
+     S81 dsdv_bksel_c 11f32154a370: 6 waiting registers, T29 needs 18; the new core 18e1374ae095 is built and has a signed record.
 
 =====================================================================
 6. OPEN CHECKS (no number changes because a check is missing; only a proven fault changes a mark)
@@ -172,8 +185,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   k. The QC block glue (72c0145581d8), routed, not signed: its calendar for the link to the KV die is fixed in the netlist, and one period
      of that calendar is going to change (final value not before 01:15 PST). If it changes, the block has to be replaced by the
      version with the calendar in a ROM. Which period the database holds hasn't been read yet. No mark.
-  l. The signed QC tile nl (qfd_tile_nl_a0c, 2fa6fa0a9c21): equivalence with the source open. One of 52,654 points differs, the register
-     that reports the engine as drained and feeds the tile's clock gate; cause being sought. RESULT DUE 22:45 PST. It stays signed.
+  l. The signed QC tile nl (qfd_tile_nl_a0c, 2fa6fa0a9c21): its function is proven equal to its source in all 52,654 points. 52,653 come from
+     the comparison tool, whose own verdict is NOT EQUIVALENT because of the last point; that one comes from a separate proof: the register
+     runs on the ungated instead of the gated clock, which makes no difference in any reachable state. The 18 inner macros were compared as
+     black boxes. A second reading is open. The source itself has a known error, see 5j.
   m. Equivalence proofs made with a switch that re-pairs register bits: 42 signed blocks (QC 36, HEAD 2, S81 2, KV 2) still owe the
      control run with a planted error, which shows that the proof would have caught a fault. For two of them (slw_su_l0__cl1e5219ea,
      sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
