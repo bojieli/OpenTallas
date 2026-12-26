@@ -67,6 +67,26 @@ def is_client(c):
     return False
 
 
+SHELL_DELETE = re.compile(r"(^|&&|;|\|\||\|)\s*(\w+=\S*\s+)*(\S*/)?ot-delete(\s|$)")
+DELETERS = ("ot-delete", "ot_delete_guard.py")
+
+
+def is_delete(c):
+    """TOOLFIX 12-26: the program run is ot-delete.  A delete of ot-run.job.json paths mentions "ot-run", and listing its targets as
+    live refused the very delete that asked.  A shell string that also names the ot-run tool itself stays counted."""
+    a = [x for x in c.split("\n") if x]
+    if not a:
+        return False
+    base = lambda x: x.rsplit("/", 1)[-1]
+    if base(a[0]) in DELETERS:
+        return True
+    if base(a[0]).startswith("python"):
+        return base(next((x for x in a[1:] if not x.startswith("-")), "")) in DELETERS
+    if base(a[0]) in ("ssh", "sh", "bash"):
+        return any(SHELL_DELETE.search(x) for x in a[1:]) and not any(re.search(r"ot-run(?![.\w])", x) for x in a[1:])
+    return False
+
+
 HOST_ALIAS = HOST_ALIAS_HERE
 _SSH_OPTS_WITH_VALUE = set("bcDEeFIiJLlmOopQRSWw")
 CMD_TARGETS_HERE
@@ -94,7 +114,7 @@ for p in glob.glob("/proc/[0-9]*"):
     elif is_client(c):
         tg = scoped(c)
         out.update(("@" + tg + " " if tg else "") + client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
-    elif "ot-run" in c:
+    elif "ot-run" in c and not is_delete(c):
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form
 dk = "none"
 try:
