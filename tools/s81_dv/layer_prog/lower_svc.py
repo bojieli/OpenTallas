@@ -1544,7 +1544,7 @@ def hbm_readers(job, s):
     from lower_idx import IK_GUARD
     from svc_window_wait import OPEN
     at, cyc = s['at'], getattr(job, 'cycles', None)
-    out = [dict(name=f'attention job {job.tag:#04x} rows', first=min(at[k] for k in ('OWN_ROW', 'WIN_LOAD') if k in at), last=s['go'], done=s['go'], open=None, limit=OPEN, writes=True)]
+    out = [dict(name=f'attention job {job.tag:#04x} rows', first=min(at[k] for k in ('OWN_ROW', 'WIN_LOAD') if k in at), last=s['go'], done=s['go'], open=None, limit=2 * OPEN, writes=True)]   # a row = 1 or 2 words
     if 'IK_ROW' in at:
         end = max(c for c, _ in s['frame_words']['IK_ROW']) + IK_GUARD + max((p['dn'] + p['in'] for p in (cyc or {}).get('paths', {}).values()), default=0)
         out.append(dict(name=f'attention job {job.tag:#04x} new key', first=at['IK_ROW'], last=end, done=None, open=3, limit=3, writes=True))

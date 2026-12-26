@@ -67,5 +67,5 @@ def test_the_scan_is_a_reader_of_all_channels_for_its_whole_length(scan, tmp_pat
     r = scan(idx_reader_rate=rate_record(tmp_path, P=11, T0=1300))
     (x,), j = r['hbm_readers'], r['idx_job']
     assert (x['first'], x['last'], x['done'], x['open'], x['limit']) == (j['t_hdr'], j['t_hdr'] + j['cycles_model'], x['last'], None, 24) and 'channels' not in x
-    with pytest.raises(ValueError, match='ENGRAM_OPEN_READS: 24 .*index scan'):
+    with pytest.raises(ValueError, match='ENGRAM_OPEN_WORDS: 24 .*index scan'):
         eng_window.check([j['t_hdr']], [x])

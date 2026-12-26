@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 """Who may be on a memory channel while an Engram window is open.
 
-The Engram lookup waits a fixed WAIT for its rows and does not look whether they came: a row that queues behind other reads is late, and the
-programme goes on with wrong words.  So the compiler keeps the channel free.  Rule of the S81 RTL and service owners, 12-26:
-  1. at the start of an Engram window at most OPEN_MAX open reads on a channel, all readers together;
+The Engram lookup waits a fixed WAIT for its rows.  A row that queues behind other words is late: the lookup refuses it and sets its fault bit;
+too many words on a channel overflow the landing FIFO (fault bits at tap and controller).  Either way the job aborts, so the compiler keeps the
+channel free.  Rule of the S81 RTL and service owners, 12-26, counted in memory WORDS (a read of several words counts with all of them: a
+refresh can close the row between two of them):
+  1. at the start of an Engram window at most OPEN_MAX open words on a channel, all readers together;
   2. no other request into that channel until the last Engram request of the window has been accepted;
-  3. open reads + Engram words on a channel at most FIFO (the controller's landing FIFO, shared by all readers).
+  3. open words + Engram words on a channel at most FIFO (the controller's landing FIFO, shared by all readers).
 Writes go through the same queue: they count as open, none may be waiting at the window start, and rule 2 holds for them too.
-A reader whose number of open reads is not known counts with its hardware limit (FIFO when that is not known either) until its last answer
+A reader whose number of open words is not known counts with its hardware limit (FIFO when that is not known either) until its last answer
 is due; when that date is not known either, until ANSWER after its last request.
 
-A reader is a dict: name, first / last (first and last request edge), done (edge of the last answer, None = unknown), open (most open reads on
-one channel, None = unknown), limit (hardware limit, None = unknown), channels (list, None = all 32), writes (True = it also writes).
+A reader is a dict: name, first / last (first and last request edge), done (edge of the last answer, None = unknown), open (most open words on
+one channel, None = unknown), limit (hardware limit in words, None = unknown), channels (list, None = all 32), writes (True = it also writes).
+
+The rule holds only for a lookup that waits WAIT: check_bound() stops for a bound engine core that waits less, or whose wait is not known.
 
 check() is called for every layer.  An Engram lookup may run while ANOTHER layer reads, which one layer's compile cannot see: each layer writes
 its readers and windows into FILE, and token_check() checks all of them together, each layer at its own edge.  A layer with an Engram window is
 "not countable" in its manifest, and require() stops, until a token_check() record names that very file."""
+import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 
 WAIT = 4096                  # edges the lookup waits for its rows (dsdv_eng_rr RETURN_AGE after the boot frame)
@@ -25,12 +31,11 @@ OPEN_MAX = 4                 # rule 1, for a wait of WAIT
 FIFO = 24                    # rule 3
 WORDS = 6                    # Engram requests on one channel in one window: 6 rows, the 9 atoms of a row on 9 channels
 FIRST_REQUEST = 26           # token start (f_ks) -> first request (lower_eng)
-# token start -> last request accepted, with at most OPEN_MAX reads ahead and no write waiting.  CALCULATED, not proven: two of the six
-# requests wait for the two oldest reads, at most 499 memory clocks in a guided search (a lower bound of the maximum), + 608 way there
-# and back + 26; S81-RTL-MAIN 12-26.  check() names the readers between here and the end of the wait in its record ("in_wait").
+# Calculated bounds of S81-RTL-MAIN, hub evidence S81-RTL-MAIN/engram-1226 (no waiting write, response queue never full):
+# token start -> last request accepted with at most OPEN_MAX words ahead: about 1,050 edges
 LAST_ACCEPTED = 1200
-# a request -> its answer with a full channel: 608 + 260 a read, itself included.  The 260 is measured up to 4 reads ahead, ASSUMED beyond.
-ANSWER = 608 + 260 * FIFO
+# last request -> its answer with a full channel: way there and back, refresh already due + reading out, words of other lanes on their way, each word
+ANSWER = 608 + 70 + 134 + 260 * FIFO
 CHANNELS = 32
 FILE = 'hbm_readers.json'
 SCHEMA, TOKEN_SCHEMA = 'opentallas.s81.hbm_readers.v1', 'opentallas.s81.engram_token_check.v1'
@@ -68,9 +73,9 @@ def check(starts, readers, words=WORDS):
             n = sum(r['open'] for r in held)
             who = ' + '.join(f'{r["name"]} {r["open"]}' for r in held)
             if n > OPEN_MAX:
-                found.setdefault(f'ENGRAM_OPEN_READS: {n} open reads at the window start, at most {OPEN_MAX} ({who})', []).append(c)
+                found.setdefault(f'ENGRAM_OPEN_WORDS: {n} open words at the window start, at most {OPEN_MAX} ({who})', []).append(c)
             if n + words > FIFO:
-                found.setdefault(f'ENGRAM_FIFO: {n} open reads + {words} Engram words, at most {FIFO} ({who})', []).append(c)
+                found.setdefault(f'ENGRAM_FIFO: {n} open words + {words} Engram words, at most {FIFO} ({who})', []).append(c)
             for r in held:
                 if r['writes']:
                     found.setdefault(f'ENGRAM_WRITE: {r["name"]} may have a write waiting at the window start', []).append(c)
@@ -83,6 +88,35 @@ def check(starts, readers, words=WORDS):
     if bad:
         raise EngramWindowError(' | '.join(bad))
     return dict(windows=len(set(starts)), readers=len(readers), in_wait=sorted(in_wait))
+
+
+def check_wait(record, written=None):
+    """record: function -> the entry of the bound engine core (lower_eng.core_wait: read from the finished core, never a default).  written: the wait
+    a boot word of the programme loads (none does today); it counts instead of the built-in one, if the record says that the core loads it"""
+    try:
+        core = record()
+        name, got = f'{core["module"]} database {core["db_sha12"]} ({core["lib"]})', core['return_age']
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise EngramWindowError(f'ENGRAM_WAIT_UNKNOWN: the wait of the bound engine core is not known: {e}') from None
+    if written is not None:
+        if core.get('boot_loads') is not True or type(written) is not int:
+            raise EngramWindowError(f'ENGRAM_WAIT_UNKNOWN: the programme writes the wait {written!r}, but the record of {name} does not say that the core loads it')
+        got = written
+    if type(got) is not int or got < WAIT:
+        raise EngramWindowError(f'ENGRAM_WAIT: engine core {name} waits {got} edges for its rows, needs {WAIT}; {WAIT} itself is enough only with at most '
+                                f'{OPEN_MAX} open words on a channel (with 23 open an answer 4,160 edges old was seen)')
+    return dict(core=name, wait=got)
+
+
+def check_bound(ops, eng, plan):
+    """compile of a placed die: stop when a layer with an Engram lookup is bound to an engine core that waits too short.  eng = lower_eng"""
+    if not any(re.search(x, o['op']) for o in ops for x in eng.OPS):
+        return None
+
+    def record():
+        raw = Path(plan).read_bytes()
+        return eng.core_wait(json.loads(gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw))
+    return check_wait(record)
 
 
 def layer_record(layer, starts, readers):

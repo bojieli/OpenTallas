@@ -1492,6 +1492,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         (out / 'bound_eng.json').write_text(json.dumps(dict(
             schema='opentallas.s81_dv.bound_eng.v1', bind_dir=str(B['bound']), **ctx['bound_eng']), indent=1,
             sort_keys=True) + '\n')
+        from layer_prog.eng_window import check_bound as engram_wait_check
+        engram_wait_check(sched['ops'], LENG, xmid_plan)
         # TOK-VERIFY-1 11-10: record the control-lane depths this programme was compiled from (all 30 lanes, also the
         # ones no op of this layer reads), so a programme can be checked against a bind without recompiling
         (out / 'bound_ctl_lanes.json').write_text(json.dumps(dict(
@@ -1611,7 +1613,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
     eng_go_limits = xfin_go_check(prog)
-    # a read on a channel of an open Engram window stops here (late rows, no fault at the reader)
+    # another read on a channel of an open Engram window stops here (late row = fault bit of the lookup, the job aborts)
     from layer_prog import eng_window
     eng_window.check(prog.engram_starts, prog.hbm_readers)
     (out / eng_window.FILE).write_text(json.dumps(eng_window.layer_record(layer, prog.engram_starts, prog.hbm_readers), indent=1) + '\n')
