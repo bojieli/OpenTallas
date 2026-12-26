@@ -257,6 +257,9 @@ def emitting_job(tmp_path, monkeypatch):
 
 
 def test_bench_image_and_layer_events_carry_the_half_dates(tmp_path, monkeypatch):
+    import svc_core_cycles
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', 'none')
+    monkeypatch.setattr(svc_core_cycles, 'of_plan', lambda plan, defines: dict(sm=0, merge=0))     # the test plan has no cores (test_svc_core_cycles.py)
     job, fx = emitting_job(tmp_path, monkeypatch)
     tab, plan = files(tmp_path)
     cyc = dict(table=str(tab), plan=str(plan))

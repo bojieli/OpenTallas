@@ -1,0 +1,144 @@
+"""dates of the hard service cores' pin registers: from the core list of the bound plan, never a silent 0"""
+import copy
+import json
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lower_svc as L  # noqa: E402
+import svc_core_cycles as C  # noqa: E402
+import svc_cycles as SC  # noqa: E402
+import test_lower_svc_cycles as TC  # noqa: E402
+import test_lower_svc_h8 as H8  # noqa: E402
+
+PR = ('A', 'OT_SVC_MERGE_PR=2')
+
+
+def plan(split=(1, 3)):
+    """16 slices as in the T29 plan: some whole, some with the softmax or the engine part beside them"""
+    core = lambda m: dict(module=m, inst='u', lef=f'physical/die_plan/s81/pgviews_1225/{m}_{next(iter(C.VIEWS[m]))}/{m}.lef')
+    sm, eng = ([core(m) for m, n in C.PER_SLICE.items() for _ in range(n) if (m == C.MERGE) == e] for e in (False, True))
+    d = dict(partition_types={}, partitions=[dict(name='gunit', type='gunit__t1')])
+    for s in range(16):
+        parts = {f'svc_{s}': eng, f'svc_{s}_rs': sm} if s in split else {f'svc_{s}': sm + eng}
+        for n, c in parts.items():
+            d['partition_types']['t_' + n] = dict(hard_cores=copy.deepcopy(c) + [dict(module='ot_other', lef='x/y.lef')])
+            d['partitions'].append(dict(name=n, type='t_' + n))
+    return d
+
+
+def of(tmp_path, d, defines=PR):
+    p = tmp_path / 'p.json'
+    p.write_text(json.dumps(d))
+    return C.of_plan(p, defines)
+
+
+def cores(d, s, m):
+    return [c for n, t in d['partition_types'].items() if n in (f't_svc_{s}', f't_svc_{s}_rs') for c in t['hard_cores'] if c['module'] == m]
+
+
+def test_plan_gives_the_cycles(tmp_path):
+    r = of(tmp_path, plan())
+    assert (r['sm'], r['merge']) == (2, 2) and r['views'][C.MERGE] == ['45369d92']
+
+
+@pytest.mark.parametrize('mod', list(C.PER_SLICE))
+def test_unknown_view_or_missing_core_stops(tmp_path, mod):
+    d = plan()
+    cores(d, 7, mod)[0]['lef'] = f'a/{mod}_deadbeef/{mod}.lef'
+    with pytest.raises(C.CoreCycleError, match=f'slice 07: {mod} view deadbeef is not in'):
+        of(tmp_path, d)
+    d = plan()
+    cores(d, 7, mod)[0]['lef'] = f'a/{mod}.lef'
+    with pytest.raises(C.CoreCycleError, match='do not assume 0'):
+        of(tmp_path, d)
+    d = plan()
+    cores(d, 3, mod)[0]['module'] = 'ot_renamed'
+    with pytest.raises(C.CoreCycleError, match='slice 03: cores'):
+        of(tmp_path, d)
+
+
+def test_missing_slice_and_mixed_cores_stop(tmp_path, monkeypatch):
+    d = plan()
+    d['partitions'] = [p for p in d['partitions'] if p['name'] != 'svc_11']
+    with pytest.raises(C.CoreCycleError, match='expected 0..15'):
+        of(tmp_path, d)
+    with pytest.raises(C.CoreCycleError, match='expected 0..15'):
+        of(tmp_path, dict(tiles=[]))
+    monkeypatch.setitem(C.VIEWS, 'ot_s81_su_smc', {'94856c74': 0})
+    with pytest.raises(C.CoreCycleError, match='no common dates'):
+        of(tmp_path, plan())
+
+
+def test_merge_core_needs_its_define(tmp_path):
+    assert of(tmp_path, plan(), ['-DOT_SVC_MERGE_PR=2'])['merge'] == 2
+    for d in ((), ('OT_SVC_MERGE_PR=0',), ('OT_SVC_MERGE_PR=1',), ('OT_SVC_MERGE_PR',), ('OT_SVC_MERGE_PR=2', 'OT_SVC_MERGE_PR=3')):
+        with pytest.raises(C.CoreCycleError, match='OT_SVC_MERGE_PR'):
+            of(tmp_path, plan(), d)
+
+
+NAMES = ('SE_LAT', 'DEN_LAT0', 'SO_LAT', 'SOT_W_LAT', 'PIO_CORE', 'KPV_CORE')
+
+
+def test_dates_move_once_and_back():
+    at = lambda: tuple(getattr(L, n) for n in NAMES)
+    base = at()
+    try:
+        for _ in range(2):
+            L.set_core_dates(2, 2)
+            assert tuple(b - a for a, b in zip(base, at())) == (6, 5, 2, 2, 6, 2)
+        L.set_core_dates(2, 0)
+        assert tuple(b - a for a, b in zip(base, at())) == (6, 5, 2, 2, 6, 0)
+        for bad in ((1, 0), (0, 1), (4, 2)):
+            with pytest.raises(ValueError, match='no measured dates'):
+                L.set_core_dates(*bad)
+    finally:
+        L.set_core_dates(0, 0)
+    assert at() == base
+
+
+@pytest.mark.parametrize('sm, merge', [(2, 2), (2, 0), (0, 2)])
+def test_programme_moves(sm, merge):
+    a = TC.dated(H8.synth(8))
+    try:
+        L.set_core_dates(sm, merge)
+        b = TC.dated(H8.synth(8))
+    finally:
+        L.set_core_dates(0, 0)
+    for k, (x, y) in enumerate(zip(a['passes'], b['passes'])):
+        name = 'GO' if k == 0 else f'GO.{k}'
+        ga, gb = (SC.go_dates(s['frame_words'][name][0][1]) for s in (a, b))
+        assert {f: gb[f] - ga[f] for f in ga} == dict(pio=3 * sm, po=3 * sm, pvo=3 * sm + merge)
+        assert (y['pv_first'] - y['go']) - (x['pv_first'] - x['go']) == 3 * sm + merge
+    op = lambda s: s['at']['SMJ_OP0']
+    for g in range(16):
+        wa, wb = (s['sot']['heads'][g] for s in (a, b))
+        assert wb['first'] - wa['first'] == op(b) - op(a) + sm
+
+
+def test_build_reads_the_plan_of_the_table(tmp_path, monkeypatch):
+    tab, p = TC.files(tmp_path)
+    p.write_text(json.dumps(plan()))
+    t = json.loads(tab.read_text())
+    tab.write_text(json.dumps(dict(t, plan_sha256=SC.plan_sha(p))))
+    monkeypatch.setitem(sys.modules, 'dv_layer_compile', types.SimpleNamespace(SEQ=dict(svc_to_sj=2)))
+    jobs = [H8.synth(8) for _ in range(3)]
+    monkeypatch.setattr(L, 'Job', lambda *a, **k: jobs.pop())
+    monkeypatch.setattr(L, '_ages', lambda *a: dict(TC.AG))
+    monkeypatch.setattr(L, '_op_t', lambda *a: None)
+    build = lambda cyc: L.build(None, None, 0, cycles=cyc)[1]
+    both = dict(table=tab, plan=p)
+    try:
+        monkeypatch.setenv('OT_S81_SELECTED_DEFINES', ','.join(PR))
+        s = build(both)
+        assert s['svc_cycles']['cores']['sm'] == 2 and L.SVC_CORES == (2, 2)
+        assert build(None)['passes'][0]['pio'] == s['passes'][0]['pio'] - TC.ADDS['PIO'] - 6 and L.SVC_CORES == (0, 0)
+        monkeypatch.setenv('OT_S81_SELECTED_DEFINES', 'none')
+        with pytest.raises(C.CoreCycleError, match='OT_SVC_MERGE_PR is 0'):
+            build(both)
+    finally:
+        L.set_core_dates(0, 0)
