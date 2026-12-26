@@ -1119,7 +1119,7 @@ def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
 
 
 DEFECT_CLASSES = ("LOGIC DEFECT, REBUILD REQUIRED", "CONNECTION DEFECT",
-                  "LOGIC FAULT KNOWN, REBUILD WITH PLAN D (d797ccc19582)")      # COORD 12-26: 140 S81 columns, register dates; the routing is real, so they stay routed
+                  "SPLIT INPUT WORD IN T29.1")      # COORD 12-26 (XS4-RTL): S81 columns, rebuild with D2; the routing is real, so they stay routed.  Plan D was withdrawn
 
 
 def defect_line(rows):
@@ -1142,11 +1142,11 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "HEADLINE (use this one): %s; signed as counted %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; of the signed: DRC proven %d / unknown %d / fail %d; routed under the current gate (no die-pad-hit label) %d of %d; signed units with no database %d; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
+            "%s"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
             "ALTERNATIVE SIGNED TOTALS (marks only, no count change): %d signed as counted (QC %d); %d if units with no alternative witness are withheld (QC %d); %d if every unit whose counter source failed is withheld (QC %d); %d if the %d signed units carrying a DRC FAIL mark (fresh drc_truth real markers) are withheld (EXTRACTED)\n"
             "SIGNED WITH DRC FAIL (signed, counted with marks; real DRC markers from a fresh drc_truth, by the die_obligation mark or by a sweep result file (split in the brackets); EXTRACTED; no count change): %d (%s)\n"
             "%s\n"
-            "%s"
             "NO READBACK (die bays): %d counted records (units launched without a die-bay pre-check; counted with the mark until a read-back passes)\n"
             "LABELS (R43-75): signed / routed / clean routed = EXTRACTED (counter scan + export records + marks tables, this run); viewable / awaiting pack = EXTRACTED from the explorer snapshot, ESTIMATE for units not in the snapshot; block-pin short scan = EXTRACTED (sweep result files); per-unit hidden-pad and stale-pad marks = ESTIMATE unless the mark says unit-level check\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
@@ -1159,8 +1159,8 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
-                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
-                *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), defect_line(act), tally_marks.no_readback_count(act),
+                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"), defect_line(act),
+                *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
                 _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line(drift=drift))
 
 

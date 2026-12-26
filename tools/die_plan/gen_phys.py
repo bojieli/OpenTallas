@@ -10197,6 +10197,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     dtk_cfg = _DTK.cfg_of(t, tn, P.types)
     with tempfile.TemporaryDirectory(prefix="dly_trim_") as _dtk_tmp:
         dtk_files, dtk_plan = _DTK.plan_kit(rtl_files, dtk_cfg, _dtk_tmp)
+        import kit_istations as _KIT_IST
+        _KIT_IST.DLY_TRIM = tuple(_DTK.trimmed(dtk_plan))        # register places of narrowed lines: bound-source bit numbers -> the kit's
         import kit_dly_ram as _KDR
         dram_plan = (_KDR.plan_kit(dtk_files, t, type_pins(P, tn), clock_sites=tap_pins(P, tn))
                      if _KDR.cfg_of(t) or _KDR.has_strap_ring(t) else {})
@@ -11445,7 +11447,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         hook.write_text(hook.read_text() + "\n" + DLY_SPREAD_HOOK + "\n")
         if "dly_latch_sites" in t:
             import dly_latch_sites
-            dly_latch_sites.install(kd, t, tn, dly_mode, dlk_cfg)
+            dly_latch_sites.install(kd, _DTK.latch_row(t, _DTK.trimmed(dtk_plan)), tn, dly_mode, dlk_cfg)
         # MACRO-CROSS (QC-CB-GEN-1115, FABLE-PD-QC-1115 L3): advisory count of 2-pin nets > 300 um over a macro, after the spread
         shutil.copyfile(Path(__file__).with_name("macro_cross_check.tcl"), kd / "macro_cross_check.tcl")
         hook.write_text(hook.read_text() + MACRO_CROSS_HOOK + "\n")
@@ -11614,6 +11616,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         import colls_rx_stable_sites
         relay_type = colls_rx_stable_sites.install(kd, t)
     if ist:
+        _DTK.check_sites(Path(ist[0]).read_text(errors="replace"), dtk_plan)
         shutil.copyfile(ist[0], kd / "istations.tcl")
         if t.get('realize_internal_stations'):
             # The exported exact kit RTL is later rebound from rtl/. Preserve
@@ -12043,6 +12046,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins, head_start=True)
         else:
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
+        if P.name == "s81":             # LANDING-PADS 12-26 (COORD): free space above the die's landing pins fclk_* / cland_*
+            import landing_pads
+            _lp = landing_pads.generate(kd, os.environ.get(stack13.LANDING_ENV), planned_pins)
+            if _lp:
+                print(f"LANDING-PADS {tn}: {_lp}", flush=True)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)
@@ -12080,6 +12088,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
+    if t.get("closed_strips") is not None:   # CLOSED-STRIPS 12-25: declared narrow gaps without cells and signal wires; key absent = nothing read or written
+        import closed_strips
+        closed_strips.install(kd, tn, t, macros, planned_pins, tap_pins(P, tn), _last_hook, lambda p: _CR.resolve(p, root))
     if (t.get("reset") or {}).get("pin_entry_delay"):   # PIN-ENTRY-RECOUNT 12-25: the entry's delay buffers counted again after CTS and after detailed route
         import pin_entry_delay
         pin_entry_delay.install_recount(kd, tn, t, _last_hook)

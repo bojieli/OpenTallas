@@ -44,6 +44,7 @@ module dsdv_hostb_stage_hbc #(
  // ID_RECORD 1 (S81-RTL-MAIN 12-25): stage and rank from the host's first record set, records and frames by order, frames for
  // other dies sent on (dsdv_hbc1_loader_id).  LOCAL_STAGE/RANK, PHASE_BOUND, CLOCK_RESET_ID, BOOT_* and the arrival deadline
  // are then not used: one netlist for every die.  0 = unchanged.
+ // ID_RECORD 2 (T30 form): as 1, and every host frame carries distance and copy bit, job words a running number (dsdv_hbc1_loader_id 8).
  parameter integer ID_RECORD=0
 )(
  input wire ck,rst_n,job_active,starter_armed,
@@ -71,15 +72,15 @@ module dsdv_hostb_stage_hbc #(
   assign context_valid=0;assign receiver_edge=0;assign boot_edge=0;assign hbc_fault=0;
  end else begin:g_hbc
   wire [1103:0] after_hbc;wire [511:0] active_fields;wire context_valid_bk;wire [47:0] receiver_edge_bk;
-  wire [7:0] my_stage;wire [1:0] my_rank;wire [1103:0] pass_on;wire boot_err;reg pass_hit;
+  wire [7:0] my_stage;wire [1:0] my_rank;wire my_copy;wire [1103:0] pass_on;wire boot_err;reg pass_hit;
   if(ID_RECORD!=0)begin:g_id
-   (* keep_hierarchy="yes" *) dsdv_hbc1_loader_id #(.VARIABLE_WORDS(VARIABLE_WORDS)) u_loader(.ck(ck),.rst_n(rst_n),.ring_i(from_prev),
+   (* keep_hierarchy="yes" *) dsdv_hbc1_loader_id #(.VARIABLE_WORDS(VARIABLE_WORDS),.HOP_ALL(ID_RECORD==2)) u_loader(.ck(ck),.rst_n(rst_n),.ring_i(from_prev),
     .job_active(job_active),.local_ring(after_hbc),.fwd_ring(pass_on),.active_fields(active_fields),.context_valid(context_valid),
     .context_valid_bk(context_valid_bk),.receiver_edge(receiver_edge),.receiver_edge_bk(receiver_edge_bk),.stage_id(my_stage),
-    .rank_id(my_rank),.id_set(),.boot_err(boot_err),.dup_seen(),.fault(hbc_fault));
+    .rank_id(my_rank),.copy_id(my_copy),.id_set(),.boot_err(boot_err),.dup_seen(),.fault(hbc_fault));
    assign boot_edge=0;
   end else begin:g_param
-  assign my_stage=LOCAL_STAGE[7:0],my_rank=LOCAL_RANK[1:0],pass_on=0,boot_err=0;
+  assign my_stage=LOCAL_STAGE[7:0],my_rank=LOCAL_RANK[1:0],my_copy=1'b0,pass_on=0,boot_err=0;
   (* keep_hierarchy="yes" *) dsdv_hbc1_loader #(.ENABLE(1),.LOCAL_STAGE(LOCAL_STAGE),.LOCAL_RANK(LOCAL_RANK),
    .PHASE_BOUND(PHASE_BOUND),.VARIABLE_WORDS(VARIABLE_WORDS),.ALLOW_RELOAD(ALLOW_RELOAD),.CLOCK_RESET_ID(CLOCK_RESET_ID),.BOOT_HEADER_EDGE(BOOT_HEADER_EDGE),
    .BOOT_COMMIT_EDGE(BOOT_COMMIT_EDGE)) u_loader(.ck(ck),.rst_n(rst_n),.ring_i(from_prev),.job_active(job_active),
@@ -100,7 +101,7 @@ module dsdv_hostb_stage_hbc #(
    // Refuse an unprofiled route rather than fabricating a deadline.
    initial if(ID_RECORD==0&&RETURN_ARRIVAL_DEADLINE==48'hffffffffffff)
     $fatal(1,"HBC return requires explicit compiled upstream arrival date");
-   dsdv_hostb_return u_return(.ck(ck),.rst_n(rst_n),.configured(context_valid),
+   dsdv_hostb_return #(.HOP_ALL(ID_RECORD==2)) u_return(.ck(ck),.rst_n(rst_n),.configured(context_valid),.copy_id(my_copy),
     .sample_slot(status_sample_slot),.send_slot(return_send_slot),.require_kit(RETURN_REQUIRE_KIT!=0),
     .context_valid(context_valid),.stage_id(my_stage),.rank_id(my_rank),
     .tid(tid),.user_id(user_id),.position(position),.token(token),.epoch_id(epoch_id),

@@ -7,6 +7,7 @@
 // clocks: the link delivers 3 frames in 4 clocks, so an arrival clock is not exact.  The body is the next kind-6 frame, at most
 // 4,000 clocks after its header; the loader has already sent on every frame for another die.  Identity, CRC and the latest
 // date of a KS are checked as before.
+// ORDERED 2: as 1, and header bits [417:405] carry distance, copy bit and word number, checked in dsdv_hbc1_loader_id (HOP_ALL).
 module dsdv_hostb_rx #(parameter integer ORDERED=0)(
  input wire ck, rst_n,
  input wire configured, input wire [7:0] local_stage,
@@ -29,6 +30,7 @@ module dsdv_hostb_rx #(parameter integer ORDERED=0)(
  (* keep_hierarchy="yes" *) ot_reset_sync #(.ASYNC_STAGES(2)) u_reset(.clk(ck),.async_rst_n(rst_n),.sync_rst_n(rn));
  wire hv=ring_i[0] && ring_i[3:1]==3'd6;
  wire [511:0] p=ring_i[532:21];
+ wire [511:0] hp=ORDERED==2?{p[511:418],13'd0,p[404:0]}:p;
  wire [3:0] op=p[39:36];
  wire addressed=(p[47:40]==local_stage && p[49:48]==local_rank);
  wire shape=p[31:0]==32'h31454248 && p[35:32]==4'd2 && p[47:40]<8'd241 && op<4;
@@ -111,18 +113,18 @@ module dsdv_hostb_rx #(parameter integer ORDERED=0)(
        end else if(!addressed) begin
          forward_ring[0]<=1;
          if(op==0) begin
-           if(p[75:66]!=10'd514 || |p[511:306] || transit_body_edge<=receiver_edge) fault[3]<=1;
+           if(p[75:66]!=10'd514 || |hp[511:306] || transit_body_edge<=receiver_edge) fault[3]<=1;
            else begin pending<=1;target<=0;end
          end
        end else if(!identity) fault[4]<=1;
        else case(op)
-        0: if(p[75:66]!=10'd514 || |p[511:306] || (ORDERED==0&&p[209:162]<=receiver_edge)) fault[3]<=1;
+        0: if(p[75:66]!=10'd514 || |hp[511:306] || (ORDERED==0&&p[209:162]<=receiver_edge)) fault[3]<=1;
            else begin pending<=1;target<=1;end
-        1: if(p[77:76]!=0 || p[75:66]!=10'd53 || |p[511:330] || !p[326] || p[329:327]>5 ||
+        1: if(p[77:76]!=0 || p[75:66]!=10'd53 || |hp[511:330] || !p[326] || p[329:327]>5 ||
               p[325:316]!=p[87:78] || p[315:295]!=p[129:109] || p[294:274]!=p[108:88] ||
               receiver_edge>p[209:162]) fault[5]<=1;
            else ks_descriptor[52]<=fault==0;
-        2: if(!starter_armed || p[77:76]!=0 || p[75:66]!=0 || |p[511:280] || p[279:274]==0 || receiver_edge>p[209:162]) fault[6]<=1;
+        2: if(!starter_armed || p[77:76]!=0 || p[75:66]!=0 || |hp[511:280] || p[279:274]==0 || receiver_edge>p[209:162]) fault[6]<=1;
            else arm_commit<=fault==0;
         default: fault[3]<=1;
        endcase

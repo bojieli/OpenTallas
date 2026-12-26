@@ -7922,6 +7922,39 @@
        }
       }
      },
+     "leaf_input_copies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "in",
+        "copies"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "pattern": "^[A-Za-z_]\\w*\\[[0-9]+\\]$"
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "copies": {
+         "type": "integer",
+         "minimum": 2,
+         "maximum": 1024
+        }
+       }
+      }
+     },
      "leaf_reset_from": {
       "type": "array",
       "minItems": 1,
@@ -8034,6 +8067,23 @@
       }
      },
      "dly_alt_pol": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "min_d": {
+          "type": "integer",
+          "minimum": 2
+         }
+        }
+       }
+      ]
+     },
+     "dly_trim": {
       "oneOf": [
        {
         "type": "boolean"
@@ -8707,6 +8757,54 @@
          "enum": [
           "global"
          ]
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "closed_strips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "rect_um",
+        "top_layer"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "rect_um": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "number",
+          "minimum": 0
+         }
+        },
+        "top_layer": {
+         "enum": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+         ]
+        },
+        "reason": {
+         "type": "string"
         },
         "note": {
          "type": "string"

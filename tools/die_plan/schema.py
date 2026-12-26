@@ -2138,6 +2138,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_output_via"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "via", "in", "out"],
                                               "properties": {k: {"type": "string", "minLength": 1} for k in ("leaf", "pin", "via", "in", "out")}}}
+# leaf_input_copies.py 12-26 (opt-in): kept copies of the in-boundary register of a leaf input bit with a wide fan-out
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_input_copies"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "in", "copies"],
+                                              "properties": {"leaf": {"type": "string", "minLength": 1}, "pin": {"type": "string", "pattern": r"^[A-Za-z_]\w*\[[0-9]+\]$"},
+                                                             "in": {"type": "string", "minLength": 1}, "copies": {"type": "integer", "minimum": 2, "maximum": 1024}}}}
 # leaf_reset_from.py 12-26 (opt-in): a hard core reset pin driven by a reset output of another leaf of the type
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_reset_from"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["load", "pin", "source", "port"],
@@ -2276,6 +2281,13 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
     "properties": {"rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
                    "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
                    "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
+# CLOSED-STRIPS (S81-LEAF 12-25; absent = unchanged kit): gaps that stay empty: hard placement blockage + routing obstructions on the signal layers, supply metal
+# allowed (closed_strips.py / .tcl).  top_layer = closed up to this layer, wires above may cross; always named.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["closed_strips"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["name", "rect_um", "top_layer"],
+    "properties": {"name": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+                   "rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}},
+                   "top_layer": {"enum": ["M%d" % i for i in range(2, 12)]}, "reason": {"type": "string"}, "note": {"type": "string"}}}}
 # GPL-ROUTABILITY (12-23; absent = the run-wide setting): per-type GPL_ROUTABILITY_DRIVEN, overrides --gpl-plain / OT_GPL_PLAIN_OPTIN.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["gpl_routability"] = {"enum": ["on", "off"]}
 # REPAIR-MODE (12-23; absent = unchanged kit, 'none' = same): 'stage1' = gen_phys.install_repair_mode skips repair_design in 3_4 and the 5_1 incremental

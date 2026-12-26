@@ -1920,6 +1920,9 @@ def relay_sites_file_specs(env=None):
 PLAN_SHA256 = None              # sha256 of the plan file this process builds from (main here, gen_phys.write_type_kit); judged only with OT_RELAY_SITES_FILE
 
 
+DLY_TRIM = ()                   # delay lines this kit builds with their read bits only (dly_trim_kit.py; main here, gen_phys.write_type_kit); () = none
+
+
 def set_plan_sha(plan):
     global PLAN_SHA256
     import hashlib
@@ -1985,11 +1988,18 @@ def relay_sites_lines(tn, t):
     own = t.get("relay_sites") or {}
     pre = {k: v for k, v in rs.items() if not RING_KEY.search(k) and k in own}
     add = {k: v for k, v in rs.items() if k not in own}
+    trim_note = []
+    if DLY_TRIM:                                                        # narrowed lines have new bit numbers; the keys carry the bound source's
+        import dly_trim_kit as DTK
+        pre, r1 = DTK.rename_keys(pre, DLY_TRIM)
+        add, r2 = DTK.rename_keys(add, DLY_TRIM)
+        if r1 or r2:
+            trim_note = [f"{DTK.TAG}{DTK.tag(DLY_TRIM)} ({len(r1) + len(r2)} keys)"]
     if any(RING_KEY.search(k) for k in add):
         raise SystemExit(f"kit_istations: {tn}: OT_RELAY_SITES_FILE names a landing ring register, which only the plan row may seat")
     # RESET-RELAY-GEN-1530: the copies exist before rs_place_all seats them (relay_sites keys K__rs<n>)
     # RANK-SEAT: rank lines after the per-flop keys (a keyed sample bit of a rank is re-seated on the line with the rest)
-    return [f"# OT_RELAY_SITES_FILE sha256 {q['sha256']} keys {q['keys']} {q['path']}" for q in recs] + [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + ([_relay_dict_strict(add)] if add else []) + rank_sites_lines(tn, t)
+    return trim_note + [f"# OT_RELAY_SITES_FILE sha256 {q['sha256']} keys {q['keys']} {q['path']}" for q in recs] + [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + ([_relay_dict_strict(add)] if add else []) + rank_sites_lines(tn, t)
 
 
 def relay_sites_post_tcl(tn, t):
@@ -2785,6 +2795,10 @@ def main(argv):
     if bfile.resolve().parent != kd:      # kd is resolved; a moved kit dir leaves a symlink in the recorded path (DIE-HBM-94 11-08, q_spt0)
         raise SystemExit(f"kit_istations: bound module {bfile} is not a kit-local copy (run kit_rsync.py first)")
     txt = bfile.read_text()
+    global DLY_TRIM
+    import dly_trim_kit as DTK
+    DLY_TRIM = tuple(DTK.lines_of(raw, tn, txt, [Path(f).read_text(errors="replace") for f in man["files"] if Path(f).suffix in (".sv", ".v", ".svh", ".vh")
+                                                 and Path(f).is_file() and Path(f).resolve() != bfile.resolve()]))
     txt0 = txt                       # TOOL-LECGUIDE: the pre-station body (the guidance records state what was added)
     source_sha = None
     if t.get("clock", {}).get("soft_reg_banks"):

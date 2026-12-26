@@ -2162,6 +2162,10 @@ class Binder:
                     import leaf_output_via
                     if leaf_output_via.drives(lov_t, c.path, pn):
                         continue                        # the row connects it, bind_verify checks what arrives
+                if lov_t.get("leaf_input_copies"):
+                    import leaf_input_copies
+                    if leaf_input_copies.drives(lov_t, c.path, pn):
+                        continue                        # likewise
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
                             for i in range(w)] if rules else [None]
@@ -4837,6 +4841,8 @@ class Binder:
                 raise BindError(f"{IS.KEY}: types {[x.pattern for x in lis_cfg['types']]} match no bound type")
             if f"module {TS.KEEP_MODULE} " not in cells:
                 cells += "\n" + TS.KEEP_CELL              # intra stations: keep stage regs (same cell as the tail split)
+        if any(t.get("leaf_input_copies") for t in self.types.values()) and f"module {TS.KEEP_MODULE} " not in cells:
+            cells += "\n" + TS.KEEP_CELL              # leaf_input_copies: the copies must survive opt_merge
         if getattr(self, "pc", None) is not None and self.pc.efs_cfg is not None and f"module {TS.KEEP_MODULE} " not in cells:
             cells += "\n" + TS.KEEP_CELL                  # EFAULT-STAGE: eq station regs (bind_efault_stage.py)
         import gen_rtl
@@ -6599,6 +6605,10 @@ class Binder:
         if self.types[tn].get("leaf_output_via"):      # opt-in: a leaf output bit takes a detour through another leaf (clock crossing)
             import leaf_output_via
             lov = leaf_output_via.Links(self.types[tn], tn, self._et_err)
+        lic = None
+        if self.types[tn].get("leaf_input_copies"):    # opt-in: kept copies of an in-boundary register bit with a wide fan-out
+            import leaf_input_copies
+            lic = leaf_input_copies.Copies(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6784,12 +6794,16 @@ class Binder:
                 conns = lrf.apply(r, conns)
             if lov:
                 conns = lov.apply(r, conns)
+            if lic:
+                conns = lic.apply(r, lambda pn: [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(c.ports.get(pn) or ()))], conns, body, decl)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
         if lrf:
             decl.extend(lrf.finish())
         if lov:
             decl.extend(lov.finish())
+        if lic:
+            lic.finish()
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:

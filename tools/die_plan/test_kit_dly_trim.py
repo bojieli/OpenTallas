@@ -68,6 +68,21 @@ def test_every_doubt_keeps_the_line(use, outs):
     assert out == src and rec["lines"] == 0 and rec["untouched"][0]["why"]
 
 
+@pytest.mark.parametrize("use,why", [
+    ("    generate if (1) begin : g0\n        wire z;\n        wire [15:0] aq;\n        assign aq = a;\n    end endgenerate\n    assign y = aq[3:0];", "declaration form"),   # the name twice
+    ("    generate if (1) begin : g0\n        wire [15:0] aq;\n        assign aq = a;\n    end endgenerate\n    assign y = aq[3:0];", "whole bus or computed index"),   # the same, right behind the block label
+    ("    assign y = aq[19:16];", "index outside the bus"),
+    ("    assign y = {aq[3:1], aq[16]};", "index outside the bus"),
+    ("    assign y = aq[3:0];\n    drv u_s (.q(aq[7:4]));", "possible second driver"),                # another instance's output pin
+    ("    assign y = aq[3:0];\n    drv u_s (.eq(aq[4]));", "possible second driver"),
+    ("    assign y = aq[3:0];\n    drv u_s (.y(aq[7:4]));", "possible second driver"),
+    ("    assign y = aq[3:0];\n    drv u_s (.o(aq[7:4]));", "possible second driver")])
+def test_kept_for_the_right_reason(use, why):
+    src = mod(use)
+    out, rec = T.trim(src)
+    assert out == src and [x["why"] for x in rec["untouched"]] == [why]
+
+
 def test_named_in_another_file_keeps_the_line():
     for other in ("bind m chk u_c (.x(aq));", "initial $display(tb.dut.u_d20_aq.q);"):
         out, rec = T.trim(PART, [other])
