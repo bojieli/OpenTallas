@@ -218,6 +218,8 @@ def link_overlay(rs):
                                     bus='kvs_ctl.o_attn -> kvs_attn.i_ctl (intra hub_C)'),
         d2d_to_attention_rx=dict(edges=g('d2d_kv', 'srx', 'kvs_attn', 'd2d__srx'), cls='DIE_TABLE',
                                  bus='d2d_kv.srx -> kvs_attn.d2d__srx (sys_c -> hub_C)'),
+        d2d_to_attention_tx_slot=dict(edges=g('d2d_kv', 'att_tx_slot', 'kvs_attn', 'd2d__att_tx_slot'), cls='DIE_TABLE',
+                                      bus='d2d_kv.att_tx_slot -> kvs_attn.d2d__att_tx_slot (sys_c -> hub_C)'),
         programme_to_writer=dict(edges=0, cls='COLOCATED', note='layer programme and native writer both in kvs_ctl'),
         d2d_to_writer=dict(edges=g('d2d_kv', 'skw', 'kvs_ctl', 'd2d__skw'), cls='DIE_TABLE', bus='d2d_kv.skw -> kvs_ctl.d2d__skw'),
         programme_to_groups=dict(edges=max(v['total'] for v in kg.values()), cls='DIE_TABLE', per_stack=kg,

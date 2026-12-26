@@ -930,9 +930,29 @@ def hub_boot_terms(ofs, environ=None, d_qk=None):
                 service_end_hub=HUB_SERVICE_END + v['SERVICE_PAD'], pv_start_fix=v['PV_START_FIX'])
 
 
+def attention_slot_edges(link):
+    """relays of the d2d end's att_tx_slot / kind / beat to the attention programme (KS_TXS).
+
+    A table without the entry is accepted only when its rx side is colocated (0 edges): there the slot is local as well.
+    A bound die has to name it; leaving it out would put every RESULT slot that many edges late (slot_fault)."""
+    e = link.get('d2d_to_attention_tx_slot')
+    if e is not None:
+        return e['edges']
+    if link['d2d_to_attention_rx']['edges'] == 0:
+        return 0
+    raise ValueError(f"die ages: d2d_to_attention_rx is {link['d2d_to_attention_rx']['edges']} edges, but "
+                     "d2d_to_attention_tx_slot (att_tx_slot -> programme) is missing")
+
+
+def result_slot_law():
+    sys.path.insert(0, str(ROOT / 'tools' / 'qwen_split'))
+    import d2d_link_calendar as _L
+    return _L.result_slot_age
+
+
 def profile(kind, ages=None):
     if kind == 'component':
-        return dict(kind='component', start_relays=0, att=0, rx=0, writer=0, kvn=0, groups=0, crossing=False,
+        return dict(kind='component', start_relays=0, att=0, rx=0, tx_slot=0, writer=0, kvn=0, groups=0, crossing=False,
                     qk_age=KC.SOURCED['qk_consume_age'], qk_row_latency=KC.SOURCED['qk_row_latency'],
                     v_rl=19, d_rl=0, d_qk=0, phase=None, ld=1, rc=3, landing_uncertainty=0)
     L = ages['link']
@@ -942,7 +962,7 @@ def profile(kind, ages=None):
     hl = hroot_landing(KSD)
     pr = dict(kind='die', fr_ofs=ofs['FR_OFS'] if ofs else None, start_relays=L['programme_start']['edges'], att=L['programme_to_attention']['edges'] + fl['i_ctl'],
                 face_land=fl, hroot_landing=hl, cal_deltas=cal_deltas(KSD),
-                rx=L['d2d_to_attention_rx']['edges'], writer=L['programme_to_writer']['edges'], kvn=L['d2d_to_writer']['edges'],
+                rx=L['d2d_to_attention_rx']['edges'], tx_slot=attention_slot_edges(L), writer=L['programme_to_writer']['edges'], kvn=L['d2d_to_writer']['edges'],
                 groups=L['programme_to_groups']['edges'] + hl['fan'], crossing=True,
                 qk_age=ages['qk']['QK_ISSUE_AGE'], qk_row_latency=ages['qk']['row_latency_for_calendar'],
                 v_rl=ages['pv']['RL'], d_rl=ages['pv']['RL'] - 19,
@@ -1100,8 +1120,8 @@ def service_end_of(pr, workdir=None):
     seg0 = [m for m in cal['messages'] if m.get('seg', 0) == 0]
     cmd = [m for m in seg0 if m['src'] == 'C' and m['rx_port'] == 0 and m['kind'] == 1]
     res = sorted((m for m in seg0 if m['src'] == 'K' and m['tx_port'] == 0 and m['kind'] == 3), key=lambda m: m['beat'])
-    run_ev = cmd[0]['rx_out'] + LR.D2D_OUT + pr['rx'] - LR.RX_CMD
-    tx_first = res[0]['cyc'] + LR.D2D_OUT - run_ev
+    cmd_ev = cmd[0]['rx_out'] + LR.D2D_OUT + pr['rx']
+    tx_first = result_slot_law()(res[0]['cyc'] + LR.D2D_OUT, cmd_ev, LR.RX_CMD, pr['tx_slot'])
     return tx_first - LR.RX_CMD - 2 + 31 - attn_r16()['tx_shift']   # KV-BIND4: r16 TX_SHIFT keeps SERVICE_END 1777
 
 
@@ -1529,7 +1549,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     cmd_ev = cmd[0]['rx_out'] + LR.D2D_OUT + pr['rx']           # CMD at the attention programme's rx pin (run-base)
     run_ev = cmd_ev - LR.RX_CMD
     start_qk = run_ev + LR.RX_CMD + LR.Q_TO_START + r16['rx_edges']   # KV-BIND4: r16 registered RX validation +1
-    tx_first = res[0]['cyc'] + LR.D2D_OUT - run_ev              # att_tx_slot of RESULT beat 0 at the programme
+    tx_first = result_slot_law()(res[0]['cyc'] + LR.D2D_OUT, cmd_ev, LR.RX_CMD, pr['tx_slot'])   # att_tx_slot of RESULT beat 0 at the programme
     tx_end = tx_first + 34 + status_delay
     service_end = tx_first - LR.RX_CMD - 2 + 31 - r16['tx_shift']   # r16: TX_SHIFT 1 -> tx_first 1751, SERVICE_END 1777
     if res[-1]['cyc'] - res[0]['cyc'] != 31 or st[0]['cyc'] != res[0]['cyc'] + 33 + status_delay:   # static_ctl: STATUS at tx_first + 33
@@ -1587,7 +1607,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         raise ValueError(f'K fetch root {kgo_ev} edges after the layer start: no room for the controller lead {CTRL_LEAD}')
     rel = dict(ctrl_go=kgo_ev - CTRL_LEAD, kgo=kgo_ev, vgo=kgo_ev + d_v, attention_issue=run_ev - LR.ISSUE_TO_RUN - pr['att'],
                attention_run=run_ev - pr['att'], writer_start=writer_ev, link_start=LR.LINK_START,
-               expected_quiet=st[0]['cyc'] + 1)
+               expected_quiet=st[0]['cyc'] + pr['tx_slot'] + 1)   # the STATUS slot reaches the programme tx_slot edges later
     lead = LR.START_LEAD - pr['start_relays']
     rel = {k: (v + lead if k != 'link_start' else v) for k, v in rel.items()}
     ends = [starts[1]] + [lay[s]['start'] - lay[s - 1]['start'] for s in range(2, 36)] + [lay[35]['cycles']]

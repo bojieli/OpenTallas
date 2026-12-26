@@ -183,6 +183,7 @@ def derive(src):
                                     '(dcal.cal -> d2d 0 stages), so it is the dcal -> lprg distance'),
         d2d_to_attention_rx=dict(edges=0, cls='COLOCATED', note='att_rx 548 b local at the d2d end (plan (b) attention control tile); '
                                  f'the legacy sequencer home was {rx} stages away ({rx_id})'),
+        d2d_to_attention_tx_slot=dict(edges=0, cls='COLOCATED', note='att_tx_slot / kind / beat local at the d2d end, as att_rx'),
         programme_to_writer=dict(edges=lst, cls='COLOCATED', note='writer programme beside the writer at the d2d KVN end (kvnc_kvi 0 stages)'),
         d2d_to_writer=dict(edges=0, cls='COLOCATED', note='KVN words local at the d2d end'),
         programme_to_groups=dict(edges=grp, cls='PLAN_ANALOG', buses=[lp_id] + [i for _, i in kvn.values()],
