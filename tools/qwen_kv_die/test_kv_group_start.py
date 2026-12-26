@@ -190,6 +190,19 @@ class HbmRound(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'OT_KV_HBM_EARLY'):
                 P.hbm_early(raw, lead)
 
+    def test_compile_uses_its_early_reads(self):
+        from unittest import mock
+        from tools.qwen_kv_die import kv_static_programme as P
+        slow = self.lanes(slow=14)                                       # 49: only with reads 10 early
+        with mock.patch.multiple(P, HBM_EARLY=10, HBM_PHY_REGS=0):
+            self.assertEqual(P.group_lead(dict(kgo=429, ctrl_go=84)), 335)
+            self.assertEqual(max(P.hbm_rounds(slow).values()), 49)
+        for early, regs in ((9, 0), (10, 1)):
+            with mock.patch.multiple(P, HBM_EARLY=early, HBM_PHY_REGS=regs), self.assertRaisesRegex(ValueError, 'HBM data'):
+                P.hbm_rounds(slow)
+        with mock.patch.object(P, 'HBM_EARLY', 0):
+            self.assertEqual(P.group_lead(dict(kgo=429, ctrl_go=94)), 335)
+
 
 if __name__ == '__main__':
     unittest.main()

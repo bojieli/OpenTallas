@@ -347,6 +347,19 @@ def hbm_early(raw=None, lead=None):
 
 
 HBM_EARLY = hbm_early()
+
+
+def group_lead(rel):
+    """edges from the refresh decision to kgo the group starts may count on: early reads use up the first HBM_EARLY of them"""
+    return rel['kgo'] - rel['ctrl_go'] - HBM_EARLY
+
+
+def hbm_rounds(bus_groups):
+    """{PC: read command to data} on the lanes of the bind, checked with the early reads and PHY registers of this compile"""
+    from tools.qwen_kv_die import kv_group_start as GS
+    return GS.hbm_round(bus_groups, HBM_EARLY, HBM_PHY_REGS)
+
+
 # registers inside the HBM PHY macro between command and data pins, on top of the lanes and of the 29 edges of the benched model.
 # Not known for the real macro: 0 is an assumption, and every image records it.
 HBM_PHY_REGS = int(os.environ.get('OT_KV_HBM_PHY_REGS') or 0)
@@ -1606,8 +1619,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             raise ValueError('group starts: PC groups of different bus depth (pads) are not benched')
         if rel['ctrl_go'] < 0:
             raise ValueError(f'group starts: ctrl_go {rel["ctrl_go"]} before the layer start')
-        group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], rel['kgo'] - rel['ctrl_go'] - HBM_EARLY, pv_start_by_context(pr, service_end))
-        rounds = GS.hbm_round(gs[1], HBM_EARLY, HBM_PHY_REGS)
+        group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], group_lead(rel), pv_start_by_context(pr, service_end))
+        rounds = hbm_rounds(gs[1])
         hbm = dict(early=HBM_EARLY, phy_regs=HBM_PHY_REGS, phy_regs_from='OT_KV_HBM_PHY_REGS' if os.environ.get('OT_KV_HBM_PHY_REGS') else 'assumed',
                    round_min=min(rounds.values()), round_max=max(rounds.values()))
     rows = []

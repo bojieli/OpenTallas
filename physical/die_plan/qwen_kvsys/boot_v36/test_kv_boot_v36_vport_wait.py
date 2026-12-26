@@ -14,7 +14,7 @@ LANES = {p: 84 + n for n, p in enumerate(PORTS)}
 
 
 def ages(**kw):
-    return dict(vport={p: dict(WP=kw.get(p, n), DQ=20, RT=133) for p, n in LANES.items()})
+    return dict(vport={p: dict(WP=kw.get(p, n), DQ=5 * i, W=207 - 5 * i, RT=133) for i, (p, n) in enumerate(LANES.items())})
 
 
 def test_older_die_pads_above_15():
@@ -41,6 +41,23 @@ def test_ages_are_the_landed_lanes():
 def test_other_ages_stop(a, landed, text):
     with pytest.raises(ValueError, match=text):
         B.check_vport(a, landed, N30)
+
+
+def test_waits_cut_at_15_stop():
+    a = ages()
+    for v in a["vport"].values():
+        v["DQ"] = min(15, v["DQ"])
+    with pytest.raises(ValueError, match="not aligned, DQ . W . RT from 280"):
+        B.check_vport(a, LANES, N30)
+
+
+@pytest.mark.parametrize("port,text", [(PORTS[9], "from 339"), (None, "smallest DQ 1 ")])
+def test_one_wrong_wait_stops(port, text):
+    a = ages()
+    for p in [port] if port else PORTS:
+        a["vport"][p]["DQ"] += -1 if port else 1
+    with pytest.raises(ValueError, match=text):
+        B.check_vport(a, LANES, N30)
 
 
 def test_lanes_come_from_the_table(tmp_path):
