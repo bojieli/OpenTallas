@@ -1649,10 +1649,11 @@ def apply(rows, lanes):
     for r in rows:
         unjudged = r.get("plan_unjudged", "")
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
+        held_label = r.get("archive_pending", "")            # COORD 12-26: tally() sets it from the cited row; a host-held unit must stay listed (archive owed)
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
-        r["record_drc"], r["plan_unjudged"] = rdrc, unjudged
+        r["record_drc"], r["plan_unjudged"], r["archive_pending"] = rdrc, unjudged, held_label
         sha_ = r.get("odb_sha256") or ""
         if (r["die"], r["unit"]) in gates and sha_ not in passed:
             r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"

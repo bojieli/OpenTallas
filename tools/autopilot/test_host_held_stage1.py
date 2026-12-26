@@ -77,7 +77,9 @@ def count(tmp_path, monkeypatch, row, run=None, cache="cache.json"):
     monkeypatch.setattr(S, "plan_units", lambda c: {"s81": {"x": {"names": ["x"], "kind": "type", "signed": False, "composed": False, "unmatched": False}}})
     for c in out:
         c["plan"] = "current"
-    t = [r for r in S.tally(out, {"plans": {}}) if r["unit"] == "x"][0]
+    rows = S.tally(out, {"plans": {}})
+    S.tally_marks.apply(rows, coord / "lanes")                  # the publish step: the label must survive it
+    t = [r for r in rows if r["unit"] == "x"][0]
     return out, t
 
 
