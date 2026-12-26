@@ -9929,3 +9929,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 511 / 1007 | 144 | 27.07 / 112 | ? / ? | -
 - 2026-12-26 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-26 09:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8932 min, rt/current 89a5ad462f61: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-26 09:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1508 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
