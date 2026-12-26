@@ -90825,3 +90825,18 @@ intel3: ok
 - 2026-12-26 08:51 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:51Z
 - 2026-12-26 08:51 PST DIED [HEAD-REBUILD] ot-run otrun-tolerant-swine-1022419 on tolerant-swine: rc=78 after 1 s, ended 08:51:57, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/res/cbx_q10__cl89936551_h/x.log, cmd: --mem 90 --threads 12 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/irjob_cbx_q10__cl89936551_h -- docker  | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (134 of 140 GB scratch free); a draining host tak
 - OPS-LANE 08:52 PST trend: intel3 scratch2 130055 MB.
+- 2026-12-26 08:52 PST FLEET-FIX HOST TABLE 16:52Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 319 GB | 0 | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 547 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 380 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 337 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 359 GB | 0 | 126 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 32 GB | 2 (110 GB, oldest 0.1 h) | 160 GB free | new folders ok |
+  | epyc14 | 495 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 551 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 08:52 PST: 66 running jobs, PROGRESSING 59, PLATEAU 0, SLOW 4, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 110.3 h: no stage log, cpu idle 0.0 cores, job 110.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 109.6 h: no stage log, cpu idle 0.01 cores, job 109.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 110.3 h: no stage log, cpu idle 0.0 cores, job 110.3 h (hung)
