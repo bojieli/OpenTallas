@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 32. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 33. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -10,29 +10,30 @@ Nothing below is booked. Every change waits for your answer.
                                                        routed  signed  HEAD+QC   layout check   basis
                                                        of 878          proven    ok / errors
   Today                                                  847     411        201   377 / 34    published
-  A  14 blocks with a proven logic fault lose the        847     397        192   366 / 31    simulated
+  A  15 blocks with a proven logic fault lose the        847     396        191   365 / 31    calculated
      signature
-  B  as A, and five blocks that contain one of them       847     392        187   361 / 31    simulated
+  B  as A, and six blocks that contain one of them       847     390        185   359 / 31    calculated
   C  seqhost__t1 loses the signature                     847     410        201   377 / 33    simulated
   D  17 blocks with shorts or open clock pins no         830     411        201   377 / 34    calculated
      longer count as routed
   E  nine repaired blocks replace the counted ones       847     411        201   377 / 34    expected, not simulated yet
-  F  if you say no to question 4: 37 blocks lose the     847     374        164   340 / 34    calculated
-     signature too (with their signed parent: 373)
-  A, C, D and E together                                 830     396        192   366 / 30    simulated without E
-  B, C, D and E together                                 830     391        187   361 / 30    calculated
+  F  if you say no to question 4: 58 blocks lose the     847     353        143   319 / 34    calculated
+     signature too
+  A, C, D and E together                                 830     395        191   365 / 30    calculated
+  B, C, D and E together                                 830     389        185   359 / 30    calculated
 
 "Simulated" = the complete count ran on a private copy with exactly this change. "Calculated" = added up by hand from simulated parts.
 Not in the table: two more KV blocks with overlaps, found late tonight (2d). With them it would be two routed blocks less.
 
 What you are asked:
-  1. Do the 14 blocks lose the signature until they are rebuilt (A)? This follows your rule "signed blocks with a proven logic fault lose
+  1. Do the 15 blocks lose the signature until they are rebuilt (A)? This follows your rule "signed blocks with a proven logic fault lose
      the signature until they are rebuilt".
-  2. Do the five blocks that contain one of these faulty blocks lose it too (B)? Their own logic has no known fault.
+  2. Do the six blocks that contain one of these faulty blocks lose it too (B)? Their own logic has no known fault.
   3. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
-  4. 37 signed QC blocks work correctly in themselves, but were built with another number of clocks than the die plan expects. The die
-     cures it with registers in the gaps between blocks; no block is rebuilt. Do they keep their signature, marked "needs gap registers"?
-     Recommended: yes. If no, "signed" drops by 37 and by one more block that contains one of them (F). See 1d.
+  4. 58 signed QC blocks work correctly in themselves, but on at least one connection they have another number of clocks than the die
+     plan expects. The cure is extra registers in the gaps of the die; no block is rebuilt. The cure is calculated, not built; for the 29
+     stations it is simulated. Do they keep their signature, marked "needs gap registers"?
+     Recommended: yes. If no, "signed" drops by 58 (F). See 1d.
   5. May the 17 blocks with a short or an open clock pin be taken out of "routed" (D)?
   6. May the nine repaired blocks replace the counted ones (E)? No number changes.
   7. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
@@ -44,7 +45,7 @@ Also important, without a change of numbers: five signed blocks probably wait to
 =====================================================================
 1. SIGNATURES (the blocks stay routed)
 =====================================================================
-1a. Fourteen blocks with a proven logic fault. Each needs a rebuild. (group A)
+1a. Fourteen blocks with a proven logic fault. Each needs a rebuild. Together with 1e they are the 15 of group A.
   HEAD  hd_host_w             babf48a7ce59  accepts no boot record, a register input is tied to 0
   KV    kv3_head_eighth_e0    77bf22569002  one of two register stages is missing on lanes 0 and 1, the head sum is wrong
   KV    qkd_hr_core_prompt    1fb4ba2952c9  refuses the boot images and never reports the host idle
@@ -60,8 +61,9 @@ Also important, without a change of numbers: five signed blocks probably wait to
         ..._l6                1e3fb02dcaea   |
         ..._l7                e779126ba032  /
 
-1b. Question: do five parents of these blocks lose the signature too? (group B)
-  sle_su_l0__cl086d85ba, sle_su_l1__clc6d66f5b, slw_su_l0__cl1e5219ea, slw_su_l0__cl76fb247e, slw_su_l1__clcc9d0155
+1b. Question: do six parents of these blocks lose the signature too? (group B)
+  Of the lane cores: sle_su_l0__cl086d85ba, sle_su_l1__clc6d66f5b, slw_su_l0__cl1e5219ea, slw_su_l0__cl76fb247e, slw_su_l1__clcc9d0155
+  Of the tile nl (1e): cbx_q10__cl89936551_h e30c31447553
   Their own logic has no known fault. Exchanging the core is expected to be enough, but that isn't proven.
 
 1c. Question: does seqhost__t1 (S81, 95234b7118d9) keep the signature?
@@ -69,9 +71,10 @@ Also important, without a change of numbers: five signed blocks probably wait to
   s_7N, that causes a lasting protocol fault there. That it sends is confirmed on the counted netlist; the fault at the receiver is
   simulated in the source with two dies facing each other. The cure exists in the source; the block has to be rebuilt with it.
 
-1d. Question: do 37 signed QC blocks keep the signature, marked "needs gap registers"? (F)
-  Each works correctly in itself, but its words come earlier or later than the die plan expects. 
-  COUNT BEING COMPLETED: the QC die lane is still confirming that the four clocks of the tile nl fit into a gap.
+1d. Question: do 58 signed QC blocks keep the signature, marked "needs gap registers"? (F)
+  No fault inside these blocks is known. Count without double entries: 29 stations and 33 other findings, four blocks are in both. None of the
+  33 sits inside another block; for the 29 stations no signed parent is known. The list may still grow: connections around the collective,
+  glue and SerDes blocks aren't all compared yet.
   Stations (29): their words from near neighbours come 41 clocks too early.
      qfd_dv_s8_station_tail1_ h15_n9_s11_bt3, h16_n9_s11_bt3, h17_n7_s8_bt3, h17_n9_s10_bt3
      sta_region_nb0_ h15_n9_s11_bt3, h17_n7_s8_bt3, h18_n7_s8_bt3
@@ -85,15 +88,27 @@ Also important, without a change of numbers: five signed blocks probably wait to
   Shown for one slice at a time: with the cure 24 of 24 words are right, without it none. The 12 st_b blocks also need one clock more on
   the bus from st_a. These 12 and seven of the 17 others were simulated from the counted databases, the rest in the source. Two neighbouring
   tiles were only timing models. A 30th block, slw_st_a_v2__clf4365a62 (not signed), has not been simulated.
-  Column heads (7): their words come earlier or later than the die plan expects.
-     5 to 6 clocks too early: slw_hc1__cl3449ea95 6013362ae922;  5: sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304 69ca93e51952
-     8 clocks too early: slw_hc0__cl1bc59e1c b935e416eb9d, sle_hc0__cl929603c0__cl38badc56 68fc332d7b0b
-     1 clock late: three types, NAMES BEING ADDED
-  Tile nl (1): qfd_tile_nl_a0c 2fa6fa0a9c21, 4 clocks too early. In the source, all 48 clusters are wrong as built and all 48 are right with
-  4 clocks more in front of it. One of 52,654 points differs from the source; it is a harmless difference of the clock, proven by us and
-  confirmed by a second reader. The 18 inner blocks were compared by their pins only.
-  Signed parent of nl: cbx_q10__cl89936551_h e30c31447553. Not signed: cbx_q10__cl89936551 and cbx_q10__cl94a12200_h.
+  Others (33), read from the counted netlists, not simulated except for the four stations st_b, which are marked with *. Not every
+  difference is a fault in the die: some words carry their own valid bit. That isn't judged block by block yet.
+   Words too early (12): cbn_q00__cld7bf7197, coll_s, sle_fw_v1__cl9d029624, slw_fw_v2__cl8f84514c, slw_hc0__cl1bc59e1c,
+     slw_hc1__cl3449ea95, sle_hc0__cl929603c0__cl38badc56, sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304, sle_st_b_v2__clfde1249e *,
+     slw_st_b_v1__cl6357f1cc__pvffd43fdc *, slw_st_b_v2__pva66d0f22__pvb80e2003 *, slw_st_b_v2__pvc2ec5bfb *
+   Words too late, one clock, in one block two (11): sle_fe_v1__cl1cbb7497, sle_fe_v1__cl8210183c, sle_fw_v2__cl69f5e854,
+     sle_hc0__cl05696ed1, slw_hc0__cl4f54b7a3__pvd0aa3ddc, slw_hc0__cl4f54b7a3__pvde134a90, sle_stm_v1__cl27746664, sle_stm_v1__clbe630b9c,
+     sle_stm_v2__cl55be2264, slw_fe_v1__cl95cd1d0c, slw_fe_v2__clf110fab2
+     These are cured by delaying what has to arrive together with them. Whether all that follows still fits isn't proven; check 26 Dec 09:00 PST.
+   Early on some connections, late on others (10): sle_fw_v2__cl6740750e, sle_stm_v2__cl7b3062fa, sle_stm_v3, slw_fw_v2__cl8537f156,
+     slw_fe_v1__clfe325744__cl08d14f0d, slw_fe_v1__clfe325744__cldb4efe33, slw_fe_v2__cle312294d, slw_stm_v2__cl1ca9c415,
+     slw_stm_v2__cl9beb65e6, slw_stm_v3
+
   Cure: registers in the die plan of QC, by the QC die lane; trial part by part, first part 26 Dec 09:00 PST, the stations later.
+
+1e. The QC tile nl (qfd_tile_nl_a0c, 2fa6fa0a9c21) gets its input 4 clocks too early in the die.
+  It is right to its source but wrong in the die: simulated in the source, all 48 clusters are wrong as built, and all 48 are right with 4
+  clocks more. One of 52,654 points differs from the source; it is a harmless difference of the clock, proven by us and confirmed by a
+  second reader. The compared netlist was written again from the counted database and is identical. The 18 inner blocks were compared
+  by their pins only. The rebuild with 4 more registers is being routed.
+  It can't be cured outside: it sits inside its parent, without a gap in front of it. The parent takes over the rebuilt core.
 
 =====================================================================
 2. ROUTED LOST (none of these is signed)
@@ -184,7 +199,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   h. The core pv_join 0b1241897b41 (KV): signed, but no longer in the plan. Simulated without it: 847 and 411, unchanged, because the
      counter then uses the database of the second pv_join entry (ceda73b2ce30) for both entries. If the outdated entry itself goes,
      it is one block less: 846 of 877 routed, 410 signed (calculated).
-  i. Five signed blocks wait a shorter time than the die plan asks for, so they would read too early. None of this is simulated yet; the simulations
+  i. The two unsigned parents of the tile nl (1e), cbx_q10__cl89936551 and cbx_q10__cl94a12200_h, contain the same faulty core.
+     Cure: they take over the rebuilt core.
+  j. Five signed blocks wait a shorter time than the die plan asks for, so they would read too early. None of this is simulated yet; the simulations
      are being ordered.
      KV qkd_ectlk_q0 to q3 (q3: built value not read yet): all four are being rebuilt in the KV team.
      In q1 the old waiting values were read from the block itself. They are placed, no date yet.
@@ -208,6 +225,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      Three of them have hold violations that start at input ports, up to 127 ps at both TT and FF; that is left to the parent block.
      S81 and HEAD: no signed block has such a memory, by a search for the memory names in all 321 signed databases of S81, HEAD and QC. Signed KV blocks: none affected.
      Can't be judged from the records, because the libraries of their built-in blocks are gone: hd_host_e, capc5r, bksel_q.
+     In all, 15 signed blocks have a record whose library files are gone; the databases are safe. For 12 of them the proven library
+     exists, and the timing is repeated with it where that hasn't been done yet. For the three just named it has to be built first.
   e. Six signed slice stations with clock windows not proven against the signing run: t12, t17, t24__cl64811a5d, t50__cld84c9e24,
      t6__cl0755c26e, t7__cl362204c4.
   f. Pin register check: ten signed S81 cores failed it. The S81 checks looked at all ten: no gap inside any of them, so all stay signed.
