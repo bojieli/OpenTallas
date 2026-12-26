@@ -353,7 +353,7 @@ def compile_pipeline(calendar, bookings, root, out):
         packets = encode_boot(job['words'], context, host_slots, ks53=ks, ks_slots=ks_slots,
                               transit_route=booking.get('transit_route', []))
         # a die that sends a host frame on drops it if its own ring word leaves in the same clock
-        ring_gaps, ring_quiet = host_ring_check(bookings, booking)
+        ring_gaps, ring_quiet = host_ring_check(bookings, booking, slots[user]['copy'].get(stage, 'A'))
         gaps.extend(dict(g, job=index) for g in ring_gaps)
         hbc = hbc_payload(context, booking, host_slots, len(job['words']), ks_slots['receiver_edge'])
         if booking['hbc_book']['local_status_sample'] < end_edge+4:

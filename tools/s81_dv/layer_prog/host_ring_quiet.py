@@ -57,7 +57,7 @@ def ring_book(bookings):
     return b['adapters'], []
 
 
-def check(bookings, booking):
+def check(bookings, booking, copy='A'):
     """(gaps, record) of one load: the HBC records, the host words and the KS word of one job"""
     gaps, rec = [], dict(margin_before=MARGIN_BEFORE, margin_after=MARGIN_AFTER, way=[])
     gap = lambda cause, **k: gaps.append(dict(cause='host_ring_' + cause, **k))
@@ -73,6 +73,8 @@ def check(bookings, booking):
         gap('distance_missing')
     elif dist - 1 != len(route):
         gap('way_incomplete', dies_passed=dist - 1, dies_booked=len(route))
+    if copy != 'A':
+        gap('no_way_to_copy_die', copy=copy)       # no die passes a host word to the second copy of a stage
     if not route:
         return gaps, rec
     ring, causes = ring_book(bookings)

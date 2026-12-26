@@ -130,6 +130,14 @@ def test_first_die_after_the_head_needs_no_ring_dates():
     assert causes(b, j) == ['host_ring_way_incomplete']
 
 
+def test_second_copy_of_a_stage_is_out_of_reach():
+    """same stage number and distance as its twin, but no die passes host words to it"""
+    b, j = good()
+    assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die']
+    j.update(transit_route=[], host_distance=1)
+    assert [g['cause'] for g in H.check(b, j, 'B')[0]] == ['host_ring_no_way_to_copy_die'] and H.check(b, j, 'A')[0] == []
+
+
 def test_book_is_not_changed():
     b, j = good()
     x = copy.deepcopy((b, j))
@@ -176,3 +184,5 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
     assert run(hit, 'hit') == ('PARTIAL', {'host_ring_not_quiet'})
     assert run(lambda b, j: b.pop('ring_output_dates'), 'none') == ('PARTIAL', {'host_ring_output_dates_missing'})
+    cal['slots'][0]['copy']['S002'] = 'B'
+    assert run(lambda b, j: None, 'copy') == ('PARTIAL', {'host_ring_no_way_to_copy_die'})
