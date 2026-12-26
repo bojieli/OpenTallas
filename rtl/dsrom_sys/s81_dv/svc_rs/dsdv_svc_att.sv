@@ -487,14 +487,76 @@ module dsdv_svc_att #(
         if (!rn_a) dp_r <= 2'(DIE_ID);
         else if (DPX && hdr_mine && h_type == 4'd12 && q_d[57]) dp_r <= q_d[56:55];
     wire g_own = sid_g[5:4] == (DPX ? dp_r : 2'(DIE_ID)) && sid_g[7:6] == st_r;
-`ifdef OT_SVC_ATT_RDPIPE
+`ifdef OT_SVC_SCANX
+`elsif OT_SVC_ATT_RDPIPE
     // both PCs' full flags from the pointer flops, then the sid select (was the select in front of the subtract)
     wire [1:0] f_full2 = {(fq_w[1] - fq_r[1]) >= 5'd16, (fq_w[0] - fq_r[0]) >= 5'd16};
     wire f_full = f_full2[sid_g[8]];
 `else
     wire f_full = (fq_w[sid_g[8]] - fq_r[sid_g[8]]) >= 5'd16;
 `endif
+`ifndef OT_SVC_SCANX
     wire sw_step = sw_have && !(g_own && f_full);    // the fetch side waits on the elastic HBM boundary only
+`else
+    // SVC-SCANX (SVC-RTL 12-25, -DOT_SVC_SCANX; undefined = as built; needs OT_SVC_ATT_RDPIPE and OT_SVC_ATT_MEM_MACRO): the scanner of the
+    // selected rows as a pipeline.  As built the word read decides on the step (id select 16:1, owner compare, full flag), some 40 gates in
+    // one loop.  Here the step depends on registers only: an entry is loaded (sh_v) and both fetch FIFOs have room for everything under way
+    // (sx_room).  The macro's word goes into the entry register sh (dsdv_svc_mem_sx), then
+    //   s1 = the id and its rank, s2 = + owner / stack compare, s3 = + decoded rank, then sel_held / x_own / fetch FIFO / held list.
+    // Rows leave in the same order.  17 cycles per entry of 16 rows (as built 16), at least 2 per entry, 5 more at the start: 512 rows take at
+    // most 37 cycles more, the compiler's SEL_SCAN must grow with this define.  A share start (go) while a selected row is still under way is
+    // the sticky fault 5: the release would take sel_held too early and silently write zero rows.
+    // Bench negative controls OT_SVC_SCANX_MUT: 1 = the rank one stage short of its row,
+    // 2 = no margin for the rows under way in the FIFO room, 3 = no fault at an early start.
+`ifdef OT_SVC_SCANX_MUT
+    localparam integer SCM = `OT_SVC_SCANX_MUT;
+`else
+    localparam integer SCM = 0;
+`endif
+`ifdef OT_SVC_SEL_PENDING
+    if (1) begin : g_bad_scx $error("OT_SVC_SCANX and OT_SVC_SEL_PENDING exclude each other"); end
+`endif
+`ifndef OT_SVC_ATT_RDPIPE
+    if (1) begin : g_bad_scx1 $error("OT_SVC_SCANX needs OT_SVC_ATT_RDPIPE"); end
+`endif
+`ifndef OT_SVC_ATT_MEM_MACRO
+    if (1) begin : g_bad_scx2 $error("OT_SVC_SCANX needs OT_SVC_ATT_MEM_MACRO"); end
+`endif
+    reg sh_v, sw_rv, sx_room, sx_busy; reg [4:0] sw_nq; reg [9:0] sw_bq; reg [3:0] sh_l; reg sh_nz; reg [9:0] sh_b;
+    reg s1_v, s2_v, s3_v; reg [20:0] s1_id; reg [9:0] s1_rk, s2_rk, s3_rk; reg [12:0] s2_ps; reg [15:0] s3_ps;
+    reg s2_ow, s2_st, s2_pc, s3_ow; reg [1:0] s3_push;
+    (* keep *) reg [15:0] s3_hi; (* keep *) reg [31:0] s3_lo; (* keep *) reg [7:0] s3_st;
+    wire sel_fly;                                    // a SEL_IDS word in the SELX stages
+    wire sx_step = sh_v && sx_room;
+    wire sx_last = sw_i[3:0] == sh_l;
+    wire sx_ld = sw_rv && !sh_v;                     // the macro's word -> sh; the pointer goes on at the same edge
+    // occupancy of the two FIFOs as registered; rows not counted in it: s1, s2, s3 and the ones of the two compare edges (at most 5)
+    wire [4:0] sx_occ0 = fq_w[0] - fq_r[0], sx_occ1 = fq_w[1] - fq_r[1];
+    localparam [4:0] SX_LIM = (SCM == 2) ? 5'd16 : 5'd11;
+    always @(posedge clk) begin
+        sw_nq <= sw_n[sw_r[4:0]]; sw_bq <= sw_base[sw_r[4:0]];             // at the macro's read edge
+        if (sx_ld) begin sh_l <= (sw_nq == 5'd0) ? 4'd0 : 4'(sw_nq - 5'd1); sh_nz <= sw_nq != 5'd0; sh_b <= sw_bq; end
+        s1_id <= swd[32*sw_i[3:0] +: 21]; s1_rk <= sh_b + 10'(sw_i[3:0]);
+        s2_rk <= s1_rk; s2_ps <= {s1_id[8], s1_id[20:9]}; s2_pc <= s1_id[8];
+        s2_ow <= s1_id[5:4] == (DPX ? dp_r : 2'(DIE_ID)) && s1_id[7:6] == st_r; s2_st <= s1_id[7:6] == st_r;
+        s3_rk <= (SCM == 1) ? s1_rk : s2_rk; s3_ow <= s2_ow; s3_st <= {8{s2_st}};
+    end
+    reg [3:0] s2_k; always @(posedge clk) begin s2_k <= s1_id[3:0]; s3_ps <= {s2_k, s2_ps[11:0]}; end
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) begin
+            sh_v <= 1'b0; sw_rv <= 1'b0; sx_room <= 1'b0; sx_busy <= 1'b0; s1_v <= 1'b0; s2_v <= 1'b0; s3_v <= 1'b0; s3_push <= 2'd0;
+            s3_hi <= 16'd0; s3_lo <= 32'd0;
+        end else begin
+            sw_rv <= sw_have && !sx_ld;
+            if (sx_ld) sh_v <= 1'b1; else if (sx_step && sx_last) sh_v <= 1'b0;
+            sx_room <= sx_occ0 < SX_LIM && sx_occ1 < SX_LIM;
+            s1_v <= sx_step && sh_nz; s2_v <= s1_v; s3_v <= s2_v;
+            s3_push <= {s2_v && s2_ow && s2_pc, s2_v && s2_ow && !s2_pc};
+            for (int d = 0; d < 16; d = d + 1) s3_hi[d] <= s2_v && s2_rk[9:5] == 5'(d);
+            for (int d = 0; d < 32; d = d + 1) s3_lo[d] <= s2_rk[4:0] == 5'(d);
+            sx_busy <= sel_fly || sel_pay || sw_have || sw_rv || sh_v || s1_v || s2_v || s3_v;
+        end
+`endif
 `ifdef OT_SVC_SEL_PENDING
     dsdv_svc_sel_mask u_sel_mask (
         .clk(clk), .rst_n(rn_a), .accept(sw_step && sw_i < sw_nc),
@@ -506,7 +568,9 @@ module dsdv_svc_att #(
     // TT pre-route -179 ps).  The arithmetic stays at the issue (at the push it put the 16:1 sid mux of the sw word in
     // front of it, TT -200 ps).  Cycle-exact: the head is fq[p][fq_r[p]] whenever the FIFO is non-empty.
     reg [25:0] fhd [0:1];                            // {k[3:0], rank[9:0], block[11:0]}
+`ifndef OT_SVC_SCANX
     wire fq_push = sw_step && sw_i < sw_nc && g_own;
+`endif
 `endif
     wire [9:0] sw_pay_b0 = 10'(s_first) + 10'(f_idx[5:0]) * 10'd16;
     wire [4:0] sw_pay_n0 = (32'(s_cnt) - 32'(f_idx) * 16 >= 16) ? 5'd16 : 5'(32'(s_cnt) - 32'(f_idx) * 16);
@@ -516,6 +580,9 @@ module dsdv_svc_att #(
             if (!rn_a) v <= {SELX{1'b0}};
             else v <= SELX'({v, sel_pay0});
         assign sel_pay = v[SELX-1];
+`ifdef OT_SVC_SCANX
+        assign sel_fly = |v;
+`endif
 `ifdef OT_SVC_SELX_MUT
         localparam integer SELXD = SELX - 1;              // bench negative control: the word one stage short
 `else
@@ -524,6 +591,9 @@ module dsdv_svc_att #(
         ot_hdc_v41x_dly #(.W(512), .D(SELXD)) u_d (.clk(clk), .d(q_d), .q(sel_d));
         ot_hdc_v41x_dly #(.W(15), .D(SELX)) u_n (.clk(clk), .d({sw_pay_b0, sw_pay_n0}), .q({sw_pay_b, sw_pay_n}));
     end else begin : g_selx0
+`ifdef OT_SVC_SCANX
+        assign sel_fly = 1'b0;
+`endif
         assign sel_pay = sel_pay0; assign sel_d = q_d; assign sw_pay_b = sw_pay_b0; assign sw_pay_n = sw_pay_n0;
     end endgenerate
     always @(posedge clk) if (sel_pay) begin
@@ -1586,7 +1656,29 @@ module dsdv_svc_att #(
 `endif
     // sw: the scanner advance depends on the word read (g_own / f_full -> sw_step), so the two-bank lookahead form
     // (dsdv_svc_mem_la: macro address from the sw_r flop only; TT pre-route of the ar form was -107 ps at 833 ps)
-`ifdef OT_SVC_ATT_RDPIPE
+`ifdef OT_SVC_SCANX
+    // the current entry's word: macro read -> bank select -> the entry register (ids only, 16 x 21 bits are used)
+    dsdv_svc_mem_sx #(.W(512), .AW(5)) u_sw_mem (
+        .clk(clk), .rp(sw_r[4:0]), .ld(sx_ld), .we(sel_pay), .wa(sw_w[4:0]), .wd(sel_d), .rd(swd));
+    assign sw_nc = 5'd0; assign sw_bc = 10'd0;       // as-built scanner only
+`ifdef OT_SVC_MEM_COV
+    integer scv_st = 0, scv_ld = 0, scv_p0 = 0, scv_p1 = 0, scv_full = 0, scv_one = 0, scv_onew = 0, scv_n1 = 0, scv_n16 = 0, scv_mx0 = 0, scv_mx1 = 0, scv_hit = 0;
+    always @(posedge clk) if (rn_a) begin
+        if (sx_step) scv_st <= scv_st + 1;
+        if (sx_ld) begin scv_ld <= scv_ld + 1; if (sw_nq == 5'd1) scv_n1 <= scv_n1 + 1; if (sw_nq == 5'd16) scv_n16 <= scv_n16 + 1; end
+        if (s3_push[0]) scv_p0 <= scv_p0 + 1;
+        if (s3_push[1]) scv_p1 <= scv_p1 + 1;
+        if (sh_v && !sx_room) scv_full <= scv_full + 1;
+        if (sel_pay && 6'(sw_w - sw_r) == 6'd1) scv_one <= scv_one + 1;             // exactly one entry waits, a new one is written
+        if (sel_pay && 6'(sw_w - sw_r) == 6'd1 && sx_ld) scv_onew <= scv_onew + 1;  // ... and it is taken at this very edge
+        if (sel_pay && sw_w == sw_r) scv_hit <= scv_hit + 1;                         // written into the empty queue
+        if (32'(sx_occ0) > scv_mx0) scv_mx0 <= 32'(sx_occ0);
+        if (32'(sx_occ1) > scv_mx1) scv_mx1 <= 32'(sx_occ1);
+    end
+    final $display("SCX_COV %m steps=%0d entries=%0d entries_of_1=%0d entries_of_16=%0d push0=%0d push1=%0d stalls=%0d write_empty=%0d write_at_one=%0d write_at_one_and_load=%0d max_fifo=%0d,%0d",
+                   scv_st, scv_ld, scv_n1, scv_n16, scv_p0, scv_p1, scv_full, scv_hit, scv_one, scv_onew, scv_mx0, scv_mx1);
+`endif
+`elsif OT_SVC_ATT_RDPIPE
     // read-data retime (11-09): the word is a flop (dsdv_svc_mem_lr), so the scanner decision starts at a flop, not
     // at the macro clk->q; the load select is the advance (sw_adv), the macro address the sw_r flop + 1 / 2.
 `ifdef OT_SVC_ATT_RDPIPE_MUT1
@@ -1734,18 +1826,27 @@ module dsdv_svc_att #(
         if (m_rwv) land[m_rws] <= {112'd0, m_rwb};
 `endif
         // S81-ROWX held list: every row this die / stack holds, in the scanner's rank order
+`ifdef OT_SVC_SCANX
+        if (RX && s3_v && s3_ow && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= s3_rk;
+        for (k = 0; k < 2; k = k + 1) if (s3_push[k]) fq[k][fq_w[k][3:0]] <= {s3_ps[15:12], s3_rk, s3_ps[11:0]};
+`else
         if (RX && sw_step && sw_i < sw_nc && g_own && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= s_rank;
         // fetch FIFO push
         if (sw_step && sw_i < sw_nc && g_own)
             fq[sid_g[8]][fq_w[sid_g[8]][3:0]] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+`endif
 `ifdef OT_SVC_ATT_RDPIPE
         for (k = 0; k < 2; k = k + 1) begin
+`ifdef OT_SVC_SCANX
+            if (s3_push[k] && fq_w[k] == fq_r[k] + 5'(nf[k])) fhd[k] <= {s3_ps[15:12], s3_rk, s3_ps[11:0]};
+`else
 `ifdef OT_SVC_ATT_RDPIPE_MUT2
             if (1'b0)                                // negative control: the push into an empty head is not captured
 `else
             if (fq_push && sid_g[8] == 1'(k) && fq_w[k] == fq_r[k] + 5'(nf[k]))
 `endif
                 fhd[k] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+`endif
             else if (nf[k])
                 fhd[k] <= fq[k][4'(fq_r[k][3:0] + 4'd1)];
         end
@@ -1849,6 +1950,19 @@ module dsdv_svc_att #(
             if (m_rkv && (m_rk2 || m_rkr || pres[m_rws])) fc[29] <= 1'b1;   // PK2 ingress
             // ---- SEL words / scanner
             if (sel_pay) begin sw_w <= sw_w + 1'b1; if (sw_w - sw_r >= 6'd32) fc[5] <= 1'b1; end
+`ifdef OT_SVC_SCANX
+            if (sx_ld) sw_r <= sw_r + 1'b1;
+            if (sx_step) sw_i <= sx_last ? 5'd0 : sw_i + 1'b1;
+            for (int d = 0; d < 512; d = d + 1) if (s3_hi[d / 32] && s3_lo[d % 32]) begin
+                sel_held[d] <= s3_st[d / 64];
+                if (RX) x_own[d] <= s3_ow;
+            end
+            for (k = 0; k < 2; k = k + 1) if (s3_push[k]) fq_w[k] <= fq_w[k] + 1'b1;
+            if (RX && s3_v && s3_ow) begin
+                if (32'(x_n) < XN) x_n <= x_n + 1'b1; else x_ovf <= 1'b1;
+            end
+            if (go && sx_busy && SCM != 3) fc[5] <= 1'b1;                 // the share starts before the scan has ended
+`else
             if (sw_step) begin
                 if (sw_i < sw_nc) begin
 `ifndef OT_SVC_SEL_PENDING
@@ -1863,6 +1977,7 @@ module dsdv_svc_att #(
                 if (sw_i == 5'd15 || sw_i + 1'b1 >= sw_nc) begin sw_i <= 0; sw_r <= sw_r + 1'b1; end
                 else sw_i <= sw_i + 1'b1;
             end
+`endif
             // ---- job start (WIN_LOAD)
             if (start) begin
                 if (job_open) fc[6] <= 1'b1;                                  // a job while one is open
