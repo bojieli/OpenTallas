@@ -312,6 +312,11 @@ PCC_RF4 = os.environ.get('OT_KV_PCC_RF4', '0') == '1'
 CTRL_LEAD_MIN, CTRL_LEAD_DEFAULT = 224, 240
 STATIC_AFTER = 15               # window entry: edges after the last V RD reservation
 STATIC_MIN = 450                # shortest write window: four waiting KV words behind a bank refresh (measured: 300 fails 34 of 1,024 runs, 350 none of 2,048)
+# A layer's reads bring some banks of a refresh round forward; until the order is normal again a code and a scale bank can lie two
+# refreshes apart and the scale read takes up to 644 edges (limit ES_CFG_CTRL_LAT 535).  EMB_DISTURBED = the latest issue, edges
+# after the last K/V access, at which that was seen; in normal order no pair the endpoint sends lies two apart (kv_context/run_emb_after_kv.sh).
+EMB_DISTURBED = 1220
+EMB_SETTLE = -(-EMB_DISTURBED * 5 // 4)     # smallest distance a frame may have: 25 % more
 
 
 def ctrl_lead(rf4=None, raw=None):
@@ -447,7 +452,8 @@ def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=
     """Interleaved users share the PC controllers.  Refuse a frame in which a controller calendar starts before the last one
     is done and its write window was open STATIC_MIN edges (busy = edges ctrl_go -> that point), or in which a token's
     embedding fetch [begin + fetch[0], begin + fetch[1]) does not lie inside an open window (window = ctrl_go -> open;
-    age = edges ctrl_go -> controller, so a calendar closes the window at ctrl_go + age)."""
+    age = edges ctrl_go -> controller, so a calendar closes the window at ctrl_go + age), or starts less than EMB_SETTLE edges
+    after the last K/V access any user can have at the controllers (window open + STATIC_MIN: the waiting writes are done)."""
     from tools.qwen_static_schedule import mu_calendar as MC
     _, _, _, gos, begins = MC.kv_programme_events(rows, gaps, starts, period, detail=True)
     go = sorted({c % period for c, _, _, _, root in gos if root == 'ctrl_go'})
@@ -457,7 +463,7 @@ def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=
     gap = min((b - a) for a, b in zip(go, go[1:] + [go[0] + period]))
     if gap < busy:
         raise MC.ScheduleError(f'controller calendars {gap} edges apart, a layer holds the PC controllers for {busy}')
-    room = None
+    room = quiet = None
     if fetch is not None:
         for u, _, s, b in begins:
             if s != 1:
@@ -469,7 +475,12 @@ def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=
             room = m if room is None else min(room, m)
             if m < 0:
                 raise MC.ScheduleError(f'user {u}: embedding fetch outside the write window by {-m} edges')
-    return dict(controller_starts=n, closest=gap, busy=busy, fetch_room=room)
+            q = before - window - STATIC_MIN
+            quiet = q if quiet is None else min(quiet, q)
+            if q < EMB_SETTLE:
+                raise MC.ScheduleError(f'user {u}: embedding fetch {q} edges after the last K/V access, the refresh order needs {EMB_SETTLE} '
+                                       f'(measured {EMB_DISTURBED} + 25 %)')
+    return dict(controller_starts=n, closest=gap, busy=busy, fetch_room=room, fetch_quiet=quiet)
 
 
 
