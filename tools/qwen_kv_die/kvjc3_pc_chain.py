@@ -50,7 +50,7 @@ def station_hop(path):
 
 BOUND_ENDPOINTS = tuple(BOUND_STATION.parents[1] / c / 'qkd_static_kv_pc_es_merge.sv' for c in ('qkd_kvs_pcc', 'qkd_kvs_pcc_h_head_p'))
 
-EMB_PAIR_WAIT = 428     # longest es -> er wait of the second read of a pair, every bank pair and refresh phase (kv_window/run_kv_pair.sh)
+EMB_PAIR_WAIT = 429     # longest es -> er wait of the second read of a pair, every bank pair and refresh phase (kv_window/run_kv_pair.sh)
 
 
 def endpoint_reads(path):

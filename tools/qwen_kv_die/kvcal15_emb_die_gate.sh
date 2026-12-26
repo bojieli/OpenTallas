@@ -29,12 +29,12 @@ B=results/kv_host_regen_1/rtl_rf5/qkd_kvs_pcc
 srcb=("${src[@]/$E\/qkd_kv_pc_chain_station.sv/$B/qkd_kv_pc_chain_station_b.sv}" $B/ot_kvpc_pin_ff.sv)
 for f in qkd_static_kv_pc_es_merge qkd_embedding_static_return_hop qkd_embedding_static_map; do srcb=("${srcb[@]/$E\/$f.sv/$B/$f.sv}"); done
 # the bound cores need the production calendar (kv_static_programme OT_KV_PCC_RF4: latency 535, the scale read 8 edges behind the code
-# read); the bench controller answers after 428 edges, the longest wait measured (kv_window/run_kv_pair.sh)
+# read); the bench controller answers after 429 edges, the longest wait measured (kv_window/run_kv_pair.sh)
 RF4="--ctrl-lat 535 --scale-gap 8"
 runc(){ # name mut table [controller wait]: p_die relays on the bound chain
  local n=$1 md="$out/$1"
  python3 tools/qwen_kv_die/kvcal15_emb_die_model.py --down $DIE_DN --ret $DIE_RT --skew 1 --pj 1 --mut $2 --chain "$3" $RF4 --out "$md" > "$md.model.log" 2>&1
- "$v" --binary --timing -O1 -Wno-fatal --top-module tb_kvcal15_emb_die -DOT_KC15_ER=${4:-428} -I"$md" -DOT_KC15_DIR=\"$md\" \
+ "$v" --binary --timing -O1 -Wno-fatal --top-module tb_kvcal15_emb_die -DOT_KC15_ER=${4:-429} -I"$md" -DOT_KC15_DIR=\"$md\" \
    --Mdir "$md/obj" "${srcb[@]}" > "$md/build.log" 2>&1 || { echo "FAIL build $n" > "$out/$n.log"; return; }
  "$md/obj/Vtb_kvcal15_emb_die" > "$out/$n.log" 2>&1 || true
  rm -rf "$md/obj"; }

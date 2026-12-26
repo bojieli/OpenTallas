@@ -134,7 +134,7 @@ endmodule
                     C.endpoint_reads(p)
 
     def test_two_read_core_needs_the_two_read_calendar(self):
-        for lat, gap, ok in ((92, None, False), (535, 8, True), (436, 8, True), (435, 8, False), (492, 64, True), (491, 64, False)):
+        for lat, gap, ok in ((92, None, False), (535, 8, True), (437, 8, True), (436, 8, False), (493, 64, True), (492, 64, False)):
             cal = C.emb_calendar(lat, [0] * 4, scale_gap=gap)
             if ok:
                 C.require_endpoints(cal)
