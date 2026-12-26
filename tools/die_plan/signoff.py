@@ -3945,11 +3945,16 @@ def insertion_band_record(kit):
             grt_ff = dict(band_verdict="UNREADABLE", error=str(exc)[:200])
     if not corners and grt_ff is None:
         return None
+    misses = []                                  # values below their report limit before the route; the same file the runner and legacy_gate.py write
+    f = kd / "postcts_advisory.log"
+    if f.is_file():
+        sources.append(f.name)
+        misses = [ln[:400] for ln in f.read_text(errors="replace").splitlines() if re.search(r"SETUP_REPORT|HOLD_REPORT|ADVISORY G2 (setup_tt|hold_ff)", ln)][:12]
     miss = sorted(c for c, v in corners.items() if not v.get("in_window"))
     if grt_ff is not None and grt_ff.get("band_verdict") not in ("PASS", None):
         miss.append("grt_ff")
     return dict(schema=INSERTION_BAND_SCHEMA, verdict="ADVISORY" if miss else "PASS", outside=miss,
-                corners=corners, grt_measured_ff=grt_ff, sources=sources,
+                corners=corners, grt_measured_ff=grt_ff, sources=sources, **({"timing_reports": misses} if misses else {}),
                 rule="OWNER 11-03 19:12: in-flow insertion window is advisory (not a stop, not a sign-off reason); "
                      "the band is carried to die STA")
 
@@ -5120,7 +5125,7 @@ def summary_line(rec):
     prof = (f" [{rec.get('profile')} profile, legacy {_SP.legacy_strict_verdict_of(rec)}, achieved period "
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
-            f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
+            f"{g('hold_ff', 'wns_ps')} (at the TT clock latency {g('hold_ff', 'sdc_wns_ps')}, info only) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
             f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
@@ -5403,6 +5408,8 @@ def cmd_run(a):
         (out / "child_clock_witness.json").unlink(missing_ok=True)
     mpol = _SL.margin_policy(getattr(a, "margin_policy", None))
     mrec = margin_policy_record(mpol, Path(disc["sdc"]).read_text())
+    if disc.get("odb") and Path(disc["odb"]).is_file():        # RECORD-SHA 12-25: every record names its database by content (a parent kit with routed children asks for it)
+        disc["odb_sha256"] = _sha_file(disc["odb"])
     rec = dict(schema=SCHEMA, name=a.name or disc["design"] or base.name, generated=datetime.datetime.now()
                .astimezone().isoformat(timespec="seconds"), host=os.uname().nodename, inputs=disc,
                policy=dict(period_ps=PERIOD_PS, **mrec,
