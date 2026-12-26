@@ -131,7 +131,7 @@ class Cap(unittest.TestCase):
         def scan(p):
             with real_scan(p) as it: yield [E(e) for e in it]
         fake = [mock.patch.object(D.os, "geteuid", lambda: me), mock.patch.object(D.os, "lstat", lambda p: St(real_l(p), p)), mock.patch.object(D.os, "stat", lambda p: St(real_s(p), p)),
-                mock.patch.object(D.os, "scandir", scan), mock.patch.object(D.os, "access", lambda p, m: p not in foreign or not m & os.W_OK)]
+                mock.patch.object(D.os, "scandir", scan), mock.patch.object(D.os, "access", lambda p, m: p not in foreign or not m & os.W_OK or bool((foreign[p][1] or 0) & 0o2))]
 
         def ask(**f):
             foreign.clear(); foreign.update({k: v for k, v in f.get("f", {}).items()})
@@ -145,6 +145,8 @@ class Cap(unittest.TestCase):
         self.assertEqual(ask(f={deep: (0, 0o40755)}), f)                          # a folder of root with something in it does not
         self.assertEqual(ask(f={d: (0, 0o40755)}), a)                             # nor anything in a parent we cannot write
         self.assertEqual(ask(f={d: (0, 0o41777), a: (0, 0o40755)}), a)
+        self.assertIsNone(ask(f={d: (0, 0o41777)}))                               # our own entry in root's sticky folder (/tmp) goes
+        self.assertEqual(ask(f={deep: (0, 0o41777), f: (0, None)}), f)
 
     def test_root_fallback_eligibility(self):
         self.assertFalse(D.root_fallback_ok("/tmp/x"))
