@@ -89,18 +89,53 @@ def test_kit_rtl_stops(plan, tmp_path, tn, stops):
     assert (tmp_path / "kit/xgo_dates.tsv").is_file()
 
 
-@pytest.mark.parametrize("tn,stops", [(TORN, True), (GOOD, False), (GOOD + "__v2", False)])
-def test_bindfresh(tmp_path, tn, stops):
+def fresh(tmp_path, tn, one_type, plan=None, others=()):
+    """bindfresh on a small bind; -> (last line, all output)"""
     import subprocess
     B = tmp_path / "bound"
-    B.mkdir()
-    (tmp_path / "plan.json").write_text(json.dumps(P))
-    (B / "bind_report.json").write_text(json.dumps(dict(proof=dict(unbound=0, undriven=0), types={tn: {}})))
+    (B / "rtl").mkdir(parents=True, exist_ok=True)
+    po = dict(requested=[tn], emitted=[tn], skipped=3, of=4) if one_type else None
+    (B / "bind_report.json").write_text(json.dumps(dict(proof=dict(unbound=0, undriven=0), types={t: dict(module="m") for t in (tn, *others)}, files=["m.sv"], probe_only=po)))
+    (B / "rtl/m.sv").write_text("module m; endmodule\n")
+    (B / "BIND_PROBE_ONLY.json").write_text(json.dumps(po)) if one_type else (B / "BIND_PROBE_ONLY.json").unlink(missing_ok=True)
     (B / "asbuilt_sources.json").write_text("{}")
-    (B / "provenance_bind.json").write_text(json.dumps(dict(provenance=dict(plan=str(tmp_path / "plan.json")))))
-    p = subprocess.run([sys.executable, "-W", "ignore", "-I", BF.TOOL, str(B), str(ROOT)], capture_output=True, text=True)
-    last = p.stdout.splitlines()[-1]
-    assert ("XGO-FRAME E3_p6" in last) == stops and "not judged" not in last and ("XGO-FRAME E2_p4:PASS" in p.stdout) != stops, p.stdout + p.stderr
-    (B / "provenance_bind.json").unlink()
-    p = subprocess.run([sys.executable, "-W", "ignore", "-I", BF.TOOL, str(B), str(ROOT)], capture_output=True, text=True)
-    assert "columns not judged" in p.stdout.splitlines()[-1] and p.returncode == 1
+    (tmp_path / "plan.json").write_text(json.dumps(P))
+    (B / "provenance_bind.json").write_text(json.dumps(dict(provenance=dict(plan=plan or str(tmp_path / "plan.json")))))
+    p = subprocess.run([sys.executable, "-W", "ignore", "-I", BF.TOOL, str(B), str(ROOT)], capture_output=True, text=True, cwd=tmp_path)
+    return p.stdout.splitlines()[-1], p.stdout + p.stderr
+
+
+@pytest.mark.parametrize("tn,stops", [(TORN, True), (GOOD, False), (GOOD + "__v2", False)])
+def test_bindfresh_stops_the_bind_made_for_the_column(tmp_path, tn, stops):
+    last, out = fresh(tmp_path, tn, True)
+    assert ("XGO-FRAME E3_p6" in last) == stops and "not judged" not in last and ("XGO-FRAME E2_p4:PASS" in out) != stops, out
+    last, out = fresh(tmp_path, tn, True, plan="/nowhere.json")
+    assert "columns not judged" in last
+
+
+def test_bindfresh_only_warns_in_a_whole_die_bind(tmp_path):
+    last, out = fresh(tmp_path, "ot_s81sl_leaf__t11", False, others=(TORN,))
+    assert "XGO-FRAME" not in last and "BIND_FRESH WARN" in out and "XGO-FRAME E3_p6" in out, out
+    last, out = fresh(tmp_path, "ot_s81sl_leaf__t11", False, others=(TORN,), plan="/nowhere.json")
+    assert "XGO-FRAME" not in last and "columns not judged" in out
+
+
+def test_bindfresh_reads_a_relative_plan_in_the_tree(tmp_path):
+    import os
+    last, out = fresh(tmp_path, GOOD, True, plan=os.path.relpath(tmp_path / "plan.json", ROOT))
+    assert "not judged" not in out and "XGO-FRAME E2_p4:PASS" in out, out
+
+
+def test_bf_findings_are_warnings_with_frame_column_and_element(capsys):
+    assert X.build_gate(P, ROOT, [GOOD], env={}) == []
+    out = capsys.readouterr().out
+    assert "XGO-FRAME WARN E2_p4 " + T["E2_p4", 2] + " r2.u_e15 BF-TORN" in out
+    got = X.build_gate(P, ROOT, [GOOD], env={"OT_XGO_BF": "1"})
+    assert got and all("BF-" in e for e in got) and "XGO-FRAME WARN" not in capsys.readouterr().out
+
+
+def test_a_plan_row_on_a_port_the_module_does_not_have():
+    p = json.loads(json.dumps(P))
+    p["partition_types"][T["E2_p4", 0]]["relay_depth"].append(dict(inst="u_t0", port="xaj", D=1))
+    got = X.build_gate(p, ROOT, [T["E2_p4", 0]], env={})
+    assert len(got) == 1 and "UNKNOWN" in got[0] and "plan row on port xaj" in got[0], got

@@ -105,7 +105,7 @@ class Frame:
             for (tt, i, p, n) in add:
                 if tt == t: R.setdefault((nm(i), p), []).append((None, n))
             s.rows.append(R); s.lost.append(sorted({f'{i}.{p}' for (i, p) in R if i.split('.')[0] not in I and re.match(r'^u_(t\d|bs\d|s\d|e\d|y_(xa|xb|x2|cc)|lpl)', i.removeprefix(pre))}))
-        s.used = set()
+        s.used = set(); s.idle = []
 
     def row(s, k, i, p, bit):
         n = 0
@@ -162,6 +162,13 @@ class Frame:
                 if bf and v in ('TORN', 'DATED'): v = 'BF-LATE' if v == 'DATED' and max(d) > 0 else 'BF-' + v          # go_bf rides on x2 but is sampled at go
                 det = ' '.join(f'{p}:' + '/'.join(str(a) for a in sorted({z[0] for z in q})) for p, q in sorted({**X, **G}.items()))
                 out.append((f'r{k}.{i}', d, v, det, bad[:2], bf, sorted({r for v in X.values() for _, r, _ in v}), sorted({r for v in G.values() for _, r, _ in v})))
+        for k, R in enumerate(s.rows):                                   # 12-26 (PR-REVIEW): a row the trace never adds is named; on a port the module does not have it is a typing error
+            for i, p in sorted(R):
+                if (k, i, p) in s.used: continue
+                c = s.mod[k].inst.get(i) or s.mod[k].inst.get(i.split('.')[0])
+                if c is None: continue                                  # s.lost names those of the x / go chain
+                if p not in c[1]: out.append((f'r{k}.{i}', [], 'UNKNOWN', f'plan row on port {p}, which {c[0]} does not connect', [], False, [], []))
+                else: s.idle.append(f'r{k}.{i}.{p}')
         for k, l in enumerate(s.lost):
             if l: out.append((f'r{k}.rows', [], 'UNKNOWN', 'plan rows on instances the RTL does not have: ' + ' '.join(l[:6]), [], False, [], []))
         return out
@@ -241,6 +248,10 @@ def build_gate(plan, root, types, out=None, trial=False, env=None):
     seen = {t for b, _ in R.values() for t in b.values()}
     if R: E += [f'XGO-FRAME {t}: type in no frame of the plan' for t in col if t not in seen]
     print('XGO-FRAME ' + ' '.join(f'{f}:{v}' for f, v in info['verdicts'].items()) + (f' BF counted {bool(kw)}' if R else ''), flush=True)
+    if not kw:                                                          # XS4-RTL's rule (COORD 12-26): a warning until the plan rows hold the cure (T30), with frame, column and element
+        for f, (b, r) in R.items():
+            for x in r:
+                if x[2] in ('BF-TORN', 'BF-LATE'): print(f'XGO-FRAME WARN {f} {b.get(int(x[0][1]), "")} {x[0]} {x[2]}: x minus go {x[1]}', flush=True)
     if out is not None:
         rows = [[f, b.get(int(x[0][1]), '') if re.match(r'^r\d\.', x[0]) else '', x[0], x[2], ','.join(f'{d:+d}' for d in x[1]), x[3]] for f, (b, r) in R.items() for x in r]
         Path(out).mkdir(parents=True, exist_ok=True)
