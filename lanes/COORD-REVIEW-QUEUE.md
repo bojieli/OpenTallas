@@ -87481,3 +87481,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 119 containers {'NO-PROGRESS': 1, 'YOUNG': 69, 'NO-DATA': 40, 'KEEP': 5, 'PROGRESS': 4}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 kvleaf-lt net [NO-PROGRESS: no new non-iteration log line for 18.5 h] REPORT-ONLY: lane-own kit (K
 - 20:32 DIE-QC epyc14 scratch2 free 162 GB, falling -103 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 20:32 PST trend: epyc10 scratch2 154295 MB (floor 50 GB), epyc14 scratch2 165673 MB (floor 150 GB).
+- OPS-LANE 20:33 PST trend: intel3 scratch2 89413 MB.
