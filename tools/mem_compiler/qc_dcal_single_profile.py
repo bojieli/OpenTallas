@@ -3,7 +3,7 @@
 
 Rows of ot_rom_64x64_m2: 0..31 {RX i, TX i}; 32..49 {START[2k+1], START[2k]}; 50 {TX_SEG1, PERIOD};
 51 {TX_SEG2, RX_SEG1}; 52 {ADM_OFS, RX_SEG2}; 53 {FIRST_OFS, ADM_LEN}; 54..63 zero.
-  qc_dcal_single_profile.py IMAGE.svh --face-rom sys_face_cfg.viamap.hex --out DIR
+  qc_dcal_single_profile.py IMAGE.svh --face-rom sys_face_cfg.viamap.hex --out DIR [--t-gap-ext 3]
 
 The face has a second ROM with the token calendar (u_rom, sys_face_image.py).  Both must come from the same pair image, or the
 face faults at the first run: the content is refused if first token, period or any of the 36 run starts differ.
@@ -62,8 +62,11 @@ def pack(p: dict) -> list[int]:
     return w
 
 
-def read_face(viamap: str) -> dict:
-    """first token, END cycles and run starts (cycle, is token run) of the face ROM, as its calendar engine plays them."""
+def read_face(viamap: str, t_gap_ext: int = 0) -> dict:
+    """first token, END cycles and run starts (cycle, is token run) of the face ROM, as its calendar engine plays them.
+    t_gap_ext 3 = the engine of mk_glue_gap.py (GX 3): rep[2:0] are the high bits of the gap, there are no bursts."""
+    if t_gap_ext not in F.T_GAP_EXT:
+        raise ValueError(f'gap extension {t_gap_ext} not in {F.T_GAP_EXT}')
     phys = [int(x, 16) for x in viamap.split()]
     if len(phys) != 512:
         raise ValueError('face ROM: 512 physical rows expected')
@@ -84,14 +87,19 @@ def read_face(viamap: str) -> dict:
     cyc, runs, ends = F.CAL_OUT_EDGES, [], []
     for i in range(len(dts)):
         v = dts[i]
-        cyc += v >> 18
+        gap, rep = v >> 18, v & 31
+        if t_gap_ext:
+            if rep >> t_gap_ext:
+                raise ValueError('face ROM: burst in a token calendar with an extended gap')
+            gap, rep = gap | rep << 14, 0
+        cyc += gap
         kind, arg = v >> 14 & 7, v >> 5 & 0x1ff
         # the RTL's cal_exp: a token run, or a layer start other than stage 1 (L0 rides the token run)
         if kind in (0, 5) and (arg & 128 or (arg & 64 and arg & 63 != 1)):
             runs.append((cyc, bool(arg & 128)))
         if kind == 1 and arg & 4:
             ends.append(cyc)
-        cyc += v & 31
+        cyc += rep
         if (v >> 17 & 1) != (i == len(dts) - 1):
             raise ValueError('face ROM: last flag not on the last token calendar entry')
     return dict(first=first[0], ends=ends, runs=runs)
@@ -113,11 +121,11 @@ def check_face(p: dict, face: dict) -> None:
         raise ValueError("the face's token calendar is not from this pair image: " + '; '.join(bad))
 
 
-def personalise(text: str, face_rom: str, out: Path, instance: str = 'qc_dcal_single', macro: Path = Q.MACRO) -> dict:
+def personalise(text: str, face_rom: str, out: Path, instance: str = 'qc_dcal_single', macro: Path = Q.MACRO, t_gap_ext: int = 0) -> dict:
     spec = rom_gen.spec_from_sheet(macro)
     p = extract(text)
     words = pack(p)
-    check_face(p, read_face(face_rom))
+    check_face(p, read_face(face_rom, t_gap_ext))
     out.mkdir(parents=True, exist_ok=True)
     image = out / f'{instance}.hex'
     image.write_text(''.join(f'{w:016x}\n' for w in words))
@@ -128,6 +136,8 @@ def personalise(text: str, face_rom: str, out: Path, instance: str = 'qc_dcal_si
                 'viamap_set_sha256': hashlib.sha256(rec['viamap_sha256'].encode()).hexdigest(),
                 'source_image_sha256': hashlib.sha256(text.encode()).hexdigest(),
                 'face_rom_viamap_sha256': hashlib.sha256(face_rom.encode()).hexdigest()}
+    if t_gap_ext:
+        manifest['face_t_gap_bits'] = 14 + t_gap_ext
     mf = out / f'{instance}.personalisation.json'
     mf.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     check = rom_gen.verify_personalisation(mf, image, macro)
@@ -143,8 +153,9 @@ def main() -> int:
     ap.add_argument('image', type=Path)
     ap.add_argument('--face-rom', type=Path, required=True, help="sys_face_cfg.viamap.hex of the face's token calendar")
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--t-gap-ext', type=int, choices=F.T_GAP_EXT, default=0, help='as given to sys_face_image.py: 3 only for a face built with mk_glue_gap.py')
     a = ap.parse_args()
-    print(json.dumps(personalise(a.image.read_text(), a.face_rom.read_text(), a.out), indent=2))
+    print(json.dumps(personalise(a.image.read_text(), a.face_rom.read_text(), a.out, t_gap_ext=a.t_gap_ext), indent=2))
     return 0
 
 

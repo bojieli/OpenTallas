@@ -17,12 +17,12 @@ F = S.F
 IMAGE = ROOT / 'rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh'
 
 
-def face(p, first=0, period=0, starts=None):
+def face(p, first=0, period=0, starts=None, ext=0):
     """face ROM of image values p, with one value changed on request."""
     s = starts or p['START']
     t = [(s[0] + F.GO_OFS, 5, 128), (s[0] + 275, 0, 65)] + [(x + F.GO_OFS, 0, 64 | i + 2) for i, x in enumerate(s[1:])]
     ev = dict(first_token=p['FIRST_OFS'] - F.GO_OFS + first, T=t + [(p['PERIOD'] + period, 1, 4)])
-    return F.viamap(F.build(ev, F.bench_program())[0])
+    return F.viamap(F.build(ev, F.bench_program(), t_gap_ext=ext)[0])
 
 
 def test_every_image_value_is_in_the_rom(tmp_path):
@@ -52,6 +52,24 @@ def test_face_calendar_of_another_image_is_refused(tmp_path):
         with pytest.raises(ValueError, match=word):
             S.personalise(IMAGE.read_text(), face(p, **kw), tmp_path / 'x')
     assert not (tmp_path / 'x').exists()
+
+
+def test_17_bit_gaps_of_the_token_calendar(tmp_path):
+    p = S.extract(IMAGE.read_text())
+    s = [p['START'][0] + 17405 * i for i in range(36)]
+    q = {**p, 'START': s, 'PERIOD': s[-1] + 2 * 16384 + 100}
+    S.check_face(q, S.read_face(face(q, ext=3), 3))
+    late = s[:20] + [s[20] + 16384] + s[21:]                              # exactly the bit a 14-bit reader loses
+    for rom, ext in ((face(q, ext=3), 0), (face(q, starts=late, ext=3), 3), (face(q, period=16384, ext=3), 3)):
+        with pytest.raises(ValueError):
+            S.check_face(q, S.read_face(rom, ext))
+    S.personalise(IMAGE.read_text(), face(p, ext=3), tmp_path / 'x', t_gap_ext=3)
+    assert json.loads((tmp_path / 'x/qc_dcal_single.personalisation.json').read_text())['face_t_gap_bits'] == 17
+    e = F.entry(100, 1, 1, 0, 4, rep=9)                                    # a burst has no meaning in the wide calendar
+    rows = {F.BOOT_BASE: F.TARGET['FIRST'] << 68, F.BOOT_BASE + 1: F.TARGET['T'] << 68 | e, F.BOOT_BASE + 2: 15 << 68}
+    S.read_face(F.viamap(rows))
+    with pytest.raises(ValueError, match='burst'):
+        S.read_face(F.viamap(rows), 3)
 
 
 def _recipe(d):
