@@ -88140,3 +88140,14 @@ intel3: ok
 - 2026-12-25 23:07 PST DIED [TOOLFIX] ot-run otrun-loved-redfish-1484313 on loved-redfish: rc=78 after 2 s, ended 07:07:14, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/blk --mem 12 --threads 1 -- docker run --rm --network none  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (138 of 150 GB scratch free); a draining host takes n
 - 2026-12-25 23:07 PST DIED [TOOLFIX] ot-run otrun-loved-redfish-1485492 on loved-redfish: rc=78 after 2 s, ended 07:07:16, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TOOLFIX-HELPER/blk --mem 12 --threads 1 -- docker run --rm --network none  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (148 of 150 GB scratch free); a draining host takes n
 - 2026-12-25 23:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- 2026-12-25 23:08 PST FLEET-FIX HOST TABLE 07:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 91 GB free < floor 100 GB  |
+  | epyc7 | 260 GB | 0 | 156 GB free | new folders ok |
+  | epyc8 | 20 GB | 0 | 104 GB free | new folders ok |
+  | epyc9 | 106 GB | 4 (104 GB, oldest 0.1 h) | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 88 GB | 25 (341 GB, oldest 0.1 h) | 318 GB free | new folders ok |
+  | epyc13 | 97 GB | 0 | 367 GB free | new folders ok |
+  | epyc14 | 267 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 366 GB | 0 | 174 GB free | new folders ok |
