@@ -153,3 +153,22 @@ def test_edges_for_the_next_layer(tmp_path, monkeypatch):
     e = r['vq_mode']['edges']
     assert len(e) == r['vq_mode']['leaves'] > 0
     assert all(v['free'] is None or v['free'] > v['first'] for v in e.values()) and any(v['free'] for v in e.values())
+
+
+def test_bound_control_mode_uses_the_leaf_depths(tmp_path, monkeypatch):
+    from layer_prog import bound_control as B
+    seen = {}
+    monkeypatch.setattr(B, 'compile_control', lambda **k: seen.update(k) or 0)
+    x = [w for n in ('bound', 'bound-inventory', 'bound-local-timing', 'bound-source-root', 'bound-asbuilt-manifest', 'native-entry-program')
+         for w in (f'--{n}', 'x')]
+    monkeypatch.setattr(sys, 'argv', ['c', '--layer', 'L0', '--out', str(tmp_path / 'o'), '--bound-control-only', '--retime-native-entry',
+                                      '--leaf-routes', 'r.json', *x])
+    with pytest.raises(SystemExit) as e:
+        C.main()
+    assert e.value.code == 0 and seen['leaf_routes'] == 'r.json'
+
+
+def test_bound_control_refuses_norm_commands_without_leaf_depths(tmp_path):
+    from layer_prog import bound_control as B
+    with pytest.raises(ValueError, match='need --leaf-routes'):
+        B.compile_control(layer='L0', out=tmp_path / 'o', bound='x', inventory='x', timing='x', source_root='x', asbuilt_manifest='x', entry_program='x')

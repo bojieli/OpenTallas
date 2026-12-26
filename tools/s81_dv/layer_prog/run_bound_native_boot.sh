@@ -6,6 +6,7 @@ W=$(cd "$(dirname "$0")/../../.." && pwd)
 : "${INVENTORY:?current extended source inventory required}"
 : "${ENTRY_PROGRAM:?actual native entry norm programme required}"
 : "${ENTRY_ROWS:?actual native entry writes required}"
+: "${LEAF_ROUTES:?emitted_leaf_routes report of this bind required (layer_prog/emitted_leaf_routes.py)}"
 : "${OUT:?fresh output directory required}"
 : "${RESET_AFTER_FAULT:?JSON with the reset length after a fault required (layer_prog/reset_after_fault.py)}"
 SOURCE_ROOT=${SOURCE_ROOT:-$W}
@@ -17,7 +18,7 @@ python3 "$W/tools/s81_dv/dv_layer_compile.py" --layer L14 --out "$OUT" \
  --bound-control-only --bound "$BOUND" --bound-inventory "$INVENTORY" \
  --bound-source-root "$SOURCE_ROOT" --bound-asbuilt-manifest "$MANIFEST" \
  --bound-local-timing "$W/results/token_pass/bound_control_1026/timing_all_v2.json" \
- --native-entry-program "$ENTRY_PROGRAM" --retime-native-entry --compose-native-boot \
+ --native-entry-program "$ENTRY_PROGRAM" --retime-native-entry --leaf-routes "$LEAF_ROUTES" --compose-native-boot \
  --native-entry-rows "$ENTRY_ROWS" \
  --native-reset-after-fault "$RESET_AFTER_FAULT" \
  --native-boot-cadence "$W/results/token_pass/seqhost_local_1026/host_csr_cadence.json" \

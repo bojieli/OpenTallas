@@ -1678,6 +1678,43 @@ def mu_slot_tables(cal, layer, pos0=0):
                 lemma=cal['lemma']['brute_force']['result'], rows=rows)
 
 
+# What each way through main() really uses.  An option that is given but not named here for the chosen way stops the run: a dropped option
+# looks like a used one in the result (--leaf-routes was dropped by --bound-control-only until 12-26).
+_BOUND = ('bound', 'bound_inventory', 'bound_local_timing', 'bound_source_root', 'bound_asbuilt_manifest', 'native_entry_program',
+          'retime_native_entry', 'compose_native_boot', 'native_boot_cadence', 'native_boot_seqhost_timing', 'native_entry_rows',
+          'native_mux_config', 'native_reset_after_fault', 'native_host_booking')
+MODE_OPTIONS = {
+    '--bound-control-only': ('layer', 'out', 'bound_control_only', 'leaf_routes') + _BOUND,
+    '--mu-cal for a layer without a programme': ('layer', 'out', 'mu_cal'),
+    'a layer programme': ('layer', 'out', 'slice', 'die_ref', 'die_src', 'workload', 'mu_cal', 'mu_ctx', 'fixtures', 'bound_data', 'leaf_routes',
+                          'bound_data_manifest', 'bound_data_diagnostic', 'entry_engram_inputs', 'svc_owner_epoch', 'svc_timing_profile',
+                          'dense_stage', 'entry_norm_check'),
+}
+
+
+def parse_given(ap, argv):
+    """(namespace, names of the options on the command line)"""
+    missing = object()
+    dests = {x.dest: x.default for x in ap._actions if x.dest != 'help'}
+    a = ap.parse_args(argv, argparse.Namespace(**dict.fromkeys(dests, missing)))
+    given = {d for d in dests if getattr(a, d) is not missing}
+    for d in set(dests) - given:
+        setattr(a, d, dests[d])
+    return a, given
+
+
+def unused_options(a, given):
+    """(mode, options that are given and would be dropped)"""
+    mode = ('--bound-control-only' if a.bound_control_only else
+            '--mu-cal for a layer without a programme' if a.mu_cal and a.layer not in LAYERS else 'a layer programme')
+    drop = given - set(MODE_OPTIONS[mode])
+    if a.bound_control_only and a.native_entry_program is None:
+        drop |= given & {'leaf_routes'}              # only norm commands take the leaf depths
+    if a.die_src:
+        drop |= given & {'die_ref'}
+    return mode, sorted('--' + d.replace('_', '-') for d in drop)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--layer', required=True, choices=list(LAYERS) + list(SPECIAL))
@@ -1692,7 +1729,7 @@ def main(argv=None):
     ap.add_argument('--bound-data', type=Path, default=None,
                     help='TOK-S81-2: re-age every die data/control link from this strict bind out/ (bus_groups + '
                          'bind_latency + bind_names); blocked links fail their ops closed')
-    ap.add_argument('--leaf-routes', default=None, help='emitted_leaf_routes report of this plan: split the Engram REDUCE by round trip (leaf_transport)')
+    ap.add_argument('--leaf-routes', default=None, help='emitted_leaf_routes report of this plan: NORMR and Engram REDUCE dates per leaf (leaf_transport); required for a bound plan')
     ap.add_argument('--bound-data-manifest', default=None, help='repo-relative as-built manifest of that bind')
     ap.add_argument('--bound-data-diagnostic', action='store_true',
                     help='accept a bind with errors / type splits: output is DIAGNOSTIC, never a programme of record')
@@ -1704,7 +1741,7 @@ def main(argv=None):
     ap.add_argument('--bound-source-root', type=Path, help='Exact current implementation source root')
     ap.add_argument('--bound-asbuilt-manifest', help='Repo-relative exact as-built source selection manifest')
     ap.add_argument('--native-entry-program', type=Path, help='Optional actual bound entry command/template record')
-    ap.add_argument('--retime-native-entry', action='store_true',help='Propose consecutive per-slice NORMR commands; keep GO dates and all readiness holds')
+    ap.add_argument('--retime-native-entry', action='store_true',help='Propose the NORMR commands at the offsets of the leaf buses (needs --leaf-routes); keep all readiness holds')
     ap.add_argument('--compose-native-boot', action='store_true', help='Emit concrete unsealed HOST words from measured native control')
     ap.add_argument('--native-boot-cadence', type=Path, help='Actual direct-native CSR cadence receipt')
     ap.add_argument('--native-boot-seqhost-timing', type=Path, help='Original source-qualified seqhost reset/KS phase receipt')
@@ -1724,7 +1761,7 @@ def main(argv=None):
                     help='TOK-DS-GAPS: emit the smoke slice\'s layer-entry rows (pre-layer CTL target 5) and its attn '
                          'xfin NX flit as checked output words (needs --fixtures; layer_prog/norm_nx.py); "all" = every '
                          'slice\'s norm + entry state + the 16-flit snake words')
-    a = ap.parse_args(argv)
+    a, given = parse_given(ap, argv)
     if a.retime_native_entry and not a.native_entry_program:
         ap.error('--retime-native-entry requires the actual native entry command record')
     boot_inputs=(a.native_boot_cadence,a.native_boot_seqhost_timing,a.native_entry_rows,a.native_mux_config,a.native_host_booking,a.native_reset_after_fault)
@@ -1737,10 +1774,13 @@ def main(argv=None):
             ap.error('--bound-control-only requires bound, inventory, local timing, source root and source manifest')
         if a.die_src or a.mu_cal or a.mu_ctx or a.dense_stage:
             ap.error('native bound control cannot consume legacy geometry or MU/dense schedule tables')
+        mode, drop = unused_options(a, given)
+        if drop:
+            ap.error(f'{mode} does not use {" ".join(drop)}')
         from layer_prog.bound_control import compile_control
         raise SystemExit(compile_control(layer=a.layer,out=a.out,bound=a.bound,inventory=a.bound_inventory,
             timing=a.bound_local_timing,source_root=a.bound_source_root,asbuilt_manifest=a.bound_asbuilt_manifest,
-            entry_program=a.native_entry_program,retime_entry=a.retime_native_entry,
+            entry_program=a.native_entry_program,retime_entry=a.retime_native_entry,leaf_routes=a.leaf_routes,
             boot=dict(cadence=a.native_boot_cadence,seqhost_receipt=a.native_boot_seqhost_timing,
                       entry_rows=a.native_entry_rows,mux_config=a.native_mux_config,
                       host_booking=a.native_host_booking,
@@ -1755,6 +1795,9 @@ def main(argv=None):
         ap.error('--dense-stage MU requires corrected per-position static stage graph binding')
     if a.svc_owner_epoch is not None and a.mu_cal:
         ap.error('--svc-owner-epoch requires per-user owner remapping before --mu-cal')
+    mode, drop = unused_options(a, given)
+    if drop:
+        ap.error(f'{mode} does not use {" ".join(drop)}')
     if a.mu_cal:
         t = mu_slot_tables(json.loads(Path(a.mu_cal).read_text()), a.layer)
         Path(a.out, 'prog').mkdir(parents=True, exist_ok=True)
