@@ -55,7 +55,7 @@ def world(tmp_path, monkeypatch):
             (out / "route").mkdir(exist_ok=True)
             (out / "route/hei_routed.odb").write_text("routed")
             (out / "route/hei_drc.rpt").write_text("")
-            Path(log_).write_text("OT_HEI_ROUTE_DONE nets 3\n")
+            Path(log_).write_text(world.route_log)
             return 0
         assert any(x.endswith("signoff.py") for x in cmd)
         log.append("signoff serial" if kw["env"].get("OT_SIGNOFF_SERIAL_CORNERS") == "1" else "signoff")
@@ -85,15 +85,20 @@ def world(tmp_path, monkeypatch):
         assert cmd[0] == "git", cmd
         return types.SimpleNamespace(stdout="", returncode=128)
     receipts = []
+    world = types.SimpleNamespace(route_log="OT_HEI_ROUTE obstructions base 5 written 5 temporary 0\nOT_HEI_ROUTE_DONE nets 3\n", count=lambda what: 5)
     monkeypatch.setattr(H, "run", run)
     monkeypatch.setattr(H.subprocess, "run", sub)
-    monkeypatch.setattr(H, "count_obstructions", lambda *a, **k: 5)
+    def count(_user, out_, _image, odb_dir, odb_name):
+        p = Path(odb_dir) / odb_name
+        return world.count("base" if odb_name == "6_final.odb" else "refilled" if p.read_text().endswith("+fill") else "routed")
+    monkeypatch.setattr(H, "count_obstructions", count)
     monkeypatch.setattr(H, "own_memory_limit_gb", lambda *a, **k: 200.0)
     monkeypatch.setattr(RB, "router_receipt", lambda db, rpt, *a, **k: receipts.append((Path(db).read_text(), k["obstructions"])))
     monkeypatch.setenv("OT_ROUTE_BIND_BUDGET_S", "1")
     base_args = ["--base", str(base), "--kit", str(kit), "--name", "u", "--rt", str(rt)]
     first = base_args + ["--first-signoff", str(so1), "--resume-route-from", str(old)]
-    return types.SimpleNamespace(tmp=tmp_path, base=base, args=base_args, first=first, log=log, receipts=receipts)
+    world.__dict__.update(tmp=tmp_path, base=base, args=base_args, first=first, log=log, receipts=receipts)
+    return world
 
 
 def _values(out):
@@ -252,3 +257,45 @@ def test_signoff_runs_its_corners_together_unless_serial(env, most, monkeypatch)
     ns = {"cf": cf, "os": os, "corners": ["tt", "ff"], "corner": corner}
     exec(head + "\n    got = [f.result() for f in [ex.submit(corner, c) for c in corners]]", ns)
     assert ns["got"] == ["tt", "ff"] and peak[0] == most
+
+
+# ---- OBS-INPUT 12-25 (S81-COL col_h9_r2 pvf390b1f5): the obstruction limit compares with the database the route read, not with --base ------------------------------
+def _obs(world, line, **count):
+    world.route_log = (line + "\n" if line else "") + "OT_HEI_ROUTE_DONE nets 3\n"
+    world.count = lambda what: count[what]
+    out = world.tmp / "o"
+    rc = H.main(world.first + ["--out", str(out)])
+    return rc, json.loads((out / "RESULT.json").read_text())
+
+
+LINE = "OT_HEI_ROUTE obstructions base 189148 written 189148 temporary 4815"
+
+
+def test_keep_outs_added_before_the_route_are_no_leftover(world):
+    rc, res = _obs(world, LINE, base=2278, routed=189148, refilled=189148)
+    assert rc == 0
+    assert (res["limits"]["obstructions_in"], res["limits"]["obstructions_out"], res["limits"]["obstructions_base_db"]) == (189148, 189148, 2278)
+
+
+@pytest.mark.parametrize("count, text", [(dict(routed=189149, refilled=189149), "pg_obstructions_left route input 189148 output 189149"),
+                                         (dict(routed=189147, refilled=189147), "pg_obstructions_left route input 189148 output 189147"),
+                                         (dict(routed=189148, refilled=189149), "after the refill: route input 189148 output 189149"),
+                                         (dict(routed=189148, refilled=None), "after the refill: route input 189148 output None"),
+                                         (dict(routed=2278, refilled=2278), "pg_obstructions_left route input 189148 output 2278")])
+def test_one_obstruction_too_many_or_too_few_is_refused(world, count, text):
+    rc, res = _obs(world, LINE, base=2278, **count)
+    assert rc == 4 and text in res["why"] and "signoff" not in world.log
+
+
+@pytest.mark.parametrize("line", ["", "OT_HEI_ROUTE obstructions base", LINE + "\nOT_HEI_ROUTE obstructions base 7 written 7 temporary 0", "x " + LINE])
+def test_an_unknown_input_count_is_refused_even_if_base_and_output_agree(world, line):
+    rc, res = _obs(world, line, base=189148, routed=189148, refilled=189148)
+    assert rc == 4 and "route input None output 189148" in res["why"] and "refill" not in res["why"] and "refill" not in world.log
+
+
+def test_the_two_forms_of_the_line_the_route_step_writes():
+    tcl = (HERE / "post_route_drv/hold_eco_internal_route.tcl").read_text()
+    assert 'puts "OT_HEI_ROUTE obstructions base $hei_base_obs written $hei_left temporary [llength $hei_blocks]"' in tcl
+    assert 'puts "OT_HEI_ROUTE resume removed $hei_ck_n temporary block rect(s) of the checkpoint, obstructions written $hei_left base $hei_ck_base"' in tcl
+    assert H.route_input_obstructions(LINE + "\n" + LINE + "\n") == 189148                                                 # twice the same is one count
+    assert H.route_input_obstructions("OT_HEI_ROUTE resume removed 5652 temporary block rect(s) of the checkpoint, obstructions written 387205 base 381553\n") == 381553
