@@ -48,11 +48,14 @@ proc ot_pgcl_dump {path} {
         if {[$s isVia]} {
           set v [$s getTechVia]; if {$v eq "NULL"} { set v [$s getBlockVia] }
           set lo [[$v getBottomLayer] getName]; set hi [[$v getTopLayer] getName]
-          if {$lo eq "M5"} { puts $f "V\t$nn\t[expr {([$s xMin]+[$s xMax])/2}]\t[expr {([$s yMin]+[$s yMax])/2}]" }
+          set xy "[expr {([$s xMin]+[$s xMax])/2}]\t[expr {([$s yMin]+[$s yMax])/2}]"
+          if {$lo eq "M5" && $hi eq "M6"} { puts $f "V\t$nn\t$xy" }
+          if {$lo eq "M6" && $hi eq "M7"} { puts $f "X\t$nn\t$xy" }
           foreach l {6 7} { if {$lo eq "M$l" || $hi eq "M$l"} { puts $f "O\t$l\t$nn\t[ot_pgcl_xy $s]" } }
         } else {
           set l [[$s getTechLayer] getName]
           if {$l eq "M7"} { puts $f "P\t$nn\t[ot_pgcl_xy $s]" }
+          if {$l eq "M5" || $l eq "M6"} { puts $f "W\t[string index $l 1]\t$nn\t[ot_pgcl_xy $s]" }
           if {$l eq "M6" || $l eq "M7"} { puts $f "O\t[string index $l 1]\t$nn\t[ot_pgcl_xy $s]" }
         }
       }
@@ -96,6 +99,15 @@ proc ot_pgcl_apply {path} {
       lassign [lrange $v 2 end] x0 y0 x1 y1
       odb::dbSBox_create $sw($net) $M7 $x0 $y0 $x1 $y1 STRIPE
       if {$bp($net) ne "NULL" && $bp($net) ne ""} { odb::dbBox_create $bp($net) $M7 $x0 $y0 $x1 $y1 }
+    } elseif {[lindex $v 0] eq "Y"} {
+      if {$V6 eq "NULL"} { error "PG_CORE_LINKS STOP: via6_7_288_288_4_1_322_66 not in the block" }
+      odb::dbSBox_create $sw($net) $V6 [lindex $v 2] [lindex $v 3] STRIPE
+    } elseif {[lindex $v 0] eq "T"} {
+      if {$V6 eq "NULL"} { error "PG_CORE_LINKS STOP: via6_7_288_288_4_1_322_66 not in the block" }
+      lassign [lrange $v 2 end] ax bx y
+      odb::dbSBox_create $sw($net) $M6 [expr {min($ax,$bx)-144}] [expr {$y-144}] [expr {max($ax,$bx)+144}] [expr {$y+144}] STRIPE
+      odb::dbSBox_create $sw($net) $V6 $ax $y STRIPE
+      odb::dbSBox_create $sw($net) $V6 $bx $y STRIPE
     } else {
       if {$V5 eq "NULL" || $V6 eq "NULL"} { error "PG_CORE_LINKS STOP: via5_6_120_288_1_2_58_322 / via6_7_288_288_4_1_322_66 not in the block" }
       lassign [lrange $v 2 end] cx mx y
@@ -118,7 +130,15 @@ proc ot_pg_core_links {{dir /work}} {
   if {$mode eq "judge"} { lappend args --judge-only }
   set rc [catch {exec {*}$args >@ stdout 2>@ stdout} msg]
   flush stdout
-  if {$mode ne "judge" && [file exists $add]} { ot_pgcl_apply $add }
+  if {$mode ne "judge" && [file exists $add]} {
+    ot_pgcl_apply $add
+    # judge what is now IN THE DATABASE (not the solver's own list): only vias onto metal joined to the parent grid count
+    if {!$rc} {
+      ot_pgcl_dump $dump
+      set rc [catch {exec python3 -I [file join $dir pg_core_links.py] $dump --judge-only >@ stdout 2>@ stdout} msg]
+      flush stdout
+    }
+  }
   if {$rc} { error "PG_CORE_LINKS STOP: core supply straps are not fed from above (see the lines above): $msg" }
 }
 if {![info exists ::ot_pgcl_noauto]} { ot_pg_core_links }
