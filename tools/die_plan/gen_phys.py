@@ -30,6 +30,7 @@ import math
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -342,6 +343,37 @@ ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE
 # An explicit OT_KIT_ORFS_IMAGE / knob in the gen env still wins whole (an arm is never mixed with the default).
 ORPATCH_ROUTER_DEFAULT = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 ORPATCH_REVERT_NAMES = ("off", "stock")
+# ROUTER-BY-BUILD 12-26 (SVC-LO-A, COORD): the knob belongs to the router program, not to who named the image.  Images that hold patch 80, as they are
+# named on the fleet: by tag number, or by the id in an alias tag.  The first five ids are the ot6 builds of the hosts (one openroad binary, 578970804b7b), the last is ot7.
+ORPATCH_TOP_WRONGWAY_IDS = ("28f20266", "ba2281ec", "bb6f6068", "564af5a3", "0ccf995a", "460ff826")
+
+
+def router_has_top_wrongway(image):
+    """True / False = this image's detailed router knows OT_DRT_TOP_WRONGWAY (patch 80) or not; None = an image nobody has told this file about and docker does not know here"""
+    image = (image or "").strip()
+    m = re.search(r"asap7lock-ot(\d+)", image)
+    if m:
+        return int(m[1]) >= 6
+    if any(i in image for i in ORPATCH_TOP_WRONGWAY_IDS):
+        return True
+    if re.fullmatch(r"(?:(?:openroad|opentallas)/orfs:)?(?:latest|asap7lock(?:-grt\w+)?)", image):
+        return False
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", '{{index .Config.Labels "org.opentallas.openroad"}}', image], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return "80-drt-top-wrongway" in r.stdout if r.returncode == 0 else None
+
+
+def _router_knob(env):
+    """an explicit image keeps its own knobs; the router fix follows the image (switch it off with OT_ORPATCH_ROUTER=stock or OT_ORPATCH_PROFILE=stock)"""
+    image = (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip()
+    if not image or (env.get("OT_DRT_TOP_WRONGWAY", "") or "").strip():
+        return env
+    has = router_has_top_wrongway(image)
+    if has is None:
+        print(f"ROUTER WARN image {image}: not known here whether its router has patch 80; OT_DRT_TOP_WRONGWAY is not set, set it yourself if it has", file=sys.stderr, flush=True)
+    return {**env, "OT_DRT_TOP_WRONGWAY": "1"} if has else env
 
 
 def orpatch_env(env=None):
@@ -354,11 +386,11 @@ def orpatch_env(env=None):
     own = {"OT_KIT_ORFS_IMAGE", "OT_GRT_NET_LAYERS", "OT_GPL_TD_OVERFLOW", *(k for k, _, _ in ORPATCH_FLAG_KNOBS)}
     explicit = any((env.get(k, "") or "").strip() for k in own)
     if not name:
-        return env if (explicit or router_stock) else {**env, **ORPATCH_ROUTER_DEFAULT}
+        return env if router_stock else _router_knob(env) if explicit else {**env, **ORPATCH_ROUTER_DEFAULT}
     if name not in ORPATCH_PROFILES:
         raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off / stock")
     if explicit:
-        return env
+        return env if router_stock else _router_knob(env)
     out = {**env, **ORPATCH_PROFILES[name]}
     if not router_stock:
         out.update(ORPATCH_ROUTER_DEFAULT)
