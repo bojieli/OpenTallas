@@ -157,6 +157,8 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
 
     tile_note = []
     native_stn_windows = []
+    vm_reg = V.vm_map_vec(own)                          # land where the su words read (not dv_lower_mat's own bench regions)
+
     def matrix_windows(low):
         if not native_mat: return
         for row, delivery in zip(low['stn'], low['deliveries']):
@@ -189,7 +191,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
             done = go_w5(at) + m['last_final'] + m['far'] + rv[own[name]['level']] + M.stn_result_shift_max()
         for _ in range(2):
             ch = M.Chain(smap)
-            low = M.lower_matvec(name, go_w5(at) + tf, ages, ch, own=own)
+            low = M.lower_matvec(name, go_w5(at) + tf, ages, ch, own=own, regions=vm_reg)
             land = max(d['far'][-1] + M.stn_result_shift(d['slice']) for d in low['deliveries']) + rv[own[name]['level']]
             if land >= done or tile_mode == 'first':
                 break
@@ -213,7 +215,7 @@ def compose(stage=1, tile_first=40, ar_order='row', lane_ages=LANE_AGES, tile_mo
         ch = M.Chain(smap)
         t0 = go_w5(at) + tf + ages['l8_ar'] + M.stn_result_shift_max() + (0 if native_mat else 2 * (N - 1))
         x = M.lower_xc(ch, ages, t0, 4096 // 16, 0)
-        low = M.lower_matvec(name, t0, ages, ch, own=own)
+        low = M.lower_matvec(name, t0, ages, ch, own=own, regions=vm_reg)
         matrix_windows(low)
         coll = M.ar_collisions(low, ages)
         if coll:
