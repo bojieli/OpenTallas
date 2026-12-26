@@ -87616,3 +87616,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   epyc14 | 231 / 1007 | 149 | 151.18 / 96 | ? / ? | -
   intel3 | 308 / 1007 | 83 | 95.56 / 112 | ? / ? | -
   intel2 | 523 / 1007 | 107 | 31.12 / 112 | ? / ? | -
+- 2026-12-25 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
