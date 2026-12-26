@@ -90993,3 +90993,4 @@ intel3: ok
   | epyc13 | 159 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 459 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 506 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 09:23 PST DIED [SVC-LO-C] ot-run oth-ubuntu-148393-1798305205 on outgoing-giraffe: rc=1 after 601 s, ended 17:23:23, log /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs_w__t1/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs_w__t1/kit --hosts epyc8 -- bash -c [ -f /srv/opentallas-scr | class=TOOL-TRACEBACK cause=ValueError: macro lib /work/macros/ot_sram_1r1w_160x256_m1_r0c0_tt.lib: no ff view ot_sram_1r1w_160x256_m1_r0c
