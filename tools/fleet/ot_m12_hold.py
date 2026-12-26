@@ -985,7 +985,7 @@ def read_runner(runner, d, where, hosts, run=subprocess.run):
 
 
 _OWN_DIR = re.compile(r"""\$\((?:cd\s+"?)?(?:\$\()?(?:dirname\s+)(?:--\s+)?"?\$(?:0|\{0\}|BASH_SOURCE|\{BASH_SOURCE(?:\[0\])?\})"?\)(?:"?\s*(?:&&|;)\s*pwd(?:\s+-P)?\s*\))?""")
-_VAR = re.compile(r"""\$(?:(\w)|\{(\w+)(?::?-([^}]*))?\}|([A-Za-z_]\w*))""")
+_VAR = re.compile(r"""\$(?:(\d)|\{(\w+)(?::?-([^}]*))?\}|([A-Za-z_]\w*))""")
 _ASSIGN_IN = re.compile(r"""(?:(?<=^)|(?<=[\s;&(]))([A-Za-z_]\w*)=("[^"\n]*"|'[^'\n]*'|[^\s;&|()]*)""")
 _FOR_IN = re.compile(r"(?:^|[;\s])for\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*)")
 WRAP_DEPTH = 4
@@ -1004,6 +1004,8 @@ def expand_script(text, path, args):
 
         def value(m):
             name = m.group(1) or m.group(2) or m.group(4)
+            if known.get(name) and re.search(r"[\"'`\\\n]", known[name]):
+                return m.group(0)                          # put in, such a value would shift the quotes of the line
             if known.get(name):
                 return known[name]
             return m.group(3) if m.group(3) is not None else m.group(0)
@@ -1029,6 +1031,41 @@ def expand_script(text, path, args):
     for m in _FOR_IN.finditer(first):
         texts += [pass_over({m.group(1): w}) for w in m.group(2).split()[:WRAP_MAX] if "$" not in w]
     return texts if loops else texts[:1]
+
+
+TEXT_ONLY = frozenset("[ [[ test grep egrep fgrep tee date exit return shift true false : sha256sum stat ls wc head tail cut tr sort uniq flock mkdir touch if then else fi".split())
+_FUNC = re.compile(r"(?m)^[ \t]*(?:function[ \t]+)?([A-Za-z_][\w-]*)[ \t]*\(\)[ \t]*\{(.*)")
+
+
+def text_functions(text):
+    """the functions a script defines whose body only prints, tests or ends (`stop(){ say "STOP $*"; exit 2; }`): what the script passes them is text, no command.  A function that
+    runs anything else, its own arguments included, is not in the set"""
+    body = {}
+    for m in _FUNC.finditer(text):
+        b = m.group(2)
+        if b.count("}") > b.count("{"):
+            b = b[:b.rindex("}")]                          # on one line
+        else:
+            end = re.compile(r"(?m)^[ \t]*\}").search(text, m.end())
+            b += text[m.end():end.start() if end else len(text)]
+        body[m.group(1)] = None if m.group(1) in body else [_exec_of(c)[0] for c in simple_commands(b)]       # defined twice: unknown
+    ok = set()
+    while True:
+        more = {f for f, cs in body.items() if f not in ok and cs is not None and all(not c or c[0] in ok or os.path.basename(c[0]) in TEXT_ONLY or os.path.basename(c[0]) in DATA_ONLY for c in cs)}
+        if not more:
+            return ok
+        ok |= more
+
+
+def script_runs(text):
+    """route_runs_ex() of a script's text without the words that only look like a runner (12-25, KV-PV: a generation script was refused because a message and a grep named run_kit.sh):
+    arguments of printing functions, tests and text tools, and commands behind an `ot-run` of the script itself: that call is judged on its own when it runs"""
+    out, st, quiet = [], False, text_functions(text)
+    for sc in simple_commands(text):
+        exe = os.path.basename((_exec_of(sc)[0] or [""])[0])
+        if exe not in quiet and exe not in TEXT_ONLY and exe != "ot-run":
+            st = _classify(sc, out, 0, st)
+    return out
 
 
 def called_scripts(cmd):
@@ -1089,7 +1126,7 @@ def wrapped_runs(d, cmd, hosts=(), run=subprocess.run):
             continue
         for t in expand_script(text, full, args):
             texts.append(t)
-            runs += [r for r in route_runs_ex(t) if tuple(r) not in {tuple(x) for x in runs}]
+            runs += [r for r in script_runs(t) if tuple(r) not in {tuple(x) for x in runs}]
             if depth < WRAP_DEPTH:
                 todo += [(p, a, depth + 1) for p, a in called_scripts(t)]
     return runs, paths_in(texts)
