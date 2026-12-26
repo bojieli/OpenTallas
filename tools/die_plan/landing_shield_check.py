@@ -5,12 +5,13 @@ usage: landing_shield_check.py RULE.json SHAPES.json            judge exported s
        SHIELD_RULE=RULE.json SHIELD_DB=die.odb SHIELD_OUT=SHAPES.json openroad -no_init -python -exit landing_shield_check.py
                                                                 export the shapes from a routed die, then judge them
 RULE (opentallas.die_route_rule.*): rule.{width_nm, centre_to_centre_signal_to_shield_nm, shield_net}, nets[] with net, main_layer,
-gap_um [lo, hi] (block edge to block edge along the wire) and optionally drops_out_when (listed, not judged).
+gap_um [lo, hi], lo < hi (block edge to block edge along the wire) and optionally drops_out_when (listed, not judged).
 SHAPES: {"dbu_per_um": 1000, "nets": {net: [[layer, x0, y0, x1, y1], ...]}, "near": {net: [[owner net, layer, x0, y0, x1, y1], ...]}},
 near = all other metal on the wire's main layer inside the shield distance plus one width.
 
-FAIL, never a warning: a named net is missing; the wire leaves main_layer or has an opening inside the gap; its width differs; a shield
-is missing or has an opening on either side; any other metal between wire and shield.  A rule without nets is an error.
+FAIL, never a warning: a named net is missing; the wire leaves main_layer or has an opening inside the gap, or its
+pieces there do not touch each other on main_layer; its width differs; a shield
+is missing or has an opening on either side; any other metal between wire and shield.  A rule without nets, or with a gap that is not lo < hi, is an error.
 exit: 0 all pass, 1 at least one FAIL, 2 unusable input.  Geometry only: the shield's tie to the supply is the power grid check's matter."""
 import json
 import os
@@ -31,6 +32,15 @@ def cover(spans, lo, hi):
     return [(a, b) for a, b in out if b > a]
 
 
+def joined(seg):
+    """groups of wire pieces that touch each other on the main layer: a change of track through another layer starts a new group"""
+    groups = []
+    for s in seg:
+        hit = [g for g in groups if any(s[0] <= t[2] and t[0] <= s[2] and s[1] <= t[3] and t[1] <= s[3] for t in g)]
+        groups = [g for g in groups if g not in hit] + [[s] + [t for g in hit for t in g]]
+    return groups
+
+
 def judge_net(n, rule, shapes, near, dbu):
     """[text] of the faults of one wire"""
     if not shapes:
@@ -42,6 +52,8 @@ def judge_net(n, rule, shapes, near, dbu):
     seg = [norm(s[1:]) for s in shapes if s[0] == ly]
     seg = [s for s in seg if s[3] > lo and s[1] < hi and s[3] - s[1] > s[2] - s[0]]
     bad = [f"no {ly} wire over {(b - a) / dbu:.3f} um of the gap" for a, b in cover([(s[1], s[3]) for s in seg], lo, hi)[:1]]
+    if not bad and not any(not cover([(s[1], s[3]) for s in g], lo, hi) for g in joined(seg)):
+        bad.append(f"the {ly} pieces do not touch: the wire changes track or is broken inside the gap")
     oth = [(o, norm(s)) for o, la, *s in near if la == ly]
     for x0, y0, x1, y1 in seg:
         a, b = max(y0, lo), min(y1, hi)
@@ -72,6 +84,9 @@ def judge(rule, shapes):
     if len(set(names)) != len(names):
         raise ValueError("the rule names a net twice")
     for n in rule["nets"]:
+        g = n["gap_um"]
+        if len(g) != 2 or not g[0] < g[1]:
+            raise ValueError(f"net {n['net']}: gap_um {g} is not [lo, hi] with lo < hi")
         if n.get("drops_out_when"):
             out.append(f"LIST LANDING-SHIELD {n['net']}: not judged, drops out when {n['drops_out_when']}")
             continue

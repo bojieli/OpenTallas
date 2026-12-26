@@ -80,6 +80,31 @@ def test_a_landing_that_drops_out_is_listed_not_judged():
     assert bad(s, r) == [] and len(x) == 1 and x[0].startswith("LIST LANDING-SHIELD v:")
 
 
+@pytest.mark.parametrize("gap", [[100.0, 10.0], [60.0, 60.0], [10.0]])
+def test_a_reversed_or_empty_gap_is_unusable_input(gap, tmp_path):
+    r = copy.deepcopy(RULE)
+    r["nets"][0]["gap_um"] = gap
+    s = good()
+    s["near"]["v"] = []                                                          # bare wire: it must not print PASS
+    with pytest.raises(ValueError, match="lo < hi"):
+        L.judge(r, s)
+    a, b = tmp_path / "r.json", tmp_path / "s.json"
+    a.write_text(json.dumps(r))
+    b.write_text(json.dumps(s))
+    assert L.main([str(a), str(b)]) == 2
+
+
+@pytest.mark.parametrize("net", ["v", "h"])
+@pytest.mark.parametrize("second", [100000, 90000])
+def test_a_wire_that_changes_track_inside_the_gap_fails(net, second):
+    s, ly, f = good(), {"v": "M11", "h": "M10"}[net], {"v": list, "h": flip}[net]
+    halves = [(50000, 9000, 100000), (52000, second, 201000)]                    # tracks 2 um apart, spans abut or overlap
+    s["nets"][net] = [[ly, *f(wire(*h))] for h in halves]
+    s["near"][net] = [["VSS", ly, *f(wire(c + d, lo, hi))] for c, lo, hi in halves for d in (-248, 248)]
+    x = bad(s)
+    assert len(x) == 1 and f"LANDING-SHIELD {net} " in x[0] and "changes track" in x[0]
+
+
 def test_exit_codes(tmp_path):
     def run(rule, s):
         a, b = tmp_path / "r.json", tmp_path / "s.json"
