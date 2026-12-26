@@ -63,7 +63,7 @@ module dsdv_gunit_l2 #(
     ot_dsdv_vstop #(.V(276), .JREG(0)) u_vs (.clk(clk), .rst_n(rs_v), .tap_k(KSC | KHP), .sink_k(KSC | KHP),
         .vi_s(rs_i), .vo_n(rn_o), .vi_n(rn_i), .vo_s(rs_o), .dl_nv(dl_av), .dl_n(dl_af), .dl_sv(dl_bv), .dl_s(dl_bf),
         .in_nv(in_v), .in_n(in_b), .in_sv(MUT == 9 ? 1'b0 : in_v), .in_s(MUT == 9 ? 276'd0 : MUT == 10 ? ctlup(rct_bq | hct_b) : in_b), .fault(f_vs),
-        .ra_s(ra_s), .ra_n(ra_n), .dk_n(dk_n), .dk_s(dk_s));
+        .ra_s(ra_s), .ra_n(ra_n), .dk_n(dk_n), .dk_s(dk_s), .bk_uid(8'd0));   // read only when BK_DRAIN_SINK != 0 (default 0 here)
     // HP copy for L0 (kind 7).  S81-NATIVE3: taken from the rung input flops through its own stage (hc_*) and the vstop's
     // separate kind-7 flag, never from the dl_* output flops (those sit at the S pins; the NATIVE-2 CTS probe put
     // dl_a/dl_b[3:1] at 226-227 ps launch with this second load).  hp(t + 1) = dl(t) = arrival flop(t - 1): unchanged.
