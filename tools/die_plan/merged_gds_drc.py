@@ -993,36 +993,52 @@ def listed_core_shas(meta, masters):
     return shas
 
 
-def _pin_cut_places(out, res):
+def nested_holders(cells, masters):
+    """-> {core inside another core: [the filled cores it sits in directly], None = this run does not say}"""
+    plain = lambda n: re.sub(r"\$\d+$", "", n)
+    if "holders" in cells:
+        return {plain(m): sorted(set(h)) for m, h in cells["holders"].items()}
+    got = {m: None for m in {plain(m) for m in cells.get("filled") or {}} - masters}        # written before 12-26
+    lists = {plain(m): {plain(c) for c in below} for m, below in (cells.get("nested_cells_empty") or {}).items()}
+    for c in set().union(*lists.values()) if lists else ():
+        at = [m for m in lists if c in lists[m]]       # every filled core around an empty cell lists it: a single one is the direct parent
+        got[c] = at if len(at) == 1 else None
+    return got
+
+
+def _pin_cut_places(out, res, parent_def=None):
     out, warn = Path(out), res["warnings"]
+    meta = json.loads((out / "run_meta.json").read_text())
+    res["parent_def_sha256"] = meta.get("parent_def_sha256")        # the publish step takes a later look only for the same parent
+    cells = json.loads((out / "parent_cells.json").read_text())
+    masters = {r["master"] for r in cells.get("hard_core_insts", [])}
+    inner = nested_holders(cells, masters)
+    # kept with the run, also when there is no table yet: the record step removes the parent DEF, and a later table is looked up again without it
+    saved = out / "core_placements.json"
+    keep = json.loads(saved.read_text()) if saved.is_file() else {}
+    if keep.get("parent_def_sha256") != meta.get("parent_def_sha256") or "placements" not in keep:
+        pdef = parent_def or meta.get("parent_def") or ""
+        if not os.path.isfile(pdef) or sha256_file(pdef) != meta.get("parent_def_sha256"):
+            raise ValueError("parent DEF %s changed or is gone: placements unknown" % pdef)
+        keep = dict(parent_def_sha256=meta["parent_def_sha256"], core_db_sha256=listed_core_shas(meta, masters | {h for v in inner.values() for h in v or ()}),
+                    placements=core_placements(pdef, sorted((out / "lefs").glob("*")), masters))
+        saved.write_text(json.dumps(keep, indent=1))
     path = pin_cut_table()
     if path is None:
         warn.append("table %s not found (OT_PIN_CUT_GAPS, beside the tool, OT_TOOLSTALE_RT): the accepted pin cuts of this parent's cores were NOT looked at" % PIN_CUT_TABLE)
         return
     rows = read_pin_cuts(path)
     res.update(table=str(path), table_sha256=sha256_file(path), table_rows=len(rows))
-    meta = json.loads((out / "run_meta.json").read_text())
-    cells = json.loads((out / "parent_cells.json").read_text())
-    masters = {r["master"] for r in cells.get("hard_core_insts", [])}
     names = {r["core"] for r in rows}
     listed = masters & names
     plain = lambda n: re.sub(r"\$\d+$", "", n)       # a second holder of one nested core carries it as NAME$N
     for m in sorted({plain(r["master"]) for r in cells.get("empty_allowed", [])} & names):
         warn.append("core %s is in the table and in the parent but was left empty: its places were NOT looked at" % m)
-    inner = {plain(m) for m in cells.get("filled") or {}} - masters
-    for below in (cells.get("nested_cells_empty") or {}).values():
-        inner |= {plain(m) for m in below}
-    res["nested_not_looked_at"] = sorted(inner & names)       # inside another core: this parent's DEF does not place them
-    saved = out / "core_placements.json"          # kept with the run: the parent DEF may be gone when a later table is looked up again
-    keep = json.loads(saved.read_text()) if saved.is_file() else {}
-    if keep.get("parent_def_sha256") != meta.get("parent_def_sha256") or "placements" not in keep:
-        pdef = meta.get("parent_def") or ""
-        if not os.path.isfile(pdef) or sha256_file(pdef) != meta.get("parent_def_sha256"):
-            raise ValueError("parent DEF %s changed or is gone: placements unknown" % pdef)
-        keep = dict(parent_def_sha256=meta["parent_def_sha256"], core_db_sha256=listed_core_shas(meta, masters),
-                    placements=core_placements(pdef, sorted((out / "lefs").glob("*")), masters))
-        saved.write_text(json.dumps(keep, indent=1))
+    res["nested_not_looked_at"] = sorted(set(inner) & names)       # inside another core: this parent's DEF does not place them
     shas = keep["core_db_sha256"]
+    # COORD 12-26: the merged DRC of the core's DIRECT parent answers for these places; it is named by the full sha of the database used here (None = not known)
+    res["nested"] = [dict(core=m, direct_parents=None if inner[m] is None else [
+        dict(core=h, core_db_sha256=shas.get(h) or (meta.get("core_db_sha256") or {}).get(h)) for h in inner[m]]) for m in res["nested_not_looked_at"]]
     by_sha = {}
     for r in rows:
         by_sha.setdefault(r["db"], []).append(r)
@@ -1059,12 +1075,12 @@ def _pin_cut_places(out, res):
                 warn.append("%s %s %s: no checked window has this instance's outline, the place was NOT looked at" % (p["inst"], r["pin"], r["layer"]))
 
 
-def pin_cut_places(out):
+def pin_cut_places(out, parent_def=None):
     """-> the accepted pin-cut places of this parent, also written to <out>/pin_cut_places.json; every gap is a loud warning, never silence"""
-    res = dict(table=None, table_sha256=None, table_rows=0, halo_um=PIN_CUT_HALO_UM, places=[], other_versions=[], nested_not_looked_at=[],
+    res = dict(table=None, table_sha256=None, table_rows=0, halo_um=PIN_CUT_HALO_UM, places=[], other_versions=[], nested_not_looked_at=[], nested=[],
                warnings=[])
     try:
-        _pin_cut_places(out, res)
+        _pin_cut_places(out, res, parent_def)
     except Exception as exc:  # noqa: BLE001
         res["warnings"].append("pin-cut places NOT looked at: %r" % (exc,))
     n = {s: sum(p["status"] == s for p in res["places"]) for s in ("place clean", "marker here", "NOT LOOKED AT")}
@@ -1076,12 +1092,13 @@ def pin_cut_places(out):
 
 
 def pin_cuts(a):
-    """look a FINISHED run up again, e.g. with a newer table; writes pin_cut_places.json and leaves the verdict alone"""
+    """look a FINISHED run up again, e.g. with a newer table; writes pin_cut_places.json and leaves the verdict alone.  `merged_drc_queue.py publish --results DIR` then
+    writes the row from it.  A run of a tool before 12-26 kept no placements and its record step removed the parent DEF: give it with --parent-def (the sha must match)"""
     if not (Path(a.out) / "run_complete").is_file():
         raise SystemExit("%s: the run did not complete" % a.out)
     if a.table:
         os.environ["OT_PIN_CUT_GAPS"] = a.table
-    res = pin_cut_places(a.out)
+    res = pin_cut_places(a.out, a.parent_def)
     for p in res["places"]:
         print("\t".join(str(p[k]) for k in ("status", "inst", "core", "pin", "layer", "parent_box_um", "searched", "markers")))
     print(json.dumps(dict(counts=res["counts"], table_sha256=res["table_sha256"], warnings=len(res["warnings"]))))
@@ -1680,6 +1697,7 @@ def main(argv=None):
     q = sub.add_parser("pin-cuts", help="look the accepted pin cuts (PIN-CUT-GAPS.tsv) of a finished run up again")
     q.add_argument("--out", required=True)
     q.add_argument("--table", help="default: as in the run")
+    q.add_argument("--parent-def", help="the run's parent DEF put back elsewhere (used only when its sha256 is the run's)")
     a = ap.parse_args(argv)
     return {"pin-cuts": pin_cuts, "run": run, "kit": kit_run, "core-gds": core_gds, "selftest": selftest}.get(a.cmd, verdict)(a)
 

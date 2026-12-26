@@ -164,7 +164,7 @@ def ledger_row(places, verdict="PASS", **mgd):
 
 
 @pytest.mark.parametrize("case, want, never", [
-    ("clean", "PIN-CUTS 1 places clean [table", "NOT LOOKED AT"),
+    ("clean", "PIN-CUTS 1 places clean: corex 1 [table", "NOT LOOKED AT"),
     ("marker", "PIN-CUTS MARKER at 1 places", "clean"),
     ("no table", "PIN-CUTS NOT LOOKED AT: table PIN-CUT-GAPS.tsv not found", "clean"),
     ("other core", "PIN-CUTS none listed for these cores", "NOT LOOKED AT"),
@@ -254,3 +254,152 @@ def test_gate_counts_waits_and_blocks_by_the_state(tmp_path):
     for places in unseen:
         assert (state("PASS", None, places), state("FAIL", deck, places), state("FAIL", real, places)) == ("waits", "waits", "blocks")
         assert (state("PASS", None, places, "PASS"), state("PASS", None, places, "FAIL")) == ("counts", "blocks")
+
+
+def on_this_machine(monkeypatch, home):
+    """every ssh of the queue runs here instead; the hub is `home`"""
+    import merged_drc_queue as Q
+    for d in ("lanes", "bin"):
+        (home / "coord" / d).mkdir(parents=True, exist_ok=True)
+    commit = home / "coord" / "bin" / "coord-commit.sh"
+    commit.write_text("#!/bin/sh\necho committed\n")
+    commit.chmod(0o755)
+
+    def sh(host, cmd, stdin=None, timeout=900):
+        cmd = cmd.replace("/tmp/ot-mdrc-hub.py", str(home / "hub.py"))
+        r = subprocess.run(["bash", "-c", cmd], input=stdin, capture_output=True, text=True, env=dict(os.environ, HOME=str(home)))
+        assert r.returncode == 0, r.stderr
+        return r.stdout
+    monkeypatch.setattr(Q, "sh", sh)
+    monkeypatch.setattr(Q, "current_deck", lambda r: True)
+    monkeypatch.setattr(Q, "STATE", home / "state")
+    return Q
+
+
+def finished(tmp, name, places, db=SHA, pdef="d" * 64, static="corex"):
+    """the folder of a finished run as the record step leaves it"""
+    d = tmp / "runs" / name
+    d.mkdir(parents=True)
+    rec = dict(verdict="PASS", why="0 new markers at hard cores", static={static: dict(core_odb_sha256=db)}, mgd=dict(parent_def_sha256=pdef, tool_sha256="ab" * 32, pin_cut_places=places))
+    (d / "record.json").write_text(json.dumps(rec))
+    return d
+
+
+@pytest.mark.parametrize("place", ["clean", "marker"])
+@pytest.mark.parametrize("old_tool", [False, True])
+def test_the_whole_way_from_waiting_to_decided(tmp_path, monkeypatch, place, old_tool):
+    """a waiting row, the pin-cuts check, publish again: a finished row that the gate counts (clean) or blocks (marker).  old_tool: nothing kept by the run, its DEF is put back"""
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_gate as G
+    Q = on_this_machine(monkeypatch, tmp_path / "hub")
+    x, y = WANT["N"]
+    out = run_dir(tmp_path, markers=[("V4.S.1", [x, y, x + 0.024, y + 0.024])] if place == "marker" else ())
+    (out / "run_complete").write_text("OT_MGD_DONE\n")
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(tmp_path / "gone"))
+    first = None if old_tool else M.pin_cut_places(out)              # no table at the time of the run
+    assert old_tool or first["warnings"]
+    pdef = json.loads((out / "run_meta.json").read_text())["parent_def_sha256"]
+    u = dict(odb_sha="1" * 64, record="2" * 64, where="h:/k", die="s81", element="e")
+    monkeypatch.setattr(Q, "exports", lambda *a, **k: [u])
+    d = finished(tmp_path, Q.name_of(u), first, pdef=pdef)
+    out.rename(d / "mgd")
+    kept = tmp_path / "put_back.def"
+    (tmp_path / "p.def").rename(kept)
+    ledger = tmp_path / "hub" / "coord" / "lanes" / "MERGED-DRC.tsv"
+    assert Q.main(["publish", "--results", str(tmp_path / "runs")]) == 0
+    assert ledger.read_text().splitlines()[-1].split("\t")[5] == Q.PIN_CUT_WAIT and u["odb_sha"] not in G.load_gate_passed(str(ledger)) and u["odb_sha"] not in G.load_failed(str(ledger))
+    cmd = [sys.executable, str(Path(M.__file__)), "pin-cuts", "--out", str(d / "mgd"), "--table", str(table(tmp_path / "t.tsv"))]
+    if old_tool:
+        r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ))
+        assert r.returncode == 1 and "changed or is gone" in r.stderr                             # never a pass by itself
+        assert Q.main(["publish", "--results", str(tmp_path / "runs")]) == 0
+        assert ledger.read_text().splitlines()[-1].split("\t")[5] == Q.PIN_CUT_WAIT
+        kept.write_text(kept.read_text() + "# other\n")
+        assert subprocess.run(cmd + ["--parent-def", str(kept)], capture_output=True).returncode == 1        # another DEF is refused
+        kept.write_text(kept.read_text()[:-len("# other\n")])
+        cmd += ["--parent-def", str(kept)]
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ))
+    assert r.returncode == (0 if place == "clean" else 1), r.stderr
+    assert Q.main(["publish", "--results", str(tmp_path / "runs")]) == 0
+    row = ledger.read_text().splitlines()[-1].split("\t")
+    assert row[5] == ("PASS" if place == "clean" else "FAIL"), row
+    assert (u["odb_sha"] in G.load_gate_passed(str(ledger))) == (place == "clean") and (u["odb_sha"] in G.load_failed(str(ledger))) == (place == "marker")
+
+
+def test_a_later_look_counts_only_for_the_same_parent_and_never_clears_a_marker():
+    import merged_drc_queue as Q
+    n = lambda **k: dict(dict({"place clean": 1, "marker here": 0, "NOT LOOKED AT": 0}), **k)
+    later = dict(counts=n(), parent_def_sha256="d" * 64)
+    rec = lambda old: dict(verdict="PASS", mgd=dict(parent_def_sha256="d" * 64, pin_cut_places=old))
+    assert Q.later_pin_cuts(rec(None), later)["mgd"]["pin_cut_places"] is later
+    for bad in (None, dict(later, parent_def_sha256="e" * 64), dict(counts=n()), dict(parent_def_sha256="d" * 64)):
+        assert Q.later_pin_cuts(rec(None), bad)["mgd"]["pin_cut_places"] is None
+    marker = dict(counts=n(**{"marker here": 1}))
+    assert Q.later_pin_cuts(rec(marker), later)["mgd"]["pin_cut_places"] is marker
+
+
+HOLDER = "b" * 64
+
+
+@pytest.mark.parametrize("case, verdict, says", [
+    ("looked", "PASS", "in the direct parent: inner in corex@bbbbbbbbbbbb"), ("no record", "PIN-CUT-WAIT", "inner in corex@bbbbbbbbbbbb has no merged DRC row"),
+    ("other sha", "PIN-CUT-WAIT", "has no merged DRC row"), ("marker", "PIN-CUT-WAIT", "does not say"), ("waiting", "PIN-CUT-WAIT", "does not say"),
+    ("old row", "PIN-CUT-WAIT", "does not say"), ("other core", "PIN-CUT-WAIT", "does not say"), ("later wait", "PIN-CUT-WAIT", "does not say"),
+    ("unknown holder", "PIN-CUT-WAIT", "direct parent not known"), ("two holders", "PIN-CUT-WAIT", "inner in corey@cccccccccccc has no merged DRC row")])
+def test_core_inside_another_core_is_settled_by_its_direct_parent(tmp_path, monkeypatch, case, verdict, says):
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_gate as G
+    Q = on_this_machine(monkeypatch, tmp_path / "hub")
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", core="inner")))
+    out = run_dir(tmp_path, db=HOLDER)
+    p, m = out / "parent_cells.json", out / "run_meta.json"
+    holders = {"inner": ["corex", "corey"] if case == "two holders" else ["corex"]}
+    p.write_text(json.dumps(dict(json.loads(p.read_text()), filled={"corex": "g", "inner": "g"}, **({} if case == "unknown holder" else dict(holders=holders)))))
+    m.write_text(json.dumps(dict(json.loads(m.read_text()), core_db_sha256={"corex": HOLDER, "corey": "c" * 64, "inner": SHA})))
+    res = M.pin_cut_places(out)
+    assert res["nested_not_looked_at"] == ["inner"]
+    n = lambda **k: dict({"place clean": 0, "marker here": 0, "NOT LOOKED AT": 0}, **k)
+    looked = dict(counts=n(**{"place clean": 1}), table_sha256="e" * 64, warnings=[], nested_not_looked_at=[], other_versions=[], places=[dict(core="inner", status="place clean")])
+    state = {"marker": dict(looked, counts=n(**{"marker here": 1}), places=[dict(core="inner", status="marker here")]), "waiting": dict(looked, warnings=["x"]),
+             "old row": None, "other core": dict(looked, places=[dict(core="another", status="place clean")])}.get(case, looked)
+    rec = lambda places, core: dict(verdict="PASS", why="0 new markers", static={core: dict(core_odb_sha256=SHA)}, mgd=dict(parent_def_sha256="d" * 64, pin_cut_places=places))
+    U = lambda sha: dict(odb_sha=sha, record="2" * 64, where="h:/" + sha[:3], die="s81", element="e" + sha[:3])
+    if case != "no record":
+        Q.publish([(U("f" * 64 if case == "other sha" else HOLDER), rec(state, "inner"))])
+    if case == "later wait":
+        Q.publish([(U(HOLDER), rec(None, "inner"))])
+    Q.publish([(U("1" * 64), rec(res, "corex"))])
+    ledger = tmp_path / "hub" / "coord" / "lanes" / "MERGED-DRC.tsv"
+    row = [r for r in Q.hub_rows() if r[0] == "1" * 64][-1]
+    assert row[5] == verdict and says in row[6], row
+    assert ("1" * 64 in G.load_gate_passed(str(ledger))) == (verdict == "PASS")
+    assert (G.pin_cut_cores(row[6]) is not None) == (verdict == "PASS")
+
+
+def test_an_empty_cell_names_its_direct_parent_in_older_runs_too():
+    cells = dict(filled={"a": "g", "b": "g"}, nested_cells_empty={"a": ["x", "y"], "b": ["y$1"]})
+    assert M.nested_holders(cells, {"a"}) == {"b": None, "x": ["a"], "y": None}
+    assert M.nested_holders(dict(cells, holders={"b": ["a"], "y": ["b"]}), {"a"}) == {"b": ["a"], "y": ["b"]}
+
+
+def test_the_layout_names_the_nearest_filled_core_around_each_cell():
+    """the lines of merged_gds_drc_pya.py themselves, on a small tree: top > a > (wrap > b$1 > x, y) and top > b; a wrapper that is no core is stepped over"""
+    src = (Path(M.__file__).with_name("merged_gds_drc_pya.py")).read_text()
+    code = src[src.index("    holders = {}"):src.index("    pins_to_drawing(ly)              # parent BTerms")]
+    names, up = ["top", "a", "wrap", "b$1", "x", "y", "b"], {1: [0], 2: [1], 3: [2], 4: [3], 5: [1], 6: [0]}
+
+    class Cell:
+        def __init__(self, i):
+            self.i, self.name = i, names[i]
+
+        def each_parent_cell(self):
+            return up.get(self.i, [])
+
+    class Tree:
+        cell = staticmethod(Cell)
+
+        def each_cell(self):
+            return [Cell(i) for i in range(len(names))]
+    env = dict(ly=Tree(), filled={"a": "g", "b": "g"}, below={"a": ["x", "y"], "b": ["x"]})
+    exec("if True:\n" + code, env)
+    assert env["holders"] == {"b": ["a"], "x": ["b"], "y": ["a"]}
