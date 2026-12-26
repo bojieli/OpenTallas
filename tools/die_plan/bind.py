@@ -863,6 +863,48 @@ def core_reset_hierarchy_candidates(cells, members, target, modules):
             (cells[ci].path == target["inst"] or cells[ci].path.endswith(suffix))]
 
 
+def core_reset_mapped_candidates(cells, dissolved, members, parts, p, dis, inst, pin, modules):
+    """Plan core named by the partition's canonical source instance.
+
+    TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical name (u_lf, as in
+    u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2 (and the partition root may be its
+    parent u_s_0N.u_sl).  Replace ONLY that leading token by the partition's own map key(s) and require the exact full
+    source path (replica tokens kept).  A map.parts value is a partition or [partition, local instance name]
+    (Rules._lookup): a split partition has the list form, so compare its partition, not the list.
+    """
+    rest = inst.split(".", 1)[1]
+    keys = [k for k, v in parts.items() if (v[0] if isinstance(v, list) else v) == p]
+    want = {k + "." + rest for k in keys}
+    found = [ci for ci in members if pin in cells[ci].ports and
+             cells[ci].module in modules and cells[ci].path in want]
+    if found:
+        return found
+
+    # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED pass-through wrappers
+    # between the map key and the core (u_rsv_05.u.u.u_att... = dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c ->
+    # dsdv_svc_att).  Accept a path key.<w..>.rest only when every inserted level is an elaborated instance of a module
+    # the manifest dissolves; replica tokens and the full rest stay exact, and the caller requires one candidate.
+    def _via_dissolved(path):
+        for k in keys:
+            if not (path.startswith(k + ".") and path.endswith("." + rest)):
+                continue
+            mid = path[len(k) + 1:len(path) - len(rest) - 1]
+            if not mid:
+                continue
+            pre, ok = k, True
+            for tok in mid.split("."):
+                pre = pre + "." + tok
+                if dissolved.get(pre) not in dis:
+                    ok = False
+                    break
+            if ok:
+                return True
+        return False
+
+    return [ci for ci in members if pin in cells[ci].ports and
+            cells[ci].module in modules and _via_dissolved(cells[ci].path)]
+
+
 def ft_hop_lockup(plan, tn):
     """gen_rtl.ft_hop_lockup on the bind plan (one rule for bind- and gen-emitted stations, see its docstring)."""
     import gen_rtl
@@ -5539,42 +5581,10 @@ class Binder:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = core_reset_hierarchy_candidates(F.cells, self.members[p], target, modules)
                 if not candidates and "." in target["inst"]:
-                    # TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical
-                    # name (u_lf, as in u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2
-                    # (and the partition root may be its parent u_s_0N.u_sl). Replace ONLY that leading token by the
-                    # partition's own map key(s) and require the exact full source path (replica tokens kept).
-                    rest = target["inst"].split(".", 1)[1]
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
-                    want = {k + "." + rest for k, v in self.R.parts.items() if v == p}
-                    candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                  F.cells[ci].module in modules and F.cells[ci].path in want]
-                    if not candidates:
-                        # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED
-                        # pass-through wrappers between the map key and the core (u_rsv_05.u.u.u_att... =
-                        # dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c -> dsdv_svc_att). Accept a path key.<w..>.rest only
-                        # when every inserted level is an elaborated instance of a module the manifest dissolves;
-                        # replica tokens and the full rest stay exact, and the unique-candidate check below holds.
-                        dis = set(self.ab.get("dissolve", []))
-                        keys = [k for k, v in self.R.parts.items() if v == p]
-
-                        def _via_dissolved(path):
-                            for k in keys:
-                                if not (path.startswith(k + ".") and path.endswith("." + rest)):
-                                    continue
-                                mid = path[len(k) + 1:len(path) - len(rest) - 1]
-                                if not mid:
-                                    continue
-                                pre, ok = k, True
-                                for tok in mid.split("."):
-                                    pre = pre + "." + tok
-                                    if F.dissolved.get(pre) not in dis:
-                                        ok = False
-                                        break
-                                if ok:
-                                    return True
-                            return False
-                        candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                      F.cells[ci].module in modules and _via_dissolved(F.cells[ci].path)]
+                    candidates = core_reset_mapped_candidates(F.cells, F.dissolved, self.members[p], self.R.parts, p,
+                                                              set(self.ab.get("dissolve", [])), target["inst"], pin,
+                                                              modules)
                 if not candidates:
                     # Plan-local matrix names commonly compact coordinate
                     # separators (u_t00 versus RTL u_t_0_0). Accept only a unique
