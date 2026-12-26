@@ -23,6 +23,12 @@ for r in rd(A+"HASH-ORDER-4-RESULT-1225.tsv"):
     if len(r)>5 and r[0]=="MATCH" and r[2]==r[3]: add(r[3],"agidock",r[5],"FLEET order 4")
 for r in rd(A+"READ22-RESULT-1225.tsv"):
     if len(r)>5 and r[0]=="MATCH" and r[3]==r[4]: add(r[4],"agidock",r[5],"FLEET read22")
+for r in rd(A+"FEW-RESULT-1225.tsv"):
+    if len(r)>4 and r[0]=="MATCH" and r[2]==r[3]: add(r[3],"agidock",r[4],"FLEET few")
+for h in ("epyc7","epyc9","epyc13","epyc14","intel3"):
+    for l in subprocess.run(["ssh","-n","-o","BatchMode=yes","-o","ConnectTimeout=10",h,"cat /dev/shm/hf22.out 2>/dev/null"],capture_output=True,text=True).stdout.split("\n"):
+        q=l.split(" ",3)
+        if q[0]=="MATCH" and len(q)==4 and q[1]==q[2]: add(q[2],h,q[3],"FLEET hf22")
 for r in rd(F+"DRCPOOL-30-HASH-1225.tsv"):
     if len(r)>6 and r[4]=="MATCH" and ":" in r[6]: h,p=r[6].split(":",1);add(r[5],h,p,"FLEET drcpool 30")
 for r in rd(F+"FULL-READS-1225.tsv"):
