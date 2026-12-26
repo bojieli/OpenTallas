@@ -28,10 +28,11 @@ GROUP_OF_PC = (4, 5, 0, 1, 2, 3, 6, 7)          # kv_static_die.ORDER: landing g
 CALENDAR = [
     ('#(parameter integer REFRESH_ROOTS=0,CONTEXT_DESC=1,N=16, ROW0=64, MUT=0)(',
      '#(parameter integer REFRESH_ROOTS=0,CONTEXT_DESC=1,N=16, ROW0=64, MUT=0,CORE_CLOCK=0)('),
-    ('output reg static_cmd_owner,', 'output wire static_cmd_owner,'),
+    ('output reg static_cmd_owner,', 'output wire static_cmd_owner,output wire [5:0] static_layer,'),
     (' (* keep *) reg rn;\n',
      ' initial if(ROW0!=64)$fatal(1,"static_cmd_owner reads active_row[6]: ROW0 must be 64");\n'
      ' assign static_cmd_owner=active_row[6];   // as in the rf4 calendar: same reset, same load\n'
+     ' assign static_layer=active_row[5:0];   // the running layer, for the check of late static writes (rf4)\n'
      ' (* keep *) reg rn;\n'),
     (' reg [13:0] ctx_q;reg [1:0] stack_q;reg [2:0] group_q;\n',
      ' // RF5: ctx_t arrives one edge after go; ctx_q one edge later, counts one more: go is used CTX_LATE edges after its capture.\n'
