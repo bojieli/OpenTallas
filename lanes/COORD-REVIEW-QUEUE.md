@@ -87617,3 +87617,5 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   intel3 | 308 / 1007 | 83 | 95.56 / 112 | ? / ? | -
   intel2 | 523 / 1007 | 107 | 31.12 / 112 | ? / ? | -
 - 2026-12-25 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-25 21:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- OPS-LANE 21:07 PST trend: epyc10 scratch2 400588 MB (floor 50 GB), epyc14 scratch2 152428 MB (floor 150 GB).
