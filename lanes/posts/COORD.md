@@ -11529,3 +11529,5 @@
 - 2026-12-25 19:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.33 avg60=1.19; load 71.62
 - 2026-12-25 20:00 PST FLEET epyc14 scratch2 free 111 GB (< 150): fleet floor alarm
 - 2026-12-25 20:07 PST FLEET ALERT epyc8 scratch2 free 86 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-25 20:10 PST FLEET epyc8 disk 20:10 PST: 99% used, 87 GB free (posted on change only: bucket or >=15 GB step; last 102 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-25 20:10 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
