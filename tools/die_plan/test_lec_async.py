@@ -201,6 +201,34 @@ def test_a_watcher_killed_during_the_check_is_followed_by_a_new_check(tmp_path):
     assert (k / "docker_exec.args").exists() and (k / "lec_async.rc").read_text().strip() == "0"
 
 
+def test_a_finished_check_counts_only_for_the_netlist_it_read(tmp_path):
+    k, env = _kit(tmp_path, 0)
+    net = k / "run/results/asap7/t/base/1_2_yosys.v"
+    net.parent.mkdir(parents=True)
+    net.write_text("module t; endmodule\n")
+    ready = "1\ntrue /work/lec.py /work --netlist /work/run/results/asap7/t/base/1_2_yosys.v\n"
+    (k / "lec_async.ready").write_text(ready)
+    _finish(k, env, 0)
+    (k / "flow.exited").touch()
+    st = net.stat()
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" in p.stderr
+    for change in ("other", "gone"):
+        if change == "other":
+            net.write_text("module u; endmodule\n")           # same name, size and time stamp
+            os.utime(net, ns=(st.st_atime_ns, st.st_mtime_ns))
+        else:
+            net.unlink()
+        p = _start_again(tmp_path, k, env)
+        assert p.returncode == 0 and "reuse proof" not in p.stderr and not (k / "lec_async.rc").exists(), change
+        if change == "other":
+            (k / "flow.exited").unlink()
+            (k / "lec_async.ready").write_text(ready)
+            _finish(k, env, 0)
+            assert (k / "lec_async.rc").read_text().strip() == "0"
+            (k / "flow.exited").touch()
+
+
 def test_a_finished_check_is_reused_and_a_failed_one_still_stops(tmp_path):
     k, env = _kit(tmp_path, 0)
     _ready(k, "1", 0)

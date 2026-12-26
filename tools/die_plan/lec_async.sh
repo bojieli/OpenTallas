@@ -87,8 +87,9 @@ stale_state() {
   [ -f "$K/lec_async.ready" ] || return 0
   # COORD r128 (FLOW-HEALTH-1 11-15): a kit whose proof was handed to another host (ot-run spill handoff leaves .ot-run-proof-away and the
   # proof's recorded identity = the netlist / reference shas) keeps its proof state here whatever the local pid / container say: the start
-  # below reuses the proof when the current inputs equal the recorded identity and refuses (exit 11) when they differ.
-  if [ -f "$K/.ot-run-proof-away" ] && [ -s "$K/lec_async.identity" ]; then return 0; fi
+  # below reuses the proof when the current inputs equal the recorded identity and refuses (exit 11) when they differ.  Only while it
+  # runs there: ot-run copies lec_async.done back after lec_async.rc, so once done is here the proof is judged like one of this host.
+  if [ -f "$K/.ot-run-proof-away" ] && [ -s "$K/lec_async.identity" ] && [ ! -f "$K/lec_async.done" ]; then return 0; fi
   if [ -f "$K/lec_async.kit_path" ] && [ "$(cat "$K/lec_async.kit_path")" != "$(cd "$K" && pwd -P)" ]; then
     echo "LEC_ASYNC stale proof state: kit moved from $(cat "$K/lec_async.kit_path") to $K; proof restarted" >&2
   elif [ -f "$K/lec_async.done" ] && ! has_result "$K"; then
@@ -109,7 +110,7 @@ stale_state() {
     fi
     echo "LEC_ASYNC stale proof state: recorded watcher pid ${P:-none} / owner ${O:-none} not alive on $(hostname); proof restarted" >&2
   fi
-  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,mode,unit_rc,owner,identity,source_identity,migration.json,kit_path}
+  rm -f "$K"/lec_async.{on,ready,rc,stop,abort,aborted,done,pid,mode,unit_rc,owner,identity,source_identity,migration.json,kit_path} "$K/.ot-run-proof-away"
 }
 bootstrap() {
   python3 - "$1" "$2" "$(identity "$1" source)" <<'PYBOOT'

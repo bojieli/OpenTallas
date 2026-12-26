@@ -41,6 +41,18 @@ def test_done_without_a_result_is_no_finished_proof(tmp_path):
     assert not (k / "lec_async.ready").exists() and not (k / "lec_async.done").exists() and "without lec_async.rc" in p.stderr
 
 
+def test_proof_on_another_host_is_kept_while_it_runs_and_needs_a_result_when_done(tmp_path):
+    state = {"lec_async.ready": "1\ncmd", "lec_async.owner": "old", "lec_async.identity": "NOW", ".ot-run-proof-away": "epycX\n"}
+    cases = {"running": ({}, "NOW", True), "finished": ({"lec_async.done": "", "lec_async.rc": "0\n"}, "NOW", True),
+             "killed": ({"lec_async.done": ""}, "NOW", False), "other_netlist": ({"lec_async.done": "", "lec_async.rc": "0\n"}, "NEW", False)}
+    for name, (more, now, kept) in cases.items():
+        (tmp_path / name).mkdir()
+        p, k = stale(tmp_path / name, dict(state, **more), identity_now=now)
+        assert (k / "lec_async.ready").exists() is kept, name
+        assert (k / ".ot-run-proof-away").exists() is kept, name     # the new check runs here
+        assert ("stale" in p.stderr) is (not kept), name
+
+
 def test_switched_off_check_has_no_exit_code_and_is_kept(tmp_path):
     ready = "1\necho LEC_PREPLACE_DROPPED R-MINIMAL\n"
     state = {"lec_async.ready": ready, "lec_async.pid": "999999", "lec_async.done": "", "lec_async.identity": "NOW"}
