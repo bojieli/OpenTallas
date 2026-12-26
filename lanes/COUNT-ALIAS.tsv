@@ -20,3 +20,13 @@ qwen_kvsys	kq_kv_cland_w1057_ns_94a44_synth0	kv_cland_w1057_ns_94a44	2026-12-22
 qwen_kvsys	hc_qkd_hr_core_guard__120_96x120_96	qkd_hr_core_guard	2026-12-22
 qwen_compute	codex_btab_mif1_1847	qfd_dv_s8x_btab	2026-12-22
 qwen_compute	sle_fw_v2__cl6740750e.ctl_2f273a6b74	sle_fw_v2__cl6740750e	2026-12-25
+s81	ot_s81_su_smr__h8_1119	ot_s81_su_smr	2026-12-26
+s81	ot_s81_su_smd_fold2__h8_1119	ot_s81_su_smd_fold2	2026-12-26
+s81	ot_s81_su_smc__h8_1119	ot_s81_su_smc	2026-12-26
+s81	ot_s81_svc_idx_hslice_fp__h8_1119	ot_s81_svc_idx_hslice_fp	2026-12-26
+s81	ot_s81_su_sml_fold2__h8_1119	ot_s81_su_sml_fold2	2026-12-26
+s81	ot_s81_svc_merge_h4__h8_1119	ot_s81_svc_merge_h4	2026-12-26
+s81	ot_hdc_v41x_attn_tr_x_xoff16__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
+s81	ot_hdc_v41x_attn_tr_x_xoff0__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
+s81	ot_hdc_v41x_attn_tr_x_xoff8__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
+s81	ot_hdc_v41x_attn_tr_x_xoff24__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
