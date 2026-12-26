@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Order rules of the S81 end slices and of the seqhost rung, checked for a token calendar on the lanes of a die plan.
 
-    calendar_order_check.py PLAN CALENDAR.json [--out RESULT.json]
+    calendar_order_check.py PLAN CALENDAR.json [--out RESULT.json] [--ring-dates DATES.json]
     exit 0 every given group holds, 1 a rule is broken, 2 unusable input
 
 These ports have no ready: when two words meet in one slot, one of them is lost and a sticky fault rises.  The dates of the
@@ -11,6 +11,7 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
 {at, count=1, step=1, source} (tags: also user, land, ab; elastic words from the link: early, late = how far the date can move).
   period            optional: the calendar repeats; every word is also laid one period later
   endpoints.<s_0N>  ring      words of the hub for the link (ro)
+                    host      host words put into the ring at the merge of s_0N (same reference as ring), s_0N only
                     window    tag windows (mu_c at seqhost)
                     tree      tree words (tl from bk_sel; s_7N, s_7S: tp from bk_sel)
                     query     first beat of a 2-beat query word (qc from iqf), s_0N only
@@ -26,15 +27,26 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
                     tp_merge  words of s_0S for the tree at s_0N (tm); pair_b: link words of pair B, date = release (elastic)
   seqhost           north / south: own V commands, date = issue; vi_s / vi_n: words that pass, date = source pin
 Rules:
-  R1 ring, tree and query words never leave an end slice in the same slot
-  R2 a tag window opens at least 2 edges before its first ring word, takes exactly NB words, no second one while open
+  R1 ring, host, tree and query words never leave an end slice in the same slot
+  R2 a tag window opens at least 2 edges before its first ring word, takes exactly NB words, no second one while open, no host word inside
   R3 a replay finds a complete message of its user, no replay while one runs, no landed word in a full store
   R4 a replayed word never meets a link word that goes straight to the ring
   R5 at s_0N a tp_merge word never meets a pair-B tree word
   R6 at seqhost a passing V word never meets an own V command
-R2 is one edge stricter than the hardware on both sides.  A window that comes too late raises no fault, its first words stay untagged.
+R2 is one edge stricter than the hardware on both sides; ring and window words must have fixed dates there (early /
+late stop), a host word is judged over its whole range.
+The clocks of two dies can differ in frequency, so a forwarded host word has no fixed arrival: a PASS holds for the `host` dates given
+here and does not prove when the word really arrives.  A window that comes too late raises no fault, its first words stay untagged.
 The constants of R1, R2 and R3 are measured (tools/s81_slice/lep_order.sh); those of R4 (one edge), R5 and R6 are read from the RTL.
-A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none")."""
+A group that is absent is listed under not_checked; it is never assumed empty (write [] for "none").
+
+--ring-dates writes the dates of the ring words of s_0N at the merge in front of its link sender (host words are merged in there;
+schema opentallas.s81.ring_output_dates.v1, read by host_ring_quiet.py).  Tree, query and replayed words enter the sender behind the
+merge and are not in it.  No file is written if a rule is broken.  The calendar has to state, nothing is assumed:
+  ring_dates        {adapter, receiver_clock_identity, complete: [from, to]}: complete = edges between which `ring` holds every word
+The merge (u_hbc in the C part of s_0N) is where the lane kd_s_0N starts, so the dates of `ring` and `host` are already dates at the
+merge.  The landing in front of it (3 edges after the hub's ring output in T29.1, read from the source) is not in any lane: a calendar
+written from the hub's output has to add it itself."""
 import argparse
 import hashlib
 import json
@@ -45,7 +57,7 @@ SCHEMA = 'opentallas.s81.calendar_order.v1'
 NB, MIN_LEAD = 80, 2
 # edges from the input pin of the end slice to the slot in which the word is sent (ot_s81sl_slice_lep, IN_PIPE 1):
 # measured by tools/s81_slice/lep_order.sh: ro 2 (face, rov), tl 3 (pin, face, iq_r), qc 3 after its second beat = 4 after the first
-PIN_TO_SLOT = dict(ring=2, tree=3, query=4)
+PIN_TO_SLOT = dict(ring=2, host=2, tree=3, query=4)
 RBL_LATE = 2                                                # most edges RBL 1 adds per collective lane
 AFTER = 'after_landed'
 REPLAY_TO_SLOT = 5          # dsdv_mu_land: rc pin -> first word 4 edges, lep replay flop 1
@@ -136,6 +148,17 @@ def windows(ring, wins, nb):
     return bad
 
 
+def host_in_window(ring, host, wins, nb):
+    """R2: a host word while a tag window is open would be stamped as a word of the message"""
+    bad, todo = [], [e for e, _, _ in ring]
+    for lo, _, r in wins:
+        mine = [e for e in todo if e > lo][:nb]
+        last = mine[-1] if len(mine) == nb else None        # a window that never fills stays open
+        bad += [dict(edge=max(e, lo), what='host word in an open tag window', source=h['source'], window=r['source'])
+                for e, late, h in host if late >= lo and (last is None or e <= last)]
+    return bad
+
+
 def landed_at_pin(plan, rows, path):
     """landed words at the write pin of the store; path None = the calendar gives them there already"""
     if path is None:
@@ -150,6 +173,38 @@ def landed_at_pin(plan, rows, path):
     late = RBL_LATE * path['rbl'] * path['lanes']
     way = path['edges'] + sum(lane(plan, n) for n in names)
     return [(lo + way, hi + way + late, r) for lo, hi, r in rows]
+
+
+def ring_dates(cal, plan_sha256):
+    """the dates file of one die: every ring word of s_0N as [earliest, latest] at the merge input"""
+    d, g = cal.get('ring_dates'), (cal.get('endpoints') or {}).get('s_0N') or {}
+    if not isinstance(d, dict) or set(d) != {'adapter', 'receiver_clock_identity', 'complete'}:
+        raise Bad('ring_dates needs adapter, receiver_clock_identity and complete')
+    if any(not isinstance(d[k], str) or not d[k].strip() for k in ('adapter', 'receiver_clock_identity')):
+        raise Bad('ring_dates: adapter and receiver_clock_identity are names')
+    c = d['complete']
+    if not isinstance(c, list) or len(c) != 2 or any(type(x) is not int for x in c) or c[0] > c[1]:
+        raise Bad(f'ring_dates.complete {c!r}')
+    if 'ring' not in g:
+        raise Bad('s_0N.ring is not given')
+    period, out = cal.get('period'), []
+    early = max((r.get('early', 0) for r in g['ring']), default=0)
+    late = max((r.get('late', 0) for r in g['ring']), default=0)
+    for lo, hi, r in words(g['ring'], 's_0N.ring'):
+        if period is None:
+            out.append((lo, hi, r['source']))
+            continue
+        k = -((hi - c[0]) // period)                        # first repetition that ends inside the complete range
+        while lo + k * period <= c[1]:
+            out.append((lo + k * period, hi + k * period, r['source']))
+            k += 1
+    known = [c[0] + late, c[1] - early]         # a word from outside the range can move this far into it
+    if known[0] > known[1] or known[0] < 0:
+        raise Bad(f'ring_dates: nothing is known at the merge ({known})')
+    out = sorted(w for w in out if w[1] >= known[0] and w[0] <= known[1])
+    return dict(schema='opentallas.s81.ring_output_dates.v1', physical_plan_fingerprint=plan_sha256, point='merge_input',
+                adapters={d['adapter']: dict(receiver_clock_identity=d['receiver_clock_identity'], known=known,
+                                             intervals=[[max(a, 0), b] for a, b, _ in out], sources=[x for _, _, x in out])})
 
 
 def place_replays(rows, landed, mu, nb):
@@ -232,9 +287,11 @@ def check(plan, cal):
         if 'landed' in got:
             got['landed'] = landed_at_pin(plan, got['landed'], path)
         at = {}                                             # words at the input pins of the end slice
-        if 'ring' in got:
+        if got.get('host') and ep != 's_0N':
+            raise Bad(f'{ep} has no host input')
+        if 'ring' in got or 'host' in got:
             d, torn = ring_lane(plan, ep)
-            at['ring'] = shift(got['ring'], d)
+            at.update({k: shift(got[k], d) for k in ('ring', 'host') if k in got})
             if torn:
                 bad.append(dict(rule='R0', at=ep, what='ring word is torn in the plan, the later lane is used'))
         if got.get('tree') and ep not in TREE_LANE:
@@ -245,7 +302,7 @@ def check(plan, cal):
             raise Bad(f'{ep} has no query input')
         if 'query' in got:
             at['query'] = shift(got['query'], lane(plan, 'qc__iqf__s_0N_LP') if got['query'] else 0)
-        need = ['ring'] + (['tree'] if ep in TREE_LANE else []) + (['query'] if ep == 's_0N' else [])
+        need = ['ring'] + (['host'] if ep == 's_0N' else []) + (['tree'] if ep in TREE_LANE else []) + (['query'] if ep == 's_0N' else [])
         for i, a in enumerate(need):
             for b in need[i + 1:]:
                 if a in at and b in at:
@@ -254,7 +311,15 @@ def check(plan, cal):
                     skipped.append(f'R1 {ep} {a}/{b}')
         mu = lane(plan, f'unit__seqhost__{ep}_LP')
         if 'window' in got and 'ring' in at:
-            note('R2', ep, windows(at['ring'], shift(got['window'], mu), nb))
+            for k in ('window', 'ring') if got['window'] else ():
+                if any(lo != hi for lo, hi, _ in got.get(k, [])):
+                    raise Bad(f'{ep}.{k}: R2 needs fixed dates, no early or late')
+            wins = shift(got['window'], mu)
+            note('R2', ep, windows(at['ring'], wins, nb))
+            if 'host' in at:
+                note('R2', f'{ep} host', host_in_window(at['ring'], at['host'], wins, nb))
+            elif ep == 's_0N':
+                skipped.append(f'R2 {ep} host')
         else:
             skipped.append(f'R2 {ep}')
         if 'landed' in got and 'replay' in got:
@@ -291,10 +356,13 @@ def main(argv=None):
     ap.add_argument('plan', type=Path)
     ap.add_argument('calendar', type=Path)
     ap.add_argument('--out', type=Path)
+    ap.add_argument('--ring-dates', type=Path)
     a = ap.parse_args(argv)
     raw = a.plan.read_bytes()
     try:
-        r = check(json.loads(raw), json.loads(a.calendar.read_text()))
+        plan, cal = json.loads(raw), json.loads(a.calendar.read_text())
+        r = check(plan, cal)
+        dates = ring_dates(cal, hashlib.sha256(raw).hexdigest()) if a.ring_dates else None
     except Bad as exc:
         print(f'UNUSABLE: {exc}', file=sys.stderr)
         return 2
@@ -303,6 +371,11 @@ def main(argv=None):
     if a.out:
         a.out.write_text(text + '\n')
     print(text)
+    if dates and r['findings']:
+        print('a rule is broken: no ring dates written', file=sys.stderr)
+    elif dates:
+        dates.update(calendar_sha256=r['calendar_sha256'], order_check=dict(result=r['result'], not_checked=r['not_checked']))
+        a.ring_dates.write_text(json.dumps(dates, indent=1) + '\n')
     return 1 if r['findings'] else 0
 
 

@@ -22,12 +22,19 @@ The die tree delivers to every block at its own target: arrival at the clock pin
 lead (ff = lead_ff_per_tt x tt, the ratio of the die tree; the plan must name it).  For a block to be built that is the target; for a FINISHED one it is an assumption: named NOT CHECKED,
 and a counting kit with such a neighbour stops (OT_BIND_TRIAL=1, a trial that never counts, goes on).
 out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
-entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out."""
+entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out.
+
+OT_SEAM_SUM_WARN=TYPE:PORT[,TYPE:PORT] (C1X-A 12-26, COORD; default unset = every finding stops): a finding at a NAMED port of the kit's type is a warning.  The
+constraint keeps the calculated time, however short, so placement and routing work on the path; the kit SDC and the log name the seam, the time and what is missing.
+A named port that does not exist or has nothing to warn about stops, so an entry cannot outlive its reason.  A missing pin_lead_ps always stops.
+TYPE:PORT=PS also gives the wire delay (ps, late corner) of the LONG seams at that port, which have no clock.seam_sum.wire_ps in a frozen plan; without PS they are priced at
+their full length.  A value at a port without such a seam, or one below that price, stops: the switch cannot make a seam look shorter than the plan's own rate."""
 import hashlib
 import json
 import math
 import os
 import re
+import sys
 from pathlib import Path
 
 import bind_release
@@ -35,6 +42,7 @@ import cbc_rules
 import gen_rtl
 
 FLOOR_PS = 100.0
+WARN_ENV = "OT_SEAM_SUM_WARN"
 
 
 LEAD_FIX = "OT_SEAM_LEAD_FIX"
@@ -155,13 +163,18 @@ def _seams(P):
     return out
 
 
+def _gap_um(P, pid):
+    """distance of the two outlines of a seam"""
+    a, b = (P.rect(P.ports[pid][e]["part"]) for e in ("src", "dst"))
+    return sum(max(0.0, b[k] - a[k + 2], a[k] - b[k + 2]) for k in (0, 1))
+
+
 def wire_ps(P, pid):
     """the wire between the two outlines of a seam, ps (0 when they touch)"""
     c, pr = cfg(P) or {}, P.ports[pid]
     if pid in (c.get("wire_ps") or {}):
         return float(c["wire_ps"][pid])
-    a, b = P.rect(pr["src"]["part"]), P.rect(pr["dst"]["part"])
-    um = sum(max(0.0, b[k] - a[k + 2], a[k] - b[k + 2]) for k in (0, 1))
+    um = _gap_um(P, pid)
     if um > cbc_rules.REACH_UM_PER_HOP + 1e-6:
         raise ValueError(f"seam {pid}: {um:.1f} um between {pr['src']['part']} and {pr['dst']['part']}, more than one hop ({cbc_rules.REACH_UM_PER_HOP:g} um): "
                          "enter its wire delay in clock.seam_sum.wire_ps")
@@ -169,11 +182,30 @@ def wire_ps(P, pid):
 
 
 def _wire(P, pid):
-    """(ps, [what is missing]): a long seam without its own value is priced at one hop and named"""
+    """(ps, [what is missing]): a long seam without its own value is priced at its full length, or at the value named for one of its ports (WARN_ENV), and named"""
     try:
         return wire_ps(P, pid), []
     except ValueError as e:
-        return cbc_rules.SEAM_PS_PER_UM * cbc_rules.REACH_UM_PER_HOP, [str(e)]
+        est, pr = float((cfg(P) or {}).get("wire_ps_per_um", cbc_rules.SEAM_PS_PER_UM)) * _gap_um(P, pid), P.ports[pid]
+        named = {v for x in ("src", "dst") for v in [warn_ports(P.parts[pr[x]["part"]]["type"]).get(gen_rtl.sv_id(pr[x]["bus"]))] if v is not None}
+        if not named:
+            return est, [f"{e}; timed with {est:.1f} ps, its full length at the plan's rate"]
+        if len(named) > 1 or min(named) < est:
+            raise ValueError(f"{WARN_ENV}: seam {pid} is named with {', '.join('%g' % v for v in sorted(named))} ps; one value of at least {est:.1f} ps (full length at the plan's rate) is needed")
+        v = named.pop()
+        return v, [f"{e}; timed with {v:g} ps from {WARN_ENV}"]
+
+
+def warn_ports(tn, env=None):
+    """{port of type tn whose findings warn: wire delay of its long seams in ps, or None} (WARN_ENV); a malformed entry stops"""
+    out = {}
+    for e in filter(None, (x.strip() for x in (os.environ if env is None else env).get(WARN_ENV, "").split(","))):
+        m = re.fullmatch(r"(\w+):(\w+)(?:=(\d+(?:\.\d+)?))?", e)
+        if not m or (m[1] == tn and m[2] in out):
+            raise ValueError(f"{WARN_ENV}: {e!r} is not TYPE:PORT or TYPE:PORT=PS" + (", or names a port twice" if m else ""))
+        if m[1] == tn:
+            out[m[2]] = float(m[3]) if m[3] else None
+    return out
 
 
 def insertion_ps(P, tn, corner):
@@ -192,6 +224,66 @@ def lead_ps(P, tn, corner):
     if corner == "ff" and c.get("lead_ff_per_tt"):
         return float(c["lead_ff_per_tt"]) * insertion_ps(P, tn, "tt")
     return insertion_ps(P, tn, corner)
+
+
+IN_BITS = "OT_SEAM_IN_BITS"
+
+
+def in_bits_spec(tn, env=None):
+    """OT_SEAM_IN_BITS = "TYPE:PORT:BIT[+BIT...]@/PATH:SHA256[,...]" -> {port: ((bit, ...), path, sha256)} of type tn; {} when unset (the default: one limit per port)"""
+    out = {}
+    for e in filter(None, (x.strip() for x in ((os.environ if env is None else env).get(IN_BITS) or "").split(","))):
+        m = re.fullmatch(r"(\w+):(\w+):(\d+(?:\+\d+)*)@(/[^@:,\s]+):([0-9a-f]{64})", e)
+        if not m:
+            raise SystemExit(f"seam_sum: {IN_BITS}: {e!r} is not TYPE:PORT:BIT[+BIT...]@/absolute/path:<64-digit sha256>")
+        if m[1] == tn:
+            if m[2] in out:
+                raise SystemExit(f"seam_sum: {IN_BITS} names {tn} {m[2]} twice")
+            out[m[2]] = (tuple(sorted({int(b) for b in m[3].split("+")})), m[4], m[5])
+    return out
+
+
+def _in_bits(P, tn, port, r, bits, path, sha):
+    """(limit of the whole port, {bit: limit}, note): one finished sender delivers few bits of a bus late (leaf t2 ft1_o -> leaf t1 ft5_i, 12-26: bit 485 at 1250.5 ps,
+    most bits near 609).  The file has the measured time of EVERY bit after the sender's clock pin; the named bits get their own limit, all others the latest of the
+    others.  The largest time must be the built value of the table, so the table still decides and an old measurement is refused."""
+    def no(why):
+        raise SystemExit(f"seam_sum: {IN_BITS} {tn} {port} {path}: {why}")
+    b = Path(path).read_bytes() if Path(path).is_file() else no("no such file")
+    if hashlib.sha256(b).hexdigest() != sha:
+        no(f"has sha256 {hashlib.sha256(b).hexdigest()[:12]}, named was {sha[:12]}")
+    seams = _index(P)[0].get((tn, port)) or no("no such seam input")
+    snd = {(x[1], x[2]) for x in seams}
+    if len(snd) != 1:
+        no(f"has {len(snd)} different senders, the file can only speak for one")
+    (st, sb), c = snd.pop(), cfg(P)
+    built = _built(c, st, "out", sb)
+    if not built:
+        no(f"its sender {st} {sb} has no built value in the table")
+    text = b.decode()
+    if not re.search(rf"^# database {re.escape(st)} [0-9a-f]{{64}}\s*$", text, re.M) or "zero = clock pin" not in text:
+        no(f"the head must name '# database {st} <sha256>' and 'zero = clock pin'")
+    t = {}
+    for ln in text.splitlines():
+        f = ln.split("\t")
+        if not ln.strip() or ln.startswith("#") or f[0] == "port":
+            continue
+        if len(f) != 4 or f[0] != sb or f[3] != "ok" or not f[1].isdigit() or int(f[1]) in t or not re.fullmatch(r"-?\d+(\.\d+)?", f[2]):
+            no(f"line {ln!r} is not '{sb}<tab>new bit<tab>ps<tab>ok'")
+        t[int(f[1])] = float(f[2])
+    width = {int(P.ports[x[0]]["width"]) + bool(gen_rtl.S.has_epoch(P.ports[x[0]])) for x in seams if P.ports[x[0]].get("width")}      # the epoch bit is a bit of the port
+    if sorted(t) != list(range(len(t))) or len(t) < 2 or (width and width != {len(t)}):
+        no(f"has {len(t)} bit(s), the port has {'/'.join(map(str, sorted(width))) or 'an unknown number'}: every bit needs its time")
+    top = max(t.values())
+    if abs(top - float(built["max"])) > 0.1:
+        no(f"latest bit {top:g} ps, the table's built value of {st} {sb} is {float(built['max']):g} ps")
+    if not set(bits) < set(t):
+        no(f"bit(s) {bits} are not single bits of the port")
+    rest = max(v for k, v in t.items() if k not in bits)
+    if min(t[k] for k in bits) <= rest:
+        no(f"bit {min(bits, key=t.get)} is not later than the others ({rest:g} ps): it needs no limit of its own")
+    lim = lambda v: r["max"] - (top - v)                      # wire and clock leads as in the port's own limit
+    return lim(rest), {k: lim(t[k]) for k in bits}, f"{IN_BITS} {sha[:16]} {tn} {port}: {len(t)} bits of {st} {sb}, all but {len(bits)} at {lim(rest):.1f} ps"
 
 
 def missing_lead(P, tn=None):
@@ -323,17 +415,41 @@ def limits(P, tn):
     if lost and not bind_release.is_trial():
         raise ValueError(f"{tn}: NOT CHECKED, clock.seam_sum.pin_lead_ps has no entry (when the die clock reaches the pins) for the finished neighbour(s) {', '.join(lost)}")
     out = {"in": {p: _receiver(P, t, p) for t, p in rx if t == tn}, "out": {p: _sender(P, t, p) for t, p in tx if t == tn}}
-    err = sorted({e for side in out.values() for r in side.values() for e in r["err"]})
+    for p, (bits, path, sha) in in_bits_spec(tn).items():
+        r = out["in"].get(p) or {"max": 0.0}
+        base, late, note = _in_bits(P, tn, p, r, bits, path, sha)
+        out["in"][p] = dict(r, base=base, bits=late, note=note)      # max stays the latest bit: every check of the port still sees it
+    named, used = warn_ports(tn), set()
+    idle = {p for p, v in named.items() if v is not None and not any(r["err"] for side in out.values() for q, r in side.items() if q == p)}
+    if idle:
+        raise ValueError(f"{WARN_ENV} gives a wire delay at {tn} {', '.join(sorted(idle))}: no long seam without its own value there")
+
+    def finding(p, r, text, short=None):
+        if p not in named:
+            raise ValueError(text)
+        used.add(p)
+        r.setdefault("warn", []).append(f"{tn} {p} {r['max']:.1f} ps" + (f", short by {short:.1f} ps" if short is not None else "") + f": {text}")
+
+    err = sorted({e for side in out.values() for p, r in side.items() if p not in named for e in r["err"]})
     if err:                                                  # only the types at a long seam stop, not the whole die
         raise ValueError("; ".join(err))
+    for side in ("in", "out"):
+        out[side] = {p: dict(r) for p, r in out[side].items()}      # the memo rows stay as they are
+        for p, r in out[side].items():
+            for e in r["err"]:
+                finding(p, r, e)
     for p, r in out["out"].items():
         if r["max"] < floor:
             i, rt, db, src = r["by"]
-            raise ValueError(f"seam {i}: {tn} {p} would have {r['max']:.1f} ps from its clock to the port (at least {floor:g}), because {rt} {db} takes no later arrival "
-                             f"({'its built value' if src == 'built' else 'the limit of the generator, no built value in the table'}); enter the measured value in clock.seam_sum.built or change the seam")
+            finding(p, r, f"seam {i}: {tn} {p} would have {r['max']:.1f} ps from its clock to the port (at least {floor:g}), because {rt} {db} takes no later arrival "
+                          f"({'its built value' if src == 'built' else 'the limit of the generator, no built value in the table'}); enter the measured value in clock.seam_sum.built or change the seam",
+                    floor - r["max"])
     for p, r in out["in"].items():
         if r["max"] > T - floor:
-            raise ValueError(f"seam input {tn} {p} would arrive at {r['max']:.1f} ps of {T:g}: a finished sender is too late for a register in the next block; the seam needs another change")
+            finding(p, r, f"seam input {tn} {p} would arrive at {r['max']:.1f} ps of {T:g}: a finished sender is too late for a register in the next block; the seam needs another change",
+                    r["max"] - (T - floor))
+    if set(named) - used:
+        raise ValueError(f"{WARN_ENV} names {tn} {', '.join(sorted(set(named) - used))}: no such seam port, or nothing to warn about")
     return out
 
 
@@ -352,17 +468,23 @@ def sdc_lines(P, tn):
     grp = {}
     for side, cmd in (("in", "set_input_delay"), ("out", "set_output_delay")):
         for p, r in lim[side].items():
-            grp.setdefault((cmd, "-max", round(r["max"] if side == "in" else T - r["max"], 4)), []).append(p)
+            grp.setdefault((cmd, "-max", round(r.get("base", r["max"]) if side == "in" else T - r["max"], 4)), []).append(p)
             if r["min"] is None:
                 continue
             v = r["min"] if side == "in" else min(-r["min"], G.hold_out_min_sdc_ps(P, tn))
             grp.setdefault((cmd, "-min", round(v, 4)), []).append(p)
     miss = sorted({f"{b[0]} {b[1]} {b[2]}" for b in unchecked(P, tn)})
+    warns = [w for side in ("in", "out") for _p, r in sorted(lim[side].items()) for w in r.get("warn", [])]
+    for w in warns:
+        print(f"seam_sum WARN {w}", file=sys.stderr, flush=True)
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
+            + "".join(f"# seam_sum WARN {w}\n" for w in warns)
             + P.__dict__.get("_seam_sum_fix_note", "")
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
-            + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
+            + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items()))
+            + "".join(f"# {r['note']}\n" + "".join(f"set_input_delay -max {G.t_lib(round(v, 4)):.4f} -clock vclk [get_ports {{{p}[{b}]}}]\n" for b, v in sorted(r["bits"].items()))
+                      for p, r in sorted(lim["in"].items()) if r.get("bits")))
 
 
 def unchecked(P, tn=None):
@@ -385,17 +507,27 @@ def check_sdc(P, tn, text):
     lim = limits(P, tn)
     if not lim:
         return []
-    last = {}
+    last, one = {}, {}                                       # one: {(port, bit)}: a line on one bit; a later line on the whole port takes it back
     for m in re.finditer(r"^set_(input|output)_delay -max (\S+) -clock (\S+) (.*)$", text, re.M):
         side = "in" if m[1] == "input" else "out"
-        for p in ([x.split("[")[0] for x in m[4].split("{")[1].split("}")[0].split()] if "get_ports" in m[4] else list(lim[side])):
+        for x in (m[4].split("{")[1].split("}")[0].split() if "get_ports" in m[4] else list(lim[side])):
+            p, _, b = x.partition("[")
+            if b[:-1].isdigit() and side == "in" and lim["in"].get(p, {}).get("bits"):
+                one[(p, int(b[:-1]))] = (float(m[2]) / G.t_lib(1.0), m[3])
+                continue
             last[(side, p)] = (float(m[2]) / G.t_lib(1.0), m[3])
+            if side == "in":
+                one = {k: v for k, v in one.items() if k[0] != p}
     T, bad = float(P.die["period_ps"]), []
     for side in ("in", "out"):
         for p, r in lim[side].items():
             got = last.get((side, p))
             t = None if got is None else got[0] if side == "in" else T - got[0]
-            if t is None or got[1] != "vclk" or (t < r["max"] - 0.1 if side == "in" else t > r["max"] + 0.1):
+            for b, v in sorted((r.get("bits") or {}).items()):
+                g = one.get((p, b))
+                if g is None or g[1] != "vclk" or abs(g[0] - v) > 0.1:
+                    bad.append(f"{tn} {p}[{b}]: the kit's last max delay on this bit is {'missing' if g is None else '%.1f ps on %s' % g}, its limit is {v:.1f}")
+            if t is None or got[1] != "vclk" or (t < r.get("base", r["max"]) - 0.1 if side == "in" else t > r["max"] + 0.1):
                 bad.append(f"{tn} {p}: the kit's last max delay means {'nothing' if t is None else '%.1f ps on %s' % (t, got[1])} at the port, the seam table {r['max']:.1f}")
     return bad
 

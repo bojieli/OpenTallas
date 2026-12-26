@@ -40,7 +40,7 @@ END core
 
 
 def truth(**kw):
-    d = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], odb_sha256="ab" * 32,
+    d = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], odb_sha256="ab" * 32,
              pins={"a": dict(use="SIGNAL", shapes=[["M5", 1000, 1000, 1100, 2000]]), "VDD": dict(use="POWER", shapes=[["M6", 0, 5000, 10000, 5200]])},
              cuts={}, metal={"M4": [[500, 500, 9000, 600]], "M6": [[0, 5000, 10000, 5200]]})
     d.update(kw)
@@ -170,7 +170,7 @@ def test_cuts_that_take_the_last_landing_are_left_out_and_the_pin_is_listed(tmp_
 def halo_case(tmp_path, m5_obs, real):
     """an interior M4 pin with an M5 blockage beside it, and a database with the given real M5 metal"""
     f = pin_view(tmp_path, m5="    LAYER M5 ;\n" + "".join("      RECT %.3f %.3f %.3f %.3f ;\n" % tuple(x / 1000 for x in r) for r in m5_obs))
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M5": [list(r) for r in real]},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M5": [list(r) for r in real]},
              pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1300, 1024]])})
     return f, t
 
@@ -217,7 +217,7 @@ def test_a_view_of_another_build_is_not_repaired(tmp_path):
 def ext_case(tmp_path, extra, metal, cuts):
     f = pin_view(tmp_path)
     f.write_text(f.read_text().replace("    END\n  END a", extra + "    END\n  END a"))
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts=cuts, metal=metal,
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts=cuts, metal=metal,
              pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1300, 1024]])})
     return C.compare(f, t)["pins"]
 
@@ -241,7 +241,7 @@ def test_pin_and_wire_drawn_as_one_rectangle_is_the_same_pin(tmp_path):
 
     def pins(rect, metal, pin=(1000, 1000, 1300, 1024)):
         f.write_text(old.replace("RECT 1.000 1.000 1.300 1.024", "RECT " + rect))
-        return C.compare(f, dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M4": metal},
+        return C.compare(f, dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M4": metal},
                                  pins={"a": dict(use="SIGNAL", shapes=[["M4", *pin]])}))["pins"]
     wire = [[1200, 1000, 1800, 1024]]
     assert pins("1.000 1.000 1.800 1.024", wire) == []
@@ -271,7 +271,7 @@ def test_an_extension_longer_than_the_wire_is_cut_back_and_the_far_wire_blocked(
     """S81 rxsf ck, 12-25: the pin shape ran on over a 242 nm gap of the real wire"""
     f = pin_view(tmp_path)
     f.write_text(f.read_text().replace("    END\n  END a", "        RECT 1.200 1.000 2.500 1.024 ;\n    END\n  END a"))
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={},
              metal={"M4": [[1000, 1000, 1600, 1024], [1900, 1000, 2500, 1024]]}, pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1300, 1024]])})
     text, rec = C.repair(f, t)
     v = C.parse_lef(text)
@@ -285,7 +285,7 @@ def test_an_extension_longer_than_the_wire_is_cut_back_and_the_far_wire_blocked(
 
 def test_uncovered_metal_is_blocked(tmp_path):
     f = pin_view(tmp_path)
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={},
              metal={"M4": [[1000, 1000, 1500, 1024]]}, pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1300, 1024]])})
     text, rec = C.repair(f, t)
     assert rec == {"metal_added": {"M4": 1}} and C.parse_lef(text)["obs"]["M4"] == [(1348, 1000, 1500, 1024)]      # not in contact with the pin
@@ -293,7 +293,7 @@ def test_uncovered_metal_is_blocked(tmp_path):
 
 def test_a_pin_narrowed_in_the_database_is_narrowed_in_the_view(tmp_path):
     f = pin_view(tmp_path)
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={},
              pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1200, 1024]])})
     text, rec = C.repair(f, t)
     assert C.parse_lef(text)["pins"]["a"]["shapes"] == [("M4", (1000, 1000, 1200, 1024))] and rec == {"pins_trimmed": ["a"]}
@@ -474,7 +474,7 @@ def test_generation_calls_the_step_after_the_last_view_change():
 
 def test_a_repair_that_does_not_do_its_job_stops(tmp_path, monkeypatch):
     f = pin_view(tmp_path)
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={},
              metal={"M4": [[1000, 1000, 1500, 1024]]}, pins={"a": dict(use="SIGNAL", shapes=[["M4", 1000, 1000, 1300, 1024]])})
     monkeypatch.setattr(C, "add_obs", lambda text, _macro, _cuts: text + "\n")
     with pytest.raises(ValueError, match="the repaired view is not faithful"):
@@ -487,7 +487,7 @@ def test_a_power_strap_with_a_shorter_end_is_shortened_and_not_dropped(tmp_path)
     f.write_text("MACRO core\n  SIZE 10.000 BY 10.000 ;\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 1.000 1.000 1.120 9.000 ;\n"
                  "        RECT 5.000 1.000 5.120 9.000 ;\n        RECT 7.000 1.000 7.120 2.000 ;\n    END\n  END VDD\n  OBS\n    LAYER M4 ;\n      RECT 0.000 0.000 10.000 10.000 ;\n  END\nEND core\n")
     straps = [["M5", 1000, 1000, 1120, 9000], ["M5", 5000, 1500, 5120, 9000]]
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M5": [x[1:] for x in straps]},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={}, metal={"M5": [x[1:] for x in straps]},
              pins={"VDD": dict(use="POWER", shapes=straps)})
     text, rec = C.repair(f, t)
     assert rec == {"pins_trimmed": ["VDD"]}
@@ -512,7 +512,7 @@ def test_a_pin_cut_back_beside_a_blockage_end_gets_the_line_end_repair(tmp_path)
   END
 END core
 """
-    t = dict(schema="opentallas.core_view_db.v1", block="core", size=[10000, 10000], macros_inside=0, cuts={},
+    t = dict(schema="opentallas.core_view_db.v2", block="core", size=[10000, 10000], macros_inside=0, cuts={},
              pins={"a": dict(use="SIGNAL", shapes=[["M5", 0, 1000, 84, 1024]])}, metal={"M5": [[0, 1000, 84, 1024], [110, 1000, 600, 1024]]})
     new, rec = C.repair(view(tmp_path, text=lef), t)
     assert rec["pins_trimmed"] == ["a"] and rec["line_ends_closed"] == 1
@@ -529,3 +529,73 @@ def test_form_runs_in_an_isolated_python(tmp_path, flags):
     r = subprocess.run([sys.executable, *flags, str(Path(C.__file__).resolve()), "form", str(v), str(t), str(o)], capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "FAITHFUL core" in r.stdout and o.is_file()
+
+
+# VIEW-LOW 12-26: M1-M3, V1, V2 (qkd_ectlk_q3 89f5f528f043: the blanket blockage ends 1.153 um below the outline, the core's wires above it were in no view)
+BLANKET = "".join(f"    LAYER {m} ;\n      RECT 0.000 0.000 10.000 9.000 ;\n" for m in ("M1", "M2", "M3"))
+
+
+def test_a_low_wire_above_the_big_blockage_is_hidden(tmp_path):
+    t = truth()
+    t["metal"]["M2"] = [[100, 100, 5000, 118], [100, 9500, 5000, 9518]]
+    r = C.compare(view(tmp_path, BLANKET), t)
+    assert not r["ok"] and r["metal"] == {"M2": 1} and r["low"] == {"M2": [1, 0]} and r["where"]["M2"] == {"west": 1, "north": 1}
+    t["metal"]["M2"] = t["metal"]["M2"][:1]
+    assert C.compare(view(tmp_path, BLANKET), t)["ok"]
+
+
+@pytest.mark.parametrize("layer,rect,edge", [("M1", [4000, 4000, 4018, 4300], "inside"), ("M2", [0, 5000, 40, 5018], "west"), ("M3", [9980, 5000, 9998, 5400], "east"),
+                                             ("M3", [5000, 0, 5018, 300], "south")])
+def test_every_low_layer_every_edge_and_the_inside(tmp_path, layer, rect, edge):
+    r = C.compare(view(tmp_path), truth(metal={layer: [rect]}))
+    assert not r["ok"] and r["metal"] == {layer: 1} and r["where"][layer] == {edge: 1}
+
+
+def test_metal_inside_a_cell_counts_at_its_placed_position(tmp_path):
+    t = truth(cells=dict(masters=[dict(name="INV", size=[100, 270], shapes=[["M1", 10, 20, 28, 120]])], insts=[[0, "R0", 200, 200], [0, "MX", 200, 8850]]))
+    r = C.compare(view(tmp_path, BLANKET), t)                # the second one: y 8850 + 270 - 120 .. 8850 + 270 - 20 = 9000 .. 9100, just above the blanket
+    assert r["low"] == {"M1": [0, 1]} and C.real_shapes(C.read_lef(view(tmp_path, BLANKET)), t, "M1") == [((210, 9000, 228, 9100), True)]
+    t["cells"]["insts"][1][1] = "R0"                          # not mirrored it ends below 9000
+    assert C.compare(view(tmp_path, BLANKET), t)["ok"]
+
+
+@pytest.mark.parametrize("orient,want", [("R0", (1, 2, 3, 5)), ("MX", (1, 5, 3, 8)), ("MY", (7, 2, 9, 5)), ("R180", (7, 5, 9, 8)), ("R90", (5, 1, 8, 3)), ("R270", (2, 7, 5, 9)),
+                                         ("MXR90", (2, 1, 5, 3)), ("MYR90", (5, 7, 8, 9))])
+def test_orientations(orient, want):
+    assert C._place((1, 2, 3, 5), orient, 10, 10) == want
+
+
+def test_a_low_cut_counts_only_where_neither_metal_is_blocked(tmp_path):
+    t = truth(cuts={"V1": [[200, 9500, 218, 9518]]}, metal={"M1": [[200, 9500, 218, 9600]], "M2": [[190, 9500, 230, 9518]]})
+    r = C.compare(view(tmp_path, BLANKET), t)
+    assert r["cuts"] == {"V1": [(200, 9500, 218, 9518)]} and set(r["metal"]) == {"M1", "M2"}
+    m2 = BLANKET + "    LAYER M2 ;\n      RECT 0.190 9.500 0.230 9.518 ;\n"
+    r = C.compare(view(tmp_path, m2), t)                     # M2 over the cut is blocked: the metal spacing keeps a parent via away
+    assert r["cuts"] == {} and set(r["metal"]) == {"M1"}
+
+
+def test_form_blocks_exactly_the_hidden_low_shapes(tmp_path):
+    t = truth(cuts={"V1": [[200, 9500, 218, 9518]]}, metal={"M1": [[200, 9500, 218, 9600]], "M2": [[190, 9500, 230, 9518], [100, 8990, 200, 9008]]})
+    f = view(tmp_path, BLANKET)
+    text, rec = C.repair(f, t)
+    old, new = C.read_lef(f), C.parse_lef(text)
+    assert rec == {"metal_added": {"M1": 1, "M2": 2}} and new["pins"] == old["pins"] and new["size"] == old["size"]
+    assert {L: rs[len(old["obs"][L]):] for L, rs in new["obs"].items() if rs != old["obs"][L]} == {"M1": [(200, 9500, 218, 9600)],
+                                                                                                "M2": [(100, 8990, 200, 9008), (190, 9500, 230, 9518)]}
+    assert C.compare(view(tmp_path, text=text), t)["ok"]
+
+
+def test_a_low_wire_that_continues_a_pin_is_no_finding(tmp_path):
+    lef = (LEF % "").replace("LAYER M5 ;\n        RECT 1.000 1.000 1.100 2.000", "LAYER M3 ;\n        RECT 1.000 1.000 1.018 2.000")
+    t = truth(pins={"a": dict(use="SIGNAL", shapes=[["M3", 1000, 1000, 1018, 2000]]), "VDD": truth()["pins"]["VDD"]}, metal={"M3": [[1000, 990, 1018, 2040]]})
+    assert C.compare(view(tmp_path, text=lef), t)["ok"]
+    t["metal"]["M3"] = [[1000, 990, 1018, 2100]]             # farther than the pin's own surroundings
+    assert C.compare(view(tmp_path, text=lef), t)["metal"] == {"M3": 1}
+
+
+def test_an_extract_without_the_low_layers_is_refused(tmp_path):
+    f = tmp_path / "t.json"
+    f.write_text(json.dumps(truth(schema="opentallas.core_view_db.v1")))
+    with pytest.raises(ValueError, match="without M1 to M3"):
+        C.read_truth(f)
+    assert C.main(["compare", str(view(tmp_path)), str(f)]) == 2
