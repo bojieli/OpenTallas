@@ -53,6 +53,25 @@ CF = 2                            # dsfd_cfifo_crs: root word on ri at edge n ->
 # from the gate-relative launch.  Every frame-internal event (cfg / go / x beats ride the same lanes) therefore moves by
 # X_CRS4(E) - X_CRS = E - 6 edges: E = 2 -> 4 edges earlier (measured, frame bench L4 LK 2, b1 10-18).
 X_CRS = 7
+# x minus go/cfg (registers) at a ROM element's pins for which the element computes the right values and its partials move
+# with x alone.  Simulated 2026-12-26 on the committed col_h9 frame with the die's x rate and sequencers: -2, -1, 0, +1, +2.
+X_MINUS_GO = (-2, 2)
+
+
+def station_x_edges(schedule, station):
+    """registers added on x at one ROM element: the date of its partials.  The element waits for the x word its walker
+    asks for, so go and cfg may arrive earlier or later within X_MINUS_GO without moving a partial.  All parts of the x
+    word must arrive in one edge: the tag bits date the whole word, a part one edge off gives wrong values and no fault."""
+    st = schedule['station_inputs'][station]
+    assert st['all_x_inputs_equal_added_edges'], ('unaligned x calendar', station)
+    add, = st['added_edges']
+    ctl = sorted({c['added_edges'] for c in st['control'].values()})
+    assert len(ctl) == 1, ('go and cfg of one station misaligned', station, ctl)
+    assert X_MINUS_GO[0] <= add - ctl[0] <= X_MINUS_GO[1], ('x against go/cfg outside the simulated range', station,
+                                                           add - ctl[0], X_MINUS_GO)
+    return add
+
+
 def x_shift(land_e):
     """edges the frame calendar moves when the column FIFO is dsfd_cfifo_crs4 with frame lane latency E (None: crs)"""
     return 0 if land_e is None else (land_e + 1) - X_CRS
@@ -586,10 +605,7 @@ def plan_phase(master, pairs, mat, x, nseg, seed=1, iters=4000, land_e=None, seg
         inb = ({int(e[1:]): 0 for e in schedule['station_inputs']} if 'asbuilt' in schedule
                else inband_shift(master, schedule))
         for pair in pairs:
-            st = schedule['station_inputs'][f'e{pair}']
-            assert st['all_x_inputs_equal_added_edges'], ('unaligned x calendar', pair)
-            add, = st['added_edges']
-            assert all(c['added_edges'] == add for c in st['control'].values()), ('unaligned go/cfg', pair)
+            add = station_x_edges(schedule, f'e{pair}')
             # S81-FRAME-FIX-1 11-11: + the in-band station edges this frame has beyond the emission measurement's
             # frame (e.g. a qbank pin-cycle relay); 0 on the flat-equivalent frame
             off[pair] += add + inb[pair]

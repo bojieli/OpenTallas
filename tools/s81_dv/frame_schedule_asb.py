@@ -608,6 +608,65 @@ def pin_labels(cells, labels, cn, port, which=None):
     return out
 
 
+BF_X_PINS = ('x0', 'x1', 'xb_data', 'xb_meta')
+
+
+def bf_input_edges(cells, labels, cn):
+    """registers from the frame's landing FIFO to each BF front input, per pin and FIFO output port."""
+    out = {}
+    for pin in BF_X_PINS + ('go', 'cfg', 'f_prog'):
+        d = collections.defaultdict(set)
+        for lab, depth in pin_labels(cells, labels, cn, pin):
+            d[lab].add(depth)
+        out[pin] = {lab: sorted(v) for lab, v in sorted(d.items())}
+    return out
+
+
+def element_date_faults(sched, dates, frame):
+    """the traced frame against a decided date file (opentallas.s81.frame_element_dates.v1: per frame and element the
+    registers from the column FIFO to the pin for x and for go / cfg).  The schedule stays what the RTL gives; a plan whose
+    element dates differ from the decided ones is refused."""
+    if dates.get('schema') != 'opentallas.s81.frame_element_dates.v1':
+        return [f"ELEMENT_DATES schema {dates.get('schema')}"]
+    want = dates['frames'].get(frame)
+    if want is None:
+        return [f'ELEMENT_DATES has no frame {frame}']
+    got = {}
+    for e, st in sched['station_inputs'].items():
+        x = sorted({p['flat_link_edges'] + p['added_edges'] for i in st['inputs'].values() for p in i['paths']})
+        d = sorted({a - c['added_edges'] for a in st['added_edges'] for c in st['control'].values()})
+        got[e] = (x, d)
+    for e, v in sched['bf_inputs'].items():
+        x = sorted({d for p in BF_X_PINS for w in v['edges'][p].values() for d in w})
+        c = sorted({d for p in ('go', 'cfg', 'f_prog') for w in v['edges'][p].values() for d in w})
+        got[e] = (x, sorted({a - b for a in x for b in c}))
+    bad = [f'ELEMENT_DATES {e} only in the {"file" if e in want["elements"] else "frame"}'
+           for e in sorted(set(got) ^ set(want['elements']))]
+    for e in sorted(set(got) & set(want['elements'])):
+        w = want['elements'][e]
+        if got[e] != ([w['x']], [w['x'] - w['go']]):
+            bad.append(f"ELEMENT_DATES {e} x {got[e][0]} x minus go {got[e][1]}, decided {w['x']} and {w['x'] - w['go']}")
+    return bad
+
+
+def bf_input_faults(edges):
+    """dsfd_bf_front takes the 1,024 data bits and the 44 meta bits (valid + tags) in one register stage: every x part must
+    arrive in one edge, else the word is stored with bits of another word (wrong values, no fault).  go / cfg / f_prog must agree with
+    each other.  go_bf travels with x2 (xb_meta[0]), is a level that changes on go's edge and is sampled by go: x may be early,
+    never late.  (Simulated on the BF pair 2026-12-26: x late by 2 with a programme late by 2 fails, x early by 2 passes.)"""
+    x = sorted({d for p in BF_X_PINS for v in edges[p].values() for d in v})
+    c = sorted({d for p in ('go', 'cfg', 'f_prog') for v in edges[p].values() for d in v})
+    bad = []
+    if len(x) != 1:
+        bad.append('x parts arrive in different edges: ' + ', '.join(
+            f'{p}<-{s} {v}' for p in BF_X_PINS for s, v in edges[p].items()))
+    if len(c) != 1:
+        bad.append(f'go / cfg / f_prog arrive in different edges {c}')
+    if x and c and x[-1] > c[0]:
+        bad.append(f'x (with go_bf) arrives {x[-1] - c[0]} edges after go: go samples the family of the phase before')
+    return bad
+
+
 def cross_depths(nn, labels, a, b):
     """edges from net a to net b.  Same-width nets cross bit for bit: pooling all bits reports false depths when the bits of
     one source arrive at different ages (a per-bit relay_depth row upstream).  Different widths stay pooled per source."""
@@ -646,6 +705,8 @@ def measure(yjs, top, seam_extra=None, rd_extra=None):
             res['stations'][inst] = dict(inputs=ins, control=ctl)
             if m.endswith(('_gb', '_gb_split')):
                 res['stations'][inst]['go_boundary_edges'] = 1
+        elif m.startswith('dsfd_bf_front'):
+            res.setdefault('bf_stations', {})[inst] = bf_input_edges(cells, labels, cn)
         elif m.startswith('dsfd_node'):
             res['nodes'][inst] = {p: sorted(pin_labels(cells, labels, cn, p)) for p in ('a', 'b')
                                   if p in cells[cn]['connections']}
@@ -1019,6 +1080,8 @@ def main():
     ap.add_argument('--bound-rtl', type=Path, default=None,
                     help='bind output directory of --bound-plan: take the xo / seam-reader / split-ROM stage depths from its '
                          'emitted rtl/<type>.sv wrappers (independent of the plan rows); requires --frame-instance')
+    ap.add_argument('--element-dates', type=Path, default=None,
+                    help='decided dates of x and go per frame and element: any difference to the traced frame fails')
     ap.add_argument('--frame-instance', help='exact selected die instance; requires --bound-plan and binder map')
     ap.add_argument('--bound-plan', type=Path, default=None,
                     help='trace at this plan\'s bound fint seam depths and check against it (relay/type-safe event)')
@@ -1038,6 +1101,8 @@ def main():
     a = ap.parse_args()
     if a.frame_instance is not None and a.bound_plan is None:
         ap.error('--frame-instance requires --bound-plan')
+    if a.element_dates is not None and a.frame_instance is None:
+        ap.error('--element-dates requires --frame-instance')
     if a.source_root is not None:
         SROOT[0] = a.source_root.resolve()
         own = Path(__file__).resolve().read_bytes()
@@ -1152,6 +1217,7 @@ def main():
     fails = ['VALIDATION ' + f for f in vfails if '.xs_' in f]
     sched, rows, plan, pf = schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, m, v, src, internal_profile=internal_profile, frame_parts=set(frame_parts.values()) if frame_parts else None)
     sched['selected_station_variants'] = selected_variants
+    sched['bf_inputs'] = {e: dict(edges=v, faults=bf_input_faults(v)) for e, v in sorted(meas_ab.get('bf_stations', {}).items())}
     if EMITTED:
         bad = emitted_split_check(EMITTED, SPLIT_PORTS)
         pf = pf + ['EMITTED_SPLIT_ROM ' + b_ for b_ in bad[:20]]
@@ -1167,6 +1233,10 @@ def main():
         sched['source_root'] = str(sroot())
     if RD_INTERNAL:
         sched['relay_depth_internal_skipped'] = sorted(set(RD_INTERNAL))
+    if a.element_dates is not None:
+        raw = a.element_dates.read_bytes()
+        sched['element_dates'] = dict(file=str(a.element_dates), sha256=hashlib.sha256(raw).hexdigest())
+        fails += element_date_faults(sched, json.loads(raw), a.frame_instance)
     fails += pf
     if bound is not None and bound['relay_depth_rows'] and not bound.get('relay_depth_scheduled'):
         fails.append(f"RELAY_DEPTH_UNSCHEDULED {bound['relay_depth_rows']} relay_depth rows (+{bound['relay_depth_cycles']} "

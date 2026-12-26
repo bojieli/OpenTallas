@@ -218,6 +218,20 @@ def frame_variant(die_master):
     return None if v == 'l4' else v
 
 
+def refuse_torn_bf_word(schedule, frame, frame_instance=None):
+    """a BF phase needs every part of the x word (data and meta) at the BF front in one edge; an as-built schedule carries
+    the traced edges (frame_schedule_asb.py bf_inputs).  A schedule without them proves nothing: refused as well."""
+    if frame not in ('asb_x', 'asb_nx'):
+        return
+    bf = schedule.get('bf_inputs')
+    if not bf:
+        raise ValueError(f'as-built frame schedule carries no traced BF inputs: {frame_instance or frame} (regenerate it)')
+    bad = {e: v['faults'] for e, v in bf.items() if v['faults']}
+    if bad:
+        raise ValueError(f'BF x word torn at {frame_instance or frame}: ' + '; '.join(
+            f'{e}: {" / ".join(v)}' for e, v in sorted(bad.items())))
+
+
 def frame_topology(master, frame=None, frame_instance=None):
     """the return topology the BF partials are composed on: the recorded _l4 frame topology, or (frame 'lp') the LP
     frame's source-pinned landed schedule topology (link edges include its landed crossings; sources hash-checked).
@@ -236,6 +250,7 @@ def frame_topology(master, frame=None, frame_instance=None):
     for f, sha in sch['source_sha256'].items():
         assert hashlib.sha256((selected_root / f).read_bytes()).hexdigest() == sha, f'stale landed schedule: {f}'
     assert sch['topology']['master'] == master
+    refuse_torn_bf_word(sch, frame, frame_instance)
     return sch['topology']
 
 
@@ -370,6 +385,8 @@ def bf_plan(master, bf_pairs, rows_vals, s, n, meas=None, base=None, frame=None,
                 lv.setdefault(leaf(p, j), []).append((meas['pv'][leaf(p, j)][0] + corr.get(leaf(p, j), 0) + fshift, C._mk((P.OPTAG << 14) | r, s, 0, n),
                                                       rows_vals[r][s], 0))
     rep, ret = P.compose(topo, lv)
+    if frame in ('asb_x', 'asb_nx') and P.nfaults(rep):
+        raise ValueError(f'return tree collision at {frame_instance or frame}: BF phase has {P.nfaults(rep)} faults; no programme')
     desc = {}
     for R in range(nsr):
         d = dict(meas['fits'][str(bf_pairs[R])]['descriptor'], base=base[R])
