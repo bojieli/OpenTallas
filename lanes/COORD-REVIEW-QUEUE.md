@@ -90105,3 +90105,13 @@ intel3: ok
 - 2026-12-26 06:03 PST DIED [C1X-B] ot-run oth-ubuntu-163291-1798293768 on mighty-parakeet: rc=1 after 64 s, ended 14:03:48, log /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t9_b1v/specs/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t9_b1v/work --hosts epyc13 --disk 2 -- bash -c [ -f /dev/shm/FLEET-t | class=PREFLIGHT-FAIL cause=- rowless_hook: rowless_block_release.tcl: old copy of the row-less hook without the record of its blockages ( | evidence=./gen/dsdv_slice_c1x_C__t9/gen_lint_check.log: Checking module ot_s81sl_xs4_fetch... ./gen/dsdv_slice_c1x_C__t9/gen_lint_check.log: Checking module ot_s81sl_xs4_pdec... ./gen/dsdv_slice_c1x_C__t9/gen_lint_check.log: Checking module ot_s81sl_xs4_rng... ./gen/dsdv_slice_c1x_C__t9/gen_lint_check.log: C
 - 2026-12-26 06:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8745 min, rt/current b76b692ba120: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-26 06:04 PST FLEET load table: 2026-12-26T14:04:04Z | intel2 33.11/112 477GB MemAvailable, disk 96% used | epyc7 66.62/96 132GB MemAvailable, disk 98% used | epyc8 41.09/96 458GB MemAvailable, disk 99% used | epyc9 83.69/96 186GB MemAvailable, disk 98% used | epyc10 91.15/96 167GB MemAvailable, disk 98% used | epyc13 73.99/96 379GB MemAvailable, disk 97% used | epyc14 58.86/96 392GB MemAvailable, disk 99% used | intel3 21.28/112 612GB MemAvailable, disk 96% used
+- 2026-12-26 06:04 PST FLEET HOSTS TABLE 2026-12-26 06:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 167 / 1007 | 180 | 62.46 / 96 | ? / ? | -
+  epyc8 | 474 / 1007 | 92 | 40.14 / 96 | ? / ? | -
+  epyc9 | 170 / 1007 | 207 | 77.11 / 96 | ? / ? | -
+  epyc10 | 167 / 1007 | 209 | 93.70 / 96 | ? / ? | -
+  epyc13 | 411 / 1007 | 267 | 79.13 / 96 | ? / ? | -
+  epyc14 | 383 / 1007 | 89 | 55.92 / 96 | ? / ? | -
+  intel3 | 609 / 1007 | 145 | 18.96 / 112 | ? / ? | -
+  intel2 | 461 / 1007 | 152 | 30.31 / 112 | ? / ? | -
