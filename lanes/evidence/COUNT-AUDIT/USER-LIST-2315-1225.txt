@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 56.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 57.
 
 =====================================================================
 SUMMARY
@@ -44,7 +44,9 @@ What you are asked (the first two hold up routing tonight):
      blocks that need the cure. See 1d.
   6. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)? Up to six more unsigned blocks showed a
      supply short or overlap that is still being checked. If all are confirmed, 19 becomes 25 and 828 becomes 822. See 2e.
-  7. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
+  7. Does seqhost__t1 lose the signature until its rebuild (C)? Recommended: yes, 411 becomes 410. The cure for the start fault of the S81 die
+     will probably need a start delay of 7,000 instead of 3,500 clocks, and this block doesn't fit that: in simulation 13 of 65 starts
+     between two dies fail. Simulated, not proven on a whole die. See 1c.
   8. You accepted the vias of the generated standard supply grid this evening. Does that also cover its vias from M5 to M6, which wide M6 metal
      cuts (rule V5.M6.AUX.2)? At these places 32 nm vias stand in a 288 nm wide supply bar; the rule
      wants one via as wide as the bar. The supply grid generator makes them itself. It holds up the S81 leaf t15 (the tool reports 144, some
@@ -82,10 +84,13 @@ Also important, without a change of numbers: five signed blocks probably wait to
   Of the tile nl (1e): cbx_q10__cl89936551_h e30c31447553
   Their own logic has no known fault. Exchanging the core is expected to be enough, but that isn't proven.
 
-1c. Question: does seqhost__t1 (S81, 95234b7118d9) keep the signature?
+1c. Question: does seqhost__t1 (S81, 95234b7118d9) lose the signature until its rebuild?
   At every start, once its clock landings are ready, it sends a status word by itself. On a die whose s_7N lanes end at another S81 die's
   s_7N, that causes a lasting protocol fault there. That it sends is confirmed on the counted netlist; the fault at the receiver is
   simulated in the source with two dies facing each other. The cure exists in the source; the block has to be rebuilt with it.
+  New tonight: the cause of the S81 die's start fault was found. At power-up the landing rings hold random words, and the start signal has to
+  come between the two resets. That points to 7,000 instead of 3,500 clocks of start delay; the final value comes by 26 Dec 14:00 PST. With
+  7,000 this block sends its status word before the second reset, and in simulation 13 of 65 starts between two dies fail.
 
 1d. Question: do 58 signed QC blocks keep the signature, marked "needs gap registers"? 
   No fault inside these blocks is known. Without the cure the die doesn't work. Each is counted once: 33 blocks from the comparison with the die plan and 29 stations; four
