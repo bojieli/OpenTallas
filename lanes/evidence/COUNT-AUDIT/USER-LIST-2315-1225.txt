@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 43. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 44. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -191,7 +191,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         vias clean; ot_s81_sstn_base566 f13e2df909f5 -> 99ff370c0b5e, signed, supply vias to be tested again.
         The counted cfg7_seq fits the wiring of 19 of the 216 columns, the new one all 216. In the 103 columns read so far, 99 also need a small
         change of the wiring, and all 97 columns with a hold result fail hold and need that repair. Each column is changed only after its own
-        three checks; none is ready yet. The new records go to the archive as soon as it has space.
+        three checks; none is ready yet. The furthest, pv1619ecc6, passed its layout checks but still fails hold (FF -77.62 ps). The new records go to the archive as soon as it has space.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
@@ -200,6 +200,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      70 were shown wrong in simulation, 14 were read in the block with the same form simulated elsewhere, 8 were only read in the block
      (kv3_hub_C and seven S81 leaves; none of these eight is signed). Six of the 92 are signed: the six blocks of 1a that are not lane
      cores. The eight QC lane cores of 1a and the tile nl come on top.
+     Probably one more, not in the 92: the routed S81 column col_h10_r1__t1__cld01bb4ae 154534a97e67. Two result words meet in the same
+     cycle and one is lost. Shown for that node in the source; for the block it was only read, not simulated. It needs a rebuild anyway.
   b. 15 signed QC types: the start pulse leaves 2 clocks earlier than planned, because the plan names two stages the layout doesn't have.
      Cure: correct the plan value; the layout stays. Proof by trial bind open.
   c. Five signed QC types fit the die only with the corrected plan: the cure is in range and simulated per connection, not yet for a
