@@ -2674,6 +2674,12 @@ _B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {
 _B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
     "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0},
     "class": {"enum": ["rf", "rb", "rv"]}}}}}   # QC-PIPE-RTL 12-24: su_c status-net class (red_fault / red_busy / rd_v), read by Binder.intra_extra_class_depths; bind ignores it
+# KV-HUB-HGI 12-25 (bind.py _intra_bit_stages): total register stages per bit range of one intra-partition bus, {partition type: [rule]}.  native = the
+# stages the bound netlist has on that bus (the bind stops when it has others); bits = [first, last, stages], together every bit 0..width-1 exactly once
+_B["intra_bit_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+    "required": ["src", "port", "sink", "native", "width", "bits"], "properties": {"src": {"type": "string", "minLength": 1}, "port": {"type": "string", "minLength": 1},
+    "sink": {"type": "string", "minLength": 1}, "native": {"type": "integer", "minimum": 0}, "width": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
+    "bits": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": 0}}}}}}}
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}

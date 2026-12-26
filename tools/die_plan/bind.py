@@ -1940,6 +1940,7 @@ class Binder:
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
         self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
+        self.intra_bit_hit = {}                              # (type, rule index) -> {part: {bits seen}} of the intra_bit_stages rules
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1965,6 +1966,7 @@ class Binder:
         if report_open_inputs:
             self.open_input_report()
         self.intra_extra_unmatched()
+        self.intra_bit_audit()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
@@ -2221,6 +2223,53 @@ class Binder:
                         f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
                         f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
+    def _intra_bit_stages(self, p, sci, spn, sb, ci, st):
+        """KV-HUB-HGI 12-25: budgets.intra_bit_stages sets the TOTAL depth of a kept intra-partition transport pipe per source bit.  Needed where
+        one bus carries fields that arrive at different times once their lanes are bound (KV attention fan: two of four Q slices come from the
+        other hub).  This departs from the netlist's own depth on purpose, so `native` must name that depth: another netlist is an error, not a
+        silent change.  No rule = the netlist's depth."""
+        rules = ((self.plan.get("budgets") or {}).get("intra_bit_stages") or {})
+        if not rules:
+            return st
+        ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
+        got = None
+        for k, r in enumerate(rules.get(ptype, [])):
+            if not (re.search(r["src"], self.F.cells[sci].path) and re.search(r["port"], spn) and re.search(r["sink"], self.F.cells[ci].path)):
+                continue
+            tag = f"INTRA-BIT-STAGES {ptype} rule={k} {self.F.cells[sci].path}.{spn}[{sb}]"
+            if got is not None:
+                self.errors.append(f"{tag}: more than one rule matches")
+                continue
+            if st != r["native"]:
+                self.errors.append(f"{tag}: the netlist has {st} stages, the rule expects {r['native']}")
+            hit = [n for a, b, n in r["bits"] if a <= sb <= b]
+            got = hit[0] if hit else st                      # a gap is reported by intra_bit_audit
+            self.intra_bit_hit.setdefault((ptype, k), {}).setdefault((p, sci, spn), set()).add(sb)
+        return st if got is None else got
+
+    def intra_bit_audit(self):
+        """every intra_bit_stages rule covers 0..width-1 exactly once and matched one bus per partition, with all its bits"""
+        parts = defaultdict(set)
+        for x in self.plan.get("partitions", []):
+            parts[x["type"]].add(x["name"])
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_bit_stages") or {}).items()):
+            for k, r in enumerate(rows):
+                tag, W, at = f"INTRA-BIT-STAGES {t} rule={k}", r["width"], 0
+                for a, b, _n in sorted(r["bits"]):
+                    if a != at or b < a:
+                        self.errors.append(f"{tag}: bits [{a}, {b}] do not continue at bit {at} (gap or overlap)")
+                    at = b + 1
+                if at != W:
+                    self.errors.append(f"{tag}: the ranges end at bit {at - 1}, the width is {W}")
+                seen = self.intra_bit_hit.get((t, k), {})
+                for p in sorted(parts[t] & {q for q in self.cpart.values()}):
+                    buses = [(key, bits) for key, bits in seen.items() if key[0] == p]
+                    if len(buses) != 1:
+                        self.errors.append(f"{tag}: {len(buses)} buses match in {p}, 1 expected")
+                    for key, bits in buses:
+                        if bits != set(range(W)):
+                            self.errors.append(f"{tag}: {len(bits)} of {W} bits of {self.F.cells[key[1]].path}.{key[2]} have a sink in {p}")
+
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
         k = s[0]
@@ -2231,6 +2280,7 @@ class Binder:
                 cnt["source_unmapped"] += 1
                 return ("err", "source cell unmapped")
             if sp == p:
+                st = self._intra_bit_stages(p, sci, spn, sb, ci, st)
                 st += self._intra_extra_stages(p, sci, spn, ci, pn)
                 if st:
                     self.intra_dly[p].add((sci, spn, st))
