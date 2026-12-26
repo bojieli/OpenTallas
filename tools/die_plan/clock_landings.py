@@ -3122,6 +3122,9 @@ class Landings:
         d = dist(sites[best])
         rec = dict(raw=best, dist_um=round(d, 3), tx_xy=list(tx), first_copy=raw, relay=False)
         reach = limit if limit is not None else self.TX_RAW_RELAY_UM
+        own = (self.types.get(key) or {}).get("landing_tx_raw_reach_um")   # KV-TX300: opt-in, only tightens
+        if own is not None:
+            reach = min(reach, float(own))
         nst = tx_raw_stages(d, reach)
         if nst:
             src = sites[best]
