@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 44. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 46. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -17,7 +17,7 @@ Nothing below is booked. Every change waits for your answer.
   D  19 blocks with shorts or open clock pins no         828     411        201   377 / 34    calculated
      longer count as routed
   E  13 repaired blocks replace the counted ones         847     411        201   377 / 34    expected, not simulated yet
-  F  if you say no to question 4: 58 blocks lose the     847     353        143   319 / 34    calculated
+  F  if you say no to question 3: 58 blocks lose the     847     353        143   319 / 34    calculated
      signature too
   A, C, D and E together                                 828     395        191   365 / 30    calculated
   B, C, D and E together                                 828     389        185   359 / 30    calculated
@@ -28,20 +28,21 @@ What you are asked:
   1. Do the 15 blocks lose the signature until they are rebuilt (A)? This follows your rule "signed blocks with a proven logic fault lose
      the signature until they are rebuilt".
   2. Do the six blocks that contain one of these faulty blocks lose it too (B)? Their own logic has no known fault.
-  3. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
-  4. 58 signed QC blocks work correctly in themselves, but were built with another number of clocks than the die plan expects: 33 differ
+  3. 58 signed QC blocks work correctly in themselves, but were built with another number of clocks than the die plan expects: 33 differ
      by 1 to 8 clocks, three of them on some connections by up to 26
      (12 early, 11 late, 10 both), and 25 more are stations that get words from their neighbours 41 clocks too early. The die can balance
      this with registers in the gaps; no block is rebuilt. That cure is calculated, not built, and for the 33 mostly not simulated. The
      list may still grow. May they keep their signature, marked "needs gap registers"? Recommended: yes.
      With "no", signed drops by 58 to 353 (F); for the 33 alone it would drop to 378 (both calculated). See 1d.
-  5. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)?
+  4. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)?
+  5. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
   6. May the 13 repaired blocks replace the counted ones (E)? No number changes.
   7. May the 216 S81 columns use the new versions of two small cores (cfg7_seq and sstn_base566)? Recommended: yes; sstn_base566 only after
      its supply vias have been tested again and the tool change behind it is reviewed. No column becomes signed by it, no number changes.
      "No" means new wiring in 197 columns and in every column read so far. See 4.
   8. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
      to M5; the other seven are being checked.
+Housekeeping (disk space only):
   9. 27 sealed folders (49.0 GB, almost all in the machines' memory) wait for a yes or no. May the two with a proven copy go (C1X-B rst6/tree
      and SVC-HI-ROWS t2c)? The other 25 stay until the files that exist nowhere else are saved. Recommended: yes. See 7b.
   10. The sealed KV source tree that was deleted by mistake: is the copy on epyc7 enough? Recommended: yes, keep the tree KV-WIDE/tree_hl
@@ -159,9 +160,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   S81   ot_s81sl_vsw    1b153a66d697 -> 297f45fc0d3b
   S81   ot_v41_bf16_half 3f6755b8bc62 -> cf7f0c05ea6b
         In these four only the clock pin changed. The S81 checks measured the clock via on the new pin in every finished block that contains
-        them (79 leaves, 216 columns). The leaves t72 and t8 also use inner wires of ve_m, ve_s and vsw, which later versions have to keep.
+        them (79 leaves, 216 columns). For ve_s, 79 or 80 such blocks is still being settled; it is exchanged only after that. The leaves t72 and t8 also use inner wires of ve_m, ve_s and vsw, which later versions have to keep.
   In short: 14 S81 blocks with a repaired clock pin have passed timing and match the new plan. 12 of them are listed here; the two collective
-  lanes wait for your answer on the supply vias (section 4). The number of signed blocks doesn't change.
+  lanes wait for the supply grid test (section 4). The number of signed blocks doesn't change.
   Condition for all 13: the joint simulation leaves the numbers unchanged. SIMULATION QUEUED (a first run did not carry out the exchanges and proves nothing).
 
 =====================================================================
@@ -171,7 +172,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         the settings the blocks were built with, which differ from the die (6g); supply vias
         are clean; missing: the check that the settings fit the die (26 Dec 09:00 PST)
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
-        90 supply vias per lane depend on the user's open via question. The narrower clock pin fits all four blocks
+        90 supply vias per lane are covered by your answer of this evening, if the supply grid test passes; test running. The narrower clock pin fits all four blocks
         that contain these lanes (14 places). Still open: vias and the combined layout check of the four blocks. Timing is
         reported as passed; I haven't read those records yet.
         Both are proven equivalent to the older source they were built from (35,401 points each). They send each word one clock later than
@@ -201,7 +202,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      (kv3_hub_C and seven S81 leaves; none of these eight is signed). Six of the 92 are signed: the six blocks of 1a that are not lane
      cores. The eight QC lane cores of 1a and the tile nl come on top.
      Probably one more, not in the 92: the routed S81 column col_h10_r1__t1__cld01bb4ae 154534a97e67. Two result words meet in the same
-     cycle and one is lost. Shown for that node in the source; for the block it was only read, not simulated. It needs a rebuild anyway.
+     cycle and one is lost. Simulated on that node in the source; the extra registers are in the counted database by name, their
+     connections weren't traced. It needs a rebuild anyway.
   b. 15 signed QC types: the start pulse leaves 2 clocks earlier than planned, because the plan names two stages the layout doesn't have.
      Cure: correct the plan value; the layout stays. Proof by trial bind open.
   c. Five signed QC types fit the die only with the corrected plan: the cure is in range and simulated per connection, not yet for a
@@ -280,8 +282,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   l. Equivalence proofs made with a switch that re-pairs register bits: 42 signed blocks (QC 36, HEAD 2, S81 2, KV 2) still owe the
      control run with a planted error, which shows that the proof would have caught a fault. For two of them (slw_su_l0__cl1e5219ea,
      sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
-  m. Antenna check: the technology files looked at so far, the standard one and the one with 13 layers, have no antenna rules. So "0 antenna
-     violations" proves nothing in any record built on them. How many records this touches is being counted, result 26 Dec 09:00 PST.
+  m. Antenna rules were never checked in this project, because the academic technology file has none; no sign-off rests on them. Records that
+     name "0 antenna violations" prove nothing by it; how many there are is being counted, result 26 Dec 09:00 PST.
   n. Registers of the 90 signed KV blocks against the current die plan: 60 match. Three were built with other values than the plan has now:
      qkd_ectlk_q1 and q2 (already in 5) and qkd_hr_core_prompt (already in 1a). Three have a known logic fault that was already in their source:
      kv3_head_eighth_e0, qkd_kvs_pcc, qkd_kvs_pcc_h_head_p (all in 1a). For 13 the comparison isn't settled, with no wrong value found so
