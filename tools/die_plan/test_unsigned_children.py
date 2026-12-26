@@ -55,7 +55,7 @@ def core(tmp_path):
     v.mkdir(parents=True)
     (v / "leaf.lef").write_text(LEF)
     for n in ("leaf_tt.lib", "leaf_ff.lib", "leaf_bb.v"):
-        (v / n).write_text(n)
+        (v / n).write_text(n + ' pin("ck") { clock : true; }')
     db = tmp_path / "6_final.odb"
     db.write_bytes(b"routed database")
     spec = dict(children=[dict(view="leaf", inst="u_leaf", at=[10, 15])])
@@ -242,3 +242,124 @@ def test_unwired_nets_are_counted():
     class Odb:
         dbWirePathItr = dbWirePath = dbWirePathShape = staticmethod(lambda: None)
     assert C.extract(Odb, Block())["unwired"] == 2
+
+
+# ---- parameters of a routed, unsigned core: the spec its own kit was generated with, and only if that kit holds the named database
+
+@pytest.fixture
+def bound(core, tmp_path):
+    spec, hc, _v, db = core
+    (core[2] / "leaf_tt.lib").write_text('library(x) { cell("leaf") { pin("ck") { direction : input; clock : true; } pin("a") { direction : input; } } }')
+    k = tmp_path / "corekit"
+    base = k / "run/results/asap7/kl_leaf/base"
+    base.mkdir(parents=True)
+    shutil.copy(db, base / "6_final.odb")
+    child = dict(params=dict(D=24), top="leaf")
+    (tmp_path / "child.json").write_text(json.dumps(child, indent=2))
+    (tmp_path / "parent.sv").write_text("binding")
+    (k / "freeze.json").write_text(json.dumps(dict(module="leaf", spec_sha256=hashlib.sha256(json.dumps(child, sort_keys=True).encode()).hexdigest())))
+    hc["routed_unsigned"]["leaf"]["kit"] = str(k)
+    hc["parameter_contracts"] = [dict(master="leaf", instance="u_leaf", child_spec=str(tmp_path / "child.json"), child_params=dict(D=24), parent_params={},
+                                      binding_source=str(tmp_path / "parent.sv"), binding_sha256=sha(tmp_path / "parent.sv"))]
+    return core, k, tmp_path
+
+
+def test_parameters_come_from_the_cores_own_kit_and_are_recorded(bound):
+    core, k, _t = bound
+    c = prepare(core)[0]
+    assert c["unsigned"]["spec_source"] == dict(file=str(k / "freeze.json"), file_sha256=sha(k / "freeze.json"),
+                                                spec_sha256=json.loads((k / "freeze.json").read_text())["spec_sha256"])
+    assert c["clock_pins"] == ["ck"]
+
+
+def test_wrong_spec_refused(bound):
+    core, _k, t = bound
+    (t / "child.json").write_text(json.dumps(dict(params=dict(D=24), top="other")))
+    with pytest.raises(ValueError, match="not the spec of leaf's routed kit"):
+        prepare(core)
+
+
+def test_kit_with_another_database_refused(bound):
+    core, k, _t = bound
+    f = next(k.glob("run/results/asap7/*/base/6_final.odb"))
+    f.write_bytes(b"another run of the same kit")
+    with pytest.raises(ValueError, match="its spec is not the one of this core"):
+        prepare(core)
+    f.unlink()
+    with pytest.raises(ValueError, match="0 final databases"):
+        prepare(core)
+
+
+@pytest.mark.parametrize("doc,why", [(dict(module="leaf"), "names no spec_sha256"), (dict(module="leaf", spec_sha256="0123"), "names no spec_sha256"),
+                                     (dict(module="other", spec_sha256="0" * 64), "is the kit of 'other'"), ([], "is the kit of None"), (None, "no readable")])
+def test_missing_record_stops(bound, doc, why):
+    core, k, _t = bound
+    (k / "freeze.json").unlink() if doc is None else (k / "freeze.json").write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match=why):
+        prepare(core)
+
+
+def test_no_kit_named_stops_and_a_local_provenance_does_not_help(bound):
+    core, k, t = bound
+    spec_sha = json.loads((k / "freeze.json").read_text())["spec_sha256"]
+    (core[2] / "provenance.json").write_text(json.dumps(dict(kit=dict(spec_sha256=spec_sha))))
+    for kit_ in ("", str(t / "nowhere")):
+        with pytest.raises(ValueError, match="names no kit folder"):
+            prepare(core, kit=kit_)
+
+
+def test_a_child_not_listed_as_unsigned_still_needs_the_signed_record(bound):
+    core, _k, _t = bound
+    (core[2] / "provenance.json").write_text(json.dumps(dict(kit=dict(spec_sha256="0" * 64))))
+    core[1].pop("routed_unsigned")
+    with pytest.raises(ValueError, match="not the spec of the SIGNED view"):
+        S.prepare_hard_children(core[0], core[1], "/", [100, 100], extractor=reader())
+
+
+def test_unsigned_core_without_a_known_clock_pin_refused(bound):
+    core, _k, _t = bound
+    (core[2] / "leaf_tt.lib").write_text("no pins")
+    with pytest.raises(ValueError, match="no clock pin in the view of leaf"):
+        prepare(core)
+
+
+# ---- every clock pin of every inner core is driven after synthesis (generated placement script, run by tclsh against a small stand-in database)
+
+MOCK = """
+proc obj {name d} { proc $name {m args} "set d {$d}; return \\[expr {\\[dict exists \\$d \\$m\\] ? \\[dict get \\$d \\$m\\] : {}}\\]" }
+namespace eval ord { proc get_db_block {} { return blk } }
+obj blk {getInsts u_leaf getDbUnitsPerMicron 1000}
+obj leaf {getName leaf}
+obj bb {xMin 0 yMin 0}
+obj NULL {}
+obj port {getIoType INPUT getName ck_in}
+obj outport {getIoType OUTPUT getName q}
+obj tiem {getName TIEHIx1_ASAP7_75t_R}
+obj bufm {getName BUFx2_ASAP7_75t_R}
+obj tiei {getMaster tiem getName tie0}
+obj bufi {getMaster bufm getName buf0}
+obj tieo {getIoType OUTPUT getInst tiei}
+obj bufo {getIoType OUTPUT getInst bufi}
+obj ckin {getIoType INPUT getInst bufi}
+"""
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+@pytest.mark.parametrize("net,term,good", [("getBTerms port getITerms ckin", True, True), ("getBTerms {} getITerms {ckin bufo}", True, True),
+                                           ("getBTerms outport getITerms ckin", True, False), ("getBTerms {} getITerms {ckin tieo}", True, False),
+                                           (None, True, False), (None, False, False)])
+def test_every_clock_pin_of_an_inner_core_is_driven(tmp_path, net, term, good):
+    import subprocess
+    t = tmp_path / "t.tcl"
+    t.write_text(MOCK + (f"obj n {{{net}}}\n" if net else "") + f"obj it {{getNet {'n' if net else 'NULL'}}}\n" +
+                 f"obj u_leaf {{getMaster leaf getName u_leaf getBBox bb findITerm {'it' if term else 'NULL'}}}\n" +
+                 S.hard_children_tcl([dict(inst="u_leaf", master="leaf", at=[1, 2], orient="R0", clock_pins=["clk_g0"])]))
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    assert (r.returncode == 0) is good, r.stdout + r.stderr
+    assert ("clock pins driven 1" in r.stdout) if good else ("nothing drives" in r.stderr and "u_leaf/clk_g0" in r.stderr)
+
+
+def test_clock_pins_of_a_view():
+    lib = 'pin("a") { direction : input; }\npin(ck_b[0]) { clock : true; }\n/* pin("no") { clock : true; } */\npin("d") { related_pin : "ck"; }'
+    lef = "  PIN ck_l\n    USE CLOCK ;\n  END ck_l\n  PIN d\n    USE SIGNAL ;\n  END d\n"
+    assert S.clock_pins(lib, lef) == ["ck_b[0]", "ck_l"]

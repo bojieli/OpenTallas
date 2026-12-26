@@ -3,12 +3,14 @@
 
 Stage 1 (routed) needs children that are routed and have a faithful view; the sign-off of the parent needs them SIGNED.  A recipe opts in per child:
 
-  "hard_children": {"views": {...}, "routed_unsigned": {MASTER: {"odb": PATH, "odb_sha256": FULL SHA}}}
+  "hard_children": {"views": {...}, "routed_unsigned": {MASTER: {"odb": PATH, "odb_sha256": FULL SHA, "kit": KIT}}}
 
 At kit generation nothing is taken from a claim:
   * the database is hashed here and must be the named one; its pins, cuts and metal are read out of it here (core_view_db.py);
   * a database with a signal net of two or more pins and no detailed wire is not routed;
-  * the LEF must be faithful to that extract.
+  * the LEF must be faithful to that extract;
+  * with parameter_contracts, the spec the core was built from is the one its own routed kit was generated with (KIT/freeze.json), and that kit must hold
+    exactly the named database.  A kit without this record stops: there is no other source.
 The kit lists these children in core.json (children_unsigned) and in CHILDREN_UNSIGNED.json.  signoff.py reads both on every evaluation, so removing the
 marker changes nothing.  The parent is NOT SIGNED until KIT/children_signed/MASTER/ holds, for every listed child, the signed view export of exactly this
 database (signoff.json + provenance.json) and the kit uses exactly the exported LEF and libraries.  The routed count (signoff.py stage1) is not touched.
@@ -40,6 +42,34 @@ def sha256(path):
         for b in iter(lambda: f.read(1 << 22), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def kit_spec(master, row):
+    """the spec sha the routed core was generated from: {file, file_sha256, spec_sha256}.  Read from its kit, which must hold the named database."""
+    row = row if isinstance(row, dict) else {}
+    want, kit = str(row.get("odb_sha256") or ""), Path(str(row.get("kit") or "/nonexistent"))
+    if not SHA.fullmatch(want):
+        raise ValueError(f"{master}: routed_unsigned needs the full odb_sha256")
+    if not row.get("kit") or not kit.is_dir():
+        raise ValueError(f"{master}: routed_unsigned names no kit folder of the routed core: its parameters are unproven")
+    final = sorted(kit.glob("run/results/asap7/*/base/6_final.odb"))
+    if len(final) != 1:
+        raise ValueError(f"{master}: {kit} holds {len(final)} final databases, need exactly one")
+    have = sha256(final[0])
+    if have != want:
+        raise ValueError(f"{master}: kit {kit} holds database {have[:12]}, the recipe names {want[:12]}: its spec is not the one of this core")
+    f = kit / "freeze.json"
+    try:
+        raw = f.read_bytes()
+        doc = json.loads(raw)
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{master}: no readable {f}: {type(e).__name__}") from e
+    doc = doc if isinstance(doc, dict) else {}
+    if doc.get("module") != master:
+        raise ValueError(f"{master}: {f} is the kit of {doc.get('module')!r}")
+    if not SHA.fullmatch(str(doc.get("spec_sha256") or "")):
+        raise ValueError(f"{master}: {f} names no spec_sha256")
+    return dict(file=str(f), file_sha256=hashlib.sha256(raw).hexdigest(), spec_sha256=doc["spec_sha256"])
 
 
 def extract(odb, out):

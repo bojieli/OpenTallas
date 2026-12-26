@@ -2106,7 +2106,8 @@ def main():
                                 rec["hard_children"].get("parameter_contracts", []),
                                 receipt=kd / "kit_assembly.json",
                                 parent_profile=dict(top=mod, parameters=dict(spec.get("params", {}) or {},
-                                                                            **rec.get("params", {}))))
+                                                                            **rec.get("params", {}))),
+                                defines=["SYNTHESIS"] + list(spec.get("defines", []) or []) + rec.get("defines", []))   # = VERILOG_DEFINES of config.mk
 
     # pins: exact plan centres + plan shapes, on the kit tracks
     rf1_m9 = rec.get("rf1_access_m9") is True
