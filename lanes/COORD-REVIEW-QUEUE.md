@@ -91661,3 +91661,6 @@ intel3: ok
   | epyc14 | 420 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 430 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 12:57 PST DIED [C1X-A] ot-run otrun-loved-redfish-1896689 on loved-redfish: rc=78 after 3 s, ended 20:57:30, log /srv/opentallas-scratch2/claude/C1X-A/k/gp_t10/log, cmd: --mem 60 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-A/k/gp_t10 --hosts epyc7 --strict-host --no-spill -- docker run --rm --netwo | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (132 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 12:58 PST trend: epyc10 scratch2 105147 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 12:58 PST trend: intel3 scratch2 151813 MB.
+- 2026-12-26 12:58 PST [PLACE-S81-LEAF watch] LIVE
