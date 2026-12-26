@@ -165,8 +165,41 @@ def apply_asbuilt_dates(path):
 #            exchange -> PTAP -> P frame -> dn -> MWX -> p store -> engine
 #   SO       operand rows -> SM (o rows 2 edges per SRL stage) -> WTX -> target (configuration waits the same WTX) -> TGX -> gather
 #   landing  ROWS / q / window words wait MWX in front of their memories, SEL_IDS waits SELX
+#   T29.1    (SVC-RTL 12-26) set 2 = the frozen set plus STAGE_T291.  P.V leaves PVQ_WR 4 + MERGE_PR 2 edges later while the engine
+#            starts as before, so PVO moves and PO does not; the HBM words of a load reach their memories LANDX 3 edges later.
+#            SOX_10 / SOX_12 delay the EARLY bits of two slice-to-slice lanes to the length of the late ones: the word keeps the
+#            arrival the lane table has, so no date moves, but the lanes must be built one stage shorter (plan check).
 STAGE_SET = dict(SRX=16, XSX=12, PVX=13, SRL=16, WTX=12, TGX=10, LSX=15, SETAP_D=18, PTAP_D=14, SELX=15, PBX=15, MWX=13, EIX=24)
+STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10': 18, 'SOX_12': 1033}
+# Every other service switch that may stand next to a stage set, with the values that have dates.  None of them moves a date:
+# 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
+# #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
+# SVC-RTL/srlo-tgx-1225 (SRLO).  A switch or a value that is not here stops.
+# Stage lines and load copies: (SRXA, SRXB, SRXO) -> the lists CC_W and the mask CC_MASK run on it, each also without the copies.
+SVC_COPY_FORMS = {
+    (0xBD00, 2, 0x1110): ((44442, 240),), (0xBDF0, 0, 0x1110): ((44411, 240),), (0xABDF, 0, 0x1110): ((4441, 240),),
+    (0x8BD0, 0, 0x1110): ((444, 240),), (0x8BDF, 0, 0x1110): ((444, 240),), (0x89CE, 0, 0x1110): ((444, 240),),
+    (0xCA86, 0, 0): ((4, 204), (44, 204)), (0xA976, 0, 0): ((44, 204),), (0x8C6F, 0, 0): ((4, 204),), (0xDB97, 0, 0): ((4, 204),),
+    (0x7B5E, 0, 0): ((4, 204),)}
+COPY_KEYS = tuple('OT_SVC_' + k for k in ('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MASK', 'CORE_COPY'))
+SVC_SWITCHES = {
+    **{f'OT_SVC_{k}': ('1',) for k in ('ALLQ', 'ATT_LAND_SRAM', 'ATT_MEM_MACRO', 'BCAST', 'ENG_XS', 'H8', 'H8_REUSE_RT2', 'MERGE_H4',
+                                       'NATIVE_RT2_CALENDAR', 'SMT')},                       # as built
+    'OT_SVC_GP': ('1076',),                                                                  # as built: width of the exchange word
+    'OT_SVC_GDX': ('1',), 'OT_SVC_DIEPOS': ('1',),                                           # start offsets / CFG frame: bound_inputs
+    'OT_S81C_TILE_SELCOPY': ('1',), 'OT_S81C_TILE_PAIR': ('1',), 'OT_S81C_TILE_CORE': ('1',),
+    'OT_SVC_SRLO': ('2', '7'),                                                               # how many of the SRL stages sit at the core
+    'OT_SVC_PBRA': tuple(str(n) for n in range(3, 11)),                                      # early P buffer addresses: the values built
+    'OT_SVC_PBWA': ('2', '3', '6', '7', '9', '10', '11'),
+    'OT_SVC_PVQ_HEAD': ('1',), 'OT_SVC_WQ_NE': ('1',),
+}
 SVC_STAGES = 0
+def stage_extra(on):
+    """-> added edges per date of set `on` against set 1"""
+    if on != 2:
+        return {}
+    x = STAGE_T291
+    return dict(KPV=x['PVQ_WR'] + x['MERGE_PR'], W_SLACK=x['LANDX'], ROWS_SLACK=x['LANDX'], SEL_SCAN=x['LANDX'])
 def stage_moves(s=STAGE_SET):
     """-> added edges per date against the closing_allq engine without stages (SETAP_D / PTAP_D included, set_tap_dates not used)"""
     eng = s['SRX'] + 2 + s['XSX'] + s['EIX']
@@ -178,29 +211,54 @@ def stage_moves(s=STAGE_SET):
                 # booked retire inside the target stays; TGX lies behind the banks and moves both (bench SVC-RTL-WLME, 12-24)
                 GW_ARR=s['WTX'] + s['TGX'], SO_RETIRE=s['TGX'], SO_WT=s['WTX'],
                 SEL_SCAN=s['SELX'], ROWS_SLACK=s['MWX'], W_SLACK=s['MWX'])
+def copy_form_fault(have):
+    """-> why the stage lines / load copies of a define list are not a form that was run, or None.  No SRXA = one line with equal taps"""
+    v = {k[7:]: int(str(have[k]), 0) for k in COPY_KEYS if k in have}
+    if not v:
+        return None
+    line, cc = tuple(v.get(k, 0) for k in ('SRXA', 'SRXB', 'SRXO')), tuple(v.get(k) for k in ('CC_W', 'CC_MASK'))
+    if line in SVC_COPY_FORMS and (cc in SVC_COPY_FORMS[line] and v.get('CORE_COPY') == 1 or cc == (None, None) and 'CORE_COPY' not in v):
+        return None
+    return 'stage lines / load copies not run in this combination: ' + ', '.join(f'{k}={have[k]}' for k in COPY_KEYS if k in have)
 def set_stage_dates(on):
-    """apply (1) or remove (0) the moves of the frozen set; idempotent.  PIO / KPV sit in the service timing profile"""
+    """apply the moves of set 1 (T29) or 2 (T29.1), or remove them (0); idempotent.  PIO / KPV sit in the service timing profile"""
     global SVC_STAGES
     on = int(on)
-    if on not in (0, 1):
-        raise ValueError('svc stages: 0 (as built) or 1 (the frozen set)')
+    if on not in (0, 1, 2):
+        raise ValueError('svc stages: 0 (as built), 1 (the frozen set) or 2 (the frozen set with the T29.1 stages)')
     if on and (SVC_SETAP_D or SVC_PTAP_D):
         raise ValueError('svc stages: SETAP_D / PTAP_D belong to the set, do not give them separately')
-    for k, v in stage_moves().items():
+    have, want = ({k: bool(n) * v + stage_extra(n).get(k, 0) for k, v in stage_moves().items()} for n in (SVC_STAGES, on))
+    for k in want:
         if k not in ('PIO', 'KPV'):
-            globals()[k] += (on - SVC_STAGES) * v
+            globals()[k] += want[k] - have[k]
     SVC_STAGES = on
 def stages_of_defines(defines):
-    """0 = no stage define, 1 = exactly the frozen set; anything else is refused by name"""
-    have = {k: v for k, _, v in (str(d).partition('=') for d in defines)}
-    names = {k: 'OT_SVC_' + k for k in STAGE_SET}
-    got = {k: have[n] for k, n in names.items() if n in have}
-    if not (set(got) - {'SRX', 'SETAP_D', 'PTAP_D'}):
-        return 0                                         # those three existed before the set and keep their own dates
-    bad = [f'{names[k]}={got.get(k, "missing")} (set: {v})' for k, v in STAGE_SET.items() if str(got.get(k)) != str(v)]
+    """0 = no stage define, 1 = exactly the frozen set, 2 = exactly the frozen set and the T29.1 stages; anything else is refused by
+    name: a partial set, a set value without dates, and next to a set any service switch SVC_SWITCHES does not know"""
+    have = {k: v or '1' for k, _, v in (str(d).partition('=') for d in defines)}
+    svc = {k: v for k, v in have.items() if k.startswith(('OT_SVC_', 'OT_S81C_TILE_'))}
+    names, extra = ({'OT_SVC_' + k: str(v) for k, v in x.items()} for x in (STAGE_SET, STAGE_T291))
+    old = {'OT_SVC_SRX', 'OT_SVC_SETAP_D', 'OT_SVC_PTAP_D'}      # existed before the set and keep their own dates
+    scan = sorted(k for k in svc if k.startswith('OT_SVC_SCANX'))
+    if scan:
+        raise ValueError('svc stages: no dates for the select-scan stages: ' + ', '.join(scan))
+    if not svc.keys() & (names.keys() - old | extra.keys()):
+        return 0
+    bad = [f'{k}={svc.get(k, "missing")} (set: {v})' for k, v in names.items() if svc.get(k) != v]
     if bad:
         raise ValueError('svc stages: not the frozen common set: ' + ', '.join(bad))
-    return 1
+    two = bool(svc.keys() & extra.keys())
+    bad = [f'{k}={svc.get(k, "missing")} (set: {v})' for k, v in extra.items() if svc.get(k) != v] if two else []
+    if bad:
+        raise ValueError('svc stages: not the T29.1 stages: ' + ', '.join(bad))
+    rest = {k: v for k, v in svc.items() if k not in names and k not in extra}
+    bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in COPY_KEYS and v not in SVC_SWITCHES.get(k, ())]
+    if bad:
+        raise ValueError('svc stages: no dates known for ' + ', '.join(bad))
+    if why := copy_form_fault(svc):
+        raise ValueError('svc stages: ' + why)
+    return 1 + two
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
 # cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
 # default (SVC_LX_PE_N = 0: no rule).  Env OT_SVC_ATT_LOOPX=1 (OT_SVC_LX_PE_N, default 3) or lower_svc --svc-loopx.
@@ -216,6 +274,13 @@ def check_loopx_po(po):
         raise ValueError(f'LOOPX: GO PO {po} < PE_N + 1 = {SVC_LX_PE_N + 1}')
     return po
 set_loopx(int(os.environ.get('OT_SVC_LX_PE_N', '3')) if os.environ.get('OT_SVC_ATT_LOOPX', '0') == '1' else 0)
+LT_MAX = 6                   # ot_s81_su_smq row 0 [128 +: 3]: the softmax root (su_smr) is built for levels 0 to 6; T 640 = 40 vectors = 6
+def tree_level(nv):
+    """level of the softmax adder tree that sums nv vectors"""
+    lt = max(0, (int(nv) - 1).bit_length())
+    if lt > LT_MAX:
+        raise ValueError(f'softmax: {nv} vectors need tree level {lt}, the root is built for 0 to {LT_MAX}')
+    return lt
 # Profiles select compiler dates, never arithmetic. The closing profile is
 # calibrated on the complete H16/D512/T128 ALLQ+SMT service programme.
 SERVICE_TIMING = {
@@ -237,6 +302,9 @@ SERVICE_TIMING = {
     # SVC-STAGES (SVC-RTL 12-24): the frozen common stage set, needs set_stage_dates(1).
     'closing_allq_stages1': dict(pio=297 + stage_moves()['PIO'], kpv=78 + stage_moves()['KPV'], engine_profile='closing',
                                  srx=STAGE_SET['SRX'], eng_xs=2, stages=1),
+    # T29.1 (SVC-RTL 12-26): the frozen set with the later P.V, needs set_stage_dates(2)
+    'closing_allq_stages2': dict(pio=297 + stage_moves()['PIO'], kpv=78 + stage_moves()['KPV'] + stage_extra(2)['KPV'],
+                                 engine_profile='closing', srx=STAGE_SET['SRX'], eng_xs=2, stages=2),
 }
 
 # TOK-DS-CMP (10-26): compressed-row (DSA) layers -- 128 window rows + the indexer's nsel selected compressed rows,
@@ -564,6 +632,8 @@ class Job:
         self.hs = SVC_H if heads is None else int(heads)          # S81-SVCC-1: slice head width (16 = pre-R5)
         if self.hs not in (16, 8):
             raise ValueError(f'svc slice head width {self.hs}: only 16 (H16) and 8 (R5 H8) exist')
+        if self.hs != 8 and SERVICE_TIMING.get(timing_profile, {}).get('stages'):
+            raise ValueError(f'service timing profile {timing_profile}: the stage dates are proven only for 8-head slices (OT_SVC_H8), not {self.hs}')
         self.npass = H // self.hs
         self.native_rt2_prospective = H8_NATIVE_RT2_PROSPECTIVE
         if self.native_rt2_prospective and self.hs != 8:
@@ -710,7 +780,7 @@ class Job:
                 ws.append(sum(int(qb[h, 32 * c + k]) << (16 * k) for k in range(32)))
             fr.append((f'ATTN_Q{b}', ws))
         nv = -(-T // 16)
-        r0 = (0 & 0x3FFF) | (nv << 64) | (int(f32bits(self.scale)) << 96) | ((nv - 1).bit_length() << 128)
+        r0 = (0 & 0x3FFF) | (nv << 64) | (int(f32bits(self.scale)) << 96) | (tree_level(nv) << 128)
         r1 = sum(int(f32bits(self.sinkw[h])) << (32 * h) for h in range(H))
         fr.append(('SMJ', [hdr(9, 2, tag, spec=1 | (4 << 1) | (0x21 << 5)), r0, r1]))
         fr.append(('GO', None))                                                                        # filled by schedule
@@ -779,7 +849,7 @@ class Job:
             fr += self._sel_frames()
         qb = C.bf16_bits(self.q)                                                                       # [16, 512]
         nv = -(-T // 16)
-        r0 = (0 & 0x3FFF) | (nv << 64) | (int(f32bits(self.scale)) << 96) | ((nv - 1).bit_length() << 128)
+        r0 = (0 & 0x3FFF) | (nv << 64) | (int(f32bits(self.scale)) << 96) | (tree_level(nv) << 128)
         r1 = sum(int(f32bits(self.sinkw[h])) << (32 * h) for h in range(H))
         pb = C.bf16_bits(self.p)                                                                       # [16, T]
         self.p_bits = pb
@@ -1190,7 +1260,7 @@ def so_frames(tag, cos, sin, pv_u32, jid=SO_JID, obase=SO_OBASE, mutant=None, or
 def so_schedule(t_se_last_row, nv, nframes_words=534):
     """static cycles at the SM share pins: SO start after the SE den (+ margin); operand rows after the cos / sin
     stream; o row k = operand row k + SO_LAT.  Returns dict(start, first_op, last_op, last_o, den)"""
-    lt = max(0, (nv - 1).bit_length())
+    lt = tree_level(nv)
     den = t_se_last_row + SE_LAT + (nv - 1) + DEN_LAT0 + DEN_LAT_LT * lt
     start = den + SO_DEN_MARGIN
     first_op = start + 6 + SO_CS_LEAD
@@ -1668,6 +1738,8 @@ def main(argv=None):
     if (a.svc_cycles is None) != (a.svc_plan is None):
         ap.error('--svc-cycles and --svc-plan go together')
     cycles = dict(table=a.svc_cycles, plan=a.svc_plan) if a.svc_cycles else None
+    if cycles and svc_cycles.load(a.svc_cycles, a.svc_plan)['provisional']:
+        raise ValueError(f'svc cycles table {a.svc_cycles} is provisional')
     if a.svc_asbuilt:
         apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:

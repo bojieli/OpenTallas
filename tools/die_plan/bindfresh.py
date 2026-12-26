@@ -1,7 +1,8 @@
 """SVC-HI bindfresh.py BOUND TREE [PLAN] : exit 0 only if the bind has no open bit (whole die: 0 unbound / 0 undriven; one-type bind: see scoped()) and EVERY as-built source that exists in TREE has TREE's current checksum (old elaborations bind without an error; PVSO 12-25)."""
-import hashlib,json,os,sys
+import hashlib,json,os,re,sys
 B,T=sys.argv[1],os.path.realpath(sys.argv[2]); bad=[]
 r=json.load(open(B+'/bind_report.json')); pr=r.get('proof')
+S81=r.get('die') in (None,'s81')                               # a bind that names no die is judged by the strict S81 rules
 def find(o,k):
     if isinstance(o,dict):
         for a,v in o.items():
@@ -19,13 +20,18 @@ def scoped():
         p=rec('BIND_PROBE_ONLY.json'); em=set(p['emitted'])
         if not isinstance(po,dict) or any(p.get(k)!=po.get(k) for k in ('requested','emitted','skipped','of')): return ['SCOPE the two one-type records differ or one is missing']
         if not em or p['skipped']+len(em)!=p['of'] or set(p['requested'])!=em or not p['skipped']: return ['SCOPE record not that of a one-type bind']
-        ab=[t for t in em if not os.path.isfile(B+'/rtl/s81p_%s.sv'%t) and not os.path.isfile(B+'/rtl/%s.sv'%t)]
+        ab=[]                                                   # the bind's own record names the module (S81 s81p_TYPE, KV TYPE_part); its file must be listed there, exist and hold that module
+        for t in sorted(em):
+            m=(r['types'].get(t) or {}).get('module'); f='%s/rtl/%s.sv'%(B,m)
+            if not isinstance(m,str) or not re.fullmatch(r'\w+',m) or m+'.sv' not in {os.path.basename(x) for x in r['files']} or not os.path.isfile(f) or not re.search(r'(?m)^\s*module\s+%s\b'%m,open(f,errors='replace').read()): ab.append(t)
         if ab: e.append('SCOPE no module written for %s'%ab)
         o=rec('bind_open_inputs.json'); L=r['lanes']; lat=rec('bind_latency.json')['buses']
         if o.get('schema')!='opentallas.bind_open_inputs.v1': return ['SCOPE schema of bind_open_inputs.json']
-        pl=rec('provenance_bind.json')['provenance']['plan']; raw=open(pl,'rb').read()
+        pl=rec('provenance_bind.json')['provenance']['plan']; raw=open(pl if os.path.isabs(pl) else T+'/'+pl,'rb').read()
         if hashlib.sha256(raw).hexdigest()!=r['plan_sha256']: return ['SCOPE plan file changed since the bind']
-        P=json.loads(raw); ty={q['name']:q['type'] for q in P['partitions']}; mine={q for q,t in ty.items() if t in em}
+        P=json.loads(raw)
+        if (P.get('die') or {}).get('name')!=r.get('die'): return ['SCOPE die of the bind record %s is not the die of its plan'%r.get('die')]
+        ty={q['name']:q['type'] for q in P['partitions']}; mine={q for q,t in ty.items() if t in em}
         if {ty.get(q) for q in mine}!=em: return ['SCOPE built type has no partition in the plan']
         ud=o['undriven']; nu=sum(len(x['bits']) for x in ud); pairs=L['unplanned_pairs']; up=sum(pairs.values())
         if any(x['n']!=len(x['bits']) for x in ud) or not nu==o['n_undriven']==pr['undriven']: e.append('OPEN %s undriven bits, only %s attributed to a type'%(pr['undriven'],nu))
@@ -105,13 +111,24 @@ for p,h in set(walk(json.load(open(B+'/asbuilt_sources.json')))):
     if os.path.basename(p)=='dsdv_svc_sx.sv': svc.append((q,ok))
     if not ok: bad.append('OLD '+p)
 print('sources compared',n,'not found',len(miss),miss[:3],'outside the tree',len(out),out[:2],'dsdv_svc_sx.sv',svc)
-if not svc: bad.append('dsdv_svc_sx.sv not listed')
+if S81 and not svc: bad.append('dsdv_svc_sx.sv not listed')      # this source exists only in S81's service block
+if not n: bad.append('no source compared')
 if len(sys.argv)>3:      # lane cycles of the released PLAN against what was bound
     raw=open(sys.argv[3],'rb').read(); sh=hashlib.sha256(raw).hexdigest(); L=json.loads(raw)['latency']['lanes']; U=json.load(open(B+'/bind_latency.json'))['buses']
     d=[(u['lane'],u.get('plan_cycles'),u.get('bound_stages'),L.get(u['lane'],{}).get('cycles')) for u in U]
     if sc is not None:                                      # one-type bind: the crossings without a plan lane were judged above by their ends, they have no released cycles
         up=[u for u in U if '%s->%s'%(u['src'],u['dst']) in r['lanes']['unplanned_pairs'] and u['lane'] not in L]; print('crossings without a plan lane, judged above',len(up))
         d=[(u['lane'],u.get('plan_cycles'),u.get('bound_stages'),L.get(u['lane'],{}).get('cycles')) for u in U if u not in up]
+    if not S81:                                             # reset lines of the other dies: one bit, no lane number and so no released cycles. Known by their source pin, and all of them or none:
+        spine=(r.get('lanes') or {}).get('reset_spine_bits') or {}; g={}      # their number per pin must be the one the bind counted on its reset spine. Planned (at the bind) must equal bound.
+        for i,u in enumerate(U):
+            b=u.get('source_bits') or []
+            if u['lane'] is None and u.get('width')==1 and len(b)==1 and b[0][0]=='leaf' and '.'.join(b[0][1:3]) in spine: g.setdefault('.'.join(b[0][1:3]),[]).append(i)
+        rs={i for k,v in g.items() if len(v)==spine[k] and len({(U[i]['dst'],U[i].get('bus_in')) for i in v})==len(v) for i in v}
+        late=[(U[i]['dst'],U[i].get('plan_cycles'),U[i].get('bound_stages')) for i in sorted(rs) if type(U[i].get('plan_cycles')) is not int or U[i]['plan_cycles']!=U[i].get('bound_stages')]
+        print('reset lines without a lane number',len(rs),{k:len(v) for k,v in g.items()},'planned and bound differ',len(late),late[:4])
+        if late: bad.append('RESET LINES %d'%len(late))
+        d=[(u['lane'],u.get('plan_cycles'),u.get('bound_stages'),L.get(u['lane'],{}).get('cycles')) for i,u in enumerate(U) if i not in rs and not (sc is not None and u in up)]
     x=[q for q in d if not q[1]==q[2]==q[3]]; mi=sorted(set(L)-{q[0] for q in d})
     print('lanes compared',len(d),'different (lane, plan at bind, bound, released)',len(x),x[:8],'in plan only',len(mi),mi[:5],'plan sha equal',r.get('plan_sha256')==sh)
     print('rsv__svc_0__svc_1',[q[1:] for q in d if q[0]=='rsv__svc_0__svc_1'])
