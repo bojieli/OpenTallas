@@ -230,7 +230,7 @@ def toolplace_lines(env=None, cfg=()):
            *[f"export {k} = {env[k].strip()}" for k in STN_REACH_KNOBS if bound and env.get(k, "").strip()],
            # TAP-RADIUS-ROW 12-25: this block is written last and would win; a radius of the plan row stays unless the gen env names a reach itself
            *([] if TAP_RADIUS_TAG in cfg and not env.get("OT_TOOLPLACE_TAP_REASSIGN_UM", "").strip() else
-             ["export OT_TAP_CAP_CASCADE = 1", f"export OT_TAP_REASSIGN_UM = {reach:g}"]),
+             [*([] if "export OT_TAP_CAP_CASCADE = 0" in cfg else ["export OT_TAP_CAP_CASCADE = 1"]), f"export OT_TAP_REASSIGN_UM = {reach:g}"]),
            f"export CTS_ARGS = -sink_clustering_enable -repair_clock_nets{ndr} -sink_clustering_size {cl[0]} -sink_clustering_max_diameter {cl[1]}"]
     if not any(re.match(r"\s*export\s+ENABLE_RESISTANCE_AWARE\s*\??=\s*0\s*$", l) for l in cfg):
         out.append("export ENABLE_RESISTANCE_AWARE = 1")
@@ -6103,6 +6103,15 @@ def _tap_cap(t):
     return min(cap, int(g["bank_sinks"])) if g else cap
 
 
+def tap_cascade_exports(t, cfg=()):
+    """clock.tap_cap_cascade of a row without tap_grid: true -> 1; an explicit false -> 0, because clock_taps.tcl switches the chains on by itself
+    once the kit has a reach (TAP-RADIUS-ROW), and toolplace_lines leaves that 0 alone.  No key: no line."""
+    v = (t.get("clock") or {}).get("tap_cap_cascade")
+    if v and not tap_grid_cfg(t):
+        return ["export OT_TAP_CAP_CASCADE = 1"]
+    return ["export OT_TAP_CAP_CASCADE = 0"] if v is False and "export OT_TAP_CAP_CASCADE = 0" not in cfg and not tap_grid_cfg(t) else []
+
+
 TAP_RADIUS_TAG = "# TAP-RADIUS-ROW: clock.tap_radius_um of the plan row"
 
 
@@ -11037,8 +11046,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += tap_span_exports(t)
     cfg += tap_reset_span_exports(t)
     cfg += tap_grid_exports(t)          # TAP-GRID-2130, opt-in (clock.tap_grid)
-    if (t.get("clock") or {}).get("tap_cap_cascade") and not tap_grid_cfg(t):
-        cfg += ["export OT_TAP_CAP_CASCADE = 1"]   # TAP-GRID-R2 11-21, opt-in without the grid (clock.tap_cap_cascade)
+    cfg += tap_cascade_exports(t, cfg)   # TAP-GRID-R2 11-21, without the grid (clock.tap_cap_cascade)
     cfg += tap_balance_to_exports(t)    # TAP-GRID-R5 11-21, opt-in (clock.tap_balance_to slowest)
     if t.get("clock", {}).get("tap_reset_affinity") is True or t.get("clock", {}).get("tap_reset_split") is True:   # S81-SEAM-RST-1115, opt-in, clock pin only
         cfg.append("export OT_TAP_RESET_AFFINITY = 1")

@@ -78,6 +78,17 @@ def test_toolplace_block_keeps_the_rows_radius():
     assert 'export OT_TAP_REASSIGN_UM = 300' in G.toolplace_lines({**tp, 'OT_TOOLPLACE_TAP_REASSIGN_UM': '300'}, row)
 
 
+def test_an_explicit_false_wins_everywhere():
+    import gen_phys as G
+    on, off = 'export OT_TAP_CAP_CASCADE = 1', 'export OT_TAP_CAP_CASCADE = 0'
+    row = lambda **ck: G.tap_cascade_exports({'clock': ck})
+    assert row(tap_mode='density', tap_cap_cascade=False) == [off] and row(tap_mode='density', tap_cap_cascade=True) == [on] and row(tap_mode='density') == []
+    assert G.tap_cascade_exports({'clock': dict(tap_cap_cascade=False)}, [off]) == []                        # already written with the radius
+    tp = {'OT_TOOLPLACE': '1'}
+    block = G.toolplace_lines(tp, [off])
+    assert on not in block and 'export OT_TAP_REASSIGN_UM = 400' in block and on in G.toolplace_lines(tp, [])
+
+
 def test_cascade_never_breaks_reach_or_overfills(tmp_path):
     # clk_t2 only has room for 1 more: the chain moves 1, the rest stays with a loud WARN
     body = CHAIN.replace('fills c 2 1000', 'fills c 9 1000')
@@ -110,7 +121,7 @@ def test_schema_accepts_tap_cap_cascade():
     src = (Path(__file__).resolve().parent / 'schema.py').read_text()
     assert '"tap_cap_cascade": {"type": "boolean"}' in src
     gp = (Path(__file__).resolve().parent / 'gen_phys.py').read_text()
-    assert 'get("tap_cap_cascade") and not tap_grid_cfg(t)' in gp
+    assert 'cfg += tap_cascade_exports(t, cfg)' in gp
 
 # Keep the original mock unchanged for its one-dimensional cap tests. The
 # cascade span cases place the selected registers on opposite sides of a tap.
