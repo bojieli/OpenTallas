@@ -70,3 +70,12 @@ def test_a_comment_or_a_bench_does_not_count_as_read(tmp_path):
     for name in ('IN_COMMENT', 'ONLY_BENCH'):
         with pytest.raises(ValueError, match=name):
             S.check_defines_are_read({'REAL', name}, tmp_path)
+
+
+@pytest.mark.parametrize('value', ['OT_SVC_SCANX', '-DOT_SVC_SCANX=1'])
+def test_a_define_without_dates_stops(tmp_path, value):
+    """the RTL reads OT_SVC_SCANX, so the unread-name check passes it; the calendar has no dates for the later scan"""
+    (tmp_path / 'rtl').mkdir()
+    (tmp_path / 'rtl' / 'a.sv').write_text('`ifdef OT_SVC_SCANX\n`endif\n')
+    with pytest.raises(ValueError, match='no service timing dates yet: OT_SVC_SCANX'):
+        S.check_defines_are_read([value], tmp_path)
