@@ -1,7 +1,9 @@
 # mutants.py SOURCE [NAME OUT] : faults in the register stages of dsdv_idx_rg3 for run.sh mutants; without NAME it lists the names.
-# Not red in this bench, so not proven to be caught: count_before_write (the beat counters run ahead of the landing write by LWS stages; the
-# read comes PAS stages and the scale / code stages later, so with these stage counts the data are there), slot_free_early (a freed slot is only
-# written again after a new request has come back) and head_flag_not_cleared (cause not studied).
+# count_before_write runs with its own stage counts (LWS 16, PAS 0).  With the counts of the types (LWS 3, PAS 5) it changes nothing: the read comes
+# after PAS, HRS and 2 more edges, the write is through by then.
+# Not red, measured only: slot_free_early (5 edges earlier release; a new write needs the allocation stages, a request and the memory first; no
+# rule broken with PAS 200 either) and head_flag_not_cleared (matters only when an item enters an empty head while the entry still names a ready
+# slot; in 802 runs / 9,624 jobs items entered an empty head no more often than there were jobs, never over such an entry).
 import sys
 M={
 "valid_early":("assign o_v1 = v[SQS-1];","assign o_v1 = v[SQS-2];"),
@@ -9,6 +11,7 @@ M={
 "column_early":("CD = (KT - KBC) + SRS;","CD = (KT - KBC) + SRS - (gc == 2 ? 1 : 0);"),
 "count_before_write":("if (lx_v[gu] && lx_sl[gu] == 4'(s3))","if (lw_v[gu] && lw_sl[gu] == 4'(s3))"),
 "head_flag_not_cleared":(" && !(irw[e4][2] && hwc[e4]);",";"),
+"head_always_ready":("assign h_ok = |(er & hrc);","assign h_ok = 1'b1;"),
 "list_limit_early":("assign lf_wv = n;","assign lf_wv = lf_wn;"),
 "emission_late":("- 16'(EOS);",";"),
 "select_too_soon":("assign gs_ok = ok;","assign gs_ok = 1'b1;"),

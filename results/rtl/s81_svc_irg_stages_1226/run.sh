@@ -17,10 +17,12 @@ build(){ d=$W/$1; mkdir -p $d; F='s/dsdv_idx_rg2_chunk #/fk_chunk #/;s/dsdv_idx_
     rtl/hdc/ot_hdc_prefix.sv physical/asap7_memory_macros/ot_sram_1r1w_1024x256_m2_r2c2/ot_sram_1r1w_1024x256_m2_r2c2.v $d/m1k.sv $H/irg_standins.sv $d/ref.sv $d/st.sv $H/tb_irg_stages.sv > $d/build.log 2>&1 \
     || { echo "BUILD FAILED $1, see $d/build.log"; return 1; }; }
 sim(){ timeout 100 $W/$1/o/Vtb "${@:2}" | grep -E '^(PASS|FAIL)' || echo "FAIL no result"; }
-mutant(){ python3 -I $H/mutants.py $SRC $1 $W/m_$1.sv && build m_$1 "$ON" $W/m_$1.sv || { echo "$1: NOT RUN"; return; }
+S1="${ON/-GLWS=3/-GLWS=16}"; S1="${S1/-GPAS=5/-GPAS=0}"; export S1       # stage counts at which count_before_write matters
+mutant(){ g=$ON; [ $1 = count_before_write ] && g=$S1; python3 -I $H/mutants.py $SRC $1 $W/m_$1.sv && build m_$1 "$g" $W/m_$1.sv || { echo "$1: NOT RUN"; return; }
   n=0; for s in 1 2 3; do sim m_$1 +SEED=$s | grep -q ^FAIL && n=$((n+1)); done; echo "$1: red on $n of 3 seeds"; }
 export -f build sim mutant
-if [ "${1:-}" = mutants ]; then python3 -I $H/mutants.py $SRC | tr ' ' '\n' | xargs -P 6 -I{} bash -c 'mutant {}'; exit; fi
+if [ "${1:-}" = mutants ]; then build s1 "$S1" $SRC && for s in 1 2 3; do echo "LWS 16, PAS 0, no fault +SEED=$s : $(sim s1 +SEED=$s)"; done
+  python3 -I $H/mutants.py $SRC | tr ' ' '\n' | xargs -P 6 -I{} bash -c 'mutant {}'; exit; fi
 build off "" $SRC && build on "$ON" $SRC || exit 1; bad=0
 one(){ r=$(sim "$@"); echo "$* : $r"; case $r in PASS*) ;; *) bad=1;; esac; }
 for s in 1 2 3; do one off +SEED=$s; done

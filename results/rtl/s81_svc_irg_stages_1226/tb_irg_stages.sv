@@ -44,6 +44,20 @@ module tb;
     hbm ha (.ck(ck), .rst(rst), .kb(kb), .lat(lat), .gap(gap), .rq(ra), .rr(ia));
     hbm hb (.ck(ck), .rst(rst), .kb(kb), .lat(lat), .gap(gap), .rq(rb), .rr(ib));
     integer nd = 0, nb = 0, nk = 0, cyc = 0, fja = 0, fjb = 0;
+    // two rules of the staged engine, checked on every edge: (1) an item is popped only while its slot is ready; (2) no landing write is on its
+    // way (LWS stages) to a slot that still has popped but unread items (PAS stages, then the read).  One bit per {parity, slot}.
+    integer nrule = 0; logic [31:0] wrs, its;
+    logic [31:0] wrp [0:LWS], itp [0:PAS];
+    assign wrp[0] = {31'd0, b.lx_v[0]} << {1'b0, b.lx_sl[0]} | {31'd0, b.lx_v[1]} << {1'b1, b.lx_sl[1]} | {31'd0, b.lx_v[2]} << {1'b0, b.lx_sl[2]} | {31'd0, b.lx_v[3]} << {1'b1, b.lx_sl[3]};
+    assign itp[0] = {31'd0, b.s_v} << b.s_it[33:29];
+    genvar ga; generate
+        for (ga = 0; ga < LWS; ga = ga + 1) begin : g_wr
+            wire [3:0] v_ = b.g_lwp.v[ga]; wire [15:0] l_ = b.g_lwp.l[ga];
+            assign wrp[ga+1] = {31'd0, v_[0]} << {1'b0, l_[3:0]} | {31'd0, v_[1]} << {1'b1, l_[7:4]} | {31'd0, v_[2]} << {1'b0, l_[11:8]} | {31'd0, v_[3]} << {1'b1, l_[15:12]};
+        end
+        for (ga = 0; ga < PAS; ga = ga + 1) begin : g_it wire [34:0] d_ = b.g_pap.d[ga]; assign itp[ga+1] = {31'd0, b.g_pap.v[ga][0]} << d_[33:29]; end
+    endgenerate
+    always_comb begin wrs = '0; its = '0; for (int i = 0; i <= LWS; i++) wrs |= wrp[i]; for (int i = 0; i <= PAS; i++) its |= itp[i]; end
     // slack: edges between a word being complete in the assembler and its slot (smallest seen), per reader
     integer sla = 99999, slb = 99999, ca [0:1], cb [0:1];
     always @(posedge ck) begin
@@ -59,6 +73,8 @@ module tb;
             if (a.take_n && cyc - ca[a.epk[4]] < sla) sla = cyc - ca[a.epk[4]];
             if (b.take_n && cyc - cb[b.epk[4]] < slb) slb = cyc - cb[b.epk[4]];
             if (a.k_v) nk = nk + 1;
+            if (b.ipop_b && !b.srdy[b.h_q][b.h_s]) begin nrule = nrule + 1; if (nrule < 4) $display("RULE cyc %0d: pop from slot %0d.%0d, which is not ready", cyc, b.h_q, b.h_s); end
+            if ((wrs & its) != 0) begin nrule = nrule + 1; if (nrule < 4) $display("RULE cyc %0d: landing write under way to a slot with unread items, slots %h", cyc, wrs & its); end
         end
     end
     task q(input [511:0] d, input integer g); begin @(negedge ck); qi = {d, 1'b1}; for (int k = 0; k < g; k++) begin @(negedge ck); qi = '0; end end endtask
@@ -97,8 +113,8 @@ module tb;
             repeat ($urandom % 3 == 0 ? 0 : $urandom % 24) @(posedge ck);
         end
         repeat (20) @(posedge ck);
-        $display("%s seed %0d jobs %0d diff %0d beats %0d keys %0d faults ref %0d new %0d least slack ref %0d new %0d fifo %0d %0d cycles %0d", nd == 0 && fja == 0 && fjb == 0 && nb > 0 ? "PASS" : "FAIL",
-            seed, nj, nd, nb, nk, fja, fjb, sla, slb, ha.maxf, hb.maxf, cyc);
+        $display("%s seed %0d jobs %0d diff %0d beats %0d keys %0d faults ref %0d new %0d least slack ref %0d new %0d fifo %0d %0d cycles %0d rules %0d", nd == 0 && nrule == 0 && fja == 0 && fjb == 0 && nb > 0 ? "PASS" : "FAIL",
+            seed, nj, nd, nb, nk, fja, fjb, sla, slb, ha.maxf, hb.maxf, cyc, nrule);
         $finish;
     end
 endmodule
