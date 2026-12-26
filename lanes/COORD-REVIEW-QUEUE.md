@@ -87484,3 +87484,14 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - OPS-LANE 20:33 PST trend: intel3 scratch2 89413 MB.
 - 2026-12-25 20:34 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-699118-1798259556 on renewed-glider: rc=1 after 101 s, ended 04:34:14, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81sl_cap_ld_fs1_v2/post/pt2/MY_6_above/log, cmd: --mem 8 --threads 4 --disk 1 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81sl_cap_ld_fs1_v2/pos | class=TOOL-TRACEBACK cause=Error: t.tcl, 301 DRT-0255 | evidence=./maze.log: Edge: 31905 11936 2 31905 11961 2 ./maze.log: Edge: 31905 11936 5 31920 11936 5 ./maze.log: Edge: 31905 11961 0 31905 11961 1 ./maze.log: Edge: 31905 11961 1 31920 11961 1 ./maze.log: Edge: 31905 11961 1 31905 11961 2 ./maze.log: Edge: 31905 11961 2 31905 11970 2
 - 2026-12-25 20:34 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-705765-1798259568 on renewed-glider: rc=6 after 106 s, ended 04:34:31, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81sl_cap_rt_rfdc2_v6.route.log, cmd: --mem 16 --threads 8 --disk 3 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81sl_cap_rt_rfdc2_v6  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run_route.log: OT_LEGACY_GATE grt FAIL: G2 hold_ff failed before pair census: {'schema': 'op | evidence=./run_route.log: REG_FANOUT PASS top=ot_s81sl_cap_rt registers=12823 over_64=0 hist={'2-8': 7260, '1': 5539, '0': 9, '9-64': 15} ./run_route.log: KIT_MODES ok step cts tt 250.0 ff 202.5 mm True session ['tc', 'bc'] vclk_corner hold_repair False ./run_route.log: make: Nothing to be done for 'cts'. ./
+- 2026-12-25 20:34 PST FLEET-FIX HOST TABLE 04:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 407 GB | 0 | 100 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 441 GB | 0 | 94 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 297 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 238 GB | 4 (104 GB, oldest 0.1 h) | 155 GB free | new folders ok |
+  | epyc10 | 191 GB | 1 (60 GB, oldest 0.1 h) | 149 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 104 GB | 0 | 256 GB free | new folders ok |
+  | epyc14 | 157 GB | 3 (84 GB, oldest 0.0 h) | 160 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 87 GB free < floor 100 GB  |
