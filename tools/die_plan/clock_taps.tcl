@@ -607,7 +607,9 @@ if {[llength $ct_taps] >= 2} {
   }
   set ct_moves 0
   set ct_cascaded 0
-  set ct_cascade [expr {[info exists ::env(OT_TAP_CAP_CASCADE)] && $::env(OT_TAP_CAP_CASCADE) eq "1"}]
+  # 12-25: on by default wherever the kit bounds the reach of a moved sink (OT_TAP_REASSIGN_UM); it acts only on a tap above the cap.  =0 turns it off.
+  # Without a bound it stays opt-in: a chain could then hand a sink across the whole block.
+  set ct_cascade [expr {[info exists ::env(OT_TAP_CAP_CASCADE)] && $::env(OT_TAP_CAP_CASCADE) ne "" ? $::env(OT_TAP_CAP_CASCADE) eq "1" : [info exists ::env(OT_TAP_REASSIGN_UM)]}]
   set ct_stuck {}
   set ct_spilled {}
   set ct_sbox {}

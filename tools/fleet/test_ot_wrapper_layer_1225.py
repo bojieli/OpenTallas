@@ -106,3 +106,41 @@ def test_a_script_on_the_build_host_is_read_there(tmp_path):
 def test_a_script_that_calls_itself_ends(tmp_path):
     w = lane(tmp_path, text="bash {W}/go.sh\nbash {W}/go.sh again")
     assert H.refusal(w, ["bash", w + "/go.sh"]) == ""
+
+
+GEN = """#!/bin/bash
+say(){ echo "$(date) $*" | tee -a gen.log; }
+stop(){ say "STOP $*"; exit 2; }
+cond(){ if [ $MODE = dry ]; then say "would stop: $*"; else stop "$*"; fi; }
+MODE=$1; WD={W}/new; W="built as the family's M11 kits; full settings"
+python3 kit_wave.py run-item $WD/spec.json > $WD/gen.log 2>&1 || stop "no kit: run_kit.sh would not start"
+K=$WD/kit; [ -f $K/run_kit.sh ] || stop "no run_kit.sh beside the kit"
+v=$(grep -l OT_X $K $WD/run_kit.sh); [ -n "$v" ] || cond "stage file: run_kit.sh would leave out setup and hold repair"
+say "KIT_READY $K"; [ $MODE = place ] || exit 0
+"""
+
+
+def test_a_script_that_only_names_the_runner_in_text_is_admitted(tmp_path):
+    """KV-PV 12-25: a kit generation was refused (HOLD-UNREADABLE), the kit had no config.mk yet"""
+    w = lane(tmp_path, text=GEN + 'ot-run --mem 40 --dir $K -- bash $K/run_kit.sh $K route > place.log\n')      # that ot-run is asked again when it runs
+    os.mkdir(w + "/new")
+    assert H.refusal(w + "/new", ["bash", w + "/go.sh", "dry"]) == ""
+
+
+@pytest.mark.parametrize("text", [
+    'run(){ echo "+ $*"; "$@"; }\nrun bash {W}/dsdv_eng_rr_e_hw16/run_kit.sh {W}/dsdv_eng_rr_e_hw16 grt',             # a function that runs its arguments
+    'say(){ bash "$@"; }\nsay {W}/dsdv_eng_rr_e_hw16/run_kit.sh {W}/dsdv_eng_rr_e_hw16 grt\nsay(){ echo "$*"; }',       # defined twice
+    'say(){ echo "$*"; }\nsay "$(bash {W}/dsdv_eng_rr_e_hw16/run_kit.sh {W}/dsdv_eng_rr_e_hw16 grt)"',                    # the call stands inside the text
+    'W=/other; WD={W}; K=$WD/dsdv_eng_rr_e_hw16\nbash $K/run_kit.sh $K grt',                                            # $WD is not $W with a D behind it
+    'N="the family\'s kit"; K={W}/dsdv_eng_rr_e_hw16\n: $N; bash $K/run_kit.sh $K grt',                                 # a quote in a value does not swallow the next command
+])
+def test_a_real_call_is_still_held(tmp_path, text):
+    w = lane(tmp_path, text="#!/bin/bash\n" + text + "\n")
+    why = H.refusal(w, ["bash", w + "/go.sh"])
+    assert "M6" in why and "dsdv_eng_rr_e_hw16" in why, why
+
+
+def test_an_ot_run_named_directly_is_still_judged(tmp_path):
+    w = lane(tmp_path)
+    k = w + "/dsdv_eng_rr_e_hw16"
+    assert "M6" in H.refusal(w, ["ot-run", "--dir", k, "--", "bash", k + "/run_kit.sh", k, "grt"])
