@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 14. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 15. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -143,7 +143,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   d. Faulty libraries of the landing memories (no clock tree inside): eleven signed QC blocks have such a memory. All eleven pass with
      correct libraries: two were signed that way, nine were timed again, 0 internal hold violations. For two of the nine
      (slw_st_a_v1__clfc5867a6__pvf82a6c28, slw_st_a_v2__cl9f076a5c) the timing is finished, the record is still being written.
-     Three of them have hold violations that start at input ports, up to 127 ps; that is left to the parent block.
+     Three of them have hold violations that start at input ports, up to 127 ps at both TT and FF; that is left to the parent block.
      S81 and HEAD: no signed block has such a memory, by a search for the memory names in the databases. Signed KV blocks: none affected.
      One signed QC block not searched yet: qfd_tile_nl_a0c (22:45 PST).
      Can't be judged from the records, because the libraries of their built-in blocks are gone: hd_host_e, capc5r, bksel_q.
@@ -166,3 +166,6 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   j. The two signed collective lanes, dsfd_coll_lane_e_safe8_ntf 78b18bc6b81d and dsfd_coll_lane_w_safe8_ntf 1dd595852586, send each word
      one clock later than the source in T29. Whether the die accepts that is being simulated: RESULT OPEN (due 23:30 PST). Both stay
      signed without a mark. LIST OF THE BLOCKS THAT CONTAIN THEM: OUTSTANDING.
+  k. The QC block glue (72c0145581d8), routed, not signed: its calendar for the link to the KV die is fixed in the netlist, and one period
+     of that calendar is going to change (final value not before 01:15 PST). If it changes, the block has to be replaced by the
+     version with the calendar in a ROM. Which period the database holds hasn't been read yet. No mark.
