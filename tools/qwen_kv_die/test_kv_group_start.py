@@ -86,6 +86,12 @@ class Windows(unittest.TestCase):
         self.stops('first K request 318', doc(shift=dict(s, WN_3=s['WN_3'] - 4)))
         self.stops('32 groups', doc(shift=dict(WN_3=0)))
 
+    def test_kgo_to_vgo(self):
+        for gap, stop in ((GS.KV_GAP_MIN - 1, True), (GS.KV_GAP_MIN, False)):
+            with self.assertRaises(ValueError) as e:              # so early a vgo misses the V windows as well
+                GS.solve(doc(vgo=429 + gap), vals(), RUN, 335, {8192: PV})
+            self.assertEqual('benched from 1000' in str(e.exception), stop)
+
     def test_shift_top_and_lead(self):
         self.assertIn('WS_2', self.stops('shift 36 above 35', doc(kgo=428)))
         GS.solve(doc(), vals(), RUN, 333, {8192: PV})
@@ -123,6 +129,11 @@ class Lanes(unittest.TestCase):
     def test_refused_tables(self):
         with self.assertRaisesRegex(ValueError, 'different length'):
             GS.lane_values(bus(vreq=(9, 10)), AGES)
+        for sink, port in (('astk_ES__u_strip_u_strip_g_ep_3__u_ep', 'qi'), ('slg_ES_3', 'kreq')):      # one bit range on another lane
+            b = bus()
+            b['landing'].append(dict(sink=sink, members=[dict(sink_port=port, source='other', landed_stages=41)]))
+            with self.assertRaisesRegex(ValueError, f'{sink}.{port}: lanes of different length'):
+                GS.lane_values(b, AGES)
         b = bus()
         b['landing'] = [x for x in b['landing'] if x['sink'] != 'slg_WN_4' or x['members'][0]['sink_port'] != 'kreq']
         with self.assertRaisesRegex(ValueError, 'slg_WN_4.kreq'):

@@ -1852,6 +1852,9 @@ def _mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, ctl=
     else:
         cal, gaps, starts, chk, per_user = MC.kv_frame_of_record(rows)
     ctl_rec = controller_frame_check(rows, gaps, starts, cal['H'], **ctl) if ctl else None     # refuses the compile
+    if ctl_rec and os.environ.get('OT_KV_BUS_GROUPS'):       # a PV column's result word must be collected before the next V job overwrites it
+        from tools.qwen_kv_die import pv_result_hold as RHOLD
+        ctl_rec['pv_result_hold'] = RHOLD.check(json.loads(Path(os.environ['OT_KV_BUS_GROUPS']).read_text()), ctl_rec['closest'])
     own, per = MC.kv_ownership_roots_mu(rows, gaps)
     if list(own_words) != [3, per['leave_per_user'][0] + lead, per['deadline_per_user'][0], MC.KV_OWN_SEAL]:
         raise ValueError(f'single-user ownership roots {own_words} differ from the layer rows')
