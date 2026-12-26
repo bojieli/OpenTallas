@@ -14688,6 +14688,10 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit
         netpipe_kit.install_generated(out, kits, env=netpipe_kit.auto_env(os.environ, _np_die))
+    if os.environ.get("OT_RELAY_SITES_FILE"):                 # every released place is in the finished kit, or no kit
+        for k in kits:
+            n = kit_istations.verify_sites_in_kit(k, Path(k).name, raw["partition_types"][Path(k).name])
+            print(f"RELAY-SITES-FILE {Path(k).name}: {n} places in the kit", flush=True)
     _bound_cap_scope.close()
     return kits
 
