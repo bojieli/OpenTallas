@@ -86729,3 +86729,4 @@ intel3: ok
 - 2026-12-25 16:34 PST FLEET ALERT epyc8 scratch2 free 90 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 16:36 PST trend: intel3 scratch2 133310 MB.
 - OPS-LANE 16:39 PST trend: epyc10 scratch2 183125 MB (floor 50 GB), epyc14 scratch2 178785 MB (floor 150 GB).
+- 2026-12-25 16:41 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): FLEET 5 GB/h; S81-COL-WAVE 1 GB/h; S81-SLICE-GUNIT 1 GB/h units oth-ubuntu-2224647-1798228938; moved 1 GB/h; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
