@@ -236,3 +236,50 @@ def test_a_module_that_gets_its_first_file_must_be_named(tmp_path):
     with pytest.raises(C.CarryRefused, match="modules read from another file \\['mx'\\]"):
         C.compare(ref, old, new, ADDED)
     C.compare(ref, old, new, ADDED, redirected=["mx"])
+
+
+def swap_file(tmp_path, body="module ma(input i, output o);\nendmodule\n"):
+    """a.sv is replaced in the list by a2.sv, which holds the driver module ma"""
+    old = die(tmp_path, prefer=("a.sv", "b.sv"))
+    ref = frozen(old)
+    (tmp_path / "a2.sv").write_text(body)
+    new = die(tmp_path, prefer=("a2.sv", "b.sv"))
+    return ref, C.snapshot(ref, old, "plan"), C.snapshot(ref, new, "plan"), new
+
+
+def test_a_named_replacement_is_carried_and_the_receipt_follows_the_same_text(tmp_path):
+    ref, old, new, b = swap_file(tmp_path)
+    assert old["guard"] == "PASS" and new["guard"] != "PASS"
+    for n, v in (("r", ref), ("o", old), ("n", new)):
+        (tmp_path / f"{n}.json").write_text(json.dumps(v))
+    out = tmp_path / "out.json"
+    argv = ["carry", *(str(tmp_path / f"{n}.json") for n in "ron"), str(out)]
+    assert C.main(argv + ["--redirected-module", "ma"]) == 3                         # replacement not named
+    assert C.main(argv + ["--replaced", "prefer:a.sv=a2.sv"]) == 3 and not out.exists()   # module not named
+    assert C.main(argv + ["--replaced", "prefer:a.sv=a2.sv", "--redirected-module", "ma"]) == 0
+    got = json.loads(out.read_text())
+    SSG.validate_guard(got, b)
+    assert got["rtl_sources"][0] == dict(ref["rtl_sources"][0], file="a2.sv")
+    assert got["lanes"] == ref["lanes"] and got["cells"] == ref["cells"]
+    record = json.loads((tmp_path / "out.json.carry.json").read_text())
+    assert record["replaced_rules"] == {"prefer": ["a.sv", "a2.sv"]} and record["redirected_receipts"] == {"ma": ["a.sv", "a2.sv"]}
+
+
+def test_a_redirected_driver_module_with_another_text_refuses(tmp_path):
+    ref, _old, new, _ = swap_file(tmp_path, "module ma(input i, output o);\nassign o = i;\nendmodule\n")
+    with pytest.raises(C.CarryRefused, match="driver module ma"):
+        C.redirect(ref["rtl_sources"], new, ["ma"])
+
+
+@pytest.mark.parametrize("listed,named", [
+    (("b.sv", "a2.sv"), ("a.sv", "a2.sv")),            # another place
+    (("a2.sv", "h.sv"), ("a.sv", "a2.sv")),            # two replaced
+    (("a.sv", "a2.sv", "b.sv"), ("a.sv", "a2.sv")),    # old one still there
+    (("a2.sv", "b.sv"), ("a.sv", "b.sv")),             # new one was in the list already
+    (("a2.sv", "b.sv"), ("h.sv", "a2.sv")),            # old one was never there
+])
+def test_any_other_replacement_refuses(tmp_path, listed, named):
+    ref, old, _new, _ = swap_file(tmp_path)
+    snap = C.snapshot(ref, die(tmp_path, prefer=listed), "plan")
+    with pytest.raises(C.CarryRefused, match="rule prefer"):
+        C.compare(ref, old, snap, {}, redirected=["ma"], replaced={"prefer": named})

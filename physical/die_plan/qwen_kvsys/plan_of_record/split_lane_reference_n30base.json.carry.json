@@ -1,0 +1,117 @@
+{
+ "inputs": {
+  "reference": [
+   "ref_old.json",
+   "edc90d421ea4e5513eca75948300aa2853c2fd3370dacf1b3e546abbc32794a2"
+  ],
+  "old": [
+   "snap_old.json.gz",
+   "b6a2e3f4b129dd16c708b818ea5dc9a66a51fbe739b9d48a970f9cda9192b271"
+  ],
+  "new": [
+   "snap_new.json.gz",
+   "635f6e66f6d31c4a2da6ae8e7a7cdaf19388c189829d35ae64d45e2fafdc030d"
+  ]
+ },
+ "output_sha256": "8a99a7e12d7d2988f0282ec0ece648f7178928e0f9ccae58560f8c65247e6a47",
+ "tool_sha256": "e59fc3c0d34f6d6d75bc33ef2091385e7090f25e2f2d9ba7ec1ad844a50deee7",
+ "added_rules": {},
+ "replaced_rules": {
+  "prefer": [
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv"
+  ]
+ },
+ "redirected_modules": {
+  "qkd_kvs_attn": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "f3f1a886499728818871ff2f878342c50a6335e1731d5fe282f8211120cea001"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "f3f1a886499728818871ff2f878342c50a6335e1731d5fe282f8211120cea001"
+   ]
+  ],
+  "qkd_kvs_emb": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "30733438e4702242b4bfaf4cb6670769a149feab54266c0aa68d54742fd17f68"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "30733438e4702242b4bfaf4cb6670769a149feab54266c0aa68d54742fd17f68"
+   ]
+  ],
+  "qkd_kvs_grp": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "8140119a224d84ffab7518d7f0f2eb999198a2c6b71fcc91e9c31328d610dab7"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "86eb5513982e90c441903c4dbc6ad97e84d1c9bb019c35e63032e6e5f12953ba"
+   ]
+  ],
+  "qkd_kvs_grp_h": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "330a40cf80ae92cbd0de6821c3b7470248850bb753acbddcffd9cac889812bd2"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "2bb20913ff6603d89cb4eb5b3c15aecdad87fbc070e91e568b8788bc3a6b57fb"
+   ]
+  ],
+  "qkd_kvs_hroot": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "67ad7b485c2502335601947ceaa449d60e37b3cf7414307814bc0a510cd4f342"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "67ad7b485c2502335601947ceaa449d60e37b3cf7414307814bc0a510cd4f342"
+   ]
+  ],
+  "qkd_kvs_pc": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "6f61170e198557ec3336c18039b586077195d89c8593c840f0a6f5e3bd1d2a12"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "6f61170e198557ec3336c18039b586077195d89c8593c840f0a6f5e3bd1d2a12"
+   ]
+  ],
+  "qkd_kvs_pc_h": [
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+    "163eb905cce60c926af13e1155f1ebd73a8f7b79d70a7fbc99e86e722d9db298"
+   ],
+   [
+    "/dev/shm/kvsign_hwb/tree/rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
+    "163eb905cce60c926af13e1155f1ebd73a8f7b79d70a7fbc99e86e722d9db298"
+   ]
+  ]
+ },
+ "changed_driver_cells": {},
+ "moved_drivers": [],
+ "changed_lanes": {},
+ "driver_cells": 592,
+ "lanes": 2435,
+ "bits": 432424,
+ "new_set_guard_before": "split reference source_rules_sha256 mismatch",
+ "cells_added": {},
+ "cells_removed": {},
+ "cells_changed": {},
+ "redirected_receipts": {
+  "qkd_kvs_emb": [
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv"
+  ],
+  "qkd_kvs_hroot": [
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+   "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv"
+  ]
+ }
+}
