@@ -707,6 +707,40 @@ def tech_cell_stubs(files, vdir):
     return [str(f)]
 
 
+def other_bind_files(out, rep, srcs):
+    """VERIFY-OWN-FILES 12-26: bind_report.json and bind.f hold absolute paths, so verify in a COPIED bind folder re-elaborated the original's RTL
+    and passed whatever stood in the copy.  -> findings: a generated file (bind_report files[]) outside OUT, or a bind.f / library line that another
+    bind folder wrote.  Source tree files lie outside OUT in every bind and are no finding."""
+    out = Path(out).resolve()
+    inside = lambda f: Path(f).resolve().is_relative_to(out)
+    wrote = {}                                           # folder -> what the bind in it wrote (None: no bind there)
+
+    def owner(f):
+        f = Path(f).resolve()
+        for d in f.parents:
+            if d not in wrote:
+                r = d / "bind_report.json"
+                try:
+                    q = json.loads(r.read_text()) if r.is_file() else {}
+                    wrote[d] = {str(Path(x).resolve()) for k in ("files", "extra_lib") for x in q.get(k) or []}
+                except (OSError, ValueError, AttributeError):
+                    wrote[d] = {str(f)}                  # an unreadable report: take the file as that bind's own
+            if str(f) in wrote[d]:
+                return d
+        return None
+
+    gen = [str(f) for f in rep["files"]]
+    bad = [f"bind_report.json files: {f}" for f in gen if not inside(f)]
+    fl = out / "bind.f"
+    named = [("bind.f", x) for x in fl.read_text().split("\n") if x.strip()] if fl.is_file() else []
+    named += [("asbuilt_sources.json", x) for k in ("lib", "full", "tops") for x in srcs.get(k) or []]
+    named += [("bind_report.json extra_lib", x) for x in rep.get("extra_lib") or []]
+    for src, f in dict.fromkeys((n, str(x)) for n, x in named):
+        if not inside(f) and (f in gen or owner(f)):
+            bad.append(f"{src}: {f}")
+    return bad
+
+
 def cmd_verify(a):
     import bind as _b
     _b._AB_OVERRIDE["path"] = getattr(a, "asbuilt", None)
@@ -722,6 +756,11 @@ def cmd_verify(a):
     require_declared(raw["asbuilt"], _b.plan_base(a.plan, raw))    # before the multi-hour read, not after it
     srcs = json.loads((out / "asbuilt_sources.json").read_text())
     gen = [f for f in rep["files"]]
+    foreign = other_bind_files(out, rep, srcs)
+    if foreign:
+        print(f"bind: verify REFUSED: {len(foreign)} file(s) of another bind folder would be read instead of {out}; nothing was verified. "
+              f"First: {'; '.join(foreign[:3])}. A copied bind can't be verified: bind into this folder, or verify the original.")
+        return 2
     top = f"{sv_id(raw['die']['name'])}_bound_top"
     dissolve = sorted({t["module"] for t in rep["types"].values()})     # as bound (variants / renamed included)
     dissolve = sorted(set(dissolve) | {g["module"] for gs in rep.get("bound_groups", {}).values() for g in gs})
