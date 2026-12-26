@@ -1648,6 +1648,142 @@
     "wrong_value_test": "without DSFD_BF_N32: comparison fails",
     "note": "the T29 and T29.1 plans do not set DSFD_BF_N32"
    }
+  },
+  {
+   "module": "ot_hdc_v41x_attn_tr_x",
+   "die": "s81",
+   "lib_contains": "physical/die_plan/s81/pgviews_1225/ot_hdc_v41x_attn_tr_x_xoff0_02ca0cde/",
+   "params": {
+    "DPT": "8",
+    "NL": "4",
+    "TD": "32",
+    "XOFF": "0"
+   },
+   "defines": [],
+   "records": [
+    "363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035",
+    "02ca0cde8af214aa91bc6c18610c7fad042b8a6d38b4e0cf32f81b05bbd61bd7",
+    "8683cfbd0d71db44ca799c0da1c0f688922d2af479b338581e83851fcfb3e3e0",
+    "35b936ce81a0baeff4b263dfc34291d6c2e8b4d5769d47f3a7971bb8d417127c"
+   ],
+   "source": "equivalence proof of the counted database 363b6f50f8e3: netlist written from it compared with the RTL at these parameters, 12708 of 12708 points; the original config.mk no longer exists",
+   "evidence": {
+    "type": "equivalence proof of the database",
+    "database_sha256": "363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035",
+    "netlist_sha256": "103e1a72a2dc11e161eb3be319898088b0ab36969c3e114e72d75fdb9fc88fe6",
+    "proof_lec_json_sha256": "971546d718c59afb01255925dc636649f560207713bb2e3cbdbe8bef222fcf05",
+    "rtl_list_sha256": "b59e2ee02aeb83be2e20f435c54febf54799edd29d16c1fd3a3c2add391ce48c",
+    "rtl_files": {
+     "rtl/ot_hdc_v41x_attn_s.sv": "24632a0452c90f863938774d17a0cfac84d05b6a43d9a4a45e62646e96b8d8c5",
+     "rtl/ot_hdc_v41x_kreg.sv": "60c209c729d899e399f01239a8b67f936ef82c9778bdb35f85e5ae4bf7908fba",
+     "rtl/ot_wrap.v": "1a16b34c839f3b37cd9b6ce0045cdae3df6c72f10b3965060a49e09af8d5a9b9"
+    },
+    "proof_at": "helped-puma:/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/i3/ot_hdc_v41x_attn_tr_x_xoff0/lec/lec.json",
+    "original_config_mk": "no longer exists",
+    "wrong_value_test": "XOFF: NOT EQUIVALENT (4096 points differ); open: DPT, NL, TD"
+   }
+  },
+  {
+   "module": "ot_hdc_v41x_attn_tr_x",
+   "die": "s81",
+   "lib_contains": "physical/die_plan/s81/pgviews_1225/ot_hdc_v41x_attn_tr_x_xoff8_914c230f/",
+   "params": {
+    "DPT": "8",
+    "NL": "4",
+    "TD": "32",
+    "XOFF": "8"
+   },
+   "defines": [],
+   "records": [
+    "535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9",
+    "914c230fe4696a0bb2772aeb81c3c8e8d56325a4596e5788195aa96a8becc81f",
+    "b79b459375cdea75663dea4ae48fb7aee021ba3d1aa2badb4434074df707cd9e",
+    "e07472f2d5f2da8b85fb5a3024a134b61b860d8fa98edd0d4dccbf56c9a26ed0"
+   ],
+   "source": "equivalence proof of the counted database 535da5d19c53: netlist written from it compared with the RTL at these parameters, 12708 of 12708 points; the original config.mk no longer exists",
+   "evidence": {
+    "type": "equivalence proof of the database",
+    "database_sha256": "535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9",
+    "netlist_sha256": "e82ed631a40b747ed2ee241388819ae3c48116bc481a52d7a32eb3ed65894628",
+    "proof_lec_json_sha256": "8bc1ec8ef715438a09eaad01999fac845764d4d58c15c9aba648d3f7c1be5af5",
+    "rtl_list_sha256": "52b620e8a8f1b8b27223880fbbefc5ef9eebbd605d77cff6a09d8626651f4100",
+    "rtl_files": {
+     "rtl/ot_hdc_v41x_attn_s.sv": "24632a0452c90f863938774d17a0cfac84d05b6a43d9a4a45e62646e96b8d8c5",
+     "rtl/ot_hdc_v41x_kreg.sv": "60c209c729d899e399f01239a8b67f936ef82c9778bdb35f85e5ae4bf7908fba",
+     "rtl/ot_wrap.v": "7403226405246e9df28e0837ca00f4d948a7e2d263ff2f3a99d43f6379e57f7e"
+    },
+    "proof_at": "helped-puma:/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/i3/ot_hdc_v41x_attn_tr_x_xoff8/lec/lec.json",
+    "original_config_mk": "no longer exists",
+    "wrong_value_test": "XOFF: NOT EQUIVALENT (4096 points differ); open: DPT, NL, TD"
+   }
+  },
+  {
+   "module": "ot_hdc_v41x_attn_tr_x",
+   "die": "s81",
+   "lib_contains": "physical/die_plan/s81/pgviews_1225/ot_hdc_v41x_attn_tr_x_xoff16_11df0664/",
+   "params": {
+    "DPT": "8",
+    "NL": "4",
+    "TD": "32",
+    "XOFF": "16"
+   },
+   "defines": [],
+   "records": [
+    "4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26",
+    "11df066428980f4083ebae78b7b643e5161da4d890e0228976d250610e99cdef",
+    "861c46f4f0b616e7fe72212e80a76fbe8fa1dbb176125a0e11b3607093f74fc2",
+    "a3da7457d49355e11043369616b6d27bdae73163e844bf0ed21cf1738f9cfd04"
+   ],
+   "source": "equivalence proof of the counted database 4889224bfc96: netlist written from it compared with the RTL at these parameters, 12708 of 12708 points; the original config.mk no longer exists",
+   "evidence": {
+    "type": "equivalence proof of the database",
+    "database_sha256": "4889224bfc96a4599da7e39768e314e295b6418099661a065c9af854f9c35c26",
+    "netlist_sha256": "a301834cf32730eba6d4ec525bba75ec5cc61ecd7600cfd367192fcdedbdf2bc",
+    "proof_lec_json_sha256": "c01639f9326485ee5e8406abc8fc2be2aadee026dc44b611705291eafc930d1d",
+    "rtl_list_sha256": "34ddca6e7a2b60790b9e484ca51de5347985f9ea252a7896f99d7186f2ebc3ac",
+    "rtl_files": {
+     "rtl/ot_hdc_v41x_attn_s.sv": "24632a0452c90f863938774d17a0cfac84d05b6a43d9a4a45e62646e96b8d8c5",
+     "rtl/ot_hdc_v41x_kreg.sv": "60c209c729d899e399f01239a8b67f936ef82c9778bdb35f85e5ae4bf7908fba",
+     "rtl/ot_wrap.v": "af9955df46127cad0919a12e9a521bdf29d62151871a41d52bb839e8c6c9d784"
+    },
+    "proof_at": "helped-puma:/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/i3/ot_hdc_v41x_attn_tr_x_xoff16/lec/lec.json",
+    "original_config_mk": "no longer exists",
+    "wrong_value_test": "XOFF: NOT EQUIVALENT (4096 points differ); open: DPT, NL, TD"
+   }
+  },
+  {
+   "module": "ot_hdc_v41x_attn_tr_x",
+   "die": "s81",
+   "lib_contains": "physical/die_plan/s81/pgviews_1225/ot_hdc_v41x_attn_tr_x_xoff24_5494282f/",
+   "params": {
+    "DPT": "8",
+    "NL": "4",
+    "TD": "32",
+    "XOFF": "24"
+   },
+   "defines": [],
+   "records": [
+    "95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7",
+    "5494282fd8ef2683c33d89aa4854d3d9fff7db06abad123e8de9c2f4f97cd1d0",
+    "fc2229574f268c4c12581727a0f097d31d0fbd744ba16aa091b90c1b1a77a0a1",
+    "60d044355134801e6af26efce2fe5177d70a097b15e964c28342035512556b9d"
+   ],
+   "source": "equivalence proof of the counted database 95a37e0cd906: netlist written from it compared with the RTL at these parameters, 12708 of 12708 points; the original config.mk no longer exists",
+   "evidence": {
+    "type": "equivalence proof of the database",
+    "database_sha256": "95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7",
+    "netlist_sha256": "769abbf5b123ad6c0f4ecd31294a2ebf6becf61cf8e287d56501ec9b09aa4ff4",
+    "proof_lec_json_sha256": "366fb92eb47998e118eab62f951349dcb1134f5a69ccf43915c07111f4971469",
+    "rtl_list_sha256": "1250a3bfad6a659c90c2d124424e31b589231726b5e1573ab13979c35ce717c4",
+    "rtl_files": {
+     "rtl/ot_hdc_v41x_attn_s.sv": "24632a0452c90f863938774d17a0cfac84d05b6a43d9a4a45e62646e96b8d8c5",
+     "rtl/ot_hdc_v41x_kreg.sv": "60c209c729d899e399f01239a8b67f936ef82c9778bdb35f85e5ae4bf7908fba",
+     "rtl/ot_wrap.v": "07a241bd865628d9e4b5e4ae94a5a6c7342d048ac05c961b9e2dbf73df1dee32"
+    },
+    "proof_at": "helped-puma:/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec77/i3/ot_hdc_v41x_attn_tr_x_xoff24/lec/lec.json",
+    "original_config_mk": "no longer exists",
+    "wrong_value_test": "XOFF: NOT EQUIVALENT (4096 points differ); open: DPT, NL, TD"
+   }
   }
  ]
 }
