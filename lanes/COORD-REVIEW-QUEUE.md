@@ -91232,3 +91232,5 @@ intel3: ok
 - 2026-12-26 10:28 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 10:29 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-714001-1798309491 on tolerant-swine: rc=1 after 264 s, ended 10:29:04, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/v3bind9_v4e.log, cmd: --mem 21 --threads 4 --disk 0 --hosts epyc13 --priority die --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/pv13 -- bash /dev/shm/KV-PC-ROW | class=RUNTIME-INPUT-MISSING cause=sha256sum: /dev/shm/KV-PC-ROWS/v3bind/r8/bind_kv3_pv_v4e_DO_NOT_COUNT/out/rtl/kv3_pv_v4e_part.sv: No such file
 - 2026-12-26 10:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1583 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 10:30 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
+- 2026-12-26 10:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.4 h old (> 12 h); no counted database is released;
