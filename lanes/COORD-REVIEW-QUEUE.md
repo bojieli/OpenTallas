@@ -91317,3 +91317,14 @@ intel3: ok
 - 2026-12-26 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-26 11:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-26 11:07 PST DIED [SVC-RTL] ot-run otrun-renewed-glider-3341116 on renewed-glider: rc=78 after 2 s, ended 19:07:41, log none, cmd: --mem 24 --threads 1 --disk 2 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/sc_t7 -- bash /srv/openta | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (115 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 11:07 PST trend: intel3 scratch2 156600 MB.
+- 2026-12-26 11:07 PST FLEET HOSTS TABLE 2026-12-26 11:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 435 / 1007 | 143 | 42.07 / 96 | ? / ? | -
+  epyc8 | 433 / 1007 | 109 | 28.11 / 96 | ? / ? | -
+  epyc9 | 568 / 1007 | 115 | 11.07 / 96 | ? / ? | -
+  epyc10 | 539 / 1007 | 103 | 22.09 / 96 | ? / ? | -
+  epyc13 | 386 / 1007 | 127 | 37.66 / 96 | ? / ? | -
+  epyc14 | 441 / 1007 | 89 | 13.19 / 96 | ? / ? | -
+  intel3 | 614 / 1007 | 152 | 2.85 / 112 | ? / ? | -
+  intel2 | 545 / 1007 | 136 | 8.13 / 112 | ? / ? | -
