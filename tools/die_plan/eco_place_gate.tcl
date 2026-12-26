@@ -68,6 +68,8 @@ proc ot_eco_place_gate {{existing {}} {tag ECO}} {
 # that is not in the database: QC nl r2 on 12-25 went 721 -> 236 markers at iteration 23 and -> 23 at iteration 30, with real clock shorts in the
 # written file.  Sourcing this file therefore puts a wrapper around detailed_route: with FIXED-wired nets in the db it ends at iteration 22 at the
 # latest and stops when a FIXED wire is not the same afterwards.  Without FIXED wires nothing changes.
+# The count at iteration 22 is still NOT a DRC result: the router also misses a FIXED wire that lies on a blockage, from iteration 0 on (small
+# example 12-25).  The strict DRC of the written file decides.
 # OT_DRT_FIXED_NEARDRC=1 (as in clk_freeze.tcl) switches the wrapper off, for diagnosis only.
 proc ot_epg_fixed_wires {} {
   set snap [dict create]
