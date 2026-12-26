@@ -41,7 +41,11 @@ A manifest row is written and fsynced before each file is emptied: ~/.local/stat
 OFF SWITCH: touch ~/.config/ot-autoclean/OFF on the hub (or OT_AUTOCLEAN=0).  The sweep then does nothing.
     ot_autoclean.py [--dry] [--host H ...] [--only PATHPREFIX] [--max-kits N] [--json]
 """
+import bisect
+import concurrent.futures
+import itertools
 import json
+import multiprocessing
 import os
 import re
 import stat
@@ -92,6 +96,7 @@ RETAIN_STRONG = re.compile(r"\b(keep|keeps|kept|retain|retains|retained|preserve
                            r"evidence|backup|cache|caches)\b", re.I)
 RETAIN_WEAK = re.compile(r"\b(base|resume|resumes|live|running|pending|next|needed|needs|owed|collect)\b", re.I)
 RETAIN_WEAK_DAYS = 7
+RETAIN_STAMP = re.compile(r"^- (20\d\d-\d\d-\d\d \d\d:\d\d)", re.M)
 RETAIN_NEAR, RETAIN_NEAR_BARE, RETAIN_NEAR_WEAK, RETAIN_NOTE_LEN = 600, 300, 100, 300
 RETAIN_DIRS = ("lanes", "handoff")
 RETAIN_TOP = ("CODEX-LOG.md", "CODEX-HANDOFF.md", "CODEX-HANDOFF-STATUS.md", "HANDOFF.md", "METHODOLOGY.md")
@@ -185,30 +190,62 @@ def queue_cites(text, now, hours=QUEUE_H):
 
 
 def retention_lines(text, mtime, now, out, dated=False):
-    """collect references next to a retention word into out.  Next to = within RETAIN_NEAR chars on the line, or a short line (a note of its own) above or below."""
-    lines = text.split("\n")
-    stamp = mtime
-    n = len(lines)
-    strong = [[m.start() for m in RETAIN_STRONG.finditer(x)] for x in lines]
-    weak = [[m.start() for m in RETAIN_WEAK.finditer(x)] for x in lines]
-    for i, ln in enumerate(lines):
-        if dated:
-            m = re.match(r"- (20\d\d-\d\d-\d\d \d\d:\d\d)", ln)
-            if m:
-                try:
-                    stamp = time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M"))
-                except ValueError:
-                    pass
+    """collect references next to a retention word into out.  Next to = within RETAIN_NEAR chars on the line, or a short line (a note of its own) above or below.
+    SPEED 12-26: the keywords are searched once over the whole text and only the lines that can qualify are visited (none of
+    the patterns can cross a newline); coord holds tens of GB of notes and evidence and a per-line pass took hours."""
+    hits = [(rx, [m.start() for m in rx.finditer(text)]) for rx in (RETAIN_STRONG, RETAIN_WEAK)]
+    if not (hits[0][1] or hits[1][1]):
+        return
+    starts = [0]
+    i = text.find("\n")
+    while i >= 0:
+        starts.append(i + 1)
+        i = text.find("\n", i + 1)
+    n = len(starts)
+    starts.append(len(text) + 1)
+
+    def line(i):
+        return text[starts[i]:starts[i + 1] - 1]
+
+    def short(i):
+        return starts[i + 1] - 1 - starts[i] < RETAIN_NOTE_LEN
+    strong, weak = {}, {}
+    for d, (_rx, at) in zip((strong, weak), hits):
+        for p in at:
+            i = bisect.bisect_right(starts, p, 0, n) - 1
+            d.setdefault(i, []).append(p - starts[i])
+    visit = set(strong) | set(weak)
+    for h in list(visit):
+        if short(h):
+            visit.update(j for j in (h - 1, h + 1) if 0 <= j < n)
+    stamp_at, stamp_val = [], []
+    if dated:
+        for m in RETAIN_STAMP.finditer(text):
+            try:
+                t = time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M"))
+            except ValueError:
+                continue
+            stamp_at.append(bisect.bisect_right(starts, m.start(), 0, n) - 1)
+            stamp_val.append(t)
+
+    def near(at, lo, hi):
+        k = bisect.bisect_left(at, lo)
+        return k < len(at) and at[k] <= hi
+    for i in sorted(visit):
+        k = bisect.bisect_right(stamp_at, i) - 1
+        stamp = stamp_val[k] if k >= 0 else mtime
         wk_ok = now - stamp < RETAIN_WEAK_DAYS * 86400
-        nb_s = any(strong[j] and len(lines[j]) < RETAIN_NOTE_LEN for j in (i - 1, i + 1) if 0 <= j < n)
-        nb_w = wk_ok and any(weak[j] and len(lines[j]) < RETAIN_NOTE_LEN for j in (i - 1, i + 1) if 0 <= j < n)
-        if not (strong[i] or weak[i] or nb_s or nb_w):
+        nb_s = any(j in strong and short(j) for j in (i - 1, i + 1) if 0 <= j < n)
+        nb_w = wk_ok and any(j in weak and short(j) for j in (i - 1, i + 1) if 0 <= j < n)
+        si, wi = strong.get(i, []), weak.get(i, [])
+        if not (si or wi or nb_s or nb_w):
             continue
+        ln = line(i)
         def kind(m, near_s, near_w):
             a, b = m.start(), m.end()
-            if nb_s or any(a - near_s <= p <= b + near_s for p in strong[i]):
+            if nb_s or near(si, a - near_s, b + near_s):
                 return "s"
-            if nb_w or (wk_ok and any(a - near_w <= p <= b + near_w for p in weak[i])):
+            if nb_w or (wk_ok and near(wi, a - near_w, b + near_w)):
                 return "w"
             return ""
         hit = False
@@ -237,11 +274,8 @@ def retention_lines(text, mtime, now, out, dated=False):
         out["lines"] += hit
 
 
-def read_named(coord, rows):
-    """every name of 10+ chars in the queue, lanes/* and the protected rows, at any age: the fleet rule keeps a kit whose base is named at all"""
-    out = set()
-    def add(text):
-        out.update(b.strip(".:") for b in re.findall(r"[A-Za-z0-9_.+-]{10,}", text) if re.search(r"[-_0-9]", b))       # path components count too
+def _note_files(coord):
+    """the files of RETAIN_DIRS that the retention scans read, as coord-relative names"""
     for top in RETAIN_DIRS:
         for d, ds, fs in os.walk(os.path.join(coord, top)):
             r = os.path.relpath(d, coord)
@@ -249,8 +283,56 @@ def read_named(coord, rows):
             for f in fs:
                 rel = os.path.join(r, f)
                 if f.endswith(RETAIN_EXT) and not RETAIN_SKIP_PATH.search(rel):
-                    with open(os.path.join(coord, rel), errors="replace") as fh:
-                        add(fh.read())
+                    yield rel
+
+
+def scan_jobs():
+    try:
+        return max(1, int(os.environ["OT_AUTOCLEAN_JOBS"]))
+    except (KeyError, ValueError):
+        return min(16, os.cpu_count() or 1)
+
+
+def _chunks(coord, rels, most=64 << 20, count=500):
+    part, size = [], 0
+    for rel in rels:
+        st = os.stat(os.path.join(coord, rel))
+        part.append(rel)
+        size += st.st_size
+        if size >= most or len(part) >= count:
+            yield part
+            part, size = [], 0
+    if part:
+        yield part
+
+
+def _pmap(fn, coord, rels, args):
+    """fn(coord, chunk, *args) over the chunks, in forked workers when there is more than one.  Any worker failure raises here
+    (the caller fails closed)."""
+    parts = list(_chunks(coord, rels))
+    if len(parts) < 2 or scan_jobs() < 2 or sys.modules.get(fn.__module__) is None:
+        return [fn(coord, p, *args) for p in parts]
+    with concurrent.futures.ProcessPoolExecutor(scan_jobs(), mp_context=multiprocessing.get_context("fork")) as pool:
+        return list(pool.map(fn, itertools.repeat(coord), parts, *(itertools.repeat(a) for a in args)))
+
+
+def _names(text):
+    return (b.strip(".:") for b in re.findall(r"[A-Za-z0-9_.+-]{10,}", text) if re.search(r"[-_0-9]", b))       # path components count too
+
+
+def _named_part(coord, rels):
+    out = set()
+    for rel in rels:
+        with open(os.path.join(coord, rel), errors="replace") as fh:
+            out.update(_names(fh.read()))
+    return out
+
+
+def read_named(coord, rows):
+    """every name of 10+ chars in the queue, lanes/* and the protected rows, at any age: the fleet rule keeps a kit whose base is named at all"""
+    out = set()
+    for part in _pmap(_named_part, coord, _note_files(coord), ()):
+        out |= part
     for x in rows:
         out.update(c for c in x.split("/") if len(c) >= 10)
     return sorted(out)
@@ -268,28 +350,34 @@ def kit_names(k):
     return {x for x in names if len(x) >= 10 and x not in RETAIN_GENERIC}
 
 
-def read_retention(coord, now):
-    """-> sorted lists of what retention notes name.  Raises (the caller fails closed) on an unreadable file, too few notes, or a miss on the control."""
-    out = dict(lines=0, files=0, s_abs=set(), w_abs=set(), s_rel=set(), w_rel=set(), s_bare=set(), w_bare=set())
-    def one(rel, dated=False):
+def _retention_empty():
+    return dict(lines=0, files=0, s_abs=set(), w_abs=set(), s_rel=set(), w_rel=set(), s_bare=set(), w_bare=set())
+
+
+def _retention_part(coord, rels, now):
+    out = _retention_empty()
+    for rel in rels:
         p = os.path.join(coord, rel)
         st = os.stat(p)
         if st.st_size > 32 << 20:
-            return
+            continue
         with open(p, errors="replace") as f:
-            retention_lines(f.read(), st.st_mtime, now, out, dated)
+            retention_lines(f.read(), st.st_mtime, now, out, dated=rel == QUEUE)
         out["files"] += 1
-    for rel in RETAIN_TOP:
-        if os.path.exists(os.path.join(coord, rel)):
-            one(rel)
-    for top in RETAIN_DIRS:
-        for d, ds, fs in os.walk(os.path.join(coord, top)):
-            r = os.path.relpath(d, coord)
-            ds[:] = [x for x in ds if not RETAIN_SKIP_PATH.search(os.path.join(r, x))]
-            for f in fs:
-                rel = os.path.join(r, f)
-                if f.endswith(RETAIN_EXT) and not RETAIN_SKIP_PATH.search(rel):
-                    one(rel, dated=rel == QUEUE)
+    return out
+
+
+def read_retention(coord, now):
+    """-> sorted lists of what retention notes name.  Raises (the caller fails closed) on an unreadable file, too few notes, or a miss on the control."""
+    out = _retention_empty()
+    rels = [rel for rel in RETAIN_TOP if os.path.exists(os.path.join(coord, rel))]
+    rels += _note_files(coord)
+    for part in _pmap(_retention_part, coord, rels, (now,)):
+        for k, v in part.items():
+            if isinstance(v, set):
+                out[k] |= v
+            else:
+                out[k] += v
     if out["lines"] < RETAIN_MIN_LINES:
         raise RuntimeError(f"retention scan: only {out['lines']} note lines")
     res = {k: sorted(v) if isinstance(v, set) else v for k, v in out.items()}
