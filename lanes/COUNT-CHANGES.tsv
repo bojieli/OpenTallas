@@ -2867,3 +2867,4 @@
 2026-12-26 07:05 run 1226070525-59469d02	HEAD	hd_host_e	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-26 (COORD): supply voltage drop inside core ot_s81hd_he_epc (1d9d8d2b865e): computed worst drop VDD 99 mV, VSS 110 mV (106 / 117 mV with 27 ohm per feed) against the 35 mV limit; database 3bc2808210f1; the po
 2026-12-26 07:39 run 1226073954-3d235f1d	QC	qfd_tile_nk_a0c	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database caae5fdb6e10
 2026-12-26 07:55 run 1226075521-697e70f3	S81	ot_s81_sstn_base566	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database f13e2df909f5 -> 99ff370c0b5e, record 93d5f534ad41 -> 399a6e723982 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-26 08:39 run 1226083909-27dd4d72	KV	kv3_head_eighth_e0	stage1 yes signed no	stage1 yes signed yes	new record / database 32a775dc20c7
