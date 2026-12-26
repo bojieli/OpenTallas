@@ -1,0 +1,176 @@
+"""Host words need a quiet ring at every die on the way (host_ring_quiet.py); each case is one deliberate change of a good book."""
+import copy
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+import host_ring_quiet as H  # noqa: E402
+
+ROOT = HERE.parents[2]
+N, B = 3, H.MARGIN_BEFORE
+
+
+def good():
+    """three host words, two dies on the way, each with its own counter"""
+    route = [dict(adapter_id=f'd{d}', receiver_clock_identity=f'ck{d}') for d in (1, 2)]
+    t = lambda d, k: dict(adapter_id=f'd{d}', receiver_header_edge=10000 * d + 100 + 16 * k, transit_body_edge=10000 * d + 104 + 16 * k)
+    host = [dict(receiver_header_edge=5000 + 16 * k, receiver_body_capture_edge=5004 + 16 * k, transit=[t(1, k), t(2, k)]) for k in range(N)]
+    ks = dict(receiver_edge=5000 + 16 * N, transit=[dict(receiver_header_edge=10000 * d + 100 + 16 * N) for d in (1, 2)])
+    way = [dict(adapter_id=f'd{d}', first_frame_edge=10000 * d, last_frame_edge=10000 * d + 100 + 16 * N, frames=3 + 2 * N + 1) for d in (1, 2)]
+    ring = {f'd{d}': dict(receiver_clock_identity=f'ck{d}', known=[0, 90000], intervals=[[10000 * d - B - 50, 10000 * d - B - 1],
+            [10000 * d + 100 + 16 * N + 4, 10000 * d + 400]]) for d in (1, 2)}
+    return (dict(selected_physical_plan_fingerprint='p', ring_output_dates=dict(schema=H.SCHEMA, physical_plan_fingerprint='p', adapters=ring)),
+            dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3))
+
+
+def causes(b, j):
+    return sorted({g['cause'] for g in H.check(b, j)[0]})
+
+
+def test_good():
+    b, j = good()
+    gaps, rec = H.check(b, j)
+    assert gaps == [] and [w['quiet'] for w in rec['way']] == [[10000 - B, 10151], [20000 - B, 20151]]
+
+
+def test_margin_is_the_queue_of_the_source():
+    src = (ROOT / 'physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lep.sv')
+    if not src.is_file():
+        pytest.skip('sparse checkout')
+    s = src.read_text()
+    core = s[s.index('module ot_s81sl_lep_core #('):]
+    assert int(re.search(r'parameter integer DT = (\d+)', core)[1]) == H.QUEUE_WORDS
+    assert re.search(r'= 0\.764 beats/cycle', s) and B == 671
+
+
+@pytest.mark.parametrize('edge', [10000 - B, 10000, 10120, 10151])
+@pytest.mark.parametrize('die', [1, 2])
+def test_one_ring_word_in_the_window(edge, die):
+    b, j = good()
+    e = edge + 10000 * (die - 1)
+    b['ring_output_dates']['adapters'][f'd{die}']['intervals'].append([e, e])
+    assert causes(b, j) == ['host_ring_not_quiet']
+
+
+@pytest.mark.parametrize('edge', [10000 - B - 1, 10152])
+def test_next_to_the_window_is_allowed(edge):
+    b, j = good()
+    b['ring_output_dates']['adapters']['d1']['intervals'].append([edge, edge])
+    assert causes(b, j) == []
+
+
+def test_long_ring_burst_around_the_window():
+    b, j = good()
+    b['ring_output_dates']['adapters']['d2']['intervals'] = [[1, 80000]]
+    assert causes(b, j) == ['host_ring_not_quiet']
+
+
+def drop(d, *k):
+    for x in k[:-1]:
+        d = d[x]
+    d.pop(k[-1])
+
+
+R = ('ring_output_dates', 'adapters', 'd1')
+UNKNOWN = [
+    (lambda b, j: drop(b, 'ring_output_dates'), 'host_ring_output_dates_missing'),
+    (lambda b, j: b['ring_output_dates'].update(schema='x'), 'host_ring_output_dates_missing'),
+    (lambda b, j: b['ring_output_dates'].update(physical_plan_fingerprint='q'), 'host_ring_output_dates_not_of_the_selected_plan'),
+    (lambda b, j: drop(b, 'selected_physical_plan_fingerprint'), 'host_ring_output_dates_not_of_the_selected_plan'),
+    (lambda b, j: drop(b, *R), 'host_ring_output_dates_unknown'),
+    (lambda b, j: drop(b, *R, 'known'), 'host_ring_output_dates_unknown'),
+    (lambda b, j: drop(b, *R, 'intervals'), 'host_ring_output_dates_unknown'),
+    (lambda b, j: b[R[0]][R[1]]['d1']['intervals'].append([None, 5]), 'host_ring_output_dates_unknown'),
+    (lambda b, j: b[R[0]][R[1]]['d1'].update(known=[0, 10150]), 'host_ring_output_dates_unknown'),
+    (lambda b, j: b[R[0]][R[1]]['d1'].update(known=[10001 - B, 90000]), 'host_ring_output_dates_unknown'),
+    (lambda b, j: b[R[0]][R[1]]['d1'].update(receiver_clock_identity='ck2'), 'host_ring_output_dates_in_another_clock'),
+    (lambda b, j: drop(j, 'host_way'), 'host_ring_load_dates_unknown'),
+    (lambda b, j: j['host_way'].pop(), 'host_ring_load_dates_unknown'),
+    (lambda b, j: j['host_way'][0].update(last_frame_edge=None), 'host_ring_load_dates_unknown'),
+    (lambda b, j: j['host_slots'][1]['transit'].pop(), 'host_ring_load_dates_unknown'),
+    (lambda b, j: drop(j, 'ks_slots', 'transit'), 'host_ring_load_dates_unknown'),
+    (lambda b, j: j['host_way'][0].update(frames=2 * N + 1), 'host_ring_load_frame_count'),
+    (lambda b, j: j['host_way'][0].update(first_frame_edge=10101), 'host_ring_load_dates_do_not_cover_the_frames'),
+    (lambda b, j: j['host_way'][0].update(last_frame_edge=10147), 'host_ring_load_dates_do_not_cover_the_frames'),
+    (lambda b, j: drop(j, 'host_distance'), 'host_ring_distance_missing'),
+    (lambda b, j: j.update(host_distance=4), 'host_ring_way_incomplete'),
+    (lambda b, j: j['host_slots'][1]['transit'][0].update(transit_body_edge=10119), 'host_ring_frames_closer_than_4_clocks'),
+    (lambda b, j: j['host_slots'][1].update(receiver_body_capture_edge=5019), 'host_ring_frames_closer_than_4_clocks'),
+]
+
+
+@pytest.mark.parametrize('n', range(len(UNKNOWN)))
+def test_unknown_or_wrong_is_a_gap(n):
+    change, cause = UNKNOWN[n]
+    b, j = good()
+    change(b, j)
+    assert cause in causes(b, j)
+
+
+def test_body_too_late():
+    b, j = good()
+    s = j['host_slots'][-1]
+    s['receiver_body_capture_edge'] = s['receiver_header_edge'] + 4001
+    j['ks_slots']['receiver_edge'] = s['receiver_body_capture_edge'] + 4
+    assert causes(b, j) == ['host_ring_body_later_than_4000_clocks']
+
+
+def test_first_die_after_the_head_needs_no_ring_dates():
+    b, j = good()
+    b.pop('ring_output_dates')
+    j.update(transit_route=[], host_distance=1)
+    assert causes(b, j) == []
+    j['host_distance'] = 2
+    assert causes(b, j) == ['host_ring_way_incomplete']
+
+
+def test_book_is_not_changed():
+    b, j = good()
+    x = copy.deepcopy((b, j))
+    H.check(b, j)
+    assert (b, j) == x
+
+
+def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
+    """through compile_pipeline: a colliding ring word and missing dates each end in PARTIAL with the cause in the manifest"""
+    import json
+    import pipeline_boot as PB
+    job = dict(words=[1] * N, rows=[], commands=[], nops=8, native_mu_initialization_words=[], native_mu_initialization_indices=[],
+               KIT_issues=[1], issuer_stage=2, all_stage_ops_lowered=True, native_die_sha256='x', first_command_issue=0, end_issue=10,
+               seal_phase=0, seal_word_index=N - 1, programme_payload_sha256='p', programme_id64=1, programme_tag32=1,
+               native_calendar_sha256='c', sealed_programme_held=False, native_job=0, native_job_count=1, reload_direct_edges=1)
+    monkeypatch.setattr(PB, 'native_job', lambda *a, **k: dict(job))
+    monkeypatch.setattr(PB, 'decode_ks', lambda w: dict(user=0, token=0, position=0))
+    monkeypatch.setattr(PB, 'encode_boot', lambda *a, **k: [])
+    (tmp_path / 'ks').write_text('0\n')
+    cal = dict(pipeline_graph=dict(positions=6, stages=[dict(stage='S002', position_windows=[[0, 10**6]] * 6)]),
+               checker=dict(result='PASS', source_sha256='x'), mode='mtp', job_contexts=1, slots=[dict(user=0, shift=0, copy={})])
+
+    def run(change, name):
+        b, j = good()
+        for s in j['host_slots']:
+            s.update(head_header_edge=1, head_body_edge=2)
+        ks = 5000 + 16 * N + 200
+        j['ks_slots'].update(receiver_edge=ks, head_edge=ks, deadline=ks, slot=0)
+        seq = ks + 2
+        j.update(stage='S002', user=0, position_index=0, native_programme='n', descriptor_file='ks', first_command_edge=seq + PB.D.SEQ['job_to_age0'],
+                 context=dict(stage_id=2, rank=0, transaction_id=1, user=0, token=0, position=0, epoch_identity=1), phase_epoch_edge=0,
+                 issuer_phase_at_epoch=-seq % 4, issuer_phase_convention='preedge_phase_q', graph_epoch_receiver_edge=0,
+                 receiver_contract=dict(host_body_to_seq_capture_edges=4, ks_header_to_seq_capture_edges=2, issuer_stage=2, source_sha256='s',
+                                        clock_reset_identity='c'),
+                 hbc_book=dict(local_epoch_at_config_body_capture=0, boot_header_edge=20, boot_commit_edge=30, clock_reset_id64=1,
+                               prev_return_input_capture=9000, local_status_sample=8000, local_return_send=8500, expected_data_stage=2,
+                               expected_data_rank=0))
+        b.update(tp_ranks=[0, 1, 2, 3], jobs=[j], reset_after_fault=dict(host_hold_clocks=64, root_counter_clocks=2047, clock_running=True))
+        change(b, j)
+        PB.compile_pipeline(cal, b, tmp_path, tmp_path / name)
+        m = json.loads((tmp_path / name / 'manifest.json').read_text())
+        return m['status'], {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_ring')}
+    assert run(lambda b, j: None, 'ok')[1] == set()
+    hit = lambda b, j: b['ring_output_dates']['adapters']['d2']['intervals'].append([20050, 20050])
+    assert run(hit, 'hit') == ('PARTIAL', {'host_ring_not_quiet'})
+    assert run(lambda b, j: b.pop('ring_output_dates'), 'none') == ('PARTIAL', {'host_ring_output_dates_missing'})

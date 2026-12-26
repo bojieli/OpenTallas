@@ -221,6 +221,7 @@ def compile_pipeline(calendar, bookings, root, out):
     if bookings.get('tp_ranks') != [0, 1, 2, 3]:
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     from layer_prog.reset_after_fault import check as reset_after_fault
+    from layer_prog.host_ring_quiet import check as host_ring_check
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -351,6 +352,9 @@ def compile_pipeline(calendar, bookings, root, out):
             raise ValueError('actual HOST/template writes overlap booked KS launch')
         packets = encode_boot(job['words'], context, host_slots, ks53=ks, ks_slots=ks_slots,
                               transit_route=booking.get('transit_route', []))
+        # a die that sends a host frame on drops it if its own ring word leaves in the same clock
+        ring_gaps, ring_quiet = host_ring_check(bookings, booking)
+        gaps.extend(dict(g, job=index) for g in ring_gaps)
         hbc = hbc_payload(context, booking, host_slots, len(job['words']), ks_slots['receiver_edge'])
         if booking['hbc_book']['local_status_sample'] < end_edge+4:
             gaps.append(dict(job=index,cause='status_sample_before_actual_busy_clears',
@@ -397,7 +401,7 @@ def compile_pipeline(calendar, bookings, root, out):
             HBE_reload_seq_capture_span=last_host_capture-host_slots[0]['receiver_header_edge'],
             pipeline_window=window, receiver_contract=contract, receiver_capability=capability,native_mu_calendar=mu,
             native_mu_last_init_seq_capture=(host_slots[max(job['native_mu_initialization_indices'])]['receiver_body_capture_edge']+4 if job['native_mu_initialization_indices']else None),
-            static_ks6_enabled=False, inline_ARM_emitted=False, hbc=hbc, packets=packets)
+            static_ks6_enabled=False, inline_ARM_emitted=False, host_ring_quiet=ring_quiet, hbc=hbc, packets=packets)
         (path/'programme.json').write_text(json.dumps(record,indent=1)+'\n')
         compiled.append(dict(stage=stage,rank=rank,user=user,position_index=pos,
                              native_job=job['native_job'],dir=path.name,
