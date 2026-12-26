@@ -88687,3 +88687,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 102.3 h: no stage log, cpu idle 0.0 cores, job 102.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 101.6 h: no stage log, cpu idle 0.0 cores, job 101.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 102.3 h: no stage log, cpu idle 0.0 cores, job 102.3 h (hung)
+- 2026-12-26 00:53 PST DIED [KV-HG] ot-run oth-ubuntu-489618-1798273888 on loved-redfish: rc=1 after 1324 s, ended 08:53:24, log /srv/opentallas-scratch2/claude/KV-HG/w7hb/w7ref.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/w7hb --mem 16 --threads 2 -- bash w7ref.sh | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./w7ref.log: bind: REFUSED by the release check (2 finding(s); OT_PLAN_GATE_PRE=warn does not  | evidence=./w7ref.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf85c925fbcd (current; TOOLSTALE reference for the whole run) ./w7ref.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-489618-1798273888 after 0 s ./w7ref.log: ot-heavy: die class: container memory
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
