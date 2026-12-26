@@ -88557,3 +88557,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-26 00:25 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-1406734-1798271560 on mighty-parakeet: rc=1 after 1995 s, ended 08:25:47, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/go_w7u.log, cmd: --mem 40 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225 -- env OT_DERIVED_BUDGET_S=3600 OT_TREE_P | class=CHECKER-RC cause=KV_BASE_CHECK PASS {"receipt": "n30base", "table_sha256": "461615a0400e03beeeb6e6032265d7562224e936bef35a22678 (finished | evidence=./go_w7u.log: Elapsed (wall clock) time (h:mm:ss or m:ss): 32:26.63 ./go_w7u.log: Maximum resident set size (kbytes): 10864760 ./go_w7u.log: tree files changed during the bind: 0 ./go_w7u.log: bind: ELAB_FRESH OK: 43 source file(s), checked sources, includes, settings; /srv/opentallas-scratch2/claud
