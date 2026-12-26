@@ -1,7 +1,9 @@
 ADDITIONS AFTER 22:55 PST, 25 December                                   COUNT
 The user was asked on version 64 (USER-LIST-2315-1225.v64-FROZEN.txt, sha e1c2eb09ebf2). That text no longer changes. Later findings go here.
-Changed since then: question 5 concerns 59 blocks instead of 58 (point 6), and the condition "at least 8 full vias"
-in question 8 rests on a wrong number (point 7). Nothing else.
+Changed since then:
+  - QUESTION 8 IS WITHDRAWN (COORD, about 22:58 PST). A "yes to all" does not include it; COORD asks it again with the right figures (point 7).
+  - Question 5 concerns 59 blocks instead of 58 (point 6).
+  - Question 6: the 23 blocks stay. Three more instead of two are being checked, so up to 26 and 821 instead of 25 and 822 (point 8).
 
 1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): the row of this type in the S81 plan has one wrong
    extra stage, so half of each x word arrives one clock late (XS4-RTL). Being checked: whether the counted database was built from that row, and
@@ -24,3 +26,5 @@ in question 8 rests on a wrong number (point 7). Nothing else.
 7. Correction to question 8 (S81-COL): "at least 8 full vias per strap" is wrong, because some vias are stored twice and were counted twice. Each
    affected strap keeps further full vias, but in at least one column (pvc93af856) only 5 to 7. The exact minimum is being recounted. The numbers
    of columns and of narrow vias stay as they are.
+8. KV kv3_hg_v3 08671ec21036 (not signed), named in 2f as not read yet: read once now. Five M4 wires overlap core metal of other nets inside
+   qkd_ectlk_q3, the same fault as in kv3_hg_v1p3__r81da466fe. Second readings of both are running or follow.
