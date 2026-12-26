@@ -175,6 +175,8 @@ STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10':
 # 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
 # #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
 # SVC-RTL/srlo-tgx-1225 (SRLO).  A switch or a value that is not here stops.
+# WQ_NE and PVQ_HEAD were run with the T29.1 stages LANDX and PVQ_WR only (SWITCH_NEEDS): without them they stop.
+SWITCH_NEEDS = {'OT_SVC_WQ_NE': 'OT_SVC_LANDX', 'OT_SVC_PVQ_HEAD': 'OT_SVC_PVQ_WR'}
 # Stage lines and load copies: (SRXA, SRXB, SRXO) -> the lists CC_W and the mask CC_MASK run on it, each also without the copies.
 SVC_COPY_FORMS = {
     (0xBD00, 2, 0x1110): ((44442, 240),), (0xBDF0, 0, 0x1110): ((44411, 240),), (0xABDF, 0, 0x1110): ((4441, 240),),
@@ -236,9 +238,15 @@ def set_stage_dates(on):
 def stages_of_defines(defines):
     """0 = no stage define, 1 = exactly the frozen set, 2 = exactly the frozen set and the T29.1 stages; anything else is refused by
     name: a partial set, a set value without dates, and next to a set any service switch SVC_SWITCHES does not know"""
-    have = {k: v or '1' for k, _, v in (str(d).partition('=') for d in defines)}
+    given = {}
+    for k, _, v in (str(d).partition('=') for d in defines):
+        given.setdefault(k, []).append(v or '1')
+    have = {k: v[-1] for k, v in given.items()}
     svc = {k: v for k, v in have.items() if k.startswith(('OT_SVC_', 'OT_S81C_TILE_'))}
     names, extra = ({'OT_SVC_' + k: str(v) for k, v in x.items()} for x in (STAGE_SET, STAGE_T291))
+    twice = [f'{k}={" / ".join(given[k])}' for k in sorted(svc) if len(set(given[k])) > 1]
+    if twice:
+        raise ValueError('svc stages: given twice with different values: ' + ', '.join(twice))
     old = {'OT_SVC_SRX', 'OT_SVC_SETAP_D', 'OT_SVC_PTAP_D'}      # existed before the set and keep their own dates
     scan = sorted(k for k in svc if k.startswith('OT_SVC_SCANX'))
     if scan:
@@ -256,6 +264,9 @@ def stages_of_defines(defines):
     bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in COPY_KEYS and v not in SVC_SWITCHES.get(k, ())]
     if bad:
         raise ValueError('svc stages: no dates known for ' + ', '.join(bad))
+    bad = [f'{k} without {n}' for k, n in SWITCH_NEEDS.items() if k in svc and n not in svc]
+    if bad:
+        raise ValueError('svc stages: run only with the stage it belongs to: ' + ', '.join(bad))
     if why := copy_form_fault(svc):
         raise ValueError('svc stages: ' + why)
     return 1 + two
