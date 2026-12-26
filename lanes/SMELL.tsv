@@ -9565,3 +9565,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798320604	/dev/shm/S81-COL/coreown/sta_region_nb0_h17_n7_s8_bt3__0831b8de6b6e	?	sta_region_nb0_h17_n7_s8_bt3__0831b8de6b6e	deck	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COL-WAVE
 1798320604	/srv/opentallas-scratch2/claude/DRC-FIX/m1fix2/su_sml_fold2-b1717dab03b3/fix	?	fix	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
 1798320604	/dev/shm/DRC-FIX/recip/in/6_final.odb	?	6_final.odb	deck	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	COORD
+1798321504	/dev/shm/S81-COL/coreown/qfd_dv_s8_station_tail1_h15_n9_s11_bt3__2e448249c932	?	qfd_dv_s8_station_tail1_h15_n9_s11_bt3__2e448249c932	deck	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798321504	/srv/opentallas-scratch2/claude/DRC-FIX/m1fix2/su_smr-5a5694f83bce/in/6_final.odb	?	6_final.odb	deck	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DRC-FIX
