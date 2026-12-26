@@ -91198,3 +91198,4 @@ intel3: ok
 - 2026-12-26 10:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 10:20 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9002 min, rt/current c8a7a7e38784: exit 4 (see /home/ubuntu/merge-queue/log)
 - OPS-LANE 10:21 PST trend: epyc10 scratch2 110802 MB (floor 50 GB), epyc14 scratch2 107569 MB (floor 150 GB).
+- 2026-12-26 10:22 PST FLEET ALERT epyc8 scratch2 free 107 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
