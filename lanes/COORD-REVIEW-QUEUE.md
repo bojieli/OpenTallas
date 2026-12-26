@@ -87630,3 +87630,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:12 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - OPS-LANE 21:12 PST trend: epyc10 scratch2 443435 MB (floor 50 GB), epyc14 scratch2 150044 MB (floor 150 GB).
 - 2026-12-25 21:12 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 21:13 PST trend: intel3 scratch2 81966 MB.
