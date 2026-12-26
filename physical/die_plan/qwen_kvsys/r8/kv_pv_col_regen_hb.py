@@ -104,7 +104,8 @@ def v_start(d):
 
 
 def pub_gap(keep, d):
-    """the hub exports FR_LEAD edges earlier: value file and bound calendar block must have the same count, and PUB_GAP must hold it"""
+    """the hub exports FR_LEAD edges earlier: value file and bound calendar block must have the same count, and PUB_GAP must hold it.
+    FR_OFS is given without these registers (see kv_static_programme.hub_boot_terms)."""
     v = d.get("values", d)
     lead = {int(p["FR_LEAD"]) for p in keep.values() if "FR_LEAD" in p} or {0}
     if len(lead) != 1 or type(d.get("fr_lead")) is not int or {d["fr_lead"]} != lead:

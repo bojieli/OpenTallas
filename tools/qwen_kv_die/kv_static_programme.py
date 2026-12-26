@@ -1024,7 +1024,8 @@ def hub_boot_terms(ofs, environ=None, d_qk=None):
     Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
     constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY - FR_LEAD (FR_LEAD = registers from ahub to pvfin,
     a parameter of the bound calendar block), so its export offset is FR_OFS - HUB_START_DLY - FR_LEAD; everything that is given twice must agree.
-    KV-SIGN 12-26, ahub + registers + both pvfin halves: 2 registers with PUB_GAP 176 = hub fault, 178 clean; 9 registers need 185."""
+    FR_OFS = D(kvs_attn.pvfst -> pvfin) - PV_LEAD - D(kvs_attn.ahs -> ahub) - 1 WITHOUT those registers: bound hub_C 45 - 38 - (45 + 6) - 1 = -45.  -47 of the older
+    lists contained the two registers of that time; with FR_LEAD as well they count twice and the word comes 2 cycles early (KV-PC-LDPR 12-26)."""
     env = os.environ if environ is None else environ
     path = env.get('OT_KV_HUB_BOOT_VALUES', '')
     if not path:

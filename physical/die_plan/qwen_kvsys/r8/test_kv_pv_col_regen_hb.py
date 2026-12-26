@@ -23,7 +23,7 @@ def design():
 P = {"pvw_0__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123, "FIRST_INPUT_AGE": 511}, "pvw_1__u_ctl": {"TRUNK_D": 111, "FLAG_D": 123},
      "kvs_attn": {"ZB_ADD": 133, "FR_LEAD": 2}, "ectl_WS_0": {"RESPONSE_LAT": 31}}
 V = {"TRUNK_D.pair0": 111, "TRUNK_D.pair1": 111, "FLAG_D.pair0": 123, "FLAG_D.pair1": 123, "Z_ADD": 133, "JOIN_GO.pair0": 3, "JOIN_GO.pair1": 3}
-V8 = dict(V, Z_ADD=133, EXP_ADD=70, PV_LAG=149, PV_START_FIX=334, FR_OFS=-47, HUB_START_DLY=126, PUB_GAP=178)
+V8 = dict(V, Z_ADD=133, EXP_ADD=70, PV_LAG=149, PV_START_FIX=334, FR_OFS=-45, HUB_START_DLY=126, PUB_GAP=176)
 W = dict(ECTL_HXK=48, d_qk=154, fr_lead=2, values=V8)
 
 
@@ -93,9 +93,9 @@ def test_registers_from_ahub_to_pvfin_are_in_the_publish_gap():
     assert H.pub_gap(keep, W) == []
     for d in (dict(W, fr_lead=9), {k: v for k, v in W.items() if k != "fr_lead"}):
         assert "registers bound" in H.pub_gap(keep, d)[0]
-    for n in (176, 177, 179):                                               # 176 was the value without the two registers
-        assert "needs 178" in H.pub_gap(keep, dict(W, values=dict(V8, PUB_GAP=n)))[0]
-    assert H.pub_gap({"kvs_attn": {"FR_LEAD": 9}}, dict(W, fr_lead=9, values=dict(V8, PUB_GAP=185))) == []
+    for n in (174, 175, 177, 178):                                          # 174: without the two registers; 178: FR_OFS -47 has them already, counted twice
+        assert "needs 176" in H.pub_gap(keep, dict(W, values=dict(V8, PUB_GAP=n)))[0]
+    assert H.pub_gap({"kvs_attn": {"FR_LEAD": 9}}, dict(W, fr_lead=9, values=dict(V8, PUB_GAP=183))) == []
 
 
 def test_pvfin_wrapper_with_registers_sets_fr_lead():
