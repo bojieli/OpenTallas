@@ -89268,3 +89268,14 @@ intel3: ok
 - 2026-12-26 03:01 PST FLEET epyc13 hourly: dockerd D-state 3 of 220 threads; io PSI avg10=42.83 avg60=38.15; load 98.23
 - 2026-12-26 03:01 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 123 GB, falling 21 GB/h, floor 50 GB in 3.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; QC-PIPE-RTL 15 GB/h; XS4-RTL 8 GB/h; KV-SIGN 3 GB/h units oth-ubuntu-1307105-1798281740,oth-ubuntu-1386548-1798275890; KV-PC-LDPR 1 GB/h (cron disk_rate.py; read-only)
 - 2026-12-26 03:02 PST DIED [hub-coord] ot-run oth-ubuntu-1312174-1798282289 on tolerant-swine: rc=5 after 666 s, ended 03:02:22, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/exp_pv67036687.log, cmd: --mem 50 --threads 4 --disk 14 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc7 -- env OT_STAGE=2 OT_LANE=S81-COL bas | class=NO-PATTERN cause=The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)
+- 2026-12-26 03:02 PST FLEET HOSTS TABLE 2026-12-26 03:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 374 / 1007 | 212 | 162.13 / 96 | ? / ? | -
+  epyc8 | 358 / 1007 | 90 | 50.85 / 96 | ? / ? | -
+  epyc9 | 426 / 1007 | 147 | 56.39 / 96 | ? / ? | -
+  epyc10 | 305 / 1007 | 142 | 110.09 / 96 | ? / ? | -
+  epyc13 | 284 / 1007 | 406 | 98.33 / 96 | ? / ? | -
+  epyc14 | 170 / 1007 | 138 | 126.46 / 96 | ? / ? | -
+  intel3 | 443 / 1007 | 150 | 64.86 / 112 | ? / ? | -
+  intel2 | 534 / 1007 | 121 | 32.08 / 112 | ? / ? | -
+- 2026-12-26 03:02 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 241 GB, falling 132 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE would run on epyc7 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)

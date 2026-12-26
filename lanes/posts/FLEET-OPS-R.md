@@ -9758,3 +9758,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-26 02:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 158.317236446 s (samples 158.317236446,150.574927520,163.609705767, io PSI avg10/avg60 32.85 38.81) at 10:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-26 03:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1133 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 03:01 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 123 GB, falling 21 GB/h, floor 50 GB in 3.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; QC-PIPE-RTL 15 GB/h; XS4-RTL 8 GB/h; KV-SIGN 3 GB/h units oth-ubuntu-1307105-1798281740,oth-ubuntu-1386548-1798275890; KV-PC-LDPR 1 GB/h (cron disk_rate.py; read-only)
+- 2026-12-26 03:02 PST FLEET HOSTS TABLE 2026-12-26 03:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 374 / 1007 | 212 | 162.13 / 96 | ? / ? | -
+  epyc8 | 358 / 1007 | 90 | 50.85 / 96 | ? / ? | -
+  epyc9 | 426 / 1007 | 147 | 56.39 / 96 | ? / ? | -
+  epyc10 | 305 / 1007 | 142 | 110.09 / 96 | ? / ? | -
+  epyc13 | 284 / 1007 | 406 | 98.33 / 96 | ? / ? | -
+  epyc14 | 170 / 1007 | 138 | 126.46 / 96 | ? / ? | -
+  intel3 | 443 / 1007 | 150 | 64.86 / 112 | ? / ? | -
+  intel2 | 534 / 1007 | 121 | 32.08 / 112 | ? / ? | -
+- 2026-12-26 03:02 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 241 GB, falling 132 GB/h, floor 50 GB in 1.5 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7: none found AUTO-RETIRE would run on epyc7 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
