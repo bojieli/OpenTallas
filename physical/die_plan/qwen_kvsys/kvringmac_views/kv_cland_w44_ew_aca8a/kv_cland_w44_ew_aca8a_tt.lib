@@ -1,4 +1,4 @@
-library (kv_cland_w44_ew_aca8a) {
+library (kv_cland_w44_ew_aca8a_tt) {
   comment                        : "";
   delay_model                    : table_lookup;
   simulation                     : false;
@@ -62,10 +62,10 @@ library (kv_cland_w44_ew_aca8a) {
         timing_sense : positive_unate;
         timing_type : min_clock_tree_path;
         cell_rise(scalar) {
-          values("242.30219");
+          values("253.32056");
         }
         cell_fall(scalar) {
-          values("266.80374");
+          values("277.02512");
         }
       }
       timing() {
@@ -111,10 +111,10 @@ library (kv_cland_w44_ew_aca8a) {
         timing_sense : positive_unate;
         timing_type : min_clock_tree_path;
         cell_rise(scalar) {
-          values("71.91600");
+          values("76.30460");
         }
         cell_fall(scalar) {
-          values("77.48862");
+          values("81.62904");
         }
       }
       timing() {
@@ -159,20 +159,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "clk";
         timing_type : hold_rising;
         rise_constraint(scalar) {
-          values("183.15504");
+          values("182.22838");
         }
         fall_constraint(scalar) {
-          values("189.36391");
+          values("188.49219");
         }
       }
       timing() {
         related_pin : "clk";
         timing_type : setup_rising;
         rise_constraint(scalar) {
-          values("-71.35770");
+          values("-82.99012");
         }
         fall_constraint(scalar) {
-          values("-61.82291");
+          values("-73.45533");
         }
       }
     }
@@ -183,20 +183,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-46.69304");
+          values("38.36350");
         }
         fall_constraint(scalar) {
-          values("-59.96116");
+          values("25.82375");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("315.86533");
+          values("228.91167");
         }
         fall_constraint(scalar) {
-          values("295.90656");
+          values("208.88399");
         }
       }
     }
@@ -219,20 +219,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-40.74821");
+          values("47.06578");
         }
         fall_constraint(scalar) {
-          values("-59.32724");
+          values("28.75900");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("77.28903");
+          values("-12.17695");
         }
         fall_constraint(scalar) {
-          values("96.95865");
+          values("10.79141");
         }
       }
     }
@@ -243,20 +243,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-41.44714");
+          values("43.53863");
         }
         fall_constraint(scalar) {
-          values("-59.69108");
+          values("25.69872");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("78.45268");
+          values("-13.17922");
         }
         fall_constraint(scalar) {
-          values("88.08933");
+          values("0.01947");
         }
       }
     }
@@ -267,20 +267,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.88511");
+          values("54.33947");
         }
         fall_constraint(scalar) {
-          values("-52.44245");
+          values("35.96871");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.48315");
+          values("-18.69617");
         }
         fall_constraint(scalar) {
-          values("80.31641");
+          values("-5.71552");
         }
       }
     }
@@ -291,20 +291,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.77018");
+          values("52.80341");
         }
         fall_constraint(scalar) {
-          values("-52.11012");
+          values("34.81575");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("71.03495");
+          values("-19.61441");
         }
         fall_constraint(scalar) {
-          values("80.76263");
+          values("-6.61242");
         }
       }
     }
@@ -315,20 +315,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.31009");
+          values("55.90552");
         }
         fall_constraint(scalar) {
-          values("-51.08081");
+          values("37.48975");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.00087");
+          values("-20.38372");
         }
         fall_constraint(scalar) {
-          values("79.67597");
+          values("-7.46529");
         }
       }
     }
@@ -339,20 +339,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-34.91899");
+          values("52.86418");
         }
         fall_constraint(scalar) {
-          values("-53.59977");
+          values("34.55113");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("72.81406");
+          values("-19.27156");
         }
         fall_constraint(scalar) {
-          values("82.45172");
+          values("-5.99783");
         }
       }
     }
@@ -363,20 +363,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.06708");
+          values("56.92623");
         }
         fall_constraint(scalar) {
-          values("-48.57738");
+          values("38.85168");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("67.91332");
+          values("-20.69113");
         }
         fall_constraint(scalar) {
-          values("77.54435");
+          values("-8.05514");
         }
       }
     }
@@ -387,20 +387,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-35.72881");
+          values("51.68314");
         }
         fall_constraint(scalar) {
-          values("-54.49979");
+          values("33.38607");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("75.02187");
+          values("-17.04479");
         }
         fall_constraint(scalar) {
-          values("84.27896");
+          values("-4.15480");
         }
       }
     }
@@ -411,20 +411,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.10734");
+          values("53.75541");
         }
         fall_constraint(scalar) {
-          values("-51.88676");
+          values("35.52630");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.47149");
+          values("-20.66085");
         }
         fall_constraint(scalar) {
-          values("80.35241");
+          values("-7.29417");
         }
       }
     }
@@ -435,20 +435,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.88302");
+          values("54.69432");
         }
         fall_constraint(scalar) {
-          values("-49.67484");
+          values("36.73425");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.06811");
+          values("-21.99934");
         }
         fall_constraint(scalar) {
-          values("77.99600");
+          values("-8.91176");
         }
       }
     }
@@ -459,20 +459,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-34.06089");
+          values("51.72661");
         }
         fall_constraint(scalar) {
-          values("-52.87658");
+          values("33.75610");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("72.32037");
+          values("-18.02590");
         }
         fall_constraint(scalar) {
-          values("82.00343");
+          values("-5.10380");
         }
       }
     }
@@ -483,20 +483,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.03411");
+          values("53.26904");
         }
         fall_constraint(scalar) {
-          values("-50.89161");
+          values("35.34330");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.54778");
+          values("-19.35303");
         }
         fall_constraint(scalar) {
-          values("80.30924");
+          values("-6.39526");
         }
       }
     }
@@ -507,20 +507,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.34288");
+          values("53.17911");
         }
         fall_constraint(scalar) {
-          values("-51.19858");
+          values("35.08192");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.08240");
+          values("-19.97713");
         }
         fall_constraint(scalar) {
-          values("79.84079");
+          values("-6.86207");
         }
       }
     }
@@ -531,20 +531,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.37164");
+          values("56.05373");
         }
         fall_constraint(scalar) {
-          values("-48.95989");
+          values("37.94996");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.49905");
+          values("-21.87411");
         }
         fall_constraint(scalar) {
-          values("78.51138");
+          values("-8.65973");
         }
       }
     }
@@ -555,20 +555,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.58170");
+          values("52.08033");
         }
         fall_constraint(scalar) {
-          values("-52.52763");
+          values("34.01140");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("74.05584");
+          values("-16.38908");
         }
         fall_constraint(scalar) {
-          values("83.55177");
+          values("-3.49127");
         }
       }
     }
@@ -579,20 +579,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.33793");
+          values("54.68256");
         }
         fall_constraint(scalar) {
-          values("-49.94981");
+          values("36.71444");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.42986");
+          values("-21.20142");
         }
         fall_constraint(scalar) {
-          values("78.22469");
+          values("-8.23244");
         }
       }
     }
@@ -603,20 +603,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.08801");
+          values("53.52654");
         }
         fall_constraint(scalar) {
-          values("-52.01949");
+          values("35.21079");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("69.70708");
+          values("-18.90755");
         }
         fall_constraint(scalar) {
-          values("80.11834");
+          values("-5.49874");
         }
       }
     }
@@ -627,20 +627,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.35389");
+          values("52.72396");
         }
         fall_constraint(scalar) {
-          values("-51.68136");
+          values("34.62249");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("69.51145");
+          values("-20.68057");
         }
         fall_constraint(scalar) {
-          values("79.91232");
+          values("-7.10307");
         }
       }
     }
@@ -651,20 +651,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.53335");
+          values("56.12742");
         }
         fall_constraint(scalar) {
-          values("-49.00052");
+          values("38.01673");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("67.66400");
+          values("-22.17990");
         }
         fall_constraint(scalar) {
-          values("77.62450");
+          values("-9.08901");
         }
       }
     }
@@ -675,20 +675,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.24787");
+          values("55.30724");
         }
         fall_constraint(scalar) {
-          values("-49.91669");
+          values("37.19936");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.51399");
+          values("-21.75838");
         }
         fall_constraint(scalar) {
-          values("78.61044");
+          values("-8.47414");
         }
       }
     }
@@ -699,20 +699,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.48044");
+          values("55.48285");
         }
         fall_constraint(scalar) {
-          values("-49.76809");
+          values("37.35994");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.52277");
+          values("-20.78499");
         }
         fall_constraint(scalar) {
-          values("78.51924");
+          values("-7.73422");
         }
       }
     }
@@ -723,20 +723,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-29.37425");
+          values("56.04438");
         }
         fall_constraint(scalar) {
-          values("-48.28864");
+          values("38.01997");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("66.67630");
+          values("-22.64674");
         }
         fall_constraint(scalar) {
-          values("76.71303");
+          values("-9.55418");
         }
       }
     }
@@ -747,20 +747,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.00026");
+          values("57.36380");
         }
         fall_constraint(scalar) {
-          values("-48.73596");
+          values("38.91888");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("67.15410");
+          values("-24.69745");
         }
         fall_constraint(scalar) {
-          values("77.24709");
+          values("-10.97226");
         }
       }
     }
@@ -771,20 +771,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.65073");
+          values("53.91029");
         }
         fall_constraint(scalar) {
-          values("-50.46930");
+          values("35.90880");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.24302");
+          values("-21.26667");
         }
         fall_constraint(scalar) {
-          values("78.41879");
+          values("-8.01549");
         }
       }
     }
@@ -795,20 +795,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.76108");
+          values("56.12090");
         }
         fall_constraint(scalar) {
-          values("-50.28320");
+          values("37.66238");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("69.21790");
+          values("-22.72163");
         }
         fall_constraint(scalar) {
-          values("79.20592");
+          values("-9.08718");
         }
       }
     }
@@ -819,20 +819,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.44687");
+          values("54.68742");
         }
         fall_constraint(scalar) {
-          values("-48.96920");
+          values("36.80597");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("67.70444");
+          values("-21.37162");
         }
         fall_constraint(scalar) {
-          values("77.54716");
+          values("-8.49656");
         }
       }
     }
@@ -843,20 +843,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.63673");
+          values("53.38172");
         }
         fall_constraint(scalar) {
-          values("-51.25074");
+          values("35.31944");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("71.00336");
+          values("-18.88378");
         }
         fall_constraint(scalar) {
-          values("80.72436");
+          values("-5.82455");
         }
       }
     }
@@ -867,20 +867,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-36.58941");
+          values("51.84953");
         }
         fall_constraint(scalar) {
-          values("-55.39033");
+          values("33.11053");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("73.45818");
+          values("-15.72247");
         }
         fall_constraint(scalar) {
-          values("84.04358");
+          values("-2.09515");
         }
       }
     }
@@ -891,20 +891,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.20702");
+          values("55.75834");
         }
         fall_constraint(scalar) {
-          values("-49.64224");
+          values("37.54000");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.55868");
+          values("-24.72530");
         }
         fall_constraint(scalar) {
-          values("78.32779");
+          values("-11.19297");
         }
       }
     }
@@ -915,20 +915,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.48901");
+          values("54.58039");
         }
         fall_constraint(scalar) {
-          values("-50.37085");
+          values("36.45688");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("69.31130");
+          values("-21.77120");
         }
         fall_constraint(scalar) {
-          values("79.10836");
+          values("-8.54171");
         }
       }
     }
@@ -939,20 +939,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.63268");
+          values("55.71189");
         }
         fall_constraint(scalar) {
-          values("-51.14134");
+          values("37.39046");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("69.62260");
+          values("-23.10352");
         }
         fall_constraint(scalar) {
-          values("79.44878");
+          values("-9.60792");
         }
       }
     }
@@ -963,20 +963,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-32.53891");
+          values("54.98219");
         }
         fall_constraint(scalar) {
-          values("-51.14091");
+          values("36.73861");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("70.42587");
+          values("-21.08920");
         }
         fall_constraint(scalar) {
-          values("80.06747");
+          values("-7.95990");
         }
       }
     }
@@ -987,20 +987,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.15466");
+          values("54.52290");
         }
         fall_constraint(scalar) {
-          values("-51.44498");
+          values("36.41777");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("71.19867");
+          values("-18.29192");
         }
         fall_constraint(scalar) {
-          values("80.55573");
+          values("-5.63407");
         }
       }
     }
@@ -1011,20 +1011,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-38.26946");
+          values("48.61647");
         }
         fall_constraint(scalar) {
-          values("-57.04693");
+          values("30.48300");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("77.34621");
+          values("-13.42669");
         }
         fall_constraint(scalar) {
-          values("86.59069");
+          values("-0.92800");
         }
       }
     }
@@ -1035,20 +1035,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-29.84937");
+          values("58.10649");
         }
         fall_constraint(scalar) {
-          values("-48.33127");
+          values("39.63050");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("66.67249");
+          values("-25.19719");
         }
         fall_constraint(scalar) {
-          values("76.70614");
+          values("-11.52841");
         }
       }
     }
@@ -1059,20 +1059,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-29.46450");
+          values("58.64012");
         }
         fall_constraint(scalar) {
-          values("-47.98446");
+          values("40.16413");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("66.51457");
+          values("-25.56756");
         }
         fall_constraint(scalar) {
-          values("76.48026");
+          values("-11.93202");
         }
       }
     }
@@ -1083,20 +1083,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.82676");
+          values("58.16098");
         }
         fall_constraint(scalar) {
-          values("-49.26420");
+          values("39.65502");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.35990");
+          values("-24.98275");
         }
         fall_constraint(scalar) {
-          values("78.15150");
+          values("-11.29770");
         }
       }
     }
@@ -1107,20 +1107,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.60085");
+          values("53.74880");
         }
         fall_constraint(scalar) {
-          values("-52.31162");
+          values("35.59542");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("71.41425");
+          values("-20.07915");
         }
         fall_constraint(scalar) {
-          values("81.19265");
+          values("-6.94231");
         }
       }
     }
@@ -1131,20 +1131,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-39.91362");
+          values("45.65826");
         }
         fall_constraint(scalar) {
-          values("-58.55476");
+          values("27.66596");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("78.33302");
+          values("-12.53083");
         }
         fall_constraint(scalar) {
-          values("87.73640");
+          values("0.13919");
         }
       }
     }
@@ -1155,20 +1155,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-36.40126");
+          values("50.91879");
         }
         fall_constraint(scalar) {
-          values("-54.92332");
+          values("32.80964");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("73.98160");
+          values("-17.23234");
         }
         fall_constraint(scalar) {
-          values("83.73376");
+          values("-4.03164");
         }
       }
     }
@@ -1179,20 +1179,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-31.77984");
+          values("55.18789");
         }
         fall_constraint(scalar) {
-          values("-50.17124");
+          values("37.06195");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.65057");
+          values("-22.31943");
         }
         fall_constraint(scalar) {
-          values("78.43670");
+          values("-9.11416");
         }
       }
     }
@@ -1203,20 +1203,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-30.65022");
+          values("57.86686");
         }
         fall_constraint(scalar) {
-          values("-49.49044");
+          values("39.28056");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("68.29409");
+          values("-25.25854");
         }
         fall_constraint(scalar) {
-          values("78.12724");
+          values("-11.48757");
         }
       }
     }
@@ -1227,20 +1227,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-33.08265");
+          values("55.50406");
         }
         fall_constraint(scalar) {
-          values("-51.74150");
+          values("37.13733");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("71.22944");
+          values("-22.21569");
         }
         fall_constraint(scalar) {
-          values("80.72355");
+          values("-8.80819");
         }
       }
     }
@@ -1251,20 +1251,20 @@ library (kv_cland_w44_ew_aca8a) {
         related_pin : "fclk";
         timing_type : hold_falling;
         rise_constraint(scalar) {
-          values("-29.49738");
+          values("59.17182");
         }
         fall_constraint(scalar) {
-          values("-48.02150");
+          values("40.64078");
         }
       }
       timing() {
         related_pin : "fclk";
         timing_type : setup_falling;
         rise_constraint(scalar) {
-          values("66.93511");
+          values("-26.23239");
         }
         fall_constraint(scalar) {
-          values("76.81673");
+          values("-12.49080");
         }
       }
     }
