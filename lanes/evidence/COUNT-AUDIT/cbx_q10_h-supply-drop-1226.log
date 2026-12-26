@@ -1,0 +1,23 @@
+# cbx_q10__cl89936551_h db e30c31447553 supply drop, solver of HEAD-REBUILD (default activity). Copy by COUNT of the RUN/NET/SEL lines of intel2 /dev/shm/HEAD-REBUILD/{cbx_q10_h,cbx_q10_h_v2}/x.log. COORD 26 Dec: fails the 35 mV limit.
+== cbx_q10_h
+RUN VDD feed_ohm 0
+NET shapes 8813152 vias 3664183 nodes 5130493 resistors 7332308 feeds 68131 current 5.589906 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3152 residual 9.83e-10 current at feeds 5.589906 A
+NET worst load drop 48.346 mV
+SEL loads 642681 >35mV 29 >70mV 0
+RUN VSS feed_ohm 0
+NET shapes 8824693 vias 3669452 nodes 5006997 resistors 7212383 feeds 68281 current 5.589906 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3250 residual 9.89e-10 current at feeds 5.589906 A
+NET worst load drop 47.541 mV
+SEL loads 642681 >35mV 22 >70mV 0
+== cbx_q10_h_v2
+RUN VDD feed_ohm 0
+NET shapes 8813152 vias 3664183 nodes 5130493 resistors 7332308 feeds 68131 current 6.053876 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3125 residual 9.97e-10 current at feeds 6.053876 A
+NET worst load drop 60.060 mV
+SEL loads 642681 >35mV 40 >70mV 0
+RUN VSS feed_ohm 0
+NET shapes 8824693 vias 3669452 nodes 5006997 resistors 7212383 feeds 68281 current 6.053876 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3227 residual 9.97e-10 current at feeds 6.053876 A
+NET worst load drop 59.071 mV
+SEL loads 642681 >35mV 35 >70mV 0
