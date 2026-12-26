@@ -88101,3 +88101,4 @@ intel3: ok
 - 2026-12-25 22:58 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 105 GB, load 199.25 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 22:58 PST trend: intel3 scratch2 166796 MB.
 - 2026-12-25 22:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=12.15 avg60=13.89; load 152.56
+- 2026-12-25 22:58 PST DIED [hub-coord] ot-run oth-ubuntu-2824450-1798267992 on tolerant-swine: rc=137 after 353 s, ended 22:58:58, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/drop_pv082a7609.log, cmd: --mem 12 --threads 2 --disk 3 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc10 -- env OT_LANE=S81-COL bash /srv/open | class=OOM cause=SIGKILL (rc 137), memory limit
