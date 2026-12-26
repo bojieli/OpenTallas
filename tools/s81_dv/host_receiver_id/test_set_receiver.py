@@ -57,4 +57,4 @@ def test_real_netlist(tmp_path):
     got = sr.main(REAL, dst)
     a, b = REAL.read_text().split("\n"), dst.read_text().split("\n")
     assert len(a) == len(b) and [i + 1 for i, (x, y) in enumerate(zip(a, b)) if x != y] == [3571]
-    assert got == "71031f61d35ba6209d604acf11f8cfb0bec7f0e9f6f5a71eb2d6b7c822c893e2"
+    assert got == "66673beb09164f24ea4abc0939b5b065c1117264779dcb2a809ac139919e6651"

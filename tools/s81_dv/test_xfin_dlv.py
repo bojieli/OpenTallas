@@ -62,6 +62,13 @@ def test_every_stage_adds_up(tmp_path, monkeypatch, names, rb, eng, fault):
     assert (r['delivery_cycles'], r['fault_cycles'], r['eng_extra_cycles']) == (2, 2, 0)
 
 
+def test_six_reset_stages_move_no_result(tmp_path, monkeypatch):
+    base = 'OT_S81DV_XF_DLV5', 'OT_S81DV_XF_RLV5', 'OT_S81DV_XF_FLV5'            # T29.1
+    assert price(tmp_path, monkeypatch, *base, 'OT_S81DV_RSTQ6') == price(tmp_path, monkeypatch, *base)
+    with pytest.raises(ValueError, match='without a cycle price'):
+        price(tmp_path, monkeypatch, *base, 'OT_S81DV_RSTQ7')                    # no such name in the RTL
+
+
 def test_unpriced_finish_core_define_stops(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='without a cycle price'):
         price(tmp_path, monkeypatch, 'OT_S81DV_XYZ')

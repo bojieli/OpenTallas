@@ -6,8 +6,10 @@ set -uo pipefail
 K=$(cd "$1" && pwd); GOAL=${2:-route}; MEM=${3:-16}; CPUS=${4:-8}
 IMAGE=${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}
 NAME=dpkit-$(basename "$K")-$$
+# ROUTER-BY-BUILD 12-26: a router with patch 80 needs its top wrong-way fix switched on; the image label says whether it has it.  A value in config.mk stays.
+WWE=; if ! grep -q OT_DRT_TOP_WRONGWAY "$K/config.mk" && docker image inspect --format '{{index .Config.Labels "org.opentallas.openroad"}}' "$IMAGE" 2>/dev/null | grep -q 80-drt-top-wrongway; then WWE="-e OT_DRT_TOP_WRONGWAY=${OT_DRT_TOP_WRONGWAY:-1} "; fi
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work \
-  -e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  ${WWE}-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; \
   \$M $GOAL; rc=\$?; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M generate_abstract; rc=\$?; fi; \

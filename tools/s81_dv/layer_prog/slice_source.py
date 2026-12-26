@@ -141,7 +141,7 @@ def manifest_selection(source_root, name):
 
 XFIN_ENG = ('OT_S81DV_EOQ', 'OT_S81DV_ECQ')     # one more cycle each on the ENG totals e_*; rb_* unchanged
 XFIN_ALL = ('OT_S81DV_DLQ',)                    # one more cycle on rstd, the ENG totals and the finish faults
-XFIN_FREE = ('OT_S81DV_EOR', 'OT_S81DV_RSTQ')   # known, no cycle on an output (ot_s81dv_norm.sv header of EOR / RSTQ)
+XFIN_FREE = ('OT_S81DV_EOR', 'OT_S81DV_RSTQ', 'OT_S81DV_RSTQ6')     # known, no cycle on an output (ot_s81dv_norm.sv header of EOR / RSTQ)
 
 
 def bare_names(defines):
