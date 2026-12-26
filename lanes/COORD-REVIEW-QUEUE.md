@@ -91432,3 +91432,4 @@ intel3: ok
 - OPS-LANE 11:32 PST trend: epyc10 scratch2 106169 MB (floor 50 GB), epyc14 scratch2 83091 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 11:33 DIE-QC epyc14 scratch2 free 82 GB, falling 21 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:32 PST trend: intel3 scratch2 153976 MB.
+- 2026-12-26 11:34 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 134 GB, falling 23 GB/h, floor 50 GB in 3.7 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): C1X-A 3 GB/h units oth-ubuntu-1337261-1798310481; private 2 GB/h units oth-ubuntu-1470125-1798296285,oth-ubuntu-1471183-1798296286,oth-ubuntu-1471186-1798296286,oth-ubuntu-1471373-1798296286; C3X-O 2 GB/h units oth-ubuntu-684381-1798309443; C1X-B 2 GB/h units oth-ubuntu-609608-1798309301; PVSO 1 GB/h (cron disk_rate.py; read-only)
