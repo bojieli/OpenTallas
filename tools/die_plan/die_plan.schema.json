@@ -2043,6 +2043,10 @@
          "type": "integer",
          "minimum": 1
         },
+        "start_stations": {
+         "type": "integer",
+         "minimum": 1
+        },
         "regs_um": {
          "type": "array",
          "items": {

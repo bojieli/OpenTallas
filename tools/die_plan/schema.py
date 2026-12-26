@@ -705,6 +705,8 @@ SCHEMA = {
                                        "turnaround": {"type": "boolean"},  # explicit registered same-face path
                                        "width": {"type": "integer", "minimum": 1},
                                        "stations": {"type": "integer", "minimum": 1},
+                                       # START-STATIONS (opt-in, absent = stations): start relays of a street leg, count_align_bind.street_legs
+                                       "start_stations": {"type": "integer", "minimum": 1},
                                        "regs_um": {"type": "array", "items": _xy},   # station sites, type frame
                                        "explicit_stage0": {"type": "boolean"},  # opt-in consumer of planned station0
                                        "keep_firm": {"type": "boolean"},  # opt-in preserve FT sites through DPL
@@ -4838,6 +4840,8 @@ def validate(raw):
                     iw, ow = s.get("in_window_um"), s.get("out_window_um")
                     if iw is None or ow is None or min(iw[1], ow[1]) > max(iw[0], ow[0]):
                         errs.append(f"type {tn} slot {s['name']}: turnaround needs disjoint in/out windows")
+            if s.get("start_stations", 1) > s.get("stations", 1):
+                errs.append(f"type {tn} slot {s['name']}: start_stations {s['start_stations']} > {s.get('stations', 1)} stations")
             if "regs_um" in s and len(s["regs_um"]) != s.get("stations", 1):
                 errs.append(f"type {tn} slot {s['name']}: {len(s['regs_um'])} regs_um for {s.get('stations', 1)} "
                             "stations")

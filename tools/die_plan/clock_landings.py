@@ -2252,7 +2252,8 @@ class Landings:
         return contract.get("forwarded_clock_only_inputs") is True
 
     def _street_rtl(self, tn, text, key):
-        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station, each on
+        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station (START-STATIONS: the
+        slot's start_stations, a part of them; count_align_bind.street_legs), each on
         the local reset of the tap nearest to that station; the clock beside the output is the street's own (the data leaves on it).
         The arriving forwarded clock has no load: the leg is captured on the street's clock, there is no ring."""
         marker = "\n);\n"

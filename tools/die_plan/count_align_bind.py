@@ -683,6 +683,9 @@ def street_legs(ca, plan, rows=None):
     street's first station on the street's own clock, a registered crossing between two clock taps (its setup / hold margin is a die
     timing matter, not a count).  It costs 0 cycles, the ring of X costs its sched_lat, the stations are priced by the lane.
     The ring of X writes on the street's clock, so its forwarded start passes the street in `start_stages` relays, one per station.
+    START-STATIONS (opt-in, slot key start_stations = n < stations): the start runs through n relays only and K rises by n, while the data
+    keeps all its stations.  The data still arrives `stations` cycles later: both ends of K move together.  Needed for long legs, because
+    a ring raises its ready timeout when K passes ring_k_limit().  The relays stand at n of the station places, first and last included.
     The street is no count origin: it keeps its own clock region and gets no region in the start tree.
 
     ca = the count_aligned block of the landing table (leg entry: form street_leg, sched_lat 0, ring = X, start_stages);
@@ -756,20 +759,35 @@ def street_legs(ca, plan, rows=None):
             err.append(f"{pid}: the ring {x} behind the street is another lane or width")
         if c.get("ring") != x:
             err.append(f"{pid}: street_leg names ring {c.get('ring')!r}, the plan has {x}")
-        stages, want = c.get("start_stages"), int(f.get("stations") or 0)
+        stations = int(f.get("stations") or 0)
+        stages, want = c.get("start_stages"), f.get("start_stations", stations)
+        if type(want) is not int or not 1 <= want <= stations:
+            err.append(f"{pid}: start_stations {want!r} of {st}.{f['name']} must be 1..{stations} (its stations)")
+            continue
         if type(stages) is not int or stages < 1 or stages != want:
-            err.append(f"{pid}: start_stages {stages!r} != {want} station(s) of {st}.{f['name']} (the start runs beside the data)")
+            err.append(f"{pid}: start_stages {stages!r} != {want} " + ("start_stations" if "start_stations" in f else "station(s)")
+                       + f" of {st}.{f['name']} (the start runs beside the data)")
         if len(err) > n:
             continue
         s = ports[pid]["src"]
+        sites = [list(q) for q in f.get("regs_um") or []]
+        if want != stations and len(sites) == stations:      # otherwise the count check of the relay places reports it
+            sites = [sites[round(k * (stations - 1) / (want - 1)) if want > 1 else 0] for k in range(want)]
         out[x] = dict(leg=pid, ring=x, street=st, slot=f["name"], in_bus=f["name"] + "_i", out_bus=f["name"] + "_o",
-                      src=s["part"], src_bus=s["bus"], stages=stages, sites_um=[list(q) for q in f.get("regs_um") or []])
+                      src=s["part"], src_bus=s["bus"], stages=stages, sites_um=sites)
     streets = {v["street"] for v in out.values()}
     for q in sorted(streets & (set(ca.get("parts") or {}) | {ports[x]["dst"]["part"] for x in entries if x in ports and x not in legs})):
         err.append(f"{q}: a street with legs is no count origin and holds no ring")
     if err:
         raise BindError("street legs: " + "; ".join(err[:12]) + (f"; ... {len(err)} in all" if len(err) > 12 else ""))
     return out
+
+
+def ring_k_limit(depth):
+    """RING-K-LIMIT: the largest full read offset K (not modulo) of a strap-form ring (ot_dp_clk_landing_cas) of this depth that arms
+    before its ready timeout: TIMEOUT = 2^(log2 D + 4) - 1 + ARM + 2D + 8 receiver cycles, armed at K + ARM + 2 -> K <= 2^(log2 D + 4)
+    + 2D + 5 (D4 77, D8 149).  Above it the ring never gets ready and its fault sticks, although K modulo 2^KW is a legal strap."""
+    return (1 << (int(depth).bit_length() + 3)) + 2 * int(depth) + 5
 
 
 def strap_ties(ca, plan):
@@ -780,6 +798,7 @@ def strap_ties(ca, plan):
     ports = {p["id"]: p for p in plan["ports"]}
     ptype = {p["name"]: p["type"] for p in plan["partitions"]}
     inst_bus = defaultdict(dict)
+    late = []
     via = street_legs(ca, plan)
     legs = {v["leg"] for v in via.values()}
     for pid, c in ca["ports"].items():
@@ -810,6 +829,11 @@ def strap_ties(ca, plan):
                                 + (v["stages"] if v else 0)
                                 - int(CL.output_qreg(plan, ptype[q], bus)),   # CLAND-QREG-1: stage outside the ring
                                depth=int(c["depth"]), port=pid, tree=bool(c["tree"]))
+        if inst_bus[q][bus]["K"] > ring_k_limit(c["depth"]):
+            late.append(f"{pid} -> {q}.{bus}: K {inst_bus[q][bus]['K']} > {ring_k_limit(c['depth'])} (depth {c['depth']})")
+    if late:
+        raise BindError(f"strap ties: {len(late)} ring(s) with a read offset above the ready timeout, they would never get ready (RING-K-LIMIT; "
+                        "a street can take fewer start_stations): " + "; ".join(late[:12]))
     cparts = ca.get("parts")
     role = {}
     landed = set(inst_bus) | {ports[pid]["src"]["part"] for pid in ca["ports"]}
