@@ -82,15 +82,69 @@ class Cap(unittest.TestCase):
             calls.append(t); os.rmdir(t); return types.SimpleNamespace(returncode=0, stderr="")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = D.main([a], guard=FakeGuard({}), rmtree=deny, rootrm=root, root_ok=lambda t: True)
+            rc = D.main(["--as-root", a], guard=FakeGuard({}), rmtree=deny, rootrm=root, root_ok=lambda t: True)
         self.assertEqual((rc, calls), (0, [a])); self.assertIn("ROOT-FALLBACK", out.getvalue()); self.assertFalse(os.path.exists(a))
         b = os.path.join(d, "u"); os.mkdir(b)
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = D.main([b], guard=FakeGuard({}), rmtree=deny, rootrm=lambda t: self.fail("not eligible"), root_ok=lambda t: False)
+            rc = D.main(["--as-root", b], guard=FakeGuard({}), rmtree=deny, rootrm=lambda t: self.fail("not eligible"), root_ok=lambda t: False)
         self.assertEqual(rc, 1); self.assertTrue(os.path.exists(b))
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = D.main([b], guard=FakeGuard({"u": "protected"}), rmtree=deny, rootrm=lambda t: self.fail("guarded"), root_ok=lambda t: True)
+            rc = D.main(["--as-root", b], guard=FakeGuard({"u": "protected"}), rmtree=deny, rootrm=lambda t: self.fail("guarded"), root_ok=lambda t: True)
         self.assertEqual(rc, 0); self.assertTrue(os.path.exists(b))
+
+    def test_no_root_without_the_switch(self):
+        """ROOT-SWITCH 12-25: found before anything is removed: whole tree stays, exit 3; found only by the removal: failed, never root"""
+        d = tempfile.mkdtemp(); a = os.path.join(d, "t"); os.makedirs(os.path.join(a, "sub")); open(os.path.join(a, "f"), "w").close()
+        c = os.path.join(d, "c"); os.mkdir(c)
+        never = lambda t: self.fail("removed as root without --as-root")
+        for args in ([a, c], ["--dry", a, c]):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = D.main(args, guard=FakeGuard({}), rmtree=lambda t: self.fail("removed") if t == a else os.rmdir(t), rootrm=never, root_ok=lambda t: True,
+                            needs=lambda t: os.path.join(a, "sub") if t == a else None)
+            self.assertEqual(rc, 3); self.assertTrue(os.path.exists(os.path.join(a, "f")))
+            self.assertRegex(out.getvalue(), "(?m)^NEEDS-ROOT %s: .*%s/sub" % (a, a))
+        self.assertFalse(os.path.exists(c) and "--dry" not in args)
+
+        def deny(t): raise PermissionError(13, "Permission denied", t)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = D.main([a], guard=FakeGuard({}), rmtree=deny, rootrm=never, root_ok=lambda t: True, needs=lambda t: None)
+        self.assertEqual(rc, 1); self.assertTrue(os.path.exists(a))
+
+    def test_needs_root_names_the_first_entry_we_cannot_remove(self):
+        from unittest import mock
+        d = tempfile.mkdtemp(); a = os.path.join(d, "t"); sub = os.path.join(a, "sub"); os.makedirs(os.path.join(sub, "deep")); open(os.path.join(sub, "deep", "f"), "w").close()
+        os.symlink("/", os.path.join(a, "link"))
+        real_l, real_s, me = os.lstat, os.stat, 4242
+        foreign = {}
+
+        class St:
+            def __init__(self, s, p): self.st_uid = foreign.get(p, (me, None))[0]; self.st_mode = foreign.get(p, (0, None))[1] or s.st_mode
+        real_scan = os.scandir
+
+        class E:
+            def __init__(self, e): self.e, self.name, self.path = e, e.name, e.path
+            def stat(self, follow_symlinks=True): return St(self.e.stat(follow_symlinks=follow_symlinks), self.path)
+            def is_dir(self, follow_symlinks=True): return self.e.is_dir(follow_symlinks=follow_symlinks)
+
+        @contextlib.contextmanager
+        def scan(p):
+            with real_scan(p) as it: yield [E(e) for e in it]
+        fake = [mock.patch.object(D.os, "geteuid", lambda: me), mock.patch.object(D.os, "lstat", lambda p: St(real_l(p), p)), mock.patch.object(D.os, "stat", lambda p: St(real_s(p), p)),
+                mock.patch.object(D.os, "scandir", scan), mock.patch.object(D.os, "access", lambda p, m: p not in foreign or not m & os.W_OK)]
+
+        def ask(**f):
+            foreign.clear(); foreign.update({k: v for k, v in f.get("f", {}).items()})
+            for m in fake: m.start()
+            try: return D.needs_root(a)
+            finally:
+                for m in fake: m.stop()
+        deep = os.path.join(sub, "deep"); f = os.path.join(deep, "f")
+        self.assertIsNone(ask())
+        self.assertIsNone(ask(f={f: (0, None)}))                                  # a foreign file in our own folder goes
+        self.assertEqual(ask(f={deep: (0, 0o40755)}), f)                          # a folder of root with something in it does not
+        self.assertEqual(ask(f={d: (0, 0o40755)}), a)                             # nor anything in a parent we cannot write
+        self.assertEqual(ask(f={d: (0, 0o41777), a: (0, 0o40755)}), a)
 
     def test_root_fallback_eligibility(self):
         self.assertFalse(D.root_fallback_ok("/tmp/x"))
@@ -141,7 +195,7 @@ def test_live_transition_skips_delete_without_rescanning_tree(isolated_attempt, 
     monkeypatch.setattr(D, "manifest", start if transition in ("manifest", "regular-file") else lambda t: None)
     monkeypatch.setattr(D, "make_tree_writable", start if transition == "permissions" else unexpected_permissions)
     try:
-        rc = D.main([str(target)], guard=guard, rmtree=deny if transition == "fallback" else None,
+        rc = D.main(["--as-root", str(target)], guard=guard, rmtree=deny if transition == "fallback" else None,
                     root_ok=lambda t: True, rootrm=lambda t: pytest.fail("privileged deletion of a live tree"))
     finally:
         for holder in holders:
