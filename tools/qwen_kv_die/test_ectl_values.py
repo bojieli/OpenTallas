@@ -51,11 +51,13 @@ def test_faster_second_path_stops(kw, why):
         S.score_paths(*second_head(**kw))
 
 
-def test_foreign_cell_inside_the_path_stops():
+@pytest.mark.parametrize('k', [1, 2, 3])
+def test_foreign_cells_inside_the_path_stop(k):
     e, a, t, p = chain(); C = e['modules']['top']['cells']; e['modules']['mux_x'] = e['modules']['head_x']
-    C['h0'] = dict(type='head_x', connections=dict(a=[1], y=[40])); C['m'] = dict(type='mux_x', connections=dict(a=[40], y=[41])); C['h']['connections']['a'] = [1, 41]
+    C['h0'] = dict(type='head_x', connections=dict(a=[1], y=[40])); C['h']['connections']['a'] = [1, 40 + k]
+    C.update({f'm{i}': dict(type='mux_x', connections=dict(a=[40 + i], y=[41 + i])) for i in range(k)})
     t['members'][0]['sink_bits'] = [[0, 1]]; t['members'].append(dict(sink='h0', sink_port='a', sink_bits=[[0, 0]], landed=7, asbuilt=0))
-    with pytest.raises(ValueError, match='m .mux_x. lies in the score path'):
+    with pytest.raises(ValueError, match='m0 .mux_x. <- h0 .head_x. lies in the score path before h '):
         S.score_paths(e, a, [t], p)
 
 

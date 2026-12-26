@@ -82,9 +82,17 @@ def score_paths(elab, asbuilt, tables, parts):
                 if s != n and s not in back and thru(s):
                     back.add(s); st.append(s)
         mid = fwd & back
-        for c in sorted({t for y in fwd for t, *_ in edge.get(y, ())} - fwd):
-            if any(t in back for t, *_ in edge.get(c, ())):
-                raise ValueError(f'{n}: {c} ({N.cells[c][0]}) lies in the score path and is no head or relay cell')
+        # a chain of foreign cells, however long, from a cell of the path back into it
+        prev = {t: y for y in sorted(fwd) for t, *_ in edge.get(y, ()) if t not in fwd}; st = sorted(prev)
+        for c in st:                                            # grows while it is read: breadth first
+            for t, *_ in edge.get(c, ()):
+                if t in back:
+                    ch = [c]
+                    while ch[-1] in prev:
+                        ch.append(prev[ch[-1]])
+                    raise ValueError(f'{n}: ' + ' <- '.join(f'{x} ({N.cells[x][0]})' for x in ch) + f' lies in the score path before {t} and is no head or relay cell')
+                if t not in prev and t not in fwd:
+                    prev[t] = c; st.append(t)
         use = {(y, e) for y in mid | {n} for e in edge.get(y, ()) if e[0] in mid or (e[0] == n and e[1] in PORTS)}
         bad = sorted({e[4] for _, e in use if e[4]})
         if bad:

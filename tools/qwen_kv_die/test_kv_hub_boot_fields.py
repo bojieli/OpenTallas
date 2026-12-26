@@ -267,17 +267,26 @@ def test_compiler_refuses_a_v_start_or_d_qk_of_another_compile(tmp_path):
     def terms(doc, d_qk=154):
         f.write_text(json.dumps(doc))
         return C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f)), d_qk=d_qk)
-    assert terms(dict(values=v, d_qk=154, ECTL_HXK=48))['pv_start_fix'] == 335
+    assert terms(dict(values=v, d_qk=154, fr_lead=0, ECTL_HXK=48))['pv_start_fix'] == 335
     assert terms(v)['pv_start_fix'] == 335                              # flat file: the compile's own D_QK decides
     for fix in (0, 334, 336):
         with pytest.raises(ValueError, match='PV_START_FIX'):
-            terms(dict(values=dict(v, PV_START_FIX=fix), d_qk=154))
+            terms(dict(values=dict(v, PV_START_FIX=fix), d_qk=154, fr_lead=0))
         with pytest.raises(ValueError, match='PV_START_FIX'):
             terms(dict(v, PV_START_FIX=fix))
     with pytest.raises(ValueError, match='d_qk: 149 against 154'):       # the old pair agrees with itself
-        terms(dict(values=dict(v, PV_START_FIX=330), d_qk=149))
+        terms(dict(values=dict(v, PV_START_FIX=330), d_qk=149, fr_lead=0))
     with pytest.raises(ValueError, match='without d_qk'):
         terms(dict(values=v))
+    with pytest.raises(ValueError, match='fr_lead'):
+        terms(dict(values=v, d_qk=154))
+    gap = C.HUB_EXPORT_AFTER_PUB
+    for lead in (2, 9):                                                  # registers from ahub to pvfin: the hub exports that much earlier
+        assert terms(dict(values=dict(v, PUB_GAP=gap + lead), d_qk=154, fr_lead=lead))['fr_ofs'] == -lead
+        with pytest.raises(ValueError, match='PUB_GAP'):
+            terms(dict(values=dict(v, PUB_GAP=gap + lead - 1), d_qk=154, fr_lead=lead))
+        with pytest.raises(ValueError, match='PUB_GAP'):
+            terms(dict(values=v, d_qk=154, fr_lead=lead))
     f.write_text(json.dumps(dict(v, PV_START_FIX=0)))
     with pytest.raises(ValueError, match='short contexts'):
         C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f)))

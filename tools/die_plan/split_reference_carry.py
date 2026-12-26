@@ -18,7 +18,8 @@ for every payload bit of the reference the partitions and stage counts of its re
 CARRY writes a NEW reference only when all of this holds, else it writes nothing:
   1. both snapshots are of this reference, this plan and this tree; the OLD set passes the unchanged guard;
   2. every rule difference is a list addition named with --added, order of the old entries kept, or one entry replaced in its place
-     by one that was not in the list, named with --replaced FIELD:OLD=NEW; nothing else differs;
+     by one that was not in the list, named with --replaced FIELD:OLD=NEW; nothing else differs.  In a list of records (substitute_inst) OLD and
+     NEW are the values of "module"; every other key of that record must stay as it is;
   3. no module that existed before is read from another file, or gets its first file, unless named with --redirected-module;
   4. every driver cell of the reference has the same fingerprint and partition in the new set, unless it is named with
      --changed-cell: a named cell keeps its path and partition, and every output port that drives a payload bit keeps its width;
@@ -160,9 +161,11 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
             raise CarryRefused(f"rule {key} is not a list: only named list additions can be carried")
         if key in replaced:
             was, now = replaced[key]
-            if a.count(was) != 1 or now in a or was in b or was == now:
+            name = lambda x: x.get("module") if isinstance(x, dict) else x      # a substitute_inst entry is named by its module
+            na, nb = [name(x) for x in a], [name(x) for x in b]
+            if na.count(was) != 1 or now in na or was in nb or was == now:
                 raise CarryRefused(f"rule {key}: {was} must be there once in the old list and {now} only in the new one")
-            a = [now if x == was else x for x in a]
+            a = [x if name(x) != was else dict(x, module=now) if isinstance(x, dict) else now for x in a]
         plus = [x for x in b if x not in a]
         if [x for x in b if x in a] != a or len(set(map(str, b))) != len(b):
             raise CarryRefused(f"rule {key}: old entries removed, repeated or reordered")

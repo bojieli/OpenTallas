@@ -283,3 +283,33 @@ def test_any_other_replacement_refuses(tmp_path, listed, named):
     snap = C.snapshot(ref, die(tmp_path, prefer=listed), "plan")
     with pytest.raises(C.CarryRefused, match="rule prefer"):
         C.compare(ref, old, snap, {}, redirected=["ma"], replaced={"prefer": named})
+
+
+def with_rules(snap, **rules):
+    r = dict(snap["rules"], **rules)
+    return dict(snap, rules=r, source_rules_sha256=C._sha(r))
+
+
+@pytest.mark.parametrize("new,ok", [
+    ([dict(inst="p", module="n", reason="x"), dict(inst="q", module="m", reason="y")], True),
+    ([dict(inst="p", module="n", reason="other"), dict(inst="q", module="m", reason="y")], False),          # another key changed too
+    ([dict(inst="q", module="m", reason="y"), dict(inst="p", module="n", reason="x")], False),              # another place
+    ([dict(inst="p", module="n", reason="x"), dict(inst="q", module="n", reason="y")], False),              # two replaced
+])
+def test_the_module_of_one_record_can_be_replaced(tmp_path, new, ok):
+    b = die(tmp_path); ref = frozen(b); snap = C.snapshot(ref, b, "plan")
+    old = with_rules(snap, substitute_inst=[dict(inst="p", module="o", reason="x"), dict(inst="q", module="m", reason="y")])
+    ref = dict(ref, source_rules_sha256=old["source_rules_sha256"]); old = dict(old, reference_sha256=C._sha(ref)); snap = dict(snap, reference_sha256=C._sha(ref))
+    go = lambda: C.compare(ref, old, with_rules(snap, substitute_inst=new), {}, replaced={"substitute_inst": ("o", "n")})
+    if ok:
+        assert go()["replaced_rules"] == {"substitute_inst": ["o", "n"]}
+    else:
+        with pytest.raises(C.CarryRefused, match="rule substitute_inst"):
+            go()
+
+
+def test_a_define_is_an_addition_also_when_the_field_was_missing(tmp_path):
+    b = die(tmp_path); ref = frozen(b); old = C.snapshot(ref, b, "plan"); new = with_rules(old, defines=["D"])
+    assert old["rules"]["defines"] is None and C.compare(ref, old, new, {"defines": ["D"]})["added_rules"] == {"defines": ["D"]}
+    with pytest.raises(C.CarryRefused, match="rule"):
+        C.compare(ref, old, new, {})
