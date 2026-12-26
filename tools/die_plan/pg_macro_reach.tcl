@@ -89,6 +89,12 @@ proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {
   } elseif {$stage eq "floorplan" && [file exists [file join $dir pg_macro_jog.tcl]] && !([info exists ::env(OT_PG_JOG)] && $::env(OT_PG_JOG) eq "0")} {
     if {[catch {source [file join $dir pg_macro_jog.tcl]; ot_pg_macro_jog} jerr]} { puts "OT_PG_JOG NOT_RUN (report only): $jerr" }
   }
+  # S81-GUNIT 12-26: masters named in OT_PG_BRIDGE (M5 supply pins under a dense M6 signal field) get thin M6 bridges; a failure stops.
+  if {[info exists ::env(OT_PG_BRIDGE)] && $::env(OT_PG_BRIDGE) ne ""} {
+    if {$bf} {error "OT_PG_BRIDGE and OT_GUNIT_BF_PG together"}
+    source [file join $dir pg_macro_bridge.tcl]
+    if {$stage eq "floorplan"} { ot_pg_bridge $dir } else { ot_pg_bridge_check $dir }
+  }
   if {[catch {
     set macros [ot_pg_mr_macros]
     if {![llength $macros]} {
