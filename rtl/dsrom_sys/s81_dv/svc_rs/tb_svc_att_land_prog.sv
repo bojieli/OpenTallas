@@ -22,7 +22,7 @@ module tb_svc_att_land_prog;
     localparam integer H = 8;
     localparam [3:0] SID = 4'd3, TILE = 4'd5;
     localparam [7:0] GD = 8'd17;
-    localparam [9:0] PVS = 10'd40;
+    reg [9:0] PVS = 10'd40;                          // +pvs=
     // the compared output vector (MSB first): qrq 682 | l_v | l_d | pv_ov | pv_od | o 43 | sm_rd | fault_code | x 52
     localparam integer AW = 682 + 1 + H*132 + 20 + 1 + 513 + 43 + 512 + 32 + 52;
     localparam integer RW = AW - 682;                // everything below qrq (+2 lanes)
@@ -30,6 +30,7 @@ module tb_svc_att_land_prog;
                        O_LV = 1153 + H*132 + 20;
     reg clk = 0; always #0.5 clk = ~clk;
     reg rst_n = 0;
+    integer KPVC = 0, WCX = 0;                        // +kpv= compiled drain date PVO = PO + 8 ceil(T / 32) + kpv; +wc= window rows of every op
     integer XWAIT = 300, OWNM = 3, XE = 0;
     integer cyc = 0, SEED = 1, NOP = 4, PO_K = 200, PVO_K = 250, GOGAP = 300, LAT = 6, LATR = 8, WRST = 1, HWN = 24, NSX = 0, OWNX = 0, PC1 = 0, DPOS = 0;
     // ---------------------------------------------------------------- stimulus
@@ -68,15 +69,15 @@ module tb_svc_att_land_prog;
         if ($value$plusargs("wrst=%d", WRST)) ;
         if ($value$plusargs("hwn=%d", HWN)) ;
         if ($value$plusargs("nsel=%d", NSX)) ; if ($value$plusargs("ownm=%d", OWNX)) ; if ($value$plusargs("pc1=%d", PC1)) ;
-        if ($value$plusargs("diepos=%d", DPOS)) ;
+        if ($value$plusargs("diepos=%d", DPOS)) ; if ($value$plusargs("kpv=%d", KPVC)) ; if ($value$plusargs("wc=%d", WCX)) ; if ($value$plusargs("pvs=%d", PVS)) ;
         if ($value$plusargs("xwait=%d", XWAIT)) ;
         rp = 32'h9E37_79B9 ^ SEED; rh = 32'h85EB_CA6B ^ (SEED << 3); rm = 32'hC2B2_AE35 ^ (SEED << 7);
         idle(8); rst_n = 1'b1; idle(30);
         for (o = 0; o < NOP; o = o + 1) begin
-            WC = (o % 2 == 0) ? 12 : 7; NS = NSX != 0 ? NSX : (o % 2 == 0) ? 40 : 25; WF = (o % 2 == 0) ? 100 : 125;
+            WC = WCX != 0 ? WCX : (o % 2 == 0) ? 12 : 7; NS = NSX != 0 ? NSX : (o % 2 == 0) ? 40 : 25; WF = (o % 2 == 0) ? 100 : 125;
             US = (o % 2 == 0) ? 3 : 9; TG = (o % 2 == 0) ? 8'h5a : 8'h21;
             T = WC + NS; NPW = (T + 3) / 4; OWNM = OWNX != 0 ? OWNX : (ROWX != 0 && o % 2 == 0) ? 4 : 3;
-            PO = 2 * T + PO_K; PVO = PO + 2 * NPW + 8 * ((T + 31) / 32) + PVO_K;
+            PO = 2 * T + PO_K; PVO = PO + 2 * NPW + 8 * ((T + 31) / 32) + PVO_K; if (KPVC != 0) PVO = PO + 8 * ((T + 31) / 32) + KPVC;
             $display("PROG op=%0d T=%0d wcount=%0d nsel=%0d wfirst=%0d user=%0d tag=%02h PO=%0d PVO=%0d cyc=%0d", o, T, WC, NS, WF, US, TG, PO, PVO, cyc);
             // CFG: WB 0x100, ST valid 0, ALLQ, PV identity owner {user, tag} valid
             w = 0; w[29:0] = 30'h100; w[32] = 1'b1; w[31:30] = 2'd0; w[54] = 1'b1; w[53] = 1'b1; w[50:33] = {10'(US), TG}; if (DPOS != 0) w[57] = 1'b1;
@@ -350,4 +351,24 @@ module tb_svc_att_land_prog;
             $finish;
         end
     end
+    // ---------------------------------------------------------------- P.V buffer: cycles between the write of a beat and its drain slot (form f)
+    // free = register stages the write could take without missing the slot: slot cycle - write cycle - 1, smallest over all beats
+    integer pw_c [0:7], pw_w = 0, pw_r = 0, pw_free = 1 << 20, pw_first = -(1 << 20), pw_n = 0, pw_beat = 0, pw_fmin = 0;
+    always @(posedge clk) begin
+        if (!rst_n) begin pw_w = 0; pw_r = 0; end
+        else begin
+            if (u_f.dr_on && u_f.p_i == 0) begin
+                if (pw_r < pw_w) begin
+                    pw_n = pw_n + 1;
+                    if (cyc - pw_c[pw_r % 8] - 1 < pw_free) begin pw_free = cyc - pw_c[pw_r % 8] - 1; pw_fmin = pw_beat; end
+                end
+                pw_r = pw_r + 1; pw_beat = (pw_beat + 1) % 8;
+            end
+            if (u_f.pv_v) begin
+                if (pw_w % 8 == 0 && 32'(u_f.jc) - PO > pw_first) pw_first = 32'(u_f.jc) - PO;
+                pw_c[pw_w % 8] = cyc; pw_w = pw_w + 1;
+            end
+        end
+    end
+    final $display("PVW_FREE beats=%0d least_free_cycles=%0d at_beat=%0d first_beat_after_PO=%0d pvs=%0d kpv=%0d fault19_f=%b fault19_m=%b", pw_n, pw_free, pw_fmin, pw_first, PVS, KPVC, u_f.fc[19], u_m.fc[19]);
 endmodule

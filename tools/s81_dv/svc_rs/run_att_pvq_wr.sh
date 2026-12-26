@@ -6,9 +6,12 @@
 #   late     every job N - 1 cycles before the as-built limit, one too few: m must raise fault 19, and every wrong word has it
 # Controls: 1 one group writes the wrong row, 3 one group is never written (both must differ in legal traffic), 2 every write one
 # more cycle late (fault 19 in legal traffic).  Run from the repo root: run_att_pvq_wr.sh WORKDIR.  Env: STAGES, SEEDS, NJOB, EXTRA
-# (defines for all three forms).
+# (defines for all three forms),
+# HEAD=1: m and mm also have OT_SVC_PVQ_HEAD (head word as a register); control 4 = its bench mutant (a write into the head is not taken).
+# near = legal traffic with 5 cycles between the beats: every beat is written in the cycle in which its row becomes the head.
 set -euo pipefail
-O=$(realpath -m "$1"); STAGES=${STAGES:-"1 2 3 4"}; SEEDS=${SEEDS:-"1 2 3"}; NJOB=${NJOB:-200}; EXTRA=${EXTRA:-}
+O=$(realpath -m "$1"); STAGES=${STAGES:-"1 2 3 4"}; SEEDS=${SEEDS:-"1 2 3"}; NJOB=${NJOB:-200}; EXTRA=${EXTRA:-}; HEAD=${HEAD:-0}
+HD=; MUTS="1 2 3"; if [ "$HEAD" = 1 ]; then HD=OT_SVC_PVQ_HEAD; MUTS="1 2 3 4"; fi
 VL=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}
 R=rtl/dsrom_sys/s81_dv/svc_rs; A=$R/dsdv_svc_att.sv; M=physical/asap7_memory_macros_v2
 mkdir -p "$O"
@@ -37,20 +40,21 @@ for d in OT_SVC_PVQ_WR=5 OT_SVC_PVQ_WR=0 "OT_SVC_PVQ_WR=2 OT_SVC_PVQ_MACRO" OT_S
   else grep -qE "Error.*OT_SVC_PVQ_WR_(must_be_1_to_4|excludes_OT_SVC_PVQ_MACRO)" "$W/lint.log" && echo "refused: $d" || bad "$d is not refused"; fi
 done
 val() { sed -nE "s/^$2 .*\\b$3=([0-9]+).*/\\1/p" "$1" | head -1; }
-for n in $STAGES; do for mode in 1 2; do for mut in 1 2 3; do
+for n in $STAGES; do for mode in 1 2; do for mut in $MUTS; do
   [ "$mode" = 2 ] || [ "$mut" = 1 ] || continue
   W="$O/n${n}_mode${mode}_mut$mut"; mkdir -p "$W"
   mk "$W" f OT_SVC_ATT_MEM_MACRO $EXTRA
-  mk "$W" m OT_SVC_ATT_MEM_MACRO $EXTRA OT_SVC_PVQ_WR=$n
-  mk "$W" mm OT_SVC_ATT_MEM_MACRO $EXTRA OT_SVC_PVQ_WR=$n OT_SVC_PVQ_WR_MUT=$mut
+  mk "$W" m OT_SVC_ATT_MEM_MACRO $EXTRA $HD OT_SVC_PVQ_WR=$n
+  mk "$W" mm OT_SVC_ATT_MEM_MACRO $EXTRA $HD OT_SVC_PVQ_WR=$n $([ $mut = 4 ] && echo OT_SVC_PVQ_HEAD_MUT || echo OT_SVC_PVQ_WR_MUT=$mut)
   "$VL" --binary --timing --top-module tb_svc_att_pvq_lock -Mdir "$W/obj" -j 8 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN \
-    -DOT_SVC_MERGE_H4 -DOT_ATTN_HCORE -DOT_SVC_H8_REUSE_RT2 -DOT_SVC_NATIVE_RT2_CALENDAR -GNJOB=$NJOB -GMODE=$mode \
+    -DOT_SVC_MERGE_H4 -DOT_ATTN_HCORE -DOT_SVC_H8_REUSE_RT2 -DOT_SVC_NATIVE_RT2_CALENDAR -DOT_SVC_MEM_COV -GNJOB=$NJOB -GMODE=$mode \
     "$W/dsdv_svc_att_f.sv" "$W/dsdv_svc_att_m.sv" "$W/dsdv_svc_att_mm.sv" $R/dsdv_svc_mem_ar.sv $R/dsdv_svc_mem_la.sv $R/dsdv_svc_mem_lr.sv \
     $M/ot_sram_1r1w_32x128_m1_r0c0/ot_sram_1r1w_32x128_m1_r0c0.v $M/ot_sram_1r1w_160x256_m1_r0c0/ot_sram_1r1w_160x256_m1_r0c0.v \
     rtl/hdc/v41x/ot_hdc_v41x_kreg.sv rtl/hdc/v41x/ot_s81c_attn_h8_rt2.sv "$O/calendar.sv" $R/tb_svc_att_pvq_lock.sv > "$W/build.log" 2>&1 \
     || { tail -30 "$W/build.log"; echo "FAIL build n=$n mode=$mode mut=$mut"; exit 1; }
   for s in $SEEDS; do
     "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvohi=$((1022 - n)) > "$W/legal_s$s.log" 2>&1 &
+    if [ "$mode" = 2 ]; then "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1022 - n)) +pvohi=$((1022 - n)) +pvstr=5 > "$W/near_s$s.log" 2>&1 & fi
     if [ "$mode$mut" = 21 ]; then "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1023 - n)) +pvohi=$((1023 - n)) +strmax=1 > "$W/late_s$s.log" 2>&1 & fi
   done; wait
   for s in $SEEDS; do
@@ -66,6 +70,13 @@ for n in $STAGES; do for mode in 1 2; do for mut in 1 2 3; do
       echo "random $t: wrong_words=$w without_fault=$q fault19_cycles=$(val "$L" PVQ_LOCK_PV fault19_cycles_m) fault15_cycles=$(val "$L" PVQ_LOCK_PV fault15_cycles_m) warm_resets=$(val "$L" PVQ_LOCK warm_resets) control: wrong_words=$wm"
       [ "$q" = 0 ] || bad "$t: $q wrong P.V words without fault 15 / 19"
     fi
+    if [ "$mode" = 2 ]; then
+      L="$W/near_s$s.log"; fc=$(val "$L" PVQ_LOCK fault_cycles); dn=$(val "$L" PVQ_LOCK done_cycles)
+      ca=$(sed -nE 's/^PVH_COV .*\.u_m\..* write_at_advance=([0-9]+) .*/\1/p' "$L" | head -1); cb=$(sed -nE 's/^PVH_COV .*\.u_m\..* reads_wrong=([0-9]+).*/\1/p' "$L" | head -1)
+      echo "near   $t: $(grep -E '^(PASS|FAIL) macro' "$L" | sed 's/macro form/option/') as_built_fault_cycles=$fc done=$dn write_at_advance=${ca:--} head_reads_wrong=${cb:--} control: wrong_words=$(val "$L" PVQ_LOCK_PV wrong_words_mm)"
+      grep -q "^PASS macro" "$L" && [ "$fc" = 0 ] && [ "$dn" -ge $((NJOB / 2)) ] || bad "$t: the option differs when a beat arrives just before its slot"
+      if [ "$HEAD" = 1 ]; then [ "${ca:-0}" -gt 0 ] && [ "${cb:-1}" = 0 ] || bad "$t: no write at an advance, or a wrong head word"; fi
+    fi
     if [ "$mode$mut" = 21 ]; then
       L="$W/late_s$s.log"; w=$(val "$L" PVQ_LOCK_PV wrong_words_m); q=$(val "$L" PVQ_LOCK_PV of_them_without_fault_m); f=$(val "$L" PVQ_LOCK_PV fault19_cycles_m)
       echo "late   $t: wrong_words=$w without_fault=$q fault19_cycles=$f as_built_fault_cycles=$(val "$L" PVQ_LOCK fault_cycles)"
@@ -73,5 +84,5 @@ for n in $STAGES; do for mode in 1 2; do for mut in 1 2 3; do
     fi
   done
 done; done; done
-[ $RC = 0 ] && echo "PVQ_WR VERDICT PASS (stages $STAGES, seeds $SEEDS, $NJOB jobs)" || echo "PVQ_WR VERDICT FAIL"
+[ $RC = 0 ] && echo "PVQ_WR VERDICT PASS (head register $HEAD, stages $STAGES, seeds $SEEDS, $NJOB jobs)" || echo "PVQ_WR VERDICT FAIL"
 exit $RC

@@ -20,7 +20,7 @@ module tb_svc_att_pvq_lock;
     reg clk = 0; always #0.5 clk = ~clk;
     reg rst_n = 0, qv = 0; reg [511:0] q = 0;
     integer pvolo = 990, pvohi = 1022, strmax = 2, waitdone = 0, err_clean = 0, err_mm_clean = 0, chk_clean = 0, cyc = 0, err = 0, err_mm = 0, chk = 0, first_err = -1, first_mm = -1, job_no = 0, nrst = 0, ndone = 0, nfault = 0;
-    integer pvo = 100, pvstride = 1;
+    integer pvo = 100, pvstride = 1, pvstr = 0;   // +pvstr=: fixed stride (5 = every beat arrives just before its own slot)
     integer sil_m = 0, sil_mm = 0, bad_m = 0, bad_mm = 0, f19_m = 0, f19_mm = 0, f15_m = 0;   // P.V word wrong / wrong without fault 19 or 15 / cycles with the fault
     reg [31:0] rng;
     function automatic [31:0] rnd(); rng = rng ^ (rng << 13); rng = rng ^ (rng >> 17); rng = rng ^ (rng << 5); rnd = rng; endfunction
@@ -53,11 +53,12 @@ module tb_svc_att_pvq_lock;
     integer ev [0:31]; reg [31:0] prev_fc = 0; integer ib;
     reg [511:0] h;
     initial begin
-        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
+        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); void'($value$plusargs("pvstr=%d", pvstr)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
         repeat (4) @(negedge clk); rst_n = 1;
         for (job_no = 1; job_no <= NJOB; job_no++) begin
             p = (MODE == 0) ? job_no % 2 : rnd() % 2;
             pvo = (MODE == 0) ? 100 : (MODE == 2) ? ((rnd() % 4 == 0) ? pvohi : pvolo + rnd() % (pvohi - pvolo + 1)) : 20 + rnd() % 120; pvstride = (MODE == 0) ? 1 : (MODE == 2) ? 1 + rnd() % strmax : 1 + rnd() % 2;
+            if (pvstr != 0) pvstride = pvstr;
             if (MODE == 0 || (MODE == 1 && rnd() % 3 == 0) || MODE == 2) begin @(negedge clk); qv = 0; rst_n = 0; repeat (4) @(negedge clk); rst_n = 1; nrst++; end
             h = hdr(12, 0); h[32] = 1; word(h); gap();
             h = hdr(2, 0); h[98:89] = 32; word(h); gap();

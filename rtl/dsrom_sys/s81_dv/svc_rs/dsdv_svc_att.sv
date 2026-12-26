@@ -1380,7 +1380,54 @@ module dsdv_svc_att #(
         for (genvar gw = 0; gw < PVQ; gw = gw + 1) begin : g_w
             always @(posedge clk) if (re[gw]) m[gw] <= dc[W*PWN +: W];
         end
+`ifdef OT_SVC_PVQ_HEAD
+        // Head word of this group as a register (OT_SVC_PVQ_HEAD, see below), fed by the delayed write.  The advance of the read
+        // row (p_i 4) is known at p_i 0, because a drain never pauses: it comes through 4 registers per group, and every group
+        // has its own one-hot read row.
+        wire [4:0] ha;
+        wire [PVQ-1:0] hq, hr, hx;
+        assign ha[0] = pvown && dr_on && p_i == 3'd0;
+        for (genvar gn = 1; gn <= 4; gn = gn + 1) begin : g_ha
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_a (.clk(clk), .rst_n(rn_a), .d(ha[gn-1]), .q(ha[gn]));
+        end
+        assign hr = hq ^ PVQ'(1);
+        assign hx = ha[4] ? {hr[PVQ-2:0], hr[PVQ-1]} : hr;   // the head row after this edge
+        ot_hdc_v41x_kreg #(.W(PVQ), .R(1)) u_hr (.clk(clk), .rst_n(rn_a), .d(hx ^ PVQ'(1)), .q(hq));
+        wire [W*(PVQ+1)-1:0] hs;
+        assign hs[0 +: W] = {W{1'b0}};
+        for (genvar gw = 0; gw < PVQ; gw = gw + 1) begin : g_h
+            assign hs[W*(gw+1) +: W] = hs[W*gw +: W] | (m[gw] & {W{hr[(gw + PVQ - 1) % PVQ]}});   // the row behind the head
+        end
+`ifdef OT_SVC_PVQ_HEAD_MUT
+        wire hh = 1'b0;
+`else
+        wire hh = |(re & hx);
+`endif
+        reg [W-1:0] h;
+        always @(posedge clk)
+            if (hh) h <= dc[W*PWN +: W];
+            else if (ha[4]) h <= hs[W*PVQ +: W];
+        assign rd = h;
+`ifdef OT_SVC_MEM_COV
+        if (gq == 0) begin : g_cov
+            integer hcv_w = 0, hcv_adv = 0, hcv_hit0 = 0, hcv_hit1 = 0, hcv_rd = 0, hcv_bad = 0;
+            always @(posedge clk) if (rn_a) begin
+                if (|re) hcv_w <= hcv_w + 1;
+                if (ha[4]) hcv_adv <= hcv_adv + 1;
+                if (hh && !ha[4]) hcv_hit0 <= hcv_hit0 + 1;
+                if (hh && ha[4]) hcv_hit1 <= hcv_hit1 + 1;
+                if (dr_on && pvr != pvw) begin
+                    hcv_rd <= hcv_rd + 1;
+                    if (h !== m[pvr[PA-1:0]]) hcv_bad <= hcv_bad + 1;
+                end
+            end
+            final $display("PVH_COV %m writes=%0d advances=%0d write_into_head=%0d write_at_advance=%0d reads=%0d reads_wrong=%0d",
+                           hcv_w, hcv_adv, hcv_hit0, hcv_hit1, hcv_rd, hcv_bad);
+        end
+`endif
+`else
         assign rd = m[pvr[PA-1:0]];
+`endif
     end
 `else
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
