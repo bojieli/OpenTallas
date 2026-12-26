@@ -88408,3 +88408,5 @@ intel3: ok
 - 2026-12-26 00:02 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-LEAF-LIBS, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_cap_tr_fs2 epyc8 oth-ubuntu-1701004-1798270460: DRT plateau at 6 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 00:02 DIE-QC epyc14 scratch2 free 179 GB, falling -185 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-26 00:03 PST SMELL [SMELL-WATCH -> QC-INT-R3, S81-LEAF, QC-PUB; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: sle_st_a_v1__cl67389ecd PLACE-GP: WNS -764.0 ps, TNS -67613, 189 endpoints < -150; epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl67389ecd/attempt_2/gen__s2aff/sle_st_a_v1__cl67389ecd/vis_review/place-gp-1225-2100PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
