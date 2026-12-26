@@ -1,0 +1,3 @@
+DRC-FIX messages to COUNT, 26 Dec 2026 (copied by COUNT; DRC-FIX lane file line "12:25 26 Dec"):
+QC slw_hc0__cl4f54b7a3__pvde134a90 db ccb472cfa210, four windows, own wiring: M1.S.2 269, M1.S.4-5 0, M1.S.6 137, V1.S.4 95. Verdict: REAL (240 sampled markers re-measured on merged metal: M1.S.6 67/67 19.25 nm against 20; V1.S.4 37/37 25.5 nm against 27; M1.S.4-5 1/1 25.0 nm against 31; M1.S.2 2 at 18.0 nm against 25, 133 same-polygon notches 20.0 nm, exemption open). Deck numbers; manual not opened.
+S81 dsfd_coll_lane_e_safe8_ntf db 966ac2f5b6d1, four windows (control): 65 / 0 / 74 / 65. Whole-core count was still running; no re-measurement reported.
