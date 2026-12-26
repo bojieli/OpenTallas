@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 4, 21:16 PST. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 5, 21:20 PST. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -88,8 +88,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   S81   ot_s81sl_egn         1864cc3e9ddd -> b2ffa454af0e
   S81   ot_s81dv_norm_finish 647beff11680 -> 7e45396df30a
 4b. Other open points
-  S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence proven for the repaired blocks;
-        missing: supply via record, second copy, check of the parameters that differ from the die (6g)
+  S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence to the source proven with
+        the settings the blocks were built with, which differ from the die (6g); missing: supply via record, second copy, and the
+        check that the settings fit the die (26 Dec 09:00 PST)
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
         90 supply vias per lane depend on the user's open via question
@@ -139,6 +140,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
      7.9 ps against an assumed neighbour clock. In the records read so far, 70 blocks have no pin register check and 67 no clock check;
      TOOLFIX is completing the table to all 411.
      Unconstrained ends still being judged, due 26 Dec 06:00 PST: sle_fw_v2__cl6740750e (176) and sta_cland_w259_s_s6 (10), both QC, both signed.
-  g. S81 parameters: 29 match the die, 3 differ, 40 not yet known. The three: eng_rr_e (see 1a), xrt1 and xrt3 (landing settings differ; the
-     extra register setting FOREG in xrt3 is harmless).
+  g. S81 parameters: 29 match the die, 3 differ, 40 not yet known. The three: eng_rr_e (see 1a), xrt1 and xrt3.
+     xrt1 and xrt3 have extra landing registers on the falling clock edge, which by design cost no cycle. In simulation (one seed,
+     20,000 cycles) the outputs were the same as in the die's form. For xrt3 this left out one more setting, FOREG, which by the
+     source only delays its fault output by one cycle. Open until 26 Dec 09:00 PST: xrt3 with that setting, a parent of xrt3, the
+     clock edge at both cores. No fault known, both signed blocks stay signed.
   h. Negative setup within the allowed 42 ps: 56 of 411 signed, 11 of them below -30 ps, lowest -41.37 (slw_hc1__cl68f9248e__cl144ee7b3).
