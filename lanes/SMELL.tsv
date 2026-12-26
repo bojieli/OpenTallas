@@ -9552,3 +9552,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798308004	/srv/opentallas-scratch2/claude/S81-SLICE/engc/rr_m7/dsdv_eng_rr_e_hw16	?	dsdv_eng_rr_e_hw16	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/S81-SLICE/engc/rr_m7/dsdv_eng_rr_e_hw16/vis_review/place-gp-1226-1000PST	S81-SLICE
 1798308146	/srv/opentallas-scratch2/claude/S81-SLICE/engc/rr_m7/dsdv_eng_rr_e_hw16	?	dsdv_eng_rr_e_hw16	PLACE-GP	STA-WNS	quick setup STA WNS -584.5 ps (< -150), TNS -737003, 1152 endpoints below -150, T 833 ps	epyc13:/srv/opentallas-scratch2/claude/S81-SLICE/engc/rr_m7/dsdv_eng_rr_e_hw16/vis_review/place-gp-1226-1000PST	S81-SLICE
 1798311604	/srv/opentallas-scratch2/claude/private/QC-SIGN-B/nlx/mdp970/cbx_q10__cl89936551/out	?	cbx_q10__cl89936551	deck_pin	SILENT	log silent 3.2 h (> 1 h)	no-odb-yet	QC-SIGN-B
+1798312504	/dev/shm/S81-COL/coreown/sta_cland_w1574_e_s26__bdfecbb5b0de	?	sta_cland_w1574_e_s26__bdfecbb5b0de	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798312504	/srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbn_q00__cldbcda913/noobs_1226/md/out	?	out	deck_pin	SILENT	log silent 1.8 h (> 1 h)	no-odb-yet	QC-REBUILD-A
