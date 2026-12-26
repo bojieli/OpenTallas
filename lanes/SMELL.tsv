@@ -9534,3 +9534,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798300804	/srv/opentallas-scratch2/claude/QC-SIGN-B/pv94/c2/rb/route_binding.5982278210e8f386.check	?	route_binding.5982278210e8f386.check	check_gaps	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-SIGN-B
 1798300804	/srv/opentallas-scratch2/claude/HEAD-REBUILD/cure13/new_db	?	new_db	apply	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	HEAD-REBUILD
 1798300804	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/eco/t60r2/kit	?	kit	route	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-TIMING
+1798300804	/srv/opentallas-scratch2/claude/KV-PC-LDPR/kit14/kits/qkd_kvs_pcc__293.76x267.84	?	qkd_kvs_pcc__293.76x267.84	GRT	CHECKPOINT	GRT render rendering	epyc10:/srv/opentallas-scratch2/claude/KV-PC-LDPR/kit14/kits/qkd_kvs_pcc__293.76x267.84/vis_review/grt-1226-0800PST	KV-PC-LDPR
