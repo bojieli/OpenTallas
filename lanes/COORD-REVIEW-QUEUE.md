@@ -87628,3 +87628,5 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:10 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 21:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 129.985296238 s (samples 195.590867260,129.985296238,110.990655422, io PSI avg10/avg60 15.71 19.61) at 05:05Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 21:12 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- OPS-LANE 21:12 PST trend: epyc10 scratch2 443435 MB (floor 50 GB), epyc14 scratch2 150044 MB (floor 150 GB).
+- 2026-12-25 21:12 PST [PLACE-S81-LEAF watch] LIVE
