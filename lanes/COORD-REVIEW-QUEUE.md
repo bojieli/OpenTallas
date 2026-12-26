@@ -89010,3 +89010,15 @@ intel3: ok
 - OPS-LANE 02:09 PST trend: intel3 scratch2 162587 MB.
 - 2026-12-26 02:09 PST DIED [S81-LEAF] ot-run oth-ubuntu-3486141-1798279681 on mighty-parakeet: rc=143 after 122 s, ended 10:09:57, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/wide/t29/finw.t1.log, cmd: --mem 30 --threads 5 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/wide/t29 -- bash finw.sh t1 | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./finw.t1.log: ot-run: epyc13 admits 209 GB (avail 345, reserve 61.3, fresh 17, peak 8.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 122/96 running 41 disk 462 GB ./finw.t1.log: ot-run: io pressure full avg60: epyc13 13.4 % (> 10: ordered last) ./finw.t1.log: ot-run: -> epyc13 ./finw.t1.log: ot-
 - 2026-12-26 02:11 PST DIED [S81-LEAF] ot-run oth-ubuntu-3516572-1798279731 on mighty-parakeet: rc=143 after 156 s, ended 10:11:19, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/wide/t29/finw2.t1.log, cmd: --mem 30 --threads 5 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/wide/t29 -- bash finw.sh t1 | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./finw.t1.log: OT-RUN-EVIDENCE ./finw.t1.log: ot-run: epyc13 admits 209 GB (avail 345, reserve 61.3, fresh 17, peak 8.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 122/96 running 41 disk 462 GB ./finw.t1.log: OT-RUN-EVIDENCE ./finw.t1.log: ot-run: io pressure full avg60: epyc13 13.4 % (> 10: ord
+- 2026-12-26 02:12 PST FLEET-FIX HOST TABLE 10:12Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 306 GB | 0 | 126 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 256 GB | 0 | 340 GB free | new folders ok |
+  | epyc8 | 179 GB | 2 (32 GB, oldest 0.0 h) | 94 GB free | new folders ok |
+  | epyc9 | 177 GB | 0 | 156 GB free | new folders ok |
+  | epyc10 | 228 GB | 1 (48 GB, oldest 0.0 h) | 194 GB free | new folders ok |
+  | epyc13 | 149 GB | 0 | 454 GB free | new folders ok |
+  | epyc14 | 95 GB | 0 | 191 GB free | new folders ok |
+  | intel3 | 242 GB | 0 | 160 GB free | new folders ok |
+- 2026-12-26 02:12 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3625748-1798279900 on mighty-parakeet: rc=1 after 43 s, ended 10:12:16, log none, cmd: --mem 24 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab -- bash /srv/opentallas-scra | class=NO-LOG cause=rc 1 after 43 s: no log at none (the job named no log; stdout/stderr were not files)
