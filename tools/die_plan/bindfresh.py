@@ -117,4 +117,14 @@ if len(sys.argv)>3:      # lane cycles of the released PLAN against what was bou
     print('rsv__svc_0__svc_1',[q[1:] for q in d if q[0]=='rsv__svc_0__svc_1'])
     if x or not d: bad.append('LANES %d'%len(x))
     if r.get('plan_sha256')!=sh: bad.append('PLAN sha')
+def columns():
+    """XGO-FRAME 12-26 (COORD): a bound column whose frame takes parts of one x word on different edges; plan as in the call, else the bind's own; RTL of TREE"""
+    em=[t for t in (r.get('probe_only') or {}).get('emitted') or r.get('types') or [] if str(t).startswith('col_h')]
+    if not em: return []
+    try:
+        P=json.load(open(sys.argv[3] if len(sys.argv)>3 else json.load(open(B+'/provenance_bind.json'))['provenance']['plan']))
+        sys.path.insert(0,os.path.dirname(os.path.realpath(__file__))); import xgo_frame_check as X
+        return X.build_gate(P,T,[t for t in P['partition_types'] if any(t==e or e.startswith(t+'__') for e in em)] or em)
+    except Exception as x: return ['XGO-FRAME columns not judged: %s %s'%(type(x).__name__,str(x)[:160])]
+bad+=columns()
 print('BIND_FRESH OK' if not bad else 'BIND_FRESH FAIL %d: %s'%(len(bad),bad[:12])); sys.exit(bool(bad))
