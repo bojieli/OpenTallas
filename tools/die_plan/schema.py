@@ -623,7 +623,9 @@ SCHEMA = {
                     # UNIFY-TOOLS ROLE-STRAP: origin and relay copies of one type, strap_ca_relay (count_align_bind)
                     "landing_role_strap": {"type": "boolean"},
                     # RELAY-TX-STAGES (FABLE-FIX-QC 11-19): extra start-relay stages before the tx flop of an origin type
-                    "landing_relay_tx_stages": {"type": "integer", "minimum": 0, "maximum": 8},
+                    "landing_relay_tx_stages": {"type": "integer", "minimum": 0, "maximum": 16},
+                    # KV-TX300 12-26: opt-in tighter reach of the start-relay raw-reset copies (u_cland_rst_tx*) of this type
+                    "landing_tx_raw_reach_um": {"type": "number", "minimum": 150, "maximum": 405},
                     # RELAY-RX-STAGES (FABLE-FIX-HEAD-LEP0N 11-22): extra start-relay stages before the rx flop of a relay type
                     "landing_relay_rx_stages": {"type": "integer", "minimum": 0, "maximum": 8},
                     "landing_relay_rx_pin_plain": {"type": "boolean"},   # RX-PIN-PLAIN: rx pin stage p0 is a bare flop

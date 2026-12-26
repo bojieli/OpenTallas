@@ -362,7 +362,7 @@ def test_relay_tx_stages_shift_only_that_regions_relays_and_keep_the_identity():
     assert CB.bind(plan(rows), parts=parts, relay_extra={}) == b0          # absent = unchanged
     die = dict(partition_types=dict(t=dict(landing_relay_tx_stages=2), u={}), partitions=[dict(name="p", type="t"), dict(name="q", type="u")])
     assert CB.relay_extra_from_plan(die) == {"p": 2}
-    for bad in (True, -1, 9, "2", 1.0):
+    for bad in (True, -1, 17, "2", 1.0):
         with pytest.raises(CB.BindError):
             CB.relay_tx_stages({"landing_relay_tx_stages": bad})
 
