@@ -5892,3 +5892,14 @@
   | epyc14 | 398 GB | 1 (100 GB, oldest 0.0 h) | 169 GB free | new folders ok |
   | intel3 | 502 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-25 19:15 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-26T03:10:01Z.
+- 2026-12-25 19:33 PST FLEET-FIX HOST TABLE 03:33Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 367 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 220 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 282 GB | 2 (26 GB, oldest 0.0 h) | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 236 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 206 GB | 11 (191 GB, oldest 0.1 h) | 180 GB free | new folders ok |
+  | epyc13 | 132 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 239 GB | 16 (328 GB, oldest 0.1 h) | 132 GB free | new folders ok |
+  | intel3 | 369 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
