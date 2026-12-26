@@ -1785,6 +1785,96 @@
     "original_config_mk": "no longer exists",
     "wrong_value_test": "XOFF: NOT EQUIVALENT (4096 points differ); open: DPT, NL, TD"
    }
+  },
+  {
+   "module": "dsfd_sl_t_cplsa",
+   "die": "s81",
+   "records": [
+    "748cb543451b6f3ae2e2220d218203607cb6d5ef80e460b3d69351e86059a095"
+   ],
+   "params": {},
+   "source": "signed kit epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/cplsa: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json a613ba09e260 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_cnw",
+   "die": "s81",
+   "records": [
+    "fb82bb6e04123d9a27d5a4ed20181920d9723eb1b400783b9ff5c2bbf463046c"
+   ],
+   "params": {},
+   "source": "signed kit epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/cnw: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json 092d97d4959c SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_ikr",
+   "die": "s81",
+   "records": [
+    "2589d19c5e2d68721b0b3e2cb0230833f7c73c3b3ba8763aa2d17a761ea1041f"
+   ],
+   "params": {},
+   "source": "signed kit epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/ikr: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json 1ef57eef8a87 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_ikw",
+   "die": "s81",
+   "records": [
+    "1feae085412930e96cd3f1216d4389a590a37d207047eb6fa336fa1161a86a45"
+   ],
+   "params": {},
+   "source": "signed kit epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/ikw: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json a31a492dced2 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_kvec",
+   "die": "s81",
+   "records": [
+    "a638996647a1e58bdcee5a07f7a0dec781d10f99da6bd624219ac40028d75c00"
+   ],
+   "params": {},
+   "source": "signed kit epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvec: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json df7f5c65fdd2 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_kvpc",
+   "die": "s81",
+   "records": [
+    "fe60a3305d15512bed2185da86c8f1af8f8cd036a7f25471df13426f6bc9bd1e"
+   ],
+   "params": {},
+   "source": "signed kit epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvpc: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json 2a1fbad61c7b SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_kvq",
+   "die": "s81",
+   "records": [
+    "141a44b5f2d0dd818c57c1df2e63e2d6596afdceaf4ccceb80172a3de3071610"
+   ],
+   "params": {},
+   "source": "signed kit epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvq: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json 7e6cb7d3f99a SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_kvr",
+   "die": "s81",
+   "records": [
+    "dd4d7e295429c120eedf1b2758ab7e7e003efd510c2b556e2a81d3f45fb42231"
+   ],
+   "params": {},
+   "source": "signed kit epyc14:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvr: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json af0a24f316d1 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_kvtc",
+   "die": "s81",
+   "records": [
+    "9b70afe3c6db467f18d0eb9505c46460b3b143db2bf0ce9c93f7ac5b6748247a"
+   ],
+   "params": {},
+   "source": "signed kit epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvtcp_h18: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json 9e18b1a809a0 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "dsfd_su_t_qnh",
+   "die": "s81",
+   "records": [
+    "5f9aa9b072ce635ccf4e55c72c175fa5b152b925acf48037a8f49d1d8e436c5e"
+   ],
+   "params": {},
+   "source": "signed kit epyc14:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/qnh: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json a823c4ab89e8 SIGNED on routed db in records (DIE-S81 26 Dec)"
   }
  ]
 }
