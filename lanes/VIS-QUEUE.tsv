@@ -2542,3 +2542,5 @@ t	type	die	checkpoint	render	status	owner	kit	review
 1798267504	kit	?	PLACE-GP	epyc10:/srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll/t4/kit/vis_review/place-gp-1225-2245PST	RENDERED	private	/srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll/t4/kit	LOG	WNS 0.0 TNS 0.0 n<-150 0 T 833
 1798267504	ot_s81ph_hq_pk2_sw_v2	?	GRT	epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81ph_hq_pk2_sw_v2/vis_review/grt-1225-2245PST	RENDERED	S81-LEAF-LIBS	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/cap5/ot_s81ph_hq_pk2_sw_v2	LOG
 1798267504	embpd5	?	PLACE-GP	intel3:/dev/shm/XS4-RTL/embpd5/vis_review/place-gp-1225-2245PST	rendering	COORD	/dev/shm/XS4-RTL/embpd5	LOG
+1798269304	hd_lep0N	HEAD	PLACE-GP	epyc7:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_9g/gen/hd_lep0N/vis_review/place-gp-1225-2315PST	RENDERED	HEAD-REBUILD	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_9g/gen/hd_lep0N	LOG	WNS -76.3 TNS -475.7 n<-150 0 T 833
+1798269304	embpd6	?	PLACE-GP	intel3:/dev/shm/XS4-RTL/embpd6/vis_review/place-gp-1225-2315PST	rendering	COORD	/dev/shm/XS4-RTL/embpd6	LOG
