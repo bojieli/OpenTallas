@@ -14457,6 +14457,8 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     if os.environ.get("OT_SEAM_LEAD_FIX"):                    # DIE-S81 12-26: one released correction of clock.seam_sum.pin_lead_ps for all kits of a plan (seam_sum.cfg)
         import kit_istations
         kit_istations.set_plan_sha(plan_path)
+    if os.environ.get("OT_SEAM_IN_BITS"):                     # S81-LEAF 12-26: late bits of a finished sender with their own input limit (seam_sum._in_bits)
+        print("SEAM-IN-BITS " + os.environ["OT_SEAM_IN_BITS"], flush=True)
     plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0

@@ -193,19 +193,48 @@ def merge(host_dir, now=None):
     return head + "\n".join(sorted(paths)) + "\n", ages
 
 
-def push(h, files):
-    """files [(local, remote-under-home)] -> True when all landed (rsync writes a temp file and renames it: readers never see half a list)"""
-    ok = True
-    for src, dst in files:
-        if h == HUB:
-            cmd = ["rsync", "-a", src, os.path.expanduser("~/" + dst)]
-            os.makedirs(os.path.dirname(os.path.expanduser("~/" + dst)), exist_ok=True)
+def push_groups(files):
+    """[(local, remote)] -> [[(local, remote)]], one login each: neighbours with the same local and remote folder and unchanged names go together (FLEET 12-26: 265
+    approved lists at 2.5 s a login held every approved deletion for 11 minutes per host).  A table.tsv always goes alone and after its lists: it names them."""
+    out, last, tables = [], None, [f for f in files if os.path.basename(f[0]) == "table.tsv"]
+    for f in files:
+        if f in tables:
+            continue
+        key = (os.path.dirname(f[0]), os.path.dirname(f[1])) if os.path.basename(f[0]) == os.path.basename(f[1]) and "\n" not in f[0] else None
+        if key and key == last:
+            out[-1].append(f)
         else:
-            cmd = ["rsync", "-a", "--rsync-path", "mkdir -p ~/%s && rsync" % os.path.dirname(dst), "-e", " ".join(SSH), src, "%s:%s" % (h, dst)]
-        try:
-            ok = subprocess.run(cmd, capture_output=True, text=True, timeout=PUSH_TIMEOUT_S).returncode == 0 and ok
-        except Exception:  # noqa: BLE001
+            out.append([f])
+        last = key
+    return out + [[f] for f in tables]
+
+
+def push(h, files):
+    """files [(local, remote-under-home)] -> True when all landed (rsync writes a temp file and renames it: readers never see half a list).
+    A table.tsv stays back when a list of its folder did not land: the host keeps its old table, which names only lists it has"""
+    ok, bad = True, set()
+    for g in push_groups(files):
+        (src, dst), rdir = g[0], os.path.dirname(g[0][1])
+        if os.path.basename(src) == "table.tsv" and rdir in bad:
             ok = False
+            continue
+        many, inp = len(g) > 1, None
+        opts = ["rsync", "-a"] + (["--files-from=-"] if many else [])        # exactly the named files, never a folder: no *.tmp, no older list
+        if many:
+            inp = "".join(os.path.basename(a) + "\n" for a, _b in g)
+            src, dst = os.path.dirname(src) + "/", rdir + "/"
+        if h == HUB:
+            cmd = opts + [src, os.path.expanduser("~/" + dst)]
+            os.makedirs(os.path.expanduser("~/" + rdir), exist_ok=True)
+        else:
+            cmd = opts + ["--rsync-path", "mkdir -p ~/%s && rsync" % rdir, "-e", " ".join(SSH), src, "%s:%s" % (h, dst)]
+        try:
+            good = subprocess.run(cmd, capture_output=True, text=True, timeout=PUSH_TIMEOUT_S, input=inp).returncode == 0
+        except Exception:  # noqa: BLE001
+            good = False
+        if not good:
+            ok = False
+            bad.add(rdir)
     return ok
 
 
