@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 35. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 36. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -31,9 +31,10 @@ What you are asked:
   2. Do the six blocks that contain one of these faulty blocks lose it too (B)? Their own logic has no known fault.
   3. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
   4. 58 signed QC blocks work correctly in themselves, but were built with another number of clocks than the die plan expects: 33 differ
-     by 1 to 8 clocks, three of them on some connections by up to 26 (12 early, 11 late, 10 both), and 25 more are stations that get words from their neighbours 41 clocks too early. The die can
-     balance this with registers in the gaps; no block is rebuilt. That cure is calculated, not built, and for the 33 mostly not simulated.
-     The list may still grow. May they keep their signature, marked "needs gap registers"? Recommended: yes.
+     by 1 to 8 clocks, three of them on some connections by up to 26
+     (12 early, 11 late, 10 both), and 25 more are stations that get words from their neighbours 41 clocks too early. The die can balance
+     this with registers in the gaps; no block is rebuilt. That cure is calculated, not built, and for the 33 mostly not simulated. The
+     list may still grow. May they keep their signature, marked "needs gap registers"? Recommended: yes.
      With "no", signed drops by 58 to 353 (F); for the 33 alone it would drop to 378 (both calculated). See 1d.
   5. May the 17 blocks with a short or an open clock pin be taken out of "routed" (D)?
   6. May the nine repaired blocks replace the counted ones (E)? No number changes.
@@ -76,8 +77,8 @@ Also important, without a change of numbers: five signed blocks probably wait to
   No fault inside these blocks is known. Each is counted once: 33 blocks from the comparison with the die plan and 29 stations; four
   st_b stations are in both lists, so 58. These four stand only here and not in question 1, because they match their source and are cured
   in the die, not by a rebuild. If you say no (calculated): for the 33 alone 378 signed, 168 HEAD+QC proven, layout check 344 / 34;
-  for all 58 353 signed, 143 proven, 319 / 34. No signed parent comes on top: the 33 all stand directly in the die; for the
-  other 25 stations this has not been checked separately. The list may still grow: connections around the collective, glue and SerDes blocks aren't all compared yet.
+  for all 58 353 signed, 143 proven, 319 / 34. No signed parent comes on top: the 33 all stand directly in the die; parents of
+  the other 25 stations not checked. The list may still grow: connections around the collective, glue and SerDes blocks aren't all compared yet.
   Stations (29): their words from near neighbours come 41 clocks too early.
      qfd_dv_s8_station_tail1_ h15_n9_s11_bt3, h16_n9_s11_bt3, h17_n7_s8_bt3, h17_n9_s10_bt3
      sta_region_nb0_ h15_n9_s11_bt3, h17_n7_s8_bt3, h18_n7_s8_bt3
@@ -258,6 +259,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   l. Equivalence proofs made with a switch that re-pairs register bits: 42 signed blocks (QC 36, HEAD 2, S81 2, KV 2) still owe the
      control run with a planted error, which shows that the proof would have caught a fault. For two of them (slw_su_l0__cl1e5219ea,
      sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
+  m. Antenna check: in at least one record (S81 leaf t15) the technology has no antenna rules, so "0 antenna violations" proves nothing
+     there. How many records this touches is being counted, result 26 Dec 09:00 PST.
 
 =====================================================================
 7. REPORTED TONIGHT
