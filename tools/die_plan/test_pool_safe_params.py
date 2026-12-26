@@ -3,8 +3,9 @@ pool_safe_<main|alternate>.sv; pool_regional_source.py --safe -> pool_regional_s
   * every committed variant and manifest equals generator output byte for byte (a hand edit goes red);
   * every parameter ot_s81sl_kv_leaf overrides on ot_s81sl_cmp_pool is declared by every pool definition (yosys
     "Can't find object for defparam X" at kit gen_lint, ot_s81sl_kv_leaf__t2: HARD 11-23, TQB 11-24);
-  * with kv_leaf's own defaults (no explicit TQB / HARD, HARD_RQ 0) the safe pool elaborates; TQB != 3 and HARD != 0
-    are rejected (real pool: HARD 1 = hard lanes, TQB = tag queue depth, which the soft safe pool does not have)."""
+  * with kv_leaf's own defaults (no explicit TQB / HARD, HARD_RQ 0) the safe pool elaborates; TQB != 3 is rejected;
+  * HARD 1 (KVLEAF 12-25) exists on the ALTERNATE pool only, with lanes in the block dsfd_sl_t_cplsa (LM 7 / LA 6); it
+    is the same function as HARD 0, proven here with planted errors that must be found."""
 import hashlib
 import importlib.util
 import json
@@ -123,14 +124,78 @@ def elaborate(tmp_path, pool, overrides):
                           capture_output=True, text=True, cwd=tmp_path)
 
 
-@pytest.mark.skipif(shutil.which('yosys') is None, reason='no yosys')
-@pytest.mark.parametrize('pool', ['pool_safe_main.sv', 'pool_safe_alternate.sv'])
-def test_yosys_kv_leaf_defaults_elaborate_and_wrong_values_fail(tmp_path, pool):
+YOSYS = pytest.mark.skipif(shutil.which('yosys') is None, reason='no yosys')
+
+
+@YOSYS
+@pytest.mark.parametrize('pool,wrong', [
+    ('pool_safe_main.sv', ('.TQB(4)', '.HARD(1)')),
+    ('pool_safe_alternate.sv', ('.TQB(4)', '.HARD(2)', '.HARD(1), .LM(5), .LA(4)', '.HARD(1), .MUT(3)'))])
+def test_yosys_kv_leaf_defaults_elaborate_and_wrong_values_fail(tmp_path, pool, wrong):
     """No explicit TQB / HARD = the kv_leaf default instantiation (KV_CPQ 3, HARD_RQ 0 -> HARD 0) must elaborate; the
-    values the hard-lane variants use must fail.  yosys prints the guard as "Can't resolve task name `$error'" at the
+    values the pool does not have must fail.  yosys prints the guard as "Can't resolve task name `$error'" at the
     guard's line (yosys 0.9 and the flow's 0.67 alike); the non-zero exit is the signal."""
     ok = elaborate(tmp_path, pool, '.MUT(0)')
     assert ok.returncode == 0, ok.stderr
-    for ov in ('.TQB(4)', '.HARD(1)'):
+    for ov in wrong:
         bad = elaborate(tmp_path, pool, ov)
         assert bad.returncode != 0 and re.search(r"\$error", bad.stdout + bad.stderr), (ov, bad.stdout, bad.stderr)
+
+
+def test_hard_lane_block_has_its_own_name():
+    """The two pool files share the names ot_s81sl_cmp_pool and _lane but not the number of cycles; their lane BLOCKS must
+    not share a name, or a block of the one is bound into the other unnoticed."""
+    blocks = {f: set(re.findall(r'^module (dsfd_\w+)', (SL / f).read_text(), re.M))
+              for f in ('ot_s81sl_cmp_pool.sv', 'pool_safe_alternate.sv')}
+    assert blocks == {'ot_s81sl_cmp_pool.sv': {'dsfd_sl_t_cpl'}, 'pool_safe_alternate.sv': {'dsfd_sl_t_cplsa'}}
+
+
+PORTS = ('clk rst_n start b0 b1 ob busy done fault x_rv x_ra x_qv x_qd x_wv x_wa x_wm x_wd dbg_y32 dbg_age').split()
+
+
+def pool_netlist(tmp_path, name, text, hard):
+    """Pool top without its lanes: the lanes (same source text on both sides) become ports, everything else is opened.
+    Asynchronous resets are written as synchronous on both sides, yosys 0.9 has no solver model of them."""
+    lane = re.search(r'module ot_s81sl_cmp_pool_lane .*?\nendmodule', text, re.S).group(0)
+    head = lane[:lane.index(');') + 2].replace('(* keep *)', '').replace('output reg', 'output')
+    text = text.replace(lane, '(* blackbox *)\n' + head + '\nendmodule')
+    text = text.replace('(* keep_hierarchy = "yes" *)', '')
+    text = re.sub(r'@\(posedge clk or negedge \w+(\[[^\]]*\])?\)', '@(posedge clk)', text)
+    src = tmp_path / f'{name}.sv'
+    src.write_text(text)
+    ren = ''.join(f'rename g_lanec[{k}].u_l.u_l g_lane[{k}].u_l; ' for k in range(8)) if hard else ''
+    r = subprocess.run(['yosys', '-p', f'read_verilog -sv -DSYNTHESIS {src}; chparam -set HARD {hard} ot_s81sl_cmp_pool; '
+                        'hierarchy -check -top ot_s81sl_cmp_pool; proc; flatten; memory_collect; memory_map; opt_clean; '
+                        f'cd ot_s81sl_cmp_pool; {ren}cd ..; expose -evert t:*cmp_pool_lane*; opt_clean; '
+                        f'rename ot_s81sl_cmp_pool {name}; select {name}; write_ilang -selected {tmp_path}/{name}.il'],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-1500:] + r.stderr
+    il = (tmp_path / f'{name}.il').read_text()
+    assert len(set(re.findall(r'(?:input|output) \d+ (\\g_lane\[\d\]\S+)', il))) == 72   # 8 lanes x 9 ports: none is lost
+    assert all(re.search(r'(?:input|output) \d+ \\' + p + r'\n', il) for p in PORTS)
+
+
+def proven(tmp_path, gate):
+    r = subprocess.run(['yosys', '-p', f'read_ilang {tmp_path}/gold.il; read_ilang {tmp_path}/{gate}.il; '
+                        f'equiv_make gold {gate} eq; hierarchy -top eq; equiv_struct; equiv_simple -seq 2; '
+                        'equiv_induct -seq 6; equiv_status'], capture_output=True, text=True)
+    n = re.findall(r'Of those cells (\d+) are proven and (\d+) are unproven', r.stdout)
+    assert r.returncode == 0 and n and int(n[-1][0]) > 1000, r.stdout[-1500:] + r.stderr     # the comparison really ran
+    return n[-1][1] == '0'
+
+
+@YOSYS
+def test_hard_lanes_equal_soft_lanes_and_planted_errors_are_found(tmp_path):
+    now = (SL / 'pool_safe_alternate.sv').read_text()
+    soft = load('pool_safe_source').soft_only(now)
+    assert soft != now and 'cplsa' not in soft
+    pool_netlist(tmp_path, 'gold', soft, 0)
+    role, y = '.i_role(l_role[2*l +: 2]), .i_d(l_d[32 * l +: 32]),\n            .o_v(lo_v[l])', '.o_y(o_y), .o_y32(o_y32)'
+    at = now.index('dsfd_sl_t_cplsa u_l (')
+    assert now.index(role, at) and now.count(y) == 1
+    bad_role = now[:at] + now[at:].replace(role, role.replace('l_role[2*l +: 2]', '{l_role[2*l], l_role[2*l+1]}'), 1)
+    bad_y = now.replace(y, '.o_y({o_y[31:1], o_y[1]}), .o_y32(o_y32)')
+    for name, text, hard, want in (('soft', now, 0, True), ('hard', now, 1, True),
+                                   ('bad_role', bad_role, 1, False), ('bad_y', bad_y, 1, False)):
+        pool_netlist(tmp_path, name, text, hard)
+        assert proven(tmp_path, name) is want, name
