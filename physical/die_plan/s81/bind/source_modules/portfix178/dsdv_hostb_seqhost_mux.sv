@@ -37,6 +37,9 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
     output wire [52:0] engram_f_ks,
     output wire hb_starter_armed,
     input  wire [514:0]  f_host, output wire [76:0] t_host, input wire [3:0] f_lf,
+`ifdef OT_S81_INBAND_HOST
+    output wire [76:0]   r_host, output wire [53:0] r_kd,   // status and KIT for the s_0N return record, see IN-BAND HOST below
+`endif
     input  wire [52:0]   f_ks,   output wire [53:0] t_kd,
     input  wire          sid_ri, vid_ri,   // fault ring ends (last C slice stop / last svc stop)
     output wire          sid_ro, vid_ro,   // fault ring heads (own sticky fault, registered)
@@ -49,7 +52,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
     input  wire [31:0]   mu_rt_7n, mu_rt_0n
 );
  wire [514:0] issue_host;wire [52:0] issue_ks;
- wire [76:0] t_core,t_st;wire [3:0] t_mf;wire [2:0] hostb_fault;   // former outputs, internal (bench taps)
+ wire [53:0] kd;wire [76:0] t_core,t_st;wire [3:0] t_mf;wire [2:0] hostb_fault;   // former outputs, internal (bench taps)
  dsdv_hostb_source #(.HOSTB_ENABLE(HOSTB_ENABLE),.STATIC_KS6(STATIC_KS6),
  .STATIC_KS_SPAN(STATIC_KS_SPAN),.STATIC_KS_GRAPH_TAG(STATIC_KS_GRAPH_TAG)) u_source(
  .ck(ck),.rst_n(rst_n),.select_hbe(select_hbe),.upstream_fault(|t_mf),
@@ -57,7 +60,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  .hbe_ks_slot(hbe_ks_slot),.issue_host(issue_host),.issue_ks(issue_ks),
  .engram_f_ks(engram_f_ks),.hostb_fault(hostb_fault),.hb_starter_armed(hb_starter_armed));
  dsdv_seq_host_mux u_seqhost(.ck(ck),.rst_n(rst_n),.tap_k(tap_k),.sink_k(sink_k),.vi_s(vi_s),.vo_s(vo_s),.vi_n(vi_n),.vo_n(vo_n),
- .f_host(issue_host),.t_host(t_core),.f_lf(f_lf),.f_ks(issue_ks),.t_kd(t_kd),.t_mf(t_mf),.s_j(s_j),
+ .f_host(issue_host),.t_host(t_core),.f_lf(f_lf),.f_ks(issue_ks),.t_kd(kd),.t_mf(t_mf),.s_j(s_j),
  .s_jd_w(s_jd_w),.s_jd_e(s_jd_e),.s_hw_w(s_hw_w),.s_hw_e(s_hw_e),.s_hc_w(s_hc_w),.s_hc_e(s_hc_e),
  .st_rg_w(st_rg_w),.st_rg_e(st_rg_e),.cw_v(cw_v),.cw_a(cw_a),.cw_d(cw_d),
  .mu_c_7n(mu_c_7n),.mu_c_7s(mu_c_7s),.mu_c_0n(mu_c_0n),.mu_c_0s(mu_c_0s),
@@ -90,6 +93,32 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  assign sid_ro=sid_h;assign vid_ro=vid_h;
  assign t_st={t_core[76],st_q,t_core[70:0]};
 `endif
+ // IN-BAND HOST (S81-RTL-MAIN 12-26, off by default): OT_S81_INBAND_HOST, for a die whose host words come over the ring
+ // (slice s_0N, hbe_f_host / starter_f_ks).  The die netlist sets HOSTB_ENABLE 1, select_hbe 1 and connects r_host / r_kd to
+ // the s_0N return record (tools/s81_dv/host_receiver_id/set_sender.py); HOSTB_ENABLE 0 stops the elaboration.
+ // The s_7N of such a die ends at ANOTHER s_7N, which takes any status / token / KIT frame as a sticky protocol fault, so
+ // t_host and t_kd (to s_7N) stay 0.  r_host carries the same words at the same edges, and no status hold acts on it: the host
+ // reads it only in the RETURN frame it asked for.  Host words and KS arrive one edge later (landing register).
+ // r_kd holds the end report {1, token} of the last job, from one edge after t_kd would show it until the next start reaches the
+ // sequencer.  t_kd is a pulse of one clock, and dsdv_hostb_return sends nothing if it samples without a valid report: the host
+ // could not ask for the fault bits after a token.  A start in the same clock as a report wins: a missing RETURN frame is seen by
+ // the host, a report of the job before would not be.
+`ifdef OT_S81_INBAND_HOST
+ assign t_host=77'd0;assign t_kd=54'd0;assign r_host=t_st;
+ wire [0:0] krn;ot_rst_relay #(.REGIONS(1)) u_krr(.clk(ck),.rst_n_in(rst_n),.rst_n(krn));
+ reg kh_v;reg [20:0] kh_t;
+ always @(posedge ck or negedge krn[0])
+  if(!krn[0])kh_v<=1'b0;else kh_v<=(kd[53]|kh_v)&~issue_ks[52];
+ always @(posedge ck)if(kd[53])kh_t<=kd[52:32];
+ assign r_kd={kh_v,kh_t,32'd0};
+ generate if(HOSTB_ENABLE==0)begin:g_ib
+  $error("dsdv_hostb_seqhost_mux: OT_S81_INBAND_HOST needs HOSTB_ENABLE 1, or no host word reaches the sequencer");
+`ifndef YOSYS
+  initial $fatal(1,"dsdv_hostb_seqhost_mux: OT_S81_INBAND_HOST with HOSTB_ENABLE 0");
+`endif
+ end endgenerate
+`else
+ assign t_kd=kd;
  // STATUS HOLD (S81-RTL-MAIN 12-25, off by default).  See dsdv_hostb_status_hold below.
  //   OT_S81_STATUS_HOLD_HOST     name only: t_host's status opens at the first host word that comes at least 8,000 clocks
  //                               after the reset release (ARM below), never by itself.  The die plan passes
@@ -106,6 +135,7 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  dsdv_hostb_status_hold #(.N(`OT_S81_STATUS_HOLD)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
 `else
  assign t_host=t_st;
+`endif
 `endif
 endmodule
 
