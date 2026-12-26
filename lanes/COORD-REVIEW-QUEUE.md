@@ -91252,3 +91252,5 @@ intel3: ok
 - 2026-12-26 10:39 PST DIED [SVC-HI] ot-run oth-ubuntu-1198273-1798305681 on renewed-glider: rc=1 after 4664 s, ended 18:39:01, log /srv/opentallas-scratch2/claude/SVC-HI/t29/p291n_t5.log, cmd: --mem 90 --threads 8 --disk 10 --hosts epyc9 --strict-host --no-spill --die --dir /srv/opentallas-scratch2/claude/SVC-HI/t29 -- bash /srv/op | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./p291n_t5.log: B29_END; job log tail: ./p291n_t5.log: B29_END ./p291n_t5.log: 2026-12-26T17:21:27Z bind ASBUILT_PATHS OK as-built 112fc09cb669 ./p291n_t5.log: 2026-12-26T17:21:32Z bind core views ok 10 ./p291n_t5.log: 2026-12-26T18:39:01Z bind bind: ELAB_FRESH OK: 154 source fi
 - 2026-12-26 10:40 PST FLEET epyc14 scratch2 free 102 GB (< 150): fleet floor alarm
 - 2026-12-26 10:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.6 h old (> 12 h); no counted database is released;
+- 2026-12-26 10:40 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 18:40Z
+- 2026-12-26 10:40 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
