@@ -8415,6 +8415,17 @@ def cmd_bind(a):
             svc_arrival_stop += _opt
             B.errors.extend(_opt)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+    # WORD-CHECK 12-26 (S81-DIE-A): words whose bits arrive in different cycles, each with a reason bound to its cycles (off without OT_BIND_WORD_CHECK)
+    import word_check
+    _wc, _wl, _ws = word_check.bind_step(B, bg, dict(buses=lat), raw, out)
+    if _wc is not None:
+        rep["word_check"] = _wc
+        for _ln in _wl:
+            print(f"bind: {_ln}", flush=True)
+        if _ws:
+            svc_arrival_stop += _ws
+            B.errors.extend(_ws)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
