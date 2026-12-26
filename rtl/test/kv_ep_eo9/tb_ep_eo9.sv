@@ -2,7 +2,7 @@
 // tb_ep_eo9 (KV-HG 2026-12-26): the 9-bit EXP offset of the endpoint.  exp = calendar value + offset, nothing else reads either, so row 7 with offset 300 and
 // calendar value c must do exactly what it does with offset 44 and c + 256: every output equal in every cycle.  Controls: offset 301, and D = 0 (the 8-bit wrap).
 module tb_ep_eo9;
-    parameter integer EA = 4, RA = 1, EB = 40, RB = 2, D = 256; localparam integer N = 0, HEAD = 0;   // row 7: a = EA * 7 + RA * 10, b = EB * 7 + RB * 10
+    parameter integer EA = 2, RA = 3, EB = 40, RB = 2, D = 256; localparam integer N = 0, HEAD = 0;   // row 7: a = EA * 7 + RA * 10, b = EB * 7 + RB * 10
     reg ck = 0; always #0.5 ck = ~ck; reg rst_n = 0; integer seed = 1, cut = 0, t, bad = 0, cyc = 0, st = 0, act = 0, asi = 0, axo = 0, axa = 0;
     reg [4:0] sq; reg [15:0] cal; reg [571:0] qi; reg [411:0] so; reg sf; reg [266:0] xi; reg [650:0] zi; reg [521:0] ri; reg [135:0] xe;
     localparam W = 572+412+1+267+651+522+136; reg [W-1:0] d [0:N]; integer k;
