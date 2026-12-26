@@ -91304,3 +91304,4 @@ intel3: ok
 - 2026-12-26 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1613 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 11:00 PST FLEET epyc14 scratch2 free 95 GB (< 150): fleet floor alarm
 - 2026-12-26 11:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.9 h old (> 12 h); no counted database is released;
+- 2026-12-26 11:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.8 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.9 h old (> 12 h); no counted database is released;
