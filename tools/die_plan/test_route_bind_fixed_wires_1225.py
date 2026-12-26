@@ -96,9 +96,20 @@ write_db /w/final.odb
 IMAGE = "openroad/orfs:asap7lock"
 
 
+def outer_id(kind, inner):
+    """this process's id as the docker daemon sees it.  In a user namespace (a gate under `unshare -r`) we are 0 inside; a container told to run as 0 writes files of the real root,
+    which this process then cannot overwrite: "Permission denied: .../c.rpt" """
+    with open("/proc/self/%s_map" % kind) as f:
+        for ln in f:
+            i, o, n = map(int, ln.split())
+            if i <= inner < i + n:
+                return o + inner - i
+    return inner
+
+
 @pytest.mark.skipif(shutil.which("docker") is None or subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode != 0, reason="needs the OpenROAD image")
 @pytest.mark.parametrize("kind, router, strict", [("FIXED", 0, 1), ("ROUTED", 1, None), ("mixed", 1, 1)])
-def test_the_same_two_wires_by_type_in_the_real_router(tmp_path, kind, router, strict):
+def test_the_same_two_wires_by_type_in_the_real_router(tmp_path, monkeypatch, kind, router, strict):
     """12 nm between two M3 wires, 18 nm required.  mixed: a third, legal pair stays FIXED beside a FIXED / ROUTED error"""
     d = RB.plant_def()
     if kind == "ROUTED":
@@ -106,6 +117,9 @@ def test_the_same_two_wires_by_type_in_the_real_router(tmp_path, kind, router, s
     elif kind == "mixed":
         i = d.index("- p1b ( PIN")
         d = d[:i] + d[i:].replace("SIGNAL + FIXED M3", "SIGNAL + ROUTED M3", 1)
+    uid, gid = outer_id("uid", os.getuid()), outer_id("gid", os.getgid())
+    monkeypatch.setattr(os, "getuid", lambda: uid)          # what route_bind and drc_truth give the container as --user
+    monkeypatch.setattr(os, "getgid", lambda: gid)
     (tmp_path / "plant.def").write_text(d)
     (tmp_path / "a.tcl").write_text(RB.PLANT_TCL + GUIDES)
     subprocess.run(["docker", "run", "--rm", "--network", "none", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", f"{tmp_path}:/w", IMAGE, RB.OPENROAD,
