@@ -2376,15 +2376,18 @@ def test_defect_marks_go_through_the_real_publish_path_and_change_no_count(tmp_p
         assert by_unit(rows)["d"]["stage1"] == "yes"
     assert out["before"][0] and all(v[0] == out["before"][0] for v in out.values())
     assert out["before"][1] == [] and out["mention"][1] == []
+    lines = next((tmp_path / "after").rglob("PUBLISHED-COUNT.txt")).read_text().splitlines()
+    at = next(i for i, ln in enumerate(lines) if ln.startswith("ROUTED, stage 1"))
+    assert lines[at + 1].startswith("MEASURED DEFECT MARKS")      # directly below the routed number, so nobody reads it as finished
     for name in ("after", "second"):
         assert out[name][1] == ["MEASURED DEFECT MARKS (counted at stage 1, report only, no count change): LOGIC DEFECT, REBUILD REQUIRED: 1 counted routed units (KV 1), of them signed 0"]
 
 
-def test_defect_line_counts_plan_d_columns_apart_and_only_routed_ones():
-    mark = "LOGIC FAULT KNOWN, REBUILD WITH PLAN D (d797ccc19582): register dates"
+def test_defect_line_counts_split_word_columns_apart_and_only_routed_ones():
+    mark = "SPLIT INPUT WORD IN T29.1: parts of one x word arrive at different clocks"
     row = lambda u, s1, m: dict(die="S81", unit=u, stage1=s1, signed="no", die_obligation=m)
     rows = [row("a", "yes", mark), row("b", "yes", "old text; " + mark), row("c", "no", mark), row("d", "yes", "LOGIC DEFECT, REBUILD REQUIRED (x)"), row("e", "yes", "")]
     line = S.defect_line(rows)
-    assert "PLAN D (d797ccc19582): 2 counted routed units (S81 2), of them signed 0" in line
+    assert "SPLIT INPUT WORD IN T29.1: 2 counted routed units (S81 2), of them signed 0" in line
     assert "LOGIC DEFECT, REBUILD REQUIRED: 1 counted routed units (S81 1)" in line
     assert S.defect_line([row("e", "yes", "")]) == ""
