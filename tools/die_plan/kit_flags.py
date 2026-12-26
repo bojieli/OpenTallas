@@ -15,6 +15,10 @@ KIT_FLAGS = {
         "set": "generation environment =1, only for the five phy_bridge types (bridge_cts.py); any other type or value stops the generation",
         "budgets": (), "config": "OT_GEN_BRIDGE_CTS",
         "consumer": "bridge_cts_post.tcl", "default": "off (kit byte-identical)"},
+    "OT_GEN_PORT_DELAY_CELLS": {
+        "set": "generation environment = folder with one <type>.tsv per street (port_delay_cells.py); any other type or a missing list stops the generation",
+        "budgets": (), "config": "OT_GEN_PORT_DELAY_CELLS",
+        "consumer": "port_delay_cells.tcl", "default": "off (kit byte-identical)"},
     "OT_DPL_DEFER_PERIOD_REPORTS": {
         "set": "generation environment =1 to omit only detailed-place period and Fmax reports",
         "budgets": (), "config": "OT_DPL_DEFER_PERIOD_REPORTS",
