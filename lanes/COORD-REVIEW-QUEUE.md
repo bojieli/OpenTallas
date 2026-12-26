@@ -86696,3 +86696,14 @@ intel3: ok
   - epyc9 pid 1849711 483 h lane CODEX-AC (last post 447 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 16:19 PST trend: epyc10 scratch2 183091 MB (floor 50 GB), epyc14 scratch2 176831 MB (floor 150 GB).
 - OPS-LANE 16:21 PST trend: intel3 scratch2 133310 MB.
+- OPS-LANE 16:24 PST trend: epyc10 scratch2 183061 MB (floor 50 GB), epyc14 scratch2 178930 MB (floor 150 GB).
+- 2026-12-25 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 91G; epyc14 98% 175G; epyc9 98% 145G; epyc10 98% 180G; epyc7 99% 99G; intel3 97% 131G;
+# UNIT-FAIL 2026-12-25 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
