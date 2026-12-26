@@ -991,6 +991,7 @@ def norms_without_date(ops, which, bound):
 PROGRAMME_OPEN = ('capture write (cw) and cfg dates are not counted in the bound netlist',
                   'distance of two vectors at u_vq over a layer change is not checked',
                   'service stage set does not know every switch of T29.1 (PVQ_WR, MERGE_PR, LANDX, SOX): P.V starts too early',
+                  'Engram REDUCE beats of the 16 slices are not joined: leaf_transport.eng_join over all 16 lowering.json has no caller yet',
                   'no token calendar: dates of the collective lanes and native_mu_rx_book are missing')
 
 
@@ -1444,7 +1445,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if leaf_routes is not None:
         # S81-SVC-9 (opt-in): Engram REDUCE per-round-trip CTL split on the plan's leaf routes (layer_prog/leaf_transport.py)
         from layer_prog import leaf_transport as LT
-        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()})
+        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()},
+                                               {n: math.ceil(ctl_path(die, n)['edges']) for n in die.slices()})
     check_leaf_routes(ctx.get('leaf_route_summary'), bound_data is not None and not bound_data.get('diagnostic', False))
     for o in sched['ops']:
         unit, st, gap = op_unit(o['op'])
@@ -1479,6 +1481,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                 rec.update(native_rows=len(r['rows']), sealed_programme_held=True,
                            lifetime_qualified=bool(r.get('lifetime_qualified', False)),
                            retire_not_before=r['retire_not_before'])
+            if r.get('eng_reduce'):
+                rec['eng_reduce'] = r['eng_reduce']
             if r.get('reservation_delays'):
                 rec['reservation_delays'] = r['reservation_delays']
             prog.absorb(fam, o, r)
