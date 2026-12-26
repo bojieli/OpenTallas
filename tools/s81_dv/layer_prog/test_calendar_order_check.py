@@ -1,6 +1,7 @@
 """every order rule: a calendar that holds, the same one with one word moved into the forbidden slot, and a longer lane"""
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -10,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from layer_prog import calendar_order_check as C  # noqa: E402
 
 LANES = dict(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8, tl__bk_sel__s_0N_LP=112, qc__iqf__s_0N_LP=76, unit__seqhost__s_0N_LP=105,
-             tp__s_0S_LP__s_0N_LP=40, ku_s_0N=9, xtier__bk_sel__seqhost=161, xtier__s_4N_C__seqhost=95)
+             tp__s_0S_LP__s_0N_LP=40, ku_s_0N=9, xtier__bk_sel__seqhost=161, xtier__s_4N_C__seqhost=95,
+             xtier__seqhost__bk_sel=154, xtier__s_6S_C__eng=93, xtier__s_6N_C__eng=134, xtier__s_3S_C__gunit=104, xtier__s_3N_C__gunit=39)
 
 
 def plan(**over):
@@ -29,7 +31,10 @@ def cal():
         host=[w(1190 - 8)], tree=[w(1090 - 3 - 112)], query=[w(1091 - 4 - 76)],
         landed=[w(2000, count=80, user=3)], replay=[w(2080 - 105, user=3)], link=[w(2300, count=10, early=5, late=5)],
         tp_merge=[w(3000)], pair_b=[w(3060, early=8, late=8)])),
-        seqhost=dict(north=[w(5000)], vi_s=[w(4841)], south=[w(6000)], vi_n=[w(5908)]))
+        seqhost=dict(north=[w(5000)], vi_s=[w(4838)], south=[w(6000)], vi_n=[w(5905)]),
+        bk_sel=dict(south=[w(7000, count=40)], vi_n=[w(6999 - 154 - 5), w(7040 - 154 - 5)]),
+        eng=dict(own=[w(8000, count=96)], vi_s=[w(7996 - 93 - 2, count=4), w(8096 - 93 - 2)], vi_n=[w(7999 - 134 - 2)]),
+        gunit=dict(north=[w(9000)], vi_s=[w(9001 - 104 - 12)], south=[w(9100)], vi_n=[w(9099 - 39 - 12)]))
 
 
 def move(c, ep, group, i, to):
@@ -46,8 +51,8 @@ def rules(c, p=None):
 def test_good_calendar():
     r = C.check(plan(), cal())
     assert r['findings'] == 0 and r['result'] == 'INCOMPLETE'            # the other three end slices are not given
-    assert {x.split()[0] for x in r['checked']} == {'R1', 'R2', 'R3', 'R4', 'R5', 'R6'}
-    assert not [x for x in r['not_checked'] if 's_0N' in x or 'seqhost' in x]
+    assert {x.split()[0] for x in r['checked']} == {f'R{i}' for i in range(1, 10)}
+    assert all(x.startswith('all rules at') for x in r['not_checked'])
 
 
 @pytest.mark.parametrize('group,i,to,rule', [
@@ -68,11 +73,61 @@ def test_the_slot_beside_it_holds(group, i, to):
     assert rules(move(cal(), 's_0N', group, i, to)) == (0, [])
 
 
+def rung(c, unit, group, i, to):
+    c = copy.deepcopy(c)
+    c[unit][group][i]['at'] = to
+    return c
+
+
 def test_seqhost_rung():
-    assert rules(move(cal(), None, 'vi_s', 0, 4842)) == (1, ['R6'])      # 4842 + 161 + 4 = 5000 + 7
-    assert rules(move(cal(), None, 'vi_n', 0, 5909)) == (1, ['R6'])      # 5909 + 95 + 4 = 6000 + 8
+    assert rules(move(cal(), None, 'vi_s', 0, 4839)) == (1, ['R6'])      # 4839 + 161 + 7 = 5000 + 7
+    assert rules(move(cal(), None, 'vi_n', 0, 5906)) == (1, ['R6'])      # 5906 + 95 + 7 = 6000 + 8
     assert rules(cal(), plan(xtier__bk_sel__seqhost=162)) == (1, ['R6'])
     assert rules(cal(), plan(xtier__s_4N_C__seqhost=96)) == (1, ['R6'])
+    assert rules(move(cal(), None, 'vi_s', 0, 4842)) == (0, [])          # the old constant (4 edges, unit without its two hops) stopped here
+
+
+@pytest.mark.parametrize('unit,group,i,to,rule', [
+    ('bk_sel', 'vi_n', 0, 7000 - 159, 'R7'), ('bk_sel', 'vi_n', 1, 7039 - 159, 'R7'),
+    ('eng', 'vi_s', 0, 7997 - 95, 'R8'), ('eng', 'vi_s', 1, 8095 - 95, 'R8'), ('eng', 'vi_n', 0, 8000 - 136, 'R8'), ('eng', 'vi_n', 0, 8095 - 136, 'R8'),
+    ('gunit', 'vi_s', 0, 9000 - 116, 'R9'), ('gunit', 'vi_n', 0, 9100 - 51, 'R9')])
+def test_passing_word_in_an_own_slot(unit, group, i, to, rule):
+    """the first and the last own slot; the good calendar has the words directly beside them"""
+    assert rules(cal()) == (0, []) and rules(rung(cal(), unit, group, i, to)) == (1, [rule])
+
+
+@pytest.mark.parametrize('name,by,rule', [
+    ('xtier__seqhost__bk_sel', 1, 'R7'), ('xtier__s_6S_C__eng', 1, 'R8'), ('xtier__s_6N_C__eng', 1, 'R8'), ('xtier__s_3S_C__gunit', -1, 'R9'),
+    ('xtier__s_3N_C__gunit', 1, 'R9')])
+def test_lane_length_comes_from_the_plan(name, by, rule):
+    n, r = rules(cal(), plan(**{name: LANES[name] + by}))
+    assert n and r == [rule]
+
+
+@pytest.mark.parametrize('unit,group', [(u, g) for u in C.RUNG for g in cal()[u]])
+def test_missing_dates_of_a_unit_are_never_a_pass(unit, group):
+    c = cal()
+    del c[unit][group]
+    r = C.check(plan(), c)
+    assert r['result'] == 'INCOMPLETE' and any(x.startswith(f'{C.RUNG[unit][0]} {unit} ') and group in x for x in r['not_checked'])
+    del c[unit]
+    assert len([x for x in C.check(plan(), c)['not_checked'] if x.split()[1] == unit]) == len(C.RUNG[unit][2])
+
+
+def test_wrong_group_name_stops():
+    with pytest.raises(C.Bad, match='bk_sel: unknown groups'):
+        C.check(plan(), dict(cal(), bk_sel=dict(south=[], vi_s=[])))
+
+
+def test_transit_agrees_with_the_compiler():
+    """the same numbers stand in the compiler and in the norm report: they must not run apart"""
+    here = Path(__file__).resolve().parent
+    n = dict(re.findall(r'u_(\w+)=(\d+)', re.search(r'bridges = dict\((.*?)\)', (here / 'norm_q_report.py').read_text())[1]))
+    assert {k: int(n[k]) for k in C.RUNG} == {k: v[1] for k, v in C.RUNG.items()}
+    d = (here.parent / 'dv_layer_compile.py').read_text()
+    assert int(re.search(r'^BKSEL_TRANSIT = (\d+)', d, re.M)[1]) == C.RUNG['bk_sel'][1]
+    seq = {k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^SEQ = dict\((.*?)\)', d, re.M)[1])}
+    assert C.RUNG['seqhost'][2][0][1] == seq['v_cmd_to_vo'] and C.RUNG['seqhost'][2][1][1] == seq['v_cmd_to_vo'] + seq['vo_s_land']
 
 
 def test_store():
