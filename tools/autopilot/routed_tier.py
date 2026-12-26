@@ -1223,7 +1223,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
                 ledger[u["record"]] = u
     except (OSError, ValueError):
         pass
-    markers = archive_pending.read_rows(Path(coord) / "lanes" / "ARCHIVE-PENDING.tsv")
+    markers = archive_pending.read_rows(hub_coord.lanes(coord) / "ARCHIVE-PENDING.tsv")
     for p in sorted((Path(coord) / "signed-store" / "records").glob("*/*.json.gz")):
         rid = p.name[:-8]
         if rid in seen:

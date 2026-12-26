@@ -1355,6 +1355,15 @@ def proofs(lanes):
     return out
 
 
+PROOF_LOST = "AUDIT ROW, PROOF FILE LOST"
+
+
+def proof_lost(lanes):
+    """COORD 12-26: lanes/EQUIV-PROOF-LOST.tsv  db sha256 (64 hex) <tab> where the file was looked for : the ledger says EQUIVALENT for this database, but the proof file it names
+    was not found.  The unit then shows PROOF_LOST in place of EQUIVALENT: neither PENDING nor a mark, no count change.  Remove the row when a new proof is recorded"""
+    return {f[0] for f in _lines(Path(lanes) / "EQUIV-PROOF-LOST.tsv") if len(f) >= 2 and len(f[0]) == 64 and HEX.match(f[0]) and f[1].strip()}
+
+
 DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV", "hbm": "HBM"}
 
 
@@ -1610,6 +1619,7 @@ def apply(rows, lanes):
     rpass = recheck_passed(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
+    lost = proof_lost(lanes)
     exc = m10_m11_exceptions(lanes)
     import routed_tier                                      # an alias-credited unit is judged against its own slot
     outlines = routed_tier.load_outlines(lanes)
@@ -1672,6 +1682,11 @@ def apply(rows, lanes):
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
+        vsha = ver.get(k, ("",))[0]                          # COORD 12-26: seven QC cland units read EQUIVALENT from the proof of an OLDER database (SIGNED-VERIFIED's), not of the
+        if "EQUIVALENT" in found and vsha and r.get("odb_sha256") and vsha != r["odb_sha256"]:      # counted one; a NOT-EQUIVALENT found that way still shows
+            own = {lec[i] for i in (x[:12] for x in (r.get("record"), r.get("odb_sha256")) if x) if i in lec}
+            if "EQUIVALENT" not in own:
+                found.discard("EQUIVALENT")
         r["die_obligation"] = bound_obligation(owed.get((r["die"], r["unit"]), ""), r.get("odb_sha256") or "", r["die"], r["unit"])
         if (r["die"], r["unit"]) in outline_owed and not r["die_obligation"]:
             r["die_obligation"] = outline_owed[(r["die"], r["unit"])] + "; die assembly needs the slot size (OWNER 12-13)"
@@ -1714,6 +1729,8 @@ def apply(rows, lanes):
             r["equivalence"] = said
         elif r["equivalence"] == "NOT-EQUIVALENT":
             learned.append("\t".join([r["die"], r["unit"], "NOT-EQUIVALENT", "recorded verdict of record %s" % r.get("record", "")[:12]]))
+        if r["equivalence"] == "EQUIVALENT" and (r.get("odb_sha256") or "") in lost:
+            r["equivalence"] = PROOF_LOST
     if learned:                                               # sticky: written once, survives a change of the cited database
         with open(Path(lanes) / "LEC-UNIT.tsv", "a") as f:
             f.write("".join(x + "\n" for x in learned))
