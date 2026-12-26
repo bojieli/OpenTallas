@@ -480,7 +480,7 @@ def _one_truth_row(n, c, ev, bad):
         shapes_ok = (sl is None and sh is None) or (_uint(sl) and sl > 0 and _uint(sh) and sh >= sl)
         if not (len(ps) == 1 and _grid2(o) and _grid2(st) and st[0] > 0 and st[1] > 0 and shapes_ok):
             bad(n, "report_markers is 0 and load_box.passes[0] does not prove that pass 1 ran (one pass, origin + step of the gcell grid; shape counts, if given, consistent)")
-    cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")]
+    cls = [d.get(k) for k in ("class_a", "class_b", "class_c", "class_d", "class_e", "class_l", "real_candidates")] + [d.get("class_m", 0)]    # class_m: M3 corners the manual allows, written only when there is one
     if not (all(_uint(v) for v in cls) and _uint(d.get("report_markers"))): bad(n, "a class count or report_markers is missing or not a count")
     if sum(cls) != d["report_markers"]: bad(n, "classes add up to %d, report_markers is %d (a truncated or inconsistent report)" % (sum(cls), d["report_markers"]))
     so = lbx.get("shifted_only_undecided", 0)       # rows made for an all-grid-class marker (Min Step) that only a moved grid reported: counted in report_markers, not in pass 1
