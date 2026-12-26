@@ -1073,9 +1073,10 @@ def stage_keep_up(target, ptext=None):
     return None
 
 
-def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
+def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None, inner=()):
     """one walk below a directory target for KEEP-TREE and for the markers of a sealed tree; a walk that cannot finish refuses.  sealed_ok = the target's own marker is answered
-    by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.  A marker inside an abandoned replicate partial does not count."""
+    by a verified archive receipt (sealed_delete.py): only that one, a sealed tree further below still refuses.
+    inner = marker files further below that the USER-approved manifest of the target lists itself (sealed_delete.user_approved_delete): these don't refuse either.  A marker inside an abandoned replicate partial does not count."""
     cap = KEEP_TREE_SCAN_S if scan_s is None else scan_s
     ab = os.path.abspath(target)
     names = [KEEP_TREE, *SEALED_BELOW_MARKERS, *([] if MARKERS_CHECKED else [STAGE_KEEP])]
@@ -1100,7 +1101,7 @@ def below_refusal(target, ptext=None, sealed_ok=False, scan_s=None, now=None):
                     return "a sealed source tree lies below it (%s)" % m
             elif name == "SHA256SUMS" and not any(os.path.isdir(os.path.join(d, x)) for x in SOURCE_DIRS):
                 continue
-            elif not (sealed_ok and d == p) and not _in_free_partial(d, ptext):
+            elif not (sealed_ok and (d == p or m in inner)) and not _in_free_partial(d, ptext):
                 return "a sealed source tree lies below it (%s holds %s)" % (d, name)
     return None
 
@@ -2268,17 +2269,17 @@ def keep_dbs_refusal(target):
         return "KEEP-DBS: the check against COUNT's keep list failed (%s: %s): nothing is deleted" % (type(e).__name__, str(e)[:160])
 
 
-def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, parts=None):
+def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, parts=None, inner=()):
     """_refuse_rules(), and when these let the target go, COUNT's keep list.  parts = the paths of the target that would go, when a folder nobody can list stays
-    behind (sealed_delete.user_approved_delete): every other rule still looks at the whole target"""
-    why = _refuse_rules(target, protected, ptext, why_list, current, allow, trimmed_dirs, sealed_ok)
+    behind (sealed_delete.user_approved_delete): every other rule still looks at the whole target.  inner: see below_refusal()"""
+    why = _refuse_rules(target, protected, ptext, why_list, current, allow, trimmed_dirs, sealed_ok, inner)
     if not why:
         why = keep_dbs_refusal(target) if parts is None else next(filter(None, map(keep_dbs_refusal, parts)), None)
         EVID["why"] = why
     return why
 
 
-def _refuse_rules(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False):
+def _refuse_rules(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None, sealed_ok=False, inner=()):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
@@ -2301,11 +2302,11 @@ def _refuse_rules(target, protected=None, ptext=None, why_list=None, current=Non
             sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
             guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
             return cd_
-        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or below_refusal(target, ptext, sealed_ok)      # the legacy switch does not turn the walk below off
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs) or below_refusal(target, ptext, sealed_ok, inner=inner)      # the legacy switch does not turn the walk below off
     EVID.clear()
     why = _refuse_running_only(target, ptext, sealed_ok)
     if not why:
-        why = below_refusal(target, ptext, sealed_ok)     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
+        why = below_refusal(target, ptext, sealed_ok, inner=inner)     # the walk only when nothing cheaper refused (a tree a job uses is refused with no walk)
     EVID["why"] = why
     return why
 

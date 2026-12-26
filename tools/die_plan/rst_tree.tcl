@@ -631,6 +631,115 @@ namespace eval ::ot_rst_tree {
   }
   return [list $ok $bad]
  }
+ # LOCAL ESTIMATE (12-25, svc_lo t6: 291 estimates of all 1.41 M nets, each followed by a full timing update, = 5.4 h before the clock tree).
+ # An edit changes the wires of the nets on the cells it makes, moves, resizes or re-connects, and of no other net.  Only those are estimated again.
+ #   OT_RST_TREE_EST = local (default) | full (every net after every edit, as before) | check (local, then full, and the slacks compared: OT_RST_TREE_EST_CHECK)
+ # How it stays the same as a full estimate (OpenROAD 26Q3 est/src/EstimateParasitics.cpp):
+ #   - a full estimate leaves the estimator listening to netlist edits; the next repair_net then stops with EST-0104.  quiet_guard, right after the full
+ #     estimate, runs one repair_net on a net that needs none: its guard ends the listening, and empties the cache of net drivers (needed after every edit)
+ #   - est::estimate_parasitic_net writes the wires but does not tell the timer; set_pi_model on the driver pin does (delaysInvalidFrom), then the estimate
+ #     replaces the values it wrote
+ # Anything unexpected (no quiet net, a net or driver the timer does not find) makes this and all later steps full ones.  The pass ends with a full estimate.
+ proc touched {insts {out {}}} {
+  set todo {}; set seen {}
+  foreach i $insts {
+   if {[catch {set its [$i getITerms]}]} continue
+   foreach it $its { if {[$it getNet] ne "NULL"} {lappend todo [$it getNet]} }
+  }
+  while {[llength $todo]} {
+   set net [lindex $todo end]; set todo [lrange $todo 0 end-1]
+   set nn [$net getName]
+   if {[dict exists $seen $nn]} continue
+   dict set seen $nn 1
+   if {[$net getSigType] in {POWER GROUND}} continue
+   dict set out $nn 1
+   if {[$net getSigType] eq "CLOCK"} continue
+   foreach it [$net getITerms] {
+    set inst [$it getInst]
+    if {[$it isOutputSignal]} {
+     foreach x [$inst getITerms] {
+      if {[$x isOutputSignal] || [$x getNet] eq "NULL" || [[$x getMTerm] getName] in {CLK CLKN}} continue
+      if {[is_tr $inst]} {lappend todo [$x getNet]} elseif {![[$inst getMaster] isBlock] && [[$x getNet] getSigType] ni {POWER GROUND}} {dict set out [[$x getNet] getName] 1}
+     }
+    } elseif {[is_tr $inst]} {
+     foreach x [outs $inst] {lappend todo [$x getNet]}
+    }
+   }
+  }
+  return $out
+ }
+ # a net whose repair changes nothing: one flop output on one near flop or gate (no INV/BUF: those belong to trees); kept by name, looked for again when it is gone
+ proc quiet_guard {} {
+  variable quiet
+  set blk [ord::get_db_block]
+  if {$quiet ne "" && [$blk findNet $quiet] eq "NULL"} {set quiet ""}
+  if {$quiet eq ""} {
+   set max [expr {20*[$blk getDefUnits]}]
+   foreach n [$blk getNets] {
+    if {[$n getSigType] ne "SIGNAL" || [llength [$n getBTerms]] || [dnt_net $n]} continue
+    set its [$n getITerms]
+    if {[llength $its] != 2} continue
+    set ok 1; set ds {}
+    foreach it $its {
+     set i [$it getInst]
+     if {[[$i getMaster] isBlock]} {set ok 0; break}
+     if {[$it isOutputSignal]} {lappend ds $i} elseif {[is_tr $i]} {set ok 0; break}
+    }
+    if {!$ok || [llength $ds] != 1 || ![is_dff [lindex $ds 0]]} continue
+    if {[dist [ctr [[lindex $its 0] getInst]] [ctr [[lindex $its 1] getInst]]] > $max} continue
+    set quiet [$n getName]; break
+   }
+   if {$quiet eq ""} {return 0}
+  }
+  set n [$blk findNet $quiet]
+  set c0 [llength [$blk getInsts]]
+  set m0 {}; foreach it [$n getITerms] {lappend m0 [mname [$it getInst]]}
+  if {[catch {rsz::repair_net_cmd [sta::find_net $quiet] 0 0 0} err]} {puts "OT_RST_TREE_EST guard: $err"; return 0}
+  set m1 {}; foreach it [$n getITerms] {lappend m1 [mname [$it getInst]]}
+  if {[llength [$blk getInsts]] != $c0 || $m0 ne $m1} {error "OT_RST_TREE_EST: repair_net changed the net $quiet that needs no repair"}
+  return 1
+ }
+ proc est_full {{why ""}} {
+  variable nestfull; variable local
+  if {$why ne ""} {puts "OT_RST_TREE_EST full from here on: $why"; set local 0}
+  incr nestfull; estimate_parasitics -placement
+ }
+ proc est {names} {
+  variable nest; variable nestnets; variable local
+  incr nest
+  if {!$local} {est_full; return}
+  if {![quiet_guard]} {est_full "no quiet net"; return}
+  set blk [ord::get_db_block]; set list {}
+  foreach nm [dict keys $names] {
+   if {[$blk findNet $nm] eq "NULL"} continue
+   if {[catch {set n [sta::find_net $nm]}] || $n eq "" || $n eq "NULL"} {est_full "the timer has no net $nm"; return}
+   lappend list $n
+  }
+  incr nestnets [llength $list]
+  foreach n $list {
+   set pi [$n connected_pin_iterator]; set drv {}
+   while {[$pi has_next]} {set p [$pi next]; if {[$p is_driver]} {lappend drv $p}}
+   $pi finish
+   foreach p $drv {foreach rf {rise fall} {sta::set_pi_model_cmd $p $rf all 0 0 0}}
+   ::est::estimate_parasitic_net $n
+  }
+ }
+ # slacks after an estimate: {max min}; mode check reads them again after a full estimate
+ proc slacks {sn} {
+  variable ncheck; variable maxdiff
+  set r [list [worst $sn max] [worst $sn min]]
+  if {[env OT_RST_TREE_EST local] eq "check"} {
+   estimate_parasitics -placement; quiet_guard
+   set f [list [worst $sn max] [worst $sn min]]
+   incr ncheck
+   foreach a $r b $f {
+    set d [expr {$a eq "" || $b eq "" ? ($a eq $b ? 0.0 : 1e9) : abs($a - $b)}]
+    if {$d > $maxdiff} {set maxdiff $d}
+   }
+   puts "OT_RST_TREE_EST_CHECK pins [llength $sn] local $r full $f"
+  }
+  return $r
+ }
  proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }
  # CHAIN MOVE (OT_RST_TREE_CHAIN, default 1; BLK-KV-SOFTRST 11-29, C-SOFTRST-REACH): a level-0 edit the keep-better rule
  # undid is tried once more TOGETHER with its launch chain, as one ECO and one before/after comparison over the pins of
@@ -653,8 +762,10 @@ namespace eval ::ot_rst_tree {
    set al [analyse $blk $L $taps $lfan $rad_launch 1]
    if {[dict get $al ok]} {lappend sn {*}[scope_names $L $al]}
   }
-  set b_max [worst $sn max]; set b_min [worst $sn min]
+  lassign [slacks $sn] b_max b_min
   set st [list $taken $drivers $newnets]
+  set mine [concat [list $S] $members]
+  set tn [touched $mine]
   odb::dbDatabase_beginEco $blk
   build $blk $db $S $a $taps 0
   set moved {}; set lv 0
@@ -666,8 +777,9 @@ namespace eval ::ot_rst_tree {
    build $blk $db $L $al $taps $lv
    lappend moved [$L getName]
   }
-  foreach dd [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $dd 1]]}
-  estimate_parasitics -placement
+  foreach dd [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $dd 1]]; lappend mine [lindex $dd 1]}
+  set tn [touched $mine $tn]
+  est $tn
   if {[env OT_RST_TREE_LOCAL_REPAIR 1] ne "0"} {
    set en {}
    foreach k [dict keys $newnets] { if {![dict exists [lindex $st 2] $k]} {dict set en $k 1} }
@@ -675,14 +787,15 @@ namespace eval ::ot_rst_tree {
     foreach it [$m getITerms] { if {[$it isOutputSignal] && [$it getNet] ne "NULL"} {dict set en [[$it getNet] getName] 1} }
    }
    local_repair [dict keys $en]
-   estimate_parasitics -placement
+   set tn [touched $mine $tn]
+   est $tn
   }
   odb::dbDatabase_endEco $blk
-  set a_max [worst $sn max]; set a_min [worst $sn min]
+  lassign [slacks $sn] a_max a_min
   if {![llength $moved] || ![worse $a_max $b_max $keps] || ([worse $b_min $a_min $keps] && $a_min < -1.0*$khf)} {
    odb::dbDatabase_undoEco $blk ;# chain undone
    lassign $st taken drivers newnets
-   estimate_parasitics -placement
+   est $tn
    return [list 0 $moved $b_max $a_max $b_min $a_min]
   }
   return [list 1 $moved $b_max $a_max $b_min $a_min]
@@ -794,7 +907,13 @@ namespace eval ::ot_rst_tree {
   set nchain 0
   lassign [stray_pass $blk $db] nstray nstrayrm
   puts "OT_RST_TREE_STRAY fixed $nstray bufs_removed $nstrayrm"
-  if {$keepb} {estimate_parasitics -placement}
+  variable nest 0; variable nestnets 0; variable nestfull 0; variable ncheck 0; variable maxdiff 0.0
+  variable quiet ""; variable local [expr {[env OT_RST_TREE_EST local] ne "full"}]
+  set t0 [clock seconds]
+  if {$keepb} {
+   estimate_parasitics -placement
+   if {$local && ![quiet_guard]} {puts "OT_RST_TREE_EST full from here on: no quiet net"; set local 0}
+  }
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
   for {set round 1} {$round <= $nrounds} {incr round} {
@@ -851,14 +970,16 @@ namespace eval ::ot_rst_tree {
     } else {
      if {$keepb} {
       set sn [scope_names $S $a]
-      set b_max [worst $sn max]; set b_min [worst $sn min]
+      lassign [slacks $sn] b_max b_min
       set st [list $taken $drivers $newnets]
+      set mine [list $S]; set tn [touched $mine]
       odb::dbDatabase_beginEco $blk
      }
      set res [build $blk $db $S $a $taps $lv]
      if {$keepb} {
-      foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}
-      estimate_parasitics -placement
+      foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]; lappend mine [lindex $d 1]}
+      set tn [touched $mine $tn]
+      est $tn
       # LOCAL REPAIR (COORD: judge an edit after incremental repair, as commercial tools do): buffer / resize the edit's own
       # nets (nets it created or gave a copy load, and S's outputs) inside the ECO, so the comparison is repaired tree vs stock
       if {[env OT_RST_TREE_LOCAL_REPAIR 1] eq "1"} {
@@ -867,14 +988,15 @@ namespace eval ::ot_rst_tree {
        foreach it [$S getITerms] { if {[$it isOutputSignal] && [$it getNet] ne "NULL"} {dict set en [[$it getNet] getName] 1} }
        lassign [local_repair [dict keys $en]] lr_ok lr_fail
        incr nlrep $lr_ok; incr nlfail $lr_fail
-       estimate_parasitics -placement
+       set tn [touched $mine $tn]
+       est $tn
       }
       odb::dbDatabase_endEco $blk
-      set a_max [worst $sn max]; set a_min [worst $sn min]
+      lassign [slacks $sn] a_max a_min
       if {[worse $b_max $a_max $keps] || ([worse $b_min $a_min $keps] && $a_min < -$khf)} {
        odb::dbDatabase_undoEco $blk
        lassign $st taken drivers newnets
-       estimate_parasitics -placement
+       est $tn
        puts "OT_RST_TREE keep_stock $n level $lv: setup $b_max -> $a_max hold/removal $b_min -> $a_min (ps; edit undone)"
        set ch {}
        if {$lv == 0 && [env OT_RST_TREE_CHAIN 1] eq "1"} {
@@ -913,6 +1035,9 @@ namespace eval ::ot_rst_tree {
    dict incr tot rounds
    if {$redits == 0} break
   }
+  if {$nest > $nestfull} {estimate_parasitics -placement}
+  puts "OT_RST_TREE_EST mode [env OT_RST_TREE_EST local] steps $nest nets $nestnets full $nestfull seconds [expr {[clock seconds]-$t0}]"
+  if {$ncheck} {puts "OT_RST_TREE_EST_CHECK compared $ncheck largest_difference_ps $maxdiff"}
   # SYNC AUDIT, independent of the guard: no driver this pass made may sit inside a synchroniser chain; one such copy
   # refuses the whole stage (the netlist would break the reset synchroniser contract)
   set sbad {}

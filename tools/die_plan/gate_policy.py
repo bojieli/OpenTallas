@@ -11,6 +11,7 @@ PRE tiers (plan_gate_pre.py check --tier, $OT_PRE_TIER):
   block   the gate path: report-only classes are not run
   report  the beside run: only report-only classes' lines are the point (every class they need still runs)
   all     everything runs; report-only findings are WARN REPORT-ONLY, never FAIL"""
+import os
 
 # plan_gate_pre classes / FAIL-line tokens that are report-only, with the reason
 REPORT_ONLY = {
@@ -27,6 +28,7 @@ REPORT_ONLY = {
     "STALETABLE": "derived-table age lint",
     "STNINV": "station chain order lint (zig-zag routes)",
     "INOUTLINE": "coordinate lint; SITE-OFF-OUTLINE (blocking) covers sites, pins and taps",
+    "PINEDGE": "landing pins inside the block edge; the exceptions are not known yet",
     "STNXREF": "station cross-reference records, report only",
     "HALOCORNER": "halo corner estimator",
     "FTSITE": "feed-through site lint",
@@ -123,3 +125,40 @@ def tier_of(arg=None, environ=None):
     if t not in TIERS:
         raise ValueError(f"PRE tier {t!r}: one of {', '.join(TIERS)}")
     return t
+
+
+def type_list(var, env=None):
+    """the type names in $var: a file of names, or a list a,b -> set; None when it is not set.  ValueError: file not readable, or no name in it"""
+    env = os.environ if env is None else env
+    text = env.get(var, "").strip()
+    if not text:
+        return None
+    if "/" in text or os.path.isfile(text):
+        try:
+            with open(text) as f:
+                text = f.read()
+        except OSError as e:
+            raise ValueError(f"{var}: {e}") from e
+    names = set(text.replace(",", " ").split())
+    if not names:
+        raise ValueError(f"{var} names no type")
+    return names
+
+
+def finished_only(tn, build, finished, limited=False):
+    """may a finding on type tn be reported instead of stopping?  Only when tn is known to be finished (on the finished list), what is built is
+    known (a build list, or a bind limited to other types) and tn is not on the build list.  Everything unknown stops."""
+    return tn in (finished or ()) and (build is not None or limited) and tn not in (build or ())
+
+
+def built_types_sig(env=None):
+    """what a verdict under these lists depends on (for the signature of gate records); [] without them"""
+    env = os.environ if env is None else env
+    out = []
+    for var in ("OT_PRE_BUILD_TYPES", "OT_PRE_FINISHED_TYPES"):
+        try:
+            names = type_list(var, env)
+        except ValueError as e:
+            names = [str(e)]
+        out.append(None if names is None else sorted(names))
+    return out + [env.get("OT_BIND_ONLY_TYPES", "")] if any(out) else []

@@ -560,12 +560,27 @@ proc rs_place_all {sites} {
       regsub {^(u_pd[0-9]+_.*)_[0-9]+([.][A-Za-z_]+)$} $b {\\1\\2} b
       if {[dict exists $hit $k]} { dict incr bh $b } else { dict incr bm $b }
     }
+    # SEAT-BANK-STOP (COORD 12-25; QC glue: 111 seats of rec_q named ctx_x by synthesis, registers up to 640 um off, nothing stopped): a bank of
+    # OT_RELAY_SITES_BANK_MIN (2) or more seats of which NONE finds a register stops the kit.  Single bits and partly seated banks stay a
+    # warning.  OT_RELAY_SITES_BANK_OK = "bank bank" excepts banks by their name in the BANK lines; OT_RELAY_SITES_BANK_STOP=1 = stop; unset or 0 = report only (COORD, until the affected rows are corrected).
+    set bmin 2; set bok {}; set bused {}; set wl {}
+    if {[info exists ::env(OT_RELAY_SITES_BANK_MIN)] && [string is integer -strict $::env(OT_RELAY_SITES_BANK_MIN)] && $::env(OT_RELAY_SITES_BANK_MIN) > 0} { set bmin $::env(OT_RELAY_SITES_BANK_MIN) }
+    if {[info exists ::env(OT_RELAY_SITES_BANK_OK)]} { set bok [regexp -all -inline {\\S+} $::env(OT_RELAY_SITES_BANK_OK)] }
     set rows {}
-    dict for {b u} $bm { set m 0; if {[dict exists $bh $b]} { set m [dict get $bh $b] } else { incr whole }; lappend rows [list $b $m $u] }
+    dict for {b u} $bm { set m 0; if {[dict exists $bh $b]} { set m [dict get $bh $b] } else { incr whole; if {$u >= $bmin && $b ni $bok} { lappend wl "$b ($u)" } elseif {$b in $bok} { lappend bused $b } }; lappend rows [list $b $m $u] }
     set rows [lsort -integer -decreasing -index 2 [lsort -index 0 $rows]]
     foreach r [lrange $rows 0 39] { puts "OT_RELAY_SITES BANK [lindex $r 0] matched [lindex $r 1] unmatched [lindex $r 2]" }
     if {[llength $rows] > 40} { puts "OT_RELAY_SITES BANK ... [expr {[llength $rows] - 40}] more banks with unmatched keys" }
-    puts "OT_RELAY_SITES CLASS SEAT-MISS: $miss of [dict size $sites] plan seats ([format %.1f [expr {100.0 * $miss / [dict size $sites]}]] %) seat NOTHING, [llength $rows] banks, $whole wholly unseated; worst [join [lindex $rows 0] { }] (bank matched unmatched); REPORT ONLY, the registers of these banks are in free placement"
+    puts "OT_RELAY_SITES CLASS SEAT-MISS: $miss of [dict size $sites] plan seats ([format %.1f [expr {100.0 * $miss / [dict size $sites]}]] %) seat NOTHING, [llength $rows] banks, $whole wholly unseated; worst [join [lindex $rows 0] { }] (bank matched unmatched); the registers of these banks are in free placement"
+    foreach b $bok { if {$b ni $bused} { puts "OT_RELAY_SITES BANK-OK $b is excepted, but no bank of that name is wholly unseated" } }
+    if {[llength $bused]} { puts "OT_RELAY_SITES BANK-OK excepted: [join $bused { }]" }
+    set bstop [expr {[info exists ::env(OT_RELAY_SITES_BANK_STOP)] && $::env(OT_RELAY_SITES_BANK_STOP) eq "1"}]
+    if {[llength $wl]} {
+      set wt "OT_RELAY_SITES SEAT-BANK: [llength $wl] planned bank(s) find no register at all (seats): [join [lrange [lsort $wl] 0 9] {, }]"
+      if {!$bstop} { puts "$wt; report only (OT_RELAY_SITES_BANK_STOP=1 stops)" } else {
+        error "$wt; synthesis may have named the registers after the net they drive: correct the plan keys, or name a bank that is really gone in OT_RELAY_SITES_BANK_OK"
+      }
+    }
     if {$stop && $miss > $lim} {
       error "OT_RELAY_SITES SEAT-MISS: $miss of [dict size $sites] plan relay_sites keys match no register (first: [lindex $un 0]); fix the plan key or the matcher, or raise OT_RELAY_SITES_UNMATCHED_MAX to $miss (ot_relay_sites_unmatched.txt lists them)"
     }
@@ -1889,20 +1904,92 @@ def macro_cross_lines(tn, t):
     return [MACRO_CROSS_TCL] + ["mc_drive_all {%s} %s %s" % (e["sink_glob"], e["sink_pin"], e["cell"]) for e in mc]
 
 
+def relay_sites_file_specs(env=None):
+    """OT_RELAY_SITES_FILE = "PATH:SHA256[,PATH:SHA256 ...]" -> [(path, sha256)]; [] when unset (the default: unchanged kits).
+    ':' ends a path for kit_wave.abs_paths (its pre-gen check looks for every absolute path in the gen env); '@' (the first form) is read too, outside kit_wave."""
+    raw = ((os.environ if env is None else env).get("OT_RELAY_SITES_FILE") or "").strip()
+    out = []
+    for e in raw.split(",") if raw else []:
+        m = re.fullmatch(r"(/[^@:,\s]+)[:@]([0-9a-f]{64})", e.strip())
+        if not m:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE entry {e!r} is not /absolute/path:<64-digit sha256>")
+        out.append(m.groups())
+    return out
+
+
+PLAN_SHA256 = None              # sha256 of the plan file this process builds from (main here, gen_phys.write_type_kit); judged only with OT_RELAY_SITES_FILE
+
+
+def set_plan_sha(plan):
+    global PLAN_SHA256
+    import hashlib
+    PLAN_SHA256 = hashlib.sha256(Path(plan).read_bytes()).hexdigest() if plan and Path(plan).is_file() else None
+
+
+def merged_relay_sites(tn, t, env=None):
+    """the plan row's relay_sites plus the released addition files of OT_RELAY_SITES_FILE -> (sites, records).  The plan and its sha are untouched.
+    A file is JSON {"type": tn, "plan_sha256": ..., "relay_sites": {key: [x_um, y_um]}, ...}.  Refused (SystemExit): other bytes than the named
+    sha256, another type, another plan (or a plan this process does not know), a key the plan row or an earlier file already has, a site that is not two finite numbers inside the outline."""
+    import hashlib
+    sites = dict(t.get("relay_sites") or {})
+    recs = []
+    for path, sha in relay_sites_file_specs(env):
+        try:
+            raw = Path(path).read_bytes()
+        except OSError as e:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: {e}")
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: sha256 differs from the named {sha[:12]}")
+        try:
+            doc = json.loads(raw)
+        except ValueError as e:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: not JSON ({e})")
+        add = doc.get("relay_sites") if isinstance(doc, dict) else None
+        if not isinstance(add, dict) or not add or doc.get("type") != tn:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: needs type {tn!r} and a non-empty relay_sites object")
+        if not PLAN_SHA256 or doc.get("plan_sha256") != PLAN_SHA256:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: is for plan {str(doc.get('plan_sha256'))[:12]}, this kit builds from {str(PLAN_SHA256)[:12]}")
+        dup = sorted(set(add) & set(sites))
+        if dup:
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: {len(dup)} key(s) already have a site, first {dup[0]}")
+        w, h = t["outline_um"]
+        for k, v in add.items():
+            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(a, (int, float)) and not isinstance(a, bool) for a in v)
+                    and 0 <= v[0] <= w and 0 <= v[1] <= h):
+                raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE {path}: site of {k} is not [x_um, y_um] inside the outline: {v!r}")
+        sites.update(add)
+        recs.append(dict(path=path, sha256=sha, keys=len(add), plan_sha256=PLAN_SHA256))
+    return sites, recs
+
+
+def _relay_dict_strict(rs):
+    """the keys of the addition files: the same seating, but a key that matches no register, or a register without a free place, stops the hook (the plan's own keys keep their setting).
+    `array set ::env`, not `set ::env(NAME)`: gen_phys.gen_knobs drops every knob that a tcl text of this file assigns by name."""
+    return ("foreach rs_v {OT_RELAY_SITES_UNMATCHED_STOP OT_RELAY_SITES_UNMATCHED_MAX} { if {[info exists ::env($rs_v)]} { set rs_old($rs_v) $::env($rs_v) } }\n"
+            "array set ::env {OT_RELAY_SITES_UNMATCHED_STOP 1 OT_RELAY_SITES_UNMATCHED_MAX 0}; set rs_m0 [llength $::is_miss]\n" + _relay_dict(rs) + "\n"
+            "if {[llength $::is_miss] > $rs_m0} { error \"OT_RELAY_SITES_FILE: [expr {[llength $::is_miss] - $rs_m0}] register(s) of the addition files found no free place: [lrange $::is_miss $rs_m0 [expr {$rs_m0 + 5}]]\" }\n"
+            "foreach rs_v {OT_RELAY_SITES_UNMATCHED_STOP OT_RELAY_SITES_UNMATCHED_MAX} { if {[info exists rs_old($rs_v)]} { set ::env($rs_v) $rs_old($rs_v) } else { unset ::env($rs_v) } }\n"
+            "unset -nocomplain rs_old rs_v rs_m0")
+
+
 def relay_sites_lines(tn, t):
-    """plan relay_sites -> istations.tcl lines (RELAY_TCL + rs_place_all of the non-ring keys); [] when absent"""
-    rs = t.get("relay_sites") or {}
+    """plan relay_sites (+ OT_RELAY_SITES_FILE) -> istations.tcl lines (RELAY_TCL + rs_place_all of the non-ring keys); [] when absent"""
+    rs, recs = merged_relay_sites(tn, t)
     sp = t.get("relay_split") or []
-    if not rs and not sp:
+    if not rs and not sp:                                               # (an addition file always has keys)
         return rank_sites_lines(tn, t)                                  # RANK-SEAT: a rank line needs no per-flop key
     for k, v in rs.items():
         if not (isinstance(v, list) and len(v) == 2 and all(isinstance(a, (int, float)) for a in v)):
             raise SystemExit(f"kit_istations: {tn}: relay_sites[{k}] must be [x_um, y_um]")
     _check_split(tn, sp)
-    pre = {k: v for k, v in rs.items() if not RING_KEY.search(k)}
+    own = t.get("relay_sites") or {}
+    pre = {k: v for k, v in rs.items() if not RING_KEY.search(k) and k in own}
+    add = {k: v for k, v in rs.items() if k not in own}
+    if any(RING_KEY.search(k) for k in add):
+        raise SystemExit(f"kit_istations: {tn}: OT_RELAY_SITES_FILE names a landing ring register, which only the plan row may seat")
     # RESET-RELAY-GEN-1530: the copies exist before rs_place_all seats them (relay_sites keys K__rs<n>)
     # RANK-SEAT: rank lines after the per-flop keys (a keyed sample bit of a rank is re-seated on the line with the rest)
-    return [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + rank_sites_lines(tn, t)
+    return [f"# OT_RELAY_SITES_FILE sha256 {q['sha256']} keys {q['keys']} {q['path']}" for q in recs] + [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + ([_relay_dict_strict(add)] if add else []) + rank_sites_lines(tn, t)
 
 
 def relay_sites_post_tcl(tn, t):
@@ -2639,6 +2726,35 @@ def ordered_station_row(name, width, x, y, bus, face, outline):
     return lines
 
 
+def station_trees_off(tn, t, txt, env=None):
+    """OT_STATION_TREES_OFF = "TYPE:BUS[,BUS ...]" -> (station_trees without these buses, record) or (all, None) when unset (the default: unchanged kits).
+    KV-PV 12-26: a plan tree gives every reader core its own branch, but in kv3_pv_v3 (w7) the bind reads four in-buses only through one shared
+    landing pad trunk, so no read belongs to one branch and the form stops.  Without its tree such a bus keeps the bound packed delay line
+    (u_lpad_<bus>) at the row's own regs_um sites; the bound body is not edited, so the cycles stay as bound.  Nothing else of the row is left out.
+    Refused: another type, a bus without a tree in the row, a bus that anything but landing pad trunks reads (its tree is usable), a tree bus without a packed delay."""
+    raw = ((os.environ if env is None else env).get("OT_STATION_TREES_OFF") or "").strip()
+    trees = t.get("station_trees") or []
+    if not raw:
+        return trees, None
+    m = re.fullmatch(r"(\w+):(\w+(?:,\w+)*)", raw)
+    if not m or m.group(1) != tn:
+        raise SystemExit(f"kit_istations: OT_STATION_TREES_OFF={raw!r} is not {tn}:BUS[,BUS ...]")
+    buses = m.group(2).split(",")
+    have = [e["bus"] for e in trees]
+    if len(set(buses)) != len(buses) or set(buses) - set(have):
+        raise SystemExit(f"kit_istations: {tn}: OT_STATION_TREES_OFF names {sorted(set(buses) - set(have)) or 'a bus twice'}; the row's trees are {have}")
+    for b in buses:
+        n = re.escape(gen_rtl.sv_id(b))
+        reads = [ln.strip() for ln in txt.split("\n") if re.search(rf"\b{n}_q\b", ln) and not re.match(r"\s*(?:wire|logic|reg)\b", ln)]
+        drv = [ln for ln in reads if re.match(rf"ot_dp_dly #\(.*?\) u_lpad_{n} \(", ln)]
+        other = [ln for ln in reads if ln not in drv and not re.match(rf"ot_dp_dly(?:_keep)? #\(\.W\(1\), \.D\(\d+\)\) u_pd\d+_\w+_t_\d+ \(\.clk\(\w+\), \.d\({n}_q\[\d+\]\), .*// landing pad trunk", ln)]
+        if len(drv) != 1 or other or len(reads) < 2:
+            raise SystemExit(f"kit_istations: {tn} {b}: OT_STATION_TREES_OFF refused: {len(drv)} packed delay(s), {len(reads) - len(drv) - len(other)} landing pad trunk read(s), "
+                             f"{len(other)} other read(s){': ' + other[0][:120] if other else ''}")
+    return ([e for e in trees if e["bus"] not in buses],
+            dict(buses=buses, reason="the bind reads these buses only through a shared landing pad trunk, so no branch of the row's tree owns a read"))
+
+
 def main(argv):
     apply = "--apply" in argv
     # KIT-ISTATIONS 11-11: per-bit-group station sites of a multi-core bus (kit_bus_bitgroups); auto = only when the merged
@@ -2662,6 +2778,7 @@ def main(argv):
         raise SystemExit(__doc__)
     plan, tn, kd = argv[0], argv[1], Path(argv[2]).resolve()
     raw = json.load(open(plan))
+    set_plan_sha(plan)
     t = raw["partition_types"][tn]
     man = json.loads((kd / "kit_rtl.json").read_text())
     bfile = next(Path(f) for f in man["files"] if Path(f).stem == man["bound_module"])
@@ -2704,7 +2821,12 @@ def main(argv):
     row_claims = []
     if station_forms:       # HBM-KITIST-1 11-12: per-bit pad landing / station trees (default off: no plan key = no-op)
         import kit_istation_forms as KF
-        txt, claimed = KF.apply_forms(tn, t, txt, man, tcl, rep, bound_bus_width)
+        trees, off = station_trees_off(tn, t, txt)
+        if off:
+            man["station_trees_off"] = off
+            tcl.append(f"# OT_STATION_TREES_OFF {' '.join(off['buses'])}: {off['reason']}")
+            print(f"STATION-TREES-OFF {tn}: {len(off['buses'])} of {len(t['station_trees'])} trees left out ({', '.join(off['buses'])}); {off['reason']}", file=sys.stderr)
+        txt, claimed = KF.apply_forms(tn, dict(t, station_trees=trees) if off else t, txt, man, tcl, rep, bound_bus_width)
     for e in bus_entries(dict(t, internal_stations=[x for x in t.get('internal_stations', [])
                                                     if not x.get('core') and x.get('conn') not in claimed])):           # core<->core: core_stations() below
         conn = e["conn"]
@@ -2960,7 +3082,10 @@ def main(argv):
     rs = relay_sites_lines(tn, t)
     if rs:
         tcl.extend(rs)
-        man["kit_relay_sites"] = len(t.get("relay_sites") or {})
+        rs_all, rs_files = merged_relay_sites(tn, t)
+        man["kit_relay_sites"] = len(rs_all)
+        if rs_files:
+            man["kit_relay_sites_files"] = rs_files
         if t.get("relay_rank_sites"):
             man["kit_relay_rank_sites"] = len(t["relay_rank_sites"])
         if t.get("relay_split"):

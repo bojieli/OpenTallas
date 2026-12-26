@@ -191,7 +191,7 @@ def test_what_cannot_be_read_is_refused(w):
 
 
 @pytest.mark.parametrize("name,data", (("x.odb.zst", zst(OTHER)[:-90000] if shutil.which("zstd") else b""), ("x.odb.gz", gzip.compress(OTHER)[:-90000]), ("x.odb.lz4", OTHER),
-                                       ("k.tar", tar_of(gzip.compress(OTHER), "x.odb.gz"))),
+                                       ("k.tar", tar_of(gzip.compress(OTHER)[:-90000], "x.odb.gz"))),
                          ids=("zst", "gz", "lz4", "tar"))       # without ids the bytes go into pytest's environment, and no program starts any more
 def test_what_cannot_be_unpacked_is_refused(w, name, data):
     w.put(name, data)
@@ -260,12 +260,12 @@ def test_a_tiny_database_is_found_too(w):
 
 
 AGAIN = {
-    "gz in gz": lambda d: gzip.compress(gzip.compress(d)),
     "zst in gz": lambda d: gzip.compress(zst(d)),
-    "zip in gz": lambda d: gzip.compress(zip_of(d)),
-    "gz in tar": lambda d: tar_of(gzip.compress(d), "x"),
-    "tar in tar": lambda d: tar_of(tar_of(d), "x"),
-    "gz in zip": lambda d: zip_of(gzip.compress(d)),
+    "gz five times": lambda d: gzip.compress(gzip.compress(gzip.compress(gzip.compress(gzip.compress(d))))),
+    "zst in tar": lambda d: tar_of(zst(d), "x"),
+    "lz4 in zip": lambda d: zip_of(b"\x04\x22\x4d\x18" + d),
+    "damaged gz in tar": lambda d: tar_of(gzip.compress(d)[:-90000], "x"),
+    "tar in tar, five deep": lambda d: tar_of(tar_of(tar_of(tar_of(tar_of(d))))),
     "lz4": lambda d: b"\x04\x22\x4d\x18" + d,
     "7z": lambda d: b"7z\xbc\xaf\x27\x1c" + d,
     "lzip": lambda d: b"LZIP" + d,
@@ -279,6 +279,61 @@ AGAIN = {
 def test_what_is_packed_again_or_unknown_is_refused(w, how):
     w.put("notes.bin", AGAIN[how](OTHER))
     assert "can't be checked" in K.refusal(w.kit)
+
+
+INSIDE = {
+    "gz in gz": lambda d: gzip.compress(gzip.compress(d)),
+    "zip in gz": lambda d: gzip.compress(zip_of(d)),
+    "gz in tar": lambda d: tar_of(gzip.compress(d), "x"),
+    "tar in tar": lambda d: tar_of(tar_of(d, "y"), "x"),
+    "gz in zip": lambda d: zip_of(gzip.compress(d)),
+    "npz in tar.gz": lambda d: tar_of(zip_of(d, "arr_0.npy"), "rank0/rtl.npz", "w:gz"),
+    "npz in tar.xz": lambda d: tar_of(zip_of(d, "arr_0.npy", method=0), "ref/ctx.npz", "w:xz"),
+    "tar.gz in tar in zip": lambda d: zip_of(tar_of(tar_of(d, "y", "w:gz"), "x")),
+    "small, by its name": lambda d: tar_of(gzip.compress(d), "a.odb.gz"),
+}
+
+
+@pytest.mark.parametrize("how", INSIDE)
+@pytest.mark.parametrize("size", ("-", None))
+def test_an_archive_inside_an_archive_is_looked_into(w, how, size):
+    """COORD 12-25, the approved gate trees: golden.tar.xz holds .npz files (zips); refusing them unseen held 20 trees"""
+    small = K.DB + os.urandom(30000) if how.startswith("small") else REAL
+    w.lists(size=size or len(small), shas=(hashlib.sha256(small).hexdigest(),))
+    f = w.put("notes.bin", INSIDE[how](K.DB + os.urandom(len(small) - 8)))
+    assert K.refusal(w.kit) is None
+    f.write_bytes(INSIDE[how](small))
+    assert "QC/unit_a" in K.refusal(w.kit)
+
+
+@pytest.mark.parametrize("outer", (lambda d: tar_of(d, "x"), gzip.compress), ids=("tar", "gz"))
+def test_a_listed_packed_file_inside_an_archive_is_found_by_its_own_sha(w, outer):
+    """the list may hold the sha of the packed database: the packed bytes count too, not only what is in them"""
+    packed = gzip.compress(REAL)
+    w.lists(size=len(packed), shas=(hashlib.sha256(packed).hexdigest(),))
+    w.put("notes.bin", outer(packed))
+    assert "QC/unit_a" in K.refusal(w.kit)
+
+
+def test_a_cut_off_text_file_holds_no_database(w):
+    """12-25: results/uarch/.../assignments.jsonl.gz of the repository is cut off, and every source tree has it"""
+    text = b"".join(b'{"id": %d, "owner": "%s"}\n' % (i, os.urandom(8).hex().encode()) for i in range(20000))
+    f = w.put("a.jsonl.gz", gzip.compress(text)[:-90000])
+    assert K.refusal(w.kit) is None
+    for data in (text[:100] + os.urandom(300000), K.DB + text, b"\0" + text):          # not text in the first 512 bytes, or a database
+        f.write_bytes(gzip.compress(data)[:-90000])
+        assert "can't be checked" in K.refusal(w.kit)
+    f.unlink()
+    w.put("a.odb.gz", gzip.compress(DB)[:-90000])
+    assert "can't be checked" in K.refusal(w.kit)
+
+
+def test_a_huge_archive_inside_an_archive_is_refused(w, monkeypatch):
+    monkeypatch.setattr(K, "NEST_MAX", 200000)
+    f = w.put("notes.bin", tar_of(gzip.compress(REAL), "x"))
+    assert "is not looked into: x" in K.refusal(w.kit)
+    f.write_bytes(gzip.compress(gzip.compress(REAL)))
+    assert "packed again" in K.refusal(w.kit)
 
 
 def test_a_file_that_vanishes_during_the_check_refuses(w, monkeypatch):

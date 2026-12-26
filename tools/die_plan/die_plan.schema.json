@@ -2043,6 +2043,10 @@
          "type": "integer",
          "minimum": 1
         },
+        "start_stations": {
+         "type": "integer",
+         "minimum": 1
+        },
         "regs_um": {
          "type": "array",
          "items": {
@@ -2945,6 +2949,47 @@
         "type": "integer",
         "minimum": 1
        },
+       "tap_link_final": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "radius_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "group": {
+          "type": "integer",
+          "minimum": 2
+         },
+         "max_links": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       },
+       "link_delay": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+         },
+         "max_cells": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       },
        "tap_span_um": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -3258,6 +3303,9 @@
          "early",
          "internal"
         ]
+       },
+       "core_tap_every_core": {
+        "type": "boolean"
        },
        "core_tap_resite": {
         "type": [
@@ -4612,6 +4660,15 @@
            "pattern": "^[A-Za-z_]\\w*$"
           }
          },
+         "start_reg_buses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "pattern": "^[A-Za-z_]\\w*$"
+          }
+         },
          "write_chunk": {
           "type": "integer",
           "enum": [
@@ -5415,6 +5472,24 @@
              "type": "integer",
              "minimum": 0,
              "maximum": 63
+            }
+           }
+          },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
             }
            }
           },
@@ -6996,6 +7071,24 @@
             }
            }
           },
+          "txdp_sel": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "width",
+            "value"
+           ],
+           "properties": {
+            "width": {
+             "const": 32
+            },
+            "value": {
+             "type": "integer",
+             "minimum": 16843009,
+             "maximum": 4294967295
+            }
+           }
+          },
           "sid": {
            "type": "object",
            "required": [
@@ -7792,6 +7885,108 @@
        }
       }
      },
+     "leaf_output_via": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "via",
+        "in",
+        "out"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "via": {
+         "type": "string",
+         "minLength": 1
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "out": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
+     "leaf_input_copies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "in",
+        "copies"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "pattern": "^[A-Za-z_]\\w*\\[[0-9]+\\]$"
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "copies": {
+         "type": "integer",
+         "minimum": 2,
+         "maximum": 1024
+        }
+       }
+      }
+     },
+     "leaf_reset_from": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "load",
+        "pin",
+        "source",
+        "port"
+       ],
+       "properties": {
+        "load": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
      "const_false_path": {
       "type": "array",
       "items": {
@@ -8552,6 +8747,54 @@
        }
       }
      },
+     "closed_strips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "rect_um",
+        "top_layer"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "rect_um": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "number",
+          "minimum": 0
+         }
+        },
+        "top_layer": {
+         "enum": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
      "gpl_routability": {
       "enum": [
        "on",
@@ -8788,6 +9031,11 @@
          "type": "integer",
          "minimum": 4,
          "maximum": 130
+        },
+        "span": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 31
         },
         "pad": {
          "type": "integer",
@@ -13584,6 +13832,91 @@
           "rb",
           "rv"
          ]
+        }
+       }
+      }
+     }
+    },
+    "intra_bit_stages": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "src",
+        "port",
+        "sink",
+        "native",
+        "width",
+        "bits",
+        "arrive",
+        "total"
+       ],
+       "properties": {
+        "src": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        },
+        "sink": {
+         "type": "string",
+         "minLength": 1
+        },
+        "native": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "width": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        },
+        "total": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "arrive": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+           {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "type": "string",
+             "pattern": "^L[0-9]+$"
+            }
+           },
+           {
+            "type": "integer",
+            "minimum": 0
+           }
+          ]
+         }
+        },
+        "bits": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
         }
        }
       }

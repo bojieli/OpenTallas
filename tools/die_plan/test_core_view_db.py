@@ -1,6 +1,7 @@
 """core_view_db.py: a view is faithful only when pins, near / open cuts and metal of the core database are visible in it"""
 import gzip
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -516,3 +517,15 @@ END core
     new, rec = C.repair(view(tmp_path, text=lef), t)
     assert rec["pins_trimmed"] == ["a"] and rec["line_ends_closed"] == 1
     assert V.summary(new) == {} and C.compare(C.parse_lef(new), t)["ok"]
+
+
+@pytest.mark.parametrize("flags", [[], ["-I"]])
+def test_form_runs_in_an_isolated_python(tmp_path, flags):
+    # python3 -I leaves the script's folder out of sys.path; form needs view_eol_rule from there
+    t = tmp_path / "t.json.gz"
+    with gzip.open(t, "wt") as f:
+        json.dump(truth(cuts={"V5": [[1010, 1500, 1090, 1580]]}), f)
+    v, o = view(tmp_path), tmp_path / "out.lef"
+    r = subprocess.run([sys.executable, *flags, str(Path(C.__file__).resolve()), "form", str(v), str(t), str(o)], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "FAITHFUL core" in r.stdout and o.is_file()

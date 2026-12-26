@@ -96,8 +96,13 @@ DIGEST_FILES = ("route_digest.py", "route_geom.py")
 NEED = RBN.NEED
 TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py")      # an iteration-0 result is re-used only by the same code
 # highest layer any signal wire of the database uses (DEF NETS section), at least M3: the router iteration's top layer
-TOP_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{for(i=1;i<NF;i++)if(($i=="ROUTED"||$i=="NEW")&&$(i+1)~/^M[0-9]+$/)'
+TOP_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{for(i=1;i<NF;i++)if(($i=="ROUTED"||$i=="FIXED"||$i=="COVER"||$i=="NOSHIELD"||$i=="NEW")&&$(i+1)~/^M[0-9]+$/)'
            '{n=substr($(i+1),2)+0;if(n>m)m=n}} END{if(m<3)m=3;print m}')
+# FIXED-WIRES 12-25 (COORD, QC-SIGN-A): the router's own check does not judge spacing between two wires of type FIXED (OpenROAD 26Q3-1510: 12 nm between two M3
+# wires, 18 nm required: FIXED-FIXED not reported, FIXED-ROUTED and ROUTED-ROUTED reported; drt::check_drc reports all three).  Signal nets and wire
+# paths per type, from the DEF the script writes anyway: "OT_WIRE_TYPES FIXED <nets> <paths>".
+WIRE_TYPES_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{if($1=="-"){n++;t=""} for(i=1;i<=NF;i++){if($(i-1)=="+"&&$i~/^(ROUTED|FIXED|COVER|NOSHIELD)$/){t=$i;p[t]++;'
+                  'if(h[t]!=n){h[t]=n;c[t]++}}else if($i=="NEW"&&t!="")p[t]++}} END{for(t in c)print "OT_WIRE_TYPES",t,c[t],p[t]}')
 ITER0_TCL = """read_db /in/final.odb
 set f [open /w/ndr.txt w]
 foreach n [[ord::get_db_block] getNets] {
@@ -109,6 +114,7 @@ set top @TOP@
 if {$top eq "auto"} {
   write_def /w/top.def
   set top M[exec awk {@AWK@} /w/top.def]
+  puts [exec awk {@TYPES@} /w/top.def]
   file delete /w/top.def
 }
 puts "OT_TOP_LAYER $top"
@@ -493,7 +499,7 @@ def add_receipt(base, entry):
 
 
 def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None,
-                   design_obstructions=None, exempt_info=None, work_box=None):
+                   design_obstructions=None, exempt_info=None, work_box=None, fixed_wires=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
     obstructions = blockages the database holds (None: not measured).  open_nets / nets_checked = the signal nets the open check found without a wire / the
     signal nets it checked (None: not measured): a repair that lost wires passes every marker count (R84).
@@ -507,6 +513,8 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     ev = write_evidence(odb.parent, s, text, log)
     total, free = n_markers(text), (exempt_info or {}).get("free") or []
     extra = {"design_obstructions": design_obstructions} if design_obstructions else {}
+    if fixed_wires:
+        extra["fixed_wires"] = fixed_wires                    # FIXED-WIRES 12-25: what the router's check cannot see, and what the strict check says about it
     if work_box:
         extra["work_box"] = work_box                          # WORKBOX-1222: a check with another box size names it and the pin
     if free:
@@ -915,7 +923,7 @@ def iter0(s, odb, odb_sha):
     try:
         after.unlink(missing_ok=True)
         rpt.unlink(missing_ok=True)
-        (s.work / "iter0.tcl").write_text(ITER0_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK))
+        (s.work / "iter0.tcl").write_text(ITER0_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK).replace("@TYPES@", WIRE_TYPES_AWK))
         rc, log = s.run("iter0", [(odb, "/in/final.odb", True)],
                         ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/iter0.tcl"],
                         size=os.path.getsize(odb), kind="iter0")
@@ -1072,7 +1080,7 @@ def rewired_text(odb, difference, kept):
 def check_tcl(size=None):
     """the check-only script: size None = the router's own iteration 0 (boxes of 7 cells); an int = the same iteration in single-step
     mode with work boxes of `size` cells"""
-    t = CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK)
+    t = CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK).replace("@TYPES@", WIRE_TYPES_AWK)
     if size is None:
         return t
     if size not in BOX_SIZES or t.count(_ROUTE_LINE) != 1 or t.count("puts OT_CHECK_DONE\n") != 1:
@@ -1122,8 +1130,82 @@ def check_exemption(s, odb, rpt, work):
                 special_nets=sorted(named), left_measured=left_table(left, gaps, special))
 
 
+def wire_types(log):
+    """{type: {nets, paths}} of the signal wires, from the check log; {} = the log does not say"""
+    return {t: dict(nets=int(n), paths=int(k)) for t, n, k in re.findall(r"^OT_WIRE_TYPES ([A-Z]+) (\d+) (\d+)\s*$", log, re.M)}
+
+
+PLANT_TCL = """set P /OpenROAD-flow-scripts/flow/platforms/asap7/lef
+read_lef $P/asap7_tech_1x_201209.lef
+read_lef $P/asap7sc7p5t_28_R_1x_220121a.lef
+read_def /w/plant.def
+write_db /w/plant.odb
+puts OT_PLANT_DONE
+"""
+
+
+def plant_def():
+    """two pairs of FIXED M3 wires, 18 nm wide: pair 0 at the legal 18 nm, pair 1 at 12 nm"""
+    nets, pins = [], []
+    for k, gap in enumerate((18, 12)):
+        for side, x in (("a", 2016 + 1800 * k), ("b", 2034 + 1800 * k + gap)):
+            n = "p%d%s" % (k, side)
+            pins += ["- %s_%d + NET %s + DIRECTION %s + USE SIGNAL + LAYER M3 ( -9 -9 ) ( 9 9 ) + FIXED ( %d %d ) N ;" % (n, e, n, d, x, y)
+                     for e, d, y in ((0, "INPUT", 5004), (1, "OUTPUT", 9000))]
+            nets.append("- %s ( PIN %s_0 ) ( PIN %s_1 ) + USE SIGNAL + FIXED M3 ( %d 5004 ) ( * 9000 ) ;" % (n, n, n, x))
+    return "\n".join(["VERSION 5.8 ;", 'DIVIDERCHAR "/" ;', 'BUSBITCHARS "[]" ;', "DESIGN plant ;", "UNITS DISTANCE MICRONS 1000 ;", "DIEAREA ( 0 0 ) ( 20016 20016 ) ;",
+                      *("TRACKS %s 0 DO 556 STEP 36 LAYER %s ;" % (d, l) for l in ("M1", "M2", "M3") for d in "XY"),
+                      "GCELLGRID X 0 DO 38 STEP 540 ;", "GCELLGRID Y 0 DO 38 STEP 540 ;", "PINS %d ;" % len(pins), *pins, "END PINS",
+                      "NETS %d ;" % len(nets), *nets, "END NETS", "END DESIGN", ""])
+
+
+def fixed_wire_check(s, odb, types, strict=None):
+    """the spacing the router's check leaves out: between two FIXED signal wires -> the receipt's `fixed_wires` block, never a verdict of its own.
+    drc_truth.py (drt::check_drc judged on the merged metal, the technology's minimum) on the same database, trusted only if it reports the planted
+    12 nm pair, and only that one, in the same image.  A clock or other non-default rule's LARGER spacing is no part of it (that check ignores such
+    rules): between two FIXED wires it stays unchecked, and the block says so.  None = fewer than two nets with FIXED wires."""
+    n = types.get("FIXED", {}).get("nets", 0)
+    if types and n < 2:
+        return None
+    out = dict(types=types, ndr_spacing="NOT CHECKED between two FIXED wires")
+    if not types:
+        return dict(out, state="NOT CHECKED", why="the check log names no wire types")
+    import drc_truth
+    strict = strict or drc_truth.run
+    size = os.path.getsize(odb)
+    try:
+        s.fits("check_drc", odb)
+        (s.work / "plant.def").write_text(plant_def())
+        (s.work / "plant.tcl").write_text(PLANT_TCL)
+        rc, log = s.run("plant", [], ["-no_init", "-exit", "/w/plant.tcl"], size=1)
+        if rc or "OT_PLANT_DONE" not in log:
+            raise RuntimeError("the planted database was not written (rc %s, %s)" % (rc, s.work / "plant.log"))
+        kw = dict(image=s.image, docker=tuple(s.docker.split()), mem=s.mem, work=str(s.work), timeout=timeout_s(size))
+        c = strict(s.work / "plant.odb", **kw)
+        got = [sorted(r.get("nets") or []) for r in c.get("real_first") or []]
+        if c.get("real_candidates") != 1 or got != [["p1a", "p1b"]]:
+            raise RuntimeError("the planted error was not found as planted (%s real, nets %s)" % (c.get("real_candidates"), got))
+        r = strict(Path(odb), **kw)
+        if r.get("odb_sha256") != sha256(odb) or type(r.get("real_candidates")) is not int:
+            raise RuntimeError("the strict check names another database or no count")
+    except Exception as exc:  # noqa: BLE001 - not checked is said, never read as clean
+        return dict(out, state="NOT CHECKED", why="%s: %s" % (type(exc).__name__, str(exc)[:300]))
+    return dict(out, state="CHECKED", control="planted 12 nm pair found", real_candidates=r["real_candidates"], report_markers=r.get("report_markers"),
+                by_rule=r.get("by_rule"), real_first=(r.get("real_first") or [])[:20], tool_sha256=r.get("tool_sha256"))
+
+
+def fixed_line(e):
+    """one line on the FIXED wires of a receipt, "" when it has none"""
+    f = e.get("fixed_wires")
+    if not f:
+        return ""
+    t = "; ".join("%s %s nets %s paths" % (k, v["nets"], v["paths"]) for k, v in sorted(f["types"].items())) or "types unknown"
+    what = "strict check: %d real candidate(s)" % f["real_candidates"] if f["state"] == "CHECKED" else "NOT CHECKED (%s)" % f.get("why")
+    return "ROUTE_BIND FIXED-WIRES %s | spacing between two FIXED wires, technology minimum: %s | clock / special rule spacing: %s" % (t, what, f["ndr_spacing"])
+
+
 def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
-               base_sha256=None):
+               base_sha256=None, strict=None):
     """the obstruction-free router check of a written database (receipt guard 12-18): the wave / repair pass has dropped every
     temporary obstruction and written the database; this measures that it holds none, runs the router check-only
     (detailed_route -droute_end_iter 0, on a copy: `odb` is never changed) and leaves the receipt.  -> receipt path.
@@ -1232,7 +1314,10 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     antenna = check_antenna_count(log)
     if antenna is not None and check_antenna_count(log_tail(work / "check.log").decode(errors="replace")) != antenna:
         antenna = None
-    return router_receipt(odb, rpt, tool, work / "check.log", antenna=antenna, obstructions=design["count"] if design else 0, how=how,
+    fixed = fixed_wire_check(s, odb, wire_types(log), strict)
+    if fixed:
+        how += "; the router's check leaves out spacing between two FIXED wires (field fixed_wires)"
+    return router_receipt(odb, rpt, tool, work / "check.log", antenna=antenna, obstructions=design["count"] if design else 0, how=how, fixed_wires=fixed,
                           open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design, exempt_info=ex,
                           work_box=work_box)
 
@@ -1579,6 +1664,8 @@ def run_check(a):
     found = receipt_for(Path(path).parent, sha)
     if found:
         print(ok_line(found))
+        if fixed_line(found[1]):
+            print(fixed_line(found[1]))
     print(path)
     return 0
 

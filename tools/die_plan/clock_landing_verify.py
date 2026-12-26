@@ -446,7 +446,7 @@ class Verification:
                     # count-aligned (MESO-INTEG-1): read count from the receiver's origin, write count from the
                     # sender's origin forwarded beside the bus; the origins themselves are checked below
                     self.equal_input(c,'rst_n',[self.reader_start(r['dst'],bus,c)])
-                    self.equal_input(c,'t_rst_n',[self.fstart_net(r['src'],pr['src']['bus'])])
+                    self.ring_start(c,r['src'],r['dst'],bus,self.fstart_net(r['src'],pr['src']['bus']))
                 else:
                     self.check_reset(c,r['dst'],self.ring_reset_node(r['dst'],bus,info),'u_cland_rst_'+bus)
                 import schema
@@ -538,14 +538,29 @@ class Verification:
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and
                    (c.path in hard_raw or ".u_cland_hard_raw_" in c.path)}
+        actual|={c.path for c in self.F.cells if c.module=='ot_meso_wen_ff' and '.u_cland_ws_' in c.path}   # START-REG-1
         for x in sorted(actual-self.expected):self.fail('unexpected/unpriced infrastructure '+x)
         for x in sorted(self.expected-actual):self.fail('missing infrastructure instance '+x)
+
+    def ring_start(self,ring,src,dst,bus,start):
+        """START-REG-1: the writer START of a ring.  A bus in landing_ring_wreg.start_reg_buses passes exactly one falling-edge
+        flop u_cland_ws_<bus> (ot_meso_wen_ff NEG=1 on the forwarded clock); any other bus takes the sender's start itself.
+        strap_k counts the same entry, so an entry without the flop or a flop without the entry fails here."""
+        import clock_landings as CL
+        path=ident(dst)+'.u_cland_ws_'+ident(bus)
+        if not (CL.ring_write_reg(self.raw,self.parts[dst]['type'],bus) or {}).get('start_reg'):
+            if path in self.byname:self.fail(path+': START register in the netlist, but landing_ring_wreg.start_reg_buses does not name the bus (strap K one short)')
+            return self.equal_input(ring,'t_rst_n',[start])
+        f=self.instance(path,'ot_meso_wen_ff')
+        if not f:return
+        if int(getattr(f,'params',{}).get('NEG',0))!=1:self.fail(path+': START register is not on the falling edge (NEG=1)')
+        self.clock(f,src);self.equal_input(f,'d',[start]);self.equal_input(ring,'t_rst_n',[self.output(path,'q')])
 
     def strap_k(self,r,pr,cfg):
         """The strap K a strap-form ring of crossing r must carry: the bind K re-referenced to the as-built START edges
         (count_align_bind.strap_ties contract, W1/R proof): the reader count starts R edges later (dst type
         clock.landing_reader_start depth: -R), the sender's writer START W edges later (src type
-        clock.landing_writer_start on that output bus: +W), a registered ring writer (landing_ring_wreg: +depth) and an
+        clock.landing_writer_start on that output bus: +W), a registered ring writer (landing_ring_wreg: +depth, start_reg_buses included) and an
         output q register outside the ring (landing_output_qreg: -1).  Behind a street the writer START passes one relay per
         station (+stages), the same rule as count_align_bind.strap_ties and clock_landings."""
         import clock_landings as CL,count_align_bind as CAB

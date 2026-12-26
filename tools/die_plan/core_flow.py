@@ -181,7 +181,7 @@ LAYOUT_RENDER_FILES = ("layout_render_hook.sh", "layout_render.tcl", "layout_sme
 ROUTECUT_FILES = ("routecut.py", "routecut_dump.py", "routecut.tcl")   # CHECK-ROUTECUT 11-29: pre-CTS routing supply/demand check (report)
 
 
-PG_MACRO_REACH_FILES = ("pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py")
+PG_MACRO_REACH_FILES = ("pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_macro_bridge.tcl", "pg_macro_bridge.py", "pg_gunit.tcl", "pg_gunit.py")
 
 
 DIE_PADS_FILES = ("die_pads_block.py", "odb_short_scan.py")

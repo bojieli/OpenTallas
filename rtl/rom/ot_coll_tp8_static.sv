@@ -38,10 +38,17 @@
 //   OT_TP8S_WDSEL  one S-ring/SerDes write-data select register pair (tcv, gd) per 32 bits instead of per 128
 //   OT_TP8S_WDMUX  (needs WDSEL) the three SerDes face registers get their own write-data mux copies and select pairs;
 //                  w_d then feeds only the S-ring write-data register (0 added cycles)
+//   OT_TP8S_WDNEAR (needs WDSEL and WDMUX) write-data select pairs per 16 bits instead of 32, to sit beside their muxes.
+//                  gd comes from a gather counter that runs one clock ahead (token taken one stage early), tcv from the
+//                  reduce token two stages early through one copy per 128 bits: register to register, 0 added cycles
+//   OT_TP8S_RST3   two registers after each of the four reset synchronisers: all four domains leave reset two clocks later, together;
+//                  nothing runs before the first compiled command, so no data cycle changes
 //   OT_TP8S_RDQREG P/R ring: macro read issued one cycle earlier, registered per bank on the macro clock before the
 //                  bank select (needs OFF >= 4): macro clk->Q drives one flop, same word in the same cycle
 //   OT_TP8S_SWDP_RING3 (needs SRDREG and SWDREG) = SWDP mask 8, i.e. OT_TP8S_SWDP_MASK=8: the S-ring write-data pre-stage on macro 3 only
 //                  (0 added cycles); bare name so a plan's verilog_defines can carry it; without it and without OT_TP8S_SWDP_MASK the mask stays 0
+//   OT_TP8S_SWDP_ALL (needs SRDREG and SWDREG) = SWDP mask 31: the same pre-stage on all five S-ring macros (0 added cycles)
+//   OT_TP8S_PRWD   P ring write data / address / enable registered beside the macros (WREG of ot_coll_static_ring, as RRWD for the R ring; 0 added cycles)
 //   OT_TP8S_FSREP  one extra lo/hi register copy per package-fold slice feeds only the slice src pins (same D, same enable, 0 added cycles)
 //   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
 //   OT_TP8S_PEREP  package-fold error: one (e & v) flop per slice, ORed at the sticky fault (replaces flop pe_q)
@@ -63,6 +70,8 @@ module ot_coll_tp8_static #(
     parameter integer FSRST   = 0,      // 1: each hardened fold slice on its own reset entry (rst_pfold / rst_xfold), same release depth
 `ifdef OT_TP8S_SWDP_MASK
     parameter integer SWDP    = `OT_TP8S_SWDP_MASK,   // build define form (e.g. OT_TP8S_SWDP_MASK=8 = macro 3 only); parameter default 0 otherwise
+`elsif OT_TP8S_SWDP_ALL
+    parameter integer SWDP    = 31,     // bare-name form of OT_TP8S_SWDP_MASK=31 (all five S-ring macros, 0 added cycles); OT_TP8S_SWDP_MASK wins
 `elsif OT_TP8S_SWDP_RING3
     parameter integer SWDP    = 8,      // bare-name form of OT_TP8S_SWDP_MASK=8 (macro 3 only) for the plan's verilog_defines, which accept bare names only; OT_TP8S_SWDP_MASK wins when both are set
 `else
@@ -135,10 +144,15 @@ module ot_coll_tp8_static #(
     wire [1:0] PK = pkg_q;
     wire       DI = die_q;
     wire rs_q, rs_p, rs_s, rs_r;
-    (* keep_hierarchy *) ot_coll_rst_leaf u_rsq (.clk(clk), .arst_n(rst_n), .q(rs_q));
-    (* keep_hierarchy *) ot_coll_rst_leaf u_rsp (.clk(clk), .arst_n(rst_n), .q(rs_p));
-    (* keep_hierarchy *) ot_coll_rst_leaf u_rss (.clk(clk), .arst_n(rst_n), .q(rs_s));
-    (* keep_hierarchy *) ot_coll_rst_leaf u_rsr (.clk(clk), .arst_n(rst_n), .q(rs_r));
+`ifdef OT_TP8S_RST3
+    localparam integer RSTG = 3;
+`else
+    localparam integer RSTG = 2;
+`endif
+    (* keep_hierarchy *) ot_coll_rst_leaf #(.STAGES(RSTG)) u_rsq (.clk(clk), .arst_n(rst_n), .q(rs_q));
+    (* keep_hierarchy *) ot_coll_rst_leaf #(.STAGES(RSTG)) u_rsp (.clk(clk), .arst_n(rst_n), .q(rs_p));
+    (* keep_hierarchy *) ot_coll_rst_leaf #(.STAGES(RSTG)) u_rss (.clk(clk), .arst_n(rst_n), .q(rs_s));
+    (* keep_hierarchy *) ot_coll_rst_leaf #(.STAGES(RSTG)) u_rsr (.clk(clk), .arst_n(rst_n), .q(rs_r));
     reg f_ar, f_md, f_pr, f_ln, f_cf;
 
     // free-running slot index (ring addresses); only offsets matter, so the dies need not agree on its value
@@ -203,7 +217,12 @@ module ot_coll_tp8_static #(
 `else
     localparam integer RDQ_REG = 0;
 `endif
-    ot_coll_static_ring #(.OFF(LU + 2), .RREG(RDQ_REG)) u_pring (.clk(clk), .mem_ck(CCLK ? {clk_mem[1:0],clk_mem[1:0]} : {4{clk}}), .rs_n(rs_p), .wd(ir_q), .rd(pr_rd));
+`ifdef OT_TP8S_PRWD
+    localparam integer PRW_REG = 1;
+`else
+    localparam integer PRW_REG = 0;
+`endif
+    ot_coll_static_ring #(.OFF(LU + 2), .WREG(PRW_REG), .RREG(RDQ_REG)) u_pring (.clk(clk), .mem_ck(CCLK ? {clk_mem[1:0],clk_mem[1:0]} : {4{clk}}), .rs_n(rs_p), .wd(ir_q), .rd(pr_rd));
     // schedule token A -> B (LU + 2 edges): {v, mode, last, parity}
     localparam integer DAB = LU + 2;
     reg [4*DAB-1:0] tab;
@@ -370,6 +389,17 @@ module ot_coll_tp8_static #(
     wire g_d = g_k[2];
 `endif
     wire [1:0] g_r = g_k[1:0];
+`ifdef OT_TP8S_WDNEAR
+    // One counter per 128-bit slice, one clock ahead of g_k: same next-state function, token one stage early.  ge_k(t) = g_k(t+1)
+    // in every cycle (same reset, both start at 0).  The token itself comes through a copy loaded one stage earlier still.
+    wire [NS-1:0] ge_d, tce_v;
+    generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_ge
+        wire te_v, te_m;
+        ot_coll_rep_reg #(.W(2), .ID(420 + gr), .RST(1)) u_te (.clk(clk), .rst_n(rs_p), .d(tab[4*(DAB-1-1)-1 -: 2]), .q({te_v, te_m}));
+        ot_coll_rep_reg #(.W(1), .ID(424 + gr), .RST(1)) u_tce (.clk(clk), .rst_n(rs_p), .d(tbc[TBW*(DBC-2)-1]), .q(tce_v[gr]));
+        ot_coll_gather_ahead #(.ID(gr)) u_gk (.clk(clk), .rst_n(rs_p), .start(te_v && te_m), .d(ge_d[gr]));
+    end endgenerate
+`endif
 
     // ---------------- C / W: package word, S ring write, SerDes send ----------------
     reg [FW-1:0] pf_q;
@@ -411,6 +441,15 @@ module ot_coll_tp8_static #(
 `ifdef OT_TP8S_WDSEL
     // one select pair per 32 bits (each bit also drives the S-ring data register and the three SerDes face registers)
     wire [NS*4-1:0] tcv_w, gd_w;
+`ifdef OT_TP8S_WDNEAR
+    wire [NS*8-1:0] tcv_n, gd_n; genvar gn;
+    generate for (gn = 0; gn < NS*8; gn = gn + 1) begin : g_wdn
+        ot_coll_rep_reg #(.W(1), .ID(500 + gn), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tce_v[gn/8]), .q(tcv_n[gn]));
+        ot_coll_rep_reg #(.W(1), .ID(540 + gn), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(ge_d[gn/8]), .q(gd_n[gn]));
+        assign w_d[gn*16 +: 16] = tcv_n[gn] ? pf_w[gn*16 +: 16] : (gd_n[gn] ? hi_q[gn*16 +: 16] : lo_q[gn*16 +: 16]);
+    end endgenerate
+    assign tcv_w = 0, gd_w = 0;
+`else
     generate for (gr = 0; gr < NS*4; gr = gr + 1) begin : g_wds
         ot_coll_rep_reg #(.W(1), .ID(112 + gr), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tbc[TBW*(DBC-1)-1]), .q(tcv_w[gr]));
         ot_coll_rep_reg #(.W(1), .ID(128 + gr), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(gk_next[2]), .q(gd_w[gr]));
@@ -420,6 +459,7 @@ module ot_coll_tp8_static #(
         assign w_d[gr*32 +: 32] = tcv_w[gr] ? pf_w[gr*32 +: 32] : (gd_w[gr] ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
 `endif
     end endgenerate
+`endif
 `ifdef OT_TP8S_WDMUX
     // QC-PUB-COLL: w_d above feeds only the S-ring write-data register.  Each SerDes face register gets its own copy of the
     // 2:1 / 3:1 mux with its own select pair per 32 bits, so no mux output drives a far consumer (the single shared mux
@@ -427,6 +467,16 @@ module ot_coll_tp8_static #(
     // Identical D inputs and distinct IDs: the copies carry the same value every cycle, 0 added cycles.
     wire [3*FW-1:0] w_df;
     genvar gx;
+`ifdef OT_TP8S_WDNEAR
+    generate for (gx = 0; gx < 3; gx = gx + 1) begin : g_wdf
+        for (gn = 0; gn < NS*8; gn = gn + 1) begin : g_n
+            wire tcv_x, gd_x;
+            ot_coll_rep_reg #(.W(1), .ID(600 + gx*NS*8 + gn), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tce_v[gn/8]), .q(tcv_x));
+            ot_coll_rep_reg #(.W(1), .ID(700 + gx*NS*8 + gn), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(ge_d[gn/8]), .q(gd_x));
+            assign w_df[gx*FW + gn*16 +: 16] = tcv_x ? pf_w[gn*16 +: 16] : (gd_x ? hi_q[gn*16 +: 16] : lo_q[gn*16 +: 16]);
+        end
+    end endgenerate
+`else
     generate for (gx = 0; gx < 3; gx = gx + 1) begin : g_wdf
         for (gr = 0; gr < NS*4; gr = gr + 1) begin : g_b
             wire tcv_x, gd_x;
@@ -439,6 +489,7 @@ module ot_coll_tp8_static #(
 `endif
         end
     end endgenerate
+`endif
 `endif
 `else
     wire [NS-1:0] tcv_r, gd_r;
@@ -812,6 +863,7 @@ module ot_coll_static_ring #(parameter integer OFF = 20, parameter integer WREG 
     localparam integer AW = 5 + $clog2(B);
     initial if (OFF < 2 || OFF > 128) $error("ot_coll_static_ring: 2 <= OFF <= 128");
     initial if (RREG != 0 && OFF < 4) $error("ot_coll_static_ring: RREG needs OFF >= 4");
+    initial if (WREG != 0 && RREG != 0 && OFF < 5) $error("ot_coll_static_ring: WREG with RREG needs OFF >= 5");
     reg [AW-1:0] wa;
     always @(posedge clk or negedge rs_n) if (!rs_n) wa <= 0; else wa <= wa + 1'b1;
     wire [AW-1:0] ra = wa - AW'(OFF - 1);      // read issued OFF - 1 cycles after the write, data one edge later
@@ -895,6 +947,17 @@ endmodule
     end else begin : g_n
         always @(posedge clk) q <= d;
     end endgenerate
+endmodule
+
+// Gather counter one clock ahead (OT_TP8S_WDNEAR): the next-state function of g_run / g_k, d = bit 2 of the count.
+(* keep_hierarchy = 1 *) module ot_coll_gather_ahead #(parameter integer ID = 0) (
+    input wire clk, input wire rst_n, input wire start, output wire d);
+    reg run; reg [2:0] k;
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin run <= 1'b0; k <= 3'd0; end
+        else if (start) begin run <= 1'b1; k <= 3'd0; end
+        else if (run) begin run <= (k != 3'd7); k <= k + 3'd1; end
+    assign d = k[2];
 endmodule
 
 // Registered copy with a load enable (OT_TP8S_FSREP): same D, same enable and same clock as the register it copies, so it holds the same value

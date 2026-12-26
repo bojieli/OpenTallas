@@ -29,8 +29,10 @@ plan; the slice bench asserts them on the real RTL.
 from __future__ import annotations
 
 import argparse
+import functools
 import gzip
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -660,10 +662,23 @@ OPMAP = [
 #   OPS = [regex ...];  lower(die, op, ctx) -> dict(status, unit, insts, gap, rows, templates, gunit_rows, svc_jobs,
 #   files, events, bench).  A family result replaces the OPMAP row for the ops it claims; it may report LOWERED only
 #   with a committed unit / slice bench (bench = its results dir, check.json PASS + a mutant fail witness).
+def svc_lowering():
+    """the one lower_svc of this process.  Its dates are module state (set_stage_dates), and lower_idx imports it by name: a second copy
+    would keep the dates of the engine without stages"""
+    import importlib
+    d = str(ROOT / 'tools/s81_dv/layer_prog')
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    return importlib.import_module('lower_svc')
+
+
 def family_lowerings():
     import importlib.util
     out = []
     for f in sorted((ROOT / 'tools/s81_dv/layer_prog').glob('lower_*.py')):
+        if f.stem == 'lower_svc':
+            out.append(('svc', svc_lowering()))
+            continue
         spec = importlib.util.spec_from_file_location(f.stem, f)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
@@ -712,6 +727,8 @@ class Prog:
         self.retire_fences = []      # static END minima; never change real per-command ACK edges
         self.retire_not_before = 0
         self.eng_totals = []         # layer_prog/xfin_go.py: date of the last total of every Engram go
+        self.hbm_readers = []        # layer_prog/eng_window.py: who is on the memory channels, and when
+        self.engram_starts = []      # layer_prog/eng_window.py: token starts (f_ks) that open an Engram window
 
     def template(self, name, payload):
         if payload in self.templates:
@@ -750,6 +767,8 @@ class Prog:
             self.rows.append(row)
         self.gunit_rows += [tuple(x) for x in r.get('gunit_rows', [])]
         self.svc += r.get('svc_jobs', [])
+        self.hbm_readers += r.get('hbm_readers', [])
+        self.engram_starts += r.get('engram_starts', [])
         self.port_valid += [d for d in r.get('port_valid', []) if d not in self.port_valid]
         # family events name the family's own template index ('template N'): re-point them into the shared table
         # (LB2-S81/EVENTS: was copied unmapped -- right only while the family's templates came first)
@@ -824,10 +843,12 @@ def norm_eps_bits():
     return struct.unpack('<I', struct.pack('<f', config['norm_eps']))[0]
 
 
-def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'):
+def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn', leaf=None):
     """slice-local hc_pre + RMSNorm + act-quant on ONE slice (the beat bench's proven sequence, issued through the
     seq_host calendar as CTL beats): HLOAD (5 leaves) -> GAIN -> NORMR per leaf (a0 = G-unit row R, a1 = global beat 5 sid + k, n = 3:
-    q + BF16 family) -> xfin go (eps).  The partial / rstd / XQ edges follow from the unit latencies."""
+    q + BF16 family) -> xfin go (eps).  The partial / rstd / XQ edges follow from the unit latencies.
+    leaf: this slice's leaf_transport.summary row (--leaf-routes).  Each NORMR then leaves at its leaf's own offset, so that the five
+    partials meet at the router; without it the 4 + 4 stages of the tables hold and the commands are consecutive"""
     eps = norm_eps_bits() if eps is None else eps
     s = die.slices()[sl]
     sid, smask = s['sid'], 1 << s['sid']
@@ -875,22 +896,32 @@ def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'
             dep_shift, t = need - t, need
     # one CTL beat a cycle (two CTL beats in one cycle are a sticky fault in xr); the 5 NORMs go on 5 edges
     go = []
+    off = [0, 1, 2, 3, 4]
+    if leaf is not None:
+        if leaf['norm_clash']:
+            raise ValueError(f'{sl}: the norm commands of leaves {leaf["norm_clash"]} fall on one edge, one body cannot serve both')
+        off = leaf['norm_issue']
     for k in range(5):
-        prog.vrow(eng, t + k, tn[k], what=f'{which} NORMR leaf {k} {sl} (hc_pre = leaf row {r_pre})')
-        prog.events.append(dict(cycle=t + k + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL',
+        prog.vrow(eng, t + off[k], tn[k], what=f'{which} NORMR leaf {k} {sl} (hc_pre = leaf row {r_pre})')
+        prog.events.append(dict(cycle=t + off[k] + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL',
                                 tag=f'{which}.NORMR.k{k}', payload=f'template {tn[k]}; hc_pre leaf row {r_pre}'))
-        go.append(t + k + lat)
-    prog.vrow(eng, t + 5, tx, what=f'{which} XFIN_GO {sl}')
-    prog.events.append(dict(cycle=t + 5 + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL', tag=f'{which}.XFIN_GO',
+        go.append(t + off[k] + lat)
+    t_go = t + max(off) + 1
+    prog.vrow(eng, t_go, tx, what=f'{which} XFIN_GO {sl}')
+    prog.events.append(dict(cycle=t_go + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL', tag=f'{which}.XFIN_GO',
                             payload=f'template {tx}'))
     # derived internal / outgoing edges (plan values the bench checks at the slice boundary where they are visible)
     # NORM-DESKEW: four edges after leaf0, already present in go[-1]. The
     # previous faulting serializer restarted at each leaf, so adding another
     # four edges after the last command would double count that delay.
     last_partial = go[-1] + BEAT['go_to_partial_normr'] + XFIN['dl'] + XFIN['collector']
+    if leaf is not None:           # command way + unit + partial way + deskew: the same edge for all five leaves
+        last_partial = go[0] + leaf['norm_total'][0] + BEAT['go_to_partial_normr'] + XFIN['collector']
     xfin_delivery, _ = xfin_added(die.timing_contract)
     rstd = last_partial + XFIN['last_partial_to_rstd'] + xfin_delivery
     xq = rstd + XFIN['rstd_to_xq_ring']
+    if leaf is not None:           # the leaves send four edges apart, each behind its own way there and back
+        xq = rstd + BEAT['rstd_to_xq'] + max(leaf['dn'][k] + leaf['up'][k] + 4 * k for k in range(5))
     gap16 = ('the norm is lowered on ONE slice (smoke); the xfin NX snake (rstop K_NX) and the XQ all-gather are '
              'exchanges among all 16 slices whose beat cycles follow from every slice\'s go edge: the words need the '
              '16-slice norm composition (lower_norm on every slice + the snake / all-gather schedule), not compiled')
@@ -899,7 +930,7 @@ def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'
                             gap=gap16))
     prog.events.append(dict(cycle=xq, inst=sl, port='ro_e / ro_w', dir='out', kind='XQ', tag=f'{which}.x_allgather',
                             payload='act-quant x beats of the slice (fixture: golden FP8 codes)', plan_only=True, gap=gap16))
-    return dict(slice=sl, sid=sid, ctl_latency=cp, t_issue0=t0, last_partial=last_partial, rstd=rstd, xq_at_ring=xq,
+    return dict(slice=sl, sid=sid, ctl_latency=cp, normr_issue=[t + o for o in off], t_issue0=t0, last_partial=last_partial, rstd=rstd, xq_at_ring=xq,
                 end=xq, templates=[th, tg] + tn + [tx], hc_pre_row=r_pre, hc_pre_row_land=row_land, dep_shift=dep_shift,
                 hc_pre_source=pre_source, hc_pre_source_event_present=bool(rows_out), hc_pre_source_bound=False,
                 qualification='PARTIAL: previous-sublayer pre row must have a source-bound producer and transfer')
@@ -976,20 +1007,53 @@ def norms_without_date(ops, which, bound):
     return out
 
 
+PROGRAMME_OPEN = ('capture write (cw) and cfg dates are not counted in the bound netlist',
+                  'distance of two vectors at u_vq over a layer change is not checked',
+                  'service stage set does not know every switch of T29.1 (PVQ_WR, MERGE_PR, LANDX, SOX): P.V starts too early',
+                  'Engram REDUCE beats of the 16 slices are not joined: leaf_transport.eng_join over all 16 lowering.json has no caller yet',
+                  'no token calendar: dates of the collective lanes and native_mu_rx_book are missing')
+
+
+def programme_status(bound):
+    """mark of every programme for a bound die, until PROGRAMME_OPEN is empty"""
+    return dict(programme_status='PROGRAMME NOT PROVEN', programme_open=list(PROGRAMME_OPEN)) if bound and PROGRAMME_OPEN else {}
+
+
+def bound_frame_plan(plan):
+    """every frame schedule of a bound programme must carry this plan's relay stages (lower_xs.check_bound_schedule); None = no
+    bound programme"""
+    os.environ.pop('OT_S81_FRAME_BOUND_PLAN', None)
+    if plan is not None:
+        other = os.environ.get('OT_S81_FRAME_PLAN')
+        if other and sha256(Path(other)) != sha256(Path(plan)):
+            raise ValueError(f'OT_S81_FRAME_PLAN {other} is another plan than the one of the bound die, {plan}')
+        os.environ['OT_S81_FRAME_BOUND_PLAN'] = str(plan)
+
+
+def check_leaf_routes(routes, bound):
+    """the leaf buses of a bound plan are not the 4 + 4 stages of the tables: its programme needs the plan's own depths"""
+    if bound and routes is None:
+        raise ValueError('a programme for a bound plan needs --leaf-routes, the depths of its leaf buses')
+
+
 def vq_mode_check(die, prog, sub, leaf_waits):
     """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
-    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
+    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is.
+    sub None: no norm is priced, every norm command then has an unknown end.  `edges` gives per leaf the first command and the
+    edge from which the next one may come (None = unknown): the distance to the next layer is judged where layers are joined"""
     from layer_prog import leaf_wait as LW
-    rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
+    rb = leaf_waits.get('rb_edge') or ({sub['slice']: math.ceil(sub['rstd'])} if sub else {})
     by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
     end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))
            for e in prog.events if e.get('kind') == 'VS' and 'busy until' in str(e.get('payload'))}
     vec = {}
     for r in prog.rows:
+        if r['eng'] not in (ENG['VN'], ENG['VS']):          # a service row has no template
+            continue
         t = prog.templates[r['tix']]
         op = t >> 26 & 15
         norm, quant = op in (5, 7), op == 9 or (op == 8 and t >> (26 + 32 + 11) & 1)
-        if r['eng'] not in (ENG['VN'], ENG['VS']) or t >> 16 & 31 or not (norm or quant):
+        if t >> 16 & 31 or not (norm or quant):
             continue
         for sid in (i for i in range(16) if t >> i & 1):
             inst, lat = by_sid[sid]
@@ -1014,7 +1078,16 @@ def vq_mode_check(die, prog, sub, leaf_waits):
                                 for key, v in vec.items()})
     if bad:
         raise ValueError(f'{len(bad)} u_vq mode conflicts, first: {bad[0]}')
-    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())))
+    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())),
+                edges={f'{i}.leaf{k}': dict(first=v[0][0], free=None if v[-1][1] is None else v[-1][1] + LW.VQ_SEND + LW.VQ_RESERVE + LW.STEP * k)
+                       for (i, k), v in sorted(vec.items())})
+
+
+def vq_layer_record(die, prog, sub, ops, bound):
+    """the u_vq record of one layer, also of a layer without a priced norm.  A bound programme stops when a norm has no date"""
+    which = sub['op'].rsplit('.', 1)[0] if sub else None
+    return dict(vq_mode_check(die, prog, sub, sub['leaf_waits'] if sub else {}), layer_change='UNKNOWN',
+                norms_without_date=norms_without_date(ops, which, bound))
 
 
 def row_ctl_events(die, prog):
@@ -1277,7 +1350,28 @@ def dense_stage_schedule(sched, half):
                 dense_stage=boundary)
 
 
-def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None):
+def _with_stage_dates(fn):
+    """run fn with the service dates of its svc_timing_profile; the dates before the call come back also after an exception, so one layer
+    of the stage set can never leave its dates to the next programme of the process"""
+    sig = inspect.signature(fn)
+
+    @functools.wraps(fn)
+    def run(*args, **kw):
+        LSVC = svc_lowering()
+        before = LSVC.SVC_STAGES
+        on = LSVC.SERVICE_TIMING.get(sig.bind(*args, **kw).arguments.get('svc_timing_profile'), {}).get('stages')
+        try:
+            if on:
+                LSVC.set_stage_dates(on)
+            return fn(*args, **kw)
+        finally:
+            LSVC.set_stage_dates(before)
+    return run
+
+
+@_with_stage_dates
+def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None,
+                  svc_cycles=None, svc_arrival=None):
     if entry_norm and not fixtures:
         raise ValueError('--entry-norm-check needs --fixtures (the layer-entry inputs and the reference model checks)')
     if entry_engram_inputs is not None and not entry_norm:
@@ -1291,12 +1385,19 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         expected = 'legacy_fg3' if 'SVCQ_ENG_FG3' in defines else 'closing_allq'
         # S81-A1: an SRX build (-DOT_SVC_SRX=<n>) runs the tile subsystem n edges later; only n = 0 / 7 have dates
         srx = {int(d.split('=', 1)[1]) for d in defines if d.startswith('OT_SVC_SRX=')} or {0}
+        # SVC-STAGES: the frozen common stage set (-DOT_SVC_SRX=16 ... all of it, layer_prog/lower_svc.STAGE_SET) has one profile
+        LSVC = svc_lowering()
+        svc_stages = LSVC.stages_of_defines(defines)
+        if svc_stages:
+            if expected != 'closing_allq' or not {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'} <= defines:
+                raise ValueError('the service stage set has dates only with the closing_allq engine, OT_SVC_ENG_XS and OT_SVC_NATIVE_RT2_CALENDAR')
+            expected, srx = f'closing_allq_stages{svc_stages}', {0}
         if len(srx) != 1 or not srx <= {0, 7}:
             raise ValueError(f'OT_SVC_SRX {sorted(srx)} has no service timing dates (0 or 7)')
         if srx == {7}:
             expected += '_srx7'
         # S81-SVC-J9: -DOT_SVC_ENG_XS (two kept engine stages) only has dates on top of SRX 7 with the closing engine
-        if 'OT_SVC_ENG_XS' in defines:
+        if 'OT_SVC_ENG_XS' in defines and not svc_stages:
             if expected != 'closing_allq_srx7':
                 raise ValueError('OT_SVC_ENG_XS has service timing dates only with OT_SVC_SRX=7 and the closing_allq engine')
             expected += '_xs'
@@ -1308,11 +1409,14 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             required = {'OT_ATTN_HCORE', 'OT_S81C_HCORE_CTLA', 'OT_S81C_HCORE_RST_TIMED', 'OT_SVC_ALLQ'}
             if not required <= defines:
                 raise ValueError('closing_allq timing requires selected source defines ' + ','.join(sorted(required)))
+    if (svc_cycles is not None or svc_arrival is not None) and (bound_data is None or fixtures is None):
+        raise ValueError('--svc-cycles / --svc-arrival need --bound-data (the bind they belong to) and --fixtures (the svc programme)')
     if svc_owner_epoch is not None and mu_ctx:
         raise ValueError('SO source-owner fields require per-user MU remapping before admission')
     out = Path(out)
     (out / 'prog' / 'frame_cfg7').mkdir(parents=True, exist_ok=True)
     bound_rec = None
+    bound_frame_plan(None)
     if bound_data is None:
         die = Die(tree)
     else:
@@ -1327,6 +1431,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         bound_rec = BD.rebind_links(die, B, diagnostic=bound_data.get('diagnostic', False))
         die.rstop_xmid, xmid_plan = bound_rstop_xmid(bound_data['dir'], B['provenance'].get('plan'), tree)
         die.die_source.update(rstop_xmid=sorted(die.rstop_xmid), rstop_xmid_plan=str(xmid_plan))
+        if not bound_data.get('diagnostic', False):
+            bound_frame_plan(xmid_plan)
         bound_rec['die_source'] = die.die_source
         # S81-PLAN-1 11-10: as-built frame schedules bind the bind's OWN manifest (its romq / gb_split frame sources);
         # an explicit OT_S81_FRAME_ASBUILT_MANIFEST must be that manifest (same file bytes), else refuse
@@ -1367,17 +1473,27 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                svc_owner_epoch=svc_owner_epoch, svc_timing_profile=svc_timing_profile,
                svc_allq=('OT_SVC_ALLQ' in XTIER.selected_defines()) if svc_timing_profile is not None else None, line_avoid={k: frozenset(v) for k, v in (line_avoid or {}).items()})
     if bound_data is not None:
+        if fixtures is not None:                 # lane cycles table and boot CFG frame of the service slices (layer_prog/lower_svc.bound_inputs)
+            LSVC = svc_lowering()
+            svc_in = LSVC.bound_inputs(out, XTIER.selected_defines(), svc_cycles, svc_arrival, xmid_plan, B['provenance'].get('plan_sha256'),
+                                       bound_data['dir'], bound_data.get('diagnostic', False))
+            if svc_in is not None:
+                ctx['svc_cycles'] = svc_in
         ctx['bound_image_selectors'] = B['image_selectors']
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
         ctx.update(bound_control_ctx(B['bound'], xmid_plan))
+        from layer_prog.svc_window_wait import stages_of
+        ctx['svc_window'] = dict(plan_sha256=sha256(xmid_plan), bound=not bound_data.get('diagnostic', False), stages=stages_of(SELECTED_DEFINES))
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')
-        ctx['bound_eng'] = dict(return_age=ra, instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
+        ctx['bound_eng'] = dict(return_age=ra, bind=str(B['bound']), plan=str(xmid_plan), instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
         (out / 'bound_eng.json').write_text(json.dumps(dict(
             schema='opentallas.s81_dv.bound_eng.v1', bind_dir=str(B['bound']), **ctx['bound_eng']), indent=1,
             sort_keys=True) + '\n')
+        from layer_prog.eng_window import check_bound as engram_wait_check
+        engram_wait_check(sched['ops'], LENG, xmid_plan)
         # TOK-VERIFY-1 11-10: record the control-lane depths this programme was compiled from (all 30 lanes, also the
         # ones no op of this layer reads), so a programme can be checked against a bind without recompiling
         (out / 'bound_ctl_lanes.json').write_text(json.dumps(dict(
@@ -1390,7 +1506,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if leaf_routes is not None:
         # S81-SVC-9 (opt-in): Engram REDUCE per-round-trip CTL split on the plan's leaf routes (layer_prog/leaf_transport.py)
         from layer_prog import leaf_transport as LT
-        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes))
+        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()},
+                                               {n: math.ceil(ctl_path(die, n)['edges']) for n in die.slices()})
+    check_leaf_routes(ctx.get('leaf_route_summary'), bound_data is not None and not bound_data.get('diagnostic', False))
     for o in sched['ops']:
         unit, st, gap = op_unit(o['op'])
         rec = dict(id=o['id'], op=o['op'], start=o['start'], end=o['end'], unit=unit, status=st,
@@ -1424,6 +1542,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                 rec.update(native_rows=len(r['rows']), sealed_programme_held=True,
                            lifetime_qualified=bool(r.get('lifetime_qualified', False)),
                            retire_not_before=r['retire_not_before'])
+            if r.get('eng_reduce'):
+                rec['eng_reduce'] = r['eng_reduce']
             if r.get('reservation_delays'):
                 rec['reservation_delays'] = r['reservation_delays']
             prog.absorb(fam, o, r)
@@ -1433,7 +1553,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if layer != 'head' and not any(x.get('family') for x in low if x['op'].endswith('attn.quant')):
         qop = next((o for o in sched['ops'] if o['op'] in ('attn.quant', 'mtp.attn.quant') or o['op'].endswith('attn.quant')), None)
         if qop is not None:
-            sub = lower_norm_smoke(die, prog, sl, t0=int(qop['start']), which=qop['op'].rsplit('.', 1)[0] or 'attn')
+            sub = lower_norm_smoke(die, prog, sl, t0=int(qop['start']), which=qop['op'].rsplit('.', 1)[0] or 'attn',
+                                   leaf=(ctx.get('leaf_route_summary') or {}).get(sl if sl.startswith('u_') else 'u_' + sl))
             for x in low:
                 if x['id'] == qop['id']:
                     x['emitted'] = dict(slice=sl, rows=len(prog.rows), templates=len(prog.templates))
@@ -1460,7 +1581,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             raise ValueError(f'line slot reservation does not converge: {clash[:4]}')
         return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures, svc_tag=svc_tag,
                              mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=avoid,
-                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
+                             svc_cycles=svc_cycles, svc_arrival=svc_arrival)
     prog.line_avoid = {k: sorted(v) for k, v in (line_avoid or {}).items()}
     if entry_norm:
         # TOK-DS-GAPS 10-24 (opt-in; default byte-identical): layer-entry residency of the smoke slice as pre-layer CTL
@@ -1479,16 +1601,22 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         else:
             sub['entry_norm'] = norm_nx.emit(die, prog, sub, fixtures,
                                              [e['cycle'] for e in prog.events if e['kind'] == 'CTL'], entry_engram_inputs)
+    real = bound_data is not None and not bound_data.get('diagnostic', False)
     if sub is not None:
         # waits per leaf in front of the norm broadcast (layer_prog/leaf_wait.py); 'none' = all 0, recorded as unchecked
         plan_sha = sha256(xmid_plan) if bound_data is not None else sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json')
-        real = bound_data is not None and not bound_data.get('diagnostic', False)
         sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all', bound=real)
-        sub['vq_mode'] = dict(vq_mode_check(die, prog, sub, sub['leaf_waits']), layer_change='UNKNOWN',
-                              norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
+        sub['op'] = qop['op']
+    vq_mode = vq_layer_record(die, prog, sub, sched['ops'], real)
+    if sub is not None:
+        sub['vq_mode'] = vq_mode
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
     eng_go_limits = xfin_go_check(prog)
+    # another read on a channel of an open Engram window stops here (late row = fault bit of the lookup, the job aborts)
+    from layer_prog import eng_window
+    eng_window.check(prog.engram_starts, prog.hbm_readers)
+    (out / eng_window.FILE).write_text(json.dumps(eng_window.layer_record(layer, prog.engram_starts, prog.hbm_readers), indent=1) + '\n')
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1526,7 +1654,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         if need and need != {svc_tag} and prog.svc:
             return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures,
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
-                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
+                                 svc_cycles=svc_cycles, svc_arrival=svc_arrival)
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1570,7 +1699,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    capture_extra_edges=sched['capture_extra_edges'], vsw_lr_extra_edges=sched['vsw_lr_extra_edges']),
         reservation_delays=[dict(op=x['id'], **d) for x in low for d in x.get('reservation_delays', [])],
         reservation_delay_price='per-leg command/event shifts; PARTIAL producer lifetimes remain unbound; not a measured token price',
-        ops=sched['ops'], deps=sched['deps'], smoke=sub, line_slot_reserved=getattr(prog, 'line_avoid', {}), events=sorted(prog.events, key=lambda e: e['cycle']),
+        ops=sched['ops'], deps=sched['deps'], smoke=sub, vq_mode=vq_mode, line_slot_reserved=getattr(prog, 'line_avoid', {}), events=sorted(prog.events, key=lambda e: e['cycle']),
         event_words='LB2-S81/EVENTS: an encoded boundary event carries words [[edge, value hex, mask hex]] on `ports` '
                     '(LSB-first); dir in: the edge the consumer pin\'s landed register takes the value; dir out: the '
                     'edge the producer\'s output register takes it; boundary offdie = beyond the die\'s elastic link '
@@ -1593,13 +1722,16 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                die_v_sha256=die.die_sha,
                land_plan_sha256=sha256(tree / 'results/arch/s81_dv_1016/landing/p4l/land_plan.json'),
                plan_sha256=sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json'),
-               compiler_sha256=sha256(Path(__file__)), files={},
+               compiler_sha256=sha256(Path(__file__)), files={}, **programme_status(bound_data is not None),
                selected_defines=list(SELECTED_DEFINES), vp_added_cycles=dict(SRAMREG=VP_SR, CFX=VP_CFX),
                rstop_xmid=sorted(getattr(die, 'rstop_xmid', ())),
                bound_data=None if bound_rec is None else dict(
                    verdict=bound_rec['verdict'], bind_dir=bound_rec['bind_dir'], bind_sha256=bound_rec['bind_sha256'],
                    bind_clean=bound_rec['bind_clean'], bind_errors=bound_rec['bind_errors'], counts=bound_rec['counts'],
                    scope=bound_rec['scope']))
+    from layer_prog.svc_window_wait import programme_limits
+    man.update(programme_limits(prog.svc))
+    man.update(eng_window.add_limit(man, prog.engram_starts))
     for p in sorted(out.rglob('*')):
         if p.is_file() and p.name != 'manifest.json':
             man['files'][str(p.relative_to(out))] = sha256(p)
@@ -1610,7 +1742,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             used.update(getattr(_m, 'GB_QUAL_USED', {}) or {})
     if used:
         (out / 'gb_provider_qualification_used.json').write_text(json.dumps(used, indent=1, sort_keys=True) + '\n')
-    return dict(layer=layer, ops=len(low), status=stat, rows=len(prog.rows), templates=len(prog.templates), smoke=sub)
+    return dict(layer=layer, ops=len(low), status=stat, rows=len(prog.rows), templates=len(prog.templates), smoke=sub, vq_mode=vq_mode)
 
 
 # ================================================================================================= multi-user (MU-S81)
@@ -1645,6 +1777,43 @@ def mu_slot_tables(cal, layer, pos0=0):
                 lemma=cal['lemma']['brute_force']['result'], rows=rows)
 
 
+# What each way through main() really uses.  An option that is given but not named here for the chosen way stops the run: a dropped option
+# looks like a used one in the result (--leaf-routes was dropped by --bound-control-only until 12-26).
+_BOUND = ('bound', 'bound_inventory', 'bound_local_timing', 'bound_source_root', 'bound_asbuilt_manifest', 'native_entry_program',
+          'retime_native_entry', 'compose_native_boot', 'native_boot_cadence', 'native_boot_seqhost_timing', 'native_entry_rows',
+          'native_mux_config', 'native_reset_after_fault', 'native_host_booking')
+MODE_OPTIONS = {
+    '--bound-control-only': ('layer', 'out', 'bound_control_only', 'leaf_routes') + _BOUND,
+    '--mu-cal for a layer without a programme': ('layer', 'out', 'mu_cal'),
+    'a layer programme': ('layer', 'out', 'slice', 'die_ref', 'die_src', 'workload', 'mu_cal', 'mu_ctx', 'fixtures', 'bound_data', 'leaf_routes',
+                          'bound_data_manifest', 'bound_data_diagnostic', 'entry_engram_inputs', 'svc_owner_epoch', 'svc_timing_profile',
+                          'dense_stage', 'entry_norm_check', 'svc_cycles', 'svc_arrival'),
+}
+
+
+def parse_given(ap, argv):
+    """(namespace, names of the options on the command line)"""
+    missing = object()
+    dests = {x.dest: x.default for x in ap._actions if x.dest != 'help'}
+    a = ap.parse_args(argv, argparse.Namespace(**dict.fromkeys(dests, missing)))
+    given = {d for d in dests if getattr(a, d) is not missing}
+    for d in set(dests) - given:
+        setattr(a, d, dests[d])
+    return a, given
+
+
+def unused_options(a, given):
+    """(mode, options that are given and would be dropped)"""
+    mode = ('--bound-control-only' if a.bound_control_only else
+            '--mu-cal for a layer without a programme' if a.mu_cal and a.layer not in LAYERS else 'a layer programme')
+    drop = given - set(MODE_OPTIONS[mode])
+    if a.bound_control_only and a.native_entry_program is None:
+        drop |= given & {'leaf_routes'}              # only norm commands take the leaf depths
+    if a.die_src:
+        drop |= given & {'die_ref'}
+    return mode, sorted('--' + d.replace('_', '-') for d in drop)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--layer', required=True, choices=list(LAYERS) + list(SPECIAL))
@@ -1659,7 +1828,7 @@ def main(argv=None):
     ap.add_argument('--bound-data', type=Path, default=None,
                     help='TOK-S81-2: re-age every die data/control link from this strict bind out/ (bus_groups + '
                          'bind_latency + bind_names); blocked links fail their ops closed')
-    ap.add_argument('--leaf-routes', default=None, help='emitted_leaf_routes report of this plan: split the Engram REDUCE by round trip (leaf_transport)')
+    ap.add_argument('--leaf-routes', default=None, help='emitted_leaf_routes report of this plan: NORMR and Engram REDUCE dates per leaf (leaf_transport); required for a bound plan')
     ap.add_argument('--bound-data-manifest', default=None, help='repo-relative as-built manifest of that bind')
     ap.add_argument('--bound-data-diagnostic', action='store_true',
                     help='accept a bind with errors / type splits: output is DIAGNOSTIC, never a programme of record')
@@ -1671,7 +1840,7 @@ def main(argv=None):
     ap.add_argument('--bound-source-root', type=Path, help='Exact current implementation source root')
     ap.add_argument('--bound-asbuilt-manifest', help='Repo-relative exact as-built source selection manifest')
     ap.add_argument('--native-entry-program', type=Path, help='Optional actual bound entry command/template record')
-    ap.add_argument('--retime-native-entry', action='store_true',help='Propose consecutive per-slice NORMR commands; keep GO dates and all readiness holds')
+    ap.add_argument('--retime-native-entry', action='store_true',help='Propose the NORMR commands at the offsets of the leaf buses (needs --leaf-routes); keep all readiness holds')
     ap.add_argument('--compose-native-boot', action='store_true', help='Emit concrete unsealed HOST words from measured native control')
     ap.add_argument('--native-boot-cadence', type=Path, help='Actual direct-native CSR cadence receipt')
     ap.add_argument('--native-boot-seqhost-timing', type=Path, help='Original source-qualified seqhost reset/KS phase receipt')
@@ -1683,7 +1852,12 @@ def main(argv=None):
                     help='Checkpoint-derived Engram sidecars for actual attention-entry native rows and NX partials')
     ap.add_argument('--svc-owner-epoch', type=int, choices=range(4), default=None,
                     help='Opt-in static SO launch-owner fields in CFG; source binding required')
-    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs'), default=None,
+    ap.add_argument('--svc-cycles', type=Path, default=None,
+                    help='lane cycles table of the bound plan (layer_prog/svc_cycles.py); refused when it was made for another plan')
+    ap.add_argument('--svc-arrival', type=Path, default=None,
+                    help='res.json of tools/die_plan/svc_arrival_check.py --go-offset 0 on the --bound-data bind: start offsets and P.V pads '
+                         'of the boot CFG frame; required with --svc-cycles for a die with OT_SVC_GDX')
+    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_stages1', 'closing_allq_stages2'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
     ap.add_argument('--dense-stage', choices=('A', 'B'),
                     help='Actual DENSE2 stage operation selection; requires explicit topology/alignment/rank/capture env options')
@@ -1691,7 +1865,7 @@ def main(argv=None):
                     help='TOK-DS-GAPS: emit the smoke slice\'s layer-entry rows (pre-layer CTL target 5) and its attn '
                          'xfin NX flit as checked output words (needs --fixtures; layer_prog/norm_nx.py); "all" = every '
                          'slice\'s norm + entry state + the 16-flit snake words')
-    a = ap.parse_args(argv)
+    a, given = parse_given(ap, argv)
     if a.retime_native_entry and not a.native_entry_program:
         ap.error('--retime-native-entry requires the actual native entry command record')
     boot_inputs=(a.native_boot_cadence,a.native_boot_seqhost_timing,a.native_entry_rows,a.native_mux_config,a.native_host_booking,a.native_reset_after_fault)
@@ -1704,10 +1878,13 @@ def main(argv=None):
             ap.error('--bound-control-only requires bound, inventory, local timing, source root and source manifest')
         if a.die_src or a.mu_cal or a.mu_ctx or a.dense_stage:
             ap.error('native bound control cannot consume legacy geometry or MU/dense schedule tables')
+        mode, drop = unused_options(a, given)
+        if drop:
+            ap.error(f'{mode} does not use {" ".join(drop)}')
         from layer_prog.bound_control import compile_control
         raise SystemExit(compile_control(layer=a.layer,out=a.out,bound=a.bound,inventory=a.bound_inventory,
             timing=a.bound_local_timing,source_root=a.bound_source_root,asbuilt_manifest=a.bound_asbuilt_manifest,
-            entry_program=a.native_entry_program,retime_entry=a.retime_native_entry,
+            entry_program=a.native_entry_program,retime_entry=a.retime_native_entry,leaf_routes=a.leaf_routes,
             boot=dict(cadence=a.native_boot_cadence,seqhost_receipt=a.native_boot_seqhost_timing,
                       entry_rows=a.native_entry_rows,mux_config=a.native_mux_config,
                       host_booking=a.native_host_booking,
@@ -1722,6 +1899,9 @@ def main(argv=None):
         ap.error('--dense-stage MU requires corrected per-position static stage graph binding')
     if a.svc_owner_epoch is not None and a.mu_cal:
         ap.error('--svc-owner-epoch requires per-user owner remapping before --mu-cal')
+    mode, drop = unused_options(a, given)
+    if drop:
+        ap.error(f'{mode} does not use {" ".join(drop)}')
     if a.mu_cal:
         t = mu_slot_tables(json.loads(Path(a.mu_cal).read_text()), a.layer)
         Path(a.out, 'prog').mkdir(parents=True, exist_ok=True)
@@ -1735,8 +1915,11 @@ def main(argv=None):
                       svc_owner_epoch=a.svc_owner_epoch, dense_stage=a.dense_stage, entry_norm=a.entry_norm_check,
                       entry_engram_inputs=a.entry_engram_inputs, svc_timing_profile=a.svc_timing_profile,
                       bound_data=None if a.bound_data is None else dict(dir=a.bound_data, manifest=a.bound_data_manifest,
-                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes)
-    print(json.dumps(dict((k, v) for k, v in r.items() if k != 'smoke'), indent=None))
+                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes,
+                      svc_cycles=a.svc_cycles, svc_arrival=a.svc_arrival)
+    print(json.dumps(dict((k, v) for k, v in r.items() if k not in ('smoke', 'vq_mode')), indent=None))
+    if programme_status(a.bound_data is not None):
+        print('PROGRAMME NOT PROVEN: ' + '; '.join(PROGRAMME_OPEN), file=sys.stderr)
     if r['smoke']:
         s = r['smoke']
         print(f"SMOKE {s['slice']} sid {s['sid']}: CTL latency {s['ctl_latency']['edges']} edges, last partial "

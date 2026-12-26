@@ -43,14 +43,22 @@
 // (with its pad and valid bits) rides rxp into rxmid at F(5m+14.5).
 // MUT: 1 padding bit set, 2 wrong output word, 4 core frame misaligned, 5 TX stage
 // crossing on the full-cycle edge, 6 RX beat crossing on the full-cycle edge (bench
-// mutants; 3 = PHY 5 edges lives in the bench).
+// mutants; 3 = PHY 5 edges lives in the bench); 8 / 9 = RX / TX select of OT_UCIE_TIMING one word late.
 module qfd_ucie_six_five #(parameter integer MUT=0)(
  input wire core_ck,fdi_ck,fdi_rx_ck,blk_tx_ck,blk_rx_ck,rst_n,
  input wire tx_valid,input wire[596:0]tx_frame,
  output reg phy_tx_valid,output reg[1042:0]phy_tx_frame,
  input wire phy_rx_valid,input wire[1042:0]phy_rx_frame,
  output reg rx_valid,output reg[596:0]rx_frame,
- output reg core_fault,output reg fdi_fault
+`ifdef OT_UCIE_TIMING
+ output reg core_fault,output wire fdi_fault,
+`else
+ output reg core_fault,output reg fdi_fault,
+`endif
+`ifdef OT_UCIE_TIMING
+ input wire phy_up,output wire phy_up_core,   // PHY tx_up (FDI clock) and the same bit through the block clock
+`endif
+ output wire phy_rst_n   // reset for the PHY pin: rst_n, or its block-clock release (OT_UCIE_RST_BLK); may stay open
 );
  // ---- block domain (blk_tx_ck = TX block root): reset release + frame mark
  reg[1:0]rbs;wire rb_n=rbs[1];
@@ -66,7 +74,19 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // ---- local synchronous reset releases (integer-related, ordinary paths)
  reg rc_n,rf_n;
  always @(posedge core_ck or negedge rst_n)if(!rst_n)rc_n<=0;else rc_n<=rb_n;
- always @(posedge fdi_ck or negedge rst_n)if(!rst_n)rf_n<=0;else rf_n<=rb_n;
+ // OT_UCIE_RST_BLK (12-26, off by default): rst_n is released by a core-clock register, and the nearest core -> FDI edge pair is only 166.6 ps
+ // apart.  The FDI-side resets (rf_n, rff_n) and the PHY reset pin then come from rbs[0]: asserted by rst_n at once, released on a block edge,
+ // one full FDI period (999.6 ps) before the capturing edge, like the data crossings.  rf_n still rises with rb_n (one block edge later), and the
+ // fault check waits for rf_n: calendar and outputs are unchanged (rtl/test/run_ucie_rst_blk.sh).
+`ifdef OT_UCIE_RST_BLK
+ wire rfa_n;
+ if(MUT==7)begin:g_m7 reg[6:0]late;always @(posedge fdi_ck or negedge rst_n)if(!rst_n)late<=0;else late<={late[5:0],rbs[0]};assign rfa_n=late[6];end // mutant: release after rb_n
+ else begin:g_rfa assign rfa_n=rbs[0];end
+`else
+ wire rfa_n=rst_n;
+`endif
+ assign phy_rst_n=rfa_n;
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)rf_n<=0;else rf_n<=rb_n;
  // ---- core domain: one-hot position we[j]=1 at C(6m+j) (registered enables,
  // no binary decode on the 3588-flop stage); rs = read select, one position behind
  // we/rs are replicated: three copies, each owning 199 bits of every word (<=256 loads)
@@ -95,7 +115,12 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  for(genvar j=0;j<5;j=j+1)begin:g_pack
   assign stg_bits[j*598+:598]={stg_v[j],stg_d[j*597+:597]};
  end
+`ifdef OT_UCIE_TIMING
+ (* keep *)reg[597:0]txp5;always @(posedge core_ck)txp5<={tx_valid,tx_frame};   // word 5 goes on after half a period: own register beside txmid
+ assign stg_bits[5*598+:598]=txp5;
+`else
  assign stg_bits[5*598+:598]={txp_v,txp};
+`endif
  // ---- TX block register: captures the whole stage every 5 ns, no enable
  (* keep *)reg[3587:0]txmid;
  if(MUT==5)begin:g_m5 always @(posedge core_ck)txmid<=stg_bits;end          // mutant: full-cycle stage (misses word 5)
@@ -110,6 +135,11 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  wire[2:0]tp_n=tp==4?3'd0:tp+1'b1;
  wire[1:0]fw_n=(tp==4 && fw!=3)?fw+1'b1:fw;
  wire[3:0]oh_n={tp_n==3,tp_n==2,tp_n==1,tp_n==0};
+`ifdef OT_UCIE_TIMING
+ wire[2:0]tp_nn=tp_n==4?3'd0:tp_n+1'b1;
+ wire[1:0]fw_nn=(tp_n==4 && fw_n!=3)?fw_n+1'b1:fw_n;
+ wire[3:0]oh_nn={tp_nn==3,tp_nn==2,tp_nn==1,tp_nn==0};
+`endif
  always @(posedge fdi_ck or negedge rf_n)
   if(!rf_n)begin tp<=1;fw<=0;fs<=0;phy_tx_valid<=0;txsel<=0;rxen<=0;rxchk<=0;rx3<=0;
    for(int c=0;c<5;c++)begin txsel_c[c]<=0;rxen_c[c]<=0;end end
@@ -126,10 +156,20 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  wire[1042:0]tb3={(MUT==1),583'b0,txblk[3129+:459]};
  for(genvar c=0;c<5;c=c+1)begin:g_txs
   localparam integer LO=c*209,W=(c==4)?1043-4*209:209;
+`ifdef OT_UCIE_TIMING
+  // txpre = the value txsel_c takes at the next edge; txsh (negedge copy, 27 data bits each) gives txfm one full FDI period
+  (* keep *)reg[3:0]txpre;(* keep *)reg[3:0]txsh[0:7];
+  always @(posedge fdi_ck or negedge rf_n)if(!rf_n)txpre<=0;else txpre<=(fw_nn!=0)?oh_nn:4'b0;
+  always @(negedge fdi_ck)for(int h=0;h<8;h++)txsh[h]<=(MUT==9)?txsel_c[c]:txpre;
+  for(genvar b=0;b<W;b=b+1)begin:g_b
+   always @(negedge fdi_ck)txfm[LO+b]<=(txsh[b/27][0]&txblk[LO+b])|(txsh[b/27][1]&txblk[1043+LO+b])|(txsh[b/27][2]&txblk[2086+LO+b])|(txsh[b/27][3]&tb3[LO+b]);
+  end
+`else
   // txsel_c at F(x-0.5) already holds the enables for edge F(x)
   always @(negedge fdi_ck)
    txfm[LO+:W]<=({W{txsel_c[c][0]}}&txblk[LO+:W])|({W{txsel_c[c][1]}}&txblk[1043+LO+:W])|
                 ({W{txsel_c[c][2]}}&txblk[2086+LO+:W])|({W{txsel_c[c][3]}}&tb3[LO+:W]);
+`endif
   always @(posedge fdi_ck)phy_tx_frame[LO+:W]<=txfm[LO+:W];
  end
  // ---- FDI RX beat registers (fdi_rx_ck root). Beat 3 is captured full width
@@ -190,10 +230,20 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  for(genvar c=0;c<3;c=c+1)begin:g_rd
   wire[5:0]sc=(MUT==2)?we_c[c]:rs_c[c];
   reg[198:0]rw;integer v;
+`ifdef OT_UCIE_TIMING
+  // sh at C(x-1.5) = the value sc takes at C(x-1): one full core period to rxcm, 25 data bits per copy
+  (* keep *)reg[5:0]sh[0:7];
+  always @(negedge core_ck)for(int h=0;h<8;h++)sh[h]<=(MUT==8)?sc:{sc[4:0],sc[5]};
+  always @*begin
+   rw=0;
+   for(int h=0;h<8;h++)for(v=0;v<6;v=v+1)rw=rw|(({199{sh[h][v]}}&(199'h1FFFFFF<<(25*h)))&rxblk[v*598+c*199+:199]);
+  end
+`else
   always @*begin
    rw=0;
    for(v=0;v<6;v=v+1)rw=rw|({199{sc[v]}}&rxblk[v*598+c*199+:199]);
   end
+`endif
   (* keep *)reg[198:0]rxcm;
   always @(negedge core_ck)rxcm<=rw;
   always @(posedge core_ck)rx_frame[c*199+:199]<=rxcm;
@@ -204,22 +254,47 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // r14 (native capture rst_n 255 > 190 ps on r13: the FIRM fault pin flops at the W/E faces were rst_n's far async
  // loads): each fault flop is cleared by its own reset capture flop (async assert from rst_n, released one edge after
  // rst_n), a single near-pin load; the fault check window opens one edge later (rc_n/rf_n release later still)
+`ifdef OT_UCIE_TIMING
+ // OT_UCIE_TIMING (12-26, off by default; ideal-clock STA of the placed block): FDI status went straight into core registers (166.6 ps edge pair).
+ // fdi_fault and tx_up now go FDI -> (neg) -> block -> core (neg) -> core like the data; the frame checks compare one edge later; the two word
+ // selects launch half a period earlier.  Data calendar unchanged; a fault is seen up to 3 block periods later (sticky).
+ `define UCIE_FF ff_i
+ reg ff_i,upq,cs2,fs2,tpz,rcd_n,rfd_n;(* keep *)reg[1:0]st_n,st_c;reg[1:0]st_b,st_q;
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)upq<=0;else upq<=phy_up;
+ always @(negedge fdi_ck)st_n<={upq,ff_i};
+ always @(posedge blk_rx_ck or negedge rb_n)if(!rb_n)st_b<=0;else st_b<=st_n;
+ always @(negedge core_ck)st_c<=st_b;
+ always @(posedge core_ck or negedge rc_n)if(!rc_n)begin st_q<=0;cs2<=0;rcd_n<=0;end else begin st_q<=st_c;cs2<=cs;rcd_n<=1;end
+ always @(posedge fdi_ck or negedge rf_n)if(!rf_n)begin fs2<=0;tpz<=0;rfd_n<=0;end else begin fs2<=fs;tpz<=tp==0;rfd_n<=1;end
+ assign fdi_fault=st_q[0];assign phy_up_core=st_q[1];
+`else
+ `define UCIE_FF fdi_fault
+`endif
  reg rcf_n,rff_n;
  always @(posedge core_ck or negedge rst_n)if(!rst_n)rcf_n<=0;else rcf_n<=1'b1;
- always @(posedge fdi_ck or negedge rst_n)if(!rst_n)rff_n<=0;else rff_n<=1'b1;
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)rff_n<=0;else rff_n<=1'b1;
  always @(posedge core_ck or negedge rcf_n)
   if(!rcf_n)core_fault<=0;
   else begin
    if(!rc_n && txp_v)core_fault<=1;            // word offered before the frame exists
+`ifdef OT_UCIE_TIMING
+   if(rcd_n && ((cs^cs2)!=we[2]))core_fault<=1;          // the same comparison one edge later, from full-period registers
+`else
    if(rc_n && ((bt_core_n^cs)!=we[1]))core_fault<=1;     // core frame not aligned to the block clock
+`endif
    if(rc_n && we_bad)core_fault<=1;
   end
  always @(posedge fdi_ck or negedge rff_n)
-  if(!rff_n)fdi_fault<=0;
+  if(!rff_n)`UCIE_FF<=0;
   else if(rf_n)begin
-   if((bt_fdi_n^fs)!=(tp==0))fdi_fault<=1;              // FDI frame not aligned to the block clock
-   if(pv_q!=pv_exp)fdi_fault<=1;                  // PHY valid off its compiled calendar
-   if(padbad_n)fdi_fault<=1;
-   if(tp>4)fdi_fault<=1;
+`ifdef OT_UCIE_TIMING
+   if(rfd_n && ((fs^fs2)!=tpz))`UCIE_FF<=1;
+`else
+   if((bt_fdi_n^fs)!=(tp==0))`UCIE_FF<=1;              // FDI frame not aligned to the block clock
+`endif
+   if(pv_q!=pv_exp)`UCIE_FF<=1;                  // PHY valid off its compiled calendar
+   if(padbad_n)`UCIE_FF<=1;
+   if(tp>4)`UCIE_FF<=1;
   end
 endmodule
+`undef UCIE_FF

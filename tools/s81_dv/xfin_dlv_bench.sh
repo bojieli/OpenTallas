@@ -3,6 +3,8 @@
 # ot_s81dv_xfin against the DLV 1 architecture (tb_s81dv_xfin_dlv).  Groups of plusargs separated by "," are separate runs.
 # Mutants, only in the option set (must FAIL): OT_S81DV_MUT_DLVD data only, OT_S81DV_MUT_DLVG go not delayed, OT_S81DV_MUT_DLVF fault window
 # not moved, OT_S81DV_MUT_EOQ kk total not registered, OT_S81DV_MUT_EOQG result clear not delayed, OT_S81DV_MUT_ECQ pending not delayed,
+# OT_S81DV_MUT_RSTQ_S a reset stage never released, OT_S81DV_MUT_RSTQ_M core 2 one reset stage short (both with OT_S81DV_RSTQ_N=6
+# OT_S81DV_RSTQ_CHECK, which gives RSTQ_ORDER lines: FAIL = go/valid/fault at a core in reset, or the five cores not released in the same cycle),
 # OT_S81DV_MUT_RLVG result clear does not follow the return stages; with OT_S81DV_XF_FLV<n>: OT_S81DV_MUT_FLVW fault window one cycle too short,
 # OT_S81DV_MUT_FLV0 window not extended, OT_S81DV_MUT_FLVR window open out of reset (run with +rstat).  Each finish unit and the norm group are built once as a library under $XLIB (default <outdir>/libs) and linked: one flat model
 # of the 32 finish units needs more than 20 GB.  REPLAY=np.out of an earlier full run leaves the norm group out.
@@ -23,7 +25,7 @@ lib(){  # name top files+options : one library, built once per source sha
 # set B also with OT_S81DV_EOQ / OT_S81DV_ECQ when given as defines (dates of e_* move by one for each); OT_S81DV_XF_RLV<n>: rb_* and e_* n later; OT_S81DV_XF_FLV<n>: fault n later;
 # digit F = that slice stays the architecture, MIX=1 checks values only; CAL=<16 digits> = the values the checks assume; ARCHF=<file> = source of the reference
 GE=""; case " $MUT " in *" OT_S81DV_EOQ "*) GE="$GE -GEQ=1";; esac; case " $MUT " in *" OT_S81DV_ECQ "*) GE="$GE -GCQ=1";; esac; r=$(echo "$MUT" | grep -oE "OT_S81DV_XF_RLV[1-8]" | tail -c 2); r2=$r; fl=$(echo "$MUT" | grep -oE "OT_S81DV_XF_FLV[1-8]" | tail -c 2); GE="$GE -GRV=${r:-0} -GFV=${fl:-0} -GMIX=${MIX:-0} -GCAL=64'h${CAL:-0}"
-mt=$(echo $MUT | tr -d ' ' | sed 's/OT_S81DV_//g'); MD=""; for m in $MUT; do MD="$MD +define+$m"; done
+mt=$(echo $MUT | tr -d ' =' | sed 's/OT_S81DV_//g'); MD=""; for m in $MUT; do MD="$MD +define+$m"; done
 W=""; LD=""; use(){ W="$W $XLIB/$1.$sha/$1.sv"; LD="$LD $XLIB/$1.$sha/lib$1.a"; }
 [ -n "${REPLAY:-}" ] || { lib xf_grp ot_hbm_norm_grp -GG=64 -GD=5120 -GN=64 $SRC $MACV $F || exit 3; use xf_grp; }
 lib xf_arch ot_s81dv_xfin -GSIW=8 -GDLV=1 $SRC ${ARCHF:-$F} || exit 3; use xf_arch; MAP="+define+MAP=1"
@@ -34,7 +36,10 @@ $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD $DEF $MAP "-GDL
 sha256sum $F rtl/dsrom_sys/s81_dv/test/$T.sv > $O/shas
 rc=0; k=0; : > $O/runs.txt; IFS=, read -ra RUNS <<< "${*:-}"; [ ${#RUNS[@]} -gt 0 ] || RUNS=("")
 for r in "${RUNS[@]}"; do while [ $(jobs -rp | wc -l) -ge ${P:-1} ]; do wait -n || true; done; echo "$r" > $O/run$k.arg; (cd $O/run && ../obj/V$T $r > ../run$k.log 2>&1) & k=$((k+1)); done; wait || true   # P runs at a time
-for ((i = 0; i < k; i++)); do grep -h "^DVXFINDLV\|^PASS\|^FAIL\|^ARCH" $O/run$i.log | tr '\n' ' ' | tee -a $O/runs.txt; echo | tee -a $O/runs.txt; grep -q ^PASS $O/run$i.log || rc=1; done
+for ((i = 0; i < k; i++)); do case " $MUT " in *" OT_S81DV_RSTQ_CHECK "*) e=$(grep -c ^RSTQ_EARLY $O/run$i.log); w=$(grep -c ^RSTQ_SKEW $O/run$i.log)
+  l=$(grep -c ^RSTQ_RELEASED $O/run$i.log); v=PASS; [ $e = 0 ] && [ $w = 0 ] && [ $l -ge 1 ] || { v=FAIL; rc=1; }
+  echo "RSTQ_ORDER [$(cat $O/run$i.arg)] $v commands before release $e, cycles with unequal core resets $w, releases $l" | tee -a $O/runs.txt;; esac
+  grep -h "^DVXFINDLV\|^PASS\|^FAIL\|^ARCH" $O/run$i.log | tr '\n' ' ' | tee -a $O/runs.txt; echo | tee -a $O/runs.txt; grep -q ^PASS $O/run$i.log || rc=1; done
 # ECQ delays the ENG data but not the go: B at go distance G + 1 must give exactly A's ENG events at distance G, dE later (all runs with +gapo, one line)
 case " $MUT " in *" OT_S81DV_ECQ "*) [ "${MIX:-0}" != 0 ] || python3 - $O $k ${CAL:-$DL} $(($(echo "$GE" | grep -c -- -GEQ=1) + 1 + ${r2:-0})) <<'P' | tee -a $O/runs.txt; [ ${PIPESTATUS[0]} = 0 ] || rc=1;;
 import re, sys

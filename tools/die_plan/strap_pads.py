@@ -8,7 +8,9 @@ Opt-in per type: plan partition_types[T].strap_pads = [row, ...]; absent = nothi
                     A pad above 130 therefore needs lead + trail >= pad - 130 fixed stages, or a second ring in front:
   fixed_ring        4..130: one more ring of the same cell with this CONSTANT depth between lead and the strapped ring (its own macro).
                     The range becomes lead+trail+fixed_ring+4 .. +130 with the one strap, e.g. fixed_ring 60: 64 .. 190.
-  form "registers"  ot_dp_dly_cnt of 7 kept stages with a 4-bit strap; range 0..7 (no lead / trail).
+  form "registers"  ot_dp_dly_cnt of 7 kept stages with a 4-bit strap; range 0..7 (no trail).
+  span              form registers only: the largest count of the strapped bank, 1..31, default 7 (above 15 the strap has 5 bits).
+  lead              also with form registers (not on an out_bus row): fixed kept stages in front of the bank; range lead .. lead+span.
   bits              inclusive ranges of the bus; absent = all payload bits.
   pad               the wanted depth of listed bits that have NO table pad (a ring costs >= 4 cycles, so it is never added silently).
 ("out_bus": "o_vport_W_N_vqN" in place of "bus") moves a lane's pad to the SENDER: {"out_bus": "...", "form": "ring", "lead": 1, "trail": 1}.
@@ -16,6 +18,10 @@ The bank sits before the out-boundary register and carries the lane pad (table c
 would build, minus the receiver's own planned IN stations, which stay there.  The lane's table total is unchanged by the row; a new total
 is a new tie value.  One strap strap_r8pad_out_<bus> per out bus, all payload bits, no pad / bits key.  The epoch bit does not pass the
 bank: reset must be held, with the clock running, for at least the ring's depth.
+("out_bus": "...", "form": "registers", "bits": [[lo, hi], ...]) with bits: one bank per row on those bits only, the others go straight
+to the out-boundary register (QC gap registers 12-25: one bus, bit ranges with different depths).  The lane accounting is per bus and
+does not see these rows: their strap strap_r8pad_out_<bus>__<n> is tied to the row's key pad (0..span, absent = 0) in every instance, and
+whoever asks for a depth above 0 owns the arrival of these bits at the receiver (verify expects the lane's cycles plus the pad on them).
 The form is always the row's, never picked from the pad: a new table cannot change the hardware, it can only change tie values or be
 refused.  One GROUP = the listed bits of one row with the same source port and the same pad (in every instance of the type) = one strap
 strap_r8pad_<bus>_<n> (bind.short_id form), n counted per bus in the order of the lowest bit.  The landed depth of a bit is its bound depth + its pad, as
@@ -27,7 +33,8 @@ import re
 
 RING_MIN, RING_SPAN, RING_WM = 4, 126, 256
 REGS_SPAN = 7
-KEYS = {"bus", "source", "out_bus", "form", "bits", "lead", "trail", "fixed_ring", "pad", "note", "sites_um"}
+REGS_SPAN_MAX = 31
+KEYS = {"bus", "source", "out_bus", "form", "bits", "span", "lead", "trail", "fixed_ring", "pad", "note", "sites_um"}
 
 
 def rows_of(t):
@@ -68,12 +75,16 @@ def base_span(row):
     more = row.get("fixed_ring")
     if more is not None and (row["form"] != "ring" or not RING_MIN <= int(more) <= RING_MIN + RING_SPAN):
         raise ValueError(f"strap_pads {stem(row)}: fixed_ring {more} needs form ring and {RING_MIN}..{RING_MIN + RING_SPAN} cycles")
+    if "span" in row and (row["form"] != "registers" or type(row["span"]) is not int or not 1 <= row["span"] <= REGS_SPAN_MAX):
+        raise ValueError(f"strap_pads {stem(row)}: span {row['span']!r} needs form registers and 1..{REGS_SPAN_MAX}")
     if row["form"] == "ring":
         return int(row.get("lead", 0)) + int(row.get("trail", 0)) + int(more or 0) + RING_MIN, RING_SPAN
     if row["form"] == "registers":
-        if row.get("lead") or row.get("trail"):
-            raise ValueError(f"strap_pads {stem(row)}: lead / trail belong to form ring")
-        return 0, REGS_SPAN
+        if row.get("trail"):
+            raise ValueError(f"strap_pads {stem(row)}: trail belongs to form ring")
+        if row.get("lead") and "out_bus" in row:
+            raise ValueError(f"strap_pads {stem(row)}: lead is not possible on an out_bus row of form registers")
+        return int(row.get("lead", 0)), int(row.get("span", REGS_SPAN))
     raise ValueError(f"strap_pads {stem(row)}: form {row['form']!r} is not ring or registers")
 
 
@@ -84,7 +95,7 @@ def annotate_out(B, lane_pad):
     for part, pr in sorted(B.parts.items()):
         tn = pr.get("type")
         for row in rows_of(getattr(B, "types", {}).get(tn)):
-            if "out_bus" not in row:
+            if "out_bus" not in row or "bits" in row:
                 continue
             bus, (base, span) = stem(row), base_span(row)
             bad = sorted((set(row) - KEYS) | (set(row) & {"bits", "pad"}))
@@ -104,6 +115,54 @@ def annotate_out(B, lane_pad):
             L["internal_source_ring_cycles"] = pad
             out[(part, bus)] = (pad, L["width"], row)
     return out
+
+
+def out_bit_sites(B, by_type, short_id):
+    """out_bus rows with bits: -> ({(part, out bus): [(site, bits, count)]}, {type: {site: record}}); the count is the row's pad, 0 without"""
+    hit, sites = {}, {}
+    for tn, ps in sorted(by_type.items()):
+        seq, named = {}, set()
+        for row in rows_of(B.types.get(tn)):
+            if "out_bus" not in row or "bits" not in row:
+                continue
+            bus, (base, span) = stem(row), base_span(row)
+            bad, pad = sorted(set(row) - KEYS), row.get("pad", 0)
+            if bad or row["form"] != "registers":
+                raise ValueError(f"{tn} strap_pads: out_bus {bus} with bits takes form registers and no {bad or 'ring'}")
+            if type(pad) is not int or not base <= pad <= base + span:
+                raise ValueError(f"{tn} strap_pads: out_bus {bus} with bits: pad {pad!r} is outside {base}..{base + span}")
+            widths = {p: [L["width"] for L in B.out_bus.get(p, []) if L.get("oname") == bus and not L.get("spine") and not L.get("plan")] for p in ps}
+            if any(len(w) != 1 for w in widths.values()):
+                raise ValueError(f"{tn} strap_pads: out_bus {bus} must exist once in every instance: {widths}")
+            if any((p, bus) in getattr(B, "strap_out_pads", {}) for p in ps):
+                raise ValueError(f"{tn} strap_pads: out_bus {bus} has a row for the whole bus and one with bits")
+            js = bits_of(row, min(w[0] for w in widths.values()))
+            if named & {(bus, j) for j in js}:
+                raise ValueError(f"{tn} strap_pads: out_bus {bus}: a bit is named by two rows")
+            named |= {(bus, j) for j in js}
+            n = seq[bus] = seq.get(bus, -1) + 1
+            site = short_id(f"strap_r8pad_out_{bus}__{n}", 80)
+            if site in sites.get(tn, {}):
+                raise ValueError(f"{tn} strap_pads: strap name {site} collides")
+            sites.setdefault(tn, {})[site] = dict(
+                kind="strap_pad", form="registers", bus=bus, inner=False, out=True, bits=js, width=len(js), source="", base=base, span=span,
+                lead=0, trail=0, fixed_ring=0, pads={p: pad for p in ps}, counts={p: pad - base for p in ps}, used=[pad - base])
+            for p in ps:
+                hit.setdefault((p, bus), []).append((site, js, pad - base))
+    return hit, sites
+
+
+def out_bits_rtl(name, width, recs, src):
+    """-> (decl, body, wire): the driven bus src with one bank per (site, record) of out_bit_sites(); other bits pass unchanged"""
+    decl, body, by = [f"    wire [{width - 1}:0] obp_{name};"], [f"    assign obp_{name} = {src};"], {}
+    for site, rec in recs:
+        d, b, nb = bank_rtl(site, rec, sig=f"obp_{name}")
+        decl += d
+        body += b
+        by.update({j: f"{nb}[{k}]" for k, j in enumerate(rec["bits"])})
+    decl.append(f"    wire [{width - 1}:0] obq_{name};")
+    body.append(f"    assign obq_{name} = {{" + ", ".join(by.get(j, f"obp_{name}[{j}]") for j in reversed(range(width))) + "};")
+    return decl, body, f"obq_{name}"
 
 
 def out_sites(B, by_type, short_id):
@@ -236,8 +295,13 @@ def bank_rtl(site, rec, sig=None, split=False, src=None):
     src = src or "{" + ", ".join(f"{sig}[{j}]" for j in reversed(rec["bits"])) + "}"
     decl, body = [f"    wire [{W - 1}:0] {nb};"], []
     if rec["form"] == "registers":
-        body.append(f"    ot_dp_dly_cnt #(.W({W}), .DMAX({rec['span']})) u_{nb} (.clk(clk), .strap_cnt({site}), .d({src}), "
-                    f".q({nb}));  // strap_pads registers (pad = {site})")
+        if rec.get("lead"):
+            decl.append(f"    wire [{W - 1}:0] {nb}_i;")
+            body.append(f"    ot_dp_dly #(.W({W}), .D({rec['lead']})) u_{nb}_f (.clk(clk), .d({src}), .q({nb}_i));  // strap_pads lead")
+            src = f"{nb}_i"
+        cw = f", .CW({int(rec['span']).bit_length()})" if int(rec["span"]).bit_length() > 4 else ""
+        body.append(f"    ot_dp_dly_cnt #(.W({W}), .DMAX({rec['span']}){cw}) u_{nb} (.clk(clk), .strap_cnt({site}), .d({src}), "
+                    f".q({nb}));  // strap_pads registers (pad = {str(rec['lead']) + ' + ' if rec.get('lead') else ''}{site})")
         return decl, body, nb
     decl += [f"    wire [{W - 1}:0] {nb}_i;", f"    wire [{W - 1}:0] {nb}_o;"] + ([f"    wire [{W - 1}:0] {nb}_x;"] if rec.get("fixed_ring") else [])
     if rec["lead"]:

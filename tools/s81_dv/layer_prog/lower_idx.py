@@ -35,7 +35,8 @@ that controller (a slice request in a reader slot is a controller fault) and the
 
 IDX_S JOB (dsdv_idx_rg.sv:22-45): type 4, len 64, spec B / N / k / KB / T0 / P / ik / om; payload word 2 h = head h's
 128 FP4 codes (attn.idx.q, UE8M0 per 32), word 2 h + 1 = {[47:32] BF16 head weight (attn.idx.weights), [31:0] 4
-scales}.  Rate: one 16-key word every P edges on the score chain; P = 3 is the scan rung proven by the S81-IDX3R
+scales}.  Rate: one 16-key word every P edges on the score chain; P and T0 of an emitted job come from a measured
+record (lower_bk.reader_rate).  The bench images use P = 3, the rung of the S81-IDX3R
 campaign at 87,382 keys (P = 2 failed the rate at that size on the rg2 probe), so a 131,072-key quarter = 8,192 words
 = 24,576 edges + T0 + 10.  The price (attn.idx.score) assumes ~2,951.
 
@@ -62,8 +63,10 @@ IKB = 0x8000                 # rank-local index-key region base (PC-local sector
 USER = 3                     # = lower_svc USER
 IDX_TAG = 0x41               # IDX_S job tag (selector lane words carry it)
 K_SEL = 512
-T0 = 400                     # run-ahead window (S81-IDX3R campaign value)
-P_SCAN = 3                   # scan rung (S81-IDX3R b3 pass_l20 / pass_l20s2 at 87,382 keys)
+# rate of the bench images only (write_bench; S81-IDX3R campaign values): the die's controller serves in order and is slower.  An emitted
+# job takes P and T0 from a measured record (lower_bk.reader_rate), there is no default.
+BENCH_T0 = 400               # run-ahead window
+BENCH_P = 3                  # cycles between two words
 IK_STRAP = 4                 # 877 u_bk_sel ik strap (lower_bk straps)
 IK_WR_EDGES = 4              # IK payload at the slice q pin -> the 3 write requests leave the slice (bench-measured)
 IK_GUARD = 64                # IK frame payload edge -> IDX_S header edge (>= slice->PC + controller + margin)
@@ -181,7 +184,7 @@ def ik_writes(fx, k=None, die=None):
             (rg, pc & 1, asc, 0xF << by, sc << (8 * by))]
 
 
-def idx_job(fx, mutant=None, k=None, die=None):
+def idx_job(fx, mutant=None, k=None, die=None, *, t0, p):
     """IDX_S header + 64 query words of this shard die's scan (mutant 'shard_k1': the TOK-DS-4 whole-quarter spec)"""
     fx, meta, files, ops = _fx(fx)
     LC = _lc()
@@ -193,7 +196,7 @@ def idx_job(fx, mutant=None, k=None, die=None):
     nib, sc = LC.pack_fp4_ue8m0(qv)
     assert qv.shape == (32, 128)
     h = (4 << 508) | (IDX_TAG << 495) | (64 << 480) | (USER << 449)
-    h |= q['B'] | q['N'] << 20 | K_SEL << 41 | q['KB'] << 51 | T0 << 81 | P_SCAN << 97 | IK_STRAP << 101
+    h |= q['B'] | q['N'] << 20 | K_SEL << 41 | q['KB'] << 51 | t0 << 81 | p << 97 | IK_STRAP << 101
     ws = [h]
     for hh in range(32):
         ws.append(int.from_bytes(bytes(nib[hh]), 'little'))
@@ -245,7 +248,7 @@ def expected(fx, k=None, die=None):
     return out
 
 
-def scan_cycles(N, P=P_SCAN, B=0):
+def scan_cycles(N, *, P, T0, B=0):
     """IDX_S frame (65 words) + T0 + 10 + P per word: header-to-last-word edges at the first region (rg3 static plan);
     words = (B + N - 1) / 16 - B / 16 + 1 (an unaligned shard base adds a partial first word)"""
     nw = ((B + N - 1) >> 4) - (B >> 4) + 1
@@ -268,13 +271,13 @@ def write_bench(fx, out, tag=0, k=None, die=None):
                                                for s, pc, a, st, dd in ik_writes(fx, k, die)))
     d = out / 'rg3'
     d.mkdir(parents=True, exist_ok=True)
-    (d / 'job.hex').write_text(''.join(hx(w, 512) + '\n' for w in idx_job(fx, k=k, die=die)))
-    (d / 'job_shard_k1.hex').write_text(''.join(hx(w, 512) + '\n' for w in idx_job(fx, mutant='shard_k1')))
+    (d / 'job.hex').write_text(''.join(hx(w, 512) + '\n' for w in idx_job(fx, k=k, die=die, t0=BENCH_T0, p=BENCH_P)))
+    (d / 'job_shard_k1.hex').write_text(''.join(hx(w, 512) + '\n' for w in idx_job(fx, mutant='shard_k1', t0=BENCH_T0, p=BENCH_P)))
     ex = expected(fx, k, die)
     (d / 'exp.hex').write_text(''.join(f'{kv:04x} {hx(s, 256)}\n' for kv, s in ex))
     img = state_image(fx, k, die)
     (d / 'hbm_state.hex').write_text(''.join(f'{pc:02x} {a:08x} {hx(img[(pc, a)], 256)}\n' for pc, a in sorted(img)))
-    rec.update(words=len(ex), state_sectors=len(img), scan_cycles=scan_cycles(rec['quarter']['N'], B=rec['quarter']['B']))
+    rec.update(words=len(ex), state_sectors=len(img), scan_cycles=scan_cycles(rec['quarter']['N'], P=BENCH_P, T0=BENCH_T0, B=rec['quarter']['B']))
     (out / 'image.json').write_text(json.dumps(rec, indent=1) + '\n')
     return rec
 
@@ -340,6 +343,11 @@ def lower(die, op, ctx):
                         [dict(sid=s, pc=2 * s + pc, sector=a, strobe=f'{stb:08x}') for s, pc, a, stb, _ in ik_writes(fx)],
                         indent=1) + '\n'})
     # attn.idx.score: the IDX_S job of this rank's quarter
+    import lower_bk
+    try:
+        P, T0, rec = lower_bk.ctx_reader_rate(ctx)
+    except lower_bk.ReaderRateError as x:
+        return dict(base, status='GAP', gap=dict(module='lower_idx', port='u_iqf.qi', missing=str(x)))
     t0 = int(np.ceil(float(op.get('start', 0))))
     import lower_svc
     t_ik = None
@@ -350,15 +358,16 @@ def lower(die, op, ctx):
                 t_ik = max(c for c, _, _ in e['words'])
         if t_ik is not None:
             t0 = max(t0, t_ik + IK_GUARD)
-    ws = idx_job(fx, k=k_sh, die=d_sh)
-    cyc = scan_cycles(q['N'], B=q['B'])
+    ws = idx_job(fx, k=k_sh, die=d_sh, t0=T0, p=P)
+    cyc = scan_cycles(q['N'], P=P, T0=T0, B=q['B'])
     words = [[t0 + k, f'{(w << 1) | 1:x}', f'{(1 << 513) - 1:x}'] for k, w in enumerate(ws)]
     ev = [dict(cycle=t0, inst='u_iqf', port='qi', ports=['qi'], dir='in', kind='IDXJ', tag='attn.idx.score',
-               payload=f'IDX_S shard {q["die"]}/{q["k"]} B {q["B"]} N {q["N"]} k {K_SEL} KB {q["KB"]} T0 {T0} P {P_SCAN} ik {IK_STRAP}', words=words,
+               payload=f'IDX_S shard {q["die"]}/{q["k"]} B {q["B"]} N {q["N"]} k {K_SEL} KB {q["KB"]} T0 {T0} P {P} ik {IK_STRAP}', words=words,
                valid_bit=0, producer_gap='the IDX_S frame reaches the idx chain from the slice iq send (s_3S_C -> iqf); '
                                           'that xs field programme is not lowered, the bench drives the frame at the '
                                           'chain input')]
-    return dict(base, status=st, gap=gap, events=ev, idx_job=dict(B=q['B'], N=q['N'], KB=q['KB'], T0=T0, P=P_SCAN,
+    readers = [dict(name=f'index scan {IDX_TAG:#04x}', first=t0, last=t0 + cyc, done=t0 + cyc, open=None, limit=24)]   # 24 words: the reader's own limit, the places of a lane in the controller
+    return dict(base, status=st, gap=gap, events=ev, hbm_readers=readers, idx_job=dict(B=q['B'], N=q['N'], KB=q['KB'], T0=T0, P=P, rate_record=rec,
                 tag=IDX_TAG, ik=IK_STRAP, rank=q['rank'], shard_k=q['k'], shard_die=q['die'], t_hdr=t0, t_ik_payload=t_ik, cycles_model=cyc,
                 priced=round(float(op.get('end', 0)) - float(op.get('start', 0)), 1)),
                 files={f'prog/idx/{layer}/idx_job.hex': ''.join(f'{w:0128x}\n' for w in ws)})

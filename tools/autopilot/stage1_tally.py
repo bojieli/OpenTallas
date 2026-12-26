@@ -1118,6 +1118,22 @@ def mdrc_hard_unproved_line(rows, lanes, record_of=None, proven=None):
             "%d proven records carry no macro data (blind, children unknown), %d checked by instance masters (no hard macro), %d proven records not readable here\n") % (len(pr), n, by, blind, by_masters, unread)
 
 
+DEFECT_CLASSES = ("LOGIC DEFECT, REBUILD REQUIRED", "CONNECTION DEFECT",
+                  "SPLIT INPUT WORD IN T29.1")      # COORD 12-26 (XS4-RTL): S81 columns, rebuild with D2; the routing is real, so they stay routed.  Plan D was withdrawn
+
+
+def defect_line(rows):
+    """COORD 12-25: units that stay routed (stage 1) although a defect of the function or of the netlist is measured carry a die_obligation mark that starts
+    with, or has after a separator, one of DEFECT_CLASSES.  One line per publish with the total per class and die; report only, no count change.  Empty without such a unit."""
+    out = []
+    for c in DEFECT_CLASSES:
+        hit = [r for r in rows if r["stage1"] == "yes" and re.search(r"(?:^|[|;] ?)" + re.escape(c), r.get("die_obligation") or "")]
+        if hit:
+            by = ", ".join("%s %d" % (d, sum(r["die"] == d for r in hit)) for _, d in DIES[:4] if any(r["die"] == d for r in hit))
+            out.append("%s: %d counted routed units (%s), of them signed %d" % (c, len(hit), by, sum(r["signed"] == "yes" for r in hit)))
+    return "MEASURED DEFECT MARKS (counted at stage 1, report only, no count change): %s\n" % "; ".join(out) if out else ""
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -1126,6 +1142,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "HEADLINE (use this one): %s; signed as counted %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; of the signed: DRC proven %d / unknown %d / fail %d; routed under the current gate (no die-pad-hit label) %d of %d; signed units with no database %d; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
+            "%s"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
             "ALTERNATIVE SIGNED TOTALS (marks only, no count change): %d signed as counted (QC %d); %d if units with no alternative witness are withheld (QC %d); %d if every unit whose counter source failed is withheld (QC %d); %d if the %d signed units carrying a DRC FAIL mark (fresh drc_truth real markers) are withheld (EXTRACTED)\n"
             "SIGNED WITH DRC FAIL (signed, counted with marks; real DRC markers from a fresh drc_truth, by the die_obligation mark or by a sweep result file (split in the brackets); EXTRACTED; no count change): %d (%s)\n"
@@ -1142,7 +1159,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
-                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
+                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"), defect_line(act),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
                 _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line(drift=drift))
 

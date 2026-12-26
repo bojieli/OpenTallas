@@ -844,6 +844,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    here = str(Path(__file__).resolve().parent)        # python3 -I leaves the script's folder out: view_eol_rule and lef_override were not found
+    if here not in sys.path:
+        sys.path.insert(0, here)
     if os.environ.get("CVD_ODB"):
         extract_main()
     else:

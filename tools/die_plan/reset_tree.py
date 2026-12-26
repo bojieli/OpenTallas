@@ -3059,6 +3059,16 @@ def pin_table_dir(P, tn, c):
     return pd
 
 
+CORE_RESET_NAMES = ("rst_n", "arst_n", "reset_n")
+# RESET-FIVE-CORES 12-25 (DIE-S81): cores whose active-low asynchronous reset has another name; release synchronised inside, polarity read in each core's RTL.
+# By core AND pin only: another core's `rst` may be active high or synchronous.
+CORE_RESET_PINS = {"dsdv_svc_sx_hrow": "rst", "ot_s81_su_smc": "rst_in", "ot_s81_su_smr": "rst_in", "ot_s81_su_smd_fold2": "rst_in", "ot_s81_su_sml_fold2": "rst_in"}
+
+
+def is_core_reset(module, pin):
+    return pin in CORE_RESET_NAMES or CORE_RESET_PINS.get(module) == pin
+
+
 def core_reset_targets(P, tn):
     """Active-low hard-core reset pins, transformed into the type frame, with legal local relay sites.
 
@@ -3093,7 +3103,7 @@ def core_reset_targets(P, tn):
                 continue
         pd = pin_table_dir(P, tn, c)
         for name, _layer, x, y in check.core_pins(c, pd):
-            if name not in ("rst_n", "arst_n", "reset_n"):
+            if not is_core_reset(c.get("module"), name):
                 continue
             cw, ch = c["outline_um"]
             o = c.get("orient", "R0")

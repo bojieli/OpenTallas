@@ -150,7 +150,8 @@ def reprove(root, proof, manifest, out_dir, defines=None, yosys_cmd=DEFAULT_YOSY
         d['module_sha256'] = module_hash(root / d['source'], d['module'])
         deps.append(d)
     rec = dict(proof)
-    rec.update(schema='opentallas.dead_inputs.v1', verdict='FAIL' if problems else 'PASS', defines=defs if defines else proof.get('defines', defs),
+    rec.update(schema='opentallas.dead_inputs.v1', verdict='FAIL' if problems else 'PASS',
+               defines=defs,      # what the proof was made with; the old proof's list made the bind refuse it (C1X-B)
                dependency_modules=deps, declarations=decls)
     rec['note'] = str(proof.get('note', '')) + ' | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image)'
     return rec, problems

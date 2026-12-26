@@ -106,7 +106,20 @@ def unit_timing(selected,unit,vp_sr):
     return timing
 
 
-def derive_profile(die,binding,transport_receipt,unit_receipt):
+def kv_downrelay(die,binding,leaf_routes=None):
+    """stages from the router to the KV leaf (leaf 0 of u_s_3N): the slice source's DL, or the bound plan's own lane depth.  A bound die
+    without its leaf routes stops: DL is then only the default of the source"""
+    if leaf_routes is not None:
+        from layer_prog import leaf_transport as LT
+        if leaf_routes.get('source_top_sha256')!=binding.get('bound_top_sha256') or not binding.get('bound_top_sha256'):
+            raise ValueError('leaf routes and KV binding name different bound tops')
+        return LT.slices(leaf_routes)['u_s_3N']['dn'][0]
+    if binding.get('bound_top_sha256') or getattr(die,'die_source',{}).get('bound_rtl'):
+        raise ValueError('a KV programme for a bound plan needs its leaf routes')
+    return binding['parameters']['DL']
+
+
+def derive_profile(die,binding,transport_receipt,unit_receipt,leaf_routes=None):
     if binding['die_v_sha256']!=die.die_sha:
         raise ValueError('native producer binding differs from actual die.v')
     if binding.get('status')!='PASS' or binding.get('instance')!='u_s_3N':
@@ -135,7 +148,7 @@ def derive_profile(die,binding,transport_receipt,unit_receipt):
             raise ValueError('XRT transport source does not match selected component '+name)
     if binding['parameters'].get('KV_ENABLE')!=1 or binding['parameters'].get('KV_CNIK')!=1 or binding['parameters'].get('KV_CP')!=1:
         raise ValueError('selected bank must really enable KV/CNIK/CP')
-    dl=binding['parameters']['DL']
+    dl=kv_downrelay(die,binding,leaf_routes)
     if type(dl) is not int or dl<0:raise ValueError('actual downrelay depth required')
     cp=ctl_path(die,'u_s_3N')
     # ctl_path events include RSTOP2. Qualified XRT raw CTL pin->c_v is5;
@@ -159,8 +172,8 @@ def derive_profile(die,binding,transport_receipt,unit_receipt):
           't2 A|B seam: kv_bank_contract.kv_timing (fixed-drain jobs + in + out, CP + 2 (in + out)); A pins are the boundary'])
 
 
-def build(die,schedule,binding,ledger,transport_receipt,unit_receipt):
-    profile=derive_profile(die,binding,transport_receipt,unit_receipt)
+def build(die,schedule,binding,ledger,transport_receipt,unit_receipt,leaf_routes=None):
+    profile=derive_profile(die,binding,transport_receipt,unit_receipt,leaf_routes)
     DONE=profile['adapter_done'];readable=profile['native_read_ready_after_done']
     groups=selected_groups(schedule)
     if ledger.get('die_v_sha256')!=die.die_sha or ledger.get('clock_epoch_identity')!=binding['clock_epoch_identity']:

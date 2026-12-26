@@ -450,6 +450,58 @@ def kit_pads(kit, taps=None):
     return pad_rects((die[2], die[3]), straps, core[0], taps)
 
 
+# LANDING-PADS 12-26 (DIE-S81, COORD): the die reaches the M7 pins fclk_* / cland_* only from M8 or above; keepout_tcl frees M8..M11 over clk* and reset
+# pins alone.  landing_pads.py puts a block with its value (LAYERS:HX,HY, half sizes in um around the pin centre) into pdn.tcl; config.mk may override it.
+LANDING_ENV = "OT_LANDING_PIN_PADS"
+LANDING_PIN_RE = re.compile(r"^(fclk|cland)_")
+LANDING_LAYERS = ("M8", "M9", "M10", "M11")
+
+
+def landing_spec(spec):
+    """'M8,M9:0.2,0.4' -> (("M8", "M9"), 0.2, 0.4); layers and size have no default"""
+    m = re.fullmatch(r"(M\d+(?:,M\d+)*):(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)", str(spec or "").strip())
+    if not m:
+        raise ValueError(f"{LANDING_ENV}: {spec!r} is not LAYERS:HX,HY, e.g. M8,M9:0.2,0.4 (half sizes in um)")
+    layers, hx, hy = tuple(m[1].split(",")), float(m[2]), float(m[3])
+    if len(set(layers)) != len(layers) or set(layers) - set(LANDING_LAYERS):
+        raise ValueError(f"{LANDING_ENV}: layers {m[1]}: each at most once, only {', '.join(LANDING_LAYERS)}")
+    if not (0 < hx <= 5 and 0 < hy <= 5):
+        raise ValueError(f"{LANDING_ENV}: half size {hx:g} x {hy:g} um is not within 0..5")
+    return layers, hx, hy
+
+
+def landing_value(kit):
+    """the value the supply grid step used: config.mk, else the block in pdn.tcl ("" = off or no block)"""
+    kit = Path(kit)
+    pdn = (kit / "pdn.tcl").read_text() if (kit / "pdn.tcl").is_file() else ""
+    b = re.search(r"(?s)# LANDING-PADS BEGIN.*?# LANDING-PADS END", pdn)
+    if not b:
+        return ""
+    v = [x for x in re.findall(r"(?m)^\s*(?:override\s+)?export\s+%s\s*[:?]?=[ \t]*(.*?)[ \t]*$" % LANDING_ENV, (kit / "config.mk").read_text())][-1:]
+    v = (v[0] if v and v[0] else re.search(r'(?m)^  set spec "([^"]*)"$', b[0])[1])
+    return "" if v == "off" else v
+
+
+def landing_pins(pins):
+    """the landing pins of the plan's pin records; raises when there is none or one is not on M7"""
+    mine = [p for p in pins if LANDING_PIN_RE.match(str(p.get("name", "")))]
+    if not mine:
+        raise ValueError(f"{LANDING_ENV} is on, but no pin is named fclk_* or cland_*")
+    off = sorted(f"{p['name']} on {p.get('layer')}" for p in mine if p.get("layer") != "M7")
+    if off:
+        raise ValueError(f"{LANDING_ENV}: {len(off)} of {len(mine)} landing pins are not on M7: " + ", ".join(off[:4]))
+    return mine
+
+
+def landing_pads(kit, pins=None):
+    """(pads, layers) for the block abstract; ([], ()) with the switch off"""
+    v = landing_value(kit)
+    if not v:
+        return [], ()
+    layers, hx, hy = landing_spec(v)
+    return [(float(p["x"]) - hx, float(p["y"]) - hy, float(p["x"]) + hx, float(p["y"]) + hy) for p in landing_pins(_pins(kit, pins))], layers
+
+
 def _rewrite(p, new, ref):
     """replace the file (kits hardlink: never write through) and keep a reference mtime (re-synthesis guard compares mtimes)"""
     st = os.stat(p) if p.exists() else ref
@@ -789,8 +841,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "fixlef":
         pads = kit_pads(a.kit, [tuple(map(float, x.split())) for x in Path(a.taps).read_text().split("\n") if x.strip()] if a.taps else None)
+        lpads, llayers = landing_pads(a.kit)
         for lef in map(Path, a.lef):
             text, touched = fix_abstract_lef(lef.read_text(), pads)
+            if lpads:
+                text, t2 = fix_abstract_lef(text, lpads, llayers)
+                print("STACK13 fixlef", lef, "landing pads", len(lpads), "OBS rects cut", json.dumps(t2))
             lef.write_text(text)
             print("STACK13 fixlef", lef, "pads", len(pads), "OBS rects cut", json.dumps(touched))
         return 0
