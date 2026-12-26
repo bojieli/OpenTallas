@@ -1,0 +1,2 @@
+# COUNT 12-25: outline read from database 62632dbdb708fcc8e9c26a7d7f5ad1f1655607af1e80238e12087d3808772dda
+export DIE_AREA = 0.0000 0.0000 181.4400 190.0800
