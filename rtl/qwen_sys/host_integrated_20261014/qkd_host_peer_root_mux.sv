@@ -23,7 +23,7 @@ module qkd_host_peer_root_mux(
  reg brx_v;reg[511:0]brx_data;
  assign physical_rx_ready=!fault&&!die_hold&&(die_bypass?(!brx_v||local_rx_ready):(shape?coordinator_rx_ready[source]:1'b1));
  assign local_tx_ready=!fault&&!die_hold&&(die_bypass?!physical_tx_valid:coordinator_rx_ready[0]);
- assign local_rx_valid=!fault&&(die_bypass?brx_v:coordinator_tx_valid[0]);
+ assign local_rx_valid=!fault&&!die_hold&&(die_bypass?brx_v:coordinator_tx_valid[0]);
  assign local_rx_data=die_bypass?brx_data:coordinator_tx_data[0+:512];
 `else
  assign physical_rx_ready=!fault&&(shape?coordinator_rx_ready[source]:1'b1);

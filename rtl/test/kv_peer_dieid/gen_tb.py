@@ -109,13 +109,18 @@ fab += """ integer n_alloc[0:7],n_ready[0:7],n_bad[0:7],n_gv[0:7];reg av_z[0:7],
   for(integer q=0;q<8;q=q+1)$display("SUMMARY die %0d told %0d: allocations seen %0d grant_valid rises %0d grant_ready cycles %0d token_service_fault %b mux %b codec %b link %b coordinator %b frames sent %0d selection errors %0d",
     q,die_of(q),n_alloc[q],n_gv[q],n_ready[q],ts_fault[q],mf[q],rc_fault[q],lf[q],cof[q],nfr[q],n_bad[q]);
  end endtask
- // end-of-test conditions on every die: no fault, the same allocations as die 0, grant taken on die 0 only
- function integer die_bad;input integer dummy;integer q,j;begin die_bad=0;
+ // end-of-test conditions on every die: no fault, grant taken on die 0 only, and the allocations a die sees are die
+ // 0's in die 0's order, ending with die 0's last one.  The allocation is broadcast as the latest state, so a die may
+ // skip an intermediate one (counted and printed, not an error).
+ function integer die_bad;input integer dummy;integer q,j,k;begin die_bad=0;
   for(q=0;q<8;q=q+1)begin
    if(ts_fault[q]!==1'b0||mf[q]!==1'b0||rc_fault[q]!==1'b0||lf[q]!==1'b0||cof[q]!==1'b0)die_bad=die_bad+1;
-   if(n_bad[q]!=0||n_alloc[q]!=n_alloc[0]||n_alloc[q]==0)die_bad=die_bad+1;
+   if(n_bad[q]!=0||n_alloc[q]==0||n_alloc[q]>n_alloc[0]||n_alloc[0]>64)die_bad=die_bad+1;
    if((q==0)!=(n_ready[q]!=0))die_bad=die_bad+1;
-   for(j=0;j<n_alloc[q]&&j<64;j=j+1)if(alloc_log[q][j]!==alloc_log[0][j])die_bad=die_bad+1;
+   k=0;
+   for(j=0;j<n_alloc[q]&&j<64;j=j+1)begin while(k<n_alloc[0]&&k<64&&alloc_log[0][k]!==alloc_log[q][j])k=k+1;
+    if(k>=n_alloc[0])die_bad=die_bad+1;k=k+1;end
+   if(n_alloc[q]>0&&n_alloc[0]>0&&alloc_log[q][n_alloc[q]-1]!==alloc_log[0][n_alloc[0]-1])die_bad=die_bad+1;
   end
  end endfunction
  for(genvar d=0;d<8;d=d+1)begin:g_chk

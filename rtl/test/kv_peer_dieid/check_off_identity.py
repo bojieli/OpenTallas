@@ -15,6 +15,7 @@ from pathlib import Path
 H = "rtl/qwen_sys/host_integrated_20261014/"
 K = "physical/die_plan/qwen_kvsys/bind/"
 FILES = [H + "qkd_host_peer_rank_codec.sv", H + "qkd_host_peer_root_mux.sv",
+         "rtl/qwen_sys/kv_host_obs_20261019/qkd_host_root_admission_obsx.sv",
          "rtl/qwen_sys/kv_host_obs_20261019/qkd_host_root_admission_obsx_bo1.sv",
          K + "kv45/qkd_host_root_admission_obsx_bo1_c45.sv",
          K + "kv_host_wi/wrappers_s/qkd_hr_core_peer/qkd_hr_core_peer.sv",
