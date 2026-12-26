@@ -88,3 +88,19 @@ def test_lane_pads_count_and_a_hard_type_stays_computable():
     assert weight(P) - sum(p[2] for p in taps.sink_sites(P, "src")) == 17      # tiny plan: one pad stage of a 16-bit lane and its epoch bit
     for tn in P.types:
         taps.load_sites(P, tn)
+
+
+def ring_plan(core):
+    b = {"clock_roles": {"forwarded_write_flops": 4800, "local_read_flops": 1200}, "instance": "u_cland_x_i", "rect_um": [2.0, 2.0, 12.0, 12.0]}
+    return plan(clock={"landing_contract": {"bands": {"x_i": b}}}, **({"hard_cores": [core]} if core else {}))[0]
+
+
+@pytest.mark.parametrize("core,n", [
+    (None, 1200),                                                                                          # soft ring: its registers load the taps
+    ({"inst": "cl_other", "physical_inst": "u_bound/u_other"}, 1200),                                      # another hard block changes nothing
+    ({"inst": "cl_x_i", "origin_um": [2, 2], "outline_um": [10, 10]}, 1),                                  # hard ring: one clock pin
+    ({"inst": "l0", "physical_inst": "u_bound/g.u_cland_x_i", "origin_um": [2, 2], "outline_um": [10, 10]}, 1)])
+def test_a_hard_landing_ring_loads_its_tap_with_one_pin(core, n):
+    Q = ring_plan(core)
+    assert weight(Q) - weight(plan()[0]) == n
+    assert Q.types["src"]["clock"]["landing_contract"]["bands"]["x_i"]["clock_roles"]["local_read_flops"] == 1200      # the plan itself is not changed

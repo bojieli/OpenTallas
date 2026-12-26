@@ -449,6 +449,21 @@ _LOAD_FACE_RE = re.compile(r"u_b(?:in|out)_(?!\w+?_pad\d+)")
 _LOAD_ROW_RE = re.compile(r"u_(?:ist|isj|lpad|cland)_|u_b(?:in|out)_\w+?_pad\d+")
 
 
+def _hard_rings_as_pins(t):
+    """the row with every clock landing ring that is a hard block (hard_cores inst cl_<band>, or physical_inst ending in the band's instance) loading its tap with one
+    clock pin: its read registers sit inside the block behind that pin (KV-PV 12-26: 13,616 registers too many on kv3_pv_v1n)"""
+    bands = ((t.get("clock", {}).get("landing_contract") or {}).get("bands") or {})
+    cores = t.get("hard_cores") or []
+    inst, phys = {c.get("inst") for c in cores}, {str(c.get("physical_inst") or "").replace("/", ".").rsplit(".", 1)[-1] for c in cores} - {""}
+    hard = {n for n, b in bands.items() if "cl_" + n in inst or (b.get("instance") and b["instance"] in phys)}
+    if not any(int((bands[n].get("clock_roles") or {}).get("local_read_flops", 0)) > 1 for n in hard):
+        return t
+    nb = {n: dict(b, clock_roles=dict(b.get("clock_roles") or {}, local_read_flops=1)) if n in hard and int((b.get("clock_roles") or {}).get("local_read_flops", 0)) else b
+          for n, b in bands.items()}
+    ck = t["clock"]
+    return dict(t, clock=dict(ck, landing_contract=dict(ck["landing_contract"], bands=nb)))
+
+
 def load_sites(P, tn):
     """[(x, y, weight)] for LOAD CHECKS only: sink_sites plus the registers the plan row itself seats and sink_sites leaves out (DIE-KV / KV-HG 12-26: kv3_hg_v1p5
     counted 22,194 of about 60,000; 5,237 added stations changed nothing): internal_stations, lane pads, landing rings and lockup latches as sink_bins_compose counts
@@ -463,8 +478,9 @@ def load_sites(P, tn):
     import copy
     import sink_bins_compose as SBC
     raw = getattr(P, "raw", None) or {"partition_types": P.types}
-    if raw["partition_types"].get(tn) is not t:
-        raw = dict(raw, partition_types=dict(raw["partition_types"], **{tn: copy.deepcopy(t)}))
+    row = _hard_rings_as_pins(t)
+    if row is not t or raw["partition_types"].get(tn) is not t:
+        raw = dict(raw, partition_types=dict(raw["partition_types"], **{tn: copy.deepcopy(row)}))
     doc, _rep = SBC.compose_bins(raw, tn, {"bin_um": LOAD_BIN_UM, "bins": []}, count_core_core=True)
     cell = lambda x, y: (math.floor(x / LOAD_BIN_UM), math.floor(y / LOAD_BIN_UM))
     seated = {}
