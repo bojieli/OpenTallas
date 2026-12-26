@@ -87057,3 +87057,8 @@ intel3: ok
 - 2026-12-25 18:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 18:51 PST trend: epyc10 scratch2 156740 MB (floor 50 GB), epyc14 scratch2 151918 MB (floor 150 GB).
 - 2026-12-25 18:51 PST DIED [QC-REBUILD-B] ot-run otrun-ubuntu-1906437 on ubuntu: rc=78 after 4 s, ended 18:51:19, log none, cmd: --mem 70 --threads 16 --hosts epyc9 -- bash /dev/shm/QC-REBUILD-B-coll-sim/q.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (143 of 150 GB scratch free); a draining host takes n
+- 2026-12-25 18:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 18:52 PST: 117 running jobs, PROGRESSING 112, PLATEAU 0, SLOW 1, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 lt net stage 17.1 h job 17.1 h: no new meaningful log line for 17.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 96.3 h: no stage log, cpu idle 0.0 cores, job 96.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 95.6 h: no stage log, cpu idle 0.0 cores, job 95.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 96.3 h: no stage log, cpu idle 0.0 cores, job 96.3 h (hung)
