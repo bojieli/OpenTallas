@@ -91881,3 +91881,5 @@ intel3: ok
 - 2026-12-26 14:17 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:17Z
 - OPS-LANE 14:18 PST trend: intel3 scratch2 145966 MB.
 - OPS-LANE 14:19 PST trend: epyc10 scratch2 98090 MB (floor 50 GB), epyc14 scratch2 70959 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 14:20 PST FLEET epyc8 disk 14:20 PST: 99% used, 75 GB free (posted on change only: bucket or >=15 GB step; last 94 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-26 14:20 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
