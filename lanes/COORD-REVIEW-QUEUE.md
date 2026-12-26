@@ -87095,3 +87095,4 @@ intel3: ok
 - 2026-12-25 19:01 PST DIED [SVC-RTL] ot-run otrun-ubuntu-1999031 on ubuntu: rc=78 after 4 s, ended 19:01:46, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e10f.res, cmd: --mem 30 --threads 16 --disk 1 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1run --hosts epyc10 -- bash /dev/shm/SVC-RTL/h1/selform.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (144 of 150 GB scratch free); a draining host takes 
 - 2026-12-25 19:01 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:01Z: MemAvailable 542 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 19:02 DIE-QC epyc14 scratch2 free 170 GB, falling 23 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 19:02 PST trend: intel3 scratch2 122938 MB.
