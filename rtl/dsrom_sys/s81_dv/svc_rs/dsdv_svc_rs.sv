@@ -575,6 +575,9 @@ module dsdv_svc_rs_c #(
     localparam integer PBX = 0;
 `endif
     wire e_v; wire [255:0] e_bf, e_bf0;                // an SE e row at the pbuf write, as BF16
+`ifdef OT_SVC_PBWA
+    wire e_ve;                                         // e_v, OT_SVC_PBWA cycles earlier
+`endif
     genvar gpb;
     generate for (gpb = 0; gpb < 16; gpb = gpb + 1) begin : g_ebf
         assign e_bf0[16*gpb +: 16] = bf16(w_d[32*gpb +: 32]);
@@ -585,6 +588,10 @@ module dsdv_svc_rs_c #(
             if (!rn) v <= {PBX{1'b0}};
             else v <= PBX'({v, w_v && sek});
         assign e_v = v[PBX-1];
+`ifdef OT_SVC_PBWA
+        if (`OT_SVC_PBWA < 1 || `OT_SVC_PBWA >= PBX) begin : g_bad $error("OT_SVC_PBWA: 1 .. OT_SVC_PBX - 1"); end
+        assign e_ve = v[PBX-1-`OT_SVC_PBWA];
+`endif
 `ifdef OT_SVC_PBX_MUT
         localparam integer PBXD = PBX - 1;             // bench negative control: the data one stage short
 `else
@@ -592,6 +599,9 @@ module dsdv_svc_rs_c #(
 `endif
         ot_hdc_v41x_dly #(.W(256), .D(PBXD)) u_d (.clk(ck), .d(e_bf0), .q(e_bf));
     end else begin : g_pbx0
+`ifdef OT_SVC_PBWA
+        $error("OT_SVC_PBWA takes its stages from OT_SVC_PBX");
+`endif
         assign e_v = w_v && sek; assign e_bf = e_bf0;
     end endgenerate
     wire pb_w = e_v && pb_n != 6'd40;
@@ -609,7 +619,9 @@ module dsdv_svc_rs_c #(
 `endif
 `ifdef OT_SVC_H8
     wire pfire, p_missing; wire [LW-1:0] pl_next;
-`ifdef OT_S81_SVC_PBUF_RDREG
+`ifdef OT_SVC_PBRA
+    localparam integer PBUF_RDREG = 1;                 // the capture register behind the memory is part of OT_SVC_PBRA
+`elsif OT_S81_SVC_PBUF_RDREG
     localparam integer PBUF_RDREG = 1;
 `else
     localparam integer PBUF_RDREG = 0;
@@ -618,7 +630,9 @@ module dsdv_svc_rs_c #(
         .ck(ck), .pon(pon), .hsel(hsel), .pk(pk), .tile(tile),
         .tjob(tjob), .jcs(jcs), .pio(pio), .prw(prw), .rows_ready(pb_n),
         .fire(pfire), .missing(p_missing), .beat(pl_next));
-`ifdef OT_S81_SVC_PBUF_RDREG
+`ifdef OT_SVC_PBRA
+    always_comb pl_d = pl_next;
+`elsif OT_S81_SVC_PBUF_RDREG
     always_comb pl_d = pl_next;
 `else
     always @(posedge ck) pl_d <= pl_next;
@@ -642,7 +656,21 @@ module dsdv_svc_rs_c #(
     localparam integer MEM_MUT = 0;
 `endif
     wire [255:0] pb_wd = e_bf;
-`ifdef OT_SVC_PBUF_RAQ
+`ifdef OT_SVC_PBRA
+    // SVC-PBRA (SVC-RTL 12-25, -DOT_SVC_PBRA=N, N = 0 .. 10 per slice type, 0 cycles, undefined = as before): the read address comes from a
+    // counter of its own that runs N cycles ahead, so N registers can stand on the way to the macro.  Replaces OT_SVC_PBUF_RAQ and
+    // OT_S81_SVC_PBUF_RDREG.  In every cycle in which a P beat reads, the address is the same as before.
+    wire [5:0] pb_ra; wire pbra_bad;
+    dsdv_svc_pbra #(.N(`OT_SVC_PBRA)) u_pbra (.ck(ck), .rn(rn), .go(go), .pon(pon), .jcs(jcs), .pio(pio), .ra(pb_ra), .bad(pbra_bad));
+    wire [7:0] pk_ra = {pb_ra, 2'b00};
+`ifndef SYNTHESIS
+    reg [5:0] tb_ra_q;
+    always @(posedge ck) begin
+        tb_ra_q <= pb_ra;
+        if (rn && pfire && tb_ra_q != pk[7:2]) $display("SVC_PBRA_ADDRESS %m t=%0t pk=%0d ra=%0d", $time, pk, tb_ra_q);
+    end
+`endif
+`elsif OT_SVC_PBUF_RAQ
     // REDESIGN-SVC (12-03): the pbuf read address is the pk flop, not its next value.  pk moves only on go / pfire and no
     // pfire follows either on the next edge (P beats are 2 cycles apart, the first at jcs == pio), so in every pfire cycle
     // pk of the previous edge == pk: same word, same edge (0 cycles), and the pfire -> pk + 1 -> r_addr path is gone.
@@ -662,8 +690,21 @@ module dsdv_svc_rs_c #(
 `else
     wire [7:0] pk_ra = go ? 8'd0 : pfire ? pk + 1'b1 : pk;
 `endif
+`ifdef OT_SVC_PBWA
+    // SVC-PBWA (SVC-RTL 12-25, -DOT_SVC_PBWA=M, 1 .. PBX - 1, 0 cycles, undefined = as before): write enable and write address leave a row counter
+    // of their own M cycles ahead of the row and take M registers to the macro; the data already waits in the PBX stages.
+    wire pb_we; wire [5:0] pb_wa;
+    dsdv_svc_pbwa #(.M(`OT_SVC_PBWA)) u_pbwa (.ck(ck), .rn(rn), .clr(sm_st && sm_kind == 4'd4), .e_ve(e_ve), .we(pb_we), .wa(pb_wa));
+`ifndef SYNTHESIS
+    always @(negedge ck) if (rn && (pb_we != pb_w || (pb_w && pb_wa != pb_n))) $display("SVC_PBWA_WRITE %m t=%0t we=%b/%b wa=%0d/%0d", $time, pb_we, pb_w, pb_wa, pb_n);
+`endif
+`endif
     dsdv_svc_mem_ar #(.W(256), .DEPTH(40), .AW(6), .MACRO(1), .MUT(MEM_MUT)) u_pbuf_mem (
+`ifdef OT_SVC_PBWA
+        .clk(ck), .ra_n(pk_ra[7:2]), .we(pb_we), .wa(pb_wa), .wd(pb_wd), .rd(prw));
+`else
         .clk(ck), .ra_n(pk_ra[7:2]), .we(pb_w), .wa(pb_n), .wd(pb_wd), .rd(prw));
+`endif
 `ifndef SYNTHESIS
     reg [7:0] tb_pk; reg [5:0] tb_pb_n;
     always @(posedge ck) if (rn) begin tb_pk <= pk; tb_pb_n <= pb_n; end
@@ -707,6 +748,9 @@ module dsdv_svc_rs_c #(
             if (sm_st) begin sek <= sm_kind == 4'd4; if (sm_kind == 4'd4) pb_n <= 6'd0; end
             else if (pb_w) pb_n <= pb_n + 1'b1;
             if (e_v && pb_n == 6'd40) p_f <= 1'b1;                          // more e rows than pbuf holds
+`ifdef OT_SVC_PBRA
+            if (pbra_bad) p_f <= 1'b1;                                      // PIO too early for the look-ahead
+`endif
             pl_v <= pfire;
             if (go) pk <= 8'd0; else if (pfire) pk <= pk + 1'b1;
 `ifdef OT_SVC_H8
@@ -1224,4 +1268,62 @@ module dsdv_svc_p_source #(
                 head_selected ? {word[16*(4*beat_index[1:0]+i) +: 16], 16'h0000} : 32'd0;
         end
     end
+endmodule
+
+// SVC-PBRA: the row of pbuf that the P beats read, N cycles ahead at the counter and on time at ra (N registers).
+// Beat k reads in share cycle pio + 2 k, so row w is needed at ra from pio + 8 w - 1 to pio + 8 w + 5.
+module dsdv_svc_pbra #(parameter integer N = 0) (
+    input  wire        ck, rn, go, pon,
+    input  wire [15:0] jcs, pio,
+    output wire [5:0]  ra,
+    output wire        bad                             // the job's PIO leaves no room for the look-ahead
+);
+    generate if (N < 0 || N > 10) begin : g_bad $error("OT_SVC_PBRA: 0 .. 10"); end endgenerate
+`ifdef OT_SVC_PBRA_MUT
+    localparam integer LEAD = N + (`OT_SVC_PBRA_MUT);  // bench negative control: that many cycles too early
+`else
+    localparam integer LEAD = N;
+`endif
+    reg [15:0] first; reg bad_q; reg run; reg [2:0] ph; reg [5:0] row;
+    always @(posedge ck) first <= pio - 16'(LEAD + 2);  // pio stands from the GO frame on, long before go
+    always @(posedge ck or negedge rn)
+        if (!rn) begin run <= 1'b0; ph <= 3'd0; row <= 6'd0; bad_q <= 1'b0; end
+        else begin
+            bad_q <= go && pon && pio[15:4] == 12'd0;
+            if (go) begin run <= 1'b0; ph <= 3'd0; row <= 6'd0; end
+            else begin
+                if (jcs == first) run <= pon;
+                if (run) begin
+                    ph <= ph + 1'b1;
+                    if (ph == 3'd7) begin if (row == 6'd39) run <= 1'b0; else row <= row + 1'b1; end
+                end
+            end
+        end
+    assign bad = bad_q;
+    generate if (N > 0) begin : g_ra
+        (* keep *) reg [6*N-1:0] q;
+        always @(posedge ck) q <= (6*N)'({q, row});
+        assign ra = q[6*N-1 -: 6];
+    end else begin : g_ra0
+        assign ra = row;
+    end endgenerate
+endmodule
+
+// SVC-PBWA: write enable and row of pbuf, M registers behind a counter that sees every row M cycles early
+module dsdv_svc_pbwa #(parameter integer M = 1) (
+    input  wire       ck, rn, clr, e_ve,
+    output wire       we,
+    output wire [5:0] wa
+);
+    reg [5:0] n;
+    wire w = e_ve && n != 6'd40;
+    always @(posedge ck or negedge rn) if (!rn) n <= 6'd0; else if (clr) n <= 6'd0; else if (w) n <= n + 1'b1;
+    (* keep *) reg [M-1:0] v; (* keep *) reg [6*M-1:0] q;
+    always @(posedge ck or negedge rn) if (!rn) v <= '0; else v <= M'({v, w});
+`ifdef OT_SVC_PBWA_MUT
+    always @(posedge ck) q <= (6*M)'({q, 6'(n + 6'(w))});      // bench negative control: next row
+`else
+    always @(posedge ck) q <= (6*M)'({q, n});
+`endif
+    assign we = v[M-1]; assign wa = q[6*M-1 -: 6];
 endmodule
