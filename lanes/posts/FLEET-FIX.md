@@ -6246,3 +6246,4 @@
   intel3  samples 143 min  203 GB P5  338 P50  495 | <100 GB:  0 samples  <80 GB:  0 samples ()
 - 2026-12-26 06:03 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:03Z
 - 2026-12-26 06:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-26T14:05:01Z.
+- 2026-12-26 06:15 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-26T14:15:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +89MB; /tmp/claude-1000 +66MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=23421MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
