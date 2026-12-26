@@ -8,8 +8,8 @@
   "max": 22
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1247,
-  "max": 1247
+  "last": 1249,
+  "max": 1249
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -28,7 +28,7 @@
   "max": 144
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 699,
+  "last": 701,
   "max": 704
  },
  "EXPORT-HOLD.tsv": {
@@ -60,8 +60,8 @@
   "max": 95
  },
  "SLOT-OUTLINES.tsv": {
-  "last": 884,
-  "max": 884
+  "last": 1097,
+  "max": 1097
  },
  "TYPE-STATUS.tsv": {
   "last": 653,
