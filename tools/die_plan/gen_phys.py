@@ -8461,6 +8461,10 @@ DECLARED_FLOP_MEMORIES = {
     # (saved_sum = sbuf[rptr]) straight into the multipliers, and MUL_AGE = SUM_AGE + 1 on the R <= LASTP timeline, so
     # a synchronous macro would add a read cycle to the static calendar.  Flip-flops by design.
     "qkd_pv_fin_s": 32 * 512,
+    # Link landing store of the elastic pair (rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv mem[]): OT_PAIR_ELASTIC_DEPTH 16 x FW 548.
+    # The slot is read asynchronously from the array in the cycle that uses it, so a macro would add a cycle to the link calendar.
+    "ot_qwen_slot_land": 16 * 548,
+    "ot_qwen_slot_land_gs": 16 * 548,
 }
 
 
