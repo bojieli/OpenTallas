@@ -91241,3 +91241,4 @@ intel3: ok
 - OPS-LANE 10:31 PST trend: epyc10 scratch2 103304 MB (floor 50 GB), epyc14 scratch2 105830 MB (floor 150 GB).
 - OPS-LANE 10:32 PST trend: intel3 scratch2 146184 MB.
 - 2026-12-26 10:33 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-2692454-1798309810 on renewed-glider: rc=1 after 175 s, ended 18:32:59 env=wave+12, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/dsdv_slice_iq_C__t1/supply_all_IQLK_iq_C__t1_r2_ctl.txt, cmd: --mem 18 --threads 4 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/ds | class=DESIGN-FAIL cause=SUPPLY-CHECK FAIL cores checked 10 of 10 shift 200
+- 10:33 DIE-QC epyc14 scratch2 free 104 GB, falling 41 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
