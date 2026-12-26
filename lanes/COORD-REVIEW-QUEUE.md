@@ -86928,3 +86928,4 @@ intel3: ok
 - OPS-LANE 18:05 PST trend: epyc10 scratch2 187735 MB (floor 50 GB), epyc14 scratch2 185736 MB (floor 150 GB).
 - 2026-12-25 18:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-26T02:05:01Z.
 - 2026-12-25 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-25 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
