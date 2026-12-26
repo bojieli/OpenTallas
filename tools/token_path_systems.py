@@ -52,6 +52,7 @@ ARCH = "configs/hardware/architectures.json"
 RACK = "results/arch/v41_rack.json"
 REG = "results/external/registry.json"
 LEDGER = "results/arch/accepted_cost_ledger_1013.json"
+ALL_ROWS_READ = (9529, 11041)               # cycles to read all 512 selected rows from one HBM stack, in order
 HQT = "results/arch/hgi_sim_20261009/qwen_timing_P8191_v10.json"
 HQP = "results/arch/hgi_sim_20261009/qwen_int8_packing.json"
 HQD = "results/arch/hgi_sim_20261009/dflash/dflash_timing.json"
@@ -356,20 +357,31 @@ def ds_rom_with_ledger():
     src = f"tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of {LEDGER}"
     note = ("read of the selected rows 811 cycles, exchange 3,809 cycles; assumes a row exchange between 16 dies that is not built; "
             "one user on the HBM; modelled, no RTL rate of a whole token")
-    return dict(supersedes="ds_rom.per_user", AR=f(r["ar"], "tok/s", "modelled", src, note=note), MTP=f(r["mtp"], "tok/s", "modelled", src, note=note))
+    slow, fast = LR.rates(ALL_ROWS_READ[1], 0), LR.rates(ALL_ROWS_READ[0], 0)
+    alt = (f"every reading die holds all rows: read in order {ALL_ROWS_READ[0]:,} to {ALL_ROWS_READ[1]:,} cycles (RTL simulation of the HBM "
+           "controller with a DRAM model), no exchange; not complete in the design either; one user on the HBM; modelled")
+    return dict(supersedes="ds_rom.per_user", AR=f(r["ar"], "tok/s", "modelled", src, note=note), MTP=f(r["mtp"], "tok/s", "modelled", src, note=note),
+                all_rows_on_every_reading_die={m: f([slow[w], fast[w]], "tok/s", "modelled", src, note=alt) for m, w in (("AR", "ar"), ("MTP", "mtp"))})
 
 
 def superseded_note(S, ann=None):
     """the paragraph below the tables: which DS ROM rate is superseded, and by what"""
     d = S["ds_rom"]
     old, new = d["per_user"], d["per_user_with_ledger"]
+    alt = new["all_rows_on_every_reading_die"]
     a = (lambda m: " " + ann(new[m]["value"], f"ds_rom.per_user_with_ledger.{m}.value", f"DS ROM {m} per user with ledger")) if ann else (lambda m: "")
-    return (f"**DeepSeek ROM, superseded:** the per-user rates {old['AR']['value']:,.1f} (AR) and {old['MTP']['value']:,.1f} (MTP) are superseded by "
-            f"**{new['AR']['value']:,.1f}** (AR){a('AR')} and **{new['MTP']['value']:,.1f}** (MTP){a('MTP')}. The old ones hold none of the costs in the "
-            f"accepted-cost ledger (`{LEDGER}`) and count 67,584 instead of 215,040 bytes per query for the exchange of the selected rows. The new ones "
-            f"assume a row exchange between 16 dies that isn't built: the attention service picks a row's owner among 4 dies with 4 HBM stacks each, "
-            f"but an S81 die has one stack. Both are calculated for one user (`tools/throughput/s81_ledger_rate.py`). Aggregate rate, power and cost "
-            f"per token in this section still belong to the old rates.")
+    b = (lambda m, i: " " + ann(alt[m]["value"][i], f"ds_rom.per_user_with_ledger.all_rows_on_every_reading_die.{m}.value[{i}]",
+                                f"DS ROM {m} all rows on every reading die {('low', 'high')[i]}")) if ann else (lambda m, i: "")
+    return (f"**DeepSeek ROM, superseded:** the per-user rates {old['AR']['value']:,.1f} (AR) and {old['MTP']['value']:,.1f} (MTP) are superseded. They hold "
+            f"none of the costs in the accepted-cost ledger (`{LEDGER}`) and count 67,584 instead of 215,040 bytes per query for the exchange of the "
+            f"selected rows. Which rate replaces them depends on where the rows are stored:\n\n"
+            f"- **{new['AR']['value']:,.1f}** (AR){a('AR')} / **{new['MTP']['value']:,.1f}** (MTP){a('MTP')} with an exchange between 16 dies that isn't built. "
+            f"The attention service picks a row's owner among 4 dies with 4 HBM stacks each, but an S81 die has one stack.\n"
+            f"- **{alt['AR']['value'][0]:,.1f}**{b('AR', 0)} to **{alt['AR']['value'][1]:,.1f}** (AR){b('AR', 1)} / **{alt['MTP']['value'][0]:,.1f}**{b('MTP', 0)} to "
+            f"**{alt['MTP']['value'][1]:,.1f}** (MTP){b('MTP', 1)} with all rows on every reading die, read in order, no exchange.\n\n"
+            f"Neither layout is complete in today's design, and no whole token has been simulated. All these rates are calculated for one user "
+            f"(`tools/throughput/s81_ledger_rate.py`). The aggregate rate, power, cost, efficiency and GPU comparisons given for the DeepSeek ROM belong to the "
+            f"superseded rates.")
 
 
 # ============================================================================== HBM accelerator (generic die)

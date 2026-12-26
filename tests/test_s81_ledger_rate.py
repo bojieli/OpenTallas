@@ -20,6 +20,9 @@ def data():
 def test_rate_is_the_one_in_the_report(data):
     s = json.loads((ROOT / "results/arch/token_path_20261009/systems.json").read_text())["ds_rom"]["per_user_with_ledger"]
     assert T.rates() == {"ar": s["AR"]["value"], "mtp": s["MTP"]["value"]}
+    alt = s["all_rows_on_every_reading_die"]
+    slow, fast = T.rates(11041, 0), T.rates(9529, 0)
+    assert [slow["ar"], fast["ar"]] == alt["AR"]["value"] and [slow["mtp"], fast["mtp"]] == alt["MTP"]["value"]
 
 
 def test_ar_equals_the_plain_sum_of_the_ledger(data):
@@ -75,3 +78,4 @@ def test_the_generated_pages_carry_the_note():
     assert page == mod.readme(s) and mod.doc_section(s) in doc
     for text in (page, doc):
         assert "superseded" in text and "1,259.6" in text and "3,655.4" in text and "1,447.7" in text
+        assert "isn't built" in text and "no whole token has been simulated" in text and all(x in text for x in ("1,195.", "3,444."))
