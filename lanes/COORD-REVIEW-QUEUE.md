@@ -89690,3 +89690,4 @@ intel3: ok
 - 2026-12-26 04:30 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 04:30 PST trend: intel3 scratch2 150863 MB.
 - 2026-12-26 04:31 PST DIED [KV-PV-REBUILD] ot-run otrun-mighty-parakeet-704807 on mighty-parakeet: rc=78 after 5 s, ended 12:31:31, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/v1nC/run.txt, cmd: --mem 14 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/v1nC -- bash /srv/opentallas-scr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/v1nC/out
+- OPS-LANE 04:31 PST trend: epyc10 scratch2 148587 MB (floor 50 GB), epyc14 scratch2 86260 MB (floor 150 GB). ALARM epyc14 below 90 GB;
