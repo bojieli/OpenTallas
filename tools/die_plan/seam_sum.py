@@ -23,6 +23,13 @@ lead (ff = lead_ff_per_tt x tt, the ratio of the die tree; the plan must name it
 and a counting kit with such a neighbour stops (OT_BIND_TRIAL=1, a trial that never counts, goes on).
 out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
 entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out."""
+import hashlib
+import json
+import math
+import os
+import re
+from pathlib import Path
+
 import bind_release
 import cbc_rules
 import gen_rtl
@@ -30,8 +37,77 @@ import gen_rtl
 FLOOR_PS = 100.0
 
 
+LEAD_FIX = "OT_SEAM_LEAD_FIX"
+LEAD_FIX_FORMAT = "seam-lead-fix-1"
+
+
+def lead_fix_spec(env=None):
+    """OT_SEAM_LEAD_FIX = "/PATH:SHA256" -> (path, sha256); None when unset (the default: the plan's own numbers)"""
+    raw = ((os.environ if env is None else env).get(LEAD_FIX) or "").strip()
+    if not raw:
+        return None
+    m = re.fullmatch(r"(/[^@:,\s]+):([0-9a-f]{64})", raw)
+    if not m:
+        raise SystemExit(f"seam_sum: {LEAD_FIX}={raw!r} is not /absolute/path:<64-digit sha256>")
+    return m.groups()
+
+
+def _plan_sha(P):
+    import kit_istations
+    path = getattr(P, "path", None)
+    if kit_istations.PLAN_SHA256:                            # gen phys: the plan file this kit is generated from
+        return kit_istations.PLAN_SHA256
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest() if path and Path(path).is_file() else None
+
+
+def _lead_fix(P, c, path, sha):
+    """clock.seam_sum with outdated pin_lead_ps numbers replaced from a released file (DIE-S81 12-26: nine slice types kept 250 ps after their row and the die
+    tree went to 450).  The plan and its sha are untouched.  A lead belongs to every neighbour's limits too, so the file is for ALL kits of the plan.
+    Refused (SystemExit): other bytes, another plan, a type that is not in the plan or is finished, a tt that is not the row's own clock.insertion_ps, an ff off lead_ff_per_tt."""
+    def no(why):
+        raise SystemExit(f"seam_sum: {LEAD_FIX} {path}: {why}")
+    b = Path(path).read_bytes() if Path(path).is_file() else no("no such file")
+    if hashlib.sha256(b).hexdigest() != sha:
+        no(f"has sha256 {hashlib.sha256(b).hexdigest()[:12]}, named was {sha[:12]}")
+    doc = json.loads(b)
+    if doc.get("format") != LEAD_FIX_FORMAT:
+        no(f"format {doc.get('format')!r}, expected {LEAD_FIX_FORMAT!r}")
+    plan = _plan_sha(P)
+    if not plan or doc.get("base_plan_sha256") != plan:
+        no(f"is for plan {str(doc.get('base_plan_sha256'))[:12]}, this kit builds from {str(plan)[:12]}")
+    if not c:
+        no("the plan has no clock.seam_sum")
+    new = doc.get("pin_lead_ps")
+    if not isinstance(new, dict) or not new:
+        no("names no type")
+    for t, v in sorted(new.items()):
+        if t not in P.types:
+            no(f"{t} is not a type of the plan")
+        if t in c.get("built", {}):
+            no(f"{t} is a finished type, its lead is a measured value")
+        if not isinstance(v, dict) or set(v) != {"tt", "ff"} or not all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in v.values()):
+            no(f"{t} needs exactly the numbers tt and ff")
+        row = (P.types[t].get("clock") or {}).get("insertion_ps")
+        if not isinstance(row, (int, float)) or abs(v["tt"] - row) > 1.0:
+            no(f"{t} tt {v['tt']} is not its row's clock.insertion_ps {row}")
+        if not c.get("lead_ff_per_tt") or abs(v["ff"] - c["lead_ff_per_tt"] * v["tt"]) > 1.0:
+            no(f"{t} ff {v['ff']} is not lead_ff_per_tt {c.get('lead_ff_per_tt')} x {v['tt']}")
+    old = c.get("pin_lead_ps") or {}
+    P.__dict__["_seam_sum_fix_note"] = (f"# {LEAD_FIX} {sha[:16]} on plan {plan[:16]}: pin_lead_ps tt/ff "
+                                        + ", ".join(f"{t} {old.get(t, {}).get('tt', 'none')}/{old.get(t, {}).get('ff', 'none')} -> {v['tt']:g}/{v['ff']:g}" for t, v in sorted(new.items())) + "\n")
+    print(P.__dict__["_seam_sum_fix_note"][2:].rstrip(), flush=True)
+    return dict(c, pin_lead_ps={**old, **{t: dict(v) for t, v in new.items()}})
+
+
 def cfg(P):
-    return P.clock.get("seam_sum")
+    """clock.seam_sum of the plan, the one reader of this module (generator, its check and sdc_lint)"""
+    c, spec = P.clock.get("seam_sum"), lead_fix_spec()
+    if not spec:
+        return c
+    got = P.__dict__.get("_seam_sum_fixed")
+    if got is None or got[0] != spec:
+        got = P.__dict__["_seam_sum_fixed"] = (spec, _lead_fix(P, c, *spec))
+    return got[1]
 
 
 def _slots(P, tn):
@@ -284,6 +360,7 @@ def sdc_lines(P, tn):
     miss = sorted({f"{b[0]} {b[1]} {b[2]}" for b in unchecked(P, tn)})
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
+            + P.__dict__.get("_seam_sum_fix_note", "")
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
             + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
 
@@ -345,7 +422,6 @@ def pairs(P):
 def main(argv=None):
     import argparse
     import collections
-    import json
     import schema
     ap = argparse.ArgumentParser(description="list the seams of a plan whose sender may arrive later than the receiver assumes")
     ap.add_argument("plan")
