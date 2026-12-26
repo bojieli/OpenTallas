@@ -99,6 +99,104 @@ def pack(fields):
     return v, s
 
 
+# ------------------------------------------------------------------------------------------------ 0. bound transport table
+class BoundError(ValueError):
+    """not a LowerError: a search that tries the next candidate on LowerError must not hide a missing input"""
+
+
+class Bound:
+    """DV_BOUND_TABLE = qc_bound_table.py output: the register stages the bound QC die adds to the native slice, per hop of the
+    slice chain and per path inside a slice.  Unset: every function below returns the native figure (byte-identical
+    lowering).  Set: every value used must be in the table, a missing one raises."""
+
+    def __init__(self, path=None):
+        self.path = path
+        self.used = set()
+        self.open = []                      # schedule points the bound figures leave unsolved
+        self.v = None
+        if path:
+            d = json.loads(Path(path).read_text())
+            if d.get('schema') != 'opentallas.qwen.qc-bound-table.v1':
+                raise BoundError(f'DV_BOUND_TABLE {path}: schema {d.get("schema")!r}')
+            self.v = d['values']
+
+    def __bool__(self):
+        return self.v is not None
+
+    def get(self, n):
+        r = (self.v or {}).get(n)
+        if not isinstance(r, dict) or r.get('value') is None or not r.get('source') or not r.get('status'):
+            raise BoundError(f'DV_BOUND_TABLE {self.path}: no value / source / status for {n}')
+        x = r['value']
+        for y in x if isinstance(x, list) else [x]:
+            if not isinstance(y, int) or isinstance(y, bool):
+                raise BoundError(f'DV_BOUND_TABLE {self.path}: {n} = {x!r}, integers expected')
+        self.used.add(n)
+        return x
+
+    def at(self, n, s):
+        x = self.get(n)
+        if not isinstance(x, list) or len(x) != NSLICE:
+            raise BoundError(f'DV_BOUND_TABLE {self.path}: {n} needs {NSLICE} values')
+        return x[s]
+
+    def hops(self, n):
+        x = self.get(n)
+        if not isinstance(x, list) or len(x) != NSLICE - 1:
+            raise BoundError(f'DV_BOUND_TABLE {self.path}: {n} needs {NSLICE - 1} values')
+        return x
+
+    def run(self, n, a, b):
+        return sum(self.hops(n)[min(a, b):max(a, b)]) if self else 0
+
+    def mx(self, *f):
+        """largest sum over the slices of the named per-slice values"""
+        return max(sum(self.at(n, s) for n in f) for s in range(NSLICE)) if self else 0
+
+
+BOUND = Bound(os.environ.get('DV_BOUND_TABLE', ''))
+
+
+def st_edges(a, b):
+    """x stream, slice a -> slice b"""
+    return ST_HOP * abs(a - b) + BOUND.run('hop_st_up' if b > a else 'hop_st_dn', a, b)
+
+
+def ch_out_edges(s):
+    """outbound word of slice s -> leaves dvs_W5"""
+    return 2 * s + BOUND.run('hop_ch_out', 0, s)
+
+
+def ret_edges(s):
+    """word at the dvs_W5 return pin -> return pin register of slice s"""
+    return s + BOUND.run('hop_ret', 0, s)
+
+
+def hr_edges(s):
+    return (s + BOUND.run('hop_hr', 0, s)) if BOUND else 0
+
+
+def cmd_edges(s):
+    """command chain, native rule 2 edges a hop"""
+    return 2 * s + BOUND.run('hop_cmd', 0, s)
+
+
+def bound_su_ages(ages):
+    """native slice ages + the bound paths inside a slice (largest slice): command -> SU -> lane, operand loop, result way"""
+    if not BOUND:
+        return ages
+    fr = ('cmd_to_ctl', 'ctl_to_su', 'su_to_lane', 'lane_loop')
+    way = dict(ssq_psum_out=('lane_to_adder', 'adder_to_sc'), add_psum_out=('lane_to_adder', 'adder_to_sc'),
+               red_vm=('lane_to_adder', 'adder_to_ctl', 'ctl_to_vm'), xs_out=('lane_to_stm',), silu_out=('lane_to_stm',),
+               d2d=('lane_to_ctl', 'ctl_to_out'))
+    a = {k: (_shift_ages(v, BOUND.mx(*fr, *way[k])) if k in way else v) for k, v in ages.items()}
+    # next op of the slice: su8 needs inflight == 0, i.e. the last retire (same lane bus as vm_we) back at the SU.  Counted from the
+    # command: lane_loop + su_to_lane + lane_to_vm after the SU issue; the ages above already hold the figures of `way`.
+    a['bound_dep_extra'] = max(sum(BOUND.at(n, s) for n in ('su_to_lane', 'lane_loop', 'lane_to_vm')) for s in range(NSLICE)) \
+        - min(BOUND.mx(*fr, *way[k]) for k in way if k in ages)
+    return a
+
+
 # ------------------------------------------------------------------------------------------------ 1. slice map
 def slice_map(model=DV_MODEL, relay=RELAY):
     d = json.loads((ROOT / model).read_text())
@@ -121,6 +219,9 @@ def slice_map(model=DV_MODEL, relay=RELAY):
             raise LowerError(f'relay table: {a} -> {b} cmd hop {len(c)} / {b} -> {a} sc hop {len(s)} (one each expected)')
         age = lambda v: v.get('age_edges', v['stages']) if v.get('age_edges') is not None else v['stages']
         hops.append(dict(frm=a, to=b, cmd_bus=c[0]['id'], cmd_extra=age(c[0]), sc_bus=s[0]['id'], sc_extra=age(s[0])))
+    if BOUND:
+        for k, h in enumerate(hops):
+            h.update(cmd_extra=BOUND.hops('hop_cmd')[k], sc_extra=BOUND.hops('hop_sc_dn')[k], bound=True)
     cmd_at = [0]
     for h in hops:
         cmd_at.append(cmd_at[-1] + CMD_HOP + h['cmd_extra'])
@@ -354,6 +455,12 @@ def stn_transport():
     its station later, so an STN config may move by it, busy = edges the last region output of the station itself is
     later: the next STN config waits for it)."""
     path = os.environ.get('DV_STN_TRANSPORT', '')
+    if BOUND:
+        if path:
+            raise LowerError('DV_STN_TRANSPORT and DV_BOUND_TABLE both set: the station shift would count twice')
+        return [dict(result=BOUND.at('stn_result', s), cfg=BOUND.at('stn_cfg', s), busy=BOUND.at('stn_busy', s),
+                     near=BOUND.at('stn_near', s))
+                for s in range(NSLICE)]
     if not path:
         return None
     if path not in _STN_TRANSPORT:
@@ -415,6 +522,8 @@ def su_transport():
 def su_dep_extra(ages):
     """Extra issue-gap edges of a read after an SU write to VM, on top of the shifted write age (0 with no transport)."""
     t = (ages or {}).get('su_parent_transport')
+    if (ages or {}).get('bound_dep_extra') is not None:
+        return ages['bound_dep_extra']
     return max(t['vm_write_read_gap_l0'], t['vm_write_read_gap_l1']) - 3 if t else 0
 
 
@@ -422,6 +531,8 @@ def su_busy_extra(ages):
     """Extra SU busy-tail edges on the same-slice next-op constraint (su_free): at least the VM dependency extra, and at least
     the transport's ready tail when given (the next different-class op waits for inflight == 0 at su_c)."""
     t = (ages or {}).get('su_parent_transport')
+    if (ages or {}).get('bound_dep_extra') is not None:
+        return ages['bound_dep_extra']
     return max(su_dep_extra(ages), t.get('su_ready_tail', 0)) if t else 0
 
 
@@ -477,7 +588,7 @@ def load_ages(path=None):
         if k not in a:
             raise LowerError(f'{path}: no {k}')
     check_memory_profile(a, path)
-    return apply_su_transport(a)
+    return bound_su_ages(apply_su_transport(a))
 
 
 def isa_rmsnorm(prog, lowering=None):
