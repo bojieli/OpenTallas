@@ -32,7 +32,7 @@ _T = r"(?:type )?([A-Za-z_]\w*)(?=[\s:/\[]|$)"
 SUBJECT = {c: _T for c in ("LANDREMAP", "LANDREMAP-BIND", "LANDREMAP-NOREMAP", "TAPNAME", "TAPNAME-RETAP", "TAPOFF-MISSING", "RESETPUB",
                            "RESETID", "MACROGHOST", "MACROGHOST-PHYS", "GENDRY", "GEOM-EXCEPTION", "GEOM-STATION-IN-CORE",
                            "KITFIT-CORE-AREA", "KITFIT-OUTLINE", "KITFIT-OVERLAP", "KITFIT-HALO", "SITEGRID", "PINTRACK", "KVHALO",
-                           "DERIVEDNAME", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
+                           "DERIVEDNAME", "STARTRAW", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
 SUBJECT["RELAYNAMES"] = r"NAMES ([A-Za-z_]\w*):"
 SUBJECT["RELAYSINK"] = r"relay_depth ([A-Za-z_]\w*):"
 SUBJECT["EMITNAME"] = r"partition ([A-Za-z_]\w*):"
@@ -194,6 +194,7 @@ FIX = {
     "RELAYPLACE": "add a relay or move this one closer",
     "ROWSINK": "derive the landing table again from this elaboration",
     "R8STALE": "derive the landing table again after the station change",
+    "STARTRAW": "run tools/die_plan/reach_rules.py fix --rules 1 on the plan (START stage resets name relays from before the last tap change)",
     "DERIVEDNAME": "run tools/die_plan/landing_remap.py BASE PLAN OUT --resets rstnode",
     "ENTRYFOOT": "move the core taps together with the core (retap.py)",
     "FIXEDCYC": "set the lane's fixed_cycles to its table row",
