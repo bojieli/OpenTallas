@@ -89975,3 +89975,14 @@ intel3: ok
 - 2026-12-26 05:45 PST DIED [KVLEAF] ot-run otrun-tolerant-swine-166587 on tolerant-swine: rc=78 after 1 s, ended 05:45:47, log /home/ubuntu/kvleaf_rdy.out, cmd: --hosts intel3 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KVLEAF/row -- bash /srv/opentallas-scratch2/claude/KVLEAF/row/V22/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (144 of 150 GB scratch free); a draining host takes 
 - 2026-12-26 05:45 PST RENDER [SMELL-WATCH -> SVC-LO-C; cc COORD] 1 checkpoint render(s) started: phy_bridge__8_12 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/c291d_phy_bridge__8_12/kit/gen/phy_bridge__8_12/vis_review/place-gp-1226-0545PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 05:46 PST trend: intel3 scratch2 148064 MB.
+- 2026-12-26 05:46 PST FLEET-FIX HOST TABLE 13:46Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 155 GB | 0 | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 0 GB | 0 | 200 GB free | new folders ok |
+  | epyc8 | 405 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 117 GB | 1 (98 GB, oldest 0.1 h) | 239 GB free | new folders ok |
+  | epyc10 | 70 GB | 9 (240 GB, oldest 0.1 h) | 232 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 281 GB free | new folders ok |
+  | epyc14 | 197 GB | 0 | 104 GB free | new folders ok |
+  | intel3 | 519 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
