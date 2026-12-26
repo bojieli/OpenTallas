@@ -90464,3 +90464,13 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - OPS-LANE 07:24 PST trend: epyc10 scratch2 169540 MB (floor 50 GB), epyc14 scratch2 75720 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_lep0N_w signed but not counted for 404.4 h: missing gate merged-GDS DRC (retired record hd_lep0N_w: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-26 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_host_e signed but not counted for 140.2 h: missing gate merged-GDS DRC (retired record hd_host_e: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-26 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 99% 74G; epyc9 98% 154G; epyc10 98% 166G; epyc7 99% 113G; intel3 97% 132G;
+# UNIT-FAIL 2026-12-26 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: oth-ubuntu-1758414-1798296648.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
