@@ -347,6 +347,11 @@ def hbm_early(raw=None, lead=None):
 
 
 HBM_EARLY = hbm_early()
+# registers inside the HBM PHY macro between command and data pins, on top of the lanes and of the 29 edges of the benched model.
+# Not known for the real macro: 0 is an assumption, and every image records it.
+HBM_PHY_REGS = int(os.environ.get('OT_KV_HBM_PHY_REGS') or 0)
+if HBM_PHY_REGS < 0:
+    raise ValueError(f'OT_KV_HBM_PHY_REGS={HBM_PHY_REGS}: 0 or more registers')
 
 # KV-PC-LDPR 12-25: PC cores that read only the rows of the running context (rf_kv5_context.py; landing group with
 # qkd_static_kv_boot_cdc_ctx).  The two row descriptors and the two read runs of every PC programme carry the context mark;
@@ -1592,7 +1597,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         align = phase_align(pr, rel, frame, prog_cal['token_period'], law, lead_k, lead_v)
         d_v -= align['vgo_advance']
         rel['vgo'] -= align['vgo_advance']
-    group_start = None
+    group_start = hbm = None
     if gs:
         from tools.qwen_kv_die import kv_group_start as GS
         if align and (align['vgo_advance'] or any(align['stage_advance'])):
@@ -1602,7 +1607,9 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         if rel['ctrl_go'] < 0:
             raise ValueError(f'group starts: ctrl_go {rel["ctrl_go"]} before the layer start')
         group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], rel['kgo'] - rel['ctrl_go'] - HBM_EARLY, pv_start_by_context(pr, service_end))
-        GS.hbm_round(gs[1], HBM_EARLY)
+        rounds = GS.hbm_round(gs[1], HBM_EARLY, HBM_PHY_REGS)
+        hbm = dict(early=HBM_EARLY, phy_regs=HBM_PHY_REGS, phy_regs_from='OT_KV_HBM_PHY_REGS' if os.environ.get('OT_KV_HBM_PHY_REGS') else 'assumed',
+                   round_min=min(rounds.values()), round_max=max(rounds.values()))
     rows = []
     for s in range(1, 37):
         base = starts[0] if s == 1 else 0
@@ -1802,7 +1809,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
                 layer=dict(rows=rows, words=layer_words, digest=digest, epoch=epoch, token_core_cycles=img['token_core_cycles'],
                            events=img['events']),
                 writer=dict(slots=t, stop=stop, words=writer_words), ownership=dict(words=own, go='token start (assumed)'),
-                groups=group, group_start=group_start, landing_words=landing_words, front_words=front_words, controller=ctrl, controller_targets=ctrl_targets,
+                groups=group, group_start=group_start, hbm_reads=hbm, landing_words=landing_words, front_words=front_words, controller=ctrl, controller_targets=ctrl_targets,
                 attention=att, phase=phase, images=images, bundle=bundle,
                 # dispatcher target 11 (LINKCFG=1, order 1..9, 11, 0); in the HOST class-8 bundle (KVJ-G2b: the HOST
                 # loader / program_target_frames accept targets 0..13; target 10 = pass 1 from the die plan)
@@ -2030,7 +2037,7 @@ def write(r, out, root=ROOT):
         f"localparam [63:0] LP_DIGEST = 64'h{r['layer']['digest']:016x};\n"
         f"localparam [15:0] LP_EPOCH = 16'd{r['layer']['epoch']};\n")
     report = dict(schema='opentallas.qwen_kv_static.programme_report.v1', status='COMPILED_NOT_QUALIFIED', mu_frame=r.get('mu_frame'),
-                  profile=r['profile'], link=r['link'], leads=r['leads'], group_start=r['group_start'], cal_deltas=r['cal_deltas'], emb_fill=r['emb_fill'],
+                  profile=r['profile'], link=r['link'], leads=r['leads'], group_start=r['group_start'], hbm_reads=r['hbm_reads'], cal_deltas=r['cal_deltas'], emb_fill=r['emb_fill'],
                   layer_relative_roots=r['layer']['rows'][1]['roots'], stage1_roots=r['layer']['rows'][0]['roots'],
                   writer=dict(slots=r['writer']['slots'], stop=r['writer']['stop']), ownership=r['ownership'],
                   groups={k: {kk: vv for kk, vv in v.items() if kk not in ('landing_words', 'front_words')} for k, v in r['groups'].items()},
