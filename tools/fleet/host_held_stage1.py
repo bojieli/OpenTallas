@@ -5,9 +5,10 @@ blocks the count, and nothing is drained to the archive).  Ledger lanes/HOST-HEL
   die unit record_sha256 db_sha256 def_sha256 sdc_sha256 host1 record_path1 db_path1 def_path1 sdc_path1 host2 record_path2 db_path2 def_path2 sdc_path2 added_utc reason
 
 Nothing in a row is believed: the counter reads each of the four files (sign-off record, database, DEF, SDC) on both hosts itself.  A row holds only when
-every file is there with its full sha256, the two hosts are two machines, and the record names the database.  The record then passes the same ROUTED gates
+every file is there with its full sha256, the four files of a copy are four different files (their usual suffixes), the two hosts are two machines, and
+the record names the database.  The record then passes the same ROUTED gates
 as an archive INDEX row (finished detailed route, short scan 0, powered) in routed_tier.  A sha is computed again when the size or time of a file changes or
-the last read is older than 72 h; a host that does not answer is covered by the counter's own last read for 72 h, a file that is gone is not."""
+the last read is older than 72 h; a host that does not answer is covered by the counter's own last read for 72 h.  A file seen gone leaves the cache."""
 import hashlib
 import json
 import os
@@ -25,6 +26,7 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 PATH = re.compile(r"/[^\t\n]+")
 MAX_AGE_S = 72 * 3600
 HUB = {"intel2": "tolerant-swine"}          # the counter runs on the hub: its own alias is read in place
+SUFFIX = {"record": ".json", "db": ".odb", "def": ".def", "sdc": ".sdc"}
 LABEL = "ARCHIVE-PENDING hosts %s + %s (stage-1 routed only, host-held, archive owed)"
 
 # runs on the holding host; stdin = {"files": {path: [size, mtime_ns, sha, read_time] | null}, "text": [path], "max_age": s}
@@ -84,6 +86,14 @@ def shape_error(r):
         for n in "12":
             if not PATH.fullmatch(r["%s_path%s" % (k, n)]):
                 return "%s_path%s is not an absolute path" % (k, n)
+    if len({r["%s_sha256" % k] for k in KINDS}) != len(KINDS):
+        return "record, db, DEF and SDC must be four different files (two have one sha256)"
+    for n in "12":
+        if len({os.path.normpath(r["%s_path%s" % (k, n)]) for k in KINDS}) != len(KINDS):
+            return "record, db, DEF and SDC must be four different files (copy %s names one path twice)" % n
+        for k in KINDS:
+            if not r["%s_path%s" % (k, n)].endswith(SUFFIX[k]):
+                return "%s_path%s does not end in %s" % (k, n, SUFFIX[k])
     h1, h2 = r["host1"].strip().lower(), r["host2"].strip().lower()
     if not h1 or not h2 or h1 == h2 or h1.startswith("-") or h2.startswith("-"):
         return "the two hosts are empty or the same host"
@@ -147,7 +157,8 @@ def verify(rows, cache_path=None, run=None, now=None):
                     why = why or "%s copy %s is not there (%s:%s)" % (k, n, h, p)
                 elif got[2] != r["%s_sha256" % k]:
                     why = why or "%s copy %s has another sha256 (%s:%s)" % (k, n, h, p)
-        if not why and (not seen[h1].get("machine") or seen[h1].get("machine") == seen[h2].get("machine")):
+        m1, m2 = seen[h1].get("machine"), seen[h2].get("machine")
+        if not why and (not m1 or not m2 or m1 == m2):
             why = "the two copies are not shown to be on two machines"
         rec = None
         if not why:
@@ -168,7 +179,12 @@ def verify(rows, cache_path=None, run=None, now=None):
     for host, a in seen.items():
         e = cache.setdefault(host, {})
         e["machine"] = a.get("machine")
-        e.setdefault("files", {}).update({p: v for p, v in a["files"].items() if v})
+        files = e.setdefault("files", {})
+        for p, v in a["files"].items():
+            if v:
+                files[p] = v
+            else:
+                files.pop(p, None)       # seen gone: the old read must not come back when the host is silent
         e.setdefault("text", {}).update(a.get("text") or {})
     if seen:
         try:

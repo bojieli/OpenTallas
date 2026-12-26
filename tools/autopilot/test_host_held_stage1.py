@@ -40,7 +40,7 @@ def make(tmp_path, rec_kw=None, **change):
     for n, h in (("1", "alpha"), ("2", "beta")):
         (tmp_path / h).mkdir(parents=True, exist_ok=True)
         for k in KINDS:
-            p = tmp_path / h / k
+            p = tmp_path / h / (k + HS.SUFFIX[k])
             p.write_bytes(files[k])
             row["%s_path%s" % (k, n)] = str(p)
             row["%s_sha256" % k] = sha(files[k])
@@ -140,3 +140,37 @@ def test_a_silent_host_is_covered_by_the_last_read_only(tmp_path, monkeypatch):
     assert t["stage1"] == "yes"
     held, refused = HS.verify([dict(row, _cells=len(HS.COLUMNS))], tmp_path / "cache.json", run=runner(down=("beta",)), now=10 ** 10)
     assert not held and refused
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_copy_seen_gone_does_not_come_back_from_the_cache(tmp_path, monkeypatch, kind):
+    row = make(tmp_path)
+    assert count(tmp_path, monkeypatch, row)[1]["stage1"] == "yes"
+    Path(row["%s_path2" % kind]).unlink()
+    assert count(tmp_path, monkeypatch, row)[1]["stage1"] == "no"                              # the host answers: gone
+    assert count(tmp_path, monkeypatch, row, run=runner(down=("beta",)))[1]["stage1"] == "no"  # and stays gone when it is silent
+
+
+@pytest.mark.parametrize("kind", ["def", "sdc"])
+def test_def_and_sdc_are_not_the_database_file(tmp_path, monkeypatch, capsys, kind):
+    row = make(tmp_path)
+    for n in "12":
+        row["%s_path%s" % (kind, n)] = row["db_path" + n]
+    row["%s_sha256" % kind] = row["db_sha256"]
+    out, t = count(tmp_path, monkeypatch, row)
+    assert out == [] and t["stage1"] == "no" and "four different files" in capsys.readouterr().err
+    d = tmp_path / "copy"                                                                      # a second path of the database bytes is no DEF either
+    d.mkdir()
+    row = make(d)
+    for n in "12":
+        p = Path(row["%s_path%s" % (kind, n)])
+        p.write_bytes(Path(row["db_path" + n]).read_bytes())
+    row["%s_sha256" % kind] = row["db_sha256"]
+    out, t = count(d, monkeypatch, row)
+    assert out == [] and t["stage1"] == "no" and "four different files" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("host", ["alpha", "beta"])
+def test_an_empty_machine_id_on_either_host_does_not_count(tmp_path, monkeypatch, host):
+    out, t = count(tmp_path, monkeypatch, make(tmp_path), run=runner(machines={host: ""}))
+    assert out == [] and t["stage1"] == "no"
