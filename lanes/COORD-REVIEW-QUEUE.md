@@ -92014,3 +92014,5 @@ intel3: ok
 - OPS-LANE 15:14 PST trend: intel3 scratch2 143371 MB.
 - 2026-12-26 15:13 PST FLEET load table: 2026-12-26T23:13:53Z | intel2 14.56/112 602GB MemAvailable, disk 97% used | epyc7 6.88/96 560GB MemAvailable, disk 99% used | epyc8 30.78/96 450GB MemAvailable, disk 99% used | epyc9 10.33/96 504GB MemAvailable, disk 99% used | epyc10 11.24/96 569GB MemAvailable, disk 99% used | epyc13 13.55/96 522GB MemAvailable, disk 99% used | epyc14 8.02/96 498GB MemAvailable, disk 100% used | intel3 6.13/112 597GB MemAvailable, disk 96% used
 - 2026-12-26 15:13 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 15:14 PST trend: epyc10 scratch2 104521 MB (floor 50 GB), epyc14 scratch2 68317 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 15:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9296 min, rt/current a8b3e6ca5bbc: exit 4 (see /home/ubuntu/merge-queue/log)
