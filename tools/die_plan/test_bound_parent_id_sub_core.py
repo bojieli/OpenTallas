@@ -99,3 +99,18 @@ def test_inst_rows_do_not_change_the_older_lookups():
     parent = dict(fcore, sub_core_parent='u_par')
     assert sub_core_bound_leaf(parent, {'inst:u_a__fr': 'wrong', 'u_par': 'leaf_p'}) == 'leaf_p'
     assert sub_core_bound_leaf(parent, {'inst:u_a__fr': 'wrong'}) is None
+
+
+def test_typed_row_first_and_conflict_refused():
+    from tools.die_plan.parent_id_straps import sub_core_bound_leaf, with_sub_core_id_leaves
+    hc = dict(inst='u_hrow', parent_id_straps={'x': 1})
+    typed = {'inst:ta:u_hrow': 'u_a', 'inst:tb:u_hrow': 'u_b'}
+    assert sub_core_bound_leaf(hc, typed, 'ta') == 'u_a'
+    assert sub_core_bound_leaf(hc, typed, 'tb') == 'u_b'
+    assert sub_core_bound_leaf(hc, typed, 'tc') is None
+    assert sub_core_bound_leaf(hc, typed) is None
+    assert with_sub_core_id_leaves(dict(hard_cores=[hc]), typed, 'tb')['hard_cores'][0]['parent_id_leaf'] == 'u_b'
+    assert sub_core_bound_leaf(hc, {'inst:u_hrow': 'u_p'}, 'ta') == 'u_p'
+    assert sub_core_bound_leaf(hc, {'inst:ta:u_hrow': 'u_a', 'inst:u_hrow': 'u_a'}, 'ta') == 'u_a'
+    with pytest.raises(ValueError, match='names u_a but'):
+        sub_core_bound_leaf(hc, {'inst:ta:u_hrow': 'u_a', 'inst:u_hrow': 'u_p'}, 'ta')

@@ -14358,7 +14358,7 @@ def bound_parent_id_plan(raw, kit_rtl):
         # actual kit input are still checked exactly below; no table = unchanged behaviour.
         import bound_r8_straps as _BRS          # FLOW-PROC-A 11-21: kit copy of the as-built leaf tables first (fp7: as-built on one host only)
         sub_core_leaf = _BRS.asbuilt_leaf(kj, kr).get("sub_core_leaf") or {}
-        t = with_sub_core_id_leaves(t, sub_core_leaf)
+        t = with_sub_core_id_leaves(t, sub_core_leaf, tn)
         declarations = type_parent_id_straps(t)
         import bound_r8_straps as _BRS          # FLOW-PROC-A 11-21: kit copy first, then bind_out; a miss names the paths + host
         rows = _BRS.read_bind_json(kj, kr, "bind_parent_id_straps.json").get("types", {}).get(kr.get("bound_type", tn), {})

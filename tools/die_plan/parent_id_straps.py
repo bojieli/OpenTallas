@@ -167,7 +167,7 @@ def logical_id_straps(descriptor):
     return {alias.get(p, p): c for p, c in ids.items()}
 
 
-def sub_core_bound_leaf(hc, sub_core_leaf):
+def sub_core_bound_leaf(hc, sub_core_leaf, type_name=None):
     """The bound leaf holding plan sub-core hc, or None, from the exact asbuilt.sub_core_leaf table.
 
     HBM-BIND-3 11-05: a plan sub-core declares physical_inst <parent>.u_fcore.u_core.<sub> nested in one as-built
@@ -183,10 +183,19 @@ def sub_core_bound_leaf(hc, sub_core_leaf):
     if '.u_fcore.' in path:
         return sub_core_leaf.get(path.split('.u_fcore.')[0])
     # DIE-S81 12-26: a plan core inside a leaf the as-built keeps whole (S81 u_hrow in u_sx) is named by its exact plan inst
-    return sub_core_leaf.get('inst:' + str(hc.get('inst')))
+    # types of one die share instance names with different leaves: 'inst:TYPE:INSTANCE' is looked up before
+    # 'inst:INSTANCE'; two rows that name different leaves are refused (TYPE = the plan partition type name)
+    plain = sub_core_leaf.get('inst:' + str(hc.get('inst')))
+    typed = None if type_name is None else sub_core_leaf.get('inst:%s:%s' % (type_name, hc.get('inst')))
+    if typed is None:
+        return plain
+    if plain is not None and plain != typed:
+        raise ValueError('sub_core_leaf: inst:%s:%s names %s but inst:%s names %s'
+                         % (type_name, hc.get('inst'), typed, hc.get('inst'), plain))
+    return typed
 
 
-def with_sub_core_id_leaves(partition_type, sub_core_leaf):
+def with_sub_core_id_leaves(partition_type, sub_core_leaf, type_name=None):
     """partition_type with parent_id_leaf set on each ID-declaring sub-core hard core (copy; caller's dict unchanged).
 
     An explicit plan parent_id_leaf always wins.  Without a table (or with no sub-core) the input is returned as is.
@@ -198,7 +207,7 @@ def with_sub_core_id_leaves(partition_type, sub_core_leaf):
     for i, h in enumerate(partition_type.get('hard_cores', []) or []):
         if not h.get('parent_id_straps') or 'parent_id_leaf' in h:
             continue
-        leaf = sub_core_bound_leaf(h, sub_core_leaf)
+        leaf = sub_core_bound_leaf(h, sub_core_leaf, type_name)
         if leaf:
             if out is None:
                 out = copy.deepcopy(partition_type)

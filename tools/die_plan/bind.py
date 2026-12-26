@@ -1410,12 +1410,12 @@ class Binder:
             port = f"{self.F.cells[ci].path}.{pn}"
             rec[f"{port}[{i}]"] = rec.get(f"{port}[{i}]", rec.get(port, 0)) + D
 
-    def sub_core_leaf_of(self, hc):
+    def sub_core_leaf_of(self, hc, type_name=None):
         """The bound leaf holding plan sub-core hc, or None (not a sub-core, or not in asbuilt.sub_core_leaf)."""
         # DIE-QC-75 11-05: a hard core nested in a leaf at a path without u_fcore names its parent exactly.
         # DIE-HBM-90-TSTRAP 11-07: one shared rule (parent_id_straps.sub_core_bound_leaf) so gen_phys resolves the same leaf.
         from parent_id_straps import sub_core_bound_leaf
-        return sub_core_bound_leaf(hc, self.sub_core_leaf)
+        return sub_core_bound_leaf(hc, self.sub_core_leaf, type_name)
 
     def __init__(self, plan, yjs, plan_dir, base=None):
         self.plan = plan
@@ -1427,9 +1427,9 @@ class Binder:
         # wires-only glue around its subs).  Exact table, no name guessing.
         self.sub_core_leaf = dict(self.ab.get("sub_core_leaf") or {})
         if self.sub_core_leaf:
-            for t in plan.get("partition_types", {}).values():
+            for tn, t in plan.get("partition_types", {}).items():
                 for h in t.get("hard_cores", []) or []:
-                    leaf = self.sub_core_leaf_of(h)
+                    leaf = self.sub_core_leaf_of(h, tn)
                     if leaf and h.get("parent_id_straps") and "parent_id_leaf" not in h:
                         h["parent_id_leaf"] = leaf
         self.errors, self.warns = AdvisoryErrors(), []
@@ -5508,7 +5508,7 @@ class Binder:
                     core_reset_rows.setdefault((candidates[0], mpin), []).append(target["inst"])
                     continue
                 sub_hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"]), None)
-                sub_leaf = self.sub_core_leaf_of(sub_hc) if sub_hc and getattr(self, "sub_core_leaf", None) else None
+                sub_leaf = self.sub_core_leaf_of(sub_hc, tn) if sub_hc and getattr(self, "sub_core_leaf", None) else None
                 if sub_leaf:
                     # One leaf reset port feeds all subs of the parent through its glue: one tap, same release edge.
                     # DIE-QC-76 11-05: hard core field sub_core_leaf_pin = the leaf's own port for this sub (absent: the sub's
