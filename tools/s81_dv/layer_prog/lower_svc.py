@@ -516,6 +516,12 @@ def boot_cfg(gdx, wb=WB, stack=ST, pvd=(0,) * 16):
 BOOT_SCHEMA = 'opentallas.s81.svc_boot_cfg.v1'
 
 
+# Finding a wrong tap start (start_offsets).  A start one clock late raises a fault line (SF, UPF, EF) and an entry fault bit, but often in a
+# NEIGHBOUR of the faulty slice; scores (TAP) and P words (PLAND) are wrong in all 16 slices.  The fault bit only says that some start is wrong.
+# To find the slice, compare the dates in the simulation log with those of the passing run: GO, AGO, PFIRE and PFEED move by the error in exactly
+# the faulty slice.  Do not use PV and PVH: their dates move in slices 5 or 11, where the results leave.
+# Seen in the joint 16-slice simulation (T29 lanes, even start) with +1 clock in slice 0, 4, 5 or 11; slice 7 the same, run not finished.
+# Other slices and -1 were not run.  This needs the simulation log; whether the chip can read these dates out is not known.
 def boot_record(res, provisional=False):
     """the boot CFG frame of one bind from its arrival check (svc_cycles.level): {frame: 512-bit hex, the values by slice id and by tile}"""
     v = svc_cycles.level(res, provisional)
@@ -555,12 +561,12 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     """what a compile of a placed die needs beyond the nominal lanes -> ctx['svc_cycles'] for lower(), or None.
     cycles = lane cycles table (svc_cycles.py), arrival = res.json of svc_arrival_check.py --go-offset 0 on the same bind.  A die with
     -DOT_SVC_GDX needs both: its slices start with offset 0 until the boot CFG frame has loaded the bind's values, and the frame, the bind
-    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  Without the define and without a table nothing is written.
-    A bind with registers between the halves of a slice needs both too, and the arrival check has to count exactly those registers."""
+    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  A bound die (bind_dir) without the define needs the table too.
+    A bind with registers between the halves of a slice needs both, and the arrival check has to count exactly those registers."""
     gdx, out = 'OT_SVC_GDX' in {str(d).partition('=')[0] for d in defines}, Path(out)
     if gdx and (cycles is None or arrival is None):
         why = ('SVC_BOOT_MISSING: the die has start offsets (OT_SVC_GDX); needed: '
-               + ' and '.join(n for n, v in (('the lane cycles table', cycles), ('the arrival check of the bind', arrival)) if v is None))
+               + ' and '.join(n for n, v in (('the lane cycles table (--svc-cycles)', cycles), ('the arrival check of the bind (--svc-arrival)', arrival)) if v is None))
         out.mkdir(parents=True, exist_ok=True)
         (out / 'svc_boot_missing.json').write_text(json.dumps(dict(code='SVC_BOOT_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
         if not diagnostic:
@@ -572,6 +578,14 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
         raise ValueError('SVC_SEAMS_UNDATED: slices ' + ', '.join(sorted(seams)) + ' have registers between their halves; the programme has their dates '
                          'only with OT_SVC_GDX, the lane cycles table and the arrival check of this bind')
     if cycles is None:
+        if not gdx and bind_dir is not None:                               # the slices' lanes have cycles whether or not they have offsets
+            why = ('SVC_CYCLES_MISSING: service programme of a bound die without its lane cycles table: P.V and gather words would be dated for '
+                   'nominal lanes, and a gather word beside its date raises no fault; needed: --svc-cycles, the table made with layer_prog/svc_cycles.py '
+                   '(tokfunc/compile_layers.sh: OT_SVC_CYCLES)')
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'svc_cycles_missing.json').write_text(json.dumps(dict(code='SVC_CYCLES_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
+            if not diagnostic:
+                raise ValueError(why)
         return None
     raw = hashlib.sha256(Path(plan).read_bytes()).hexdigest()              # bind.py records the plan file as given, maybe a .gz
     if bind_plan_sha not in (svc_cycles.plan_sha(plan), raw):

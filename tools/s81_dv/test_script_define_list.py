@@ -108,6 +108,27 @@ def test_boot_hands_over_the_reset_length_and_stops_without_it(run, tmp_path):
     assert r.returncode != 0 and not calls and 'RESET_AFTER_FAULT' in r.stderr
 
 
+def test_a_bound_plan_hands_its_svc_tables_to_layers_with_fixtures_only(run, tmp_path):
+    script, args, env, _, _ = _case('layers_bound', tmp_path)
+    (tmp_path / 'L0').mkdir()                                              # fixtures of L0, none for L2
+    env.update(OT_SVC_CYCLES=tmp_path / 'cyc.json', OT_SVC_ARRIVAL=tmp_path / 'res.json')
+    r, calls, _ = run(script, *args, 'L2', **env)
+    a = {c[2][c[2].index('--layer') + 1]: c[2] for c in calls if c[0] == 'dv_layer_compile.py'}
+    assert r.returncode == 0 and set(a) == {'L0', 'L2'} and '--fixtures' in a['L0'], a
+    assert a['L0'][a['L0'].index('--svc-cycles') + 1] == str(tmp_path / 'cyc.json') and a['L0'][a['L0'].index('--svc-arrival') + 1] == str(tmp_path / 'res.json')
+    assert not {'--fixtures', '--svc-cycles', '--svc-arrival'} & set(a['L2']), a['L2']
+    del env['OT_SVC_ARRIVAL']                                              # a die without start offsets has only the table
+    a = [c[2] for c in run(script, *args, **env)[1] if c[0] == 'dv_layer_compile.py'][0]
+    assert '--svc-cycles' in a and '--svc-arrival' not in a, a
+
+
+@pytest.mark.parametrize('var', ['OT_SVC_CYCLES', 'OT_SVC_ARRIVAL'])
+def test_svc_tables_without_a_bind_stop(var, run, tmp_path):
+    script, args, env, _, _ = _case('layers', tmp_path)
+    r, calls, _ = run(script, *args, **env, **{var: tmp_path / 'x.json'})
+    assert r.returncode == 2 and not calls and var in r.stderr
+
+
 @pytest.mark.parametrize('name,var', [('boot', 'LEAF_ROUTES'), ('layers_bound', 'OT_LEAF_ROUTES')])
 def test_a_bound_plan_hands_over_its_leaf_depths_and_stops_without_them(name, var, run, tmp_path):
     script, args, env, _, _ = _case(name, tmp_path)
