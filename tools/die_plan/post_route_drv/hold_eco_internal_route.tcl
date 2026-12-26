@@ -127,6 +127,7 @@ if {[info exists ::env(OT_HEI_FORCE_TOP)] && $::env(OT_HEI_FORCE_TOP) ne ""} {
   set hei_top $::env(OT_HEI_FORCE_TOP)
   puts "OT_HEI_ROUTE ceiling forced to $hei_top (OT_HEI_FORCE_TOP)"
 }
+puts "OT_HEI_ROUTE settings: OT_HEI_MAX_LAYER [expr {[info exists ::env(OT_HEI_MAX_LAYER)] && $::env(OT_HEI_MAX_LAYER) ne "" ? $::env(OT_HEI_MAX_LAYER) : "NOT SET (no ceiling of the kit is applied)"}], OT_DRT_TOP_WRONGWAY [expr {[info exists ::env(OT_DRT_TOP_WRONGWAY)] && $::env(OT_DRT_TOP_WRONGWAY) ne "" ? $::env(OT_DRT_TOP_WRONGWAY) : "NOT SET (off; an asap7lock-ot6 router needs 1)"}]"
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
 set out $::env(OT_HEI_OUT)
