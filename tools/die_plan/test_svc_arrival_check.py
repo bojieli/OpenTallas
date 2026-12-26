@@ -855,3 +855,68 @@ def test_output_register_source_changed_after_the_elaboration_cannot_tell(tmp_pa
 def test_output_registers_reach_the_bind_summary(tmp_path):
     res = C.bind_check(sox_bind(tmp_path, BOTH, SHORT), TREE, "1" * 64)
     assert res["torn_words"] == 0 and [r["define"] for r in res["output_registers"]] == list(BOTH)
+
+
+# ------------------------------------------------------------------ start offsets (OT_SVC_GDX), from #1445
+def uneven(tmp_path, **kw):
+    base = run(make(tmp_path), go_offset=0)[1]
+    bump = {(k[:2], int(k[3:5]), int(k[6:8])): (7 * i) % 11 for i, k in enumerate(sorted(base["lanes"]))}
+    return make(tmp_path, bump=bump, lane=1, cut=(1, 3, 4, 9, 12, 14), **kw)
+
+
+def gdx(d, *more):
+    rc = C.main([str(d), "--tree", str(TREE), "--start-offsets", "--json", str(d / "o.json"), *more])
+    return rc, json.loads((d / "o.json").read_text())
+
+
+def test_start_offsets_align_uneven_lanes(tmp_path):
+    d = uneven(tmp_path)
+    assert len(bad(run(d, go_offset=4)[1])) > 5                            # without offsets most nodes miss
+    rc, rep = gdx(d, "--go-offset", "4")
+    off = rep["start_offsets"]
+    assert rc == 0 and rep["misaligned_nodes"] == 0 and all(n["diff"] == 0 for n in rep["nodes"])
+    assert min(off.values()) == 0 and 0 < max(off.values()) <= C.START_MAX
+
+
+def test_start_offsets_are_zero_on_nominal_lanes(tmp_path):
+    rc, rep = gdx(make(tmp_path), "--go-offset", "0")
+    assert rc == 0 and set(rep["start_offsets"].values()) == {0}
+
+
+def test_wrong_start_offset_is_seen(tmp_path, monkeypatch):
+    """red control: the offset of any one slice one cycle off misaligns a node"""
+    d, real = uneven(tmp_path), C.Model.solve_start
+    for s in range(16):
+        monkeypatch.setattr(C.Model, "solve_start", lambda self, across, s=s: (real(self, across), self.start.update({s: self.start[s] + 1}), dict(self.start))[2])
+        rc, rep = gdx(d, "--go-offset", "4")
+        assert rc == 1 and bad(rep) and any(x.startswith("SVC_MISALIGNED_NODE") for x in C.stop_lines(*C.stop_findings(rep))), s
+
+
+def test_start_offsets_without_go_offset_leave_the_root_open(tmp_path):
+    rc, rep = gdx(uneven(tmp_path))
+    root = [n for n in rep["nodes"] if n["cross"]]
+    assert rc == 2 and not bad(rep) and len(root) == 1 and root[0]["status"] == "UNDETERMINED"
+    for h in (range(8), range(8, 16)):
+        assert min(rep["start_offsets"][f"{s:02d}"] for s in h) == 0
+
+
+def test_start_offset_out_of_range_stops(tmp_path):
+    base = run(make(tmp_path), go_offset=0)[1]
+    k = sorted(x for x in base["lanes"] if x.startswith("sg_"))[0]
+    d = make(tmp_path, bump={(k[:2], int(k[3:5]), int(k[6:8])): 700})
+    rc, rep = gdx(d, "--go-offset", "0")
+    assert rc == 1 and any(x.startswith("SVC_START_RANGE a start offset above 511") for x in C.stop_lines(*C.stop_findings(rep)))
+
+
+def test_offsets_only_with_the_define_and_the_output_says_which(tmp_path, capsys):
+    d = uneven(tmp_path)
+    rep = run(d, go_offset=4)[1]
+    assert rep["start_offsets"] is None and "start offsets NOT counted: no OT_SVC_GDX" in capsys.readouterr().out
+    stop = C.bind_check(d, TREE, "1" * 64)
+    assert stop["start_offsets_used"]["used"] is False and stop["stop"]
+    ys = (d / "asbuilt.ys").read_text()
+    (d / "asbuilt.ys").write_text(ys.replace("read_slang ", "read_slang -DOT_SVC_GDX ", 1))
+    rep, out = run(d, go_offset=4)[1], capsys.readouterr().out
+    assert rep["start_offsets"] and not bad(rep) and "start offsets COUNTED: OT_SVC_GDX in" in out and "the boot frame must load: 00=" in out
+    res = C.bind_check(d, TREE, "1" * 64)
+    assert res["start_offsets_used"]["used"] is True and res["start_offsets"] and res["stop"] == []
