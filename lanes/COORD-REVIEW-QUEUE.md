@@ -87004,3 +87004,14 @@ intel3: ok
 - 2026-12-25 18:28 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:28Z: MemAvailable 771 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-25 18:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 623 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 18:30 PST trend: epyc10 scratch2 185322 MB (floor 50 GB), epyc14 scratch2 185731 MB (floor 150 GB).
+- 2026-12-25 18:32 PST FLEET-FIX HOST TABLE 02:32Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 429 GB | 0 | 138 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 537 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 548 GB | 0 | 92 GB free | new folders ok |
+  | epyc9 | 596 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 725 GB | 0 | 186 GB free | new folders ok |
+  | epyc13 | 579 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 786 GB | 0 | 181 GB free | new folders ok |
+  | intel3 | 704 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
