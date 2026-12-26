@@ -6,6 +6,8 @@ nothing and every constant base case failed.  The asserted level is now the leve
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lec  # noqa: E402
 from test_lec_memory_layout import _seq  # noqa: E402
@@ -65,3 +67,136 @@ def test_constant_registers_do_not_mask_the_reset_level(tmp_path):
     lec.noreset_classify(L)
     assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
     assert all(L.rst_val[("gate", f"ff:u_dut.{q}")][0] == 0 for q in REGS)
+
+
+def _piped(tmp_path, port, active_low, front, n=4):
+    """`front` registers between the reset port and the n registers it resets"""
+    F, Q = [f"r{i}" for i in range(front)], [f"q{i}" for i in range(n)]
+    def nxt(m, l):
+        on = l[F[-1]] if active_low else l[F[-1]] ^ 1
+        r = {f: l[port] if i == 0 else l[F[i - 1]] for i, f in enumerate(F)}
+        r.update({q: m.AND(on, l["a"] if i == 0 else l[Q[i - 1]]) for i, q in enumerate(Q)})
+        return r
+    g, gm = _seq(tmp_path, "gold", [port, "a"], F + Q, nxt)
+    t, tm = _seq(tmp_path, "gate", [port, "a"], F + Q, nxt)
+    return lec.Lec(g, gm, t, tm), Q
+
+
+def test_registers_in_front_do_not_hide_the_level(tmp_path):
+    """12-26 (TIMING): one edge sees only the front registers, which take the port's value at either level"""
+    for k, (port, low, front) in enumerate((("rst", True, 1), ("rst", True, 3), ("rst", False, 3), ("rst_n", True, 2), ("rst_n", False, 2), ("rst", True, 9))):
+        (tmp_path / str(k)).mkdir()
+        L, Q = _piped(tmp_path / str(k), port, low, front)
+        lec.noreset_classify(L)
+        assert L.rst_asserted["gold"] == L.rst_asserted["gate"] == {f"pi:{port}[0]": 0 if low else 1}, (port, low, front)
+        if front <= 3:                                          # the reset window has 4 edges
+            assert all(L.rst_val[(sd, f"ff:u_dut.{q}")][0] == 0 for sd in ("gold", "gate") for q in Q)
+
+
+def test_one_register_decides_when_nothing_changes_any_more(tmp_path):
+    L, Q = _piped(tmp_path, "rst", True, 2, n=1)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
+
+
+def _two(tmp_path, front=0):
+    """as many registers forced by the one level as by the other"""
+    def nxt(m, l):
+        return {q: m.AND(l["rst"] if i < 2 else l["rst"] ^ 1, l["a"]) for i, q in enumerate(REGS)}
+    g, gm = _seq(tmp_path, "gold", ["rst", "a"], REGS, nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst", "a"], REGS, nxt)
+    return lec.Lec(g, gm, t, tm)
+
+
+def test_an_undecidable_level_is_refused(tmp_path, monkeypatch):
+    L = _two(tmp_path)
+    with pytest.raises(lec.LecError, match=r"reset level of pi:rst\[0\] cannot be decided: 2 register.* 2 only at 1"):
+        lec.noreset_classify(L)
+    monkeypatch.setenv("OT_LEC_RESET_POLARITY", "name")
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 1}
+
+
+def test_edges_run_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(lec, "RESET_LEVEL_EDGES", (2, 3))
+    L, _ = _piped(tmp_path, "rst", True, 5)
+    with pytest.raises(lec.LecError, match="cannot be decided"):
+        lec.noreset_classify(L)
+
+
+def test_a_port_that_resets_nothing_keeps_the_name_rule(tmp_path):
+    g, gm = _seq(tmp_path, "gold", ["rst", "a"], REGS, lambda m, l: {q: l["a"] for q in REGS})
+    t, tm = _seq(tmp_path, "gate", ["rst", "a"], REGS, lambda m, l: {q: l["a"] for q in REGS})
+    L = lec.Lec(g, gm, t, tm)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 1}
+
+
+def test_the_level_can_be_given_from_the_source(tmp_path, monkeypatch):
+    L = _two(tmp_path)
+    for b in (0, 1):
+        monkeypatch.setenv("OT_LEC_RESET_LEVEL", f"rst={b}")
+        lec.noreset_classify(L)
+        assert L.rst_asserted == {"gold": {"pi:rst[0]": b}, "gate": {"pi:rst[0]": b}}
+        assert L.rst_val[("gold", "ff:u_dut.q0")][0] == (0 if b == 0 else None)
+
+
+@pytest.mark.parametrize("text,why", [("rst=1", "says 1, the source design says 0"), ("rst=2", "is not port=0"), ("rst", "is not port=0"),
+                                      ("rst=0,rst=1", "twice"), ("rst=0 clr=1", "no reset port")])
+def test_a_wrong_given_level_stops(tmp_path, monkeypatch, text, why):
+    L, _ = _piped(tmp_path, "rst", True, 3)
+    monkeypatch.setenv("OT_LEC_RESET_LEVEL", text)
+    with pytest.raises(lec.LecError, match=why):
+        lec.noreset_classify(L)
+
+
+def test_a_few_registers_forced_early_by_the_released_level_do_not_decide(tmp_path):
+    """3 registers take a constant when the port is high (edge 1), 12 are reset when it is low, behind 3 registers"""
+    F, Q, E = ["r0", "r1", "r2"], [f"q{i}" for i in range(12)], ["e0", "e1", "e2"]
+    def nxt(m, l):
+        r = {f: l["rst"] if i == 0 else l[F[i - 1]] for i, f in enumerate(F)}
+        r.update({q: m.AND(l["r2"], l["a"]) for q in Q})
+        r.update({e: m.AND(l["rst"] ^ 1, l["a"]) for e in E})
+        return r
+    g, gm = _seq(tmp_path, "gold", ["rst", "a"], F + Q + E, nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst", "a"], F + Q + E, nxt)
+    L = lec.Lec(g, gm, t, tm)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
+
+
+def test_constants_that_run_in_while_released_are_no_reset(tmp_path):
+    """12 registers without reset take a constant 0 only while the port is high and hold otherwise; 4 are reset when it is low.  A count of the
+    registers forced at one level only would say 'asserted at 1' (12 against 4)"""
+    H = [f"h{i}" for i in range(12)]
+    def nxt(m, l):
+        r = {q: m.AND(l["rst"], l["a"]) for q in REGS}
+        r.update({h: m.AND(l["rst"] ^ 1, l[h]) for h in H})
+        return r
+    g, gm = _seq(tmp_path, "gold", ["rst", "a"], REGS + H, nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst", "a"], REGS + H, nxt)
+    L = lec.Lec(g, gm, t, tm)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
+
+
+def test_only_such_constants_and_a_name_without_level_is_refused(tmp_path):
+    def nxt(m, l):
+        return {q: m.AND(l["rst"] ^ 1, l[q]) for q in REGS}
+    g, gm = _seq(tmp_path, "gold", ["rst"], REGS, nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst"], REGS, nxt)
+    L = lec.Lec(g, gm, t, tm)
+    with pytest.raises(lec.LecError, match="cannot be decided"):
+        lec.noreset_classify(L)
+
+
+@pytest.mark.parametrize("port,low", [("rst", 2), ("rst", 3), ("rst_n", 2), ("rst_n", 1)])
+def test_a_narrow_majority_is_refused_whatever_the_name(tmp_path, port, low):
+    """low of the registers are reset at 0, the other of 2 + low at 1"""
+    Q = [f"q{i}" for i in range(2 + low)]
+    def nxt(m, l):
+        return {q: m.AND(l[port] if i < low else l[port] ^ 1, l["a"]) for i, q in enumerate(Q)}
+    g, gm = _seq(tmp_path, "gold", [port, "a"], Q, nxt)
+    t, tm = _seq(tmp_path, "gate", [port, "a"], Q, nxt)
+    with pytest.raises(lec.LecError, match=f"{low} register.* 2 only at 1"):
+        lec.noreset_classify(lec.Lec(g, gm, t, tm))
