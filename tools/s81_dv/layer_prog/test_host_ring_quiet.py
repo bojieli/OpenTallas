@@ -285,6 +285,17 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
     assert [g for g in m['gaps'] if g['cause'] == FIXED] == [dict(cause=FIXED, dies_passed=2, job=0)]
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
+    # the words really written for the die are checked for harmful repeats
+    assert 'host_words_repeated_word_without_a_rule' in {g['cause'] for g in m['gaps']}
+    seal = PB.D.csr_pw(0, 3 << 26 | 1 << 25)
+    job['words'] = [seal, *range(1, 2 * N - 2, 2)]
+    run(lambda b, j: None, 'one_seal')
+    assert not [g for g in json.loads((tmp_path / 'one_seal' / 'manifest.json').read_text())['gaps'] if g['cause'].startswith('host_words')]
+    job['words'] = [seal] * N
+    with pytest.raises(ValueError, match='HOST_WORDS: .*second SEAL'):
+        run(lambda b, j: None, 'two_seals')
+    assert not (tmp_path / 'two_seals' / 'manifest.json').exists()
+    job['words'] = [1] * N
     order = {g['cause'] for g in m['gaps'] if g['cause'].startswith('host_order')}
     assert order == {'host_order_frame_gap_after_a_hop_not_measured', 'host_order_no_stop_of_loading_on_a_fault', 'host_order_head_edges_missing'}
 

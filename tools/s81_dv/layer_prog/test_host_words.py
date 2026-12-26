@@ -1,0 +1,131 @@
+"""Host words that must not reach a die twice (host_words.py)."""
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+import dv_layer_compile as D  # noqa: E402
+import host_words as W  # noqa: E402
+
+LENGTH, ROW, TEMPLATE = D.csr_len(3), D.csr_pw(5, 1 << 26 | 77), D.csr_template(3, 99)
+BEGIN, SEAL = D.csr_pw(0, 3 << 26 | 9), D.csr_pw(0, 3 << 26 | 1 << 25 | 9)
+G = D.csr_gunit(7, 123)
+ID = [('LOAD', 'a'), ('BODY', 'a'), ('COMMIT', 'a')]
+KS = ('KS', 11)
+
+
+def head(count, mode=0):
+    return D.host_word(1, count << 240 | mode)
+
+
+def data(value=0):
+    return D.host_word(2, value)
+
+
+GOOD = [*ID, LENGTH, BEGIN, ROW, TEMPLATE, G, head(2), data(5), data(5), head(1), data(5), SEAL, KS]
+
+
+def twice(x):
+    i = GOOD.index(x)
+    return GOOD[:i + 1] + GOOD[i:]
+
+
+def stops(items, text):
+    with pytest.raises(ValueError, match='HOST_WORDS: .*' + text):
+        W.check(items)
+
+
+def causes(items):
+    return [g['cause'] for g in W.check(items)]
+
+
+def test_good_programme_passes():
+    assert W.check(GOOD) == [] and W.check([]) == []
+
+
+# ---- the table: refuse
+def test_second_seal_stops():
+    stops(twice(SEAL), 'second SEAL')
+    stops(GOOD[:-1] + [G + (1 << 9), SEAL, KS], 'second SEAL')
+
+
+def test_second_data_header_stops():
+    stops(twice(head(2)), 'job starts while 2 data words of 2 headers')
+    stops(twice(head(2))[:-1], '2 data words of 2 headers are missing')
+    stops(GOOD[:-1] + [head(1)], '1 data words')
+
+
+def test_too_much_data_stops():
+    stops(GOOD[:-2] + [data(5)] + GOOD[-2:], 'more data words than')
+
+
+def test_second_start_of_the_same_job_stops():
+    stops(twice(KS), 'started twice')
+    stops(GOOD + [('KS', 12), KS], 'started twice')
+
+
+def test_second_g_unit_row_stops():
+    stops(twice(G), 'G unit row 7 is sent twice')
+    stops(GOOD[:-1] + [D.csr_gunit(7, 5), KS], 'G unit row 7')      # another value for the same row
+
+
+# ---- the table: allow
+@pytest.mark.parametrize('word', [LENGTH, BEGIN, ROW, TEMPLATE])
+def test_harmless_words_pass_twice(word):
+    assert W.check(twice(word)) == []
+
+
+def test_new_load_with_its_own_data_passes():
+    assert W.check(GOOD[:-2] + [head(2), data(5), data(5)] + GOOD[-2:]) == []
+
+
+def test_other_job_passes():
+    assert W.check(GOOD + [('KS', 12)]) == []
+
+
+# ---- identity set
+def test_identity_set_is_repeated_as_a_whole_only():
+    assert W.check(ID + GOOD) == []
+    for k in range(3):
+        stops(GOOD[:k + 1] + GOOD[k:], 'outside a whole identity set')
+    for some in ([ID[0]], ID[:2]):
+        stops(GOOD[:-1] + some + [KS], 'is interrupted')
+        stops(GOOD + some, 'ends before')
+    stops([ID[0], ID[1], ('COMMIT', 'b')] + GOOD[3:], 'outside a whole identity set')
+    stops([ID[0], ID[2]] + GOOD[3:], 'outside a whole identity set')
+
+
+# ---- second programme
+def test_second_programme_without_reset_is_a_gap():
+    second = [BEGIN, ROW, SEAL, KS]
+    assert causes(GOOD + second) == [W.SECOND_PROGRAMME]            # same KS: next part of a split position
+    assert causes(GOOD + [(k, 'b') for k, _ in ID]) == [W.SECOND_PROGRAMME]
+    stops(ID + [(k, 'b') for k, _ in ID] + GOOD[3:], 'second identity before')
+    stops(GOOD + second + [KS], 'started twice')
+
+
+def test_g_unit_row_after_a_start_is_a_gap():
+    assert causes(GOOD + [G, ('KS', 12)]) == [W.G_ROW_AGAIN]
+    stops(GOOD + [G, G], 'G unit row 7')
+
+
+# ---- data headers
+def test_headers_ahead_of_their_data():
+    assert W.check([head(1)] * 4 + [data()] * 4) == []
+    stops([head(1)] * 5 + [data()] * 5, 'more than 4 data headers')
+    assert W.check([head(3, mode) for mode in (0, 2, 3)] + [data()] * 9) == []
+
+
+@pytest.mark.parametrize('word,text', [(head(0), 'mode 0 and 0 data words'), (head(1, 1), 'mode 1'), (D.host_word(3, 1), 'class 3'), (2, 'no valid'), (1 << 515 | 1, 'no valid'),
+                                       (True, 'no valid'), (('STOP', 1), 'no valid')])
+def test_wrong_words_stop(word, text):
+    stops([word], text)
+
+
+def test_other_words():
+    end = D.host_word(0, 0x02)
+    assert W.check([end]) == [] and causes([end, end]) == [W.NO_RULE]
+    mu = [D.host_word(0, 0x15 | 1 << 57), D.host_word(0, 0x16 | 1 << 57)]
+    assert W.check(mu + mu) == []

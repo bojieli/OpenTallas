@@ -234,6 +234,7 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.reset_after_fault import check as reset_after_fault
     from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
     from layer_prog.host_order import check as host_order_check
+    from layer_prog.host_words import check as host_words_check
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -427,9 +428,16 @@ def compile_pipeline(calendar, bookings, root, out):
     physical = {}
     for item in compiled:
         rec = json.loads((out/item['dir']/'programme.json').read_text())
+        rec['sent_words'] = [int(v, 16) for v in (out/item['dir']/'host_boot.memh').read_text().split()]
         physical.setdefault((item['stage'], rec['copy'], rec['context']['rank']), []).append(rec)
     for resource, jobs in physical.items():
         jobs.sort(key=lambda x:x['seq_ks_capture'])
+        # everything this die gets from its reset on: no word that does harm the second time
+        stream=[]
+        for rec in jobs:
+            identity=rec['programme']['programme_payload_sha256']
+            stream+=[('LOAD',identity),('BODY',identity),('COMMIT',identity),*rec['sent_words'],('KS',rec['ks53'])]
+        gaps.extend(dict(g,resource=resource)for g in host_words_check(stream))
         kit_set={k for rec in jobs for k in rec['programme']['KIT_issues']}
         if any(len(rec['programme']['KIT_issues'])!=1 for rec in jobs):
             gaps.append(dict(cause='native_MU_requires_one_KIT_per_start',resource=resource))
