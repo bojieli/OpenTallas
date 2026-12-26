@@ -1,5 +1,6 @@
 """Host words need a quiet ring at every die on the way (host_ring_quiet.py); each case is one deliberate change of a good book."""
 import copy
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -262,6 +263,30 @@ def test_pipeline_boot_reports_it(tmp_path, monkeypatch):
     assert run(late, 'late') == ('PARTIAL', {'host_ring_return_frame_not_in_the_past'})
     m = json.loads((tmp_path / 'ok' / 'manifest.json').read_text())
     assert 'status_sample_before_actual_busy_clears' not in {g['cause'] for g in m['gaps']}
+    assert m['status'] == 'PARTIAL' and 'host_arrival_plan_missing' in {g['cause'] for g in m['gaps']}
+
+    def bound(lane, name):
+        """arrival edges as booked; the link edges stand 11 clocks before them"""
+        plan = tmp_path / 'plan.json'
+        plan.write_text(json.dumps(dict(latency=dict(lanes=dict(ku_s_0N=dict(cycles=lane))))))
+        sha = hashlib.sha256(plan.read_bytes()).hexdigest()
+
+        def change(b, j):
+            b.update(host_arrival_plan=dict(path='plan.json', sha256=sha), selected_physical_plan_fingerprint=sha)
+            b['ring_output_dates']['physical_plan_fingerprint'] = sha
+            for w in j['host_way']:
+                w['load_edges'] = [w['first_frame_edge'] + x for x in (0, 8, 40)]
+            die = lambda a, load, pairs, ks: dict(adapter_id=a, load_edges=[e - 11 for e in load], word_edges=[[x - 11, y - 11] for x, y in pairs], ks_edge=ks - 11)
+            j['host_link'] = [die(f'd{i + 1}', j['host_way'][i]['load_edges'], [(s['transit'][i]['receiver_header_edge'], s['transit'][i]['transit_body_edge'])
+                              for s in j['host_slots']], j['ks_slots']['transit'][i]['receiver_header_edge']) for i in (0, 1)]
+            j['host_link'].append(die('destination', (20, 24, 30), [(s['receiver_header_edge'], s['receiver_body_capture_edge']) for s in j['host_slots']], j['ks_slots']['receiver_edge']))
+        run(change, name)
+        return {g['cause'] for g in json.loads((tmp_path / name / 'manifest.json').read_text())['gaps']}
+    assert not {c for c in bound(11, 'lane') if c.startswith('host_')}
+    for lane in (9, 10, 12):
+        with pytest.raises(ValueError, match='HOST_ARRIVAL_DIFFERS'):
+            bound(lane, f'lane{lane}')
+        assert not (tmp_path / f'lane{lane}' / 'manifest.json').exists()
     cal['slots'][0]['copy']['S002'] = 'B'
     assert run(lambda b, j: None, 'copy') == ('PARTIAL', {'host_ring_no_way_to_copy_die'})
 

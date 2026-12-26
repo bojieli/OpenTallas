@@ -229,6 +229,7 @@ def compile_pipeline(calendar, bookings, root, out):
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     from layer_prog.reset_after_fault import check as reset_after_fault
     from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
+    from layer_prog.host_arrivals import check as host_arrival_check
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -360,6 +361,8 @@ def compile_pipeline(calendar, bookings, root, out):
             raise ValueError('actual HOST/template writes overlap booked KS launch')
         packets = encode_boot(job['words'], context, host_slots, ks53=ks, ks_slots=ks_slots,
                               transit_route=booking.get('transit_route', []))
+        # arrival edges come from the lane of the bound plan; another date stops here
+        gaps.extend(dict(g, job=index) for g in host_arrival_check(bookings, booking, root))
         # a die that sends a host frame on drops it if its own ring word leaves in the same clock
         ring_gaps, ring_quiet = host_ring_check(bookings, booking, slots[user]['copy'].get(stage, 'A'))
         gaps.extend(dict(g, job=index) for g in ring_gaps)
