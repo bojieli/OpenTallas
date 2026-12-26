@@ -87063,3 +87063,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 95.6 h: no stage log, cpu idle 0.0 cores, job 95.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 96.3 h: no stage log, cpu idle 0.0 cores, job 96.3 h (hung)
 - OPS-LANE 18:52 PST trend: intel3 scratch2 130630 MB.
+- 2026-12-25 18:52 PST DIED [S81-LEAF-REBUILD] ot-run otrun-loved-redfish-146924 on loved-redfish: rc=78 after 5 s, ended 02:52:50, log /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/geo/cm_all.log, cmd: --mem 20 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-REBUILD/geo -- bash /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGN-S81-1222/pool/ot_s81sl_leaf__t68/kit/run/results/asap7/dp_ot_s81sl_leaf__t68/base/6_final.odb (from argument 't68=/srv/opentallas-scratch2/claude/SIGN-S81-1222/pool/ot_s81sl_leaf__t68/kit/run/results/asap7/dp_ot_s81sl_le
