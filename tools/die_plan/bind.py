@@ -6515,6 +6515,10 @@ class Binder:
                 self._et_err(f"{IS.KEY} {tn}: a stationed load pin is also a land_pad_tail_split bin-copy sink")
             self.__dict__.setdefault("_intra_stations", {})[tn] = lis_row
         insts = []
+        lrf = None
+        if self.types[tn].get("leaf_reset_from"):      # opt-in: a hard core's reset pin from another leaf's reset output
+            import leaf_reset_from
+            lrf = leaf_reset_from.Links(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6696,8 +6700,12 @@ class Binder:
                 import bind_core_split
                 hide = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
+            if lrf:
+                conns = lrf.apply(r, conns)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
+        if lrf:
+            decl.extend(lrf.finish())
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:

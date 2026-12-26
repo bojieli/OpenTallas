@@ -50,7 +50,8 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  output reg phy_tx_valid,output reg[1042:0]phy_tx_frame,
  input wire phy_rx_valid,input wire[1042:0]phy_rx_frame,
  output reg rx_valid,output reg[596:0]rx_frame,
- output reg core_fault,output reg fdi_fault
+ output reg core_fault,output reg fdi_fault,
+ output wire phy_rst_n   // reset for the PHY pin: rst_n, or its block-clock release (OT_UCIE_RST_BLK); may stay open
 );
  // ---- block domain (blk_tx_ck = TX block root): reset release + frame mark
  reg[1:0]rbs;wire rb_n=rbs[1];
@@ -66,7 +67,19 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // ---- local synchronous reset releases (integer-related, ordinary paths)
  reg rc_n,rf_n;
  always @(posedge core_ck or negedge rst_n)if(!rst_n)rc_n<=0;else rc_n<=rb_n;
- always @(posedge fdi_ck or negedge rst_n)if(!rst_n)rf_n<=0;else rf_n<=rb_n;
+ // OT_UCIE_RST_BLK (12-26, off by default): rst_n is released by a core-clock register, and the nearest core -> FDI edge pair is only 166.6 ps
+ // apart.  The FDI-side resets (rf_n, rff_n) and the PHY reset pin then come from rbs[0]: asserted by rst_n at once, released on a block edge,
+ // one full FDI period (999.6 ps) before the capturing edge, like the data crossings.  rf_n still rises with rb_n (one block edge later), and the
+ // fault check waits for rf_n: calendar and outputs are unchanged (rtl/test/run_ucie_rst_blk.sh).
+`ifdef OT_UCIE_RST_BLK
+ wire rfa_n;
+ if(MUT==7)begin:g_m7 reg[6:0]late;always @(posedge fdi_ck or negedge rst_n)if(!rst_n)late<=0;else late<={late[5:0],rbs[0]};assign rfa_n=late[6];end // mutant: release after rb_n
+ else begin:g_rfa assign rfa_n=rbs[0];end
+`else
+ wire rfa_n=rst_n;
+`endif
+ assign phy_rst_n=rfa_n;
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)rf_n<=0;else rf_n<=rb_n;
  // ---- core domain: one-hot position we[j]=1 at C(6m+j) (registered enables,
  // no binary decode on the 3588-flop stage); rs = read select, one position behind
  // we/rs are replicated: three copies, each owning 199 bits of every word (<=256 loads)
@@ -206,7 +219,7 @@ module qfd_ucie_six_five #(parameter integer MUT=0)(
  // rst_n), a single near-pin load; the fault check window opens one edge later (rc_n/rf_n release later still)
  reg rcf_n,rff_n;
  always @(posedge core_ck or negedge rst_n)if(!rst_n)rcf_n<=0;else rcf_n<=1'b1;
- always @(posedge fdi_ck or negedge rst_n)if(!rst_n)rff_n<=0;else rff_n<=1'b1;
+ always @(posedge fdi_ck or negedge rfa_n)if(!rfa_n)rff_n<=0;else rff_n<=1'b1;
  always @(posedge core_ck or negedge rcf_n)
   if(!rcf_n)core_fault<=0;
   else begin
