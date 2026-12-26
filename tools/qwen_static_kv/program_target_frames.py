@@ -15,6 +15,17 @@ MAX_TARGET=13
 PREBOOT=(10,)            # pass 1 (POR, unaligned release): loaded alone, then the HOST re-asserts the functional resets
 OPTIONAL=(10,11,12,13)
 MASK64=(1<<64)-1
+# First token after boot.  Boot writes may touch any bank, so the refresh order can stay changed to the end of the refresh round
+# (32 banks x 144 core edges); an embedding read in that time can come back too late (kv_context/run_boot_then_emb.sh).  The gateway
+# releases reads 65 edges after BOOT_END, so the HOST waits: this many core edges, round + 25 %, once per embedding image.
+REFRESH_ROUND=32*144
+EMB_BOOT_WAIT=REFRESH_ROUND*5//4
+
+def check_first_token(edges:int)->int:
+ """edges = core edges from the last embedding boot write (HOST: DONE of the image) to the first token packet"""
+ if type(edges) is not int or edges<EMB_BOOT_WAIT:
+  raise ValueError(f'first token {edges} edges after the last embedding boot write, the refresh order needs {EMB_BOOT_WAIT} (one round {REFRESH_ROUND} + 25 %)')
+ return edges
 
 def encode_image(target:int,epoch:int,program:list[int],descriptors:list[int],mu:bool=False,die_cfg_ages:bool=False)->dict:
  words=TARGET_WORDS_MU if mu else TARGET_WORDS
@@ -37,7 +48,7 @@ def encode_image(target:int,epoch:int,program:list[int],descriptors:list[int],mu
  return {'target':target,'epoch':epoch,'program_words':len(program),'descriptor_words':len(descriptors),'digest':f'{digest:016x}','frames528':[f'{f:0132x}' for f in frames]}
 
 
-def encode_boot_bundle(epoch:int,images:list[dict],mu:bool=False,die_cfg_ages:bool=False)->dict:
+def encode_boot_bundle(epoch:int,images:list[dict],mu:bool=False,die_cfg_ages:bool=False,emb_wait:int=EMB_BOOT_WAIT)->dict:
  indexed={}
  for image in images:
   target=image['target']
@@ -51,6 +62,7 @@ def encode_boot_bundle(epoch:int,images:list[dict],mu:bool=False,die_cfg_ages:bo
  order=list(range(1,10))+[t for t in (11,12,13) if t in indexed]+[0]
  encoded=[encode_image(t,epoch,indexed[t]['program'],indexed[t]['descriptors'],mu,die_cfg_ages) for t in pre+order]
  out={'epoch':epoch,**({'layer_form':'MU'} if mu else {}),'target_order':pre+order,'images':encoded,'frames528':[f for image in encoded for f in image['frames528']]}
+ out['host_waits']=[{'after':'DONE of the embedding image (first load and every re-load)','before':'first token packet','core_edges':check_first_token(emb_wait)}]
  if pre:
   n=sum(len(image['frames528']) for image in encoded[:len(pre)])
   out['passes']=[{'targets':pre,'frames':n,'then':'HOST re-asserts and releases the functional resets (die cfg kept, POR-reset only)'},
