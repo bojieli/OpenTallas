@@ -45,6 +45,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -330,6 +331,46 @@ def ctrl_lead(rf4=None, raw=None):
 
 
 CTRL_LEAD = ctrl_lead()
+
+# KV-PC-LDPR 12-25: PC cores that read only the rows of the running context (rf_kv5_context.py; landing group with
+# qkd_static_kv_boot_cdc_ctx).  The two row descriptors and the two read runs of every PC programme carry the context mark;
+# the cores use their go two edges later, because the row counts of the context are registered.
+PCC_CTX = os.environ.get('OT_KV_PCC_CTX', '0') == '1'
+if PCC_CTX and not PCC_RF4:
+    raise ValueError('OT_KV_PCC_CTX=1 needs OT_KV_PCC_RF4=1 (the rf5 cores are built on the static window cores)')
+CTX_PIN_EDGES = 4               # rf5 qkd_controller_context_calendar: event pin edge = captured go + start + 4
+CTX_SPACING = 4                 # edges between two columns of one bank group at 833 ps
+CTX_FIRST = 12                  # first command of a calendar, whatever the shift of the group: it closes the last write window
+
+
+def pc_programme(k_issue, v_issue, k_edge, v_edge, context=None):
+    """the programme of one PC: K and V read runs from k_edge / v_edge (edges after the captured ctrl_go) and their command
+    template.  context = (stack, group) marks it for the rf5 cores.  Returns (compiled image, runs, window opening or 0)."""
+    kr = runs_from_edges(k_issue, k_edge - k_issue[0], 1)
+    vr = runs_from_edges(v_issue, v_edge - v_issue[0], 1)
+    k0, v0 = kr[0].edge, vr[0].edge
+    kc = [CCI.Run(k0 + o, **kw) for o, kw in K_CMDS]
+    vc = [CCI.Run(v0 + o, **kw) for o, kw in V_CMDS]
+    # the first command of a calendar stays at its edge right after the start: it closes the last layer's window
+    kc[0] = CCI.Run(kc[0].edge - CTRL_LEAD, **K_CMDS[0][1])
+    win = [CCI.Run(v0 + v_issue[-1] - v_issue[0] + STATIC_AFTER, mask=2)] if PCC_RF4 else []
+    kw = {}
+    if context is not None:
+        if kc[1].edge <= CTX_FIRST:
+            raise ValueError(f'second K command {kc[1].edge} edges after ctrl_go, not behind the first ({CTX_FIRST}): lead too small for this group')
+        kc[0] = replace(kc[0], edge=CTX_FIRST)
+        for name, r in (('K', kr), ('V', vr)):
+            if len(r) != 1 or r[0].count != 256:
+                raise ValueError(f'{name} reads of the context cores must be one run of 256 rows, got {[x.count for x in r]}')
+        kc[0], kr = replace(kc[0], context_mode=1, context_descriptor=True), [replace(kr[0], context_mode=1)]
+        vc[0], vr = replace(vc[0], context_mode=2, context_descriptor=True), [replace(vr[0], context_mode=2)]
+        kw = dict(context=(8192, *context), pin_edges=CTX_PIN_EDGES, spacing=CTX_SPACING)
+    runs = sorted(kc + vc + kr + vr + win, key=lambda r: r.edge)
+    z = CCI.compile_image(runs, deadline=65535, capacity=16, **kw)
+    want = {k0 + (e - k_issue[0]) for e in k_issue} | {v0 + (e - v_issue[0]) for e in v_issue}
+    if {e for e, ev in z['events'].items() if ev['mask'] == 1} != want:
+        raise ValueError('controller RD reservations differ from the kv_calendar issue edges')
+    return z, runs, k0, v0, win[0].edge if win else 0
 
 
 def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=None, age=0, last_write=None):
@@ -1564,29 +1605,19 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     pads = pr.get('pc_group_pads') or {}
     pc_pad = {SKC.physical_pc(s, g, q): pads.get(f'{stn}_{g}', 0)
               for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
+    pc_ctx = {SKC.physical_pc(s, g, q): (s, g) for s in range(4) for g in range(8) for q in range(4)}
     if set(pads) - {f'{stn}_{g}' for stn in STACKS for g in range(8)}:
         raise ValueError(f'PC group pads name unknown calendar groups {sorted(pads)}')
     for s in range(4):
         for pcl in range(32):
             pc = 32 * s + pcl
             pl = plans[pc]
-            kr = runs_from_edges(pl['k']['issue'], e_k + CTRL_LEAD + pc_pad[pc] - pl['k']['issue'][0], 1)
-            vr = runs_from_edges(pl['v']['issue'], e_v + CTRL_LEAD + pc_pad[pc] - pl['v']['issue'][0], 1)
-            k0, v0 = kr[0].edge, vr[0].edge
-            cmds = [CCI.Run(k0 + o, **kw) for o, kw in K_CMDS] + [CCI.Run(v0 + o, **kw) for o, kw in V_CMDS]
-            # the first command of a calendar stays at its edge right after the start: it closes the last layer's window
-            cmds[0] = CCI.Run(cmds[0].edge - CTRL_LEAD, **K_CMDS[0][1])
-            win = []
-            if PCC_RF4:
-                last = v0 + pl['v']['issue'][-1] - pl['v']['issue'][0]
-                win = [CCI.Run(last + STATIC_AFTER, mask=2)]
-                ctl_open = max(ctl_open, last + STATIC_AFTER)
-            runs = sorted(cmds + kr + vr + win, key=lambda r: r.edge)
-            z = CCI.compile_image(runs, deadline=65535, capacity=16)
-            want = {k0 + (e - pl['k']['issue'][0]) for e in pl['k']['issue']} | {v0 + (e - pl['v']['issue'][0]) for e in pl['v']['issue']}
-            got = {e for e, ev in z['events'].items() if ev['mask'] == 1}
-            if got != want:
-                raise ValueError(f'PC {pc}: controller RD reservations differ from the kv_calendar issue edges')
+            try:
+                z, runs, k0, v0, opens = pc_programme(pl['k']['issue'], pl['v']['issue'], e_k + CTRL_LEAD + pc_pad[pc],
+                                                      e_v + CTRL_LEAD + pc_pad[pc], pc_ctx[pc] if PCC_CTX else None)
+            except ValueError as err:
+                raise ValueError(f'PC {pc}: {err}') from None
+            ctl_open = max(ctl_open, opens)
             words = []
             for w in z['words']:
                 words += [w & ((1 << 64) - 1), w >> 64]     # cfg addr[4] selects the high half: addr n -> low, 16+n -> high
