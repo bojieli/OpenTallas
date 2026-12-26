@@ -2,13 +2,15 @@
 // S81-TRANSPORT-FIX 11-08 (from the TRANSPORT-2 bench): real ot_s81ph_ctrl_pcr (one PC) -> bound-depth delay lines (+DN, +UP,
 // free running like ot_dp_dly) -> real ot_s81_hbm_pcc + device model.  Exactly-once, in-order PHY acceptance, per-tag beat
 // counts, write-done counts, no PHY refusal, no response refusal.  MODE 0 saturated, 1 random rate, 2 bursts, 3 window load.
+// +KRB=n puts n response beats, one every ck_hbm clock, on the controller's kr port while idle (a PHY that breaks the kr_v rule);
+// krlost = beats the controller refused.  With OT_S81_CTRL_KRLOST the fault must rise, without it the loss is silent.
 // +FK=1 forces k_rdy low while idle (the sticky k_bad fault must fire).  run_ctrl_pcr_transport.sh is the gate.
 module tb_krdy;
-  integer BURST=4, DN=0, UP=0, MODE=0, N=4000, SEED=1, CKH=900, CKS=833, WP=-1, MAXL=1, FK=0;
+  integer BURST=4, DN=0, UP=0, MODE=0, N=4000, SEED=1, CKH=900, CKS=833, WP=-1, MAXL=1, FK=0, KRB=0;
   reg cks=0, ckh=0, rst=0;
   initial begin
     void'($value$plusargs("DN=%d",DN)); void'($value$plusargs("UP=%d",UP)); void'($value$plusargs("MODE=%d",MODE));
-    void'($value$plusargs("N=%d",N)); void'($value$plusargs("FK=%d",FK)); void'($value$plusargs("WP=%d",WP)); void'($value$plusargs("MAXL=%d",MAXL)); void'($value$plusargs("SEED=%d",SEED)); void'($value$plusargs("BURST=%d",BURST));
+    void'($value$plusargs("N=%d",N)); void'($value$plusargs("FK=%d",FK)); void'($value$plusargs("KRB=%d",KRB)); void'($value$plusargs("CKS=%d",CKS)); void'($value$plusargs("WP=%d",WP)); void'($value$plusargs("MAXL=%d",MAXL)); void'($value$plusargs("SEED=%d",SEED)); void'($value$plusargs("BURST=%d",BURST));
   end
   always #(CKS/2) cks=~cks;
   always #(CKH/2) ckh=~ckh;
@@ -47,6 +49,7 @@ module tb_krdy;
   always @* begin
     {r_rdy,q_v,q_we,q_addr,q_len,q_tag,q_wdata,q_wstrb} = dn_o;
     {k_rdy_d,k_wr_done_d,kr_v_d,kr_tag_d,kr_beat_d,kr_data_d} = up_o; if (FK>0 && hcyc>=lim-300 && hcyc<lim-290) k_rdy_d = 1'b0;
+    if (KRB>0 && hcyc>=lim-300 && hcyc<lim-300+KRB) begin kr_v_d = 1'b1; kr_beat_d = 4'd15; end   // beat 15 ends no read
   end
 
   // request source (stream clock) with DQ=8 credits
@@ -90,14 +93,15 @@ module tb_krdy;
       if (r_tag>= issued || !seen[r_tag] || rwes[r_tag] || r_beat != beats[r_tag]-1) rbad <= rbad+1; end
   end
   always @(posedge ckh) if (rst && r_v && !r_rdy) kr_rej <= kr_rej+1;
+  integer krlost=0; always @(posedge ckh) if (rst && u_ctl.kr_vq && !u_ctl.kr_rq) krlost <= krlost+1;
   // finish
   integer lim, hit=0;
   initial begin
     lim = 2000 + N*((MODE==2)?2:(MODE==3)?40:60) + 400*(DN+UP+10);
     repeat(lim) @(posedge ckh);
     hit = 0; begin : chk integer t; for (t=0;t<issued;t=t+1) begin if (rwes[t]) wn = wn+1; else if (beats[t] != rlens[t]) rbad = rbad+1; end end
-    $display("RESULT MODE %0d DN %0d UP %0d SEED %0d issued %0d phy_accept %0d dup %0d ooo_lost %0d reads_resp %0d phy_rejects %0d latmax %0d latavg %0d viol %0d ovf %0d fault %0d last_ev %0d kr_rej %0d rbad %0d wd %0d/%0d phyrej %0d first %0d %s",
-      MODE,DN,UP,SEED,issued,acc,dup,lost,rn,phy_rejects,latmax,(latn>0)?latsum/latn:0,viol,s_ovf,co[1],last_ev,kr_rej,rbad,wdn,wn,phy_rejects,first_iss,
+    $display("RESULT MODE %0d DN %0d UP %0d SEED %0d issued %0d phy_accept %0d dup %0d ooo_lost %0d reads_resp %0d phy_rejects %0d latmax %0d latavg %0d viol %0d ovf %0d fault %0d last_ev %0d kr_rej %0d krlost %0d rbad %0d wd %0d/%0d phyrej %0d first %0d %s",
+      MODE,DN,UP,SEED,issued,acc,dup,lost,rn,phy_rejects,latmax,(latn>0)?latsum/latn:0,viol,s_ovf,co[1],last_ev,kr_rej,krlost,rbad,wdn,wn,phy_rejects,first_iss,
       (dup==0 && lost==0 && acc==issued && rbad==0 && kr_rej==0 && wdn==wn && !viol && !s_ovf && !co[1]) ? "PASS" : "FAIL");
     $finish;
   end
