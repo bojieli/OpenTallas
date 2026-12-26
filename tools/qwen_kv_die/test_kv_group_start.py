@@ -66,6 +66,18 @@ class Rebase(unittest.TestCase):
         self.assertEqual((d['kgo'], d['vgo'], d['moved']), (429 + 2806, 1827 + 2806, 2806))
         self.assertEqual(GS.solve(d, v, run, 335, {8192: PV}), GS.solve(doc(), vals(), RUN, 335, {8192: PV}))
 
+    def test_propose_writes_the_run(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            b, a, o = (Path(td) / x for x in ('b.json', 'a.json', 'o.json'))
+            b.write_text('{}')
+            a.write_text('{}')
+            argv = ['x', 'propose', str(b), str(a), '--run', str(RUN), '--stack-start', ','.join(f'{k}={v}' for k, v in SS.items()), '--from', 'test',
+                    '--pv-start', str(PV), '--vgo', '1827', '--out', str(o)]
+            with mock.patch('sys.argv', argv), mock.patch.object(GS, 'lane_values', lambda *_: vals()), mock.patch('builtins.print'):
+                GS.main()
+            self.assertEqual(json.loads(o.read_text())['run'], RUN)
+
     def test_without_its_run_the_file_is_not_moved_and_stops(self):
         v, run = self.later(2806)
         with self.assertRaises(ValueError):

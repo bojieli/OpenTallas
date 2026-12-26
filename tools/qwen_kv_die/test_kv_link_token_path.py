@@ -19,6 +19,9 @@ BODY = json.dumps(dict(total=1)).encode()
 
 class TokenPath(unittest.TestCase):
     def setUp(self):
+        clean = mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if not k.startswith('D2D_TOKEN_PATH')}, clear=True)
+        clean.start()                        # the caller's own token path must not reach the tests of the default
+        self.addCleanup(clean.stop)
         td = tempfile.TemporaryDirectory()
         self.addCleanup(td.cleanup)
         self.gz, self.js = Path(td.name) / 'p.json.gz', Path(td.name) / 'p.json'
@@ -50,6 +53,27 @@ class TokenPath(unittest.TestCase):
         self.assertEqual((rec['path'], rec['released']), (C.LINK_TOKEN_PATH, False))
         self.assertEqual(json.loads(data)['schema'], 'opentallas.token_path.v1')
 
+    def test_a_final_image_needs_the_released_file(self):
+        with mock.patch.dict(os.environ, dict(OT_KV_FINAL_IMAGE='1')):
+            with self.assertRaisesRegex(ValueError, 'final image'):
+                self.read()
+            self.assertTrue(self.read(self.gz, hashlib.sha256(self.gz.read_bytes()).hexdigest())[1]['released'])
+
+    def test_other_layer_times_give_another_calendar(self):
+        d = json.loads(gzip.decompress((C.ROOT / C.LINK_TOKEN_PATH).read_bytes()))
+        n = next(x for x in d['nodes'] if x['id'] == 'L1.gate_up')
+        n['cycles'] += 100
+        for g in (x for x in d['nodes'] + d['groups'] if x['start'] >= n['start'] and x is not n):
+            g['start'] += 100
+            if 'end' in g:
+                g['end'] += 100
+        self.js.write_text(json.dumps(d))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            ref = C.link_calendar(a)
+            with mock.patch.dict(os.environ, dict(D2D_TOKEN_PATH=str(self.js), D2D_TOKEN_PATH_SHA256=hashlib.sha256(self.js.read_bytes()).hexdigest())):
+                got = C.link_calendar(b)
+        self.assertNotEqual([x['start'] for x in ref['program']['layers']], [x['start'] for x in got['program']['layers']])
+
     def test_the_link_calendar_reads_it(self):
         """same content under another name: same calendar, other record"""
         old = gzip.decompress((C.ROOT / C.LINK_TOKEN_PATH).read_bytes())
@@ -64,6 +88,49 @@ class TokenPath(unittest.TestCase):
             c['program'].pop('source')             # the work folder's name
         self.assertEqual(ref['program'], got['program'])
         self.assertEqual(ref['messages'], got['messages'])
+
+
+class FramePeriod(unittest.TestCase):
+    """the multi-user frame idles up to the pair's given token period, as the link calendar does"""
+    def setUp(self):
+        sys.path.insert(0, str(C.ROOT))
+        from tools.qwen_static_schedule import mu_calendar
+        self.M = mu_calendar
+
+    def test_without_a_period_only_the_beat_cycle(self):
+        self.assertEqual((self.M.kv_token_pad(604047, 1), self.M.kv_token_pad(1000, 768)), (0, 536))
+
+    def test_up_to_the_period(self):
+        self.assertEqual((self.M.kv_token_pad(604047, 1, 604951), self.M.kv_token_pad(307767, 1, 307767)), (904, 0))
+
+    def test_too_short_or_off_the_beat_stops(self):
+        for a in ((604047, 1, 604046), (1000, 768, 1537)):
+            with self.assertRaises(self.M.ScheduleError):
+                self.M.kv_token_pad(*a)
+
+
+class OnePeriod(unittest.TestCase):
+    """one planted difference in each place must stop"""
+    def setUp(self):
+        sys.path.insert(0, str(C.ROOT))
+        self.prog = dict(token_period=720000, layers=[dict(start=1000 + 20000 * i) for i in range(36)])
+        self.frame = dict(T=720000, F=5, H=3600000)
+
+    def image(self, period=720000, move=0):
+        v = sum((x['start'] + (move if i == 7 else 0)) << (20 * i) for i, x in enumerate(self.prog['layers']) if i)    # entry 0 is 0
+        return f"localparam integer D2D_TOKEN_PERIOD = {period};\nlocalparam [719:0] D2D_CAL_START = 720'h{v:x};\n"
+
+    def test_all_equal(self):
+        self.assertEqual(C.one_period(self.prog, self.frame, self.image())['multi_user_frame'], 720000)
+        self.assertNotIn('multi_user_frame', C.one_period(self.prog, None, self.image()))
+
+    def test_planted_differences(self):
+        for text, a in (('multi_user_frame 719096', (dict(self.frame, T=719096, H=5 * 719096), self.image())),
+                        ('multi_user_frame_H_by_F', (dict(self.frame, H=3600001), self.image())),
+                        ('pair_image 719999', (self.frame, self.image(period=719999))),
+                        (r'layer starts differ in 1 layers, first \[8\]', (self.frame, self.image(move=1)))):
+            with self.assertRaisesRegex(ValueError, text):
+                C.one_period(self.prog, *a)
 
 
 if __name__ == '__main__':
