@@ -149,3 +149,21 @@ def test_compile_layer_gives_the_real_table(tmp_path, monkeypatch):
     with pytest.raises(Stop):
         D.compile_layer('L0', tmp_path / 'out', tmp_path, leaf_routes=str(tmp_path / 'r.json'))
     assert seen[0] == T.summary(rep, {n: '' for n in names}, {n: 31 + int(n[4]) for n in names})
+
+
+def test_the_vs_plan_waits_for_the_stations_inside_a_leaf(monkeypatch):
+    """plan(): an op behind stations ends later on that leaf, and the next op of the leaf waits for it"""
+    import types
+
+    import lower_vs as L
+    monkeypatch.setattr(L, 'gu_weights_vo_edge', lambda sched: (None, None))
+    sched = dict(ops=[dict(op='attn.q_rope', start=100, end=101), dict(op='attn.z_quant', start=101, end=102)])
+
+    def leaves(params):
+        die = types.SimpleNamespace(slices=lambda: {'u_s_0S': dict(sid=0, params=params)})
+        p = L.plan(die, sched, 'u_s_0S')
+        return p['attn.q_rope']['leaves'], p['attn.z_quant']['leaves']
+    q0, z0 = leaves('')
+    q1, z1 = leaves(".LF_CS_PVS_D(20'h00300), .LF_CS_VSP_D(20'h00200)")
+    assert {k: q1[k]['end'] - q0[k]['end'] for k in q0} == {0: 0, 1: 0, 2: 10, 3: 0, 4: 0}
+    assert z1[2]['cmd'] >= q1[2]['end'] + L.GUARD and z1[2]['cmd'] - z0[2]['cmd'] == 10
