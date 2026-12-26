@@ -296,7 +296,9 @@ def _snapshot_main(argv):
         print(f"SPLIT_REFERENCE_SNAPSHOT REFUSED {out} exists")
         return 3
     import bind
+    import bind_release
     import split_source_guard as SSG
+    bind_release.SNAPSHOT_RUN = True          # the old reference does not fit the new set: that is what is measured here
     plan_sha, original = hashlib.sha256(Path(argv[3]).read_bytes()).hexdigest(), SSG.validate_guard
 
     def hook(reference, b):

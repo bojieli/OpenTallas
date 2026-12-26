@@ -259,3 +259,21 @@ def test_a_named_reference_that_is_missing_stops(rel, capsys):
     (rel.nb / "ref.json").unlink()
     assert B._bind_release(rel) == 2
     assert "STOP RELEASE-REFERENCE can't be compared" in capsys.readouterr().out
+
+
+def test_the_snapshot_run_is_told_and_goes_on(rel, capsys, monkeypatch):
+    """split_reference_carry.py snapshot reads the set the new reference is made for; every other released sha still stops it"""
+    import split_reference_carry as C
+    with_reference(rel, ["rtl/a.sv", "rtl/x_ldx.sv"], ["rtl/a.sv", "rtl/x.sv"])
+    import split_source_guard as SSG
+    monkeypatch.setattr(R, "SNAPSHOT_RUN", False)                      # all three put back after the test
+    monkeypatch.setattr(SSG, "validate_guard", SSG.validate_guard)
+    monkeypatch.setattr(sys, "argv", sys.argv)
+    rc = []
+    monkeypatch.setattr(B, "main", lambda: rc.append(B._bind_release(rel)))
+    argv = [str(Path(rel.out) / "s.json"), "--", "bind", rel.plan, "--asbuilt", rel.asbuilt]
+    assert C._snapshot_main(argv) == 3 and rc == [0]                   # 3: this stand-in never reaches the lanes
+    assert "LIST RELEASE-REFERENCE" in capsys.readouterr().out
+    write(rel, asbuilt="0" * 64)
+    C._snapshot_main(argv)
+    assert rc == [0, 2]

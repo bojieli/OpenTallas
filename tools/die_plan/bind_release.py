@@ -32,6 +32,7 @@ SHA_KEYS = ("schema_py", "landing", "asbuilt", "plan", "tree")
 SHOWN = 8
 RECORD = "bind_release.json"
 HOLDS = "release_holds.json"
+SNAPSHOT_RUN = False        # set only by split_reference_carry.py snapshot: it measures the set a new reference is made for and ends before any lane is bound
 # a class that by its nature has no input yet when the pre-check runs beside the bind
 NEVER_BESIDE_A_BIND = {"RESETID": "compares with a finished bind; there is none yet"}
 NOT_RUN = re.compile(r"\b(?:not run|NOT run|not checked|UNCHECKED|cannot run|could not (?:run|read)|crashed)\b")
@@ -242,7 +243,7 @@ def file_findings(repo, plan, asbuilt, die, trial=False, named=None):
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     cmp("landing", land)
-    err += reference_findings(repo, asbuilt)
+    (note if SNAPSHOT_RUN else err).extend(reference_findings(repo, asbuilt))
     if "tree" in rel:
         e, n = _tree_errors(repo, plan, rel["tree"])
         err += e

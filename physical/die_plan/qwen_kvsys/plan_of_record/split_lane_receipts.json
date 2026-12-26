@@ -181,7 +181,7 @@
    ]
   },
   "n30base": {
-   "sha256": "edc90d421ea4e5513eca75948300aa2853c2fd3370dacf1b3e546abbc32794a2",
+   "sha256": "8a99a7e12d7d2988f0282ec0ece648f7178928e0f9ccae58560f8c65247e6a47",
    "payload_sha256": "98c19c8ff5e8e8e6616b9b9814475391d3e8c101687bc56de9f4d2eefeca8be1",
    "proof": {
     "qkd_host_pc_slice_die": "interface-identical"
@@ -289,7 +289,7 @@
     },
     {
      "module": "qkd_kvs_emb",
-     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
      "sha256": "30733438e4702242b4bfaf4cb6670769a149feab54266c0aa68d54742fd17f68"
     },
     {
@@ -304,7 +304,7 @@
     },
     {
      "module": "qkd_kvs_hroot",
-     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32.sv",
+     "file": "rtl/qwen_sys/static_kv_die_20261017/qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32_ldx.sv",
      "sha256": "67ad7b485c2502335601947ceaa449d60e37b3cf7414307814bc0a510cd4f342"
     },
     {
