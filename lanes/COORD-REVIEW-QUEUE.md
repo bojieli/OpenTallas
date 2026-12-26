@@ -90964,3 +90964,4 @@ intel3: ok
   - epyc7 pid 2168093 500 h lane CODEX-AC (last post 464 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 500 h lane CODEX-AC (last post 464 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 500 h lane CODEX-AC (last post 464 h ago): bash watch_sta.sh epyc9
+- 2026-12-26 09:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
