@@ -88442,3 +88442,4 @@ intel3: ok
   | epyc13 | 104 GB | 0 | 403 GB free | new folders ok |
   | epyc14 | 260 GB | 0 | 173 GB free | new folders ok |
   | intel3 | 227 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 00:09 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1183926-1798271188 on mighty-parakeet: rc=1 after 1562 s, ended 08:09:38, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/bind8_def.log, cmd: --mem 32 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind -- bash /srv/opentallas-scratch2/claude/DIE-HEAD-QC | class=NO-PATTERN cause=TXBDONE def rc 1
