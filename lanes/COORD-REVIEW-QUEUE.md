@@ -86891,3 +86891,4 @@ intel3: ok
   2026-12-25 17:37:12	lanes/NOPROG.tsv(16177->3603)	NOPROG-FIX-1115: NOPROG.tsv refresh	3368600	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
   2026-12-25 17:52:12	lanes/NOPROG.tsv(16177->3052)	NOPROG-FIX-1115: NOPROG.tsv refresh	3905522	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 - OPS-LANE 17:55 PST trend: epyc10 scratch2 185344 MB (floor 50 GB), epyc14 scratch2 185743 MB (floor 150 GB).
+- 2026-12-25 17:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 2.31
