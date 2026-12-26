@@ -86988,3 +86988,13 @@ intel3: ok
 - 2026-12-25 18:18 PST FLEET load table: 2026-12-26T02:18:14Z | intel2 7.02/112 557GB MemAvailable, disk 97% used | epyc7 3.61/96 585GB MemAvailable, disk 99% used | epyc8 2.89/96 686GB MemAvailable, disk 99% used | epyc9 4.02/96 644GB MemAvailable, disk 98% used | epyc10 6.69/96 772GB MemAvailable, disk 98% used | epyc13 3.70/96 628GB MemAvailable, disk 99% used | epyc14 3.77/96 855GB MemAvailable, disk 98% used | intel3 5.92/112 800GB MemAvailable, disk 97% used
 - OPS-LANE 18:20 PST trend: epyc10 scratch2 180115 MB (floor 50 GB), epyc14 scratch2 185731 MB (floor 150 GB).
 - OPS-LANE 18:22 PST trend: intel3 scratch2 133291 MB.
+- 2026-12-25 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 93G; epyc14 98% 182G; epyc9 98% 146G; epyc10 98% 182G; epyc7 99% 105G; intel3 97% 131G;
+# UNIT-FAIL 2026-12-25 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
