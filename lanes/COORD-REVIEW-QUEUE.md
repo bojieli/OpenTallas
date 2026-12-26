@@ -92016,3 +92016,4 @@ intel3: ok
 - 2026-12-26 15:13 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 15:14 PST trend: epyc10 scratch2 104521 MB (floor 50 GB), epyc14 scratch2 68317 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 15:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9296 min, rt/current a8b3e6ca5bbc: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-26 15:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1868 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
