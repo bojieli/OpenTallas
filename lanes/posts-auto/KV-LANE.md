@@ -269,3 +269,7 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 09:14 PST DONE [KV-PV] ot-run oth-ubuntu-4144345-1798305019 on outgoing-giraffe: rc=0 after 269 s, ended 17:14:46, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT/spec/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT/kit --hosts epyc8 -- bash -c [ -f /srv/openta
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 09:23 PST DONE [KV-PV] ot-run oth-ubuntu-366422-1798305532 on outgoing-giraffe: rc=0 after 254 s, ended 17:23:03, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4/gen.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4 --mem 24 --threads 16 -- env TRUNK=/srv/opentallas-scratch2/claude/KV-
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 09:23 PST DIED [KV-PV] ot-run oth-ubuntu-578545-1798305771 on outgoing-giraffe: rc=1 after 14 s, ended 17:23:02, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4/kit --hosts epyc8 -- bash -c [ -f /srv/opentallas-scratch2/clau | class=SETUP cause=gen phys: ERROR OT_TAP_OFFSET_FILE refused by clock_table_release: can't be checked: FileNotFoundError: [Errno
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
