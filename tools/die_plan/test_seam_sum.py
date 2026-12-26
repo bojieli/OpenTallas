@@ -457,3 +457,42 @@ def test_lead_fix_needs_a_known_plan_and_a_sha(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_SEAM_LEAD_FIX", str(tmp_path / "fix.json"))
     with pytest.raises(SystemExit, match="64-digit"):
         S.cfg(P)
+
+
+def test_a_named_port_can_carry_the_wire_delay_of_its_long_seam(monkeypatch):
+    P = _plan(gap=350.0)                                     # x1 and x2 are 350 um: 227.5 ps at the plan's rate
+    monkeypatch.setenv(S.WARN_ENV, "leaf:ft0_o=300.5")
+    assert S._wire(P, "x1")[0] == 300.5 and S._wire(P, "x2")[0] == pytest.approx(227.5)
+    r = S.limits(P, "leaf")["out"]["ft0_o"]
+    assert "300.5 ps from OT_SEAM_SUM_WARN" in r["warn"][0] and "300.5 ps from OT_SEAM_SUM_WARN" in S.sdc_lines(P, "leaf")
+    monkeypatch.setenv(S.WARN_ENV, "leaf:ft0_o")
+    assert S.limits(_plan(gap=350.0), "leaf")["out"]["ft0_o"]["max"] - r["max"] == pytest.approx(300.5 - 227.5)
+
+
+def test_a_value_does_not_open_another_port(monkeypatch):
+    monkeypatch.setenv(S.WARN_ENV, "up2:dn_i=300")
+    with pytest.raises(ValueError, match=r"x2\b.*more than one hop"):
+        S.limits(_plan(gap=350.0), "up2")
+
+
+@pytest.mark.parametrize("entry, text", [("leaf:ft0_o=200", "at least 227.5 ps"), ("leaf:ft0_o=300,up2:dn_i=310", "one value of at least")])
+def test_a_value_below_the_plans_rate_or_two_values_stop(monkeypatch, entry, text):
+    monkeypatch.setenv(S.WARN_ENV, entry)
+    with pytest.raises(ValueError, match=text):
+        S.limits(_plan(gap=350.0), "leaf")
+
+
+def test_a_value_without_a_long_seam_stops(monkeypatch):
+    monkeypatch.setenv(S.WARN_ENV, "up:bus2=300")            # 40 um: a finding (too short), but no long seam
+    with pytest.raises(ValueError, match="gives a wire delay at up bus2"):
+        S.limits(_short(), "up")
+    monkeypatch.setenv(S.WARN_ENV, "leaf:ft0_o=300")         # the plan has its own value: it wins, the entry stops
+    with pytest.raises(ValueError, match="gives a wire delay at leaf ft0_o"):
+        S.limits(_plan(dict(CFG, wire_ps={"x1": 150.0, "x2": 90.0}), gap=350.0), "leaf")
+
+
+@pytest.mark.parametrize("entry", ["up:o=", "up:o=-5", "up:o=1e3", "up:o=nan", "up:o,up:o=300"])
+def test_a_malformed_value_stops(monkeypatch, entry):
+    monkeypatch.setenv(S.WARN_ENV, entry)
+    with pytest.raises(ValueError, match="is not TYPE:PORT"):
+        S.limits(_plan(), "up")
