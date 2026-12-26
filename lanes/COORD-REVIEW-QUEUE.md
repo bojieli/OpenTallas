@@ -91294,3 +91294,5 @@ intel3: ok
   | epyc13 | 275 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 337 GB | 0 | 96 GB free | new folders ok |
   | intel3 | 566 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 10:55 PST DIED [KV-HG] ot-run oth-ubuntu-3256990-1798311323 on outgoing-giraffe: rc=1 after 4 s, ended 18:55:25, log /srv/opentallas-scratch2/claude/KV-HG/newsim/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/newsim --mem 24 --threads 12 -- bash /srv/opentallas-scratch2/claude | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run.log: PORTS q3 rtl 8 netlist 8 differing 0 []; job log tail: ./run.log: q 1 outputs [('t0', '[909:0]')] unconnected inputs [] ./run.log: q 2 outputs [('t0', '[253:0]'), ('t1', '[656:0]')] unconnected inputs ['ft_ck_i_0'] ./run.log: q 3 outputs [('t1', '[901:0]'), ('e0', '[15:0]'), ('e1', '[15:0]')] u
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
