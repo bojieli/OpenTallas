@@ -91618,3 +91618,4 @@ intel3: ok
 - OPS-LANE 12:32 PST trend: epyc10 scratch2 105150 MB (floor 50 GB), epyc14 scratch2 64582 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 12:33 DIE-QC epyc14 scratch2 free 64 GB, falling 23 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:33 PST trend: intel3 scratch2 152190 MB.
+- 2026-12-26 12:37 PST DIED [C1X-A] ot-run otrun-renewed-glider-422631 on renewed-glider: rc=78 after 1 s, ended 20:37:45, log /srv/opentallas-scratch2/claude/C1X-A/k/gp_t3/log, cmd: --mem 60 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-A/k/gp_t3 --hosts epyc9 --strict-host --no-spill -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
