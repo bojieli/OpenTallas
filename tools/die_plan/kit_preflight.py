@@ -882,6 +882,10 @@ def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
         if found and os.environ.get('OT_PWR_PRECHECK') == '0':
             return [], [t for _i, t in found] + ['OT_PWR_PRECHECK=0: gate off, findings advisory']
         blocking, more = _pwr_accept(kit, found)
+        warned = []                                  # in the kit this check judges nothing before 12-25; its findings warn unless finding_stops
+        blocking = warn_or_stop(kit, 'pwr_precheck', blocking, warned)
+        if record is not None:
+            record['warnings'] = warned
         return blocking, notes + more
     src = plan or (Path(plan_dir) if plan_dir else None) or (Path(kit)/'kit_plan.json' if (Path(kit)/'kit_plan.json').is_file() else None)
     rec = pg_precheck.judge_kit(kit, src)
@@ -936,8 +940,8 @@ CORE_STOP_DEFAULT = '0'      # OWNER 11-13: kit preflight findings are advisory.
 
 
 def finding_stops(kit):
-    """OT_KIT_FINDING_STOP=1 (environment, else `export OT_KIT_FINDING_STOP = 1` in config.mk) makes the findings of clock_pin_track stop the kit; the
-    default prints them as WARN and goes on."""
+    """OT_KIT_FINDING_STOP=1 (environment, else `export OT_KIT_FINDING_STOP = 1` in config.mk) makes the findings of clock_pin_track, and of pwr_precheck
+    inside the kit (_pwr_from_receipts), stop the kit; the default prints them as WARN and goes on."""
     import os
     import re
     v = os.environ.get('OT_KIT_FINDING_STOP', '').strip()

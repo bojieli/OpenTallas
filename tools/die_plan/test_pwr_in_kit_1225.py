@@ -1,4 +1,4 @@
-"""PWR-IN-KIT 12-25: the preflight that run_kit.sh runs inside the kit stops a kit with a core that has no supply (gunit__t1: five of 22 cores)."""
+"""PWR-IN-KIT 12-25: the preflight that run_kit.sh runs inside the kit finds a kit with a core that has no supply: WARN by default, a stop with OT_KIT_FINDING_STOP=1 (gunit__t1: five of 22 cores)."""
 import json
 import os
 import subprocess
@@ -27,6 +27,12 @@ def receipt(d, *finds):
 
 def make(tmp_path, **k):
     return T.kit(tmp_path, "ot_blk_x", T.lef("ot_blk_x", **k))
+
+
+@pytest.fixture(autouse=True)
+def stops(monkeypatch):
+    """the tests judge the finding; what it does without the switch is at the end of the file"""
+    monkeypatch.setenv("OT_KIT_FINDING_STOP", "1")
 
 
 def test_one_core_without_supply_stops_the_kit(tmp_path, in_kit):
@@ -158,3 +164,14 @@ def test_the_real_program_in_a_kit_folder_ends_red(tmp_path):
     r = subprocess.run([sys.executable, "-B", "-I", str(k/"kit_preflight.py"), str(k), "--out", str(k/"o.json")], capture_output=True, text=True, env=env)
     assert r.returncode != 0
     assert "pwr_precheck: PWR-PRECHECK UNPOWERED macro=u_m" in r.stdout + r.stderr, (r.stdout + r.stderr)[-800:]
+
+
+def test_the_default_warns_and_goes_on(tmp_path, in_kit, monkeypatch, capsys):
+    """OWNER 11-13: kit preflight findings are advisory"""
+    monkeypatch.delenv("OT_KIT_FINDING_STOP")
+    k, rec = make(tmp_path), {}
+    receipt(k, FIND)
+    assert KP.pwr_precheck(k, record=rec)[0] == []
+    assert len(rec["warnings"]) == 1 and rec["verdict"] == "FAIL"
+    out = capsys.readouterr().out
+    assert "KIT_PREFLIGHT WARN pwr_precheck: PWR-PRECHECK UNPOWERED" in out and "OT_KIT_FINDING_STOP=1 makes them stop it" in out
