@@ -12,7 +12,7 @@ module qkd_controller_hbm_calendar #(parameter integer N=16, ROW0=64, MUT=0, COR
  input wire hck,rst_n,
  input wire cfg_we,input wire [4:0] cfg_addr,input wire [63:0] cfg_data,
  input wire seal,go,input wire [15:0] epoch,input wire [5:0] layer,
- output wire static_cmd_owner,output reg [42:0] static_cmd,
+ output wire static_cmd_owner,output wire [5:0] static_layer,output reg [42:0] static_cmd,
  output reg reserved_rd,reserved_static_col,reserved_write_col,
  output reg [15:0] static_epoch,output wire expected_raw_valid,
  output reg fault,output reg idle
@@ -31,6 +31,7 @@ module qkd_controller_hbm_calendar #(parameter integer N=16, ROW0=64, MUT=0, COR
  // DIE-KV-67/LEC 11-04: owner = active_row[6]: same reset, same load, ROW0+layer has bit 6 set for layer<64.
  initial if(ROW0!=64)$fatal(1,"static_cmd_owner reads active_row[6]: ROW0 must be 64");
  assign static_cmd_owner=active_row[6];
+ assign static_layer=active_row[5:0];   // RF4: the running layer
  reg [15:0] wait_q[0:N-1];reg [9:0] left_q[0:N-1];reg [3:0] burst_q[0:N-1];
  wire [N-1:0] fire,live;
  genvar g;

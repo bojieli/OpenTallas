@@ -12,7 +12,7 @@ module qkd_controller_context_calendar #(parameter integer REFRESH_ROOTS=0,CONTE
  input wire hck,rst_n,
  input wire cfg_we,input wire [4:0] cfg_addr,input wire [63:0] cfg_data,
  input wire seal,go,input wire [15:0] epoch,input wire [5:0] layer,
- output wire static_cmd_owner,output reg [42:0] static_cmd,
+ output wire static_cmd_owner,output wire [5:0] static_layer,output reg [42:0] static_cmd,
  output reg reserved_rd,reserved_static_col,reserved_write_col,
  output reg [15:0] static_epoch,output wire expected_raw_valid,
  output reg fault,output reg idle,
@@ -21,6 +21,7 @@ module qkd_controller_context_calendar #(parameter integer REFRESH_ROOTS=0,CONTE
  initial if(N<1 || N>16)$fatal(1,"calendar descriptor capacity must be 1..16");
  initial if(ROW0!=64)$fatal(1,"static_cmd_owner reads active_row[6]: ROW0 must be 64");
  assign static_cmd_owner=active_row[6];   // as in the rf4 calendar: same reset, same load
+ assign static_layer=active_row[5:0];   // the running layer, for the check of late static writes (rf4)
  (* keep *) reg rn;
  always @(posedge hck)rn<=rst_n;
  reg we_q,seal_q,go_q;reg [4:0] addr_q;reg [63:0] data_q;

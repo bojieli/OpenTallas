@@ -89,12 +89,14 @@ module qkd_static_kv_pc_path_nc_sc #(parameter integer MU = 0, CORE_CLOCK = 0) (
 );
     wire [281:0] controller_co;
     wire static_cmd_owner;
+    wire [5:0] static_layer;
+    wire [15:0] static_epoch;
+    wire [8:0] static_tag = {MU != 0, (MU != 0) ? static_epoch[1:0] : 2'd0, static_layer};   // RF4: {check the user, user, layer}
     wire [42:0] static_cmd;
     wire [42:0] static_cmd_mu;
     wire reserved_rd;
     wire reserved_static_col;
     wire reserved_write_col;
-    wire [15:0] static_epoch;
     wire expected_raw_valid;
     wire [15:0] corrected_epoch;
     qkd_ctrl_pc_host_static_nc #(.CORE_CLOCK(CORE_CLOCK),.ROW0(64), .CVL(2), .HOFF(3), .WDONE(CORE_CLOCK ? 19 : 17), .LATE(4096), .PROFILE(0), .EVMUT(0), .MUT(0), .ELASTIC(1), .RAW_WD(256), .TQD(64)) u_ctrl (
@@ -115,7 +117,7 @@ module qkd_static_kv_pc_path_nc_sc #(parameter integer MU = 0, CORE_CLOCK = 0) (
         .fi(fi),
         .fo(fo),
         .fo_g(fo_g),
-        .static_cmd_owner(static_cmd_owner),
+        .static_cmd_owner(static_cmd_owner), .static_tag(static_tag),
         .static_cmd(static_cmd_mu),
         .reserved_rd(reserved_rd),
         .reserved_static_col(reserved_static_col),
@@ -151,7 +153,7 @@ module qkd_static_kv_pc_path_nc_sc #(parameter integer MU = 0, CORE_CLOCK = 0) (
         .go(cal_go),
         .epoch(cal_epoch),
         .layer(cal_layer),
-        .static_cmd_owner(static_cmd_owner),
+        .static_cmd_owner(static_cmd_owner), .static_layer(static_layer),
         .static_cmd(static_cmd),
         .reserved_rd(reserved_rd),
         .reserved_static_col(reserved_static_col),
