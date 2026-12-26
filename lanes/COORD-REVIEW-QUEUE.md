@@ -89078,3 +89078,4 @@ intel3: ok
   - epyc7 pid 2168104 493 h lane CODEX-AC (last post 457 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 493 h lane CODEX-AC (last post 457 h ago): bash watch_sta.sh epyc9
 - 2026-12-26 02:17 PST HOST-DOWN epyc14 since 12-26 10:14 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-26 02:17 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-2784294-1798278820 on tolerant-swine: rc=6 after 1445 s, ended 02:17:34, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/w7e.log, cmd: --mem 24 --threads 8 --disk 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS -- bash /dev/shm/KV-PC-ROWS/clk/c/clkw7e.sh | class=DESIGN-FAIL cause=FAIL_W7E
