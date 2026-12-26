@@ -549,7 +549,7 @@ def run_kit(modern, lint_checkpoint=False, pg_internal_bridge=False):
         # after make's own config.mk export, which is why plain OT_ROUTECUT cannot do this.  Unset stays unset.  Modern only:
         # a --legacy-flow kit carries no grt183_make.sh / routecut.tcl (core_flow.stage_grt183 runs under core_flow.apply).
         # It goes BEFORE -e HUID so stage1_resume.py's CORE_EDITS anchor (that -e pair plus -w ...) still matches verbatim.
-        t = t.replace('-v "$K":/work \\\n  -e HUID=', '-v "$K":/work \\\n  -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
+        t = t.replace('-v "$K":/work \\\n  ${WWE}-e HUID=', '-v "$K":/work \\\n  ${WWE}-e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
         assert "OT_ROUTECUT_FORCE" in t, "RUN_KIT docker-run -e anchor changed"
     if modern and lint_checkpoint:
         lint = "python3 -I /work/rtl_lint.py /work"
