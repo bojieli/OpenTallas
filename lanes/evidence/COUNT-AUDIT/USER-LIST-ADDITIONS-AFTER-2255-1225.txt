@@ -60,3 +60,8 @@ Changed since then:
    registers than the start signal "go". In 56 types the difference isn't the same for all elements of a block, so a common start offset
    can't explain it; in 12 it is the same for all; 1 is open. Read by S81-LINT in the synthesis netlist, not in the counted databases; what it does
    in the element isn't simulated. No mark and no number changes until that is simulated.
+15. LAYOUT CHECK OF THE SIGNED BLOCKS, better than in the list: for 7 of the 34 signed blocks counted as failing, the strict check with the current
+   tool finds no real error on exactly the counted database: S81 dsdv_eng_rr_e e2eb598de76e, slice_station__t31 e03de4d5ad1a, __t46 482eb348126f,
+   __t49 305256a8ff57, __t50__cld84c9e24 96906eca8b5a; QC cbn_q01__clab6e67f2 bedb9975fedc, cbn_q11__cl5cc92dfe b353a1f9b2a1. Together with
+   kv3_head_eighth_e0 (one marker judged legal) 377 / 34 would become 385 / 26. Calculated, not simulated and not entered; no other number
+   changes. The answers to questions 3 to 7 can shift both figures.
