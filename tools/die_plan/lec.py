@@ -4118,6 +4118,16 @@ def kept_dead_twin_classes(L, missing):
     return out
 
 
+def kept_note(status):
+    """Removed kept registers are excused (dead logic, dead or merged twins) only once EVERY compare point is proved.  With an
+    open or different point the list also holds such registers: say so, so that nobody reads them as findings of their own."""
+    left = sum(1 for v in status.values() if v != "proved")
+    if status and not left:
+        return ""
+    return (f"; {left} of {len(status)} compare points are not proved, so registers that synthesis may remove (dead logic, "
+            f"merged twins) could not be excused and are still in this number: settle those points first, then read it again")
+
+
 def kept_merged_twins(L, missing, status):
     """LEC-KEEP-1 11-03 (class KEEP-MERGED; QC su_lane l6 96 bits, S81 ve_s 108 bits = x_sw[i] proved == ~x_bz[i],
     xr0c[i] == xr[i]; every compare point proved, 0 differ): a kept bit synthesis merged into a twin that SURVIVES as a
@@ -10476,6 +10486,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
             rec["reason"] = (f"{len(kmiss)} of {len(kdecl)} declared kept register bits are not flops of their own "
                              f"name in the netlist (merged / folded / renamed by synthesis; first: "
                              + ", ".join(kmiss[:6]) + ")")
+            rec["reason"] += kept_note(status)
             if hard:
                 rec["reason"] += f"; also {len(hard)} compare points differ"
             if attr_diff:
