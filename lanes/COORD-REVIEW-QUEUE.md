@@ -88634,3 +88634,5 @@ intel3: ok
   | epyc13 | 164 GB | 0 | 381 GB free | new folders ok |
   | epyc14 | 399 GB | 0 | 202 GB free | new folders ok |
   | intel3 | 212 GB | 0 | 150 GB free | new folders ok |
+- 2026-12-26 00:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 12.5 h old (> 12 h); no counted database is released;
+- 2026-12-26 00:40 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-2930608-1798274401 on civil-redfish: rc=1 after 16 s, ended 08:40:13, log /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/reproof/r2.log, cmd: --mem 12 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/reproof -- bash /srv/opentallas-scratch2/claude/QC-REBUILD/uci | class=SETUP cause=OT-RUN-EVIDENCE ./r2.log: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/cl | evidence=./r2.log: REPROVE rc 1 ./r2.log: Traceback (most recent call last): ./r2.log: File "<string>", line 3, in <module> ./r2.log: m=json.load(open('/srv/opentallas-scratch2/claude/QC-REBUILD/ucie/reproof/w2/p0/opt.json'))['modules']['qfd_tt_ctlm_dv_hp13_rrloc_native32_f5_cpub39_1'] ./r2.log: ~~~~^^^^^^^^
