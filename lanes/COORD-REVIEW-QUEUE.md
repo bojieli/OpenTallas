@@ -87020,3 +87020,4 @@ intel3: ok
 - 2026-12-25 18:34 PST DIED [S81-SLICE-GUNIT] ot-run oth-ubuntu-1230045-1798252453 on tolerant-swine: rc=127 after 5 s, ended 18:34:15 env=wave+9, log /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/ckspace/run_route.log, cmd: --mem 45 --threads 16 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/ckspace/ot_s81sl_leaf__t15 -- env OT_STAGE=2 OT_A | class=SETUP cause=bash: run_kit.sh: No such file or directory
 - OPS-LANE 18:35 PST trend: epyc10 scratch2 173168 MB (floor 50 GB), epyc14 scratch2 185097 MB (floor 150 GB).
 - 2026-12-25 18:35 PST FLEET ALERT epyc8 scratch2 free 92 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 18:37 PST trend: intel3 scratch2 133279 MB.
