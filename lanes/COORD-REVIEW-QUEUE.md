@@ -91393,3 +91393,5 @@ intel3: ok
 - 2026-12-26 11:20 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 11:21 PST DIED [SVC-LO-B] ot-run otrun-mighty-parakeet-2623024 on mighty-parakeet: rc=78 after 3 s, ended 19:21:31 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-B-T291/kit_t2/synth.log, cmd: --mem 24 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T291/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2 --stage /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (125 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 11:21 PST trend: epyc10 scratch2 106603 MB (floor 50 GB), epyc14 scratch2 89235 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:22 PST trend: intel3 scratch2 154606 MB.
+- 2026-12-26 11:23 PST FLEET ALERT epyc8 scratch2 free 105 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
