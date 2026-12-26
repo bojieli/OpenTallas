@@ -91,6 +91,8 @@ proc ot_hp_settings {dir} {
   foreach {- k v} [regexp -all -inline -line {^export (OT_HOLD_PAD_\w+|OT_PREGRT_HOLD_\w+|OT_HOLD_SETUP_GUARD_PS|OT_HOLD_TWOSCENE|OT_HOLD2_\w+) *[:?]?= *(.*?) *$} $t] {
     if {$v eq ""} { continue }
     if {![regexp "\\m$k\\M" $me]} {
+      # OT_HOLD2_* and the like are the settings of tt_setup_repair.tcl / hold_after_tt.sh (kit_flags.py names the consumer)
+      if {![regexp {^OT_(HOLD_PAD|PREGRT_HOLD)_} $k]} { puts "OT_PREGRT_FF_HOLD setting $k = $v is for another step, not used here"; continue }
       puts "OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names $k = $v, which this step does not know: 4_cts.odb unchanged"
       flush stdout; exit 200
     }

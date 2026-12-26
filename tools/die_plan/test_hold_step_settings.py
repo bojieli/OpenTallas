@@ -54,11 +54,56 @@ def test_commented_and_absent_settings_change_nothing(tmp_path):
     assert r.returncode == 0 and "OT_HOLD_PAD_SCOPE=<>" in r.stdout and " setting " not in r.stdout
 
 
-def test_every_setting_the_generator_can_write_is_known_to_the_step():
-    src = (HERE / "pregrt_ff_hold.py").read_text() + (HERE / "gen_phys.py").read_text()
-    written = {m for m in re.findall(r"export (OT_HOLD_PAD_\w+|OT_PREGRT_HOLD_\w+|OT_HOLD_SETUP_GUARD_PS|OT_HOLD_TWOSCENE|OT_HOLD2_\w+)", src)}
-    t = PG.tail_text()
-    assert written and not [w for w in written if not re.search(rf"\b{w}\b", t)], written
+def _generator_names():
+    """every hold setting that gen_phys.py, the config_lines modules or kit_flags.py can put into a kit's config.mk"""
+    import kit_flags
+    names = set()
+    for v in vars(kit_flags).values():
+        if isinstance(v, dict):
+            names |= {str(k) for k in v} | {str(x.get("config")) for x in v.values() if isinstance(x, dict)}
+        elif isinstance(v, (set, frozenset, tuple, list)):
+            names |= {str(x) for x in v}
+    for f in ("gen_phys.py", "hold_margin_family.py", "pregrt_ff_hold.py"):
+        names |= set(re.findall(r"export (OT_\w+)", (HERE / f).read_text()))
+    # names a loop writes ("for _hk in (...): cfg.append(f'export {_hk} = ...')") stand as plain strings
+    names |= set(re.findall(r"""["'](OT_\w+)["']""", (HERE / "gen_phys.py").read_text()))
+    return sorted(n for n in names if re.match(r"OT_(HOLD|PREGRT_HOLD)", n))
+
+
+# read at kit generation (they become other config.mk lines), never written there under their own name
+GENERATION_ONLY = {"OT_PREGRT_HOLD_PORT_MARGIN_PS", "OT_PREGRT_HOLD_PORTS_SCOPE"}
+
+
+def test_no_setting_the_generator_can_write_stops_the_step(tmp_path):
+    names = _generator_names()
+    assert {"OT_HOLD2_SETUP_TOL_PS", "OT_HOLD2_TNS_TOL_PS", "OT_HOLD_TWOSCENE", "OT_PREGRT_HOLD_R2R_MARGIN", "OT_HOLD_PAD_SETUP_FLOOR"} <= set(names)
+    for n in names:
+        if n not in GENERATION_ONLY:
+            r = _run(tmp_path, f"export {n} = 1\n")
+            assert r.returncode == 0 and "STOP" not in r.stdout, (n, r.stdout)
+
+
+def test_a_setting_of_another_step_is_named_and_not_set(tmp_path):
+    r = _run(tmp_path, "export OT_HOLD2_SETUP_TOL_PS = 3\n", "")
+    assert "setting OT_HOLD2_SETUP_TOL_PS = 3 is for another step, not used here" in r.stdout
+
+
+@pytest.mark.parametrize("rc,log,first,absent", [
+    (200, "OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names X = 1, which this step does not know: 4_cts.odb unchanged", "FAIL_POSTCTS OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names X = 1", "tool died"),
+    (200, "OT_PREGRT_FF_HOLD SETUP-RESERVE STOP why: 4_cts.odb unchanged", "FAIL_POSTCTS OT_PREGRT_FF_HOLD SETUP-RESERVE STOP why", "tool died"),
+    (200, "nothing said", "FAIL_POSTCTS pregrt_ff_hold crashed rc 200", " STOP "),
+    (139, "OT_PREGRT_FF_HOLD before", "FAIL_POSTCTS pregrt_ff_hold crashed rc 139", " STOP "),
+])
+def test_the_runner_shows_the_reason_of_a_deliberate_stop(tmp_path, rc, log, first, absent):
+    src = (HERE / "gen_phys.py").read_text()
+    a = src.index('if [ \\$pgrc = 200 ] && grep')
+    b = src.index("elif [ \\$pgrc != 0 ]", a)
+    code = src[a:b].replace('\\"', '"').replace("\\$", "$").replace("/work/", f"{tmp_path}/") + " fi; echo rc=$rc"
+    (tmp_path / "pregrt_ff_hold.log").write_text(log + "\n")
+    r = subprocess.run(["bash", "-c", f"rc=0; pgrc={rc}; {code}"], capture_output=True, text=True)
+    fail = (tmp_path / "FAIL_POSTCTS").read_text()
+    assert r.returncode == 0 and "rc=9" in r.stdout and not r.stderr, r.stderr
+    assert fail.startswith(first) and absent not in fail and "(pregrt_ff_hold.log)" in fail, fail
 
 
 def test_the_pad_says_its_scope_with_and_without_one():
