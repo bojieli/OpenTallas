@@ -41,7 +41,7 @@ Changed since then:
    (kv3_hg_v1p4 not read).
 10. QC coll_s 58d05a2d1e29: the check is finished (DIE-HEAD-QC). It stays among the 59 blocks of question 5: read of faces 3 and 4 built 387, needed 388;
    expected arrival of face 4 built 381, needed 383; face 3 fits. coll_n is confirmed the same way. A common cure for both is calculated, not
-   simulated, about 5,800 registers, so 422,000 instead of 416,000 in all. The plan part can be ready by 28 December; the simulation has no date.
+   simulated, about 4,800 to 5,800 registers, so roughly 422,000 instead of 416,000 in all. The plan part can be ready by 28 December; the simulation has no date.
 11. QC sle_ctl__cla4f6f12f e27a4a4b9636 (routed, not signed), in 2f "being checked": now proven, it joins question 6. Its supply wires on M5 lie on
    signal and clock wires inside the core qfd_dv_s5_ctl_repair4_leaf (counted version 4a7cfd4f3e83), 982 pairs of nets, and the core's own supply
    isn't connected. Cause: built with an outdated view of the core (67b3ec4b3dff); all 148 supply wires over the core fit that view. Read twice by
