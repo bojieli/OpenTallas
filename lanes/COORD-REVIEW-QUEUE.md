@@ -91786,3 +91786,4 @@ intel3: ok
 - 2026-12-26 13:29 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9191 min, rt/current 372ed5629a14: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-26 13:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1763 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 13:30 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
+- 2026-12-26 13:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): 6_final.odb deck [SILENT] epyc13: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
