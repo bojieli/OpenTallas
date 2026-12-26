@@ -2003,10 +2003,16 @@ module dsdv_svc_att #(
                 pv_n <= pv_n + 1'b1;
                 if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
             end
-            if (pvown) begin
 `ifdef OT_SVC_PVQ_WR
-                if (pw_we) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
-`else
+            // the owner is asked when the beat enters the stages; from there it is written and counted whatever the owner is
+            if (pw_we) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
+`ifdef OT_SVC_PVQ_HEAD
+            // the head rows moved without the read pointer or the reverse (only if the owner changes inside a drain)
+            if (g_pvq[0].ha[4] != (pvown && dr_on && p_i == 3'd4)) fc[19] <= 1'b1;
+`endif
+`endif
+            if (pvown) begin
+`ifndef OT_SVC_PVQ_WR
                 if (pv_v) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
 `endif
                 // compiled drain window: 8 beats x 5 words from PVO + pvs, back to back

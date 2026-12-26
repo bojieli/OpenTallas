@@ -20,6 +20,7 @@ module tb_svc_att_pvq_lock;
     reg clk = 0; always #0.5 clk = ~clk;
     reg rst_n = 0, qv = 0; reg [511:0] q = 0;
     integer pvolo = 990, pvohi = 1022, strmax = 2, waitdone = 0, err_clean = 0, err_mm_clean = 0, chk_clean = 0, cyc = 0, err = 0, err_mm = 0, chk = 0, first_err = -1, first_mm = -1, job_no = 0, nrst = 0, ndone = 0, nfault = 0;
+    integer rstn = 4, midrst = 0, flip = 0, nmid = 0, nflip = 0;   // reset length; +midrst=1: every second job is cut by the next job's reset inside its drain; +flip=1: the owner changes inside a drain and back
     integer pvo = 100, pvstride = 1, pvstr = 0;   // +pvstr=: fixed stride (5 = every beat arrives just before its own slot)
     integer sil_m = 0, sil_mm = 0, bad_m = 0, bad_mm = 0, f19_m = 0, f19_mm = 0, f15_m = 0;   // P.V word wrong / wrong without fault 19 or 15 / cycles with the fault
     reg [31:0] rng;
@@ -53,13 +54,13 @@ module tb_svc_att_pvq_lock;
     integer ev [0:31]; reg [31:0] prev_fc = 0; integer ib;
     reg [511:0] h;
     initial begin
-        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); void'($value$plusargs("pvstr=%d", pvstr)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
+        if ($value$plusargs("seed=%d", SEED)) ; void'($value$plusargs("pvolo=%d", pvolo)); void'($value$plusargs("pvohi=%d", pvohi)); void'($value$plusargs("strmax=%d", strmax)); void'($value$plusargs("pvstr=%d", pvstr)); void'($value$plusargs("rstn=%d", rstn)); void'($value$plusargs("midrst=%d", midrst)); void'($value$plusargs("flip=%d", flip)); for (ib = 0; ib < 32; ib++) ev[ib] = 0; rng = 32'h9E37_79B9 ^ SEED;
         repeat (4) @(negedge clk); rst_n = 1;
         for (job_no = 1; job_no <= NJOB; job_no++) begin
             p = (MODE == 0) ? job_no % 2 : rnd() % 2;
             pvo = (MODE == 0) ? 100 : (MODE == 2) ? ((rnd() % 4 == 0) ? pvohi : pvolo + rnd() % (pvohi - pvolo + 1)) : 20 + rnd() % 120; pvstride = (MODE == 0) ? 1 : (MODE == 2) ? 1 + rnd() % strmax : 1 + rnd() % 2;
             if (pvstr != 0) pvstride = pvstr;
-            if (MODE == 0 || (MODE == 1 && rnd() % 3 == 0) || MODE == 2) begin @(negedge clk); qv = 0; rst_n = 0; repeat (4) @(negedge clk); rst_n = 1; nrst++; end
+            if (MODE == 0 || (MODE == 1 && rnd() % 3 == 0) || MODE == 2) begin @(negedge clk); qv = 0; rst_n = 0; repeat (rstn) @(negedge clk); rst_n = 1; nrst++; end
             h = hdr(12, 0); h[32] = 1; word(h); gap();
             h = hdr(2, 0); h[98:89] = 32; word(h); gap();
             h = hdr(7, 2); h[19:10] = 32; word(h);
@@ -71,13 +72,20 @@ module tb_svc_att_pvq_lock;
             repeat (p) @(negedge clk);
             h = hdr(13, 0); h[15:0] = 64; h[31:16] = 1024; word(h); gap();
             wait_n = (MODE == 0) ? 1100 : 150 + rnd() % 1000;
-            if (MODE == 2) begin tmo = 0; while (!f_o[29] && tmo < 3000) begin @(negedge clk); tmo++; end if (tmo >= 3000) waitdone++; wait_n = rnd() % 30; end
+            if (flip != 0) begin
+                repeat (1015 + rnd() % 45) @(negedge clk); if (f_pv_ov) nflip++;
+                h = hdr(12, 0); h[32] = 1; h[31:30] = 1; word(h); @(negedge clk); qv = 0; q = 0; repeat (rnd() % 12) @(negedge clk);
+                h = hdr(12, 0); h[32] = 1; word(h); @(negedge clk); qv = 0; q = 0;
+            end
+            if (MODE == 2 && midrst != 0 && job_no % 2 == 1) begin wait_n = 1030 + rnd() % 35; nmid++; end
+            else if (MODE == 2) begin tmo = 0; while (!f_o[29] && tmo < 3000) begin @(negedge clk); tmo++; end if (tmo >= 3000) waitdone++; wait_n = rnd() % 30; end
             if (MODE == 1 && rnd() % 6 == 0) begin repeat (rnd() % wait_n) @(negedge clk); rst_n = 0; nrst++; repeat (1 + rnd() % 40) @(negedge clk); rst_n = 1; end
             repeat (wait_n) @(negedge clk);
         end
         repeat (1500) @(negedge clk);
         $display("PVQ_LOCK seed=%0d mode=%0d jobs=%0d cycles=%0d checks=%0d warm_resets=%0d done_cycles=%0d fault_cycles=%0d done_timeouts=%0d", SEED, MODE, NJOB, cyc, chk, nrst, ndone, nfault, waitdone);
         $display("PVQ_LOCK_CLEAN fault_free_checks=%0d macro_mismatch_fault_free=%0d mutant_mismatch_fault_free=%0d", chk_clean, err_clean, err_mm_clean);
+        if (midrst != 0 || flip != 0) $display("PVQ_LOCK_CUT jobs_cut_by_reset=%0d owner_changes_while_sending=%0d reset_cycles=%0d", nmid, nflip, rstn);
         $display("PVQ_LOCK_PV wrong_words_m=%0d of_them_without_fault_m=%0d fault19_cycles_m=%0d fault15_cycles_m=%0d wrong_words_mm=%0d of_them_without_fault_mm=%0d fault19_cycles_mm=%0d",
                  bad_m, sil_m, f19_m, f15_m, bad_mm, sil_mm, f19_mm);
         for (ib = 0; ib < 32; ib++) if (ev[ib] != 0) $display("PVQ_LOCK_FAULT_EVENTS bit=%0d first_set_events=%0d", ib, ev[ib]);

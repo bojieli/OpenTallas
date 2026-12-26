@@ -4,6 +4,8 @@
 #   legal    beat 0 written at the latest legal offset in 1 job of 4 (N cycles earlier than as built): m equals f, no fault
 #   random   resets at any time, jobs too early, beats too late: m may only send a wrong P.V word with fault 15 or 19 set
 #   late     every job N - 1 cycles before the as-built limit, one too few: m must raise fault 19, and every wrong word has it
+#   cut      legal and late once more with a reset of 9 cycles that ends every second job inside its drain
+#   owner    the owner of the P.V output changes inside a drain and back (no programme does this): no wrong word without a fault
 # Controls: 1 one group writes the wrong row, 3 one group is never written (both must differ in legal traffic), 2 every write one
 # more cycle late (fault 19 in legal traffic).  Run from the repo root: run_att_pvq_wr.sh WORKDIR.  Env: STAGES, SEEDS, NJOB, EXTRA
 # (defines for all three forms),
@@ -23,7 +25,7 @@ b=Path(sys.argv[1]);s=Path('rtl/dsrom_sys/s81_svc/ot_s81_svc_attn_s.sv').read_te
 PY
 mk() { local w=$1 s=$2; shift 2; local f="$w/dsdv_svc_att_$s.sv"
   { for d in "$@"; do echo "\`define ${d/=/ }"; done
-    sed -E "s/^module dsdv_svc_att #\(/module dsdv_svc_att_$s #(/" "$A" | if [ "$s" = f ]; then cat; else awk '/^module dsdv_pv_source_identity/{exit} {print}'; fi
+    sed -E "s/^module dsdv_svc_att #\(/module dsdv_svc_att_$s #(/" "$A" | if [ "$s" = f ]; then cat; else awk '/^module dsdv_pv_source_identity/{x=1} !x{print}'; fi
     for d in "$@"; do echo "\`undef ${d%%=*}"; done; } > "$f"
   grep -q "^module dsdv_svc_att_$s " "$f" || { echo "rename failed $s"; exit 1; }; }
 RC=0; bad() { echo "FAIL $*"; RC=1; }
@@ -55,7 +57,10 @@ for n in $STAGES; do for mode in 1 2; do for mut in $MUTS; do
   for s in $SEEDS; do
     "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvohi=$((1022 - n)) > "$W/legal_s$s.log" 2>&1 &
     if [ "$mode" = 2 ]; then "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1022 - n)) +pvohi=$((1022 - n)) +pvstr=5 > "$W/near_s$s.log" 2>&1 & fi
-    if [ "$mode$mut" = 21 ]; then "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1023 - n)) +pvohi=$((1023 - n)) +strmax=1 > "$W/late_s$s.log" 2>&1 & fi
+    if [ "$mode$mut" = 21 ]; then "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1023 - n)) +pvohi=$((1023 - n)) +strmax=1 > "$W/late_s$s.log" 2>&1 &
+      "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvohi=$((1022 - n)) +rstn=9 +midrst=1 > "$W/cutlegal_s$s.log" 2>&1 &
+      "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvolo=$((1023 - n)) +pvohi=$((1023 - n)) +strmax=1 +rstn=9 +midrst=1 > "$W/cutlate_s$s.log" 2>&1 &
+      "$W/obj/Vtb_svc_att_pvq_lock" +seed=$s +pvohi=$((1022 - n)) +flip=1 > "$W/owner_s$s.log" 2>&1 & fi
   done; wait
   for s in $SEEDS; do
     L="$W/legal_s$s.log"; t="n=$n mode=$mode mut=$mut seed=$s"
@@ -81,6 +86,15 @@ for n in $STAGES; do for mode in 1 2; do for mut in $MUTS; do
       L="$W/late_s$s.log"; w=$(val "$L" PVQ_LOCK_PV wrong_words_m); q=$(val "$L" PVQ_LOCK_PV of_them_without_fault_m); f=$(val "$L" PVQ_LOCK_PV fault19_cycles_m)
       echo "late   $t: wrong_words=$w without_fault=$q fault19_cycles=$f as_built_fault_cycles=$(val "$L" PVQ_LOCK fault_cycles)"
       [ "$(val "$L" PVQ_LOCK fault_cycles)" = 0 ] && [ "$f" -gt 0 ] && [ "$q" = 0 ] || bad "$t: a beat one cycle too late is not reported as fault 19"
+      L="$W/cutlegal_s$s.log"; nc=$(val "$L" PVQ_LOCK_CUT jobs_cut_by_reset)
+      echo "cut    $t: $(grep -E '^(PASS|FAIL) macro' "$L" | sed 's/macro form/option/') as_built_fault_cycles=$(val "$L" PVQ_LOCK fault_cycles) jobs_cut=$nc"
+      grep -q "^PASS macro" "$L" && [ "$(val "$L" PVQ_LOCK fault_cycles)" = 0 ] && [ "$nc" -gt 0 ] || bad "$t: the option differs after a reset inside a drain"
+      L="$W/cutlate_s$s.log"; w=$(val "$L" PVQ_LOCK_PV wrong_words_m); q=$(val "$L" PVQ_LOCK_PV of_them_without_fault_m); f=$(val "$L" PVQ_LOCK_PV fault19_cycles_m)
+      echo "cutlate $t: wrong_words=$w without_fault=$q fault19_cycles=$f as_built_fault_cycles=$(val "$L" PVQ_LOCK fault_cycles)"
+      [ "$f" -gt 0 ] && [ "$w" -gt 0 ] && [ "$q" = 0 ] && [ "$(val "$L" PVQ_LOCK fault_cycles)" = 0 ] || bad "$t: a late beat after a reset inside a drain is not reported"
+      L="$W/owner_s$s.log"; w=$(val "$L" PVQ_LOCK_PV wrong_words_m); q=$(val "$L" PVQ_LOCK_PV of_them_without_fault_m); nf=$(val "$L" PVQ_LOCK_CUT owner_changes_while_sending)
+      echo "owner  $t: changes_while_sending=$nf wrong_words=$w without_fault=$q fault19_cycles=$(val "$L" PVQ_LOCK_PV fault19_cycles_m) as_built_fault_cycles=$(val "$L" PVQ_LOCK fault_cycles)"
+      [ "$nf" -gt 0 ] && [ "$q" = 0 ] || bad "$t: a wrong word without a fault when the owner changes"
     fi
   done
 done; done; done
