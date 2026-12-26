@@ -9531,3 +9531,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798299904	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/wv/run3/dsdv_bksel_q__built.RFH1/kit	?	kit	gate_b.ys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
 1798299904	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/wv/run3/dsdv_bksel_q__built.HLAT2/kit	?	kit	gate_b.ys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-LEAF-LIBS
 1798299904	/srv/opentallas-scratch2/claude/KV-HG/ectlk_m5s/qkd_ectlk_q1__243.648x172.8	?	qkd_ectlk_q1__243.648x172.8	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/KV-HG/ectlk_m5s/qkd_ectlk_q1__243.648x172.8/vis_review/place-gp-1226-0745PST	KV-HG
+1798300804	/srv/opentallas-scratch2/claude/QC-SIGN-B/pv94/c2/rb/route_binding.5982278210e8f386.check	?	route_binding.5982278210e8f386.check	check_gaps	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-SIGN-B
+1798300804	/srv/opentallas-scratch2/claude/HEAD-REBUILD/cure13/new_db	?	new_db	apply	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	HEAD-REBUILD
+1798300804	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/eco/t60r2/kit	?	kit	route	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF-TIMING
