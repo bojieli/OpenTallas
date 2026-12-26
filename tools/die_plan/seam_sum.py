@@ -26,7 +26,9 @@ entry for a port counts with the limits of today's generator and is named as not
 
 OT_SEAM_SUM_WARN=TYPE:PORT[,TYPE:PORT] (C1X-A 12-26, COORD; default unset = every finding stops): a finding at a NAMED port of the kit's type is a warning.  The
 constraint keeps the calculated time, however short, so placement and routing work on the path; the kit SDC and the log name the seam, the time and what is missing.
-A named port that does not exist or has nothing to warn about stops, so an entry cannot outlive its reason.  A missing pin_lead_ps always stops."""
+A named port that does not exist or has nothing to warn about stops, so an entry cannot outlive its reason.  A missing pin_lead_ps always stops.
+TYPE:PORT=PS also gives the wire delay (ps, late corner) of the LONG seams at that port, which have no clock.seam_sum.wire_ps in a frozen plan; without PS they are priced at
+their full length.  A value at a port without such a seam, or one below that price, stops: the switch cannot make a seam look shorter than the plan's own rate."""
 import hashlib
 import json
 import math
@@ -180,22 +182,29 @@ def wire_ps(P, pid):
 
 
 def _wire(P, pid):
-    """(ps, [what is missing]): a long seam without its own value is priced at its full length and named"""
+    """(ps, [what is missing]): a long seam without its own value is priced at its full length, or at the value named for one of its ports (WARN_ENV), and named"""
     try:
         return wire_ps(P, pid), []
     except ValueError as e:
-        return float((cfg(P) or {}).get("wire_ps_per_um", cbc_rules.SEAM_PS_PER_UM)) * _gap_um(P, pid), [str(e)]
+        est, pr = float((cfg(P) or {}).get("wire_ps_per_um", cbc_rules.SEAM_PS_PER_UM)) * _gap_um(P, pid), P.ports[pid]
+        named = {v for x in ("src", "dst") for v in [warn_ports(P.parts[pr[x]["part"]]["type"]).get(gen_rtl.sv_id(pr[x]["bus"]))] if v is not None}
+        if not named:
+            return est, [f"{e}; timed with {est:.1f} ps, its full length at the plan's rate"]
+        if len(named) > 1 or min(named) < est:
+            raise ValueError(f"{WARN_ENV}: seam {pid} is named with {', '.join('%g' % v for v in sorted(named))} ps; one value of at least {est:.1f} ps (full length at the plan's rate) is needed")
+        v = named.pop()
+        return v, [f"{e}; timed with {v:g} ps from {WARN_ENV}"]
 
 
 def warn_ports(tn, env=None):
-    """the ports of type tn whose findings warn (WARN_ENV); a malformed entry stops"""
-    out = set()
+    """{port of type tn whose findings warn: wire delay of its long seams in ps, or None} (WARN_ENV); a malformed entry stops"""
+    out = {}
     for e in filter(None, (x.strip() for x in (os.environ if env is None else env).get(WARN_ENV, "").split(","))):
-        t, sep, p = e.partition(":")
-        if not (t and sep and p) or any(ch in e for ch in "*?[] ") or ":" in p:
-            raise ValueError(f"{WARN_ENV}: {e!r} is not TYPE:PORT")
-        if t == tn:
-            out.add(p)
+        m = re.fullmatch(r"(\w+):(\w+)(?:=(\d+(?:\.\d+)?))?", e)
+        if not m or (m[1] == tn and m[2] in out):
+            raise ValueError(f"{WARN_ENV}: {e!r} is not TYPE:PORT or TYPE:PORT=PS" + (", or names a port twice" if m else ""))
+        if m[1] == tn:
+            out[m[2]] = float(m[3]) if m[3] else None
     return out
 
 
@@ -347,6 +356,9 @@ def limits(P, tn):
         raise ValueError(f"{tn}: NOT CHECKED, clock.seam_sum.pin_lead_ps has no entry (when the die clock reaches the pins) for the finished neighbour(s) {', '.join(lost)}")
     out = {"in": {p: _receiver(P, t, p) for t, p in rx if t == tn}, "out": {p: _sender(P, t, p) for t, p in tx if t == tn}}
     named, used = warn_ports(tn), set()
+    idle = {p for p, v in named.items() if v is not None and not any(r["err"] for side in out.values() for q, r in side.items() if q == p)}
+    if idle:
+        raise ValueError(f"{WARN_ENV} gives a wire delay at {tn} {', '.join(sorted(idle))}: no long seam without its own value there")
 
     def finding(p, r, text, short=None):
         if p not in named:
@@ -372,8 +384,8 @@ def limits(P, tn):
         if r["max"] > T - floor:
             finding(p, r, f"seam input {tn} {p} would arrive at {r['max']:.1f} ps of {T:g}: a finished sender is too late for a register in the next block; the seam needs another change",
                     r["max"] - (T - floor))
-    if named - used:
-        raise ValueError(f"{WARN_ENV} names {tn} {', '.join(sorted(named - used))}: no such seam port, or nothing to warn about")
+    if set(named) - used:
+        raise ValueError(f"{WARN_ENV} names {tn} {', '.join(sorted(set(named) - used))}: no such seam port, or nothing to warn about")
     return out
 
 
