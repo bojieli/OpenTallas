@@ -88853,3 +88853,13 @@ intel3: ok
 - 2026-12-26 01:24 PST DIED [C3X-LEPE] ot-run oth-ubuntu-1903688-1798276992 on renewed-glider: rc=4 after 87 s, ended 09:24:35, log none, cmd: --mem 5 --threads 1 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-A/o4_t6 -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=./c3xl_nh12/tree.log: ValueError: dsdv_slice_lepe_nh_mus_C__t1: explicit tap clk_t353 violates outline/halo/ta | evidence=./c3xl_nh12/tree.log: File "/srv/opentallas-scratch2/claude/SVC-LO-A/o4_t6/cut9/occ/tools/die_plan/resolve_tree.py", line 14, in <module> ./c3xl_nh12/tree.log: md = lambda p, q: abs(p[0] - q[0]) + abs(p[1] - q[1]); T = RT.for_type(schema.Plan(P, out), tn); bad = [] ./c3xl_nh12/tree.log: ~~~~~~~~~~~^
 - OPS-LANE 01:24 PST trend: intel3 scratch2 195218 MB.
 - 2026-12-26 01:24 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-235380-1798274194 on renewed-glider: rc=1 after 2900 s, ended 09:24:51 env=wave+15, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/r2/so_log/so.log, cmd: --mem 84 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/r2/gen -- env OT_LANE=HEAD-REBU | class=DESIGN-FAIL cause=- hold_ff: NOT RUN | evidence=./so/short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./so/short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./so/short_scan/scan.log: ODB_SHORT_SCAN ot_s81hd_lep0N pins expec
+- 2026-12-26 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 113G; epyc14 97% 223G; epyc9 98% 202G; epyc10 97% 247G; epyc7 95% 378G; intel3 95% 191G;
+# UNIT-FAIL 2026-12-26 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-3795850-1798265292.scope
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
