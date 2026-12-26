@@ -9,6 +9,10 @@ A later sign-off of the same routed database can give other delays.  hard_landin
   4. both records are the reviewed ones: landing_lib_accepted.json names their sha256.
 A missing file or key is a refusal.  All shas are compared in full.
 
+One ring was exported from another database than the counted one, so 2. cannot tie the counted database to the export.  Its accepted entry
+also names an equivalence record (equivalence.json): the netlists of both databases, and the netlist of the export, are proved equal to one
+RTL.  The record holds for that ring and that pair of databases only.
+
 The records lie in <view>/landing_evidence/landing_lib/ (derivation.json, tie.json, signoff.json), the contract is <view>/clock_contract.json.
 gen puts all four into <kit>/macros/landing/<ring>/landing_lib/.  landing_lib_record.py writes the two records."""
 import datetime
@@ -88,6 +92,28 @@ def _sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def _same_logic(ring, evidence, accepted, first, counted, same):
+    """The export was made from another database (`first`, tied to it by tie.json) of the same ring than the counted one: only a ring whose
+    accepted entry names an equivalence record comes here.  The record must name this ring and exactly this pair of databases; the netlists
+    written from both, and the export's own, must be proved equal to one reference RTL with no point left, and a planted error in each refuted"""
+    p = evidence / 'landing_lib' / 'equivalence.json'
+    if not p.is_file():
+        raise ValueError(f'newer library of {ring}: landing_lib/ lacks equivalence.json')
+    e = json.loads(p.read_text())
+    if (e['schema'], e['ring'], e['verdict']) != ('landing_lib_equivalence/1', ring, 'EQUIVALENT'):
+        raise ValueError(f'newer library of {ring}: record is {e["schema"]} {e["ring"]} {e["verdict"]}')
+    same('the equivalence record and the accepted one', _sha(p), accepted)
+    export, x, y = e['export'], e['first'], e['counted']
+    same("the export's database and the one of the equivalence record", first, x['database_sha256'])
+    same('the counted database and the one of the equivalence record', counted, y['database_sha256'])
+    same("the export's netlist and the one of the equivalence record", _sha(evidence / 'netlist.v'), export['netlist_sha256'])
+    same('the reference RTL of the proofs', e['reference_sha256'], *(z['reference_sha256'] for z in (export, x, y)))
+    for who, z in (('export', export), ('first', x), ('counted', y)):
+        good = z['points'] > 0 and z['proved'] == z['points'] and z['open'] == z['unmatched'] == z['black_boxes'] == 0
+        if not good or z['planted'] != 'REFUTED':
+            raise ValueError(f'newer library of {ring}: the {who} netlist is not proved equal to the reference RTL')
+
+
 def newer(ring, evidence, signed_lib, parent_lib, judge, accepted=None):
     """raise ValueError unless parent_lib may stand for signed_lib; `judge(signoff) -> bool` is the caller's SIGNED test.
     -> what was accepted and which link ties its database to the evidence; gen writes it to landing_lib/link.json of the kit"""
@@ -116,17 +142,24 @@ def newer(ring, evidence, signed_lib, parent_lib, judge, accepted=None):
         ff = Path(parent_lib).with_name(f'{ring}_ff.lib')
         same('the FF library and its derivation', _sha(ff) if ff.is_file() else r['ff_library_sha256'], r['ff_library_sha256'], r['ff_model_sha256'])
         same('the sign-off, the contract and the derivation', so, named and named[1], r['signoff_sha256'])
-        same('the databases of sign-off, derivation and archive', s['inputs']['odb_sha256'], r['database_sha256'], t['database_sha256'])
+        a = json.loads(Path(accepted or ACCEPTED).read_text())['rings'].get(ring) or {}
+        equal = 'equivalence_sha256' in a
+        if equal:
+            same('the databases of sign-off and derivation', s['inputs']['odb_sha256'], r['database_sha256'])
+            _same_logic(ring, evidence, a['equivalence_sha256'], t['database_sha256'], r['database_sha256'], same)
+        else:
+            same('the databases of sign-off, derivation and archive', s['inputs']['odb_sha256'], r['database_sha256'], t['database_sha256'])
         old = json.loads((evidence / 'signoff.json').read_text())['inputs']   # sign-offs before December name their database by path only: then tie.json is the one link
         if 'odb_sha256' in old:
-            same("the databases of the evidence's sign-off and the new one", old['odb_sha256'], s['inputs']['odb_sha256'])
+            same(f"the databases of the evidence's sign-off and {'its archive record' if equal else 'the new one'}", old['odb_sha256'], t['database_sha256'])
         link = "evidence sign-off and archive record" if 'odb_sha256' in old else "archive record only (the evidence's sign-off names no database sha)"
+        if equal:
+            link = f"equivalence record: this database and {t['database_sha256']} of the export hold the same logic; the export's database by " + link
         same('the constraints of sign-off and derivation', s['sdc_file']['sha256'], r['constraints_sha256'])
         same("the evidence's sign-off and the archived one", _sha(evidence / 'signoff.json'), t['evidence_signoff_sha256'], t['archive_signoff_sha256'])
         born = datetime.datetime.fromisoformat(s['generated']).timestamp()
         if not max(t['archive_signoff_mtime'], t['archive_database_mtime']) < born:
             raise ValueError(f'newer library of {ring}: the archive record is not older than the new sign-off')
-        a = json.loads(Path(accepted or ACCEPTED).read_text())['rings'].get(ring)
         if not a:
             raise ValueError(f'newer library of {ring}: ring is not in landing_lib_accepted.json')
         same('the library and the accepted one', _sha(parent_lib), a['library_sha256'])

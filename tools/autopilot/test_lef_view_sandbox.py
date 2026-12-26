@@ -198,4 +198,4 @@ def test_checker_reads_the_committed_wrong_views(tmp_path, monkeypatch):
     bad = "935fc6b5f6e02c68e03da20e74e2f40489cbe4acab2f7268eff9c6a47101b997"
     monkeypatch.setattr(LVC, "sha256", lambda _p: bad)
     r = LVC.check(tmp_path, LVC.load_map(), LVC.load_cuts(), LVC.load_wrong())
-    assert [(x[0], x[1]) for x in r] == [("dsdv_svc_sx_hrow.lef", "WRONG")] and "18c4522527f3" in r[0][4] and r[0][3].startswith("980a60c7d4b0")
+    assert [(x[0], x[1]) for x in r] == [("dsdv_svc_sx_hrow.lef", "WRONG")] and "18c4522527f3" in r[0][4] and r[0][3].startswith("055e41ef82f9")

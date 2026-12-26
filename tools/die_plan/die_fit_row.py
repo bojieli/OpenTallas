@@ -59,7 +59,8 @@ def norm(name):
 def fit_verdict(plan_ports, db_pins, bbox, slot, sha=True):
     """-> (verdict, missing, taps, moved, soft) with the four lists of normalised names; verdict as in fitcmp.py.
     plan_ports: {"pins": {name: [layer, x, y, face]}, "errors": [...]} or None; db_pins: {name: [layer, x, y]} or None; bbox [x0, y0, x1, y1];
-    slot (w, h) or None (no outline check); sha False = no database cited."""
+    slot (w, h); None = the slot list has no line for the block: NOT-CHECKED, whatever the pins say (COORD 12-26: kv3_io_ft and kv3_io_ft_v1 got FITS that
+    way, built 1,200.96 and 1,278.72 um wide for slots of 3,741.12 and 3,818.88 um); sha False = no database cited."""
     miss, moved, tap, soft = [], [], [], []
     if not sha:
         return "NOT-CHECKED no database cited (signed flag only)", miss, tap, moved, soft
@@ -90,7 +91,9 @@ def fit_verdict(plan_ports, db_pins, bbox, slot, sha=True):
         if bad:
             (soft if face not in ("E", "W", "N", "S", "core") else moved).append(key)
     wh = (bbox[2] - bbox[0], bbox[3] - bbox[1])
-    if slot and (abs(wh[0] - slot[0]) > OUTLINE_TOL or abs(wh[1] - slot[1]) > OUTLINE_TOL):
+    if not slot:
+        v = "NOT-CHECKED no slot outline for this block"
+    elif abs(wh[0] - slot[0]) > OUTLINE_TOL or abs(wh[1] - slot[1]) > OUTLINE_TOL:
         v = "OUTLINE"
     elif miss:
         v = "PORT-MISSING"
@@ -135,13 +138,15 @@ def row_for(die, unit, sha, stage1, signed, plan_ports, db_pins, bbox, slot, not
     return "\t".join((die, unit, stage1, signed, sha[:12], v, str(len(miss)), str(len(tap)), str(len(moved)), ex))
 
 
-def stale_state(row, current):
-    """-> FITS | STALE | FITS-NO-PLAN-SHA | UNKNOWN-CURRENT | the row's own verdict.  `current` = the plan sha12 now (None = not known).
+def stale_state(row, current, slot=True):
+    """-> FITS | STALE | FITS-NO-SLOT | FITS-NO-PLAN-SHA | UNKNOWN-CURRENT | the row's own verdict.  `current` = the plan sha12 now (None = not known).
     A FITS row whose plan sha differs from the current one is STALE; a FITS row without a plan sha cannot be judged (FITS-NO-PLAN-SHA);
     a FITS row whose current plan is unknown is UNKNOWN-CURRENT.  Report only: nothing reads this state to change a count."""
     v = verdict_of(row)
     if v != "FITS":
         return v
+    if not slot:                        # a FITS written before 12-26 for a block without a slot line: its outline was never compared
+        return "FITS-NO-SLOT"
     have = row_plan(row)
     if have is None:
         return "FITS-NO-PLAN-SHA"
@@ -167,16 +172,19 @@ def stale_main(argv):
             ports[d] = _load_json(pth, "ports file")
         text = Path(a.file).read_text(errors="surrogateescape")
         check_header(text, Path(a.file).name)
-        counts, stale_rows = {}, []
+        counts, stale_rows, no_slot = {}, [], []
         for ln in newest_rows(text).values():
             f = ln.split("\t")
             if len(f) != 10:
                 continue
             P = (ports.get(f[0]) or {}).get(f[1]) if isinstance(ports.get(f[0]), dict) else None
-            cur = plan_sha(P, read_slot(a.slot_outlines, f[0], f[1])) if P else None
-            st = stale_state(ln, cur)
+            slot = read_slot(a.slot_outlines, f[0], f[1])
+            cur = plan_sha(P, slot) if P else None
+            st = stale_state(ln, cur, slot)
             counts.setdefault(f[0], {}).setdefault(st, 0)
             counts[f[0]][st] += 1
+            if st == "FITS-NO-SLOT":
+                no_slot.append((f[0], f[1], f[4]))
             if st == "STALE":
                 stale_rows.append((f[0], f[1], f[4], row_plan(ln), cur))
     except (Refused, OSError) as e:
@@ -186,6 +194,8 @@ def stale_main(argv):
         print("DIE %s %s" % (d, " ".join("%s=%d" % (k, v) for k, v in sorted(counts[d].items()))))
     for r in stale_rows:
         print("STALE %s %s db %s measured-on %s now %s" % r)
+    for r in no_slot:
+        print("FITS-NO-SLOT %s %s db %s: no slot outline is listed, so this FITS never compared the outline" % r)
     print("READ ONLY: %s not touched" % a.file)
     return 0
 

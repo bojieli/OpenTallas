@@ -11809,7 +11809,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # No edge clock: no key (byte-identical budget.json).
     _ec = edge_clock_pins(P, tn)
     if _ec:
-        bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m) for n, x, y, m in _ec]
+        # CLKPIN-MOVES 12-26: the plan's place next to the placed one; warning > 0.5 um, no kit > 10 um (the neighbour's clock wire ends at the planned place)
+        import clock_input_pins as _CIP
+        _mv = {r["port"]: r for r in _CIP.gate(P, tn)}
+        bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m, planned_xy=_mv[n]["planned"], move_um=_mv[n]["move_um"]) for n, x, y, m in _ec]
     import hard_clock_source as _HCS
     _hc = _HCS.sources(P, tn)
     if _hc:      # only a type with a clock from a hard-macro output (legacy_gate.declared_periods reads it); every other budget.json unchanged
