@@ -9,7 +9,10 @@ module tb_svc_att_diepos;
     reg rst_n = 0; integer POS = 0, SEED = 1, NOCFG = 0, STK = 2;
     reg qv = 0; reg [511:0] qd = 0; reg [31:0] gid [0:511];
     wire [2*341-1:0] rq; wire [1:0] rk, rv; wire [511:0] rdat; wire [33:0] rtag; wire [7:0] rbt; wire flt; wire [31:0] fc;
-    dsdv_svc_att #(.MUT(0), .PFIFO(64)) u (
+`ifndef TB_ATT
+`define TB_ATT dsdv_svc_att
+`endif
+    `TB_ATT #(.MUT(0), .PFIFO(64)) u (
         .clk(clk), .rst_n(rst_n), .sid(4'(SID)), .tile(4'(T)), .gd(8'd16), .pvs(10'd70), .root(1'b0), .q_v(qv), .q_d(qd), .hw_v(1'b0), .hw_d(291'd0),
         .qrq(rq), .qrk(rk), .qwd(2'b00), .qrv(rv), .qr_data(rdat), .qr_tag(rtag), .qr_beat(rbt),
         .l_v(), .l_d(), .pv_ov(), .pv_od(), .sm_st(), .sm_kind(), .sm_jid(), .sm_rv(), .sm_rp(), .sm_rj(), .sm_rd(),
@@ -40,7 +43,11 @@ module tb_svc_att_diepos;
             reg o; o = gid[r][5:4] == 2'(POS) && gid[r][7:6] == 2'(STK);
             if (o) begin
                 own++;
-                if (!u.pres[WC + r]) missing++; else if (u.land[WC + r][143:0] !== piece(POS, gid[r])) wrongdata++; else ok++;
+                if (!u.pres[WC + r]) missing++;
+`ifndef TB_NO_DATA      // with the landing SRAMs only which rows landed is checked, not their data
+                else if (u.land[WC + r][143:0] !== piece(POS, gid[r])) wrongdata++;
+`endif
+                else ok++;
             end else if (u.pres[WC + r]) foreign++;
         end
         $display("DIEPOS pos %0d seed %0d nocfg %0d own %0d landed_right %0d own_missing %0d own_wrong %0d foreign_landed %0d fault %08x verdict=%s", POS, SEED, NOCFG,
