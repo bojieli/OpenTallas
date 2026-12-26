@@ -91215,3 +91215,13 @@ intel3: ok
   | intel3 | 530 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q00__cl1b5a6458 signed but not counted for 500.4 h: missing gate merged-GDS DRC (retired record cbf_q00__cl1b5a6458: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-26 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q11 signed but not counted for 471.1 h: missing gate merged-GDS DRC (retired record cbf_q11: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-26 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 107G; epyc14 99% 105G; epyc9 99% 131G; epyc10 99% 106G; epyc7 99% 144G; intel3 96% 143G;
+# UNIT-FAIL 2026-12-26 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
