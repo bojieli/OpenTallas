@@ -859,11 +859,41 @@ def _routed_after(kit, files):
     return any(p.stat().st_mtime > made for p in Path(kit).glob('run/results/*/*/*/5_2_route.odb'))
 
 
+CORE_STOP_DEFAULT = '0'      # OWNER 11-13: kit preflight findings are advisory.  '1' only after the owner's yes for the checks that use finding_stops
+
+
+def finding_stops(kit):
+    """OT_KIT_FINDING_STOP=1 (environment, else `export OT_KIT_FINDING_STOP = 1` in config.mk) makes the findings of clock_pin_track stop the kit; the
+    default prints them as WARN and goes on."""
+    import os
+    import re
+    v = os.environ.get('OT_KIT_FINDING_STOP', '').strip()
+    f = Path(kit)/'config.mk'
+    if not v and f.is_file():
+        got = re.findall(r'(?m)^\s*export\s+OT_KIT_FINDING_STOP\s*[:?]?=\s*(\S+)', f.read_text(errors='replace'))
+        v = got[-1] if got else ''
+    v = v or CORE_STOP_DEFAULT
+    if v not in ('0', '1'):
+        raise ValueError(f'OT_KIT_FINDING_STOP must be 0 or 1, not {v!r}')
+    return v == '1'
+
+
+def warn_or_stop(kit, name, errors, warned):
+    """errors of check `name` -> the ones that stop.  Without the switch none does: each is printed as WARN and kept in `warned`."""
+    if not errors or finding_stops(kit):
+        return errors
+    for e in errors:
+        print(f'KIT_PREFLIGHT WARN {name}: {e}', flush=True)
+    print(f'KIT_PREFLIGHT WARN {name}: {len(errors)} finding(s), the kit goes on; OT_KIT_FINDING_STOP=1 makes them stop it', flush=True)
+    warned.extend(errors)
+    return []
+
+
 def clock_pin_track(kit, row):
-    """COORD 12-25: a partition clock pin off its layer's track is a stop.  Five M7 taps of QC sle_su_c, 16 nm off, passed bind and kit because
+    """COORD 12-25: a partition clock pin off its layer's track is a finding, a WARN unless finding_stops says stop.  Five M7 taps of QC sle_su_c, 16 nm off, passed bind and kit because
     kit_contract.clock_pin_geometry is only advisory; its other findings (layer, size, plan tap) stay advisory.
     Exception: KIT/clock_pin_track_allow.tsv, one row `pin x_um y_um reason`, valid for exactly that pin at exactly that place.
-    row: kit_contract's result for clock_pin_geometry.  A partition kit where that check could not run stops.
+    row: kit_contract's result for clock_pin_geometry.  A partition kit where that check could not run has a finding too.
     Returns (errors, notes): a pin routed since it was placed gets a note, there the router and the DRC have judged it."""
     import kit_contract
     kit, info = Path(kit), row.get('info') or {}
@@ -1082,8 +1112,10 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
         errors, notes = clock_pin_track(kit, advisory.get('clock_pin_geometry') or {})
         for note in notes:
             print('KIT_PREFLIGHT ADVISORY clock_pin_track: ' + note, flush=True)
-        return errors
+        return warn_or_stop(kit, 'clock_pin_track', errors, _track_warn)
+    _track_warn = []
     run('clock_pin_track', clock_track)
+    checks['clock_pin_track']['warnings'] = _track_warn
     geometry = {name: advisory[name]['verdict'] for name in kit_contract.MACRO_GEOMETRY_CHECKS}
     statuses = set(geometry.values())
     if 'SKIP' in statuses:
