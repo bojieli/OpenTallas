@@ -90767,3 +90767,4 @@ intel3: ok
 - OPS-LANE 08:26 PST trend: intel3 scratch2 132245 MB.
 - 2026-12-26 08:26 PST DIED [KV-PC-ROWS] ot-run oth-ubuntu-137226-1798301223 on tolerant-swine: rc=1 after 1206 s, ended 08:26:55, log /srv/opentallas-scratch2/claude/KV-PC-ROWS/clkrun/v3bind2_v6ne.log, cmd: --mem 21 --threads 4 --disk 0 --hosts epyc13 --priority die --dir /srv/opentallas-scratch2/claude/KV-PC-ROWS/pv13 -- bash /dev/shm/KV-PC-ROW | class=RUNTIME-INPUT-MISSING cause=sha256sum: /dev/shm/KV-PC-ROWS/v3bind/bind_kv3_pv_v6ne_DO_NOT_COUNT/out/rtl/kv3_pv_v6ne_part.sv: No such file 
 - 2026-12-26 08:28 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 08:29 PST trend: epyc10 scratch2 132839 MB (floor 50 GB), epyc14 scratch2 74909 MB (floor 150 GB). ALARM epyc14 below 90 GB;
