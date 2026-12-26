@@ -88104,3 +88104,5 @@ intel3: ok
 - 2026-12-25 22:58 PST DIED [hub-coord] ot-run oth-ubuntu-2824450-1798267992 on tolerant-swine: rc=137 after 353 s, ended 22:58:58, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/OPEN-BOARD/S81-COL-1225/run/drop_pv082a7609.log, cmd: --mem 12 --threads 2 --disk 3 --dir /srv/opentallas-scratch2/claude/S81-COL-WAVE/ck_job --hosts epyc10 -- env OT_LANE=S81-COL bash /srv/open | class=OOM cause=SIGKILL (rc 137), memory limit
 - 2026-12-25 23:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 893 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-25 23:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
+- OPS-LANE 23:00 PST trend: epyc10 scratch2 333592 MB (floor 50 GB), epyc14 scratch2 91580 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-25 23:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
