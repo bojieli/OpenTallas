@@ -108,7 +108,8 @@ def test_the_older_strap_sites_leave_claimed_bits_alone():
     (3, ROW, r"pad 3 is outside 4\.\.130"), (131, ROW, r"pad 131 is outside 4\.\.130"), (8, dict(ROW, form="registers"), r"outside 0\.\.7"),
     (9, dict(ROW, bits=[[0, 4]]), "outside the 4-bit bus"), (9, dict(ROW, bits=[[0, 2], [2, 3]]), "named twice"),
     (9, dict(ROW, bus="i_z"), "no in-bus i_z"), (9, dict(ROW, form="fifo"), "is not ring or registers"),
-    (9, dict(ROW, form="registers", lead=1), "belong to form ring"), (9, dict(ROW, depth=9), "unknown keys"),
+    (9, dict(ROW, form="registers", trail=1), "belongs to form ring"), (9, dict(ROW, form="registers", lead=1), r"outside 1\.\.8"),
+    (2, dict(ROW, form="registers", lead=3), r"pad 2 is outside 3\.\.10"), (9, dict(ROW, depth=9), "unknown keys"),
     (9, {"form": "ring"}, "either bus or source"), (9, {"form": "ring", "source": "u.o"}, "no leaf output")])
 def test_refused_rows(pad, row, msg):
     with pytest.raises(ValueError, match=msg):
@@ -320,7 +321,7 @@ def _run_out(tmp_path, monkeypatch, tag, row, cycles, cmds=("elab", "bind", "ver
         p["latency"]["lanes"][lane]["cycles"] = c
     p["asbuilt"]["lint_split"] = True
     if row is not None:
-        p["partition_types"]["ta"]["strap_pads"] = [row]
+        p["partition_types"]["ta"]["strap_pads"] = row if isinstance(row, list) else [row]
     if dst:
         p["partition_types"]["ts"].update(dst)
     g = tmp_path / f"plan_{tag}.json"
@@ -513,6 +514,22 @@ def test_long_register_bank_binds_and_verifies(tmp_path, monkeypatch):
     assert "input wire [4:0] strap_r8pad_d0_i_0," in _rtl(out) and ".DMAX(20), .CW(5)" in _rtl(out)
 
 
+def test_register_bank_with_fixed_front():
+    _B, _hit, _hin, sites, _r = _sites({"a": [43] * 4, "b": [49] * 4}, [{"bus": "i_s", "form": "registers", "lead": 36, "span": 15}])
+    rec = sites["T"]["strap_r8pad_i_s_0"]
+    assert rec["base"] == 36 and rec["counts"] == {"a": 7, "b": 13}
+    _d, body, _w = SP.bank_rtl("s", rec)
+    assert ".D(36)) u_r8b_s_f " in body[0] and ".DMAX(15)) u_r8b_s " in body[1] and ".d(r8b_s_i)" in body[1]
+    with pytest.raises(ValueError, match="lead is not possible"):
+        SP.base_span(dict(GAP, lead=1))
+
+
+@T.needs_yosys
+def test_fixed_front_binds_and_verifies(tmp_path, monkeypatch):
+    rc, out = _run(tmp_path, monkeypatch, "lead", [{"bus": "d0_i", "form": "registers", "lead": 2, "span": 9}], split=False)
+    assert rc == 0 and _verdict(out) == "PASS" and re.search(r"ot_dp_dly #\(\.W\(\d+\), \.D\(2\)\) u_r8b_strap_r8pad_d0_i_0_f ", _rtl(out))
+
+
 @T.needs_yosys
 def test_out_bits_are_hardware_with_a_zero_tie(tmp_path, monkeypatch):
     rc0, base, lane = _run_out(tmp_path, monkeypatch, "gbase", None, 30)
@@ -531,7 +548,8 @@ def test_out_bits_are_hardware_with_a_zero_tie(tmp_path, monkeypatch):
 
 @T.needs_yosys
 @pytest.mark.parametrize("row,msg", [(dict(GAP, pad=1), "takes form registers"), (dict(GAP, bits=[[0, 999]]), "outside the"),
-                                     (dict(GAP, out_bus="zz_o"), "must exist once")])
+                                     (dict(GAP, out_bus="zz_o"), "must exist once"), ([OUT, GAP], "a row for the whole bus and one with bits"),
+                                     ([GAP, dict(GAP, bits=[[2, 3]])], "a bit is named by two rows"), (dict(GAP, lead=1), "lead is not possible")])
 def test_out_bits_refused_rows(tmp_path, monkeypatch, capsys, row, msg):
     rc, _out, _l = _run_out(tmp_path, monkeypatch, "gbad", row, 30, cmds=("elab", "bind"))
     assert rc != 0 and msg in "".join(capsys.readouterr())
