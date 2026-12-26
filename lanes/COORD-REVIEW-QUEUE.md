@@ -86912,3 +86912,13 @@ intel3: ok
   | intel3 | 704 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
 - 18:02 DIE-QC epyc14 scratch2 free 182 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 18:02 PST trend: intel3 scratch2 133291 MB.
+- 2026-12-25 18:04 PST FLEET HOSTS TABLE 2026-12-25 18:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 586 / 1007 | 104 | 4.16 / 96 | ? / ? | -
+  epyc8 | 685 / 1007 | 92 | 3.77 / 96 | ? / ? | -
+  epyc9 | 688 / 1007 | 145 | 3.75 / 96 | ? / ? | -
+  epyc10 | 774 / 1007 | 186 | 5.70 / 96 | ? / ? | -
+  epyc13 | 628 / 1007 | 137 | 3.26 / 96 | ? / ? | -
+  epyc14 | 852 / 1007 | 181 | 4.08 / 96 | ? / ? | -
+  intel3 | 800 / 1007 | 130 | 3.98 / 112 | ? / ? | -
+  intel2 | 559 / 1007 | 138 | 5.66 / 112 | ? / ? | -

@@ -9545,3 +9545,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-25 17:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 578 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-25 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 593 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-25 18:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 41 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-25 18:04 PST FLEET HOSTS TABLE 2026-12-25 18:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 586 / 1007 | 104 | 4.16 / 96 | ? / ? | -
+  epyc8 | 685 / 1007 | 92 | 3.77 / 96 | ? / ? | -
+  epyc9 | 688 / 1007 | 145 | 3.75 / 96 | ? / ? | -
+  epyc10 | 774 / 1007 | 186 | 5.70 / 96 | ? / ? | -
+  epyc13 | 628 / 1007 | 137 | 3.26 / 96 | ? / ? | -
+  epyc14 | 852 / 1007 | 181 | 4.08 / 96 | ? / ? | -
+  intel3 | 800 / 1007 | 130 | 3.98 / 112 | ? / ? | -
+  intel2 | 559 / 1007 | 138 | 5.66 / 112 | ? / ? | -
