@@ -99,6 +99,15 @@ PAD_CAP_UM = 440.0                      # balance pads fill segments up to this 
 SNAKE_UM = 440.0                        # a pad beyond the segment cap becomes delay stages: BUF + SNAKE_UM wire each
 WIDE_UM = 520.0                         # longer segments use the 4W NDR
 VIA_KOHM = {"M8": 0.0172 * 3 + 0.0118 * 2 + 0.0082 * 2, "M9": 0.0172 * 3 + 0.0118 * 2 + 0.0082 * 2 + 0.0063}
+# --thick (S81 12-25): the die tree on M12 / M13, where die_stack13_grt.py routes the die clock.  Length keys stay M8 (x, now
+# M12) and M9 (y, now M13).  Balance: a pad is ps, not um: below one delay stage a longer wire, else BUFx24 stages with a
+# short 2W M9 detour at the driver ("MS").  A long M12 / M13 detour costs 1 um for 0.08 ps (64 m in one pass on S81).
+THICK = False
+THICK_PS_UM = 0.067                      # wire delay of M12 / M13 beyond the first stage, mean of TT and FF
+SNAKE_TAB = ((2.0, 19.8), (50.0, 23.35), (100.0, 28.3), (200.0, 41.6), (300.0, 58.7), (400.0, 78.95), (450.0, 89.8))
+#                                          BUFx24 + um of 2W M9: ps of one stage, OpenSTA chain, mean of TT and FF
+TAP_TRACKS = (1.08, 1.80, 2.52)          # M12 tracks from a power stripe centre (y = 2.16 + 4.32 k): 3 of the 4, one left for reset
+VIA_KOHM["MS"] = VIA_KOHM["M9"]
 LADDER_UM = 50.0                        # pi-section length of the RC ladder
 STUB_UM = 4.32                          # leaf buffer -> clustered tap driver stub
 STEP_UM = 2.16                          # legalisation search step
@@ -129,6 +138,9 @@ def net_leg_level(T, n):
 def layer_rc(layer, length_um=0.0, leg_level=99):
     """NDR wire RC per um; a segment longer than WIDE_UM (a legalised hop over a macro, or a balance pad) gets the
     wide NDR (4W: R / 4, C x 1.3) so its slew stays inside the 320-ps limit."""
+    if THICK:
+        import stack13
+        return (LAYER_RC["M9"][0] * NDR_R, LAYER_RC["M9"][1] * NDR_C) if layer == "MS" else tuple(map(float, stack13.THICK_RC))
     r, c = LAYER_RC[layer]
     if WIDE_LEVELS > 0 and leg_level <= WIDE_LEVELS:
         return r * 0.125, c * 1.6
@@ -454,9 +466,168 @@ def route_domain_tree(T, tree, P, clear_um=8.64, rep_um=450.0):
         max_physical_hop_um=round(max(g for n in T.nets for *_,g in n['branches']),3))
 
 
+def block_node_parts(P, taps, prefixes):
+    """{partition: its taps} for every partition whose type name starts with one of the prefixes and has >= 2 taps."""
+    prefixes = tuple(x for x in prefixes or () if x)
+    by = defaultdict(list)
+    for t in taps:
+        if prefixes and P.parts[t[0]]["type"].startswith(prefixes):
+            by[t[0]].append(t)
+    return {n: v for n, v in by.items() if len(v) > 1}
+
+
+def tree_reach_um(T, top):
+    """longest wire way from cell `top` down to a tap: the balance brings the other taps to it"""
+    out, far, todo = {n["drv"]: n["branches"] for n in T.nets}, 0.0, [(top, 0.0)]
+    while todo:
+        c, um = todo.pop()
+        if c.startswith("port:"):
+            far = max(far, um)
+        todo += [(ld, um + L) for L, _, ld, _ in out.get(c, [])]
+    return far
+
+
+def free_node(c, pts, K, W, H):
+    """c when a cell may stand there, else the free place with the shortest way to its farthest tap (ties: nearest to c)"""
+    wall = K.hit(*c)
+    if not wall:
+        return c
+    u, v = [x + y for x, y in pts], [x - y for x, y in pts]
+    u0, u1, v0, v1 = min(u), max(u), min(v), max(v)
+    n = 200
+    xs, ys = {W * i / n for i in range(n + 1)}, {H * i / n for i in range(n + 1)}
+    for r in {tuple(r) for rs in K.g.values() for r in rs}:
+        xs |= {r[0] - 1.0, r[2] + 1.0}
+        ys |= {r[1] - 1.0, r[3] + 1.0}
+    best = None
+    for x in xs:
+        for y in ys:
+            key = (max(u1 - x - y, x + y - u0, v1 - x + y, x - y - v0), abs(x - c[0]) + abs(y - c[1]), x, y)
+            if (best is None or key < best) and not K.hit(x, y):
+                best = key
+    if best is None:
+        raise ValueError(f"no free place for the clock node: {wall[4] if len(wall) > 4 else wall} covers the area")
+    return best[2], best[3]
+
+
+def check_hops(T, limit_um):
+    """--hop-bays promises that no wire is longer than the hop limit, whatever made the wire: stop with its name otherwise"""
+    geo, drv, load = max((g, n["drv"], ld) for n in T.nets for _, _, ld, g in n["branches"])
+    if geo > limit_um + 1e-6:
+        raise ValueError(f"hop of {geo:.1f} um from {drv} to {load} is longer than the limit of {limit_um:.1f} um")
+
+
+def graft_block(P, T, tree, part, taps, leaf_um, rep_um, keep, K, idx, hop_bays=False):
+    """one common node for all taps of `part`: a balanced tree of its own from the middle of its taps (free_node when a macro is there), fed by
+    one branch off the die tree.  The branch leaves the DEEPEST die tree node from which feed + block tree is not longer than the way
+    to that node's ordinary taps, so the shared part of the clock stays as long as it can; pad_step pads the rest on the feed."""
+    import copy
+    x0, y0, x1, y1 = P.rect(part)
+    Q = copy.copy(P)
+    Q.W, Q.H, Q.ports = x1 - x0, y1 - y0, {}
+    Q.parts = {part: P.parts[part]}
+    Q.rect = lambda n: (0.0, 0.0, x1 - x0, y1 - y0)
+    Q.clock = dict(spine=dict(root_um=[(x1 - x0) / 2, (y1 - y0) / 2]))
+    near = [(r[0] - x0, r[1] - y0, r[2] - x0, r[3] - y0) + tuple(r[4:]) for r in keep
+            if r[0] < x1 and r[2] > x0 and r[1] < y1 and r[3] > y0]
+    try:
+        B, sub = build(Q, leaf_um, rep_um, "off", taps=[(t[0], t[1], t[2] - x0, t[3] - y0, 0.0) for t in taps], keep=near,
+                       hop_bays=hop_bays, frame_y=y0, free_centre=True)
+    except ValueError as e:
+        raise ValueError(f"block {part} ({P.parts[part]['type']}): {e}") from e
+    pre = f"b{idx}_"
+    ports = {f"{t['port']}" for t in sub["taps"]}
+    nm = lambda c: c if c.startswith("port:") else pre + c
+    nn = lambda n: n if n in ports else pre + n
+    top = sub["root_node"]                                  # the block's common node
+    below = tree_reach_um(B, top)
+    cx, cy = B.cells[top]["x"] + x0, B.cells[top]["y"] + y0
+    m = tree["meta"]
+    down = {m["levels"]: sum(m["last_mile_pad_um"])}
+    for lev in range(m["levels"], 0, -1):
+        v = m["level_segments"][lev]
+        down[lev - 1] = down[lev] + v["std_um"] * v["cuts"]
+    best = None
+    for name, n in tree["nodes"].items():
+        if not n.get("path") or n.get("block"):
+            continue
+        d = abs(n["xy"][0] - cx) + abs(n["xy"][1] - cy)
+        fits = d + below <= down[n["level"]]
+        key = (0, -n["level"], d, name) if fits else (1, d + below - down[n["level"]], d, name)
+        if best is None or key < best[0]:
+            best = (key, name, d)
+    _, host, dist = best
+    hx, hy = T.cells[host]["x"], T.cells[host]["y"]
+    drv = T.cell(f"{pre}fd", hx, hy, "blockfeed", None)
+    next(n for n in T.nets if n["drv"] == host)["branches"].append((STUB_UM, "M8", drv, STUB_UM))
+    chain, feed, prev, pc = [drv], [], drv, (hx, hy)
+    corner = (cx, hy)
+    legs = [(a, b) for a, b in (((hx, hy), corner), (corner, (cx, cy))) if abs(a[0] - b[0]) + abs(a[1] - b[1]) > 1e-6]
+    pts = [(q, a, b) for a, b in legs for q in _leg_points(a, b, max(1, math.ceil((abs(a[0] - b[0]) + abs(a[1] - b[1])) / rep_um - 1e-9)))]
+    bays = [[pre + n, x + x0, y + y0] for n, x, y in sub["meta"]["hop_bays"]["bay_list"]]
+    for k, (q, a, b) in enumerate(pts[:-1]):
+        x, y, side = (*q, 0.0) if hop_bays else _slide(q, a, b, K)
+        c = T.cell(f"{pre}f{k}", x, y, "rep", None)
+        if hop_bays and K.hit(x, y):                        # a repeater the partition below must give a bay (as --hop-bays)
+            T.cells[c]["bay"] = True
+            bays.append([c, round(x, 3), round(y, 3)])
+        geo = abs(x - pc[0]) + abs(y - pc[1]) + side
+        T.nets.append(dict(name=f"w_{prev}", drv=prev, branches=[(max(geo, 1.0), "M8" if a[1] == b[1] else "M9", c, geo)]))
+        feed.append([f"w_{prev}", 0])
+        chain.append(c)
+        prev, pc = c, (x, y)
+    geo = abs(cx - pc[0]) + abs(cy - pc[1])
+    T.nets.append(dict(name=f"w_{prev}", drv=prev, branches=[(max(geo, 1.0), "M8" if abs(cx - pc[0]) > abs(cy - pc[1]) else "M9", pre + top, geo)]))
+    feed.append([f"w_{prev}", 0])
+    for c, v in B.cells.items():
+        T.cells[pre + c] = dict(v, x=round(v["x"] + x0, 3), y=round(v["y"] + y0, 3))
+    T.ports += [p for p in B.ports if p[0] == "output"]
+    for n in B.nets:
+        if n["drv"] != "port:root":
+            T.nets.append(dict(n, name=nn(n["name"]), drv=nm(n["drv"]), branches=[(L, la, nm(ld), g) for L, la, ld, g in n["branches"]]))
+    up = tree["nodes"][host]["path"] + chain
+    for name, n in sub["nodes"].items():
+        tree["nodes"][pre + name] = dict(n, block=part, level=n["level"], xy=[n["xy"][0] + x0, n["xy"][1] + y0],
+                                         path=up + [pre + c for c in n["path"] or []],
+                                         kids=[(pre + k, [[nn(w), bi] for w, bi in tg]) for k, tg in n["kids"]])
+    tree["nodes"][host]["kids"] = list(tree["nodes"][host]["kids"]) + [(pre + sub["root_node"], feed)]
+    lead = {t[1]: t[4] for t in taps}
+    for t in sub["taps"]:
+        tree["taps"].append(dict(t, early_ps=lead[t["tap"]], xy=[t["xy"][0] + x0, t["xy"][1] + y0], leaf=pre + t["leaf"], path=up + [pre + c for c in t["path"]],
+                                 pad_nets=[[nn(w), bi] for w, bi in t["pad_nets"]]))
+    hb = tree["meta"]["hop_bays"]
+    hb.update(cells=hb["cells"] + sub["meta"]["hop_bays"]["cells"], bays=hb["bays"] + sub["meta"]["hop_bays"]["bays"] + len(bays) - len(sub["meta"]["hop_bays"]["bay_list"]),
+              bay_list=(hb["bay_list"] + bays)[:2000])
+    return dict(part=part, type=P.parts[part]["type"], node=pre + top, host=host, host_level=tree["nodes"][host]["level"],
+                feed_um=round(dist, 1), block_um=round(below, 1), taps=len(taps))
+
+
 def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=None, window=None, aware_levels=None,
           pad="sta", domain_corridors=False, domain_clear_um=8.64, leaf_pad=None, max_fanout=0, hop_bays=False,
-          cell="buf"):
+          cell="buf", block_nodes=None, frame_y=0.0, free_centre=False):
+    """free_centre (block trees only): the common node leaves a macro (free_node) and the tree starts there, without a trunk.  The die tree
+    keeps its node in the middle of the taps: a moved node would make a new trunk from the clock entry (review of #1253)."""
+    if block_nodes:
+        if pad != "sta" or cell != "buf" or max_fanout or domain_corridors:
+            raise ValueError("block_nodes needs pad=sta, cell=buf and no max_fanout / domain_corridors")
+        taps = plan_taps(P) if taps is None else taps
+        keep = list(keep if keep is not None else keepouts(P))
+        blocks = block_node_parts(P, taps, block_nodes)
+        bad = [t for v in blocks.values() for t in v if t[4]] if core_early != "off" else []
+        if bad:
+            raise ValueError(f"block_nodes: {bad[0][0]}/{bad[0][1]} is an early core tap")
+        rest = [t for t in taps if t[0] not in blocks]
+        if not rest:
+            raise ValueError("block_nodes covers every tap: no die tree is left")
+        T, tree = build(P, leaf_um, rep_um, core_early, taps=rest, keep=keep, window=window, aware_levels=aware_levels,
+                        hop_bays=hop_bays)
+        K = KeepIndex(keep, die=(float(P.W), float(P.H)))
+        tree["meta"]["block_nodes"] = [graft_block(P, T, tree, n, v, leaf_um, rep_um, keep, K, i, hop_bays)
+                                       for i, (n, v) in enumerate(sorted(blocks.items()))]
+        if hop_bays:
+            check_hops(T, MAX_SEG_X * rep_um)
+        tree["meta"].update(taps=len(taps), cells=len(T.cells))
+        return T, tree
     W, H = float(P.W), float(P.H)
     leaf_pad = leaf_pad or {}
     window = SPLIT_WINDOW if window is None else window
@@ -611,6 +782,8 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
             prev = (x, y)
         return out
     # trunk (root -> the die-region centre): common to every tap
+    if free_centre:
+        root = npos[(0, 0)] = free_node(npos[(0, 0)], [(t[2], t[3]) for t in taps], K, W, H)
     c0 = npos[(0, 0)]
     tl = abs(c0[0] - root[0]) + abs(c0[1] - root[1])
     trunk = []
@@ -663,7 +836,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
     Ly = max(abs(t[3] - pos[k][1]) for k in leaf_keys for t in by_leaf[k])
     kx = max(1, math.ceil(Lx / rep_um - 1e-9)) if Lx > 1e-6 else 0
     ky = max(1, math.ceil(Ly / rep_um - 1e-9)) if Ly > 1e-6 else 0
-    chain_std = [Lx / kx] * kx + [Ly / ky] * ky if (kx or ky) else [0.0]
+    chain_std = ([Lx / kx] * kx if kx else []) + ([Ly / ky] * ky if ky else []) if (kx or ky) else [0.0]
     chain_layer = ["M8"] * kx + ["M9"] * ky if (kx or ky) else ["M8"]
     # ------------------------------------------------------------------ netlist
     nets = T.nets
@@ -748,6 +921,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
         fan_out = max(2, math.ceil(F ** (1.0 / fan_depth) - 1e-9))
         while fan_out ** fan_depth < F:
             fan_out += 1
+    row_y = {}                                      # --thick: (leaf, tap driver) -> its own row
     for key in leaf_keys:
         lx, ly = pos[key]
         tl_ = sorted(by_leaf[key], key=lambda t: (t[0], t[1]))
@@ -782,10 +956,15 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
                 dm = T.cell(f"td{key[1]}_d{j}", lx, ly, "dummy", D + 1)
                 branches.append((STUB_UM, "M8", dm, STUB_UM))
         else:
+            row = tap_rows_y(lx, ly, len(tl_), K, frame_y) if THICK else []
+            for q, f in zip(row, sorted(range(len(tl_)), key=lambda f: tl_[f][3])):      # drivers in the order of their taps
+                row_y[key[1], f] = q
+            far = max(range(len(row)), key=lambda f: abs(row_y[key[1], f] - ly)) if row else None
             for f in range(F):
                 dn = f"td{key[1]}_{f}"
-                T.cell(dn, lx, ly, "tapdrv" if f < len(tl_) else "dummy", D + 1)
-                branches.append((STUB_UM, "M8", dn, STUB_UM))
+                T.cell(dn, lx, row_y.get((key[1], f), ly), "tapdrv" if f < len(tl_) else "dummy", D + 1)
+                spine = max(row[-1], ly) - min(row[0], ly) if f == far else 0.0         # one shared M13 wire: its length counts once
+                branches.append((STUB_UM + spine, "M8", dn, STUB_UM + spine))
         nets.append(dict(name=f"w_{ncell(key)}", drv=ncell(key), branches=branches))
         for f, (part, port, X, Y, early) in enumerate(tl_):
             dn = f"td{key[1]}_{f}"
@@ -794,7 +973,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
             # chain geometry: x run then y run along the real L, cells at proportional cuts, padded electrically.
             # pad=leg: the L orientation (x-first or y-first) with the shorter legalised chain is taken (a tap on a
             # PHY macro: the x-first corner cell slid ~1 mm off the macro and the chain zig-zagged, KV vN 11-12)
-            def chain_geo(yfirst):
+            def chain_geo(yfirst, ly=row_y.get((key[1], f), ly)):
                 if yfirst:
                     cn_ = (lx, Y)
                     cu = [(lx, ly + (Y - ly) * (k + 1) / ky, "M9") for k in range(ky)]
@@ -928,10 +1107,8 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
     if hop_bays and pad == "sta":
         tap_xy = {"port:" + t["port"]: tuple(t["xy"]) for t in tap_rows}
         extra_b = defaultdict(list)
-        for n in list(nets):
-            if n["drv"] not in T.cells:
-                continue
-            a_ = (T.cells[n["drv"]]["x"], T.cells[n["drv"]]["y"])
+        for n in list(nets):                          # the trunk from the clock entry is cut like every other wire
+            a_ = root if n["drv"] == "port:root" else (T.cells[n["drv"]]["x"], T.cells[n["drv"]]["y"])
             for bi, (L, layer, load, geo) in enumerate(n["branches"]):
                 if geo <= max_seg:
                     continue
@@ -978,6 +1155,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
             for c in pth:
                 new += hop_path.get(c, []) + [c]
             path_of[k_] = new
+        check_hops(T, max_seg)
     root_inv = False
 
     def tap_depth():
@@ -1027,7 +1205,7 @@ def build(P, leaf_um=1000.0, rep_um=450.0, core_early="off", taps=None, keep=Non
                 leaf_fanout=dict(depth=fan_depth, fanout=fan_out), hop_bays=dict(enabled=bool(hop_bays), cells=hop_cells,
                                                                                bays=len(bays), bay_list=bays[:2000]),
                 root_inverter=root_inv, odd_parity_taps=sum(v_ % 2 for v_ in tap_depth().values()) if cell == "inv" else 0,
-                ndr=("4W R/4 C*1.3" if NDR_MODE == "4w" else "2W2S R/2 C*1.1 (4W > %g um)" % WIDE_UM) + (f"; 8W R/8 C*1.6 on trunk + levels 1-{WIDE_LEVELS}" if WIDE_LEVELS else ""), geometry_over_standard_um=round(over, 3),
+                thick=THICK, ndr="M12 / M13 0.36 um, no NDR" if THICK else ("4W R/4 C*1.3" if NDR_MODE == "4w" else "2W2S R/2 C*1.1 (4W > %g um)" % WIDE_UM) + (f"; 8W R/8 C*1.6 on trunk + levels 1-{WIDE_LEVELS}" if WIDE_LEVELS else ""), geometry_over_standard_um=round(over, 3),
                 level_segments={lev: dict(leg_max_um=round(L, 1), cuts=n, std_um=round(seg_std[lev], 1))
                                 for lev, (L, n) in leg_len.items()},
                 pair_weight=tot_w, cut_weight_per_level={lev: round(v) for lev, v in sorted(cut_w.items())},
@@ -1070,12 +1248,97 @@ def early_chain(std, layers, early_ps, ps_per_um=None):
 
 
 # ------------------------------------------------------------------------------------------------------------ writers
+def tap_rows_y(lx, ly, n, K, y0=0.0):
+    """--thick: y of the n tap drivers of one leaf, one free M12 track each, next to the leaf (all at one y needed up to 142 of
+    40 tracks on S81).  y0: the die height of this frame's origin"""
+    out, k0 = [], round((ly + y0 - 2.16) / 4.32)
+    for d in range(400):
+        for k in sorted({k0 + d, k0 - d}):
+            for t in TAP_TRACKS:
+                y = 2.16 + 4.32 * k + t - y0
+                if K.hit(lx, y) is None:
+                    out.append(y)
+        if len(out) >= n:
+            break
+    if len(out) < n:
+        raise ValueError(f"only {len(out)} free tap driver rows for {n} taps at {lx:.0f} {ly:.0f}")
+    return sorted(sorted(out, key=lambda y: abs(y - ly))[:n])
+
+
+def detour_um(ps):
+    for (u0, d0), (u1, d1) in zip(SNAKE_TAB, SNAKE_TAB[1:]):
+        if ps <= d1:
+            return max(u0, u0 + (u1 - u0) * (ps - d0) / (d1 - d0))
+    return SNAKE_TAB[-1][0]
+
+
+def expand_delay(T, pads):
+    """--thick: pads {(net, branch): ps} -> (Tree with the delay stages, number of stages)"""
+    E = Tree()
+    E.ports, E.cells, E.nets, k = list(T.ports), dict(T.cells), [], 0
+    for n in T.nets:
+        br = []
+        for bi, (L, layer, load, geo) in enumerate(n["branches"]):
+            d = pads.get((n["name"], bi), 0.0)
+            if d < SNAKE_TAB[0][1]:
+                br.append((L + d / THICK_PS_UM, layer, load, geo))
+                continue
+            m = math.ceil(d / SNAKE_TAB[-1][1] - 1e-9)
+            w = detour_um(d / m)
+            at = T.cells.get(n["drv"]) or dict(x=0.0, y=0.0)
+            names = [f"s{k + j}_{n['name']}" for j in range(m)]
+            k += m
+            for q in names:
+                E.cells[q] = dict(x=at["x"], y=at["y"], kind="snake", level=None)
+            br.append((w, "MS", names[0], 0.0))
+            for j, q in enumerate(names):
+                last = j == m - 1
+                E.nets.append(dict(name=n["name"] if last and load.startswith("port:") else f"w_{q}", drv=q,
+                                   branches=[(L, layer, load, geo) if last else (w, "MS", names[j + 1], 0.0)]))
+        E.nets.append(dict(n, branches=br))
+    seen = defaultdict(int)
+    for x in E.nets:
+        seen[x["name"]] += 1
+    for x in E.nets:                                 # a port net whose last stage took its name
+        if seen[x["name"]] > 1 and not x["drv"].startswith("s"):
+            seen[x["name"]] -= 1
+            x["name"] = f"w_pre_{x['name']}"
+    return E, k
+
+
+def pad_delay(tree, arrs, pads, damp=0.9):
+    """--thick balance pass: every child leg and tap up to the latest of its node, the whole delay of a leg on one branch"""
+    leaf_taps, tap_pad = defaultdict(list), {}
+    for t in tree["taps"]:
+        leaf_taps[t["leaf"]].append(t["port"])
+        tap_pad[t["port"]] = t["pad_nets"]
+    arr = {p: sum(a[p] for a, _ in arrs) / len(arrs) for p in tap_pad if all(p in a for a, _ in arrs)}
+    nodes, order = tree["nodes"], [tree["root_node"]]
+    for n in order:
+        order += [k for k, _ in nodes[n]["kids"]]
+    late, worst = {}, 0.0
+    for n in reversed(order):
+        rows = [(late[k], q) for k, q in nodes[n]["kids"] if k in late] + [(arr[p], tap_pad[p]) for p in leaf_taps.get(n, ()) if p in arr]
+        if not rows:
+            continue
+        late[n] = max(a for a, _ in rows)
+        for a, legs in rows:
+            gap = late[n] - a
+            worst = max(worst, gap)
+            if gap > 1.0:
+                q = max(map(tuple, legs), key=lambda z: pads.get(z, 0.0))
+                pads[q] = pads.get(q, 0.0) + damp * gap
+    return worst
+
+
 def expand_pads(T, pads, snake_um=SNAKE_UM):
     """the electrical tree: every balance pad folded into its branch length; the part of a branch beyond
     PAD_CAP_UM + its routed hop that is pad becomes delay stages (BUF + snake_um of 2W2S wire each, placed at the
     driver), so a large balance delay never stretches one RC segment (slew) -- the industry delay-buffer pad.
     -> (Tree, stages).  The netlist/SPEF writers take this tree; tree.json paths are unchanged (stages sit below
     their driver, inside the uncommon path)."""
+    if THICK:
+        return expand_delay(T, pads)
     E = Tree()
     E.ports = list(T.ports)
     E.cells = dict(T.cells)
@@ -1308,7 +1571,11 @@ def sta_tcl(d, corner, libdir):
 
 
 def cmd_build(a):
-    global NDR_MODE, WIDE_LEVELS, CELL_MODE
+    global NDR_MODE, WIDE_LEVELS, CELL_MODE, THICK
+    THICK = bool(getattr(a, "thick", False))
+    if THICK and ((getattr(a, "cell", None) or "buf") != "buf" or a.pad != "sta" or a.core_early != "off" or getattr(a, "max_fanout", 0)
+                  or getattr(a, "domain_corridors", False)):
+        raise SystemExit("--thick: only --cell buf, --pad sta, --core-early off, without --max-fanout and --domain-corridors")
     CELL_MODE = getattr(a, "cell", None) or "buf"
     NDR_MODE = getattr(a, "ndr", NDR_MODE)
     WIDE_LEVELS = getattr(a, "wide_levels", WIDE_LEVELS)
@@ -1323,7 +1590,7 @@ def cmd_build(a):
                     domain_corridors=getattr(a,"domain_corridors",False),
                     domain_clear_um=getattr(a,"domain_clear_um",8.64),
                     max_fanout=getattr(a, "max_fanout", 0) or 0, hop_bays=bool(getattr(a, "hop_bays", False)),
-                    cell=CELL_MODE,
+                    cell=CELL_MODE, block_nodes=[x for x in (getattr(a, "block_nodes", None) or "").split(",") if x],
                     leaf_pad=json.loads(Path(a.leaf_pad).read_text()) if getattr(a, "leaf_pad", None) else None)
     write_verilog(T, out / "ctree.v")
     write_spef(T, out / "ctree.spef")
@@ -1382,6 +1649,8 @@ def pad_step(T, tree, arrs, pads, damp=0.9, max_step_um=600.0, take_back=False, 
     """one balance pass: every tap up to the latest tap of its leaf, every child subtree up to its latest sibling,
     by wire pads on the child's last leg segment (a tap's last chain segment).  arrs: [(tap arr, node arr)] per
     corner; the delta is the corner mean.  Returns the largest residual delta (ps) before this pass."""
+    if THICK:
+        return pad_delay(tree, arrs, pads, damp)
     nets = {n["name"]: n for n in T.nets}
     leaf_taps = defaultdict(list)
     tap_pad = {t["port"]: t["pad_nets"] for t in tree["taps"]}
@@ -1534,15 +1803,16 @@ def eff_skew(tree, corner, tarr):
 def cmd_run(a):
     """build + STA-driven wire-pad balance (iterations) + final STA + report: the full die clock step."""
     cmd_build(a)
-    return balance(a, Path(a.out))
+    return balance(a, Path(a.out)) or tapwin_gate(a, Path(a.out))
 
 
 def cmd_balance(a):
     """the balance + report of `run` on an already built DIR (tree.json / place.json / nets.json): a second attempt
     with other balance settings never repeats the build (QC r002p: build 1 h).  --resume starts from DIR/pads.json."""
-    global CELL_MODE, NDR_MODE, WIDE_LEVELS
+    global CELL_MODE, NDR_MODE, WIDE_LEVELS, THICK
     out = Path(a.dir)
     meta = json.loads((out / "tree.json").read_text())["meta"]
+    THICK = bool(meta.get("thick"))
     CELL_MODE = meta.get("cell_mode", "buf")
     NDR_MODE = "4w" if str(meta.get("ndr", "")).startswith("4W") else "2w"
     WIDE_LEVELS = int(a.wide_levels if getattr(a, "wide_levels", None) is not None else 0)
@@ -1550,7 +1820,47 @@ def cmd_balance(a):
     pads = {}
     if getattr(a, "resume", False):
         pads = {(n, int(bi)): float(v) for n, bi, v in json.loads((out / "pads.json").read_text())}
-    return balance(a, out, pads)
+    return balance(a, out, pads) or tapwin_gate(a, out)
+
+
+def measured_windows(out, corners):
+    """{partition: {kit port: ps}}: the window every tap needs, as die_sta_related --kit-window-out measures it"""
+    import dieclock_arrivals as DA
+    import die_sta_related as R
+    old, R.CPPR_LCA = R.CPPR_LCA, True
+    try:
+        need = {}
+        for c in corners:
+            res, miss = DA.export(out, c)
+            if miss:
+                raise ValueError(f"{miss} taps without an arrival at {c}")
+            by = defaultdict(dict)
+            for t in res["taps"]:
+                by[t["part"]][t["port"]] = t
+            for tp in by.values():
+                pairs = [(p, q, "intra") for p in tp for q in tp if p != q]
+                for (part, port), v in R.kit_port_needs([pairs], tp, res["cppr_node_range_ps"]).items():
+                    d = need.setdefault(part, {})
+                    d[port] = max(d.get(port, 0.0), float(math.ceil(max(0.0, v) - 1e-9)))
+        return need
+    finally:
+        R.CPPR_LCA = old
+
+
+def tapwin_gate(a, out):
+    """--tapwin: DIR/kit_windows.json + tapwin_check.py against the plan's windows; 1 = a type is outside its window or unmeasured"""
+    if not getattr(a, "tapwin", False):
+        return 0
+    import tapwin_check
+    ptype = {p["name"]: p["type"] for p in S.load(a.plan)["partitions"]}
+    per = {}
+    for part, ports in measured_windows(out, a.corner).items():
+        d = per.setdefault(ptype[part], {})
+        for p, v in ports.items():
+            d[p] = max(d.get(p, 0.0), v)
+    f = out / "kit_windows.json"
+    f.write_text(json.dumps(dict(source="die_clock.py --tapwin (die tree on exact RC, OpenSTA)", corners=a.corner, per_port_ps=per)) + "\n")
+    return tapwin_check.main(["--plan", str(a.plan), "--measured", str(f), "--out", str(out / "tapwin_check.json")])
 
 
 def balance(a, out, pads=None):
@@ -1963,7 +2273,9 @@ def main(argv=None):
     b.add_argument("--ndr", choices=("2w", "4w"), default="2w", help="die-tree wire NDR: 2w (default; 4W only > WIDE_UM) or 4w everywhere")
     b.add_argument("--cell", choices=("buf", "inv"), default="buf", help="tree cell: buf (BUFx24, default) or inv (CKINVDCx20, polarity by construction)")
     b.add_argument("--max-fanout", type=int, default=0, help="largest pin count of one net (0 = off): balanced leaf sub-driver tree")
+    b.add_argument("--thick", action="store_true", help="the die tree on M12 / M13 (stack13), balance by delay stages; use --rep-um 1600")
     b.add_argument("--hop-bays", action="store_true", help="cut every hop > 1.15 rep_um with repeaters, also on keep-outs (recorded as bays)")
+    b.add_argument("--block-nodes", metavar="PREFIX[,PREFIX]", help="types with one common clock node per block, branched late (e.g. street,phy_bridge)")
     u = sub.add_parser("run")
     u.add_argument("plan")
     u.add_argument("--out", required=True)
@@ -1979,8 +2291,11 @@ def main(argv=None):
     u.add_argument("--ndr", choices=("2w", "4w"), default="2w", help="die-tree wire NDR: 2w (default; 4W only > WIDE_UM) or 4w everywhere")
     u.add_argument("--cell", choices=("buf", "inv"), default="buf", help="tree cell: buf (BUFx24, default) or inv (CKINVDCx20, polarity by construction)")
     u.add_argument("--max-fanout", type=int, default=0, help="largest pin count of one net (0 = off): balanced leaf sub-driver tree")
+    u.add_argument("--thick", action="store_true", help="the die tree on M12 / M13 (stack13), balance by delay stages; use --rep-um 1600")
     u.add_argument("--hop-bays", action="store_true", help="cut every hop > 1.15 rep_um with repeaters, also on keep-outs (recorded as bays)")
+    u.add_argument("--block-nodes", metavar="PREFIX[,PREFIX]", help="types with one common clock node per block, branched late (e.g. street,phy_bridge)")
     u.add_argument("--corner", action="append")
+    u.add_argument("--tapwin", action="store_true", help="hard stop: every type inside the tap window of the plan, every type measured (tapwin_check.py)")
     u.add_argument("--libdir")
     u.add_argument("--iters", type=int, default=10)
     u.add_argument("--take-back", action="store_true",
@@ -1992,6 +2307,7 @@ def main(argv=None):
     k.add_argument("dir")
     k.add_argument("--plan", required=True)
     k.add_argument("--corner", action="append")
+    k.add_argument("--tapwin", action="store_true", help="hard stop: every type inside the tap window of the plan, every type measured (tapwin_check.py)")
     k.add_argument("--libdir")
     k.add_argument("--iters", type=int, default=10)
     k.add_argument("--take-back", action="store_true")
