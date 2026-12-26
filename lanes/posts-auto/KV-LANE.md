@@ -183,3 +183,5 @@
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 22:33 PST DIED [KV-HG] ot-run oth-ubuntu-375873-1798264657 on civil-redfish: rc=1 after 2142 s, ended 06:33:14, log /srv/opentallas-scratch2/claude/KV-HG/ioft/run_kv3_io_ft_v1.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ioft/job_kv3_io_ft_v1 --mem 16 --threads 2 -- bash /srv/opentallas- | class=TOOL-TRACEBACK cause=ValueError: native stations exceed priced lane depth
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
+- 2026-12-25 22:33 PST DIED [KV-HG] ot-run oth-ubuntu-378415-1798264659 on civil-redfish: rc=1 after 2168 s, ended 06:33:40, log /srv/opentallas-scratch2/claude/KV-HG/ioft/run_kv3_io_ft.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ioft/job_kv3_io_ft --mem 16 --threads 2 -- bash /srv/opentallas-scr | class=TOOL-TRACEBACK cause=ValueError: native stations exceed priced lane depth
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
