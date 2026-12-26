@@ -10,6 +10,34 @@ proc ot_pgcl_box {tr s} {
   return [join $r \t]
 }
 proc ot_pgcl_xy {b} { return "[$b xMin]\t[$b yMin]\t[$b xMax]\t[$b yMax]" }
+# SIGNAL-AVOID 12-26: on a database that already has signal wires (supply links added to a routed column), the wires on M6 / M7
+# are obstructions too, or the added metal shorts them.  Before routing there are none and nothing changes.  RECT patches are
+# not read: recount the overlaps after applying.
+proc ot_pgcl_signals {f b} {
+  set itr [odb::dbWirePathItr]; set p [odb::dbWirePath]; set ps [odb::dbWirePathShape]
+  set n 0
+  foreach net [$b getNets] {
+    if {[$net getSigType] in {POWER GROUND}} continue
+    set w [$net getWire]
+    if {$w eq "NULL"} continue
+    $itr begin $w
+    while {[$itr getNextPath $p]} {
+      while {[$itr getNextShape $ps]} {
+        set s [$ps cget -shape]
+        if {[$s isVia]} {
+          set v [$s getTechVia]; if {$v eq "NULL"} { set v [$s getVia] }
+          set layers [list [[$v getBottomLayer] getName] [[$v getTopLayer] getName]]
+        } else {
+          set layers [list [[$s getTechLayer] getName]]
+        }
+        foreach l {6 7} {
+          if {"M$l" in $layers} { puts $f "O\t$l\t-\t[ot_pgcl_xy $s]"; incr n }
+        }
+      }
+    }
+  }
+  if {$n} { puts "PG_CORE_LINKS signal wire shapes kept clear on M6 / M7: $n" }
+}
 proc ot_pgcl_dump {path} {
   set b [ord::get_db_block]
   set f [open $path w]
@@ -75,6 +103,7 @@ proc ot_pgcl_dump {path} {
       }
     }
   }
+  ot_pgcl_signals $f $b
   close $f
 }
 proc ot_pgcl_apply {path} {
