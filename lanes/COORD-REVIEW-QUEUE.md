@@ -89843,3 +89843,4 @@ intel3: ok
   | epyc13 | 0 GB | 0 | 305 GB free | new folders ok |
   | epyc14 | 270 GB | 0 | 90 GB free | new folders ok |
   | intel3 | 475 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 05:15 PST trend: intel3 scratch2 149149 MB.

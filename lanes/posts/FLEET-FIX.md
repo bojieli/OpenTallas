@@ -6152,3 +6152,14 @@
 - 2026-12-26 04:51 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 12:51Z
 - 2026-12-26 04:57 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 12:57Z
 - 2026-12-26 05:01 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (11 GB) at 2026-12-26T13:00:01Z.
+- 2026-12-26 05:15 PST FLEET-FIX HOST TABLE 13:15Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 317 GB | 0 | 145 GB free | new folders ok |
+  | epyc7 | 31 GB | 4 (195 GB, oldest 0.1 h) | 210 GB free | new folders ok |
+  | epyc8 | 442 GB | 0 | 90 GB free | new folders ok |
+  | epyc9 | 132 GB | 5 (216 GB, oldest 0.1 h) | 259 GB free | new folders ok |
+  | epyc10 | 81 GB | 8 (114 GB, oldest 0.1 h) | 259 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 305 GB free | new folders ok |
+  | epyc14 | 270 GB | 0 | 90 GB free | new folders ok |
+  | intel3 | 475 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
