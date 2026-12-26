@@ -11594,3 +11594,4 @@
 - 2026-12-25 23:40 PST FLEET epyc14 scratch2 free 86 GB (< 150): fleet floor alarm
 - 2026-12-25 23:40 PST FLEET hub scratch2 free is back above 100 GB (109 GB).
 - 2026-12-25 23:41 PST FLEET ALERT epyc8 scratch2 free 108 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-25 23:50 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
