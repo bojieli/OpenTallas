@@ -60,7 +60,7 @@ CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-stor
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 # PIN-CUT-PLACES 12-26: the accepted pin cuts change several times a day; the hub's live table (lane S81-LINT) goes to the build host when it is here,
 # else the copy of the repository
-PIN_CUT_LIVE = Path(os.environ.get("MDRC_PIN_CUT_TABLE", str(Path.home() / "coord/lanes/evidence/S81-LINT/PIN-CUT-GAPS-1226.tsv")))
+PIN_CUT_LIVE = Path(os.environ.get("MDRC_PIN_CUT_TABLE", str(Path.home() / "coord/lanes/evidence/S81-LINT/PIN-CUT-GAPS.tsv")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
@@ -559,6 +559,24 @@ def pass_core_defect(record):
     return "the row names no core and no 'no hard macro' proof from the parent DEF sha"
 
 
+PIN_CUT_MARK = "PIN-CUTS "
+
+
+def pin_cut_mark(res):
+    """-> the state of the accepted pin cuts for the ledger row: a run that could not look never reads like one that found nothing"""
+    if not isinstance(res, dict) or "counts" not in res:
+        return PIN_CUT_MARK + "NOT LOOKED AT: this run has no pin cut lookup"
+    n, warn, nested = res["counts"], res.get("warnings") or [], res.get("nested_not_looked_at") or []
+    part = ["%d places clean" % n["place clean"]] if n["place clean"] else []
+    if n["marker here"]:
+        part.insert(0, "MARKER at %d places" % n["marker here"])
+    if warn:
+        part.append("NOT LOOKED AT: " + re.sub(r"\s+", " ", warn[0])[:200] + (" (+%d more)" % (len(warn) - 1) if len(warn) > 1 else ""))
+    if nested:
+        part.append("NOT LOOKED AT inside another core: " + ", ".join(nested[:6]))
+    return PIN_CUT_MARK + ("; ".join(part) or "none listed for these cores") + " [table %s]" % str(res.get("table_sha256") or "missing")[:12]
+
+
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
@@ -572,6 +590,8 @@ def row_of(u, record, date):
     mgd = record.get("mgd") or {}
     if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
         detail = (detail + " " if detail else "") + G.FILLED_MARK
+    if mgd and record.get("static") and verdict in ("PASS", "FAIL"):      # hard cores were judged: say what became of their accepted pin cuts
+        detail = (detail + " " if detail else "") + pin_cut_mark(mgd.get("pin_cut_places"))
     tool = str(mgd.get("tool_sha256") or "")[:12]       # which merged_gds_drc.py judged it
     return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 

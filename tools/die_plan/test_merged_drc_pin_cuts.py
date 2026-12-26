@@ -143,7 +143,7 @@ def test_verdict_step_writes_the_places_and_never_relaxes(tmp_path, monkeypatch)
 
 def test_the_shipped_table_is_readable_and_shipped():
     path = Path(M.__file__).with_name(M.PIN_CUT_TABLE)
-    assert len(M.read_pin_cuts(path)) >= 100
+    assert len(M.read_pin_cuts(path)) >= 731
     assert M.PIN_CUT_TABLE in (Path(M.__file__).resolve().parents[1] / "autopilot" / "merged_drc_queue.py").read_text()
 
 
@@ -154,3 +154,48 @@ def test_queue_ships_the_live_table_when_the_hub_has_one(tmp_path, monkeypatch):
     assert Q.tool_src(M.PIN_CUT_TABLE).resolve() == Path(M.__file__).with_name(M.PIN_CUT_TABLE)
     (tmp_path / "live.tsv").write_text("x")
     assert Q.tool_src(M.PIN_CUT_TABLE) == tmp_path / "live.tsv" and Q.tool_src("merged_gds_drc.py").name == "merged_gds_drc.py"
+
+
+def ledger_row(places, verdict="PASS", **mgd):
+    sys.path.insert(0, str(Path(M.__file__).resolve().parents[1] / "autopilot"))
+    import merged_drc_queue as Q
+    rec = dict(verdict=verdict, why=None, static=dict(corex=dict(core_odb_sha256=SHA)), mgd=dict(parent_def_sha256="d" * 64, pin_cut_places=places, **mgd))
+    return Q.row_of(dict(odb_sha="1" * 64, record="2" * 64, where="h:/k", die="s81", element="e"), rec, "2026-12-26")
+
+
+@pytest.mark.parametrize("case, want, never", [
+    ("clean", "PIN-CUTS 1 places clean [table", "NOT LOOKED AT"),
+    ("marker", "PIN-CUTS MARKER at 1 places", "clean"),
+    ("no table", "PIN-CUTS NOT LOOKED AT: table PIN-CUT-GAPS.tsv not found", "clean"),
+    ("other core", "PIN-CUTS none listed for these cores", "NOT LOOKED AT"),
+    ("old tool", "PIN-CUTS NOT LOOKED AT: this run has no pin cut lookup", "clean")])
+def test_ledger_row_says_what_became_of_the_places(tmp_path, monkeypatch, case, want, never):
+    t = table(tmp_path / "t.tsv", **(dict(core="other", sha="c" * 64) if case == "other core" else {}))
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(tmp_path / "gone" if case == "no table" else t))
+    x, y = WANT["N"]
+    res = None if case == "old tool" else M.pin_cut_places(run_dir(tmp_path, markers=[("V4.S.1", [x, y, x + 0.024, y + 0.024])] if case == "marker" else ()))
+    row = ledger_row(res)
+    assert row[5] == "PASS" and want in row[6] and never not in row[6], row
+    assert want in ledger_row(res, "FAIL")[6]
+
+
+def test_unknown_database_of_an_unlisted_name_is_loud(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", core="other")))
+    res = M.pin_cut_places(run_dir(tmp_path, db=None))
+    assert "sha256 is unknown" in res["warnings"][0] and "not in the table" in res["warnings"][0]
+    assert "NOT LOOKED AT" in ledger_row(res)[6]
+
+
+def test_listed_core_left_empty_or_nested_is_named(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_PIN_CUT_GAPS", str(table(tmp_path / "t.tsv", core="inner", sha="c" * 64)))
+    out = run_dir(tmp_path)
+    p = out / "parent_cells.json"
+    cells = json.loads(p.read_text())
+    p.write_text(json.dumps(dict(cells, empty_allowed=[dict(inst="e", master="inner")])))
+    res = M.pin_cut_places(out)
+    assert "inner" in res["warnings"][0] and "left empty" in res["warnings"][0] and "NOT LOOKED AT" in ledger_row(res)[6]
+    for nested in (dict(filled={"corex": "g", "inner": "g"}), dict(nested_cells_empty={"corex": ["inner$1"]})):
+        p.write_text(json.dumps(dict(cells, **nested)))
+        res = M.pin_cut_places(out)
+        assert res["nested_not_looked_at"] == ["inner"] and res["warnings"] == []
+        assert "NOT LOOKED AT inside another core: inner" in ledger_row(res)[6]

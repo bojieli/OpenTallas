@@ -1004,7 +1004,15 @@ def _pin_cut_places(out, res):
     meta = json.loads((out / "run_meta.json").read_text())
     cells = json.loads((out / "parent_cells.json").read_text())
     masters = {r["master"] for r in cells.get("hard_core_insts", [])}
-    listed = {m for m in masters if any(r["core"] == m for r in rows)}
+    names = {r["core"] for r in rows}
+    listed = masters & names
+    plain = lambda n: re.sub(r"\$\d+$", "", n)       # a second holder of one nested core carries it as NAME$N
+    for m in sorted({plain(r["master"]) for r in cells.get("empty_allowed", [])} & names):
+        warn.append("core %s is in the table and in the parent but was left empty: its places were NOT looked at" % m)
+    inner = {plain(m) for m in cells.get("filled") or {}} - masters
+    for below in (cells.get("nested_cells_empty") or {}).values():
+        inner |= {plain(m) for m in below}
+    res["nested_not_looked_at"] = sorted(inner & names)       # inside another core: this parent's DEF does not place them
     saved = out / "core_placements.json"          # kept with the run: the parent DEF may be gone when a later table is looked up again
     keep = json.loads(saved.read_text()) if saved.is_file() else {}
     if keep.get("parent_def_sha256") != meta.get("parent_def_sha256") or "placements" not in keep:
@@ -1018,10 +1026,11 @@ def _pin_cut_places(out, res):
     by_sha = {}
     for r in rows:
         by_sha.setdefault(r["db"], []).append(r)
-    for m in sorted(listed):
+    for m in sorted(masters):
         if not shas.get(m):
-            warn.append("core %s is in the table but its database sha256 is unknown here: its places were NOT looked at" % m)
-        elif shas[m] not in by_sha:
+            warn.append("core %s: its database sha256 is unknown here (%s): its places were NOT looked at"
+                        % (m, "the table has rows for this name" if m in listed else "its name is not in the table, which proves nothing"))
+        elif m in listed and shas[m] not in by_sha:
             res["other_versions"].append(dict(core=m, core_db_sha256=shas[m]))        # a listed name with another database: no accepted place
     todo = [(p, r) for p in keep["placements"] for r in by_sha.get(shas.get(p["master"]) or "", ())]
     if not todo:
@@ -1052,7 +1061,8 @@ def _pin_cut_places(out, res):
 
 def pin_cut_places(out):
     """-> the accepted pin-cut places of this parent, also written to <out>/pin_cut_places.json; every gap is a loud warning, never silence"""
-    res = dict(table=None, table_sha256=None, table_rows=0, halo_um=PIN_CUT_HALO_UM, places=[], other_versions=[], warnings=[])
+    res = dict(table=None, table_sha256=None, table_rows=0, halo_um=PIN_CUT_HALO_UM, places=[], other_versions=[], nested_not_looked_at=[],
+               warnings=[])
     try:
         _pin_cut_places(out, res)
     except Exception as exc:  # noqa: BLE001
