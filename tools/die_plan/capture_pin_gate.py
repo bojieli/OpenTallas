@@ -1,4 +1,4 @@
-"""Pre-bind PLAN GATE: the capture registers of a source-forwarded input (its clock-landing ring band) sit beside the input's pins.
+"""Pre-bind plan check (warns; OT_CAPTURE_PIN_STOP=1 makes it refuse): the capture registers of a source-forwarded input (its clock-landing ring band) sit beside the input's pins.
 
 Hop = the farthest pin of the bus's port window -> the nearest point of the band rect (Manhattan).  Limit OT_CAPTURE_PIN_MAX_UM,
 default 200 um (COORD 12-26).  No register lies between the pin and the ring, so this hop is pure wire on every bit.
@@ -6,8 +6,9 @@ QC su_c 12-26: the rows kept x_su_l1_p1_i's band up to 396 um from its pins; aft
 seen only then, because band_reach.py (far corner, 402.84 um) is report-only.  The far corner cannot separate a wide band beside its pins
 from a band far away from them; the near edge can.
 
-Same scope as ft_leg_gate: the type(s) a bind builds (bind.py --types / OT_BIND_ONLY_TYPES) FAIL; every other type is only reported in one
-summary line.  A bus window comes from the type, else from the die port (path given); a band
+Same scope as ft_leg_gate: the type(s) a bind builds (bind.py --types / OT_BIND_ONLY_TYPES) are named band by band; every other type is only
+reported in one summary line.  COORD 12-26: a long wire costs timing, it does not make the logic wrong, so the bind goes on with a loud warning.
+Only OT_CAPTURE_PIN_STOP=1 refuses.  bind_check() is the one call for bind.py: nothing that goes wrong in here ends a bind without that setting.  A bus window comes from the type, else from the die port (path given); a band
 with neither is listed as not judged, never silently passed.  Bands with several rects
 (rects_um) are judged on each rect, because every rect holds bits.  monitor_* bands have no pins and are skipped.
 """
@@ -18,6 +19,7 @@ from ft_leg_gate import resolve_targets  # noqa: F401 - bind.py uses one target 
 
 DEFAULT_LIMIT_UM = 200.0
 ENV_LIMIT = "OT_CAPTURE_PIN_MAX_UM"
+ENV_STOP = "OT_CAPTURE_PIN_STOP"
 
 
 class CapturePinError(ValueError):
@@ -150,3 +152,30 @@ def check(plan, targets=None, environ=None, log=print, path=None):
     if msgs:
         raise CapturePinError("capture_pin_gate FAILED (%d):\n  %s\nrepair: move the band beside its pins in the row (rect_um), with the "
                               "reader-start stages of that input" % (len(msgs), "\n  ".join(msgs)))
+
+
+def bind_check(plan, req, path=None, environ=None, log=print):
+    """-> True when the bind must refuse: only with OT_CAPTURE_PIN_STOP=1 and a finding or a check that could not run."""
+    env = os.environ if environ is None else environ
+    stop = env.get(ENV_STOP, "").strip() == "1"
+    try:
+        targets = resolve_targets((plan.get("partition_types") if isinstance(plan, dict) else None) or {}, req)
+        try:
+            check(plan, targets, environ=env, log=log, path=path)
+            return False
+        except CapturePinError as exc:
+            why = str(exc)
+            if not stop and ENV_LIMIT in why and "FAILED" not in why:      # an unreadable limit must not hide the bands: judge with the default
+                log("bind: WARNING: capture_pin_gate: " + why + "; using the default %g um" % DEFAULT_LIMIT_UM)
+                try:
+                    check(plan, targets, environ={}, log=log, path=path)
+                    return False
+                except CapturePinError as exc2:
+                    why = str(exc2)
+    except Exception as exc:       # noqa: BLE001 - a defect of this check is a named warning, never the end of a bind
+        why = "capture_pin_gate could not judge the plan: %s: %s" % (type(exc).__name__, str(exc)[:200])
+    if stop:
+        log("bind: REFUSED: " + why)
+        return True
+    log("bind: WARNING: " + why + "\nbind: goes on (%s=1 would refuse)" % ENV_STOP)
+    return False
