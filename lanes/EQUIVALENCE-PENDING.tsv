@@ -1,4 +1,4 @@
-# 2026-12-26 07:39 tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one
+# 2026-12-26 07:55 tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one
 die	unit	basis	signed	record	odb_sha256	change	lane
 S81	bk_sel__t2	EVIDENCE	no	439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	EVIDENCE	no	250c315d664f6e7e678e09dc498901e5c82709d65733bfce4eddf8155bdb6828	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293		
@@ -245,7 +245,6 @@ S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	EVIDENCE	yes		4889224bfc9
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	EVIDENCE	yes		363b6f50f8e30e2810ee0259abcc80a6f33ca53b7e0c3390ee5a8c6b0c445035		
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	EVIDENCE	yes		95a37e0cd9060b9582b54017411a719edeb7dab4904113a085272a5d906e51c7		
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	EVIDENCE	yes		535da5d19c53bfffcca4ee05c2b8056a678ce7356baa58a3747329e3037eb0a9		
-S81	ot_s81_cfg7_seq	EVIDENCE	yes	955edd096c9606328b9b938968fe6928a876262f2e2c78ae2042f45ddea2666d	13aefbfc5d468cf17a4630e2aaf110206e27a589ec0d8330141814c9d18d780c		
 S81	ot_s81_su_smc	EVIDENCE	yes		9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3		
 S81	ot_s81_su_smd_fold2	EVIDENCE	yes		22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70		
 S81	ot_s81_su_sml_fold2	EVIDENCE	yes		b1717dab03b369281bae612d42ec31fad6f8c294019b2cf1a3cf9d4771c6ee7b		

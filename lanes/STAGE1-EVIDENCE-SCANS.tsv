@@ -1,4 +1,4 @@
-# 2026-12-26 07:39 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-26 07:55 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -265,7 +265,7 @@ S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae0073
 S81	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0	179097	179097	1069	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	0	37636	37776	2284	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	0	37649	37789	2280	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	ot_s81_sstn_base566	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	0	5309	5309	1183	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+S81	ot_s81_sstn_base566	99ff370c0b5e5fb308fc081e9e6682d250b7a6874d4221e4edb289b7e3eee2ec	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_s81_sstn_payload536	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	0	5399	5399	1110	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	0	73558	73560	578	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81_su_smd_fold2	22342baf87893e93fdacc3780b87416f6600ec0c071e92654bf9997708ed6b70	0	58583	58585	327	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
