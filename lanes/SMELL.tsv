@@ -9434,3 +9434,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798262104	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvec/routes/kvec/work/orfs	?	orfs	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvec/routes/kvec/work/orfs/vis_review/place-gp-1225-2115PST	S81-LEAF-TIMING
 1798262104	/srv/opentallas-scratch2/claude/DIE-HEAD-QC/gap/e2_l	?	e2_l	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/gap/e2_l/vis_review/place-gp-1225-2115PST	DIE-HEAD-QC
 1798263005	/srv/opentallas-scratch2/claude/S81-SLICE/parm/dsdv_gunit_l5/kit	?	kit	gate_b.ys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-SLICE
+1798263904	/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_9g	HEAD	hd_lep0N_9g	5_2_route	DRT	iteration-3 violations 3088 (> 1500)	epyc7:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_9g/gen/hd_lep0N/smell_review/5_2_route-1225-2145PST (rendering)	HEAD-WEST
