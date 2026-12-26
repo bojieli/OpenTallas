@@ -107,6 +107,12 @@ def test_final_stops_on_other_or_unknown_tiles():
         t['tiles'][n][o] = 0
         with pytest.raises(T.TableError, match='bound ' + n):
             T.check_final(t)
+    # the nl counted today has no TOX stages and computes wrong: value 0 and a missing option both stop
+    for change in (lambda o: o.update(TOX=0), lambda o: o.update(TOX=3), lambda o: o.pop('TOX')):
+        t = final_table()
+        change(t['tiles']['nl'])
+        with pytest.raises(T.TableError, match='bound nl'):
+            T.check_final(t)
     for t in (dict(final_table(), tiles=None), dict(final_table(), tiles=dict(nk=T.TILE_FINAL['tiles']['nk']))):
         with pytest.raises(T.TableError, match='nl'):
             T.check_final(t)

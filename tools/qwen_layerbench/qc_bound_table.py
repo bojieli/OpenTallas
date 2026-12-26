@@ -25,7 +25,8 @@ N = len(SLICES)
 SKEW0 = 14
 # The only column tile delay a final programme may have, and the register options of the two node tiles it was simulated with (source code,
 # all 48 C16 clusters, QC-SIGN-B 2026-12-25).  Another option of nk / nl changes the delay: simulate again, then change this entry.
-TILE_FINAL = dict(tile_added=12, tiles=dict(nk=dict(LQR=31, PINC=1, RSTP=3), nl=dict(LQR=25)))
+TILE_FINAL = dict(tile_added=12, tiles=dict(nk=dict(LQR=31, PINC=1, RSTP=3),
+                  nl=dict(ICG=1, ICG_RRST=1, NKP=15, LQR=25, TOX=4)))   # TOX: added stages at t_out; LQR 25 without them computes wrong
 
 
 class TableError(ValueError):
