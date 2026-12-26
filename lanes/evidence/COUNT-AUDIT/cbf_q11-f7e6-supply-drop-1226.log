@@ -1,0 +1,13 @@
+# cbf_q11 counted db f7e6717e7a4a supply drop, HEAD-REBUILD resistor solver (default activity, feeds on parent M7 pins every 4.32 um; core nk caae5fdb6e10). Copy by COUNT of the base-run lines of intel2 /srv/opentallas-scratch2/claude/HEAD-REBUILD/res/cbf_q11/x.log; db sha as named by HEAD-REBUILD (not re-hashed by COUNT). Model with the metal cure: 22.3 mV, not built.
+RUN base VDD
+NET shapes 8654893 vias 3575667 nodes 4977292 resistors 7121152 feeds 65896 current 6.191306 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3180 residual 9.87e-10 current at feeds 6.191306 A
+NET worst load drop 60.366 mV
+SEL base loads 677884 >35mV 45 >70mV 0 worst_stdcell 31.0630 worst_macropin 60.3661
+RUN base VSS
+NET shapes 8668740 vias 3581667 nodes 4851001 resistors 6999480 feeds 67044 current 6.191306 A, on macro pins without contact 0.000000 A, on pieces without feed 0.000000 A (0 nodes)
+NET solved iterations 3196 residual 9.89e-10 current at feeds 6.191306 A
+NET worst load drop 58.647 mV
+SEL base loads 677884 >35mV 55 >70mV 0 worst_stdcell 30.2596 worst_macropin 58.6465
+SEL VDD M7 pieces 217 new feeds 4487 V6 4121
+SEL VSS M7 pieces 211 new feeds 3933 V6 3821
