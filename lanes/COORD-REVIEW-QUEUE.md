@@ -87856,3 +87856,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   | epyc14 | 198 GB | 0 | 130 GB free | new folders ok |
   | intel3 | 349 GB | 0 | 155 GB free | new folders ok |
 - 2026-12-25 22:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 110 GB, load 210.90 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-25 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
