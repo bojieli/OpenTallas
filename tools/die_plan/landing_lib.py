@@ -16,6 +16,7 @@ import hashlib
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 LIBRARY = re.compile(r'^\s*library\s*\(\s*"?([\w.]+)"?\s*\)\s*\{\s*$')
@@ -88,7 +89,8 @@ def _sha(p):
 
 
 def newer(ring, evidence, signed_lib, parent_lib, judge, accepted=None):
-    """raise ValueError unless parent_lib may stand for signed_lib; `judge(signoff) -> bool` is the caller's SIGNED test"""
+    """raise ValueError unless parent_lib may stand for signed_lib; `judge(signoff) -> bool` is the caller's SIGNED test.
+    -> what was accepted and which link ties its database to the evidence; gen writes it to landing_lib/link.json of the kit"""
     evidence, d = Path(evidence), Path(evidence) / 'landing_lib'
     lost = [n for n in FILES if not (d / n).is_file()]
     if lost:
@@ -115,6 +117,10 @@ def newer(ring, evidence, signed_lib, parent_lib, judge, accepted=None):
         same('the FF library and its derivation', _sha(ff) if ff.is_file() else r['ff_library_sha256'], r['ff_library_sha256'], r['ff_model_sha256'])
         same('the sign-off, the contract and the derivation', so, named and named[1], r['signoff_sha256'])
         same('the databases of sign-off, derivation and archive', s['inputs']['odb_sha256'], r['database_sha256'], t['database_sha256'])
+        old = json.loads((evidence / 'signoff.json').read_text())['inputs']   # sign-offs before December name their database by path only: then tie.json is the one link
+        if 'odb_sha256' in old:
+            same("the databases of the evidence's sign-off and the new one", old['odb_sha256'], s['inputs']['odb_sha256'])
+        link = "evidence sign-off and archive record" if 'odb_sha256' in old else "archive record only (the evidence's sign-off names no database sha)"
         same('the constraints of sign-off and derivation', s['sdc_file']['sha256'], r['constraints_sha256'])
         same("the evidence's sign-off and the archived one", _sha(evidence / 'signoff.json'), t['evidence_signoff_sha256'], t['archive_signoff_sha256'])
         born = datetime.datetime.fromisoformat(s['generated']).timestamp()
@@ -126,5 +132,8 @@ def newer(ring, evidence, signed_lib, parent_lib, judge, accepted=None):
         same('the library and the accepted one', _sha(parent_lib), a['library_sha256'])
         same('the derivation record and the accepted one', _sha(d / 'derivation.json'), a['derivation_sha256'])
         same('the archive record and the accepted one', _sha(d / 'tie.json'), a['tie_sha256'])
+        out = dict(ring=ring, library_sha256=_sha(parent_lib), database_sha256=s['inputs']['odb_sha256'], database_linked_by=link)
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as e:
         raise ValueError(f'newer library of {ring}: a record cannot be read ({type(e).__name__}: {e})') from e
+    print(f'LANDING_LIB newer library of {ring} accepted, database {out["database_sha256"]} linked by: {link}', file=sys.stderr)
+    return out

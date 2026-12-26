@@ -98,10 +98,10 @@ def accept(where, d, lib):
                                         tie_sha256=H.digest(d / 'landing_lib/tie.json')))))
 
 
-def ring(tmp_path, monkeypatch, new=NEW, db=DB):
+def ring(tmp_path, monkeypatch, new=NEW, db=DB, tied=DB, first=None):
     """kit with a signed ring whose macro library is a newer one, plus all records for it"""
     monkeypatch.setenv('OT_SIGNOFF_PROFILE', 'minimal')
-    d = evidence(tmp_path, receipt())
+    d = evidence(tmp_path, dict(receipt(), inputs=dict(odb='/build/6_final.odb', **({'odb_sha256': first} if first else {}))))
     (d / 'top_tt.lib').write_text(LIB)
     p = json.loads((d / 'provenance.json').read_text())
     p['export']['files_sha256']['top_tt.lib'] = H.digest(d / 'top_tt.lib')
@@ -118,16 +118,18 @@ def ring(tmp_path, monkeypatch, new=NEW, db=DB):
     put(d / 'landing_lib/clock_contract.json', dict(view_lib_sha256=one, signoff_source=f'top/signoff.json sha256 {so}'))
     put(d / 'landing_lib/derivation.json', dict(schema='landing_lib_derivation/1', ring='top', verdict='EQUAL', library_sha256=one, model_sha256=one, ff_library_sha256=ff,
                                                 ff_model_sha256=ff, database_sha256=db, constraints_sha256='c3' * 32, signoff_sha256=so))
-    put(d / 'landing_lib/tie.json', dict(schema='landing_lib_tie/1', ring='top', verdict='TIED', database_sha256=DB, evidence_signoff_sha256=old,
+    put(d / 'landing_lib/tie.json', dict(schema='landing_lib_tie/1', ring='top', verdict='TIED', database_sha256=tied, evidence_signoff_sha256=old,
                                          archive_signoff_sha256=old, archive_signoff_mtime=1763287740, archive_database_mtime=1763287740))
     monkeypatch.setattr(L, 'ACCEPTED', tmp_path / 'accepted.json')
     accept(L.ACCEPTED, d, lib)
     return d, lib
 
 
-def test_newer_library_with_its_whole_proof_is_accepted(tmp_path, monkeypatch):
-    d, lib = ring(tmp_path, monkeypatch)
+@pytest.mark.parametrize('first,link', [(None, 'archive record only'), (DB, 'evidence sign-off and archive record')])
+def test_newer_library_with_its_whole_proof_is_accepted_and_names_the_link(tmp_path, monkeypatch, capsys, first, link):
+    d, lib = ring(tmp_path, monkeypatch, first=first)
     assert H.digest(lib) != H.digest(d / 'top_tt.lib') and H.prove(d)[1]['verdict'] == 'PASS'
+    assert f'database {DB} linked by: {link}' in capsys.readouterr().err
 
 
 def test_a_kit_without_a_newer_ring_gets_no_new_file(tmp_path, monkeypatch):
@@ -150,9 +152,10 @@ def test_unchanged_library_needs_no_record(tmp_path, monkeypatch):
     assert H.prove(d)[1]['verdict'] == 'PASS'
 
 
+@pytest.mark.parametrize('first', [None, DB], ids=['evidence names no database', 'evidence names it'])
 @pytest.mark.parametrize('name', L.FILES)
-def test_a_missing_file_is_refused(tmp_path, monkeypatch, name):
-    d, _ = ring(tmp_path, monkeypatch)
+def test_a_missing_file_is_refused(tmp_path, monkeypatch, name, first):
+    d, _ = ring(tmp_path, monkeypatch, first=first)
     (d / 'landing_lib' / name).unlink()
     with pytest.raises(ValueError, match='lacks ' + name):
         H.prove(d)
@@ -206,6 +209,20 @@ def test_new_signoff_on_another_database_than_the_evidence_is_refused(tmp_path, 
     """the real case kv_cland_w1057_ns_94a44: evidence of 64dfd0abb53e, new sign-off and library of b2e56b46b5ad, each right in itself"""
     d, _ = ring(tmp_path, monkeypatch, db=OTHER)
     with pytest.raises(ValueError, match=f'the databases of sign-off, derivation and archive differ: {OTHER} / {OTHER} / {DB}'):
+        H.prove(d)
+
+
+def test_a_short_sha_is_refused_even_if_every_record_has_the_same_one(tmp_path, monkeypatch):
+    d, _ = ring(tmp_path, monkeypatch, db=DB[:12], tied=DB[:12])
+    with pytest.raises(ValueError, match=f'the databases of sign-off, derivation and archive differ: {DB[:12]} / {DB[:12]} / {DB[:12]}'):
+        H.prove(d)
+
+
+@pytest.mark.parametrize('first', [OTHER, DB[:12]])
+def test_the_evidence_signoff_may_not_name_another_database(tmp_path, monkeypatch, first):
+    """archive record and new sign-off agree, but the evidence's own sign-off names its database itself"""
+    d, _ = ring(tmp_path, monkeypatch, first=first)
+    with pytest.raises(ValueError, match="the databases of the evidence's sign-off and the new one"):
         H.prove(d)
 
 
@@ -273,7 +290,9 @@ def test_gen_takes_the_records_of_the_view_the_plan_names(tmp_path, monkeypatch)
         (kit / 'macros').mkdir(parents=True)
         if good:
             assert H.emit(dict(hard_cores=[row]), land, kit, tmp_path)['buses']['a']['form'] == 'hard_child'
-            assert {p.name for p in (kit / 'macros/landing/top/landing_lib').iterdir()} == set(L.FILES)
+            assert {p.name for p in (kit / 'macros/landing/top/landing_lib').iterdir()} == {*L.FILES, 'link.json'}
+            link = json.loads((kit / 'macros/landing/top/landing_lib/link.json').read_text())
+            assert link['database_sha256'] == DB and link['library_sha256'] == H.digest(v / 'top_tt.lib') and link['database_linked_by'].startswith('archive record only')
             # the kit's later steps run its own copies: they must find the check there, and refuse a library changed after gen
             for f in ('hard_landing.py', 'face_guard.py'):
                 shutil.copyfile(L.__file__.replace('landing_lib.py', f), kit / f)
@@ -360,3 +379,22 @@ def test_derive_compares_every_byte_and_checks_its_inputs(tmp_path, monkeypatch)
         with pytest.raises(ValueError, match=says):
             go('c', signoff='bad.json')
         assert not (tmp_path / 'c').exists()
+
+
+@pytest.mark.parametrize('planted', [False, True], ids=['clean', 'one planted number'])
+def test_real_derivation(tmp_path, planted):
+    """runs the regular sign-off on a real routed ring.  OT_LANDING_LIB_REAL=DIR with src/{base,kit}, signoff.json, tt.lib, ff.lib and release/;
+    about a minute each, needs docker with the image of the sign-off"""
+    real = os.environ.get('OT_LANDING_LIB_REAL')
+    if not real or not shutil.which('docker'):
+        pytest.skip('NOT RUN: the real derivation needs OT_LANDING_LIB_REAL and docker; this is no pass')
+    real, tt = R.Path(real), tmp_path / 'tt.lib'
+    text = (real / 'tt.lib').read_text()
+    if planted:
+        m = re.search(r'values\("([-\d.]+)', text)
+        text = text[:m.start(1)] + f'{float(m[1]) + 0.01:.5f}' + text[m.end(1):]
+    tt.write_text(text)
+    r = R.derive(json.loads((real / 'signoff.json').read_text())['name'], real / 'src', real / 'signoff.json', tt, real / 'ff.lib', tmp_path / 'out', real / 'release', '202.5')
+    print(json.dumps(r, indent=1))
+    assert r['verdict'] == ('DIFFERENT' if planted else 'EQUAL') and r['signoff_again'] == 'SIGNED'
+    assert (r['library_sha256'] != r['model_sha256']) == planted and r['ff_library_sha256'] == r['ff_model_sha256']
