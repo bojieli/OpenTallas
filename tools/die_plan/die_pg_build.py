@@ -10,7 +10,11 @@ directly in OpenDB (HEAD die: 8,211 M8 + 1,024 M9 stripes, 4.2 M M8-M9 and 2.4 M
             obstruction stops the run unless keep-other is asked for (then it is left untouched and counted).
   nets      VDD / VSS special nets with one block terminal each, a FIRM pin shape on every M9 stripe of the net.
   stripes   exactly on the reservations.  M8 stripes are cut around block M8 obstructions / M8 signal pins and around the
-            listed signal intrusions; a piece without an M9 crossing is dropped.  Block M9 metal under a stripe is refused.
+            listed signal intrusions; a piece without an M9 crossing is dropped.  Block M9 metal under a stripe is refused, except
+            for the masters of PG_M9_CUT (default: the KV PHY bridges dp_kv3_bb_phy_*, whose abstracts carry their real M9
+            signal wires): there the M9 stripe is cut along its whole width over each block M9 shape (obstruction or signal
+            pin), pieces without a same-net M8 via are dropped and every remaining piece gets its own terminal pin.  The
+            written M9 boxes are checked against all block M9 metal.  PG_M9_CUT=none keeps the refusal for every master.
   vias      M8-M9 at every same-net crossing a piece covers across the whole M9 width; M7-M8 from every block M7 supply pin
             rectangle to the same-net M8 stripes it crosses (first, every K-th, last; all of them when only one or two).
   then      the reservation obstructions are removed.  die_pg_build_gc.tcl (run next) stores the global-connect rules and
@@ -25,7 +29,7 @@ plan's die.pg.domains grids (the domain nets stay open at die level and pg_conne
 (pg_connectivity.py).  Block supply pins that get no via are counted.
 
   PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
-      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]
+      [PG_M9_CUT=<regex of master names>|none] [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]
       [PG_REAL_PINS_MAX_NO_METAL=N]] openroad -no_init -python -exit die_pg_build.py
   PG_GC_IN=pg_geom.odb PG_GC_OUT=die_pg.odb [PG_GC_DEF=die_pg.def] openroad -no_init -exit die_pg_build_gc.tcl
   OT_DIE_PG_ARGS="--plan die_plan.json --keep-other" is the argument form (openroad -python takes no argv).
@@ -49,6 +53,7 @@ import bisect
 import collections
 import json
 import os
+import re
 import shlex
 import sys
 import time
@@ -58,6 +63,8 @@ NETS = ("VDD", "VSS")
 LAYERS = ("M8", "M9")
 CLR = 80                  # dbu clearance kept between an M8 stripe and block M8 metal
 EXTRA_XCLR = 200          # dbu clearance along the stripe at a listed signal intrusion
+M9_SIDE_CLR = 1000        # dbu: a die M9 stripe (12.96 um) beside a long block M9 wire needs 1.0 um (ASAP7 wide-metal table)
+M9_CUT_DEFAULT = r"dp_kv3_bb_phy_(EN|WN|ES|WS)_\d+__\d+"
 ORIENTS = ("R0", "MY", "MX", "R180")
 
 
@@ -311,14 +318,38 @@ def cut_stripe(intervals, die_w, min_len):
     return [s for s in out if s[1] - s[0] >= min_len]
 
 
+def add_m9_cut(cuts9, lat9, rect, xclr=M9_SIDE_CLR, clr=CLR):
+    """record in cuts9 {stripe: [(y0, y1)]} the M9 stripes that die-frame M9 metal rect interrupts -> number of stripes"""
+    x0, y0, x1, y1 = rect
+    hw, n = lat9.half_width, 0
+    for q in lat9.index_range(x0 - xclr, x1 + xclr):
+        xc = lat9.centre(q)
+        if x0 - xclr < xc + hw and x1 + xclr > xc - hw:
+            cuts9.setdefault(q, []).append((y0 - clr, y1 + clr))
+            n += 1
+    return n
+
+
+def m9_hits(lat9, seg9, rects):
+    """die M9 pieces {stripe: [(y0, y1)]} that touch block M9 metal -> [(stripe, piece, rect)]"""
+    bad = []
+    for r in rects:
+        for q in lat9.index_range(r[0], r[2]):
+            xc = lat9.centre(q)
+            if r[0] < xc + lat9.half_width and r[2] > xc - lat9.half_width:
+                bad += [(q, p, r) for p in seg9.get(q, ()) if r[1] < p[1] and r[3] > p[0]]
+    return bad
+
+
 def seg_of(segs, a, b):
     """index of the piece (sorted, disjoint) that covers [a, b], else -1"""
     j = bisect.bisect_right(segs, (a, float("inf"))) - 1
     return j if j >= 0 and segs[j][0] <= a and b <= segs[j][1] else -1
 
 
-def crossings(lat8, lat9, segs):
-    """same-net M8 piece / M9 stripe sites -> ([(x, y, net, k8, j, k9)], {(k8, j) with a via}, pieces without one)"""
+def crossings(lat8, lat9, segs, seg9=None):
+    """same-net M8 piece / M9 stripe sites -> ([(x, y, net, k8, j, k9)], {(k8, j) with a via}, pieces without one).
+    seg9 {stripe: [(y0, y1)]}: the pieces of the M9 stripes that are cut (a stripe not listed is whole)."""
     v89, has = [], set()
     hw9 = lat9.half_width
     for k in range(lat8.count):
@@ -326,7 +357,7 @@ def crossings(lat8, lat9, segs):
         for q in lat9.of_net(n):
             x = lat9.centre(q)
             j = seg_of(segs[k], x - hw9, x + hw9)
-            if j >= 0:
+            if j >= 0 and (not seg9 or q not in seg9 or seg_of(seg9[q], y - lat8.half_width, y + lat8.half_width) >= 0):
                 v89.append((x, y, n, k, j, q))
                 has.add((k, j))
     return v89, has, sum(len(v) for v in segs.values()) - len(has)
@@ -401,20 +432,27 @@ def pieces_without_via(rects, nvias):
     return len(total), bad
 
 
-def grid_components(lat8, lat9, powered, v89):
+def grid_components(lat8, lat9, powered, v89, seg9=None):
     """connected components per net of the M9 stripes plus the powered M8 pieces joined by the M8-M9 sites"""
     out = {}
     for n in NETS:
         ids = {}
+        fed = {(q, seg_of(seg9[q], y, y)) for _x, y, nn, _k, _j, q in v89 if nn == n and seg9 and q in seg9}
         for q in lat9.of_net(n):
-            ids[("9", q)] = len(ids)
+            if seg9 and q in seg9:           # a cut stripe: one node per piece that has a via
+                for i in range(len(seg9[q])):
+                    if (q, i) in fed:
+                        ids[("9", q, i)] = len(ids)
+            else:
+                ids[("9", q, -1)] = len(ids)
         for k, j in sorted(powered):
             if lat8.net(k) == n:
                 ids[("8", k, j)] = len(ids)
         p = list(range(len(ids)))
-        for _x, _y, nn, k, j, q in v89:
+        for _x, y, nn, k, j, q in v89:
             if nn == n:
-                p[_find(p, ids[("8", k, j)])] = _find(p, ids[("9", q)])
+                i = seg_of(seg9[q], y, y) if seg9 and q in seg9 else -1
+                p[_find(p, ids[("8", k, j)])] = _find(p, ids[("9", q, i)])
         out[n] = len({_find(p, a) for a in range(len(ids))})
     return out
 
@@ -446,6 +484,14 @@ def options(argv=None, env=None):
     if a.k < 1:
         ap.error("PG_K must be >= 1")
     a.extra_cuts = env.get("PG_EXTRA_CUTS") or None
+    a.m9_cut = env.get("PG_M9_CUT") or M9_CUT_DEFAULT
+    if a.m9_cut == "none":
+        a.m9_cut = None
+    else:
+        try:
+            re.compile(a.m9_cut)
+        except re.error as e:
+            ap.error("PG_M9_CUT is not a regular expression: %s" % e)
     a.real_pins = env.get("PG_REAL_PINS") or None
     a.real_mode = env.get("PG_REAL_PINS_MODE") or "verify"
     if a.real_mode not in ("verify", "override"):
@@ -572,6 +618,7 @@ def build(a):
             raise PgError(error)
     cuts = {}
     cut_by_master, m9_block = collections.Counter(), collections.Counter()
+    cuts9, m9_cut_by_master, block_m9 = {}, collections.Counter(), []
     for i in macros:
         _pg, cut8, cut9 = master_info(i.getMaster())
         f, mn = place(i), i.getMaster().getName()
@@ -579,7 +626,14 @@ def build(a):
             n = add_cut(cuts, lat8, f(r))
             if n:
                 cut_by_master[mn] += n
+        may_cut = bool(a.m9_cut) and re.fullmatch(a.m9_cut, mn) is not None
         for r in cut9:
+            block_m9.append(f(r))
+            if may_cut:
+                n = add_m9_cut(cuts9, lat9, f(r))
+                if n:
+                    m9_cut_by_master[mn] += n
+                continue
             x0, _y0, x1, _y1 = f(r)
             for k in range(lat9.count):
                 if x0 < lat9.centre(k) + hw9 and x1 > lat9.centre(k) - hw9:
@@ -592,7 +646,19 @@ def build(a):
     if m9_block:
         raise PgError("block M9 metal under a die M9 stripe is not handled: %s" % dict(m9_block))
     segs = {k: cut_stripe(cuts.get(k, ()), W, lat8.width) for k in range(lat8.count)}
-    v89, powered, dropped = crossings(lat8, lat9, segs)
+    seg9 = {q: cut_stripe(v, H, lat9.width) for q, v in cuts9.items()}
+    v89, powered, dropped = crossings(lat8, lat9, segs, seg9)
+    fed9 = {q: {seg_of(seg9[q], y, y) for _x, y, _n, _k, _j, qq in v89 if qq == q} for q in seg9}
+    n9 = sum(len(v) for v in seg9.values())
+    seg9 = {q: [p for i, p in enumerate(v) if i in fed9[q]] for q, v in seg9.items()}
+    v89, powered, dropped = crossings(lat8, lat9, segs, seg9)
+    bad9 = m9_hits(lat9, {q: seg9.get(q, [(0, H)]) for q in range(lat9.count)}, block_m9)
+    if bad9:
+        raise PgError("die M9 metal over block M9 metal: %d place(s), first stripe %d piece %s block shape %s"
+                      % (len(bad9), bad9[0][0], bad9[0][1], bad9[0][2]))
+    if seg9:
+        log("M9 stripes cut", len(seg9), "pieces", sum(len(v) for v in seg9.values()), "without an M8 via (dropped)",
+            n9 - sum(len(v) for v in seg9.values()), dict(m9_cut_by_master))
     log("M8 segments", sum(len(v) for v in segs.values()), "without an M9 via (dropped)", dropped, "V89 sites", len(v89))
 
     def mkvia(name, rule, bot, cut, top, cs, sp, rows, cols, be, te):
@@ -693,9 +759,10 @@ def build(a):
         bt.setSigType(typ)
         bt.setIoType("INOUT")
         for q in lat9.of_net(n):
-            bp = odb.dbBPin_create(bt)
-            odb.dbBox_create(bp, L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H)
-            bp.setPlacementStatus("FIRM")
+            for y0, y1 in seg9.get(q, [(0, H)]):
+                bp = odb.dbBPin_create(bt)
+                odb.dbBox_create(bp, L["M9"], lat9.centre(q) - hw9, y0, lat9.centre(q) + hw9, y1)
+                bp.setPlacementStatus("FIRM")
     for n in sorted(dom_stats):                             # domain supplies: a net and a terminal, no die metal
         x = odb.dbNet_create(blk, n)
         x.setSigType("POWER")
@@ -707,7 +774,8 @@ def build(a):
     if dom_stats:
         log("domain supply nets WITHOUT die metal", {n: (d["instances"], d["m7_rects"]) for n, d in dom_stats.items()})
     for q in range(lat9.count):
-        odb.dbSBox_create(sw[lat9.net(q)], L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H, "STRIPE")
+        for y0, y1 in seg9.get(q, [(0, H)]):
+            odb.dbSBox_create(sw[lat9.net(q)], L["M9"], lat9.centre(q) - hw9, y0, lat9.centre(q) + hw9, y1, "STRIPE")
     nseg = 0
     for k in range(lat8.count):
         y = lat8.centre(k)
@@ -722,7 +790,7 @@ def build(a):
     for x, y, n, is_wide in v78:
         odb.dbSBox_create(sw[n], V78W if is_wide else V78N, x, y, "STRIPE")
     log("V78 written", len(v78))
-    comp_n = grid_components(lat8, lat9, powered, v89)
+    comp_n = grid_components(lat8, lat9, powered, v89, seg9)
     log("grid components per net", comp_n)
     std_out = []
     mb = sorted((i.getBBox().xMin(), i.getBBox().yMin(), i.getBBox().xMax(), i.getBBox().yMax(), i.getName()) for i in macros)
@@ -743,7 +811,9 @@ def build(a):
                  v78=len(v78), v78_wide=sum(1 for v in v78 if v[3]), K=a.k, supply_pin_rects=nrect,
                  pin_stats={k: dict(v) for k, v in pin_stats.items()}, pin_pieces_without_via=tot_bad,
                  unpowered_examples=unpowered[:200], grid_components=comp_n, reservations_removed=len(used),
-                 std_cells=nstd, std_outside_blocks=std_out, macros=len(macros), domain_nets=dom_stats)
+                 std_cells=nstd, std_outside_blocks=std_out, macros=len(macros), domain_nets=dom_stats,
+                 m9_cut=dict(masters=dict(m9_cut_by_master), pattern=a.m9_cut,
+                             stripes={str(q): v for q, v in sorted(seg9.items())}))
     if a.real_pins:
         stats["real_pins"] = real_stats
         if a.real_mode == "override":
