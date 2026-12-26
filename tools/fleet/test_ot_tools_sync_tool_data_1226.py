@@ -37,3 +37,27 @@ def test_the_idx_fit_memory_is_in_the_snapshot_and_in_the_host_copy(monkeypatch,
     git(repo, "sparse-checkout", "set", "--no-cone", *m.SPARSE)          # as materialize() does
     assert (repo / IDX.FIT_MEM).is_file() and (repo / "tools/a.py").is_file()
     assert not (repo / "results/other/big.json").exists()               # the rest of results/ stays out
+
+
+# every repository path of kit_rtl.f + kit_rtl_sim.f of a real service kit (svc rs t1, 12-26)
+KIT_PATHS = (HERE / "test_data_kit_paths_svc_rs_1226.txt").read_text().split()
+# what a kit may read from the release (the launch tree): memory models and stubs, common RTL, the idx-fit memory
+FROM_RELEASE = ("physical/asap7_memory_macros_v2/", "rtl/common/", "rtl/lib/", "results/")
+
+
+def tracked(path):
+    return subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"HEAD:{path}"], capture_output=True).returncode == 0
+
+
+def test_every_kit_source_path_is_in_the_repository_export():
+    assert len(KIT_PATHS) == 60
+    assert [p for p in KIT_PATHS if not tracked(p)] == []
+
+
+def test_every_kit_path_a_kit_takes_from_the_release_is_in_the_snapshot_and_the_host_copy(monkeypatch):
+    m = load(monkeypatch)
+    want = [p for p in KIT_PATHS if p.startswith(FROM_RELEASE)] + ["results/rtl/s81_svc_idx_fit_1103/dsdv_idx_fit_mem.sv"]
+    assert sum("_r0c0" in p for p in want) >= 12                    # the six stubs and six models a lane tree lacked
+    dirs = [e.strip("/") + "/" for e in m.SPARSE if not e.startswith(("!", "/*"))]
+    for paths in (dirs, [p + "/" for p in m.HOST_PATHS]):
+        assert [p for p in want if not p.startswith(tuple(paths))] == []
