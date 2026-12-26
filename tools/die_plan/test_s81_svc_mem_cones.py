@@ -416,6 +416,14 @@ def test_eix_any_cone_difference_refuses(old, new):
         C.close_struct(s.replace(old, new))
 
 
+@pytest.mark.parametrize('bit', [0, 1030])                                # a word bit, a bit of the other field
+def test_eix_second_reader_of_the_wire_between_word_and_stage_refuses(bit):
+    """the wire keeps its name after the cut and its word bits are tied to 0: only the reader count sees a second reader"""
+    s = eix_text(hop=True).replace('endmodule', f'    assign peek = w_u_rsv_06_u_u_att_cat_Y[{bit}];\nendmodule')
+    with pytest.raises(C.ConeError, match=r'cat_Y: 2 readers, want the one stage register'):
+        C.close_struct(s)
+
+
 def test_macro_check_wants_the_plan_rows_and_no_native_memory():
     G = PREFIXES[0]
     closed = C.close_struct(eix_text())[0]
