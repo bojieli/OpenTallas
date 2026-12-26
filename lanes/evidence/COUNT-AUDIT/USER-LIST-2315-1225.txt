@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 40. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 42. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -16,7 +16,7 @@ Nothing below is booked. Every change waits for your answer.
   C  seqhost__t1 loses the signature                     847     410        201   377 / 33    simulated
   D  17 blocks with shorts or open clock pins no         830     411        201   377 / 34    calculated
      longer count as routed
-  E  nine repaired blocks replace the counted ones       847     411        201   377 / 34    expected, not simulated yet
+  E  13 repaired blocks replace the counted ones         847     411        201   377 / 34    expected, not simulated yet
   F  if you say no to question 4: 58 blocks lose the     847     353        143   319 / 34    calculated
      signature too
   A, C, D and E together                                 830     395        191   365 / 30    calculated
@@ -37,12 +37,16 @@ What you are asked:
      list may still grow. May they keep their signature, marked "needs gap registers"? Recommended: yes.
      With "no", signed drops by 58 to 353 (F); for the 33 alone it would drop to 378 (both calculated). See 1d.
   5. May the 17 blocks with a short or an open clock pin be taken out of "routed" (D)?
-  6. May the nine repaired blocks replace the counted ones (E)? No number changes.
-  7. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
+  6. May the 13 repaired blocks replace the counted ones (E)? No number changes.
+  7. May the 216 S81 columns use the new versions of two small cores (cfg7_seq and sstn_base566)? Recommended: yes; sstn_base566 only after
+     its supply vias have been tested again and the tool change behind it is reviewed. No column becomes signed by it, no number changes.
+     "No" means new wiring in 197 columns and in every column read so far. See 4.
+  8. May the eight QC lane cores l0 to l7 be built with M5 as their highest metal layer? Recommended: yes. The counted l0 has metal only up
      to M5; the other seven are being checked.
-  8. May 27 sealed folders (49.0 GB, nearly all in the machines' memory) be deleted? Recommended: yes for groups 1 and 2 (23 GB: a second
-     copy is shown, or it is test output that can be made again). No for group 3 (26 GB) until the files found nowhere else are saved.
-     Section 7b has every path.
+  9. 27 sealed folders (49.0 GB, almost all in the machines' memory) wait for a yes or no. May the two with a proven copy go (C1X-B rst6/tree
+     and SVC-HI-ROWS t2c)? The other 25 stay until the files that exist nowhere else are saved. Recommended: yes. See 7b.
+  10. The sealed KV source tree that was deleted by mistake: is the copy on epyc7 enough? Recommended: yes, keep the tree KV-WIDE/tree_hl
+      there as the reference and delete none of the 15 related trees. See 7a.
 
 Also important, without a change of numbers: five signed blocks probably wait too short a time (section 5).
 
@@ -138,7 +142,7 @@ Also important, without a change of numbers: five signed blocks probably wait to
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
-3. NINE REPAIRED BLOCKS THAT ARE READY (group E)
+3. THIRTEEN REPAIRED BLOCKS THAT ARE READY (group E)
 =====================================================================
   In all of them only the clock pin, and in gunit_l0 the inner clock wires too, are narrowed from 48 to 24 nm.
   Checked for each: signed record on exactly the new database, no internal hold violation, equivalence proven (btab: see there),
@@ -153,7 +157,15 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   S81   ot_s81sl_egg    5ea83db0b52c -> cb96efd3c1f1
   QC    qfd_dv_s8x_btab aba225c442d9 -> 4bc4f616620d   the netlist is identical to the counted one, that's the proof used here;
         its 4 memories are views, their inside isn't covered by the checks; face guard and antenna check not run
-  Condition for all nine: the joint simulation leaves the numbers unchanged. SIMULATION RUNNING AGAIN (the first run did not carry out the exchanges and proves nothing).
+  S81   ot_s81sl_ve_m   2e13f623b612 -> 945637bf89a9
+  S81   ot_s81sl_ve_s   cb9be51d939d -> 70f70eedf89d
+  S81   ot_s81sl_vsw    1b153a66d697 -> 297f45fc0d3b
+  S81   ot_v41_bf16_half 3f6755b8bc62 -> cf7f0c05ea6b
+        In these four only the clock pin changed. The S81 checks measured the clock via on the new pin in every finished block that contains
+        them (79 leaves, 216 columns). The leaves t72 and t8 also use inner wires of ve_m, ve_s and vsw, which later versions have to keep.
+  In short: 14 S81 blocks with a repaired clock pin have passed timing and match the new plan. 12 of them are listed here; the two collective
+  lanes wait for your answer on the supply vias (section 4). The number of signed blocks doesn't change.
+  Condition for all 13: the joint simulation leaves the numbers unchanged. SIMULATION QUEUED (a first run did not carry out the exchanges and proves nothing).
 
 =====================================================================
 4. REPAIRED BLOCKS THAT STILL WAIT FOR A CHECK
@@ -161,10 +173,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   S81   ot_s81sl_xrt1 6a1fb6f8764a -> 3a8638e5aae1, ot_s81sl_xrt3 8509377be625 -> 622ffe3b922e   equivalence to the source proven with
         the settings the blocks were built with, which differ from the die (6g); supply vias
         are clean; missing: the check that the settings fit the die (26 Dec 09:00 PST)
-  S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
         90 supply vias per lane depend on the user's open via question. The narrower clock pin fits all four blocks
-        that contain these lanes (14 places). Still open: vias, a new timing sign-off, and the combined layout check of the four blocks.
+        that contain these lanes (14 places). Still open: vias and the combined layout check of the four blocks. Timing is
+        reported as passed; I haven't read those records yet.
         Both are proven equivalent to the older source they were built from (35,401 points each). They send each word one clock later than
         the source of the next S81 plan. By simulation the partner block accepts that in all pairings; whether the die does is open (6j). No mark.
   QC    slw_fe_v1__clfe325744__cl08d14f0d bbef4a64f1d0 -> 628968b5b503   no equivalence proof, supply vias not checked
@@ -178,6 +190,11 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         pins; layout check 0 errors, equivalent in 2,306 of 2,306 points, two verified copies, signed record, supply vias
         clean. Only v6e and v6ne contain it, by a search of the counted KV databases (kv3_hg_v1p4 not read).
         Open: pin distances (26 December). No number changes, and it is booked only once this is clean.
+  S81   Two small cores for the 216 columns (question 7): ot_s81_cfg7_seq 9de8cd8147e5 -> c94b46f58cb3, four per column, signed, supply
+        vias clean; ot_s81_sstn_base566 f13e2df909f5 -> 99ff370c0b5e, signed, supply vias to be tested again.
+        The counted cfg7_seq fits the wiring of 19 of the 216 columns, the new one all 216. In the 103 columns read so far, 99 also need a small
+        change of the wiring, and all 97 columns with a hold result fail hold and need that repair. Each column is changed only after its own
+        three checks; none is ready yet. The new records go to the archive as soon as it has space.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
@@ -277,15 +294,16 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   a. Deleted by mistake at 21:50 PST: a sealed copy (25 GB) of a KV source tree on the machine epyc10 (KV-PV/R/arm7_1223/tree_dbg). Before
      that, all 64,309 files had been compared with the tree on epyc7. No content is lost: every
      deleted file is on epyc7 at the same path with the same checksum. But neither copy was still in its sealed state: of the 327,098
-     files in the seal list, 1,232 on epyc7 have other content, 28 are missing, and 3,829 files are not in the list. Being looked into.
-  b. Sealed folders waiting for your answer (question 8). None has been deleted; no process of ours has a file open in them.
-     Group 1, second copy shown to be the same (14.8 GB), machine epyc13:
-       /dev/shm/SVC-HI-ROWS/t29 7.82 GB and /dev/shm/SVC-HI-ROWS/t2c (small): copies on the disk of epyc13, under
-         /srv/opentallas-scratch2/claude/S81-SLICE/svchi/ (t29_disk, rows_misc/t2c). In t29_disk the paths in 29 scripts were changed afterwards.
+     files in the seal list, 1,232 on epyc7 have other content, 28 are missing, and 3,829 files are not in the list.
+     The closest tree to the sealed state is KV-WIDE/tree_hl on epyc7: 135 of the 327,098 files are changed and 12 are missing.
+  b. Sealed folders waiting for your answer (question 9). None has been deleted; no process of ours has a file open in them.
+     Group 1, proven copy, may go if you say yes (7.0 GB), machine epyc13:
        /dev/shm/C1X-B/rst6/tree 7.02 GB: the same tree is on epyc7, but there also only in memory. That one then has to stay.
-     Group 2, output of a team's own tests, can be made again by its account, no copy (8.1 GB), epyc13, /dev/shm/S81-LEPW-ROW/review/:
+       /dev/shm/SVC-HI-ROWS/t2c (small): the same folder is on the disk of epyc13.
+     Group 2, stays for now: output of a team's own tests, can be made again by its account, no copy (8.1 GB), epyc13, /dev/shm/S81-LEPW-ROW/review/:
        t96 7.57 GB, tw_m1389, tw_r, t55, t_78, t_89n, t_m1389, t_r, t_mut, t_74b, t84, t90, t_mut02
-     Group 3, no full second copy proven (26.0 GB):
+     Group 3, stays until the missing files are saved: no full second copy proven (33.9 GB):
+       epyc13 /dev/shm/SVC-HI-ROWS/t29 7.82 GB: a copy is on the disk of epyc13, but the paths in 29 scripts were changed there afterwards
        epyc13 /dev/shm/SVC-RTL-tb/ tree 6.66 GB, tree7 0.87 GB: 243 and 235 files (5.0 and 5.9 GB, mostly the same large plans) were found
          nowhere else; tree7f 1.94 GB, tree7w 0.43 GB: not compared
        epyc13 /dev/shm/svcrtl_hiopt/ root, root2, 0.22 GB each: 48 and 51 files found nowhere else
