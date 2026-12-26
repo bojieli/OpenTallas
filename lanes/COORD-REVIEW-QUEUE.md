@@ -87594,3 +87594,14 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:05 PST DIED [SVC-RTL] ot-run oth-ubuntu-2160726-1798261427 on ubuntu: rc=143 after 89 s, ended 21:05:06, log /tmp/claude-1000/s/119614727096/scratchpad/SVC-RTL/h1/e10pos.res, cmd: --mem 14 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h1pos --hosts epyc10 -- bash /dev/shm/SVC-RTL/h1/posjob.sh | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
 - 2026-12-25 21:05 PST DIED [C1X-A] ot-run oth-ubuntu-2099456-1798261342 on civil-redfish: rc=139 after 180 s, ended 05:05:14, log /srv/opentallas-scratch2/claude/C1X-A/k/tapm_c1xw10/log, cmd: --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/C1X-A/k/tapm_c1xw10 --hosts epyc10 --strict-host --no-spill -- docker run --rm -- | class=CRASH-SEGV cause=SIGSEGV (rc 139)
 - 2026-12-25 21:05 PST HOST-REPORT 2026-12-25 21:05 | tolera L22.86/112 units0 free112G | loved- L71.62/96 units20 free149G | outgoi L98.04/96 units18 free105G | renewe L88.94/96 units23 free161G | civil- L85.44/96 units31 free310G | mighty L173.37/96 units38 free337G | exact- L145.87/96 units47 free152G | helped L112.26/112 units23 free84G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-25 21:05 PST FLEET-FIX HOST TABLE 05:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 437 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 138 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 238 GB | 1 (36 GB, oldest 0.0 h) | 107 GB free | new folders ok |
+  | epyc9 | 83 GB | 7 (100 GB, oldest 0.0 h) | 160 GB free | new folders ok |
+  | epyc10 | 129 GB | 3 (90 GB, oldest 0.0 h) | 326 GB free | new folders ok |
+  | epyc13 | 31 GB | 0 | 336 GB free | new folders ok |
+  | epyc14 | 102 GB | 0 | 150 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 83 GB free < floor 100 GB  |
