@@ -1,5 +1,6 @@
 """KV-HR-DEEPCLK 11-24: kv_hubwi_parent_stations (hub_Wi parent boundary stations + input lockup latches)."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -270,3 +271,33 @@ def test_hubwi_kvrtl_spec_generates_and_default_unchanged():
     kinds = [r["kind"] for r in rec["rows"]]
     assert kinds.count("channel") == 13 and kinds.count("fifo_pipe") == 4
     assert "u_kvhw_fpr_hx_a3" in out and "u_kvhw_fpw_ox_s1" in out
+
+
+def test_reset_relay_chain_is_private_per_leaf_and_aligns_every_branch():
+    """chain N: each leaf gets N flops of its own after the shared mid flops; every root-to-leaf path has stages + N flops."""
+    if not (HUB / "parent_src.sv").exists():
+        pytest.skip("hub_Wi parent not in this checkout's cone")
+    D, spec = HUB, json.loads((HUB / "parent_stations_spec.json").read_text())
+    out, rec = ps.generate((D / "parent_src.sv").read_text(), D / "wrappers_s", spec)
+    cells = dict(re.findall(r"kvhw_rflop u_\S+ \(\.clk\(\w+\), \.arst_n\((\w+)\), \.d\(\1\), \.q\((\w+)\)\);", out))
+    parent = {q: d for d, q in re.findall(r"kvhw_rflop u_\S+ \(\.clk\(\w+\), \.arst_n\(\w+\), \.d\((\w+)\), \.q\((\w+)\)\);", out)}
+    relays = [r for r in rec["rows"] if r["kind"] == "reset_relay"]
+    assert len(relays) == 4 and cells
+    for r in relays:
+        t = f"kvhw_rr_{r['net']}"
+        ends = [r["net"] if g == "port" else f"{t}_{g}" for g in r["leaves"]]
+        mids = []
+        for q in ends:
+            n, path = q, []
+            while n != f"{t}_raw":
+                path.append(n)
+                n = parent[n]
+            assert len(path) == r["release_cycles"] == r["stages"] + r.get("chain", 0)
+            mids += path[1:1 + r.get("chain", 0)]
+        assert len(mids) == len(set(mids))
+    follow = [r for r in rec["rows"] if r["kind"] == "follow"]
+    assert follow and follow[0]["cycles"] == relays[0]["release_cycles"]
+    n, q = 0, follow[0]["net"]
+    while q in parent:
+        n, q = n + 1, parent[q]
+    assert q.endswith("_raw") and n == relays[0]["release_cycles"]

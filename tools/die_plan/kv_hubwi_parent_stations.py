@@ -340,6 +340,11 @@ def reset_relays(out, load, items):
         inst, p, D = it["inst"], it["port"], int(it.get("stages", 3))
         if D < 2:
             raise GenError(f"reset_relay {inst}.{p}: stages must be >= 2")
+        # "chain" N (default 0): N more flops PRIVATE to each leaf, between the shared mid flops and the leaf, so the placer can
+        # spread every branch along its own route (one flop per <= reach).  Every branch gets the same N: all release D + N.
+        H = int(it.get("chain", 0))
+        if H < 0:
+            raise GenError(f"reset_relay {inst}.{p}: chain must be >= 0")
         insts = core_insts(out)
         mod, a, conns = core_conns(out, insts, inst)
         if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("output", 1) or p not in conns:
@@ -387,12 +392,26 @@ def reset_relays(out, load, items):
             decl.append(f"  wire {q};")
             cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
             prev = q
+        def branch(stem):
+            at = prev
+            for j in range(H):
+                h = f"{stem}_h{j}"
+                decl.append(f"  wire {h};")
+                cells.append(f"  kvhw_rflop u_{h} (.clk({clk}), .arst_n({at}), .d({at}), .q({h}));")
+                at = h
+            return at
+
         for g, q in sorted(groups.items()):
             decl.append(f"  wire {q};")
-            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
-        cells.append(f"  kvhw_rflop u_{t}_port (.clk({clk}), .arst_n({prev}), .d({prev}), .q({net}));")
-        rows.append(dict(kind="reset_relay", inst=inst, port=p, net=net, stages=D, release_cycles=D, clk=clk,
-                         leaves=sorted(groups) + ["port"]))
+            at = branch(q)
+            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({at}), .d({at}), .q({q}));")
+        at = branch(f"{t}_port")
+        cells.append(f"  kvhw_rflop u_{t}_port (.clk({clk}), .arst_n({at}), .d({at}), .q({net}));")
+        row = dict(kind="reset_relay", inst=inst, port=p, net=net, stages=D, release_cycles=D + H, clk=clk,
+                   leaves=sorted(groups) + ["port"])
+        if H:
+            row["chain"] = H
+        rows.append(row)
         for f in it.get("follow", []):
             insts = core_insts(out)
             mod2, a2, c2 = core_conns(out, insts, f["inst"])
@@ -414,13 +433,13 @@ def reset_relays(out, load, items):
             out = out[:a2 + m2.start(2)] + f"{ft}_raw" + out[a2 + m2.end(2):]
             decl.append(f"  wire {ft}_raw;")
             prev = f"{ft}_raw"
-            for k in range(D):
-                q = f"{ft}_m{k}" if k < D - 1 else fn
-                if k < D - 1:
+            for k in range(D + H):      # the follower slips by the same count as the reset leaves
+                q = f"{ft}_m{k}" if k < D + H - 1 else fn
+                if k < D + H - 1:
                     decl.append(f"  wire {q};")
                 cells.append(f"  kvhw_rflop u_{ft}_{k} (.clk({clk}), .arst_n({arst}), .d({prev}), .q({q}));")
                 prev = q
-            rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D, reset=net if not f.get("reset") else arst[len("kvhw_rr_"):-len("_raw")], clk=clk))
+            rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D + H, reset=net if not f.get("reset") else arst[len("kvhw_rr_"):-len("_raw")], clk=clk))
     return out, decl, cells, rows
 
 
