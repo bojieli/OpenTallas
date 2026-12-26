@@ -90345,3 +90345,13 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 07:05 PST DIED [C1X-B] ot-run otrun-renewed-glider-2144074 on renewed-glider: rc=78 after 1 s, ended 15:05:18, log /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t6_b1/work/gen/viewswap_dsdv_slice_c1x_C__t6/swap.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t6_b1/work/gen/viewswap_dsdv_slice_c1x_C__t6 --mem 24 --thre | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (146 of 150 GB scratch free); a draining host takes n
 - 2026-12-26 07:05 PST FLEET load table: 2026-12-26T15:05:12Z | intel2 45.82/112 413GB MemAvailable, disk 96% used | epyc7 9.97/96 581GB MemAvailable, disk 99% used | epyc8 29.92/96 460GB MemAvailable, disk 99% used | epyc9 55.97/96 290GB MemAvailable, disk 98% used | epyc10 44.00/96 347GB MemAvailable, disk 99% used | epyc13 123.30/96 219GB MemAvailable, disk 98% used | epyc14 18.14/96 567GB MemAvailable, disk 100% used | intel3 6.26/112 636GB MemAvailable, disk 96% used
 - 2026-12-26 07:05 PST HOST-REPORT 2026-12-26 07:05 | tolera L44.98/112 units0 free147G | loved- L10.52/96 units5 free106G | outgoi L29.08/96 units7 free91G | renewe L55.58/96 units20 free148G | civil- L43.65/96 units13 free146G | mighty L122.35/96 units49 free208G | exact- L18.88/96 units6 free70G | helped L6.22/112 units4 free144G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-26 07:05 PST FLEET HOSTS TABLE 2026-12-26 07:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 577 / 1007 | 105 | 9.32 / 96 | ? / ? | -
+  epyc8 | 465 / 1007 | 90 | 29.19 / 96 | ? / ? | -
+  epyc9 | 288 / 1007 | 146 | 55.60 / 96 | ? / ? | -
+  epyc10 | 342 / 1007 | 142 | 44.32 / 96 | ? / ? | -
+  epyc13 | 220 / 1007 | 207 | 124.83 / 96 | ? / ? | -
+  epyc14 | 566 / 1007 | 68 | 17.07 / 96 | ? / ? | -
+  intel3 | 634 / 1007 | 143 | 6.50 / 112 | ? / ? | -
+  intel2 | 412 / 1007 | 146 | 45.83 / 112 | ? / ? | -
