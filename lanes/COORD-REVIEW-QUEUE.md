@@ -90246,3 +90246,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 06:33 DIE-QC epyc14 scratch2 free 72 GB, falling 37 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 06:33 PST trend: epyc10 scratch2 186289 MB (floor 50 GB), epyc14 scratch2 73522 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 06:34 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 191.855607486 s (samples 176.961408133,221.715789594,191.855607486, io PSI avg10/avg60 27.39 26.48) at 14:24Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-26 06:34 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:34Z
