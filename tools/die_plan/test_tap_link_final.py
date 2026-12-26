@@ -83,12 +83,12 @@ foreach i [$blk getInsts] {
 """
 
 
-def replay(env):
+def replay(env, a="a"):
     if not shutil.which("docker"):
         pytest.skip("no docker")
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "t.v").write_text(NET)
-        (Path(d) / "t.tcl").write_text(TCL)
+        (Path(d) / "t.v").write_text(NET.replace(" a (", f" \\{a} ("))
+        (Path(d) / "t.tcl").write_text(TCL.replace("{a 10 b", f"{{{a} 10 b"))
         for f in ("tap_link_final.tcl", "link_delay.tcl", "tap_pair_plan.tcl"):
             shutil.copy(HERE / f, d)
         cmd = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /w/t.tcl; chmod -R a+rwX /w"
@@ -112,3 +112,23 @@ def test_stop_when_links_stay_across_taps():
     out, chk = replay({"OT_TAP_LINK_RADIUS_UM": 1, "OT_TAP_LINK_MAX": 0})        # no tap within reach: nothing can move
     assert "STOP OT_TAP_LINK 1 short register links across taps, limit 0" in out, out[-3000:]
     assert chk["b"] == "a clk_b", chk
+
+
+def test_reset_registers_stay():
+    out, chk = replay({}, a="u_rsync_t3.a")        # a register of a tap's reset synchronizer never changes its tap
+    assert "fixed 1 links 2 " in out and "clock pins moved 0" in out, out[-3000:]
+    assert chk["u_rsync_t3.a"].split()[-1] == "clk_a" and chk["b"].split()[-1] == "clk_b", chk
+
+
+def test_tap_load_cap():
+    """clk_a holds 4 clock pins, clk_b 3: a move is possible with a cap of 4, not with 3"""
+    out, chk = replay({"OT_TAP_LINK_CAP": 3, "OT_TAP_LINK_GROUP": 3, "OT_TAP_LINK_MAX": 0})
+    assert "STOP OT_TAP_LINK 1 short register links across taps, limit 0" in out and "clock pins moved 0" in out, out[-3000:]
+    out, chk = replay({"OT_TAP_LINK_CAP": 4, "OT_TAP_LINK_GROUP": 3, "OT_TAP_LINK_MAX": 0})
+    assert "across taps 1 -> 0" in out and "biggest tap 4," in out, out[-3000:]
+
+
+@pytest.mark.parametrize("env", ["OT_TAP_CHAIN_AFFINITY", "OT_TAP_RELAY_COHORT", "OT_PINREG_TAPS"])
+def test_refused_with_group_owning_passes(env):
+    out, chk = replay({env: "1"})
+    assert f"STOP OT_TAP_LINK cannot run together with {env}" in out and chk["a"].endswith("clk_a"), out[-3000:]
