@@ -89471,3 +89471,4 @@ intel3: ok
 - 2026-12-26 03:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 131 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 03:50 PST trend: intel3 scratch2 149010 MB.
 - 2026-12-26 03:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 03:50 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 179.377727721 s (samples 205.007915436,179.377727721,177.402553748, io PSI avg10/avg60 28.03 27.55) at 11:41Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
