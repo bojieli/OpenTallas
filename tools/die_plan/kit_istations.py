@@ -560,12 +560,27 @@ proc rs_place_all {sites} {
       regsub {^(u_pd[0-9]+_.*)_[0-9]+([.][A-Za-z_]+)$} $b {\\1\\2} b
       if {[dict exists $hit $k]} { dict incr bh $b } else { dict incr bm $b }
     }
+    # SEAT-BANK-STOP (COORD 12-25; QC glue: 111 seats of rec_q named ctx_x by synthesis, registers up to 640 um off, nothing stopped): a bank of
+    # OT_RELAY_SITES_BANK_MIN (2) or more seats of which NONE finds a register stops the kit.  Single bits and partly seated banks stay a
+    # warning.  OT_RELAY_SITES_BANK_OK = "bank bank" excepts banks by their name in the BANK lines; OT_RELAY_SITES_BANK_STOP=0 = report only.
+    set bmin 2; set bok {}; set bused {}; set wl {}
+    if {[info exists ::env(OT_RELAY_SITES_BANK_MIN)] && [string is integer -strict $::env(OT_RELAY_SITES_BANK_MIN)] && $::env(OT_RELAY_SITES_BANK_MIN) > 0} { set bmin $::env(OT_RELAY_SITES_BANK_MIN) }
+    if {[info exists ::env(OT_RELAY_SITES_BANK_OK)]} { set bok [regexp -all -inline {\\S+} $::env(OT_RELAY_SITES_BANK_OK)] }
     set rows {}
-    dict for {b u} $bm { set m 0; if {[dict exists $bh $b]} { set m [dict get $bh $b] } else { incr whole }; lappend rows [list $b $m $u] }
+    dict for {b u} $bm { set m 0; if {[dict exists $bh $b]} { set m [dict get $bh $b] } else { incr whole; if {$u >= $bmin && $b ni $bok} { lappend wl "$b ($u)" } elseif {$b in $bok} { lappend bused $b } }; lappend rows [list $b $m $u] }
     set rows [lsort -integer -decreasing -index 2 [lsort -index 0 $rows]]
     foreach r [lrange $rows 0 39] { puts "OT_RELAY_SITES BANK [lindex $r 0] matched [lindex $r 1] unmatched [lindex $r 2]" }
     if {[llength $rows] > 40} { puts "OT_RELAY_SITES BANK ... [expr {[llength $rows] - 40}] more banks with unmatched keys" }
-    puts "OT_RELAY_SITES CLASS SEAT-MISS: $miss of [dict size $sites] plan seats ([format %.1f [expr {100.0 * $miss / [dict size $sites]}]] %) seat NOTHING, [llength $rows] banks, $whole wholly unseated; worst [join [lindex $rows 0] { }] (bank matched unmatched); REPORT ONLY, the registers of these banks are in free placement"
+    puts "OT_RELAY_SITES CLASS SEAT-MISS: $miss of [dict size $sites] plan seats ([format %.1f [expr {100.0 * $miss / [dict size $sites]}]] %) seat NOTHING, [llength $rows] banks, $whole wholly unseated; worst [join [lindex $rows 0] { }] (bank matched unmatched); the registers of these banks are in free placement"
+    foreach b $bok { if {$b ni $bused} { puts "OT_RELAY_SITES BANK-OK $b is excepted, but no bank of that name is wholly unseated" } }
+    if {[llength $bused]} { puts "OT_RELAY_SITES BANK-OK excepted: [join $bused { }]" }
+    set bstop [expr {![info exists ::env(OT_RELAY_SITES_BANK_STOP)] || $::env(OT_RELAY_SITES_BANK_STOP) ne "0"}]
+    if {[llength $wl]} {
+      set wt "OT_RELAY_SITES SEAT-BANK: [llength $wl] planned bank(s) find no register at all (seats): [join [lrange [lsort $wl] 0 9] {, }]"
+      if {!$bstop} { puts "$wt; stop off" } else {
+        error "$wt; synthesis may have named the registers after the net they drive: correct the plan keys, or name a bank that is really gone in OT_RELAY_SITES_BANK_OK"
+      }
+    }
     if {$stop && $miss > $lim} {
       error "OT_RELAY_SITES SEAT-MISS: $miss of [dict size $sites] plan relay_sites keys match no register (first: [lindex $un 0]); fix the plan key or the matcher, or raise OT_RELAY_SITES_UNMATCHED_MAX to $miss (ot_relay_sites_unmatched.txt lists them)"
     }

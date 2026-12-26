@@ -851,7 +851,7 @@ def test_relay_sites_unmatched_key_warns_by_default_and_stops_only_on_request(tm
     assert (res / "ot_relay_sites_unmatched.txt").read_text().split() == ["u_gone.q", "u_gone2.q"]
     assert "OT_RELAY_SITES BANK u_gone.q matched 0 unmatched 1" in r.stdout
     assert "CLASS SEAT-MISS: 2 of 3 plan seats (66.7 %) seat NOTHING, 2 banks, 2 wholly unseated" in r.stdout
-    b = _relay_tcl(tmp_path, RELAY_NORM_MOCK, "rs_place_all [dict create {u_u_plain.q} {9 9} {u_pd11_x_fw_i_236.r[3]} {1 1} {u_pd11_x_fw_i_7.r[0]} {1 1} {u_k/q[4]} {2 2}]")
+    b = _relay_tcl(tmp_path, RELAY_NORM_MOCK, "rs_place_all [dict create {u_u_plain.q} {9 9} {u_pd11_x_fw_i_236.r[3]} {1 1} {u_pd11_x_fw_i_7.r[0]} {1 1} {u_k/q[4]} {2 2}]", OT_RELAY_SITES_BANK_STOP="0")
     assert b.returncode == 0, b.stderr                                                  # report only
     assert "BANK u_pd11_x_fw_i.r matched 0 unmatched 2" in b.stdout and "BANK u_k.q matched 0 unmatched 1" in b.stdout
     assert "CLASS SEAT-MISS: 3 of 4 plan seats (75.0 %) seat NOTHING, 2 banks, 2 wholly unseated; worst u_pd11_x_fw_i.r 0 2" in b.stdout
@@ -868,6 +868,40 @@ def test_relay_sites_unmatched_key_warns_by_default_and_stops_only_on_request(tm
     assert r.returncode == 0 and "SEAT-MISS WARNING 2 of 3" in r.stdout and "stop on, limit 2" in r.stdout
     r = _relay_tcl(tmp_path, RELAY_NORM_MOCK, "rs_place_all [dict create {u_u_plain.q} {9 9}]", OT_RELAY_SITES_UNMATCHED_STOP="1")
     assert r.returncode == 0 and "SEAT-MISS" not in r.stdout and "OT_RELAY_SITES BANK" not in r.stdout
+
+
+BANK_CALL = "rs_place_all [dict create {u_u_plain.q} {9 9} {u_rx.rec_q[0]} {1 1} {u_rx.rec_q[1]} {1 2} {u_one.q[3]} {2 2}]"
+
+
+def test_a_bank_that_finds_no_register_stops_the_kit(tmp_path):
+    """SEAT-BANK-STOP 12-25: on by default; single bits and partly seated banks go on; a bank can be excepted by name."""
+    import shutil
+    if shutil.which("tclsh") is None:
+        pytest.skip("tclsh")
+    res = tmp_path / "res"; res.mkdir()
+    run = lambda call=BANK_CALL, **env: _relay_tcl(tmp_path, RELAY_NORM_MOCK, call, **env)
+    r = run(RESULTS_DIR=str(res))
+    assert r.returncode != 0 and "SEAT-BANK: 1 planned bank(s) find no register at all (seats): u_rx.rec_q (2);" in r.stderr
+    assert "u_rx.rec_q[1]" in (res / "ot_relay_sites_unmatched.txt").read_text() and "CLASS SEAT-MISS" in r.stdout      # the list is there before the stop
+    r = run(OT_RELAY_SITES_BANK_STOP="0")
+    assert r.returncode == 0 and "SEAT-BANK: 1 planned" in r.stdout and "stop off" in r.stdout
+    r = run(OT_RELAY_SITES_BANK_OK=" u_rx.rec_q  u_typo.q ")
+    assert r.returncode == 0 and "BANK-OK excepted: u_rx.rec_q" in r.stdout and "BANK-OK u_typo.q is excepted, but no bank" in r.stdout and "SEAT-BANK" not in r.stdout
+    assert run(OT_RELAY_SITES_BANK_OK="u_rx.rec").returncode != 0                         # whole names only
+    assert run(OT_RELAY_SITES_BANK_MIN="3").returncode == 0 and "u_one.q (1)" in run(OT_RELAY_SITES_BANK_MIN="1").stderr
+    for env in (dict(OT_RELAY_SITES_BANK_MIN="x"), dict(OT_RELAY_SITES_BANK_MIN="0"), dict(OT_RELAY_SITES_BANK_STOP="1")):       # as the default
+        assert "SEAT-BANK: 1 planned" in run(**env).stderr
+    part = _relay_tcl(tmp_path, _seat_mock(["u_bound.u_lob.q[0]"]), "rs_place_all [dict create {u_lob.q[0]} {1 2} {u_lob.q[5]} {1 2} {u_lob.q[7]} {1 3}]")
+    assert part.returncode == 0 and "BANK u_lob.q matched 1 unmatched 2" in part.stdout and "SEAT-BANK" not in part.stdout
+
+
+def test_the_bank_settings_reach_config_mk(monkeypatch):
+    import gen_phys as GP
+    for k, v in (("OT_RELAY_SITES_BANK_STOP", "0"), ("OT_RELAY_SITES_BANK_OK", "a.q b.q"), ("OT_RELAY_SITES_BANK_MIN", "4")):
+        monkeypatch.delenv(k, raising=False)
+        assert k not in "\n".join(GP.gen_knob_cfg([]))
+        monkeypatch.setenv(k, v)
+        assert f"export {k} = {v}" in "\n".join(GP.gen_knob_cfg([]))
 
 
 def test_relay_seat_stop_gen_env_reaches_tcl_through_make(tmp_path, monkeypatch):
