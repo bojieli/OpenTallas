@@ -172,19 +172,25 @@ def apply_asbuilt_dates(path):
 STAGE_SET = dict(SRX=16, XSX=12, PVX=13, SRL=16, WTX=12, TGX=10, LSX=15, SETAP_D=18, PTAP_D=14, SELX=15, PBX=15, MWX=13, EIX=24)
 STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10': 18, 'SOX_12': 1033}
 # Every other service switch that may stand next to a stage set, with the values that have dates.  None of them moves a date:
-# 'as built' = in the RTL the unmoved dates were measured on; the rest keep the cycle count of what they replace (hub evidence
-# SVC-RTL/: dead-reset-t291, srlo-tgx-1225, h3-pbform-pbra-pbwa-1225.tgz, sox-lanes-1226).  A switch that is not here stops.
-_ANY = None
+# 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
+# #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
+# SVC-RTL/srlo-tgx-1225 (SRLO).  A switch or a value that is not here stops.
+# Stage lines and load copies: (SRXA, SRXB, SRXO) -> the lists CC_W and the mask CC_MASK run on it, each also without the copies.
+SVC_COPY_FORMS = {
+    (0xBD00, 2, 0x1110): ((44442, 240),), (0xBDF0, 0, 0x1110): ((44411, 240),), (0xABDF, 0, 0x1110): ((4441, 240),),
+    (0x8BD0, 0, 0x1110): ((444, 240),), (0x8BDF, 0, 0x1110): ((444, 240),), (0x89CE, 0, 0x1110): ((444, 240),),
+    (0xCA86, 0, 0): ((4, 204), (44, 204)), (0xA976, 0, 0): ((44, 204),), (0x8C6F, 0, 0): ((4, 204),), (0xDB97, 0, 0): ((4, 204),),
+    (0x7B5E, 0, 0): ((4, 204),)}
+COPY_KEYS = tuple('OT_SVC_' + k for k in ('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MASK', 'CORE_COPY'))
 SVC_SWITCHES = {
     **{f'OT_SVC_{k}': ('1',) for k in ('ALLQ', 'ATT_LAND_SRAM', 'ATT_MEM_MACRO', 'BCAST', 'ENG_XS', 'H8', 'H8_REUSE_RT2', 'MERGE_H4',
                                        'NATIVE_RT2_CALENDAR', 'SMT')},                       # as built
     'OT_SVC_GP': ('1076',),                                                                  # as built: width of the exchange word
     'OT_SVC_GDX': ('1',), 'OT_SVC_DIEPOS': ('1',),                                           # start offsets / CFG frame: bound_inputs
-    **{f'OT_SVC_{k}': _ANY for k in ('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MASK')},            # which copy or place; one length (SRX)
-    'OT_SVC_CORE_COPY': ('1',), 'OT_S81C_TILE_SELCOPY': ('1',), 'OT_S81C_TILE_PAIR': ('1',), 'OT_S81C_TILE_CORE': ('1',),
+    'OT_S81C_TILE_SELCOPY': ('1',), 'OT_S81C_TILE_PAIR': ('1',), 'OT_S81C_TILE_CORE': ('1',),
     'OT_SVC_SRLO': ('2', '7'),                                                               # how many of the SRL stages sit at the core
     'OT_SVC_PBRA': tuple(str(n) for n in range(3, 11)),                                      # early P buffer addresses: the values built
-    'OT_SVC_PBWA': tuple(str(n) for n in range(2, 12)),
+    'OT_SVC_PBWA': ('2', '3', '6', '7', '9', '10', '11'),
     'OT_SVC_PVQ_HEAD': ('1',), 'OT_SVC_WQ_NE': ('1',),
 }
 SVC_STAGES = 0
@@ -205,6 +211,15 @@ def stage_moves(s=STAGE_SET):
                 # booked retire inside the target stays; TGX lies behind the banks and moves both (bench SVC-RTL-WLME, 12-24)
                 GW_ARR=s['WTX'] + s['TGX'], SO_RETIRE=s['TGX'], SO_WT=s['WTX'],
                 SEL_SCAN=s['SELX'], ROWS_SLACK=s['MWX'], W_SLACK=s['MWX'])
+def copy_form_fault(have):
+    """-> why the stage lines / load copies of a define list are not a form that was run, or None.  No SRXA = one line with equal taps"""
+    v = {k[7:]: int(str(have[k]), 0) for k in COPY_KEYS if k in have}
+    if not v:
+        return None
+    line, cc = tuple(v.get(k, 0) for k in ('SRXA', 'SRXB', 'SRXO')), tuple(v.get(k) for k in ('CC_W', 'CC_MASK'))
+    if line in SVC_COPY_FORMS and (cc in SVC_COPY_FORMS[line] and v.get('CORE_COPY') == 1 or cc == (None, None) and 'CORE_COPY' not in v):
+        return None
+    return 'stage lines / load copies not run in this combination: ' + ', '.join(f'{k}={have[k]}' for k in COPY_KEYS if k in have)
 def set_stage_dates(on):
     """apply the moves of set 1 (T29) or 2 (T29.1), or remove them (0); idempotent.  PIO / KPV sit in the service timing profile"""
     global SVC_STAGES
@@ -238,9 +253,11 @@ def stages_of_defines(defines):
     if bad:
         raise ValueError('svc stages: not the T29.1 stages: ' + ', '.join(bad))
     rest = {k: v for k, v in svc.items() if k not in names and k not in extra}
-    bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in SVC_SWITCHES or (SVC_SWITCHES[k] and v not in SVC_SWITCHES[k])]
+    bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in COPY_KEYS and v not in SVC_SWITCHES.get(k, ())]
     if bad:
         raise ValueError('svc stages: no dates known for ' + ', '.join(bad))
+    if why := copy_form_fault(svc):
+        raise ValueError('svc stages: ' + why)
     return 1 + two
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
 # cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
