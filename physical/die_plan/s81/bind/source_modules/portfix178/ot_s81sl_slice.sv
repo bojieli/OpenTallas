@@ -253,7 +253,15 @@ module ot_s81sl_leaf #(
         .u_v(u_v), .u_i(u_i), .u(u), .sid(sid), .k(k), .m_v(m_v), .m_q(m_q), .m_b(m_b), .m_i(m_i),
         .um_v(um_v), .um_q(um_q), .um_b(um_b), .um_i(um_i), .xf_v(xf_v), .xf_s(xf_s), .xf(xf), .fault(f_vq));
     // vsw / RA lane / ve faults are sticky in their leaves and reach vs (sw_fi / ra_fi / ve_fi -> vs fault)
-    assign fault = f_vp | f_vn | f_vq | f_vs | kvfault | kv_conflict;
+    // KVLEAF 12-26: with the seam stages (kv_leaf t2) the sources of the error flag lie up to 800 um apart: one register per source,
+    // the flag comes one clock later.  KV_SEAM 0 is the direct OR as before.
+    generate if (KV_SEAM != 32'd0) begin : g_flt
+        (* keep *) reg [5:0] fq;
+        always @(posedge clk or negedge rst_n) if (!rst_n) fq <= 6'd0; else fq <= {kv_conflict, kvfault, f_vs, f_vq, f_vn, f_vp};
+        assign fault = |fq;
+    end else begin : g_flt0
+        assign fault = f_vp | f_vn | f_vq | f_vs | kvfault | kv_conflict;
+    end endgenerate
 endmodule
 
 module ot_s81sl_slice #(
