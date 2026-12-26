@@ -214,3 +214,15 @@ def test_another_port_in_reset_does_not_hide_the_level(tmp_path):
     L = lec.Lec(g, gm, t, tm)
     lec.noreset_classify(L)
     assert L.rst_asserted["gold"] == {"pi:rst[0]": 0, "pi:rst_n[0]": 0}
+
+
+def test_a_free_running_counter_shows_the_level(tmp_path):
+    """mu72 landing: the only registers with a reset are counters without any input; after the release their value is known at every edge, but it moves"""
+    def nxt(m, l):
+        x = lambda a, b: m.AND(m.AND(a, b ^ 1) ^ 1, m.AND(a ^ 1, b) ^ 1) ^ 1
+        return {"c0": m.AND(l["rst"], l["c0"] ^ 1), "c1": m.AND(l["rst"], x(l["c0"], l["c1"]))}
+    g, gm = _seq(tmp_path, "gold", ["rst"], ["c0", "c1"], nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst"], ["c0", "c1"], nxt)
+    L = lec.Lec(g, gm, t, tm)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 0}
