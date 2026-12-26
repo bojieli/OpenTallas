@@ -30,7 +30,10 @@ VQ_SID_MASTER = 'ot_s81sl_vq'
 VQ_SID_BOUND_LEAF = 'u_lf4.u_vq'
 VQ_SID_PARENT_STRAP = 'strap_u_lf4_u_vq_sid'
 VQ_SID_WIDTH = 4
-ID_PORTS = frozenset({'tile_id', 'tile_tid', 'map_lane_j', 'lane_lane_id', 'sidx', 'sid', 'strap_lane_id', *PHYSICAL_ID_WIDTHS})
+# TXDP-SEL 2026-12-25: per-port capture delay of the static pair link, selected outside the block (port p = byte p).  Exact link masters only.
+TXDP_SEL_MASTERS = frozenset({'qfd_d2d_static_ovl_sf7_obs1', 'qkd_d2d_static_sfm'})
+TXDP_SEL_ALIAS = 'd2d_rom'     # the glue row lists the master merged into the glue under this content name and leaf
+ID_PORTS = frozenset({'txdp_sel', 'tile_id', 'tile_tid', 'map_lane_j', 'lane_lane_id', 'sidx', 'sid', 'strap_lane_id', *PHYSICAL_ID_WIDTHS})
 
 
 def validate_parent_id_straps(descriptor, inputs=None, pins=None, actual_module=None):
@@ -104,6 +107,14 @@ def validate_parent_id_straps(descriptor, inputs=None, pins=None, actual_module=
                 raise ValueError('parent_id_straps sid requires the exact S81 VQ master and bound leaf')
             if width != VQ_SID_WIDTH:
                 raise ValueError(f'parent_id_straps sid: identity width must be exactly {VQ_SID_WIDTH} bits')
+        if port == 'txdp_sel':
+            mod = descriptor.get('module')
+            alias = mod == TXDP_SEL_ALIAS and descriptor.get('parent_id_leaf') == TXDP_SEL_ALIAS
+            if not (mod in TXDP_SEL_MASTERS and actual_module in (None, mod)
+                    or alias and (actual_module is None or actual_module in TXDP_SEL_MASTERS)):
+                raise ValueError('parent_id_straps txdp_sel is authorized only for the static pair link masters')
+            if width != 32 or type(value) is not int or not all((value >> s) & 255 for s in (0, 8, 16, 24)):
+                raise ValueError('parent_id_straps txdp_sel: 32 bits with four delays of at least one edge')
         if port == 'sidx' and width != 3:
             raise ValueError('parent_id_straps sidx: identity width must be exactly 3 bits')
         if port in PHYSICAL_ID_WIDTHS and width != PHYSICAL_ID_WIDTHS[port]:

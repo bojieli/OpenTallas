@@ -44,7 +44,7 @@ def test_dates_apply_once_and_come_back():
 
 def test_defines_all_or_nothing():
     assert L.stages_of_defines(['OT_SVC_ALLQ', 'OT_SVC_SRX=7']) == 0
-    assert L.stages_of_defines(FULL + ['OT_SVC_SRXA=17803']) == 1
+    assert L.stages_of_defines(FULL + ['OT_SVC_SRXA=0xDB97']) == 1
     for k in L.STAGE_SET:
         name = f'OT_SVC_{k}'
         with pytest.raises(ValueError, match=name):
@@ -90,9 +90,6 @@ def test_unknown_switch_next_to_a_set_stops(extra):
 def test_known_switch_with_another_value_stops():
     for name, ok in L.SVC_SWITCHES.items():
         rest = [d for d in AS_BUILT if d.partition('=')[0] != name]
-        if ok is None:
-            assert L.stages_of_defines(rest + [f'{name}=12345']) == 2
-            continue
         assert all(L.stages_of_defines(rest + [f'{name}={v}']) == 2 for v in ok)
         with pytest.raises(ValueError, match=f'no dates known for {name}=99'):
             L.stages_of_defines(rest + [f'{name}=99'])
@@ -212,3 +209,30 @@ def test_boot_cfg_pv_pads():
             L.boot_cfg(g, pvd=bad)
     with pytest.raises(ValueError, match='only together'):
         L.cfg_spec(pvd=p)
+
+
+# the attention types of the frozen T29.1 list (hub evidence SVC-RTL/v8-T291-FROZEN/t291_types.json a458dbb33781), one per different form
+FROZEN_FORMS = """0xBD00 0x0002 0x1110 44442 240;0xBDF0 - 0x1110 44411 240;0xABDF - 0x1110 4441 240;0x8BD0 - 0x1110 444 240;0x8BDF - 0x1110 444 240
+0x89CE - 0x1110 444 240;0x8C6F - - 4 204;0x7B5E - - 4 204;0xDB97 - - 4 204;0xCA86 - - 4 204;0xCA86 - - 44 204;0xA976 - - 44 204"""
+
+
+def _form(line):
+    return [f'OT_SVC_{k}={v}' for k, v in zip(('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MASK'), line.split()) if v != '-']
+
+
+def test_stage_lines_and_load_copies_only_in_a_form_that_was_run():
+    rest = [d for d in AS_BUILT if d.partition('=')[0] not in L.COPY_KEYS]
+    assert L.stages_of_defines(rest) == 2
+    forms = [_form(x) for x in FROZEN_FORMS.replace('\n', ';').split(';')]
+    assert len(forms) == 12
+    for f in forms:
+        line = [d for d in f if 'CC_' not in d]
+        assert L.stages_of_defines(rest + f + ['OT_SVC_CORE_COPY']) == 2 and L.stages_of_defines(rest + line) == 2
+        wrong = [f, line + ['OT_SVC_CORE_COPY'], [d for d in f if 'CC_W' not in d] + ['OT_SVC_CORE_COPY'], f + ['OT_SVC_CORE_COPY=2']]
+        for name in ('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MASK'):
+            wrong.append([d for d in f if name not in d] + [f'OT_SVC_{name}=0x7777', 'OT_SVC_CORE_COPY'])
+        for w in wrong:
+            with pytest.raises(ValueError, match='stage lines / load copies not run in this combination'):
+                L.stages_of_defines(rest + w)
+    with pytest.raises(ValueError, match='not run in this combination'):      # each half from another type
+        L.stages_of_defines(rest + _form('0xBD00 0x0002 0x1110 444 240') + ['OT_SVC_CORE_COPY'])

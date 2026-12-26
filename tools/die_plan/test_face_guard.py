@@ -684,6 +684,46 @@ def test_ring_start_spec():
                 {"form": "ring_start", "ring": ["i", "i"]}, {"form": "ring_start", "ring": 3}):
         with pytest.raises(ValueError):
             face_guard.land_spec(bad)
+def _rs_registered(clk="fclk", ff="DFFLQNx1", inv="INVx3", neg="s32'00000000000000000000000000000001", inst="u_cland_ws_d",
+                   mod="ot_meso_wen_ff", d="st", ring_st="st_r", extra=()):
+    """_rs_net with the landing start register (plan start_reg_buses): st -> u_cland_ws_d -> ring; no origin on this start"""
+    typed = f"\\$paramod\\{mod}\\NEG={neg} "
+    ws = (f"module {typed}(clk, d, q);\n input clk; input d; output q; wire n;\n"
+          f" {ff}{_X} f (.CLK(clk), .D(d), .QN(n));\n {inv}{_X} i (.A(n), .Y(q));\nendmodule\n")
+    net = _rs_net(top_extra=[f"{typed} {inst} (.clk({clk}), .d({d}), .q(st_r));", *extra])
+    net = net.replace(".d(d), .st(st));", f".d(d), .st({ring_st}));")
+    return ws + net.replace(" ot_origin u_cland_origin (.clk(clk), .st(st), .efall(strap_efall), .rq(rq));\n", "")
+
+
+def test_ring_start_through_landing_start_register():
+    r = _rs(_rs_registered())
+    assert r["verdict"] == "PASS" and r["ring_start_bits"] == 1, r["fails"]
+    rec = r["ring_start"]["st"]
+    assert rec["start_register"] == "u_cland_ws_d" and rec["writer_flops"] == 6 and rec["sampler_flops"] == []
+    assert "start_register" not in _rs(_rs_net())["ring_start"]["st"]
+
+
+@pytest.mark.parametrize("name,kw", [
+    ("start_unconnected", dict(d="1'b0")),
+    ("ring_not_fed", dict(ring_st="1'b1")),
+    ("ring_bypasses_register", dict(ring_st="st")),
+    ("wrong_clock", dict(clk="clk")),
+    ("rising_edge", dict(ff="DFFHQNx1")),
+    ("rising_parameter", dict(neg="1'0")),
+    ("other_module", dict(mod="ot_other_ff")),
+    ("other_name", dict(inst="u_start_d")),
+    ("other_ring_name", dict(inst="u_cland_ws_e")),
+    ("inverted_output", dict(inv="BUFx3")),
+    ("second_start_load", dict(extra=[f"DFFHQNx1{_X} lf (.CLK(clk), .D(st), .QN(lq));"])),
+    ("register_feeds_other_flop", dict(extra=[f"DFFHQNx1{_X} lf (.CLK(clk), .D(st_r), .QN(lq));"])),
+    ("register_feeds_origin", dict(extra=["\\$paramod\\ot_meso_wen_ff\\NEG=s32'00000000000000000000000000000001  "
+                                          "u_cland_origin (.clk(clk), .d(st_r), .q(zz));"])),
+])
+def test_landing_start_register_mutants(name, kw):
+    r = _rs(_rs_registered(**kw))
+    assert r["verdict"] == "FAIL" and "land_slot" in r["fail_counts"], (name, r["fail_counts"], r["fails"])
+
+
 def test_halfadder_outputs_follow_asap7_liberty():
     # SIMPLE RVT TT HAxp5: CON=(!A)+(!B), SN=(A*B)+(!A*!B).
     for a in (False, True):

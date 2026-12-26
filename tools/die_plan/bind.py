@@ -1488,6 +1488,12 @@ class Binder:
         self.extra_lib, self.variants = [], []
         if self.ab.get("substitute_inst"):
             self.substitute_inst(base or str(E.REPO))
+        if self.ab.get("leaf_ties"):
+            import bind_leaf_ties                 # TXDP-SEL 12-25 (opt-in): literal bits on a new declared strap input of an as-built leaf
+            try:
+                bind_leaf_ties.apply(self)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         # BIND-UNDRIVEN-IN 11-23: every leaf with its connected widths BEFORE split / compose / bridge replace it: the
         # generated leaf has no interface of record, so its source leaves are judged in its place
         self._leaf_before = {c.path: E.Cell(c.path, c.module, dict(c.params), {pn: list(b) for pn, b in c.ports.items()
@@ -2149,6 +2155,11 @@ class Binder:
                 decl[tn]["dead"] += len(bits) - len(live)
                 if not live:
                     continue
+                lov_t = (getattr(self, "types", None) or {}).get(tn) or {}      # the audit also runs without a plan
+                if lov_t.get("leaf_output_via"):
+                    import leaf_output_via
+                    if leaf_output_via.drives(lov_t, c.path, pn):
+                        continue                        # the row connects it, bind_verify checks what arrives
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
                             for i in range(w)] if rules else [None]
@@ -2909,8 +2920,8 @@ class Binder:
             ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
             if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
                 inst_vals[("r8pad", ring[0])] = ring[1]
-            for site, _js in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
-                inst_vals[("r8pad", site)] = 0
+            for site, _js, count in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
+                inst_vals[("r8pad", site)] = count
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -4282,6 +4293,9 @@ class Binder:
                 *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
                 self.strap_out, outs = SP.out_sites(self, by_type, short_id)
                 self.strap_out_bits, more = SP.out_bit_sites(self, by_type, short_id)      # QC gap registers 12-25: out_bus rows with bits
+                late = {(p, bus, j): c for (p, bus), v in self.strap_out_bits.items() for _s, js, c in v if c for j in js}
+                for key, (L, j) in (self.bitpos.items() if late else ()):       # the declared clocks of these bits: verify expects exactly them
+                    self.bitcyc[key] += late.get((key[0], L.get("oname"), j), 0)
                 for tn, new in more.items():
                     outs.setdefault(tn, {}).update(new)
                 for tn, new in outs.items():
@@ -5628,7 +5642,7 @@ class Binder:
             if some:
                 import strap_pads as SP
                 w = next(L["width"] for L in obus if L["oname"] == n)
-                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js in some], d)
+                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js, _count in some], d)
                 decl.extend(sd)
                 body.extend(sbody)
                 return nb
@@ -6515,6 +6529,14 @@ class Binder:
                 self._et_err(f"{IS.KEY} {tn}: a stationed load pin is also a land_pad_tail_split bin-copy sink")
             self.__dict__.setdefault("_intra_stations", {})[tn] = lis_row
         insts = []
+        lrf = None
+        if self.types[tn].get("leaf_reset_from"):      # opt-in: a hard core's reset pin from another leaf's reset output
+            import leaf_reset_from
+            lrf = leaf_reset_from.Links(self.types[tn], tn, self._et_err)
+        lov = None
+        if self.types[tn].get("leaf_output_via"):      # opt-in: a leaf output bit takes a detour through another leaf (clock crossing)
+            import leaf_output_via
+            lov = leaf_output_via.Links(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6696,8 +6718,16 @@ class Binder:
                 import bind_core_split
                 hide = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
+            if lrf:
+                conns = lrf.apply(r, conns)
+            if lov:
+                conns = lov.apply(r, conns)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
+        if lrf:
+            decl.extend(lrf.finish())
+        if lov:
+            decl.extend(lov.finish())
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:
@@ -8065,6 +8095,9 @@ def cmd_bind(a):
     B.regen_params()
     import param_expect                         # asbuilt.param_regen.expect (opt-in): bound value = named value = calendar image, also when the hook failed
     B.errors.extend(param_expect.errors(B))
+    if B.ab.get("leaf_ties"):
+        import bind_leaf_ties
+        B.errors.extend(bind_leaf_ties.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
     import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)

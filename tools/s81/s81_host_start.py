@@ -11,6 +11,8 @@
 Times are die clocks.  LOW1 / HIGH / LOW2 are the S81 values of the host contract (rules 3, 4 of 2026-12-25).
 seqhost ignores host words for SEQHOST_IGNORE clocks after every reset release (parameter ARM of dsdv_hostb_seqhost_mux): HIGH has to
 stay below it, else a random power-up word can release the status between the two resets, and FIRST_WORD has to lie above it.
+FIRST_WORD_MIN: last START of any block (up to about 6,100 clocks after the last release) plus margin.  A word that reaches a block
+before its START is lost or taken in the wrong clock, without a fault.
 STATUS_WAIT has to cover the longest way of a status frame from a die to the host, else a fault can arrive after the token was taken.
 
 The port gives:  reset(level) for all dies, send(die, word), advance(n) -> [(die, status word of 77 bits), ...] in arrival order.
@@ -21,6 +23,7 @@ from dataclasses import dataclass
 ALIVE, FAULT, TOKEN = 1 << 76, 0x1F << 71, 1 << 64
 SEQHOST_IGNORE = 8000           # must equal ARM in dsdv_hostb_seqhost_mux.sv (the test compares them)
 HIGH_LIMIT = SEQHOST_IGNORE - 500
+FIRST_WORD_MIN = 9000
 
 
 @dataclass(frozen=True)
@@ -38,6 +41,8 @@ class Times:
             raise ValueError(f"high {self.high}: the time between the two resets must be below {HIGH_LIMIT} clocks")
         if self.first_word <= SEQHOST_IGNORE:
             raise ValueError(f"first_word {self.first_word}: seqhost ignores host words up to clock {SEQHOST_IGNORE} after the reset")
+        if self.first_word < FIRST_WORD_MIN:
+            raise ValueError(f"first_word {self.first_word}: not before clock {FIRST_WORD_MIN}, the last START plus margin")
 
 
 class HostError(RuntimeError):

@@ -183,6 +183,10 @@ _parent_id_straps = {"type": "object", "additionalProperties": False, "propertie
                           "value": {"type": "integer", "minimum": 0,
                                     **({"maximum": (1 << _physical_id_widths[name])-1} if name in _physical_id_widths else {})}}}
     for name in ("tile_id", "tile_tid", "map_lane_j", "lane_lane_id", "sidx", "strap_lane_id", *_physical_id_widths)}}
+# TXDP-SEL 2026-12-25: selectable link delay, 32 bits = one byte per TX port (exact masters: parent_id_straps.TXDP_SEL_MASTERS)
+_parent_id_straps["properties"]["txdp_sel"] = {
+    "type": "object", "additionalProperties": False, "required": ["width", "value"],
+    "properties": {"width": {"const": 32}, "value": {"type": "integer", "minimum": 0x01010101, "maximum": 0xffffffff}}}
 _parent_id_straps["properties"]["sid"] = {
     "type": "object", "required": ["width", "value"], "additionalProperties": False,
     "properties": {"width": {"type": "integer", "const": 4},
@@ -1011,6 +1015,9 @@ SCHEMA = {
                         # latency) early, so the core's internal flops see the common latency.  Absent: taps[] are
                         # plan records only (unchanged kits).
                         "core_taps": {"enum": ["early", "internal"]},
+                        # CORE-TAP-OWN 12-25 (S81-LEAF, opt-in, needs core_taps early): every hard_cores[] block must have a core tap of its own;
+                        # the generator names each block without one and stops.  Off: a block without one takes the nearest register tap.
+                        "core_tap_every_core": {"type": "boolean"},
                         "core_tap_resite": {**_CORE_TAP_RESITE, "type": ["object", "array"],
                                             "minItems": 1, "uniqueItems": True, "items": _CORE_TAP_RESITE},
                         # PLAN-READERS-1 11-14: G0 completeness R4 exemption: this type keeps its own insertion_ps (serdes 450),
@@ -2125,6 +2132,14 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 # FIX-KV-PV-MESOFIFO 11-23 (kit_dly_ram.py): landing-pad trunks of the type held in SRAM rings at GEN; absent = unchanged kits
 # KV-IDSTRAP 11-30 (rows_kv_idfalse.py): hard-core input pins whose bound driver cone const_id_legs.py proved constant;
 # gen_phys writes set_false_path -through on exactly these pins (sdc_lint accepts no other form)
+# leaf_output_via.py 12-26 (opt-in): one output bit of a leaf takes a detour through another leaf of the type before its readers
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_output_via"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "via", "in", "out"],
+                                              "properties": {k: {"type": "string", "minLength": 1} for k in ("leaf", "pin", "via", "in", "out")}}}
+# leaf_reset_from.py 12-26 (opt-in): a hard core reset pin driven by a reset output of another leaf of the type
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_reset_from"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["load", "pin", "source", "port"],
+                                              "properties": {k: {"type": "string", "minLength": 1} for k in ("load", "pin", "source", "port")}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["const_false_path"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "port", "width"],
         "properties": {"inst": {"type": "string", "pattern": "^u_[A-Za-z0-9_]+$"},
