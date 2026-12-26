@@ -90622,3 +90622,4 @@ intel3: ok
   epyc14 | 538 / 1007 | 74 | 18.49 / 96 | ? / ? | -
   intel3 | 620 / 1007 | 130 | 8.23 / 112 | ? / ? | -
   intel2 | 475 / 1007 | 147 | 24.09 / 112 | ? / ? | -
+- 2026-12-26 08:06 PST DIED [C1X-A] ot-run otrun-mighty-parakeet-108681 on mighty-parakeet: rc=78 after 5 s, ended 16:06:21 env=wave+12, log /srv/opentallas-scratch2/claude/C1X-A/k/merge_t4/out.txt, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/C1X-A/k/merge_t4 --hosts epyc13 --strict-host --no-spill -- bash /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (139 of 150 GB scratch free); a draining host takes 
