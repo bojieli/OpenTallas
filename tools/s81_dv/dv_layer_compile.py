@@ -1277,7 +1277,8 @@ def dense_stage_schedule(sched, half):
                 dense_stage=boundary)
 
 
-def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None):
+def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtures=None, svc_tag=0, mu_ctx=False, svc_owner_epoch=None, dense_stage=None, line_avoid=None, entry_norm=False, entry_engram_inputs=None, svc_timing_profile=None, bound_data=None, leaf_routes=None,
+                  svc_cycles=None, svc_arrival=None):
     if entry_norm and not fixtures:
         raise ValueError('--entry-norm-check needs --fixtures (the layer-entry inputs and the reference model checks)')
     if entry_engram_inputs is not None and not entry_norm:
@@ -1291,12 +1292,19 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         expected = 'legacy_fg3' if 'SVCQ_ENG_FG3' in defines else 'closing_allq'
         # S81-A1: an SRX build (-DOT_SVC_SRX=<n>) runs the tile subsystem n edges later; only n = 0 / 7 have dates
         srx = {int(d.split('=', 1)[1]) for d in defines if d.startswith('OT_SVC_SRX=')} or {0}
+        # SVC-STAGES: the frozen common stage set (-DOT_SVC_SRX=16 ... all of it, layer_prog/lower_svc.STAGE_SET) has one profile
+        import lower_svc as LSVC
+        svc_stages = LSVC.stages_of_defines(defines)
+        if svc_stages:
+            if expected != 'closing_allq' or not {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'} <= defines:
+                raise ValueError('the service stage set has dates only with the closing_allq engine, OT_SVC_ENG_XS and OT_SVC_NATIVE_RT2_CALENDAR')
+            expected, srx = 'closing_allq_stages1', {0}
         if len(srx) != 1 or not srx <= {0, 7}:
             raise ValueError(f'OT_SVC_SRX {sorted(srx)} has no service timing dates (0 or 7)')
         if srx == {7}:
             expected += '_srx7'
         # S81-SVC-J9: -DOT_SVC_ENG_XS (two kept engine stages) only has dates on top of SRX 7 with the closing engine
-        if 'OT_SVC_ENG_XS' in defines:
+        if 'OT_SVC_ENG_XS' in defines and not svc_stages:
             if expected != 'closing_allq_srx7':
                 raise ValueError('OT_SVC_ENG_XS has service timing dates only with OT_SVC_SRX=7 and the closing_allq engine')
             expected += '_xs'
@@ -1308,6 +1316,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             required = {'OT_ATTN_HCORE', 'OT_S81C_HCORE_CTLA', 'OT_S81C_HCORE_RST_TIMED', 'OT_SVC_ALLQ'}
             if not required <= defines:
                 raise ValueError('closing_allq timing requires selected source defines ' + ','.join(sorted(required)))
+    if (svc_cycles is not None or svc_arrival is not None) and (bound_data is None or fixtures is None):
+        raise ValueError('--svc-cycles / --svc-arrival need --bound-data (the bind they belong to) and --fixtures (the svc programme)')
     if svc_owner_epoch is not None and mu_ctx:
         raise ValueError('SO source-owner fields require per-user MU remapping before admission')
     out = Path(out)
@@ -1367,6 +1377,12 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                svc_owner_epoch=svc_owner_epoch, svc_timing_profile=svc_timing_profile,
                svc_allq=('OT_SVC_ALLQ' in XTIER.selected_defines()) if svc_timing_profile is not None else None, line_avoid={k: frozenset(v) for k, v in (line_avoid or {}).items()})
     if bound_data is not None:
+        if fixtures is not None:                 # lane cycles table and boot CFG frame of the service slices (layer_prog/lower_svc.bound_inputs)
+            import lower_svc as LSVC
+            svc_in = LSVC.bound_inputs(out, XTIER.selected_defines(), svc_cycles, svc_arrival, xmid_plan, B['provenance'].get('plan_sha256'),
+                                       bound_data['dir'], bound_data.get('diagnostic', False))
+            if svc_in is not None:
+                ctx['svc_cycles'] = svc_in
         ctx['bound_image_selectors'] = B['image_selectors']
         # S81-PLAN-1 11-10: the statically scheduled control lanes (idx / TP4 / query / MU / svc unit) from the same bind
         from layer_prog import bound_ctl_lanes as BCL
@@ -1460,7 +1476,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             raise ValueError(f'line slot reservation does not converge: {clash[:4]}')
         return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures, svc_tag=svc_tag,
                              mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=avoid,
-                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                             entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
+                             svc_cycles=svc_cycles, svc_arrival=svc_arrival)
     prog.line_avoid = {k: sorted(v) for k, v in (line_avoid or {}).items()}
     if entry_norm:
         # TOK-DS-GAPS 10-24 (opt-in; default byte-identical): layer-entry residency of the smoke slice as pre-layer CTL
@@ -1526,7 +1543,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         if need and need != {svc_tag} and prog.svc:
             return compile_layer(layer, out, tree, sl, smoke=smoke, workload=workload, fixtures=fixtures,
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
-                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes)
+                                 entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
+                                 svc_cycles=svc_cycles, svc_arrival=svc_arrival)
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1683,7 +1701,12 @@ def main(argv=None):
                     help='Checkpoint-derived Engram sidecars for actual attention-entry native rows and NX partials')
     ap.add_argument('--svc-owner-epoch', type=int, choices=range(4), default=None,
                     help='Opt-in static SO launch-owner fields in CFG; source binding required')
-    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs'), default=None,
+    ap.add_argument('--svc-cycles', type=Path, default=None,
+                    help='lane cycles table of the bound plan (layer_prog/svc_cycles.py); refused when it was made for another plan')
+    ap.add_argument('--svc-arrival', type=Path, default=None,
+                    help='res.json of tools/die_plan/svc_arrival_check.py --go-offset 0 on the --bound-data bind: start offsets and P.V pads '
+                         'of the boot CFG frame; required with --svc-cycles for a die with OT_SVC_GDX')
+    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_stages1'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
     ap.add_argument('--dense-stage', choices=('A', 'B'),
                     help='Actual DENSE2 stage operation selection; requires explicit topology/alignment/rank/capture env options')
@@ -1735,7 +1758,8 @@ def main(argv=None):
                       svc_owner_epoch=a.svc_owner_epoch, dense_stage=a.dense_stage, entry_norm=a.entry_norm_check,
                       entry_engram_inputs=a.entry_engram_inputs, svc_timing_profile=a.svc_timing_profile,
                       bound_data=None if a.bound_data is None else dict(dir=a.bound_data, manifest=a.bound_data_manifest,
-                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes)
+                                                                          diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes,
+                      svc_cycles=a.svc_cycles, svc_arrival=a.svc_arrival)
     print(json.dumps(dict((k, v) for k, v in r.items() if k != 'smoke'), indent=None))
     if r['smoke']:
         s = r['smoke']
