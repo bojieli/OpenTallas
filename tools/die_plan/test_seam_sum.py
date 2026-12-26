@@ -354,3 +354,93 @@ def test_lead_fix_needs_a_known_plan_and_a_sha(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_SEAM_LEAD_FIX", str(tmp_path / "fix.json"))
     with pytest.raises(SystemExit, match="64-digit"):
         S.cfg(P)
+
+
+def test_lead_fix_keeps_the_leads_of_types_it_does_not_name(tmp_path, monkeypatch):
+    """PR-REVIEW 12-26: a file for one type must not drop the others"""
+    P = _fix(tmp_path, monkeypatch)
+    got = S.cfg(P)["pin_lead_ps"]
+    assert got["up"]["tt"] == 450.0 and {t: v for t, v in got.items() if t != "up"} == {t: v for t, v in FIXCFG["pin_lead_ps"].items() if t != "up"}
+
+
+# ---------------------------------------------------------------------------------- OT_SEAM_IN_BITS (S81-LEAF 12-26: leaf t2 ft1_o -> leaf t1 ft5_i)
+BITS = [200.0, 210.0, 640.0, 190.0, 380.0, 205.0, 215.0, 201.0]                       # up o, 8 bits, after up's clock pin
+UP_MAX = 640.0
+
+
+def _bits(tmp_path, monkeypatch, named="2+4", vals=BITS, head="# database up " + "b" * 64 + "\n# corner TT. zero = clock pin\n", sha=None, port="ft0_i", rows=None, built=UP_MAX):
+    import hashlib
+    f = tmp_path / "bits.tsv"
+    f.write_text(head + "port\tbit\tlatest_ps_TT\tstate\n" + "".join(rows or [f"o\t{i}\t{v}\tok\n" for i, v in enumerate(vals)]))
+    monkeypatch.setenv(S.IN_BITS, f"leaf:{port}:{named}@{f}:{sha or hashlib.sha256(f.read_bytes()).hexdigest()}")
+    P = _with({"up": {"zero": "clock pin", "out": {"o": {"max": built - 450.0}}}})      # _with adds the 450 back
+    P.ports["x0"]["width"] = 8
+    return P
+
+
+def test_late_bits_get_their_own_limit_and_the_bus_the_latest_of_the_rest(tmp_path, monkeypatch):
+    P = _bits(tmp_path, monkeypatch)
+    r = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert r["bits"] == {2: pytest.approx(r["max"]), 4: pytest.approx(r["max"] - 260.0)} and r["base"] == pytest.approx(r["max"] - (640.0 - 215.0))
+    monkeypatch.delenv(S.IN_BITS)
+    whole = S.limits(P, "leaf")["in"]["ft0_i"]
+    assert "bits" not in whole and whole["max"] == r["max"] and "[2]" not in S.sdc_lines(P, "leaf")
+
+
+def test_the_constraint_has_the_bus_first_and_the_check_reads_every_bit(tmp_path, monkeypatch):
+    P = _bits(tmp_path, monkeypatch)
+    r, text = S.limits(P, "leaf")["in"]["ft0_i"], S.sdc_lines(P, "leaf")
+    bus = f"set_input_delay -max {G.t_lib(round(r['base'], 4)):.4f} -clock vclk [get_ports {{ft0_i[*]}}]"
+    late = f"set_input_delay -max {G.t_lib(round(r['max'], 4)):.4f} -clock vclk [get_ports {{ft0_i[2]}}]"
+    assert text.index(bus) < text.index(late) and S.IN_BITS in text
+    ok = BASE_SDC + text
+    assert S.check_sdc(P, "leaf", ok) == []
+    assert any("ft0_i[2]" in b for b in S.check_sdc(P, "leaf", ok.replace(late + "\n", "")))
+    assert any("ft0_i[2]" in b for b in S.check_sdc(P, "leaf", ok + bus + "\n"))                 # a later line on the whole bus takes the bit's limit back
+    assert any("ft0_i[4]" in b for b in S.check_sdc(P, "leaf", ok + late.replace("[2]", "[4]") + "\n"))
+    assert any("ft0_i:" in b for b in S.check_sdc(P, "leaf", ok.replace(bus, bus.replace("-max ", "-max -9999 -clock vclk [get_ports {ft0_i[*]}] ;# "))))
+
+
+BASE_SDC = "set_input_delay -max 0.1 -clock vclk $non_clk_in\nset_output_delay -max 0.1 -clock vclk [all_outputs]\n"
+
+
+@pytest.mark.parametrize("kw, text", [
+    (dict(sha="0" * 64), "named was"), (dict(vals=BITS[:-1]), "every bit needs its time"), (dict(built=700.0), "built value"), (dict(named="2+3"), "not later than the others"),
+    (dict(named="9"), "not single bits"), (dict(head="# database other " + "b" * 64 + "\n# zero = clock pin\n"), "the head must name"), (dict(head="# database up " + "b" * 64 + "\n"), "the head must name"),
+    (dict(port="nope"), "no such seam input"), (dict(rows=[f"o\t{i}\t{v}\t{'missing' if i == 5 else 'ok'}\n" for i, v in enumerate(BITS)]), "is not 'o"),
+    (dict(rows=[f"o\t{min(i, 6)}\t{v}\tok\n" for i, v in enumerate(BITS)]), "is not 'o")])
+def test_a_bit_file_that_does_not_fit_stops(tmp_path, monkeypatch, kw, text):
+    P = _bits(tmp_path, monkeypatch, **kw)
+    with pytest.raises(SystemExit, match=text):
+        S.limits(P, "leaf")
+
+
+@pytest.mark.parametrize("entry", ["leaf:ft0_i@/x:" + "0" * 64, "leaf:ft0_i:2@x:" + "0" * 64, "leaf:ft0_i:2@/x:123", "leaf:ft0_i:a@/x:" + "0" * 64])
+def test_a_malformed_bit_setting_stops(monkeypatch, entry):
+    monkeypatch.setenv(S.IN_BITS, entry)
+    with pytest.raises(SystemExit, match="is not TYPE:PORT:BIT"):
+        S.limits(_plan(), "up")
+
+
+def test_a_port_with_two_senders_stops(tmp_path, monkeypatch):
+    P = _bits(tmp_path, monkeypatch)
+    P.ports["x9"] = {"src": {"part": "pu", "bus": "bus2"}, "dst": {"part": "pl", "bus": "ft0_i"}}
+    with pytest.raises(SystemExit, match="2 different senders"):
+        S.limits(P, "leaf")
+
+
+def _lint(extra, floor):
+    import sdc_lint as L
+    head = ("create_clock -name clk -period 833 [get_ports clk]\nset_input_delay -max 100 -clock clk [get_ports {d[*]}]\nset_input_delay -min -50 -clock clk [get_ports {d[*]}]\n")
+    r = L.lint(head + extra, period_ps=833.0, insertion_ps=0.0, insertion_tol_ps=1.0, clock_ports=["clk"], inputs=["d"], outputs=[], io_floor_ps=floor)
+    return [e for e in (r["errors"] if isinstance(r, dict) else r) if "d[" in e or "per-bit" in e or " d " in e]
+
+
+def test_the_lint_takes_a_stricter_bit_and_wants_the_declared_ones():
+    fl = {"d": 100.0, "d[3]": 300.0}
+    late = "set_input_delay -max 300 -clock clk [get_ports {d[3]}]\n"
+    assert _lint(late, fl) == []
+    assert any("d[3]" in e and "missing" in e for e in _lint("", fl))
+    assert any("d[3]" in e for e in _lint(late.replace("300", "200"), fl))
+    assert any("relaxes" in e for e in _lint("set_input_delay -max 50 -clock clk [get_ports {d[3]}]\n", {"d": 100.0}))
+    assert any("d[3]" in e and "missing" in e for e in _lint(late + "set_input_delay -max 100 -clock clk [get_ports {d[*]}]\n", fl))

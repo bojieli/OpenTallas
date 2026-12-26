@@ -207,6 +207,10 @@ KIT_FLAGS = {
         "set": "gen env: /PATH:SHA256 of one released correction of clock.seam_sum.pin_lead_ps, for ALL kits of the plan it names (a lead sits in the neighbours' limits too)",
         "budgets": (), "config": "OT_SEAM_LEAD_FIX", "consumer": "seam_sum.py",
         "default": "unset: the plan's own numbers"},
+    "OT_SEAM_IN_BITS": {
+        "set": "gen env: TYPE:PORT:BIT[+BIT...]@/PATH:SHA256, the measured time of every bit of a finished sender: the named late bits get their own input limit, the rest of the bus the latest of the rest",
+        "budgets": (), "config": "OT_SEAM_IN_BITS", "consumer": "seam_sum.py",
+        "default": "unset: one limit per port"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

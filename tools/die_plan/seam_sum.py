@@ -194,6 +194,66 @@ def lead_ps(P, tn, corner):
     return insertion_ps(P, tn, corner)
 
 
+IN_BITS = "OT_SEAM_IN_BITS"
+
+
+def in_bits_spec(tn, env=None):
+    """OT_SEAM_IN_BITS = "TYPE:PORT:BIT[+BIT...]@/PATH:SHA256[,...]" -> {port: ((bit, ...), path, sha256)} of type tn; {} when unset (the default: one limit per port)"""
+    out = {}
+    for e in filter(None, (x.strip() for x in ((os.environ if env is None else env).get(IN_BITS) or "").split(","))):
+        m = re.fullmatch(r"(\w+):(\w+):(\d+(?:\+\d+)*)@(/[^@:,\s]+):([0-9a-f]{64})", e)
+        if not m:
+            raise SystemExit(f"seam_sum: {IN_BITS}: {e!r} is not TYPE:PORT:BIT[+BIT...]@/absolute/path:<64-digit sha256>")
+        if m[1] == tn:
+            if m[2] in out:
+                raise SystemExit(f"seam_sum: {IN_BITS} names {tn} {m[2]} twice")
+            out[m[2]] = (tuple(sorted({int(b) for b in m[3].split("+")})), m[4], m[5])
+    return out
+
+
+def _in_bits(P, tn, port, r, bits, path, sha):
+    """(limit of the whole port, {bit: limit}, note): one finished sender delivers few bits of a bus late (leaf t2 ft1_o -> leaf t1 ft5_i, 12-26: bit 485 at 1250.5 ps,
+    most bits near 609).  The file has the measured time of EVERY bit after the sender's clock pin; the named bits get their own limit, all others the latest of the
+    others.  The largest time must be the built value of the table, so the table still decides and an old measurement is refused."""
+    def no(why):
+        raise SystemExit(f"seam_sum: {IN_BITS} {tn} {port} {path}: {why}")
+    b = Path(path).read_bytes() if Path(path).is_file() else no("no such file")
+    if hashlib.sha256(b).hexdigest() != sha:
+        no(f"has sha256 {hashlib.sha256(b).hexdigest()[:12]}, named was {sha[:12]}")
+    seams = _index(P)[0].get((tn, port)) or no("no such seam input")
+    snd = {(x[1], x[2]) for x in seams}
+    if len(snd) != 1:
+        no(f"has {len(snd)} different senders, the file can only speak for one")
+    (st, sb), c = snd.pop(), cfg(P)
+    built = _built(c, st, "out", sb)
+    if not built:
+        no(f"its sender {st} {sb} has no built value in the table")
+    text = b.decode()
+    if not re.search(rf"^# database {re.escape(st)} [0-9a-f]{{64}}\s*$", text, re.M) or "zero = clock pin" not in text:
+        no(f"the head must name '# database {st} <sha256>' and 'zero = clock pin'")
+    t = {}
+    for ln in text.splitlines():
+        f = ln.split("\t")
+        if not ln.strip() or ln.startswith("#") or f[0] == "port":
+            continue
+        if len(f) != 4 or f[0] != sb or f[3] != "ok" or not f[1].isdigit() or int(f[1]) in t or not re.fullmatch(r"-?\d+(\.\d+)?", f[2]):
+            no(f"line {ln!r} is not '{sb}<tab>new bit<tab>ps<tab>ok'")
+        t[int(f[1])] = float(f[2])
+    width = {int(P.ports[x[0]]["width"]) for x in seams if P.ports[x[0]].get("width")}
+    if sorted(t) != list(range(len(t))) or len(t) < 2 or (width and width != {len(t)}):
+        no(f"has {len(t)} bit(s), the port has {'/'.join(map(str, sorted(width))) or 'an unknown number'}: every bit needs its time")
+    top = max(t.values())
+    if abs(top - float(built["max"])) > 0.1:
+        no(f"latest bit {top:g} ps, the table's built value of {st} {sb} is {float(built['max']):g} ps")
+    if not set(bits) < set(t):
+        no(f"bit(s) {bits} are not single bits of the port")
+    rest = max(v for k, v in t.items() if k not in bits)
+    if min(t[k] for k in bits) <= rest:
+        no(f"bit {min(bits, key=t.get)} is not later than the others ({rest:g} ps): it needs no limit of its own")
+    lim = lambda v: r["max"] - (top - v)                      # wire and clock leads as in the port's own limit
+    return lim(rest), {k: lim(t[k]) for k in bits}, f"{IN_BITS} {sha[:16]} {tn} {port}: {len(t)} bits of {st} {sb}, all but {len(bits)} at {lim(rest):.1f} ps"
+
+
 def missing_lead(P, tn=None):
     """[finished type]: no lead in the table although it has a seam with a block to be built (tn = only the seams of that type)"""
     c = cfg(P)
@@ -323,6 +383,10 @@ def limits(P, tn):
     if lost and not bind_release.is_trial():
         raise ValueError(f"{tn}: NOT CHECKED, clock.seam_sum.pin_lead_ps has no entry (when the die clock reaches the pins) for the finished neighbour(s) {', '.join(lost)}")
     out = {"in": {p: _receiver(P, t, p) for t, p in rx if t == tn}, "out": {p: _sender(P, t, p) for t, p in tx if t == tn}}
+    for p, (bits, path, sha) in in_bits_spec(tn).items():
+        r = out["in"].get(p) or {"max": 0.0}
+        base, late, note = _in_bits(P, tn, p, r, bits, path, sha)
+        out["in"][p] = dict(r, base=base, bits=late, note=note)      # max stays the latest bit: every check of the port still sees it
     err = sorted({e for side in out.values() for r in side.values() for e in r["err"]})
     if err:                                                  # only the types at a long seam stop, not the whole die
         raise ValueError("; ".join(err))
@@ -352,7 +416,7 @@ def sdc_lines(P, tn):
     grp = {}
     for side, cmd in (("in", "set_input_delay"), ("out", "set_output_delay")):
         for p, r in lim[side].items():
-            grp.setdefault((cmd, "-max", round(r["max"] if side == "in" else T - r["max"], 4)), []).append(p)
+            grp.setdefault((cmd, "-max", round(r.get("base", r["max"]) if side == "in" else T - r["max"], 4)), []).append(p)
             if r["min"] is None:
                 continue
             v = r["min"] if side == "in" else min(-r["min"], G.hold_out_min_sdc_ps(P, tn))
@@ -362,7 +426,9 @@ def sdc_lines(P, tn):
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
             + P.__dict__.get("_seam_sum_fix_note", "")
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
-            + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
+            + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items()))
+            + "".join(f"# {r['note']}\n" + "".join(f"set_input_delay -max {G.t_lib(round(v, 4)):.4f} -clock vclk [get_ports {{{p}[{b}]}}]\n" for b, v in sorted(r["bits"].items()))
+                      for p, r in sorted(lim["in"].items()) if r.get("bits")))
 
 
 def unchecked(P, tn=None):
@@ -385,17 +451,27 @@ def check_sdc(P, tn, text):
     lim = limits(P, tn)
     if not lim:
         return []
-    last = {}
+    last, one = {}, {}                                       # one: {(port, bit)}: a line on one bit; a later line on the whole port takes it back
     for m in re.finditer(r"^set_(input|output)_delay -max (\S+) -clock (\S+) (.*)$", text, re.M):
         side = "in" if m[1] == "input" else "out"
-        for p in ([x.split("[")[0] for x in m[4].split("{")[1].split("}")[0].split()] if "get_ports" in m[4] else list(lim[side])):
+        for x in (m[4].split("{")[1].split("}")[0].split() if "get_ports" in m[4] else list(lim[side])):
+            p, _, b = x.partition("[")
+            if b[:-1].isdigit() and side == "in" and lim["in"].get(p, {}).get("bits"):
+                one[(p, int(b[:-1]))] = (float(m[2]) / G.t_lib(1.0), m[3])
+                continue
             last[(side, p)] = (float(m[2]) / G.t_lib(1.0), m[3])
+            if side == "in":
+                one = {k: v for k, v in one.items() if k[0] != p}
     T, bad = float(P.die["period_ps"]), []
     for side in ("in", "out"):
         for p, r in lim[side].items():
             got = last.get((side, p))
             t = None if got is None else got[0] if side == "in" else T - got[0]
-            if t is None or got[1] != "vclk" or (t < r["max"] - 0.1 if side == "in" else t > r["max"] + 0.1):
+            for b, v in sorted((r.get("bits") or {}).items()):
+                g = one.get((p, b))
+                if g is None or g[1] != "vclk" or abs(g[0] - v) > 0.1:
+                    bad.append(f"{tn} {p}[{b}]: the kit's last max delay on this bit is {'missing' if g is None else '%.1f ps on %s' % g}, its limit is {v:.1f}")
+            if t is None or got[1] != "vclk" or (t < r.get("base", r["max"]) - 0.1 if side == "in" else t > r["max"] + 0.1):
                 bad.append(f"{tn} {p}: the kit's last max delay means {'nothing' if t is None else '%.1f ps on %s' % (t, got[1])} at the port, the seam table {r['max']:.1f}")
     return bad
 
