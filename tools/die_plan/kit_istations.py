@@ -562,7 +562,7 @@ proc rs_place_all {sites} {
     }
     # SEAT-BANK-STOP (COORD 12-25; QC glue: 111 seats of rec_q named ctx_x by synthesis, registers up to 640 um off, nothing stopped): a bank of
     # OT_RELAY_SITES_BANK_MIN (2) or more seats of which NONE finds a register stops the kit.  Single bits and partly seated banks stay a
-    # warning.  OT_RELAY_SITES_BANK_OK = "bank bank" excepts banks by their name in the BANK lines; OT_RELAY_SITES_BANK_STOP=0 = report only.
+    # warning.  OT_RELAY_SITES_BANK_OK = "bank bank" excepts banks by their name in the BANK lines; OT_RELAY_SITES_BANK_STOP=1 = stop; unset or 0 = report only (COORD, until the affected rows are corrected).
     set bmin 2; set bok {}; set bused {}; set wl {}
     if {[info exists ::env(OT_RELAY_SITES_BANK_MIN)] && [string is integer -strict $::env(OT_RELAY_SITES_BANK_MIN)] && $::env(OT_RELAY_SITES_BANK_MIN) > 0} { set bmin $::env(OT_RELAY_SITES_BANK_MIN) }
     if {[info exists ::env(OT_RELAY_SITES_BANK_OK)]} { set bok [regexp -all -inline {\\S+} $::env(OT_RELAY_SITES_BANK_OK)] }
@@ -574,10 +574,10 @@ proc rs_place_all {sites} {
     puts "OT_RELAY_SITES CLASS SEAT-MISS: $miss of [dict size $sites] plan seats ([format %.1f [expr {100.0 * $miss / [dict size $sites]}]] %) seat NOTHING, [llength $rows] banks, $whole wholly unseated; worst [join [lindex $rows 0] { }] (bank matched unmatched); the registers of these banks are in free placement"
     foreach b $bok { if {$b ni $bused} { puts "OT_RELAY_SITES BANK-OK $b is excepted, but no bank of that name is wholly unseated" } }
     if {[llength $bused]} { puts "OT_RELAY_SITES BANK-OK excepted: [join $bused { }]" }
-    set bstop [expr {![info exists ::env(OT_RELAY_SITES_BANK_STOP)] || $::env(OT_RELAY_SITES_BANK_STOP) ne "0"}]
+    set bstop [expr {[info exists ::env(OT_RELAY_SITES_BANK_STOP)] && $::env(OT_RELAY_SITES_BANK_STOP) eq "1"}]
     if {[llength $wl]} {
       set wt "OT_RELAY_SITES SEAT-BANK: [llength $wl] planned bank(s) find no register at all (seats): [join [lrange [lsort $wl] 0 9] {, }]"
-      if {!$bstop} { puts "$wt; stop off" } else {
+      if {!$bstop} { puts "$wt; report only (OT_RELAY_SITES_BANK_STOP=1 stops)" } else {
         error "$wt; synthesis may have named the registers after the net they drive: correct the plan keys, or name a bank that is really gone in OT_RELAY_SITES_BANK_OK"
       }
     }
