@@ -2400,6 +2400,9 @@ def test_total_note_goes_through_the_real_publish_path_and_changes_no_count(tmp_
     assert noted["absent"] == noted["comment"] == []
     assert noted["note"] == ["NOTE ON THE TOTAL: 166 S81 street stations are not in this total; status being clarified"]
     assert noted["broken"] == ["NOTE ON THE TOTAL: COUNT-TOTAL-NOTES.txt could not be read (UnicodeDecodeError)"]
+    rows = [dict(die="S81", stage1="yes"), dict(die="QC", stage1="no"), dict(die="HBM", stage1="yes")]
+    (tmp_path / S.TOTAL_NOTES).write_text("incl. 166 stations: {routed} of {units+166}; list {units}; {other}\n")
+    assert S.total_notes(tmp_path, rows) == "NOTE ON THE TOTAL: incl. 166 stations: 1 of 168; list 2; {other}\n"      # HBM is parked: in neither number
     at = next(i for i, ln in enumerate(out["note"]) if ln.startswith("ROUTED, stage 1"))
     assert out["note"][at + 1] == noted["note"][0]
 

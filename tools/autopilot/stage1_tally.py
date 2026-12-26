@@ -1137,15 +1137,18 @@ def defect_line(rows):
 TOTAL_NOTES = "COUNT-TOTAL-NOTES.txt"
 
 
-def total_notes(lanes):
+def total_notes(lanes, rows=()):
     """COORD 12-26: open questions about what the plan total covers (units in no list yet), one line each in lanes/COUNT-TOTAL-NOTES.txt ('#' = comment), printed
-    under the routed number.  Text only: it changes no count.  Absent file = no line; an unreadable one is named, never an error for the count"""
+    under the routed number.  {routed} and {units} (or {units+N}, N = units missing from the list) are filled from this publish.  Text only: it changes no count.  Absent file = no line; an unreadable one is named, never an error for the count"""
     try:
         text = (Path(lanes) / TOTAL_NOTES).read_text()
     except FileNotFoundError:
         return ""
     except (OSError, UnicodeDecodeError) as e:
         return "NOTE ON THE TOTAL: %s could not be read (%s)\n" % (TOTAL_NOTES, type(e).__name__)
+    act = [r for r in rows if r["die"] != "HBM"]
+    text = text.replace("{routed}", str(sum(r["stage1"] == "yes" for r in act)))
+    text = re.sub(r"\{units(?:\+([0-9]{1,5}))?\}", lambda m: str(len(act) + int(m.group(1) or 0)), text)
     return "".join("NOTE ON THE TOTAL: %s\n" % " ".join(ln.split())[:400] for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
 
 
@@ -1472,7 +1475,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift, total_notes(lanes)) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift, total_notes(lanes, rows)) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
