@@ -90732,3 +90732,5 @@ intel3: ok
   | intel3 | 541 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 08:19 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 86.332700914 s (samples 131.763671912,86.332700914,81.545969539, io PSI avg10/avg60 22.89 21.78) at 16:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-26 08:19 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+- 2026-12-26 08:20 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
+- 2026-12-26 08:20 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.2 h old (> 12 h); no counted database is released;
