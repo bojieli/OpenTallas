@@ -20,6 +20,11 @@ LAST_READ_BOUND = dict(KV=80, CN=80, IK=80, GK=72, CP=378)
 # (seam_in, seam_out) of the t2 A|B cut that a bench measured (S81-KVLEAF-T2-ARCH-R2 bench_xq3 / xq4, RTL d97edba9f3a3).
 # Only these may be priced: another depth needs its own bench run.
 MEASURED_SEAMS = ((0, 0), (2, 2), (3, 3))
+# kv_leaf t2 with its relay stages inside the leaf (no A|B cut) and the pool of PR 1589: KV_SEAM B2123B88, KV_XD 000321007770,
+# KV_KST 988A75578666A889, KV_XST EEEECCCC55453333, KV_XMRG 1, KV_YBASE 1, KV_CPQ 3.  Bench tb_s81sl_kv_leaf_sukv, VLAT 4, vp SR 0,
+# KV_HARD_RQ 0 and 2 the same dates (KVLEAF 12-26).
+T2_RELAYED = dict(done=dict(KV=1153, GK=1041, CN=1241, IK=1081, CP=436), first_native_write=dict(KV=1053, CN=1053, IK=1053, CP=185),
+                  last_read_completion_bound=dict(KV=96, CN=96, IK=96, GK=88, CP=417))
 
 
 def kv_timing(seam_in=0, seam_out=0, vp_sr=0):
@@ -41,6 +46,11 @@ def kv_timing(seam_in=0, seam_out=0, vp_sr=0):
     return dict(seam_in=seam_in, seam_out=seam_out, vp_sr=vp_sr, done=done, first_native_write=first,
                 last_read_completion_bound={k: v + d + vp_sr for k, v in LAST_READ_BOUND.items()},
                 native_write_commit_after_done=1 + vp_sr, native_read_ready_after_done=2 + vp_sr)
+
+
+def t2_relayed_timing():
+    """Dates of kv_leaf t2 with the relay words of T2_RELAYED; measured only for vp SR 0, any other word needs its own bench run."""
+    return dict({k: dict(v) for k, v in T2_RELAYED.items()}, native_write_commit_after_done=1, native_read_ready_after_done=2)
 
 
 def program_timing(program):

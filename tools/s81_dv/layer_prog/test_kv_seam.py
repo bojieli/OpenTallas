@@ -34,6 +34,15 @@ def test_unmeasured_seam_refused():
             KC.kv_timing(*seam)
 
 
+def test_t2_relayed_dates():
+    t, b = KC.t2_relayed_timing(), KC.kv_timing()
+    # the drain-age jobs move together; writes keep their distance to done
+    assert {k: t['done'][k] - b['done'][k] for k in ('KV', 'CN', 'IK')} == dict(KV=23, CN=23, IK=23) and t['done']['GK'] - b['done']['GK'] == 16
+    assert all(t['done'][k] - t['first_native_write'][k] == b['done'][k] - b['first_native_write'][k] for k in ('KV', 'CN', 'IK'))
+    t['done']['KV'] = 0
+    assert KC.t2_relayed_timing()['done']['KV'] == 1153
+
+
 @pytest.fixture
 def chains(tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'derive_profile', B.derive_profile)

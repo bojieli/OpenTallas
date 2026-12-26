@@ -47,6 +47,11 @@ module ot_s81sl_kv_bank #(
     // exit relay stages block -> KV stop by quant block kb, a nibble each; 0 = ERL + XO.  Each block writes its own
     // stop slot (S_WR == NKQ), so blocks may differ: a near block need not carry the far block's stages.
     parameter [63:0]  XST=64'd0,
+    parameter integer CTD=0,          // KVLEAF 12-25: last CTD stages of the job word and row valid stand here, one copy a KV tap (the
+                                      // sender takes CTD off its own chain), and the job start and the partials of engines 48..63 get a
+                                      // relay chain a receiver.  No clock changes; needs CTD <= the sender's stages.  0 = unchanged
+    parameter integer STD=0,          // stages, a copy a quant block, on the job constants of tap 0 (output bases, kind) and on its fault
+                                      // bits.  The constants change at a job start / parameter row, long before use.  0 = unchanged
     parameter integer CNIK_MUT=0      // bench negative controls only (0 in every build): 1 IK applies the D512 QNR rstd
                                       // (wrong tree / divisor); 2 CN norm rows carry the neighbour block's norm
 )(
@@ -68,6 +73,19 @@ module ot_s81sl_kv_bank #(
     initial if (HARD_RQ >= 2 && MUT != 0) $fatal(1, "ot_s81sl_kv_bank: HARD_RQ >= 2 needs MUT == 0 (the hard tap master has no mutant)");
 `endif
     // ------------------------------------------------------------------ KV: norm engines + reduce + quant (off the spine)
+    wire [3:0]  ct_st;                         // job word and row valid at the four taps
+    wire [55:0] ct_w; wire [63:0] ct_v;
+    genvar ct;
+    generate for (ct = 0; ct < 4; ct = ct + 1) begin : g_ct
+        if (CTD == 0) begin : g_w
+            assign ct_st[ct] = dn_st; assign ct_v[16*ct+:16] = dn_v; assign ct_w[14*ct+:14] = {dn_kind, dn_gsel, dn_jid};
+        end else begin : g_r                   // only slot 0 of the operand bus is used with relays on (ot_s81sl_kv_leaf)
+            wire cv0;
+            ot_hdc_delay #(.W(2), .D(CTD), .RESET(1)) u_v (.clk(sk), .rst_n(rst[0]), .d({dn_st, dn_v[0]}), .q({ct_st[ct], cv0}));
+            ot_hdc_delay #(.W(14), .D(CTD)) u_d (.clk(sk), .rst_n(rst[0]), .d({dn_kind, dn_gsel, dn_jid}), .q(ct_w[14*ct+:14]));
+            assign ct_v[16*ct+:16] = {15'd0, cv0};
+        end
+    end endgenerate
     localparam integer KL = KV_N / 16;                 // KV tap positions (rows a vector)
     localparam integer NRP = 64 / 8;                   // RoPE engines (RD 64)
     wire [KL-1:0]       kt_v  [0:3];
@@ -81,6 +99,8 @@ module ot_s81sl_kv_bank #(
     wire [NKE-1:0]      ky_v, kp_v;
     wire [NKE*256-1:0]  ky_d;
     wire [NKE*32-1:0]   kp_d;
+    wire [15:0]         kp_iv;                   // partials of engines 48..63 at the IK reduce
+    wire [16*32-1:0]    kp_id;
     wire                kr_v;
     wire [31:0]         kr_d;
     wire [NKE-1:0] kn_v;wire [NKE*128-1:0] kn_d;
@@ -106,16 +126,24 @@ module ot_s81sl_kv_bank #(
         // neither tree nor the divisor.  Partials are the relayed kp (ERL after the engines), as in the hub.
         if (HARD_RQ >= 2) begin : g_closed
         dsfd_su_t_ikr u_ik_reduce(.ck(sk),.rst(rst[0]),.go(kt_go),.eps(kt_eps),
-            .p_v(kp_v[NKE-16+:16] & {16{kt_mode==2'd2}}),.p_d(kp_d[32*(NKE-16)+:512]),
+            .p_v(kp_iv & {16{kt_mode==2'd2}}),.p_d(kp_id),
             .r_v(ikr_v),.r_d(ikr_d),.fault(ikr_f));
         end else begin : g_rtl
         ot_s81_su_ik_reduce u_ik_reduce(.ck_half({2{sk}}),.rs_half({2{rst[0]}}),
             .ck_reduce(sk),.rs_reduce(rst[0]),.go(kt_go),.eps(kt_eps),
-            .p_v(kp_v[NKE-16+:16] & {16{kt_mode==2'd2}}),.p_d(kp_d[32*(NKE-16)+:512]),
+            .p_v(kp_iv & {16{kt_mode==2'd2}}),.p_d(kp_id),
             .r_v(ikr_v),.r_d(ikr_d),.fault(ikr_f));
         end
-        assign ks_v = (kt_mode == 2'd2 && CNIK_MUT != 1) ? ikr_v : kr_v;
-        assign ks_d = (kt_mode == 2'd2 && CNIK_MUT != 1) ? ikr_d : kr_d;
+        if (CTD == 0) begin : g_w
+            assign ks_v = (kt_mode == 2'd2 && CNIK_MUT != 1) ? ikr_v : kr_v;
+            assign ks_d = (kt_mode == 2'd2 && CNIK_MUT != 1) ? ikr_d : kr_d;
+        end else begin : g_r                   // first stage of the rstd relays in front of the choice, one a source
+            wire av, bv; wire [31:0] ad, bd; wire [1:0] cm;
+            ot_hdc_delay #(.W(4), .D(1), .RESET(1)) u_v (.clk(sk), .rst_n(rst[0]), .d({kr_v, ikr_v, kt_mode}), .q({av, bv, cm}));
+            ot_hdc_delay #(.W(64), .D(1)) u_d (.clk(sk), .rst_n(rst[0]), .d({kr_d, ikr_d}), .q({ad, bd}));
+            assign ks_v = (cm == 2'd2 && CNIK_MUT != 1) ? bv : av;
+            assign ks_d = (cm == 2'd2 && CNIK_MUT != 1) ? bd : ad;
+        end
         assign ik_f = ikr_f;
     end else begin : g_nik
         assign ks_v = kr_v; assign ks_d = kr_d; assign ik_f = 1'b0;
@@ -151,6 +179,7 @@ module ot_s81sl_kv_bank #(
         end
     end
 `endif
+    localparam integer RSX = (CNIK != 0 && CTD != 0) ? 1 : 0;
     genvar ke;
     generate for (ke = 0; ke < NKE; ke = ke + 1) begin : g_kve
         // engine ke = position ke / 2, data half ke % 2 = quarters 2 (ke % 2), 2 (ke % 2) + 1; equal-depth relays
@@ -198,8 +227,8 @@ module ot_s81sl_kv_bank #(
         end
 `endif
 `endif
-        ot_hdc_delay #(.W(1), .D(ERL + XR), .RESET(1)) u_rv (.clk(sk), .rst_n(rst[0]), .d(ks_v), .q(rv));
-        ot_hdc_delay #(.W(32), .D(ERL + XR)) u_rd (.clk(sk), .rst_n(rst[0]), .d(ks_d), .q(rd));
+        ot_hdc_delay #(.W(1), .D(ERL + XR - RSX), .RESET(1)) u_rv (.clk(sk), .rst_n(rst[0]), .d(ks_v), .q(rv));
+        ot_hdc_delay #(.W(32), .D(ERL + XR - RSX)) u_rd (.clk(sk), .rst_n(rst[0]), .d(ks_d), .q(rd));
         if (HARD_RQ >= 2 && ke >= NKE - NRP) begin : g_rpc
             // the RoPE engine as its hard master (dsfd_su_t_kvpc); same relays as g_rp
             localparam integer K = ke - (NKE - NRP);
@@ -230,6 +259,14 @@ module ot_s81sl_kv_bank #(
         assign ky_v[ke] = yv; assign ky_d[256 * ke +: 256] = yd;
         ot_hdc_delay #(.W(2), .D(ERL + XP), .RESET(1)) u_pv (.clk(sk), .rst_n(rst[0]), .d({pv, ef}), .q({kp_v[ke], kv_f[ke]}));
         ot_hdc_delay #(.W(32), .D(ERL + XP)) u_pd (.clk(sk), .rst_n(rst[0]), .d(pd), .q(kp_d[32 * ke +: 32]));
+        if (ke >= NKE - 16) begin : g_pik
+            if (CTD == 0) begin : g_w
+                assign kp_iv[ke - (NKE - 16)] = kp_v[ke]; assign kp_id[32 * (ke - (NKE - 16)) +: 32] = kp_d[32 * ke +: 32];
+            end else begin : g_r
+                ot_hdc_delay #(.W(1), .D(ERL + XP), .RESET(1)) u_pv (.clk(sk), .rst_n(rst[0]), .d(pv), .q(kp_iv[ke - (NKE - 16)]));
+                ot_hdc_delay #(.W(32), .D(ERL + XP)) u_pd (.clk(sk), .rst_n(rst[0]), .d(pd), .q(kp_id[32 * (ke - (NKE - 16)) +: 32]));
+            end
+        end
     end endgenerate
     generate if (1) begin : g_kvr
         localparam integer NKH = NKE / 16;
@@ -243,13 +280,19 @@ module ot_s81sl_kv_bank #(
         ot_hdc_delay #(.W(NKH + NKH * 32), .D(XH)) u_hxd (.clk(sk), .rst_n(rst[0]), .d({hp, hd}), .q({hp_r, hd_r}));
         genvar hh;
         for (hh = 0; hh < NKH; hh = hh + 1) begin : g_kvh
+            wire hgo;
+            if (CTD == 0) begin : g_gw
+                assign hgo = go;
+            end else begin : g_gr
+                ot_hdc_delay #(.W(1), .D(ERL + XGO), .RESET(1)) u_gv (.clk(sk), .rst_n(rst[0]), .d(kt_go), .q(hgo));
+            end
             if (HARD_RQ >= 2) begin : g_closed
             dsfd_su_t_qnh u_qnh (
-                .ck(sk), .rst(rst[0]), .i_go(go), .p_v(kp_v[16 * hh +: 16]), .p_p(16'd0),
+                .ck(sk), .rst(rst[0]), .i_go(hgo), .p_v(kp_v[16 * hh +: 16]), .p_p(16'd0),
                 .p_d(kp_d[512 * hh +: 512]), .s_v(hv[hh]), .s_p(hp[hh]), .s_d(hd[32 * hh +: 32]), .o_f(hf[hh]));
             end else begin : g_rtl
             ot_s81_su_qnh #(.NE(16), .LA(LA)) u_qnh (
-                .clk(sk), .rst_in(rst[0]), .i_go(go), .p_v(kp_v[16 * hh +: 16]), .p_p(16'd0),
+                .clk(sk), .rst_in(rst[0]), .i_go(hgo), .p_v(kp_v[16 * hh +: 16]), .p_p(16'd0),
                 .p_d(kp_d[512 * hh +: 512]), .s_v(hv[hh]), .s_p(hp[hh]), .s_d(hd[32 * hh +: 32]), .o_f(hf[hh]));
             end
         end
@@ -268,9 +311,12 @@ module ot_s81sl_kv_bank #(
     generate for (kb = 0; kb < NKQ; kb = kb + 1) begin : g_kvq
         // block kb = norm engines 4 kb .. 4 kb + 3; e gather of blocks 8 (kb / 8) .. into engine kb % 8 == 7
         wire rv; wire [1023:0] ry; wire [13:0] rob; wire [7:0] gv; wire [79:0] ge;
+        wire [13:0] bk_ob, bk_nb; wire [1:0] bk_mode;                  // job constants of tap 0 at this block
+        ot_hdc_delay #(.W(14 + 14), .D(STD)) u_so (.clk(sk), .rst_n(rst[0]), .d({kt_ob, kt_nb}), .q({bk_ob, bk_nb}));
+        ot_hdc_delay #(.W(2), .D(STD), .RESET(1)) u_sm (.clk(sk), .rst_n(rst[0]), .d(kt_mode), .q(bk_mode));
         wire rv0, rv_c, rv_i; wire [1023:0] ry0, ry_c, ry_i; wire [13:0] rob0, rob_c, rob_i;
         ot_hdc_delay #(.W(1), .D((YBASE != 0) ? YBASE : ERL), .RESET(1)) u_rv (.clk(sk), .rst_n(rst[0]), .d(ky_v[4 * kb]), .q(rv0));
-        ot_hdc_delay #(.W(1024 + 14), .D((YBASE != 0) ? YBASE : ERL)) u_rd (.clk(sk), .rst_n(rst[0]), .d({ky_d[1024 * kb +: 1024], kt_ob}),
+        ot_hdc_delay #(.W(1024 + 14), .D((YBASE != 0) ? YBASE : ERL)) u_rd (.clk(sk), .rst_n(rst[0]), .d({ky_d[1024 * kb +: 1024], bk_ob}),
                                                     .q({ry0, rob0}));
         ot_hdc_delay #(.W(1), .D(XYQ), .RESET(1)) u_rqv (.clk(sk), .rst_n(rst[0]), .d(rv0), .q(rv));
         ot_hdc_delay #(.W(1024 + 14), .D(XYQ)) u_rqd (.clk(sk), .rst_n(rst[0]), .d({ry0, rob0}), .q({ry, rob}));
@@ -291,12 +337,12 @@ module ot_s81sl_kv_bank #(
         if (CNIK != 0) begin : g_cn
             // kept per-block mode copy (one kt_mode load a block); static over a job, set at its dn_st
             wire [1:0] bm;
-            ot_s81_su_qn_keep_ff #(.W(2)) u_bm (.clk(sk), .rst_n(rst[0]), .d(kt_mode), .q(bm));
+            ot_s81_su_qn_keep_ff #(.W(2)) u_bm (.clk(sk), .rst_n(rst[0]), .d(bk_mode), .q(bm));
             assign kv_on = (bm == 2'd0);
             wire nv; wire [13:0] na; wire [511:0] nd;
             ot_s81_su_cn_norm_write u_cn_norm_write(.clk(sk),.rst_in(rst[0]),
                 .i_v(kn_v[4*kb] && bm==2'd1),.i_x(kn_d[512*((CNIK_MUT == 2) ? (kb ^ 1) : kb)+:512]),
-                .i_ob(kt_nb),.i_block(CB),.o_v(nv),.o_a(na),.o_d(nd));
+                .i_ob(bk_nb),.i_block(CB),.o_v(nv),.o_a(na),.o_d(nd));
             wire cv, cf; wire [13:0] ca; wire [15:0] cm; wire [511:0] cd;
             if (HARD_RQ >= 2) begin : g_cwc
             dsfd_su_t_cnw u_cn_write(.ck(sk),.rst(rst[0]),
@@ -410,14 +456,14 @@ module ot_s81sl_kv_bank #(
                 if (HARD_RQ >= 2) begin : g_closed
                 dsfd_su_t_kvtc u_kvt (
                     .ck(sk), .rst(rst[0]),
-                    .dn_st(dn_st), .dn_kind(dn_kind), .dn_gsel(dn_gsel), .dn_jid(dn_jid), .dn_v(dn_v), .dn_d(dq),
+                    .dn_st(ct_st[u]), .dn_kind(ct_w[14*u+10+:4]), .dn_gsel(ct_w[14*u+8+:2]), .dn_jid(ct_w[14*u+:8]), .dn_v(ct_v[16*u+:16]), .dn_d(dq),
                     .i_f(u == 0 ? kv_f : {(NKE + 1){1'b0}}), .e_v(kt_v[u]), .e_d(kt_d[u]), .e_gk(ugk), .e_gr(ugr),
                     .e_gw(ugw), .e_go(ugo), .e_mode(umode), .e_ob(uob), .e_nb(unb), .e_eps(uep), .e_cs(kt_cs[u]), .o_fu(ufu), .o_fo(ufo),
                     .o_alive(ual), .o_den(ude), .o_rdy(urd), .o_rjid(urj));
                 end else begin : g_rtl
                 ot_s81_su_kvt #(.N(KV_N), .S_RD(S_RD), .NFI(NKE + 1), .MUT(MUT)) u_kvt (
                     .clk(sk), .rst_in(rst[0]),
-                    .dn_st_i(dn_st), .dn_kind_i(dn_kind), .dn_gsel_i(dn_gsel), .dn_jid_i(dn_jid), .dn_v_i(dn_v), .dn_d_i(dq),
+                    .dn_st_i(ct_st[u]), .dn_kind_i(ct_w[14*u+10+:4]), .dn_gsel_i(ct_w[14*u+8+:2]), .dn_jid_i(ct_w[14*u+:8]), .dn_v_i(ct_v[16*u+:16]), .dn_d_i(dq),
                     .i_f(u == 0 ? kv_f : {(NKE + 1){1'b0}}), .e_v(kt_v[u]), .e_d(kt_d[u]), .e_gk(ugk), .e_gr(ugr),
                     .e_gw(ugw), .e_go(ugo), .e_mode(umode), .e_ob(uob), .e_nb(unb), .e_eps(uep), .e_cs(kt_cs[u]), .o_fu(ufu), .o_fo(ufo),
                     .o_alive(ual), .o_den(ude), .o_rdy(urd), .o_rjid(urj));
@@ -431,6 +477,8 @@ module ot_s81sl_kv_bank #(
 
     // The per-engine source output streams remain separate: never OR simultaneous
     // masked exponent fragments or introduce a ready/credit handshake here.
+    wire bk_tf, bk_ik;                                                  // faults of tap 0 and of the IK reduce at the exits
+    ot_hdc_delay #(.W(2), .D(STD), .RESET(1)) u_sf (.clk(sk), .rst_n(rst[0]), .d({tfu | tfo, ik_f}), .q({bk_tf, bk_ik}));
     generate if (CNIK != 0) begin : g_mrg
         // per slot: KVQ | CN norm | CN write | IK write (slot b < 4), AND-OR (one-hot by the static calendar)
         reg col;
@@ -448,15 +496,15 @@ module ot_s81sl_kv_bank #(
                                  ({512{cwr_v[b]}} & cwr_d[512*b+:512]) | ((b < 4 && ikr_vv[12 + b]) ? ikr_d[512*b+:512] : 512'd0); // selrange-ok: ikr_vv[12+b] and ikr_d[512*b+:512] used only for constant-unrolled b<4; b>=4 selects zero; RTL-SELRANGE triage ~/coord/lanes/RTL-SELRANGE.md section3, probe p1
             end
         end
-        always @(posedge sk or negedge rst[0]) if (!rst[0]) col <= 1'b0; else col <= col | (|mc) | (|kq_mc) | (|cx_f) | ik_f;
+        always @(posedge sk or negedge rst[0]) if (!rst[0]) col <= 1'b0; else col <= col | (|mc) | (|kq_mc) | (|cx_f) | bk_ik;
         assign wq_v = mv; assign wq_row = ma; assign wq_mask = mm; assign wq_d = md;
-        assign fault = tfu|tfo|(|kq_fu)|(|kq_fo)|col;
+        assign fault = bk_tf|(|kq_fu)|(|kq_fo)|col;
     end else begin : g_nmrg
         assign wq_v=kq_v;
         assign wq_row=kq_a;
         assign wq_mask=kq_m;
         assign wq_d=kq_d;
-        assign fault=tfu|tfo|(|kq_fu)|(|kq_fo);
+        assign fault=bk_tf|(|kq_fu)|(|kq_fo);
     end endgenerate
     assign online=tal & (&kq_al);
     assign input_done=trd;
