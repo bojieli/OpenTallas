@@ -70,7 +70,8 @@ def station_x_edges(schedule, station):
     add, = st['added_edges']
     ctl = sorted({c['added_edges'] for c in st['control'].values()})
     assert len(ctl) == 1, ('go and cfg of one station misaligned', station, ctl)
-    assert X_MINUS_GO[0] <= add - ctl[0] <= X_MINUS_GO[1], ('x against go/cfg outside the simulated range', station,
+    frame = (schedule.get('bound_plan') or {}).get('frame_instance') or schedule.get('topology', {}).get('master')
+    assert X_MINUS_GO[0] <= add - ctl[0] <= X_MINUS_GO[1], ('x against go/cfg outside the simulated range', frame, station,
                                                            add - ctl[0], X_MINUS_GO)
     return add
 

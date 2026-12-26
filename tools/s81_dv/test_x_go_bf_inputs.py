@@ -27,6 +27,18 @@ def test_outside_the_simulated_range_is_refused(x, go):
         R.station_x_edges(sched(x, go), 'e0')
 
 
+def test_real_element_two_edges_early_is_refused_with_its_frame():
+    """u_f_7L01.e4 as traced on the die plan: 6 registers added on x, 8 on go and cfg; one more stage on x cures it"""
+    s = sched(6, 8)
+    s['station_inputs']['e4'] = s['station_inputs'].pop('e0')
+    s['bound_plan'] = dict(frame_instance='u_f_7L01')
+    with pytest.raises(AssertionError) as e:
+        R.station_x_edges(s, 'e4')
+    assert 'u_f_7L01' in str(e.value) and "'e4'" in str(e.value) and '-2' in str(e.value)
+    s['station_inputs']['e4']['added_edges'] = [7]
+    assert R.station_x_edges(s, 'e4') == 7
+
+
 def test_unequal_halves_are_refused():
     with pytest.raises(AssertionError, match='unaligned x calendar'):
         R.station_x_edges(sched(5, 5, equal=False), 'e0')
