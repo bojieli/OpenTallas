@@ -227,7 +227,8 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
 # OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
 # only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
 set hei_blocks {}
-if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
+if {[info exists ::env(OT_HEI_BLOCK_TSV)] && $::env(OT_HEI_BLOCK_TSV) ne ""} {
+  if {![file exists $::env(OT_HEI_BLOCK_TSV)]} { error "OT_HEI_ROUTE OT_HEI_BLOCK_TSV $::env(OT_HEI_BLOCK_TSV) is missing: the rects it names would not be kept free" }
   set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
   set hei_dbu [$blk getDbUnitsPerMicron]
   set fh [open $::env(OT_HEI_BLOCK_TSV) r]
