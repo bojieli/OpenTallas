@@ -90,6 +90,17 @@ def test_incomplete_dump_and_foreign_line_stop():
         B.read(["B u 0 0 9 9", "O u 0 0 10 9", "END"])
 
 
+def test_generator_carries_the_named_masters_and_refuses_a_bad_name(monkeypatch):
+    import gen_phys
+    monkeypatch.delenv("OT_PG_BRIDGE", raising=False)
+    assert gen_phys.pg_bridge_cfg() == []
+    monkeypatch.setenv("OT_PG_BRIDGE", "core_a, core_b core_a")
+    assert gen_phys.pg_bridge_cfg() == ["export OT_PG_BRIDGE = core_a core_b"]
+    monkeypatch.setenv("OT_PG_BRIDGE", "core_a;x")
+    with pytest.raises(ValueError):
+        gen_phys.pg_bridge_cfg()
+
+
 def _lef():
     um = lambda r: " ".join(f"{v / 1000:.3f}" for v in r)
     pins = "".join(f"  PIN {n}\n    DIRECTION INOUT ;\n    USE {'POWER' if n == 'VDD' else 'GROUND'} ;\n    PORT\n      LAYER M5 ;\n      RECT {um((c - 60, 3000, c + 60, 27000))} ;\n"

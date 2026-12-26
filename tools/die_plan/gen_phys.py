@@ -4180,6 +4180,16 @@ def install_head_post_gpl_reseat(cfg, kd, die, type_name, raw):
     shutil.copyfile(Path(__file__).with_name("head_post_gpl_reseat.tcl"), Path(kd) / "head_post_gpl_reseat.tcl")
 
 
+def pg_bridge_cfg():
+    """OT_PG_BRIDGE of the gen environment (hard-core masters, separated by spaces or commas) as a config.mk line; unset = no line.
+    pg_macro_bridge.tcl stops the floorplan when a named master is not in the block."""
+    names = os.environ.get("OT_PG_BRIDGE", "").replace(",", " ").split()
+    bad = [n for n in names if not re.fullmatch(r"[A-Za-z_]\w*", n)]
+    if bad:
+        raise ValueError(f"OT_PG_BRIDGE: {bad[0]!r} is not a master name")
+    return [f"export OT_PG_BRIDGE = {' '.join(dict.fromkeys(names))}"] if names else []
+
+
 def explicit_pg_cfg(cfg):
     """Carry explicitly requested PG booleans even when R-FLOW/CONS defaults are off.
 
@@ -10961,6 +10971,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg[cfg.index("export PRE_GLOBAL_ROUTE_TCL = /work/grt_pre.tcl")] = "export PRE_GLOBAL_ROUTE_TCL = /work/hold_repair_pre.tcl"
     cfg += [f"export OT_MAX_BUFFER_PERCENT = {HOLD_REPAIR_MAX_BUFFER_PERCENT:g}"]
     cfg += rflow_cfg(gpl_plain, P.name)
+    cfg += pg_bridge_cfg()    # thin M6 supply bridges for the named hard cores (gen env OT_PG_BRIDGE, pg_macro_bridge.tcl)
     cfg += pg_drt0255_cfg()    # DRT0255 opt-in (gen env OT_PG_TRACK_TRUTH_MODE=region, OT_PG_PAIR_ROW_KEEPOUT=1)
     if os.environ.get("OT_PG_ROW_GUIDES", "").strip() == "1":     # any family, opt-in at generation; serdes kits get it by default below
         cfg += pg_row_guides_lines(cfg)

@@ -139,6 +139,7 @@ RUNNER_ROOTS["pregrt_ff_hold.tcl"] = "cts"
 RUNNER_VARS = {
     "OT_GUNIT_BF_PG": "floorplan",
     "OT_PG_JOG": "floorplan",
+    "OT_PG_BRIDGE": "floorplan",
     "OT_PG_JOG_MIN_M6OBS": "floorplan",
     "OT_HOLD_FF_MARGIN": "grt",
     "OT_TAP_GRT_PRE": "cts",
