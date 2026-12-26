@@ -1992,6 +1992,28 @@ def relay_sites_lines(tn, t):
     return [f"# OT_RELAY_SITES_FILE sha256 {q['sha256']} keys {q['keys']} {q['path']}" for q in recs] + [RELAY_TCL] + ([RELAY_SPLIT_TCL, _split_call(sp)] if sp else []) + ([_relay_dict(pre)] if pre else []) + ([_relay_dict_strict(add)] if add else []) + rank_sites_lines(tn, t)
 
 
+def verify_sites_in_kit(kd, tn, t, env=None):
+    """OT_RELAY_SITES_FILE set: istations.tcl of the finished kit names exactly these files and seats every key of them once at its place, else SystemExit.
+    KV-PV 12-26: a stage that wrote istations.tcl without the setting left a kit without its 12,194 added places, and nothing stopped.  -> number of places (0 = unset)"""
+    rs, recs = merged_relay_sites(tn, t, env)
+    if not recs:
+        return 0
+    f = Path(kd) / "istations.tcl"
+    text = f.read_text() if f.is_file() else ""
+    want = [f"{q['sha256']} keys {q['keys']} {q['path']}" for q in recs]
+    if re.findall(r"(?m)^# OT_RELAY_SITES_FILE sha256 (.+)$", text) != want:
+        raise SystemExit(f"kit_istations: {tn}: OT_RELAY_SITES_FILE is set but {f} does not name exactly its {len(want)} file(s)")
+    add = {k: [f"{v[0]:g}", f"{v[1]:g}"] for k, v in rs.items() if k not in (t.get("relay_sites") or {})}
+    got = {}
+    for line in re.findall(r"(?m)^rs_place_all \[dict create (.*)\]$", text):
+        for k, x, y in re.findall(r"\{([^{}]+)\} \{(\S+) (\S+)\}", line):
+            got.setdefault(k, []).append([x, y])
+    bad = [k for k, v in add.items() if got.get(k) != [v]]
+    if bad:
+        raise SystemExit(f"kit_istations: {tn}: {f} seats {len(add) - len(bad)} of the {len(add)} places of OT_RELAY_SITES_FILE, first other: {bad[0]} {got.get(bad[0])}")
+    return len(add)
+
+
 def relay_sites_post_tcl(tn, t):
     """ring-flop relay keys (RING_KEY) -> face_flops.tcl tail lines run after the landing placement hook (the ring
     band packing would otherwise move them back); None when there is none.  Needs rs_place_all from istations.tcl."""

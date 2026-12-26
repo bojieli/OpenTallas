@@ -112,3 +112,35 @@ def test_kit_wave_sees_only_the_path_and_the_first_form_is_read(tmp_path):
     assert kit_wave.abs_paths({"OT_RELAY_SITES_FILE": f"{a},{b}"}) == [str(tmp_path / "a.json"), str(tmp_path / "b.json")]
     want = [tuple(x.split(":")) for x in (a, b)]
     assert K.relay_sites_file_specs({"OT_RELAY_SITES_FILE": f"{a},{b}"}) == want == K.relay_sites_file_specs({"OT_RELAY_SITES_FILE": f"{a},{b}".replace(":", "@")})
+
+
+def _kit(tmp_path, monkeypatch, edit=lambda s: s):
+    monkeypatch.setenv("OT_RELAY_SITES_FILE", _file(tmp_path) + "," + _file(tmp_path, "b.json", relay_sites={"u_c.q[3]": [1300.25, 7.0]}))
+    monkeypatch.setitem(T, "outline_um", [2000.0, 50.0])
+    (tmp_path / "istations.tcl").write_text(edit("\n".join(K.relay_sites_lines("t", T)) + "\n"))
+    return tmp_path
+
+
+def test_finished_kit_has_every_place(tmp_path, monkeypatch):
+    assert K.verify_sites_in_kit(_kit(tmp_path, monkeypatch), "t", T) == 3
+    monkeypatch.delenv("OT_RELAY_SITES_FILE")
+    assert K.verify_sites_in_kit(tmp_path / "nowhere", "t", T) == 0
+
+
+@pytest.mark.parametrize("edit", [lambda s: s.replace(" {u_c.q[3]} {1300.25 7}", ""),                        # one place missing
+                                  lambda s: s.replace("{u_c.q[3]} {1300.25 7}", "{u_c.q[3]} {1300.5 7}"),      # one place moved
+                                  lambda s: s.replace("{u_c.q[3]} {1300.25 7}", "{u_c.q[3]} {1300.25 7} {u_c.q[3]} {1300.25 7}"),
+                                  lambda s: "\n".join(x for x in s.split("\n") if "b.json" not in x),          # one file not named
+                                  lambda s: "\n".join(K.relay_sites_lines("t", dict(T, relay_sites={"u_a.q[0]": [10.0, 5.0]}))[2:]), lambda s: ""])
+def test_finished_kit_without_a_place_stops(tmp_path, monkeypatch, edit):
+    d = _kit(tmp_path, monkeypatch, edit)
+    with pytest.raises(SystemExit, match="OT_RELAY_SITES_FILE"):
+        K.verify_sites_in_kit(d, "t", T)
+
+
+def test_kit_written_without_the_setting_stops(tmp_path, monkeypatch):
+    """the case of 12-26: the stage that writes istations.tcl did not get the setting, gen phys did"""
+    d = _kit(tmp_path, monkeypatch); v = K.os.environ["OT_RELAY_SITES_FILE"]
+    monkeypatch.delenv("OT_RELAY_SITES_FILE"); (d / "istations.tcl").write_text("\n".join(K.relay_sites_lines("t", T)) + "\n")
+    with pytest.raises(SystemExit, match="does not name exactly its 2"):
+        K.verify_sites_in_kit(d, "t", T, {"OT_RELAY_SITES_FILE": v})
