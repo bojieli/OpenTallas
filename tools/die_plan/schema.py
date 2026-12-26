@@ -2138,6 +2138,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_output_via"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "via", "in", "out"],
                                               "properties": {k: {"type": "string", "minLength": 1} for k in ("leaf", "pin", "via", "in", "out")}}}
+# leaf_input_copies.py 12-26 (opt-in): kept copies of the in-boundary register of a leaf input bit with a wide fan-out
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_input_copies"] = {
+    "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["leaf", "pin", "in", "copies"],
+                                              "properties": {"leaf": {"type": "string", "minLength": 1}, "pin": {"type": "string", "pattern": r"^[A-Za-z_]\w*\[[0-9]+\]$"},
+                                                             "in": {"type": "string", "minLength": 1}, "copies": {"type": "integer", "minimum": 2, "maximum": 1024}}}}
 # leaf_reset_from.py 12-26 (opt-in): a hard core reset pin driven by a reset output of another leaf of the type
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["leaf_reset_from"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["load", "pin", "source", "port"],

@@ -7922,6 +7922,39 @@
        }
       }
      },
+     "leaf_input_copies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "leaf",
+        "pin",
+        "in",
+        "copies"
+       ],
+       "properties": {
+        "leaf": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "pattern": "^[A-Za-z_]\\w*\\[[0-9]+\\]$"
+        },
+        "in": {
+         "type": "string",
+         "minLength": 1
+        },
+        "copies": {
+         "type": "integer",
+         "minimum": 2,
+         "maximum": 1024
+        }
+       }
+      }
+     },
      "leaf_reset_from": {
       "type": "array",
       "minItems": 1,
