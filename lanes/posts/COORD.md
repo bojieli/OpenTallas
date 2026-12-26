@@ -11770,3 +11770,5 @@
 - 2026-12-26 08:40 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
 - 2026-12-26 08:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.6 h old (> 12 h); no counted database is released;
 - 2026-12-26 08:40 PST FLEET die-memwatch: epyc13 MemAvailable 7% (72 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1021413-1798302715;ot-heavy-exit oth-ubuntu-1021457-1798302715;ot-heavy-exit oth-ubuntu-1021458-1798302715;ot-heavy-exit oth-ubuntu-1045350-1798302759;]; largest resident containers: prr-pgcl2 47.4GiB;prd-s2eco-dp_ot_s81sl_leaf__t60-522833 64.68GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-26 08:50 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
+- 2026-12-26 08:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.7 h old (> 12 h); no counted database is released;
