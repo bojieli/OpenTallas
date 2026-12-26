@@ -20,7 +20,7 @@
    "assumption": "opaque child: all inputs conservatively live"
   }
  ],
- "note": "QC-DEADIN-ROW 11-24 for C1g 96cce77c1e2f: copy-select inputs unread when the copy parameter is 0 (bound value). Selected body only, children opaque (every child input a load), yosys proc+opt (ORFS image); control run with the parameter = 1 shows every declared bit live. Per-type declarations only; no port removed, no type added. | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image)",
+ "note": "QC-DEADIN-ROW 11-24 for C1g 96cce77c1e2f: copy-select inputs unread when the copy parameter is 0 (bound value). Selected body only, children opaque (every child input a load), yosys proc+opt (ORFS image); control run with the parameter = 1 shows every declared bit live. Per-type declarations only; no port removed, no type added. | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image) | RE-PROOF dead_inputs_reprove.py: selected body only, children header stubs, yosys proc+opt (ORFS image)",
  "declarations": [
   {
    "partition_type": "sle_ctl__cla4f6f12f",
@@ -30,7 +30,7 @@
     "USE_W_COPIES": "0"
    },
    "source": "rtl/qwen_dv/s5/s8/qfd_dv_s8_rp1.sv",
-   "module_sha256": "28d936523db9a02eb77cf369255925cd3044d45b3b6c49b8373c8090832b12f4",
+   "module_sha256": "d97ae3f4248ed4d40a15326716ab0153df9e78292ea2fb5411edd79c426ac569",
    "method": "yosys.proc.opt.no_fanout",
    "remaining_loads": 0,
    "ports": {
