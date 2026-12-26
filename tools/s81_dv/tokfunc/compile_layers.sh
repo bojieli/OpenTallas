@@ -13,6 +13,10 @@ cd "$ROOT"
 # The define list of the build: OT_S81_SELECTED_DEFINES, or the manifest of the bound die; without either nothing is compiled.
 . "$H/../selected_defines.sh"; if [ -n "${OT_BOUND_DATA_MANIFEST:-}" ]; then ot_s81_manifest_defines "$OT_BOUND_DATA_MANIFEST" || exit 2
 elif [ -z "${OT_S81_SELECTED_DEFINES:-}" ]; then echo "compile_layers.sh: set OT_S81_SELECTED_DEFINES (the defines of the die in <tree>, or none)" >&2; exit 2; fi
+# Service slices of a bound die: OT_SVC_CYCLES = lane cycles table of its plan (layer_prog/svc_cycles.py), OT_SVC_ARRIVAL = res.json of
+# tools/die_plan/svc_arrival_check.py --go-offset 0 on the bind (only for a die with OT_SVC_GDX).  Handed to the layers with fixtures.
+if [ -z "${OT_BOUND_DATA:-}" ] && [ -n "${OT_SVC_CYCLES:-}${OT_SVC_ARRIVAL:-}" ]; then
+  echo "compile_layers.sh: OT_SVC_CYCLES / OT_SVC_ARRIVAL belong to a bind, set OT_BOUND_DATA too" >&2; exit 2; fi
 # LP parents add per-path ages: never compile against stale flat/archive timing.
 # Explicit caller models remain subject to lower_xs source-hash validation.
 if [ -z "${OT_XS_FRAME_SCHEDULE_DIR:-}" ]; then
@@ -60,6 +64,10 @@ for L in $LAYERS; do
     args+=(--bound-data "$OT_BOUND_DATA" --bound-data-manifest "${OT_BOUND_DATA_MANIFEST:?OT_BOUND_DATA needs OT_BOUND_DATA_MANIFEST}")
     if [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" != 1 ]; then : "${OT_LEAF_ROUTES:?a bound plan needs OT_LEAF_ROUTES, the emitted_leaf_routes report of its bind}"; fi
     [ -n "${OT_LEAF_ROUTES:-}" ] && args+=(--leaf-routes "$OT_LEAF_ROUTES")
+    if [ -d "$F/$fixture_name" ]; then
+      [ -n "${OT_SVC_CYCLES:-}" ] && args+=(--svc-cycles "$OT_SVC_CYCLES")
+      [ -n "${OT_SVC_ARRIVAL:-}" ] && args+=(--svc-arrival "$OT_SVC_ARRIVAL")
+    fi
     [ "${OT_BOUND_DATA_DIAGNOSTIC:-0}" = 1 ] && args+=(--bound-data-diagnostic)
   fi
   ( /usr/bin/time -v -o $O/cc_${base}_$mode.time python3 tools/s81_dv/dv_layer_compile.py "${args[@]}" > $O/cc_${base}_$mode.log 2> $O/cc_${base}_$mode.err

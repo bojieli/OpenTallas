@@ -566,7 +566,7 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     gdx, out = 'OT_SVC_GDX' in {str(d).partition('=')[0] for d in defines}, Path(out)
     if gdx and (cycles is None or arrival is None):
         why = ('SVC_BOOT_MISSING: the die has start offsets (OT_SVC_GDX); needed: '
-               + ' and '.join(n for n, v in (('the lane cycles table', cycles), ('the arrival check of the bind', arrival)) if v is None))
+               + ' and '.join(n for n, v in (('the lane cycles table (--svc-cycles)', cycles), ('the arrival check of the bind (--svc-arrival)', arrival)) if v is None))
         out.mkdir(parents=True, exist_ok=True)
         (out / 'svc_boot_missing.json').write_text(json.dumps(dict(code='SVC_BOOT_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
         if not diagnostic:
@@ -580,7 +580,8 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     if cycles is None:
         if not gdx and bind_dir is not None:                               # the slices' lanes have cycles whether or not they have offsets
             why = ('SVC_CYCLES_MISSING: service programme of a bound die without its lane cycles table: P.V and gather words would be dated for '
-                   'nominal lanes, and a gather word beside its date raises no fault')
+                   'nominal lanes, and a gather word beside its date raises no fault; needed: --svc-cycles, the table made with layer_prog/svc_cycles.py '
+                   '(tokfunc/compile_layers.sh: OT_SVC_CYCLES)')
             out.mkdir(parents=True, exist_ok=True)
             (out / 'svc_cycles_missing.json').write_text(json.dumps(dict(code='SVC_CYCLES_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
             if not diagnostic:
