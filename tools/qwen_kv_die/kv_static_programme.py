@@ -900,6 +900,12 @@ def result_face_delay(ages):
     return next(iter(delays.values()), 1)
 
 
+def status_quiet(status_cyc, pr):
+    """layer-relative edge after which the programme may be quiet: the STATUS slot leaves the d2d end at status_cyc and reaches
+    qkd_native_attention_static_ctl over the att_tx_slot lane (pr['tx_slot'] stages)"""
+    return status_cyc + pr['tx_slot'] + 1
+
+
 # The calendar block of hub_C sends RESULT beat 0 for a service end of 1777 + SERVICE_PAD (qkd_attn_cal_gen_r18 SERVICE_END, k_se).
 # The link pad OT_KV_ATTN_SERVICE_PAD counts from the slot this link calendar gives at pad 0, which moves with the lanes: the two pads
 # are different numbers, only the two service ends must be equal (checked in attention_calendar).
@@ -1620,7 +1626,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         raise ValueError(f'K fetch root {kgo_ev} edges after the layer start: no room for the controller lead {CTRL_LEAD}')
     rel = dict(ctrl_go=kgo_ev - CTRL_LEAD, kgo=kgo_ev, vgo=kgo_ev + d_v, attention_issue=run_ev - LR.ISSUE_TO_RUN - pr['att'],
                attention_run=run_ev - pr['att'], writer_start=writer_ev, link_start=LR.LINK_START,
-               expected_quiet=st[0]['cyc'] + pr['tx_slot'] + 1)   # the STATUS slot reaches the programme tx_slot edges later
+               expected_quiet=status_quiet(st[0]['cyc'], pr))
     lead = LR.START_LEAD - pr['start_relays']
     rel = {k: (v + lead if k != 'link_start' else v) for k, v in rel.items()}
     ends = [starts[1]] + [lay[s]['start'] - lay[s - 1]['start'] for s in range(2, 36)] + [lay[35]['cycles']]
