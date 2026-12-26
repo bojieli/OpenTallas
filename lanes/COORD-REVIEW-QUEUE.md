@@ -91307,3 +91307,5 @@ intel3: ok
 - 2026-12-26 11:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.8 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.9 h old (> 12 h); no counted database is released;
 - 2026-12-26 11:00 PST SMELL [SMELL-WATCH -> QC-SIGN-B; cc COORD] 1 kit-class(es): cbx_q10__cl89936551 deck_pin [SILENT] epyc13: log silent 3.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 11:01 PST trend: epyc10 scratch2 107229 MB (floor 50 GB), epyc14 scratch2 96790 MB (floor 150 GB).
+- 11:03 DIE-QC epyc14 scratch2 free 93 GB, falling 21 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 11:02 PST trend: intel3 scratch2 145015 MB.
