@@ -26,7 +26,7 @@ def cal():
     return dict(schema=C.SCHEMA, endpoints=dict(s_0N=dict(
         ring=[w(1000, count=80), w(1100, count=80)],
         window=[w(1008 - 4 - 105, first_word_at_pin=1008), w(1108 - 4 - 105, first_word_at_pin=1108)],
-        tree=[w(1090 - 3 - 112)], query=[w(1091 - 4 - 76)],
+        host=[w(1190 - 8)], tree=[w(1090 - 3 - 112)], query=[w(1091 - 4 - 76)],
         landed=[w(2000, count=80, user=3)], replay=[w(2080 - 105, user=3)], link=[w(2300, count=10, early=5, late=5)],
         tp_merge=[w(3000)], pair_b=[w(3060, early=8, late=8)])),
         seqhost=dict(north=[w(5000)], vi_s=[w(4841)], south=[w(6000)], vi_n=[w(5908)]))
@@ -52,6 +52,7 @@ def test_good_calendar():
 
 @pytest.mark.parametrize('group,i,to,rule', [
     ('tree', 0, 1089 - 3 - 112, 'R1'), ('query', 0, 1089 - 4 - 76, 'R1'), ('query', 0, 1090 - 4 - 76, 'R1'),
+    ('host', 0, 1088 - 8, 'R1'), ('host', 0, 1089 - 8, 'R1'), ('host', 0, 1104 - 8, 'R2'), ('host', 0, 1004 - 8, 'R2'),
     ('window', 0, 1008 - 1 - 105, 'R2'), ('window', 0, 1008 - 105, 'R2'), ('window', 1, 1087 - 105, 'R2'),
     ('replay', 0, 2079 - 105, 'R3'), ('link', 0, 2080 + 5 + 79 + 5, 'R4'),
     ('tp_merge', 0, 3060 + 2 - 40 - 3 - 8, 'R5'), ('tp_merge', 0, 3060 + 2 - 40 - 3 + 8, 'R5')])
@@ -61,7 +62,7 @@ def test_one_word_in_the_forbidden_slot(group, i, to, rule):
 
 
 @pytest.mark.parametrize('group,i,to', [
-    ('window', 0, 1008 - 2 - 105), ('window', 1, 1088 - 105), ('link', 0, 2080 + 5 + 80 + 5),
+    ('host', 0, 1090 - 8), ('host', 0, 1103 - 8), ('host', 0, 1188 - 8), ('host', 0, 1003 - 8), ('window', 0, 1008 - 2 - 105), ('window', 1, 1088 - 105), ('link', 0, 2080 + 5 + 80 + 5),
     ('tp_merge', 0, 3060 + 2 - 40 - 3 + 9)])
 def test_the_slot_beside_it_holds(group, i, to):
     assert rules(move(cal(), 's_0N', group, i, to)) == (0, [])
@@ -202,45 +203,41 @@ def test_torn_ring_word_fails_the_whole_run(tmp_path):
 def dated(**over):
     c = cal()
     c['ring_dates'] = dict(adapter='die 3', receiver_clock_identity='ck_K die 3', complete=[900, 5000])
-    c['endpoints']['s_0N'].update(merge_path=dict(plan_lanes=['kd_s_0N'], edges=3))
     for k, v in over.items():
         (c['ring_dates'] if k in c['ring_dates'] else c['endpoints']['s_0N'])[k] = v
     return c
 
 
-def dates(c, p=None):
-    return C.ring_dates(p or plan(), c, 'sha')['adapters']['die 3']
+def dates(c):
+    return C.ring_dates(c, 'sha')['adapters']['die 3']
 
 
 def test_ring_dates_at_the_merge():
-    f = C.ring_dates(plan(), dated(), 'sha')
-    assert (f['schema'], f['point'], f['physical_plan_fingerprint'], f['way_edges']) == ('opentallas.s81.ring_output_dates.v1', 'merge_input', 'sha', 11)
+    f = C.ring_dates(dated(), 'sha')
+    assert (f['schema'], f['point'], f['physical_plan_fingerprint']) == ('opentallas.s81.ring_output_dates.v1', 'merge_input', 'sha')
     d = f['adapters']['die 3']
-    assert d['known'] == [911, 5011] and d['receiver_clock_identity'] == 'ck_K die 3'
-    assert d['intervals'] == [[t + 11] * 2 for t in [*range(1000, 1080), *range(1100, 1180)]]      # ring words only, no tree or query word
+    assert d['known'] == [900, 5000] and d['receiver_clock_identity'] == 'ck_K die 3'
+    assert d['intervals'] == [[t] * 2 for t in [*range(1000, 1080), *range(1100, 1180)]]      # ring words only, no host, tree or query word
     assert len(d['sources']) == 160 and d['sources'][80] == 'word 1100'
-    assert dates(dated(), plan(kd_s_0N=10))['intervals'][0] == [1013, 1013]                          # the lane comes from the plan
 
 
 def test_ring_dates_of_words_that_can_move_and_of_a_repeating_calendar():
     c = dated(ring=[w(1000, early=2, late=5)], complete=[900, 1500])
-    assert dates(c)['intervals'] == [[1009, 1016]] and dates(c)['known'] == [916, 1509]              # the known range shrinks by the movement
+    assert dates(c)['intervals'] == [[998, 1005]] and dates(c)['known'] == [905, 1498]              # the known range shrinks by the movement
     for complete, want in (([0, 700], [100, 400, 700]), ([90, 420], [100, 400]), ([1300, 1300], [1300]), ([2201, 2399], [])):
         got = dates(dict(dated(ring=[w(1000)], complete=complete), period=300))
-        assert [a - 11 for a, _ in got['intervals']] == want
+        assert [a for a, _ in got['intervals']] == want
     assert dates(dated(ring=[]))['intervals'] == []                                                  # stated: no ring words at all
 
 
 def test_ring_dates_need_every_statement():
     for change in (lambda c: c.pop('ring_dates'), lambda c: c['ring_dates'].pop('complete'), lambda c: c['ring_dates'].update(complete=[5, 4]),
                    lambda c: c['ring_dates'].update(adapter=''), lambda c: c['ring_dates'].update(receiver_clock_identity=None),
-                   lambda c: c['endpoints']['s_0N'].pop('merge_path'), lambda c: c['endpoints']['s_0N']['merge_path'].pop('edges'),
-                   lambda c: c['endpoints']['s_0N']['merge_path'].update(plan_lanes=['no_such_lane']),
                    lambda c: c['endpoints']['s_0N'].pop('ring'), lambda c: c['endpoints'].pop('s_0N')):
         c = dated()
         change(c)
         with pytest.raises(C.Bad):
-            C.ring_dates(plan(), c, 'sha')
+            C.ring_dates(c, 'sha')
 
 
 def test_no_ring_dates_from_a_calendar_that_breaks_a_rule(tmp_path):
@@ -252,3 +249,26 @@ def test_no_ring_dates_from_a_calendar_that_breaks_a_rule(tmp_path):
     f = json.loads((tmp_path / 'good').read_text())
     assert f['physical_plan_fingerprint'] == C.hashlib.sha256((tmp_path / 'p').read_bytes()).hexdigest()
     assert f['order_check']['result'] == 'INCOMPLETE'                                                # says which rules were not checked
+
+
+def test_missing_host_words_are_a_gap():
+    c = cal()
+    del c['endpoints']['s_0N']['host']
+    r = C.check(plan(), c)
+    assert {'R1 s_0N ring/host', 'R1 s_0N host/tree', 'R1 s_0N host/query', 'R2 s_0N host'} <= set(r['not_checked'])
+    c = cal()
+    c['endpoints']['s_7N'] = dict(host=[w(1)])
+    with pytest.raises(C.Bad):
+        C.check(plan(kd_s_7N=1, lepf__s_7N_C__s_7N_LP=1), c)
+
+
+@pytest.mark.parametrize('group', ['tree', 'query'])
+def test_host_word_meets_a_tree_or_query_word(group):
+    c = cal()
+    e = C.check(plan(), c)                                                                           # slots 1090 and 1091 are taken
+    assert e['findings'] == 0
+    assert rules(move(c, 's_0N', 'host', 0, dict(tree=1088, query=1089)[group] - 8)) == (1, ['R1'])
+
+
+def test_host_word_on_the_last_word_of_a_window():
+    assert rules(move(cal(), 's_0N', 'host', 0, 1187 - 8)) == (2, ['R1', 'R2'])
