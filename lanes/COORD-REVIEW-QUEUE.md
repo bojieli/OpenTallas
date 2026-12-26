@@ -91035,3 +91035,4 @@ intel3: ok
 - 2026-12-26 09:40 PST FLEET epyc14 scratch2 free 72 GB (< 150): fleet floor alarm
 - 2026-12-26 09:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.6 h old (> 12 h); no counted database is released;
 - 2026-12-26 09:40 PST DISK-WARN intel2 /srv/opentallas-scratch: only 39 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 09:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 17:40Z
