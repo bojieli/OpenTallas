@@ -443,6 +443,49 @@ def sink_sites(P, tn, control=True):
     return [p for p in out if p[2] > 0]
 
 
+LOAD_BIN_UM = 10.8
+# relay_sites names whose registers load_sites counts elsewhere: a type's own bus registers (planned_sinks), stations, lane pads and landing rings (sink_bins_compose)
+_LOAD_FACE_RE = re.compile(r"u_b(?:in|out)_(?!\w+?_pad\d+)")
+_LOAD_ROW_RE = re.compile(r"u_(?:ist|isj|lpad|cland)_|u_b(?:in|out)_\w+?_pad\d+")
+
+
+def load_sites(P, tn):
+    """[(x, y, weight)] for LOAD CHECKS only: sink_sites plus the registers the plan row itself seats and sink_sites leaves out (DIE-KV / KV-HG 12-26: kv3_hg_v1p5
+    counted 22,194 of about 60,000; 5,237 added stations changed nothing): internal_stations, lane pads, landing rings and lockup latches as sink_bins_compose counts
+    them, and every relay_sites entry of another name.  sink_sites stays as it is: density taps are placed from it, and a longer list would move taps of built types.
+    Nothing is counted twice: a type with clock.sink_bins_file holds the registers of its placed netlist and is returned unchanged; names of the classes above are left
+    out of relay_sites; and where clock.sink_sites_um and the seated registers fall into the same 10.8 um cell the larger number counts, not the sum.
+    Still a lower bound: synthesised logic that the row does not name is not in it."""
+    ck, t = P.types[tn].get("clock", {}), P.types[tn]
+    base = sink_sites(P, tn)
+    if ck.get("sink_bins_file") or ck.get("native_domains") is not None:
+        return base
+    import copy
+    import sink_bins_compose as SBC
+    raw = getattr(P, "raw", None) or {"partition_types": P.types}
+    if raw["partition_types"].get(tn) is not t:
+        raw = dict(raw, partition_types=dict(raw["partition_types"], **{tn: copy.deepcopy(t)}))
+    doc, _rep = SBC.compose_bins(raw, tn, {"bin_um": LOAD_BIN_UM, "bins": []}, count_core_core=True)
+    cell = lambda x, y: (math.floor(x / LOAD_BIN_UM), math.floor(y / LOAD_BIN_UM))
+    seated = {}
+    for x, y, n in doc["bins"]:
+        seated[cell(x, y)] = seated.get(cell(x, y), 0.0) + n
+    named = {}
+    has_rows = bool(doc["added"].get("station") or doc["added"].get("pad") or doc["added"].get("landing"))
+    for k, xy in (t.get("relay_sites") or {}).items():
+        if _LOAD_FACE_RE.match(k) or (has_rows and _LOAD_ROW_RE.match(k)):
+            continue
+        named[cell(*xy)] = named.get(cell(*xy), 0.0) + 1.0
+    rows, left = {}, list(base)
+    for r in ck.get("sink_sites_um", []):
+        q = (float(r[0]), float(r[1]), float(r[2]) if len(r) > 2 else 1.0)
+        if q in left:                                          # sink_sites carries these rows unchanged: taken out here, back in as cells below
+            left.remove(q)
+            rows[cell(q[0], q[1])] = rows.get(cell(q[0], q[1]), 0.0) + q[2]
+    cells = {k: max(rows.get(k, 0.0), seated.get(k, 0.0) + named.get(k, 0.0)) for k in {*rows, *seated, *named}}
+    return left + [((i + .5) * LOAD_BIN_UM, (j + .5) * LOAD_BIN_UM, n) for (i, j), n in sorted(cells.items()) if n > 0]
+
+
 def control_pin_sinks(P, tn):
     """[(port, x, y)] the registered control pins of a wavefront soft type: the reset IN (arst_n -> u_rst_in), the
     START IN (start_i -> u_run_in) and every registered reset / START OUT (rst_o_<k>, start_o_<k>).  Each is captured
