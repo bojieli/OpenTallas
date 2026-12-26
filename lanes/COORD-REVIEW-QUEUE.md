@@ -89908,3 +89908,4 @@ intel3: ok
 - 2026-12-26 05:21 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:21Z: MemAvailable 151 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 05:21 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 324 GB, falling 51 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
 - 2026-12-26 05:21 PST FLEET bigproc epyc10 05:21 PST: POOL parent pid 1298980 has 64 'python3' workers outside ot-run; parent cmd: python3 -u /srv/opentallas-scratch3/claude/DIE-S81/hb/hybrid21.py rlb7 /dev/shm/DIE-S81-hb/trials/ST-rlb7/st.tsv --ss --cy .05 --pen 2 --min 10 (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 05:22 PST trend: epyc10 scratch2 262628 MB (floor 50 GB), epyc14 scratch2 90395 MB (floor 150 GB). ALARM epyc14 below 90 GB;
