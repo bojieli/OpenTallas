@@ -631,12 +631,15 @@ namespace eval ::ot_rst_tree {
   }
   return [list $ok $bad]
  }
- # LOCAL ESTIMATE (12-25, svc_lo t6: 291 estimates of all 1.41 M nets = 5.4 h before the clock tree): an edit changes the wires of the nets on the
- # cells it makes, moves, resizes or re-connects, and of no other net, so only those are estimated again and the timer updates from there.
- # touched insts -> dict of net names: every net of these cells, and from each of them through the INV/BUF/HB cells (both ways, the repair
- # inserts and resizes there) to the driver, whose input nets are taken too (another drive strength has its pins elsewhere).
+ # LOCAL ESTIMATE (12-25, svc_lo t6: 291 estimates of all 1.41 M nets, each followed by a full timing update, = 5.4 h before the clock tree).
+ # An edit changes the wires of the nets on the cells it makes, moves, resizes or re-connects, and of no other net.  Only those are estimated again.
  #   OT_RST_TREE_EST = local (default) | full (every net after every edit, as before) | check (local, then full, and the slacks compared: OT_RST_TREE_EST_CHECK)
- # A net that the timer does not find by name makes the step a full one.  The pass ends with one full estimate, like before.
+ # How it stays the same as a full estimate (OpenROAD 26Q3 est/src/EstimateParasitics.cpp):
+ #   - a full estimate leaves the estimator listening to netlist edits; the next repair_net then stops with EST-0104.  quiet_guard, right after the full
+ #     estimate, runs one repair_net on a net that needs none: its guard ends the listening, and empties the cache of net drivers (needed after every edit)
+ #   - est::estimate_parasitic_net writes the wires but does not tell the timer; set_pi_model on the driver pin does (delaysInvalidFrom), then the estimate
+ #     replaces the values it wrote
+ # Anything unexpected (no quiet net, a net or driver the timer does not find) makes this and all later steps full ones.  The pass ends with a full estimate.
  proc touched {insts {out {}}} {
   set todo {}; set seen {}
   foreach i $insts {
@@ -665,28 +668,68 @@ namespace eval ::ot_rst_tree {
   }
   return $out
  }
+ # a net whose repair changes nothing: one flop output on one near flop or gate (no INV/BUF: those belong to trees); kept by name, looked for again when it is gone
+ proc quiet_guard {} {
+  variable quiet
+  set blk [ord::get_db_block]
+  if {$quiet ne "" && [$blk findNet $quiet] eq "NULL"} {set quiet ""}
+  if {$quiet eq ""} {
+   set max [expr {20*[$blk getDefUnits]}]
+   foreach n [$blk getNets] {
+    if {[$n getSigType] ne "SIGNAL" || [llength [$n getBTerms]] || [dnt_net $n]} continue
+    set its [$n getITerms]
+    if {[llength $its] != 2} continue
+    set ok 1; set ds {}
+    foreach it $its {
+     set i [$it getInst]
+     if {[[$i getMaster] isBlock]} {set ok 0; break}
+     if {[$it isOutputSignal]} {lappend ds $i} elseif {[is_tr $i]} {set ok 0; break}
+    }
+    if {!$ok || [llength $ds] != 1 || ![is_dff [lindex $ds 0]]} continue
+    if {[dist [ctr [[lindex $its 0] getInst]] [ctr [[lindex $its 1] getInst]]] > $max} continue
+    set quiet [$n getName]; break
+   }
+   if {$quiet eq ""} {return 0}
+  }
+  set n [$blk findNet $quiet]
+  set c0 [llength [$blk getInsts]]
+  set m0 {}; foreach it [$n getITerms] {lappend m0 [mname [$it getInst]]}
+  if {[catch {rsz::repair_net_cmd [sta::find_net $quiet] 0 0 0} err]} {puts "OT_RST_TREE_EST guard: $err"; return 0}
+  set m1 {}; foreach it [$n getITerms] {lappend m1 [mname [$it getInst]]}
+  if {[llength [$blk getInsts]] != $c0 || $m0 ne $m1} {error "OT_RST_TREE_EST: repair_net changed the net $quiet that needs no repair"}
+  return 1
+ }
+ proc est_full {{why ""}} {
+  variable nestfull; variable local
+  if {$why ne ""} {puts "OT_RST_TREE_EST full from here on: $why"; set local 0}
+  incr nestfull; estimate_parasitics -placement
+ }
  proc est {names} {
-  variable nest; variable nestnets; variable nestfull
-  set mode [env OT_RST_TREE_EST local]
+  variable nest; variable nestnets; variable local
   incr nest
-  if {$mode eq "full"} {incr nestfull; estimate_parasitics -placement; return}
+  if {!$local} {est_full; return}
+  if {![quiet_guard]} {est_full "no quiet net"; return}
   set blk [ord::get_db_block]; set list {}
   foreach nm [dict keys $names] {
    if {[$blk findNet $nm] eq "NULL"} continue
-   if {[catch {set n [sta::find_net $nm]}] || $n eq "" || $n eq "NULL"} {
-    puts "OT_RST_TREE_EST full: the timer has no net $nm"; incr nestfull; estimate_parasitics -placement; return
-   }
+   if {[catch {set n [sta::find_net $nm]}] || $n eq "" || $n eq "NULL"} {est_full "the timer has no net $nm"; return}
    lappend list $n
   }
   incr nestnets [llength $list]
-  foreach n $list {::est::estimate_parasitic_net $n}
+  foreach n $list {
+   set pi [$n connected_pin_iterator]; set drv {}
+   while {[$pi has_next]} {set p [$pi next]; if {[$p is_driver]} {lappend drv $p}}
+   $pi finish
+   foreach p $drv {foreach rf {rise fall} {sta::set_pi_model_cmd $p $rf all 0 0 0}}
+   ::est::estimate_parasitic_net $n
+  }
  }
  # slacks after an estimate: {max min}; mode check reads them again after a full estimate
  proc slacks {sn} {
   variable ncheck; variable maxdiff
   set r [list [worst $sn max] [worst $sn min]]
   if {[env OT_RST_TREE_EST local] eq "check"} {
-   estimate_parasitics -placement
+   estimate_parasitics -placement; quiet_guard
    set f [list [worst $sn max] [worst $sn min]]
    incr ncheck
    foreach a $r b $f {
@@ -865,8 +908,12 @@ namespace eval ::ot_rst_tree {
   lassign [stray_pass $blk $db] nstray nstrayrm
   puts "OT_RST_TREE_STRAY fixed $nstray bufs_removed $nstrayrm"
   variable nest 0; variable nestnets 0; variable nestfull 0; variable ncheck 0; variable maxdiff 0.0
+  variable quiet ""; variable local [expr {[env OT_RST_TREE_EST local] ne "full"}]
   set t0 [clock seconds]
-  if {$keepb} {estimate_parasitics -placement}
+  if {$keepb} {
+   estimate_parasitics -placement
+   if {$local && ![quiet_guard]} {puts "OT_RST_TREE_EST full from here on: no quiet net"; set local 0}
+  }
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
   for {set round 1} {$round <= $nrounds} {incr round} {
