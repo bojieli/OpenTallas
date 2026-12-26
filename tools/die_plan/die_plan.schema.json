@@ -7833,6 +7833,38 @@
        }
       }
      },
+     "leaf_reset_from": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "load",
+        "pin",
+        "source",
+        "port"
+       ],
+       "properties": {
+        "load": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pin": {
+         "type": "string",
+         "minLength": 1
+        },
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
      "const_false_path": {
       "type": "array",
       "items": {
