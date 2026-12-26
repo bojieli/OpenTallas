@@ -51,6 +51,27 @@ def bus(chain=CHAIN, vreq=(9, 9)):
 AGES = dict(vport={f'vport_{s}_{k}': dict(WP=80, DQ=20) for s in GS.STACKS for k in range(4)})
 
 
+class Rebase(unittest.TestCase):
+    """a longer QC layer moves the attention run in the layer: the roots follow, shifts and windows stay"""
+    def later(self, by):
+        return {g: dict(x) for g, x in vals().items()}, RUN + by
+
+    def test_same_run_changes_nothing(self):
+        d = doc(run=RUN)
+        self.assertIs(GS.rebase(d, RUN), d)
+
+    def test_roots_follow_the_run(self):
+        v, run = self.later(2806)
+        d = GS.rebase(doc(run=RUN), run)
+        self.assertEqual((d['kgo'], d['vgo'], d['moved']), (429 + 2806, 1827 + 2806, 2806))
+        self.assertEqual(GS.solve(d, v, run, 335, {8192: PV}), GS.solve(doc(), vals(), RUN, 335, {8192: PV}))
+
+    def test_without_its_run_the_file_is_not_moved_and_stops(self):
+        v, run = self.later(2806)
+        with self.assertRaises(ValueError):
+            GS.solve(GS.rebase(doc(), run), v, run, 335, {8192: PV})
+
+
 class Windows(unittest.TestCase):
     def stops(self, text, d=None, v=None, lead=335, pv=None):
         with self.assertRaises(ValueError) as e:
