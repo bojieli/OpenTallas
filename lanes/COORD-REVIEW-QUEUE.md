@@ -92082,3 +92082,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-26 15:25 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:25Z: MemAvailable 568 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 15:25 PST FLEET ALERT epyc8 scratch2 free 80 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
