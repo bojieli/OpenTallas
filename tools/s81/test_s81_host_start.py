@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""tools/s81/s81_host_start.py against two model dies (tb_dsdv_host_two_dies.sv).  Skipped without a verilator >= 5."""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from s81_host_start import Host, HostError, Refused, Times  # noqa: E402
+
+UNIT = ROOT / "rtl/dsrom_sys/s81_dv/unit/test/tb_dsdv_host_two_dies.sv"
+MUX = ROOT / "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_hostb_seqhost_mux.sv"
+RELAY = ROOT / "rtl/lib/ot_rst_relay.sv"
+FIRST = {0: [1], 1: [1]}
+
+
+def job(x):
+    return 1 | 0x20 << 1 | x << 9
+
+
+class Dies:
+    def __init__(self, exe, *plus):
+        self.p = subprocess.Popen([str(exe), *plus], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+
+    def _put(self, s):
+        self.p.stdin.write(s + "\n")
+
+    def reset(self, level):
+        self._put(f"R {level}")
+
+    def send(self, die, word):
+        self._put(f"W {die} {word:x}")
+
+    def advance(self, n):
+        self._put(f"N {n}")
+        self.p.stdin.flush()
+        ev = []
+        for line in self.p.stdout:
+            f = line.split()
+            if f and f[0] == "K":
+                return ev
+            assert f and f[0] == "S", line
+            ev.append((int(f[1]), int(f[3], 16)))
+        raise AssertionError("bench ended")
+
+    def fault(self, die, ring=False):
+        self._put(f"{'G' if ring else 'F'} {die}")
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait(20)
+
+
+@pytest.fixture(scope="module")
+def build(tmp_path_factory):
+    v = os.environ.get("VERILATOR") or shutil.which("verilator")
+    if not v or "Verilator 5" not in subprocess.run([v, "--version"], capture_output=True, text=True).stdout:
+        pytest.skip("no verilator 5")
+    d = tmp_path_factory.mktemp("twodies")
+
+    def one(name, *flags):
+        subprocess.run([v, "--binary", "--timing", "-Wno-fatal", "-Wno-lint", "-Wno-style", "--top-module", "tb", *flags, "-Mdir", str(d / name),
+                        str(UNIT), str(MUX), str(RELAY)], check=True, capture_output=True)
+        return d / name / "Vtb"
+    return {"host": one("host", "+define+OT_S81_STATUS_HOLD_HOST"), "off": one("off")}
+
+
+@pytest.fixture
+def dies(build):
+    made = []
+
+    def make(kind="host", *plus):
+        made.append(Dies(build[kind], *plus))
+        return made[-1]
+    yield make
+    for m in made:
+        m.close()
+
+
+def test_host_and_dies_start_together_and_the_token_is_taken(dies):
+    h = Host(dies(), (0, 1))
+    h.start(FIRST)
+    assert h.run(0, job(41)) == (0, 42)
+    assert h.run(1, job(7)) == (1, 8)
+
+
+def test_a_host_that_waits_for_the_die_first_never_starts(dies):
+    d = dies()
+    seen = []
+    for level, n in ((0, 2600), (1, 3500), (0, 2600), (1, 40000)):
+        d.reset(level)
+        seen += d.advance(n)
+    assert seen == []                               # the old host waits for the alive word: it would wait for ever
+
+
+def test_without_the_hold_a_die_speaks_by_itself(dies):
+    d = dies("off")
+    d.reset(0), d.advance(2600), d.reset(1)
+    assert [x >> 76 for _, x in d.advance(9000)] == [1, 1]
+    h = Host(d, (0, 1))
+    h.start(FIRST)                                  # the host works with such dies too
+    assert h.run(0, job(1)) == (0, 2)
+
+
+def test_a_first_word_before_start_is_lost(dies):
+    with pytest.raises(HostError, match="no status"):
+        Host(dies(), (0, 1), Times(first_word=3500)).start(FIRST)
+
+
+@pytest.mark.parametrize("ring", [False, True])
+@pytest.mark.parametrize("when", ["before the job", "while it runs", "with the token"])
+def test_fault_on_one_die_token_from_the_other_is_refused(dies, ring, when):
+    # the faulty die's status needs 2,500 clocks longer than the token: with the token it arrives after it
+    d = dies("host", "+UP1=2800")
+    h = Host(d, (0, 1))
+    h.start(FIRST)
+    if when == "before the job":
+        d.fault(1, ring)
+        d_adv = h._advance
+        d_adv(3000)
+    elif when == "while it runs":
+        d.fault(1, ring)
+    else:
+        real = d.advance
+        n = [0]
+
+        def adv(k):
+            n[0] += k
+            if n[0] == 500:                         # job 300 clocks down, token 200 later
+                d.fault(1, ring)
+            return real(k)
+        d.advance = adv
+    with pytest.raises(Refused, match="1: 'fault bits"):
+        h.run(0, job(41))
+    assert h.tokens and h.tokens[0] == (0, 42)      # the token itself was there and right
+    with pytest.raises(HostError, match="reset all dies"):
+        h.run(0, job(41))
+    h.start(FIRST)
+    assert h.run(0, job(41)) == (0, 42)
+
+
+def test_control_checking_only_the_sending_die_takes_the_token(dies, monkeypatch):
+    real = Host.not_clean
+    d = dies()
+    h = Host(d, (0, 1))
+    h.start(FIRST)
+    monkeypatch.setattr(Host, "not_clean", lambda self: {k: v for k, v in real(self).items() if k == 0})
+    d.fault(1)
+    assert h.run(0, job(41)) == (0, 42)
+
+
+def test_control_without_the_wait_a_late_fault_is_missed(dies):
+    d = dies("host", "+UP1=2800")
+    h = Host(d, (0, 1), Times(status_wait=0))
+    h.start(FIRST)
+    d.fault(1)
+    assert h.run(0, job(41)) == (0, 42)
+
+
+def test_a_die_without_status_stops_the_start(dies):
+    d = dies()
+    send = d.send
+    d.send = lambda die, w: send(die, w) if die == 0 else None
+    with pytest.raises(HostError, match="1: 'no status'"):
+        Host(d, (0, 1)).start(FIRST)
+
+
+def test_a_first_word_for_every_die_is_asked_for(dies):
+    with pytest.raises(ValueError):
+        Host(dies(), (0, 1)).start({0: [1]})
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))
