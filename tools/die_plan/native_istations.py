@@ -295,6 +295,15 @@ def apply_relay_rows(b,tn,file,sv_id):
     file.write_text(text)
 
 
+def type_parts(b):
+    """{type: [partition]} as check_types sets it; align_landings asks before that step, so then from the same member list."""
+    by=getattr(b,'by_type',None)
+    if by is None:
+        by={}
+        for p in b.members:by.setdefault(b.parts[p]['type'],[]).append(p)
+    return by
+
+
 def relay_cycles(b):
     """{(leaf cell, port, bit): D} -- the extra cycles of all plan rows on native stations at every leaf input they reach.
 
@@ -320,8 +329,9 @@ def relay_cycles(b):
             for k,it in enumerate(L.get('items') or ()):
                 if it[0]=='fwd':kids.setdefault((id(it[1]),it[2]),[]).append((L,k))
     out={}
+    by_type=type_parts(b)
     for tn,row,(name,_j) in rows:
-        for part in b.by_type.get(tn,[]):
+        for part in by_type.get(tn,[]):
             lane=[L for L in b.out_bus[part] if L['oname']==name]
             if len(lane)!=1:raise ValueError(f"relay_depth {tn}: {row['inst']}.d: {part}.{name}: expected one outgoing lane")
             lane=lane[0];lo,hi=row.get('bits') or (0,lane['width']-1)
