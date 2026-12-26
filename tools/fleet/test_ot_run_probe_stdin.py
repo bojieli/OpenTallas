@@ -85,4 +85,4 @@ def test_every_other_child_is_kept_off_the_piped_stream(tmp_path):
 def test_main_holds_stdin_first_and_the_job_gets_it():
     src = (HERE / "ot-run").read_text()
     assert "def main():\n    self_ssh_local()\n    hold_stdin()\n" in src
-    assert "host, remote], stdin=JOB_STDIN, stderr=subprocess.PIPE)" in src
+    assert "host, remote], stderr=subprocess.PIPE, **({} if JOB_STDIN is None else dict(stdin=JOB_STDIN)))" in src

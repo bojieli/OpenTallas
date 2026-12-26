@@ -3785,7 +3785,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
         + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {step_record_sh(d)} {KILL_LEDGER_TAIL_SH} {EVIDENCE_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
-    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stdin=JOB_STDIN, stderr=subprocess.PIPE)
+    p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE, **({} if JOB_STDIN is None else dict(stdin=JOB_STDIN)))
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
     unblock = lambda: signal.pthread_sigmask(signal.SIG_UNBLOCK, SIGS)
