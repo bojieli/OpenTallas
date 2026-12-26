@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 27. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 28. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -21,7 +21,7 @@ Nothing below is booked. Every change waits for your answer.
   B, C, D and E together                                 830     389        185   359 / 30    calculated
 
 "Simulated" = the complete count ran on a private copy with exactly this change. "Calculated" = added up by hand from simulated parts.
-Not in the table: two more KV blocks with overlaps, read only once so far (2d). With them it would be two routed blocks less.
+Not in the table: two more KV blocks with overlaps, found late tonight (2d). With them it would be two routed blocks less.
 
 What you are asked:
   1. Do the 15 blocks lose the signature until they are rebuilt (A)? This follows your rule "signed blocks with a proven logic fault lose
@@ -85,9 +85,10 @@ signed blocks probably wait too short a time (section 5).
 2c. Two S81 columns with a short between a column wire and an inner wire of the core cfg7_seq_bfp. Cure: move one wire.
   col_h9_r0_p2__t1__cl9f71e63d__pva4376595 9d8dd5976d29, col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff 7aa56f55803c
   State of the search: 216 columns, 42 clean, 2 short, 172 not read. FINAL FIGURE DUE 22:30 PST.
-2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, found at 21:30 PST. Read once so far, on the same tracks as the overlaps
-  in kv3_hg_v1__r889141819, which was read twice. Not in the table above.
-  kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
+2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, found at 21:30 PST, on the same tracks as the overlaps in
+  kv3_hg_v1__r889141819. Not in the table above.
+  kv3_hg_v1__r88f4bfb40 023767de79c3: 5 overlaps, read twice from two copies
+  kv3_hg_v1__r8dffc461a 1c4ad10f235b: 4 overlaps, read once so far, SECOND READING DUE 22:20 PST
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
@@ -128,9 +129,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         final records and the list of the parents (26 Dec 10:00 PST). Each has copies on two machines.
   KV    kv_cland_w288_ns_ad575 1858dd7bf97d -> 2df97c4f9651   proposed, not ready tonight. The clock tree of the counted block is up to
         586 ps deep, so its parents v6e and v6ne would need up to 497 ps of hold; with the newer block it's 102 ps. Same outline and
-        pins; layout check 0 errors, equivalent in 2,306 of 2,306 points, two verified copies. A first signed record exists, but one of its
-        timing checks failed because a helper file was missing. Open: that check, hold at the slower corner, supply vias, pin distances,
-        a complete list of the parents. No number changes, and it is booked only once all of this is clean.
+        pins; layout check 0 errors, equivalent in 2,306 of 2,306 points, two verified copies, signed record, supply vias
+        clean. Open: pin distances (26 December) and a complete list of the parents. No number changes, and it is booked only once all of this is clean.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
