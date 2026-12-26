@@ -88431,3 +88431,14 @@ intel3: ok
 - 2026-12-26 00:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 00:09 PST trend: intel3 scratch2 146610 MB.
 - 2026-12-26 00:09 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1184177-1798271188 on mighty-parakeet: rc=1 after 1541 s, ended 08:09:14, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/bind8_sel.log, cmd: --mem 32 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind -- bash /srv/opentallas-scratch2/claude/DIE-HEAD-QC | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind8_sel.log: TXBDONE sel rc 1; job log tail: ./bind8_sel.log: bind: plan_gate_pre WARN DERIVEDNAME slw_su_l1__cla2a78701: 1 referenced relay name(s) gone from the tree that the bind re-picks / re-solves itself (e.g. clock/landing_contract/collector_children/1/node = rst_rl_105) ./bind
+- 2026-12-26 00:09 PST FLEET-FIX HOST TABLE 08:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 406 GB | 0 | 140 GB free | new folders ok |
+  | epyc7 | 330 GB | 0 | 208 GB free | new folders ok |
+  | epyc8 | 40 GB | 0 | 106 GB free | new folders ok |
+  | epyc9 | 209 GB | 0 | 188 GB free | new folders ok |
+  | epyc10 | 26 GB | 0 | 237 GB free | new folders ok |
+  | epyc13 | 104 GB | 0 | 403 GB free | new folders ok |
+  | epyc14 | 260 GB | 0 | 173 GB free | new folders ok |
+  | intel3 | 227 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
