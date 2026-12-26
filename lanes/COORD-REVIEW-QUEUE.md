@@ -87457,3 +87457,4 @@ epyc10: oth-ubuntu-417393-1798254492.scope,oth-ubuntu-869003-1798254930.scope
 epyc13: oth-ubuntu-1046746-1798258952.scope
 epyc14: ok
 intel3: oth-ubuntu-2836336-1798255677.scope
+- 2026-12-25 20:25 PST DIED [C1X-A] ot-run oth-ubuntu-994437-1798258887 on mighty-parakeet: rc=143 after 232 s, ended 04:25:09, log /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t10/bind.log, cmd: --mem 73 --threads 16 --hosts mighty-parakeet --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t10 -- env -u OT | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./bind.log: bind: TREE-PRECHECK LIST TREE-PRECHECK 0 warning(s) in 77.8 s (report only) ./bind.log: bind: plan_gate_pre running beside the bind (pid 1100160, log /srv/opentallas-scratch2/claude/C1X-A/w29/bind_t10/bound/plan_gate_pre.log) ./bind.log: bind: ELAB_FRESH OK: 154 source file(s), checked s
