@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 23. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 24. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -85,7 +85,7 @@ signed blocks probably wait too short a time (section 5).
 2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, found at 21:30 PST. Read once so far, on the same tracks as the overlaps
   in kv3_hg_v1__r889141819, which was read twice. Not in the table above.
   kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
-Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (section 5).
+Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
 3. NINE REPAIRED BLOCKS THAT ARE READY (group E)
@@ -113,7 +113,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
         check that the settings fit the die (26 Dec 09:00 PST)
   S81   ve_m 945637bf89a9, ve_s 70f70eedf89d, vsw 297f45fc0d3b, bf16_half cf7f0c05ea6b   via landing in the parents not measured yet
   S81   two collective lanes, e 78b18bc6b81d -> 60046b98047d, w 1dd595852586 -> 251f67210279   same circuit, clock pin repaired;
-        90 supply vias per lane depend on the user's open via question
+        90 supply vias per lane depend on the user's open via question. The narrower clock pin fits the two parents checked so far.
         Both are proven equivalent to the older source they were built from (35,401 points each). They send each word one clock later than
         the source of the next S81 plan. By simulation the partner block accepts that in all pairings; whether the die does is open (6j). No mark.
   QC    slw_fe_v1__clfe325744__cl08d14f0d bbef4a64f1d0 -> 628968b5b503   no equivalence proof, supply vias not checked
@@ -130,9 +130,10 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
 =====================================================================
-  a. 93 of the 847 routed blocks have a proven logic fault: S81 38, HEAD 1, KV 54. 70 have it themselves, 23 only contain a faulty
-     core. Seven of them are signed: the six blocks of 1a that
-     are not lane cores, and qkd_ectlk_q1 (see k). The eight QC lane cores of 1a and the tile nl come on top.
+  a. 92 of the 847 routed blocks have a logic fault: S81 38, HEAD 1, KV 53. 69 have it themselves, 23 only contain a faulty core.
+     70 were shown wrong in simulation, 14 were read in the block with the same form simulated elsewhere, 8 were only read in the block
+     (kv3_hub_C and seven S81 leaves; none of these eight is signed). Six of the 92 are signed: the six blocks of 1a that are not lane
+     cores. The eight QC lane cores of 1a and the tile nl come on top.
   b. 15 signed QC types: the start pulse leaves 2 clocks earlier than planned, because the plan names two stages the layout doesn't have.
      Cure: correct the plan value; the layout stays. Proof by trial bind open.
   c. Five signed QC types fit the die only with the corrected plan: the cure is in range and simulated per connection, not yet for a
@@ -157,15 +158,17 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
      it is one block less: 846 of 877 routed, 410 signed (calculated).
   i. 29 signed QC stations work only once the die is changed: today, words from near neighbours reach them 41 clocks too early. The
      blocks themselves match their source and, as far as simulated, need no rebuild. Cure: delay registers in the die plan of QC, by the QC
-     die lane; a first trial of that plan is estimated for 27 December in the evening.
+     die lane; trial of the QC plan part by part, first part
+     26 Dec 09:00 PST, the stations with a later part.
      Shown for one slice at a time: with the cure 24 of 24 words are right, without it none. The 12 st_b blocks also need one clock more on
      the bus from st_a. These 12 and seven of the 17 others were simulated from the counted databases, the rest in the source.
      Two neighbouring tiles were only timing models. A 30th block, slw_st_a_v2__clf4365a62 (not signed), has not been simulated.
   j. The two unsigned parents of the tile nl (1d), cbx_q10__cl89936551 and cbx_q10__cl94a12200_h, contain the same faulty core.
      Cure: they take over the rebuilt core.
-  k. Five signed blocks wait a shorter time than the die plan asks for, so they would read too early. None of this is simulated yet.
+  k. Five signed blocks wait a shorter time than the die plan asks for, so they would read too early. None of this is simulated yet; the simulations
+     are being ordered.
      KV qkd_ectlk_q0 to q3 (q3: built value not read yet): all four are being rebuilt in the KV team.
-     In q1 the old waiting values were read from the block itself, that's why it is among the 93 of a. They are placed, no date yet.
+     In q1 the old waiting values were read from the block itself. They are placed, no date yet.
      S81 dsdv_bksel_c 11f32154a370: it waits 6 clocks, the next S81 plan needs 18. The new core 18e1374ae095 is finished and signed; it
      replaces the old one once the S81 lane has checked that it fits the plan. No date yet.
 
