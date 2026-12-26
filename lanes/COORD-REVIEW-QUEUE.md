@@ -89890,3 +89890,4 @@ intel3: ok
   - epyc7 pid 2168093 496 h lane CODEX-AC (last post 460 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 496 h lane CODEX-AC (last post 460 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 496 h lane CODEX-AC (last post 460 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 05:17 PST trend: epyc10 scratch2 263418 MB (floor 50 GB), epyc14 scratch2 92662 MB (floor 150 GB).
