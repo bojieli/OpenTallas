@@ -92,20 +92,20 @@ def gap(r):
 
 
 def test_round_trip_counts_every_hop(tmp_path):
-    assert E.round_trip(bind(tmp_path)) == dict(lanes=480, tap_stages=90, service=375, total=945)
-    assert E.round_trip(bind(tmp_path), 16)['total'] == 949
-    assert E.round_trip(bind(tmp_path, unit__svc_4__svc_2=50))['total'] == 965
-    assert E.round_trip(bind(tmp_path, attn__svc_4__svc_6=41))['total'] == 956      # a second lane of the hop: the longer one
+    assert E.round_trip(bind(tmp_path)) == dict(lanes=480, tap_stages=90, service=401, total=971)
+    assert E.round_trip(bind(tmp_path), 20)['total'] == 975
+    assert E.round_trip(bind(tmp_path, unit__svc_4__svc_2=50))['total'] == 991
+    assert E.round_trip(bind(tmp_path, attn__svc_4__svc_6=41))['total'] == 982      # a second lane of the hop: the longer one
 
 
 @pytest.mark.parametrize('op', ['eng.lead_flit', 'eng.hash', 'eng.hbm_read'])
 def test_core_must_wait_for_the_round_trip(tmp_path, op):
-    r = low(core(bind(tmp_path), 945), 945, op)
+    r = low(core(bind(tmp_path), 971), 971, op)
     assert r['status'] == 'PARTIAL' and r['events']
-    for age in (640, 944):
+    for age in (640, 970):
         g = gap(low(core(tmp_path, age), age, op))
-        assert 'take up to 945 edges' in g and f'finished core waits {age}' in g
-    assert 'take up to 949' in gap(low(core(tmp_path, 945, 16), 945, op))               # hash wait of the same record
+        assert 'take up to 971 edges' in g and f'finished core waits {age}' in g
+    assert 'take up to 975' in gap(low(core(tmp_path, 971, 20), 971, op))               # hash wait of the same record
 
 
 def test_core_record_wins_over_the_bound_source(tmp_path):

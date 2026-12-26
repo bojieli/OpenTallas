@@ -35,7 +35,7 @@ def latency(return_age):
 # Engram round trip: requests run eng -> svc_14 -> .. -> svc_0, answers svc_0 -> .. -> svc_14 -> eng, each through all taps
 CHAIN = ['eng'] + [f'svc_{i}' for i in range(14, -1, -2)]
 TAPS_WITH_STAGES, MAX_TAP_STAGES = 15, 6      # OT_SVC_TAP_PCX 0..6 (dsdv_eng_tap_c refuses more); the west end tap has none
-SERVICE = 375       # measured age 435 (HBM 160 ns, no other load) - its 60 lane edges; reads under load take longer
+SERVICE = 401       # measured age 920 with the 519 lane registers of the T29 plan (HBM 160 ns fixed, hash wait 16, no other load); under load longer
 
 
 CORE_WAITS = 'physical/die_plan/s81/cores/eng/core_waits.json'
@@ -64,9 +64,9 @@ def core_wait(plan, root=None, table=None):
     return hit[0]
 
 
-def round_trip(bind, hash_wait=12):
+def round_trip(bind, hash_wait=16):
     """longest age of an Engram answer in a bind (dir, bind_latency.json or its dict): bound lanes + most tap stages + SERVICE,
-    + every edge the core waits longer for the hash than in the measurement (12)"""
+    + every edge the core waits longer for the hash than in the measurement (16)"""
     import json
     import re
     from pathlib import Path
@@ -84,7 +84,7 @@ def round_trip(bind, hash_wait=12):
     miss = [f'{a} -> {b}' for a, b in need if (a, b) not in hop]
     if miss:
         raise ValueError('Engram round trip unknown, the bind has no lane ' + ', '.join(miss))
-    lanes, late = sum(hop[x] for x in need), max(0, hash_wait - 12)
+    lanes, late = sum(hop[x] for x in need), max(0, hash_wait - 16)
     return dict(lanes=lanes, tap_stages=TAPS_WITH_STAGES * MAX_TAP_STAGES, service=SERVICE + late,
                 total=lanes + TAPS_WITH_STAGES * MAX_TAP_STAGES + SERVICE + late)
 
