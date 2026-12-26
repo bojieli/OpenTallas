@@ -91826,3 +91826,14 @@ intel3: ok
 - 2026-12-26 13:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-26 13:05:29 post-checkout flag=0 prev=1c223df28a04 new=1c223df28a04 user=ubuntu cwd=/home/ubuntu/coord cmd:[2331725 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-26 13:55 PST FLEET ALERT epyc8 scratch2 free 82 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 13:55 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 21:55Z
+- 2026-12-26 13:57 PST FLEET-FIX HOST TABLE 21:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 473 GB | 0 | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 486 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 316 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 350 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 494 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 388 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 429 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 411 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
