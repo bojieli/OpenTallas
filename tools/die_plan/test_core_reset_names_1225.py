@@ -42,3 +42,14 @@ def test_no_other_core_and_no_other_pin(tmp_path, monkeypatch, module, pin):
 def test_the_three_common_names_are_unchanged(tmp_path, monkeypatch, pin):
     assert targets(tmp_path, monkeypatch, "some_other_core", pin) == [pin]
     assert RT.is_core_reset(None, pin)
+
+
+@pytest.mark.parametrize("pin", ["rst_n[0]", "arst_n[0]", "reset_n[0]"])
+def test_bit_0_of_a_one_bit_vector_reset_is_the_reset(tmp_path, monkeypatch, pin):
+    """RESET-PIN0 12-26: the pin keeps its real name (the netlist instance terminal) and gets a relay"""
+    assert targets(tmp_path, monkeypatch, "qkd_ectlk_q0", "clk", pin, "d_in[0]") == [pin]
+
+
+def test_other_bits_and_other_vectors_are_not_taken():
+    for pin in ("rst_n[1]", "rst[0]", "rst_nx[0]", "d_rst_n[0]", "rst_n[0]_q"):
+        assert not RT.is_core_reset("some_other_core", pin)
