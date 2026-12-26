@@ -9560,3 +9560,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798314304	/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_c3x_C__t1/work/gen/dsdv_slice_c3x_C__t1	?	dsdv_slice_c3x_C__t1	3_3_place_gp	PLACE	placement density 1 (> 0.8)	host-unfit: /srv/opentallas-scratch2 has 125 GB free (< 150 GB scratch floor: draining)	C3X-LEPE
 1798317004	/srv/opentallas-scratch2/claude/QC-REBUILD-B/k8_sle_su_c	?	k8_sle_su_c	4_1_cts	CTS	post-CTS hold -110 ps (< -50)	host-unfit: /srv/opentallas-scratch2 has 115 GB free (< 150 GB scratch floor: draining)	QC-REBUILD-B
 1798317004	/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_lepe_mu_C__t1/work/gen/dsdv_slice_lepe_mu_C__t1	?	dsdv_slice_lepe_mu_C__t1	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 103 GB free (< 150 GB scratch floor: draining)	C3X-LEPE
+1798319704	/dev/shm/S81-COL/coreown/sta_region_nb0_h18_n7_s8_bt3__55d011c83e63	?	sta_region_nb0_h18_n7_s8_bt3__55d011c83e63	deck	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	S81-COL-WAVE
+1798319704	/srv/opentallas-scratch2/claude/DRC-FIX/m1fix2/su_smr-5a5694f83bce/fix	?	fix	deck	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
