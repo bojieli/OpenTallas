@@ -28,10 +28,13 @@ EW=${EW:-595}
 B=results/kv_host_regen_1/rtl_rf5/qkd_kvs_pcc
 srcb=("${src[@]/$E\/qkd_kv_pc_chain_station.sv/$B/qkd_kv_pc_chain_station_b.sv}" $B/ot_kvpc_pin_ff.sv)
 for f in qkd_static_kv_pc_es_merge qkd_embedding_static_return_hop qkd_embedding_static_map; do srcb=("${srcb[@]/$E\/$f.sv/$B/$f.sv}"); done
-runc(){ # name mut table [model options]: p_die relays on the bound chain
+# the bound cores need the production calendar (kv_static_programme OT_KV_PCC_RF4: latency 535, the scale read 8 edges behind the code
+# read); the bench controller answers after 428 edges, the longest wait measured (kv_window/run_kv_pair.sh)
+RF4="--ctrl-lat 535 --scale-gap 8"
+runc(){ # name mut table [controller wait]: p_die relays on the bound chain
  local n=$1 md="$out/$1"
- python3 tools/qwen_kv_die/kvcal15_emb_die_model.py --down $DIE_DN --ret $DIE_RT --skew 1 --pj 1 --mut $2 --chain "$3" ${4:-} --out "$md" > "$md.model.log" 2>&1
- "$v" --binary --timing -O1 -Wno-fatal --top-module tb_kvcal15_emb_die -I"$md" -DOT_KC15_DIR=\"$md\" \
+ python3 tools/qwen_kv_die/kvcal15_emb_die_model.py --down $DIE_DN --ret $DIE_RT --skew 1 --pj 1 --mut $2 --chain "$3" $RF4 --out "$md" > "$md.model.log" 2>&1
+ "$v" --binary --timing -O1 -Wno-fatal --top-module tb_kvcal15_emb_die -DOT_KC15_ER=${4:-428} -I"$md" -DOT_KC15_DIR=\"$md\" \
    --Mdir "$md/obj" "${srcb[@]}" > "$md/build.log" 2>&1 || { echo "FAIL build $n" > "$out/$n.log"; return; }
  "$md/obj/Vtb_kvcal15_emb_die" > "$out/$n.log" 2>&1 || true
  rm -rf "$md/obj"; }
@@ -46,8 +49,7 @@ json.dump(d, open(sys.argv[2], 'w'))
 P
 runc c_die 0 $X & runc c_zero 0 "$out/zero.json" & runc c5z 5 "$out/zero.json" &
 for m in 5 6 7 8; do runc c$m $m $X & done
-RF4="--ctrl-lat 535 --scale-gap 8"   # the production controller latency (kv_static_programme OT_KV_PCC_RF4)
-runc r_die 0 $X "$RF4" & runc r5 5 $X "$RF4" &
+runc e_die 0 $X 527 & runc e_late 0 $X 528 &       # the last edge both words of a pair may arrive on, and one later
 run(){ # name mut down ret skew pj [window]
  local n=$1 m=$2 d=$3 r=$4 k=$5 p=$6 w=${7:-} md="$out/$1"
  python3 tools/qwen_kv_die/kvcal15_emb_die_model.py --down $d --ret $r --skew $k --pj $p --mut $m --out "$md" ${w:+--window $w} > "$md.model.log" 2>&1
@@ -63,8 +65,8 @@ run p_base 0 82,24,71,15 66,20,76,31 1 0 &
 for m in 1 2 3 4; do run m$m $m $DIE_DN $DIE_RT 1 1 & done
 wait
 ok=1
-for n in p_die p_land p_base c_die c_zero r_die; do echo "== $n: $(grep -E '^(PASS|FAIL)' "$out/$n.log" | tail -1)"; grep -q '^PASS' "$out/$n.log" && ! grep -q '^FAIL' "$out/$n.log" || ok=0; done
-for n in m1 m2 m3 m4 c5 c6 c7 c8 c5z r5; do echo "== $n: $(grep -E '^FAIL' "$out/$n.log" | tail -1)"; grep -q '^FAIL MUT' "$out/$n.log" || ok=0; done   # a build failure is not a witness
+for n in p_die p_land p_base c_die c_zero e_die; do echo "== $n: $(grep -E '^(PASS|FAIL)' "$out/$n.log" | tail -1)"; grep -q '^PASS' "$out/$n.log" && ! grep -q '^FAIL' "$out/$n.log" || ok=0; done
+for n in m1 m2 m3 m4 c5 c6 c7 c8 c5z e_late; do echo "== $n: $(grep -E '^FAIL' "$out/$n.log" | tail -1)"; grep -q '^FAIL MUT' "$out/$n.log" || ok=0; done   # a build failure is not a witness
 grep -q '^PASS KVEMBWIN16_HEADER' "$out/p_die.log" || ok=0
 for n in m5 m6; do echo "== $n: $(grep -E '^FAIL header' "$out/$n.log" | head -1)"; grep -q '^FAIL header' "$out/$n.log" && grep -q '^FAIL MUT' "$out/$n.log" || ok=0; done
 [[ $ok == 1 ]] || { echo FAIL KVCAL15_EMB_DIE; exit 1; }

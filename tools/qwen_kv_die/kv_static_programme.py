@@ -589,6 +589,9 @@ def es_cfg_words(ctrl_lat=ES_CFG_CTRL_LAT, relay=(0, 0, 0, 0), return_relay=(0, 
     cal = C3.emb_calendar(ctrl_lat, list(relay), return_relay=return_relay, scale_gap=ES_SCALE_GAP, chain=chain)
     if chain is not None:       # a bound die: its PC cores must hold the reads this calendar has out at once
         C3.require_endpoints(cal)
+    else:
+        print(f'WARNING: endpoint form not checked: no PC chain table (OT_KV_PC_CHAIN), so this image names no PC cores; its embedding '
+              f'calendar has {C3.open_reads(cal)} read(s) out at one PC (kvjc3_pc_chain.require_endpoints)', file=sys.stderr)
     words = C3.boot_words(cal)
     pc, beat = [None] * ES_CFG_WORDS[0], [(1 << 62)] * ES_CFG_WORDS[1]
     for addr, data in words:

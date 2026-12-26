@@ -50,17 +50,21 @@ def station_hop(path):
 
 BOUND_ENDPOINTS = tuple(BOUND_STATION.parents[1] / c / 'qkd_static_kv_pc_es_merge.sv' for c in ('qkd_kvs_pcc', 'qkd_kvs_pcc_h_head_p'))
 
+EMB_PAIR_WAIT = 428     # longest es -> er wait of the second read of a pair, every bank pair and refresh phase (kv_window/run_kv_pair.sh)
+
 
 def endpoint_reads(path):
-    """Embedding reads a PC core may have out at once, read from the RTL of its endpoint: 1 = one label (pending), 2 = the two
-    labels and two early answers of rf_kv5_two_reads.py.  Any other form stops."""
+    """Embedding reads a PC core may have out at once, read from the RTL of its endpoint: 1 = one label (pending), 2 = the endpoint of
+    rf_kv5_two_reads.py: two labels, two early answers, and the scale read first where its bank follows the code word's bank in the
+    refresh order (without that a pair can wait for two refreshes, 652 edges).  Any other form stops."""
     t = re.sub(r'//[^\n]*|/\*.*?\*/', '', Path(path).read_text(), flags=re.S)
     t = t[t.index('module qkd_embedding_static_pc_strap'):]
     t = t[:t.index('endmodule')]
     one = bool(re.search(r'\breg\s+pending\s*;', t))
-    two = all(re.search(x, t) for x in (r'\btag\s*\[0:1\]', r'\bh_d\s*\[0:1\]', r"issue_v\s*&&[^;]*\bnp\s*==\s*2'd2"))
+    two = all(re.search(x, t) for x in (r'\btag\s*\[0:1\]', r'\bh_d\s*\[0:1\]', r"issue_v\s*&&[^;]*\bnp\s*==\s*2'd2",
+                                           r'\bwire\s+sw\s*=\s*!scale\s*&&\s*near\b', r'\.scale\(m_scale\)'))
     if one == two:
-        raise ValueError(f'{path}: neither the endpoint for one read nor the one for two')
+        raise ValueError(f'{path}: neither the endpoint for one read nor the one for two in the order the refresh needs')
     return 2 if two else 1
 
 
@@ -70,9 +74,14 @@ def open_reads(cal):
 
 
 def require_endpoints(cal, paths=BOUND_ENDPOINTS):
-    """A bound die: every PC core must hold as many reads as the calendar has out at once."""
-    need = open_reads(cal)
-    bad = [str(p) for p in paths if endpoint_reads(p) < need]
+    """A bound die: every PC core must hold as many reads as the calendar has out at once, and the endpoint for two reads needs both
+    answers at the slot of the code word: the scale read out before it, by the longest wait of a pair."""
+    need, reads = open_reads(cal), {str(p): endpoint_reads(p) for p in paths}
+    late = max(p['absolute']['SISS'] + MERGE + EMB_PAIR_WAIT - p['absolute']['RET'] for p in cal['pcs'].values())
+    if late > 0 and 2 in reads.values():
+        raise ValueError(f'the endpoint for two reads takes the scale word first for some tokens; in this calendar it can come {late} edges '
+                         f'after the slot of the code word (OT_KV_PCC_RF4=1 needed): {[p for p, n in reads.items() if n == 2]}')
+    bad = [p for p, n in reads.items() if n < need]
     if bad:
         raise ValueError(f'the embedding calendar has {need} reads out at one PC, but this core holds one: {bad}; its endpoint '
                          'faults and labels the code word as the scale word (cores of rf_kv5_two_reads.py needed)')
@@ -147,8 +156,8 @@ def writer_ages(relay, chain=None):
 
 def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 0, 0), scale_gap=None, chain=None):
     """Absolute edges relative to r, and each PC's 8 player offsets.  ctrl_lat: controller es -> er (exact).
-    scale_gap (PCC-RF4 12-25, None = the scale read waits for the code return): earliest scale issue, edges after the code
-    issue; the controller returns one PC's reads in order, so both captures keep their own ctrl_lat after their own issue."""
+    scale_gap (PCC-RF4 12-25, None = the scale read waits for the code return): scale issue, edges after the code
+    issue; the controller returns one PC's reads in order, so both captures keep at least ctrl_lat after their own issue."""
     if scale_gap is not None and (type(scale_gap) is not int or not 2 <= scale_gap <= 64):
         raise ValueError(f'scale_gap {scale_gap!r}: 2..64 edges')
     if len(relay) != 4 or len(return_relay) != 4 or any(x < 0 for x in (*relay, *return_relay)):
@@ -165,8 +174,11 @@ def emb_calendar(ctrl_lat, relay, stack_order=(0, 1, 2, 3), return_relay=(0, 0, 
             u = j0 + N * k + p
             back = TRAIN_HOP * (N - p) + return_relay[s] + chain_back(s, p, chain)
             t = u - back                                  # transfer: root word at u = t + 2 + 2(31-p)
-            i2 = max(ret + 1 if scale_gap is None else issue + scale_gap, t - 2 - L)                                 # scale issue: after the code return, and its
-            r2 = i2 + MERGE + L                                          # capture after the code transfer
+            # scale slot: its capture comes after the code transfer.  One read at a time: issued after the code return, L before its
+            # slot.  Two reads: always scale_gap behind the code read (the endpoint may read the pair the other way round and needs
+            # both words at the slot of the code word); it holds the word until the slot.
+            r2 = max((ret + 1 if scale_gap is None else issue + scale_gap) + MERGE + L, t)
+            i2 = r2 - MERGE - L if scale_gap is None else issue + scale_gap
             c2 = r2 + 1
             t2 = u_scale - back
             assert t >= cap + 1 and c2 >= t + 1 and t2 >= c2 + 1, (s, p)

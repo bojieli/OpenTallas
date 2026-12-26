@@ -102,8 +102,11 @@ class Embedding(unittest.TestCase):
         a = new['pcs']['WS_0']['absolute']
         self.assertEqual(a['RET'] - a['ISS'], C3.MERGE + 535)
         self.assertEqual(a['SRET'] - a['SISS'], C3.MERGE + 535)
-        self.assertGreaterEqual(a['SISS'], a['ISS'] + 8)
-        self.assertGreater(a['SCAP'], a['TRN'])
+        for pc in C3.emb_calendar(535, [83, 25, 72, 16], return_relay=[67, 21, 77, 32], scale_gap=8)['pcs'].values():
+            a = pc['absolute']                                  # the pair goes out together, the scale slot waits for the transfer
+            self.assertEqual(a['SISS'], a['ISS'] + 8)
+            self.assertGreaterEqual(a['SRET'], a['SISS'] + C3.MERGE + 535)
+            self.assertGreater(a['SCAP'], a['TRN'])
         self.assertEqual(new['last_word'] - old['last_word'], 535 - 92)     # the latency counts once, not twice
         with self.assertRaises(AssertionError):
             C3.emb_calendar(535, [0] * 4)                                   # one read after the other: no such calendar

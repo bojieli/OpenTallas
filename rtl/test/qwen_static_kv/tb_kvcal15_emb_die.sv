@@ -34,11 +34,14 @@ endmodule
 `ifndef OT_KC15_DIR
 `define OT_KC15_DIR "."
 `endif
+`ifndef OT_KC15_ER
+`define OT_KC15_ER `OT_KC15_LAT
+`endif
 `ifndef OT_KC15_LAT
 `define OT_KC15_LAT 92
 `endif
 module tb_kvcal15_emb_die;
-    localparam integer MUT = `OT_KVJC3_MUT, LAT = `OT_KC15_LAT, ROW0 = 24427;
+    localparam integer MUT = `OT_KVJC3_MUT, LAT = `OT_KC15_LAT, ER = `OT_KC15_ER, ROW0 = 24427;
     localparam integer SMUT = (MUT == 3 || MUT == 4) ? MUT : 0;
     reg ck = 0, rst_n = 0;
     always #1 ck = ~ck;
@@ -116,14 +119,14 @@ module tb_kvcal15_emb_die;
                 .es_expected_identity(eid), .es_expected_address(ead), .es_expected_pc(epc), .es_expected_stack(est),
                 .emb_issue_v(iv), .emb_token(it), .emb_word_index(iw), .emb_half(ih), .emb_scale(isc), .emb_epoch(ie),
                 .emb_return_slot(rs), .capture_slot(cs), .transfer_slot(ts), .fault(sf[32*s + p]));
-            // bench controller model: es -> er after LAT edges (er[0] = the read, er[256:1] = data)
-            reg [29:0] dl [0:LAT-1];
+            // bench controller model: es -> er after ER edges (LAT = the calendar's allowance) (er[0] = the read, er[256:1] = data)
+            reg [29:0] dl [0:ER-1];
             integer k;
             always @(posedge ck) begin
                 dl[0] <= {es[285:257], es[0]};
-                for (k = 1; k < LAT; k = k + 1) dl[k] <= dl[k - 1];
+                for (k = 1; k < ER; k = k + 1) dl[k] <= dl[k - 1];
             end
-            wire [260:0] er = {4'd0, dl[LAT-1][0] ? hdat(s, p, dl[LAT-1][29:1]) : 256'd0, dl[LAT-1][0]};
+            wire [260:0] er = {4'd0, dl[ER-1][0] ? hdat(s, p, dl[ER-1][29:1]) : 256'd0, dl[ER-1][0]};
             wire bv, bh, bs; wire [255:0] bd; wire [17:0] bt; wire [5:0] bw; wire [15:0] be;
             qkd_static_kv_pc_es_merge u_m (.ck(ck), .rst_n(rst_n), .pc(5'(p)), .cfg_stack(2'(s)), .wes(wes),
                 .emb_boot_ready(1'b1), .emb_issue_v(iv), .emb_token(it), .emb_word_index(iw), .emb_half(ih),
@@ -179,9 +182,9 @@ module tb_kvcal15_emb_die;
         $readmemh({`OT_KC15_DIR, "/boot.memh"}, boot);
         $readmemh({`OT_KC15_DIR, "/words.memh"}, wexp);
         nboot = 32 * 4 * 8 + 2;
-        // scale homes {stack, pc} = token[10:4]: EN/31, WS/0, WS/23 (the last token id), WN/5, and a mid token
+        // scale homes {stack, pc} = token[10:4]: EN/31, WS/0, WS/23 (the last token id), WN/5, WS/29; the third and the fifth read the scale first
         toks[0] = 18'd2037; toks[1] = 18'd102407; toks[2] = 18'd151935; toks[3] = 18'(1024 * 3 + (1 << 9) + (5 << 4) + 9);
-        toks[4] = 18'd77777;
+        toks[4] = 18'd80341;
         repeat (4) @(negedge ck); rst_n = 1; repeat (16) @(negedge ck);   // NATIVE32 join: 6-edge regional release
         for (i = 0; i < nboot; i = i + 1) begin
             cfg_we = 1; cfg_addr = boot[i][71:64]; cfg_data = boot[i][63:0]; @(negedge ck);

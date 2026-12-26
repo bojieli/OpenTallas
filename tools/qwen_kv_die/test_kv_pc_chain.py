@@ -1,7 +1,9 @@
 """The embedding return calendar on a bound die: registers per chain station and between the PCs (kvjc3_pc_chain.load_chain).
 The calendar itself is played on the RTL by kvcal15_emb_die_gate.sh (c_die, r_die and their wrong versions)."""
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import os
 import sys
@@ -106,6 +108,7 @@ class Endpoint(unittest.TestCase):
     ONE = C.BOUND_STATION.parents[4] / 'rtl/qwen_sys/static_embedding_20261014/qkd_static_kv_pc_es_merge.sv'
     TWO = """module qkd_embedding_static_pc_strap (input clk);
     reg [1:0] np, nh; reg [41:0] tag [0:1]; reg [259:1] h_d [0:1];
+    wire sw = !scale && near; map u_map (.scale(m_scale));
     always @(posedge clk) if (issue_v && (!boot_ready || np == 2'd2)) fault <= 1;
 endmodule
 """
@@ -120,24 +123,37 @@ endmodule
             p = Path(t) / 'two.sv'
             p.write_text(self.TWO)
             self.assertEqual((C.endpoint_reads(self.ONE), C.endpoint_reads(p)), (1, 2))
-            C.require_endpoints(one, [self.ONE, p])
+            C.require_endpoints(one, [self.ONE, self.ONE])
             C.require_endpoints(two, [p, p])
             for cores in ([self.ONE, p], [p, self.ONE]):
                 with self.assertRaisesRegex(ValueError, 'holds one'):
                     C.require_endpoints(two, cores)
-            for a, b in (("np == 2'd2", "np == 2'd3"), ('tag [0:1]', 'tag [0:2]'), ('h_d [0:1]', 'h_d'), ('reg [1:0] np', 'reg pending; reg [1:0] np')):
+            for a, b in (("np == 2'd2", "np == 2'd3"), ('tag [0:1]', 'tag [0:2]'), ('h_d [0:1]', 'h_d'), ('!scale && near', "1'b0"), ('.scale(m_scale)', '.scale(scale)'), ('reg [1:0] np', 'reg pending; reg [1:0] np')):
                 p.write_text(self.TWO.replace(a, b))
                 with self.assertRaises(ValueError):
                     C.endpoint_reads(p)
 
+    def test_two_read_core_needs_the_two_read_calendar(self):
+        for lat, gap, ok in ((92, None, False), (535, 8, True), (436, 8, True), (435, 8, False), (492, 64, True), (491, 64, False)):
+            cal = C.emb_calendar(lat, [0] * 4, scale_gap=gap)
+            if ok:
+                C.require_endpoints(cal)
+            else:
+                with self.assertRaisesRegex(ValueError, 'OT_KV_PCC_RF4'):
+                    C.require_endpoints(cal)
+
     def test_image_of_a_bound_die_stops(self):
         c, z = load(DOC), dict(relay=[0] * 4, return_relay=[0] * 4)
         with mock.patch.object(P, 'ES_SCALE_GAP', 8), mock.patch.object(C, 'endpoint_reads', return_value=1):
-            P.es_cfg_words(535, **z)
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                P.es_cfg_words(535, **z)
+            self.assertIn('endpoint form not checked', said.getvalue())
             with self.assertRaisesRegex(ValueError, 'holds one'):
                 P.es_cfg_words(535, chain=c, **z)
         with mock.patch.object(P, 'ES_SCALE_GAP', 8), mock.patch.object(C, 'endpoint_reads', return_value=2):
-            P.es_cfg_words(535, chain=c, **z)
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                P.es_cfg_words(535, chain=c, **z)
+            self.assertEqual(said.getvalue(), '')
 
 
 class Calendar(unittest.TestCase):
@@ -202,13 +218,14 @@ class Programme(unittest.TestCase):
             self.assertEqual(new['per_stack'][st]['pc0_ctrl_es'] - old['per_stack'][st]['pc0_ctrl_es'], 31 + sum(c['out'][s]))
         self.assertGreater(new['worst_ctrl_es_age'], old['worst_ctrl_es_age'])
 
+    @mock.patch.object(P, 'ES_SCALE_GAP', 8)
     def test_fill_and_image_agree(self):
         c = load(DOC)
-        f = P.emb_fill(LAYOUT, P.CAL_DELTAS_ZERO, DIE, chain=c)
-        self.assertGreater(f['last_word_rel'], P.emb_fill(LAYOUT, P.CAL_DELTAS_ZERO, DIE)['last_word_rel'])
-        cal = C.emb_calendar(P.ES_CFG_CTRL_LAT, f['down'], return_relay=f['ret'], scale_gap=P.ES_SCALE_GAP, chain=c)
+        f = P.emb_fill(LAYOUT, P.CAL_DELTAS_ZERO, DIE, ctrl_lat=535, chain=c)
+        self.assertGreater(f['last_word_rel'], P.emb_fill(LAYOUT, P.CAL_DELTAS_ZERO, DIE, ctrl_lat=535)['last_word_rel'])
+        cal = C.emb_calendar(535, f['down'], return_relay=f['ret'], scale_gap=P.ES_SCALE_GAP, chain=c)
         self.assertEqual(f['last_word_rel'], cal['last_word'])
-        pc, _ = P.es_cfg_words(relay=f['down'], return_relay=f['ret'], chain=c)
+        pc, _ = P.es_cfg_words(535, relay=f['down'], return_relay=f['ret'], chain=c)
         for name, x in cal['pcs'].items():
             for r, k in enumerate(C.REGS):
                 self.assertEqual(pc[x['stack'] << 8 | x['pc'] << 3 | r] & 0xffff, x['offsets'][k], name)
