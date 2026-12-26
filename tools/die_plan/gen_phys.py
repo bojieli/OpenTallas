@@ -5881,6 +5881,29 @@ def stb_common_exports(t):
     return out
 
 
+def tap_link_exports(t):
+    """QC-REBUILD-B 12-25, default off.  clock.tap_link_final {um, radius_um, group, max_links}: last tap pass over the real short
+    register links, stops the kit when more than max_links stay across taps (tap_link_final.tcl).  clock.link_delay {um, depth,
+    max_cells}: one delay cell in every very short register link (link_delay.tcl).  {} = the defaults of the two scripts."""
+    clock = t.get("clock") or {}
+    out = []
+    for key, var, keys in (("tap_link_final", "OT_TAP_LINK", dict(um="UM", radius_um="RADIUS_UM", group="GROUP", max_links="MAX")),
+                           ("link_delay", "OT_LINK_DELAY", dict(um="UM", depth="DEPTH", max_cells="MAX"))):
+        spec = clock.get(key)
+        if spec is None:
+            continue
+        if not isinstance(spec, dict) or set(spec) - set(keys):
+            raise ValueError(f"clock.{key} takes only {sorted(keys)}")
+        out.append(f"export {var}{'_FINAL' if key == 'tap_link_final' else ''} = 1")
+        for k, name in keys.items():
+            if k in spec:
+                v = spec[k]
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                    raise ValueError(f"clock.{key}.{k} must be a number >= 0")
+                out.append(f"export {var}_{name} = {v:g}")
+    return out
+
+
 def tap_pair_affinity_exports(t):
     """QC-TYPES-6 11-07: default-off pre-CTS short-pair tap affinity (clock_taps.tcl -> tap_pair_affinity.tcl).
     Clock pins only; radius and group bounded by the declared tap radius and capacity."""
@@ -10963,6 +10986,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += tap_chain_affinity_exports(t, tn)
     cfg += dly_lockup_exports(P.budgets, tn, t)
     cfg += tap_pair_affinity_exports(t)
+    cfg += tap_link_exports(t)            # QC-REBUILD-B 12-25, opt-in (clock.tap_link_final / clock.link_delay)
     cfg += stb_common_exports(t)          # STB-COMMON 11-24, opt-in (clock.stb_common)
     cfg += tap_span_exports(t)
     cfg += tap_reset_span_exports(t)
@@ -11041,7 +11065,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if os.environ.get("OT_GRT_NONPORT_HOLD", "1") == "1":      # DEFAULT ON for every die (lever 3, 11-18; OT_GRT_NONPORT_HOLD=0 opts out); chained after any macro-FF wrapper written above
         grt_nonport_hold_chain(kd, required=os.environ.get("OT_GRT_NONPORT_HOLD") == "1")
     for f in hook_closure(("face_flops.tcl", "face_flops_release.tcl", "face_keep.tcl", "face_keep_release.tcl", "ft_polarity_local.tcl",
-              "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "clock_input_check.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "reset_chain_hold.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "tt_path_dump.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
+              "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "clock_input_check.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "reset_chain_hold.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_link_final.tcl", "link_delay.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "tt_path_dump.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
               "grt_post.tcl", "cts_post.tcl", "cts_post_report.tcl", "tap_insertion.tcl", "fwdclk_balance.tcl", "leaf_affinity.tcl", "cts_tap_centroid.tcl", "tapbal_grt.tcl", "subtree_balance.tcl", "rck_balance.tcl", "sstn_m5_block.tcl", "pinreg_pad.tcl",
               "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pack_check.tcl", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
         shutil.copyfile(Path(__file__).with_name(f), kd / f)

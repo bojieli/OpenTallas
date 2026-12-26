@@ -917,6 +917,14 @@ SCHEMA = {
                         # merges whole into its nearest tap within tap_radius_um (clock_taps.tcl POST_MIN).
                         "tap_post_merge_min_sinks": {"type": "integer", "minimum": 1, "maximum": 1200},
                         "tap_max_sinks": {"type": "integer", "minimum": 1},
+                        # Default-off (QC-REBUILD-B 12-25): last tap pass over the real short register links with a stop on what
+                        # is left (tap_link_final.tcl), and one delay cell per very short link (link_delay.tcl).
+                        "tap_link_final": {"type": "object", "additionalProperties": False,
+                                           "properties": {"um": _pos, "radius_um": _pos, "group": {"type": "integer", "minimum": 2},
+                                                          "max_links": {"type": "integer", "minimum": 0}}},
+                        "link_delay": {"type": "object", "additionalProperties": False,
+                                       "properties": {"um": _pos, "depth": {"type": "integer", "minimum": 0, "maximum": 2},
+                                                      "max_cells": {"type": "integer", "minimum": 1}}},
                         # COORD 11-19 sink region rule (opt-in): W + H limit (um) of a tap's sink box; the kit's pair planner keeps
                         # every move inside it (OT_TAP_SPAN_UM) and clock_taps.tcl reports the as-built boxes against it
                         "tap_span_um": _pos,
