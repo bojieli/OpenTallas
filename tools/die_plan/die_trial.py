@@ -1193,14 +1193,6 @@ def _clock_port_lines_with_overrides(P, root_xy, tap_ports):
     return out2
 
 
-def tree_root(nodes):
-    """the root node of a clock tree = its only node without a parent.  A stamped tree may number it freely."""
-    roots = [i for i, nd in nodes.items() if nd["parent"] is None]
-    if len(roots) != 1:
-        raise ValueError(f"clock tree has {len(roots)} roots: {roots[:5]}")
-    return nodes[roots[0]]
-
-
 def clock_port_lines(P, root_xy, tap_ports):
     """the place_pin lines of the die clock's top ports (root first), with the --tap-overrides moves applied and checked"""
     return _clock_port_lines_with_overrides(P, root_xy, tap_ports)
@@ -5683,6 +5675,14 @@ def check_tree_form(P, tree_form, waiver=None):
     raise ValueError(f"--tree-form {tree_form} contradicts the plan's clock.spine.topology {topo} (allowed: {', '.join(ok) or 'none'}; its K / "
                      f"DEPTH / region map / feed are planned for that form); build with one of them or waive by name: "
                      f"OT_TREE_FORM_WAIVER={topo}:{tree_form} (TRIAL only)")
+
+
+def tree_root(nodes):
+    """the root node of a clock tree = its only node without a parent.  A stamped tree may number it freely."""
+    roots = [i for i, nd in nodes.items() if nd["parent"] is None]
+    if len(roots) != 1:
+        raise ValueError(f"clock tree has {len(roots)} roots: {roots[:5]}")
+    return nodes[roots[0]]
 
 
 def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_slide=False, regions=None, tree_form="htree",
