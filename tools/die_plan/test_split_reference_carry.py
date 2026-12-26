@@ -173,6 +173,7 @@ def test_a_driver_moved_behind_a_new_cell_is_carried_only_with_the_same_readers(
         with pytest.raises(C.CarryRefused, match=reason):
             C.compare(ref, old, new, ADDED, moved_drivers=[bad_move])
     for change, reason in ((lambda s: s["also"]["h.q[0]"]["readers"][0].__setitem__(1, 1), "readers"),
+                           (lambda s: s["also"]["h.q[0]"]["readers"][0].__setitem__(2, 5), "readers"),
                            (lambda s: s["cells"]["h"].__setitem__(1, "p1"), "not an output in the partition")):
         bad = copy.deepcopy(new)
         change(bad)
@@ -199,3 +200,39 @@ def test_snapshots_of_another_reference_plan_or_an_old_set_that_fails_refuse(tmp
         (a if snap is old else b)[key] = value
         with pytest.raises(C.CarryRefused, match=reason):
             C.compare(ref, a, b, ADDED)
+
+
+def _with_readers(snap, lane, bit, rows):
+    out = copy.deepcopy(snap)
+    out["readers"].append(rows)
+    out["lanes"][lane][bit] = len(out["readers"]) - 1
+    return out
+
+
+@pytest.mark.parametrize("was,now,named,reason", [
+    ([["p1", 0, 5]], [["p1", 0, 1]], [], "other readers"),                    # fewer of the same kind
+    ([["p1", 0, 5]], [["p1", 0, 1]], ["L1"], "may only gain"),
+    ([["p1", 0, 1]], [["p1", 0, 5]], [], "other readers"),                    # more of the same kind
+    ([["p1", 0, 1]], [["p1", 0, 5]], ["L1"], None),                           # beside a reader that was there
+    ([["p1", 0, 1]], [["p1", 0, 1], ["p1", 1, 1]], ["L1"], "may only gain"),  # other stages in another partition
+    ([["p1", 0, 1]], [["p1", 0, 1], ["p2", 0, 1]], ["L1"], "may only gain"),  # a partition that did not read it
+    ([["p0", 0, 1], ["p1", 0, 1]], [["p0", 0, 2]], ["L1"], "may only gain"),  # gains at home, loses the far reader
+    ([["p0", 0, 2], ["p1", 0, 1]], [["p0", 0, 1], ["p0", 1, 1], ["p1", 0, 1]], ["L1"], "may only gain"),
+    ([["p0", 0, 1], ["p1", 0, 1]], [["p0", 0, 3], ["p1", 0, 1]], ["L1"], None),
+])
+def test_the_number_of_readers_is_compared(tmp_path, was, now, named, reason):
+    ref, old, new, _ = pair(tmp_path)
+    old, new = _with_readers(old, "L1", 0, was), _with_readers(new, "L1", 0, now)
+    if reason is None:
+        assert set(C.compare(ref, old, new, ADDED, changed_lanes=named)["changed_lanes"]) == {"L1"}
+        return
+    with pytest.raises(C.CarryRefused, match=reason):
+        C.compare(ref, old, new, ADDED, changed_lanes=named)
+
+
+def test_a_module_that_gets_its_first_file_must_be_named(tmp_path):
+    ref, old, new, _ = pair(tmp_path)
+    old["modules"]["mx"], new["modules"]["mx"] = None, ["h.sv", "0" * 64]
+    with pytest.raises(C.CarryRefused, match="modules read from another file \\['mx'\\]"):
+        C.compare(ref, old, new, ADDED)
+    C.compare(ref, old, new, ADDED, redirected=["mx"])

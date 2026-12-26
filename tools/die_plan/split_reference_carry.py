@@ -18,11 +18,12 @@ for every payload bit of the reference the partitions and stage counts of its re
 CARRY writes a NEW reference only when all of this holds, else it writes nothing:
   1. both snapshots are of this reference, this plan and this tree; the OLD set passes the unchanged guard;
   2. every rule difference is a list addition named with --added, order of the old entries kept; nothing else differs;
-  3. no module that existed before is read from another file, unless named with --redirected-module;
+  3. no module that existed before is read from another file, or gets its first file, unless named with --redirected-module;
   4. every driver cell of the reference has the same fingerprint and partition in the new set, unless it is named with
      --changed-cell: a named cell keeps its path and partition, and every output port that drives a payload bit keeps its width;
-  5. every payload bit has readers in the same partitions with the same stages, unless its lane is named with --changed-lane.
-     A named lane may only GAIN readers, and only in the partition of the bit's own driver: nothing new crosses a boundary.
+  5. every payload bit has the same number of readers in the same partitions with the same stages, unless its lane is named with --changed-lane.
+     A named lane may only GAIN readers (none less of any kind), and only in the partition of the bit's own driver or
+     where a reader with the same partition and stages was before: nothing new crosses a boundary.
      Cells the binder puts in no partition (relay glue it looks through) are not readers.
   6. --moved-driver: a new cell was put in front of a lane, so its bit now comes from there.  The old bit must be on that lane; the
      new one (measured with --also in the new snapshot) must be an output in the partition of the old driver and have exactly the
@@ -52,6 +53,10 @@ class CarryRefused(ValueError):
 
 def _sha(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+
+
+def _count(rows):
+    return Counter({(part, stages): n for part, stages, n in rows})
 
 
 def driver(text):
@@ -155,7 +160,7 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         if sorted(map(str, plus)) != sorted(added[key]):
             raise CarryRefused(f"rule {key} adds {sorted(map(str, plus))}, named {sorted(added[key])}")
     moved = {m for m in set(old["modules"]) & set(new["modules"])
-             if old["modules"][m] and old["modules"][m] != new["modules"][m]} | {m for m in set(old["modules"]) - set(new["modules"])}
+             if old["modules"][m] != new["modules"][m]} | {m for m in set(old["modules"]) - set(new["modules"])}
     if moved != set(redirected):
         raise CarryRefused(f"modules read from another file {sorted(moved)[:20]}, named {sorted(redirected)}")
     used = {}
@@ -184,7 +189,7 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         if fact is None or cell is None or cell[1] != old["cells"][driver(was)[0]][1]:
             raise CarryRefused(f"moved driver {now}: not an output in the partition of {was} in the new set (snapshot it with --also)")
         before = old["readers"][old["lanes"][lane][k]]
-        if [q[:2] for q in fact["readers"]] != [q[:2] for q in before] or not before:
+        if _count(fact["readers"]) != _count(before) or not before:
             raise CarryRefused(f"moved driver {now}: readers {fact['readers'][:6]}, {was} had {before[:6]}")
         if not new["modules"].get(fact["module"]):
             raise CarryRefused(f"moved driver {now}: no source file of module {fact['module']}")
@@ -197,11 +202,11 @@ def compare(reference, old, new, added, redirected=(), changed_lanes=(), changed
         a, b = ([s["readers"][i] for i in s["lanes"][r["id"]]] for s in (old, new))
         if len(a) != len(r["drivers"]) or len(b) != len(a):
             raise CarryRefused(f"lane {r['id']}: snapshot has another number of bits")
-        bits = [i for i, (x, y) in enumerate(zip(a, b)) if [q[:2] for q in x] != [q[:2] for q in y] and (r["id"], i) not in moved_bits]
+        bits = [i for i, (x, y) in enumerate(zip(a, b)) if _count(x) != _count(y) and (r["id"], i) not in moved_bits]
         for i in bits if r["id"] in changed_lanes else ():
-            was, now, home = Counter(tuple(q[:2]) for q in a[i]), Counter(tuple(q[:2]) for q in b[i]), old["cells"][r["drivers"][i][0]][1]
-            if was - now or any(q[0] != home for q in now - was):
-                raise CarryRefused(f"lane {r['id']} bit {r['drivers'][i]}: a named lane may only gain readers in {home}, had {a[i][:6]}, now {b[i][:6]}")
+            was, now, home = _count(a[i]), _count(b[i]), old["cells"][r["drivers"][i][0]][1]
+            if was - now or any(q[0] != home and q not in was for q in now - was):
+                raise CarryRefused(f"lane {r['id']} bit {r['drivers'][i]}: a named lane may only gain readers in {home} or beside a reader it had, had {a[i][:6]}, now {b[i][:6]}")
         if bits:
             lanes[r["id"]] = dict(bits=len(bits), first=[r["drivers"][bits[0]], a[bits[0]], b[bits[0]]])
     if set(lanes) != set(changed_lanes):
