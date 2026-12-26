@@ -88071,3 +88071,9 @@ intel3: ok
 - 2026-12-25 22:50 PST FLEET epyc14 scratch2 free 106 GB (< 150): fleet floor alarm
 - OPS-LANE 22:50 PST trend: epyc10 scratch2 345352 MB (floor 50 GB), epyc14 scratch2 108387 MB (floor 150 GB).
 - 2026-12-25 22:51 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 101 GB, falling 20 GB/h, floor 50 GB in 2.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; XS4-RTL 18 GB/h; QC-PIPE-RTL 8 GB/h; COUNT-AUDIT 5 GB/h; DRC-FIX 1 GB/h (cron disk_rate.py; read-only)
+- 2026-12-25 22:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 22:52 PST: 185 running jobs, PROGRESSING 179, PLATEAU 0, SLOW 1, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 lt net stage 21.1 h job 21.1 h: no new meaningful log line for 21.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 orfs orfs_synth stage 1.1 h job 1.1 h: last event 1.0 h ago, log write 1.1 h ago (394 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 100.3 h: no stage log, cpu idle 0.0 cores, job 100.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 99.6 h: no stage log, cpu idle 0.0 cores, job 99.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 100.3 h: no stage log, cpu idle 0.0 cores, job 100.3 h (hung)
