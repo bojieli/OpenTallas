@@ -46,6 +46,7 @@ def core_wait(plan, root=None, table=None):
     ValueError if the plan binds no single engine core, the core has no record, or its timing view has other bytes"""
     import hashlib
     import json
+    import re
     from pathlib import Path
     root = Path(root) if root else Path(__file__).resolve().parents[3]
     if not isinstance(plan, dict):
@@ -58,6 +59,8 @@ def core_wait(plan, root=None, table=None):
     hit = [c for c in table['cores'] if c['module'] == 'dsdv_eng_rr_e' and c['lib'] == lib]
     if len(hit) != 1 or any(type(hit[0].get(k)) is not int for k in ('return_age', 'hash_wait')):
         raise ValueError(f'no record of the waits built into engine core {lib} ({CORE_WAITS})')
+    if not re.fullmatch('[0-9a-f]{12}', str(hit[0].get('db_sha12'))):
+        raise ValueError(f'the record of engine core {lib} names no finished database (db_sha12): a wait read from a netlist or the source is not enough')
     f = root / lib
     if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() != hit[0]['lib_sha256']:
         raise ValueError(f'engine core {lib} is not the recorded one (other sha256)')

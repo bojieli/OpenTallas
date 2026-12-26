@@ -74,7 +74,7 @@ def core(d, age, hwait=12, **kw):
     import json
     (d / 'cores/e').mkdir(parents=True, exist_ok=True)
     (d / LIB).write_text('library')
-    e = dict(module='dsdv_eng_rr_e', lib=LIB, lib_sha256=hashlib.sha256(b'library').hexdigest(), return_age=age, hash_wait=hwait)
+    e = dict(module='dsdv_eng_rr_e', lib=LIB, lib_sha256=hashlib.sha256(b'library').hexdigest(), return_age=age, hash_wait=hwait, db_sha12='0123456789ab')
     e.update(kw)
     (d / 'waits.json').write_text(json.dumps(dict(cores=[{k: v for k, v in e.items() if v is not None}])))
     (d / 'plan.json').write_text(json.dumps(dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=LIB)]), x={}))))
@@ -139,3 +139,23 @@ def test_repository_record_of_the_counted_core():
     lib = 'physical/die_plan/s81/cores/views/engrr_vJ_eco1_1108/dsdv_eng_rr_e/dsdv_eng_rr_e_tt.lib'
     r = E.core_wait(dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=lib)]))))
     assert (r['return_age'], r['hash_wait'], r['db_sha12']) == (640, 12, 'e2eb598de76e')
+
+
+@pytest.mark.parametrize('sha', [None, '', '903c96ed1d2', 'not a sha256', 7])
+def test_a_core_without_a_finished_database_is_a_gap(tmp_path, sha):
+    bind(tmp_path)
+    assert low(core(tmp_path, 4096, 16), 4096)['status'] == 'PARTIAL'
+    assert 'names no finished database' in gap(low(core(tmp_path, 4096, 16, db_sha12=sha), 4096))
+
+
+def test_the_counted_core_has_640_in_the_real_table(tmp_path):
+    """e2eb598de76e bound under a source with the new default 4096: the core's own 640 counts, and it is too short for any die"""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[3]
+    e, = [c for c in json.loads((root / E.CORE_WAITS).read_text())['cores'] if c['db_sha12'] == 'e2eb598de76e']
+    plan = dict(partition_types=dict(eng__t1=dict(hard_cores=[dict(module='dsdv_eng_rr_e', lib=e['lib'])])))
+    assert E.core_wait(plan, root)['return_age'] == 640
+    ctx = lambda age: dict(bound_eng=dict(return_age=age, bind=str(bind(tmp_path)), plan=plan, root=str(root)))
+    assert 'bound source waits 4096' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(4096)))
+    assert 'finished core waits 640' in gap(E.lower(None, dict(op='eng.hbm_read'), ctx(640)))
