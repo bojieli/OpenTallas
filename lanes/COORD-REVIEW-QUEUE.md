@@ -89792,3 +89792,4 @@ intel3: ok
   epyc14 | 487 / 1007 | 103 | 35.36 / 96 | ? / ? | -
   intel3 | 542 / 1007 | 145 | 55.23 / 112 | ? / ? | -
   intel2 | 478 / 1007 | 148 | 31.95 / 112 | ? / ? | -
+- 2026-12-26 05:04 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-2670691-1798290107 on tolerant-swine: rc=1 after 161 s, ended 05:04:25, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/qkd_hr_cdc_ci/runb.log, cmd: --mem 6 --threads 4 --disk 2 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/qkd_hr_cdc_ci -- bash /srv | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./runb.log: - drc: NOT RUN | evidence=./runb.log: INNER qkd_hr_cdc_ci OT_AUTO_EXPORT=0 OT_NOMCAP=unset rt 83b7e6034749 ./runb.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./runb.log: SIGNOFF WARN route: route binding not established (no route checkp
