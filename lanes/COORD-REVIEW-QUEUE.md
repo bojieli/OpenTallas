@@ -88151,3 +88151,4 @@ intel3: ok
   | epyc13 | 97 GB | 0 | 367 GB free | new folders ok |
   | epyc14 | 267 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 366 GB | 0 | 174 GB free | new folders ok |
+- 2026-12-25 23:08 PST DIED [S81-LEAF-TIMING] ot-run oth-ubuntu-3776930-1798268901 on mighty-parakeet: rc=5 after 27 s, ended 07:08:39, log /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/log/hr_kvq.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvq --mem 14 --threads 8 -- env OT_LANE=S81-LEAF | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./failed1/hr_kvq.log: ot-run: RAN on epyc13 (unit oth-ubuntu-2115184-1798266318): exit 1; job log tail: ./failed1/hr_kvq.log: OT-RUN-EVIDENCE ./routes/kvq/layout_dump.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./failed1/hr_kvq.log: OT-RUN-EVIDENCE ./routes/kvq/layout_dump.log: Features included (+) or not (-): +GPU +GUI +Python ./failed1/hr_kvq.log:
