@@ -26,3 +26,6 @@ def95ce7e9cf758ae756c339ab9b28f2099c3d813e1e4a9b19f9f13b52d7d91d	KV/kv3_bb_pc_EN
 98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	HEAD/hd_ctl_n	former counted database, base of the counted repair	1099888604
 ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	HEAD/hd_st_n3_turn	former counted database, base of the counted repair	927720522
 03e3f57313164502500b3dd860b1a0e005c98598cefbee6c78f5fed22efb300d	HEAD/hd_st_turn	former counted database, base of the counted repair	1677840752
+6085f3c017f9e08e7656d348548a3c1fc7a5b066e068dae61b60ebab96856208	QC/sle_st_b_v1__pv0e7b1dcc	repaired database of QC-SIGN-A, packet to come	-
+3ed55a8f889467408404a9dd27baa5639bc9b0001eac6e667397ae9a76f8e0af	QC/sle_st_b_v2__cl14c98df5__pv41c959f3	repaired database of QC-SIGN-A, packet to come	-
+7d06010beae6e8ab34e801e799791ecb3b2aa5280eeb4366c854b7246672eccc	S81/ot_s81sl_leaf__t15	repaired database of S81-LEAF, waiting for checks	-
