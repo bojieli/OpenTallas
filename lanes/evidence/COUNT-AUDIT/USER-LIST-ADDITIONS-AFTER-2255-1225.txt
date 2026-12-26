@@ -5,12 +5,16 @@ Changed since then:
   - Question 5 concerns 59 blocks instead of 58 (point 6).
   - Question 6: the 23 blocks stay. Three more instead of two are being checked, so up to 26 and 821 instead of 25 and 822 (point 8).
 
-1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): the row of this type in the S81 plan has one wrong
-   extra stage, so half of each x word arrives one clock late (XS4-RTL). Being checked: whether the counted database was built from that row, and
-   whether this is the same fault as in 5a.
-2. The router's own check doesn't see spacing errors between two fixed wires. Being made: a list of the signed blocks this concerns. No signature
-   changes for this alone; the strict layout check is separate evidence.
-3. nk caae5fdb6e10 against its source: 47,497 of 47,498 points proven, u_me.idle open; this is no fault, but not proven either.
+1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): a second place with a wrong delay (XS4-RTL). In the
+   source kit of 7 December for this type, one half of the x words (266 bits) has one register stage more than the other, at two receivers,
+   so it arrives one clock late. The current S81 plan row has the same stage. Read in the kit; both signals are in the counted database by name, the
+   stages weren't counted there, and it isn't simulated on the whole column. This is a different place from the lost result word in 5a. The
+   ledger already has it as "word skew possible". No number changes.
+2. The router's own check probably doesn't see spacing errors between two fixed wires. By their records, 9 of the 12 signed blocks without a
+   strict layout check rest on such a separate check, all QC; for the other 3 (S81) the record says nothing. These 12 go to the front of the
+   strict check. No fault is known and no signature changes for this alone.
+3. nk caae5fdb6e10 against its source: 47,497 points proven by the tool, u_me.idle by separate induction, two extra clock gates traced by hand;
+   second reading open.
 4. Question 8, the five signed blocks with narrow vias between M5 and M6 (DRC-FIX): only for the two collective lanes is it proven that the vias are
    of the same kind as in the columns, and that proof was made on their repaired versions (60046b98047d, 251f67210279), not on the counted ones
    (78b18bc6b81d, 1dd595852586). For qfd_tile_nl_a0c, slw_su_l1__clcc9d0155 and dsdv_bksel_q: same rule, origin still being checked. For none of
