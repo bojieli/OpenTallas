@@ -245,12 +245,14 @@ def leaf_repeat_plan_optout(cfg, why):
 
 
 def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, grt_pre_extra=(),
-          grt_post_extra=(), grt_nonport_hold=False):
+          grt_post_extra=(), grt_nonport_hold=False, grt_top_over_macro=False):
     """copy the flow helpers into kit dir kd and return the config.mk lines (FLOW defaults).  grt_pre_extra /
     grt_post_extra: kit Tcl files (under /work) the generator's own PRE/POST_GLOBAL_ROUTE hooks used to be (they are
     chained after main's grt_pre.tcl / grt_post.tcl in a generated grt_pre_core.tcl / grt_post_core.tcl).
     grt_nonport_hold opts a NEW kit into the shared input-start exclusion during FF GRT repair only;
-    TT setup and final full-path sign-off are unchanged. Default keeps the original generated files."""
+    TT setup and final full-path sign-off are unchanged. Default keeps the original generated files.
+    grt_top_over_macro: opt-in, keeps the kit's top routing layer open over macros that are blocked up to the layer below
+    (grt_top_over_macro.tcl); on as the last line before, off as the last line after the global route step."""
     kd = Path(kd)
     # HOLD-MARGIN-FAMILY 11-17 (lever 1): core kits (svc and hard cores) repair reg-to-reg hold to >= 15 ps; a recipe value above it stays
     import hold_margin_family as _HMF
@@ -284,6 +286,10 @@ def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_M
                                                              "source /work/subtree_balance.tcl",
                                                              "source /work/core_drv_repair.tcl",
                                                              "source /work/core_final_repair.tcl"]
+    if grt_top_over_macro:
+        shutil.copyfile(TOOL / "grt_top_over_macro.tcl", kd / "grt_top_over_macro.tcl")
+        pre += ["source /work/grt_top_over_macro.tcl", "ot_topopen_on"]
+        post.append("ot_topopen_off")
     (kd / "grt_pre_core.tcl").write_text("\n".join(pre) + "\n")
     (kd / "grt_post_core.tcl").write_text("\n".join(post) + "\n")
     (kd / "pre_floorplan_core.tcl").write_text(

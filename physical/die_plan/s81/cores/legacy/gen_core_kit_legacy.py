@@ -2483,7 +2483,8 @@ def main():
         # hooks (drv.tcl fanout cap / post_grt_drv.tcl DRV + hold pass) chained into grt_*_core.tcl
         hm = a.hold_ff_margin if a.hold_ff_margin is not None else float(rec.get("hold_ff_margin", core_flow.HOLD_FF_MARGIN_DEFAULT))
         flow_cfg = core_flow.apply(kd, ib, mod, time_unit_ps=TIME_UNIT_PS, rc_cal=True, hold_ff_margin=hm,
-                                   grt_pre_extra=["/work/drv.tcl"], grt_post_extra=grt_post_drv)
+                                   grt_pre_extra=["/work/drv.tcl"], grt_post_extra=grt_post_drv,
+                                   grt_top_over_macro=bool(rec.get("grt_top_over_macro")))
     if mplace:
         (kd / "macro_place.tcl").write_text(MACRO_TCL % " ".join(
             f"{ms} {{{' '.join('{%g %g %s}' % s for s in v)}}}" for ms, v in mplace.items()))
