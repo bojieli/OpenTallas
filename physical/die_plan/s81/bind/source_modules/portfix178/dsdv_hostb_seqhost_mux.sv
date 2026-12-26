@@ -90,8 +90,18 @@ module dsdv_hostb_seqhost_mux #(parameter integer HOSTB_ENABLE=0, STATIC_KS6=0,
  assign sid_ro=sid_h;assign vid_ro=vid_h;
  assign t_st={t_core[76],st_q,t_core[70:0]};
 `endif
- // STATUS HOLD (S81-RTL-MAIN 12-25, off by default): OT_S81_STATUS_HOLD = clocks, 0 = no time limit.  See dsdv_hostb_status_hold below.
+ // STATUS HOLD (S81-RTL-MAIN 12-25, off by default).  See dsdv_hostb_status_hold below.
+ //   OT_S81_STATUS_HOLD_HOST     name only: t_host's status opens at the first host word, never by itself.  The die plan passes
+ //                               define names without a value, so this is the form a plan row uses.
+ //   OT_S81_STATUS_HOLD=<n>      with a value: 0 = the same, n >= 64 = after n clocks at the latest
+ //   OT_S81_STATUS_HOLD without a value, or both names together: elaboration stops
+`ifdef OT_S81_STATUS_HOLD_HOST
 `ifdef OT_S81_STATUS_HOLD
+ dsdv_hostb_status_hold #(.N(-2)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));   // both names: stop
+`else
+ dsdv_hostb_status_hold #(.N(0)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
+`endif
+`elsif OT_S81_STATUS_HOLD
  dsdv_hostb_status_hold #(.N(`OT_S81_STATUS_HOLD)) u_sthold(.ck(ck),.rst_n(rst_n),.host_v(f_host[0]),.d(t_st),.q(t_host));
 `else
  assign t_host=t_st;
@@ -133,13 +143,20 @@ endmodule
 //         (results/token_pass/ds_native_host_1106).  N has to be longer than the gap between the two resets.
 //  N = 0: no limit, the host speaks first.  For a die whose s_7N pair A ends at ANOTHER s_7N (TP d+2 circuit, stage dies):
 //         that end accepts ring / HOST / KS frames only and takes any status frame as a sticky protocol fault (perr).
-module dsdv_hostb_status_hold #(parameter integer N=16384)(
+// N has no usable default: an empty value (.N() from a define without a value) stops the elaboration, and so does 1, which some
+// tools give a define without a value.
+module dsdv_hostb_status_hold #(parameter integer N=-1)(
     input  wire        ck, rst_n, host_v,
     input  wire [76:0] d,
     output wire [76:0] q
 );
  localparam integer CW=N>0?$clog2(N+1):1;
- initial if(N<0)$fatal(1,"dsdv_hostb_status_hold: N < 0");
+ generate if(N<0||(N>0&&N<64))begin:g_n
+  $error("dsdv_hostb_status_hold: N must be 0 or >= 64; use OT_S81_STATUS_HOLD_HOST or OT_S81_STATUS_HOLD=<n>, not both");
+`ifndef YOSYS
+  initial $fatal(1,"dsdv_hostb_status_hold: bad N");   // simulators told to ignore elaboration errors stop here
+`endif
+ end endgenerate
  wire [0:0] rn;ot_rst_relay #(.REGIONS(1)) u_rr(.clk(ck),.rst_n_in(rst_n),.rst_n(rn));
  reg [CW-1:0] cnt;reg open_q;reg [11:0] st;
  always @(posedge ck or negedge rn[0])
