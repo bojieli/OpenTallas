@@ -90541,3 +90541,14 @@ intel3: ok
 - OPS-LANE 07:46 PST trend: intel3 scratch2 134088 MB.
 - 2026-12-26 07:48 PST DIED [C1X-A] ot-run oth-ubuntu-3933126-1798300065 on loved-redfish: rc=1 after 31 s, ended 15:48:13 env=wave+12, log /srv/opentallas-scratch2/claude/C1X-A/k/bridge_t8/coresup.out, cmd: --mem 24 --threads 1 --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t8/gen/dsdv_slice_c1x_ | class=DESIGN-FAIL cause=swig/python detected a memory leak of type 'odb::Rect *', no destructor found.
 - 2026-12-26 07:48 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 15:48Z
+- 2026-12-26 07:48 PST FLEET-FIX HOST TABLE 15:48Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 249 GB | 0 | 140 GB free | new folders ok |
+  | epyc7 | 414 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 269 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 262 GB | 0 | 156 GB free | new folders ok |
+  | epyc10 | 79 GB | 8 (386 GB, oldest 0.1 h) | 161 GB free | new folders ok |
+  | epyc13 | 193 GB | 3 (300 GB, oldest 0.0 h) | 159 GB free | new folders ok |
+  | epyc14 | 453 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 583 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
