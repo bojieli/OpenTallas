@@ -1,5 +1,6 @@
 """every order rule: a calendar that holds, the same one with one word moved into the forbidden slot, and a longer lane"""
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -99,3 +100,62 @@ def test_period_torn_word_and_missing_groups():
         C.check(plan(), c)
     with pytest.raises(C.Bad):
         C.check(plan(tl__bk_sel__s_0N_LP=None), cal())
+
+
+def placed(rbl=0, edges=30, **k):
+    c = cal()
+    e = c['endpoints']['s_0N']
+    e['landed'] = [w(2000 - edges - rbl, count=80, user=3)]
+    e['landed_path'] = dict(edges=edges, rbl=rbl)
+    e['replay'] = [dict(at='after_landed', source='replay', user=3)]
+    return c
+
+
+@pytest.mark.parametrize('rbl', [0, 1])
+def test_replay_command_is_placed_after_the_last_landed_word(rbl):
+    r = C.check(plan(), placed(rbl))
+    assert r['findings'] == 0 and r['replay_placed']['s_0N'][0]['at'] == 2080 - 105
+    longer = placed(rbl)
+    longer['endpoints']['s_0N']['landed_path']['edges'] += 7
+    r = C.check(plan(unit__seqhost__s_0N_LP=100), longer)                # both ways count
+    assert r['findings'] == 0 and r['replay_placed']['s_0N'][0]['at'] == 2087 - 100
+    early = placed(rbl)
+    early['endpoints']['s_0N']['replay'][0]['at'] = 2079 - 105           # control: one edge earlier than the placed date
+    assert rules(early) == (1, ['R3'])
+
+
+def test_read_register_forgotten_is_found():
+    c = placed(0)
+    at = C.check(plan(), c)['replay_placed']['s_0N'][0]['at']
+    c['endpoints']['s_0N']['landed_path']['rbl'] = 1
+    c['endpoints']['s_0N']['replay'][0]['at'] = at
+    assert rules(c) == (1, ['R3'])
+
+
+def test_replay_that_cannot_be_placed_stops():
+    for change in (lambda e: e.pop('landed_path'), lambda e: e.pop('landed'), lambda e: e['landed_path'].pop('rbl'),
+                   lambda e: e['landed_path'].update(rbl=2), lambda e: e['landed'][0].update(count=79),
+                   lambda e: e['landed'][0].update(user=4), lambda e: e['replay'].append(w(5000, user=3))):
+        c = placed()
+        change(c['endpoints']['s_0N'])
+        with pytest.raises(C.Bad):
+            C.check(plan(), c)
+
+
+def test_two_messages_and_a_store_that_is_still_busy():
+    c = placed(1)
+    e = c['endpoints']['s_0N']
+    e['landed'].append(dict(e['landed'][0], at=e['landed'][0]['at'] + 400, user=5))
+    e['replay'].append(dict(at='after_landed', source='second', user=5))
+    r = C.check(plan(), c)
+    assert r['findings'] == 0 and [x['at'] for x in r['replay_placed']['s_0N']] == [2080 - 105, 2480 - 105]
+    e['landed'][1]['at'] -= 310                                          # lands while the first message is still replayed
+    assert C.check(plan(), c)['result'] == 'FAIL'
+
+
+def test_torn_ring_word_fails_the_whole_run(tmp_path):
+    for name, p, code, result in (('whole', plan(), 0, 'INCOMPLETE'), ('torn', plan(kd_s_0N=7), 1, 'FAIL')):
+        (tmp_path / 'p').write_text(json.dumps(p))
+        (tmp_path / 'c').write_text(json.dumps(cal()))
+        assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c'), '--out', str(tmp_path / name)]) == code
+        assert json.loads((tmp_path / name).read_text())['result'] == result

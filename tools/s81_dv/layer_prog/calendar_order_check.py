@@ -16,6 +16,9 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
                     query     first beat of a 2-beat query word (qc from iqf), s_0N only
                     replay    replay commands (mu_rc at seqhost), with user
                     landed    link words that go to the landing store, date = write pin of the store, with user
+                              "at": "after_landed" lets this tool place the command (see below)
+                    landed_path  {edges, rbl}: the dates of `landed` are edges at the start of the RX path; edges = that path up
+                              to the write pin of the store as bound, rbl = 1 with the extra read register (RBL 1), else 0
                     link      link words given to the ring in the same slot a replayed one would use (elastic)
                     tp_merge  words of s_0S for the tree at s_0N (tm); pair_b: link words of pair B, date = release (elastic)
   seqhost           north / south: own V commands, date = issue; vi_s / vi_n: words that pass, date = source pin
@@ -40,6 +43,7 @@ NB, MIN_LEAD = 80, 2
 # edges from the input pin of the end slice to the slot in which the word is sent (ot_s81sl_slice_lep, IN_PIPE 1):
 # measured by tools/s81_slice/lep_order.sh: ro 2 (face, rov), tl 3 (pin, face, iq_r), qc 3 after its second beat = 4 after the first
 PIN_TO_SLOT = dict(ring=2, tree=3, query=4)
+AFTER = 'after_landed'
 REPLAY_TO_SLOT = 5          # dsdv_mu_land: rc pin -> first word 4 edges, lep replay flop 1
 TP_TO_CA, PAIR_B_TO_CA = 3, 2
 OWN_TO_FACE = dict(north=7, south=8)   # dv_layer_compile SEQ v_cmd_to_vo, + vo_s_land on the south face
@@ -128,6 +132,37 @@ def windows(ring, wins, nb):
     return bad
 
 
+def landed_at_pin(rows, path):
+    """landed words at the write pin of the store; path None = the calendar gives them there already"""
+    if path is None:
+        return rows
+    if not isinstance(path, dict) or set(path) != {'edges', 'rbl'}:
+        raise Bad('landed_path needs edges and rbl')
+    if type(path['edges']) is not int or path['edges'] < 0 or path['rbl'] not in (0, 1) or type(path['rbl']) is not int:
+        raise Bad(f'landed_path {path}')
+    return shift(rows, path['edges'] + path['rbl'])
+
+
+def place_replays(rows, landed, mu, nb):
+    """rows with "at": "after_landed" get the earliest date at seqhost whose command finds the whole message in the store.
+    One command per message, in the order of the messages; a user without a complete message left stops the run."""
+    if not any(r.get('at') == AFTER for r in rows):
+        return rows, []
+    if not all(r.get('at') == AFTER for r in rows):
+        raise Bad('replay: either every command is placed by this tool or none')
+    if len(landed) != nb * len(rows):
+        raise Bad(f'replay: {len(rows)} commands for {len(landed)} landed words, a message has {nb}')
+    out = []
+    for i, r in enumerate(rows):
+        if r.get('count', 1) != 1:
+            raise Bad(f'replay[{i}]: a placed command stands for one message')
+        msg = landed[nb * i:nb * (i + 1)]
+        if {w[2].get('user') for w in msg} != {r.get('user')}:
+            raise Bad(f'replay[{i}]: message {i} is not one of user {r.get("user")}')
+        out.append(dict(r, at=max(hi for _, hi, _ in msg) + 1 - mu))     # a word written at t counts from t + 1
+    return out, [dict(source=r['source'], user=r.get('user'), at=r['at']) for r in out]
+
+
 def landing(landed, replay, nb):
     """R3: the landing store (one message): (findings, words it replays).  replay at the store's rc pin"""
     bad, out = [], []
@@ -160,7 +195,7 @@ def check(plan, cal):
     period = cal.get('period')
     if period is not None and (type(period) is not int or period < 1):
         raise Bad('period')
-    done, skipped, bad = [], [], []
+    done, skipped, bad, placed = [], [], [], {}
 
     def note(rule, where, hits):
         done.append(f'{rule} {where}')
@@ -169,8 +204,17 @@ def check(plan, cal):
     for ep, g in (cal.get('endpoints') or {}).items():
         if ep not in ('s_0N', 's_0S', 's_7N', 's_7S'):
             raise Bad(f'{ep} is no end slice')
-        got = {k: words(g[k], f'{ep}.{k}', period) for k in g if k != 'nb'}
         nb = g.get('nb', NB)
+        g = {k: v for k, v in g.items() if k != 'nb'}
+        path = g.pop('landed_path', None)
+        if any(r.get('at') == AFTER for r in g.get('replay') or []):
+            if path is None:
+                raise Bad(f'{ep}: landed_path is needed to place a replay command')
+            first = landed_at_pin(words(g.get('landed') or [], f'{ep}.landed'), path)
+            g['replay'], placed[ep] = place_replays(g['replay'], first, lane(plan, f'unit__seqhost__{ep}_LP'), nb)
+        got = {k: words(g[k], f'{ep}.{k}', period) for k in g}
+        if 'landed' in got:
+            got['landed'] = landed_at_pin(got['landed'], path)
         at = {}                                             # words at the input pins of the end slice
         if 'ring' in got:
             d, torn = ring_lane(plan, ep)
@@ -222,7 +266,8 @@ def check(plan, cal):
         else:
             skipped.append(f'R6 seqhost {own}/{via}')
     return dict(schema='opentallas.s81.calendar_order_result.v1', result='FAIL' if bad else 'PASS' if not skipped else 'INCOMPLETE',
-                checked=done, not_checked=skipped, findings=len(bad), first=bad[:20])
+                checked=done, not_checked=skipped, findings=len(bad), first=bad[:20],
+                replay_placed=placed)
 
 
 def main(argv=None):
