@@ -293,3 +293,25 @@ def test_pins_changed_after_the_tables_were_built_stop_the_bind():
     del b.sinks[k]
     with pytest.raises(bind.BindError, match="changed after bus_groups|reaches no leaf input"):
         b.declare_station_relays()
+
+
+def test_cycles_are_known_before_check_types_sets_by_type():
+    """align_landings reads the cycles first; the binder sets by_type only later, in check_types, from the same members"""
+    want = vehicle([ROW]).station_relay_cycles()
+    b = vehicle([ROW])
+    del b.by_type
+    b.parts = {p: {"type": t} for p, t in (("m0", "mid"), ("m1", "mid"), ("h0", "hop"), ("h1", "hop"))}
+    b.members = {p: [] for p in b.parts}
+    assert want and b.station_relay_cycles() == want
+    b.by_type = {"mid": ["m0", "m1"], "hop": ["h0", "h1"]}
+    b.declare_station_relays()                         # the same pins once check_types has run
+    b = vehicle([ROW])
+    b._station_cycles = want
+    b.types["mid__v1"] = dict(b.types["mid"], split_of="mid")          # check_types split the type: every part counts once
+    b.by_type = {"mid": ["m0"], "mid__v1": ["m1"]}
+    b.declare_station_relays()
+
+
+def test_the_real_binder_asks_before_check_types():
+    src = Path(bind.__file__).read_text()
+    assert src.index("B.align_landings()") < src.index("B.check_types()")
