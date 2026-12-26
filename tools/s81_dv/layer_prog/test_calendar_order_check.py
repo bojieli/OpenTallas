@@ -52,7 +52,7 @@ def test_good_calendar():
     r = C.check(plan(), cal())
     assert r['findings'] == 0 and r['result'] == 'INCOMPLETE'            # the other three end slices are not given
     assert {x.split()[0] for x in r['checked']} == {f'R{i}' for i in range(1, 10)}
-    assert all(x.startswith('all rules at') for x in r['not_checked'])
+    assert all(x.startswith(('all rules at', 'R10 leaf sums')) for x in r['not_checked'])
 
 
 @pytest.mark.parametrize('group,i,to,rule', [
@@ -248,7 +248,7 @@ def test_two_messages_and_a_store_that_is_still_busy():
 
 
 def test_torn_ring_word_fails_the_whole_run(tmp_path):
-    for name, p, code, result in (('whole', plan(), 0, 'INCOMPLETE'), ('torn', plan(kd_s_0N=7), 1, 'FAIL')):
+    for name, p, code, result in (('whole', plan(), 3, 'INCOMPLETE'), ('torn', plan(kd_s_0N=7), 1, 'FAIL')):
         (tmp_path / 'p').write_text(json.dumps(p))
         (tmp_path / 'c').write_text(json.dumps(cal()))
         assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c'), '--out', str(tmp_path / name)]) == code
@@ -297,10 +297,10 @@ def test_ring_dates_need_every_statement():
 
 def test_no_ring_dates_from_a_calendar_that_breaks_a_rule(tmp_path):
     (tmp_path / 'p').write_text(json.dumps(plan()))
-    for name, c, code in (('good', dated(), 0), ('bad', move(dated(), 's_0N', 'tree', 0, 1089 - 3 - 112), 1), ('silent', cal(), 2)):
+    for name, c, code in (('good', dated(), 3), ('bad', move(dated(), 's_0N', 'tree', 0, 1089 - 3 - 112), 1), ('silent', cal(), 2)):
         (tmp_path / 'c').write_text(json.dumps(c))
         assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c'), '--ring-dates', str(tmp_path / name)]) == code
-        assert (tmp_path / name).exists() is (code == 0)
+        assert (tmp_path / name).exists() is (code == 3)
     f = json.loads((tmp_path / 'good').read_text())
     assert f['physical_plan_fingerprint'] == C.hashlib.sha256((tmp_path / 'p').read_bytes()).hexdigest()
     assert f['order_check']['result'] == 'INCOMPLETE'                                                # says which rules were not checked
@@ -370,3 +370,113 @@ def test_host_range_that_covers_a_whole_window():
     hit = C.host_in_window(ring, C.words([w(0, late=200)], 'host'), wins, 80)
     assert [h['edge'] for h in hit] == [6]
     assert C.host_in_window(ring, C.words([w(0, late=5), w(90, late=200)], 'host'), wins, 80) == []
+
+
+SLICES = [f'u_s_{n}{t}' for t in 'NS' for n in range(8)]
+
+
+def leaf_case(own=(1, 1, 0, 1, 1), vni=0):
+    """plan, traced report and top of 16 slices; own = registers of the slice on the way back that are in no lane"""
+    lanes, leaves, top = dict(LANES), [], ''
+    for i, s in enumerate(SLICES):
+        for k in range(5):
+            dn, up = 11 + k + i % 3, 9 + 2 * k
+            lanes.update({f'dn_{s[2:]}_L{k}': dn, f'up_{s[2:]}_L{k}': up})
+            leaves.append(dict(slice=s, sid=i, leaf=k, command_lane=f'dn_{s[2:]}_L{k}', partial_lane=f'up_{s[2:]}_L{k}', pdsk_edges=4 - k,
+                               xr_command_to_leaf_boundary_edges=dn, local_command_edges=0,
+                               vn_b_partial_to_xr_input_edges=up + own[k], local_partial_edges=own[k]))
+        top += f"  ot_slice #(.X(1), .LF_CS_VNI_D(20'h{vni:05x})) {s} (.clk(clk));\n"
+    top = top.encode()
+    p = dict(latency=dict(lanes={k: dict(cycles=v) for k, v in lanes.items()}))
+    return p, dict(schema='opentallas.s81.emitted_leaf_boundary_routes.v1', verdict='PASS_SELECTED_BOUNDARY_WIRING',
+                   source_top_sha256=C.hashlib.sha256(top).hexdigest(), leaves=leaves), top
+
+
+def sums(own=(1, 1, 0, 1, 1), vni=0):
+    """issue dates that meet, calculated here by hand from the numbers of leaf_case"""
+    out = []
+    for i, s in enumerate(SLICES):
+        e = [11 + k + i % 3 + 9 + 2 * k + own[k] for k in range(5)]
+        n = [e[k] + 4 - k + (vni >> 4 * k & 15) for k in range(5)]
+        out += [dict(slice=s, op=op, issue=[500 + max(x) - y for y in x], source=op) for op, x in (('engram', e), ('norm', n))]
+    return out
+
+
+def r10(rows, case):
+    r = C.check(case[0], dict(cal(), leaf_sums=rows), C.leaf_ways(*case))
+    return [b for b in r['first'] if b['rule'] == 'R10'], [x for x in r['not_checked'] if x.startswith('R10')]
+
+
+def test_leaf_sums_meet_with_the_registers_of_the_netlist():
+    assert r10(sums(), leaf_case()) == ([], [])
+    assert r10(sums(vni=0x20103), leaf_case(vni=0x20103)) == ([], [])
+
+
+@pytest.mark.parametrize('own', [(0, 0, 0, 0, 0), (1, 1, 1, 1, 1), (1, 1, 0, 2, 1)])
+def test_leaf_sums_dated_from_other_registers_fail(own):
+    """dates from the plan's lanes alone, one register for every leaf, one relay row more: each is an edge off at some leaf"""
+    hits, _ = r10(sums(own), leaf_case())
+    assert hits
+    assert {h['source'] for h in hits} == {'engram', 'norm'}
+
+
+def test_a_leaf_with_stations_inside_moves_only_the_norm():
+    hits, _ = r10(sums(), leaf_case(vni=0x00010))
+    assert {h['source'] for h in hits} == {'norm'} and len(hits) == 16
+
+
+def test_slices_without_a_sum_or_a_route_are_named():
+    rows, case = sums(), leaf_case()
+    assert r10(rows[1:], case)[1] == ['R10 u_s_0N engram']
+    case[1]['leaves'] = case[1]['leaves'][:20]
+    assert r10(rows[:8], case)[1] == ['R10 12 slices without leaf routes']
+    with pytest.raises(C.Bad, match='not in the leaf routes'):
+        r10(rows, case)
+    r = C.check(case[0], dict(cal(), leaf_sums=rows))
+    assert 'R10 leaf sums: no leaf routes of the bound netlist' in r['not_checked'] and r['result'] == 'INCOMPLETE'
+
+
+@pytest.mark.parametrize('change,match', [
+    (lambda c: c[1].update(derived_from_plan_offsets={}), 'calculated from a table'),
+    (lambda c: c[1].update(source_top_sha256='0'), 'not made from this bound top'),
+    (lambda c: c[1].update(verdict='FAIL'), 'emitted_leaf_routes'),
+    (lambda c: c[0]['latency']['lanes']['up_s_3S_L2'].update(cycles=40), 'up_s_3S_L2 has 13 edges in the report and 40 in the plan'),
+    (lambda c: c[0]['latency']['lanes']['dn_s_0N_L0'].update(cycles=12), 'dn_s_0N_L0'),
+    (lambda c: c[1]['leaves'].pop(), 'has leaves'), (lambda c: c[1]['leaves'].append(c[1]['leaves'][0]), 'twice')])
+def test_routes_that_do_not_fit_stop(change, match):
+    case = leaf_case()
+    change(case)
+    with pytest.raises(C.Bad, match=match):
+        C.leaf_ways(*case)
+
+
+def test_null_is_not_an_empty_group():
+    c = cal()
+    c['endpoints']['s_0N']['host'] = None
+    with pytest.raises(C.Bad, match='s_0N.host is null'):
+        C.check(plan(), c)
+    with pytest.raises(C.Bad, match='leaf_sums is null'):
+        r10(None, leaf_case())
+
+
+def test_leaf_routes_from_the_command_line(tmp_path):
+    p, routes, top = leaf_case()
+    for name, text in (('p', json.dumps(p)), ('r', json.dumps(routes)), ('t', top.decode()), ('c', json.dumps(dict(cal(), leaf_sums=sums()))),
+                       ('w', json.dumps(dict(cal(), leaf_sums=sums((0,) * 5))))):
+        (tmp_path / name).write_text(text)
+    more = ['--leaf-routes', str(tmp_path / 'r'), '--bound-top', str(tmp_path / 't'), '--out', str(tmp_path / 'o')]
+    assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c')] + more) == 3                   # the other three end slices are not given
+    out = json.loads((tmp_path / 'o').read_text())
+    assert 'R10 leaf sums of 16 slices' in out['checked'] and out['leaf_routes_sha256']
+    assert C.main([str(tmp_path / 'p'), str(tmp_path / 'w')] + more) == 1
+    with pytest.raises(SystemExit):
+        C.main([str(tmp_path / 'p'), str(tmp_path / 'c')] + more[:2])
+
+
+def test_only_a_complete_calendar_ends_with_0(tmp_path, monkeypatch):
+    (tmp_path / 'p').write_text(json.dumps(plan()))
+    (tmp_path / 'c').write_text(json.dumps(cal()))
+    real = C.check
+    for result, code in (('PASS', 0), ('INCOMPLETE', 3), ('FAIL', 1)):
+        monkeypatch.setattr(C, 'check', lambda *a, result=result: dict(real(*a), result=result))
+        assert C.main([str(tmp_path / 'p'), str(tmp_path / 'c')]) == code
