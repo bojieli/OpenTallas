@@ -1072,6 +1072,9 @@ module dsdv_bk_selids #(
     input  wire          rst,       // active low
     input  wire [V-1:0]  vo,        // tap: u_sel.vo_s
     output reg  [V-1:0]  o,         // relay beat (0 = idle)
+`ifdef OT_BKSEL_FLTSTOP
+    output wire          stop,      // the selector has reported a fault (sticky until reset)
+`endif
     output reg           fault
 );
     reg [V-1:0] vr;
@@ -1148,6 +1151,20 @@ module dsdv_bk_selids #(
     wire [15:0] gt = 16'd0;                                                 // not read: beat() compares with sc
 `endif
     always @(posedge ck) if (eg_l) lo <= vr[275:20];
+`ifdef OT_BKSEL_FLTSTOP
+    // SVC-RTL 12-25 (opt-in, 0 cycles, no pin): after a fault word (type 5) of the selector no index word is taken any more and no job
+    // opens, until reset; fault is set.  The word and its successor are at least two beats apart, so armed is down in time and the
+    // path to wv does not change.
+`ifdef OT_BKSEL_IDSP
+    reg fw;
+    always @(posedge ck or negedge rst) if (!rst) fw <= 1'b0; else fw <= eg_v && vo[6] && vo[275:272] == 4'd5;
+`else
+    wire fw = eg_h && w[511:508] == 4'd5;
+`endif
+    wire fw_h = fw && e_h;
+    reg up_flt; assign stop = up_flt;
+    always @(posedge ck or negedge rst) if (!rst) up_flt <= 1'b0; else if (fw_h) up_flt <= 1'b1;
+`endif
     reg w1v; reg [V-1:0] b1;
     function automatic [V-1:0] beat(input [511:0] ww, input h, input [9:0] sf, input [4:0] sc, input [3:0] m, input [15:0] g);
         reg [V-1:0] b; integer e, l;
@@ -1176,6 +1193,9 @@ module dsdv_bk_selids #(
                 rk <= (MUT == 1) ? rk : rk + 10'(cnt);
                 if (10'(cnt) >= remaining) armed <= 1'b0;
             end
+`ifdef OT_BKSEL_FLTSTOP
+            if (fw_h || up_flt) begin armed <= 1'b0; fault <= 1'b1; end
+`endif
             o[0] <= (wv && nz) | w1v; w1v <= wv && nz;   // an empty word (lv 0) sends nothing
         end
     // DIE-S81-59 11-05: b1 has a reset, 0 cycles.  A held register whose constant bits (b[18], b[189]) never load before the
@@ -1255,7 +1275,15 @@ module dsdv_bk_sel_vmtx #(
     input  wire [V-1:0]  tpn_i
 );
     wire vm_fault; wire [15:0] tx_st; // internal detail; one sticky fault output
+`ifdef OT_BKSEL_FLTSTOP
+    // SVC-RTL 12-25 (opt-in, 0 cycles, no pin): a BEAT part 1 of the transmitter carries fault bit 8 once the selector has reported a
+    // fault; the parent die's selector lanes already read that bit.  The gate stands behind the finished transmitter core (lo_c).
+    wire [V-1:0] vi_m, lo, lo_c; wire up_flt;
+    initial if (SELE == 0) $fatal(1, "dsdv_bk_sel_vmtx: OT_BKSEL_FLTSTOP needs SELE = 1");
+    assign lo = {lo_c[V-1:9], lo_c[8] | (lo_c[6] & up_flt), lo_c[7:0]};
+`else
     wire [V-1:0] vi_m, lo;
+`endif
     wire [V-1:0] sel_vo_n; wire sel_f;
     reg  [V-1:0] lp_q;
     wire [V-1:0] lp_d; wire rst_tx, dwf, txf;   // OPUS-FIX-S81-BKSEL-R4 (OT_BKSEL_L4) stage nets
@@ -1267,13 +1295,23 @@ module dsdv_bk_sel_vmtx #(
         // S81-BKSEL-O 11-16 (HCPARAM-ALL): the signed vb core view was built with this set (view config.mk VERILOG_TOP_PARAMS);
         // FACE 2 = lo/st +3 ck edges vs FACE 0 (+1 FACE 1 face flops, +2 FACE 2 re-timed face rows); PDC/WDC/SCS/RHP 0 cycles.
         .D(8192), .IB(64), .RDL(1), .WDL(1), .WDC(1), .SCS(1), .RIL(1), .RHP(1), .FACE(2), .LKL(0), .MLK(0), .PDC(1)) u_tx (
-        .ck(clk), .rst(rst_tx), .vi(vi_m), .vo(vo_s), .lo(lo), .st(tx_st));
+        .ck(clk), .rst(rst_tx), .vi(vi_m), .vo(vo_s),
+`ifdef OT_BKSEL_FLTSTOP
+        .lo(lo_c),
+`else
+        .lo(lo),
+`endif
+        .st(tx_st));
     // OPUS-FIX-S81-BKSEL-R4 (OT_BKSEL_L4): u_tx reset relay (RRD), fault feeder stages (FSP) on tx_st[0] | dwf
     dsdv_bk_rrd #(.D(`OT_BKSEL_RRD)) u_rst_relay_tx (.ck(clk), .d(rst_n), .q(rst_tx));
     dsdv_bk_fsp #(.D(`OT_BKSEL_FSP)) u_fsp (.ck(clk), .rn(rst_n), .d(tx_st[0] | dwf), .q(txf));
     generate if (SELE != 0) begin : g_sel
         wire [V-1:0] eo; wire ef;
-        dsdv_bk_selids #(.V(V), .EK(5), .UID(8'h5C), .MUT(SEL_MUT)) u_ids (.ck(clk), .rst(rst_n), .vo(vo_s), .o(eo), .fault(ef));
+        dsdv_bk_selids #(.V(V), .EK(5), .UID(8'h5C), .MUT(SEL_MUT)) u_ids (
+`ifdef OT_BKSEL_FLTSTOP
+            .stop(up_flt),
+`endif
+            .ck(clk), .rst(rst_n), .vo(vo_s), .o(eo), .fault(ef));
         reg [V-1:0] vn; reg mf, fq;
         always @(posedge clk or negedge rst_n)
             if (!rst_n) begin vn[0] <= 1'b0; mf <= 1'b0; fq <= 1'b0; end
