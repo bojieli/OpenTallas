@@ -16,7 +16,7 @@ The compiler already models Z at generator + dZ, so it adds ZB_ADD - dZ (kv_stat
 
 Each EP position is its own partition type on all four stacks, so EO_E / EO_RL are per-type constants and one ZB_ADD serves the die.
 Fail closed: a port with more than one non-zero depth, stacks that disagree on the offsets (would fork the kv3_hg types), an offset the
-EO_E / EO_RL form cannot encode (e 4 even, e 6 a multiple of 3), an offset past the 8-bit eo port, or a negative ZB_ADD."""
+EO_E / EO_RL form cannot encode (e 4: even only), an offset past the 8-bit eo port, or a negative ZB_ADD."""
 import re
 
 EP = ("qkd_astk_ep_s_e", "qkd_astk_ep_s_head_e")
@@ -36,15 +36,19 @@ def _one(ctx, path, port, what):
 
 
 def pair(e, t):
-    """EO_E e + EO_RL (e + e / 2) == t, smallest EO_RL"""
+    """EO_E e + EO_RL (e + e / 2) == t, smallest EO_RL.  The leaf computes eo in 8 bits (wire [7:0] eo = 8'(EO_E) * e + 8'(EO_RL) * (e + e / 2)),
+    so a pair that gives t + 256 k is the same offset; it is taken only when no pair gives t itself (KV-HG 12-25: e 6 t 176 = 72 * 6 - 256)."""
+    if not 0 <= t < 256:
+        raise ValueError(f"eo({e}) = {t} past the 8-bit eo of the leaf")
     if e == 0:
         if t != 0:
             raise ValueError(f"eo(0) = {t}: the chain head has no offset term")
         return 9, 3
-    for r in range(0, 256):
-        v = t - r * (e + e // 2)
-        if v >= 0 and v % e == 0 and v // e < 256:
-            return v // e, r
+    for k in range(0, 8):
+        for r in range(0, 256):
+            v = t + 256 * k - r * (e + e // 2)
+            if v >= 0 and v % e == 0 and v // e < 256:
+                return v // e, r
     raise ValueError(f"no EO_E / EO_RL pair for e {e} eo {t}")
 
 
