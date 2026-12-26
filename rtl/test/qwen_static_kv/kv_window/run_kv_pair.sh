@@ -3,7 +3,7 @@
 # The real controller with the rtl_rf5 endpoint, one layer.  First every bank pair a token can have at the PCs whose code words
 # lie in the banks in front of the scale's (PC 16: banks 8-11, PC 24: 12-15; scale 12-15), every refresh phase in steps of 8 edges;
 # then steps of 1 around the longest waits of each pair.  All other PCs: raw reads over every distance of the refresh order.
-# PASS = every word right and at its slot, longest wait <= 428 (EMB_PAIR_WAIT in kvjc3_pc_chain.py); the endpoint without the swap FAILs.
+# PASS = every word right and at its slot, longest wait <= 429 (EMB_PAIR_WAIT in kvjc3_pc_chain.py); the endpoint without the swap FAILs.
 set -eu
 C=$(readlink -f "$1"); O=$2; H=$(dirname "$(readlink -f "$0")"); R=$(cd "$H/../../../.." && pwd); mkdir -p "$O"; O=$(readlink -f "$O")
 V=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}; J=${JOBS:-16}; export OBJCACHE= O
