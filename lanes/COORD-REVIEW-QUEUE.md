@@ -86838,3 +86838,4 @@ intel3: ok
   - epyc9 pid 1849711 484 h lane CODEX-AC (last post 448 h ago): bash watch_sta.sh epyc9
 - 2026-12-25 17:17 PST FLEET load table: 2026-12-26T01:17:16Z | intel2 6.81/112 558GB MemAvailable, disk 96% used | epyc7 4.16/96 586GB MemAvailable, disk 99% used | epyc8 2.65/96 685GB MemAvailable, disk 99% used | epyc9 4.14/96 690GB MemAvailable, disk 98% used | epyc10 6.33/96 774GB MemAvailable, disk 98% used | epyc13 4.72/96 628GB MemAvailable, disk 99% used | epyc14 7.34/96 774GB MemAvailable, disk 98% used | intel3 5.13/112 800GB MemAvailable, disk 97% used
 - OPS-LANE 17:19 PST trend: epyc10 scratch2 185660 MB (floor 50 GB), epyc14 scratch2 186005 MB (floor 150 GB).
+- OPS-LANE 17:22 PST trend: intel3 scratch2 133291 MB.
