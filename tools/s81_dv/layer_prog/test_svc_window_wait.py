@@ -23,6 +23,8 @@ def wait(tmp_path, d=None, bound=True, plan=PLAN, job=None, **env):
     if d is not None:
         (tmp_path / 'w.json').write_text(json.dumps(d))
         env['OT_S81_SVC_WINDOW_LANES'] = str(tmp_path / 'w.json')
+    if (job or {}).get('ids'):
+        env.setdefault('OT_S81_SVC_SELECTED_ROWS', str(W.selected_rows(job['ids'])))
     return W.window_wait(560, plan_sha256=plan, bound=bound, env=env, **(job or {}))
 
 
@@ -106,6 +108,33 @@ def test_selected_rows_outside_the_measurement_stop(tmp_path):
     wait(tmp_path, d)
     with pytest.raises(W.WindowWaitError, match=f'u_rsv_07: {lanes + 1} lane cycles, with selected rows measured only up to {lanes}'):
         wait(tmp_path, d, job=dict(T=129, ids=group(1)))
+
+
+def test_the_wait_holds_for_the_rows_asked_not_for_one_token(tmp_path):
+    lanes = max(W.SELECTED)
+    d = doc(slices={n: dict(round=lanes, odd=3) for n in W.SLICES})
+    few, many = dict(T=130, ids=group(2)), dict(T=192, ids=group(64))
+    w, r = wait(tmp_path, d, job=few, OT_S81_SVC_SELECTED_ROWS='64')
+    assert w == wait(tmp_path, d, job=many)[0] == math.ceil(W.SELECTED[lanes][64] * 110 / 100 + 21 - 1e-9)
+    assert (r['selected'], r['selected_on_one_channel'], r['dated_for_rows']) == (2, 2, 64)
+    w48, r48 = wait(tmp_path, d, job=few, OT_S81_SVC_SELECTED_ROWS='48')
+    assert w - w48 == 1017 and r48['dated_for_rows'] == 48                                    # 64 against 48 rows at the longest lanes
+    assert wait(tmp_path, d, OT_S81_SVC_SELECTED_ROWS='64')[0] == wait(tmp_path, d)[0]        # a job without selected rows
+
+
+def test_the_rows_must_be_said_and_must_be_enough(tmp_path):
+    d, job = doc(slices={n: dict(round=max(W.SELECTED), odd=3) for n in W.SLICES}), dict(T=177, ids=group(49))
+    with pytest.raises(W.WindowWaitError, match='49 selected rows on one channel, the programme is to be dated for 48'):
+        wait(tmp_path, d, job=job, OT_S81_SVC_SELECTED_ROWS='48')
+    assert wait(tmp_path, d, job=job, OT_S81_SVC_SELECTED_ROWS='49')[1]['dated_for_rows'] == 49
+    with pytest.raises(W.WindowWaitError, match='for a bound plan needs the rows'):
+        wait(tmp_path, d, job=job, OT_S81_SVC_SELECTED_ROWS='')
+    assert wait(tmp_path, d, bound=False, job=job, OT_S81_SVC_SELECTED_ROWS='')[1]['dated_for_rows'] == 49
+    for x in ('0', '-1', '64.0', 'all', '\u0666\u0664'):
+        with pytest.raises(W.WindowWaitError, match='not a whole number of rows'):
+            wait(tmp_path, d, job=job, OT_S81_SVC_SELECTED_ROWS=x)
+    with pytest.raises(W.WindowWaitError, match='measured only up to 64'):
+        wait(tmp_path, d, job=job, OT_S81_SVC_SELECTED_ROWS='65')
 
 
 def test_the_table_grows_with_lanes_and_rows():
@@ -258,6 +287,16 @@ def test_limit_stays_without_the_other_readers(tmp_path, capsys):
     assert W.programme_limits([dict(window_wait=r)]) == {} == W.programme_limits([])
     assert W.programme_limits([dict(window_wait=r), {}])['countable'] is False
     assert wait(tmp_path, bound=False)[1]['countable'] is False
+
+
+def test_the_manifest_says_for_how_many_rows(tmp_path):
+    d, few = doc(slices={n: dict(round=max(W.SELECTED), odd=3) for n in W.SLICES}), dict(T=130, ids=group(2))
+    job = lambda n: dict(window_wait=wait(tmp_path, d, job=few, OT_S81_SVC_SELECTED_ROWS=n)[1])
+    none, plain = dict(window_wait=wait(tmp_path, d)[1]), dict(window_wait=W.window_wait(560, bound=False, env={}, T=130, ids=group(2))[1])
+    rows = lambda *jobs: W.programme_rows(jobs)['svc_selected_rows']
+    assert rows(job('64')) == 64 and rows(job('64'), none) == 64 and rows(job('64'), job('48')) == 48
+    assert rows(job('64'), plain) == 0 and rows(none) is None and rows() is None and rows({}) is None
+    assert 'man.update(programme_rows(prog.svc))' in (Path(W.__file__).parents[1] / 'dv_layer_compile.py').read_text()
 
 
 def test_manifest_and_job_carry_the_limit():

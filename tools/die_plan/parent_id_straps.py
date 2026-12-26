@@ -180,7 +180,10 @@ def sub_core_bound_leaf(hc, sub_core_leaf):
     if hc.get('sub_core_parent'):
         return sub_core_leaf.get(hc['sub_core_parent'])
     path = hc.get('physical_inst') or ''
-    return sub_core_leaf.get(path.split('.u_fcore.')[0]) if '.u_fcore.' in path else None
+    if '.u_fcore.' in path:
+        return sub_core_leaf.get(path.split('.u_fcore.')[0])
+    # DIE-S81 12-26: a plan core inside a leaf the as-built keeps whole (S81 u_hrow in u_sx) is named by its exact plan inst
+    return sub_core_leaf.get('inst:' + str(hc.get('inst')))
 
 
 def with_sub_core_id_leaves(partition_type, sub_core_leaf):

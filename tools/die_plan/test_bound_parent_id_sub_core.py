@@ -77,3 +77,25 @@ def test_shared_rule_matches_binder():
     assert got['hard_cores'][0]['parent_id_leaf'] == 'u_a' and 'parent_id_leaf' not in got['hard_cores'][1]
     assert 'parent_id_leaf' not in t['hard_cores'][0]
     assert with_sub_core_id_leaves(t, {}) is t
+
+
+def test_core_in_a_kept_leaf_is_named_by_its_exact_plan_inst():
+    """DIE-S81 12-26: S81 plan cores u_rsv.u_sx.g_r[r].g_h[h].u_hrow stand inside the as-built leaf u_sx; table key 'inst:<plan inst>'."""
+    from tools.die_plan.parent_id_straps import sub_core_bound_leaf
+    core = dict(inst='u_rsv.u_sx.g_r[0].g_h[0].u_hrow', physical_inst='u_bound.u_u_rsv_02_u_u_sx.g_r[0].g_h[0].u_hrow')
+    table = {'inst:u_rsv.u_sx.g_r[0].g_h[0].u_hrow': 'u_rsv_02.u.u_sx'}
+    assert sub_core_bound_leaf(core, table) == 'u_rsv_02.u.u_sx'
+    # exact only: another core, the bare name or a missing row give no leaf (the bind then stops as before)
+    assert sub_core_bound_leaf(dict(core, inst='u_rsv.u_sx.g_r[0].g_h[1].u_hrow'), table) is None
+    assert sub_core_bound_leaf(core, {'u_rsv.u_sx.g_r[0].g_h[0].u_hrow': 'u_rsv_02.u.u_sx'}) is None
+    assert sub_core_bound_leaf(core, {}) is None
+
+
+def test_inst_rows_do_not_change_the_older_lookups():
+    from tools.die_plan.parent_id_straps import sub_core_bound_leaf
+    fcore = dict(inst='u_a__fr', physical_inst='u_a.u_fcore.u_core.u_fr')
+    assert sub_core_bound_leaf(fcore, {'inst:u_a__fr': 'wrong', 'u_a': 'leaf_a'}) == 'leaf_a'
+    assert sub_core_bound_leaf(fcore, {'inst:u_a__fr': 'wrong'}) is None
+    parent = dict(fcore, sub_core_parent='u_par')
+    assert sub_core_bound_leaf(parent, {'inst:u_a__fr': 'wrong', 'u_par': 'leaf_p'}) == 'leaf_p'
+    assert sub_core_bound_leaf(parent, {'inst:u_a__fr': 'wrong'}) is None

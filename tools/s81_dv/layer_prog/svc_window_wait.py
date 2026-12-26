@@ -24,8 +24,10 @@ Selected rows (T > 128) are read behind the window on the same two channels, at 
 time of window and rows together, for the lanes and for the rows on ONE channel (counted by selected_rows).  Between two measured points the
 next larger lanes and rows count; above the largest ones the programme stops.  A slice asks for its last row when it has scanned all ids.
 If that is later than its window can be done, the channel may have run dry, and the whole time counts from the end of the scan.
-The programme is dated for the ids it was compiled with (selected_on_one_channel of the record).  A token with more rows on a channel needs
-its own dates; if it runs on these, the slice raises its sticky fault 10 (a row not landed at its release cycle, dsdv_svc_att.sv).
+OT_S81_SVC_SELECTED_ROWS: the rows on one channel the programme is dated for (dated_for_rows of the record).  A bound plan needs it for every
+job with selected rows, there is no default: the ids of one token say nothing about the next one.  If the ids it is compiled with put more
+rows on a channel, the programme stops.  A token with still more rows would start its softmax too early at run time; that this always
+raises fault 10 (a row not landed at its release cycle, dsdv_svc_att.sv) is not simulated, so the sender of the ids has to keep the limit.
 
 OT_S81_SVC_WINDOW_LANES names the file, or is the word none (the constant of lower_svc, never for a bound plan):
 {"schema": SCHEMA, "plan_sha256": .., "hbm": {"access": cycles, "reserve_percent": n, "source": {all names of SOURCE}},
@@ -96,6 +98,22 @@ def selected_rows(ids):
     return max(count)
 
 
+def dated_rows(ids, asked, bound):
+    """rows on one channel the wait has to hold for: OT_S81_SVC_SELECTED_ROWS, without it the ids of the job (never for a bound plan)"""
+    have = selected_rows(ids)
+    if not len(ids):
+        return 0
+    if asked in (None, ''):
+        if bound:
+            raise WindowWaitError('OT_S81_SVC_SELECTED_ROWS: a job with selected rows for a bound plan needs the rows on one channel it must hold for')
+        return have
+    if not (asked.isascii() and asked.isdigit()) or not int(asked):
+        raise WindowWaitError(f'OT_S81_SVC_SELECTED_ROWS={asked!r} is not a whole number of rows >= 1')
+    if have > int(asked):
+        raise WindowWaitError(f'{have} selected rows on one channel, the programme is to be dated for {int(asked)} (OT_S81_SVC_SELECTED_ROWS)')
+    return int(asked)
+
+
 def _selected(name, lanes, rows):
     L = [x for x in SELECTED if x >= lanes]
     if not L:
@@ -161,6 +179,8 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
         if bound:
             raise WindowWaitError('OT_S81_SVC_WINDOW_LANES: a programme for a bound plan needs the window lanes of that plan')
         least, rec, limits = default, dict(status='CONSTANT', note='not checked against any lanes'), [LIMIT + ': constant, no lanes']
+        if len(ids):
+            rec['dated_for_rows'] = 0
     else:
         with open(path) as f:
             doc = json.load(f)
@@ -172,14 +192,14 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
             raise WindowWaitError(f'T = {T}: {T_MEASURED} window rows and {len(ids)} selected ids, the wait needs the id of every selected row')
         if wb % 32:
             raise WindowWaitError(f'window ring base {wb:#x} is not a multiple of 32 sectors: its bank order was not measured')
-        most = selected_rows(ids)
-        need = needed(doc, most)
+        rows = dated_rows(ids, env.get('OT_S81_SVC_SELECTED_ROWS'), bound)
+        need = needed(doc, rows)
         if stages is not None and doc['stages'] != stages:
             raise WindowWaitError(f'stages {doc["stages"]}, the define list has {stages}')
         slowest, limits = max(need, key=need.get), limits_of(doc, path)
         least, rec = need[slowest], dict(status='DERIVED', need=need, slowest=slowest, hbm=doc['hbm'], stages=doc['stages'], plan_sha256=doc.get('plan_sha256'))
         if len(ids):
-            rec.update(selected=len(ids), selected_on_one_channel=most, slices=doc['slices'])
+            rec.update(selected=len(ids), selected_on_one_channel=selected_rows(ids), dated_for_rows=rows, slices=doc['slices'])
     wait = least
     if asked:
         if not asked.isdigit():
@@ -196,6 +216,13 @@ def programme_limits(jobs):
     """what the manifest of a layer says about its attention jobs; a job without a wait record is not countable either"""
     limits = sorted({x for j in jobs for x in (j.get('window_wait') or {}).get('limits', [LIMIT + ': no record'])})
     return dict(limits=limits, countable=False) if limits else {}
+
+
+def programme_rows(jobs):
+    """for the manifest, read by the host before it loads: rows on one channel every job with selected rows of the programme is dated for;
+    0 = a job is not dated for any number (no lanes), None = no job with selected rows"""
+    rows = [j['window_wait']['dated_for_rows'] for j in jobs if 'dated_for_rows' in (j.get('window_wait') or {})]
+    return dict(svc_selected_rows=min(rows, default=None))
 
 
 def scanned(schedule_at, words):
