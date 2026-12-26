@@ -91745,3 +91745,5 @@ intel3: ok
   - epyc7 pid 2168104 504 h lane CODEX-AC (last post 468 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 504 h lane CODEX-AC (last post 468 h ago): bash watch_sta.sh epyc9
 - 2026-12-26 13:18 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 21:18Z
+- OPS-LANE 13:18 PST trend: epyc10 scratch2 105170 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 13:18 PST trend: intel3 scratch2 149683 MB.
