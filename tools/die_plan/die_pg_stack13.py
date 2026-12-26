@@ -457,32 +457,38 @@ SAME_NET_ROWS = 2                                # nets alternate: the next row 
 
 
 class M12Gaps:
-    """Where the M12 supply rows are open for die clock taps.  spec = {"source": text, "gaps": [{"x_um", "y_um"[, "half_um"][, "name"]}]};
-    a gap opens the full width of the row nearest to y over x -/+ half (default 0.54 um).  Refused (ValueError with every reason):
-    a gap where no row comes closer than the M12 space to the landing (needless, or its place is wrong) or outside the die, and gaps
-    in neighbouring rows of the same net that overlap in x (two of them share the way around), unless spec["neighbours_ok"] says how many the owner of the list accepts."""
+    """Where the M12 supply rows are open for die clock taps.  spec = {"source": text, "gaps": [{"x_um", "y_um", "name"[, "half_um"]}][,
+    "neighbours_ok": [[{"name", "x_um", "y_um"}, {...}], ...]]}; a gap opens the full width of the row nearest to y over x -/+ half
+    (default 0.54 um).  Refused (ValueError with every reason): a gap where no row comes closer than the M12 space to the landing
+    (needless, or its place is wrong) or outside the die; two gaps in neighbouring rows of the same net that overlap in x (they share
+    the way around), unless the list's owner accepts that very pair in neighbours_ok (both names and places); an accepted pair that is
+    not there."""
 
     def __init__(self, spec, rows, width, w12):
-        self.cut, bad = collections.defaultdict(list), []
+        self.cut, bad, placed = collections.defaultdict(list), [], collections.defaultdict(list)
         ys = [y for y, _n in rows]
+
+        def key(g):
+            return str(g.get("name", "")), round(float(g["x_um"]) * DBU), round(float(g["y_um"]) * DBU)
         for i, g in enumerate(spec["gaps"]):
-            x, y, half = (round(float(v) * DBU) for v in (g["x_um"], g["y_um"], g.get("half_um", M12_GAP_HALF / DBU)))
+            (_, x, y), half = key(g), round(float(g.get("half_um", M12_GAP_HALF / DBU)) * DBU)
             j = bisect.bisect_left(ys, y)
             k = min((c for c in (j - 1, j) if 0 <= c < len(ys)), key=lambda c: abs(ys[c] - y))
             if half <= 0 or not 0 <= x <= width or abs(ys[k] - y) >= w12 // 2 + M12_GAP_REACH:
                 bad.append(f"gap {i} {g.get('name', '')} at ({g['x_um']}, {g['y_um']}): no M12 row within reach")
             else:
-                self.cut[k].append((max(0, x - half), min(width, x + half)))
-        self.count = sum(map(len, self.cut.values()))
-        for k in self.cut:
-            self.cut[k] = self.merged(self.cut[k])
-        near = [(k, a) for k in sorted(self.cut) for a, b in self.cut[k] if any(c < b and d > a for c, d in self.cut.get(k + SAME_NET_ROWS, ()))]
+                placed[k].append((max(0, x - half), min(width, x + half), key(g)))
+        self.count = sum(map(len, placed.values()))
+        for k, v in placed.items():
+            self.cut[k] = self.merged([(a, b) for a, b, _ in v])
+        near = {frozenset((p, q)) for k in placed for a, b, p in placed[k] for c, d, q in placed.get(k + SAME_NET_ROWS, ()) if c < b and d > a}
+        agreed = {frozenset(map(key, pair)) for pair in spec.get("neighbours_ok") or ()}
         self.neighbours = len(near)
-        if len(near) > int(spec.get("neighbours_ok", 0)):
-            bad.append(f"{len(near)} gaps lie beside a gap in the next row of the same net, accepted {int(spec.get('neighbours_ok', 0))}: "
-                       + ", ".join(f"({a / DBU:g}, {ys[k] / DBU:g})" for k, a in near[:5]))
+        for text, pairs in (("lie side by side in neighbouring rows of the same net and are not accepted", near - agreed),
+                            ("are accepted as neighbours but not in the list", agreed - near)):
+            bad += [" and ".join(f"{n} ({x / DBU:g}, {y / DBU:g})" for n, x, y in sorted(pair)) + " " + text for pair in sorted(pairs, key=sorted)]
         if bad:
-            raise ValueError("PG_M12_GAPS: " + "; ".join(bad[:20]))
+            raise ValueError(f"PG_M12_GAPS: {len(bad)} entries refused: " + "; ".join(bad[:20]))
 
     @staticmethod
     def merged(spans):

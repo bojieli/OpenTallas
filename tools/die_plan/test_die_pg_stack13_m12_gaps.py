@@ -113,13 +113,20 @@ def test_a_gap_that_meets_no_row_is_refused(tmp_path, bad):
         run(tmp_path, [bad])
 
 
-def test_gaps_side_by_side_in_neighbouring_rows_of_a_net_are_refused_unless_accepted(tmp_path):
-    two = [gap(4, 60000), gap(6, 61000)]
-    with pytest.raises(ValueError, match="1 gaps lie beside a gap"):
-        run(tmp_path, two)
-    b, s = run(tmp_path, two, neighbours_ok=1)
-    assert s["m12_gaps"]["beside_a_gap_in_the_next_row"] == 1 and len(m12(b, 4)) == len(m12(b, 6)) == 2
-    assert run(tmp_path, [gap(4, 60000), gap(6, 61100)]) and run(tmp_path, [gap(4, 60000), gap(5, 60000)])      # clear in x, or the other net
+def test_gaps_side_by_side_in_neighbouring_rows_of_a_net_are_refused_unless_that_pair_is_accepted(tmp_path):
+    a, b, c = gap(4, 60000, name="blk/t1"), gap(6, 61000, name="blk/t2"), gap(8, 61000, name="blk/t3")
+    with pytest.raises(ValueError, match=r"blk/t1 .* and blk/t2 .* side by side"):
+        run(tmp_path, [a, b])
+    r, s = run(tmp_path, [a, b], neighbours_ok=[[b, a]])                                 # either order
+    assert s["m12_gaps"]["beside_a_gap_in_the_next_row"] == 1 and len(m12(r, 4)) == len(m12(r, 6)) == 2
+    with pytest.raises(ValueError, match=r"1 entries refused: blk/t2 .* and blk/t3 .* side by side"):
+        run(tmp_path, [a, b, c], neighbours_ok=[[a, b]])
+    for other in (dict(a, name="blk/t9"), dict(a, x_um=60.001), dict(a, y_um=a["y_um"] + 0.001)):   # one accepted pair is no licence for another
+        with pytest.raises(ValueError, match="2 entries refused"):
+            run(tmp_path, [a, b], neighbours_ok=[[other, b]])
+    with pytest.raises(ValueError, match="accepted as neighbours but not in the list"):
+        run(tmp_path, [a], neighbours_ok=[[a, b]])
+    assert run(tmp_path, [a, gap(6, 61100)]) and run(tmp_path, [a, gap(5, 60000)])       # clear in x, or the other net
 
 
 def block_with_pin(x0, x1, y0, y1, net="VDD"):
