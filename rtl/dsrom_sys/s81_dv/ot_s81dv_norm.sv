@@ -878,7 +878,14 @@ module ot_s81dv_xfin #(
     // RSTQ = 1: every finish core (u_f, four u_e) gets its own kept reset-release flop (async assert, released one cycle
     // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
     // many cycles, so no schedule value changes.
-`ifdef OT_S81DV_RSTQ
+    // RSTQ = N > 1 (S81-RTL-MAIN 12-25, spec C1X-B; +define+OT_S81DV_RSTQ_N=<N>): N kept flops per core in a row, for cores up to
+    // N x 300 um from rstn.  Stage 0 is cleared by rstn, stage k by stage k-1: assertion runs through without a clock, release goes
+    // one stage a cycle.  Core reset released at R + N (rstn released at R).  Seats: g_crst[<core>].g_q.g_s[<stage>].rq, last stage
+    // beside the core; core 0..3 = u_e copy 0..3, 4 = u_f.  The synchroniser rs is kept as well, so that it is not merged with an
+    // equal one elsewhere in the slice.  No go / valid may reach a core before its reset is released: OT_S81DV_RSTQ_CHECK reports it.
+`ifdef OT_S81DV_RSTQ_N
+    parameter integer RSTQ = `OT_S81DV_RSTQ_N,
+`elsif OT_S81DV_RSTQ
     parameter integer RSTQ = 1,
 `else
     parameter integer RSTQ = 0,
@@ -974,7 +981,11 @@ module ot_s81dv_xfin #(
     // MUT (bench negative control): +define+OT_S81DV_MUT_ETAG -- slice 3 swaps the tags of vectors 1 and 5.
     localparam integer HE = NS / 2, HW = NS - 1 - NS / 2;
     localparam integer NE = 12;
+`ifdef OT_S81DV_RSTQ_N
+    (* keep = "true", dont_touch = "true" *) reg [1:0] rs;
+`else
     reg [1:0] rs;
+`endif
     always @(posedge clk or negedge rst_n) if (!rst_n) rs <= 2'b00; else rs <= {rs[0], 1'b1};
     wire rstn = rs[1];
     reg go_c; reg mode_c; reg [31:0] eps_c; reg sv_c; reg [7:0] si_c; reg [31:0] s_c;
@@ -1080,7 +1091,21 @@ module ot_s81dv_xfin #(
     wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
     genvar rk;
     generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
-        if (RSTQ != 0) begin : g_q
+        if (RSTQ > 1) begin : g_q
+            wire [RSTQ:0] c; assign c[0] = rstn; assign crst_n[rk] = c[RSTQ];
+            for (genvar kq = 0; kq < RSTQ; kq = kq + 1) begin : g_s
+                (* keep = "true", dont_touch = "true" *) reg rq;
+`ifdef OT_S81DV_MUT_RSTQ_M  // bench mutant: core 2 has one stage less, it leaves reset a cycle early
+                if (rk == 2 && kq == RSTQ - 1) begin : g_m always @* rq = c[kq]; end
+                else always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= 1'b1;
+`elsif OT_S81DV_MUT_RSTQ_S  // bench mutant: a stage in the middle is never released
+                always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= kq != RSTQ / 2;
+`else
+                always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= 1'b1;
+`endif
+                assign c[kq + 1] = rq;
+            end
+        end else if (RSTQ != 0) begin : g_q
             (* keep = "true", dont_touch = "true" *) reg rq;
 `ifdef OT_S81DV_MUT_RSTQ    // bench mutant: core reset never released
             always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b0;
@@ -1338,6 +1363,14 @@ module ot_s81dv_xfin #(
     endgenerate
     ot_s81dv_norm_finish #(.NV(NS * NVL), .K(NVL), .P(3), .D(64 * NVL * NS), .LM(LM), .LA(LA)) u_f (.clk(clk),
         .rst_n(crst_n[4]), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
+`ifdef OT_S81DV_RSTQ_CHECK    // simulation only: the five cores must leave reset in the same cycle
+    reg crst_all = 1'b0;
+    always @(posedge clk) if (!rst_n) crst_all <= 1'b0; else begin
+        if (|crst_n && !(&crst_n)) $display("RSTQ_SKEW core resets %b", crst_n);
+        if (&crst_n && !crst_all) begin crst_all <= 1'b1; $display("RSTQ_RELEASED all five"); end end
+    // a go, a valid or a fault at a finish core whose reset is not released yet
+    always @(posedge clk) if (rst_n && !crst_n[4] && (nf_go === 1'b1 || |nf_v === 1'b1 || rf === 1'b1)) $display("RSTQ_EARLY u_f go %b v %b fault %b", nf_go, nf_v, rf);
+`endif
     wire frr_v; wire [31:0] frr;               // u_f's result behind the RLV return stages
     generate
         if (RLV > 0) begin : g_rlv_n
@@ -1413,6 +1446,9 @@ module ot_s81dv_xfin #(
             ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(crst_n[cc]), .go(ef_go),
                 .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(er_v), .r_hh(er_hh), .r_kk(er_kk), .r_dd(er_dd),
                 .fault(cf[cc]));
+`ifdef OT_S81DV_RSTQ_CHECK
+            always @(posedge clk) if (rst_n && !crst_n[cc] && (ef_go === 1'b1 || |ef_v === 1'b1 || cf[cc] === 1'b1)) $display("RSTQ_EARLY u_e%0d go %b v %b fault %b", cc, ef_go, ef_v, cf[cc]);
+`endif
             wire co_v; wire [31:0] co_hh, co_kk, co_dd;                 // behind EOQ, before the RLV return stages
             if (EOQ != 0 || MOVE_ENG != 0) begin : g_eoq
                 (* keep *) reg v_o; (* keep *) reg [31:0] hh_o, kk_o, dd_o;
