@@ -91461,3 +91461,5 @@ intel3: ok
 - 2026-12-26 11:47 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:47Z: MemAvailable 474 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 11:47 PST trend: intel3 scratch2 157875 MB.
 - 2026-12-26 11:50 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
+- 2026-12-26 11:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 23.7 h old (> 12 h); no counted database is released;
+- 2026-12-26 11:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 23.7 h old (> 12 h); no counted database is released;
