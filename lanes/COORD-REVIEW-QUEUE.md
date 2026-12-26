@@ -89910,3 +89910,15 @@ intel3: ok
 - 2026-12-26 05:21 PST FLEET bigproc epyc10 05:21 PST: POOL parent pid 1298980 has 64 'python3' workers outside ot-run; parent cmd: python3 -u /srv/opentallas-scratch3/claude/DIE-S81/hb/hybrid21.py rlb7 /dev/shm/DIE-S81-hb/trials/ST-rlb7/st.tsv --ss --cy .05 --pen 2 --min 10 (outside ot-run; reported only, nothing stopped)
 - OPS-LANE 05:22 PST trend: epyc10 scratch2 262628 MB (floor 50 GB), epyc14 scratch2 90395 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 05:24 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-1235073-1798290813 on civil-redfish: rc=1 after 667 s, ended 13:24:33, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/kv3_head_eighth_e2_5512/runb.log, cmd: --mem 6 --threads 4 --disk 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/kv3_head_eighth_e2_5512 -- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./runb.log: - drc: NOT RUN | evidence=./runb.log: INNER kv3_head_eighth_e2_5512 OT_AUTO_EXPORT=0 OT_NOMCAP=unset rt 83b7e6034749 ./runb.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped fl
+- 2026-12-26 05:25 PST DIED [C1X-A] ot-run oth-ubuntu-280100-1798291442 on loved-redfish: rc=1 after 72 s, ended 13:25:06 env=wave+11, log /srv/opentallas-scratch2/claude/C1X-A/k/merge_t10/out.txt, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/C1X-A/k/merge_t10 --hosts epyc7 --strict-host --no-spill -- bash /srv/opentallas-s | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./ml.log: Time spent: 30% 2x opt_clean (9 sec), 26% 3x opt_expr (8 sec), ...; job log tail: ./ml.log: 11. Executing RTLIL backend. ./ml.log: Output filename: /o/before.rtlil ./ml.log: ./ml.log: End of script. Logfile hash: a6af2dd140, time: 22.65s, user: 31.06s, system: 2.66s, MEM: 1247.67 MB peak ./ml.log: Yosys 0.68+post (git sh
+- 2026-12-26 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 89G; epyc14 99% 88G; epyc9 97% 257G; epyc10 97% 256G; epyc7 98% 205G; intel3 96% 146G;
+- 2026-12-26 05:25 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-1235087-1798290813 on civil-redfish: rc=1 after 702 s, ended 13:25:08, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/kv3_head_eighth_e2_2818/runb.log, cmd: --mem 6 --threads 4 --disk 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/t18/kv3_head_eighth_e2_2818 -- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./runb.log: - drc: NOT RUN | evidence=./runb.log: INNER kv3_head_eighth_e2_2818 OT_AUTO_EXPORT=0 OT_NOMCAP=unset rt 83b7e6034749 ./runb.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped fl
+# UNIT-FAIL 2026-12-26 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: oth-ubuntu-916715-1798287492.scope
+intel3: ok

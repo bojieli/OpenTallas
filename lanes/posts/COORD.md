@@ -11689,3 +11689,4 @@
 - 2026-12-26 05:20 PST FLEET epyc14 scratch2 free 89 GB (< 150): fleet floor alarm
 - 2026-12-26 05:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 17.2 h old (> 12 h); no counted database is released;
 - 2026-12-26 05:21 PST FLEET bigproc epyc10 05:21 PST: POOL parent pid 1298980 has 64 'python3' workers outside ot-run; parent cmd: python3 -u /srv/opentallas-scratch3/claude/DIE-S81/hb/hybrid21.py rlb7 /dev/shm/DIE-S81-hb/trials/ST-rlb7/st.tsv --ss --cy .05 --pen 2 --min 10 (outside ot-run; reported only, nothing stopped)
+- 2026-12-26 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 89G; epyc14 99% 88G; epyc9 97% 257G; epyc10 97% 256G; epyc7 98% 205G; intel3 96% 146G;
