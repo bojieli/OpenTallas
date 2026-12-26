@@ -104,3 +104,67 @@ def test_types_and_shas_are_the_ones_ordered():
     exc = ns["EXC"]
     assert exc["core"] == CORE and len(exc["types"]) == 16
     assert {c: s[:12] for c, s in exc["new"].items()} == {"tt": "9d8f4cfb031b", "ff": "834d29f626fe", "ss": "b1b6841187f7"}
+
+
+# --- the file the line really names, and everything that cannot be resolved (review of 26 Dec) ---
+A, MEM = "ot_a", "ot_sram_x"
+T_A, F_A, T_M, F_M = b"a tt\n", b"a ff\n", b"m tt\n", b"m ff\n"
+CELL = "$(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz /work/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz"
+GOOD = "export TC_LIB_FILES = $(TC_NLDM_LIB_FILES) /work/macros/ot_a_tt.lib\nexport BC_LIB_FILES = /work/macros/ot_a_ff.lib\n"
+
+
+@pytest.fixture
+def kit(tmp_path):
+    def go(config=GOOD, files=None, more=None, want_plan=""):
+        k = tmp_path / "k"
+        for name, data in {"macros/ot_a_tt.lib": T_A, "macros/ot_a_ff.lib": F_A, **(files or {})}.items():
+            (k / name).parent.mkdir(parents=True, exist_ok=True)
+            (k / name).write_bytes(data)
+        (k / "config.mk").write_text(config + (more or ""))
+        table = tmp_path / "t.tsv"
+        table.write_text(f"# plan y\ntype\tmodule\ttt\tff\tp\nT\t{A}\t{sha(T_A)}\t{sha(F_A)}\tx\n*memory*\t{MEM}\t{sha(T_M)}\t{sha(F_M)}\ty\n{want_plan}")
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), str(k), "--type", "T", "--libs", str(table)], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    return go
+
+
+def test_usual_kit_passes_and_names_what_it_did_not_check(kit):
+    code, out = kit(f"export TC_NLDM_LIB_FILES = {CELL}\n" + GOOD)
+    assert code == 0 and "not checked: 2 ASAP7 cell library file(s)" in out
+
+
+BAD = {
+    "wrong file in another folder": (GOOD.replace("macros/ot_a_tt", "other/ot_a_tt"), {"other/ot_a_tt.lib": b"wrong\n"}),
+    "right and wrong file on one line": (GOOD.replace("/work/macros/ot_a_tt.lib", "/work/macros/ot_a_tt.lib /work/other/ot_a_tt.lib"), {"other/ot_a_tt.lib": b"wrong\n"}),
+    "named folder does not hold the file": (GOOD.replace("macros/ot_a_tt", "other/ot_a_tt"), {}),
+    "core library on an NLDM line": (GOOD + "export TC_NLDM_LIB_FILES = /work/macros/ot_b_tt.lib\n", {"macros/ot_b_tt.lib": b"b\n"}),
+    "core library in the nomcap folder": (GOOD + "export ADDITIONAL_LIBS = /work/nomcap/ot_a_tt.lib\n", {"nomcap/ot_a_tt.lib": b"wrong\n"}),
+    "variable with another name": (GOOD + "TT_LIBS = /work/other/ot_a_tt.lib\n", {"other/ot_a_tt.lib": b"wrong\n"}),
+    "included file": (GOOD + "include /work/more.mk\n", {"more.mk": b"X = /work/other/ot_a_tt.lib\n", "other/ot_a_tt.lib": b"wrong\n"}),
+    "included file is missing": (GOOD + "include /work/more.mk\n", {}),
+    "include by an unknown variable": (GOOD + "include $(ELSEWHERE)/more.mk\n", {}),
+    "path by an unknown variable": (GOOD + "export ADDITIONAL_LIBS = $(ELSEWHERE)/ot_a_tt.lib\n", {}),
+    "path by a variable of the kit": ("M = /work/other\n" + GOOD + "export ADDITIONAL_LIBS = $(M)/ot_a_tt.lib\n", {"other/ot_a_tt.lib": b"wrong\n"}),
+    "wildcard": (GOOD + "export ADDITIONAL_LIBS = $(wildcard /work/macros/*.lib)\n", {}),
+    "unknown core": (GOOD + "export ADDITIONAL_LIBS = /work/macros/ot_b_tt.lib\n", {"macros/ot_b_tt.lib": b"b\n"}),
+    "library named by the plan is missing": (GOOD.split("\n")[0] + "\n", {}),
+    "right library only in a variable that is no library line": (GOOD.replace("BC_LIB_FILES", "NOTHING"), {}),
+    "memory tt file under the ff name": (GOOD + "export ADDITIONAL_LIBS = /work/macros/ot_sram_x_ff.lib\n", {"macros/ot_sram_x_ff.lib": T_M}),
+}
+
+
+@pytest.mark.parametrize("case", BAD)
+def test_wrong_or_unresolved_libraries_stop(kit, case):
+    code, out = kit(*BAD[case])
+    assert code == 1 and "STOP" in out and "PASS" not in out
+
+
+def test_kit_env_beside_config_is_read_too(kit):
+    assert kit(files={"kit.env": b"export ADDITIONAL_LIBS=/work/other/ot_a_tt.lib\n", "other/ot_a_tt.lib": b"wrong\n"})[0] == 1
+
+
+def test_right_cases_beside_the_wrong_ones_pass(kit):
+    code, out = kit("M = /work/macros\n" + GOOD.replace("/work/macros/ot_a_ff", "$(M)/ot_a_ff") + "include /work/more.mk\n-include /work/none.mk\n# TT_LIBS = /work/x_tt.lib\n",
+                    {"more.mk": b"export ADDITIONAL_LIBS = /work/macros/ot_sram_x_tt.lib\n", "macros/ot_sram_x_tt.lib": T_M, "extra.tcl": b"read_liberty /x/y.lib\n"})
+    assert code == 0 and "not checked: optional include" in out and "not checked: script extra.tcl" in out
