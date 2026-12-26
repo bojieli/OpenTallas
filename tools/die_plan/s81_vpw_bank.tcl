@@ -18,6 +18,8 @@
 # out of the bank set and placed FIRM on free sites nearest the point at min(D, W/2) um from the VS core along the
 # VS-to-bank line, so the first cycle carries d um of wire and the second W-d; the tap group excludes g_xr (those
 # flops take their nearest tap).  0 cycles, no RTL change.  Unset = the bank form unchanged.
+# XRB-MID 12-25 (S81-LEAF, T30): with OT_S81SL_VP_XRB there is no g_xr but one copy per bank, g_xrb.g_b[k].  Copy k goes to min(D, Wk/2) um from the
+# VS core on the line to bank u_b<k>, Wk = VS centre to that bank's centre; a copy whose Wk is at most MIN stays at its bank.
 proc vb_noop_clock {why} {
   set f [open /work/vpw_bank_clock.tcl w]
   puts $f "# OT_VPW_BANK skipped: $why (no tap group)"
@@ -77,65 +79,88 @@ if {[info exists ::env(OT_S81_VPW_XR_MID)] && $::env(OT_S81_VPW_XR_MID) ne ""} {
   foreach i [$vb_b getInsts] {if {[[$i getMaster] isBlock] && [regexp {(^|[._/])u_vs$} [$i getName]]} {lappend vb_vs $i}}
   set vb_xr {};set vb_rest {}
   foreach i $vb_ffs {if {[regexp {[._/]g_xr[._/]} [$i getName]]} {lappend vb_xr $i} else {lappend vb_rest $i}}
+  # cohorts: {tag, flops, banks}: the shared g_xr against both banks (the far one decides), or the two XRB copies each against its own bank
+  set vb_coh [list [list "" $vb_xr $vb_banks]]
+  if {![llength $vb_xr]} {
+    set vb_xb0 {};set vb_xb1 {};set vb_r2 {}
+    foreach i $vb_ffs {
+      if {[regexp {[._/]g_xrb[._/]g_b\\?\[([01])\\?\]} [$i getName] -> k]} {lappend vb_xb$k $i} else {lappend vb_r2 $i}
+    }
+    if {[llength $vb_xb0] || [llength $vb_xb1]} {
+      set vb_rest $vb_r2;set vb_xr [concat $vb_xb0 $vb_xb1];set vb_coh {}
+      foreach k {0 1} {
+        set own {};foreach bi $vb_banks {if {[regexp "u_b$k\$" [$bi getName]]} {lappend own $bi}}
+        if {[llength $own]!=1} {error "OT_VPW_XR_MID cannot find bank u_b$k"}
+        if {[llength [set vb_xb$k]]} {lappend vb_coh [list "XRB copy $k: " [set vb_xb$k] $own]}
+      }
+    }
+  }
   if {[llength $vb_vs]!=1 || ![llength $vb_xr]} {
     puts "OT_VPW_XR_MID SKIP vs_cores=[llength $vb_vs] xr_ffs=[llength $vb_xr]"
-    if {![llength $vb_xr]} {puts "OT_VPW_XR_MID no g_xr, skipped: this vpw has no shared XR registers to move (with XRB the copies stay at their banks)"}
+    if {![llength $vb_xr]} {puts "OT_VPW_XR_MID no g_xr, skipped: this vpw has no shared XR registers to move (no XRB copies either)"}
   } else {
     set q [[lindex $vb_vs 0] getBBox]
-    # VS centre to far bank centre, the metric FABLE-PD-S81-0855 matched against the stopped kits (t11 643 um -289 ps ..
-    # t53 707 um -892 ps); the XR cohort serves both banks, so the far bank is the worst write
-    set vb_W -1
-    foreach bi $vb_banks {
-      set r [$bi getBBox]
-      set bx [expr {([$r xMin]+[$r xMax])/2.0}];set by [expr {([$r yMin]+[$r yMax])/2.0}]
-      set ax [expr {([$q xMin]+[$q xMax])/2.0}];set ay [expr {([$q yMin]+[$q yMax])/2.0}]
-      set w [expr {abs($ax-$bx)+abs($ay-$by)}]
-      if {$w > $vb_W} {set vb_W $w;set vb_pa [list $ax $ay];set vb_pb [list $bx $by]}
-    }
-    if {$vb_W <= $vb_xmin*$vb_u} {
-      puts "OT_VPW_XR_MID KEEP bank form: VS-to-bank [expr {$vb_W/double($vb_u)}]um <= $vb_xmin um"
-    } else {
-      set vb_d [expr {min($vb_xd*$vb_u, $vb_W/2.0)}]
-      set f [expr {$vb_d/double($vb_W)}]
-      set vb_tx [expr {[lindex $vb_pa 0]+([lindex $vb_pb 0]-[lindex $vb_pa 0])*$f}]
-      set vb_ty [expr {[lindex $vb_pa 1]+([lindex $vb_pb 1]-[lindex $vb_pa 1])*$f}]
-      set vb_win [expr {120*$vb_u}]
-      set vb_mid {};set mw 0;set mh 0
-      foreach i $vb_xr {set m [$i getMaster];set mw [expr {max($mw,[$m getWidth])}];set mh [expr {max($mh,[$m getHeight])}]}
-      foreach r [$vb_b getRows] {
-        lassign [$r getOrigin] x y
-        set st [$r getSite];set sw [$st getWidth];set rh [$st getHeight]
-        if {$rh!=$mh || abs($y-$vb_ty)>$vb_win} continue
-        set rr [$r getBBox]
-        set x0 [expr {max([$rr xMin],$vb_tx-$vb_win)}];set x1 [expr {min([$rr xMax],$vb_tx+$vb_win)}]
-        set pitch [expr {int(ceil(2.0*$mw/$sw))*$sw}]
-        set x0 [expr {$x+int(ceil(double($x0-$x)/$sw))*$sw}]
-        for {set px $x0} {$px+$mw<=$x1} {incr px $pitch} {
-          set blocked 0
-          foreach bq $vb_blocks {
-            lassign $bq a b c d
-            if {$px<$c && $a<$px+$mw && $y<$d && $b<$y+$mh} {set blocked 1;break}
+    set vb_xo "";set vb_moved 0
+    foreach vb_c $vb_coh {
+      lassign $vb_c vb_tag vb_xr vb_cb
+      # VS centre to far bank centre, the metric FABLE-PD-S81-0855 matched against the stopped kits (t11 643 um -289 ps ..
+      # t53 707 um -892 ps); the XR cohort serves both banks, so the far bank is the worst write
+      set vb_W -1
+      foreach bi $vb_cb {
+        set r [$bi getBBox]
+        set bx [expr {([$r xMin]+[$r xMax])/2.0}];set by [expr {([$r yMin]+[$r yMax])/2.0}]
+        set ax [expr {([$q xMin]+[$q xMax])/2.0}];set ay [expr {([$q yMin]+[$q yMax])/2.0}]
+        set w [expr {abs($ax-$bx)+abs($ay-$by)}]
+        if {$w > $vb_W} {set vb_W $w;set vb_pa [list $ax $ay];set vb_pb [list $bx $by]}
+      }
+      if {$vb_W <= $vb_xmin*$vb_u} {
+        set vb_rest [concat $vb_rest $vb_xr]
+        puts "OT_VPW_XR_MID ${vb_tag}KEEP bank form: VS-to-bank [expr {$vb_W/double($vb_u)}]um <= $vb_xmin um"
+      } else {
+        set vb_d [expr {min($vb_xd*$vb_u, $vb_W/2.0)}]
+        set f [expr {$vb_d/double($vb_W)}]
+        set vb_tx [expr {[lindex $vb_pa 0]+([lindex $vb_pb 0]-[lindex $vb_pa 0])*$f}]
+        set vb_ty [expr {[lindex $vb_pa 1]+([lindex $vb_pb 1]-[lindex $vb_pa 1])*$f}]
+        set vb_win [expr {120*$vb_u}]
+        set vb_mid {};set mw 0;set mh 0
+        # only what reaches into the window can block a site
+        set vb_near {};foreach bq $vb_blocks {lassign $bq a b c d;if {$a<$vb_tx+2*$vb_win && $c>$vb_tx-2*$vb_win && $b<$vb_ty+2*$vb_win && $d>$vb_ty-2*$vb_win} {lappend vb_near $bq}}
+        foreach i $vb_xr {set m [$i getMaster];set mw [expr {max($mw,[$m getWidth])}];set mh [expr {max($mh,[$m getHeight])}]}
+        foreach r [$vb_b getRows] {
+          lassign [$r getOrigin] x y
+          set st [$r getSite];set sw [$st getWidth];set rh [$st getHeight]
+          if {$rh!=$mh || abs($y-$vb_ty)>$vb_win} continue
+          set rr [$r getBBox]
+          set x0 [expr {max([$rr xMin],$vb_tx-$vb_win)}];set x1 [expr {min([$rr xMax],$vb_tx+$vb_win)}]
+          set pitch [expr {int(ceil(2.0*$mw/$sw))*$sw}]
+          set x0 [expr {$x+int(ceil(double($x0-$x)/$sw))*$sw}]
+          for {set px $x0} {$px+$mw<=$x1} {incr px $pitch} {
+            set blocked 0
+            foreach bq $vb_near {
+              lassign $bq a b c d
+              if {$px<$c && $a<$px+$mw && $y<$d && $b<$y+$mh} {set blocked 1;break}
+            }
+            if {$blocked} continue
+            lappend vb_mid [list [expr {abs($px-$vb_tx)+abs($y-$vb_ty)}] $px $y [$r getOrient]]
           }
-          if {$blocked} continue
-          lappend vb_mid [list [expr {abs($px-$vb_tx)+abs($y-$vb_ty)}] $px $y [$r getOrient]]
         }
+        set vb_mid [lsort -real -index 0 $vb_mid]
+        if {$vb_xo eq ""} {set vb_xo [open /work/vpw_xr_mid_sites.tsv w];puts $vb_xo "inst\tx_um\ty_um\ttarget_distance_um"}
+        set k 0;set vb_xworst 0;set vb_xgpl 0
+        foreach i [lsort -command {apply {{a b} {string compare [$a getName] [$b getName]}}} $vb_xr] {
+          if {$k>=[llength $vb_mid]} {incr vb_xgpl;continue}
+          lassign [lindex $vb_mid $k] dd x y orient
+          $i setPlacementStatus PLACED;$i setOrient $orient;$i setLocation $x $y;$i setPlacementStatus FIRM
+          lappend vb_blocks [list $x $y [expr {$x+$mw}] [expr {$y+$mh}]]
+          puts $vb_xo "[$i getName]\t[expr {$x/double($vb_u)}]\t[expr {$y/double($vb_u)}]\t[expr {$dd/double($vb_u)}]"
+          set vb_xworst [expr {max($vb_xworst,$dd)}];incr k
+        }
+        incr vb_xr_n $k;set vb_moved 1
+        puts "OT_VPW_XR_MID ${vb_tag}placed $k of [llength $vb_xr] XR FFs FIRM at [expr {$vb_d/double($vb_u)}]um from VS (VS-to-bank [expr {$vb_W/double($vb_u)}]um), target ([expr {$vb_tx/double($vb_u)}],[expr {$vb_ty/double($vb_u)}]) worst [expr {$vb_xworst/double($vb_u)}]um; left to GPL $vb_xgpl"
       }
-      set vb_mid [lsort -real -index 0 $vb_mid]
-      set vb_xo [open /work/vpw_xr_mid_sites.tsv w];puts $vb_xo "inst\tx_um\ty_um\ttarget_distance_um"
-      set k 0;set vb_xworst 0;set vb_xgpl 0
-      foreach i [lsort -command {apply {{a b} {string compare [$a getName] [$b getName]}}} $vb_xr] {
-        if {$k>=[llength $vb_mid]} {incr vb_xgpl;continue}
-        lassign [lindex $vb_mid $k] dd x y orient
-        $i setPlacementStatus PLACED;$i setOrient $orient;$i setLocation $x $y;$i setPlacementStatus FIRM
-        lappend vb_blocks [list $x $y [expr {$x+$mw}] [expr {$y+$mh}]]
-        puts $vb_xo "[$i getName]\t[expr {$x/double($vb_u)}]\t[expr {$y/double($vb_u)}]\t[expr {$dd/double($vb_u)}]"
-        set vb_xworst [expr {max($vb_xworst,$dd)}];incr k
-      }
-      close $vb_xo
-      set vb_xr_n $k
-      set vb_ffs $vb_rest
-      puts "OT_VPW_XR_MID placed $k of [llength $vb_xr] XR FFs FIRM at [expr {$vb_d/double($vb_u)}]um from VS (VS-to-bank [expr {$vb_W/double($vb_u)}]um), target ([expr {$vb_tx/double($vb_u)}],[expr {$vb_ty/double($vb_u)}]) worst [expr {$vb_xworst/double($vb_u)}]um; left to GPL $vb_xgpl"
     }
+    if {$vb_xo ne ""} {close $vb_xo}
+    if {$vb_moved} {set vb_ffs $vb_rest}
   }
 }
 set vb_keep {}
@@ -239,9 +264,9 @@ foreach bt [$vb_b getBTerms] {
 if {$vb_tap eq ""} {error "OT_VPW_BANK no standard clock tap"}
 set vb_clk [open /work/vpw_bank_clock.tcl w]
 puts $vb_clk {if {[info exists ::env(OT_TAP_GROUP_RE)] && $::env(OT_TAP_GROUP_RE) ne "" && $::env(OT_TAP_GROUP_RE) ne {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/]}} {error "OT_VPW_BANK conflicts with an existing clock group; combine groups explicitly"}}
-# XRB (OT_S81SL_VP_XRB): the per-bank copies g_xrb.g_b[k] (2 x ~900 FFs) stay beside their bank and take the nearest tap; in the group they would put ~2350 on one tap (limit 600).
+# XRB (OT_S81SL_VP_XRB): the per-bank copies g_xrb.g_b[k] (2 x ~900 FFs) stay beside their bank (or half-way, XRB-MID) and take the nearest tap; in the group they would put ~2350 on one tap (limit 600).
 set vb_xrb_n 0
-foreach i $vb_ffs {if {[regexp {[._/]g_xrb[._/]} [$i getName]]} {incr vb_xrb_n}}
+foreach i $vb_allffs {if {[regexp {[._/]g_xrb[._/]} [$i getName]]} {incr vb_xrb_n}}
 if {$vb_xrb_n} {
   puts $vb_clk {set ::env(OT_TAP_GROUP_RE) {^(.*[._/]vp[._/]g_wr1[._/]u_w)[._/](?!g_xrb?[._/])}}
   puts "OT_VPW_BANK_CLOCK $vb_xrb_n g_xrb FFs are not in the tap group"
