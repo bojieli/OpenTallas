@@ -247,8 +247,8 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.head_root_boot import pipeline_guard
     head_boot,head_gaps=pipeline_guard(bookings,root)
     gaps.extend(head_gaps)
-    # u_vq holds one mode register and does not report a command that comes too early: no layer states the distance to the next one yet
-    gaps.append(dict(cause='u_vq_distance_between_layers_unknown'))
+    from layer_prog import vq_layer_change
+    vq_jobs = []
     reset_contract = None
     reset_ref = bookings.get('reset_boot_contract')
     if reset_ref:
@@ -336,6 +336,9 @@ def compile_pipeline(calendar, bookings, root, out):
             raise ValueError('actual native first command differs from booked first-command anchor')
         if booking.get('issuer_phase_convention') != 'preedge_phase_q':
             raise ValueError('issuer phase book must name preedge phase_q explicitly')
+        vq_edges, vq_missing = vq_layer_change.record(root / booking['native_programme'], job['native_job_count'])
+        vq_jobs.append(dict(job=index, resource=(stage, slots[user]['copy'].get(stage, 'A'), rank), clock=contract['clock_reset_identity'],
+                            start=seq_ks + D.SEQ['job_to_age0'], edges=vq_edges, missing=vq_missing))
         # Core accepts at K+3 and compares preedge phase_q+1;
         # phase(E)+(K+3-E)+1 == phase(E)+K-E (mod4).
         epoch = uint(booking, 'phase_epoch_edge')
@@ -421,6 +424,8 @@ def compile_pipeline(calendar, bookings, root, out):
                              programme_payload_sha256=job['programme_payload_sha256'],
                              programme_tag32=f'{job["programme_tag32"]:08x}',
                              first_command_edge=first_cmd,end_command_edge=end_edge))
+    # u_vq holds one mode register and does not report a command that comes too early
+    gaps.extend(vq_layer_change.check(vq_jobs))
     # A later job cannot load PW/template data until the old real END has
     # propagated through busy status to RX (body >= END+2, seq capture >= END+6).
     physical = {}
