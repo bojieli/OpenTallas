@@ -38,8 +38,35 @@ TAPS_WITH_STAGES, MAX_TAP_STAGES = 15, 6      # OT_SVC_TAP_PCX 0..6 (dsdv_eng_ta
 SERVICE = 375       # measured age 435 (HBM 160 ns, no other load) - its 60 lane edges; reads under load take longer
 
 
-def round_trip(bind):
-    """longest age of an Engram answer in a bind (dir, bind_latency.json or its dict): bound lanes + most tap stages + SERVICE"""
+CORE_WAITS = 'physical/die_plan/s81/cores/eng/core_waits.json'
+
+
+def core_wait(plan, root=None, table=None):
+    """the record of the finished engine core a plan binds (plan file or its dict): return_age and hash_wait built into it.
+    ValueError if the plan binds no single engine core, the core has no record, or its timing view has other bytes"""
+    import hashlib
+    import json
+    from pathlib import Path
+    root = Path(root) if root else Path(__file__).resolve().parents[3]
+    if not isinstance(plan, dict):
+        plan = json.loads(Path(plan).read_text())
+    libs = {h.get('lib') for t in plan.get('partition_types', {}).values() for h in t.get('hard_cores') or [] if h.get('module') == 'dsdv_eng_rr_e'}
+    if len(libs) != 1 or None in libs:
+        raise ValueError(f'the plan names {len(libs)} timing views of dsdv_eng_rr_e, needs one')
+    lib = libs.pop()
+    table = json.loads(Path(table or root / CORE_WAITS).read_text())
+    hit = [c for c in table['cores'] if c['module'] == 'dsdv_eng_rr_e' and c['lib'] == lib]
+    if len(hit) != 1 or any(type(hit[0].get(k)) is not int for k in ('return_age', 'hash_wait')):
+        raise ValueError(f'no record of the waits built into engine core {lib} ({CORE_WAITS})')
+    f = root / lib
+    if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() != hit[0]['lib_sha256']:
+        raise ValueError(f'engine core {lib} is not the recorded one (other sha256)')
+    return hit[0]
+
+
+def round_trip(bind, hash_wait=12):
+    """longest age of an Engram answer in a bind (dir, bind_latency.json or its dict): bound lanes + most tap stages + SERVICE,
+    + every edge the core waits longer for the hash than in the measurement (12)"""
     import json
     import re
     from pathlib import Path
@@ -57,9 +84,9 @@ def round_trip(bind):
     miss = [f'{a} -> {b}' for a, b in need if (a, b) not in hop]
     if miss:
         raise ValueError('Engram round trip unknown, the bind has no lane ' + ', '.join(miss))
-    lanes = sum(hop[x] for x in need)
-    return dict(lanes=lanes, tap_stages=TAPS_WITH_STAGES * MAX_TAP_STAGES, service=SERVICE,
-                total=lanes + TAPS_WITH_STAGES * MAX_TAP_STAGES + SERVICE)
+    lanes, late = sum(hop[x] for x in need), max(0, hash_wait - 12)
+    return dict(lanes=lanes, tap_stages=TAPS_WITH_STAGES * MAX_TAP_STAGES, service=SERVICE + late,
+                total=lanes + TAPS_WITH_STAGES * MAX_TAP_STAGES + SERVICE + late)
 
 
 ENG_RE = r'(?<![\w$])(?<!module )(dsdv_eng_rr(?:_e)?)\s*(?:#\s*\((.*?)\))?\s*(\w+)\s*\('
@@ -121,13 +148,18 @@ def lower(die, op, ctx):
     ev = []
     LAT = lat_for(ctx)
     if ctx.get('bound_eng') is not None:
-        # the lookup reads the answers RETURN_AGE after the window: one that is still on its way is not noticed
+        # an answer that is older than the wait built into the finished core is refused there and raises the fault
+        be = ctx['bound_eng']
         try:
-            rt = round_trip(ctx['bound_eng'].get('bind') or {})
-            bad = (f'Engram answers take up to {rt["total"]} edges ({rt["lanes"]} lanes, {rt["tap_stages"]} tap stages, {rt["service"]} '
-                   f'memory without other load), the bound lookup waits {LAT["return_age"]}') if rt['total'] > LAT['return_age'] else None
-        except (OSError, ValueError) as x:
-            bad = str(x)
+            core = core_wait(be.get('plan') or {}, be.get('root'), be.get('core_waits'))
+            rt, bad = round_trip(be.get('bind') or {}, core['hash_wait']), None
+            if core['return_age'] != LAT['return_age']:
+                bad = f'the bound source waits {LAT["return_age"]} edges for Engram answers, the finished core {core["lib"]} {core["return_age"]}'
+            elif rt['total'] > core['return_age']:
+                bad = (f'Engram answers take up to {rt["total"]} edges ({rt["lanes"]} lanes, {rt["tap_stages"]} tap stages, {rt["service"]} '
+                       f'memory without other load), the finished core waits {core["return_age"]}')
+        except (OSError, ValueError, KeyError) as x:
+            bad = f'{type(x).__name__}: {x}'
         if bad:
             return dict(status='GAP', unit=UNIT, insts=INSTS, bench=BENCH, rows=[], templates=[], gunit_rows=[], svc_jobs=[], files={},
                         events=[], latency=LAT, gap=dict(module='lower_eng', port='u_eng RETURN_AGE', missing=bad))
