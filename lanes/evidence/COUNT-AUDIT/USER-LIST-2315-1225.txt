@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 53.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 54.
 
 =====================================================================
 SUMMARY
@@ -42,8 +42,8 @@ What you are asked (the first two hold up routing tonight):
      by about 3.6 %. That is calculated and not built. May they keep the signature, marked "needs gap registers"? Recommended: yes, on one
      condition: if the cure isn't in the released QC plan and simulated by 28 December, all 58 lose it. An earlier update tonight named fewer
      blocks that need the cure. See 1d.
-  6. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)? Up to five more unsigned blocks showed a
-     supply short or overlap in one reading; the second readings are under way. If all are confirmed, 19 becomes 24 and 828 becomes 823. See 2e.
+  6. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)? Up to six more unsigned blocks showed a
+     supply short or overlap that is still being checked. If all are confirmed, 19 becomes 25 and 828 becomes 822. See 2e.
   7. Does seqhost__t1 keep the signature (C)? It matches its source; the fault only shows between two dies.
   8. You accepted the vias of the generated standard supply grid this evening. Does that also cover its vias from M5 to M6, which wide M6 metal
      cuts (rule V5.M6.AUX.2)? At these places 32 nm vias stand in a 288 nm wide supply bar; the rule
@@ -151,13 +151,17 @@ Also important, without a change of numbers: five signed blocks probably wait to
 2c. Two S81 columns with a short between a column wire and an inner wire of the core cfg7_seq_bfp. Cure: move one wire.
   col_h9_r0_p2__t1__cl9f71e63d__pva4376595 9d8dd5976d29, col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff 7aa56f55803c
   Search complete: all 216 columns of this kind were read; 214 are clean, 37 of them read twice. Only these two have the short.
+  Four columns were built with an unknown version of this core. Three of them (0741305f98c1, 2b278abdc6ea, cac259c2d11f) fit the version
+  470743d7ac3b with 0 overlaps: a question of versions, not a short. The fourth is open.
 2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, on the same tracks as in kv3_hg_v1__r889141819; each read twice.
   kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
-2e. Found once, being checked, not in the 19 (none is signed):
+2e. Found, being checked, not in the 19 (none is signed):
   Four S81 centre slices, where a short between supply and ground was read at the core capc5r (546 to 577 vias each):
      c1x_C__t1 ed712f9ec241, c1x_C__t6 d28a1555ac70, lepe_nh_mus_C__t1 130cd6c21470, lepw_mus_C__t1 eb6c99f6bf7e
      They were built with an old view of the core; the core itself is fine. The other counted leaves are being checked for the same; t4 is clean.
   KV kv3_hg_v1p3__r81da466fe 274f22209e2d: five overlaps on M4 over qkd_ectlk_q3, on the same tracks as kv3_hg_v1__r88f4bfb40 in this group.
+  QC sle_ctl__cla4f6f12f e27a4a4b9636: its supply metal lies over the core qfd_dv_s5_ctl_repair4_leaf at 982 places on M5, and the core's own
+     supply pins have no contact. Read twice; whether it was built with another version of the core isn't settled. Its rebuild is clean there.
   kv3_hg_v3 08671ec21036 hasn't been read yet.
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
@@ -267,8 +271,11 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 =====================================================================
   a. Layout check of the signed blocks: all 411 have a layout check result on the written database, 34 of them with errors. slice_station__t46 was
      repeated tonight: no error in the layout check, its M7 pin gap error stays (52 nm, 72 required). Other repeats are running.
+     One of the 34 is kv3_head_eighth_e0 (KV, 77bf22569002): its six markers have now been judged, none is a real error. Once that is entered,
+     34 becomes 33. In A it drops out anyway, so the figures there stay.
   b. Supply vias, the user's open question: 10 signed blocks have supply vias with a single cut or a narrow V5, 393 have none, 8 aren't read yet.
-  c. Cores inside: 44 signed blocks have cores on record; 25 are compared in full, 13 except for memories without a layout, 6 with
+  c. Cores inside. Of the 847 routed blocks, 216 are compared with all their routed cores, 40 in part and 81 not yet; 510 have no inner block on
+     record. Of the signed ones, 44 blocks have cores on record; 25 are compared in full, 13 except for memories without a layout, 6 with
      at least one core not compared. No overlap found. M4 to M11 only. The other 367 have no core on record, not checked in the database.
      Ten of the QC blocks were built with a view of the core nk that leaves out its M8 shapes; the full comparison found no overlap.
      PHY as empty box: view checked in itself, no layout inside (4 KV blocks). capc5r: inner blocks can't be proven yet; their six databases were
