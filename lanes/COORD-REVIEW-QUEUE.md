@@ -90321,3 +90321,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:57 PST DIED [KVLEAF] ot-run oth-ubuntu-1194404-1798296864 on tolerant-swine: rc=1 after 223 s, ended 06:57:55, log /home/ubuntu/kvleaf_k3cl.out, cmd: --force-repeat --hosts epyc14 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KVLEAF/row/T -- env CL=/srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=limit of this check: thresholds are the worst values in the PLAN ROWS of clean routed types (152 S81, 29 KV, 5
 - OPS-LANE 06:58 PST trend: epyc10 scratch2 153123 MB (floor 50 GB), epyc14 scratch2 71263 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 06:58 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 07:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1373 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
