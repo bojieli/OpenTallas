@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 12. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 13. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -138,8 +138,11 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
      at least one core not compared. No overlap found. M4 to M11 only. The other 367 have no core on record, not checked in the database.
      PHY as empty box: view checked in itself, no layout inside (4 KV blocks). capc5r: inner blocks can't be proven, databases lost,
      being rebuilt. bksel_q: inner blocks not proven yet; one copy found, contents unchecked; new builds ordered.
-  d. Clock libraries: nine signed QC units checked, five pass with the proven libraries, FOUR STILL OPEN, 22:45 PST. Answer for S81, HEAD and
-     the rest of QC due 23:00 PST.
+  d. Faulty libraries of the landing memories (no clock tree inside): eleven signed QC blocks have such a memory. Two were signed with
+     correct libraries, five pass again with correct ones (0 internal hold violations at FF), FOUR STILL OPEN, 22:45 PST:
+     sle_st_a_v1__cl989804f6__cled3c1d7b, slw_st_a_v1__clb036e152, slw_st_a_v1__clfc5867a6__pvf82a6c28, slw_st_a_v2__cl9f076a5c.
+     S81 and HEAD: no signed block has one, by a search for the memory names in the databases. Signed KV blocks: none affected.
+     Can't be judged from the records, because the libraries of their built-in blocks are gone: hd_host_e, capc5r, bksel_q.
   e. Six signed slice stations with clock windows not proven against the signing run: t12, t17, t24__cl64811a5d, t50__cld84c9e24,
      t6__cl0755c26e, t7__cl362204c4.
   f. Pin register check: ten signed S81 cores failed it. S81-LINT looked at all ten: no gap inside any of them, so all stay signed.
