@@ -60,8 +60,8 @@ def test_idempotent():
 
 def test_tx_refused_over_max():
     raw = plan()
-    with pytest.raises(D.RowError):
-        R.apply(raw, {T: [("u_bound.u_cland_origin/s2/QN", "u_bound.u_cland_rstart_tx/q/D", -400.0, 600.0, 3000.0)]}, max_stages=9)
+    with pytest.raises(D.RowError, match="over 16"):
+        R.apply(raw, {T: [("u_bound.u_cland_origin/s2/QN", "u_bound.u_cland_rstart_tx/q/D", -400.0, 600.0, 6000.0)]}, max_stages=40)
 
 
 def test_no_failing_cland_leg_is_noop():

@@ -1704,7 +1704,12 @@
      "landing_relay_tx_stages": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 8
+      "maximum": 16
+     },
+     "landing_tx_raw_reach_um": {
+      "type": "number",
+      "minimum": 150,
+      "maximum": 405
      },
      "landing_relay_rx_stages": {
       "type": "integer",
@@ -12803,6 +12808,9 @@
          "minItems": 2,
          "maxItems": 2
         }
+       },
+       "output_fall": {
+        "type": "boolean"
        }
       }
      }
