@@ -89384,3 +89384,4 @@ intel3: ok
 - 2026-12-26 03:29 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3504925-1798284580 on loved-redfish: rc=2 after 20 s, ended 11:29:52, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/e7_1226/bind_w7d/elab_run2.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/e7_1226/bind_w7d --mem 12 --threads 4 -- bash /srv/opentalla | class=SETUP cause=OT-RUN-EVIDENCE ./elab_n30w7d_DO_NOT_COUNT.record/elab.log: usage: bind.py [-h]
 - 2026-12-26 03:30 PST FLEET epyc14 scratch2 free 106 GB (< 150): fleet floor alarm
 - 2026-12-26 03:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1163 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 03:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 15.3 h old (> 12 h); no counted database is released;
