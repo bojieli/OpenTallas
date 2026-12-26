@@ -86738,3 +86738,8 @@ intel3: ok
 - 2026-12-25 16:46 PST FLEET load table: 2026-12-26T00:46:49Z | intel2 7.22/112 559GB MemAvailable, disk 97% used | epyc7 3.72/96 586GB MemAvailable, disk 99% used | epyc8 5.39/96 663GB MemAvailable, disk 99% used | epyc9 4.45/96 690GB MemAvailable, disk 98% used | epyc10 7.12/96 774GB MemAvailable, disk 98% used | epyc13 4.39/96 627GB MemAvailable, disk 99% used | epyc14 8.27/96 781GB MemAvailable, disk 98% used | intel3 4.73/112 800GB MemAvailable, disk 97% used
 - OPS-LANE 16:49 PST trend: epyc10 scratch2 183195 MB (floor 50 GB), epyc14 scratch2 178721 MB (floor 150 GB).
 - OPS-LANE 16:51 PST trend: intel3 scratch2 133310 MB.
+- 2026-12-25 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-25 16:52 PST: 13 running jobs, PROGRESSING 9, PLATEAU 0, SLOW 0, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 lt net stage 15.1 h job 15.1 h: no new meaningful log line for 15.1 h; last: Time spent: 52% 2x read_rtlil (7 sec), 31% 2x write_verilog (4 sec), ...
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 94.3 h: no stage log, cpu idle 0.0 cores, job 94.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 93.6 h: no stage log, cpu idle 0.0 cores, job 93.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 94.3 h: no stage log, cpu idle 0.01 cores, job 94.3 h (hung)
