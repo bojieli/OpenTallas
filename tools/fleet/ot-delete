@@ -14,6 +14,8 @@ marker's date and text.
 KEEP-DBS (12-25): a path that holds a database of COUNT's keep list, renamed or packed too, is SKIPPED by every way through this tool; only COUNT's written
 release lets it go (keep_dbs.py).  ot-delete --release PATH WHO REASON PATH names who released that path and why; it is logged, and does not count while a date
 in a marker still runs (keep_markers.py).
+ROOT (12-25): nothing is removed as root unasked.  A tree with an entry this user cannot remove is left whole: line "NEEDS-ROOT PATH: ..." with the first such
+entry, exit 3, the other paths go on.  --as-root allows the removal as root for the paths of that call; only for a deletion that was approved as such.
 CALLER (12-25): every deletion needs the lane or tool that asks: ot-delete --caller LANE PATH..., or OT_DELETE_CALLER=NAME for a tool.  Without it nothing goes.
 The name is in the log with the command line.
 SHM (12-25): /dev/shm/<LANE>/<entry> and /dev/shm/<LANE> may go, a folder or one file, when every file in it is ours and none is open or mapped; all other rules
@@ -22,7 +24,7 @@ proof: for everything outside /dev/shm/<own lane> the list COORD approved decide
 (for a folder every file in it) are still the approved ones, read right before the deletion; approved_list.py PATH... prints the list.
 TEMP-COPY (12-25): D=$(ot-delete --temp-folder PARENT) makes a folder for the calling job's own copies; ot-delete --temp-copy-of SOURCE FILE removes a copy in it,
 a listed database too, when SOURCE (/path or HOST:/path) is another file with the same sha256 now (temp_copy.py).  ot-delete --own-fork PATH RUN PATH is what row_gate says for a fork it made itself."""
-import importlib.util, os, re, shutil, subprocess, sys, time
+import importlib.util, os, re, shutil, stat, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 
@@ -178,6 +180,7 @@ def avail(path):
         return -1
 
 
+ROOT_RC = 3                                             # a tree that needs root and was not given --as-root
 ROOT_OK = ("/srv/opentallas-scratch/", "/srv/opentallas-scratch2/", "/srv/opentallas-scratch3/")
 
 
@@ -185,6 +188,46 @@ def sudo_rm(t):
     """CLEAN-AGGR-R3 (COORD 11-21: ot-run spill copy-back / docker jobs leave root-owned dirs that ot-delete could not remove):
     the same guard-approved path, removed as root, like ot-autoclean's class-a root mode.  Never follows symlinks or crosses filesystems."""
     return subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", "--", t], capture_output=True, text=True, timeout=7200)
+
+
+def needs_root(t):
+    """ROOT-SWITCH 12-25 (COORD, FLEET-DISK2: two approved folders with root-owned subfolders were removed as root unasked): the first path below t that this user cannot remove, or
+    None.  An entry goes when its folder is writable (a folder of our own is made writable first) and, in a sticky folder, when it or the folder is ours.  Asked before anything
+    is removed, so that no half-deleted tree is left.  Links are not followed."""
+    me = os.geteuid()
+    if me == 0 or not os.path.lexists(t):
+        return None
+
+    def bad(folder, name, st):
+        d = os.stat(folder)
+        if d.st_uid != me and not os.access(folder, os.W_OK | os.X_OK):
+            return True
+        return bool(d.st_mode & stat.S_ISVTX) and me not in (d.st_uid, st.st_uid)
+    t = os.path.abspath(t)
+    if bad(os.path.dirname(t), os.path.basename(t), os.lstat(t)):
+        return t
+    if os.path.islink(t) or not os.path.isdir(t):
+        return None
+    todo = [t]
+    while todo:
+        d = todo.pop()
+        try:
+            st = os.lstat(d)
+            if st.st_uid == me and st.st_mode & 0o700 != 0o700:
+                if not os.access(d, os.R_OK | os.X_OK):
+                    continue                                    # our own locked folder: make_tree_writable opens it, the removal says if something is left
+            with os.scandir(d) as it:
+                for e in sorted(it, key=lambda e: e.name):
+                    es = e.stat(follow_symlinks=False)
+                    if bad(d, e.name, es):
+                        return e.path
+                    if e.is_dir(follow_symlinks=False):
+                        todo.append(e.path)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return d
+    return None
 
 
 def root_fallback_ok(t):
@@ -211,7 +254,7 @@ def warn_protected(g, t, protected=None):
         print("WARNING %s: %d path(s) of the protected list lie in it: %s%s" % (t, len(hit), ", ".join(hit[:5]), " ..." if len(hit) > 5 else ""), file=sys.stderr)
 
 
-def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
+def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None, needs=None):
     # FLEET-OPS 11-25 (COORD safety bug: KV-HGI-WGATE ran `ot-delete --help` and the tool took --help as a path): -h / --help print usage (exit 0); an argument that starts with
     # '-' and is not a known flag (--dry) is refused with exit 2 BEFORE anything is looked at or deleted; a literal path that starts with '-' goes after `--`.
     if any(a in ("-h", "--help") for a in argv[:argv.index("--")] if True) if "--" in argv else any(a in ("-h", "--help") for a in argv):
@@ -225,6 +268,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print(load_temp_copy().make_folder(opts[1])); return 0
         except ValueError as e:
             print("ot-delete: --temp-folder: %s" % e, file=sys.stderr); return 2
+    as_root = "--as-root" in opts                       # ROOT-SWITCH 12-25
+    opts = [a for a in opts if a != "--as-root"]
     who, err = take_caller(opts)                        # CALLER 12-25
     if err:
         print("ot-delete: %s (nothing deleted)" % err, file=sys.stderr); return 2
@@ -264,7 +309,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         print("ot-delete: --sealed-receipt, --approved and --db-copy do not combine", file=sys.stderr); return 2
     bad = [a for a in opts if a.startswith("-") and a != "--dry"]
     if bad:
-        print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--] TREE... | ot-delete --sealed-receipt R [--execute] TREE; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
+        print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--as-root] [--] TREE... | ot-delete --sealed-receipt R [--execute] TREE; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
         return 2
     dry = "--dry" in opts
     targets = [a for a in opts if a != "--dry"] + rest
@@ -307,6 +352,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
                 print("SKIP %s: %s" % (os.path.abspath(t), why)); return 1
         if any([marked(os.path.abspath(t), not execute or "--dry" in opts) for t in targets if os.path.lexists(t)]):
             return 1
+    if as_root and (receipt or approved or db_copy):
+        print("ot-delete: --as-root belongs to an ordinary delete (nothing deleted)", file=sys.stderr); return 2
     if receipt:
         if len(targets) != 1:
             print("ot-delete: --sealed-receipt takes exactly one TREE", file=sys.stderr); return 2
@@ -369,6 +416,10 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("%s %s: %s%s" % (*said(why, t), why)); continue
         if marked(t, dry):
             continue
+        root_path = None if as_root else (needs or needs_root)(t)
+        if root_path:
+            print("NEEDS-ROOT %s: not deleted, nothing removed; first path this user cannot remove: %s.  Only with --as-root, after the deletion as root was approved" % (t, root_path))
+            rc = ROOT_RC; continue
         warn_protected(g, t, protected)
         before = avail(t)
         if dry:
@@ -393,7 +444,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
                         continue
                 rm(t)
         except OSError as e:
-            ok = (root_ok or root_fallback_ok)(t)
+            ok = as_root and (root_ok or root_fallback_ok)(t)
             if ok and live_now(t):
                 continue
             r = (rootrm or sudo_rm)(t) if ok else None
