@@ -772,6 +772,20 @@ def _relay_mid_re(budgets, tn, die=None):
     return budgets.get("relay_mid_re", RELAY_MID_RE_DIE.get(die, RELAY_MID_RE))
 
 
+PG_CORE_LINKS_DIES = {"qwen_kvsys"}
+
+
+def pg_core_links_on(P, tn, pdn, macros):
+    """TOOLFIX 12-26: default on for KV parents with hard macros under an M5 + M6 + M7 tile grid.  The step (pg_core_links.tcl)
+    adds the supply links over cores that pdngen left out and stops the floorplan when a core strap is still not fed.
+    OT_PG_CORE_LINKS=0 off, =1 on for any die."""
+    env = os.environ.get("OT_PG_CORE_LINKS", "").strip()
+    if env == "0" or not macros or "-layer {M7}" not in pdn or "-layers {M5 M6}" not in pdn:
+        return False
+    die = P.die.get("name") if isinstance(getattr(P, "die", None), dict) else None
+    return env == "1" or die in PG_CORE_LINKS_DIES
+
+
 def _stage_seat_on(P, tn):
     """S81-STAGE-SEAT 11-25: OT_STAGE_SEAT knob (stage_seat.enabled): the bind's own stage chains (u_bin_*, u_lpad_*, u_d<D>_*) are
     seated by relay_mid.tcl like the u_y_* relays.  Off = byte-identical kits."""
@@ -10632,6 +10646,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("pg_phy_vss_bridge.tcl"), kd / "pg_phy_vss_bridge.tcl")
         (kd / "pg_phy_vss_bridge_hook.tcl").write_text(phy_vss_bridge_hook_tcl(vss_rects))
         post_pdn.append("/work/pg_phy_vss_bridge_hook.tcl")
+    if pg_core_links_on(P, tn, pdn, macros):     # pg_core_links: pdngen silently drops M6 / M7 over cores with own M6 / M7 wiring
+        for name in ("pg_core_links.tcl", "pg_core_links.py"):
+            shutil.copyfile(Path(__file__).with_name(name), kd / name)
+        post_pdn.append("/work/pg_core_links.tcl")
     if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
         shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
         post_pdn.append("/work/pg_short_v56.tcl")
