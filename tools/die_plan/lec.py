@@ -5218,7 +5218,7 @@ def reset_level(d, R, v, name, given=None):
     """the asserted level of reset port v, the other ports at R.  12-26 (TIMING): registers in front of the reset hide the level at the first edge (they
     take the port's value at either level), and an EQUIVALENT from the released state proves less.  Edges are added until nothing changes any more, or
     for RESET_LEVEL_EDGES[0] edges, [1] at most while the answer is open.  Counted per level: registers forced only at that level AND unknown again after
-    as many edges at the other one.  The second half is what makes it a reset: a constant that only runs in while the design is released stays forced
+    as many edges at the other one with the other reset ports unknown (a second domain kept in reset holds the first: mu72 landing).  The second half is what makes it a reset: a constant that only runs in while the design is released stays forced
     when the port goes back (test_lec_release_edges).  The asserted level counts more than twice as many as the other.  Everything else is an LecError,
     never a guess, except: no register depends on the level, or the name itself says low (R[v] 0) and no register counts.
     given (OT_LEC_RESET_LEVEL): that level; it wins unless the structure says clearly otherwise (LecError)."""
@@ -5229,7 +5229,7 @@ def reset_level(d, R, v, name, given=None):
         done, st = new == st, new
         if done or (edge >= RESET_LEVEL_EDGES[0] and any(len(only[b]) > 2 * len(only[1 - b]) for b in (0, 1))):
             break
-    n = {b: len(only[b] - reset_state(d, {**R, v: 1 - b}, edge, st[b])[0].keys()) if only[b] else 0 for b in (0, 1)}
+    n = {b: len(only[b] - reset_state(d, {v: 1 - b}, edge, st[b])[0].keys()) if only[b] else 0 for b in (0, 1)}
     got = next((b for b in (0, 1) if n[b] > 2 * n[1 - b]), None)
     what = f"{n[0]} register(s) reset only at 0, {n[1]} only at 1"
     if given is not None:

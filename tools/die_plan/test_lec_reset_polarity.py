@@ -200,3 +200,17 @@ def test_a_narrow_majority_is_refused_whatever_the_name(tmp_path, port, low):
     t, tm = _seq(tmp_path, "gate", [port, "a"], Q, nxt)
     with pytest.raises(lec.LecError, match=f"{low} register.* 2 only at 1"):
         lec.noreset_classify(lec.Lec(g, gm, t, tm))
+
+
+def test_another_port_in_reset_does_not_hide_the_level(tmp_path):
+    """rst (active low) clears q*, which are only set by registers that rst_n holds: with rst_n asserted, q* stay 0 when rst is released"""
+    P = [f"p{i}" for i in range(4)]
+    def nxt(m, l):
+        r = {p: m.AND(l["rst_n"], l["a"]) for p in P}
+        r.update({q: m.AND(l["rst"], m.AND(l[p] ^ 1, l[q] ^ 1) ^ 1) for q, p in zip(REGS, P)})
+        return r
+    g, gm = _seq(tmp_path, "gold", ["rst", "rst_n", "a"], REGS + P, nxt)
+    t, tm = _seq(tmp_path, "gate", ["rst", "rst_n", "a"], REGS + P, nxt)
+    L = lec.Lec(g, gm, t, tm)
+    lec.noreset_classify(L)
+    assert L.rst_asserted["gold"] == {"pi:rst[0]": 0, "pi:rst_n[0]": 0}
