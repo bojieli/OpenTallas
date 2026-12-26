@@ -52,12 +52,18 @@ What the hardware does by itself (no software action; stated so that nobody chan
 
 **If `boot_bundle.json` has a field `passes`,** the image is loaded in two parts. The first part (image 10, die configuration) goes in alone, only right after a package reset. Then the host gives and releases the functional reset, then loads the rest.
 
-| Reset | Die configuration (first part) | All other images |
-|---|---|---|
-| Package reset `pad_por_n` | cleared: load both parts | cleared |
-| Functional reset | kept: load the second part only | cleared |
+The functional reset is the soft reset: host CSR `10'h002`, bit 0 (`rtl/qwen_sys/host_20261013/qkd_host_sys_csr_service.sv:203`). It restarts the reset sequencer (`rtl/qwen_sys/ot_qwen_sys_rst_seq.sv:68`), which pulls link, HBM and die reset low and runs the start again.
 
-Basis: `program_target_frames.py` of PR #1777. Not simulated in this form, and not confirmed that the functional reset is the soft reset of section 1 (CSR `10'h002`, bit 0). The link simulations of section 1 used one load.
+| What | Reset it hangs on | After the soft reset | After the package reset `pad_por_n` |
+|---|---|---|---|
+| Die configuration (first part, image 10) | package reset only (`qkd_kv_die_cfg.sv`) | kept | cleared: load both parts |
+| Boot dispatcher, embedding gateway, head controllers, memory channel logic | die reset | cleared: load the second part again | cleared |
+| HBM controllers and the PHY blocks | HBM reset | reset; training and memory content do not count as kept | reset |
+| Host registers and host logic | package reset only | kept | cleared |
+
+So the embedding image is loaded again after either reset, and the wait of section 4 applies again.
+
+Basis: `program_target_frames.py` (KV base branch only), the sources named above, and the reset pins in the bound KV netlist. Read, not simulated: no run covers a load in two parts. How a real HBM PHY behaves after this reset is unknown, because the PHY block here is a model.
 
 ## 4. Embedding image: wait before the first token packet
 
@@ -67,7 +73,7 @@ Basis: `program_target_frames.py` of PR #1777. Not simulated in this form, and n
 - **If the wait is too short:** an embedding word can come back after 542 to 597 clocks, but the calendar allows 535. In the simulation all 18 reads issued at the risky moments were late. According to the RTL comments a missing word raises a fault, and the schedule does not wait for it (`qkd_static_kv_pc_es_merge.sv`, `qkd_embedding_row_tx_ctx.sv`; the memory channels use the `_b` form, which reports the same faults). The token is then invalid. The fault's way to the host and the recovery are not simulated.
 - **Value:** one refresh round of 4,608 clocks plus 25 %.
 - **Limit of the proof:** simulation of one memory channel core of one group, with the host modelled as four credits (KV-PC-LDPR).
-- **Where software finds it:** field `host_waits` of `boot_bundle.json`; read it there and do not copy the number. Source: PR #1777, merged into `kv-n30-rtl-base`, not yet in `main`; simulation `run_boot_then_emb.sh`.
+- **Where software finds it:** field `host_waits` of `boot_bundle.json`; read it there and do not copy the number. KV base branch only (PR #1777, merged into `kv-n30-rtl-base`, not yet in `main`); simulation `run_boot_then_emb.sh`.
 
 ## 5. Distance between boot writes: no rule needed
 
@@ -80,5 +86,5 @@ The host may send boot writes as fast as its credits allow; the host slice paces
 | Host software that follows these rules | not assigned |
 | Wire between QC's ports `kv_die_rst_n_o` and `rst_n` on the die top | die integration, QC |
 | Bring PR #1777 (field `host_waits` in `boot_bundle.json`) from `kv-n30-rtl-base` into `main` | KV-PC-LDPR |
-| Which host register gives the functional reset between the two boot parts | KV-HUB-HGI |
+| Simulation of the boot in two parts with the soft reset between them | KV-HUB-HGI |
 | Version 3: coordinator back to idle after a soft reset of both dies; an abort on one die also takes down the links of the other seven | KV-HUB-HGI |
