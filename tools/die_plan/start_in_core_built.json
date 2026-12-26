@@ -1,0 +1,2 @@
+{"about": "types built with START relay registers planned inside a hard core, before plan_gate_pre checked them (COORD 12-26). An entry holds only for this exact plan row (row_sha = first 16 hex digits of the sha256 of the sorted compact JSON of the type row) and this number of registers. No entry for a type whose row is to be repaired.",
+ "entries": []}

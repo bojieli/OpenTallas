@@ -1018,6 +1018,32 @@ def geom_exceptions(t):
     return out, bad
 
 
+START_BUILT = "start_in_core_built.json"           # next to this file: [{"type", "row_sha" (_canon_sha of the type row), "registers", "note"}], blocks built before the START check
+START_SITE = re.compile(r"^clock\.landing_(?:reader|writer)_start\.")
+
+
+def start_built(types, hits, path=None):
+    """COORD 12-26: a type that was built with START registers inside its cores passes as long as its row is byte-for-byte the built one and has exactly the
+    counted number of them -> ({type: note}, [lines]).  hits = {type: START sites inside cores}.  A changed row, another count or a broken entry gives no
+    exception (WARN says why), so a new row is refused like any other."""
+    f = Path(path) if path else Path(__file__).resolve().parent / START_BUILT
+    ok, out, why = {}, [], {}
+    for i, e in enumerate(json.loads(f.read_text())["entries"] if f.is_file() else []):
+        if not (isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip() for k in ("type", "row_sha", "note"))
+                and type(e.get("registers")) is int and e["registers"] > 0):
+            out.append(f"FAIL GEOM-START-BUILT {f.name} entry {i}: needs type, row_sha, registers and note")
+        elif hits.get(e["type"]):
+            t, n, sha = e["type"], hits[e["type"]], _canon_sha(types[e["type"]])
+            if (sha, n) == (e["row_sha"], e["registers"]):
+                ok[t] = e["note"].strip()
+            else:
+                why.setdefault(t, []).append(f"row {e['row_sha']} with {e['registers']}")
+    out += [f"WARN GEOM-START-BUILT type {t}: no exception, this row is {_canon_sha(types[t])} with {hits[t]} START registers inside cores, listed as built: "
+            + ", ".join(v) for t, v in sorted(why.items()) if t not in ok]
+    out += [f"WARN GEOM-START-BUILT type {t}: {hits[t]} START registers inside hard cores allowed, the row is the built one ({n})" for t, n in sorted(ok.items())]
+    return ok, out
+
+
 def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, scope=None):
     """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop / START stage site inside ANY hard core's box of its own type is refused by default,
     for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
@@ -1035,7 +1061,16 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         excs[tn] = e
         out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
     n_inh, n_exc, n_off = 0, 0, 0
-    for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
+    over = geom_overlaps(raw, halo)
+    hits = {}
+    for tn, name, xy, *_ in over:
+        if START_SITE.match(name):
+            hits.setdefault(tn, set()).add((name, tuple(xy)))
+    built, lines = start_built(types, {tn: len(v) for tn, v in hits.items()})
+    out += lines
+    for tn, name, (x, y), inst, b in over:
+        if tn in built and START_SITE.match(name):
+            continue
         ex = excs.get(tn, {}).get((name, inst))
         if ex is not None and (ex[1] is None or tuple(float(v) for v in ex[1]) == (float(x), float(y))):      # an entry that names xy is bound to that position
             why = ex[0]

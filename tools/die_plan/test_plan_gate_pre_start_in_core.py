@@ -90,3 +90,49 @@ def test_the_held_leaf_t1_row_of_s81(tmp_path):
     x = fails(f)
     assert len(x) == 20 and sum("landing_reader_start" in z for z in x) == 6 and all("ot_s81sl_leaf__t1" in z for z in x)
     assert len({z.split(" at (")[1].split(")")[0] for z in x}) == 6
+
+
+def built(monkeypatch, tmp, entries):
+    (tmp / "b.json").write_text(json.dumps({"entries": entries}))
+    monkeypatch.setattr(G, "START_BUILT", str(tmp / "b.json"))                                   # an absolute name wins over the tool's directory
+
+
+def two_stages(xy=IN):
+    return {"landing_reader_start": {"branches": {"b0": {"stages": [{"xy_um": IN}, {"xy_um": xy}]}}}}
+
+
+def test_a_built_row_passes_only_with_its_own_sha_and_count(tmp_path, monkeypatch):
+    p = plan(tmp_path, two_stages([121.0, 130.0]))
+    row = json.loads(p.read_text())["partition_types"]["ty"]
+    e = dict(type="ty", row_sha=G._canon_sha(row), registers=2, note="routed, longest hop 210 um")
+    built(monkeypatch, tmp_path, [e])
+    x = G.check_geom(p)
+    assert fails(p) == [] and [z for z in x if z.startswith("WARN GEOM-START-BUILT type ty: 2 START") and "longest hop 210 um" in z]
+    moved = plan(tmp_path, two_stages([122.0, 130.0]), "q.json")                                 # same type and count, one place changed
+    assert len(fails(moved)) == 2 and [z for z in G.check_geom(moved) if "no exception" in z and e["row_sha"] in z]
+    assert len(fails(plan(tmp_path, two_stages([121.0, 130.0]), "r.json", note="edited"))) == 2  # any other change of the row
+    built(monkeypatch, tmp_path, [dict(e, registers=1)])
+    assert len(fails(p)) == 2
+    built(monkeypatch, tmp_path, [dict(e, type="other")])
+    assert len(fails(p)) == 2
+
+
+def test_a_built_entry_covers_start_registers_only(tmp_path, monkeypatch):
+    p = plan(tmp_path, two_stages([121.0, 130.0]), internal_stations=[{"name": "s", "regs_um": [IN]}])
+    built(monkeypatch, tmp_path, [dict(type="ty", row_sha=G._canon_sha(json.loads(p.read_text())["partition_types"]["ty"]), registers=2, note="n")])
+    x = fails(p)
+    assert len(x) == 1 and "_start" not in x[0]
+
+
+@pytest.mark.parametrize("bad", [dict(note=" "), dict(registers=0), dict(registers=True), dict(row_sha=None)])
+def test_a_broken_built_entry_is_named_and_gives_nothing(tmp_path, monkeypatch, bad):
+    p = plan(tmp_path, two_stages())
+    e = dict(type="ty", row_sha=G._canon_sha(json.loads(p.read_text())["partition_types"]["ty"]), registers=2, note="n")
+    built(monkeypatch, tmp_path, [dict(e, **bad)])
+    x = fails(p)
+    assert "FAIL GEOM-START-BUILT" in x[0] and sum("GEOM-STATION-IN-CORE" in z for z in x) == 2
+
+
+def test_the_shipped_list_is_well_formed():
+    d = json.loads((Path(G.__file__).resolve().parent / G.START_BUILT).read_text())
+    assert G.start_built({}, {})[1] == [] and len({(e["type"], e["row_sha"]) for e in d["entries"]}) == len(d["entries"])
