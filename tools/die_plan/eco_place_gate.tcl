@@ -62,3 +62,49 @@ proc ot_eco_place_gate {{existing {}} {tag ECO}} {
   }
   puts "ECO PLACE GATE OK ($tag) new $nnew placement legal, $pgmsg"
 }
+
+# FIXED ROUTE CAP (DRC-FIX 12-25): the same scripts then call detailed_route.  From its first NEARDRC iteration (23) the router re-routes nets with
+# FIXED wires (the frozen clock) in memory and never writes them back (clk_freeze.tcl, ECO-SHORT 12-05), so its marker count describes a layout
+# that is not in the database: QC nl r2 on 12-25 went 721 -> 236 markers at iteration 23 and -> 23 at iteration 30, with real clock shorts in the
+# written file.  Sourcing this file therefore puts a wrapper around detailed_route: with FIXED-wired nets in the db it ends at iteration 22 at the
+# latest and stops when a FIXED wire is not the same afterwards.  Without FIXED wires nothing changes.
+# OT_DRT_FIXED_NEARDRC=1 (as in clk_freeze.tcl) switches the wrapper off, for diagnosis only.
+proc ot_epg_fixed_wires {} {
+  set snap [dict create]
+  set dec [odb::dbWireDecoder]
+  foreach net [[ord::get_db_block] getNets] {
+    if {[$net isSpecial]} continue
+    set w [$net getWire]
+    if {$w eq "NULL" || $w eq ""} continue
+    $dec begin $w
+    $dec next
+    if {[$dec getWireType] ne "FIXED"} continue
+    set l {}
+    set n [$w length]
+    for {set i 0} {$i < $n} {incr i} { lappend l [$w getOpcode $i] [$w getData $i] }
+    dict set snap [$net getName] $l
+  }
+  return $snap
+}
+proc ot_epg_detailed_route {args} {
+  set snap [ot_epg_fixed_wires]
+  set nfix [dict size $snap]
+  if {!$nfix || ([info exists ::env(OT_DRT_FIXED_NEARDRC)] && $::env(OT_DRT_FIXED_NEARDRC) eq "1")} {
+    return [uplevel 1 [list ot_epg_router {*}$args]]
+  }
+  set i [lsearch -glob $args -droute_end*]
+  set want [expr {$i >= 0 ? [lindex $args [expr {$i + 1}]] : 64}]
+  if {$i >= 0} { set args [lreplace $args $i [expr {$i + 1}]] }
+  set end [expr {$want > 22 ? 22 : $want}]
+  puts "FIXED ROUTE CAP: $nfix FIXED-wired nets, detailed_route ends at iteration $end (asked $want)"
+  set r [uplevel 1 [list ot_epg_router -droute_end_iter $end {*}$args]]
+  set now [ot_epg_fixed_wires]
+  set bad {}
+  dict for {nm ops} $snap { if {![dict exists $now $nm] || [dict get $now $nm] ne $ops} { lappend bad $nm } }
+  if {[llength $bad]} { error "FIXED ROUTE CAP FAIL: [llength $bad] FIXED-wired nets changed in detailed_route: [lrange $bad 0 9]" }
+  return $r
+}
+if {[llength [info commands ::detailed_route]] && ![llength [info commands ::ot_epg_router]]} {
+  rename ::detailed_route ::ot_epg_router
+  interp alias {} ::detailed_route {} ::ot_epg_detailed_route
+}
