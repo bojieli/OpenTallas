@@ -1,0 +1,13 @@
+{
+ "schema_py": "fcd8fcfd5ee1cfd08033893edbcc7daa4503036fd3381e7a54073f09bd7e2fc6",
+ "plan": "52a6ea79e406cad3b1458894ae4d53b6c297d598f10c196812e6f64055fd92ad",
+ "asbuilt": "77d541d824512be2cee9346a3bfc845ccf64c2988dc6456787b90221d477eddb",
+ "landing": "aa67e91ff95d86e3959f09a16360d76b1a2c50dd29889dde8da72bc250600cdc",
+ "not_run_ok": {
+  "GENDRY-SKIPPED": "the generator dry run needs a finished bind of the type; the first strict bind is its proof (COORD 12-25)",
+  "GENDRY": "as GENDRY-SKIPPED",
+  "MODULES": "one leaf name (pvfin) can only be checked in the bound netlist; every other module check ran",
+  "ROWSINK": "the pre-check skips it because the as-built merges names (asbuilt.compose); not run before the bind, the bind itself must show it",
+  "GEOM-TAP-UM": "kv3_hub_Wi reset.tap_um is a nominal point inside a core, the derived pin is checked in the bind of hub_Wi"
+ }
+}
