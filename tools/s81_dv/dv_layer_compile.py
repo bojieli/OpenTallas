@@ -1444,7 +1444,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if leaf_routes is not None:
         # S81-SVC-9 (opt-in): Engram REDUCE per-round-trip CTL split on the plan's leaf routes (layer_prog/leaf_transport.py)
         from layer_prog import leaf_transport as LT
-        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()})
+        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()},
+                                               {n: math.ceil(ctl_path(die, n)['edges']) for n in die.slices()})
     check_leaf_routes(ctx.get('leaf_route_summary'), bound_data is not None and not bound_data.get('diagnostic', False))
     for o in sched['ops']:
         unit, st, gap = op_unit(o['op'])

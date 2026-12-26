@@ -368,10 +368,14 @@ def lower_eng(die, op, ctx, sl, sid):
             ctls = _eng_reduce_ctls(ctx, sl)
             shift = 0
             if ctx.get('leaf_route_summary') is not None:
-                while any(c + shift + off in avoid for off, _ in ctls):      # keep the relative offsets, free the line slots
-                    shift += 1
-                    if shift > 64:
-                        raise ValueError(f'{name}: no free line slot for the REDUCE split on {sl}')
+                # all slices of the tier together: a slice alone would take edges its neighbours use (leaf_transport.eng_shifts)
+                try:
+                    from layer_prog import leaf_transport as LT
+                except ImportError:
+                    import leaf_transport as LT
+                table = ctx['leaf_route_summary']
+                shift = LT.eng_shifts(table, sl[-1], frozenset(e - c for e in avoid))[sl]
+                LT.eng_check({sl: table[sl]}, [dict(tier=sl[-1], slice=sl, issue=c + shift + off, mask=m) for off, m in ctls])
             for k, (off, mask) in enumerate(ctls):
                 expanded.append((c + shift + off, what if len(ctls) == 1 else f'{what}.g{k}', body, mask))
         else:

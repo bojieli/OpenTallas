@@ -148,7 +148,7 @@ def test_engram_reduce_splits_by_round_trip_group(tmp_path, monkeypatch):
     op = eng_op(tmp_path)
     monkeypatch.setattr(LV, 'ROOT', tmp_path)
     groups = [(0, 0b11000), (5, 0b00111)]        # leaves 3,4 issue first (longest round trip), leaves 0-2 five edges later
-    ctx = dict(layer='L1', slice='u_s_0S', leaf_route_summary={'u_s_0S': dict(eng_ctls=groups)})
+    ctx = dict(layer='L1', slice='u_s_0S', leaf_route_summary={'u_s_0S': dict(sid=0, dn=[5, 5, 5, 10, 10], up=[4] * 5, eng_in=[0] * 5, eng_ctls=groups)})
     r = LV.lower_eng(LvDie(), op, ctx, 'u_s_0S', 0)
     reduces = [x for x in r['rows'] if 'REDUCE' in x['what']]
     assert [x['issue'] for x in reduces] == [1000, 1005]
