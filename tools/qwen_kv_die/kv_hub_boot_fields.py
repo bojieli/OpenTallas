@@ -13,6 +13,10 @@ The 95 data words of image 10 have 190 fields; fields above len(FIELDS) are the 
 import argparse
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kv_astk_links  # noqa: E402
 
 STACKS = ('WS', 'WN', 'ES', 'EN')          # port i = 4 * stack + k, as qkd_kv_die_cfg_a
 WORDS = 95                                  # image-10 words before the seal
@@ -26,7 +30,7 @@ def _table():
     t += [(f'AP_OFS.{s}', -128, 127) for s in STACKS] + [('FR_OFS', -128, 127)]      # qkd_ahub strap_ofs_ap byte s, strap_ofs_fr
     t += [(f'RH_PAD.pair{p}.{n}', 0, 63) for p in (0, 1) for n in ('a0', 'a1', 'b0', 'b1')]
     t += [(f'E_DLY.{s}_{k}', 0, 511) for s in STACKS for k in range(4)]             # request leaves the control tile -> E read launch
-    t += [(f'RET_PAD.{s}_{k}', 0, 63) for s in STACKS for k in range(4)]
+    t += [(f'RET_PAD.{s}_{k}', 0, 0) for s in STACKS for k in range(4)]              # reserved: hub_C has no return pad, the V words could not follow one
     t += [('HUB_START_DLY', 0, 255), ('PV_LAG', -512, 511), ('D_RL_ADD', 0, 511), ('SERVICE_PAD', 0, 1023), ('Z_ADD', 0, 1023), ('EXP_ADD', 0, 1023)]    # qkd_kv_hub_start, qkd_kvs_attn_r18
     t += [(f'STACK_ADD.{s}', 0, 255) for s in STACKS] + [('PUB_GAP', 0, 1023)]
     t += [('STATUS_DELAY', 213, 511)]          # STATUS leaves this long after the RESULT run: longest fault lane into qkd_kvs_attn + 21; the link uses the same number
@@ -53,9 +57,18 @@ def check_slot(join, trunk, flag):
     return 29 + join + trunk + flag            # ot_qwen_tp8_pv_wide_ctl_tbfl k_chk
 
 
+VOID_E_DLY = dict(WS=191, WN=213, ES=156, EN=190)          # 12-25: 7 cycles for the whole read chain and lane offsets of an older plan
+
+
 def pack(values):
     """{name: value} -> the 95 upper parts (24 bit); fail closed on a missing, unknown or out-of-range field"""
     names = [f[0] for f in FIELDS]
+    old = [n for n in names if n.startswith('RET_PAD') and values.get(n) != 0]
+    if set(values) == set(names) and old:
+        raise ValueError(f'hub_C boot fields {old[:3]}: RET_PAD is reserved and must be 0; hub_C has no return pads (the V words could not follow one)')
+    if set(values) == set(names) and {s: values[f'E_DLY.{s}_0'] for s in STACKS} == VOID_E_DLY:
+        raise ValueError('hub_C boot fields: E_DLY 191 / 213 / 156 / 190 are the void values of value file 63884a22c8f5 and its predecessors '
+                         '(read chain 14 cycles too short); use the file made for the plan')
     if set(values) != set(names):
         raise ValueError(f'hub_C boot fields: missing {sorted(set(names) - set(values))}, unknown {sorted(set(values) - set(names))}')
     for p in (0, 1):
@@ -80,29 +93,37 @@ def merge(words, values):
 
 ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY', 'PV_START_FIX') or f[0].startswith('STACK_ADD'))
 JOIN_REF, RESULT_FIX = 2, 6
-PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # qkd_kv_lane_ring NB 6 / NB 9, control tile pin register (measured in tb_hub_lanes.sv)
+PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # result pads qkd_kv_lane_ring NB 6, E launch NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
 
 def derive(tab):
     """lane table of a released plan -> ({field: value}, facts).  Registered cycles pin to pin:
-    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb, e;  ahub: ap {WS..}, fr;
+    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb;
+    eread['WS'..]: request (hub_C pin register to read_v of owner 0), links (7 landed, kv_astk_links.py), late (landed pe2 of a bank minus
+    landed command of the same bank, one value per stack);  ahub: ap {WS..}, fr;
     stack[WS..]: qi0 (command lane of slice 0), xo (all score lanes to the control), token (all token lanes);  hxk (controller).
     sum_depth: registers of the slowest bank sum (command lane + sum lane) more than the join go of the same pair has
     (rtl/test/kv_pvalign_join/join_paths.py counts both lanes in the bound netlist).  JOIN_GO covers JOIN_GO - 1 of them: 2 with a
     sum lane ts0 of depth 2 adds the old sum and nothing faults, so the table has to say the depth and a smaller JOIN_GO stops.
     Rules as in rtl/test/kv_hubboot_1225/tb_hub_lanes.sv; every violated condition is named, nothing is clipped."""
-    err, v, facts, head = [], {}, {}, {}
+    err, v, facts, head, way = [], {}, {}, {}, {}
     port, pair = tab['port'], tab['pair']
     if set(port) != {f'{s}_{k}' for s in STACKS for k in range(4)} or len(pair) != 2:
         raise ValueError('lane table: 16 ports WS_0..EN_3 and 2 pairs required')
     for p in (0, 1):
         ps = [f'{s}_{k}' for s in (STACKS[p], STACKS[p + 2]) for k in range(4)]
-        h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps) + PAD_FIX
+        h = max(port[n]['rq'] + port[n]['vport'] + port[n]['ret'] for n in ps)
         bank = h + pair[p]['trunk']
         for n in ps:
             q = port[n]
-            v[f'RET_PAD.{n}'] = h - PAD_FIX - q['rq'] - q['vport'] - q['ret']
-            v[f'E_DLY.{n}'] = bank - E_FIX - q['e']
+            v[f'RET_PAD.{n}'] = 0
+            if q['rq'] + q['vport'] + q['ret'] != h:
+                err.append(f'port {n}: header at the tile after {q["rq"] + q["vport"] + q["ret"]} cycles, the pair needs {h} (hub_C has no return pad)')
+            er = (tab.get('eread') or {}).get(n[:2])
+            if not er or set(er) != {'request', 'links', 'late'}:
+                raise ValueError(f'eread.{n[:2]}: request, links and late are required (landing table of the plan)')
+            way[n] = er['request'] + kv_astk_links.read_time(er['links']) + er['late']      # up to a bank, without that bank's command lane
+            v[f'E_DLY.{n}'] = h - E_FIX - way[n]
             if q['rq'] + q['vport'] + q['vb'] != bank:
                 err.append(f'port {n}: V word reaches the bank after {q["rq"] + q["vport"] + q["vb"]} cycles, command after {bank}')
         v[f'FIRST_INPUT_AGE.pair{p}'], v[f'TRUNK_D.pair{p}'], v[f'FLAG_D.pair{p}'], v[f'JOIN_GO.pair{p}'] = \
@@ -141,7 +162,7 @@ def derive(tab):
         if not 0 <= facts['D_QK'] <= 255:
             err.append(f'D_QK = {facts["D_QK"]} not in 0..255')
     # a reset must outlast every ring with its lane behind or in front of it (the rings have no reset)
-    need = {n: max(v[f'RET_PAD.{n}'] + PAD_FIX + port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + port[n]['e']) for n in port}
+    need = {n: max(port[n]['vport'] + port[n]['ret'], v[f'E_DLY.{n}'] + E_FIX + way[n] + pair[STACKS.index(n[:2]) % 2]['trunk']) for n in port}
     need.update({f'result.pair{p}.{n}': v[f'RH_PAD.pair{p}.{n}'] + PAD_FIX + pair[p]['rh'][n] for p in (0, 1) for n in pair[p]['rh']})
     worst = max(need, key=need.get)
     facts['shortest reset (cycles)'], facts['set by'] = need[worst] + 1, worst

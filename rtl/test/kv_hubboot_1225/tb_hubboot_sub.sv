@@ -48,7 +48,7 @@ module tb_hubboot_sub; import hbv::*;
    if(c>1200&&e<20)begin
     for(k=0;k<16;k=k+1)begin
      j=c+1-v[I_E_DLY_WS_0+k]-6;if(er[k]!=={hq[k][j%2048][13:10],hq[k][j%2048][7:1],hq[k][j%2048][0]})eq("E read port",k,-1);
-     j=c+1-v[I_RET_PAD_WS_0+k]-3;px=(k/4)%2;kx=4*(k/8)+k%4;if({ie[px][16*kx+:16],it[px][14*kx+:14],iv[px][kx]}!==hr[k][j%2048])eq("return port",k,-1);seen=seen+2;end
+     j=c;px=(k/4)%2;kx=4*(k/8)+k%4;if({ie[px][16*kx+:16],it[px][14*kx+:14],iv[px][kx]}!==hr[k][j%2048])eq("return port",k,-1);seen=seen+2;end
     for(k=0;k<8;k=k+1)begin j=c+1-v[I_RH_PAD_pair0_a0+k]-3;if(ho[k]!==hh[k][j%2048])eq("result lane",k,-1);seen=seen+1;end end
    @(negedge ck);end
   // flush lock: each of the 12 faults alone

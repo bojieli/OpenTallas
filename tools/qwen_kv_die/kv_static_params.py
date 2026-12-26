@@ -109,7 +109,7 @@ def model_lite(m):
                 face_land=dict(enabled=KSD.FACE_LAND, selected=sorted(KSD.FACE_LAND_SEL), tiles=KSD.FACE_LAND_TILES,
                                fin_edges=fl_fin),
                 flags=dict(attn_land=KSD.ATTN_LAND, astk_expand=KSD.ASTK_EXPAND, astk_rl=KSD.ASTK_RL,
-                           astk_erl=KSD.ASTK_ERL, afault=KSD.AFAULT, ahub_static=KSD.AHUB_STATIC))
+                           astk_erl={s: KSD.astk_erl(KSD.astk_links(), s) for s in KSD.STACKS}, afault=KSD.AFAULT, ahub_static=KSD.AHUB_STATIC))
 
 
 # ------------------------------------------------------------------------------------------------ table side

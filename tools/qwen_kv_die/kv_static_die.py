@@ -2961,17 +2961,39 @@ def record(m):
                                   schedule_binding='compiler must compose launch edges with actual die relay/land ages'),
                 **({'astk_eread': astk_eread(m), 'astk_internal': dict(
                     expanded=ASTK_EXPAND, relay_edges=ASTK_RL, z_stride=ASTK_Z_STRIDE,
-                    eread_edges=ASTK_ERL, fault_join_edges=1 if ASTK_EXPAND else 0,
-                    owner_issue_edges=[2 + e * (2 + ASTK_RL) for e in range(8)] if ASTK_EXPAND else None,
+                    eread_edges={s: astk_erl(astk_links(), s) for s in STACKS}, fault_join_edges=1 if ASTK_EXPAND else 0,
+                    owner_issue_edges={s: _issue_edges(x) for s, x in astk_links().items()} if ASTK_EXPAND else None,
                     calendar_status='MEASURED results/arch/qwen_kv_die/hkv_astk_calendar_1018/astk_calendar_law.json (kv_static_programme applies it under OT_KV_ASTK_EXPAND=1; T8192 slot +42 edges)' if ASTK_EXPAND else 'LEGACY',
-                    eread_law='7 + 7*(2+RL): 8 owner leaves with input/output flops and resettable inter-owner relays'
+                    eread_law='7 + 7*2 + sum of the 7 links: 8 owner leaves with input/output flops and resettable inter-owner relays'
                               if ASTK_EXPAND else 'EP3 + request2 + response2')} if ASTK_ST else {}),
                 **{k: v for k, v in m.get('static_die', {}).items()})
 
 
 # KV-ERTAP 2026-10-18: qkd_astk_er_tap_st registers every pin (route b18fa696b NEEDS_RTL, I2O hold): read pin -> response
 # pin = the EP's ERL 3 + 2 request-side + 2 response-side pin-register edges.
+# KV-HG 12-25: that is the wires-only composition with ASTK_RL registers in every link.  A planned die has other links, different per stack
+# (w6: 68 to 73 instead of 42): astk_erl(stack) takes them from the landing table named by OT_KV_ASTK_LANDING.
 ASTK_ERL = 7 + 7 * (2 + ASTK_RL) if ASTK_EXPAND else 7
+
+
+def astk_links():
+    """{stack: 7 landed link lengths} of the plan, or the reference composition when no plan is named"""
+    if not ASTK_EXPAND:
+        return None
+    import kv_astk_links
+    return kv_astk_links.table_from_env(os.environ) or {s: [ASTK_RL] * 7 for s in STACKS}
+
+
+def astk_erl(links, stack):
+    if links is None:
+        return ASTK_ERL
+    import kv_astk_links
+    return kv_astk_links.read_time(links[stack])
+
+
+def _issue_edges(links):
+    import kv_astk_links
+    return kv_astk_links.issue_edges(links)
 
 
 def astk_eread(m):
@@ -2981,16 +3003,17 @@ def astk_eread(m):
     st_, fs_, fk = m.get('relay_stages'), m.get('fork_stages', {}), m.get('forks', {})
     if st_ is None:
         return None
-    out = {}
+    out, links = {}, astk_links()
     for st in STACKS:
+        erl = astk_erl(links, st)
         for k in range(4):
             tr, ld = f'pvh_{st}_{k}', (f'astk_{st}', f'vh{k}')
             if ld not in fk.get(tr, []):
                 continue
             fb = f'{tr}__f{fk[tr].index(ld)}'
             f_ = fs_.get(fb, st_.get(fb, 0))
-            out[f'{st}_{k}'] = dict(header=st_.get(tr, 0), fork=f_, erl=ASTK_ERL, pve=st_.get(f'pve_{st}', 0),
-                                    e_after_header=f_ + ASTK_ERL + st_.get(f'pve_{st}', 0) - st_.get(tr, 0))
+            out[f'{st}_{k}'] = dict(header=st_.get(tr, 0), fork=f_, erl=erl, pve=st_.get(f'pve_{st}', 0),
+                                    e_after_header=f_ + erl + st_.get(f'pve_{st}', 0) - st_.get(tr, 0))
     return out
 
 
