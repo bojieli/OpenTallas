@@ -90588,3 +90588,4 @@ intel3: ok
 - 2026-12-26 07:59 PST DIED [HEAD-REBUILD] ot-run otrun-mighty-parakeet-4081382 on mighty-parakeet: rc=78 after 4 s, ended 15:59:56, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/ir_qc/cbf_q01/x.log, cmd: --mem 60 --threads 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/ir_qc/cbf_q01 -- docker run --rm --net | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (143 of 150 GB scratch free); a draining host takes 
 - 2026-12-26 08:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1433 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 08:00 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
+- 2026-12-26 08:00 PST DISK-WARN epyc14 /srv/opentallas-scratch: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
