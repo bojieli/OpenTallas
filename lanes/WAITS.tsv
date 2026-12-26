@@ -1,12 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-18 22:09:41	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:grt	124	1812	yes	-
-2026-12-18 22:13:44	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen/kv3_pv_v4n:route	124	1847	yes	-
-2026-12-18 22:16:49	tolerant-swine	KV-HUBC	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1218055538/gen/kv3_hub_Wi:route	124	1846	yes	-
-2026-12-18 22:16:57	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6:route	124	1800	yes	-
-2026-12-18 22:18:19	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1812	yes	-
-2026-12-18 22:19:10	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne:route	124	1845	yes	-
-2026-12-18 22:25:42	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_sp1/gen/kv3_pv_v1n:cts	124	1845	yes	-
-2026-12-18 22:27:56	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1812	yes	-
 2026-12-18 22:39:52	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:grt	124	1811	yes	-
 2026-12-18 22:44:31	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen/kv3_pv_v4n:route	124	1847	yes	-
 2026-12-18 22:45:55	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:grt	0	363	no	-
