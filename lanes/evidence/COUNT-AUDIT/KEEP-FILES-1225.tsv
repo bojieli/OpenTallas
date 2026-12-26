@@ -1,0 +1,4 @@
+# COUNT 12-25 (COORD order): single files that stay, no deletion proposal. host TAB path TAB sha256 TAB unit TAB reason. Read by COUNT/keep/recordfiles.py, not by keeplist.py (that one is for databases).
+intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/sle_fe_v1_cl1cbb_de23161b/so/ff/etm_ff.lib	6c64503e9859b2f792cb618d1e7e3eac40432b4cab3d7ba11a20f9fb892365e4	QC/sle_fe_v1__cl1cbb7497	evidence of the signed record 4c43c91f4f75; COORD 12-25 23:04: stays
+intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/sle_fe_v1_cl1cbb_de23161b/so/tt/etm_tt.lib	7999037909266c61451d9cb5f6d7e96fd4aedf66299f3addcec655388762ed15	QC/sle_fe_v1__cl1cbb7497	evidence of the signed record 4c43c91f4f75; COORD 12-25 23:04: stays
+intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/sle_fe_v1_cl1cbb_de23161b/so/tt/rcx.spef	beb2c2c0607feafdee4bcfae96f9373b522f14347844ffb29e86fbf5c6a33c1b	QC/sle_fe_v1__cl1cbb7497	evidence of the signed record 4c43c91f4f75; COORD 12-25 23:04: stays
