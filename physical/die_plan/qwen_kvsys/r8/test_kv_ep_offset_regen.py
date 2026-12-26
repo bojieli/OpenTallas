@@ -1,4 +1,7 @@
 import importlib.util
+import re
+import shutil
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace as N
 
@@ -50,7 +53,61 @@ def test_stacks_must_agree():
 
 def test_unencodable_offset():
     with pytest.raises(ValueError, match="no EO_E"):
-        M.pair(6, 127)
+        M.pair(4, 127)
+    with pytest.raises(ValueError, match="8-bit"):
+        M.pair(7, 256)
+
+
+LEAF = Path(__file__).resolve().parents[4] / "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv"
+
+
+def rtl_eo(tmp_path, rows):
+    """eo of the leaf's own source line, simulated, for [(EO_E, EO_RL, e)]"""
+    line = re.findall(r"^\s*(wire \[7:0\] eo = [^;]*;)", LEAF.read_text(), re.M)
+    assert len(line) == 1
+    top = "".join(f"m #(.EO_E({a}), .EO_RL({r})) u{i}(3'd{e});\n" for i, (a, r, e) in enumerate(rows))
+    show = "".join(f'$display("%0d", u{i}.eo);\n' for i in range(len(rows)))
+    (tmp_path / "t.sv").write_text(f"module m #(parameter integer EO_E = 9, parameter integer EO_RL = 3)(input wire [2:0] eo_e);\n{line[0]}\nendmodule\n"
+                                   f"module t;\n{top}initial begin #1;\n{show}end\nendmodule\n")
+    subprocess.run(["iverilog", "-g2012", "-s", "t", "-o", str(tmp_path / "t.vvp"), str(tmp_path / "t.sv")], check=True)
+    return [int(x) for x in subprocess.run(["vvp", str(tmp_path / "t.vvp")], check=True, capture_output=True, text=True).stdout.split()]
+
+
+@pytest.mark.skipif(not shutil.which("iverilog"), reason="no iverilog")
+def test_every_pair_gives_its_offset_in_the_leaf(tmp_path):
+    want, rows = [], []
+    for e in range(1, 8):
+        for t in range(256):
+            try:
+                a, r = M.pair(e, t)
+            except ValueError:
+                assert e == 4 and t % 2                                   # the only offsets the form cannot give
+                continue
+            want.append(t)
+            rows.append((a, r, e))
+    assert rtl_eo(tmp_path, rows) == want
+    assert rtl_eo(tmp_path, [(29, 0, 6), (72, 0, 6), (71, 0, 6)]) == [174, 176, 170]      # one off in EO_E is another offset
+
+
+def lanes(qi, zi, zn):
+    c = ctx(zn=zn)
+    c.depth = lambda path, port: {0: zn[path[-2:]] if port == M.ZN_PORT else
+                                  (qi if port == "qi" else zi)[path[5:7]][int(path.split("g_ep_")[1][0])], 1: 0}
+    return c
+
+
+def test_plan_w6_and_its_cure():
+    """landed depths of plan 52a6ea79e406: stops; with ep_2.zo -> ep_3.zi (L62, L230) at 18 instead of 16 the four stacks agree, ZB_ADD unchanged"""
+    n, z = [73, 59, 50, 41, 32, 23, 14, 4], [0, 11, 5, 16, 17, 5, 7, 5]
+    qi = dict(WS=[77, 68, 59, 46, 32, 23, 14, 4], WN=n, ES=[74, 65, 56, 41, 32, 23, 14, 4], EN=n)
+    zi = dict(WS=[0, 16, 5, 14, 12, 5, 7, 5], WN=z, ES=[0, 16, 5, 12, 17, 5, 7, 5], EN=z)
+    zn = dict(WS=6, WN=5, ES=5, EN=5)
+    with pytest.raises(ValueError, match="differ between stacks"):
+        M.ep_offset(lanes(qi, zi, zn))
+    z = z[:3] + [18] + z[4:]
+    p, r = M.ep_offset(lanes(qi, dict(zi, WN=z, EN=z), zn))
+    assert r["eo"] == [0, 34, 57, 93, 128, 151, 176, 200] and r["zb_add"] == 24 + 210 - 99
+    assert p["astk_WN__u_strip_u_strip_g_ep_6__u_ep"] == dict(EO_E=72, EO_RL=0)
 
 
 def test_two_attn_leaves():
