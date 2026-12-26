@@ -128,6 +128,9 @@ if {$ct_clock_guard_on} {set ct_clock_guard_before [ct_clock_guard_snapshot]}
 # clock latency exceeds the common latency).  Ports clk_c<k> are not grid taps: no flop is ever moved onto them.
 if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
   set ct_root [[$ct_blk findBTerm $ct_port] getNet]
+  # CORE-TAP-OWN 12-25: a core tap that finds no port, block or clock pin left the block on the large clk net behind one WARN line (HEAD LEP pairs:
+  # 1,240 ps insertion instead of 450).  They are counted and named in one closing line; OT_CORE_TAP_MISSING=stop makes them stop the step.
+  set ct_core_lost {}
   set fh [open $::env(OT_CORE_TAPS)]; set ct_cl [split [read $fh] "\n"]; close $fh
   foreach l $ct_cl {
     if {[string match "#*" $l] || [llength $l] < 3} continue
@@ -144,6 +147,7 @@ if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
     if {$bt eq "NULL" || $bt eq "" || $inst eq "NULL" || $inst eq ""} {
       if {$strict} { error "OT_CLOCK_TAPS exact endpoint missing $port $iname/$pin" }
       puts "OT_CLOCK_TAPS WARN core tap $port: port or core instance $iname missing"
+      lappend ct_core_lost "$port $iname"
       continue
     }
     set net [$bt getNet]
@@ -185,7 +189,15 @@ if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
     }
     puts "OT_CLOCK_TAPS core tap $port <- $iname/$pin: $k clock pin(s)"
     if {$strict && $k != 1} { error "OT_CLOCK_TAPS exact endpoint coverage failed $iname/$pin count=$k" }
-    if {!$k} { puts "OT_CLOCK_TAPS WARN core tap $port: no clock pin of $iname/$pin on clk" }
+    if {!$k} {
+      puts "OT_CLOCK_TAPS WARN core tap $port: no clock pin of $iname/$pin on clk"
+      lappend ct_core_lost "$port $iname/$pin"
+    }
+  }
+  if {[llength $ct_core_lost]} {
+    set ct_lost_msg "[llength $ct_core_lost] core tap(s) feed nothing, their blocks stay on the large clk net: [join $ct_core_lost {; }]"
+    if {[info exists ::env(OT_CORE_TAP_MISSING)] && $::env(OT_CORE_TAP_MISSING) eq "stop"} { error "OT_CLOCK_TAPS STOP $ct_lost_msg" }
+    puts "OT_CLOCK_TAPS WARN $ct_lost_msg"
   }
 }
 # Default-off bounded per-bit affinity; capture before the ordinary tap split.
