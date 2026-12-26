@@ -258,9 +258,12 @@ def derive_ages(paths, rs, k_rt, qk_override=None):
 def hub_boot_values(environ=None):
     """the lane values of hub_C for boot image 10, from the same file the calendar is compiled with (OT_KV_HUB_BOOT_VALUES);
     None: no file, or 'none' = a hub_C without boot-loaded lane values"""
-    path = (os.environ if environ is None else environ).get('OT_KV_HUB_BOOT_VALUES', '')
+    env = os.environ if environ is None else environ
+    path = env.get('OT_KV_HUB_BOOT_VALUES', '')
     if path in ('', 'none'):
         return None
+    from tools.qwen_kv_die import kv_astk_links
+    kv_astk_links.table_from_env(env)                        # stops on values of another plan or another landing table
     doc = json.loads(Path(path).read_text())
     return doc.get('values', doc)
 

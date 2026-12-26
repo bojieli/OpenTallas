@@ -80,7 +80,8 @@ def from_bind(sinks):
 
 
 def table_from_env(environ):
-    """{stack: links} of OT_KV_ASTK_LANDING (+ OT_KV_ASTK_PLAN_SHA256, required with it); None when no plan is named"""
+    """{stack: links} of OT_KV_ASTK_LANDING (+ OT_KV_ASTK_PLAN_SHA256, required with it); None when no plan is named.
+    With OT_KV_HUB_BOOT_VALUES the value file must name this plan and this landing table (plan_sha256, landing_sha256)."""
     p = environ.get('OT_KV_ASTK_LANDING', '')
     if not p:
         if environ.get('OT_KV_HUB_BOOT_VALUES', 'none') not in ('', 'none'):
@@ -89,7 +90,15 @@ def table_from_env(environ):
     sha = environ.get('OT_KV_ASTK_PLAN_SHA256', '')
     if not re.fullmatch(r'[0-9a-f]{64}', sha):
         raise ValueError('OT_KV_ASTK_LANDING needs OT_KV_ASTK_PLAN_SHA256 (full sha of the plan the compile is for)')
-    return from_landing(json.loads(Path(p).read_text()), sha)
+    raw = Path(p).read_bytes()
+    table = from_landing(json.loads(raw), sha)
+    values = environ.get('OT_KV_HUB_BOOT_VALUES', 'none')
+    if values not in ('', 'none'):                           # the values belong to one plan and one landing table of it (a plan can have variants)
+        doc = json.loads(Path(values).read_text())
+        for key, want in (('plan_sha256', sha), ('landing_sha256', hashlib.sha256(raw).hexdigest())):
+            if doc.get(key) != want:
+                raise ValueError(f'OT_KV_HUB_BOOT_VALUES {values}: {key} {doc.get(key)!r}, this compile is for {want}')
+    return table
 
 
 def main():

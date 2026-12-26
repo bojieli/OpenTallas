@@ -61,13 +61,13 @@ def lane_table(seed=1):
         for n in ps:
             port[n]['vport'] = h - port[n]['rq'] - port[n]['ret']            # DQ and RT of the port even out the round trip
             port[n]['vb'] = h + trunk - port[n]['rq'] - port[n]['vport']
-        pair.append(dict(trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
+        pair.append(dict(start=trunk + 2, trunk=trunk, flag=r.randint(90, 190), join=3, sum_depth=2, rh={n: r.randint(88, 125) for n in ('a0', 'a1', 'b0', 'b1')}))
         hs.append(h)
     end = max(hs[p] + pair[p]['trunk'] + 3 + x for p in (0, 1) for x in pair[p]['rh'].values())
     stack = dict(WS=dict(qi0=76, xo=52, token=70), WN=dict(qi0=73, xo=46, token=60), ES=dict(qi0=73, xo=47, token=60), EN=dict(qi0=73, xo=46, token=60))   # n30r2
     er = {s: dict(request=r.randint(60, 96), links=[r.randint(3, 17) for _ in range(7)], late=r.randint(-5, 20)) for s in F.STACKS}
     return dict(hxk=48, qk_age=37, stack=stack, port=port, pair=pair, eread=er, ahub=dict(ap=dict(WS=-36, WN=-36, ES=-34, EN=-35), fr=-7),
-                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'PV_START_FIX': 330, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
+                attn={'HUB_START_DLY': 126, 'PV_LAG': 149, 'D_RL_ADD': end - hs[0] - 2 + 6 + 47 + 2, 'SERVICE_PAD': 576, 'STATUS_DELAY': 280, 'PV_START_FIX': 330, 'Z_ADD': 134, 'EXP_ADD': 70, 'STACK_ADD.WS': 0,
                       'STACK_ADD.WN': 53, 'STACK_ADD.ES': 0, 'STACK_ADD.EN': 59, 'PUB_GAP': 176})
 
 
@@ -119,6 +119,28 @@ def test_derive_stops(change):
         t['pair'][0]['trunk'] = 511
     with pytest.raises(ValueError, match={'ret': 'header at the tile', 'e6': '7 link lengths', 'noe': 'eread.ES', 'join2': 'JOIN_GO 2 ', 'late2': 'JOIN_GO 3 ', 'nolate': 'sum_depth', 'drl+': 'D_RL_ADD', 'drl-': 'D_RL_ADD'}.get(change)):
         F.derive(t)
+
+
+def test_result_age_of_plan_w7():
+    """lanes of w7 (header lanes and column start from its released tables); 297 is the value the real tile, join and trunk need"""
+    t = lane_table()
+    rh = (dict(a0=130, a1=129, b0=110, b1=110), dict(a0=99, a1=101, b0=100, b1=100))
+    for p in (0, 1):
+        t['pair'][p].update(trunk=111, flag=125 - p, join=3, sum_depth=2, rh=rh[p])
+        for n in t['port']:
+            if n[:2] in (F.STACKS[p], F.STACKS[p + 2]):
+                t['port'][n] = dict(rq=0, vport=359, ret=0, vb=111)
+    t['pair'][0]['start'] = 113
+    t['attn']['D_RL_ADD'] = 297
+    v = F.derive(t)[0]
+    assert [[v[f'RH_PAD.pair{p}.{n}'] for n in ('a0', 'a1', 'b0', 'b1')] for p in (0, 1)] == [[0, 1, 20, 20], [31, 29, 30, 30]]
+    t['pair'][0]['start'] = 114
+    with pytest.raises(ValueError, match='D_RL_ADD 297, the result lanes give 298'):
+        F.derive(t)
+    for bad in (None, 110):
+        t['pair'][0]['start'] = bad
+        with pytest.raises(ValueError, match='join_go of column 0'):
+            F.derive(t)
 
 
 def test_join2_does_not_go_into_an_image():

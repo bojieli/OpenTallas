@@ -1,4 +1,5 @@
 """KV-HUB-HGI 12-25: the native boot compile puts the hub_C lane values into image 10 (they were checked but never written)."""
+import hashlib
 import json
 import sys
 import tempfile
@@ -8,7 +9,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(R), str(R / 'physical/die_plan/qwen_kvsys/boot_v36'), str(R / 'tools/qwen_kv_die')]
 import kv_boot_v36 as B  # noqa: E402
-from tools.qwen_kv_die import kv_hub_boot_fields as HB  # noqa: E402
+from tools.qwen_kv_die import kv_hub_boot_fields as HB, test_kv_astk_links as L  # noqa: E402
 
 V = {n: max(lo, min(hi, 5)) for n, lo, hi in HB.FIELDS}
 
@@ -36,8 +37,17 @@ class Image10(unittest.TestCase):
         self.assertIsNone(B.hub_boot_values({'OT_KV_HUB_BOOT_VALUES': 'none'}))
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / 'v.json'
-            p.write_text(json.dumps(dict(values=V, d_qk=154)))
-            self.assertEqual(B.hub_boot_values({'OT_KV_HUB_BOOT_VALUES': str(p)}), V)
+            t = Path(d) / 'l.json'
+            t.write_text(json.dumps(L.landing()))
+            doc = dict(values=V, d_qk=154, plan_sha256=L.SHA, landing_sha256=hashlib.sha256(t.read_bytes()).hexdigest())
+            env = {'OT_KV_HUB_BOOT_VALUES': str(p), 'OT_KV_ASTK_LANDING': str(t), 'OT_KV_ASTK_PLAN_SHA256': L.SHA}
+            p.write_text(json.dumps(doc))
+            self.assertEqual(B.hub_boot_values(env), V)
+            with self.assertRaisesRegex(ValueError, 'OT_KV_ASTK_LANDING is missing'):
+                B.hub_boot_values({'OT_KV_HUB_BOOT_VALUES': str(p)})
+            p.write_text(json.dumps(dict(doc, plan_sha256='0' * 64)))
+            with self.assertRaisesRegex(ValueError, 'plan_sha256'):
+                B.hub_boot_values(env)
 
 
 if __name__ == '__main__':

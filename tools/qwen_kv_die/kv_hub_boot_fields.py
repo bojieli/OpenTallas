@@ -93,12 +93,14 @@ def merge(words, values):
 
 ATTN = tuple(f[0] for f in FIELDS if f[0] in ('HUB_START_DLY', 'PV_LAG', 'D_RL_ADD', 'SERVICE_PAD', 'Z_ADD', 'EXP_ADD', 'PUB_GAP', 'STATUS_DELAY', 'PV_START_FIX') or f[0].startswith('STACK_ADD'))
 JOIN_REF, RESULT_FIX = 2, 6
+RESULT_REGS = 47                           # registers of the bound result trunk that pair[p]['rh'] (landed minus as-built) leaves out, measured with the real tile, join and trunk
 PAD_FIX, E_FIX, FIA_FIX = 3, 5, 1          # result pads qkd_kv_lane_ring NB 6, E launch NB 9, control tile pin register (measured in tb_hub_lanes.sv)
 
 
 def derive(tab):
     """lane table of a released plan -> ({field: value}, facts).  Registered cycles pin to pin:
-    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1};  port['WS_0'..]: rq, vport, ret, vb;
+    pair[p]: trunk, flag, join, sum_depth, rh {a0, a1, b0, b1} (registers added to the as-built ones, from the start of column 0 of pair 0),
+    pair[0] also start (landed join_go of column 0);  port['WS_0'..]: rq, vport, ret, vb;
     eread['WS'..]: request (hub_C pin register to read_v of owner 0), links (7 landed, kv_astk_links.py), late (landed pe2 of a bank minus
     landed command of the same bank, one value per stack);  ahub: ap {WS..}, fr;
     stack[WS..]: qi0 (command lane of slice 0), xo (all score lanes to the control), token (all token lanes);  hxk (controller).
@@ -139,8 +141,12 @@ def derive(tab):
     for p in (0, 1):
         for n in ('a0', 'a1', 'b0', 'b1'):
             v[f'RH_PAD.pair{p}.{n}'] = end - head[p] - pair[p]['rh'][n]
-    # the published result follows the lanes: D_RL (= FIRST_INPUT_AGE of pair 0 - 20) + D_RL_ADD (KV-PC-LDPR's bench: 584 passes, 583 / 585 fault)
-    add = end - (head[0] - pair[0]['trunk'] - pair[0]['join']) - JOIN_REF + RESULT_FIX
+    # the published result follows the lanes: D_RL (= FIRST_INPUT_AGE of pair 0 - 20) + D_RL_ADD (KV-PC-LDPR's bench: 584 passes, 583 / 585 fault).
+    # rh counts from the start of column 0 of pair 0, which comes start - trunk cycles after the end of the trunk
+    start = pair[0].get('start')
+    if type(start) is not int or start < pair[0]['trunk']:
+        raise ValueError(f'pair 0: start = {start!r}, the landed join_go of column 0 (column table of the plan) is required, at least the trunk {pair[0]["trunk"]}')
+    add = end - (head[0] - pair[0]['trunk'] - pair[0]['join']) - JOIN_REF + RESULT_FIX + RESULT_REGS + start - pair[0]['trunk']
     if tab['attn']['D_RL_ADD'] != add:
         err.append(f'D_RL_ADD {tab["attn"]["D_RL_ADD"]}, the result lanes give {add}')
     v.update({f'AP_OFS.{s}': tab['ahub']['ap'][s] for s in STACKS}, FR_OFS=tab['ahub']['fr'], **{n: tab['attn'][n] for n in ATTN})
