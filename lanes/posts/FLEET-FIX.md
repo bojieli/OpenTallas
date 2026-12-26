@@ -6430,3 +6430,4 @@
   | epyc14 | 301 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 405 GB | 0 | 153 GB free | new folders ok |
 - 2026-12-26 11:56 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:56Z
+- 2026-12-26 12:05 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 7 GB free (step 10 GB: at 0 every lane stops) at 2026-12-26T20:05:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +60MB; /tmp/tmp.htjk92BMAa +3464MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=21082MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
