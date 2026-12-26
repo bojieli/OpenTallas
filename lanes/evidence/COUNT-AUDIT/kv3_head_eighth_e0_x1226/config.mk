@@ -1,0 +1,8 @@
+export DESIGN_NAME = kv3_head_eighth_e0
+export PLATFORM = asap7
+export CORNER = TC
+export CORNERS = tc bc
+export TC_NLDM_LIB_FILES = $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz /work/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz /work/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_LVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz
+export TC_LIB_FILES = $(TC_NLDM_LIB_FILES)
+export BC_NLDM_LIB_FILES = $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz /work/nomcap/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz /work/nomcap/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_LVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_LVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_AO_SLVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_OA_SLVT_FF_nldm_211120.lib.gz $(PLATFORM_DIR)/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz
+export BC_LIB_FILES = $(BC_NLDM_LIB_FILES)

@@ -1,0 +1,5 @@
+unit	sha12	layer	gap_nm	kind	min_nm	net_a	net_b	rect_a_nm	rect_b_nm
+kv3_head_eighth_e0	32a775dc20c7	M5	60.0	gap-in-x	72	g_t_1_u_stk__rst_n[0]	g_front_0_u_front__clk[0]	(107916.0, 107904.0, 107940.0, 108096.0)	(108000.0, 107760.0, 108048.0, 108240.0)
+kv3_head_eighth_e0	32a775dc20c7	M5	60.0	gap-in-x	72	g_front_0_u_front__clk[0]	g_t_0_u_stk__rst_n[0]	(108000.0, 107760.0, 108048.0, 108240.0)	(108108.0, 107904.0, 108132.0, 108096.0)
+kv3_head_eighth_e0	32a775dc20c7	M5	60.0	gap-in-x	72	g_t_0_u_stin__rst_n[0]	g_t_0_u_l8__clk[0]	(108300.0, 107904.0, 108324.0, 108096.0)	(108384.0, 107760.0, 108432.0, 108240.0)
+kv3_head_eighth_e0	32a775dc20c7	M5	60.0	gap-in-x	72	g_t_0_u_l8__clk[0]	g_t_1_u_stin__rst_n[0]	(108384.0, 107760.0, 108432.0, 108240.0)	(108492.0, 107904.0, 108516.0, 108096.0)
