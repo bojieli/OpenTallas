@@ -467,8 +467,8 @@ def sdc_lines(P, tn):
         print(f"seam_sum WARN {w}", file=sys.stderr, flush=True)
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
-            + P.__dict__.get("_seam_sum_fix_note", "")
             + "".join(f"# seam_sum WARN {w}\n" for w in warns)
+            + P.__dict__.get("_seam_sum_fix_note", "")
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
             + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items()))
             + "".join(f"# {r['note']}\n" + "".join(f"set_input_delay -max {G.t_lib(round(v, 4)):.4f} -clock vclk [get_ports {{{p}[{b}]}}]\n" for b, v in sorted(r["bits"].items()))
