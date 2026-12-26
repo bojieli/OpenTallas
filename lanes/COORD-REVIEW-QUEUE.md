@@ -90759,3 +90759,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-26 08:25 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3352554-1798302200 on civil-redfish: rc=1 after 142 s, ended 16:25:36 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1/work/gen/dsdv_slice_lepw_mu_C__t1/supply_all_IQLK_lepw_mu_C__t1_ctl.txt, cmd: --mem 18 --threads 4 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1/work/gen | class=DESIGN-FAIL cause=SUPPLY-CHECK FAIL cores checked 10 of 10 shift 200
