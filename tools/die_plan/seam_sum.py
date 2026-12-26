@@ -22,12 +22,20 @@ The die tree delivers to every block at its own target: arrival at the clock pin
 lead (ff = lead_ff_per_tt x tt, the ratio of the die tree; the plan must name it).  For a block to be built that is the target; for a FINISHED one it is an assumption: named NOT CHECKED,
 and a counting kit with such a neighbour stops (OT_BIND_TRIAL=1, a trial that never counts, goes on).
 out = the latest / earliest arrival the sender delivers, in = the latest / earliest arrival the receiver takes.  A finished type without an
-entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out."""
+entry for a port counts with the limits of today's generator and is named as not checked.  Inputs landing on a forwarded clock and die pads are not timed on vclk and stay out.
+
+OT_SEAM_SUM_WARN=TYPE:PORT[,TYPE:PORT] (C1X-A 12-26, COORD; default unset = every finding stops): a finding at a NAMED port of the kit's type is a warning.  The
+constraint keeps the calculated time, however short, so placement and routing work on the path; the kit SDC and the log name the seam, the time and what is missing.
+A named port that does not exist or has nothing to warn about stops, so an entry cannot outlive its reason.  A missing pin_lead_ps always stops."""
+import os
+import sys
+
 import bind_release
 import cbc_rules
 import gen_rtl
 
 FLOOR_PS = 100.0
+WARN_ENV = "OT_SEAM_SUM_WARN"
 
 
 def cfg(P):
@@ -79,13 +87,18 @@ def _seams(P):
     return out
 
 
+def _gap_um(P, pid):
+    """distance of the two outlines of a seam"""
+    a, b = (P.rect(P.ports[pid][e]["part"]) for e in ("src", "dst"))
+    return sum(max(0.0, b[k] - a[k + 2], a[k] - b[k + 2]) for k in (0, 1))
+
+
 def wire_ps(P, pid):
     """the wire between the two outlines of a seam, ps (0 when they touch)"""
     c, pr = cfg(P) or {}, P.ports[pid]
     if pid in (c.get("wire_ps") or {}):
         return float(c["wire_ps"][pid])
-    a, b = P.rect(pr["src"]["part"]), P.rect(pr["dst"]["part"])
-    um = sum(max(0.0, b[k] - a[k + 2], a[k] - b[k + 2]) for k in (0, 1))
+    um = _gap_um(P, pid)
     if um > cbc_rules.REACH_UM_PER_HOP + 1e-6:
         raise ValueError(f"seam {pid}: {um:.1f} um between {pr['src']['part']} and {pr['dst']['part']}, more than one hop ({cbc_rules.REACH_UM_PER_HOP:g} um): "
                          "enter its wire delay in clock.seam_sum.wire_ps")
@@ -93,11 +106,23 @@ def wire_ps(P, pid):
 
 
 def _wire(P, pid):
-    """(ps, [what is missing]): a long seam without its own value is priced at one hop and named"""
+    """(ps, [what is missing]): a long seam without its own value is priced at its full length and named"""
     try:
         return wire_ps(P, pid), []
     except ValueError as e:
-        return cbc_rules.SEAM_PS_PER_UM * cbc_rules.REACH_UM_PER_HOP, [str(e)]
+        return float((cfg(P) or {}).get("wire_ps_per_um", cbc_rules.SEAM_PS_PER_UM)) * _gap_um(P, pid), [str(e)]
+
+
+def warn_ports(tn, env=None):
+    """the ports of type tn whose findings warn (WARN_ENV); a malformed entry stops"""
+    out = set()
+    for e in filter(None, (x.strip() for x in (os.environ if env is None else env).get(WARN_ENV, "").split(","))):
+        t, sep, p = e.partition(":")
+        if not (t and sep and p) or any(ch in e for ch in "*?[] ") or ":" in p:
+            raise ValueError(f"{WARN_ENV}: {e!r} is not TYPE:PORT")
+        if t == tn:
+            out.add(p)
+    return out
 
 
 def insertion_ps(P, tn, corner):
@@ -247,17 +272,34 @@ def limits(P, tn):
     if lost and not bind_release.is_trial():
         raise ValueError(f"{tn}: NOT CHECKED, clock.seam_sum.pin_lead_ps has no entry (when the die clock reaches the pins) for the finished neighbour(s) {', '.join(lost)}")
     out = {"in": {p: _receiver(P, t, p) for t, p in rx if t == tn}, "out": {p: _sender(P, t, p) for t, p in tx if t == tn}}
-    err = sorted({e for side in out.values() for r in side.values() for e in r["err"]})
+    named, used = warn_ports(tn), set()
+
+    def finding(p, r, text, short=None):
+        if p not in named:
+            raise ValueError(text)
+        used.add(p)
+        r.setdefault("warn", []).append(f"{tn} {p} {r['max']:.1f} ps" + (f", short by {short:.1f} ps" if short is not None else "") + f": {text}")
+
+    err = sorted({e for side in out.values() for p, r in side.items() if p not in named for e in r["err"]})
     if err:                                                  # only the types at a long seam stop, not the whole die
         raise ValueError("; ".join(err))
+    for side in ("in", "out"):
+        out[side] = {p: dict(r) for p, r in out[side].items()}      # the memo rows stay as they are
+        for p, r in out[side].items():
+            for e in r["err"]:
+                finding(p, r, e)
     for p, r in out["out"].items():
         if r["max"] < floor:
             i, rt, db, src = r["by"]
-            raise ValueError(f"seam {i}: {tn} {p} would have {r['max']:.1f} ps from its clock to the port (at least {floor:g}), because {rt} {db} takes no later arrival "
-                             f"({'its built value' if src == 'built' else 'the limit of the generator, no built value in the table'}); enter the measured value in clock.seam_sum.built or change the seam")
+            finding(p, r, f"seam {i}: {tn} {p} would have {r['max']:.1f} ps from its clock to the port (at least {floor:g}), because {rt} {db} takes no later arrival "
+                          f"({'its built value' if src == 'built' else 'the limit of the generator, no built value in the table'}); enter the measured value in clock.seam_sum.built or change the seam",
+                    floor - r["max"])
     for p, r in out["in"].items():
         if r["max"] > T - floor:
-            raise ValueError(f"seam input {tn} {p} would arrive at {r['max']:.1f} ps of {T:g}: a finished sender is too late for a register in the next block; the seam needs another change")
+            finding(p, r, f"seam input {tn} {p} would arrive at {r['max']:.1f} ps of {T:g}: a finished sender is too late for a register in the next block; the seam needs another change",
+                    r["max"] - (T - floor))
+    if named - used:
+        raise ValueError(f"{WARN_ENV} names {tn} {', '.join(sorted(named - used))}: no such seam port, or nothing to warn about")
     return out
 
 
@@ -282,8 +324,12 @@ def sdc_lines(P, tn):
             v = r["min"] if side == "in" else min(-r["min"], G.hold_out_min_sdc_ps(P, tn))
             grp.setdefault((cmd, "-min", round(v, 4)), []).append(p)
     miss = sorted({f"{b[0]} {b[1]} {b[2]}" for b in unchecked(P, tn)})
+    warns = [w for side in ("in", "out") for _p, r in sorted(lim[side].items()) for w in r.get("warn", [])]
+    for w in warns:
+        print(f"seam_sum WARN {w}", file=sys.stderr, flush=True)
     return (f"# clock.seam_sum: one time per seam for both sides, {len(lim['in'])} input(s), {len(lim['out'])} output(s), "
             f"{len(miss)} port(s) of finished neighbours without a built value\n"
+            + "".join(f"# seam_sum WARN {w}\n" for w in warns)
             + "".join(f"# seam_sum NOT CHECKED: {m}\n" for m in miss + [f"{t} pin_lead_ps, its planned insertion is assumed" for t in missing_lead(P, tn)])
             + "".join(f"{cmd} {k} {G.t_lib(v):.4f} -clock vclk [get_ports {{{' '.join(_sel(P, tn, p) for p in sorted(ps))}}}]\n" for (cmd, k, v), ps in sorted(grp.items())))
 
