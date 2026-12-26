@@ -85,3 +85,21 @@ def test_planner_cli_passes_the_spec(tmp_path, monkeypatch):
     except SystemExit:
         pass
     assert seen.get("ca_ring") == "ring.json"
+
+
+def test_wire_per_crossing_replaces_the_common_value_and_a_missing_one_is_reported():
+    a, b = _taps()["a0"], _taps()["b0"]
+    ring = R.ca_ring_fn(dict(SPEC, fwd_wires={"A->B": {"TT": [20.0, 30.0]}}), PLAN, "TT")
+    assert ring(a, b) == (500.0 - (200.0 + 30.0 + 210.0), 540.0 - (190.0 + 20.0 + 180.0)) and not ring.fwd_wire_missing
+    L = [("a0", "b0", "A->B")]
+    for wires in ({}, {"A->B": {"FF": [1.0, 2.0]}}, {"B->A": {"TT": [1.0, 2.0]}}):
+        ring = R.ca_ring_fn(dict(SPEC, fwd_wires=wires), PLAN, "TT")
+        r = R.count_align_landed(L, _taps(), _bind(), T, REG, ocv=_ocv, ocv_label="table", ring=ring)
+        assert r["rows"][0]["ring"] == "declared" and r["ring"]["fwd_wire_missing"] == ["A->B"]
+
+
+def test_a_spec_without_any_wire_value_says_so():
+    s = {k: v for k, v in SPEC.items() if k != "fwd_wire_ps"}
+    r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), _bind(), T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(s, PLAN, "TT"))
+    assert r["ring"]["fwd_wire"].startswith("NOT GIVEN")
+    assert R.ca_ring_fn(SPEC, PLAN, "TT").fwd_wire_source == "one value"

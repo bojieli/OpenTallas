@@ -909,6 +909,8 @@ def ca_ring_fn(spec, plan, corner):
     SPEC = {"types": {TYPE: {CORNER: {"fwd_out_ps": [early, late], "fclk_in_ps": [early, late],
                                       "reader_ps": [early, late]}}},
             "fwd_wire_ps": {CORNER: [early, late]}  (die-level fclk_out_o -> fclk_in_i wire, default [0, 0]),
+            "fwd_wires": {"SRCPART->DSTPART": {CORNER: [early, late]}}  (one die wire per crossing, landing_wire_len.py --spec-out;
+                          it replaces fwd_wire_ps; a pair without a value is never timed with 0: declared + fwd_wire_missing),
             "source": "..."}  (each [early, late] = min early / max late arrival over the routed flops/pins).
     A pair whose launch type has no fwd_out or whose capture type has no fclk_in/reader keeps the declared common
     latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  Returns the callable
@@ -918,16 +920,26 @@ def ca_ring_fn(spec, plan, corner):
     ptype = {p["name"]: p["type"] for p in plan.get("partitions", [])}
     T = spec.get("types", {})
     w = [float(x) for x in (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0))]
+    wires = spec.get("fwd_wires")
+    missing = set()
 
     def fn(A, B):
         s = T.get(ptype.get(A["part"]), {}).get(corner) or {}
         d = T.get(ptype.get(B["part"]), {}).get(corner) or {}
         if "fwd_out_ps" not in s or "fclk_in_ps" not in d or "reader_ps" not in d:
             return None
-        we = float(s["fwd_out_ps"][0]) + w[0] + float(d["fclk_in_ps"][0])
-        wl = float(s["fwd_out_ps"][1]) + w[1] + float(d["fclk_in_ps"][1])
+        wp = w
+        if wires is not None:
+            wp = (wires.get(f"{A['part']}->{B['part']}") or {}).get(corner)
+            if wp is None:
+                missing.add(f"{A['part']}->{B['part']}")
+                return None
+        we = float(s["fwd_out_ps"][0]) + float(wp[0]) + float(d["fclk_in_ps"][0])
+        wl = float(s["fwd_out_ps"][1]) + float(wp[1]) + float(d["fclk_in_ps"][1])
         return float(d["reader_ps"][0]) - wl, float(d["reader_ps"][1]) - we
     fn.spec = spec
+    fn.fwd_wire_missing = missing
+    fn.fwd_wire_source = "per crossing" if wires is not None else "one value" if corner in (spec.get("fwd_wire_ps") or {}) else "NOT GIVEN: counted as 0 ps"
     return fn
 
 
@@ -1443,6 +1455,7 @@ def count_align_landed(landed, taps, bind, period, reg=None, need_ps=100.0, star
         dcl = [r for r in rows if r.get("ring") == "declared"]
         ringrec = dict(form="built ring clocks (--ca-ring): writer = fwd_out + fwd_wire + fclk_in, reader = reader",
                        source=(getattr(ring, "spec", None) or {}).get("source"), built_ports=nb,
+                       fwd_wire=getattr(ring, "fwd_wire_source", None), fwd_wire_missing=sorted(getattr(ring, "fwd_wire_missing", ())),
                        declared_ports=len(dcl), declared_examples=[r["port"] for r in dcl[:10]],
                        worst_lo_built=min((r["margin_lo_ps"] for r in rows if r.get("ring") == "built"), default=None),
                        worst_hi_built=min((r["margin_hi_ps"] for r in rows if r.get("ring") == "built"), default=None),
