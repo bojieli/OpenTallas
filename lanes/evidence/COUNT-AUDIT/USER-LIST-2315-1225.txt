@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 28. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 29. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -69,7 +69,7 @@ signed blocks probably wait too short a time (section 5).
 1d. The QC tile nl (qfd_tile_nl_a0c, 2fa6fa0a9c21) gets its input 4 clocks too early in the die.
   It is right to its source but wrong in the die: simulated in the source, all 48 clusters are wrong as built, and all 48 are right with 4
   clocks more. One of 52,654 points differs from the source; it is a harmless difference of the clock, proven by us and confirmed by a
-  second reader; the proof that the compared netlist belongs to the counted database is still being added. The 18 inner blocks were compared
+  second reader. The compared netlist was written again from the counted database and is identical. The 18 inner blocks were compared
   by their pins only. The rebuild with 4 more registers is being routed.
 
 =====================================================================
