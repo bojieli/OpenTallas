@@ -71,6 +71,21 @@ def test_environment(tmp_path):
             A.table_from_env(env)
 
 
+@pytest.mark.parametrize('change,text', [({}, None), (dict(plan_sha256='0' * 64), 'plan_sha256'), (dict(plan_sha256=None), 'plan_sha256'),
+                                         (dict(landing_sha256='0' * 64), 'landing_sha256'), (dict(landing_sha256=None), 'landing_sha256')])
+def test_values_of_another_plan_or_table_stop(tmp_path, change, text):
+    import hashlib
+    f, v = tmp_path / 'l.json', tmp_path / 'v.json'
+    f.write_text(json.dumps(landing()))
+    v.write_text(json.dumps(dict(dict(plan_sha256=SHA, landing_sha256=hashlib.sha256(f.read_bytes()).hexdigest(), values={}), **change)))
+    env = {'OT_KV_ASTK_LANDING': str(f), 'OT_KV_ASTK_PLAN_SHA256': SHA, 'OT_KV_HUB_BOOT_VALUES': str(v)}
+    if text is None:
+        assert A.table_from_env(env) == W6
+    else:
+        with pytest.raises(ValueError, match=text):
+            A.table_from_env(env)
+
+
 def test_records_of_the_compiler(tmp_path, monkeypatch):
     """kv_static_die: per stack from the table; the expected numbers are the simulated ones, not the module's own constant"""
     from tools.qwen_kv_die import kv_static_die as K
