@@ -79,7 +79,7 @@ library (ot_hdc_v41x_attn_tr_x_tt) {
     bit_to : 0;
   }
 
-  cell ("ot_hdc_v41x_attn_tr_x") {
+  cell ("ot_hdc_v41x_attn_tr_x_xoff8") {
     area : 4423.292 
     is_macro_cell : true;
     pin("clk") {
