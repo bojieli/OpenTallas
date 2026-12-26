@@ -14,6 +14,7 @@ BEGIN, SEAL = D.csr_pw(0, 3 << 26 | 9), D.csr_pw(0, 3 << 26 | 1 << 25 | 9)
 G = D.csr_gunit(7, 123)
 ID = [('LOAD', 'a'), ('BODY', 'a'), ('COMMIT', 'a')]
 KS = ('KS', 11)
+OVER = ('RESULT', 11)
 
 
 def head(count, mode=0):
@@ -100,15 +101,53 @@ def test_identity_set_is_repeated_as_a_whole_only():
 # ---- second programme
 def test_second_programme_without_reset_is_a_gap():
     second = [BEGIN, ROW, SEAL, KS]
-    assert causes(GOOD + second) == [W.SECOND_PROGRAMME]            # same KS: next part of a split position
+    assert causes(GOOD + [OVER] + second[:-1] + [('KS', 12)]) == [W.LAST_ROW, W.SECOND_PROGRAMME]
+    assert causes(GOOD + second) == [W.SPLIT, W.SECOND_PROGRAMME]   # same job: next part of a split position
     assert causes(GOOD + [(k, 'b') for k, _ in ID]) == [W.SECOND_PROGRAMME]
     stops(ID + [(k, 'b') for k, _ in ID] + GOOD[3:], 'second identity before')
-    stops(GOOD + second + [KS], 'started twice')
+    stops(GOOD + [OVER] + second + [KS], 'started twice')
 
 
 def test_g_unit_row_after_a_start_is_a_gap():
-    assert causes(GOOD + [G, ('KS', 12)]) == [W.G_ROW_AGAIN]
-    stops(GOOD + [G, G], 'G unit row 7')
+    assert causes(GOOD + [OVER, G, ('KS', 12)]) == [W.LAST_ROW, W.G_ROW_AGAIN]
+    stops(GOOD + [OVER, G, G], 'G unit row 7')
+
+
+# ---- load words only after the end of all jobs
+@pytest.mark.parametrize('word', [BEGIN, ROW, TEMPLATE, SEAL, LENGTH, G])
+def test_load_word_while_a_job_runs_stops(word):
+    stops(GOOD + [word], 'load word while 1 started jobs are not over')
+    stops(GOOD + [('KS', 12), OVER, word], 'load word while 1 started jobs')
+    stops(GOOD + [('KS', 12), word], 'load word while 2 started jobs')
+
+
+def test_template_after_the_result_passes():
+    assert causes(GOOD + [OVER, TEMPLATE, ('KS', 12)]) == [W.LAST_ROW]
+    assert causes(GOOD + [('KS', 12), OVER, ('RESULT', 12), OVER, TEMPLATE]) == [W.LAST_ROW]
+
+
+def test_result_not_stated_is_a_gap():
+    none = ('RESULT', None)
+    assert causes(GOOD + [none, TEMPLATE, ('KS', 12)]) == [W.NOT_STATED, W.LAST_ROW]
+    stops(GOOD + [none, TEMPLATE, ('KS', 12), TEMPLATE], 'load word while 2')       # holds up to the next start only
+    assert causes(GOOD + [OVER, none, TEMPLATE]) == [W.LAST_ROW]
+
+
+def test_part_of_a_split_position():
+    first, second = GOOD[:-1] + [('KS', 11, 'p0')], [TEMPLATE, ('KS', 11, 'p1')]
+    assert causes(GOOD[:-1] + [('KS', 11, 'p0'), TEMPLATE, ('KS', 12, 'p0')]) == [W.SPLIT]
+    stops(first + second, 'load word while 1')                      # names decide, not the descriptor
+    stops(GOOD[:-1] + [('KS', 10, 'q'), ('KS', 11, 'p0'), TEMPLATE, ('KS', 12, 'p0')], 'load word while 1')
+
+
+def test_result_of_an_unknown_job_stops():
+    stops([OVER] + GOOD, 'was not started')
+    stops(GOOD + [('RESULT', 12)], 'was not started')
+
+
+def test_seal_alone_after_the_end_stops():
+    stops(GOOD + [OVER, SEAL], 'SEAL without a new BEGIN')
+    stops(GOOD + [OVER, ROW, SEAL], 'SEAL without a new BEGIN')
 
 
 # ---- data headers
@@ -133,7 +172,7 @@ def test_other_words():
 @pytest.mark.parametrize('word,text', [(BEGIN, 'takes the seal away'), (ROW, 'takes the seal away'), (D.csr_len(4), 'other length')])
 def test_word_after_the_seal_stops(word, text):
     stops(GOOD[:-1] + [word, KS], text)
-    stops(GOOD + [word, ('KS', 12)], 'without a sealed programme')
+    stops(GOOD + [OVER, word, ('KS', 12)], 'without a sealed programme')
 
 
 def test_after_the_seal():

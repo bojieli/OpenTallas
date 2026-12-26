@@ -2,17 +2,27 @@
 
 check(items) takes what one die gets, in the order it is sent, from its reset on:
   int                                 host word {class 2, data 512, valid 1} (dv_layer_compile.host_word)
-  ('KS', descriptor)                  start of a job
+  ('KS', descriptor[, job])           start of a job; job names it for RESULT, default the descriptor
+  ('RESULT', job)                     the host has seen the RESULT of this job (type 2 in the word, see host_order.py)
+  ('RESULT', None)                    nobody states which RESULTs the host has seen: words for a busy die become a gap instead of a stop
   ('LOAD' | 'BODY' | 'COMMIT', id)    the three frames of an identity set
 Refused words raise ValueError; what nobody has measured comes back as a gap.
 
 What a second word does was simulated by S81-RTL-MAIN on the seqhost source, 26 Dec 2026 (T29 switches, second word 2 clocks later):
-  SEAL (0x10, part 3, bit 25)     the programme is never accepted, no fault                              refused
+  SEAL (0x10, part 3, bit 25)     the programme is never accepted, sticky fault code 1                   refused
   data header (class 1)           one data block is missing, no fault                                    refused by count
   data (class 2)                  most of the load is lost, fault                                        refused by count
   KS                              the job starts twice (read, not simulated)                             refused
   G unit row (0x14)               passed on twice, effect unknown                                        refused
   length 0x11, BEGIN and rows 0x10, templates 0x13    nothing                                            allowed
+  load word while a job runs      programme: later starts give no commands, sticky fault; template: the running job issues
+                                  wrong commands; G unit row and length: fault (read)                    refused
+  SEAL alone after all jobs       sealed again, but one status fault bit is unexplained                  refused
+  whole programme after all jobs  accepted, no fault, commands right (3 seeds)                           gap until the record is filed
+He ran seqhost alone; the bench ends with FAIL because its old status comparison does not fit these cases.  G unit rows, slot table and identity set
+of a second programme were not measured.
+A job is over when the host has seen its RESULT.  That proves that its h messages have left, not that seqhost has issued its last row: gap.  The parts
+of a split position share one RESULT, so nothing shows the end of a part before the next part is loaded: gap.
 Data is counted, never compared: two blocks can be equal.  A header states its data words in bits [255:240]; up to 4 headers may wait for their data
 (ot_hdc_kv_ingest, DQ).  A header that is sent again with all its data is a new load.
 
@@ -32,11 +42,21 @@ SET = ('LOAD', 'BODY', 'COMMIT')
 HEADERS_AHEAD = 4
 SECOND_PROGRAMME = 'host_words_second_programme_without_reset_not_measured'
 G_ROW_AGAIN = 'host_words_g_unit_row_set_again_after_a_start_not_measured'
+NOT_STATED = 'host_words_load_while_the_end_of_the_last_job_is_not_stated'
+SPLIT = 'host_words_end_of_a_part_of_a_split_position_not_observable'
+LAST_ROW = 'host_words_last_row_issued_before_the_result_not_shown'
 NO_RULE = 'host_words_repeated_word_without_a_rule'
 
 
 def check(items):
+    items = list(items)
     gaps = []
+    coming, job = [], None                                  # the job started next, per item
+    for x in reversed(items):
+        if type(x) is tuple and x and x[0] == 'KS':
+            job = x[-1]
+        coming.append(job)
+    coming.reverse()
 
     def stop(i, text):
         raise ValueError(f'HOST_WORDS: item {i}: {text}')
@@ -49,11 +69,22 @@ def check(items):
             decode_initialization(mu)
         except ValueError as e:
             stop(i, f'slot table: {e}')
+    def load(i):
+        if not started:
+            return
+        rest = running - {coming[i]}
+        if rest and stated:
+            stop(i, f'load word while {len(rest)} started jobs are not over')
+        if rest:
+            gap(NOT_STATED, i)
+        gap(SPLIT if coming[i] in running else LAST_ROW, i)
     part, ident = 0, None                                   # identity set: next frame expected, identity of the last set
     sealed, started, last_ks = False, False, None           # since the last KS / ever / since the last SEAL
     rows, old_rows, other = set(), set(), set()
     valid, length = False, None                             # a sealed programme is there / last length word
     mu = []                                                 # 0x15 and 0x16 words before the first start
+    over = set()
+    running, stated, begun = set(), True, False             # jobs without RESULT / RESULTs are stated / BEGIN since the last SEAL
     waiting = deque()                                       # data words still to come, per header
     n = 0
     for i, x in enumerate(items):
@@ -71,7 +102,16 @@ def check(items):
             continue
         if part:
             stop(i, f'identity set is interrupted, {SET[part]} expected')
-        if type(x) is tuple and len(x) == 2 and x[0] == 'KS':
+        if type(x) is tuple and len(x) == 2 and x[0] == 'RESULT':
+            if x[1] is None:
+                stated = False
+            elif x[1] not in running and x[1] not in over:
+                stop(i, 'RESULT of a job that was not started')
+            else:
+                running.discard(x[1])
+                over.add(x[1])
+            continue
+        if type(x) is tuple and len(x) in (2, 3) and x[0] == 'KS':
             if waiting:
                 stop(i, f'job starts while {sum(waiting)} data words of {len(waiting)} headers are missing')
             if not valid:
@@ -82,6 +122,9 @@ def check(items):
                 stop(i, 'the same job is started twice')
             last_ks = (last_ks or set()) | {x[1]}
             started, sealed = True, False
+            stated = True
+            running.add(x[-1])
+            over.discard(x[-1])
             old_rows |= rows
             rows = set()
             continue
@@ -105,16 +148,21 @@ def check(items):
             stop(i, 'host word of class 3')
         else:
             op = data & 255
+            if op in (0x10, 0x11, 0x13, 0x14):
+                load(i)
             if op == 0x10 and (data >> 57) & 7 == 7:        # value [27:26] = 3 and bit 25: SEAL
                 if sealed:
                     stop(i, 'second SEAL, the programme would never be accepted')
+                if started and not begun:
+                    stop(i, 'SEAL without a new BEGIN')
                 if started:
                     gap(SECOND_PROGRAMME, i)
-                sealed, valid, last_ks = True, True, None
+                sealed, valid, begun, last_ks = True, True, False, None
             elif op == 0x10:
                 if sealed:
                     stop(i, 'BEGIN or row after the SEAL takes the seal away')
                 valid = False
+                begun = begun or (data >> 58) & 3 == 3
             elif op == 0x11:
                 if (data >> 32) & 255 != length:
                     if sealed:
