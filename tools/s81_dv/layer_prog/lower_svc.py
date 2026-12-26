@@ -538,7 +538,7 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     """what a compile of a placed die needs beyond the nominal lanes -> ctx['svc_cycles'] for lower(), or None.
     cycles = lane cycles table (svc_cycles.py), arrival = res.json of svc_arrival_check.py --go-offset 0 on the same bind.  A die with
     -DOT_SVC_GDX needs both: its slices start with offset 0 until the boot CFG frame has loaded the bind's values, and the frame, the bind
-    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  Without the define and without a table nothing is written."""
+    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  A bound die (bind_dir) without the define needs the table too."""
     gdx, out = 'OT_SVC_GDX' in {str(d).partition('=')[0] for d in defines}, Path(out)
     if gdx and (cycles is None or arrival is None):
         why = ('SVC_BOOT_MISSING: the die has start offsets (OT_SVC_GDX); needed: '
@@ -550,6 +550,13 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     if arrival is not None and not gdx:
         raise ValueError('svc boot: an arrival check is given, but the die has no start offsets (no OT_SVC_GDX)')
     if cycles is None:
+        if not gdx and bind_dir is not None:                               # the slices' lanes have cycles whether or not they have offsets
+            why = ('SVC_CYCLES_MISSING: service programme of a bound die without its lane cycles table: P.V and gather words would be dated for '
+                   'nominal lanes, and a gather word beside its date raises no fault')
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'svc_cycles_missing.json').write_text(json.dumps(dict(code='SVC_CYCLES_MISSING', why=why, bind=str(bind_dir)), indent=1) + '\n')
+            if not diagnostic:
+                raise ValueError(why)
         return None
     raw = hashlib.sha256(Path(plan).read_bytes()).hexdigest()              # bind.py records the plan file as given, maybe a .gz
     if bind_plan_sha not in (svc_cycles.plan_sha(plan), raw):
