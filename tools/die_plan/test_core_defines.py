@@ -53,6 +53,15 @@ def test_written_plan_is_complete_and_never_overwritten(tmp_path):
         C.main([str(q), "--write", str(tmp_path / "n.json")])
 
 
+def test_die_wide_defines_count_for_every_type(tmp_path):
+    q, m = tmp_path / "p.json", tmp_path / "m.json"
+    q.write_text(json.dumps(plan(a=(["dsfd_bf_front_roots"], []), b=(CAP, ALL))))
+    for d, rc in ([N], 0), (["Y"], 1):
+        m.write_text(json.dumps({"defines": d}))
+        assert C.main([str(q), "--asbuilt", str(m)]) == rc
+    assert C.main([str(q)]) == 1
+
+
 def test_plan_without_the_core_is_not_a_pass(tmp_path):
     (tmp_path / "p.json").write_text(json.dumps(plan(leaf=(["ot_s81sl_vs"], []))))
     assert C.main([str(tmp_path / "p.json")]) == 2

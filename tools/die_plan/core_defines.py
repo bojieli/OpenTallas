@@ -7,6 +7,9 @@ describes another circuit than the core, and a comparison of the core's netlist 
   python3 tools/die_plan/core_defines.py PLAN.json                  report; exit 1 when a type lacks a define
   python3 tools/die_plan/core_defines.py PLAN.json --write NEW.json  write a copy of the plan with the missing defines appended
 
+  ... --asbuilt MANIFEST.json                                        defines set for the whole die count too
+
+A define read by many types (DSFD_BF_N32: every column) belongs into the die-wide list, one of a few types into their rows.
 The plan given is never changed.  main's die_plan.json is not the plan a release is built from: run this on the release's plan.
 """
 import argparse
@@ -33,11 +36,11 @@ def norm(d):
     return d if "=" in d else d + "=1"
 
 
-def missing(plan):
-    """{type: [(core, define), ...]} for every partition type with a core of CORES; an empty list means complete."""
+def missing(plan, die=()):
+    """{type: [(core, define), ...]} for every partition type with a core of CORES; an empty list means complete.  die = die-wide defines."""
     out = {}
     for tn, t in plan["partition_types"].items():
-        have = {norm(d) for d in t.get("verilog_defines") or []}
+        have = {norm(d) for d in [*die, *(t.get("verilog_defines") or [])]}
         cores = {h.get("module") for h in t.get("hard_cores") or [] if isinstance(h, dict)} & CORES.keys()
         if cores:
             out[tn] = [(c, d) for c in sorted(cores) for d in CORES[c][1] if norm(d) not in have]
@@ -48,9 +51,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan", type=Path)
     ap.add_argument("--write", type=Path, metavar="NEW", help="new plan file; must not exist")
+    ap.add_argument("--asbuilt", type=Path, metavar="MANIFEST", help="as-built manifest of the bind; its die-wide defines count for every type")
     a = ap.parse_args(argv)
     plan = json.loads(a.plan.read_text())
-    m = missing(plan)
+    m = missing(plan, json.loads(a.asbuilt.read_text())["defines"] if a.asbuilt else ())
     if not m:
         print("CORE-DEFINES: no type of this plan contains one of", ", ".join(sorted(CORES)))
         return 2
