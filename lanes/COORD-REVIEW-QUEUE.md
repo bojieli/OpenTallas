@@ -88366,3 +88366,9 @@ intel3: ok
 - 2026-12-25 23:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-25 23:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc13 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc13 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - OPS-LANE 23:54 PST trend: intel3 scratch2 149042 MB.
+- 2026-12-25 23:54 PST WAITER w8 EVENT 07:54:20Z
+  CHANGE:
+  1,2d0
+  < gate_t4 1
+  < gate_pk_t1 1
+- 2026-12-25 23:54 PST FLEET load table: 2026-12-26T07:54:17Z | intel2 94.48/112 572GB MemAvailable, disk 96% used | epyc7 139.80/96 374GB MemAvailable, disk 98% used | epyc8 162.35/96 151GB MemAvailable, disk 99% used | epyc9 125.70/96 378GB MemAvailable, disk 98% used | epyc10 165.85/96 121GB MemAvailable, disk 97% used | epyc13 303.16/96 241GB MemAvailable, disk 95% used | epyc14 97.76/96 388GB MemAvailable, disk 98% used | intel3 150.63/112 363GB MemAvailable, disk 96% used
