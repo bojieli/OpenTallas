@@ -67,10 +67,12 @@ def build(a, srx, mut, nkv, np_, ref=False):
     if cur:
         srx, ref = a.srx, False
     srxa = 0 if (cur or not srx) else a.srxa
+    cc = a.core_copy if srxa else -1     # OT_SVC_CORE_COPY on the DUT only (-1: off, 0: on, 1..3: negative controls)
+    tm = a.tile_core and a.tile_mut and not ref and not cur   # --tile-mut: the DUT only, never the --ref-current reference
     xs = bool(a.eng_xs) and not ref
     ns = a.nstage if srx else 2
     band = a.band if srx else 0
-    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if a.tile_mut else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
+    tag = f"{a.dut}_srx{srx}_m{mut}" + (f"_ns{ns}" if ns != 2 else "") + (f"_band{band}m{a.bandm}t{a.bandt}" if band else "") + ("_hc" if a.hcore else "") + ("_xs" if xs else "") + ("_bc" if (a.bcast and not ref) else "") + (("_tcm" if tm else "_tc") if (a.tile_core and not ref) else "") + (f"_a{srxa}" if srxa else "") + (f"_cc{cc}w{a.cc_w}k{a.cc_mask}" if cc >= 0 else "") + (f"_b{a.srxb}" if (a.srxb and srxa) else "") + (f"_o{a.srxo}" if (a.srxo and srxa) else "") + (f"_xsx{a.xsx}" if (a.xsx and srx) else "") + (f"_bub{a.bub}" if a.bub else "") + ("_gold" if a.golden else "")
     if a.analyze_only:
         if not (a.work / f"run_{tag}.log").is_file():
             sys.exit(f"analysis log missing: run_{tag}.log")
@@ -85,6 +87,8 @@ def build(a, srx, mut, nkv, np_, ref=False):
         prm["SRXT"] = f"1024'h{a.srxt}"
     if srxa:
         prm["SRXA"] = f"64'd{srxa}"
+    if a.xsx and srx:
+        prm["XSX"] = a.xsx
     if a.bub:
         prm["BUB"] = a.bub
     r = "/work/root"
@@ -98,14 +102,14 @@ def build(a, srx, mut, nkv, np_, ref=False):
                       "rtl/hdc/v41x/ot_dsrom_su_add6.sv", "rtl/hdc/ot_hdc_delay.sv", "rtl/hdc/v41x/ot_dsrom_su_f12.sv", "rtl/hdc/ot_hdc_fastfp_lat_f12.sv", "rtl/hdc/ot_hdc_fp32_mul_lat.sv"]
         files += ["rtl/dsrom_sys/s81_svc/ot_s81_svc_attn_s.sv", "rtl/dsrom_sys/s81_dv/ot_s81_svc_merge_h4.sv",
                   "rtl/dsrom_sys/s81_svc/ot_s81_svc_band.sv"]
-    if a.tile_core and a.tile_mut and not ref:
-        # negative control of the per-core sender: core 3 of the tile is never loaded when PAIR >= 2
+    if tm:
+        # negative control of the per-core sender of TILE_CORE (PAIR 3, g_pr[p].g_c.u_ls): core 3 of the tile is never loaded
         src = (a.root / "rtl/hdc/v41x/ot_s81c_attn_h8_rt2.sv").read_text()
-        old = "(PAIR==2&&p==3)"
+        old = ".d({xv[p]&rq[p],xm[p],"
         if src.count(old) != 1:
             sys.exit("--tile-mut: the sender gate text is not in ot_s81c_attn_h8_rt2.sv exactly once")
-        (a.work / "h8_rt2_tcm.sv").write_text(src.replace(old, "(PAIR>=2&&p==3)"))
-    cmd = ["verilator", "--cc", "--exe", "--build", "-j", "24", "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED",
+        (a.work / "h8_rt2_tcm.sv").write_text(src.replace(old, ".d({xv[p]&rq[p]&(p!=3),xm[p],"))
+    cmd = ["verilator", "--cc", "--exe", "--build", "-j", str(a.cpus), "-O2", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNUSED",
            "-Wno-BLKSEQ", "-Wno-MULTIDRIVEN", "--top-module", "tb_hdc_v41x_attn", "--prefix", "Vtb", "-Mdir",
            f"/work/out/obj_{tag}", "+define+OT_ATTN_SETCHECK",
            *(["+define+SRX_DUT_S81", "+define+OT_SVC_MERGE_H4"] if a.dut == "s81" else []),
@@ -115,12 +119,15 @@ def build(a, srx, mut, nkv, np_, ref=False):
            *(["+define+OT_SVC_BCAST"] if (a.bcast and not ref) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_REACH" if a.bandt == 5 else "+define+OT_S81C_TILE_STAGE"] if (a.hcore and band and a.bandt) else []),
            *(["+define+OT_S81C_TILE_PAIR", "+define+OT_S81C_TILE_CORE"] if (a.tile_core and not ref) else []),
+           *(["+define+OT_SVC_CORE_COPY", f"+define+OT_SVC_CORE_COPY_MUT={cc}", f"+define+OT_SVC_CC_W={a.cc_w}", f"+define+OT_SVC_CC_MASK={a.cc_mask}"] if cc >= 0 else []),
+           *([f"+define+OT_SVC_SRXB={a.srxb}"] if (a.srxb and srxa) else []),
+           *([f"+define+OT_SVC_SRXO={a.srxo}"] if (a.srxo and srxa) else []),
            *[x for y in ys for x in ("-y", f"{r}/{y}")],
            *[f"-G{k}={v}" for k, v in prm.items()],
-           *["/work/out/h8_rt2_tcm.sv" if (a.tile_core and a.tile_mut and not ref and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
+           *["/work/out/h8_rt2_tcm.sv" if (tm and f.endswith("ot_s81c_attn_h8_rt2.sv")) else f"{r}/{f}" for f in files],
            f"{r}/rtl/dsrom_sys/s81_dv/svc_rs/test/tb_svc_srx_attn.sv", f"{r}/rtl/test/hdc_v41_harness.cpp",
            "--x-assign", "fast", "--x-initial", "fast", "--output-split", "20000", "-fno-inline", "-MAKEFLAGS", "OPT_FAST=-O1"]
-    dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", "24", "-u", f"{os.getuid()}:{os.getgid()}",
+    dk = ["docker", "run", "--rm", "--memory", "32g", "--cpus", str(a.cpus), "-u", f"{os.getuid()}:{os.getgid()}",
           "-v", f"{a.root}:/work/root:ro", "-v", f"{a.work}:/work/out", "-e", "HOME=/work/out", "-e", "CCACHE_DISABLE=1", "--entrypoint", "bash", a.image, "-c",
           " ".join(shlex.quote(x) for x in cmd) + f" > /work/out/build_{tag}.log 2>&1; echo $? > /work/out/build_{tag}.rc"]
     subprocess.run(dk, check=False)
@@ -185,11 +192,18 @@ def main():
     ap.add_argument("--eng-xs", action="store_true", help="DUT only: +define+OT_SVC_ENG_XS (two kept engine stages; the SRX signature with n = SRX + 2); the reference stays as built")
     ap.add_argument("--tile-core", action="store_true", help="DUT only (needs --hcore, no --bandt): +define+OT_S81C_TILE_PAIR +define+OT_S81C_TILE_CORE, one tile sender and reset register per core (PAIR 3), 0 cycles: the DUT must keep the same shifts")
     ap.add_argument("--tile-mut", action="store_true", help="with --tile-core: negative control, core 3 never loaded; the run must report FAIL")
-    ap.add_argument("--srxa", type=int, default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
+    ap.add_argument("--srxa", type=lambda x: int(x, 0), default=0, help="DUT only (--dut s81 --bcast): SVC-LO-STG per-tile taps, 4 bits per tile as one integer (4951 = 0x1357: tiles 0..3 take stages 7, 5, 3, 1); zero added cycles")
+    ap.add_argument("--xsx", type=int, default=0, help="with --ref-current: engine XSX (extra tile output stages of the service stage set) on both sides")
+    ap.add_argument("--core-copy", type=int, default=-1, choices=range(-1, 11), help="with --srxa: the DUT gets +define+OT_SVC_CORE_COPY (register stages between the relay trunk and the cores, 0 cycles); 1..4, 6..10 = its negative controls, the run must report FAIL (5 changes no cycle)")
+    ap.add_argument("--cc-w", type=int, default=0, help="with --core-copy: OT_SVC_CC_W, the stage list, e.g. 44442")
+    ap.add_argument("--cc-mask", type=int, default=240, help="with --core-copy: OT_SVC_CC_MASK, 240 or 204")
+    ap.add_argument("--srxb", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXB, 4 bits per tile added to the SRXA digit (DUT only); --mut 9 = the output wait ignores it")
+    ap.add_argument("--srxo", type=lambda x: int(x, 0), default=0, help="with --srxa: OT_SVC_SRXO, first stage of each tile's own relay line (4 bits per tile, 0 = shared; DUT only)")
     ap.add_argument("--ref-current", action="store_true", help="the reference is the DUT's own form (same --srx and defines) at SRXA 0 instead of the SRX 0 engine: every stream must then match cycle for cycle (shift 0) and strict lock-step is required")
     ap.add_argument("--bub", type=int, default=0, help="percent random bubbles on every input stream (bench BUB), reference and DUT alike")
     ap.add_argument("--resets", default="", help="with --ref-current: reset scenarios separated by ';', each a comma list of fraction:cycles-low pairs of the reference's no-reset run length, e.g. '0.37:64,0.61:9;0.5:1' (the bench restarts from job 0 after each reset); every scenario runs after the plain pass and must lock-step too")
     ap.add_argument("--golden", action="store_true", help="vectors with expected values of the golden model (tools/rtl_hdc_v41x_attn_campaign.py): the bench value checker must report 0 errors on the reference and the DUT; needs numpy")
+    ap.add_argument("--cpus", type=int, default=24, help="threads per build")
     ap.add_argument("--image", default="verilator/verilator:v5.032")
     ap.add_argument("--analyze-only", action="store_true", help="read existing build/run logs without executing tools; requires a fresh --report")
     ap.add_argument("--report", type=Path, help="new report filename under --work (default lockstep.json)")
@@ -201,6 +215,14 @@ def main():
         sys.exit("--tile-core needs --dut s81 --hcore and no --bandt; --tile-mut needs --tile-core")
     if a.srxa and (a.dut != "s81" or not a.bcast or a.band):
         sys.exit("--srxa needs --dut s81 --bcast and no --band")
+    if a.xsx and not a.ref_current:
+        sys.exit("--xsx needs --ref-current")
+    if a.core_copy >= 0 and not (a.srxa and a.hcore and a.ref_current):
+        sys.exit("--core-copy needs --srxa, --hcore and --ref-current")
+    if a.srxo and not a.srxa:
+        sys.exit("--srxo needs --srxa")
+    if a.srxb and not a.srxa:
+        sys.exit("--srxb needs --srxa")
     if a.resets and not a.ref_current:
         sys.exit("--resets needs --ref-current")
     n = a.srx + ((a.band + 1 + a.bandt) if a.band else 0)     # scores +n (band: capture stages + output register)
@@ -233,7 +255,7 @@ def main():
         tags = list(ex.map(lambda sm: build(a, sm[0], sm[1], nkv, np_, sm[2]), [(0, 0, True)] + [(a.srx, m, False) for m in muts]))
     ref_tag = tags[0]
     ref, rs = run(a, ref_tag)
-    rec = dict(tool="svc_srx_lockstep.py", srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
+    rec = dict(tool="svc_srx_lockstep.py", core_copy=a.core_copy, cc_w=a.cc_w, cc_mask=a.cc_mask, srxb=a.srxb, srxo=a.srxo, srxa=a.srxa, ref_current=a.ref_current, bub=a.bub, resets=a.resets, tile_core=a.tile_core, tile_mut=a.tile_mut, dut=a.dut, eng_xs=a.eng_xs, srx=a.srx, band=a.band, bandm=a.bandm, bandt=a.bandt, hcore=a.hcore, rt2_calendar=a.rt2_calendar, shift=n, shift_pv=npv, nstage=a.nstage, srxt=a.srxt, seed=a.seed, params=P, T=TS,
                ref=dict(tag=ref_tag, summary=rs, beats_sc=len(ref["BSC"]), beats_pv=len(ref["BPV"])), runs={})
     rec["analyze_only"] = a.analyze_only
     rec["p_feed_shift"] = p_feed_shift

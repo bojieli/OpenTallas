@@ -1,6 +1,7 @@
 """Modern legacy kits cannot route using stale, unproven, or placement-only gates."""
 import importlib.util
 import json
+import math
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -471,6 +472,71 @@ def test_lec_bad_options_stop_before_the_proof(tmp_path, bad):
     ran = []
     assert gate.run(k, 'lec', k/'netlist.v', lambda *a, **kw: ran.append(1)) == 5
     assert not ran
+
+
+UCIE_CLOCKS = dict(edge_clocks=[dict(name='clk_coll_blk', xy=[0, 0], period_mult=6), dict(name='fclk_in_a', xy=[0, 0], period_mult=1)],
+                   hard_clock_sources=[dict(name='clk_ucie_fdi', source_port='clk_coll_blk', instance='u_bound.u_phy', pin='lclk', multiply_by=5)])
+
+
+@pytest.mark.parametrize('periods,clocks,rc', [
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.599976, 'fclk_in_a': 833}, UCIE_CLOCKS, 0),    # block with its own declared clocks
+    ({}, {}, 0),                                                                               # no other clock, budget without declarations
+    ({}, None, 0),                                                                             # kit without budget.json
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, None, 6),                                  # same clocks, nothing declared
+    ({'clk': 999.6, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),             # relaxed main clock behind declared slow ones
+    ({'clk': 4998, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'vclk': 999.6, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'clk_other': 1000, 'clk_coll_blk': 4998, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),        # undeclared clock
+    ({'clk_coll_blk': 4998, 'clk_ucie_fdi': 1249.5}, UCIE_CLOCKS, 6),                          # wrong ratio
+    ({'clk_coll_blk': 833, 'clk_ucie_fdi': 999.6}, UCIE_CLOCKS, 6),
+    ({'clk_coll_blk': 4998}, UCIE_CLOCKS, 6),                                                  # declared clock not constrained
+    ({'clk': 4998}, dict(edge_clocks=[dict(name='clk', xy=[0, 0], period_mult=6)]), 6),        # the block clock cannot be declared slower
+    ({'clk_ucie_fdi': 999.6}, dict(hard_clock_sources=UCIE_CLOCKS['hard_clock_sources']), 6),  # source port not declared
+])
+def test_each_clock_is_held_to_its_own_declared_period(tmp_path, periods, clocks, rc):
+    k = kit(tmp_path)
+    if clocks is not None:
+        (k/'budget.json').write_text(json.dumps(dict(clock=clocks)))
+
+    def execute(args, **kwargs):
+        c = kwargs['env']['OT_CORNER']
+        write_policy(k, c, kwargs)
+        kwargs['stdout'].write(''.join(f'SO PERIOD {n} {v}\n' for n, v in periods.items()))
+        (k/f'postcts_gate_{c.lower()}.json').write_text(json.dumps(passing(c)))
+        return SimpleNamespace(returncode=0)
+    assert gate.run(k, 'grt', execute=execute) == rc
+
+
+def _rule_before(periods, period_ps):
+    """The check as it stood before declared periods: every clock at the die period."""
+    return bool(periods) and not any(not math.isfinite(float(v)) or abs(float(v) - period_ps) > 1e-6 for v in periods.values())
+
+
+@pytest.mark.parametrize('budget', [None, {}, {'clock': {}}, {'clock': {'taps_snapped': []}}, {'clock': {'edge_clocks': []}},
+                                    {'clock': {'edge_clocks': [dict(name='fclk_in_a', xy=[0, 0], period_mult=1)]}}])
+def test_kit_without_a_declared_other_period_gets_the_same_result_as_before(tmp_path, budget):
+    import signoff as so
+    if budget is not None:
+        (tmp_path/'budget.json').write_text(json.dumps(budget))
+    declared = gate.declared_periods(tmp_path)
+    assert declared == {}
+    values = [833, 833.0, '833', 833.0000005, 832.9999995, 833.000002, 832.999998, 832, 834, 999.6, 4998, 416.5, 0, -833, 'nan', 'inf']
+    sets = [{}] + [{n: v} for n in ('clk', 'vclk', 'clk_t3', 'fclk_in_a', 'other') for v in values]
+    sets += [{'clk': 833, 'vclk': 833, n: v} for n in ('clk', 'vclk', 'clk_t3', 'fclk_in_a', 'other') for v in values]
+    seen = set()
+    for periods in sets:
+        corners = {c: so.corner_result(so.parse_session(policy_log(c.upper()))) for c in ('tt', 'ff')}
+        for value in corners.values():
+            value['periods'] = dict(periods)
+        try:
+            gate.policy_record(corners, {}, declared=declared)
+            now = True
+        except ValueError as error:
+            assert 'clock period differs' in str(error)
+            now = False
+        assert now == _rule_before(periods, so.PERIOD_PS), periods
+        seen.add(now)
+    assert seen == {True, False}
 
 
 def test_generator_writes_what_the_gate_reads(tmp_path):

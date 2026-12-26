@@ -142,6 +142,9 @@ class LegView:
 def pads(bind_dir, r8, min_pad=0):
     B = RC.Bound(bind_dir)
     law, members = plan(B, min_pad)
+    print(f"kv_pv_col_pads: {len(law['columns'])} columns, {len(members)} command / flag members", file=sys.stderr)
+    if not members:
+        raise SystemExit(f"{bind_dir}: no PV column members in this bind (0 columns): no table written")
     if min_pad:
         law["min_pad"] = int(min_pad)
     by_key = defaultdict(list)

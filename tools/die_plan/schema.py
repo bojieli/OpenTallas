@@ -2080,7 +2080,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
             "required": ["name", "dir", "period_ps", "source", "layer", "xy_um"],
             "properties": {"name": _name, "dir": {"enum": ["in", "out"]},
                 "period_ps": {"type": "number", "exclusiveMinimum": 0}, "source": _name,
-                "layer": _name, "xy_um": _xy, "source_clock_port": _name,
+                "layer": _name, "xy_um": _xy, "source_clock_port": _name, "clock_name": _name,
                 "cdc": {"enum": ["synchronized"]}, "cdc_evidence": _name,
                 "sink_pins": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                     "required": ["module", "pin"], "properties": {"module": _name, "pin": _name}}}}}}}}
@@ -2180,7 +2180,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["flop", "clones"],
         "properties": {"flop": {"type": "string", "minLength": 1}, "note": {"type": "string"},
                        # S81-CLASSCOPY 11-24: dissolve the synthesis fan-out BUF tree of the flop before the split (see RELAY_SPLIT_TCL)
-                       "unbuffer": {"type": "boolean"},
+                       "unbuffer": {"type": "boolean"}, "absent_ok": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
                        "clones": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
                            "required": ["name", "sinks"], "properties": {
                                "name": {"type": "string", "pattern": "__rs[0-9]+$"},
@@ -2445,12 +2445,15 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # cross-tap route guard (default 45 ps).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {
     "type": "number", "minimum": 0, "maximum": 100}
+# CORE-LAUNCH 12-25: true = the cross-tap guard also covers paths launched at a core tap (pregrt_ff_hold.py); absent = off.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pregrt_hold_core_launch"] = {"type": "boolean"}
 
 # QC s29 (COORD 11-14, KIT-OPS-3 overlay): DIE-level R-CLOCK hold build default + note (a partition type's own clock.pregrt_ff_hold wins;
 # pregrt_ff_hold.set_die_clock merges it) and bind-side bookkeeping hard_cores_deferred (accepted, ignored at gen).
 SCHEMA["properties"]["clock"]["properties"]["pregrt_ff_hold"] = {"type": "boolean"}
 SCHEMA["properties"]["clock"]["properties"]["pregrt_ff_hold_note"] = {"type": "string"}
 SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {"type": "number", "minimum": 0, "maximum": 100}
+SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_core_launch"] = {"type": "boolean"}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores_deferred"] = {"type": "array"}
 # HEAD START-export fanout: retained copies of existing data states, zero added cycles.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_origin_export_copy"] = {"type": "boolean"}

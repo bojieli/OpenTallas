@@ -730,6 +730,34 @@ def hook_files(kit):
     return [f'{var} names /work/{name}, which is not in the kit' for var, name in unstaged(kit)]
 
 
+_RL_STOCK_WRAP = re.compile(r'^\s*rename\s+(?:::)?check_placement\s+(?!["{])\S', re.M)
+
+
+def rowless_hook(kit):
+    """ROWLESS-OLD-HOOK 12-25 (PVSO t1): hand copies of the first rowless_block_release.tcl ("v2 18:50Z") lay a blockage over every run of
+    fixed cells and leave them for the POST_DETAIL_PLACE hook, but ORFS runs check_placement before that hook: 3_5 ends in DPL-0033 with
+    0 overlaps, and 277,404 blockages stay in 3_5_place_dp-failed.odb.  The version line does not tell the copies apart (the repaired v3
+    names v2 as well), so the hook's code is asked: a hook that makes such blockages must also record them and wrap check_placement."""
+    kit = Path(kit)
+    out = []
+    for f in sorted(kit.glob('*rowless*release*.tcl')):
+        code = '\n'.join(ln for ln in f.read_text(errors='replace').splitlines() if not ln.lstrip().startswith('#'))
+        if 'OT_ROWLESS_FIXED' not in code or 'dbBlockage_create' not in code:
+            continue
+        lacks = [w for w, ok in (('the record of its blockages (ot_rowless_fixed)', 'ot_rowless_fixed' in code),
+                                 ('their removal before check_placement', bool(_RL_STOCK_WRAP.search(code)))) if not ok]
+        if not lacks:
+            continue
+        msg = (f'{f.name}: old copy of the row-less hook without {" and ".join(lacks)}; detailed placement would stop with its own blockages in the '
+               'database. Take the three hooks from tools/die_plan/rowless_block_*.tcl.tmpl (gen.py writes them)')
+        done = [p for p in kit.glob('run/results/*/*/*/3_place.odb') if p.stat().st_size]
+        if done:                                   # placement is finished with this hook: nothing of it runs again, and a new hook file would redo placement
+            print(f'KIT_PREFLIGHT NOTE rowless_hook: {msg}; not stopped, {done[0].name} exists', flush=True)
+            continue
+        out.append(msg)
+    return out
+
+
 def macro_pg_connect(kit):
     """PG-CORECONN-4 static precheck (PG-AUDIT 12-03; report only): placed hard macros (macro_place.tcl) of a gen.py
     phys partition PDN that no pdngen macro grid with an add_pdn_connect matches and pg_publish.tcl does not publish:
@@ -857,6 +885,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     run('layer_reservation', lambda: layer_reservation(kit))
     run('col_view_eol', lambda: col_view_eol(kit))
     run('hook_files', lambda: hook_files(kit))
+    run('rowless_hook', lambda: rowless_hook(kit))
     _hook_adv = []
     run('hook_sources', lambda: hook_sources(kit, _hook_adv))
     if _hook_adv:
