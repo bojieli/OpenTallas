@@ -90307,3 +90307,5 @@ intel3: oth-ubuntu-950808-1798287567.scope
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 108.3 h: no stage log, cpu idle 0.0 cores, job 108.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 107.6 h: no stage log, cpu idle 0.01 cores, job 107.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 108.3 h: no stage log, cpu idle 0.0 cores, job 108.3 h (hung)
+- OPS-LANE 06:53 PST trend: epyc10 scratch2 151858 MB (floor 50 GB), epyc14 scratch2 71492 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 06:53 PST DIED [S81-LEAF] ot-run oth-ubuntu-62453-1798296333 on civil-redfish: rc=7 after 492 s, ended 14:53:41, log /srv/opentallas-scratch2/claude/S81-LEAF/t29h/t11.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF/t29h/t11 --mem 90 --threads 8 --disk 10 -- bash /srv/opentallas- | class=NO-PATTERN cause=STOP start check
