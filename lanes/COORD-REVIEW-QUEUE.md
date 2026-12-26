@@ -88305,3 +88305,14 @@ intel3: ok
 - 2026-12-25 23:36 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-173109-1798269764 on mighty-parakeet: rc=137 after 853 s, ended 07:36:50, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81_svc_idx_hslice_fp.8a012876d484/R0_0_above/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_s81_svc_idx_hslic | class=OOM cause=SIGKILL (rc 137), memory limit
 - 2026-12-25 23:37 PST DIED [S81-LEAF-LIBS] ot-run oth-ubuntu-173092-1798269764 on mighty-parakeet: rc=137 after 890 s, ended 07:37:27, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_hdc_v41x_attn_tr_x_xoff0.3f75d4468ef1/R0_0_above/log, cmd: --mem 14 --threads 12 --disk 1 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/pinwire/ot_hdc_v41x_attn_tr_ | class=OOM cause=SIGKILL (rc 137), memory limit
 - 2026-12-25 23:38 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-116428-1798269680 on mighty-parakeet: rc=1 after 1038 s, ended 07:38:31, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/bind6_sel.log, cmd: --mem 32 --threads 5 --disk 3 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind -- bash /srv/opentalla | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind6_sel.log: TXBDONE sel rc 1; job log tail: ./bind6_sel.log: bind: plan_gate_pre WARN DERIVEDNAME slw_su_l1__cla2a78701: 1 referenced relay name(s) gone from the tree that the bind re-picks / re-solves itself (e.g. clock/landing_contract/collector_children/1/node = rst_rl_105) ./bind
+- 2026-12-25 23:38 PST FLEET-FIX HOST TABLE 07:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 93 GB free < floor 100 GB  |
+  | epyc7 | 182 GB | 0 | 209 GB free | new folders ok |
+  | epyc8 | 41 GB | 3 (80 GB, oldest 0.0 h) | 108 GB free | new folders ok |
+  | epyc9 | 185 GB | 0 | 159 GB free | new folders ok |
+  | epyc10 | 34 GB | 30 (569 GB, oldest 0.3 h) | 272 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 427 GB free | new folders ok |
+  | epyc14 | 274 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 175 GB | 0 | 151 GB free | new folders ok |
