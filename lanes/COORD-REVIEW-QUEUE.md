@@ -92142,3 +92142,16 @@ intel3: ok
 - 2026-12-26 15:56 PST FLEET ALERT epyc8 scratch2 free 77 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 15:56 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:56Z: MemAvailable 591 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 15:56 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3215927-1798329117 on renewed-glider: rc=1 after 270 s, ended 23:56:24 env=wave+12, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_kv512_C__t1_r5/capstop/go.log, cmd: --mem 40 --threads 4 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_kv512_C__t1_r5/work/gen | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./stage_odb_cap.log: 2026-12-26 23:12:37 STAGE-CAP placeholder /srv/opentallas-scratch2/claude | evidence=./stage_odb_cap.log: 2026-12-26 23:01:34 STAGE-CAP parent 2322453 gone: watcher ends without deleting (the job's publish walks the tree) ./stage_odb_cap.log: 2026-12-26 23:12:37 STAGE-CAP placeholder /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_kv512_C__t1_r5/work/gen/dsdv_slice_kv512_C__t1/ru
+- OPS-LANE 15:59 PST trend: intel3 scratch2 136769 MB.
+- 2026-12-26 15:58 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 15:59 PST FLEET-FIX HOST TABLE 23:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 475 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 479 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 345 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 262 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 484 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 423 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 514 GB | 0 | 59 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 476 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
