@@ -90982,3 +90982,14 @@ intel3: ok
 - 2026-12-26 09:22 PST DIED [SVC-RTL] ot-run otrun-renewed-glider-1243571 on renewed-glider: rc=78 after 2 s, ended 17:22:54, log /srv/opentallas-scratch2/claude/SVC-RTL/b1821/cjobn_t2.client.log, cmd: --die --mem 100 --threads 8 --disk 2 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/b1821/cjobn_t2 --  | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SVC-RTL/b1821/cjobn_t2 exists on none of the candidate ho
 - 2026-12-26 09:23 PST DIED [KV-PV] ot-run oth-ubuntu-578545-1798305771 on outgoing-giraffe: rc=1 after 14 s, ended 17:23:02, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r4/kit --hosts epyc8 -- bash -c [ -f /srv/opentallas-scratch2/clau | class=SETUP cause=gen phys: ERROR OT_TAP_OFFSET_FILE refused by clock_table_release: can't be checked: FileNotFoundError: [Errno
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 09:23 PST FLEET-FIX HOST TABLE 17:23Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 363 GB | 0 | 147 GB free | new folders ok |
+  | epyc7 | 406 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 343 GB | 0 | 96 GB free | new folders ok |
+  | epyc9 | 318 GB | 0 | 153 GB free | new folders ok |
+  | epyc10 | 425 GB | 0 | 113 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 159 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 459 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 506 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
