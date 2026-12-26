@@ -91123,3 +91123,4 @@ intel3: ok
   epyc14 | 429 / 1007 | 124 | 13.29 / 96 | ? / ? | -
   intel3 | 600 / 1007 | 139 | 5.24 / 112 | ? / ? | -
   intel2 | 538 / 1007 | 139 | 11.48 / 112 | ? / ? | -
+- 2026-12-26 10:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
