@@ -139,6 +139,7 @@ module ot_qkd_static_kv_timing #(
     reg c_w;                                          // the registered row command is a write ACT
     (* keep *) reg wq_nz;                             // RF5: == (wq_n != 0)
     (* keep *) reg [WQW-1:0] wq_rph;                  // RF5: == wq_rp1, for h_wrdy
+    (* keep *) reg [WQW-1:0] wq_rpc;                  // RF5: == wq_rp, for h_wrdy
     wire wq_ne = W && wq_nz;
     // the head write's bank/column are REGISTERED copies (hb_oh one-hot), kept off the queue index
     reg [4:0] hb, hc; reg [31:0] hb_oh;
@@ -557,7 +558,7 @@ module ot_qkd_static_kv_timing #(
         r_rdy  <= desc_acc ? rv_n_v[{first_sector[9:7], first_sector[1:0]}] :
                   rd_ok ? rv_n_v[{j_p1[9:7], j_p1[1:0]}] : |(rd_oh & rv_n_v);
         h_wrdy <= W && (wr_ok ? ((wq_n != 1) ? |(wq_oh[wq_rph] & wr_n_v) : wr_n_v[wr_bank]) :
-                                (wq_nz ? |(hb_oh & wr_n_v) : wr_n_v[wr_bank]));
+                                (wq_nz ? |(wq_oh[wq_rpc] & wr_n_v) : wr_n_v[wr_bank]));
       end
     `undef RFKV2_SEL
     always @* begin
@@ -599,7 +600,7 @@ module ot_qkd_static_kv_timing #(
         sq_n <= 0; sq_nz <= 1'b0; sq_rp <= 0; sq_rpc <= 0; sb <= 0; sc <= 0; srw <= 0; swe <= 0; sb_oh <= 0; sfl <= 0; scm <= 0; swait <= 0; swait_ge <= 0;
         so_v <= 0; so_b <= 0; so_row <= 0;
         koh <= 8'b1; k1v <= 1'b0; rd_oh <= 32'b1; rd_bgoh <= 4'b1;
-        wq_n <= 0; wq_nz <= 1'b0; wq_rp <= 0; wq_rp1 <= WQW'(1); wq_rph <= WQW'(1); wq_v <= '0; rtw_c <= 0; wtr_c <= 0; wopen <= 0; c_w <= 0; hb <= 0; hc <= 0; hb_oh <= 0; hr <= 0;
+        wq_n <= 0; wq_nz <= 1'b0; wq_rp <= 0; wq_rp1 <= WQW'(1); wq_rph <= WQW'(1); wq_rpc <= 0; wq_v <= '0; rtw_c <= 0; wtr_c <= 0; wopen <= 0; c_w <= 0; hb <= 0; hc <= 0; hb_oh <= 0; hr <= 0;
         pin <= 0; ep <= 0; skip <= 0; sact <= 0; hwait <= 0;
       end else begin
         if (AQ) begin if (!wq_ne || !hr || wr_ok) hwait <= 0; else if (hwait != 8'hff) hwait <= hwait + 1'b1; end
@@ -612,14 +613,14 @@ module ot_qkd_static_kv_timing #(
             if (AQ) wq_rd[WQW'(wq_rp + wq_n)] <= wr_rd;
           end
           wq_n <= wq_n + (wr_v && wr_r ? 1'b1 : 1'b0) - (wr_ok ? 1'b1 : 1'b0);
-          wq_nz <= (wr_v && wr_r) || (wr_ok ? wq_n[WQW:1] != 0 : wq_nz);
+          wq_nz <= wr_ok ? ((wr_v && wr_r) ? wq_n != 0 : wq_n != 1) : ((wr_v && wr_r) ? !(&wq_n) : wq_nz);
           begin : slotv
             reg [WQ-1:0] v; v = wq_v;
             if (wr_ok) v[wq_rp] = 1'b0;
             if (wr_v && wr_r) v[WQW'(wq_rp + wq_n)] = 1'b1;
             wq_v <= v;
           end
-          if (wr_ok) begin wq_rp <= wq_rp1; wq_rp1 <= WQW'(wq_rp1 + 1'b1); wq_rph <= WQW'(wq_rp1 + 1'b1); end
+          if (wr_ok) begin wq_rp <= wq_rp1; wq_rp1 <= WQW'(wq_rp1 + 1'b1); wq_rph <= WQW'(wq_rp1 + 1'b1); wq_rpc <= wq_rp1; end
           // next head: the entry after the popped one if it exists, else the entry pushed now
           begin : headn
             // identical to: rpn = wr_ok ? wq_rp + 1 : wq_rp; head = (wq_n - wr_ok != 0) ? q[rpn] : the pushed entry
@@ -662,7 +663,7 @@ module ot_qkd_static_kv_timing #(
             sq_context[SQW'(sq_rp + sq_n)]<=s_context;
           end
           sq_n <= sq_n + ((s_v && s_r) ? 1'b1 : 1'b0) - (s_go ? 1'b1 : 1'b0);
-          sq_nz <= (s_v && s_r) || (s_go ? sq_n[SQW:1] != 0 : sq_nz);
+          sq_nz <= s_go ? ((s_v && s_r) ? sq_n != 0 : sq_n != 1) : ((s_v && s_r) ? !(&sq_n) : sq_nz);
           if (s_go) begin sq_rp <= SQW'(sq_rp + 1'b1); sq_rpc <= SQW'(sq_rp + 1'b1); end
           rpn = s_go ? SQW'(sq_rp + 1'b1) : sq_rp;
           chg = s_go || sq_n == 0;

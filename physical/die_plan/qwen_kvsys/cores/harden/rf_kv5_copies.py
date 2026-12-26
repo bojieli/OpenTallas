@@ -2,9 +2,10 @@
 """KV-PC-LDPR 2026-12-25: register copies in the KV PC cores of rtl_rf5 (called by rf_kv5_context.py).  No register stage is added.
 
 Every copy has the clock, the reset and the next value of its original, so it is equal to it on every cycle; every flag register
-holds the value its name says of the current state.  rf_kv5_copies_proof.sh proves both, and old == new, for each changed module.
+holds the value its name says of the current state.  rf_kv5_copies_proof.py proves both, and old == new, for each changed module.
   pcc  reset release hgo: one copy per four banks (0..7), refresh keys (8), write queue holds (9), head flags (10), main state (11)
        queue counts: wq_nz == (wq_n != 0), sq_nz == (sq_n != 0); the held write head hb_oh stands for the queue entry it was read from
+       (head form: a pointer copy instead, and flags exact for an underflow too)
        context mux of the static queue, tag queue reads, open row read: own pointer copies
        chain tap: the matched valid and PC number once per 64 data bits; embedding return gate: one copy per 65 bits
   pcf  32 read pointer copies (16 before); one write pointer and write enable per storage bank
@@ -64,6 +65,18 @@ def timing(s, name):
     else:
         s = edit(s, [('ctx_lo <= sq_rp[0]', 'ctx_lo <= sq_rpc[0]'), ('ctx_hi <= sq_rp[0]', 'ctx_hi <= sq_rpc[0]'),
                      ('ctx_sel <= sq_rp[1];', 'ctx_sel <= sq_rpc[1];')], name)
+        # The head's programme moves a queue whether or not it holds a word (reserved_static_col, reserved_write_col): an empty queue
+        # then counts 0 - 1 = 7 and the core reports a fault.  The flags follow that too, for every count.
+        s = edit(s, [
+            ('wq_nz <= (wr_v && wr_r) || (wr_ok ? wq_n[WQW:1] != 0 : wq_nz);',
+             'wq_nz <= wr_ok ? ((wr_v && wr_r) ? wq_n != 0 : wq_n != 1) : ((wr_v && wr_r) ? !(&wq_n) : wq_nz);'),
+            ('sq_nz <= (s_v && s_r) || (s_go ? sq_n[SQW:1] != 0 : sq_nz);',
+             'sq_nz <= s_go ? ((s_v && s_r) ? sq_n != 0 : sq_n != 1) : ((s_v && s_r) ? !(&sq_n) : sq_nz);'),
+            ('(wq_nz ? |(hb_oh & wr_n_v) : wr_n_v[wr_bank])', '(wq_nz ? |(wq_oh[wq_rpc] & wr_n_v) : wr_n_v[wr_bank])'),
+            ('    wire wq_ne = W && wq_nz;\n', '    (* keep *) reg [WQW-1:0] wq_rpc;                  // RF5: == wq_rp, for h_wrdy\n    wire wq_ne = W && wq_nz;\n'),
+            ("wq_rph <= WQW'(1);", "wq_rph <= WQW'(1); wq_rpc <= 0;"),
+            ("wq_rph <= WQW'(wq_rp1 + 1'b1);", "wq_rph <= WQW'(wq_rp1 + 1'b1); wq_rpc <= wq_rp1;"),
+        ], name)
     s = reset_of(s, 'for (genvar b = 0; b < 32; b = b + 1) begin : bank', '// ---- per-bank-group state', 'rst_b[b / 4]', name)
     s = reset_of(s, "always @(posedge clk or negedge rst_n) if (!rst_n) hold <= 0;", '\n', 'rst_b[9]', name)
     s = reset_of(s, "always @(posedge clk or negedge rst_n) if (!rst_n) hold_n <= 0;", '\n', 'rst_b[9]', name)
