@@ -195,3 +195,33 @@ def test_the_stage_set_moves_the_constant_of_a_job_not_made_by_build():
         assert L.W_SLACK > 560 and s['go'] - s['at']['WIN_LOAD'] == L.W_SLACK
     finally:
         L.set_stage_dates(0)
+
+
+def test_lower_hands_the_window_on_and_builds_again_for_another_one(monkeypatch):
+    """lower() is the only way of a compiled layer to build(): without the window a bound plan would silently get the constant"""
+    import lower_svc as L
+    seen = []
+
+    def build(fx, *a, **kw):
+        seen.append((kw.get('window'), kw.get('cycles')))
+        raise AssertionError('recorded')
+    monkeypatch.setattr(L, 'build', build)
+    monkeypatch.setattr(L, '_CACHE', {})
+    ctx = dict(fixtures='/none', layer='L0', svc_timing_profile='closing_allq')
+    one, two = (dict(plan_sha256=p * 64, bound=True, stages=dict(OT_SVC_MWX=13, OT_SVC_PCPIPE=0)) for p in 'ab')
+    cyc = dict(table='t', plan='p')
+    for w, c in ((None, None), (one, None), (two, None), (dict(two, bound=False), None), (two, cyc), (one, None)):
+        L.lower(None, dict(op='attn.scores'), dict(ctx, svc_window=w, svc_cycles=c))
+    assert seen == [(None, None), (one, None), (two, None), (dict(two, bound=False), None), (two, cyc)]      # the last one comes from the cache
+
+
+def test_a_bound_job_through_lower_stops_without_lanes(monkeypatch):
+    import lower_svc as L
+    monkeypatch.delenv('OT_S81_SVC_WINDOW_LANES', raising=False)
+    monkeypatch.delenv('OT_S81_SVC_WINDOW_WAIT', raising=False)
+    job = T.synth(8)
+    monkeypatch.setattr(L, 'Job', lambda *a, **kw: job)
+    monkeypatch.setattr(L, '_CACHE', {})
+    ctx = dict(fixtures='/none', layer='L0', svc_timing_profile='closing_allq')
+    with pytest.raises(W.WindowWaitError, match='needs the window lanes of that plan'):
+        L.lower(None, dict(op='attn.scores'), dict(ctx, svc_window=dict(plan_sha256=PLAN, bound=True)))
