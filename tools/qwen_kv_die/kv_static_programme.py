@@ -373,6 +373,42 @@ def pc_programme(k_issue, v_issue, k_edge, v_edge, context=None):
     return z, runs, k0, v0, win[0].edge if win else 0
 
 
+def group_start_doc():
+    """OT_KV_GROUP_START = file of kv_group_start.py propose, OT_KV_BUS_GROUPS = the lane table it was made for: K / V roots and one start shift
+    per PC group.  None = one start for all groups (old images; a hub bind compiled that way loses K rows in most groups)."""
+    path = os.environ.get('OT_KV_GROUP_START', '')
+    if not path:
+        return None
+    bus = os.environ.get('OT_KV_BUS_GROUPS', '')
+    if not bus:
+        raise ValueError('OT_KV_GROUP_START needs OT_KV_BUS_GROUPS (the lane table of the bound plan)')
+    from tools.qwen_kv_die import kv_group_start as GS
+    if not PCC_CTX:
+        raise ValueError('OT_KV_GROUP_START is benched on the context cores only (OT_KV_PCC_RF4=1 OT_KV_PCC_CTX=1)')
+    if (RD_SHAPE_K, RD_SHAPE_V) != (GS.K_SHAPE, GS.V_SHAPE):
+        raise ValueError(f'OT_KV_GROUP_START needs read shapes K {GS.K_SHAPE} V {GS.V_SHAPE}, compiled K {RD_SHAPE_K} V {RD_SHAPE_V}')
+    return GS.load(path, bus)
+
+
+def pc_start_shift(group_start):
+    """{physical PC: start shift}: the PC number follows GROUP_ORDER, not the group number"""
+    return {SKC.physical_pc(s, g, q): group_start[f'{stn}_{g}']['shift'] if group_start else 0
+            for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
+
+
+def pv_start_by_context(pr, service_end):
+    """{T: PV_START as the bound generator counts it (PV_LAG inside)}.  A fixed start holds every context at 1024 + PV_START_FIX; the result
+    slot does not move, so R shrinks by the same amount and must still cover both pair passes (pvfin joins on max(P0, P1, R))."""
+    fix, out = pr.get('pv_start_fix', 0), {}
+    for T in range(1, T_MAX + 1):
+        c = attention_calendar(T, pr, service_end)
+        own = c['PV_START'] + pr.get('pv_lag', 0)
+        out[T] = max(own, 1024 + fix) if fix else own
+        if c['R'] - (out[T] - own) < max(c['P0'], c['P1']):
+            raise ValueError(f'context {T}: V pass held to {out[T]} leaves R {c["R"] - (out[T] - own)}, the pair passes need {max(c["P0"], c["P1"])}')
+    return out
+
+
 def controller_frame_check(rows, gaps, starts, period, busy, fetch=None, window=None, age=0, last_write=None):
     """Interleaved users share the PC controllers.  Refuse a frame in which a controller calendar starts before the last one
     is done and its write window was open STATIC_MIN edges (busy = edges ctrl_go -> that point), or in which a token's
@@ -836,7 +872,7 @@ def result_face_delay(ages):
 HUB_SERVICE_END = 1777
 
 
-def hub_boot_terms(ofs, environ=None):
+def hub_boot_terms(ofs, environ=None, d_qk=None):
     """the calendar terms from the boot values of hub_C: OT_KV_HUB_BOOT_VALUES = value file of kv_hub_boot_fields (all fields).
     Without the file a bound hub has no terms and the calendar stops at the first missing one (age_term); a run for the old
     constant hub says so with OT_KV_HUB_BOOT_VALUES=none.  The hub sees R - HUB_START_DLY, so its export offset is
@@ -848,9 +884,12 @@ def hub_boot_terms(ofs, environ=None):
     if path == 'none':
         return dict(exp_add=0, pv_lag=0)
     from tools.qwen_kv_die import kv_hub_boot_fields as HB
-    v = json.loads(Path(path).read_text())
-    v = v.get('values', v)
+    doc = json.loads(Path(path).read_text())
+    v = doc.get('values', doc)
     HB.pack(v)                                               # every field present and in range
+    if 'values' in doc and type(doc.get('d_qk')) is not int:
+        raise ValueError('hub_C value file without d_qk')
+    qk = doc['d_qk'] if 'values' in doc else d_qk
     if ofs is None:
         raise ValueError('OT_KV_HUB_BOOT_VALUES without OT_KV_AHUB_OFS: the hub binding is missing')
     fr = v['FR_OFS'] - v['HUB_START_DLY']
@@ -858,11 +897,16 @@ def hub_boot_terms(ofs, environ=None):
         ('FR_OFS', v['FR_OFS'], ofs['FR_OFS']), ('AP_OFS', [v[f'AP_OFS.{s}'] for s in HB.STACKS], [x if x < 32768 else x - 65536 for x in ofs['AP_OFS']]),
         ('PUB_GAP', v['PUB_GAP'], HUB_EXPORT_AFTER_PUB - fr),
         ('OT_KV_ASTK_ZB_ADD', int(env.get('OT_KV_ASTK_ZB_ADD') or v['Z_ADD']), v['Z_ADD']),
-        ('D2D_STATUS_DELAY', int(env.get('D2D_STATUS_DELAY') or v['STATUS_DELAY']), v['STATUS_DELAY'])) if a != b]
+        ('D2D_STATUS_DELAY', int(env.get('D2D_STATUS_DELAY') or v['STATUS_DELAY']), v['STATUS_DELAY']),
+        # an old pair (d_qk 149, PV_START_FIX 330) agrees with itself: both must be the ones of this compile
+        ('d_qk', qk if d_qk is not None else None, d_qk),
+        ('PV_START_FIX', v['PV_START_FIX'], HB.pv_start_fix(v, qk) if qk is not None else v['PV_START_FIX'])) if a != b]
+    if qk is None and v['PV_START_FIX'] == 0:
+        bad.append('PV_START_FIX 0: short contexts would start their V pass before the PC groups take the request')
     if bad:
         raise ValueError('hub_C boot values disagree: ' + '; '.join(bad))
     return dict(fr_ofs=fr, exp_add=v['EXP_ADD'], pv_lag=v['PV_LAG'], pv_result_extra=v['D_RL_ADD'], astk_zb_add=v['Z_ADD'],
-                service_end_hub=HUB_SERVICE_END + v['SERVICE_PAD'])
+                service_end_hub=HUB_SERVICE_END + v['SERVICE_PAD'], pv_start_fix=v['PV_START_FIX'])
 
 
 def profile(kind, ages=None):
@@ -890,8 +934,9 @@ def profile(kind, ages=None):
                 pv_floor=PV_FLOOR,
                 # DIE-KV-97 11-09: the bound ZB_ADD of qkd_kvs_attn_fl (bind param_regen.json; run_mu833.sh exports it)
                 astk_zb_add=int(os.environ.get('OT_KV_ASTK_ZB_ADD', '0')))
+    pr['vport_ages'] = ages.get('vport')                    # WP / DQ of the 16 V ports (kv_group_start.py)
     pr['hub_unbound'] = ofs is None and os.environ.get('OT_KV_HUB_UNBOUND', '') == '1'
-    pr.update(hub_boot_terms(ofs))
+    pr.update(hub_boot_terms(ofs, d_qk=pr['d_qk']))
     if CONTROLLER_CORE:
         # One clock tree; no reset-relative beat origin. SAME_CLOCK RTL retains
         # the transport pipeline, with its first destination edge one cycle later.
@@ -1506,6 +1551,9 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     else:
         kgo_ev = start_qk - lead_k - crossing_core(e_k + cal_pin_edges(pr), pr) - 1 - pr['groups'] - 1
         d_v = att8192['PV_START'] + lead_k - lead_v - 2
+    gs = group_start_doc() if pr['kind'] == 'die' else None
+    if gs:                                                  # roots measured against the first request at every group (kv_group_start.py)
+        kgo_ev, d_v = gs[0]['kgo'] - (LR.START_LEAD - pr['start_relays']), gs[0]['vgo'] - gs[0]['kgo']
     wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO) if _die_rs and pr['kind'] == 'die' else None
     kvn_age = pr['kvn']
     if wdie and os.environ.get('OT_KV_WRITER_DIE', '0') == '1':   # KV-EMBWIN16: writer start on the die's KVN relays
@@ -1526,6 +1574,16 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         align = phase_align(pr, rel, frame, prog_cal['token_period'], law, lead_k, lead_v)
         d_v -= align['vgo_advance']
         rel['vgo'] -= align['vgo_advance']
+    group_start = None
+    if gs:
+        from tools.qwen_kv_die import kv_group_start as GS
+        if align and (align['vgo_advance'] or any(align['stage_advance'])):
+            raise ValueError('group starts: the phase alignment moves the launch roots away from the attention run')
+        if pr.get('pc_group_pads'):
+            raise ValueError('group starts: PC groups of different bus depth (pads) are not benched')
+        if rel['ctrl_go'] < 0:
+            raise ValueError(f'group starts: ctrl_go {rel["ctrl_go"]} before the layer start')
+        group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], rel['kgo'] - rel['ctrl_go'], pv_start_by_context(pr, service_end))
     rows = []
     for s in range(1, 37):
         base = starts[0] if s == 1 else 0
@@ -1592,9 +1650,15 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
                 ld_g = LD_RETURN_BASE + d_g
                 if not 0 <= ld_g <= 8:
                     raise ValueError(f'group {stn}{g}: LD {ld_g} outside its field')
+            rc_g = pr['rc']
+            if group_start:                                 # measured on the bound split cores; LD above 8 needs the LDX landing
+                x = group_start[f'{stn}_{g}']
+                h0, h0_l, ld_g, rc_g = x['h0_front'], x['h0_landing'], x['ld'], x['rc']
+                if not (3 <= h0 < 256 and h0_l < 256 and ld_g < 16 and rc_g < 16):
+                    raise ValueError(f'group {stn}{g}: calendar constant outside its field')
             group[f'{stn}_{g}'] = dict(index=8 * s + g, pcs=pcs, K=dict(P0=kp0, GAP=kgap, n=len(k[0]['put'])),
                                        V=dict(P0=vp0, GAP=vgap, n=len(v[0]['put'])), H0_front=h0, H0_landing=h0_l, XU=xu,
-                                       landing_words=[ident, xu, h0_l, (ld_g << 4) | pr['rc'], (kgap << 9) | kp0, (vgap << 9) | vp0],
+                                       landing_words=[ident, xu, h0_l, (ld_g << 4) | rc_g, (kgap << 9) | kp0, (vgap << 9) | vp0],
                                        front_words=[ident, 0, h0, 0, (kgap << 9) | kp0, (vgap << 9) | vp0])
     landing_words = [w for k_ in sorted(group, key=lambda n: group[n]['index']) for w in group[k_]['landing_words']]
     front_words = [w for k_ in sorted(group, key=lambda n: group[n]['index']) for w in group[k_]['front_words']]
@@ -1605,16 +1669,17 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     pads = pr.get('pc_group_pads') or {}
     pc_pad = {SKC.physical_pc(s, g, q): pads.get(f'{stn}_{g}', 0)
               for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
+    pc_shift = pc_start_shift(group_start)
     pc_ctx = {SKC.physical_pc(s, g, q): (s, g) for s in range(4) for g in range(8) for q in range(4)}
     if set(pads) - {f'{stn}_{g}' for stn in STACKS for g in range(8)}:
         raise ValueError(f'PC group pads name unknown calendar groups {sorted(pads)}')
     for s in range(4):
         for pcl in range(32):
             pc = 32 * s + pcl
-            pl = plans[pc]
+            pl, shift = plans[pc], pc_shift[pc]
             try:
-                z, runs, k0, v0, opens = pc_programme(pl['k']['issue'], pl['v']['issue'], e_k + CTRL_LEAD + pc_pad[pc],
-                                                      e_v + CTRL_LEAD + pc_pad[pc], pc_ctx[pc] if PCC_CTX else None)
+                z, runs, k0, v0, opens = pc_programme(pl['k']['issue'], pl['v']['issue'], e_k + CTRL_LEAD + shift + pc_pad[pc],
+                                                      e_v + CTRL_LEAD + shift + pc_pad[pc], pc_ctx[pc] if PCC_CTX else None)
             except ValueError as err:
                 raise ValueError(f'PC {pc}: {err}') from None
             ctl_open = max(ctl_open, opens)
@@ -1622,7 +1687,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             for w in z['words']:
                 words += [w & ((1 << 64) - 1), w >> 64]     # cfg addr[4] selects the high half: addr n -> low, 16+n -> high
             lo, hi = words[0::2], words[1::2]
-            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, pad=pc_pad[pc], words=lo + hi)
+            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, pad=pc_pad[pc], shift=shift, words=lo + hi)
     ctrl_targets = {6 + s: [w for pcl in range(32) for w in ctrl[32 * s + pcl]['words']] for s in range(4)}
 
     # ---- phase legality of the launches at every token phase ----
@@ -1718,7 +1783,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
                 layer=dict(rows=rows, words=layer_words, digest=digest, epoch=epoch, token_core_cycles=img['token_core_cycles'],
                            events=img['events']),
                 writer=dict(slots=t, stop=stop, words=writer_words), ownership=dict(words=own, go='token start (assumed)'),
-                groups=group, landing_words=landing_words, front_words=front_words, controller=ctrl, controller_targets=ctrl_targets,
+                groups=group, group_start=group_start, landing_words=landing_words, front_words=front_words, controller=ctrl, controller_targets=ctrl_targets,
                 attention=att, phase=phase, images=images, bundle=bundle,
                 # dispatcher target 11 (LINKCFG=1, order 1..9, 11, 0); in the HOST class-8 bundle (KVJ-G2b: the HOST
                 # loader / program_target_frames accept targets 0..13; target 10 = pass 1 from the die plan)
@@ -1946,7 +2011,7 @@ def write(r, out, root=ROOT):
         f"localparam [63:0] LP_DIGEST = 64'h{r['layer']['digest']:016x};\n"
         f"localparam [15:0] LP_EPOCH = 16'd{r['layer']['epoch']};\n")
     report = dict(schema='opentallas.qwen_kv_static.programme_report.v1', status='COMPILED_NOT_QUALIFIED', mu_frame=r.get('mu_frame'),
-                  profile=r['profile'], link=r['link'], leads=r['leads'], cal_deltas=r['cal_deltas'], emb_fill=r['emb_fill'],
+                  profile=r['profile'], link=r['link'], leads=r['leads'], group_start=r['group_start'], cal_deltas=r['cal_deltas'], emb_fill=r['emb_fill'],
                   layer_relative_roots=r['layer']['rows'][1]['roots'], stage1_roots=r['layer']['rows'][0]['roots'],
                   writer=dict(slots=r['writer']['slots'], stop=r['writer']['stop']), ownership=r['ownership'],
                   groups={k: {kk: vv for kk, vv in v.items() if kk not in ('landing_words', 'front_words')} for k, v in r['groups'].items()},

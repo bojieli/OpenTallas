@@ -175,7 +175,7 @@ def test_status_delay_is_one_number_for_hub_and_link(tmp_path, monkeypatch):
     import pytest
     from tools.qwen_kv_die import kv_hub_boot_fields as HB, kv_static_programme as C
     v = {n: max(lo, 0) for n, lo, hi in HB.FIELDS}
-    v.update(STATUS_DELAY=280, FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB)
+    v.update(STATUS_DELAY=280, FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB, PV_START_FIX=335)
     f = tmp_path / 'v.json'
     ofs = dict(FR_OFS=0, AP_OFS=[0, 0, 0, 0])
     f.write_text(json.dumps(v))
@@ -223,3 +223,30 @@ def test_score_and_token_lanes_give_d_qk_and_z_add():
     del t['stack']['ES']
     with pytest.raises(ValueError, match='required for D_QK'):
         F.derive(t)
+
+
+def test_compiler_refuses_a_v_start_or_d_qk_of_another_compile(tmp_path):
+    import json
+    import pytest
+    from tools.qwen_kv_die import kv_hub_boot_fields as HB, kv_static_programme as C
+    v = {n: max(lo, 0) for n, lo, hi in HB.FIELDS}
+    v.update(FR_OFS=0, HUB_START_DLY=0, PUB_GAP=C.HUB_EXPORT_AFTER_PUB, Z_ADD=134, EXP_ADD=70, PV_LAG=149, PV_START_FIX=335)
+    f, ofs = tmp_path / 'v.json', dict(FR_OFS=0, AP_OFS=[0, 0, 0, 0])
+
+    def terms(doc, d_qk=154):
+        f.write_text(json.dumps(doc))
+        return C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f)), d_qk=d_qk)
+    assert terms(dict(values=v, d_qk=154, ECTL_HXK=48))['pv_start_fix'] == 335
+    assert terms(v)['pv_start_fix'] == 335                              # flat file: the compile's own D_QK decides
+    for fix in (0, 334, 336):
+        with pytest.raises(ValueError, match='PV_START_FIX'):
+            terms(dict(values=dict(v, PV_START_FIX=fix), d_qk=154))
+        with pytest.raises(ValueError, match='PV_START_FIX'):
+            terms(dict(v, PV_START_FIX=fix))
+    with pytest.raises(ValueError, match='d_qk: 149 against 154'):       # the old pair agrees with itself
+        terms(dict(values=dict(v, PV_START_FIX=330), d_qk=149))
+    with pytest.raises(ValueError, match='without d_qk'):
+        terms(dict(values=v))
+    f.write_text(json.dumps(dict(v, PV_START_FIX=0)))
+    with pytest.raises(ValueError, match='short contexts'):
+        C.hub_boot_terms(ofs, dict(OT_KV_HUB_BOOT_VALUES=str(f)))
