@@ -26,7 +26,8 @@
 // =====================================================================================================================
 module qfd_sysface_cseq_single #(
     parameter [8*8-1:0] CTL_PAD = {8'd0, 8'd1, 8'd1, 8'd2, 8'd2, 8'd3, 8'd3, 8'd2},
-    parameter integer   CS_EP_SKEW = -9
+    parameter integer   CS_EP_SKEW = -9,
+    parameter integer   EPOCH_HOLD = 0
 ) (
     input  wire        ck, rst_n, reload, epoch_go, halt,
     output wire        cfg_tx_we, cfg_rx_we,
@@ -39,12 +40,22 @@ module qfd_sysface_cseq_single #(
     output wire        adm_done, seq_start, seq_seg, fault
 );
     `include "../qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh"
+    // EPOCH_HOLD > 0 (version 3): after an abort the link end still shows halt when the next epoch's strobe arrives, and halt wins, so the
+    // calendar stayed stopped until a second strobe or a reset.  halt is ignored on the strobe edge and for EPOCH_HOLD edges after it.  The
+    // abort is a level that lasts until the next epoch begins, so a new one in that window still stops the calendar at its end, and the first
+    // start of an epoch comes later than the window (ADM_OFS).  0 = as before.
+    reg [5:0] hold_n; reg hold_eq;
+    wire hold_go = epoch_go && !hold_eq;
+    wire halt_e = halt && !((EPOCH_HOLD != 0) && (hold_go || hold_n != 0));
+    always @(posedge ck or negedge rst_n)
+        if (!rst_n) begin hold_n <= 0; hold_eq <= 0; end
+        else begin hold_eq <= epoch_go; if (hold_go) hold_n <= EPOCH_HOLD[5:0]; else if (hold_n != 0) hold_n <= hold_n - 6'd1; end
     wire s_tx, s_rx, s_cs, s_sg, s_ts; wire [5:0] s_a; wire [31:0] s_d;
     ot_qwen_d2d_cal_seq #(.TX_IMG(D2D_CAL_C_TX_IMG), .RX_IMG(D2D_CAL_C_RX_IMG), .TX_SEG1(D2D_CAL_C_TX_SEG1),
         .RX_SEG1(D2D_CAL_C_RX_SEG1), .START(D2D_CAL_START), .ADM(1), .TX_SEG2(D2D_CAL_C_TX_SEG2), .RX_SEG2(D2D_CAL_C_RX_SEG2),
         .ADM_OFS(D2D_ADM_OFS), .ADM_LEN(D2D_ADM_LEN), .AUTO(1), .FIRST_OFS(D2D_FIRST_TOKEN), .PERIOD(D2D_TOKEN_PERIOD),
         .EP_SKEW(CS_EP_SKEW)) u_seq (.ck(ck), .rst_n(rst_n), .reload(reload), .tok_go(1'b0), .epoch_go(epoch_go),
-        .halt(halt), .cfg_tx_we(s_tx), .cfg_rx_we(s_rx), .cfg_addr(s_a), .cfg_data(s_d), .cal_start(s_cs), .cal_seg(s_sg),
+        .halt(halt_e), .cfg_tx_we(s_tx), .cfg_rx_we(s_rx), .cfg_addr(s_a), .cfg_data(s_d), .cal_start(s_cs), .cal_seg(s_sg),
         .cal_ready(cal_ready), .running(running), .layer(layer), .adm_done(adm_done), .tok_start(s_ts), .fault(fault));
     assign seq_start = s_cs;
     assign seq_seg = s_sg;     // KV-PERIOD 12-03: the segment of the sequencer's own start, for the face's start check

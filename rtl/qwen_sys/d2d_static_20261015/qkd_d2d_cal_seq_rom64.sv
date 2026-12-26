@@ -32,7 +32,8 @@
 // Static schedule: no ready / credit / backpressure.  MUT (bench only, 0 = shipped): 1 = sequencer writes never reach
 // cfg_* (today's die: the base switch is lost).
 module qkd_d2d_cal_seq_pin_rom64 #(parameter VIAMAP = "", parameter INSTANCE = "kv_dcal", parameter integer GO_OFS = 0, parameter [20*36-1:0] START_ADJ = '0,
-                                parameter integer EP_SKEW = 3, parameter integer MUT = 0) (
+                                parameter integer EP_SKEW = 3, parameter integer MUT = 0,
+                                parameter integer EPOCH_HOLD = 0) (
     input  wire        ck, rst_n, reload, epoch_go, halt,
     input  wire        bcfg_tx_we, bcfg_rx_we,
     input  wire [5:0]  bcfg_addr,
@@ -78,8 +79,17 @@ module qkd_d2d_cal_seq_pin_rom64 #(parameter VIAMAP = "", parameter INSTANCE = "
         if (!land1[0]) reload_q <= 0; else reload_q <= reload;
     always @(posedge ck or negedge land1[0])
         if (!land1[0]) epoch_go_q <= 0; else epoch_go_q <= epoch_go;
+    // EPOCH_HOLD > 0 (version 3): after an abort the link end still shows halt when the next epoch's strobe arrives, and halt wins, so the
+    // calendar stayed stopped until a second strobe or a reset.  halt is ignored on the strobe edge and for EPOCH_HOLD edges after it.  The
+    // abort is a level that lasts until the next epoch begins, so a new one in that window still stops the calendar at its end, and the first
+    // start of an epoch comes later than the window (ADM_OFS).  0 = as before.
+    reg [5:0] hold_n;
+    wire hold_go = epoch_go && !epoch_go_q;
+    wire hold = (EPOCH_HOLD != 0) && (hold_go || hold_n != 0);
     always @(posedge ck or negedge land1[0])
-        if (!land1[0]) halt_q <= 1; else halt_q <= halt;
+        if (!land1[0]) hold_n <= 0; else if (hold_go) hold_n <= EPOCH_HOLD[5:0]; else if (hold_n != 0) hold_n <= hold_n - 6'd1;
+    always @(posedge ck or negedge land1[0])
+        if (!land1[0]) halt_q <= 1; else halt_q <= halt && !hold;
     always @(posedge ck or negedge land1[0])
         if (!land1[0]) b_tx_q <= 0; else b_tx_q <= bcfg_tx_we;
     always @(posedge ck or negedge land1[0])

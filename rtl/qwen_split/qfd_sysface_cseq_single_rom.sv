@@ -18,7 +18,8 @@ module qfd_sysface_cseq_single_rom #(
     parameter IMAGE_VIAMAP = "",
     parameter IMAGE_INSTANCE = "qc_dcal_single",
     parameter [8*8-1:0] CTL_PAD = {8'd0, 8'd1, 8'd1, 8'd2, 8'd2, 8'd3, 8'd3, 8'd2},
-    parameter integer   CS_EP_SKEW = -9
+    parameter integer   CS_EP_SKEW = -9,
+    parameter integer   EPOCH_HOLD = 0
 ) (
     input  wire        ck, rst_n, reload, epoch_go, halt,
     output wire        cfg_tx_we, cfg_rx_we,
@@ -32,6 +33,16 @@ module qfd_sysface_cseq_single_rom #(
 );
     localparam integer DPAD = CTL_PAD[3*8 +: 8];
     initial if (DPAD < 1 || (CS_EP_SKEW >= 0 && CS_EP_SKEW < 3)) $fatal(1, "qfd_sysface_cseq_single_rom: CTL_PAD[3] / CS_EP_SKEW");
+    // EPOCH_HOLD > 0 (version 3): after an abort the link end still shows halt when the next epoch's strobe arrives, and halt wins, so the
+    // calendar stayed stopped until a second strobe or a reset.  halt is ignored on the strobe edge and for EPOCH_HOLD edges after it.  The
+    // abort is a level that lasts until the next epoch begins, so a new one in that window still stops the calendar at its end, and the first
+    // start of an epoch comes later than the window (ADM_OFS).  0 = as before.
+    reg [5:0] hold_n; reg hold_eq;
+    wire hold_go = epoch_go && !hold_eq;
+    wire halt_e = halt && !((EPOCH_HOLD != 0) && (hold_go || hold_n != 0));
+    always @(posedge ck or negedge rst_n)
+        if (!rst_n) begin hold_n <= 0; hold_eq <= 0; end
+        else begin hold_eq <= epoch_go; if (hold_go) hold_n <= EPOCH_HOLD[5:0]; else if (hold_n != 0) hold_n <= hold_n - 6'd1; end
     wire s_tx, s_rx, s_cs, s_sg, s_ts; wire [5:0] s_a, li; wire [31:0] s_d;
     // ---- ROM address: image row on a TX image edge, scalar row on an RX image edge, else the next layer's START
     wire        img = (s_tx || s_rx) && !s_a[5];
@@ -72,7 +83,7 @@ module qfd_sysface_cseq_single_rom #(
         .ck(ck), .rst_bank_n({16{rst_n}}), .rom_tx_seg1(r_txs1), .rom_rx_seg1(r_rxs1), .rom_tx_seg2(r_txs2),
         .rom_rx_seg2(r_rxs2), .rom_adm_ofs(r_adm), .rom_adm_len(r_adl), .rom_first_ofs(r_first), .rom_period(r_per),
         .rom_start(r_start), .profile_li(li), .reload(reload), .tok_go(1'b0), .epoch_go(epoch_go),
-        .halt(halt), .cfg_tx_we(s_tx), .cfg_rx_we(s_rx), .cfg_addr(s_a), .cfg_data(s_d), .cal_start(s_cs), .cal_seg(s_sg),
+        .halt(halt_e), .cfg_tx_we(s_tx), .cfg_rx_we(s_rx), .cfg_addr(s_a), .cfg_data(s_d), .cal_start(s_cs), .cal_seg(s_sg),
         .cal_ready(cal_ready), .running(running), .layer(layer), .adm_done(adm_done), .tok_start(s_ts), .fault(fault));
     assign seq_start = s_cs;
     assign seq_seg = s_sg;     // KV-PERIOD 12-03: the segment of the sequencer's own start, for the face's start check
