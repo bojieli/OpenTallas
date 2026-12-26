@@ -16,7 +16,8 @@ lef_overrides/core_cuts.tsv (12-25) goes first: it lists views that were compare
   NO-CUTS   the present view of a listed core without its cut blockages: a parent via can land too close to a core cut (kits generated before the table)
 lef_overrides/wrong_views.tsv lists views drawn from another version of the core: always WRONG, with the reason.
   NOT COVERED   a core of the kit that none of the lists names: nobody compared any view of it with its database ('~' in --scan).  Memory macros are only named.
-Exit: 0 every core view is OK, 1 a view is not, 3 all checked views are OK but a core is NOT COVERED, 2 the kit holds no core view."""
+A kit without a macros folder stops (exit 1), unless its own records all say that its type has no hard core or memory: "NO CORES", exit 0 (12-26, phy_bridge).
+Exit: 0 every core view is OK or the kit provably has none, 1 a view is not, 3 all checked views are OK but a core is NOT COVERED, 2 the kit holds no core view."""
 import argparse
 import hashlib
 import json
@@ -80,6 +81,36 @@ def made(kit):
     t = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.stat(Path(kit) / "config.mk").st_mtime))
     f = Path(kit) / "lef_override.json"
     return t + (" fell %d" % len(json.loads(f.read_text()).get("fallbacks", [])) if f.is_file() else " none")
+
+
+def coreless(kit):
+    """Is a kit without a macros folder one that never had cores?  -> [] = proven by its own records, else the reasons why not.
+    gen_phys makes the folder only for a type with hard cores or content macros, so its absence alone cannot tell such a kit from one that lost the folder.
+    Three records written at generation must agree: the plan the kit was made from, the macro count of the cap budget, and config.mk."""
+    kit, why = Path(kit), []
+    try:
+        cap = json.loads((kit / "cap_budget.json").read_text())
+        tn = cap["type"]
+        if type(cap.get("macros")) is not int or cap["macros"] != 0:
+            why.append("cap_budget.json counts %r macros" % (cap.get("macros"),))
+        t = json.loads((kit / "kit_plan.json").read_text())["partition_types"][tn]
+        n = len(t.get("hard_cores") or []) + sum(1 for c in t.get("contents") or [] if c.get("lef"))
+        if n:
+            why.append("kit_plan.json gives type %s %d hard core(s) or memories" % (tn, n))
+        text = (kit / "config.mk").read_text()
+        if not re.search(r"^\s*(override\s+)?export\s+DESIGN_NAME\b", text, re.M):
+            why.append("config.mk names no design")
+        for ln in text.splitlines():
+            ln = ln.split("#", 1)[0]
+            add = re.search(r"\bADDITIONAL_(?:LEFS|LIBS|GDS)\s*[:+?]?=(.*)", ln)       # the other cell libraries come from the platform
+            if "/macros/" in ln or re.search(r"\bMACRO_PLACEMENT_TCL\b", ln) or add and any(not x.startswith("$(PLATFORM_DIR)/") for x in add[1].split()):
+                why.append("config.mk loads macros: " + ln.strip()[:80])
+                break
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        why.append("cannot tell: %s: %s" % (type(e).__name__, e))
+    if (kit / "bound_macro_paths.json").exists() or (kit / "lef_override.json").exists():
+        why.append("the kit has a record of core views")
+    return why
 
 
 def check(kit, rows, cuts=None, wrong=None):
@@ -147,11 +178,16 @@ def main(argv=None):
     if bool(a.kit) == bool(a.scan):
         ap.error("give kit folders or --scan ROOT")
     kits, unread = kits_below(a.scan, a.since) if a.scan else (a.kit, 0)
-    bad = seen = open_ = 0
+    bad = seen = open_ = none = 0
     for k in kits:
         if not (Path(k) / "macros").is_dir():
-            print(f"lef_view_check: {k} has no macros folder: not a kit", file=sys.stderr)
-            bad += 1
+            why = coreless(k)
+            if why:
+                print(f"lef_view_check: {k} has no macros folder: not a kit, or the folder is lost ({'; '.join(why)})", file=sys.stderr)
+                bad += 1
+            else:
+                none += 1
+                print(f"NO CORES {k}: the kit's plan, macro count and config.mk agree that the type has none; nothing to check")
             continue
         try:
             got = check(k, rows, cuts, wrong_list)
@@ -179,7 +215,7 @@ def main(argv=None):
                 print(f"NOT CHECKED (memory macros): {', '.join(n for n in rest if MEMORY.match(n))}")
     if a.scan:
         print(f"END kits {len(kits)} views {seen} bad {bad} not covered {open_} unreadable folders {unread}", flush=True)
-    return 1 if bad else 3 if open_ else 0 if seen or a.scan else 2
+    return 1 if bad else 3 if open_ else 0 if seen or none or a.scan else 2
 
 
 if __name__ == "__main__":
