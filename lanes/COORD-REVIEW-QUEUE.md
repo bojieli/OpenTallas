@@ -91747,3 +91747,4 @@ intel3: ok
 - 2026-12-26 13:18 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 21:18Z
 - OPS-LANE 13:18 PST trend: epyc10 scratch2 105170 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 13:18 PST trend: intel3 scratch2 149683 MB.
+- 2026-12-26 13:19 PST DIED [C1X-A] ot-run otrun-mighty-parakeet-3122099 on mighty-parakeet: rc=78 after 3 s, ended 21:19:18, log /srv/opentallas-scratch2/claude/C1X-A/k/gp_t4/log, cmd: --mem 60 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-A/k/gp_t4 --hosts epyc13 --strict-host --no-spill -- docker run --rm --netwo | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (106 of 150 GB scratch free); a draining host takes 
