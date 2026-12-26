@@ -82,7 +82,8 @@ proc ot_epg_fixed_wires {} {
     set l {}
     set n [$w length]
     for {set i 0} {$i < $n} {incr i} { lappend l [$w getOpcode $i] [$w getData $i] }
-    dict set snap [$net getName] $l
+    # one checksum per net, not the list: a repair freezes several hundred thousand nets
+    dict set snap [$net getName] "$n [zlib crc32 $l] [zlib adler32 $l]"
   }
   return $snap
 }
