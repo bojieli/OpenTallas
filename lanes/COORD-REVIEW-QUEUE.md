@@ -91961,3 +91961,15 @@ intel3: ok
 - OPS-LANE 14:54 PST trend: epyc10 scratch2 100499 MB (floor 50 GB), epyc14 scratch2 70959 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 14:55 PST FLEET ALERT epyc8 scratch2 free 82 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 14:55 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 22:55Z
+- 2026-12-26 14:58 PST FLEET-FIX HOST TABLE 22:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 473 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 508 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 318 GB | 0 | 82 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 437 GB | 0 | 93 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 494 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 361 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 417 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 485 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 14:58 PST [PLACE-S81-LEAF watch] LIVE
