@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 9. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 10. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -98,7 +98,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   KV    13 cores: qkd_astk_ex_s, qkd_hr_cdc_ch, cdc_ci, cdc_hi, cdc_pc, core_guard, core_order, core_peer, core_queue, core_rx,
         core_tx, qkd_kvs_pcf, pcf_h_head_p. Clock pin narrowed so that the parent's clock wire meets it with the proper spacing;
         netlist and all other pins unchanged. Supply vias are clean in 10 of 13; open: core_tx, pcf, pcf_h_head_p. Also open for all:
-        final records, second copies, list of the parents (26 Dec 10:00 PST).
+        final records and the list of the parents (26 Dec 10:00 PST). Each has copies on two machines.
 
 =====================================================================
 5. MARKS WITHOUT A NUMBER CHANGE
