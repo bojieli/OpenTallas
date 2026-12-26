@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 42. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 43. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -14,16 +14,15 @@ Nothing below is booked. Every change waits for your answer.
      signature
   B  as A, and six blocks that contain one of them       847     390        185   359 / 31    calculated
   C  seqhost__t1 loses the signature                     847     410        201   377 / 33    simulated
-  D  17 blocks with shorts or open clock pins no         830     411        201   377 / 34    calculated
+  D  19 blocks with shorts or open clock pins no         828     411        201   377 / 34    calculated
      longer count as routed
   E  13 repaired blocks replace the counted ones         847     411        201   377 / 34    expected, not simulated yet
   F  if you say no to question 4: 58 blocks lose the     847     353        143   319 / 34    calculated
      signature too
-  A, C, D and E together                                 830     395        191   365 / 30    calculated
-  B, C, D and E together                                 830     389        185   359 / 30    calculated
+  A, C, D and E together                                 828     395        191   365 / 30    calculated
+  B, C, D and E together                                 828     389        185   359 / 30    calculated
 
 "Simulated" = the complete count ran on a private copy with exactly this change. "Calculated" = added up by hand from simulated parts.
-Not in the table: two more KV blocks with overlaps, found late tonight (2d). With them it would be two routed blocks less.
 
 What you are asked:
   1. Do the 15 blocks lose the signature until they are rebuilt (A)? This follows your rule "signed blocks with a proven logic fault lose
@@ -36,7 +35,7 @@ What you are asked:
      this with registers in the gaps; no block is rebuilt. That cure is calculated, not built, and for the 33 mostly not simulated. The
      list may still grow. May they keep their signature, marked "needs gap registers"? Recommended: yes.
      With "no", signed drops by 58 to 353 (F); for the 33 alone it would drop to 378 (both calculated). See 1d.
-  5. May the 17 blocks with a short or an open clock pin be taken out of "routed" (D)?
+  5. May the 19 blocks with a short or an open clock pin be taken out of "routed" (D)?
   6. May the 13 repaired blocks replace the counted ones (E)? No number changes.
   7. May the 216 S81 columns use the new versions of two small cores (cfg7_seq and sstn_base566)? Recommended: yes; sstn_base566 only after
      its supply vias have been tested again and the tool change behind it is reviewed. No column becomes signed by it, no number changes.
@@ -135,10 +134,8 @@ Also important, without a change of numbers: five signed blocks probably wait to
 2c. Two S81 columns with a short between a column wire and an inner wire of the core cfg7_seq_bfp. Cure: move one wire.
   col_h9_r0_p2__t1__cl9f71e63d__pva4376595 9d8dd5976d29, col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff 7aa56f55803c
   Search complete: all 216 columns of this kind were read; 214 are clean, 37 of them read twice. Only these two have the short.
-2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, found at 21:30 PST, on the same tracks as the overlaps in
-  kv3_hg_v1__r889141819. Not in the table above.
-  kv3_hg_v1__r88f4bfb40 023767de79c3: 5 overlaps, read twice from two copies
-  kv3_hg_v1__r8dffc461a 1c4ad10f235b: 4 overlaps, read once so far, SECOND READING DUE 22:20 PST
+2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, on the same tracks as in kv3_hg_v1__r889141819; each read twice.
+  kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
 Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 
 =====================================================================
@@ -287,6 +284,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      qkd_ectlk_q1 and q2 (already in 5) and qkd_hr_core_prompt (already in 1a). Three have a known logic fault that was already in their source:
      kv3_head_eighth_e0, qkd_kvs_pcc, qkd_kvs_pcc_h_head_p (all in 1a). For 13 the comparison isn't settled, with no wrong value found so
      far. 11 haven't been read yet; ten of them come by 26 Dec 12:00 PST, kv3_io_cor has no date.
+  o. In two signed S81 blocks (ot_s81sl_capc5r, dsdv_bksel_q) the overlap check over four inner cores can't be done, because those cores'
+     databases were lost in earlier clean-ups; both get repeated with rebuilt cores. In the four KV interface blocks (kv3_phy, kv3_phy_v1,
+     kv3_sys_SD, kv3_sys_SD_v1) every pin of the interface macros is connected to the right net.
 
 =====================================================================
 7. REPORTED TONIGHT
