@@ -304,3 +304,53 @@ def test_dates_at_the_merge_are_complete_or_absent(change, cause):
     j = with_load()
     change(j)
     assert H.dates_at_merge(j, 'd2') == (None, ['host_ring_' + cause])
+
+
+def order_check():
+    """calendar_order_check.py with the group `host` (#1728)"""
+    C = pytest.importorskip('calendar_order_check')
+    if not hasattr(C, 'host_in_window'):
+        pytest.skip('calendar_order_check.py without host words')
+    return C
+
+
+KD = 10                                     # kd_s_0N of T29.1; it holds the stages of lepk_o0, which stand behind the merge
+
+
+def ring_plan(kd=KD):
+    return dict(latency=dict(lanes={k: dict(cycles=v) for k, v in dict(kd_s_0N=kd, lepf__s_0N_C__s_0N_LP=kd, unit__seqhost__s_0N_LP=105).items()}))
+
+
+def broken(C, plan, **groups):
+    r = C.check(plan, dict(schema=C.SCHEMA, endpoints=dict(s_0N=groups)))
+    return sorted({(x['rule'], x.get('what', 'meet')) for x in r['first']})
+
+
+@pytest.mark.parametrize('after', range(6))
+def test_a_ring_word_3_clocks_after_the_arrival_of_a_host_frame_is_refused(after):
+    """simulated on the RTL: only 3 collides, both words are lost; 0, 1, 2, 4, 5 are harmless"""
+    C = order_check()
+    j = with_load()
+    rows, _ = H.dates_at_merge(j, 'd2')
+    for arrival in [r['at'] - 3 for r in rows]:
+        hit = broken(C, ring_plan(), host=rows, ring=[dict(at=arrival + after, source='hub')])
+        assert hit == ([('R1', 'meet')] if after == 3 else [])
+    assert j['host_way'][1]['load_edges'][0] + 3 == rows[0]['at']
+
+
+@pytest.mark.parametrize('move', [-1, 0, 1])
+def test_a_tag_window_one_clock_off_is_refused(move):
+    """two messages 3 clocks apart leave one legal date for the second window"""
+    C = order_check()
+    ring = [dict(at=1000, count=80, source='m1'), dict(at=1082, count=80, source='m2')]
+    lead = KD - 105
+    window = [dict(at=998 + lead, source='w1'), dict(at=1080 + lead + move, source='w2')]
+    assert bool(broken(C, ring_plan(), ring=ring, window=window)) == (move != 0)
+
+
+@pytest.mark.parametrize('move', [2, 3, 4])
+def test_windows_of_the_lanes_before_t291_move_by_exactly_3(move):
+    C = order_check()
+    ring = [dict(at=1000, count=80, source='m1'), dict(at=1082, count=80, source='m2')]
+    window = [dict(at=998 + 7 - 105 + move, source='w1'), dict(at=1080 + 7 - 105 + move, source='w2')]
+    assert bool(broken(C, ring_plan(), ring=ring, window=window)) == (move != 3)
