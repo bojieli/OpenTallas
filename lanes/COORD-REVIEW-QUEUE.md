@@ -90336,3 +90336,5 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 07:03 DIE-QC epyc14 scratch2 free 70 GB, falling 3 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 07:03 PST DIED [VIEWGAP] ot-run otrun-renewed-glider-2056435 on renewed-glider: rc=78 after 5 s, ended 15:03:14, log /srv/opentallas-scratch2/claude/VIEWGAP/s23.otrun.log, cmd: --mem 110 --threads 2 --disk 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/VIEWGAP/hid -- bash /srv/opentallas-scratch2/claude/VIEWG | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (148 of 150 GB scratch free); a draining host takes n
 - 2026-12-26 07:03 PST FLEET epyc13 hourly: dockerd D-state 11 of 220 threads; io PSI avg10=49.22 avg60=45.74; load 120.96
+- OPS-LANE 07:03 PST trend: epyc10 scratch2 150717 MB (floor 50 GB), epyc14 scratch2 71124 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 07:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8805 min, rt/current ecd2a3b38451: exit 4 (see /home/ubuntu/merge-queue/log)
