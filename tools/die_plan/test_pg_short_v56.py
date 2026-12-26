@@ -71,11 +71,13 @@ def test_tcl_on_a_small_grid(tmp_path, nfull, left):
 
 
 # a V4 row between the narrow via and the first full via; in the second case a foreign M5 strap lies 60 nm beside the needed M5 extension
-ROW = """set vr [odb::dbVia_create $b row]
+ROWT = """set vr [odb::dbVia_create $b row]
 odb::dbBox_create $vr [$tech findLayer M4] -[d 60] -[d 12] [d 60] [d 12]; odb::dbBox_create $vr $m5 -[d 72] -[d 24] [d 72] [d 24]
 odb::dbBox_create $vr [$tech findLayer V4] -[d 60] -[d 12] [d 60] [d 12]
-odb::dbSBox_create $sw $vr [d 2000] [d 3000] STRIPE
+odb::dbSBox_create $sw $vr [d 2000] [d {y}] STRIPE
 """
+ROW = ROWT.replace("{y}", "3000")          # 2.3 um from the next full via: about 0.6 mV more without the narrow via
+CLOSE = ROWT.replace("{y}", "5100")        # 0.2 um: below both limits
 NEAR = """set n2 [odb::dbNet_create $b VSS]; $n2 setSigType GROUND; $n2 setSpecial
 odb::dbSBox_create [odb::dbSWire_create $n2 ROUTED] $m5 [d 2120] [d 400] [d 2240] [d 900] STRIPE
 """
@@ -88,10 +90,26 @@ set i [odb::dbInst_create $b $m u]; $i setOrient MX; $i setLocation [d 1500] [d 
 
 @pytest.mark.parametrize("extra,after,word", [
     (ROW, "AFTER 9 0", "REPLACED VDD"), (ROW + NEAR, "AFTER 8 2", "KEPT VDD"),
+    (CLOSE + NEAR, "AFTER 8 0", "REMOVED VDD"), (CLOSE, "AFTER 9 0", "REPLACED VDD"),
     (ROW + BLOCK.format(lo=100, hi=300), "AFTER 8 2", "KEPT VDD"), (ROW + BLOCK.format(lo=600, hi=900), "AFTER 9 0", "REPLACED VDD")])
 def test_row_past_the_last_full_via(tmp_path, extra, after, word):
     o = run_grid(tmp_path, 4, extra)
     assert "BEFORE 8 2" in o and after in o and word in o, o[-1500:]
+
+
+def test_two_straps_on_one_x(tmp_path):
+    """The full vias of a second strap of the same net behind the first one don't count for the first."""
+    second = """for {set k 0} {$k < 9} {incr k} { set y [expr {30000 + 4320 * $k}]; odb::dbSBox_create $sw $m6 0 [d [expr {$y - 144}]] [d 5000] [d [expr {$y + 144}]] STRIPE
+  odb::dbSBox_create $sw $vf [d 2000] [d $y] STRIPE }
+odb::dbSBox_create $sw $m5 [d 1940] [d 29000] [d 2060] [d 66000] STRIPE
+"""
+    o = run_grid(tmp_path, 3, second)
+    assert "BEFORE 15 2" in o and "AFTER 15 2" in o and "KEPT VDD" in o, o[-1500:]
+
+
+def test_no_m6_under_a_v5_stops(tmp_path):
+    o = run_grid(tmp_path, 4, "odb::dbSBox_create $sw $vf [d 2000] [d 70000] STRIPE\n")
+    assert "no M6 strap under a V5" in o and "AFTER" not in o, o[-1500:]
 
 
 def run_grid(tmp_path, nfull, extra):
