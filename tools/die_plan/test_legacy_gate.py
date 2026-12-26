@@ -230,6 +230,8 @@ def test_grt_policy_ff_hold_advisory_unless_restored(tmp_path, monkeypatch, caps
     assert receipt['advisory']==(['hold_ff'] if rc==0 else [])
     out=capsys.readouterr()
     assert ('OT_LEGACY_GATE ADVISORY G2 hold_ff' in out.out)==(rc==0)
+    log=k/'postcts_advisory.log'
+    assert (log.exists() and 'ADVISORY G2 hold_ff' in log.read_text())==(rc==0)
     assert (k/'FAIL_POSTCTS').exists()==(rc!=0)
 
 
@@ -252,6 +254,8 @@ def test_grt_deep_setup_miss_is_advisory_unless_restored(tmp_path, monkeypatch, 
     assert receipt['failed']=='setup_tt' and receipt['verdict']==('ADVISORY' if rc==0 else 'FAIL')
     assert (k/'FAIL_POSTCTS').exists()==(rc!=0)
     assert ('OT_LEGACY_GATE ADVISORY G2 setup_tt' in capsys.readouterr().out)==(rc==0)
+    log=k/'postcts_advisory.log'                               # the file signoff.py reads for its record
+    assert (log.exists() and 'ADVISORY G2 setup_tt' in log.read_text())==(rc==0)
 
 
 @pytest.mark.parametrize('corner,restore,stop', [('TT',False,'G2_REQUIRED_FAIL setup_tt'),('TT',True,'G2_REQUIRED_FAIL setup_tt'),
@@ -331,6 +335,8 @@ def test_grt_policy_small_tt_setup_miss_is_advisory(tmp_path, monkeypatch, capsy
     assert receipt['verdict']==('PASS' if rc==0 else 'FAIL')
     assert ('setup_tt' in receipt['advisory'])==(rc==0)
     assert ('OT_LEGACY_GATE ADVISORY G2 setup_tt' in capsys.readouterr().out)==(rc==0)
+    log=k/'postcts_advisory.log'                               # the file signoff.py reads for its record
+    assert (log.exists() and 'ADVISORY G2 setup_tt' in log.read_text())==(rc==0)
     assert (k/'FAIL_POSTCTS').exists()==(rc!=0)
 
 

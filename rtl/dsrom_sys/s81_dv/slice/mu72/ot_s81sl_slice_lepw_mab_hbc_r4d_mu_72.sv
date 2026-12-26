@@ -126,22 +126,38 @@ module ot_s81sl_slice_lepw_mab_hbc_r4d_mu_72 #(
     assign n0lv=l0v;assign n0ld=l0d;assign l0r=n0lr;
     assign i0v=n0iv;assign i0d=n0id;assign n0ir=i0r;
     assign n0rxv=n0rxk;assign f0=n0f;assign n0stk=rx0[513:512];
-    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)) u_ln0 (.ck(ck_KA), .rs(lpr_KA), .chb(ch_b), .rx(lrx0), .tx(tx0), .lo_v(n0lv), .lo_r(n0lr), .lo_d(n0ld), .li_v(n0iv), .li_r(n0ir), .li_d(n0id), .flt(n0f));   // region N0, t = 0
+    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)
+`ifdef OT_S81_COLL_RBL1
+        , .RBL(1)
+`endif
+        ) u_ln0 (.ck(ck_KA), .rs(lpr_KA), .chb(ch_b), .rx(lrx0), .tx(tx0), .lo_v(n0lv), .lo_r(n0lr), .lo_d(n0ld), .li_v(n0iv), .li_r(n0ir), .li_d(n0id), .flt(n0f));   // region N0, t = 0
     // Lane1 is part of regionKA; r4l already supplies its reach relays.
     assign n1lv=l1v;assign n1ld=l1d;assign l1r=n1lr;
     assign i1v=n1iv;assign i1d=n1id;assign n1ir=i1r;
     assign n1rxv=n1rxk;assign f1=n1f;assign n1stk=rx1[513:512];
-    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)) u_ln1 (.ck(ck_KA), .rs(lpr_KA), .chb(ch_b), .rx(lrx1), .tx(tx1), .lo_v(n1lv), .lo_r(n1lr), .lo_d(n1ld), .li_v(n1iv), .li_r(n1ir), .li_d(n1id), .flt(n1f));   // region N1, t = 0
+    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)
+`ifdef OT_S81_COLL_RBL1
+        , .RBL(1)
+`endif
+        ) u_ln1 (.ck(ck_KA), .rs(lpr_KA), .chb(ch_b), .rx(lrx1), .tx(tx1), .lo_v(n1lv), .lo_r(n1lr), .lo_d(n1ld), .li_v(n1iv), .li_r(n1ir), .li_d(n1id), .flt(n1f));   // region N1, t = 0
     // Lane2 is part of regionKB; r4l already supplies its reach relays.
     assign n2lv=l2v;assign n2ld=l2d;assign l2r=n2lr;
     assign i2v=n2iv;assign i2d=n2id;assign n2ir=i2r;
     assign n2rxv=n2rxk;assign f2=n2f;assign n2stk=rx2[513:512];
-    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)) u_ln2 (.ck(ck_KB), .rs(lpr_KB), .chb(ch_b), .rx(lrx2), .tx(tx2), .lo_v(n2lv), .lo_r(n2lr), .lo_d(n2ld), .li_v(n2iv), .li_r(n2ir), .li_d(n2id), .flt(n2f));   // region N2, t = 0
+    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)
+`ifdef OT_S81_COLL_RBL1
+        , .RBL(1)
+`endif
+        ) u_ln2 (.ck(ck_KB), .rs(lpr_KB), .chb(ch_b), .rx(lrx2), .tx(tx2), .lo_v(n2lv), .lo_r(n2lr), .lo_d(n2ld), .li_v(n2iv), .li_r(n2ir), .li_d(n2id), .flt(n2f));   // region N2, t = 0
     // Lane3 is part of regionKB; r4l already supplies its reach relays.
     assign n3lv=l3v;assign n3ld=l3d;assign l3r=n3lr;
     assign i3v=n3iv;assign i3d=n3id;assign n3ir=i3r;
     assign n3rxv=n3rxk;assign f3=n3f;assign n3stk=rx3[513:512];
-    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)) u_ln3 (.ck(ck_KB), .rs(lpr_KB), .chb(ch_b), .rx(lrx3), .tx(tx3), .lo_v(n3lv), .lo_r(n3lr), .lo_d(n3ld), .li_v(n3iv), .li_r(n3ir), .li_d(n3id), .flt(n3f));   // region N3, t = 0
+    dsfd_coll_lane_w_safe8_ntf #(.CORE_CRED(12)
+`ifdef OT_S81_COLL_RBL1
+        , .RBL(1)
+`endif
+        ) u_ln3 (.ck(ck_KB), .rs(lpr_KB), .chb(ch_b), .rx(lrx3), .tx(tx3), .lo_v(n3lv), .lo_r(n3lr), .lo_d(n3ld), .li_v(n3iv), .li_r(n3ir), .li_d(n3id), .flt(n3f));   // region N3, t = 0
     ot_s81sl_lep_mu_ab_regional_r4l #(.CRED(12), .DR(12), .RX_SRAM(1), .IN_PIPE(1), .NATIVE32(1)) u_lep (.clk(ck_K), .clk_a(ck_KA), .clk_b(ck_KB),
         .rst_n(lpr_c_u_lep), .rst_n_a(lpr_KA), .rst_n_b(lpr_KB), .ro(lro_ep), .ri(lri_ep), .lo0_v(l0v), .lo0_r(l0r), .lo0_d(l0d), .lo1_v(l1v), .lo1_r(l1r), .lo1_d(l1d), .li0_v(i0v), .li0_r(i0r), .li0_d(i0d), .li1_v(i1v), .li1_r(i1r), .li1_d(i1d), .rxv(rxv), .sl_f(sf__l_K), .l0_f(f0), .l1_f(f1), .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(mwv), .ml_wd(mwd), .ml_rv(mrv), .ml_rd(mrd), .ml_f(mf),
         .lo2_v(l2v), .lo2_r(l2r), .lo2_d(l2d), .lo3_v(l3v), .lo3_r(l3r), .lo3_d(l3d), .li2_v(i2v), .li2_r(i2r), .li2_d(i2d), .li3_v(i3v), .li3_r(i3r), .li3_d(i3d), .rxvb(rxvb), .l2_f(f2), .l3_f(f3), .fault(fault__o));   // regions K / KA / KB, t = 0

@@ -68,7 +68,18 @@ proc ds_clean {n} { return [string map {\\ {}} $n] }
 proc ds_isff {i} { return [string match "*DFF*" [[$i getMaster] getName]] }
 proc ds_islk {i} { global ds_seg; if {!$ds_seg} { return 0 }; set m [[$i getMaster] getName]; return [expr {([string match "DLL*" $m] || [string match "DHL*" $m]) && [regexp {(^|[./])u_fl_} [$i getName]]}] }
 proc ds_isrep {i} { set m [[$i getMaster] getName]; return [expr {![[$i getMaster] isBlock] && ([string match "BUF*" $m] || [string match "INV*" $m] || [string match "HB*" $m] || [ds_islk $i])}] }
-proc ds_movable {i} { global ds_sited; return [expr {[$i getPlacementStatus] ni {FIRM LOCKED COVER} && ![dict exists $ds_sited [ds_clean [$i getName]]]}] }
+# DLY-SPREAD-REGION (KV-PV 12-25): a member of a placement region (place_regions kind fence: a dbGroup with a dbRegion) stays where global
+# placement put it, inside its box, and is an anchor like a FIRM stage.  soft regions are released before this hook runs; a group without a
+# region does not count.  No region in the block = no cell answers yes and nothing changes.
+proc ds_fenced {i} {
+  set g [$i getGroup]
+  if {$g eq "" || $g eq "NULL"} { return 0 }
+  set r [$g getRegion]
+  if {$r eq "" || $r eq "NULL"} { return 0 }
+  dict set ::ds_fence [$i getName] 1
+  return 1
+}
+proc ds_movable {i} { global ds_sited; return [expr {[$i getPlacementStatus] ni {FIRM LOCKED COVER} && ![dict exists $ds_sited [ds_clean [$i getName]]] && ![ds_fenced $i]}] }
 proc ds_ctr {b} { return [list [expr {([$b xMin]+[$b xMax])/2}] [expr {([$b yMin]+[$b yMax])/2}]] }
 proc ds_xy {o} {
   if {[string match "*dbITerm*" $o]} { set i [$o getInst]; if {[[$i getMaster] isBlock]} { return [ds_ctr [$o getBBox]] }; return [ds_ctr [$i getBBox]] }
@@ -609,8 +620,9 @@ if {$ds_nfail > 0 && (![info exists ::env(OT_DLY_SPREAD)] || $::env(OT_DLY_SPREA
   error "OT_DLY_SPREAD: $ds_nfail chains over ratio"
 }
 }
-set ::ds_moved [dict create]; set ::ds_noroute 0; set ::ds_fin {}
+set ::ds_moved [dict create]; set ::ds_noroute 0; set ::ds_fin {}; set ::ds_fence [dict create]
 ds_main
+if {[dict size $::ds_fence]} { puts "OT_DLY_SPREAD FENCED [dict size $::ds_fence] cells of a placement region kept in their box (anchors)" }
 # DLY-REPAIR-1 (3): repair the signal nets of the moved cells (the place repair_design ran before this pass)
 proc ds_repair {} {
   if {[info exists ::env(OT_DLY_SPREAD_REPAIR)] && $::env(OT_DLY_SPREAD_REPAIR) eq "0"} { puts "OT_DLY_SPREAD_REPAIR off"; return }

@@ -6,7 +6,11 @@
 // slice done (dsdv_svc_rs_c) and the fault joins the slice fault. Config authority is independent of the returned rows.
 module dsdv_sm_so_target #(
     parameter integer HEAD = 0,
-    parameter integer MUT = 0
+    parameter integer MUT = 0,
+    // SVC-LO-TGX (SVC-LO-RTL 12-24, opt-in; 0 = as built): RDX stages between the banks' read data and the gather assembly
+    // {pack, g_d}; the read's valid, row and check bit wait with it.  Gather words leave RDX edges later, so the booked
+    // retire must be > read + 34 + RDX (bad[1]; compiler GW_ARR and SO_RETIRE + RDX).
+    parameter integer RDX = 0
 ) (
     input wire clk, rst_n,
     input wire [3:0] head,
@@ -97,7 +101,7 @@ module dsdv_sm_so_target #(
             if (active) bad[0] = 1;
             if (cp[63:48] > cp[47:32] ||
                 {1'b0,cp[31:16]} <= {1'b0,cp[47:32]}+17'd1 ||
-                {1'b0,cp[15:0]} <= {1'b0,cp[31:16]}+17'd34)
+                {1'b0,cp[15:0]} <= {1'b0,cp[31:16]}+17'd34+17'(RDX))
                 bad[1] = 1;
         end
         if (op_v && active) begin
@@ -121,7 +125,7 @@ module dsdv_sm_so_target #(
         end
         if (reading && !seen[ra] && MUT != 2) bad[10] = 1;
         if (active && cyc == read_edge && (nw != 32 || phase != 2)) bad[10] = 1;
-        if (active && cyc == retire_edge && (nw != 32 || nb != 8 || reading || rd_v)) bad[11] = 1;
+        if (active && cyc == retire_edge && (nw != 32 || nb != 8 || reading || rd_v || xd_v)) bad[11] = 1;
     end
     wire bad_now = |bad;
     assign fault = |fault_code;
@@ -135,15 +139,30 @@ module dsdv_sm_so_target #(
             .w_ce_in(write_ok), .w_addr_in(nw[4:0]),
             .wd_in(payload[64*b+:64]), .w_mask_in(64'hffffffffffffffff));
     end endgenerate
-    wire [255:0] row_data = {rq[3],rq[2],rq[1],rq[0]};
+    wire [255:0] row_data;
+    wire         xd_v, xd_ok;
+    wire [4:0]   xd_row;
+    generate if (RDX > 0) begin : g_rdx
+        reg [RDX-1:0] xv;
+        always @(posedge clk or negedge rn)
+            if (!rn) xv <= {RDX{1'b0}};
+            else if (cp_v && !active) xv <= {RDX{1'b0}};
+            else xv <= RDX'({xv, rd_v});
+        assign xd_v = xv[RDX-1];
+        ot_hdc_v41x_dly #(.W(6), .D(RDX)) u_t (.clk(clk), .d({rd_ok, rd_row}), .q({xd_ok, xd_row}));
+        ot_hdc_v41x_dly #(.W(256), .D((MUT == 3) ? RDX - 1 : RDX)) u_d (.clk(clk), .d({rq[3],rq[2],rq[1],rq[0]}), .q(row_data));
+    end else begin : g_rdx0
+        assign row_data = {rq[3],rq[2],rq[1],rq[0]};
+        assign xd_v = rd_v; assign xd_ok = rd_ok; assign xd_row = rd_row;
+    end endgenerate
 
     always @(posedge clk) begin
         if (cp_v && !active) begin
             {owner,se_jid,so_jid,obase,first_edge,last_edge,read_edge,retire_edge} <= cp;
         end
         // Three fixed assembly fields, not an indexed flop payload array.
-        if (rd_v) begin
-            case (rd_row[1:0])
+        if (xd_v) begin
+            case (xd_row[1:0])
                 0: pack[255:0] <= row_data;
                 1: pack[511:256] <= row_data;
                 2: pack[767:512] <= row_data;
@@ -152,7 +171,7 @@ module dsdv_sm_so_target #(
         end
         // Unconditional output capture avoids a 1024-load output enable.
         g_d <= {row_data,pack};
-        g_idx <= {1'b0, hd[2:0], rd_row[4:2]};
+        g_idx <= {1'b0, hd[2:0], xd_row[4:2]};
         g_owner <= owner; g_group <= hd[3];
         retire_owner <= owner;
     end
@@ -164,7 +183,7 @@ module dsdv_sm_so_target #(
             g_v <= 0; retired <= 0; retire_error <= 0; fault_code <= 0;
         end else begin
             fault_code <= fault_code | bad;
-            g_v <= rd_v && rd_row[1:0] == 3 && rd_ok && !fault && !bad_now;
+            g_v <= xd_v && xd_row[1:0] == 3 && xd_ok && !fault && !bad_now;
             retired <= active && cyc == retire_edge;
             retire_error <= fault || bad_now;
             rd_v <= rce; rd_row <= ra; rd_ok <= rce && seen[ra] && !fault && !bad_now;
@@ -182,7 +201,7 @@ module dsdv_sm_so_target #(
                 ra <= ra+1'b1;
                 if (ra == 31) reading <= 0;
             end
-            if (rd_v && rd_row[1:0] == 3 && rd_ok && !fault && !bad_now) nb <= nb+1'b1;
+            if (xd_v && xd_row[1:0] == 3 && xd_ok && !fault && !bad_now) nb <= nb+1'b1;
             if (active && cyc == retire_edge) active <= 0;
         end
     end

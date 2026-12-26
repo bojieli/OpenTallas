@@ -196,6 +196,13 @@ def hbc_payload(context, booking, host_slots, nwords, ks_date):
                          dict(receiver_boot_capture_edge=commit,payload512=f'{header(1,commit,1,0):0128x}')])
 
 
+def bound_transport(bookings, root):
+    """mu_c / mu_rc lane depths of the bind the bookings name, or None; the booked transport_edges have to equal them"""
+    from layer_prog import bound_ctl_lanes as BCL
+    bind = bookings.get('native_mu_bind_latency')
+    return BCL.hwin_bound_transport(BCL.load(Path(root) / bind)) if bind else None
+
+
 def rx_latency(bookings, booking, mu, root):
     """(gaps, advisory record): RL of the real boot words against the last mu_rt this die receives.  RL is an output of the
     program compiler (KIT issue + fixed seqhost offset), so only a need that does not fit the boot register is a gap."""
@@ -311,7 +318,8 @@ def compile_pipeline(calendar, bookings, root, out):
                 else:
                     gaps.extend(dict(p,job=index)for p in check_selected_consumer_copies(hwin,hwin_profile))
                 resource=(stage,slots[user]['copy'].get(stage,'A'),rank)
-                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource))
+                gaps.extend(dict(p,job=index)for p in check_consumer_book(hwin,booking.get('native_hwin_consumer_book'),resource,
+                                                                              bound_transport(bookings,root)))
                 stop,note=rx_latency(bookings,booking,mu,root)
                 gaps.extend(dict(p,job=index,resource=list(resource))for p in stop)
                 if note['advisories'] or note['not_known']:

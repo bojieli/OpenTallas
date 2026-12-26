@@ -164,8 +164,18 @@ def own_fork(target, run):
     return None
 
 
-def check(target, released=False, find=None, now=None, own=False):
-    """-> (refusal or None, [markers]).  A marker at the path or above it refuses without the walk below: an hourly cleaner asks again and again"""
+def dead_seal_link(p, target):
+    """a link named .fork.json below target to a file that would lie in target too and is gone: the launch folders beside a removed fork.  Nothing is left to read, and
+    what it named was part of the same tree"""
+    if os.path.basename(p) != ".fork.json" or not os.path.islink(p) or os.path.exists(p):
+        return False
+    t, to = os.path.realpath(target), os.path.realpath(p)
+    return os.path.realpath(os.path.dirname(p)).startswith(t + "/") and to.startswith(t + "/")
+
+
+def check(target, released=False, find=None, now=None, own=False, user_ok=False):
+    """-> (refusal or None, [markers]).  A marker at the path or above it refuses without the walk below: an hourly cleaner asks again and again.
+    user_ok (ot-delete --user-approved, the tree is compared with its manifest afterwards): a release also answers dead_seal_link()"""
     now = time.time() if now is None else now
     up, err = above(target)
     if not err and (released or not up):
@@ -178,7 +188,10 @@ def check(target, released=False, find=None, now=None, own=False):
     marks = []
     for p in up:
         try:
-            marks.append(read(p))
+            m = read(p)
+            if m["unreadable"] and user_ok and dead_seal_link(p, target):
+                m = dict(m, unreadable=None, text="(a link to a seal in the same tree that is gone)")
+            marks.append(m)
         except FileNotFoundError:
             continue                                                  # went away between the listing and the read
         except OSError as e:

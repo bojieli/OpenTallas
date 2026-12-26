@@ -15,6 +15,10 @@ KIT_FLAGS = {
         "set": "generation environment =1, only for the five phy_bridge types (bridge_cts.py); any other type or value stops the generation",
         "budgets": (), "config": "OT_GEN_BRIDGE_CTS",
         "consumer": "bridge_cts_post.tcl", "default": "off (kit byte-identical)"},
+    "OT_GEN_PORT_DELAY_CELLS": {
+        "set": "generation environment = folder with one <type>.tsv per street (port_delay_cells.py); any other type or a missing list stops the generation",
+        "budgets": (), "config": "OT_GEN_PORT_DELAY_CELLS",
+        "consumer": "port_delay_cells.tcl", "default": "off (kit byte-identical)"},
     "OT_DPL_DEFER_PERIOD_REPORTS": {
         "set": "generation environment =1 to omit only detailed-place period and Fmax reports",
         "budgets": (), "config": "OT_DPL_DEFER_PERIOD_REPORTS",
@@ -187,6 +191,18 @@ KIT_FLAGS = {
         "set": "gen env: TT setup slack (ps) a two-scene hold buffer must leave (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
         "budgets": (), "config": "OT_HOLD2_SETUP_MARGIN", "consumer": "tt_setup_repair.tcl",
         "default": "0 ps"},
+    "OT_PREGRT_HOLD_SETUP_RESERVE": {
+        "set": "gen env: TT setup slack (ps) the hold build before global route leaves on every path; two-scene arm and pad floor of that build only (HOLD-SETUP-RESERVE)",
+        "budgets": (), "config": "OT_PREGRT_HOLD_SETUP_RESERVE", "consumer": "pregrt_ff_hold.py",
+        "default": "unset: one-scene repair, pad floor 0"},
+    "OT_HOLD_PAD_SETUP_FLOOR": {
+        "set": "gen env: TT setup slack (ps) a planned hold pad must leave, in the hold build before global route",
+        "budgets": (), "config": "OT_HOLD_PAD_SETUP_FLOOR", "consumer": "pregrt_ff_hold.py",
+        "default": "0 ps"},
+    "OT_PREGRT_HOLD_CORE_LAUNCH": {
+        "set": "gen env: 1 = the cross-tap guard of the hold build also covers paths launched at a core tap (also plan clock.pregrt_hold_core_launch)",
+        "budgets": (), "config": "OT_PREGRT_HOLD_CORE_LAUNCH", "consumer": "pregrt_ff_hold.py",
+        "default": "off"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

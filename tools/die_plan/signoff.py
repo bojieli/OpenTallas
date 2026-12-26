@@ -3933,7 +3933,8 @@ def insertion_band_record(kit):
                                      and (d.get("pinreg_n") or 0) > 0),
                           gate_verdict=d.get("verdict"), band_verdict=d.get("band_verdict"),
                           band_policy=d.get("band_policy"), parasitics=d.get("parasitics"),
-                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"))
+                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"),
+                          **({"setup_below_report_limit_ps": d.get("setup_limit_ps")} if d.get("setup_below_limit") else {}))
     grt_ff = None
     f = kd / "vclk_measured_band.json"
     if f.is_file():
@@ -3944,11 +3945,16 @@ def insertion_band_record(kit):
             grt_ff = dict(band_verdict="UNREADABLE", error=str(exc)[:200])
     if not corners and grt_ff is None:
         return None
+    misses = []                                  # values below their report limit before the route; the same file the runner and legacy_gate.py write
+    f = kd / "postcts_advisory.log"
+    if f.is_file():
+        sources.append(f.name)
+        misses = [ln[:400] for ln in f.read_text(errors="replace").splitlines() if re.search(r"SETUP_REPORT|HOLD_REPORT|ADVISORY G2 (setup_tt|hold_ff)", ln)][:12]
     miss = sorted(c for c, v in corners.items() if not v.get("in_window"))
     if grt_ff is not None and grt_ff.get("band_verdict") not in ("PASS", None):
         miss.append("grt_ff")
     return dict(schema=INSERTION_BAND_SCHEMA, verdict="ADVISORY" if miss else "PASS", outside=miss,
-                corners=corners, grt_measured_ff=grt_ff, sources=sources,
+                corners=corners, grt_measured_ff=grt_ff, sources=sources, **({"timing_reports": misses} if misses else {}),
                 rule="OWNER 11-03 19:12: in-flow insertion window is advisory (not a stop, not a sign-off reason); "
                      "the band is carried to die STA")
 
@@ -5118,8 +5124,10 @@ def summary_line(rec):
         ps[c] = max(w) if w else float("nan")
     prof = (f" [{rec.get('profile')} profile, legacy {_SP.legacy_strict_verdict_of(rec)}, achieved period "
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
+    left = (rec.get("not_in_verdict") or {}).get("text")
+    prof += f" [NOT IN THE VERDICT: {left}]" if left else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
-            f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
+            f"{g('hold_ff', 'wns_ps')} (at the TT clock latency {g('hold_ff', 'sdc_wns_ps')}, info only) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
             f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
@@ -5140,6 +5148,12 @@ def put_carry_over(rec, kit):
                              "cts_differs_from_source": c["cts_differs_from_source"]}
         if c["cts_differs_from_source"]:
             rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
+        try:                                                        # the resume plan says when the runner's own setup / hold repair rewrote the named file
+            fix = json.loads((p.parent / "resume.json").read_text()).get("cts_repaired")
+        except (OSError, ValueError):
+            fix = None
+        if fix:
+            rec["carry_over"]["cts_repaired"] = fix
     except (OSError, ValueError, KeyError, TypeError) as e:
         rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
     print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")
@@ -5396,6 +5410,8 @@ def cmd_run(a):
         (out / "child_clock_witness.json").unlink(missing_ok=True)
     mpol = _SL.margin_policy(getattr(a, "margin_policy", None))
     mrec = margin_policy_record(mpol, Path(disc["sdc"]).read_text())
+    if disc.get("odb") and Path(disc["odb"]).is_file():        # RECORD-SHA 12-25: every record names its database by content (a parent kit with routed children asks for it)
+        disc["odb_sha256"] = _sha_file(disc["odb"])
     rec = dict(schema=SCHEMA, name=a.name or disc["design"] or base.name, generated=datetime.datetime.now()
                .astimezone().isoformat(timespec="seconds"), host=os.uname().nodename, inputs=disc,
                policy=dict(period_ps=PERIOD_PS, **mrec,
@@ -5502,6 +5518,7 @@ def cmd_run(a):
     stamp_flow_tag(rec)
     put_carry_over(rec, disc.get("kit"))
     rec["orfs_image"] = image_record(a.image, a.docker)
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
     print("SIGNOFF " + summary_line(rec))
@@ -5738,12 +5755,13 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
 
 
 def auto_export_scan_mark(rec):
-    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    """SCAN-HOLD 12-18: a record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
     unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
     not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
     epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
     lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
-    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    release counter credits is exported) or the evidence backfill of an exported record.  Sign-off records are marked
+    too since 12-25: a SIGNED record held back by its lane was open to the host scan (S81-LEAF-TIMING kvi_h, kvi_v).
     Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
     if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
         rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
@@ -6124,6 +6142,7 @@ def cmd_rebind(a):
     rec["rebound"] = dict(note=REBOUND_NOTE, from_record=str(rpath), from_sha256=hashlib.sha256(old_bytes).hexdigest(),
                           receipt=str(base / "route_binding.json"), receipt_state=route["binding"].get("state"), odb_sha256=osha,
                           by="signoff.py rebind", tool_commit=_git_head(), at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"))
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
     print("SIGNOFF " + summary_line(rec) + "  [%s]" % REBOUND_NOTE)

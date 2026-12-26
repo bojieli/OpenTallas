@@ -917,6 +917,14 @@ SCHEMA = {
                         # merges whole into its nearest tap within tap_radius_um (clock_taps.tcl POST_MIN).
                         "tap_post_merge_min_sinks": {"type": "integer", "minimum": 1, "maximum": 1200},
                         "tap_max_sinks": {"type": "integer", "minimum": 1},
+                        # Default-off (QC-REBUILD-B 12-25): last tap pass over the real short register links with a stop on what
+                        # is left (tap_link_final.tcl), and one delay cell per very short link (link_delay.tcl).
+                        "tap_link_final": {"type": "object", "additionalProperties": False,
+                                           "properties": {"um": _pos, "radius_um": _pos, "group": {"type": "integer", "minimum": 2},
+                                                          "max_links": {"type": "integer", "minimum": 0}}},
+                        "link_delay": {"type": "object", "additionalProperties": False,
+                                       "properties": {"um": _pos, "depth": {"type": "integer", "minimum": 0, "maximum": 2},
+                                                      "max_cells": {"type": "integer", "minimum": 1}}},
                         # COORD 11-19 sink region rule (opt-in): W + H limit (um) of a tap's sink box; the kit's pair planner keeps
                         # every move inside it (OT_TAP_SPAN_UM) and clock_taps.tcl reports the as-built boxes against it
                         "tap_span_um": _pos,
@@ -2445,12 +2453,15 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # cross-tap route guard (default 45 ps).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {
     "type": "number", "minimum": 0, "maximum": 100}
+# CORE-LAUNCH 12-25: true = the cross-tap guard also covers paths launched at a core tap (pregrt_ff_hold.py); absent = off.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["pregrt_hold_core_launch"] = {"type": "boolean"}
 
 # QC s29 (COORD 11-14, KIT-OPS-3 overlay): DIE-level R-CLOCK hold build default + note (a partition type's own clock.pregrt_ff_hold wins;
 # pregrt_ff_hold.set_die_clock merges it) and bind-side bookkeeping hard_cores_deferred (accepted, ignored at gen).
 SCHEMA["properties"]["clock"]["properties"]["pregrt_ff_hold"] = {"type": "boolean"}
 SCHEMA["properties"]["clock"]["properties"]["pregrt_ff_hold_note"] = {"type": "string"}
 SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_guard_ps"] = {"type": "number", "minimum": 0, "maximum": 100}
+SCHEMA["properties"]["clock"]["properties"]["pregrt_hold_core_launch"] = {"type": "boolean"}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores_deferred"] = {"type": "array"}
 # HEAD START-export fanout: retained copies of existing data states, zero added cycles.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_origin_export_copy"] = {"type": "boolean"}
@@ -2496,6 +2507,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["s
                                                            "items": {"type": "integer", "minimum": 0}}},
         "lead": {"type": "integer", "minimum": 0}, "trail": {"type": "integer", "minimum": 0},
         "fixed_ring": {"type": "integer", "minimum": 4, "maximum": 130},
+        "span": {"type": "integer", "minimum": 1, "maximum": 31},
         "pad": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
         "sites_um": {"type": "array", "items": _xy}}}}
 # R-REACH (RULEBOOK-1113, tools/die_plan/reach_rules.py): reach_homes = where the soft logic of the named face buses is

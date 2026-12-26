@@ -176,3 +176,101 @@ def test_the_record_names_an_unreadable_file_and_is_silent_without_one(tmp_path)
     assert "unreadable" in signoff.put_carry_over({}, str(tmp_path))["carry_over"]["error"]
     src = Path(signoff.__file__).read_text()
     assert src.count("put_carry_over(rec, disc.get(\"kit\"))") == 2
+
+
+def _gen_record(new):
+    """a generated kit names its input files; what the runner leaves beside them (logs, 4_cts_pre_tt.odb) is no input"""
+    (new / KR.INPUTS_FILE).write_text(json.dumps({"files": KR.input_files(str(new))[0]}))
+
+
+def _own_repair(new, tt=True, hold=True, t=None):
+    """what the runner leaves when its goal grt repaired 4_cts.odb and then finished the global route"""
+    w = json.loads((new / "carry_over.json").read_text())["written"]
+    t = t or w + 600
+    cts = new / (B + "4_cts.odb")
+    if tt:
+        shutil.copy2(cts, new / "4_cts_pre_tt.odb")
+        put(new / "tt_setup_repair.log", t, "OT_TT_SETUP_REPAIR 51 cells\n")
+        put(new / "tt_setup_measure.log", t + 60, "OT_TT_SETUP_REPAIR measure\n")
+        put(new / "tt_setup_keep.log", t + 5000, "OT_TT_SETUP_KEEP KEEP repaired: reloaded DB improved (wns -53 -> 4)\nOT_TT_SETUP_KEEP KEEP repaired: grt\n")
+        put(cts, t + 10, "after setup repair")
+    if hold:
+        put(new / "pregrt_ff_hold.log", t + 900, "OT_PREGRT_FF_HOLD before\nOT_PREGRT_FF_HOLD after wns 21.0\n")
+        put(cts, t + 925, "after hold repair")
+    for n in KR.STEP_OUT["grt"]:
+        put(new / (B + n), t + 3000)
+    for n in KR.STEP_LOGS["grt"]:
+        put(new / "run/logs/asap7/dp_x/base" / n, t + 2900, "all good\n")
+    return t
+
+
+@pytest.mark.parametrize("tt,hold,by", [(True, True, "pregrt_ff_hold"), (False, True, "pregrt_ff_hold"), (True, False, "tt_setup_repair")])
+def test_the_runners_own_repair_keeps_the_exception_and_its_global_route(tmp_path, tt, hold, by):
+    old, new, c = setup(tmp_path)
+    _gen_record(new)
+    was = KR.carry_over_make(str(new), str(old), ORDER, c)["stages"]["4_cts.odb"]
+    _own_repair(new, tt, hold)
+    now = KR._sha_full(new / (B + "4_cts.odb"))
+    (new / "resume.json").unlink(missing_ok=True)                       # a refused start removes it
+    for i in range(2):                                                  # and a second start: the ordinary plan goes on and keeps the evidence
+        r = KR.auto_write(str(new), "route")
+        assert i or now[:12] in r["why"]
+        assert r["start"] == "route" and r["reused_steps"][-1] == "grt"
+    assert r["cts_repaired"]["was"] == was and r["cts_repaired"]["now"] == now and r["cts_repaired"]["by"] == by
+    assert signoff.put_carry_over({}, str(new))["carry_over"]["cts_repaired"]["now"] == now
+    assert KR.carry_over_verify(str(new))["stages"]["4_cts.odb"] == was  # the record itself is not rewritten
+
+
+def test_an_unfinished_or_older_global_route_is_repeated_from_the_repaired_tree(tmp_path):
+    old, new, c = setup(tmp_path)
+    _gen_record(new)
+    KR.carry_over_make(str(new), str(old), ORDER, c)
+    t = _own_repair(new)
+    lg = new / "run/logs/asap7/dp_x/base" / KR.STEP_LOGS["grt"][0]
+    put(lg, t + 2900, "[ERROR GRT-0116] failed\n")
+    assert start(new) == "grt"
+    put(lg, t + 2900, "all good\n")
+    (new / "resume.json").unlink(missing_ok=True)
+    assert start(new, "grt") == "grt"
+    (new / "resume.json").unlink()
+    w = json.loads((new / "carry_over.json").read_text())["written"]
+    os.utime(lg, (w - 50, w - 50))                                       # a global route from before the record
+    (new / "resume.json").unlink(missing_ok=True)
+    assert start(new) == "grt"
+    os.utime(lg, (t + 2900, t + 2900))
+    put(new / (B + KR.STEP_OUT["grt"][0]), t + 925)                      # not later than the repaired tree
+    (new / "resume.json").unlink(missing_ok=True)
+    assert start(new) == "grt"
+
+
+def _late(new, t): put(new / (B + "4_cts.odb"), t + 2000, "by hand")
+def _fallback(new, t): put(new / "pregrt_ff_hold.log", t + 900, "OT_PREGRT_FF_HOLD after wns\nOT_PREGRT_FF_HOLD FALLBACK\n")
+def _error(new, t): put(new / "pregrt_ff_hold.log", t + 900, "OT_PREGRT_FF_HOLD after wns\n[ERROR ODB-0001] x\n")
+def _no_end(new, t): put(new / "pregrt_ff_hold.log", t + 900, "OT_PREGRT_FF_HOLD before\n")
+def _old_log(new, t):
+    w = json.loads((new / "carry_over.json").read_text())["written"]
+    put(new / "pregrt_ff_hold.log", w - 20, "OT_PREGRT_FF_HOLD after wns\n"); put(new / (B + "4_cts.odb"), w - 5, "early")
+def _other_start(new, t): (new / "4_cts_pre_tt.odb").write_text("another file")
+def _no_start(new, t): (new / "4_cts_pre_tt.odb").unlink()
+def _sdc(new, t): put(new / (B + "4_cts.sdc"), t + 920, "changed too")
+def _input(new, t): edit(new / "constraint.sdc", t + 10)
+
+
+@pytest.mark.parametrize("harm", [_late, _fallback, _error, _no_end, _old_log, _other_start, _no_start, _sdc, _input])
+def test_any_other_write_is_still_refused(tmp_path, harm, capsys):
+    old, new, c = setup(tmp_path)
+    _gen_record(new)
+    KR.carry_over_make(str(new), str(old), ORDER, c)
+    harm(new, _own_repair(new))
+    assert start(new) not in ("grt", "route") and "CARRY_REFUSED" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("keep,shift", [("OT_TT_SETUP_KEEP REVERT\nOT_TT_SETUP_KEEP KEEP grt\n", 10), ("OT_TT_SETUP_KEEP KEEP x\n", 200), ("OT_TT_SETUP_KEEP KEEP x\n", -300)])
+def test_a_setup_repair_that_was_not_kept_or_another_time_proves_nothing(tmp_path, keep, shift):
+    old, new, c = setup(tmp_path)
+    _gen_record(new)
+    KR.carry_over_make(str(new), str(old), ORDER, c)
+    t = _own_repair(new, hold=False)
+    put(new / "tt_setup_keep.log", t + 5000, keep); os.utime(new / (B + "4_cts.odb"), (t + shift, t + shift))
+    with pytest.raises(ValueError, match="no log of this kit's own"):
+        KR.carry_over_verify(str(new))

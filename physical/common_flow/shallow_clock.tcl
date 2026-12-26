@@ -232,6 +232,10 @@ proc ::ot_dtsh::trunk_ndr {} {
   if {![info exists ::env(OT_DTSH_NDR)] || $::env(OT_DTSH_NDR) eq ""} { return }
   set opt $::env(OT_DTSH_NDR)
   if {$opt ni {4w 2w45}} { error "OT_DTSH unknown NDR option $opt" }
+  # CLOCK-WIDTH 12-25: both options draw widths the deck forbids (even multiples of the layer's width: M4.W.3, M5.W.3, M6.W.3, M7.W.3) and the router's table lacks
+  if {$opt in {4w 2w45}} {
+    error "OT_DTSH NDR $opt draws clock wires of an illegal width ([expr {$opt eq "4w" ? "96 nm on M4/M5, 128 nm on M6/M7" : "48 nm on M4/M5"}]); leave OT_DTSH_NDR empty"
+  }
   set tech [[ord::get_db] getTech]
   set dbu [$blk getDbUnitsPerMicron]
   set widths {}; set spacings {}

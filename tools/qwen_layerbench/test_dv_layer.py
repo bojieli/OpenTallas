@@ -70,3 +70,16 @@ def test_native_second_residual_uses_PS2_without_moving_calendar():
     assert fixed['composition']==legacy['composition']
     changes=[(a,b) for a,b in zip(fixed['events'],legacy['events']) if a['cmd']!=b['cmd']]
     assert len(changes)==12 and all(a['edge_w5']==b['edge_w5'] for a,b in changes)
+
+
+def test_results_land_where_the_su_words_read_them():
+    """qkv and gate/up results: the STN landing address of the composed layer = the operand address of the slice's su words"""
+    import dv_lower as D
+    import dv_lower_vec as V
+    vm = V.vm_map_vec(D.ownership())
+    land = {}
+    for e in L.compose(1)['events']:
+        d = D.decode_cmd(int(e['cmd'], 16))
+        if d['kind'] == 2 and d['sdst'] == V.DST_VM:
+            land.setdefault(str(e['label']).split(':')[0], set()).add(d['dbase'])
+    assert land == dict(qkv={vm['QKV']['base']}, gu={vm['GU']['base']})

@@ -14,7 +14,11 @@
 // ---------------------------------------------------------------------------------------------------------------------
 module ot_s81_su_smh_fold2 #(
     parameter integer SM_NVMAX = 40, LM = 5, LA = 4, SRL = 2, MUT = 0,
-    parameter integer DOP = SRL + 2
+    parameter integer DOP = SRL + 2,
+    // SVC-LO-LDX (SVC-LO-RTL 12-24, opt-in; 0 = as built): LDX extra stations on the lane OUTPUT link only (u_lv / u_ld:
+    // max, e rows, their valids / marks), i.e. on the way lanes -> sum / root / tap.  Values and order unchanged; the max pass
+    // and the e pass both cross this link, so den and the e rows come later (compiler SE dates).
+    parameter integer LDX = 0
 ) (
     input  wire          clk,
     input  wire          rst_in,                       // the stop's reset (each leaf has its own two-flop relay)
@@ -52,22 +56,69 @@ module ot_s81_su_smh_fold2 #(
     wire rmv, rdv; wire [31:0] rnmb, rden;
     ot_hdc_delay #(.W(2), .D(SRL), .RESET(1)) u_rv (.clk(clk), .rst_n(rst_in), .d({mv, dv0}), .q({rmv, rdv}));
     ot_hdc_delay #(.W(64), .D(SRL)) u_rd (.clk(clk), .rst_n(rst_in), .d({nmb, den}), .q({rnmb, rden}));
+    // SVC-LO-SRL: the last two stations are one copy per lane core (8) and per divide core (4), in kept registers, because one
+    // shared last station would have to reach all of them in one hop.  Same depth, 0 cycles; the shared chains above still feed
+    // the root and den_v.  Undefined = as built: the shared last station drives every core.
+    wire [7:0] b_cv, b_sv, b_mv; wire [7*8-1:0] b_nv; wire [32*8-1:0] b_scale, b_sink, b_nmb;
+    wire [3:0] b_pv, b_csv, b_dv; wire [5*4-1:0] b_csi; wire [64*4-1:0] b_csd; wire [32*4-1:0] b_den; wire [511:0] b_pd;
     genvar ln, pp;
+`ifdef OT_SVC_SRL
+    generate if (SRL < 4 || DOP < 4) begin : g_bad_srl $error("OT_SVC_SRL must be 4 or more"); end endgenerate
+    wire m_sv, m_pv, m_cv, m_csv, m_mv, m_dv; wire [6:0] m_nv; wire [31:0] m_scale, m_sink, m_nmb, m_den; wire [4:0] m_csi;
+    wire [63:0] m_csd; wire [511:0] m_pd;
+    ot_hdc_delay #(.W(6), .D(SRL - 2), .RESET(1)) u_mv (.clk(clk), .rst_n(rst_in), .d({s_v, p_v, c_v, cs_v, mv, dv0}),
+        .q({m_sv, m_pv, m_cv, m_csv, m_mv, m_dv}));
+    ot_hdc_delay #(.W(7 + 32 + 32 + 5 + 64 + 64), .D(SRL - 2)) u_md (.clk(clk), .rst_n(rst_in),
+        .d({c_nv, c_scale, c_sink, cs_i, cs_d, nmb, den}), .q({m_nv, m_scale, m_sink, m_csi, m_csd, m_nmb, m_den}));
+    ot_hdc_delay #(.W(512), .D(DOP - 2)) u_mp (.clk(clk), .rst_n(rst_in), .d(d), .q(m_pd));
+    generate for (ln = 0; ln < 8; ln = ln + 1) begin : g_kl
+        wire [2:0] v1; wire [102:0] d1;
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d({m_cv, m_sv, m_mv}), .q(v1));
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v2 (.clk(clk), .rst_n(rst_in), .d(v1), .q({b_cv[ln], b_sv[ln], b_mv[ln]}));
+        ot_hdc_v41x_kreg #(.W(103)) u_d1 (.clk(clk), .rst_n(1'b1), .d({m_nv, m_scale, m_sink, m_nmb}), .q(d1));
+        ot_hdc_v41x_kreg #(.W(103)) u_d2 (.clk(clk), .rst_n(1'b1), .d(d1),
+            .q({b_nv[7*ln +: 7], b_scale[32*ln +: 32], b_sink[32*ln +: 32], b_nmb[32*ln +: 32]}));
+    end
+    for (pp = 0; pp < 4; pp = pp + 1) begin : g_kp
+        wire [2:0] v1; wire [228:0] d1;
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v1 (.clk(clk), .rst_n(rst_in), .d({m_pv, m_csv, m_dv}), .q(v1));
+        ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v2 (.clk(clk), .rst_n(rst_in), .d(v1), .q({b_pv[pp], b_csv[pp], b_dv[pp]}));
+        ot_hdc_v41x_kreg #(.W(229)) u_d1 (.clk(clk), .rst_n(1'b1), .d({m_csi, m_csd, m_den, m_pd[64*(pp+4) +: 64], m_pd[64*pp +: 64]}), .q(d1));
+        ot_hdc_v41x_kreg #(.W(229)) u_d2 (.clk(clk), .rst_n(1'b1), .d(d1),
+            .q({b_csi[5*pp +: 5], b_csd[64*pp +: 64], b_den[32*pp +: 32], b_pd[64*(pp+4) +: 64], b_pd[64*pp +: 64]}));
+    end endgenerate
+`else
+    assign b_cv = {8{rc_v}}; assign b_sv = {8{rs_v}}; assign b_mv = {8{rmv}}; assign b_nv = {8{rc_nv}};
+    assign b_scale = {8{rc_scale}}; assign b_sink = {8{rc_sink}}; assign b_nmb = {8{rnmb}};
+    assign b_pv = {4{rp_v}}; assign b_csv = {4{rcs_v}}; assign b_dv = {4{rdv}}; assign b_csi = {4{rcs_i}};
+    assign b_csd = {4{rcs_d}}; assign b_den = {4{rden}}; assign b_pd = rd_d;
+`endif
     generate for(ln=0;ln<8;ln=ln+1)begin:g_l
         wire[63:0] mxpair,epair;
         ot_s81_su_sml_fold2 #(.NVMAX(SM_NVMAX),.LM(LM),.LA(LA),.MUT(MUT==7?1:0)) u_sml(
-            .clk(clk),.rst_in(rst_in),.sk_en(ln==0),.i_cv(rc_v),.i_nv(rc_nv),.i_scale(rc_scale),.i_sink(rc_sink),
-            .i_sv(rs_v),.i_s({rd_d[32*(ln+8)+:32],rd_d[32*ln+:32]}),.i_mv(rmv),.i_nmb(rnmb),
+            .clk(clk),.rst_in(rst_in),.sk_en(ln==0),.i_cv(b_cv[ln]),.i_nv(b_nv[7*ln+:7]),.i_scale(b_scale[32*ln+:32]),.i_sink(b_sink[32*ln+:32]),
+            .i_sv(b_sv[ln]),.i_s({rd_d[32*(ln+8)+:32],rd_d[32*ln+:32]}),.i_mv(b_mv[ln]),.i_nmb(b_nmb[32*ln+:32]),
             .o_mxv(l_mxv[ln]),.o_mx(mxpair),.o_ev(l_ev[ln]),.o_es(l_es[ln]),.o_el(l_el[ln]),.o_e(epair),.o_fault(lane_fault[ln]));
         assign l_mx[32*ln+:32]=mxpair[31:0];assign l_mx[32*(ln+8)+:32]=mxpair[63:32];
         assign l_e[32*ln+:32]=epair[31:0];assign l_e[32*(ln+8)+:32]=epair[63:32];
     end endgenerate
     // lane outputs relayed to the sum / root / tap
     wire rl_mxv, rl_ev, rl_el, rl_skv; wire [511:0] rl_mx, rl_e; wire [31:0] rl_sk;
-    ot_hdc_delay #(.W(4), .D(SRL), .RESET(1)) u_lv (.clk(clk), .rst_n(rst_in),
+    ot_hdc_delay #(.W(4), .D(SRL + LDX), .RESET(1)) u_lv (.clk(clk), .rst_n(rst_in),
         .d({l_mxv[1], l_ev[1], l_el[1], l_ev[0] && l_es[0]}), .q({rl_mxv, rl_ev, rl_el, rl_skv}));
-    ot_hdc_delay #(.W(512 + 512 + 32), .D(SRL)) u_ld (.clk(clk), .rst_n(rst_in), .d({l_mx, l_e, l_e[31:0]}),
+`ifdef OT_SVC_SRL
+    // the skip word is a second copy of l_e[31:0] with its own route to the root: kept-hierarchy registers, because synthesis
+    // folds it into the first copy otherwise (seen in the routed rs t2 and t4)
+    localparam integer LDD = (MUT == 8) ? SRL + LDX + 1 : SRL + LDX;
+    ot_hdc_delay #(.W(512 + 512), .D(LDD)) u_ld (.clk(clk), .rst_n(rst_in), .d({l_mx, l_e}), .q({rl_mx, rl_e}));
+    wire [32*(LDD+1)-1:0] skc; assign skc[31:0] = l_e[31:0]; assign rl_sk = skc[32*LDD +: 32];
+    generate for (genvar gk = 1; gk <= LDD; gk = gk + 1) begin : g_skc
+        ot_hdc_v41x_kreg #(.W(32)) u_r (.clk(clk), .rst_n(1'b1), .d(skc[32*(gk-1) +: 32]), .q(skc[32*gk +: 32]));
+    end endgenerate
+`else
+    ot_hdc_delay #(.W(512 + 512 + 32), .D((MUT == 8) ? SRL + LDX + 1 : SRL + LDX)) u_ld (.clk(clk), .rst_n(rst_in), .d({l_mx, l_e, l_e[31:0]}),
         .q({rl_mx, rl_e, rl_sk}));
+`endif
     wire c_ov, c_ol; wire [31:0] c_os; wire rc_ov, rc_ol; wire [31:0] rc_os;
     ot_s81_su_smc #(.LPH(16), .LA(LA)) u_smc (.clk(clk), .rst_in(rst_in), .i_v(rl_ev), .i_l(rl_el), .i_e(rl_e),
         .o_v(c_ov), .o_l(c_ol), .o_s(c_os));
@@ -82,13 +133,20 @@ module ot_s81_su_smh_fold2 #(
     generate for(pp=0;pp<4;pp=pp+1)begin:g_p
         wire[63:0]opair;wire[1:0]pf;
         ot_s81_su_smd_fold2 #(.LPH(16),.LM(LM),.LA(LA),.STALEDEN(MUT==5))u_smd(
-            .clk(clk),.rst_in(rst_in),.cfg_p(2'(pp)),.i_pv(rp_v),
-            .i_pa({rd_d[64*(pp+4)+:64],rd_d[64*pp+:64]}),.i_dv(rdv),.i_den(rden),
-            .i_csv(rcs_v),.i_csi(rcs_i),.i_csd(rcs_d),.o_ov(d_ov[pp]),.o_o(opair),.o_f(pf));
+            .clk(clk),.rst_in(rst_in),.cfg_p(2'(pp)),.i_pv(b_pv[pp]),
+            .i_pa({b_pd[64*(pp+4)+:64],b_pd[64*pp+:64]}),.i_dv(b_dv[pp]),.i_den(b_den[32*pp+:32]),
+            .i_csv(b_csv[pp]),.i_csi(b_csi[5*pp+:5]),.i_csd(b_csd[64*pp+:64]),.o_ov(d_ov[pp]),.o_o(opair),.o_f(pf));
         assign d_o[32*pp+:32]=opair[31:0];assign d_o[32*(pp+4)+:32]=opair[63:32];
         assign df[pp]=pf[0];assign df[pp+4]=pf[1];
     end endgenerate
-    assign f=df|{7'd0,(|lane_fault)};
+    wire [7:0] f0 = df | {7'd0, (|lane_fault)};
+    // SVC-LO-SRL (SVC-RTL 12-24, -DOT_SVC_SRL=n; undefined = as built, f unregistered): the sticky faults reach the tap through
+    // the same number of stations as every other link; a fault is seen SRL edges later, never lost (sticky in the lanes / smd)
+`ifdef OT_SVC_SRL
+    ot_hdc_delay #(.W(8), .D((MUT == 9) ? 0 : SRL), .RESET(1)) u_fv (.clk(clk), .rst_n(rst_in), .d(f0), .q(f));
+`else
+    assign f = f0;
+`endif
     // e / o rows to the tap
     ot_hdc_delay #(.W(1), .D(SRL), .RESET(1)) u_ov (.clk(clk), .rst_n(rst_in), .d(d_ov[0]), .q(o_v));
     ot_hdc_delay #(.W(256), .D(SRL)) u_od (.clk(clk), .rst_n(rst_in), .d(d_o), .q(o_d));

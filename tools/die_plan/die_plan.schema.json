@@ -2945,6 +2945,47 @@
         "type": "integer",
         "minimum": 1
        },
+       "tap_link_final": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "radius_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "group": {
+          "type": "integer",
+          "minimum": 2
+         },
+         "max_links": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       },
+       "link_delay": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+         },
+         "max_cells": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       },
        "tap_span_um": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -4391,6 +4432,9 @@
         "type": "number",
         "minimum": 0,
         "maximum": 100
+       },
+       "pregrt_hold_core_launch": {
+        "type": "boolean"
        },
        "landing_origin_export_copy": {
         "type": "boolean"
@@ -8786,6 +8830,11 @@
          "minimum": 4,
          "maximum": 130
         },
+        "span": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 31
+        },
         "pad": {
          "type": "integer",
          "minimum": 1
@@ -12198,6 +12247,9 @@
      "type": "number",
      "minimum": 0,
      "maximum": 100
+    },
+    "pregrt_hold_core_launch": {
+     "type": "boolean"
     }
    }
   },

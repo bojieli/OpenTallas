@@ -108,6 +108,9 @@ for i, x in enumerate(a):
 if a and a[0] == "rm":
     sys.exit(0)
 script = a[-1]
+if script.endswith("rcx_layers.tcl"):              # signoff.db_routing_layers (419376d1e11): an ordinary nine-layer database
+    [print("OT_RCX_LAYER M%%d" %% i) for i in range(1, 10)]
+    sys.exit(0)
 if not script.startswith("/w/"):
     sys.exit(0)                                   # a timing corner session: nothing to measure here
 open(%(calls)r, "a").write(script + " " + a[a.index("--memory") + 1] + " " + a[a.index("--name") + 1] + "\n")

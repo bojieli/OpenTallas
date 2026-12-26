@@ -15,7 +15,8 @@
 //     The date fields [289:242] of header and COMMIT are carried by the host tools and not compared here.
 //
 // Until the context is valid EVERY host-forward frame is claimed and has to be the next record; anything else is a
-// sticky fault, which keeps context_valid low until the next reset and reaches the host in the STATUS frame.  The body has no marker:
+// sticky fault, which keeps context_valid low until the next reset and reaches the host in the STATUS frame.  After that a record
+// with another stage or rank passes unchanged; no other die of the system may carry this die's stage and rank.  The body has no marker:
 // the frame after the header is only a candidate, and counts as body when its CRC32C and programme match the header.
 // A frame less than 3 clocks after the previous record is a fault too
 // (the S81 calendar sends the body 4 and the COMMIT 6 clocks after the record before it, +-1 from the link gearbox).
@@ -23,21 +24,45 @@
 // fault: 0 header malformed                                      1 frame that is no HBC1 LOAD where one is due
 //        2 no body inside BODY_WIN      3 body CRC / shape / programme / stage / rank wrong (lost, foreign or corrupted frame)
 //        4 COMMIT malformed, not matching the header, or another record in its place
-//        5 no COMMIT inside COMMIT_WIN  6 frame too early, boot record after COMMIT, or job active during boot
+//        5 no COMMIT inside COMMIT_WIN  6 frame too early, own boot record after COMMIT, or job active during boot
 //        7 header with an invalid identity (stage above 240 or identity 0)
-module ot_s81hd_boot_ctx #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000)(
+//
+// PRE=1 (HEAD-REBUILD 12-25, hd_host_w after the clock step TT -95.1: l0s_d -> dup -> frame select -> txs_d, 453 ends): the frame decode
+// and the comparison `dup` are taken one register earlier from nx_v / nx_p, the inputs of the register that drives ring_i, and kept in
+// flops beside it; fw_q is the finished frame select (record && !dup) in 9 copies, one per 64-bit bank of the host frame mux.
+// 0 added clocks.  Stage and rank are loaded only while st==IDLE; valid is 0 then and for several clocks after, and dup is used only
+// with valid=1, so the comparison one clock earlier never sees an old stage or rank where its result counts.
+module ot_s81hd_boot_ctx #(parameter integer BODY_WIN=4000, COMMIT_WIN=4000, PRE=0)(
  input wire ck,rst_n,job_active,
+ input wire nx_v,input wire[511:0]nx_p,output wire hf_q,output wire[8:0]fw_q,   // PRE=1 only (else tie 0 / leave open)
  input wire[1103:0]ring_i,output wire[1103:0]local_ring,
  output wire context_valid,output wire[7:0]fault);
  localparam[2:0]IDLE=0,BODY=1,CHECK=2,COMMIT=3,DONE=4;
  wire rn;(* keep_hierarchy="yes" *)ot_reset_sync #(.ASYNC_STAGES(2)) u_reset(.clk(ck),.async_rst_n(rst_n),.sync_rst_n(rn));
  reg[2:0]st;reg[7:0]f;reg valid;reg[11:0]win;reg chk;
  (* keep="true" *)reg[7:0]stage;(* keep="true" *)reg[1:0]rank;(* keep="true" *)reg[63:0]ident;   // from the header, no reset
- wire hv=ring_i[0]&&ring_i[3:1]==3'd6;
+ wire hv;
  wire[511:0]p=ring_i[532:21];
- // any later boot record, whatever identity it carries (magic, version 1, LOAD or COMMIT)
- wire dup=p[31:0]==32'h31434248&&p[35:32]==4'd1&&p[39:37]==3'd0;
- assign local_ring={ring_i[1103:1],ring_i[0]&&!(hv&&(!valid||dup))};
+ // a later boot record of THIS die (magic, version 1, LOAD or COMMIT, own stage and rank).  Records of other dies are
+ // ordinary host-forward frames once the context is valid: the host loads the S81 dies through HEAD.
+ wire own=p[47:40]==stage&&p[49:48]==rank;
+ wire dup;
+ generate if(PRE!=0)begin:g_pre
+  wire nx_own=nx_p[47:40]==stage&&nx_p[49:48]==rank;
+  wire nx_dup=nx_p[31:0]==32'h31434248&&nx_p[35:32]==4'd1&&nx_p[39:37]==3'd0&&nx_own;
+  (* keep="true" *)reg hv_r,hf_r;(* keep="true" *)reg dup_r;(* keep="true" *)reg[8:0]fw_r;
+  // same reset as the register that drives ring_i
+  always@(posedge ck or negedge rst_n)if(!rst_n)begin hv_r<=0;hf_r<=0;fw_r<=0;end
+   else begin hv_r<=nx_v;hf_r<=nx_v;fw_r<={9{nx_v&&!nx_dup}};end
+  always@(posedge ck)dup_r<=nx_dup;
+  assign hv=hv_r;assign dup=dup_r;assign hf_q=hf_r;assign fw_q=fw_r;
+  assign local_ring={ring_i[1103:1],fw_r[0]&&valid};
+ end else begin:g_direct
+  assign hv=ring_i[0]&&ring_i[3:1]==3'd6;
+  assign dup=p[31:0]==32'h31434248&&p[35:32]==4'd1&&p[39:37]==3'd0&&own;
+  assign hf_q=1'b0;assign fw_q=9'd0;
+  assign local_ring={ring_i[1103:1],ring_i[0]&&!(hv&&(!valid||dup))};
+ end endgenerate
  // candidate banks; loading them decides nothing
  (* keep="true" *)reg[95:0]expected;(* keep="true" *)reg[511:0]body;
  always@(posedge ck)begin

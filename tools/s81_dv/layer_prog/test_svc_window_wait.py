@@ -183,3 +183,15 @@ def test_manifest_and_job_carry_the_limit():
     src = Path(__file__).resolve().parents[1]
     assert 'man.update(programme_limits(prog.svc))' in (src / 'dv_layer_compile.py').read_text()
     assert 'window_wait=job.window_wait' in (src / 'layer_prog/lower_svc.py').read_text()
+
+
+def test_the_stage_set_moves_the_constant_of_a_job_not_made_by_build():
+    """w_slack must not keep the value W_SLACK had when the module was read: the stage dates move it later"""
+    import lower_svc as L
+    import test_lower_svc_h8 as H8
+    try:
+        L.set_stage_dates(2)
+        s = H8.synth(8).schedule(1805, 1805, 3763, H8.AG['j_w'], H8.AG['j_e'])
+        assert L.W_SLACK > 560 and s['go'] - s['at']['WIN_LOAD'] == L.W_SLACK
+    finally:
+        L.set_stage_dates(0)
