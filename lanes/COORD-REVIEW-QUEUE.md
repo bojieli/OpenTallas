@@ -91900,3 +91900,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-26 14:26 PST DIED [PVSO] ot-run oth-ubuntu-3752793-1798321016 on mighty-parakeet: rc=2 after 2985 s, ended 22:26:36 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/place.log, cmd: --mem 65 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/gen/svc_hi_dsdv_svc_pvso_entry__t1 --stage /srv/opentallas-s | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: OT_FACE_FLOPS placed 15640 pin registers FIRM at their faces (12254 signal ports without a flop within 2 buffers; 0 cells duplicated for output ports sharing a merged flop); 0 ft stations j>=1 FIRM on their routes (0 missing) ./run_place.log: OT_ISTATIONS exact packed bank u_lpad_at
