@@ -6,7 +6,8 @@
    "RT": 150
   },
   "receipts_by_netlist": {
-   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz": "n30hb_edc82586ccd7"
+   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb.v.gz": "n30hb_edc82586ccd7",
+   "physical/die_plan/qwen_kvsys/bind/kv45/die_bound_native_mission_lc_kst2_hb_sp11.v.gz": "n30hb_edc82586ccd7"
   }
  },
  "references": {

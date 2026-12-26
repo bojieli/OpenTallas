@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 POR = HERE.parents[1] / 'plan_of_record' / 'inputs'
 SRC, SRC_SHA = HERE / 'die_bound_native_mission_lc_kst2.v.gz', 'f1b720f2e07ea71c8dd9291dad1e7b167deec38384c3204d7396f50ea17852b2'
 MAP = Path(os.environ.get('OT_KV_HB_MAP') or POR / 'asbuilt_map_binder2_kst2.json')   # not on main: lives in the die lane's tree
-OUT, OUTMAP = HERE / 'die_bound_native_mission_lc_kst2_hb.v.gz', POR / 'asbuilt_map_binder2_kst2_hb.json'
+OUT, OUTMAP = HERE / 'die_bound_native_mission_lc_kst2_hb_sp11.v.gz', POR / 'asbuilt_map_binder2_kst2_hb.json'
 sys.path.insert(0, str(HERE.parents[4] / 'tools' / 'qwen_kv_die'))
 STACKS = ('WS', 'WN', 'ES', 'EN')
 CK, RST, POR_N = 'n_clk_core_c[0]', 'n_rrs_n_rst_die_t0_0__g4_s11[0]', 'n_pll_lock[0]'
