@@ -87550,3 +87550,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:57 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 20:57 PST trend: epyc10 scratch2 327640 MB (floor 50 GB), epyc14 scratch2 156988 MB (floor 150 GB).
 - 2026-12-25 20:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=11.81 avg60=11.76; load 74.51
+- OPS-LANE 20:58 PST trend: intel3 scratch2 85262 MB.
