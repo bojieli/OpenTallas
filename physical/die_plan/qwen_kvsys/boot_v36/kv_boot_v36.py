@@ -428,6 +428,12 @@ def check_vport(ages, landed, env=os.environ):
     bad = [f'{k} {vp.get(k, {}).get("WP")} for {n}' for k, n in sorted(landed.items()) if vp.get(k, {}).get('WP') != n]
     if bad or not landed or set(vp) != set(landed):
         raise ValueError(f'V port wait: request ages of {len(bad)} ports are not the landed lanes ({", ".join(bad[:4])}); ages made for a die with pads?')
+    # DQ = RL - (4 + W + RT) with one RL for all ports, the longest port waits 0: a wait that was cut breaks the common sum
+    total = {k: v['DQ'] + v['W'] + v['RT'] for k, v in vp.items()}
+    if len(set(total.values())) > 1 or min(v['DQ'] for v in vp.values()):
+        few = min(sorted(total), key=total.get)
+        raise ValueError(f'V port wait: responses are not aligned, DQ + W + RT from {total[few]} ({few}) to {max(total.values())}, '
+                         f'smallest DQ {min(v["DQ"] for v in vp.values())} (0 expected); a wait was cut?')
 
 
 def vport_lanes(groups):
