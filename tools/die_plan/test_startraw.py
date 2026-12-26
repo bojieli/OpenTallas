@@ -45,6 +45,8 @@ class Measured:
 
 @pytest.fixture(autouse=True)
 def places(monkeypatch):
+    for k in ("OT_PRE_BUILD_TYPES", "OT_PRE_FINISHED_TYPES", "OT_BIND_ONLY_TYPES"):
+        monkeypatch.delenv(k, raising=False)
     taps = [("clk_t%d" % i, *F["taps"].get(str(i), (-1e6, -1e6))) for i in range(F["n_taps"])]
     monkeypatch.setattr(RT, "consumer_taps", lambda P, tn: taps)
     monkeypatch.setattr(RT, "start_broadcast", lambda P: False)
@@ -118,3 +120,92 @@ def test_solver_numbered_relays_are_left_to_rstreach(monkeypatch):
     out = _run({T6: t})
     assert "1 of 71 START" in out[0] and "writer_start:ft3_o:6 <- rst_n_t194" in out[0]
     assert D.start_taps({"clock": {}}) is None
+
+
+# ---------------------------------------------------------------- built types stop, finished ones are reported
+T3 = "ot_s81sl_leaf__t3"          # finished; one stage 470 um from its tap in T28 and T29
+
+
+def _t3():
+    t = _type(3)
+    st = t["clock"]["landing_writer_start"]["branches"]["ft3_o"]["stages"][6]
+    x, y = F["taps"][st["raw_reset"][7:]]
+    st["xy_um"] = [x + 300.0, y + 170.0]
+    return t
+
+
+def test_finished_and_not_built_is_reported_finished_but_built_stops_unfinished_stops(monkeypatch, tmp_path):
+    types = {T3: _t3(), T6: _type(3)}
+    fin = tmp_path / "finished.txt"
+    fin.write_text(f"{T3}\nsome_type_of_another_plan\n")
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", str(fin))
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", T6)
+    out = _run(types)                                                       # finished, not on the build list
+    assert len(out) == 1 and out[0].startswith(f"WARN STARTRAW {T3}: 1 of 72") and "470 um, limit 405" in out[0] and "stops nothing" in out[0]
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", f"{T3},{T6}")                  # finished, on the build list
+    assert _run(types)[0].startswith(f"FAIL STARTRAW {T3}: 1 of 72")
+    fin.write_text(T6)                                                      # not finished, not on the build list
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", T6)
+    assert _run(types)[0].startswith(f"FAIL STARTRAW {T3}: 1 of 72")
+
+
+def test_unknown_state_stops(monkeypatch, tmp_path):
+    types = {T3: _t3(), T6: _type(3)}
+    stop = f"FAIL STARTRAW {T3}: 1 of 72"
+    assert _run(types)[0].startswith(stop)                                  # no list at all
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", T3)
+    assert _run(types)[0].startswith(stop)                                  # finished, but nobody says what is built
+    monkeypatch.delenv("OT_PRE_FINISHED_TYPES")
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", T6)
+    assert _run(types)[0].startswith(stop)                                  # nobody says what is finished
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", str(tmp_path / "none.txt"))
+    out = _run(types)                                                       # finished list not readable
+    assert out[0].startswith("FAIL STARTRAW type list: OT_PRE_FINISHED_TYPES") and out[1].startswith(stop)
+    (tmp_path / "empty.txt").write_text("\n")
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", str(tmp_path / "empty.txt"))
+    assert "names no type" in _run(types)[0] and _run(types)[1].startswith(stop)
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", T3)
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", T6 + "x")                      # a misspelt build list
+    out = _run(types)
+    assert out[0].startswith("FAIL STARTRAW type list: 1 name(s)") and T6 + "x" in out[0]
+
+
+def test_the_binds_own_types_stop_whatever_the_lists_say(monkeypatch):
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", T3)
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", T6)
+    types = {T3: _t3(), T6: _type(3)}
+    for sel in (T3, f"^{T3}$", "other, ot_s81sl_leaf__*"):
+        monkeypatch.setenv("OT_BIND_ONLY_TYPES", sel)
+        assert _run(types)[0].startswith(f"FAIL STARTRAW {T3}"), sel
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", T6)
+    assert _run(types)[0].startswith(f"WARN STARTRAW {T3}")
+    monkeypatch.delenv("OT_BIND_ONLY_TYPES")
+    out = D.findings({"partition_types": types}, "/x/p.json", solver=Measured(types), classes=("STARTRAW",), scope={T3})
+    assert out[0].startswith(f"FAIL STARTRAW {T3}")
+
+
+def test_a_gate_record_made_under_other_lists_is_not_reused(monkeypatch):
+    sigs = [G.gate_levels_sig()]
+    for var, val in (("OT_PRE_BUILD_TYPES", "a,b"), ("OT_PRE_FINISHED_TYPES", "c"), ("OT_BIND_ONLY_TYPES", "d")):
+        monkeypatch.setenv(var, val)
+        sigs.append(G.gate_levels_sig())
+    assert len(set(sigs)) == 4
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", "b a")
+    assert G.gate_levels_sig() == sigs[-1]
+
+
+def test_limited_bind_with_a_faulty_neighbour(monkeypatch):
+    """a bind of ta: STARTRAW on its neighbour tb is listed only when tb is finished and not on the build list; on ta it always stops"""
+    from test_bind_gate_scope import RAW
+    ln = "FAIL STARTRAW {}: 1 of 144 START stage(s) on a tap take their reset from the wrong relay (writer_start:ft8_o:4 <- rst_n_t22 470 um)"
+    lines = [ln.format("tb"), ln.format("ta"), "FAIL TAPNAME tb: x"]
+    assert BS.Scope(RAW, ("ta",)).split(lines) == (lines, {})
+    monkeypatch.setenv("OT_PRE_FINISHED_TYPES", "ta,tb")
+    assert BS.Scope(RAW, ("ta",)).split(lines) == (lines[1:], {"tb": lines[:1]})
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", "tb")
+    assert BS.Scope(RAW, ("ta",)).split(lines) == (lines, {})
+    far = ln.format("tz")                                                   # neither bound nor a neighbour: listed, unless it is being built
+    assert BS.Scope(RAW, ("ta",)).split([far]) == ([], {"tz": [far]})
+    assert BS.listing({"tz": [far]}) == [f"NOT JUDGED HERE (tz, not bound, and no neighbour or finished and not built): {far}"]
+    monkeypatch.setenv("OT_PRE_BUILD_TYPES", "tz")
+    assert BS.Scope(RAW, ("ta",)).split([far]) == ([far], {})

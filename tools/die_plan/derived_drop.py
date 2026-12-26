@@ -36,6 +36,8 @@ STARTRAW (FAIL, BLOCKING; S81 T29 12-25): a START stage raw reset that names a r
   (gate_policy), DERIVEDNAME passes because the names exist.  Tap names only: tap i is place i of the plan's own
   tap table.  Not judged here (RSTREACH still reports them): rst_rl_<k>, whose numbers depend on the solve, landing_local_resets, every name
   the bind picks again itself, and rr_t<N> (the strict bind's EMIT).
+  It is a WARN with the distance only for a type on the finished list ($OT_PRE_FINISHED_TYPES) that is neither on the build list
+  ($OT_PRE_BUILD_TYPES) nor one the bind / check is limited to.  Every other type stops, also when a list is missing or cannot be read.
 DERIVEDNAME (FAIL; generic): every derived name resolves in the current floorplan:
   a. relay / tap names (rst_rl_<k>, rst_n_t<i>, rr_t<i>, clk_t<i>) referenced by the clock section (tap tables and
      collector_tree excluded: they define names) are emitted by the type's reset tree / tap table;
@@ -58,6 +60,7 @@ the total, types past it are WARN ... not checked.  OT_DERIVED_TYPES=a,b limits 
     exit 0 = no FAIL, 1 = FAIL lines, 2 = bad input
 """
 import argparse
+import fnmatch
 import json
 import math
 import os
@@ -67,6 +70,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate_policy as GP  # noqa: E402
 import reset_reach as RR  # noqa: E402  C-RST-REACH-TWO-MODELS: the one raw-reset reach model kv_start_corridor_event raw uses too
 
 HERE = Path(__file__).resolve().parent
@@ -394,8 +398,18 @@ def start_taps(t):
     return {"clock": ck} if n else None
 
 
-def startraw_type(tn, t, S):
-    """STARTRAW: the START stages whose raw reset tap rst_n_t<i> is not in the tap table or over its reach"""
+def bind_limit(tn, t, env=None):
+    """is type tn one the bind is limited to (OT_BIND_ONLY_TYPES, bind.only_types_select)?  None = the bind is not limited"""
+    sel = [x.strip() for x in (os.environ if env is None else env).get("OT_BIND_ONLY_TYPES", "").split(",") if x.strip()]
+    if not sel:
+        return None
+    keys = {tn, (t or {}).get("split_of") or tn, tn.split("__v")[0]}
+    return any(fnmatch.fnmatchcase(k, x[1:-1] if x[0] == "^" and x[-1] == "$" else x) for x in sel for k in keys)
+
+
+def startraw_type(tn, t, S, build=None, finished=None):
+    """STARTRAW: the START stages whose raw reset tap rst_n_t<i> is not in the tap table or over its reach: FAIL, or WARN
+    on a finished type that is not built from this plan (gate_policy.finished_only)"""
     tap_type = start_taps(t)
     if tap_type is None:
         return []
@@ -409,9 +423,12 @@ def startraw_type(tn, t, S):
     miss = sum(h[2] == "missing" for h in bad)
     bad.sort(key=lambda h: (h[2] != "missing", -(h[3] or 0)))
     ex = "; ".join(f"{h[0]} <- {h[1]}" + (" not in the tap table" if h[2] == "missing" else f" {h[3]:.0f} um, limit {h[4]:g}") for h in bad[:MAX_LIST])
-    return [f"FAIL STARTRAW {tn}: {len(bad)} of {len(hops)} START stage(s) on a tap take their reset from the wrong relay ({len(bad) - miss} too far, "
+    lim = bind_limit(tn, t)
+    report = not lim and GP.finished_only(tn, build, finished, limited=lim is False)
+    head, tail = ("WARN", " -- finished block, not built from this plan: reported, stops nothing") if report else ("FAIL", "")
+    return [f"{head} STARTRAW {tn}: {len(bad)} of {len(hops)} START stage(s) on a tap take their reset from the wrong relay ({len(bad) - miss} too far, "
             f"{miss} not in the tap table; {ex}): the names are from before the last tap / tree change; derive them again: "
-            f"reach_rules.py fix --rules 1 (or the row's own START tool)"]
+            f"reach_rules.py fix --rules 1 (or the row's own START tool){tail}"]
 
 
 def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
@@ -1010,6 +1027,16 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
     t0, out, done, errs = time.time(), [], 0, 0
     if "DERIVEDNAME" in want and not only:
         out += die_relay_findings(raw, S)
+    build = finished = None
+    if "STARTRAW" in want and scope is None:   # a check of named types judges exactly those: no list is asked
+        try:
+            build, finished = GP.type_list("OT_PRE_BUILD_TYPES"), GP.type_list("OT_PRE_FINISHED_TYPES")
+        except ValueError as e:
+            build = finished = None
+            out.append(f"FAIL STARTRAW type list: {e}")
+        unknown = sorted((build or set()) - set((raw or {}).get("partition_types") or {}))
+        if unknown:
+            out.append(f"FAIL STARTRAW type list: {len(unknown)} name(s) of OT_PRE_BUILD_TYPES are no type of the plan: {', '.join(unknown[:MAX_LIST])}")
     if "ENTRYFOOT" in want:
         _only = only or (set(scope) if scope is not None else None)
         ef = entryfoot_findings(raw, S, base_raw, _only)
@@ -1021,7 +1048,7 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
             break
         done += 1
         for cls, fn in (("DERIVEDNAME", lambda: derivedname_type(tn, t, S, base_raw, BS)),
-                        ("STARTRAW", lambda: startraw_type(tn, t, S)),
+                        ("STARTRAW", lambda: startraw_type(tn, t, S, build, finished)),
                         ("RSTREACH", lambda: rstreach_type(tn, t, S, bind_rtl) + softrst_type(tn, t, S, bind_rtl))):
             if cls not in want:
                 continue

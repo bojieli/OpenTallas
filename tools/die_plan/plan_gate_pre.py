@@ -4856,6 +4856,7 @@ def gate_levels_sig():
     an hour later, and nothing re-judged the live plan)."""
     levels = sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))
     policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK), sorted(GP.latency_classes())]            # GATE-SPEEDUP: moving a class back to blocking voids old records
+    policy += [b] if (b := GP.built_types_sig()) else []           # STARTRAW: a record made under these type lists says nothing under others
     return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 
