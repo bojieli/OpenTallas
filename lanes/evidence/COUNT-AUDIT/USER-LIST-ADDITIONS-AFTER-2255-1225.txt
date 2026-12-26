@@ -3,8 +3,9 @@ The user was asked on version 64 (USER-LIST-2315-1225.v64-FROZEN.txt, sha e1c2eb
 Changed since then:
   - QUESTION 8 IS WITHDRAWN (COORD, about 22:58 PST). A "yes to all" does not include it; COORD asks it again with the right figures (point 7).
   - Question 5 concerns 59 blocks instead of 58 (point 6).
-  - Question 6: the 23 blocks stay in it. One more is proven since (sle_ctl__cla4f6f12f, point 11): 24 blocks and 823. Two are still being
-    checked, so at most 26 and 821 (point 8).
+  - Question 6: the 23 blocks stay in it. Two more are proven since: sle_ctl__cla4f6f12f (point 11) and kv3_hg_v1p3__r81da466fe 274f22209e2d
+    (second reading identical: five M4 overlaps inside qkd_ectlk_q3). That makes 25 blocks and 822. Only kv3_hg_v3 is still being checked,
+    so at most 26 and 821 (point 8).
 
 1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): a second place with a wrong delay (XS4-RTL). In the
    source kit of 7 December for this type, one half of the x words (266 bits) has one register stage more than the other, at two receivers,
@@ -45,5 +46,11 @@ Changed since then:
 11. QC sle_ctl__cla4f6f12f e27a4a4b9636 (routed, not signed), in 2f "being checked": now proven, it joins question 6. Its supply wires on M5 lie on
    signal and clock wires inside the core qfd_dv_s5_ctl_repair4_leaf (counted version 4a7cfd4f3e83), 982 pairs of nets, and the core's own supply
    isn't connected. Cause: built with an outdated view of the core (67b3ec4b3dff); all 148 supply wires over the core fit that view. Read twice by
-   TOOLFIX's helper; the merged layout check in the ledger fails to match. Question 6 is then 24 proven blocks, 847 to 823, calculated, not
-   simulated. Signed 411, proven 201 and the layout check of signed blocks don't change through it. The rebuild runs with the right view.
+   TOOLFIX's helper; the merged layout check in the ledger fails to match. For the sum in question 6 see above; calculated,
+   not simulated. Signed 411, proven 201 and the layout check of signed blocks don't change through it. The rebuild runs with the right view.
+12. KV qkd_hr_phy_pad c4e0930fa7b7 (signed): two real spacing errors on M4 (rule M4.S.3), 35 and 17 nm instead of 40, wire ends next to clock
+   branches. The strict check with the current tool confirms what the ledger already says; KV-SIGN does the second look. The block is already one of the 34
+   signed blocks whose layout check fails, with the mark "repair running", so no number changes.
+13. KV memory channel endpoint (cores pcc and pcc_h_head_p, maybe others): the second embedding read behind a memory refresh can take 652 edges,
+   while the compiler allows 535. By calculation that would hit about one token in 1,200. Found by KV-PC-LDPR in 3 of 256 runs, read once, second
+   reader open. Which counted blocks contain it isn't known yet. It concerns the design's timing plan, not the routing. No number changes.
