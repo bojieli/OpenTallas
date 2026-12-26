@@ -53,8 +53,23 @@ def test_a_folder_made_after_the_fall_is_new_work(host):
     d = host.parent / "ports"
     d.mkdir()
     (d / "job.sh").write_text("x")
+    (d / "input.def").write_text("x")
     ok, why = W.check(str(d))
     assert not ok and why == "no job was admitted here before"
+
+
+@pytest.mark.parametrize("files", [(), ("run.log",), ("ot-run.job.json",), ("job.sh", "run.out"), ("empty.odb",)])
+def test_only_logs_and_scripts_are_no_earlier_work(host, files):
+    """FLEET, intel2 20:49 PST: mkdir, the log opened in it, then ot-run: admitted at 116 of 140 GB.  Even an old folder with a finished job counts only with a result."""
+    low(host, NOW + 60)
+    d = host.parent / "m10"
+    d.mkdir()
+    for f in files:
+        (d / f).write_text("" if f == "empty.odb" else "{}")
+    rec(d, int(NOW), 0)
+    assert not W.check(str(d))[0]
+    (d / "3_place.odb").write_text("db")
+    assert W.check(str(d))[0]
 
 
 def test_a_copied_kit_with_stage_databases_is_new_work(host):

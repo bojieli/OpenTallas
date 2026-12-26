@@ -7,6 +7,9 @@ folder a minute earlier passed (S81-LINT, epyc10, 12-26 03:07 UTC: mkdir, then a
   step   a job that ot-run admitted in it before has finished with exit 0, or wrote a stage database (N_*.odb below results/) after it started
   old    the folder is older than the moment the disk fell below the limit (disk_rate.py writes that moment every 10 minutes); without a fresh entry this does not count
 
+In both cases the folder must hold a result.  Logs, scripts, ot-run's own job file and empty files are none (FLEET, intel2, 12-25 20:49 PST: mkdir, the log opened in
+it, then ot-run: admitted at 116 of 140 GB).
+
 ot-run sends this file to the host:  python3 -I - DIR < drain_work.py    prints "YES why" / "NO why"
 """
 import hashlib
@@ -23,6 +26,8 @@ LOW_FRESH_S = 3600
 KIT_FILES = ("config.mk", "run_kit.sh")
 UP = 3
 STEP = re.compile(r"^[1-6]_.*\.odb(\.zst)?$")
+
+NO_RESULT = re.compile(r"(\.(log|out|err|sh|py|tcl|pid|stop)|^ot-run\.job\.json.*|^nohup\..*)$")
 
 
 def key(d):
@@ -95,7 +100,26 @@ def low_since(d, now):
     return None
 
 
+def has_result(d, limit=20000):
+    """a file that a job can have produced lies in d"""
+    n = 0
+    for dp, _dn, fn in os.walk(d):
+        for f in fn:
+            n += 1
+            if n > limit:                                    # that many files are no fresh folder
+                return True
+            if not NO_RESULT.search(f):
+                try:
+                    if os.lstat(os.path.join(dp, f)).st_size:
+                        return True
+                except OSError:
+                    pass
+    return False
+
+
 def one(d, now):
+    if not has_result(d):
+        return False, "the folder holds only logs, scripts or empty files"
     born = birth(d)
     since = low_since(d, now)
     if born and since and born < since:
