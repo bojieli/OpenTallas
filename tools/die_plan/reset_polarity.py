@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Does every block of a die get its reset with the polarity its own port expects?
 
-    reset_polarity.py --die s81|hbm|qc|kv [--tree REPO] [--netlist DIE.v[.gz]] [--root DIR ...] [--list]
+    reset_polarity.py --die s81|hbm|qc|kv [--tree REPO] [--netlist DIE.v[.gz]] [--root DIR ...] [--defines FILE] [--list]
 
 For every reset pin of every block in the die source (columns, streets, leaves, relays, PHYs) the net is followed back, bit by bit, through
 relays, landings, repeaters, buffers, inverters and wide buses (the transport table of the die's as-built file) to its origin: a die pin or a
 reset output the as-built file declares.  All origins are active-low; the number of inversions on the way gives the polarity at the pin.
 What the pin expects is read from the module's own source by evaluating it (reset_reader.py), never from a port's name.
+
+--defines: the define list of one unit, an as-built form (its `defines`) or a text file.  The RTL is then read with exactly these, with and
+without SYNTHESIS.  Without it every module is read with nothing and with everything defined.
 
 rc 0  RESET-POLARITY GREEN   every reset pin is proven to fit
 rc 1  RESET-POLARITY RED     at least one pin gets the wrong polarity
@@ -24,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reset_reader import Reader                                              # noqa: E402
+from reset_reader import TEST, Reader, derived                               # noqa: E402
 
 P = 'physical/die_plan/'
 DIES = {
@@ -164,7 +167,7 @@ class Source:
     """module texts below the roots; the first root that has a module wins"""
 
     def __init__(self, roots):
-        self.file, self.text, self.macros = {}, {}, {}
+        self.file, self.text, self.macros, self.defines = {}, {}, {}, None
         for r in roots:
             r = Path(r)
             files = [r] if r.is_file() else sorted(Path(d) / f for d, _, fs in os.walk(r) for f in fs if f.endswith(('.v', '.sv')))
@@ -189,6 +192,17 @@ class Source:
             self.text[module] = t
         return self.text[module]
 
+    def variants(self, module):
+        """the define sets a module is read with under --defines: the list, what its file derives from it, with and without SYNTHESIS.  A tested
+        name that only another file defines may or may not reach this one (compile order), so the module is read both ways"""
+        f, out = self.file[module], []
+        for extra in ((), ('SYNTHESIS',)):
+            base = derived(self.cache[f], self.defines | set(extra))
+            loose = {x for x in TEST.findall(self.text[module]) if x not in base and x != 'SYNTHESIS' and 'MUT' not in x and x in self.macros
+                     and not re.search(rf'`define\s+{x}\b', self.cache[f])}
+            out += [base, base | loose]
+        return out
+
     def is_output(self, module, port):
         t = self.get(module) or ''
         m = re.search(rf'\b{re.escape(port)}\b', t)
@@ -210,7 +224,7 @@ def passing(tab):
 
 def check(die, src, origin, gone, passes):
     """-> wrong pins, pins by kind of doubt, pins from an unknown origin, number that fit, number set aside by reason"""
-    reader = Reader(src.get, src.macros)
+    reader = Reader(src.get, src.macros, None if src.defines is None else src.variants)
     bad, doubt, unknown, good, aside = [], collections.defaultdict(list), collections.defaultdict(list), collections.Counter(), collections.Counter()
     for mod, name, c in die.inst:
         for port, e in c.items():
@@ -265,6 +279,7 @@ def main(argv=None):
     ap.add_argument('--netlist', type=Path)
     ap.add_argument('--root', action='append', default=[])
     ap.add_argument('--list', action='store_true', help='all findings instead of the first of each kind')
+    ap.add_argument('--defines', type=Path)
     a = ap.parse_args(argv)
     d = dict(DIES[a.die])
     transport, sources = TRANSPORT.get(a.die, []), []
@@ -280,6 +295,9 @@ def main(argv=None):
     text = (gzip.open(f, 'rt') if f.suffix == '.gz' else open(f)).read()
     die = Die(text, d['top'])
     src = Source([a.tree / r for r in a.root + d['roots'] if (a.tree / r).exists()])
+    if a.defines:
+        t = a.defines.read_text()
+        src.defines = {x.split('=')[0] for x in (json.loads(t)['defines'] if t.lstrip()[:1] == '{' else t.split())}
     die.connect(transport + WIRES.get(a.die, []))
     declared = {b for mod, _, c in die.inst for m, p in sources if m.fullmatch(mod) for port, e in c.items() if p.fullmatch(port) for b in die.bits(e)}
     named = re.compile('|'.join(ORIGINS[a.die]) or '(?!)')

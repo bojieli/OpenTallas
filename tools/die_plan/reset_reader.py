@@ -10,7 +10,7 @@ An empty set: the port is read, but no register is reset by it (data, enable).
 For every use the expression is evaluated with the port at 0 and at 1, everything else unknown (three-valued).  A level forced through wires,
 registers and submodules is followed to the `if` it decides; the branch taken must load constants only, the other one must not.  So
 `if (!r) q <= d; else q <= 0;` is active-high here.  A module with `ifdef` is read twice, with nothing and with
-everything defined; the results are united.  Not modelled: other mixes of defines, parameter values, x/z, delays."""
+everything defined, or in the variants the caller names; the results are united.  Not modelled: parameter values, x/z, delays."""
 import re
 
 TOK = re.compile(r'''\\\S+|`\w+|"(?:[^"\\]|\\.)*"|\d*'[sS]?[bBoOdDhH]\s*[0-9a-fA-FxXzZ?_]+|'[01xXzZ]|\d[\d_.]*|[A-Za-z_$][\w$]*(?:\.[A-Za-z_]\w*)*'''
@@ -52,9 +52,31 @@ def split(t, sep=','):
     return out
 
 
+TEST = re.compile(r'`(?:ifdef|ifndef|elsif)\s+(\w+)')
+
+
+def derived(text, names):
+    """names plus those the text itself defines when exactly these are given"""
+    names, on = set(names), []
+    for m in re.finditer(r'`(ifdef|ifndef|elsif)\s+(\w+)|`(else|endif)\b|`(define|undef)\s+(\w+)', text):
+        w = m[1] or m[3]
+        if w in ('ifdef', 'ifndef'):
+            now = (m[2] in names) != (w == 'ifndef')
+            on.append([now, now])
+        elif w and on:
+            if w == 'endif':
+                on.pop()
+            else:
+                now = not on[-1][1] and (w == 'else' or m[2] in names)
+                on[-1] = [now, on[-1][1] or now]
+        elif m[4] and all(x[0] for x in on):
+            (names.add if m[4] == 'define' else names.discard)(m[5])
+    return names
+
+
 def prepare(text, mode):
     """text without compiler directives, with nothing (0) or everything (1) defined.  A macro with MUT in its name builds a planted fault for
-    a bench: never defined"""
+    a bench: never defined.  A set of names as mode: exactly these are defined"""
     text = re.sub(r'`define\b(?:[^\n]*\\\n)*[^\n]*|`(?:include|timescale|default_nettype|undef|line|pragma)\b[^\n]*', ' ', text)
     out, on, k = [], [], 0
     for m in re.finditer(r'`(ifdef|ifndef|elsif)\s+(\w+)|`(else|endif|resetall|celldefine|endcelldefine)\b', text):
@@ -63,7 +85,7 @@ def prepare(text, mode):
         k = m.end()
         w = m[1] or m[3]
         if w in ('ifdef', 'ifndef', 'elsif'):
-            d = 0 if 'MUT' in m[2] else mode
+            d = m[2] in mode if isinstance(mode, (set, frozenset)) else 0 if 'MUT' in m[2] else mode
             now = bool(d) != (w == 'ifndef')
             if w == 'elsif' and on:
                 on[-1] = [now and not on[-1][1], on[-1][1] or now]
@@ -84,10 +106,10 @@ class Bus(Undecided):
 class Module:
     """assignments, always blocks and instances of one module, by the names they read"""
 
-    def __init__(self, text):
+    def __init__(self, text, variants=None):
         self.const, self.wide, self.dir, self.by = set(), set(), {}, {}
         self.wires, self.regs = {}, set()
-        for p in dict.fromkeys((prepare(text, 0), prepare(text, 1))):
+        for p in dict.fromkeys((prepare(text, 0), prepare(text, 1)) if variants is None else [prepare(text, v) for v in variants]):
             self.body(TOK.findall(p))
         more = True
         while more:                                                        # a wire that only ever gets constants is one
@@ -483,14 +505,14 @@ def leaves(s):
 class Reader:
     LIB = re.compile(r'\w+_ASAP7_75t_\w+')
 
-    def __init__(self, get, macros=None):
-        self.get, self.macros, self.mod, self.memo = get, macros or {}, {}, {}
+    def __init__(self, get, macros=None, variants=None):
+        self.get, self.macros, self.variants, self.mod, self.memo = get, macros or {}, variants, {}, {}
 
     def module(self, name):
         if name not in self.mod:
             t = self.get(name)
             try:
-                self.mod[name] = Module(t) if t else None
+                self.mod[name] = Module(t, self.variants and self.variants(name)) if t else None
             except (Undecided, IndexError) as e:
                 self.mod[name] = f'{name}: not parsed ({e})'
         return self.mod[name]

@@ -101,13 +101,41 @@ endmodule
 """
 
 
-def run(tmp_path, die, kids=None):
+def run(tmp_path, die, kids=None, *more):
     (tmp_path / 'rtl').mkdir()
     (tmp_path / 'rtl' / 'kids.sv').write_text('\n'.join((kids or KIDS).values()))
     (tmp_path / 'die.v').write_text(die)
-    p = subprocess.run([sys.executable, '-B', str(HERE / 'reset_polarity.py'), '--die', 's81', '--tree', str(tmp_path), '--netlist', str(tmp_path / 'die.v')],
+    p = subprocess.run([sys.executable, '-B', str(HERE / 'reset_polarity.py'), '--die', 's81', '--tree', str(tmp_path), '--netlist', str(tmp_path / 'die.v'), *more],
                        capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
+
+
+def test_exact_defines(tmp_path):
+    """active-high only when A is on and B is off: neither "nothing" nor "everything" shows it, the exact list does"""
+    kids = dict(KIDS, lo="""`ifdef A
+`define A2
+`endif
+module lo(input wire clk, input wire r, input wire d, output reg q);
+`ifdef A2
+`ifndef B
+wire i = ~r;
+`else
+wire i = r;
+`endif
+`else
+wire i = r;
+`endif
+always @(posedge clk) if (!i) q<=0; else q<=d; endmodule""")
+    die = DIE.replace('.r(', '.rst(')
+    kids['lo'] = kids['lo'].replace('input wire r,', 'input wire rst,').replace('~r;', '~rst;').replace('= r;', '= rst;')
+    for text, want in (('A B', 0), ('A', 1), ('', 0), ('{"defines": ["A=3"]}', 1)):
+        d = tmp_path / f'run{len(list(tmp_path.iterdir()))}'
+        d.mkdir()
+        (d / 'defs').write_text(text)
+        assert run(d, die, kids, '--defines', str(d / 'defs'))[0] == want, text
+    d = tmp_path / 'plain'
+    d.mkdir()
+    assert run(d, die, kids)[0] == 0
 
 
 def test_die_green(tmp_path):
