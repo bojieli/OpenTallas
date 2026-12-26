@@ -42,6 +42,25 @@ def rows(plan, files):
     return out
 
 
+def bind_stops(plan, types, rtl_dir):
+    """RING-WRITER-STOP: ring_writer_mismatch for every type a bind emitted, read from the RTL files it wrote -> [stop lines].
+    types: {type: bind.Bind.types entry} ("module" names the file; "split_of" names the plan type of a variant the bind made itself).
+    Scoped binds have no die top for clock_landing_verify, so without this nothing compares the rings with strap K there."""
+    files = {}
+    for f in sorted(Path(rtl_dir).glob("*.sv")):
+        files.setdefault(re.sub(r"_part$", "", f.stem), []).append(f)
+    out = []
+    for tn in sorted(types):
+        of = types[tn].get("split_of", tn)
+        mine = files.get(types[tn].get("module") or tn) or files.get(tn)
+        if not mine:
+            if ((plan["partition_types"].get(of) or {}).get("clock") or {}).get("landing_ring_wreg"):
+                out.append(f"RING_WRITER_STOP {tn}: no bound RTL of this type in {rtl_dir}, the write stages of its rings are not checked")
+            continue
+        out += [f"RING_WRITER_STOP {x}" for x in CL.ring_writer_mismatch(plan, of, "\n".join(text(f) for f in mine))]
+    return out
+
+
 def main(a):
     if len(a) < 3 or a[0] not in ("rows", "check"):
         print(__doc__)
@@ -57,7 +76,7 @@ def main(a):
     bad = 0
     for x in a[2:]:
         tn, f = x.split("=", 1)
-        e = CL.start_reg_mismatch(plan, tn, text(f))
+        e = CL.ring_writer_mismatch(plan, tn, text(f))
         print("START_REG", tn, "FAIL" if e else "PASS")
         for s in e:
             print("  " + s)
