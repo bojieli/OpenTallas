@@ -170,3 +170,14 @@ def test_plan_stop_ends_the_unit_without_a_verdict(tmp_path):
     assert not (k / "lec_async.stop").exists() and not (k / "FAIL_PREFLOOR").exists() and not (k / "flow.stopped").exists()
     assert not (k / "lec_async.ready").exists() and not (k / "lec_async.identity").exists()
     assert "-f flowc-lec" in (k / "docker_rm.args").read_text()
+
+
+def test_a_given_reset_level_reaches_both_forms(tmp_path):
+    for name, unit in (("a", "1"), ("b", "0")):
+        (tmp_path / name).mkdir()
+        k, env = _kit(tmp_path / name, OT_LECUNIT=unit, OT_LEC_RESET_LEVEL="rst=0", OT_LEC_RESET_POLARITY="struct")
+        (k / "lec_async.ready").write_text("1\nexit 0\n")
+        assert _finish(k, env, 0) == "0"
+        args = (k / ("docker_run.args" if unit == "1" else "docker_exec.args")).read_text()
+        for v, val in (("OT_LEC_RESET_LEVEL", "rst=0"), ("OT_LEC_RESET_POLARITY", "struct")):
+            assert (f"-e {v}={val}" if unit == "1" else f"-e {v} ") in args, args
