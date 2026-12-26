@@ -1890,13 +1890,14 @@ def macro_cross_lines(tn, t):
 
 
 def relay_sites_file_specs(env=None):
-    """OT_RELAY_SITES_FILE = "PATH@SHA256[,PATH@SHA256 ...]" -> [(path, sha256)]; [] when unset (the default: unchanged kits)."""
+    """OT_RELAY_SITES_FILE = "PATH:SHA256[,PATH:SHA256 ...]" -> [(path, sha256)]; [] when unset (the default: unchanged kits).
+    ':' ends a path for kit_wave.abs_paths (its pre-gen check looks for every absolute path in the gen env); '@' (the first form) is read too, outside kit_wave."""
     raw = ((os.environ if env is None else env).get("OT_RELAY_SITES_FILE") or "").strip()
     out = []
     for e in raw.split(",") if raw else []:
-        m = re.fullmatch(r"(/[^@,\s]+)@([0-9a-f]{64})", e.strip())
+        m = re.fullmatch(r"(/[^@:,\s]+)[:@]([0-9a-f]{64})", e.strip())
         if not m:
-            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE entry {e!r} is not /absolute/path@<64-digit sha256>")
+            raise SystemExit(f"kit_istations: OT_RELAY_SITES_FILE entry {e!r} is not /absolute/path:<64-digit sha256>")
         out.append(m.groups())
     return out
 

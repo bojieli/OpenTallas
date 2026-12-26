@@ -16,7 +16,7 @@ def _plan(monkeypatch):
 
 def _file(tmp_path, name="a.json", **kw):
     doc = dict(type="t", plan_sha256="p" * 64, relay_sites={"u_b.q[0]": [20.0, 6.0], "u_b.r[0][1]": [24.32, 6.27]}); doc.update(kw)
-    p = tmp_path / name; p.write_text(json.dumps(doc)); return f"{p}@{hashlib.sha256(p.read_bytes()).hexdigest()}"
+    p = tmp_path / name; p.write_text(json.dumps(doc)); return f"{p}:{hashlib.sha256(p.read_bytes()).hexdigest()}"
 
 
 def test_unset_is_unchanged(monkeypatch):
@@ -31,7 +31,7 @@ def test_two_files_merge_and_are_recorded(tmp_path, monkeypatch):
     s = "\n".join(K.relay_sites_lines("t", T)); only = K.relay_sites_only_tcl("t", T)
     for k in ("u_a.q[0]", "u_b.q[0]", "u_b.r[0][1]", "u_c.q[3]"):
         assert k in s and k in only
-    assert a.split("@")[1] in s and b.split("@")[1] in s and T["relay_sites"] == {"u_a.q[0]": [10.0, 5.0]}
+    assert a.split(":")[1] in s and b.split(":")[1] in s and T["relay_sites"] == {"u_a.q[0]": [10.0, 5.0]}
 
 
 @pytest.mark.parametrize("kw,why", [(dict(type="other"), "needs type"), (dict(plan_sha256="q" * 64), "is for plan"), (dict(relay_sites={}), "non-empty"), (dict(relay_sites={"u_cland_x.q[0]": [1.0, 1.0]}), "ring register"), (dict(relay_sites={"u_a.q[0]": [1.0, 1.0]}), "already have a site"),
@@ -58,7 +58,7 @@ def test_only_a_missing_key_of_the_file_stops(tmp_path, monkeypatch, missing, rc
 
 
 def test_changed_file_and_bad_spec(tmp_path, monkeypatch):
-    s = _file(tmp_path); Path(s.split("@")[0]).write_text("{}"); monkeypatch.setenv("OT_RELAY_SITES_FILE", s)
+    s = _file(tmp_path); Path(s.split(":")[0]).write_text("{}"); monkeypatch.setenv("OT_RELAY_SITES_FILE", s)
     with pytest.raises(SystemExit, match="sha256 differs"):
         K.relay_sites_lines("t", T)
     monkeypatch.setenv("OT_RELAY_SITES_FILE", "rel.json@" + "0" * 64)
@@ -101,3 +101,14 @@ def test_a_register_asked_at_a_tap_cell_goes_beside_it():
         out.append(r.stdout.strip().split("\n"))
     assert out[0] == ["4320 270", "0"]
     assert out[1][0] == "OT_FF_TAP_RESERVE 1 tap cells reserved before the FIRM placers" and out[1][1] != "4320 270" and out[1][2] == "0"
+
+
+def test_kit_wave_sees_only_the_path_and_the_first_form_is_read(tmp_path):
+    """kit_wave's pre-gen check looks for every absolute path of the gen env on the gen host: 'PATH@SHA' was reported as a missing input (kv3_pv_v3, 12-26)"""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+    import kit_wave
+    a, b = _file(tmp_path, "a.json"), _file(tmp_path, "b.json", relay_sites={"u_c.q[0]": [3, 4]})
+    assert kit_wave.abs_paths({"OT_RELAY_SITES_FILE": f"{a},{b}"}) == [str(tmp_path / "a.json"), str(tmp_path / "b.json")]
+    want = [tuple(x.split(":")) for x in (a, b)]
+    assert K.relay_sites_file_specs({"OT_RELAY_SITES_FILE": f"{a},{b}"}) == want == K.relay_sites_file_specs({"OT_RELAY_SITES_FILE": f"{a},{b}".replace(":", "@")})
