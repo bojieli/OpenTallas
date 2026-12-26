@@ -409,6 +409,11 @@
  },
  "substitute_inst": [
   {
+   "inst": "bump_(?:pkg_s[01]|die_ps)",
+   "module": "qfd_sigbump_input",
+   "reason": "coll_core package rank straps (rank = 4 die_ps + pkg_s): the line side is a real die input, pad_i exported by bump_ports, zero added cycles. The model qfd_sigbump is a constant 0 and would make every die rank 0"
+  },
+  {
    "inst": "bump_fwd_(?:epoch|lrst)",
    "module": "qfd_sigbump_input",
    "reason": "Declared package epoch/reset control line side; exact source output preserved, pad_i exported by bump_ports"
