@@ -89577,3 +89577,14 @@ intel3: ok
 - 2026-12-26 04:14 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-4065798-1798287215 on mighty-parakeet: rc=1 after 36 s, ended 12:14:01, log /srv/opentallas-scratch2/claude/QC-REBUILD/glgate2/gate.log, cmd: --mem 20 --threads 4 --hosts epyc13 --strict-host --max-wait 7200 --dir /srv/opentallas-scratch2/claude/QC-REBUILD/glgate2 -- env PYTHONDONT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gate.log: OT-RUN-EVIDENCE ./gate.log: PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claud | evidence=./gate.log: OT-RUN-EVIDENCE ./gate.log: E-TIME START INPUT (PRE at 19 s) ./gate.log: OT-RUN-EVIDENCE ./gate.log: LIST PRE-INPUT-STOP 1 missing-input finding(s) above; the slow classes were not run (fix the tree: re-fork or copy the missing files, then re-run; OT_PRE_INPUT_STOP=0 runs them anyway) ./
 - 2026-12-26 04:14 PST DIED [SVC-RTL] ot-run otrun-ubuntu-2420091 on ubuntu: rc=78 after 3 s, ended 04:14:18, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_sx2_b6.out, cmd: --mem 40 --threads 9 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2run -- bash /dev/shm/SVC-RTL-H2/sx2/bench6.sh b6 OT_SVC_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (149 of 150 GB scratch free); a draining host takes 
 - 2026-12-26 04:14 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:14Z: MemAvailable 521 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 04:14 PST FLEET-FIX HOST TABLE 12:14Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 426 GB | 0 | 109 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 77 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 272 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 88 GB | 11 (259 GB, oldest 0.1 h) | 157 GB free | new folders ok |
+  | epyc10 | 299 GB | 0 | 154 GB free | new folders ok |
+  | epyc13 | 301 GB | 0 | 355 GB free | new folders ok |
+  | epyc14 | 505 GB | 2 (38 GB, oldest 0.0 h) | 85 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 339 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
