@@ -103,12 +103,14 @@ def test_idx_fit_register_stages_delay_a_whole_write(monkeypatch):
     """S81-GUNIT 12-26: the stages may move a landing write only as a whole: half flag and address in the same register."""
     import s81_svc_idx_fit as idx
     s = (c.ROOT / "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_rg3.sv").read_text()
-    good = "h[0] <= lw_h1; a[0] <= lw_a;"
-    assert s.count(good) == 1 and "dsdv_idx_rg2_m1k #(" not in idx.fit_source(s)
-    bad = s.replace(good, "h[0] <= lx_h1; a[0] <= lw_a;")
-    monkeypatch.setattr(idx, "SRC_SHA", idx.SRC_SHA + (idx.sha12(bad),))
-    with pytest.raises(ValueError, match="staged landing write form"):
-        idx.fit_source(bad)
+    assert "dsdv_idx_rg2_m1k #(" not in idx.fit_source(s)
+    for good, wrong in (("h[0] <= lw_h1; a[0] <= lw_a;", "h[0] <= lx_h1; a[0] <= lw_a;"),
+                        ("assign we = w[LRS-1]; assign wa = b[LRS-1];", "assign we = w[LRS-1]; assign wa = b[0];")):
+        assert s.count(good) == 1
+        bad = s.replace(good, wrong)
+        monkeypatch.setattr(idx, "SRC_SHA", idx.SRC_SHA + (idx.sha12(bad),))
+        with pytest.raises(ValueError, match="staged landing write form"):
+            idx.fit_source(bad)
 
 
 def test_idx_fit_el140_pin_stages_keep_128x23_ring_plus_tail():

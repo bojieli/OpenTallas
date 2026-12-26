@@ -34,18 +34,22 @@ module hbm #(parameter integer SEED = 1) (input wire ck, input wire rst, input w
         end
 endmodule
 module tb;
-    parameter integer KT=0,SRS=0,SQS=0,LWS=0,LMS=0,LAS=0,LQS=0,PAS=0,HRS=0,GSS=0,HXS=0,EOS=0,IH=0,KR=0; parameter [31:0] KB=0;
+    parameter integer KT=0,SRS=0,SQS=0,LWS=0,LMS=0,LAS=0,LQS=0,PAS=0,HRS=0,GSS=0,HXS=0,EOS=0,IH=0,KR=0,IHX=0,QLS=0,LRS=0,LRQ=0,QCS=0; parameter [31:0] KB=0;
     reg ck = 0; always #0.5 ck = !ck;
     reg rst = 0; reg [512:0] qi = 0; reg [275:0] si = 0; reg [29:0] kb = 0; reg [7:0] lat = 60; reg [3:0] gap = 2; reg [3:0] sid = 4;
-    wire [512:0] qa, qb; wire [275:0] sa, sb; wire [183:0] ra, rb; wire [1087:0] ia, ib; wire fa, fb;
-    dsdv_idx_rg3_ref #(.SRAM_MACRO(1), .EL(140), .PR(1), .IH(IH), .KR(KR)) a (.ck(ck), .rst(rst), .sid(sid), .qi(qi), .qo(qa), .si(si), .so(sa), .rqo(ra), .rri(ia), .fault(fa));
-    dsdv_idx_rg3 #(.SRAM_MACRO(1), .EL(140), .PR(1), .IH(IH), .KR(KR), .KT(KT), .KB(KB), .SRS(SRS), .SQS(SQS), .LWS(LWS), .LMS(LMS), .LAS(LAS), .LQS(LQS), .PAS(PAS),
-        .HRS(HRS), .GSS(GSS), .HXS(HXS), .EOS(EOS)) b (.ck(ck), .rst(rst), .sid(sid), .qi(qi), .qo(qb), .si(si), .so(sb), .rqo(rb), .rri(ib), .fault(fb));
+    wire [512:0] qa, qb; wire [275:0] sa, sb; wire [183:0] ra, rb; wire [1087:0] ia, ib; wire fa, fb, fa0; wire [512:0] qa0; wire [275:0] sa0;
+    // IHX: b has IHX more input relay stages, so its qo, so and fault are those of a, IHX edges later
+    generate if (IHX == 0) begin : g_x0 assign qa = qa0; assign sa = sa0; assign fa = fa0; end
+    else begin : g_x reg [789:0] x [0:IHX-1]; assign {fa, qa, sa} = x[IHX-1];
+        always @(posedge ck) begin x[0] <= rst ? {fa0, qa0, sa0} : '0; for (int i = 1; i < IHX; i++) x[i] <= rst ? x[i-1] : '0; end end endgenerate
+    dsdv_idx_rg3_ref #(.SRAM_MACRO(1), .EL(140), .PR(1), .IH(IH), .KR(KR)) a (.ck(ck), .rst(rst), .sid(sid), .qi(qi), .qo(qa0), .si(si), .so(sa0), .rqo(ra), .rri(ia), .fault(fa0));
+    dsdv_idx_rg3 #(.SRAM_MACRO(1), .EL(140), .PR(1), .IH(IH + IHX), .KR(KR), .KT(KT), .KB(KB), .SRS(SRS), .SQS(SQS), .LWS(LWS), .LMS(LMS), .LAS(LAS), .LQS(LQS), .PAS(PAS),
+        .HRS(HRS), .GSS(GSS), .HXS(HXS), .EOS(EOS), .QLS(QLS), .LRS(LRS), .LRQ(LRQ), .QCS(QCS)) b (.ck(ck), .rst(rst), .sid(sid), .qi(qi), .qo(qb), .si(si), .so(sb), .rqo(rb), .rri(ib), .fault(fb));
     hbm ha (.ck(ck), .rst(rst), .kb(kb), .lat(lat), .gap(gap), .rq(ra), .rr(ia));
     hbm hb (.ck(ck), .rst(rst), .kb(kb), .lat(lat), .gap(gap), .rq(rb), .rr(ib));
     integer nd = 0, nb = 0, nk = 0, cyc = 0, fja = 0, fjb = 0;
     // two rules of the staged engine, checked on every edge: (1) an item is popped only while its slot is ready; (2) no landing write is on its
-    // way (LWS stages) to a slot that still has popped but unread items (PAS stages, then the read).  One bit per {parity, slot}.
+    // way (LWS stages) to a slot that still has popped but unread items (PAS stages, S, then LRS stages to the memory).  One bit per {parity, slot}.
     integer nrule = 0; logic [31:0] wrs, its;
     logic [31:0] wrp [0:LWS], itp [0:PAS];
     assign wrp[0] = {31'd0, b.lx_v[0]} << {1'b0, b.lx_sl[0]} | {31'd0, b.lx_v[1]} << {1'b1, b.lx_sl[1]} | {31'd0, b.lx_v[2]} << {1'b0, b.lx_sl[2]} | {31'd0, b.lx_v[3]} << {1'b1, b.lx_sl[3]};
@@ -57,7 +61,9 @@ module tb;
         end
         for (ga = 0; ga < PAS; ga = ga + 1) begin : g_it wire [34:0] d_ = b.g_pap.d[ga]; assign itp[ga+1] = {31'd0, b.g_pap.v[ga][0]} << d_[33:29]; end
     endgenerate
-    always_comb begin wrs = '0; its = '0; for (int i = 0; i <= LWS; i++) wrs |= wrp[i]; for (int i = 0; i <= PAS; i++) its |= itp[i]; end
+    logic [31:0] rdl [0:LRS], wrl [0:LRS]; assign rdl[0] = itp[0]; assign wrl[0] = wrp[0];     // LRS stages at the memories, reads and writes
+    generate for (ga = 0; ga < LRS; ga = ga + 1) begin : g_rl reg [31:0] x, y; always @(posedge ck) begin x <= rst ? rdl[ga] : '0; y <= rst ? wrl[ga] : '0; end assign rdl[ga+1] = x; assign wrl[ga+1] = y; end endgenerate
+    always_comb begin wrs = '0; its = '0; for (int i = 0; i <= LWS; i++) wrs |= wrp[i]; for (int i = 0; i <= PAS; i++) its |= itp[i]; for (int i = 0; i <= LRS; i++) begin its |= rdl[i]; wrs |= wrl[i]; end end
     // slack: edges between a word being complete in the assembler and its slot (smallest seen), per reader
     integer sla = 99999, slb = 99999, ca [0:1], cb [0:1];
     always @(posedge ck) begin

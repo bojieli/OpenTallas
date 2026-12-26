@@ -13,16 +13,20 @@ M={
 "head_flag_not_cleared":(" && !(irw[e4][2] && hwc[e4]);",";"),
 "head_always_ready":("assign h_ok = |(er & hrc);","assign h_ok = 1'b1;"),
 "list_limit_early":("assign lf_wv = n;","assign lf_wv = lf_wn;"),
-"emission_late":("- 16'(EOS);",";"),
+"emission_late":("- 16'(EOS + QCS);",";"),
 "select_too_soon":("assign gs_ok = ok;","assign gs_ok = 1'b1;"),
 "list_data_early":("assign lf_x = x[LAS+LQS+GSS-1];","assign lf_x = x[LAS+LQS+GSS-3];"),
 "query_valid_early":("assign qv_c = tk_v[KBC];","assign qv_c = tk_v[KBC-1];"),
-"slot_free_early":("if (pa_c && pa_it[34]) cons_v[pa_it[33]]","if (ipop_c && ih[34]) cons_v[ih[33]]"),
+"slot_free_early":("if (rl_v && rl_it[34]) cons_v[rl_it[33]]","if (ipop_c && ih[34]) cons_v[ih[33]]"),
+"land_data_early":("assign h0q[gu] = q[LRQ-1][0];","assign h0q[gu] = q[LRQ-2][0];"),
+"land_select_early":("assign sd_it = si_[LR-1];","assign sd_it = si_[LR-2];"),
+"land_write_late":("assign wd = d[LRS-1];","assign wd = d[LRS-2];"),
+"copy_not_priced":("- 16'(EOS + QCS);","- 16'(EOS);"),
 "header_missing_stage":("tch + 20'(2 + HXS) : tch;","tch + 20'(1 + HXS) : tch;"),
 }
 s=open(sys.argv[1]).read()
 if len(sys.argv)<4: print(" ".join(k for k in M if M[k][1])); sys.exit()
 a,b=M[sys.argv[2]]; assert s.count(a)==1,(sys.argv[2],s.count(a)); s=s.replace(a,b)
 if sys.argv[2]=="slot_free_early":
-    c="cons_s[0] <= pa_it[32:29]; cons_s[1] <= pa_it[32:29];"; assert s.count(c)==1; s=s.replace(c,"cons_s[0] <= h_s; cons_s[1] <= h_s;")
+    c="cons_s[0] <= rl_it[32:29]; cons_s[1] <= rl_it[32:29];"; assert s.count(c)==1; s=s.replace(c,"cons_s[0] <= h_s; cons_s[1] <= h_s;")
 open(sys.argv[3],"w").write(s)
