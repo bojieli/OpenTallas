@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s81_host_start import SEQHOST_IGNORE, Host, HostError, Refused, Times  # noqa: E402
+from s81_host_start import HBC, HBE, SEQHOST_IGNORE, START_MARGIN, WORD_GAP, Host, HostError, Refused, Times, check_ring_words  # noqa: E402
 
 UNIT = ROOT / "rtl/dsrom_sys/s81_dv/unit/test/tb_dsdv_host_two_dies.sv"
 MUX = ROOT / "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_hostb_seqhost_mux.sv"
@@ -92,7 +92,7 @@ def test_host_and_dies_start_together_and_the_token_is_taken(dies):
 def test_a_host_that_waits_for_the_die_first_never_starts(dies):
     d = dies()
     seen = []
-    for level, n in ((0, 2600), (1, 3500), (0, 2600), (1, 40000)):
+    for level, n in ((0, 2600), (1, 7000), (0, 2600), (1, 40000)):
         d.reset(level)
         seen += d.advance(n)
     assert seen == []                               # the old host waits for the alive word: it would wait for ever
@@ -121,14 +121,16 @@ def test_a_first_word_that_comes_too_early_is_lost(dies, first_word):
         Host(dies(), (0, 1), unchecked(first_word=first_word)).start(FIRST)
 
 
-@pytest.mark.parametrize("bad", [dict(high=7500), dict(high=8000), dict(first_word=8000), dict(first_word=3500)])
+@pytest.mark.parametrize("bad", [dict(high=7500), dict(high=8000), dict(high=6599), dict(high=3500), dict(first_word=8000), dict(first_word=3500),
+                                 dict(first_word=8904), dict(first_word=8000, last_start=4000), dict(first_word=9000, last_start=6001)])
 def test_wrong_times_are_refused(bad):
     with pytest.raises(ValueError, match=next(iter(bad))):
         Times(**bad)
 
 
 def test_times_just_inside_the_limits_are_accepted():
-    Times(high=7499, first_word=8001)
+    Times(high=7499, first_word=8905)
+    Times(high=6600, first_word=6100 + START_MARGIN, last_start=6100)
 
 
 def test_the_limit_is_the_one_in_seqhost():
@@ -238,8 +240,8 @@ def started(*answers):
 
 def test_two_resets_with_the_times_of_the_contract():
     _, p = started()
-    assert p.calls[:6] == [("reset", 0, 0), ("reset", 1, 2600), ("reset", 0, 6100), ("reset", 1, 8700),
-                           ("send", 0, 17700), ("send", 1, 17700)]
+    assert p.calls[:6] == [("reset", 0, 0), ("reset", 1, 2600), ("reset", 0, 9600), ("reset", 1, 12200),
+                           ("send", 0, 21200), ("send", 1, 21200)]
 
 
 @pytest.mark.parametrize("bit", range(71, 76))
@@ -295,6 +297,85 @@ def test_after_a_refusal_nothing_runs_until_a_new_start(answer):
     p.answers = [*ALIVE2, [(100, 1, token(7))]]
     h.start(FIRST)
     assert h.run(1, 1) == (1, 7)
+
+
+# ---- words for the stage dies
+SEED = 100
+
+
+def record(stage, rank=1, dist=None, sample=0, send=1):
+    h = HBC | 1 << 32 | stage << 40 | rank << 48 | (stage + 1 if dist is None else dist) << 290
+    return [h, SEED << 164 | sample << 394 | send << 442, h | 1 << 36]
+
+
+def job_word(stage, date, rank=1):
+    return [HBE | 2 << 32 | stage << 40 | rank << 48 | 7 << 130 | date << 162, 5]
+
+
+def ring(*w, **kw):
+    return check_ring_words(sum(w, []), 1, range(3), **kw)
+
+
+HEADSET = record(0, rank=2, dist=0)
+
+
+def test_the_words_of_the_first_system_are_accepted():
+    keys = ring(HEADSET, record(0), record(1), record(1), record(2), job_word(0, 10), job_word(0, 26), job_word(2, 10))
+    assert len(keys) == 3 and ring(job_word(1, 10), sent=keys) > keys
+    ring(record(0, sample=SEED - 1, send=SEED))                         # the last date that is over
+
+
+@pytest.mark.parametrize("words,why", [
+    ((record(0, send=SEED + 1),), "not in the past"), ((record(0, sample=5000, send=5001),), "not in the past"),
+    ((record(0, sample=0, send=0),), "the smaller one"), ((record(0, sample=7, send=6),), "the smaller one"),
+    ((record(3),), "does not exist"), ((record(1, dist=1),), "distance is not 2"), ((record(1, dist=3),), "distance is not 2"),
+    ((record(0, rank=0),), "no such die"), ((record(0, rank=1, dist=0),), "no such die"), ((record(1, rank=2, dist=0),), "no such die"),
+    ((record(1), record(0)), "wrong order"), ((record(0), HEADSET), "wrong order"), ((job_word(0, 1), record(1)), "after a job word"),
+    ((job_word(3, 1),), "no such die"), ((job_word(0, 1, rank=2),), "no such die"),
+    ((job_word(0, 1), job_word(0, 1)), "sent twice"), ((record(0)[:1],), "without its body"), ((job_word(0, 1)[:1],), "without its body"),
+    (([HBC | 3 << 36, 0],), "not a load record"), (([1],), "not a load record")])
+def test_words_that_harm_the_ring_are_refused(words, why):
+    with pytest.raises(ValueError, match=why):
+        ring(*words)
+
+
+def test_no_host_program_may_address_copy_b():
+    with pytest.raises(ValueError, match="copy B"):
+        ring(record(0), copy="B")
+
+
+def test_load_sends_all_words_with_the_gap_or_none():
+    h, p = started()
+    n, w = len(p.calls), record(0) + job_word(0, 10)
+    h.load(0, w, 1, range(3))
+    t = [c[2] for c in p.calls[n:]]
+    assert len(t) == len(w) and {b - a for a, b in zip(t, t[1:])} == {WORD_GAP}
+    n = len(p.calls)
+    for bad in (job_word(1, 5) + job_word(0, 10), record(0) + record(1, send=9999)):        # the first: sent before, in an earlier call
+        with pytest.raises(ValueError):
+            h.load(0, bad, 1, range(3))
+    assert len(p.calls) == n
+    h.load(0, job_word(1, 5), 1, range(3))                              # nothing was booked by the refused call
+
+
+def test_no_word_passes_a_stage_while_users_run():
+    h, p = started([(100, 0, token(5))])
+    adv, seen = p.advance, []
+
+    def during(n):
+        if not seen:
+            seen.append(1)
+            with pytest.raises(ValueError, match="while users run"):
+                h.load(0, record(0), 1, range(3))
+        return adv(n)
+    p.advance = during
+    assert h.run(0, 1) == (0, 5) and seen
+    h.load(0, record(0), 1, range(3))
+
+
+def test_load_needs_a_start():
+    with pytest.raises(HostError, match="not started"):
+        Host(Port(), (0, 1)).load(0, record(0), 1, range(3))
 
 
 if __name__ == "__main__":
