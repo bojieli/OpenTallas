@@ -44,11 +44,14 @@ def run(root):
             first_command_edge=first_command,phase_epoch_edge=0,
             issuer_phase_at_epoch=(-seq_ks)%4,issuer_phase_convention='preedge_phase_q',
             graph_epoch_receiver_edge=first_command-windows[stage]['position_windows'][0][0],
-            hbc_book=dict(local_epoch_at_config_body_capture=0,boot_header_edge=20,
-                boot_commit_edge=30,clock_reset_id64=0x1021,
+            hbc_book=dict(local_epoch_at_config_body_capture=0,boot_header_edge=6100,
+                boot_commit_edge=6110,clock_reset_id64=0x1021,
                 prev_return_input_capture=end_edge+1000,local_status_sample=end_edge+4,
                 local_return_send=end_edge+6,expected_data_stage=int(stage[1:]),expected_data_rank=meta['rank'])))
-    book=dict(tp_ranks=[0,1,2,3],jobs=jobs,reset_after_fault=dict(host_hold_clocks=64,root_counter_clocks=2047,clock_running=True),scope='TEST_REAL_NATIVE_IMAGES_ONLY')
+    (root/'first_start.json').write_text(json.dumps(dict(schema='opentallas.s81.first_start.v1',
+        physical_plan_fingerprint='TEST_PLAN',host_release=2061,last_release=2544,last_start=5905,ring_empty=160,
+        sources=[dict(file='calendar.json',sha256=P.sha(root/'calendar.json'))]))+'\n')     # TEST dates, no trace behind them
+    book=dict(tp_ranks=[0,1,2,3],jobs=jobs,first_start_record='first_start.json',selected_physical_plan_fingerprint='TEST_PLAN',reset_after_fault=dict(host_hold_clocks=64,root_counter_clocks=2047,clock_running=True),scope='TEST_REAL_NATIVE_IMAGES_ONLY')
     (root/'bookings.json').write_text(json.dumps(book,indent=1)+'\n')
     report=P.compile_pipeline(calendar,book,root,root/'emitted')
     assert report['status']=='PARTIAL' and report['emitted']==2
