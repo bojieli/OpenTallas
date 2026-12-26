@@ -57,7 +57,7 @@ def test_open_input_check_skips_only_the_named_pin():
     assert not any(L.drives(t, a, b) for a, b in (("p0.gb", "id"), ("p0.xgb", "phy_up"), ("p0.gb.u", "phy_up"))) and not L.drives({}, "gb", "phy_up")
 
 
-def tiny(d0, rows, port=True, define=True):
+def tiny(d0, rows, port=True, define=True, extra=""):
     import bind
     d = d0 / "ex"
     shutil.copytree(EX, d)
@@ -69,7 +69,7 @@ def tiny(d0, rows, port=True, define=True):
     a = "input wire [7:0] i, output reg [7:0] o);\n"
     assert s.count(a) == 1
     if port:                                                                      # the RTL has the pair, the as-built netlist does not know it
-        s = s.replace(a, a[:-3] + "\n`ifdef F_VIA\n, input wire f_in, output wire f_out\n`endif\n);\n`ifdef F_VIA\n    assign f_out = f_in;\n`endif\n")
+        s = s.replace(a, a[:-3] + "\n`ifdef F_VIA\n" + extra + ", input wire f_in, output wire f_out\n`endif\n);\n`ifdef F_VIA\n    assign f_out = f_in;\n`endif\n")
     (d / "leaves.sv").write_text(s)
     p = json.loads((d / "die_plan.json").read_text())
     if define:
@@ -93,6 +93,8 @@ def test_whole_bind(tmp_path, monkeypatch):
         (tmp_path / n).mkdir()
         r[n] = tiny(tmp_path / n, rows, port, define)
     assert [n for n in r if not r[n][0]] == ["plain", "off", "linked"]        # an extra input nobody drives still stops the bind
+    (tmp_path / "second").mkdir()
+    assert tiny(tmp_path / "second", [row], extra=", input wire f_x")[0]        # the row excuses only its own pin: a second open input of the same leaf stops the bind
     assert r["plain"][1].replace("/plain/", "/off/") == r["off"][1]
     assert "w_lov" not in r["plain"][1] and all(x in r["linked"][1] for x in (".flt(w_lov0_raw)", ".f_in(w_lov0_raw)", ".f_out(w_lov0_out)"))
     monkeypatch.setattr(L.Links, "finish", lambda s: [f"    wire {x['raw']}, {x['cooked']}; assign {x['net']} = {x['raw']};" for x in s.rows])

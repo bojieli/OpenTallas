@@ -2155,9 +2155,10 @@ class Binder:
                 decl[tn]["dead"] += len(bits) - len(live)
                 if not live:
                     continue
-                if self.types[tn].get("leaf_output_via"):
+                lov_t = (getattr(self, "types", None) or {}).get(tn) or {}      # the audit also runs without a plan
+                if lov_t.get("leaf_output_via"):
                     import leaf_output_via
-                    if leaf_output_via.drives(self.types[tn], c.path, pn):
+                    if leaf_output_via.drives(lov_t, c.path, pn):
                         continue                        # the row connects it, bind_verify checks what arrives
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
