@@ -89339,3 +89339,5 @@ intel3: ok
 - OPS-LANE 03:15 PST trend: intel3 scratch2 150622 MB.
 - 2026-12-26 03:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8576 min, rt/current df004ac3efd2: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-26 03:15 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 03:15 PST trend: epyc10 scratch2 141848 MB (floor 50 GB), epyc14 scratch2 130368 MB (floor 150 GB).
+- 2026-12-26 03:15 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): e4b373f95869 deck_pin [SILENT] intel3: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
