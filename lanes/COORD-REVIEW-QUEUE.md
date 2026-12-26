@@ -87704,3 +87704,4 @@ epyc10: ok
 epyc13: oth-ubuntu-1046746-1798258952.scope
 epyc14: SSH-FAILED
 intel3: oth-ubuntu-2836336-1798255677.scope
+- 2026-12-25 21:25 PST DIED [C1X-A] ot-run oth-ubuntu-3021664-1798262681 on civil-redfish: rc=1 after 74 s, ended 05:25:50, log /srv/opentallas-scratch2/claude/C1X-A/k/hc3_c1xw10/log, cmd: --mem 40 --threads 2 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/hc3_c1xw10 -- docker run --rm --n | class=TOOL-TRACEBACK cause=Error: hc3.tcl, 22 can't set "P(IN,cfg_d)": variable isn't array
