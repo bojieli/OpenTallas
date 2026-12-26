@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 19. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST          COUNT, version 20. DRAFT.
 Nothing in this file is live. Every change waits for the user's answer and COORD's word.
 "Simulated" = the full count ran on a private copy with the change. "Calculated" = added up by hand from simulated parts.
 
@@ -17,8 +17,9 @@ TOTALS PER GROUP
   2a  11 blocks with shorts or overlaps              836      411      201       377 / 34          simulated
   2b  2a and four blocks with an open clock pin      832      411      201       377 / 34          simulated
   2c  2b and two columns with a short                830      411      201       377 / 34          calculated, simulation running
+  2d  2c and two hg types found at 21:30 PST         828      411      201       377 / 34          calculated, not simulated
   3   nine exchanges (eight S81, one QC)             847      411      201       377 / 34          expected, simulation running
-  ALL 1a, 1c, 2c together                            830      396      192       366 / 30          calculated, simulation running
+  ALL 1a, 1c, 2c together                            830      396      192       366 / 30          simulated
   ALL with the five parents (1b instead of 1a)       830      391      187       361 / 30          calculated
 
 =====================================================================
@@ -63,6 +64,9 @@ TOTALS PER GROUP
 2c. Two S81 columns with a short between a column wire on M5 and an inner wire of the core cfg7_seq_bfp. Cure: move one wire.
   col_h9_r0_p2__t1__cl9f71e63d__pva4376595 9d8dd5976d29, col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff 7aa56f55803c
   State of the search: 216 columns, 42 clean, 2 short, 172 not read. FINAL FIGURE DUE 22:30 PST.
+2d. Two more KV blocks with overlaps on M4 in the core qkd_ectlk_q3, found at 21:30 PST. Read once so far, on the same tracks as the overlaps
+  in kv3_hg_v1__r889141819, which was read twice. Not in the line ALL.
+  kv3_hg_v1__r88f4bfb40 023767de79c3 (5 overlaps), kv3_hg_v1__r8dffc461a 1c4ad10f235b (4 overlaps)
 Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (section 5).
 
 =====================================================================
@@ -168,3 +172,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a proven logic fault (sectio
   k. The QC block glue (72c0145581d8), routed, not signed: its calendar for the link to the KV die is fixed in the netlist, and one period
      of that calendar is going to change (final value not before 01:15 PST). If it changes, the block has to be replaced by the
      version with the calendar in a ROM. Which period the database holds hasn't been read yet. No mark.
+  l. The signed QC tile nl (qfd_tile_nl_a0c, 2fa6fa0a9c21): equivalence with the source open. One of 52,654 points differs, the register
+     that reports the engine as drained and feeds the tile's clock gate; cause being sought. RESULT DUE 22:45 PST. It stays signed.
+  m. Equivalence proofs made with a switch that re-pairs register bits: 42 signed blocks (QC 36, HEAD 2, S81 2, KV 2) still owe the
+     control run with a planted error, which shows that the proof would have caught a fault. For two of them (slw_su_l0__cl1e5219ea,
+     sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
