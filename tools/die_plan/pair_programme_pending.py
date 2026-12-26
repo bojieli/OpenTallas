@@ -19,7 +19,12 @@ TXDP_K = the edges from a transmit slot at the KV link end to the capture of its
   byte 2 (embedding) 1 + EMB_RT 175 + 2 = 178                                       byte 3             3 (port not built, NTX = 3)
 Every term is a landed lane depth or a fixed register; the token period, layer starts and boot words appear in none of them.
 
+COMPUTE side (COORD 12-26): the glue of the compute die holds the other end of the link, qfd_d2d_static*, whose TXDP must equal D2D_TXDP_C.  Its bind is not
+judged here.  gen_phys marks its kit (qc_kit_mark), signoff also finds the leaf in a kit made before this mark existed (qc_kit_leaf), and `close` compares
+either with the final image.  Nothing of this stops a kit.
+
 usage: pair_programme_pending.py BIND_OUT                              the second check on an existing bind (exit 1 on a finding)
+       pair_programme_pending.py qcmark KIT TYPE OUT                    the mark of an existing compute kit from KIT/rtl, written to OUT (never into KIT)
        pair_programme_pending.py close MARK IMAGE.svh IMAGE_SHA256 OUT  MARK (PAIR_PROGRAMME_OPEN.json, or a kit_rtl.json that carries it) against the
                                                                         final image; writes the receipt OUT only on PASS (exit 1 otherwise)
 """
@@ -34,9 +39,11 @@ KEY = "programme_pending"
 MARK_FILE = "PAIR_PROGRAMME_OPEN.json"
 MARK = "profile ROM content open"
 LEAF_PREFIX = "qkd_d2d_static"
-_LEAF = re.compile(r"\b(" + LEAF_PREFIX + r"\w*)\s*(?:#\s*\(((?:[^()]|\([^()]*\))*)\))?\s*(\w+)\s*\(")
+QC_LEAF_PREFIX = "qfd_d2d_static"
+CONSTANTS = ("D2D_TXDP_K", "D2D_TXDP_C")         # of the pair image: the KV end, the compute end
+_LEAVES = {p: (re.compile(r"\b(" + p + r"\w*)\s*(?:#\s*\(((?:[^()]|\([^()]*\))*)\))?\s*(\w+)\s*\("),
+               re.compile(r"(?<!module )(?<!endmodule : )\b" + p + r"\w*")) for p in (LEAF_PREFIX, QC_LEAF_PREFIX)}
 _TXDP = re.compile(r"\.TXDP\s*\(\s*([^()]*?)\s*\)")
-_WORD = re.compile(r"(?<!module )(?<!endmodule : )\b" + LEAF_PREFIX + r"\w*")
 _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 _USE = re.compile(r"`include\s*\"[^\"]*(?:d2d_cal_image|txdp\.svh|pair_image|boot_v36)[^\"]*\"|\$readmem[hb]\b|\bD2D_TOKEN_PERIOD\b")
 
@@ -69,12 +76,13 @@ def record_txdp(record):
     return v if v == lit else None
 
 
-def leaf_txdp(text):
+def leaf_txdp(text, prefix=LEAF_PREFIX):
     """[(instance, TXDP or None)] of every link leaf in an RTL text.  A mention of the leaf's module that this reading does not cover (instance array,
     escaped name, deeply nested parameters) counts as a leaf without a TXDP: what cannot be read must not pass."""
     body = re.sub(r"\s+", " ", _COMMENT.sub(" ", text))
-    x = [(m[3], _TXDP.search(m[2] or "")) for m in _LEAF.finditer(body)]
-    n = len(_WORD.findall(body))
+    leaf, word = _LEAVES[prefix]
+    x = [(m[3], _TXDP.search(m[2] or "")) for m in leaf.finditer(body)]
+    n = len(word.findall(body))
     return [(i, sv_int(v[1]) if v else None) for i, v in x] + [(f"<unread leaf {k + 1}>", None) for k in range(n - len(x))]
 
 
@@ -150,6 +158,20 @@ def kit_mark(out, t, text):
     return {t: m}
 
 
+def qc_kit_mark(t, files):
+    """the compute end: mark of type t from the bound RTL of its kit (..t_part.sv, ..t_part_bound.sv) -> dict like kit_mark, {} without the leaf.
+    A TXDP that is no plain number stays None in the mark: such a kit cannot be compared and is not signed."""
+    part = re.compile(r"(?:.*_)?" + re.escape(t) + r"_part(?:_bound)?\.sv")
+    got = [v for f in dict.fromkeys(map(str, files)) if part.fullmatch(Path(f).name) and Path(f).is_file()
+           for _i, v in leaf_txdp(Path(f).read_text(errors="replace"), QC_LEAF_PREFIX)]
+    return {t: dict(state="open", mark=MARK, constant="D2D_TXDP_C", txdp_built=got)} if got else {}
+
+
+def qc_kit_leaf(kit):
+    """names of bound RTL files in KIT/rtl that hold the compute end of the link (a kit made before qc_kit_mark)"""
+    return [f.name for f in sorted((Path(kit) / "rtl").glob("*_part*.sv")) if f.is_file() and leaf_txdp(f.read_text(errors="replace"), QC_LEAF_PREFIX)]
+
+
 def close(mark, image, image_sha):
     """the stop before a signature: every leaf type of the mark against the FINAL common image -> receipt.  ValueError = the kit does not count"""
     raw = Path(image).read_bytes()
@@ -157,18 +179,22 @@ def close(mark, image, image_sha):
         raise ValueError(f"image {image} is not the named one (sha256 {hashlib.sha256(raw).hexdigest()})")
     if (Path(image).parent / "NOT_A_PROOF.txt").exists() or (Path(image).parent.parent / "NOT_A_PROOF.txt").exists():
         raise ValueError(f"image {image} is marked NOT_A_PROOF: a trial image closes nothing")
-    vals = re.findall(r"\bD2D_TXDP_K\s*=\s*([^;]+);", _COMMENT.sub(" ", raw.decode(errors="replace")))
-    want = sv_int(vals[0]) if len(vals) == 1 else None
-    if want is None:
-        raise ValueError(f"image {image}: D2D_TXDP_K not found exactly once as a number")
     doc = json.loads(Path(mark).read_text())
     types = doc.get("types") or doc.get("pair_programme")
     if not types:
         raise ValueError(f"{mark} carries no pair-programme mark")
+    const = {m.get("constant", "D2D_TXDP_K") for m in types.values()}
+    if len(const) != 1 or not const <= set(CONSTANTS):
+        raise ValueError(f"{mark} names {sorted(map(str, const))}, one of {CONSTANTS} expected")
+    const = const.pop()
+    vals = re.findall(r"\b" + const + r"\s*=\s*([^;]+);", _COMMENT.sub(" ", raw.decode(errors="replace")))
+    want = sv_int(vals[0]) if len(vals) == 1 else None
+    if want is None:
+        raise ValueError(f"image {image}: {const} not found exactly once as a number")
     for t, m in types.items():
         if not m.get("txdp_built") or any(v != want for v in m["txdp_built"]):
             raise ValueError(f"{t} is built with TXDP {m.get('txdp_built')}, the final image has {want:#x}: another netlist, this kit does not count")
-    return dict(schema="opentallas.pair_programme_closed.v1", verdict="PASS", types=sorted(types), txdp=want, image=str(image), image_sha256=image_sha,
+    return dict(schema="opentallas.pair_programme_closed.v1", verdict="PASS", types=sorted(types), constant=const, txdp=want, image=str(image), image_sha256=image_sha,
                 mark=str(mark), mark_sha256=hashlib.sha256(Path(mark).read_bytes()).hexdigest(),
                 still_owed=["full-layout DRC with the final ROM vias", "readback of the ROM via map against the final image"])
 
@@ -184,6 +210,15 @@ def main(argv=None):
             print(f"PAIR_PROGRAMME_CLOSE FAIL {exc}")
             return 1
         print(f"PAIR_PROGRAMME_CLOSE PASS {receipt}")
+        return 0
+    if a and a[0] == "qcmark":
+        _c, kit, t, dst = a
+        mk = qc_kit_mark(t, sorted((Path(kit) / "rtl").glob("*.sv")))
+        if not mk:
+            print(f"PAIR_PROGRAMME_QCMARK FAIL {kit}: no {QC_LEAF_PREFIX}* leaf in the bound RTL of {t}")
+            return 1
+        Path(dst).write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=mk), indent=1) + "\n")
+        print(f"PAIR_PROGRAMME_QCMARK {mk}")
         return 0
     out = Path(a[0])
     fl = [x.strip() for x in (out / "bind.f").read_text().splitlines() if x.strip() and x.strip()[0] not in "+-/#" or x.startswith("/")]

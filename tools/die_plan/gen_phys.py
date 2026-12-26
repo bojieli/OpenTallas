@@ -14611,7 +14611,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             if _ppm:
                 _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppm), indent=1) + "\n")
             elif _kj.is_file():
-                import pair_programme_pending as PPP     # kit RTL of a tool that knows no mark: the kit says so and signoff.pair_image_problem refuses it
+                import pair_programme_pending as PPP     # compute end of the link: marked from its RTL, compared with D2D_TXDP_C before a signature
+                _ppq = PPP.qc_kit_mark(tn, json.loads(_kj.read_text()).get("files") or [])
+                if _ppq:
+                    _ppf.write_text(json.dumps(dict(schema="opentallas.pair_programme_open.v1", pair_programme=_ppq), indent=1) + "\n")
+                    print(f"PAIR_PROGRAMME {tn}: {_ppq}")
+                # kit RTL of a tool that knows no mark: the kit says so and signoff.pair_image_problem refuses it
                 _ppl = [(Path(f).name, i) for f in json.loads(_kj.read_text()).get("files") or [] if Path(f).name.startswith(tn) and Path(f).is_file()
                         for i, _v in PPP.leaf_txdp(Path(f).read_text(errors="replace"))]
                 if _ppl:

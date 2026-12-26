@@ -4982,7 +4982,9 @@ def pair_image_problem(kit):
     PAIR_CLOSED; the receipt must be a PASS for exactly this mark, these types and this TXDP."""
     mark = Path(kit) / PAIR_OPEN
     if not (mark.exists() or mark.is_symlink()):
-        return None
+        import pair_programme_pending       # the compute end of the link in a kit made before its mark existed
+        old = pair_programme_pending.qc_kit_leaf(kit)
+        return f"link delay (TXDP) in {', '.join(old)} not compared with D2D_TXDP_C of the final link image (no {PAIR_OPEN}; pair_programme_pending.py qcmark)" if old else None
     try:
         raw = mark.read_bytes()
         types = json.loads(raw)["pair_programme"]
