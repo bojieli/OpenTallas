@@ -90734,3 +90734,4 @@ intel3: ok
 - 2026-12-26 08:19 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
 - 2026-12-26 08:20 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
 - 2026-12-26 08:20 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.2 h old (> 12 h); no counted database is released;
+- 2026-12-26 08:20 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
