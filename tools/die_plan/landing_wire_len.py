@@ -10,7 +10,7 @@ length is not the gap between the blocks.  The data bits run straight across the
 clock and START) have in common cancels at the capture flop; only the difference counts.  Lengths are Manhattan over the relays of the edge.
 A pin with no place in the plan is an error, never length 0.
 --spec-out writes the fwd_wires of die_sta_related.py --ca-ring: per block pair and corner the least and the largest delay over its
-landings, early,late ps per um as given by --corner (no built-in value).
+landings, and fwd_wire_ports with each landing's own; early,late ps per um as given by --corner (no built-in value).
 exit: 0 no landing over --diff-um, 1 at least one, 2 a pin place or partner edge is missing (all are listed)."""
 import argparse
 import json
@@ -91,12 +91,12 @@ def rows(plan):
     return out, err
 
 
-def fwd_wires(R, corners):
+def fwd_wires(R, corners, by_port=False):
     out = {}
     for name, v in corners.items():
         lo, hi = (float(x) for x in v.split(","))
         for r in R:
-            c = out.setdefault(f"{r['src']}->{r['dst']}", {})
+            c = out.setdefault(r["id"] if by_port else f"{r['src']}->{r['dst']}", {})
             e, l = r["clock_um"] * lo, r["clock_um"] * hi
             p = c.get(name, [e, l])
             c[name] = [round(min(p[0], e), 1), round(max(p[1], l), 1)]
@@ -131,7 +131,8 @@ def main(argv=None):
         print("LANDING-WIRE MISSING", x)
     if a.spec_out:
         spec = json.load(open(a.spec_in)) if a.spec_in else {}
-        spec["fwd_wires"] = fwd_wires(R, dict(c.split("=", 1) for c in a.corner))
+        cs = dict(c.split("=", 1) for c in a.corner)
+        spec["fwd_wires"], spec["fwd_wire_ports"] = fwd_wires(R, cs), fwd_wires(R, cs, by_port=True)
         with open(a.spec_out, "w") as f:
             json.dump(spec, f, indent=1)
     nd = sum(abs(r["clock_minus_data_um"]) > a.diff_um for r in R)

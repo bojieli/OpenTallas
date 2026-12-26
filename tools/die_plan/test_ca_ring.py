@@ -103,3 +103,25 @@ def test_a_spec_without_any_wire_value_says_so():
     r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), _bind(), T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(s, PLAN, "TT"))
     assert r["ring"]["fwd_wire"].startswith("NOT GIVEN")
     assert R.ca_ring_fn(SPEC, PLAN, "TT").fwd_wire_source == "one value"
+
+
+def test_each_port_of_a_pair_gets_its_own_wire():
+    bind = _bind()
+    bind["ports"]["y"] = dict(bind["ports"]["x"])
+    L = [("a0", "b0", "A->B")]
+    pair = {"A->B": {"TT": [20.0, 90.0]}}
+    spec = dict(SPEC, fwd_wires=pair, fwd_wire_ports={"x": {"TT": [20.0, 20.0]}, "y": {"TT": [90.0, 90.0]}})
+    iv = R.count_align_port_intervals(bind["ports"], L, _taps(), ring=R.ca_ring_fn(spec, PLAN, "TT"))[0]
+    assert iv == {"x": (200.0 + 500 - 430, 240.0 + 540 - 390), "y": (200.0 + 500 - 500, 240.0 + 540 - 460)}
+    both = R.count_align_port_intervals(bind["ports"], L, _taps(), ring=R.ca_ring_fn(dict(SPEC, fwd_wires=pair), PLAN, "TT"))[0]
+    assert both["x"] == both["y"] == (iv["y"][0], iv["x"][1])            # the pair's range is wider than either port
+    r = R.count_align_landed(L, _taps(), bind, T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(spec, PLAN, "TT"))
+    assert {q["port"]: q["ring_shift_ps"] for q in r["rows"]} == {"x": [70.0, 150.0], "y": [0.0, 80.0]} and r["ring"]["fwd_wire"] == "per port"
+
+
+def test_a_port_without_a_wire_is_missing_even_if_its_pair_has_one():
+    bind = _bind()
+    bind["ports"]["y"] = dict(bind["ports"]["x"])
+    spec = dict(SPEC, fwd_wires={"A->B": {"TT": [1.0, 1.0]}}, fwd_wire_ports={"x": {"TT": [1.0, 1.0]}})
+    r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), bind, T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(spec, PLAN, "TT"))
+    assert {q["port"]: q["ring"] for q in r["rows"]} == {"x": "built", "y": "declared"} and r["ring"]["fwd_wire_missing"] == ["y"]

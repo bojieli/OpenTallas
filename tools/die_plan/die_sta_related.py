@@ -911,6 +911,8 @@ def ca_ring_fn(spec, plan, corner):
             "fwd_wire_ps": {CORNER: [early, late]}  (die-level fclk_out_o -> fclk_in_i wire, default [0, 0]),
             "fwd_wires": {"SRCPART->DSTPART": {CORNER: [early, late]}}  (one die wire per crossing, landing_wire_len.py --spec-out;
                           it replaces fwd_wire_ps; a pair without a value is never timed with 0: declared + fwd_wire_missing),
+            "fwd_wire_ports": {PORT: {CORNER: [early, late]}}  (the crossing's own wire: used wherever the port is known, so
+                          a pair with several landings isn't timed on their range; a port without a value is missing, too),
             "source": "..."}  (each [early, late] = min early / max late arrival over the routed flops/pins).
     A pair whose launch type has no fwd_out or whose capture type has no fclk_in/reader keeps the declared common
     latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  Returns the callable
@@ -920,26 +922,28 @@ def ca_ring_fn(spec, plan, corner):
     ptype = {p["name"]: p["type"] for p in plan.get("partitions", [])}
     T = spec.get("types", {})
     w = [float(x) for x in (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0))]
-    wires = spec.get("fwd_wires")
+    wires, own = spec.get("fwd_wires"), spec.get("fwd_wire_ports")
     missing = set()
 
-    def fn(A, B):
+    def fn(A, B, port=None):
         s = T.get(ptype.get(A["part"]), {}).get(corner) or {}
         d = T.get(ptype.get(B["part"]), {}).get(corner) or {}
         if "fwd_out_ps" not in s or "fclk_in_ps" not in d or "reader_ps" not in d:
             return None
         wp = w
-        if wires is not None:
-            wp = (wires.get(f"{A['part']}->{B['part']}") or {}).get(corner)
+        k, src = (port, own) if port is not None and own is not None else (f"{A['part']}->{B['part']}", wires)
+        if src is not None:
+            wp = (src.get(k) or {}).get(corner)
             if wp is None:
-                missing.add(f"{A['part']}->{B['part']}")
+                missing.add(k)
                 return None
         we = float(s["fwd_out_ps"][0]) + float(wp[0]) + float(d["fclk_in_ps"][0])
         wl = float(s["fwd_out_ps"][1]) + float(wp[1]) + float(d["fclk_in_ps"][1])
         return float(d["reader_ps"][0]) - wl, float(d["reader_ps"][1]) - we
     fn.spec = spec
     fn.fwd_wire_missing = missing
-    fn.fwd_wire_source = "per crossing" if wires is not None else "one value" if corner in (spec.get("fwd_wire_ps") or {}) else "NOT GIVEN: counted as 0 ps"
+    fn.by_port = own is not None
+    fn.fwd_wire_source = "per port" if own is not None else "per partition pair" if wires is not None else "one value" if corner in (spec.get("fwd_wire_ps") or {}) else "NOT GIVEN: counted as 0 ps"
     return fn
 
 
@@ -1015,13 +1019,16 @@ def count_align_port_intervals(ports, landed, taps, cppr_range=None, part_region
         if not owners:
             unbound.add(rt)
             continue
+        bp = getattr(ring, "by_port", False)
         try:
-            lo, hi, os_, oh = (ca_pair_interval(A, B, a, b, cppr_range, ocv, edge) if ring is None else
-                             ca_pair_interval(A, B, a, b, cppr_range, ocv, edge, ring))
+            each = {p: ca_pair_interval(A, B, a, b, cppr_range, ocv, edge, *(
+                        () if ring is None else (lambda x, y, p=p: ring(x, y, p),) if bp else (ring,)))
+                    for p in (owners if bp else (None,))}
         except FallArrivalMissing:
             nofall.update(owners)
             continue
         for pid in owners:
+            lo, hi, os_, oh = each[pid if bp else None]
             o = iv.get(pid)
             iv[pid] = (lo, hi) if o is None else (min(o[0], lo), max(o[1], hi))
             npairs[pid] += 1
@@ -1331,8 +1338,9 @@ def count_align_landed(landed, taps, bind, period, reg=None, need_ps=100.0, star
         rstat, shifts = {}, {}
         for a_, b_, _ in landed:
             owners, _ = own(taps[a_], taps[b_])
-            sh = ring(taps[a_], taps[b_])
+            bp = getattr(ring, "by_port", False)
             for pid in owners or ():
+                sh = ring(taps[a_], taps[b_], pid) if bp else ring(taps[a_], taps[b_])
                 rstat[pid] = rstat.get(pid, True) and sh is not None
                 if sh is not None:
                     o = shifts.get(pid)

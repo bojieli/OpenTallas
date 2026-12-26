@@ -61,6 +61,7 @@ def test_exit_and_spec(tmp_path):
     assert W.main([str(f), "--out", str(tmp_path / "o"), "--diff-um", "40"]) == 1
     W.main([str(f), "--out", str(tmp_path / "o"), "--spec-out", str(s), "--corner", "TT=0.5,1.0"])
     assert json.loads(s.read_text())["fwd_wires"] == {"a->b": {"TT": [26.0, 52.0]}}
+    assert json.loads(s.read_text())["fwd_wire_ports"] == {"p": {"TT": [26.0, 52.0]}}
     with pytest.raises(SystemExit):
         W.main([str(f), "--out", str(tmp_path / "o"), "--spec-out", str(s)])
 
@@ -85,6 +86,7 @@ def test_two_landings_of_a_pair_span_the_range_and_one_missing_place_still_stops
     p["ports"].append(dict(p["ports"][0], id="q"))
     R, err = W.rows(p)
     assert not err and W.fwd_wires(R, dict(TT="0.5,1.0")) == {"a->b": {"TT": [7.0, 52.0]}}
+    assert W.fwd_wires(R, dict(TT="0.5,1.0"), by_port=True) == {"p": {"TT": [26.0, 52.0]}, "q": {"TT": [7.0, 14.0]}}
     D.pop(-2)
     f = tmp_path / "p.json"
     f.write_text(json.dumps(p))
