@@ -90818,3 +90818,4 @@ intel3: ok
 - OPS-LANE 08:50 PST trend: epyc10 scratch2 124299 MB (floor 50 GB), epyc14 scratch2 74617 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 08:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 20.7 h old (> 12 h); no counted database is released;
 - 2026-12-26 08:50 PST DIED [C1X-A] ot-run otrun-renewed-glider-347041 on renewed-glider: rc=78 after 1 s, ended 16:50:17, log /srv/opentallas-scratch2/claude/C1X-A/k/kit_t5/gen/viewswap_dsdv_slice_c1x_C__t5/swap.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t5/gen/viewswap_dsdv_slice_c1x_C__t5 --mem 24 --threads 2 -- d | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (141 of 150 GB scratch free); a draining host takes n
+- 2026-12-26 08:50 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
