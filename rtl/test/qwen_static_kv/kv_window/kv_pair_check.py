@@ -4,7 +4,7 @@ import collections
 import re
 import sys
 
-LIMIT, PLACES = 428, {0: 0, 2: 8, 1: 16, 3: 24}      # refresh order: banks 0-7, 16-23, 8-15, 24-31
+LIMIT, PLACES = 429, {0: 0, 2: 8, 1: 16, 3: 24}      # refresh order: banks 0-7, 16-23, 8-15, 24-31
 
 
 def place(b):

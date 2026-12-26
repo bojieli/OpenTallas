@@ -7,7 +7,7 @@ Here it holds two labels and two early answers, first in first out.  No port and
 
 Order of the two reads.  The controller answers in order and refreshes one bank every 144 edges, banks 0-7, 16-23, 8-15, 24-31.
 When the scale's bank (12-15) comes one or two places behind the bank of the code word, both reads can wait for a refresh, one after
-the other: 508 and 652 edges measured; the calendar allows 535 (ES_CFG_CTRL_LAT), and every other distance stays at or below 428.  So
+the other: 508 and 652 edges measured; the calendar allows 535 (ES_CFG_CTRL_LAT), and every other distance stays at or below 429.  So
 for a code word in banks 8-15 in front of its scale the endpoint reads the scale first and gives the two words back in the order of
 the calendar.  Contract: at the home PC of a token with a scale the code read is followed by the scale read, and both answers are here
 at the slot of the code word (kvjc3_pc_chain.require_endpoints checks it).
