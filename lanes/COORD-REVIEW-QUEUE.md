@@ -87590,3 +87590,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 21:02 PST trend: epyc10 scratch2 318620 MB (floor 50 GB), epyc14 scratch2 154785 MB (floor 150 GB).
 - OPS-LANE 21:03 PST trend: intel3 scratch2 85194 MB.
+- 2026-12-25 21:03 PST DIED [SVC-RTL] ot-run oth-ubuntu-2156811-1798261421 on ubuntu: rc=127 after 14 s, ended 21:03:47, log /tmp/claude-1000/s/119614727096/scratchpad/h2/run_lo2.out, cmd: --hosts epyc10 --mem 30 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/SVC-RTL/h2_topt/jobs -- bash /dev/shm/SVC-RTL-H2/pm3/lo2. | class=SETUP cause=/usr/local/lib/ot-heavy/ot-heavy-exit: line 20: bash /dev/shm/SVC-RTL-H2/pm3/lo2.sh: No such file or directory
