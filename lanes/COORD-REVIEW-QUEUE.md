@@ -88979,3 +88979,4 @@ intel3: ok
   epyc14 | 233 / 1007 | 193 | 46.78 / 96 | ? / ? | -
   intel3 | 449 / 1007 | 163 | 75.86 / 112 | ? / ? | -
   intel2 | 470 / 1007 | 134 | 144.64 / 112 | ? / ? | -
+- 2026-12-26 02:01 PST RENDER [SMELL-WATCH -> S81-LEAF-TIMING; cc COORD] 1 checkpoint render(s) started: 1599225 GRT on intel3: intel3:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/cplsa/routes/cplsa/work/orfs/vis_review/grt-1226-0200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
