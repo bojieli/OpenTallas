@@ -91501,3 +91501,4 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 12:03 DIE-QC epyc14 scratch2 free 76 GB, falling 11 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:03 PST trend: intel3 scratch2 156443 MB.
+- 2026-12-26 12:05 PST HOST-REPORT 2026-12-26 12:05 | tolera L4.87/112 units0 free127G | loved- L31.70/96 units6 free141G | outgoi L19.08/96 units10 free88G | renewe L12.38/96 units6 free116G | civil- L26.84/96 units6 free104G | mighty L23.82/96 units14 free123G | exact- L10.80/96 units6 free76G | helped L28.97/112 units12 free153G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
