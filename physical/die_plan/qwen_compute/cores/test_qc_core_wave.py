@@ -103,3 +103,34 @@ def test_su_lane_recipe_hold_repair_margin_10(tmp_path):
     rec = W.su_lane_recipe(e, tmp_path, None)
     assert rec["hold_ff_margin"] == 10.0
     assert core_flow.HOLD_FF_MARGIN_DEFAULT == 10.0
+
+
+def test_waitp_lane_is_opt_in(tmp_path, monkeypatch):
+    repo = HERE.parents[3]
+    m = f"{R.BASE}_l0"
+    monkeypatch.delenv("OT_QC_SU_LANE_WAITP", raising=False)
+    old = W.family(m, repo)
+    monkeypatch.setenv("OT_QC_SU_LANE_WAITP", "1")
+    new = W.family(m, repo)
+    assert old == ("su_lane", f"rtl/physical/{m}.sv") and new == ("su_lane", f"rtl/physical/su_lane_waitp/{m}.sv")
+    for lane, n in ((0, 8), (5, 7)):
+        mod = f"{R.BASE}_l{lane}"
+        a = W.su_lane_recipe(dict(module=mod, view="x@abcdef123456", pins_file="p", rtl=f"rtl/physical/{mod}.sv"), tmp_path / "a")
+        b = W.su_lane_recipe(dict(module=mod, view="x@abcdef123456", pins_file="p", rtl=f"rtl/physical/su_lane_waitp/{mod}.sv"),
+                             tmp_path / "b")
+        sa, sb = (json.loads((tmp_path / d / "_spec" / mod / "spec.json").read_text()) for d in "ab")
+        assert len(a["macro_sites"][Path(W.SRAM).name]) == 2 == sa["macros"][0]["count"]
+        sites = b["macro_sites"][Path(W.SRAM).name]
+        assert len(sites) == n == sb["macros"][0]["count"] and len({tuple(q[:2]) for q in sites}) == n
+        assert "rtl/physical/qfd_dv_lane_h_su_mem9.sv" in sa["sources"] and "rtl/physical/qfd_dv_lane_h_su_waitp.sv" not in sa["sources"]
+        assert "rtl/physical/qfd_dv_lane_h_su_waitp.sv" in sb["sources"] and "rtl/physical/qfd_dv_lane_h_su_mem9.sv" not in sb["sources"]
+
+
+def test_waitp_wrappers_differ_only_in_the_head_binding():
+    repo = HERE.parents[3]
+    for k in range(8):
+        a = (repo / f"rtl/physical/{R.BASE}_l{k}.sv").read_text().splitlines()
+        b = (repo / f"rtl/physical/su_lane_waitp/{R.BASE}_l{k}.sv").read_text().splitlines()
+        d = [(x, y) for x, y in zip(a, b) if x != y]
+        assert len(a) == len(b) and len(d) == 1
+        assert f"qfd_dv_lane_h_su_waitp #(.MEMORY_ALIGNMENT(3), .MEMORY_READ_EXTRA(1), .LANE_ID({k}), .KV_WR_PIPE(1)) u_u_head{k} (" in d[0][1]
