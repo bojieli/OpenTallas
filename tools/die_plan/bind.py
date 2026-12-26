@@ -1972,18 +1972,20 @@ class Binder:
     def _ifdef_absent_ports(self, D, text, f):
         """IFDEF-PORT 12-26 (S81: l_th / l_vh of dsdv_svc_sx under `ifdef OT_SVC_LSX, set by nobody): {module: header ports that this
         build does not have}.  parse_modules lists the ports of every `ifdef branch.  A port is absent only when it is missing from the
-        header under the as-built defines AND under these plus every type's verilog_defines; a header that cannot be parsed after the
-        preprocessing removes nothing (the port is then judged as before)."""
+        header under the as-built defines, under these plus each single type's verilog_defines, AND under these plus all of them; a
+        header that cannot be parsed after the preprocessing removes nothing (the port is then judged as before)."""
         if "`if" not in text:
             return {}
         import hard_core_param_all as HP
         name = lambda x: str(x).split("=", 1)[0].strip()
+        used = set(re.findall(r"`(?:ifn?def|elsif)\s+(\w+)", text))
         base = {name(x) for x in self.ab.get("defines", [])}
-        more = {name(x) for t in self.types.values() for x in (t.get("verilog_defines") or [])}
+        per = {frozenset(name(x) for x in (t.get("verilog_defines") or [])) & used for t in self.types.values()}
+        sets = [base, base.union(*per)] + [base | p for p in sorted(per, key=sorted) if p - base]
         absent = None
         try:
             full = {x.name: set(x.ports) for x in D.parse_modules(text, f)}
-            for defs in (base, base | more):
+            for defs in sets:
                 have = {x.name: set(x.ports) for x in D.parse_modules(HP.preprocess(text, defs), f)}
                 gone = {n: ps - have[n] for n, ps in full.items() if n in have}
                 absent = gone if absent is None else {n: gone.get(n, set()) & v for n, v in absent.items()}
@@ -7378,6 +7380,9 @@ def _error_owner_types(e, known, path_types):
     if tn in known:
         return {tn}
     named = {m for m in _TYPE_WORD.findall(str(e)) if m in known}
+    if named and toks[0] == "UNPLANNED":
+        # written before check_types() splits a type: the instance concerned may be any variant T__vN, so all of them are refused
+        named |= {k for k in known if re.sub(r"__v\d+$", "", k) in named}
     if named:
         return named
     if path_types and tok:

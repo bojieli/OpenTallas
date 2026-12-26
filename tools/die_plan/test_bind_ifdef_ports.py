@@ -60,3 +60,12 @@ def test_unparseable_preprocessed_header_removes_nothing(tmp_path, monkeypatch):
     import hard_core_param_all as HP
     monkeypatch.setattr(HP, "preprocess", lambda text, defs: "")
     assert "l_th" in _want(_binder(tmp_path))
+
+
+def test_port_of_a_single_type_is_expected_when_another_type_drops_it(tmp_path):
+    src = SRC.replace("`ifdef SX_LONG\n", "`ifdef SX_LONG\n`ifndef SX_NO_D\n", 1).replace("l_th,\n`endif", "l_th,\n`endif\n`endif", 1)
+    b = _binder(tmp_path, [], ["SX_LONG"], src)
+    b.types["u"] = {"verilog_defines": ["SX_NO_D"]}       # neither no define nor both together show l_th; type t alone does
+    assert "l_th" in _want(b)
+    b = _binder(tmp_path, [], ["SX_LONG", "SX_NO_D"], src)
+    assert "l_th" not in _want(b)
