@@ -255,6 +255,29 @@ def derive_ages(paths, rs, k_rt, qk_override=None):
     return a
 
 
+def hub_boot_values(environ=None):
+    """the lane values of hub_C for boot image 10, from the same file the calendar is compiled with (OT_KV_HUB_BOOT_VALUES);
+    None: no file, or 'none' = a hub_C without boot-loaded lane values"""
+    path = (os.environ if environ is None else environ).get('OT_KV_HUB_BOOT_VALUES', '')
+    if path in ('', 'none'):
+        return None
+    doc = json.loads(Path(path).read_text())
+    return doc.get('values', doc)
+
+
+def check_hub_fields(image, values):
+    """the compiled image 10 must carry exactly these hub_C fields (data[63:40]); without values the bits must be 0.  -> fields found"""
+    from tools.qwen_kv_die import kv_hub_boot_fields as HB
+    words = [int(w, 16) if isinstance(w, str) else w for w in (image or {}).get('program', []) + (image or {}).get('descriptors', [])][:HB.WORDS]
+    if len(words) != HB.WORDS:
+        raise ValueError(f'image 10 has {len(words)} data words, not {HB.WORDS}')
+    want = [0] * HB.WORDS if values is None else HB.pack(values)
+    bad = [i for i, (w, u) in enumerate(zip(words, want)) if w >> 40 != u]
+    if bad:
+        raise ValueError(f'image 10 does not carry the hub_C boot fields of the value file: words {bad[:6]}')
+    return 0 if values is None else len(HB.FIELDS)
+
+
 def boot_words(sched, qk):
     import kv_bootage as BA
     return BA.image_ages(sched, dict(ECTL_QK_ISSUE_AGE=qk))
@@ -477,12 +500,13 @@ def compile_(a):
         from tools.qwen_kv_die.kv_static_kvjf_join import die_cfg_image
         ages_image=boot_words(ages['schedule'],ages['qk']['QK_ISSUE_AGE'])
         if ages_image['error']:raise ValueError(f'current compiler boot ages do not fit: {ages_image["error"]}')
-        die_cfg=die_cfg_image(contract['ectl_a'],contract['ectl_b'],contract['ectl_c'],contract['reset_words'],a.capability,ages=ages_image['words'])
+        die_cfg=die_cfg_image(contract['ectl_a'],contract['ectl_b'],contract['ectl_c'],contract['reset_words'],a.capability,ages=ages_image['words'],hub_values=hub_boot_values())
         if len(die_cfg)!=96:raise ValueError('native producer returned a different target10 ABI')
     r = P.compile_all(pr, 0x0b0b, die_cfg_words=die_cfg, die_cfg_ages=die_cfg is not None)
     image_words={im['target']:len(im['program'])+len(im['descriptors']) for im in r['images']}
     if image_words.get(1)!=(471 if P.MU else 327):raise ValueError('compiled layer image does not match requested MU ABI')
     if die_cfg is not None and image_words.get(10)!=96:raise ValueError('compiled native bundle dropped DIECFG target 10')
+    hub_fields = check_hub_fields(next((im for im in r['images'] if im['target'] == 10), None), hub_boot_values()) if die_cfg is not None else 0
     rep = P.write(r, Path(a.out))
     keep = dict(status=rep['status'], profile={k: pr[k] for k in ('start_relays', 'att', 'rx', 'writer', 'kvn', 'groups', 'qk_age',
                                                                   'qk_row_latency', 'v_rl', 'd_rl', 'pv_result_extra', 'attn_service_pad', 'd_qk', 'f_dly')},
@@ -499,7 +523,7 @@ def compile_(a):
                 link_cfg_check=r['link_cfg']['check'], images={str(im['target']): len(im['program']) + len(im['descriptors'])
                                                                  for im in r['images']},
                 link_image=P.LINK_IMAGE, mu_images='compiled MU target1/3' if P.MU else 'skipped (--no-mu)',
-                native_die_config_words=0 if die_cfg is None else len(die_cfg))
+                native_die_config_words=0 if die_cfg is None else len(die_cfg), hub_boot_fields=hub_fields)
     (Path(a.out) / 'kv_p6_summary.json').write_text(json.dumps(keep, indent=1, default=str) + '\n')
     print(json.dumps(dict(status=keep['status'], profile=keep['profile'], writer_die=dict(kvn=r['writer_die']['kvn_relays']),
                           emb_fill={k: r['emb_fill'][k] for k in ('status', 'margin')}, token=keep['token_core_cycles']), default=str))
