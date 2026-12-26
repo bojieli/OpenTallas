@@ -3397,6 +3397,7 @@ d9827f3f7ac52a1cabaef03fdad21ad5ae54f78430163960599b50d6cb01ac6c	epyc7	/srv/open
 9caefad63bc534bc78cdbe2d52640bc4ae23639b2dd785dc3c712eaa9ae5897c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/first/kv_leaf__t5/db/6_final.odb	FLEET fleet-read-copies
 3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125	epyc7	/srv/opentallas-scratch2/claude/S81-DIE-KIT/padsreal/old_t1.odb	FLEET fleet-read-copies
 3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125	intel2	/srv/opentallas-scratch2/claude/LEAF-REFUSED/gA/ot_s81sl_leaf__t1/kit/gen/ot_s81sl_leaf__t1/s2close/i2_pads/eco/in/6_final.odb	FLEET fleet-read-copies
+3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125	epyc14	/srv/opentallas-scratch2/claude/FLEET/keep/ot_s81sl_leaf__t1-3869239eef50/6_final.odb	FLEET reads-82
 475c690a5338bdabcdf4fe746c4099c09694f95c37f8b03b641cab70f6a14c4c	epyc10	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/pool/ot_s81sl_leaf__t11__475c690a53/fetch/6_final.odb	FLEET fleet-read-copies
 475c690a5338bdabcdf4fe746c4099c09694f95c37f8b03b641cab70f6a14c4c	epyc9	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t11/kit/gen/ot_s81sl_leaf__t11/run/results/asap7/dp_ot_s81sl_leaf__t11/base/6_final.odb	FLEET fleet-read-copies
 e8f56012eb841709ce732d067edd756619501b6a1c5311ed5372f7f75ed952ab	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/dump/ot_s81sl_leaf__t12/6_final.odb	FLEET fleet-read-copies
@@ -3409,6 +3410,7 @@ e8f56012eb841709ce732d067edd756619501b6a1c5311ed5372f7f75ed952ab	epyc9	/srv/open
 14ab45cae1e25fb25503798748fb721e29f128b7ab6e4806314971a6850ac50c	intel2	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/pool/ot_s81sl_leaf__t2__14ab45cae1/kit/s2close/i1_port/eco/in/6_final.odb	FLEET fleet-read-copies
 5fa4a3d71f4e2fc512cf7ffdd7d9380d0be962aea65db168e8ac260ec2e5a19a	epyc10	/srv/opentallas-scratch2/claude/S81-LEAF-CLS/ot_s81sl_leaf__t21__5fa4a3d71f4e/src/s81/ot_s81sl_leaf__t21__ax_5fa4a3d71f/6_final.odb	FLEET fleet-read-copies
 5fa4a3d71f4e2fc512cf7ffdd7d9380d0be962aea65db168e8ac260ec2e5a19a	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t21__ax_5fa4a3d71f/6_final.odb	FLEET few
+5fa4a3d71f4e2fc512cf7ffdd7d9380d0be962aea65db168e8ac260ec2e5a19a	epyc14	/srv/opentallas-scratch2/claude/FLEET/keep/ot_s81sl_leaf__t21-5fa4a3d71f4e/6_final.odb	FLEET reads-82
 54b95015e78af945b53570ee4cad1cd998c47635c198bb99d56afd00453eecbe	epyc14	/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/ot_s81sl_leaf__t22_2611762/ot_s81sl_leaf__t22/run/results/asap7/dp_ot_s81sl_leaf__t22/base/6_final.odb	FLEET fleet-read-copies
 54b95015e78af945b53570ee4cad1cd998c47635c198bb99d56afd00453eecbe	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t22__ax_54b95015e7/6_final.odb	FLEET few
 54781a9dff48860975d6a867048bf0ced746fad724eaf073ba78398220fd51f5	epyc9	/srv/opentallas-scratch2/claude/S81-LEAF-CLS/ot_s81sl_leaf__t23__54781a9dff48/src/s81/ot_s81sl_leaf__t23__ax_54781a9dff/6_final.odb	FLEET fleet-read-copies
