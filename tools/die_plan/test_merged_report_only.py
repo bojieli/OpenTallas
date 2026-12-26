@@ -258,7 +258,8 @@ def failing_first(first):
             (out / "verdict.json").write_text(json.dumps(dict(verdict=first, problems=["x"])))
             return
         out.mkdir(parents=True, exist_ok=True)
-        (out / "verdict.json").write_text(json.dumps(dict(verdict="PASS")))
+        looked = dict(counts={"place clean": 0, "marker here": 0, "NOT LOOKED AT": 0}, table_sha256="e" * 64)      # the run's pin cut lookup found nothing: without it the row waits
+        (out / "verdict.json").write_text(json.dumps(dict(verdict="PASS", pin_cut_places=looked)))
     return calls, run
 
 

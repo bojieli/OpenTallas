@@ -804,9 +804,19 @@ def deck_markers(note):
     return int(found[0][0]), d
 
 
+# PIN-CUT-PLACES 12-26: the queue's note on the accepted pin cuts (merged_drc_queue.pin_cut_mark).  Exactly ONE well-formed note that says the places are clean, or that the table
+# lists none for these cores, is dropped before the grammar; every other form (MARKER, NOT LOOKED AT, no table sha, a second note) stays in the text and so blocks (fail closed).
+_PIN_CUT_NOTE = re.compile(r"(?:^|(?<=\s))PIN-CUTS (?:none listed for these cores|[1-9][0-9]* places clean)(?:: (?P<cores>[A-Za-z0-9_$]+ [0-9]+(?:, [A-Za-z0-9_$]+ [0-9]+)*))?"
+                           r"(?:; in the direct parent: [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12}(?:, [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12})*)? \[table [0-9a-f]{12}\](?=\s|$)")
+
+
+def _drop_pin_cut_note(note):
+    return _PIN_CUT_NOTE.sub(" ", note) if note.count("PIN-CUTS") == 1 else note
+
+
 def deck_mark_text(note):
     """-> the mark text when one COLUMN-DECK FAIL note is spacing / width / enclosure only with a clean landing stated in it, else ''"""
-    note = str(note or "")
+    note = _drop_pin_cut_note(str(note or ""))
     got = deck_markers(note)
     if not got:
         return ""

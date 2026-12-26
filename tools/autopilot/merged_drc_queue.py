@@ -58,10 +58,13 @@ TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc1
 # child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (it still picks by pin / PG match)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
+# PIN-CUT-PLACES 12-26: the accepted pin cuts change several times a day; the hub's live table (lane S81-LINT) goes to the build host when it is here,
+# else the copy of the repository
+PIN_CUT_LIVE = Path(os.environ.get("MDRC_PIN_CUT_TABLE", str(Path.home() / "coord/lanes/evidence/S81-LINT/PIN-CUT-GAPS.tsv")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
-         "merged_landing_check.py", "stack13.lydrc", "stack13.lyt", "stack13.lef",
+         "merged_landing_check.py", "PIN-CUT-GAPS.tsv", "stack13.lydrc", "stack13.lyt", "stack13.lef",
          "stack14.lydrc", "stack14.lyt", "stack14.lef")
 
 
@@ -374,6 +377,8 @@ def core_exports(units, masters, store=None):
 
 
 def tool_src(name):
+    if name == "PIN-CUT-GAPS.tsv" and PIN_CUT_LIVE.is_file():
+        return PIN_CUT_LIVE
     if (HERE / name).is_file():
         return HERE / name
     if name.startswith("stack1"):
@@ -554,6 +559,84 @@ def pass_core_defect(record):
     return "the row names no core and no 'no hard macro' proof from the parent DEF sha"
 
 
+PIN_CUT_MARK = "PIN-CUTS "
+
+
+def pin_cut_mark(res):
+    """-> the state of the accepted pin cuts for the ledger row: a run that could not look never reads like one that found nothing"""
+    if not isinstance(res, dict) or "counts" not in res:
+        return PIN_CUT_MARK + "NOT LOOKED AT: this run has no pin cut lookup"
+    n, warn, nested = res["counts"], res.get("warnings") or [], res.get("nested_not_looked_at") or []
+    seen = {r["core"]: 0 for r in res.get("other_versions") or []}       # by name: a parent further out reads here that its inner core was looked at (0 = no accepted cut in this version)
+    for p in res.get("places") or []:
+        seen[p["core"]] = seen.get(p["core"], 0) + (p["status"] == "place clean")
+    names = ": " + ", ".join("%s %d" % x for x in sorted(seen.items())) if seen else ""
+    part = ["%d places clean" % n["place clean"] + names] if n["place clean"] else []
+    if n["marker here"]:
+        part.insert(0, "MARKER at %d places" % n["marker here"])
+    if warn:
+        part.append("NOT LOOKED AT: " + re.sub(r"\s+", " ", warn[0])[:200] + (" (+%d more)" % (len(warn) - 1) if len(warn) > 1 else ""))
+    if nested:
+        part.append("NOT LOOKED AT inside another core: " + ", ".join((res.get("nested_why") or nested)[:6]))
+    if not part:
+        part = ["none listed for these cores" + names]
+    if res.get("nested_by_parent"):
+        part.append("in the direct parent: " + ", ".join(res["nested_by_parent"]))
+    return PIN_CUT_MARK + "; ".join(part) + " [table %s]" % str(res.get("table_sha256") or "missing")[:12]
+
+
+# COORD 12-26, for rows written from this change on: a marker at an accepted pin cut blocks (FAIL); pin cuts that were NOT looked at make the row wait, neither PASS nor FAIL.
+# No reader knows this verdict word, so none of them decides on it (an older row of the database keeps its say), the run's scratch is kept (ot_mdrc_retire) and
+# `merged_gds_drc.py pin-cuts` can finish the check on it.  A FAIL for any other reason stays a FAIL.
+PIN_CUT_WAIT = "PIN-CUT-WAIT"
+
+
+def pin_cut_verdict(verdict, why, res):
+    n = (res or {}).get("counts") or {}
+    if n.get("marker here"):
+        return "FAIL" if verdict == "PASS" else verdict
+    looked = bool(n) and not res.get("warnings") and not res.get("nested_not_looked_at") and res.get("table_sha256")
+    return PIN_CUT_WAIT if not looked and (verdict == "PASS" or verdict == "FAIL" and G.deck_only(why)) else verdict
+
+
+def later_pin_cuts(record, later):
+    """the record with the result of a later `merged_gds_drc.py pin-cuts` on the same run (same parent DEF sha).  A marker that the run itself found stays"""
+    mgd = record.get("mgd") or {}
+    old = mgd.get("pin_cut_places") or {}
+    if not isinstance(later, dict) or "counts" not in later or not later.get("parent_def_sha256") or later["parent_def_sha256"] != mgd.get("parent_def_sha256") \
+            or (old.get("counts") or {}).get("marker here"):
+        return record
+    return dict(record, mgd=dict(mgd, pin_cut_places=later))
+
+
+def settle_nested(record, rows):
+    """COORD 12-26: a listed core INSIDE another core does not hold the outer parent back when the merged DRC of its direct parent looked at the places by name, and that row
+    belongs to exactly the database used here (full sha).  No row, another sha, a marker or a direct parent that is itself waiting: the outer row waits and names it"""
+    places = (record.get("mgd") or {}).get("pin_cut_places")
+    if not isinstance(places, dict) or not places.get("nested_not_looked_at"):
+        return record
+    parents, ok, open_, why = {r["core"]: r.get("direct_parents") for r in places.get("nested") or []}, [], [], []
+    for core in places["nested_not_looked_at"]:
+        bad = [] if parents.get(core) else ["direct parent not known"]
+        good = []
+        for p in parents.get(core) or ():
+            sha = str(p.get("core_db_sha256") or "")
+            name = "%s in %s@%s" % (core, p["core"], sha[:12] or "unknown")
+            last = next((f for f in reversed(rows) if len(sha) == 64 and f[0] == sha and f[5] in ("PASS", "FAIL", "LANDING-FAIL", PIN_CUT_WAIT)), None)
+            if last is None:
+                bad.append(name + " has no merged DRC row")
+            elif core not in (G.pin_cut_cores(last[6]) or ()):
+                bad.append(name + ": its row does not say that these places are clean")
+            else:
+                good.append(name)
+        if bad:
+            open_.append(core)
+            why += [b if b.startswith(core) else core + ": " + b for b in bad]
+        else:
+            ok += good
+    return dict(record, mgd=dict(record["mgd"], pin_cut_places=dict(places, nested_not_looked_at=open_, nested_why=why, nested_by_parent=ok)))
+
+
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
@@ -567,14 +650,20 @@ def row_of(u, record, date):
     mgd = record.get("mgd") or {}
     if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
         detail = (detail + " " if detail else "") + G.FILLED_MARK
+    if mgd and record.get("static") and verdict in ("PASS", "FAIL"):      # hard cores were judged: say what became of their accepted pin cuts
+        verdict = pin_cut_verdict(verdict, detail, mgd.get("pin_cut_places"))
+        detail = (detail + " " if detail else "") + pin_cut_mark(mgd.get("pin_cut_places"))
     tool = str(mgd.get("tool_sha256") or "")[:12]       # which merged_gds_drc.py judged it
     return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 
 
 def dnc_line(u, record, date):
-    if record.get("verdict") not in ("FAIL", "LANDING-FAIL"):
+    row = row_of(u, record, date)
+    if row[5] not in ("FAIL", "LANDING-FAIL"):
         return None
     where = u["where"] if u["where"] != "-" else "INDEX:%s/%s" % (u["die"], u["element"])
+    if record.get("verdict") not in ("FAIL", "LANDING-FAIL"):       # a PASS turned by a marker at an accepted pin cut
+        record = dict(record, verdict="FAIL", why=row[6])
     what = ("full merged-layout DRC of its own DEF FAILS" if record.get("verdict") == "FAIL" else       # DECK-MARK 12-15: deck not called FAIL
             "landing check of its own DEF finds a short / open macro pin (merged deck %s)" % (record.get("deck") or "not run"))
     why = ("KNOWN-DEFECT[C-MERGED-DRC]: %s: %s (%s; route DRC only saw the macro "
@@ -624,6 +713,9 @@ def publish(results):
     results = [(u, r) for u, r in results if current_deck(r)]
     if not results:
         return "nothing to publish"
+    if any(((r.get("mgd") or {}).get("pin_cut_places") or {}).get("nested_not_looked_at") for _, r in results):
+        have = hub_rows()
+        results = [(u, settle_nested(r, have)) for u, r in results]
     date = time.strftime("%Y-%m-%d")
     rows = ["\t".join(row_of(u, r, date)) for u, r in results]
     dnc = [x for x in (dnc_line(u, r, date) for u, r in results) if x]
@@ -1033,10 +1125,10 @@ def main(argv=None):
     if a.cmd == "publish":
         got = []
         by_name = {name_of(u): u for u in units}
-        for line in sh(HOST, "cd %s && for f in */record.json; do [ -f $f ] || continue; printf '%%s\\t' \"${f%%/*}\"; python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' $f; done"
+        for line in sh(HOST, "cd %s && for f in */record.json; do [ -f $f ] || continue; printf '%%s\\t' \"${f%%/*}\"; python3 -I -c 'import json,os,sys; f=sys.argv[1]; p=os.path.join(os.path.dirname(f),\"mgd\",\"pin_cut_places.json\"); print(json.dumps([json.load(open(f)), json.load(open(p)) if os.path.isfile(p) else None]))' $f; done"
                        % shlex.quote(a.results)).splitlines():
             name, _, doc = line.partition("\t")
-            rec = json.loads(doc)
+            rec = later_pin_cuts(*json.loads(doc))
             if name in by_name and rec.get("verdict") not in ("STATIC", "ERROR"):
                 got.append((by_name[name], rec))
         # every export of the same ODB shares the verdict (the same die views)
