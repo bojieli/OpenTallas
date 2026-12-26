@@ -91525,3 +91525,6 @@ intel3: ok
 - 2026-12-26 12:10 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 12:11 PST FLEET load table: 2026-12-26T20:11:05Z | intel2 6.70/112 591GB MemAvailable, disk 97% used | epyc7 37.89/96 519GB MemAvailable, disk 99% used | epyc8 11.20/96 498GB MemAvailable, disk 99% used | epyc9 13.02/96 459GB MemAvailable, disk 99% used | epyc10 20.73/96 548GB MemAvailable, disk 99% used | epyc13 22.56/96 448GB MemAvailable, disk 99% used | epyc14 11.39/96 407GB MemAvailable, disk 99% used | intel3 28.74/112 465GB MemAvailable, disk 96% used
 - 2026-12-26 12:12 PST DIED [SVC-RTL] ot-run otrun-outgoing-giraffe-650155 on outgoing-giraffe: rc=78 after 2 s, ended 20:12:21, log none, cmd: --mem 24 --threads 1 --disk 2 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/sc_pv1 -- bash /dev/shm/S | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (85 of 90 GB scratch free); a draining host takes no 
+- OPS-LANE 12:12 PST trend: epyc10 scratch2 110847 MB (floor 50 GB), epyc14 scratch2 77286 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 12:13 PST trend: intel3 scratch2 152312 MB.
+- 2026-12-26 12:13 PST [PLACE-S81-LEAF watch] LIVE
