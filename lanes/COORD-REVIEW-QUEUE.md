@@ -89469,3 +89469,5 @@ intel3: ok
 - 2026-12-26 03:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 15.7 h old (> 12 h); no counted database is released;
 - 2026-12-26 03:50 PST DIED [QC-REBUILD-A] ot-run otrun-outgoing-giraffe-3387195 on outgoing-giraffe: rc=78 after 2 s, ended 11:50:13, log /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/sta7/sta.log, cmd: --mem 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/sta7 -- docker run --rm --name qrbA-cp7 --user 10 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (86 of 90 GB scratch free); a draining host takes no 
 - 2026-12-26 03:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 131 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 03:50 PST trend: intel3 scratch2 149010 MB.
+- 2026-12-26 03:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
