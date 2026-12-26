@@ -13,7 +13,7 @@ import kit_wave as KW
 REAL_HOLDER = KW.hold_generation_directory
 
 
-def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=(), run_rc=0):
+def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc=(), run_rc=0, had_copy=False, proof_rc=0):
     odb = odb or {}
     def fake(argv, capture_output=True, text=True, timeout=None, **_kw):
         s = " ".join(argv)
@@ -21,6 +21,10 @@ def fake_run_factory(calls, fail_stage=None, sha_missing=False, odb=None, odb_rc
         out, rc = "", 0
         if "mkdir /w/.kit_claim" in s:
             out = "KW_CLAIMED\n"
+        elif "echo KW_COPY_NEW" in s:
+            out = "" if had_copy else "KW_COPY_NEW\n"
+        elif "KW_COPY_UNPROVEN" in s:
+            rc = proof_rc
         elif "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
         elif "stack13_postgen.py" in s:
@@ -57,7 +61,7 @@ def spec(d, gen_host="intel1"):
 
 
 class Clean(unittest.TestCase):
-    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=(), clean="1", run_rc=0):
+    def go(self, fail_stage=None, gen_host="intel1", sha_missing=False, odb=None, odb_rc=(), clean="1", run_rc=0, **kw):
         calls = []
         old_env = KW.os.environ.get("OT_KW_CLEAN")
         if clean is None:
@@ -65,7 +69,7 @@ class Clean(unittest.TestCase):
         else:
             KW.os.environ["OT_KW_CLEAN"] = clean       # the clean step is opt-in (COORD 12-24); the tests below that look at it ask for it
         real = KW.subprocess.run
-        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc, run_rc)
+        KW.subprocess.run = fake_run_factory(calls, fail_stage, sha_missing, odb, odb_rc, run_rc, **kw)
         holder, KW.hold_generation_directory = KW.hold_generation_directory, lambda *_: contextlib.nullcontext(SimpleNamespace(poll=lambda: None))
         sleep, KW.time.sleep = KW.time.sleep, lambda _s: None      # the fake kit has no render: after_place would wait 2 x 60 s for it
         try:
@@ -85,9 +89,9 @@ class Clean(unittest.TestCase):
 
     def test_place_and_hub_copies_removed_after_push(self):
         calls = self.go()
-        rm = [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
+        rm = [c for c in calls if "/ot-delete /w/gen" in c]
         self.assertTrue(any(c.startswith("ssh") and " epyc2 " in f" {c} " for c in rm))
-        self.assertTrue(any(c.startswith("bash -c if [ -s /w/.kit_claim/owner ]") and c.endswith("rm -rf /w/gen") for c in rm))      # hub relay copy (claim-guarded)
+        self.assertTrue(any(c.startswith("bash -c if [ -s /w/.kit_claim/owner ]") and c.endswith("/ot-delete /w/gen") for c in rm))      # hub relay copy (claim-guarded)
         self.assertFalse(any("intel1" in c for c in rm))                     # never the gen host copy
         i_push = next(i for i, c in enumerate(calls) if "rsync" in c and "intel1:" in c and "/w/gen/ intel1" in c)
         self.assertTrue(all(calls.index(c) > i_push for c in rm))
@@ -96,10 +100,10 @@ class Clean(unittest.TestCase):
         """kv3_pv_v3 R2e_v8 12-24: pull and push rc 0, the odb never reached the gen host, clean removed the only copy"""
         calls = self.go(sha_missing=True)
         self.assertTrue([c for c in calls if "sha256sum" in c and "3_place.odb" in c])                  # the proof ran ...
-        self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])                   # ... and nothing was removed
+        self.assertFalse([c for c in calls if "/ot-delete /w/gen" in c])                   # ... and nothing was removed
 
     def cleaned(self, calls):
-        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c]
+        return [c for c in calls if "/ot-delete /w/gen" in c]
 
     def test_no_clean_when_the_two_hosts_answer_differently(self):
         """a verdict that compared the gen host with itself would pass: the hosts answer different sha / size, so it goes red"""
@@ -146,7 +150,7 @@ class Clean(unittest.TestCase):
     def test_no_clean_when_push_fails(self):
         calls = self.go(fail_stage="/w/gen/ intel1:")
         self.assertTrue(any("rsync" in c and "/w/gen/ intel1:" in c for c in calls))
-        self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])
+        self.assertFalse([c for c in calls if "/ot-delete /w/gen" in c])
 
     def test_shared_bind_reserves_threads_only_on_cache_miss(self):
         from unittest.mock import patch
@@ -220,7 +224,7 @@ if __name__ == "__main__":
 
 class CleanIsOptInAndSuccessOnly(Clean):
     def removed(self, calls):
-        return [c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c and "epyc2" in c]
+        return [c for c in calls if "/ot-delete /w/gen" in c and "epyc2" in c]
 
     def test_default_nothing_is_removed_even_after_a_good_place(self):
         calls = self.go(clean=None)
@@ -249,7 +253,7 @@ class CleanIsOptInAndSuccessOnly(Clean):
         """QC-IDLE-5 19:56Z: clean_epyc10 / clean_intel2 ran, then place_probe looked into the deleted tree: KW_PLACE_NO_ODB, KW_FAIL place"""
         calls = self.go(clean="1")
         probe = next(i for i, c in enumerate(calls) if "ls /w/gen/T/run/results/asap7/*/base/3_place.odb" in c)
-        rms = [i for i, c in enumerate(calls) if "rm -rf /w/gen" in c and "mkdir" not in c]
+        rms = [i for i, c in enumerate(calls) if "/ot-delete /w/gen" in c]
         self.assertTrue(rms and probe < min(rms))
 
     def test_a_probe_that_finds_no_odb_leaves_every_copy(self):
@@ -275,7 +279,19 @@ class CleanIsOptInAndSuccessOnly(Clean):
             KW.hold_generation_directory = holder
             KW.time.sleep = sleep
             KW.os.environ.pop("OT_KW_CLEAN", None)
-        self.assertEqual([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c], [])
+        self.assertEqual([c for c in calls if "/ot-delete /w/gen" in c], [])
+
+    def test_a_copy_that_was_there_before_or_is_not_proven_stays(self):
+        self.assertEqual(self.cleaned(self.go(had_copy=True)), [])
+        calls = self.go(proof_rc=6)
+        self.assertEqual(self.cleaned(calls), [])
+        self.assertTrue([c for c in calls if "KW_COPY_UNPROVEN" in c])
+
+    def test_no_stage_of_a_place_removes_a_kit_with_rm(self):
+        for kw in ({}, dict(run_rc=1), dict(clean=None), dict(sha_missing=True)):
+            calls = self.go(**kw)
+            i = next(i for i, c in enumerate(calls) if "rsync -a --delete" in c)          # from the first copy on
+            self.assertFalse([c for c in calls[i:] if "rm -rf /w/gen" in c], kw)
 
     def test_the_recovery_note_is_not_part_of_the_failure_text(self):
         src = (Path(__file__).with_name("kit_wave.py")).read_text()
