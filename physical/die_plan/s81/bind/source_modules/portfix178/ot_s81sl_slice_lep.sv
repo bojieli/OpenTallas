@@ -1613,7 +1613,7 @@ module ot_s81sl_lep #(
         .mu_c(34'd0), .mu_rt(), .ml_wv(), .ml_wd(), .ml_rv(1'b0), .ml_rd(1104'd0), .ml_f(1'b0),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(), .l2_f(3'd0), .l3_f(3'd0),
-        .fault(fault));
+        .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // HOST_EN = 0 leaf top (hardened master of the three host-less endpoints s_0S / s_0N / s_7S): no host ports
@@ -1646,7 +1646,7 @@ module ot_s81sl_lep_nh #(
         .mu_c(34'd0), .mu_rt(), .ml_wv(), .ml_wd(), .ml_rv(1'b0), .ml_rd(1104'd0), .ml_f(1'b0),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(), .l2_f(3'd0), .l3_f(3'd0),
-        .fault(fault));
+        .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // MU leaf top (MU_EN 1): every port of the core.  AB_EN 1 = the endpoint of a stage before / after a duplicated group
@@ -1701,7 +1701,7 @@ module ot_s81sl_lep_mu #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault));
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // MU-S81/KIT (2026-10-19): hardened master of the copy A/B endpoint WITHOUT the host plane (kit s81sl_lepmu): MU_EN 1,
@@ -1751,7 +1751,7 @@ module ot_s81sl_lep_mu_ab #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault));
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81/H4 (2026-10-24, COORD H4 ruling option A): the s_0N copy-A/B endpoint WITH the index rank-tree frames.  Exactly
@@ -1805,7 +1805,7 @@ module ot_s81sl_lep_mu_ab_idx #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(tl), .ca(ca), .cb(cb));
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(tl), .ca(ca), .cb(cb), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81/IDXNET (2026-10-25, S81 DECISIONS 1 + 2): the s_0N copy-A/B endpoint = ot_s81sl_lep_mu_ab_idx + tm (the s_0S TP RX
@@ -1909,7 +1909,7 @@ module ot_s81sl_lep_mu_h_tp #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(tp_i), .ca(tp_o), .cb());
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(tp_i), .ca(tp_o), .cb(), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81/IDXNET (2026-10-25, S81 DECISION 1, topk_final step 2 TX): s_7S endpoint + TP4 TX to d+1: tp_i (<- bk_sel tps_o) ->
@@ -1948,7 +1948,7 @@ module ot_s81sl_lep_mu_a_tpt #(
         .mu_c(mu_c), .mu_rt(), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(tp_i), .ca(), .cb());
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(tp_i), .ca(), .cb(), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81/IDXNET (2026-10-25, S81 DECISION 1, topk_final step 2 RX): s_0S endpoint + TP4 RX from d-1: received type-5 frames
@@ -1987,7 +1987,7 @@ module ot_s81sl_lep_mu_a_tpr #(
         .mu_c(mu_c), .mu_rt(), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(276'd0), .ca(tp_o), .cb());
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tl(276'd0), .ca(tp_o), .cb(), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // MU-S81b (2026-10-19): hardened master of the copy-A-only multi-user endpoint (kit s81sl_lepmua) for the stages with NO
@@ -2029,7 +2029,7 @@ module ot_s81sl_lep_mu_a #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault));
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81/PORTFIX-DEAD D-MURT (2026-10-25): ot_s81sl_lep_mu_a_nrt = ot_s81sl_lep_mu_a with no MU RX tag return (core RT_EN 0):
@@ -2069,7 +2069,7 @@ module ot_s81sl_lep_mu_a_nrt #(
         .mu_c(mu_c), .mu_rt(), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault));
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // MU-S81-2/HOSTEP (2026-10-19): hardened master of the HOST-PLANE multi-user endpoint (kit s81sl_lepmuh) for the one
@@ -2119,7 +2119,7 @@ module ot_s81sl_lep_mu_h #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(), .lo2_r(1'b0), .lo2_d(), .lo3_v(), .lo3_r(1'b0), .lo3_d(),
         .li2_v(1'b0), .li2_r(), .li2_d(553'd0), .li3_v(1'b0), .li3_r(), .li3_d(553'd0), .rxvb(),
-        .l2_f(3'd0), .l3_f(3'd0), .fault(fault));
+        .l2_f(3'd0), .l3_f(3'd0), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // S81-XDIE (2026-10-24, RELEASE_RACK 2.1 reserve 6th pair on EVERY layer die): hardened master of the HOST-PLANE copy-A/B
@@ -2181,7 +2181,7 @@ module ot_s81sl_lep_mu_hab #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault));
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2513,7 +2513,7 @@ module ot_s81sl_lep_mu_hab_tp #(
         .mu_c(mu_c), .mu_rt(mu_rt), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(tp_i), .ca(tp_o), .cb());
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(tp_i), .ca(tp_o), .cb(), .tm(276'd0), .qc(258'd0));
 endmodule
 
 // s_0S reserve copy-B + TP4 RX; no return-tag pin. All data cycles unchanged.
@@ -2559,5 +2559,5 @@ module ot_s81sl_lep_mu_ab_tpr #(
         .mu_c(mu_c), .mu_rt(), .ml_wv(ml_wv), .ml_wd(ml_wd), .ml_rv(ml_rv), .ml_rd(ml_rd), .ml_f(ml_f),
         .lo2_v(lo2_v), .lo2_r(lo2_r), .lo2_d(lo2_d), .lo3_v(lo3_v), .lo3_r(lo3_r), .lo3_d(lo3_d),
         .li2_v(li2_v), .li2_r(li2_r), .li2_d(li2_d), .li3_v(li3_v), .li3_r(li3_r), .li3_d(li3_d), .rxvb(rxvb),
-        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(276'd0), .ca(tp_o), .cb());
+        .l2_f(l2_f), .l3_f(l3_f), .fault(fault), .tl(276'd0), .ca(tp_o), .cb(), .tm(276'd0), .qc(258'd0));
 endmodule
