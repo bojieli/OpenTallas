@@ -127,6 +127,12 @@ def elaborate(tmp_path, pool, overrides):
 YOSYS = pytest.mark.skipif(shutil.which('yosys') is None, reason='no yosys')
 
 
+def rtlil_name():
+    """Name of yosys' own netlist format: write_rtlil / read_rtlil today, write_ilang / read_ilang up to 0.9 (gone in 0.68)."""
+    out = subprocess.run(['yosys', '-Q', '-p', 'help write_rtlil'], capture_output=True, text=True).stdout
+    return 'ilang' if 'No such command' in out else 'rtlil'
+
+
 @YOSYS
 @pytest.mark.parametrize('pool,wrong', [
     ('pool_safe_main.sv', ('.TQB(4)', '.HARD(1)')),
@@ -167,7 +173,7 @@ def pool_netlist(tmp_path, name, text, hard):
     r = subprocess.run(['yosys', '-p', f'read_verilog -sv -DSYNTHESIS {src}; chparam -set HARD {hard} ot_s81sl_cmp_pool; '
                         'hierarchy -check -top ot_s81sl_cmp_pool; proc; flatten; memory_collect; memory_map; opt_clean; '
                         f'cd ot_s81sl_cmp_pool; {ren}cd ..; expose -evert t:*cmp_pool_lane*; opt_clean; '
-                        f'rename ot_s81sl_cmp_pool {name}; select {name}; write_ilang -selected {tmp_path}/{name}.il'],
+                        f'rename ot_s81sl_cmp_pool {name}; select {name}; write_{rtlil_name()} -selected {tmp_path}/{name}.il'],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-1500:] + r.stderr
     il = (tmp_path / f'{name}.il').read_text()
@@ -176,7 +182,7 @@ def pool_netlist(tmp_path, name, text, hard):
 
 
 def proven(tmp_path, gate):
-    r = subprocess.run(['yosys', '-p', f'read_ilang {tmp_path}/gold.il; read_ilang {tmp_path}/{gate}.il; '
+    r = subprocess.run(['yosys', '-p', f'read_{rtlil_name()} {tmp_path}/gold.il; read_{rtlil_name()} {tmp_path}/{gate}.il; '
                         f'equiv_make gold {gate} eq; hierarchy -top eq; equiv_struct; equiv_simple -seq 2; '
                         'equiv_induct -seq 6; equiv_status'], capture_output=True, text=True)
     n = re.findall(r'Of those cells (\d+) are proven and (\d+) are unproven', r.stdout)
