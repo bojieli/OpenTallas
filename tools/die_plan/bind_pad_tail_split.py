@@ -65,16 +65,18 @@ wire, r[] / q register names): every site keeps its own chain, so the placer can
 base + count is unchanged (R8 table, bind_latency, LATCHECK, r8_strap_lec untouched; ot_dp_dly_keep == ot_dp_dly).
 bind_pad_tail_split.json records the groups as types.<type>.r8_keep.
 
-SOLO-CORE (C3X-LEPE 12-25), optional sub-keys "solo_cores": {core module: [scalar input port, ..]} and "solo_from_um":
-{partition type: [x, y]} (absent = byte-identical output).  The pipe rule above needs two hard cores.  In the S81 slices with a
-delayed reset one core reads the pipe beside soft readers: u_d6_u_s_7N_8_Y.q drives the five reset pins of u_cap and the reset
-bits of the leafdn buses, 636..1,035 um of wire to four of the pins in one cycle (lepe_mu T28 placement).  The named ports get
-their own kept copy of all but the first stage, walked from solo_from_um (where the pipe starts) to the core; pins that one
-last stage cannot reach within hop_um get a copy each.  The other readers keep the old name.  Depth per pin is unchanged.
-Fail closed (bind error) when a selected type has no start point, the module is not there exactly once, a named port does not read
-such a pipe (a pin on the type reset, e.g. moved by reset.leaf_clusters or by an own reset tap, is one), or a hop / place is not
-possible.  The rows of the seats are in the record (pipes_split.sites / solo): put them into the plan's relay_sites.  The copies do
-NOT carry the tail-copy marker: tail_copy_anchor.tcl would site them round the core and leave the long first hop.
+SOLO-CORE (C3X-LEPE 12-25), optional sub-key "solo": {partition type: [{"from_um": [x, y], "cores": {plan core
+instance: [one-bit input port, ..]}}, ..]}, one entry per pipe, optional "avoid_um"
+boxes kept free of its stages (absent, or a type not named in it = byte-identical output).  The pipe rule above needs two hard
+cores far apart and sites its copies round them.  In the S81 slices the reset runs down one kept pipe whose last flop feeds cores
+AND soft readers: u_d6_u_s_7N_8_Y.q drives the five reset pins of u_cap and the reset bits of the leafdn buses, u_d7_.._17_Y.q the
+reset pins of u_xr and the EG cores (T28 placements, setup at TT before CTS: u_xr -104 / -126 ps, EG nk -186 ps).  The named ports
+get their own kept copies of all but the first stage, walked from from_um (the seat of the first stage) to the cores; pins that
+one last stage reaches within hop_um share a copy, also across cores.  Every other reader keeps the old name.  Depth per pin is
+unchanged.  Fail closed (bind error): a named type is not in the plan or not in "types", the core is not there exactly once in plan and netlist, a named port does not read such a pipe
+(a pin moved to a type reset relay by reset.leaf_clusters or an own tap is one), or no set of free places keeps every hop within hop_um.
+The seats are in the record (pipes_split.sites / solo): put them into the plan's relay_sites.  The copies do NOT carry the
+tail-copy marker: tail_copy_anchor.tcl would site them round the cores and leave the long first hop.
 
 REACH (FABLE-FIX-KV-PV class D 11-19), optional sub-keys "route": true and "require_reach": true (absent or false =
 byte-identical output).  Measured on kv3_pv_v8 (pv_N_0, the end of the PV command chain: column pads 0 / 1): K is capped
@@ -176,19 +178,33 @@ PIN_INSET_UM = 3.0     # a pin sits on (or just inside) its core edge: boxes shr
 
 
 def solo_config(c):
-    """SOLO-CORE sub-keys, checked: solo_cores {core module: [scalar input port, ..]}, solo_from_um {partition type: [x, y]}"""
-    sc, sf = c.get("solo_cores", {}), c.get("solo_from_um", {})
-    if ("solo_cores" in c) != ("solo_from_um" in c):
-        raise ValueError(f"asbuilt.{KEY}: solo_cores and solo_from_um are used together")
-    if "solo_cores" in c and (not isinstance(sc, dict) or not sc or not all(
-            isinstance(m, str) and m and isinstance(v, list) and v and len(set(map(str, v))) == len(v)
-            and all(isinstance(x, str) and x for x in v) for m, v in sc.items())):
-        raise ValueError(f"asbuilt.{KEY}.solo_cores: expected {{core module: [port, ..]}}, not empty")
-    if "solo_from_um" in c and (not isinstance(sf, dict) or not sf or not all(
-            isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(q, (int, float)) and not isinstance(q, bool) for q in v)
-            for v in sf.values())):
-        raise ValueError(f"asbuilt.{KEY}.solo_from_um: expected {{partition type: [x, y]}}, not empty")
-    return dict(solo_cores={m: tuple(v) for m, v in sc.items()}, solo_from_um={t: tuple(map(float, v)) for t, v in sf.items()})
+    """SOLO-CORE sub-key "solo", checked: {partition type: [{"from_um": [x, y], "cores": {plan core instance: [port, ..]}}, ..]},
+    one entry per pipe; optional "avoid_um": [[x0, y0, x1, y1], ..] = areas without a stage of the entry (e.g. a soft region's box);
+    "pin_um" = longest last stage -> core pin run (absent = hop_um; a core clocked early needs it shorter)"""
+    so, bad = c.get("solo", {}), ValueError(f"asbuilt.{KEY}.solo: expected {{partition type: [{{from_um: [x, y], cores: "
+                                            f"{{plan core instance: [port, ..]}}}}, ..]}}, nothing empty")
+    if "solo" in c and (not isinstance(so, dict) or not so or not all(isinstance(g, list) and g for g in so.values())):
+        raise bad
+    for r in (r for g in so.values() for r in g):
+        if not isinstance(r, dict) or set(r) - {"avoid_um", "pin_um"} != {"from_um", "cores"}:
+            raise bad
+        xy, co, av = r["from_um"], r["cores"], r.get("avoid_um", [])
+        pu = r.get("pin_um")
+        if "pin_um" in r and (isinstance(pu, bool) or not isinstance(pu, (int, float)) or pu <= 0):
+            raise bad
+        if not isinstance(av, list) or not all(
+                isinstance(q, list) and len(q) == 4 and all(isinstance(z, (int, float)) and not isinstance(z, bool) for z in q)
+                and q[0] < q[2] and q[1] < q[3] for q in av):
+            raise bad
+        if not isinstance(xy, (list, tuple)) or len(xy) != 2 or any(isinstance(q, bool) or not isinstance(q, (int, float)) for q in xy):
+            raise bad
+        if not isinstance(co, dict) or not co or not all(
+                isinstance(v, list) and v and all(isinstance(x, str) and x for x in v) and len(set(v)) == len(v) for v in co.values()):
+            raise bad
+    return dict(solo={t: [dict(from_um=tuple(map(float, r["from_um"])), avoid_um=[tuple(map(float, q)) for q in r.get("avoid_um", [])],
+                              pin_um=float(r["pin_um"]) if "pin_um" in r else None,
+                              cores={i: tuple(v) for i, v in r["cores"].items()}) for r in g]
+                      for t, g in so.items()})
 
 
 def _clear(p, boxes, outline, halo=HALO_UM):
@@ -233,24 +249,27 @@ def _solo_end(pins, boxes, outline, lim):
     return best
 
 
-def solo_split(n, src, pins, boxes, outline, cfg):
-    """SOLO-CORE: the copy chains for the pins {(port, bit): (x, y)} of one core that read an n-stage pipe whose first stage
+def solo_split(n, src, pins, boxes, outline, cfg, pin_um=None):
+    """SOLO-CORE: the copy chains for the pins {(core/port, bit): (x, y)} that read one bit of an n-stage pipe whose first stage
     stands at src.  One trunk stage stays shared, every copy has K = n - 1 stages.  -> (K, [{pins, seats [(x, y)] * K, hop_um}]).
     Raises ValueError when no set of places keeps every register -> register and register -> pin run within hop_um with
     every stage inside the outline and clear of the hard macros: never a silent fall back to the unsplit pipe."""
     lim, k = cfg["hop_um"], n - 1
+    plim = lim if pin_um is None else min(lim, pin_um)
     if k < 1:
         raise ValueError(f"a pipe of {n} stage(s) has no stage to copy")
-    groups = [([p], _solo_end([xy], boxes, outline, lim)) for p, xy in sorted(pins.items())]
+    if not _clear(src, boxes, outline):
+        raise ValueError(f"from_um ({src[0]:g}, {src[1]:g}) is no free place for the first stage")
+    groups = [([p], _solo_end([xy], boxes, outline, plim)) for p, xy in sorted(pins.items())]
     bad = [g[0][0] for g, e in groups if e is None]
     if bad:
-        raise ValueError(f"no free place within {lim:g} um of pin(s) {', '.join(bad)}")
+        raise ValueError(f"no free place within {plim:g} um of pin(s) {', '.join(bad)}")
     while len(groups) > 1:                        # join the pair with the shortest common reach while one last stage serves it
         c = []
         for i in range(len(groups)):
             for j in range(i + 1, len(groups)):
                 g = groups[i][0] + groups[j][0]
-                e = _solo_end([pins[p] for p in g], boxes, outline, lim)
+                e = _solo_end([pins[p] for p in g], boxes, outline, plim)
                 if e:
                     c.append((e, i, j, g))
         if not c:
@@ -269,17 +288,31 @@ def solo_split(n, src, pins, boxes, outline, cfg):
         if best is None or best[0] > lim + 1e-6:
             raise ValueError(f"{k} copy stages from ({src[0]:g}, {src[1]:g}) to pin(s) {', '.join(p for p, _i in g)}: "
                              + ("no way with free places" if best is None else f"longest hop {best[0]:.0f} um > {lim:g} um"))
-        out.append(dict(pins=g, seats=best[1], hop_um=round(best[0], 3)))
+        out.append(dict(pins=g, seats=best[1], hop_um=round(best[0], 3), pin_um=round(r, 3)))
     return k, out
 
 
-def solo_core(hard_cores, module):
-    """the ONE plan hard core of this module.  The plan name of an S81 slice core (u_c.u_cap) is not its netlist path
-    (u_s_7N.u_sl.u_cap), so the module is the key; none or several = ValueError"""
-    h = [c for c in hard_cores or [] if c.get("module") == module]
+def solo_types(cfg, types):
+    """every type named in "solo" is a type of the plan and is selected by "types", else its entry would do nothing: ValueError"""
+    for tn in sorted(cfg["solo"]):
+        if tn not in types:
+            raise ValueError(f"asbuilt.{KEY}.solo: the plan has no partition type {tn}")
+        if not selected(cfg, tn):
+            raise ValueError(f"asbuilt.{KEY}.solo: type {tn} is not selected by \"types\", its entry would do nothing")
+
+
+def solo_core(hard_cores, inst, cells):
+    """key of the ONE netlist cell of plan hard core `inst`; cells = {key: (module, path in the partition)}.  The plan name of an S81
+    slice core (u_c.u_eg.u_nh) is not its netlist path (u_s_7N.u_sl.u_eg.u_nh): same module and same path below the first name.
+    None or several = ValueError"""
+    h = [c for c in hard_cores or [] if c.get("inst") == inst]
     if len(h) != 1:
-        raise ValueError(f"solo core {module}: {len(h)} plan hard cores of this module, need exactly 1")
-    return h[0]["inst"]
+        raise ValueError(f"solo core {inst}: {len(h)} plan hard cores of this name, need exactly 1")
+    tail = inst.split(".", 1)[-1]
+    hit = [k for k, (m, path) in cells.items() if m == h[0].get("module") and (path == tail or path.endswith("." + tail))]
+    if len(hit) != 1:
+        raise ValueError(f"solo core {inst}: {len(hit)} netlist cells {h[0].get('module')} .. {tail}, need exactly 1")
+    return hit[0]
 
 
 def solo_site_rows(inst, seats):
@@ -295,7 +328,7 @@ def config(ab):
         return None
     if not isinstance(c, dict) or not isinstance(c.get("types"), list) or not c["types"] or \
             set(c) - {"types", "min_spread_um", "hop_um", "wire_leaves", "pipes", "route", "require_reach", "r8_keep", "trunk_seats",
-                      "solo_cores", "solo_from_um"} or \
+                      "solo"} or \
             not all(isinstance(c.get(k, False), bool) for k in ("pipes", "route", "require_reach", "r8_keep", "trunk_seats")):
         raise ValueError(f"asbuilt.{KEY}: expected {{types: [regex..], min_spread_um, hop_um[, wire_leaves][, pipes: bool]}}")
     wl = c.get("wire_leaves", [])

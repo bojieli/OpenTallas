@@ -4705,6 +4705,11 @@ class Binder:
             cells += "\n" + ft_hop_lockup_cell()
         if self.ab.get(TS.KEY) is not None and f"module {TS.KEEP_MODULE} " not in cells:
             cells += "\n" + TS.KEEP_CELL                  # tail copies must survive opt_merge
+        if self.ab.get(TS.KEY) is not None:
+            try:
+                TS.solo_types(TS.config(self.ab), self.types)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         lis_cfg = self._lis_config()
         if lis_cfg is not None:
             if not any(IS.selected(lis_cfg, tn) for tn in self.by_type):
@@ -5113,53 +5118,61 @@ class Binder:
         return out
 
     def _solo_core_split(self, p, tn, t, cfg, tab, cons, readers, psplit, psink, row):
-        """SOLO-CORE (bind_pad_tail_split.py): fills psplit / psink for the named ports of the named core modules.  cons = the
+        """SOLO-CORE (bind_pad_tail_split.py): fills psplit / psink for the named ports of the named cores.  cons = the
         splittable pins {(source cell, port, stages, bit): [(cell, pin, bit)]}, readers = all pins per pipe.  ValueError = stop."""
         F = self.F
-        if tn not in cfg["solo_from_um"]:
-            raise ValueError("solo_from_um has no start point for this type")
-        src, boxes = cfg["solo_from_um"][tn], TS.core_boxes(
+        boxes = TS.core_boxes(
             (t.get("hard_cores") or []) + [c for c in t.get("contents") or [] if c.get("origin_um") and c.get("outline_um")])
         where = {u: key for key, us in cons.items() for u in us}
+        cells = {ci: (F.cells[ci].module, self.rel_of(ci)) for ci in self.members[p]}
         row["solo"] = []
-        for mod, ports in sorted(cfg["solo_cores"].items()):
-            inst = TS.solo_core(t.get("hard_cores"), mod)
-            cells = [ci for ci in self.members[p] if F.cells[ci].module == mod]
-            if len(cells) != 1:
-                raise ValueError(f"solo core {mod}: {len(cells)} netlist cells of this module, need exactly 1")
-            ci, pipes = cells[0], defaultdict(dict)
-            for pn in ports:
-                if len(F.cells[ci].ports.get(pn, ())) != 1:
-                    raise ValueError(f"solo core {mod}: {pn} is not a one-bit port")
-                key = where.get((ci, pn, 0))
-                if key is None:
-                    raise ValueError(f"solo core {mod}: {pn} does not read a kept delay pipe of 2 or more stages "
-                                     f"(its source: {self.sinks.get((ci, pn, 0))})")
-                xy = (tab.get(inst, {}).get(pn) or {})
-                xy = xy.get("", xy.get("0"))
-                if xy is None:
-                    raise ValueError(f"solo core {mod}: no plan pin position of {inst}/{pn}")
-                pipes[key][(pn, 0)] = xy
-            for key, pins in sorted(pipes.items(), key=lambda z: (F.cells[z[0][0]].path, z[0][1:])):
-                pk, bit = key[:3], key[3]
-                if pk in psplit:
-                    raise ValueError(f"solo core {mod}: the pipe {F.cells[pk[0]].path}.{pk[1]} is already split")
-                k, copies = TS.solo_split(pk[2], src, pins, boxes, t["outline_um"], cfg)
-                psplit[pk] = dict(k=k, shared=readers[pk] > len(pins), cent={}, solo={})
+        for req in cfg["solo"][tn]:
+            src, pin_of, bits, pks = req["from_um"], {}, defaultdict(dict), set()        # bits: bit -> {(core/port, 0): xy}
+            for inst, ports in sorted(req["cores"].items()):
+                ci = TS.solo_core(t.get("hard_cores"), inst, cells)
+                for pn in ports:
+                    if len(F.cells[ci].ports.get(pn, ())) != 1:
+                        raise ValueError(f"solo core {inst}: {pn} is not a one-bit port")
+                    key = where.get((ci, pn, 0))
+                    if key is None:
+                        raise ValueError(f"solo core {inst}: {pn} does not read a kept delay pipe of 2 or more stages "
+                                         f"(its source: {self.sinks.get((ci, pn, 0))})")
+                    xy = (tab.get(inst, {}).get(pn) or {})
+                    xy = xy.get("", xy.get("0"))
+                    if xy is None:
+                        raise ValueError(f"solo core {inst}: no plan pin position of {pn}")
+                    pin_of[f"{inst}/{pn}"] = (ci, pn, 0)
+                    bits[key[3]][(f"{inst}/{pn}", 0)] = xy
+                    pks.add(key[:3])
+            names = sorted(f"{F.cells[q[0]].path}.{q[1]} ({q[2]} stages)" for q in pks)
+            if len(pks) != 1:
+                raise ValueError(f"solo: the pins of one entry read {len(pks)} pipes, one entry per pipe: {', '.join(names)}")
+            pk = pks.pop()
+            name = f"{F.cells[pk[0]].path}.{pk[1]}"
+            if pk in psplit:
+                raise ValueError(f"solo: the pipe {name} is already split (by \"pipes\" or another entry)")
+            W, npin, ncopy = len(F.cells[pk[0]].ports[pk[1]]), sum(len(v) for v in bits.values()), 0
+            psplit[pk] = dict(k=pk[2] - 1, shared=readers[pk] > npin, cent={}, solo={})
+            for bit, pins in sorted(bits.items()):
+                k, copies = TS.solo_split(pk[2], src, pins, boxes + req["avoid_um"], t["outline_um"], cfg,
+                                          req["pin_um"])
+                ncopy += len(copies)
                 for g, c in enumerate(copies):
-                    tag = f"{inst}_{g}"
-                    rec = dict(core=inst, pins=[q[0] for q in c["pins"]], source=f"{F.cells[pk[0]].path}.{pk[1]}[{bit}]",
-                               stages=pk[2], copy_stages=k, max_hop_um=c["hop_um"])
-                    psplit[pk]["solo"][(bit, tag)] = dict(seats=c["seats"], rec=rec)
+                    rec = dict(pins=[q[0] for q in c["pins"]], source=f"{name}[{bit}]", stages=pk[2], copy_stages=k, max_hop_um=c["hop_um"],
+                               pin_um=c["pin_um"])
+                    psplit[pk]["solo"][(bit, f"solo{g}")] = dict(seats=c["seats"], rec=rec)
                     row["solo"].append(rec)
-                    for pn, i in c["pins"]:
-                        psink[(ci, pn, i)] = (pk, bit, tag)
-                row["split_pipes"] += 1
-                row["split_bits"] += 1
-                row["copies"] += len(copies)
-                row["extra_flops"] += len(copies) * k - (0 if psplit[pk]["shared"] else k * len(F.cells[pk[0]].ports[pk[1]]))
-                row["shared_tail_pipes"] += int(psplit[pk]["shared"])
-                row["tail_depths"][str(k)] = row["tail_depths"].get(str(k), 0) + 1
+                    for q in c["pins"]:
+                        psink[pin_of[q[0]]] = (pk, bit, f"solo{g}")
+                nm = short_id(f"d{pk[2]}_{self.rel_of(pk[0])}__{pk[1]}", 90)          # the first stage stands at from_um
+                row.setdefault("sites", {})[f"u_{nm}_t.q" + (f"[{bit}]" if W > 1 else "")] = [round(src[0], 3), round(src[1], 3)]
+            k = pk[2] - 1
+            row["split_pipes"] += 1
+            row["split_bits"] += len(bits)
+            row["copies"] += ncopy
+            row["extra_flops"] += ncopy * k - (0 if psplit[pk]["shared"] else k * W)
+            row["shared_tail_pipes"] += int(psplit[pk]["shared"])
+            row["tail_depths"][str(k)] = row["tail_depths"].get(str(k), 0) + 1
 
     def _emit_type(self, tn, p):
         t = self.types[tn]
@@ -5674,7 +5687,7 @@ class Binder:
         # several hard cores more than min_spread_um apart -> trunk D = N - K, the old name as the D = K tail of the readers
         # that are not split, one kept K-stage copy per (bit, consumer core).  Depth per sink stays N; self.sinks untouched.
         psplit, psink, pcopies, ps_row = {}, {}, {}, None
-        if ts_on and (ts_cfg["pipes"] or ts_cfg["solo_cores"]):
+        if ts_on and (ts_cfg["pipes"] or tn in ts_cfg["solo"]):
             ps_row = dict(pipes=len(self.intra_dly[p]), split_pipes=0, split_bits=0, copies=0, extra_flops=0,
                           max_spread_um=0.0, tail_depths={}, shared_tail_pipes=0,
                           not_covered=dict(depth1=0, inner_strap=0, port_pipe=0, registered=0))
@@ -5740,7 +5753,7 @@ class Binder:
                 ps_row["shared_tail_pipes"] += int(shared)
                 ps_row["max_spread_um"] = max(ps_row["max_spread_um"], round(max(v[0] for v in ps_bits[pk].values()), 3))
                 ps_row["tail_depths"][str(kd)] = ps_row["tail_depths"].get(str(kd), 0) + 1
-            if ts_cfg["solo_cores"]:
+            if tn in ts_cfg["solo"]:
                 try:
                     self._solo_core_split(p, tn, t, ts_cfg, ts_tab, ps_cons, ps_all, psplit, psink, ps_row)
                 except ValueError as exc:

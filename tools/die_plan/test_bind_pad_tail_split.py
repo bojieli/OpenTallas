@@ -579,7 +579,7 @@ def test_trunk_seats_rule_and_key():
     assert one == {"u_p.q": [10.0, 20.0]} and h1 == 30.0
 
 
-# ---- SOLO-CORE (C3X-LEPE 12-25): one core beside soft readers of a pipe (sub-keys "solo_cores" / "solo_from_um") -----------------
+# ---- SOLO-CORE (C3X-LEPE 12-25): cores beside soft readers of a pipe (sub-key "solo") --------------------------------------------
 RSTP = ("rn_rt", "rn_cw", "rn_ce", "rn_rn", "rn_rs")
 SPAR_SOLO = """`timescale 1ns/1ps
 module mrly (input wire ck, input wire [7:0] a, output reg [7:0] b);
@@ -589,23 +589,35 @@ module lf_solo (input wire clk, input wire rn_rt, input wire rn_cw, input wire r
                 input wire [1:0] wide, output reg [8:0] q);
     always @(posedge clk) q <= {rn_rt, rn_cw, rn_ce, rn_rn, rn_rs, wide, 2'b0};
 endmodule
+module lf_eg (input wire clk, input wire rst_n, output reg q);
+    always @(posedge clk) q <= rst_n;
+endmodule
 module spar (input wire ck, input wire flt, input wire [7:0] a, input wire [7:0] b, output wire [8:0] q0,
              output wire [8:0] q1);
-    wire [7:0] m0, m1, m2, m3, m4, m5, m6; wire mf;
+    wire [7:0] m0, m1, m2, m3, m4, m5, m6; wire mf; wire [8:0] qc; wire e0, e1;
     lf_b_nid u_m (.clk(ck), .i(b), .o(m0), .flt(mf));
     mrly u_r1 (.ck(ck), .a(m0), .b(m1));  mrly u_r2 (.ck(ck), .a(m1), .b(m2));  mrly u_r3 (.ck(ck), .a(m2), .b(m3));
     mrly u_r4 (.ck(ck), .a(m3), .b(m4));  mrly u_r5 (.ck(ck), .a(m4), .b(m5));  mrly u_r6 (.ck(ck), .a(m5), .b(m6));
     lf_sink u_s0 (.clk(ck), .flt(flt), .d0(a), .d1(m6), .q(q0));
-    lf_solo u_x (.clk(ck), .rn_rt(m6[0]), .rn_cw(m6[0]), .rn_ce(m6[0]), .rn_rn(m6[0]), .rn_rs(RS), .wide(m6[2:1]), .q(q1));
+    lf_solo u_cap (.clk(ck), .rn_rt(m6[0]), .rn_cw(m6[0]), .rn_ce(m6[0]), .rn_rn(m6[0]), .rn_rs(RS), .wide(m6[2:1]), .q(qc));
+    lf_eg u_nh (.clk(ck), .rst_n(m4[3]), .q(e0));
+    lf_eg u_nk (.clk(ck), .rst_n(m4[3]), .q(e1));
+    assign q1 = {qc[8:2], qc[1] ^ e0, qc[0] ^ e1};
 endmodule
 """
 SOLO_PINS = dict(rn_rt=(168.0, 414.0), rn_cw=(1.0, 200.0), rn_ce=(336.0, 260.0), rn_rn=(150.0, 1.0), rn_rs=(1.0, 380.0))
-SOLO_KEY = dict(solo_cores={"lf_solo": list(RSTP)}, solo_from_um={"ts": [1700.0, 700.0]})
+CAP = {"from_um": [1700.0, 700.0], "cores": {"u_c.u_cap": list(RSTP)}}
+EGS = {"from_um": [1200.0, 700.0], "cores": {"u_c.u_nh": ["rst_n"], "u_c.u_nk": ["rst_n"]}}
 
 
-def _plan_solo(tmp_path, opt, tag, rs="m6[0]", cores=1, blk=()):
-    """the pipe u_d6_u_m_o is read by d1 of a soft leaf and, on bit 0, by five one-bit pins of ONE core whose plan name
-    (u_c.u_cap) is not its netlist path (u_x), 337 x 415 um like the S81 capture core"""
+def _solo(*groups, tn="ts"):
+    return dict(solo={tn: list(groups)})
+
+
+def _plan_solo(tmp_path, opt, tag, rs="m6[0]", drop=(), blk=()):
+    """six- and four-stage taps of one relay chain.  Bit 0 after six stages feeds five one-bit pins of one core (337 x 415 um, like
+    the S81 capture core) and bit 0 of a soft leaf; bit 3 after four stages feeds two cores of the SAME module.  Plan names
+    (u_c.u_cap) are not the netlist paths (u_cap), as in the S81 slices"""
     src = tmp_path / f"srcs_{tag}"
     shutil.copytree(EX, src)
     die = (src / "die.v").read_text()
@@ -623,27 +635,43 @@ def _plan_solo(tmp_path, opt, tag, rs="m6[0]", cores=1, blk=()):
     for b in ts["buses"]:
         b["leaf"] = "u_m.i" if b["name"] == "d1_i" else b["leaf"].replace("core.", "u_s0.")
     ts["outline_um"] = [2000.0, 1000.0]
-    ts["hard_cores"] = [dict(inst=f"u_c.u_cap{i or ''}", module="lf_solo", origin_um=[600.0, 100.0 + 450 * i], outline_um=[337.0, 415.0],
-                             pins=[dict(name=n, layer="M4", xy=list(xy)) for n, xy in SOLO_PINS.items()]) for i in range(cores)]
+    ts["hard_cores"] = [dict(inst="u_c.u_cap", module="lf_solo", origin_um=[600.0, 100.0], outline_um=[337.0, 415.0],
+                             pins=[dict(name=n, layer="M4", xy=list(xy)) for n, xy in SOLO_PINS.items()])]
+    ts["hard_cores"] += [dict(inst=f"u_c.{n}", module="lf_eg", origin_um=[x, 100.0], outline_um=[150.0, 150.0],
+                              pins=[dict(name="rst_n", layer="M4", xy=[75.0, 149.0])]) for n, x in (("u_nh", 1000.0), ("u_nk", 1200.0))]
+    ts["hard_cores"] = [h for h in ts["hard_cores"] if h["inst"] not in drop]
     ts["hard_cores"] += [dict(inst=f"u_b{i}", module="ot_blk", origin_um=[b[0], b[1]], outline_um=[b[2] - b[0], b[3] - b[1]])
                          for i, b in enumerate(blk)]
     if opt is not None:
-        ab["land_pad_tail_split"] = dict(types=["ts"], hop_um=380, **opt)
+        ab["land_pad_tail_split"] = dict(dict(types=["ts"], hop_um=380), **opt)
     f = tmp_path / f"plan_{tag}.json"
     f.write_text(json.dumps(p))
     return f
 
 
 def test_solo_config():
-    ok = TS.config({"land_pad_tail_split": {"types": ["ts"], **SOLO_KEY}})
-    assert ok["solo_cores"] == {"lf_solo": RSTP} and ok["solo_from_um"] == {"ts": (1700.0, 700.0)} and not ok["pipes"]
-    assert TS.config({"land_pad_tail_split": {"types": ["ts"]}})["solo_cores"] == {}
-    for bad in (dict(solo_cores={"m": ["a"]}), dict(solo_from_um={"ts": [1, 2]}), dict(SOLO_KEY, solo_cores={}),
-                dict(SOLO_KEY, solo_cores={"m": []}), dict(SOLO_KEY, solo_cores={"m": ["a", "a"]}),
-                dict(SOLO_KEY, solo_cores=["m"]), dict(SOLO_KEY, solo_from_um={}), dict(SOLO_KEY, solo_from_um={"ts": [1]}),
-                dict(SOLO_KEY, solo_from_um={"ts": [1, True]})):
+    ok = TS.config({"land_pad_tail_split": {"types": ["ts"], **_solo(CAP, EGS)}})
+    assert [g["from_um"] for g in ok["solo"]["ts"]] == [(1700.0, 700.0), (1200.0, 700.0)] and not ok["pipes"]
+    assert ok["solo"]["ts"][0]["cores"] == {"u_c.u_cap": RSTP}
+    assert TS.config({"land_pad_tail_split": {"types": ["ts"]}})["solo"] == {}
+    for bad in ({}, {"ts": []}, {"ts": CAP}, {"ts": [{}]}, {"ts": [dict(from_um=[1, 2])]}, {"ts": [dict(CAP, cores={})]},
+                {"ts": [dict(CAP, cores={"u": []})]}, {"ts": [dict(CAP, cores={"u": ["a", "a"]})]}, {"ts": [dict(CAP, cores={"u": "ab"})]},
+                {"ts": [dict(CAP, from_um=[1])]}, {"ts": [dict(CAP, from_um=[1, True])]}, {"ts": [dict(CAP, hop=1)]},
+                {"ts": [dict(CAP, pin_um=0)]}, {"ts": [dict(CAP, pin_um=True)]}, {"ts": [dict(CAP, avoid_um=[[1, 2, 3]])]}, {"ts": [dict(CAP, avoid_um=[[5, 0, 1, 9]])]}, {"ts": [dict(CAP, avoid_um=[1, 2, 3, 4])]}):
         with pytest.raises(ValueError):
-            TS.config({"land_pad_tail_split": {"types": ["ts"], **bad}})
+            TS.config({"land_pad_tail_split": {"types": ["ts"], "solo": bad}})
+
+
+def test_solo_core_name_to_netlist():
+    hc = [dict(inst="u_c.u_eg.u_nh", module="egn"), dict(inst="u_c.u_eg.u_nk", module="egn")]
+    cells = {1: ("egn", "u_s_7N.u_sl.u_eg.u_nh"), 2: ("egn", "u_s_7N.u_sl.u_eg.u_nk"), 3: ("egg", "u_s_7N.u_sl.u_eg.u_gg")}
+    assert TS.solo_core(hc, "u_c.u_eg.u_nk", cells) == 2 and TS.solo_core(hc, "u_c.u_eg.u_nh", cells) == 1
+    for inst, c, why in (("u_c.u_eg.u_gg", cells, "0 plan hard cores"), ("u_c.u_eg.u_nh", {3: cells[3]}, "0 netlist cells"),
+                         ("u_c.u_eg.u_nh", {**cells, 4: ("egn", "u_b.u_eg.u_nh")}, "2 netlist cells"),
+                         ("u_c.u_eg.u_nh", {1: ("egn", "u_sl.xu_eg.u_nh")}, "0 netlist cells"),
+                         ("u_c.u_eg.u_nh", {1: ("other", "u_sl.u_eg.u_nh")}, "0 netlist cells")):
+        with pytest.raises(ValueError, match=why):
+            TS.solo_core(hc, inst, c)
 
 
 def _solo_ok(n, src, pins, boxes, outline, copies, k, lim):
@@ -666,6 +694,11 @@ def test_solo_split_geometry():
     k, c = TS.solo_split(6, (1700.0, 700.0), pins, box, out, cfg)
     _solo_ok(6, (1700.0, 700.0), pins, box, out, c, k, 380)
     assert len(c) >= 2                                              # pins on all sides: one last stage does not reach them all
+    k, c150 = TS.solo_split(6, (1700.0, 700.0), pins, box, out, cfg, 150.0)      # a shorter last run: more copies, each within it
+    _solo_ok(6, (1700.0, 700.0), pins, box, out, c150, k, 380)
+    assert len(c150) > len(c) and all(x["pin_um"] <= 150 for x in c150) and max(x["pin_um"] for x in c) > 150
+    for x in c150:
+        assert max(abs(pins[p][0] - x["seats"][-1][0]) + abs(pins[p][1] - x["seats"][-1][1]) for p in x["pins"]) <= 150
     near = {p: xy for p, xy in pins.items() if p[0] in ("rn_cw", "rn_rs")}
     assert len(TS.solo_split(6, (1700.0, 700.0), near, box, out, cfg)[1]) == 1
     # a macro across the way: walked round, no stage on it
@@ -680,26 +713,30 @@ def test_solo_split_geometry():
                              (6, (1700.0, 700.0), 5.0, "no free place")):
         with pytest.raises(ValueError, match=why):
             TS.solo_split(n, src, pins, box, out, dict(hop_um=lim))
+    with pytest.raises(ValueError, match="no free place for the first stage"):
+        TS.solo_split(6, (700.0, 300.0), pins, box, out, cfg)
 
 
 @needs_yosys
-def test_solo_core_beside_soft_readers(tmp_path, monkeypatch):
+def test_solo_cores_beside_soft_readers(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_HCPARAM_ALL", "0")
     base, off, on = tmp_path / "base", tmp_path / "off", tmp_path / "on"
     assert _bind(_plan_solo(tmp_path, None, "b"), base, "elab", "bind", "verify") == 0
-    assert _bind(_plan_solo(tmp_path, {"pipes": True}, "k"), off, "elab", "bind") == 0
-    assert _bind(_plan_solo(tmp_path, SOLO_KEY, "s"), on, "elab", "bind", "verify") == 0
+    assert _bind(_plan_solo(tmp_path, {}, "k"), off, "elab", "bind") == 0
+    assert _bind(_plan_solo(tmp_path, _solo(CAP, EGS), "s"), on, "elab", "bind", "verify") == 0
     rtl_b, rtl_s = ((d / "rtl" / "bt_ts.sv").read_text() for d in (base, on))
-    assert (off / "rtl" / "bt_ts.sv").read_text() == rtl_b            # the gap: "pipes" alone does nothing for one core
+    assert (off / "rtl" / "bt_ts.sv").read_text().replace("srcs_k/", "srcs_b/") == rtl_b      # the key without "solo" changes nothing
     dly = r"ot_dp_dly #\(\.W\((\d+)\), \.D\((\d+)\)\) u_(d\d+_\w+) "
-    assert re.findall(dly, rtl_b) == [("8", "6", "d6_u_m_o")]
-    assert re.findall(dly, rtl_s) == [("8", "1", "d6_u_m_o_t"), ("8", "5", "d6_u_m_o")]        # 1 + 5 for the soft readers
+    assert sorted(re.findall(dly, rtl_b)) == [("8", "4", "d4_u_m_o"), ("8", "6", "d6_u_m_o")]
+    # six stages: 1 + 5 for the soft reader too; four stages: the two cores are the only readers, so no shared tail stays
+    assert sorted(re.findall(dly, rtl_s)) == [("8", "1", "d4_u_m_o_t"), ("8", "1", "d6_u_m_o_t"), ("8", "5", "d6_u_m_o")]
     cp = re.findall(r"ot_dp_dly_keep #\(\.W\(1\), \.D\((\d+)\)\) u_(pd\w+) \(\.clk\(clk\), \.d\((\S+?)\), \.q\((\w+)\)\);", rtl_s)
-    assert len(cp) >= 2 and all(c[0] == "5" and c[2] == "d6_u_m_o_t[0]" and c[1] == c[3] for c in cp)       # 1 + 5 for the core
-    blk = re.search(r"lf_solo u_u_x \((.*?)\n    \);", rtl_s, re.S).group(1)
-    for pn in RSTP:
-        assert re.search(r"\.%s\((pd\w+)\[0\]\)" % pn, blk).group(1) in {c[1] for c in cp}
-    assert ".wide(d6_u_m_o[2:1])" in blk                              # a port that is not named keeps the shared line
+    c6, c4 = [c for c in cp if c[2] == "d6_u_m_o_t[0]"], [c for c in cp if c[2] == "d4_u_m_o_t[3]"]
+    assert len(c6) >= 2 and c4 and len(c6) + len(c4) == len(cp) and {c[0] for c in c6} == {"5"} and {c[0] for c in c4} == {"3"}
+    blk = {n: re.search(r"lf_\w+ u_%s \((.*?)\n    \);" % n, rtl_s, re.S).group(1) for n in ("u_cap", "u_nh", "u_nk")}
+    for n, pn, own in [("u_cap", q, c6) for q in RSTP] + [("u_nh", "rst_n", c4), ("u_nk", "rst_n", c4)]:
+        assert re.search(r"\.%s\((pd\w+)\[0\]\)" % pn, blk[n]).group(1) in {c[1] for c in own}, (n, pn)
+    assert ".wide(d6_u_m_o[2:1])" in blk["u_cap"]                     # a port that is not named keeps the shared line
     assert ".d1(d6_u_m_o[7:0])" in rtl_s                              # the soft reader too
     for d in (base, on):
         assert json.loads((d / "verify_report.json").read_text())["verdict"] == "PASS"
@@ -707,10 +744,28 @@ def test_solo_core_beside_soft_readers(tmp_path, monkeypatch):
     for k in ("bind_sinks.json", "bind_latency.json", "bus_groups.json"):
         assert fb[k] == fs[k], k                                        # same depth per pin
     rec = json.loads((on / "bind_pad_tail_split.json").read_text())["types"]["ts"]["pipes_split"]
-    assert sorted(p for s in rec["solo"] for p in s["pins"]) == sorted(RSTP) and all(s["max_hop_um"] <= 380 for s in rec["solo"])
-    assert len(rec["sites"]) == 5 * len(cp) and {k.split(".")[0] for k in rec["sites"]} == {f"u_{c[1]}" for c in cp}
+    assert sorted(p for s in rec["solo"] for p in s["pins"]) == sorted(["u_c.u_cap/" + q for q in RSTP] + ["u_c.u_nh/rst_n", "u_c.u_nk/rst_n"])
+    assert all(s["max_hop_um"] <= 380 for s in rec["solo"]) and rec["split_pipes"] == 2 and rec["shared_tail_pipes"] == 1
+    assert rec["sites"]["u_d6_u_m_o_t.q[0]"] == [1700.0, 700.0] and rec["sites"]["u_d4_u_m_o_t.q[3]"] == [1200.0, 700.0]
+    assert len(rec["sites"]) == 2 + 5 * len(c6) + 3 * len(c4)
+    assert {k.split(".")[0] for k in rec["sites"]} == {f"u_{c[1]}" for c in cp} | {"u_d6_u_m_o_t", "u_d4_u_m_o_t"}
     import gen_phys
     assert gen_phys.tail_copy_rows(on / "rtl") == []                  # tail_copy_anchor.tcl must not pull the walk to the core
+
+
+@needs_yosys
+def test_solo_avoid_box_keeps_stages_out(tmp_path, monkeypatch):
+    """the four-stage walk (1175, 566) lies in the box without the key and beside it with the key; same depths"""
+    monkeypatch.setenv("OT_HCPARAM_ALL", "0")
+    box, sites = [1100.0, 500.0, 1250.0, 620.0], {}
+    for tag, g in (("n", EGS), ("a", dict(EGS, avoid_um=[box]))):
+        out = tmp_path / tag
+        assert _bind(_plan_solo(tmp_path, _solo(g), tag), out, "elab", "bind", "verify") == 0
+        assert json.loads((out / "verify_report.json").read_text())["verdict"] == "PASS"
+        rec = json.loads((out / "bind_pad_tail_split.json").read_text())["types"]["ts"]["pipes_split"]
+        assert all(s["max_hop_um"] <= 380 for s in rec["solo"])
+        sites[tag] = [v for v in rec["sites"].values() if box[0] < v[0] < box[2] and box[1] < v[1] < box[3]]
+    assert sites["n"] and not sites["a"]
 
 
 def _strict(tmp_path, monkeypatch, opt, tag, kw):
@@ -724,12 +779,23 @@ def _strict(tmp_path, monkeypatch, opt, tag, kw):
 
 @needs_yosys
 @pytest.mark.parametrize("tag,opt,kw,why", [
-    ("name", dict(SOLO_KEY, solo_cores={"lf_sola": list(RSTP)}), {}, "0 plan hard cores"),
-    ("port", dict(SOLO_KEY, solo_cores={"lf_solo": ["rn_xx"]}), {}, "rn_xx is not a one-bit port"),
-    ("type", dict(SOLO_KEY, solo_from_um={"tx": [1.0, 1.0]}), {}, "no start point"),
-    ("two", SOLO_KEY, dict(cores=2), "2 plan hard cores"),
-    ("direct", SOLO_KEY, dict(rs="m0[0]"), "rn_rs does not read a kept delay pipe"),
-    ("far", dict(SOLO_KEY, solo_from_um={"ts": [1990.0, 990.0]}), dict(blk=[(1000.0, 0.0, 1100.0, 1000.0)]), "pin"),
+    ("name", _solo(dict(CAP, cores={"u_c.u_cup": list(RSTP)})), {}, "0 plan hard cores"),
+    ("egname", _solo(CAP, dict(EGS, cores={"u_c.u_nh": ["rst_n"], "u_c.u_nx": ["rst_n"]})), {}, "u_c.u_nx: 0 plan hard cores"),
+    ("egport", _solo(CAP, dict(EGS, cores={"u_c.u_nh": ["rst_x"]})), {}, "rst_x is not a one-bit port"),
+    ("wide", _solo(dict(CAP, cores={"u_c.u_cap": ["wide"]})), {}, "wide is not a one-bit port"),
+    ("plan", _solo(CAP, EGS), dict(drop=("u_c.u_nk",)), "u_c.u_nk: 0 plan hard cores"),
+    ("direct", _solo(CAP), dict(rs="m0[0]"), "rn_rs does not read a kept delay pipe"),
+    ("mixed", _solo(dict(CAP, cores=dict(CAP["cores"], **EGS["cores"]))), {}, "read 2 pipes, one entry per pipe"),
+    ("twice", _solo(CAP, CAP), {}, "already split"),
+    ("avoid", _solo(dict(CAP, avoid_um=[[1650.0, 650.0, 1750.0, 750.0]])), {}, "no free place for the first stage"),
+    ("notype", _solo(CAP, tn="tz"), {}, "the plan has no partition type tz"),
+    ("notsel", dict(_solo(CAP), types=["ta"]), {}, "type ts is not selected"),
+    ("other", dict(_solo(CAP, tn="ta"), types=["ts", "ta"], pipes=True), {}, "land_pad_tail_split ta: solo core u_c.u_cap: 0 plan hard cores"),
+    ("noplace", _solo(dict(CAP, avoid_um=[[200.0, 0.0, 1350.0, 960.0]])), {}, "no free place within 380 um of pin(s) u_c.u_cap/rn_"),
+    ("noline", _solo(dict(CAP, cores={"u_c.u_cap": list(RSTP), "u_c.u_nh": ["clk"]})), {}, "clk does not read a kept delay pipe"),
+    ("pin", _solo(dict(CAP, pin_um=5.0)), {}, "no free place within 5 um"),
+    ("start", _solo(dict(CAP, from_um=[700.0, 300.0])), {}, "no free place for the first stage"),
+    ("far", _solo(dict(CAP, from_um=[1980.0, 980.0])), dict(blk=[(1400.0, 0.0, 1500.0, 1000.0), (1505.0, 0.0, 1960.0, 900.0)]), "copy stages"),
 ])
 def test_solo_core_fails_closed(tmp_path, monkeypatch, tag, opt, kw, why):
     """--strict, as every bind of record: rc is not 0 and the ONE error is the named one (the good case below is the control)"""
@@ -739,4 +805,4 @@ def test_solo_core_fails_closed(tmp_path, monkeypatch, tag, opt, kw, why):
 
 @needs_yosys
 def test_solo_core_strict_control(tmp_path, monkeypatch):
-    assert _strict(tmp_path, monkeypatch, SOLO_KEY, "ok", {}) == (0, [])
+    assert _strict(tmp_path, monkeypatch, _solo(CAP, EGS), "ok", {}) == (0, [])
