@@ -16,12 +16,12 @@ def sched(x, go, cfg=None, equal=True):
                                                          cfg_v=dict(added_edges=go if cfg is None else cfg)))))
 
 
-@pytest.mark.parametrize('x,go', [(5, 5), (6, 5), (7, 5), (4, 5), (3, 5)])
+@pytest.mark.parametrize('x,go', [(5, 5), (6, 5), (7, 5), (8, 5), (4, 5)])
 def test_date_follows_x(x, go):
     assert R.station_x_edges(sched(x, go), 'e0') == x
 
 
-@pytest.mark.parametrize('x,go', [(8, 5), (2, 5)])
+@pytest.mark.parametrize('x,go', [(9, 5), (3, 5), (2, 5)])
 def test_outside_the_simulated_range_is_refused(x, go):
     with pytest.raises(AssertionError, match='outside the simulated range'):
         R.station_x_edges(sched(x, go), 'e0')
@@ -181,3 +181,70 @@ def test_bf_phase_with_return_collisions_stops(monkeypatch):
     monkeypatch.setattr(R, 'nfaults', lambda rep: 2)
     with pytest.raises(ValueError, match='u_f_0R01: BF phase has 2 faults'):
         run()
+
+
+# two BF pairs whose words meet at the root unless the second one starts later (real return calculation)
+def _bf_two(monkeypatch, link_b):
+    import xs_bf as X
+    leaf = lambda a, la, b, lb: dict(a=a, b=b, link_a=la, link_b=lb)
+    topo = dict(root='n2', root_link=0, win=2, rst=1, cf=2, r1_skew=True,
+                nodes=dict(n0=leaf('e1w.r', 1, 'e1e.r', 9), n1=leaf('e5w.r', link_b, 'e5e.r', link_b + 8), n2=leaf('n0', 1, 'n1', 1)))
+    monkeypatch.setattr(X, 'frame_topology', lambda *a: topo)
+    meas = dict(pv={k: [320] for k in ('e1w.r', 'e1e.r', 'e5w.r', 'e5e.r')}, bf_col_form=__import__('bf_col_form').form(),
+                fits={p: dict(descriptor=dict(off=4)) for p in ('1', '5')})
+    return X.bf_plan('col_h10', [1, 5], [[1.0], [2.0], [3.0], [4.0]], 0, 1, meas, [0, 0], frame='asb_x', frame_instance='u_f_t')
+
+
+def test_bf_column_starts_later_when_its_words_would_collide(monkeypatch):
+    free, hit = _bf_two(monkeypatch, 5), _bf_two(monkeypatch, 1)
+    assert free['faults'] == 0 and 'start_shift' not in free and [d['off'] for d in free['desc'].values()] == [4, 4]
+    s = hit['start_shift']
+    assert hit['faults'] == 0 and hit['ret_words'] == 4 and any(s.values())
+    assert {p: d['off'] - 4 for p, d in hit['desc'].items()} == s          # programme and calendar move together
+    assert [w for w in hit['emission']['leaves']['e5w.r']] == [320 + s['5']] and hit['emission']['leaves']['e1w.r'] == [320 + s['1']]
+
+
+def test_bf_start_shifts_try_the_smallest_delay_first():
+    import xs_bf as X
+    v = X.bf_start_shifts(3)
+    assert len(v) == 8 ** 3 - 1 and v[:3] == [(0, 0, 1), (0, 1, 0), (1, 0, 0)] and v[-1] == (7, 7, 7)
+
+
+@pytest.mark.parametrize('pin', ['go', 'cfg', 'f_prog'])
+def test_bf_command_pins_on_different_edges_are_a_fault(pin):
+    f = A.bf_input_faults(dict(bf(9, 9, 9, 9), **{pin: {'cf.cc': [10]}}))
+    assert any('go / cfg / f_prog arrive in different edges [9, 10]' in m for m in f)
+
+
+def test_frame_topology_refuses_a_schedule_with_a_torn_word(monkeypatch, tmp_path):
+    import json
+
+    import lower_xs
+    import xs_bf as X
+    p = tmp_path / 's.json'
+    monkeypatch.setattr(lower_xs, 'source_frame_schedule', lambda *a: p)
+    sch = dict(source_sha256={}, topology=dict(master='col_h9'), bf_inputs=dict(e4=dict(edges={}, faults=[])))
+    p.write_text(json.dumps(sch))
+    assert X.frame_topology('col_h9', 'asb_x', 'u_f_t') == dict(master='col_h9')
+    sch['bf_inputs']['e4']['faults'] = A.bf_input_faults(bf(60, 61, 62, 62))
+    p.write_text(json.dumps(sch))
+    with pytest.raises(ValueError, match='torn at u_f_t: e4'):
+        X.frame_topology('col_h9', 'asb_x', 'u_f_t')
+    del sch['bf_inputs']
+    p.write_text(json.dumps(sch))
+    with pytest.raises(ValueError, match='no traced BF inputs'):
+        X.frame_topology('col_h9', 'asb_x', 'u_f_t')
+
+
+def test_a_difference_from_the_decided_dates_fails_the_extraction():
+    """main() needs a bound die, so its verdict is read from the source: the differences go into the list that decides PASS"""
+    import ast
+    import inspect
+    m = ast.parse(inspect.getsource(A.main)).body[0]
+    add = [n for n in ast.walk(m) if isinstance(n, ast.AugAssign) and getattr(n.target, 'id', '') == 'fails'
+           and isinstance(n.value, ast.Call) and getattr(n.value.func, 'id', '') == 'element_date_faults']
+    assert len(add) == 1
+    verdict = [n.lineno for n in ast.walk(m) if isinstance(n, ast.Name) and n.id == 'fails' and isinstance(n.ctx, ast.Load)]
+    assert max(verdict) > add[0].lineno
+    assert not [n for n in ast.walk(m) if isinstance(n, ast.Assign) and n.lineno > add[0].lineno
+                and any(getattr(t, 'id', '') == 'fails' for t in n.targets)]

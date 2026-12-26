@@ -54,8 +54,11 @@ CF = 2                            # dsfd_cfifo_crs: root word on ri at edge n ->
 # X_CRS4(E) - X_CRS = E - 6 edges: E = 2 -> 4 edges earlier (measured, frame bench L4 LK 2, b1 10-18).
 X_CRS = 7
 # x minus go/cfg (registers) at a ROM element's pins for which the element computes the right values and its partials move
-# with x alone.  Simulated 2026-12-26 on the committed col_h9 frame with the die's x rate and sequencers: -2, -1, 0, +1, +2.
-X_MINUS_GO = (-2, 2)
+# with x alone.  Simulated 2026-12-26 on the committed col_h9 and col_h10 frames with the die's x rate and sequencers, every
+# ROM element holding a first, a middle and a last segment and four rows in one phase, col_h9 also with phases 142 edges apart:
+# -1, 0, +1, +2, +3 exact.  At -2 and -3 the first x beat has passed before the walker looks for it: the first segment of
+# every row is lost, following phases go wrong, and the element itself reports nothing.
+X_MINUS_GO = (-1, 3)
 
 
 def station_x_edges(schedule, station):

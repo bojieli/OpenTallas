@@ -49,6 +49,7 @@ landed-parent wrapper (*_lp) or OT_XS_BF_FRAME=lp (the die of record still binds
 """
 from __future__ import annotations
 
+import itertools
 import argparse
 import json
 import re
@@ -357,6 +358,14 @@ def place_bf(assign_slots, s, n):
     return place
 
 
+BF_SHIFT_MAX = 7        # edges one BF column may start later than its command to keep the return tree free
+
+
+def bf_start_shifts(n):
+    """start shifts per BF column, smallest total delay first"""
+    return sorted(itertools.product(range(BF_SHIFT_MAX + 1), repeat=n), key=lambda v: (sum(v), max(v), v))[1:]
+
+
 def bf_plan(master, bf_pairs, rows_vals, s, n, meas=None, base=None, frame=None, frame_instance=None):
     """placement (super row R -> BF pair R), programme descriptors (the shape's measured descriptor with this phase's
     ROM base) and return calendar of a BF phase: segment s of n of every row (no in-frame merge: one segment per row)"""
@@ -385,12 +394,26 @@ def bf_plan(master, bf_pairs, rows_vals, s, n, meas=None, base=None, frame=None,
                 lv.setdefault(leaf(p, j), []).append((meas['pv'][leaf(p, j)][0] + corr.get(leaf(p, j), 0) + fshift, C._mk((P.OPTAG << 14) | r, s, 0, n),
                                                       rows_vals[r][s], 0))
     rep, ret = P.compose(topo, lv)
+    shift = [0] * nsr
     if frame in ('asb_x', 'asb_nx') and P.nfaults(rep):
-        raise ValueError(f'return tree collision at {frame_instance or frame}: BF phase has {P.nfaults(rep)} faults; no programme')
+        faults = P.nfaults(rep)
+        for shift in bf_start_shifts(nsr):
+            late = {leaf(bf_pairs[R], j): shift[R] for R in range(nsr) for j in range(2)}
+            rep, ret = P.compose(topo, {k: [(w[0] + late[k],) + tuple(w[1:]) for w in v] for k, v in lv.items()})
+            if not P.nfaults(rep):
+                lv = {k: [(w[0] + late[k],) + tuple(w[1:]) for w in v] for k, v in lv.items()}
+                break
+        else:
+            raise ValueError(f'return tree collision at {frame_instance or frame}: BF phase has {faults} faults, and no start '
+                             f'shift of 0..{BF_SHIFT_MAX} edges per column removes them; no programme')
     desc = {}
     for R in range(nsr):
         d = dict(meas['fits'][str(bf_pairs[R])]['descriptor'], base=base[R])
+        if shift[R]:
+            d['off'] += shift[R]        # later start of this column alone; its partials move by the same edges
         desc[str(bf_pairs[R])] = d
+    if any(shift):
+        rec['start_shift'] = {str(bf_pairs[R]): shift[R] for R in range(nsr)}
     rec.update(calendar=meas.get('calendar', 'measured_shape'), bf_col_form=BFF.form(), bf_form_shift=fshift, desc=desc, nodes=rep, faults=P.nfaults(rep), ret=[list(w) for w in ret],
                ret_words=len(ret), emission=dict(rule='E(pair column) = measured partial edge of the shape (BF_LEGACY '
                                                       'trace); every BF phase of a master / lane latency has the same '
