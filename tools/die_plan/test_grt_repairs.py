@@ -41,7 +41,7 @@ def kit(tmp, hold=RESTORE, start="route"):
     return k
 
 
-def runner(k, goal="route"):
+def runner(k, goal="route", crash=False):
     """the runner's lines from the GRR line to the mark line, with the tool in the kit and openroad / the keep script replaced"""
     L = gen_phys.RUN_KIT.splitlines()
     a = [i for i, l in enumerate(L) if l.startswith("  GRR=;")]
@@ -51,6 +51,8 @@ def runner(k, goal="route"):
     t = t.replace("\\$", "$").replace('\\"', '"').replace("/work", str(k)).replace("$GOAL", goal)
     (k / "bin").mkdir(exist_ok=True)
     (k / "bin/openroad").write_text(f"#!/bin/bash\necho TT >> {k}/ran.txt; [ -n \"$OT_TT_SETUP_MEASURE\" ] || echo 'grt repaired' > $OUT\n")
+    if crash:
+        (k / "bin/openroad").write_text(f"#!/bin/bash\necho TT >> {k}/ran.txt; exit 139\n")
     (k / "bin/openroad").chmod(0o755)
     (k / "tt_setup_keep.py").write_text(f"print('{TT}')\n")
     (k / "grt_repairs.py").write_text((HERE / "grt_repairs.py").read_text())
@@ -72,7 +74,7 @@ def test_a_first_global_route_is_repaired_and_recorded_and_its_reuse_is_not_repa
 
 def test_another_global_route_is_repaired_again(tmp_path):
     k = kit(tmp_path)
-    GR.mark(str(k))
+    GR.mark(str(k), 205)
     assert runner(k)[0] == []
     put(k / (B + "5_1_grt.odb"), 500, "another one")
     assert runner(k)[0] == ["TT", "TT", "HOLD"]
@@ -81,14 +83,14 @@ def test_another_global_route_is_repaired_again(tmp_path):
 @pytest.mark.parametrize("start", ["grt", "place", None])
 def test_a_start_that_makes_the_global_route_again_repairs(tmp_path, start):
     k = kit(tmp_path, start=start)
-    GR.mark(str(k))
+    GR.mark(str(k), 205)
     assert runner(k)[0] == ["TT", "TT", "HOLD"]
 
 
 def test_a_step_switched_on_later_runs(tmp_path):
     k = kit(tmp_path)
     (k / "config.mk").write_text("export OT_HOLD_AFTER_TT = 0\n")
-    assert GR.mark(str(k))["steps"] == ["tt_setup_repair"]
+    assert GR.mark(str(k), 205)["steps"] == ["tt_setup_repair"]
     assert GR.done(str(k))
     (k / "config.mk").write_text("export OT_HOLD_AFTER_TT = 1\n")
     with pytest.raises(ValueError, match="switched on"):
@@ -109,10 +111,10 @@ def test_old_logs_do_not_prove_a_repair(tmp_path):
     k = kit(tmp_path)
     os.utime(k / "tt_setup_keep.log", (150, 150))
     with pytest.raises(ValueError, match="setup repair"):
-        GR.mark(str(k))
+        GR.mark(str(k), 205)
     os.utime(k / "tt_setup_keep.log", (350, 350))
     with pytest.raises(ValueError, match="before the last setup repair"):
-        GR.mark(str(k))
+        GR.mark(str(k), 205)
 
 
 @pytest.mark.parametrize("hold", [RESTORE, KEEP])
@@ -126,6 +128,22 @@ def test_adopt_takes_a_kit_from_before_this_record(tmp_path, hold):
     r = GR.adopt(str(k), WHY, True)
     assert r["changed_after"] and r["grt_sha256"] == GR.sha(k / (B + "5_1_grt.odb")) and bool(r["repaired_sha256"]) == (hold == RESTORE)
     assert runner(k)[0] == []
+
+
+@pytest.mark.parametrize("hold", [RESTORE, KEEP])
+def test_logs_of_an_earlier_start_are_no_proof(tmp_path, hold):
+    """PR-REVIEW #1506: a kit repaired once starts again from the global route and the new setup repair crashes; the old logs are still there"""
+    k = kit(tmp_path, hold=hold, start="grt")
+    put(k / (B + "5_1_grt.odb"), 500, "a new global route"); put(k / "5_1_grt_pre_hat.odb", 500, "a new global route")
+    ran, out = runner(k, crash=True)
+    assert "TT" in ran and "HOLD" in ran and "mark no: the setup repair" in out and not (k / GR.NAME).exists()
+    for changed in (False, True):
+        with pytest.raises(ValueError, match="setup repair did not end"):
+            GR.adopt(str(k), WHY, changed)
+    ran, out = runner(k)
+    assert "recorded for" in out
+    with pytest.raises(ValueError, match="--since"):
+        GR.mark(str(k), 0)
 
 
 def test_adopt_refuses_without_proof(tmp_path):

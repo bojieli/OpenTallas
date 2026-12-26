@@ -63,13 +63,14 @@ def last(k, name, start):
     return r[-1][:300] if r else ""
 
 
-def decided(k, s):
-    """both steps ended with a decision (keep or restore by the rule) on this global route: {step: its line}; ValueError otherwise, so that a crash or an interruption is tried again"""
+def decided(k, s, since):
+    """both steps ended with a decision (keep or restore by the rule), and every log of it was written at or after `since`: {step: its line}; ValueError otherwise, so that a crash or
+    an interruption is tried again.  Nothing clears the logs of an earlier start, so they are no proof by themselves (PR-REVIEW #1506)."""
     j = lambda n: os.path.join(k, n)
     mt = lambda n: os.path.getmtime(j(n)) if os.path.isfile(j(n)) else 0
     tt = last(k, "tt_setup_keep.log", "OT_TT_SETUP_KEEP ")
-    if not tt or not 0 < mt("tt_setup_measure_grt.log") <= mt("tt_setup_keep.log") + 1:
-        raise ValueError("the setup repair after the global route did not end with a decision")
+    if not tt or not since <= mt("tt_setup_measure_grt.log") <= mt("tt_setup_keep.log") + 1:
+        raise ValueError("the setup repair did not end with a decision on this global route")
     out = {"tt_setup_repair": tt}
     if "hold_after_tt" in s:
         h = last(k, "hold_after_tt.log", "OT_HOLD_AFTER_TT ")
@@ -110,13 +111,15 @@ def done(k):
     return r
 
 
-def mark(k):
+def mark(k, since):
     s = steps(k)
     if not s:
         raise ValueError("no repair is switched on")
     if "tt_setup_repair" not in s:
         raise ValueError("the setup repair is missing from the kit")
-    said = decided(k, s)
+    if not since > 0:
+        raise ValueError("--since, the time this start began its repairs, is missing")
+    said = decided(k, s, since)
     return write(k, {"schema": SCHEMA, "steps": s, "grt_sha256": sha(os.path.join(base(k), "5_1_grt.odb")), "written": time.time(), "by": "run_kit.sh", "said": said})
 
 
@@ -126,15 +129,15 @@ def adopt(k, why, changed=False):
     s, b = steps(k), base(k)
     if s != ["tt_setup_repair", "hold_after_tt"]:
         raise ValueError(f"adopt needs both repairs switched on, found {s}")
-    said, now = decided(k, s), os.path.join(b, "5_1_grt.odb")
+    p, now = os.path.join(k, "5_1_grt_pre_hat.odb"), os.path.join(b, "5_1_grt.odb")
+    if not os.path.isfile(p):
+        raise ValueError("5_1_grt_pre_hat.odb, the database the setup repair left, is missing")
+    said = decided(k, s, os.path.getmtime(p))           # the hold step copied it with its time: the setup repair measured this one, or its logs are older
     t_hold = os.path.getmtime(os.path.join(k, "hold_after_tt.log"))
     if os.path.getmtime(os.path.join(b, "4_cts.odb")) >= os.path.getmtime(os.path.join(k, "tt_setup_measure_grt.log")):
         raise ValueError("4_cts.odb is newer than the setup repair after the global route: the logs belong to an earlier one")
     cur, left = sha(now), None
     if "RESTORE" in said["hold_after_tt"]:
-        p = os.path.join(k, "5_1_grt_pre_hat.odb")
-        if not os.path.isfile(p):
-            raise ValueError("5_1_grt_pre_hat.odb, the database the hold step restored, is missing")
         left = sha(p)
     if changed and os.path.getmtime(now) <= t_hold:
         raise ValueError("--changed-after, but 5_1_grt.odb is not newer than the hold step")
@@ -148,10 +151,11 @@ def main(argv=None):
     a.add_argument("cmd", choices=("done", "mark", "adopt"))
     a.add_argument("kit")
     a.add_argument("--why", default="")
+    a.add_argument("--since", type=float, default=0, help="mark: seconds since 1970 when this start began its repairs; older logs belong to an earlier start")
     a.add_argument("--changed-after", action="store_true")
     n = a.parse_args(argv)
     try:
-        r = done(n.kit) if n.cmd == "done" else mark(n.kit) if n.cmd == "mark" else adopt(n.kit, n.why, n.changed_after)
+        r = done(n.kit) if n.cmd == "done" else mark(n.kit, n.since) if n.cmd == "mark" else adopt(n.kit, n.why, n.changed_after)
     except (OSError, ValueError) as e:
         print(f"OT_GRT_REPAIRS {n.cmd} no: {e}")
         return 1
