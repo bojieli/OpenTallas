@@ -8,7 +8,7 @@ def world():
     """slice A (built) <-> neighbour N; far type F with an open port, and an unplanned crossing F -> G"""
     plan = dict(partitions=[dict(name=n, type=t) for n, t in (("a0", "A"), ("n0", "N"), ("f0", "F"), ("g0", "G"))],
                 ports=[dict(id="l1_0", src=dict(part="a0", bus="o"), dst=dict(part="n0", bus="i")), dict(id="l2_0", src=dict(part="f0", bus="o"), dst=dict(part="g0", bus="i"))],
-                lanes=[dict(id="l1", ports=["l1_0"]), dict(id="l2", ports=["l2_0"])])
+                lanes=[dict(id="l1", ports=["l1_0"]), dict(id="l2", ports=["l2_0"])], latency=dict(lanes=dict(l1=dict(cycles=2), l2=dict(cycles=2))))
     probe = dict(requested=["A"], emitted=["A"], skipped=3, of=4)
     lane = dict(lane="l1", src="a0", dst="n0", width=8, planned_width=8, bound_stages=2, plan_cycles=2)
     opn = dict(schema="opentallas.bind_open_inputs.v1", undriven=[dict(type="F", partition="f0", path="u_f.u_sx", module="dsdv_svc_sx", port="l_th", bits=[0, 1], n=2, absent=True)],
@@ -18,7 +18,7 @@ def world():
     return dict(plan=plan, probe=probe, lat=[lane, dict(lane, lane="l2", src="f0", dst="g0")], opn=opn, rep=rep, src="module dsdv_svc_sx; endmodule\n", rtl=True)
 
 
-def run(w):
+def run(w, plan=False):
     with tempfile.TemporaryDirectory() as d:
         B, T = d + "/bound", d + "/tree"
         os.makedirs(B + "/rtl"); os.makedirs(T + "/rtl")
@@ -32,7 +32,7 @@ def run(w):
         J("asbuilt_sources.json", dict(files=[dict(path="rtl/dsdv_svc_sx.sv", sha256=hashlib.sha256(w["src"].encode()).hexdigest())]))
         if w["rtl"]:
             open(B + "/rtl/s81p_A.sv", "w").write("module s81p_A; endmodule\n")
-        p = subprocess.run([sys.executable, "-I", TOOL, B, T], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, "-W", "ignore", "-I", TOOL, B, T] + ([d + "/plan.json"] if plan else []), capture_output=True, text=True)
         e = B + "/bind_open_elsewhere.json"
         return p.returncode, p.stdout + p.stderr, json.load(open(e)) if os.path.exists(e) else None
 
@@ -81,6 +81,13 @@ class OneType(unittest.TestCase):
 
     def test_red_source_difference(self):
         w = world(); w["src"] += "// old\n"; self.red(w, "OLD rtl/dsdv_svc_sx.sv")
+
+    def test_released_plan_argument(self):
+        w = world(); w["lat"].append(dict(w["lat"][1], lane=None, dst="g0"))       # the unplanned crossing f0 -> g0 has no lane name
+        rc, out, _ = run(copy.deepcopy(w), plan=True); self.assertEqual(rc, 0, out); self.assertIn("judged above 1", out)
+        for f in (dict(src="a0"), dict(src="n0", dst="f0")):                      # no lane name, and not one of the unplanned pairs
+            a = copy.deepcopy(w); a["lat"][2].update(f); rc, out, _ = run(a, plan=True); self.assertEqual(rc, 1, out); self.assertIn("LANES 1", out)
+        a = copy.deepcopy(w); a["lat"][1]["bound_stages"] = 3; rc, out, _ = run(a, plan=True); self.assertIn("LANES 1", out)
 
     def test_whole_die_stays_strict(self):
         w = world(); w["probe"] = None; del w["rep"]["probe_only"]; rc, out, _ = run(w)

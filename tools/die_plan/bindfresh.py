@@ -107,6 +107,9 @@ if not svc: bad.append('dsdv_svc_sx.sv not listed')
 if len(sys.argv)>3:      # lane cycles of the released PLAN against what was bound
     raw=open(sys.argv[3],'rb').read(); sh=hashlib.sha256(raw).hexdigest(); L=json.loads(raw)['latency']['lanes']; U=json.load(open(B+'/bind_latency.json'))['buses']
     d=[(u['lane'],u.get('plan_cycles'),u.get('bound_stages'),L.get(u['lane'],{}).get('cycles')) for u in U]
+    if sc is not None:                                      # one-type bind: the crossings without a plan lane were judged above by their ends, they have no released cycles
+        up=[u for u in U if '%s->%s'%(u['src'],u['dst']) in r['lanes']['unplanned_pairs'] and u['lane'] not in L]; print('crossings without a plan lane, judged above',len(up))
+        d=[(u['lane'],u.get('plan_cycles'),u.get('bound_stages'),L.get(u['lane'],{}).get('cycles')) for u in U if u not in up]
     x=[q for q in d if not q[1]==q[2]==q[3]]; mi=sorted(set(L)-{q[0] for q in d})
     print('lanes compared',len(d),'different (lane, plan at bind, bound, released)',len(x),x[:8],'in plan only',len(mi),mi[:5],'plan sha equal',r.get('plan_sha256')==sh)
     print('rsv__svc_0__svc_1',[q[1:] for q in d if q[0]=='rsv__svc_0__svc_1'])
