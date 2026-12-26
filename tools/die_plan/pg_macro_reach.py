@@ -28,6 +28,7 @@ STOP_RC = 21
 CELL = 4000                     # spatial hash cell, DBU
 FIRST_N = 20
 MARK = "OT_PG_MACRO_REACH"
+GAP = 50000                     # DBU (50 um): longest stretch of a core's supply strap that may go without a via from above
 
 
 def parse(lines):
@@ -58,7 +59,7 @@ def parse(lines):
     return insts, dict(nets), nogrid
 
 
-def components(net):
+def components(net, own=None):
     """-> (root of node i, nodes) ; nodes: wires, vias, terminals, macro pin boxes, each (layers, box)"""
     nodes = [((ly,), b) for ly, b in net["w"]] + [((lo, hi), b) for lo, hi, b in net["v"]]
     nodes += [((ly,), b) for ly, b in net["t"]] + [((m[5],), m[6]) for m in net["m"]]
@@ -88,6 +89,8 @@ def components(net):
                                 par[a] = d
                     cell.append(i)
     base = len(nodes) - len(net["m"])
+    if own is not None:                         # the roots before shapes of one port are joined
+        own.extend(find(i) for i in range(len(nodes)))
     port = {}                                   # one LEF PORT: connected inside the macro
     for k, m in enumerate(net["m"]):
         key = (m[0], m[2], m[4])
@@ -100,17 +103,55 @@ def components(net):
     return [find(i) for i in range(len(nodes))]
 
 
+def strap_gaps(net):
+    """(inst, master, layer) -> [stretches longer than GAP, longest] on the core's own highest supply layer, without a via going up.
+
+    A strap inside a core can look connected (one via somewhere) and still be left out by pdngen for hundreds of um (hd_lep0N:
+    365 um).  Report only."""
+    top = {}
+    for m in net["m"]:
+        key = (m[0], m[2])
+        top[key] = max(top.get(key, 0), int(m[5][1:]))
+    pins = [m for m in net["m"] if int(m[5][1:]) == top[(m[0], m[2])] and max(m[6][2] - m[6][0], m[6][3] - m[6][1]) > GAP]
+    if not pins:
+        return {}
+    layers, grid = {m[5] for m in pins}, collections.defaultdict(list)
+    for lo, _hi, b in net["v"]:
+        if lo in layers:
+            grid[(lo, (b[0] + b[2]) // 2 // CELL, (b[1] + b[3]) // 2 // CELL)].append(b)
+    out = {}
+    for inst, master, _mterm, _open, _port, ly, (x0, y0, x1, y1) in pins:
+        tall = y1 - y0 >= x1 - x0
+        at = {((b[1] + b[3]) // 2 if tall else (b[0] + b[2]) // 2)
+              for cx in range(x0 // CELL - 1, x1 // CELL + 2) for cy in range(y0 // CELL - 1, y1 // CELL + 2)
+              for b in grid.get((ly, cx, cy), ()) if b[0] < x1 and x0 < b[2] and b[1] < y1 and y0 < b[3]}
+        ends = [y0 if tall else x0] + sorted(at) + [y1 if tall else x1]
+        over = [b - a for a, b in zip(ends, ends[1:]) if b - a > GAP]
+        if over:
+            e = out.setdefault((inst, master, ly), [0, 0])
+            e[0] += len(over)
+            e[1] = max(e[1], max(over))
+    return out
+
+
 def judge(lines):
     insts, nets, nogrid = parse(lines)
     per = collections.OrderedDict()             # (inst, mterm) -> dict
-    netinfo, notes = {}, []
+    netinfo, notes, gaps, port_only = {}, [], [], 0
     for name, net in sorted(nets.items()):
-        root = components(net)
+        own = []
+        root = components(net, own)
         nw, nv, nt = len(net["w"]), len(net["v"]), len(net["t"])
         grid = collections.Counter(root[:nw + nv])
         main = max(grid, key=lambda r: grid[r]) if grid else None
         term = set(root[nw + nv:nw + nv + nt])
         pins = root[nw + nv + nt:]
+        owned = collections.Counter(own[:nw + nv])
+        owngrid = max(owned, key=lambda r: owned[r]) if owned else None
+        reached = set(own[nw + nv:nw + nv + nt]) | {owngrid}
+        port_only += sum(r_port in (term | {main}) and r_own not in reached for r_port, r_own in zip(pins, own[nw + nv + nt:]))
+        gaps += [dict(inst=i, master=m, net=name, layer=ly, stretches=n, longest_um=round(longest / 1000, 1))
+                 for (i, m, ly), (n, longest) in sorted(strap_gaps(net).items())]
         withpin = set(pins)
         comps = set(root)
         netinfo[name] = dict(special_wires=nw, special_vias=nv, terminal_boxes=nt, macro_pin_shapes=len(net["m"]),
@@ -135,6 +176,8 @@ def judge(lines):
     for inst, master, mterm, n in nogrid:
         if n:
             bad.append(dict(inst=inst, master=master, pin=mterm, net=None, pin_shapes=n, unconnected=n))
+    if port_only:
+        notes.append(f"{port_only} core supply pin shape(s) count as connected only through another shape of the same LEF port")
     nopg = sorted({m for m, k in insts.values() if not k})
     if nopg:
         notes.append(f"macro master(s) without a supply pin: {', '.join(nopg[:8])}")
@@ -146,7 +189,8 @@ def judge(lines):
     return dict(schema=SCHEMA, verdict="STOP" if bad else "PASS", macros=len(insts),
                 macros_unconnected=len({b["inst"] for b in bad}),
                 pin_shapes=sum(max(c[0] for c in e["nets"].values()) for e in per.values()) + sum(x[3] for x in nogrid),
-                unconnected_pin_shapes=sum(b["unconnected"] for b in bad), unconnected=bad, nets=netinfo, notes=notes)
+                unconnected_pin_shapes=sum(b["unconnected"] for b in bad), unconnected=bad, nets=netinfo, notes=notes,
+                port_only_pin_shapes=port_only, strap_gaps=sorted(gaps, key=lambda g: -g["longest_um"]))
 
 
 def report(res, stage):
@@ -163,6 +207,13 @@ def report(res, stage):
                 "pin shapes unconnected" for b in res["unconnected"][:FIRST_N]]
         if len(res["unconnected"]) > FIRST_N:
             out.append(f"{MARK}   ... {len(res['unconnected']) - FIRST_N} more macro pins in pg_macro_reach_{stage}.json")
+    gaps = res["strap_gaps"]
+    if gaps:
+        out.append(f"{MARK} {stage} WARNING (report only): supply strap over core without via for more than {GAP // 1000} um: "
+                   f"{sum(g['stretches'] for g in gaps)} stretch(es) on {len({g['inst'] for g in gaps})} core(s); "
+                   f"all in pg_macro_reach_{stage}.json")
+        out += [f"{MARK}   WARNING {g['inst']} ({g['master']}) net {g['net']} {g['layer']}: {g['stretches']} stretch(es), longest "
+                f"{g['longest_um']} um" for g in gaps[:FIRST_N]]
     return out + [f"{MARK} {stage} NOTE (report only): {n}" for n in res["notes"][:FIRST_N]]
 
 
