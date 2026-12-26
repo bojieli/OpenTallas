@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 54.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 55.
 
 =====================================================================
 SUMMARY
@@ -271,8 +271,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
 =====================================================================
   a. Layout check of the signed blocks: all 411 have a layout check result on the written database, 34 of them with errors. slice_station__t46 was
      repeated tonight: no error in the layout check, its M7 pin gap error stays (52 nm, 72 required). Other repeats are running.
-     One of the 34 is kv3_head_eighth_e0 (KV, 77bf22569002): its six markers have now been judged, none is a real error. Once that is entered,
-     34 becomes 33. In A it drops out anyway, so the figures there stay.
+     One of the 34 is kv3_head_eighth_e0 (KV, 77bf22569002): its six markers have now been judged, none is a real error; two of
+     them rest on the rule text and measured edges only. The check is repeated with the current tool; if it confirms this, 34 becomes 33.
+     In A the block drops out anyway, so the figures there stay.
   b. Supply vias, the user's open question: 10 signed blocks have supply vias with a single cut or a narrow V5, 393 have none, 8 aren't read yet.
   c. Cores inside. Of the 847 routed blocks, 216 are compared with all their routed cores, 40 in part and 81 not yet; 510 have no inner block on
      record. Of the signed ones, 44 blocks have cores on record; 25 are compared in full, 13 except for memories without a layout, 6 with
