@@ -87606,3 +87606,13 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   | epyc14 | 102 GB | 0 | 150 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 83 GB free < floor 100 GB  |
 - 2026-12-25 21:06 PST DONE 21:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-25 21:06 PST FLEET HOSTS TABLE 2026-12-25 21:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 358 / 1007 | 148 | 72.72 / 96 | ? / ? | -
+  epyc8 | 342 / 1007 | 110 | 121.29 / 96 | ? / ? | -
+  epyc9 | 173 / 1007 | 160 | 98.34 / 96 | ? / ? | -
+  epyc10 | 282 / 1007 | 392 | 89.52 / 96 | ? / ? | -
+  epyc13 | 229 / 1007 | 340 | 186.74 / 96 | ? / ? | -
+  epyc14 | 231 / 1007 | 149 | 151.18 / 96 | ? / ? | -
+  intel3 | 308 / 1007 | 83 | 95.56 / 112 | ? / ? | -
+  intel2 | 523 / 1007 | 107 | 31.12 / 112 | ? / ? | -
