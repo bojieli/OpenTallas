@@ -91671,3 +91671,4 @@ intel3: ok
 - 13:03 DIE-QC epyc14 scratch2 free 81 GB, falling -33 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 13:03 PST trend: epyc10 scratch2 106826 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 13:03 PST trend: intel3 scratch2 149630 MB.
+- 2026-12-26 13:05 PST HOST-REPORT 2026-12-26 13:05 | tolera L4.40/112 units0 free128G | loved- L27.86/96 units4 free137G | outgoi L9.55/96 units7 free87G | renewe L8.64/96 units5 free109G | civil- L13.20/96 units5 free103G | mighty L20.52/96 units12 free110G | exact- L10.31/96 units4 free81G | helped L14.56/112 units7 free147G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
