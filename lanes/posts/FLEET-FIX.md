@@ -6093,3 +6093,14 @@
 - 2026-12-26 02:55 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-26T10:55:01Z. Grew most since the last run: /tmp/claude-1000 +428MB; . Largest session dirs: /tmp/claude-1000/s/283140731038=90671MB /tmp/claude-1000/s/119614727096=18728MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7858MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB 
 - 2026-12-26 03:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:07Z: MemAvailable 283 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 03:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-26T11:10:01Z.
+- 2026-12-26 03:13 PST FLEET-FIX HOST TABLE 11:13Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 415 GB | 0 | 115 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 8 GB | 2 (48 GB, oldest 0.0 h) | 183 GB free | new folders ok |
+  | epyc8 | 165 GB | 0 | 92 GB free | new folders ok |
+  | epyc9 | 257 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 122 GB | 1 (48 GB, oldest 0.0 h) | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 109 GB | 0 | 399 GB free | new folders ok |
+  | epyc14 | 190 GB | 0 | 128 GB free | new folders ok |
+  | intel3 | 311 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |

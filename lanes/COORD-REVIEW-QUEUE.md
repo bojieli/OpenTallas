@@ -89319,3 +89319,14 @@ intel3: ok
 - 2026-12-26 03:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 112.723773097 s (samples 80.792920001,112.723773097,142.209101587, io PSI avg10/avg60 40.74 29.34) at 11:06Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-26 03:12 PST DIED [S81-LEAF] ot-run oth-ubuntu-3782759-1798283002 on civil-redfish: rc=137 after 552 s, ended 11:12:26, log /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t1x/xp3.f12.log, cmd: --mem 24 --threads 6 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-PATHS/t1x -- bash xp3.sh f12 t8 t28 t67 t17 | class=OOM cause=OT-RUN-EVIDENCE ./xp3.f12.log: bash: line 2: 3782759 Killed BASH_ENV=/srv/opentallas-scratch2/claude/rt/curren | evidence=./xp3.f12.log: RECORD ot_s81sl_leaf__t70 missing in anchor [('rst_rl_1142', 17, [1308.96, 1200.96], 'solved', 17, (1308.96, 1200.96)), ('rst_rl_1216', 17, [1485.378, 141.582], 'solved', 17, (1485.378, 141.582)), ('rst_rl_34', 17, [1321.44, 21.6], 'solved', 17, (1321.44, 21.6)), ('rst_rl_354', 17, [2
 - 2026-12-26 03:13 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 03:13 PST FLEET-FIX HOST TABLE 11:13Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 415 GB | 0 | 115 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 8 GB | 2 (48 GB, oldest 0.0 h) | 183 GB free | new folders ok |
+  | epyc8 | 165 GB | 0 | 92 GB free | new folders ok |
+  | epyc9 | 257 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 122 GB | 1 (48 GB, oldest 0.0 h) | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 109 GB | 0 | 399 GB free | new folders ok |
+  | epyc14 | 190 GB | 0 | 128 GB free | new folders ok |
+  | intel3 | 311 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
