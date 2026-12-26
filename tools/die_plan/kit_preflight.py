@@ -850,11 +850,23 @@ def macro_pin_track(kit, plan_dir=None, plan=None):
 CLOCK_TRACK_ALLOW = 'clock_pin_track_allow.tsv'
 
 
-def clock_pin_track(kit, info):
+def _routed_after(kit, files):
+    """a detailed-routed database of this kit is newer than all these kit files, so it was routed with them"""
+    try:
+        made = max(f.stat().st_mtime for f in files)
+    except (OSError, ValueError):
+        return False
+    return any(p.stat().st_mtime > made for p in Path(kit).glob('run/results/*/*/*/5_2_route.odb'))
+
+
+def clock_pin_track(kit, row):
     """COORD 12-25: a partition clock pin off its layer's track is a stop.  Five M7 taps of QC sle_su_c, 16 nm off, passed bind and kit because
     kit_contract.clock_pin_geometry is only advisory; its other findings (layer, size, plan tap) stay advisory.
     Exception: KIT/clock_pin_track_allow.tsv, one row `pin x_um y_um reason`, valid for exactly that pin at exactly that place.
-    Returns (errors, notes): a kit with a detailed-routed database gets notes, there the router and the DRC have judged the pin."""
+    row: kit_contract's result for clock_pin_geometry.  A partition kit where that check could not run stops.
+    Returns (errors, notes): a pin routed since it was placed gets a note, there the router and the DRC have judged it."""
+    import kit_contract
+    kit, info = Path(kit), row.get('info') or {}
     errors, rows = [], {}
     f = Path(kit)/CLOCK_TRACK_ALLOW
     if f.is_file():
@@ -870,19 +882,34 @@ def clock_pin_track(kit, info):
                 errors.append(f'{CLOCK_TRACK_ALLOW} line {i}: needs pin, x_um, y_um and a reason, tab separated')
                 continue
             rows[key] = c[3].strip()
-    notes, used, found = [], set(), []
+    notes, used, found = [], set(), []             # found: (text, the kit files it follows from)
+    tracks = kit/'make_tracks.tcl'
     for e in info.get('off_track') or []:
         key = e['pin'], round(e['xy_um'][0], 4), round(e['xy_um'][1], 4)
         if key in rows:
             used.add(key)
             notes.append(f"{e['pin']} off the {e['layer']} track, allowed: {rows[key]}")
         else:
-            found.append(f"{e['file']}: clock pin {e['pin']} at ({key[1]:g}, {key[2]:g}) is off the {e['layer']} track")
-    found += [f'track NOT checked: {t}' for t in info.get('track_unread') or []]
+            found.append((f"{e['file']}: clock pin {e['pin']} at ({key[1]:g}, {key[2]:g}) is off the {e['layer']} track", [kit/e['file'], tracks]))
+    found += [(f"track NOT checked: {t['why']}", [kit/t['file'], tracks]) for t in info.get('track_unread') or []]
+    notes += [f'track NOT checked: {t}' for t in info.get('track_skipped') or []]
+    if 'off_track' not in info:
+        try:
+            partition = kit_contract.partition_budget(kit) is not None
+        except Exception:
+            partition = True
+        why = 'track NOT checked: ' + '; '.join(row.get('errors') or ['clock_pin_geometry gave no result'])
+        if partition and (not row or 'could not run' in why):
+            found.append((why, [*kit.glob('*.tcl'), *kit.glob('*.json')]))
+        elif partition:
+            notes.append(why)
     errors += [f'{CLOCK_TRACK_ALLOW}: {k[0]} at ({k[1]:g}, {k[2]:g}) matches no off-track pin, remove the row' for k in rows if k not in used]
-    if any(Path(kit).glob('run/results/*/*/*/5_2_route.odb')):
-        return errors, notes + [t + ' (already routed: not a stop)' for t in found]
-    return errors + found, notes
+    for text, files in found:
+        if _routed_after(kit, files):
+            notes.append(text + ' (already routed: not a stop)')
+        else:
+            errors.append(text)
+    return errors, notes
 
 
 def check(kit, plan_dir=None, contract=False, *, plan=None):
@@ -1052,7 +1079,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
         else:
             advisory[name] = row
     def clock_track():
-        errors, notes = clock_pin_track(kit, (advisory.get('clock_pin_geometry') or {}).get('info') or {})
+        errors, notes = clock_pin_track(kit, advisory.get('clock_pin_geometry') or {})
         for note in notes:
             print('KIT_PREFLIGHT ADVISORY clock_pin_track: ' + note, flush=True)
         return errors

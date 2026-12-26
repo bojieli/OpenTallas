@@ -1,5 +1,6 @@
 """kit_preflight.clock_pin_track: a partition clock pin off its track stops the kit (COORD 12-25, five M7 taps of QC sle_su_c)."""
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -105,12 +106,86 @@ def test_unreadable_tracks_stop_the_kit(kit):
     assert err and all(e.startswith("track NOT checked: ") for e in err)
 
 
-def test_a_routed_kit_is_only_told(kit, capsys):
-    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
-    d = kit / "run/results/asap7/dp_x/base"
-    d.mkdir(parents=True)
-    (d / "4_1_cts.odb").write_text("x")
-    assert len(track(kit)[0]) == 1
+def routed(kd, age):
+    """a routed database this many seconds younger than the kit's files"""
+    d = kd / "run/results/asap7/dp_x/base"
+    d.mkdir(parents=True, exist_ok=True)
     (d / "5_2_route.odb").write_text("x")
+    for f in kd.iterdir():
+        if f.is_file():
+            os.utime(f, (1e9, 1e9))
+    os.utime(d / "5_2_route.odb", (1e9 + age, 1e9 + age))
+    return d
+
+
+def test_a_kit_routed_with_these_pins_is_only_told(kit, capsys):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
+    routed(kit, 60).joinpath("5_2_route.odb").rename(kit / "run/results/asap7/dp_x/base/4_1_cts.odb")
+    assert len(track(kit)[0]) == 1
+    routed(kit, 60)
     assert track(kit)[0] == []
     assert "clock pin clk_t139 at (29.424, 934.176) is off the M7 track (already routed: not a stop)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("newer", ("io.tcl", "make_tracks.tcl"))
+def test_an_old_route_does_not_excuse_new_pins_or_tracks(kit, newer):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
+    routed(kit, 60)
+    os.utime(kit / newer, (1e9 + 120, 1e9 + 120))
+    assert len(track(kit)[0]) == 1
+
+
+def test_errors_in_the_exception_file_stop_a_routed_kit_too(kit):
+    place(kit, dict(clk=on((50.4, 60.0))))
+    allow(kit, ("clk_t139", "29.424", "934.176", "gone"))
+    routed(kit, 60)
+    err, _i, _r = track(kit)
+    assert len(err) == 1 and "matches no off-track pin" in err[0]
+
+
+def broken_tap(kd):
+    b = json.loads((kd / "budget.json").read_text())
+    b["clock"]["taps_snapped"].append(dict(name="clk_t1", xy=["x", 1]))
+    (kd / "budget.json").write_text(json.dumps(b))
+
+
+def test_a_geometry_check_that_cannot_run_stops_a_partition_kit(kit):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"]))
+    broken_tap(kit)
+    err, _i, r = track(kit)
+    assert r["verdict"] == "FAIL" and len(err) == 1 and err[0].startswith("track NOT checked: check could not run: ValueError")
+    routed(kit, 60)
+    assert track(kit)[0] == []
+    os.utime(kit / "budget.json", (1e9 + 120, 1e9 + 120))
+    assert len(track(kit)[0]) == 1
+    assert KP.clock_pin_track(kit, {})[0] == ["track NOT checked: clock_pin_geometry gave no result"]
+
+
+def test_a_core_kit_goes_on_as_before(tmp_path, monkeypatch):
+    kd = write_kit(tmp_path / "kit")
+    assert track(kd)[0] == []
+
+    def crash(_kd):
+        raise ValueError("x")
+    monkeypatch.setattr(KC, "clock_pin_geometry", crash)
+    assert track(kd)[0] == []
+
+
+def test_a_partition_kit_whose_budget_cannot_be_read_stops(kit, monkeypatch):
+    def crash(_kd):
+        raise ValueError("budget")
+    monkeypatch.setattr(KC, "partition_budget", crash)
+    assert KP.clock_pin_track(kit, dict(errors=["check could not run: ValueError: budget"], info=dict(applies=True)))[0]
+
+
+def test_pins_whose_track_is_not_checked_are_named(kit, capsys):
+    place(kit, dict(clk=on((50.4, 60.0)), clk_t139=REAL["clk_t139"], clk_t140=REAL["clk_t140"]))
+    t = (kit / "io.tcl").read_text()
+    (kit / "io.tcl").write_text(t.replace("clk_t139 -layer M7", "clk_t139 -layer M8").replace("-location {72.6240 307.8080}", "-location {$x $y}"))
+    assert track(kit)[0] == []
+    out = capsys.readouterr().out
+    assert "ADVISORY clock_pin_track: track NOT checked: io.tcl: clk_t139 on M8, not M7" in out and "track NOT checked: io.tcl: clk_t140 has no static location" in out
+    (kit / "constraint.sdc").write_text("")
+    (kit / "pins.json").write_text("{}")
+    KP.check(kit)
+    assert "track NOT checked: no clock port found" in capsys.readouterr().out

@@ -332,7 +332,7 @@ def _partition_clock_pin_geometry(kd, bud):
     physical, layer_error = _physical_clock_layer(bud)
     if layer_error:
         err.append(layer_error)
-    entry_layers, off_track, track_unread = [], [], []
+    entry_layers, off_track, track_unread, track_skipped = [], [], [], []
     declared_layers = {}
     landing_file = Path(kd) / "landing_contract.json"
     if landing_file.is_file():
@@ -406,6 +406,7 @@ def _partition_clock_pin_geometry(kd, bud):
                            f"{PARTITION_CLOCK_MIN[0]}x{PARTITION_CLOCK_MIN[1]}")
             if not xm:
                 err.append(f"{src}: partition clock {n}: no static location")
+                track_skipped.append(f"{src}: {n} has no static location")
                 continue
             x, y = float(xm.group(1)), float(xm.group(2))
             entries.append((src, n, x, y))
@@ -415,20 +416,22 @@ def _partition_clock_pin_geometry(kd, bud):
                 err.append(f"{src}: partition clock {n} is not a plan tap (budget.json clock.taps_snapped / edge_clocks / landing_contract.json clock pins)")
             elif abs(want[0] - x) > TOL or abs(want[1] - y) > TOL:
                 err.append(f"{src}: partition clock {n} at ({x:g}, {y:g}) != plan tap ({want[0]:g}, {want[1]:g}) (12.8a)")
-            if layer == want_layer and layer:
+            if layer != want_layer or not layer:
+                track_skipped.append(f"{src}: {n} on {layer}, not {want_layer}")
+            else:
                 try:
                     if not MS.on_track(kd, layer, x, y):
                         err.append(f"{src}: partition clock {n} centre ({x:g}, {y:g}) off the {layer} track")
                         off_track.append(dict(file=src, pin=n, layer=layer, xy_um=[x, y]))
                 except ValueError as e:
                     err.append(f"{src}: partition clock {n}: {e}")
-                    track_unread.append(f"{src}: {n} on {layer}: {e}")
+                    track_unread.append(dict(file=src, why=f"{src}: {n} on {layer}: {e}"))
     for p in sorted(ports):
         if _base(p) not in seen:
             err.append(f"clock {p}: no static placement found in any kit file")
     return list(dict.fromkeys(err)), dict(applies=True, kind="partition", clock_ports=sorted(ports), placements=seen,
                                           entries=[list(e) for e in entries], entry_layers=entry_layers,
-                                          off_track=off_track, track_unread=track_unread,
+                                          off_track=off_track, track_unread=track_unread, track_skipped=track_skipped,
                                           rule="12.7 M7 on-ramp at plan tap")
 
 
