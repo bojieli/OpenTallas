@@ -12033,6 +12033,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins, head_start=True)
         else:
             stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
+        if P.name == "s81":             # LANDING-PADS 12-26 (COORD): free space above the die's landing pins fclk_* / cland_*
+            import landing_pads
+            _lp = landing_pads.generate(kd, os.environ.get(stack13.LANDING_ENV), planned_pins)
+            if _lp:
+                print(f"LANDING-PADS {tn}: {_lp}", flush=True)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)
