@@ -56,7 +56,10 @@ def test_pipeline_boot_refuses(tmp_path):
 
 def test_pipeline_boot_records(tmp_path):
     PB.compile_pipeline(CAL, dict(BOOK, reset_after_fault=OK), tmp_path, tmp_path / 'ok')
-    assert json.loads((tmp_path / 'ok/manifest.json').read_text())['reset_after_fault']['low_clocks_at_root'] == 2111
+    m = json.loads((tmp_path / 'ok/manifest.json').read_text())
+    assert m['reset_after_fault']['low_clocks_at_root'] == 2111
+    # a long enough reset says nothing about when the last block leaves it: that stays open in every programme
+    assert m['status'] == 'PARTIAL' and dict(cause='host_first_event_after_the_last_block_left_reset_not_checked') in m['gaps']
 
 
 def test_bound_boot_refuses_before_anything_else():
