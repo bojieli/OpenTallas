@@ -88052,3 +88052,4 @@ intel3: ok
 - 2026-12-25 22:42 PST DIED [KV-HG] ot-run oth-ubuntu-1983917-1798266860 on civil-redfish: rc=1 after 481 s, ended 06:42:16, log /srv/opentallas-scratch2/claude/KV-HG/ioft/run_kv3_io_ft.try2.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/ioft/job_kv3_io_ft --mem 16 --threads 2 -- bash /srv/opentallas-scr | class=TOOL-TRACEBACK cause=ValueError: native stations exceed priced lane depth: io_W3.o_host_fdi_d1 lane L665 cycles 20 base 50 source 2
   [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
 - 2026-12-25 22:42 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 22:43 PST trend: intel3 scratch2 155895 MB.
