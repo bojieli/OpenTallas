@@ -8377,6 +8377,15 @@ def cmd_bind(a):
             svc_arrival_stop += _opt
             B.errors.extend(_opt)
             rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+        # SVC-CORE-REGS 12-25: slices built for the register cycles of the merge core they bind; one P.V store delay in all 16
+        _regs = SAC.core_regs(raw, B.ab.get("defines"), B.base, out, _scoped,
+                              set((getattr(B, "probe_only", None) or {}).get("emitted") or ()) or None, getattr(a, "trial", False) or SAC.trial_from_env())
+        if _regs:
+            for _ln in _regs:
+                print(f"bind: STOP {_ln}", flush=True)
+            svc_arrival_stop += _regs
+            B.errors.extend(_regs)
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)

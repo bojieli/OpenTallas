@@ -819,7 +819,7 @@ def bind_do_not_count(out):
     """the markers a bind left in OUT (trial / torn-word override, svc zero-cycle options, plan gate on warn) as one dict, {} without one; an unreadable marker
     still counts as one"""
     got = []
-    for name in (TRIAL_MARKER, OPTIONS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER, GATE_WARN_MARKER):
+    for name in (TRIAL_MARKER, OPTIONS_MARKER, CORE_REGS_MARKER, PADS_MARKER, VPORT_MARKER, ELAB_MARKER, GATE_WARN_MARKER):
         p = Path(out) / name
         if not p.is_file():
             continue
@@ -865,6 +865,63 @@ def zero_cycle_options(defines, type_defines, out, scoped):
         marker.write_text(json.dumps(dict(do_not_count=True, flag="svc zero-cycle options", findings=[
             f"SVC_OPTIONS {w}: zero-cycle options, gating bench with this mix of types not run" for w in on]), indent=1) + "\n")
     return stop
+
+
+# SVC-CORE-REGS 12-25 (SVC-RTL): a merge core hardened with pin registers answers later than the source the slice is written against.  Valid and
+# data of a P.V word pass through the core, its beat number does not: the slice must be built with OT_SVC_MERGE_PR = those cycles, or beats that
+# follow each other closer than that carry a later beat's number, and no fault bit tells.  LEF sha256 (first 8) -> cycles more than the source,
+# read in the netlist of that view; a view that is not here stops, it never counts as 0.
+MERGE_CORE = "ot_s81_svc_merge_h4"
+MERGE_VIEWS = {"45369d92": 2}
+MERGE_DEFINE, PVQ_DEFINE = "OT_SVC_MERGE_PR", "OT_SVC_PVQ_WR"
+CORE_REGS_MARKER = "DO_NOT_COUNT_SVC_CORE_REGS.json"
+
+
+def define_value(name, *lists):
+    """value of a define for one type: the last list that names it decides (type row after manifest); "0" = not defined, "" = defined without one"""
+    got = "0"
+    for ls in lists:
+        for d in ls or ():
+            k, _, v = str(d).removeprefix("-D").removeprefix("+define+").strip().partition("=")
+            if k.strip() == name:
+                got = v.strip()
+    return got
+
+
+def core_regs(raw, defines, base, out, scoped=False, types=None, trial=False):
+    """-> stop lines; with trial none, but CORE_REGS_MARKER in OUT (a DO_NOT_COUNT bind).  raw = the plan, defines = the as-built manifest's,
+    types = the types a scoped bind emits (None = all): the merge rule is judged on those, the P.V store delay always over all slices."""
+    marker = Path(out) / CORE_REGS_MARKER
+    marker.unlink(missing_ok=True)
+    bad, wr = [], {}
+    for t, d in sorted((raw.get("partition_types") or {}).items()):
+        lefs = sorted({str(c.get("lef") or "") for c in d.get("hard_cores") or [] if c.get("module") == MERGE_CORE})
+        if not lefs:
+            continue
+        own = d.get("verilog_defines")
+        wr.setdefault(define_value(PVQ_DEFINE, defines, own), []).append(t)
+        if scoped and types is not None and t not in types:
+            continue
+        have = define_value(MERGE_DEFINE, defines, own)
+        for lef in lefs:
+            try:
+                sha = hashlib.sha256((Path(base) / lef).read_bytes()).hexdigest()[:8] if lef else "none"
+            except OSError:
+                sha = "unreadable"
+            want = MERGE_VIEWS.get(sha)
+            if want is None:
+                bad.append(f"SVC_MERGE_VIEW_UNKNOWN type {t}: {MERGE_CORE} view {sha} ({lef or 'no lef'}) is not in MERGE_VIEWS: read its netlist, "
+                           "do not assume 0 cycles")
+            elif have != str(want):
+                bad.append(f"SVC_MERGE_PR type {t}: its {MERGE_CORE} view {sha} has {want} more register cycles than the source, {MERGE_DEFINE} is "
+                           f"{have or 'without a value'}: beat numbers of close P.V words would be wrong without a fault")
+    if len(wr) > 1:
+        bad.append(f"SVC_PVQ_WR_MIXED {PVQ_DEFINE} differs between the service slices, one drain date cannot fit: "
+                   + "; ".join(f"{v or 'no value'}: {', '.join(ts)}" for v, ts in sorted(wr.items())))
+    if bad and trial:
+        marker.write_text(json.dumps(dict(do_not_count=True, flag="svc core registers", findings=bad), indent=1) + "\n")
+        return []
+    return bad
 
 
 def word_slices(word):

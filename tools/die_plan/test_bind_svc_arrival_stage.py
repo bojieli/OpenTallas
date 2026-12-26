@@ -100,6 +100,7 @@ def run_bind(tmp_path, monkeypatch):
     monkeypatch.setattr(AG, "bind_check", lambda *a, **k: (None, []))
     monkeypatch.setattr(kit_topology, "write_bind_receipt", lambda *a, **k: None, raising=False)
     monkeypatch.setattr(kit_topology, "bind_receipt", lambda *a, **k: {}, raising=False)
+    monkeypatch.setattr(BD, "_qc_lane_boot", lambda *a, **k: None, raising=False)            # QC cores only; reads the plan folder
     import ft_leg_gate
     monkeypatch.setattr(ft_leg_gate, "check", lambda *a, **k: None)
     monkeypatch.setattr(ft_leg_gate, "resolve_targets", lambda *a, **k: [])
@@ -303,3 +304,75 @@ def test_a_leading_dash_d_in_the_manifest_is_the_same_define(tmp_path):
     assert SAC.zero_cycle_options(["-D" + o for o in OPTS], {}, tmp_path, True) == []
     assert SAC.bind_do_not_count(tmp_path)["do_not_count"] is True
     assert "INCOMPLETE" in SAC.zero_cycle_options(["-D" + o + "=1" for o in OPTS[:3]], {}, tmp_path, True)[0]
+
+
+# ---- SVC-CORE-REGS: the merge core's pin registers against the define the slices are built with, and one P.V store delay everywhere
+LEFS = {"wrapped": b"MACRO with pin registers", "other": b"MACRO nobody read"}
+
+
+def regs_plan(tmp_path, monkeypatch, rows):
+    """rows = {type: (view, its verilog_defines)}"""
+    import hashlib
+    monkeypatch.setattr(SAC, "MERGE_VIEWS", {hashlib.sha256(LEFS["wrapped"]).hexdigest()[:8]: 2})
+    for v, text in LEFS.items():
+        (tmp_path / v).mkdir(exist_ok=True)
+        (tmp_path / v / "m.lef").write_bytes(text)
+    return {t: dict(verilog_defines=d, hard_cores=[dict(module="ot_other", lef="x.lef"), dict(module=SAC.MERGE_CORE, lef=f"{v}/m.lef")])
+            for t, (v, d) in rows.items()}
+
+
+PR = "OT_SVC_MERGE_PR=2"
+
+
+@pytest.mark.parametrize("wide,rows,stop", [
+    ([PR], {"a": ("wrapped", []), "b": ("wrapped", None)}, []),
+    (["-D" + PR], {"a": ("wrapped", [])}, []),
+    ([], {"a": ("wrapped", [PR]), "b": ("wrapped", [PR])}, []),                                 # per type is as good as die-wide
+    ([], {"a": ("wrapped", [PR]), "b": ("wrapped", [])}, ["SVC_MERGE_PR type b"]),
+    ([], {"a": ("wrapped", [])}, ["SVC_MERGE_PR type a"]),
+    (["OT_SVC_MERGE_PR=1"], {"a": ("wrapped", [])}, ["SVC_MERGE_PR type a"]),
+    (["OT_SVC_MERGE_PR"], {"a": ("wrapped", [])}, ["SVC_MERGE_PR type a"]),
+    ([PR], {"a": ("wrapped", ["OT_SVC_MERGE_PR=0"])}, ["SVC_MERGE_PR type a"]),                 # the type row decides over the manifest
+    ([PR], {"a": ("other", [])}, ["SVC_MERGE_VIEW_UNKNOWN type a"]),                            # never taken as 0 cycles, whatever the define says
+    ([], {"a": ("other", [])}, ["SVC_MERGE_VIEW_UNKNOWN type a"]),
+    ([PR], {"a": ("missing", [])}, ["SVC_MERGE_VIEW_UNKNOWN type a"]),
+    ([PR, "OT_SVC_PVQ_WR=4"], {"a": ("wrapped", []), "b": ("wrapped", [])}, []),
+    ([PR], {"a": ("wrapped", ["OT_SVC_PVQ_WR=4"]), "b": ("wrapped", ["OT_SVC_PVQ_WR=4"])}, []),
+    ([PR, "OT_SVC_PVQ_WR=4"], {"a": ("wrapped", ["OT_SVC_PVQ_WR=4"]), "b": ("wrapped", [])}, []),     # same value, once per type and once die-wide
+    ([PR], {"a": ("wrapped", ["OT_SVC_PVQ_WR=4"]), "b": ("wrapped", [])}, ["SVC_PVQ_WR_MIXED"]),
+    ([PR, "OT_SVC_PVQ_WR=4"], {"a": ("wrapped", ["OT_SVC_PVQ_WR=2"]), "b": ("wrapped", [])}, ["SVC_PVQ_WR_MIXED"]),
+])
+@pytest.mark.parametrize("trial", [False, True])
+def test_cmd_bind_checks_the_core_registers(run_bind, tmp_path, monkeypatch, wide, rows, stop, trial):
+    """through cmd_bind: a full bind stops (rc 1, bind_report), a trial goes on and is marked"""
+    closure(run_bind, dict)["partition_types"].update(regs_plan(tmp_path, monkeypatch, rows))
+    closure(run_bind, StubB).ab = dict(defines=wide)
+    if trial:
+        monkeypatch.setenv(SAC.TRIAL_ENV, "1")
+    rc, B, rep = run_bind(clean)
+    d = SAC.bind_do_not_count(tmp_path / "out")
+    assert rc == (1 if stop and not trial else 0)
+    got = d.get("findings", []) if trial else [e for e in rep["errors"] if str(e).startswith(("SVC_MERGE", "SVC_PVQ"))]
+    assert len(got) == len(stop) and all(g.startswith(s) for g, s in zip(got, stop))
+    assert bool(d) is bool(stop and trial) and (not d or d["do_not_count"] is True)
+
+
+def test_core_registers_scoped_and_rebind(tmp_path, monkeypatch):
+    raw = dict(partition_types=regs_plan(tmp_path, monkeypatch, {"a": ("wrapped", [PR]), "b": ("wrapped", [])}))
+    f = lambda **k: SAC.core_regs(raw, [], tmp_path, tmp_path, **k)
+    assert f(scoped=True, types={"a"}) == [] and f(scoped=True, types={"b"})[0].startswith("SVC_MERGE_PR type b")
+    assert len(f(scoped=True)) == 1 == len(f(types={"a"}))                                      # a full bind judges every type
+    raw["partition_types"]["b"]["verilog_defines"] = ["OT_SVC_PVQ_WR=4"]
+    assert f(scoped=True, types={"a"})[0].startswith("SVC_PVQ_WR_MIXED")                        # the other slices matter for one drain date
+    assert f(trial=True) == [] and "svc core registers" in SAC.bind_do_not_count(tmp_path)["flag"]
+    raw["partition_types"]["b"]["verilog_defines"] = [PR]
+    assert f() == [] and SAC.bind_do_not_count(tmp_path) == {}                                  # a rebind removes the old marker
+
+
+def test_merge_view_table_is_the_view_in_the_tree():
+    import hashlib
+    for sha in SAC.MERGE_VIEWS:
+        lef = Path(__file__).resolve().parents[2] / f"physical/die_plan/s81/pgviews_1225/{SAC.MERGE_CORE}_{sha}/{SAC.MERGE_CORE}.lef"
+        if not lef.is_file():
+            pytest.skip("view not in this checkout")
+        assert hashlib.sha256(lef.read_bytes()).hexdigest()[:8] == sha
