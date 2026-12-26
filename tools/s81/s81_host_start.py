@@ -14,7 +14,7 @@ Times are die clocks.  LOW1 / HIGH / LOW2 are the S81 values of the host contrac
 seqhost ignores host words for SEQHOST_IGNORE clocks after every reset release (parameter ARM of dsdv_hostb_seqhost_mux): HIGH has to
 stay below it, else a random power-up word can release the status between the two resets, and FIRST_WORD has to lie above it.
 HIGH has to be at least HIGH_MIN: random power-up contents need that long to leave the blocks before the second reset.
-FIRST_WORD has to lie START_MARGIN behind LAST_START, the last START of any block: a word that reaches a block before its START is
+FIRST_WORD has to be FIRST_WORD_MIN or later and lie START_MARGIN behind LAST_START, the last START of any block: a word that reaches a block before its START is
 lost or taken in the wrong clock, without a fault.  This also keeps the rule of the index engines (dsdv_idx_rg3, u_irg_00 to u_irg_07):
 the first job header may reach one at the earliest 6 clock edges after its reset is released.
 STATUS_WAIT has to cover the longest way of a status frame from a die to the host, else a fault can arrive after the token was taken.
@@ -28,7 +28,8 @@ ALIVE, FAULT, TOKEN = 1 << 76, 0x1F << 71, 1 << 64
 SEQHOST_IGNORE = 8000           # must equal ARM in dsdv_hostb_seqhost_mux.sv (the test compares them)
 HIGH_LIMIT = SEQHOST_IGNORE - 500
 HIGH_MIN = 6600
-START_MARGIN = 3000
+FIRST_WORD_MIN = 9000
+START_MARGIN = 2900             # the last START can come up to about 6,100 clocks after the last release
 LAST_START = 5905               # T29, clocks after the last release; take it from the trace of the release that is built
 
 HBC, HBE = 0x31434248, 0x31454248       # load record / job word (dsdv_hbc1_loader, dsdv_hostb_rx)
@@ -55,6 +56,8 @@ class Times:
             raise ValueError(f"high {self.high}: the blocks need at least {HIGH_MIN} clocks between the two resets")
         if self.first_word <= SEQHOST_IGNORE:
             raise ValueError(f"first_word {self.first_word}: seqhost ignores host words up to clock {SEQHOST_IGNORE} after the reset")
+        if self.first_word < FIRST_WORD_MIN:
+            raise ValueError(f"first_word {self.first_word}: not before clock {FIRST_WORD_MIN}, the last START plus margin")
         if self.first_word < self.last_start + START_MARGIN:
             raise ValueError(f"first_word {self.first_word}: earlier than the last START {self.last_start} + {START_MARGIN} clocks")
 
