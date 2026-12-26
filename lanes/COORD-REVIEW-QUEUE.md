@@ -90552,3 +90552,5 @@ intel3: ok
   | epyc13 | 193 GB | 3 (300 GB, oldest 0.0 h) | 159 GB free | new folders ok |
   | epyc14 | 453 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 583 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 07:49 PST trend: epyc10 scratch2 164949 MB (floor 50 GB), epyc14 scratch2 76552 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 07:49 PST DIED [S81-LEAF] ot-run oth-ubuntu-3281634-1798300155 on renewed-glider: rc=7 after 5 s, ended 15:49:17, log /srv/opentallas-scratch2/claude/S81-LEAF/t29j/kvt4.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF/t29j/job-kvt4 --mem 100 --threads 8 --disk 1 -- bash /srv/opental | class=NO-PATTERN cause=STOP start check
