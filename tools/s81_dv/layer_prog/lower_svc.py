@@ -562,6 +562,9 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
             raise ValueError(f'svc boot: the arrival check is for bind {res.get("bind")}, this compile uses {bind_dir}')
         rec = boot_record(res, provisional=diagnostic)
         check_boot(rec['frame'], res, diagnostic, json.loads(Path(cycles).read_text()))
+        if stages_of_defines(defines):                                     # the nominal slack was measured with the stage set
+            import p_read_check
+            rec['p_read_slack'] = p_read_check.check(dict(res, start_offsets=rec['start_offsets']), json.loads(Path(cycles).read_text())['adds']['PIO'])
         rec['check_sha256'] = hashlib.sha256(Path(arrival).read_bytes()).hexdigest()
         (out / 'prog').mkdir(parents=True, exist_ok=True)
         (out / 'prog/svc_boot_cfg.json').write_text(json.dumps(rec, indent=1) + '\n')
