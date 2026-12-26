@@ -64,14 +64,14 @@ LANES_HARD = """    end
     assign dbg_y32 = lo_y32;
 """
 HARD_MODULE = """
-// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6.
+// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6, PADZ 1.
 // Not dsfd_sl_t_cpl: that is the LM 5 / LA 4 lane of ot_s81sl_cmp_pool.sv, which has another number of cycles.
 module dsfd_sl_t_cplsa (
     input  wire        ck, rst,
     input  wire        i_v, input wire [1:0] i_role, input wire [31:0] i_d,
     output wire        o_v, output wire [31:0] o_y, output wire [31:0] o_y32, output wire fault
 );
-    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0)) u_l (
+    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0), .PADZ(1)) u_l (
         .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
 endmodule
 """
@@ -91,7 +91,17 @@ TAG_STEPS = (
     ("tw <= tw + 3'd1;", "tw <= tw + 1'b1;"),
     ("tr <= tr + 3'd1;", "tr <= tr + 1'b1;"),
     ("tn <= tn + {3'd0, push} - {3'd0, pop};", "tn <= tn + {{TQB{1'b0}}, push} - {{TQB{1'b0}}, pop};"))
-HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD)) + TAG_STEPS
+# PADZ 1, only in the block dsfd_sl_t_cplsa: the low half of the BF16 result is padding.  As a load-enabled 0 without reset it is undefined
+# until the first result, while synthesis ties it to 0: the layout of the block could not be proven equal.  Written on every edge, as
+# ot_s81sl_cmp_pool.sv does (KVLEAF 12-26).  PADZ 0 stays the default and the same netlist.
+PAD_STEPS = (
+    ("module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0\n",
+     "module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0,\n"
+     "    parameter integer PADZ = 0  // 1: the 16 padding bits of o_y are written 0 on every edge (block dsfd_sl_t_cplsa)\n"),
+    ("always @(posedge clk) if (yvc[g]) begin o_y[4*g +: 4] <= ybf[4*g +: 4]; o_y32[4*g +: 4] <= yy[4*g +: 4]; end",
+     "always @(posedge clk) begin\n            if (PADZ != 0 && g < 4) o_y[4*g +: 4] <= 4'd0; else if (yvc[g]) o_y[4*g +: 4] <= ybf[4*g +: 4];\n"
+     "            if (yvc[g]) o_y32[4*g +: 4] <= yy[4*g +: 4];\n        end"))
+HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD)) + TAG_STEPS + PAD_STEPS
 
 
 def add_hard_lanes(text):

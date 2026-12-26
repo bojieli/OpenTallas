@@ -1006,7 +1006,8 @@ endmodule
 // of a 32-bit word is cut into 8 groups of 4 bits, each on its own pre-registered enable / select copy.
 // =====================================================================================================================
 module ot_s81sl_cmp_pool_lane #(
-    parameter integer LM = 7, LA = 6, MUT = 0
+    parameter integer LM = 7, LA = 6, MUT = 0,
+    parameter integer PADZ = 0  // 1: the 16 padding bits of o_y are written 0 on every edge (block dsfd_sl_t_cplsa)
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -1161,7 +1162,10 @@ module ot_s81sl_cmp_pool_lane #(
     always @(posedge clk) yvc <= {G{yvd[LA-1]}};
     wire [31:0] ybf = (MUT == 3) ? {yy[31:16], 16'd0} : bf16(yy);
     generate for (g = 0; g < G; g = g + 1) begin : g_o
-        always @(posedge clk) if (yvc[g]) begin o_y[4*g +: 4] <= ybf[4*g +: 4]; o_y32[4*g +: 4] <= yy[4*g +: 4]; end
+        always @(posedge clk) begin
+            if (PADZ != 0 && g < 4) o_y[4*g +: 4] <= 4'd0; else if (yvc[g]) o_y[4*g +: 4] <= ybf[4*g +: 4];
+            if (yvc[g]) o_y32[4*g +: 4] <= yy[4*g +: 4];
+        end
     end endgenerate
     // ---------------------------------------------------------------- valid / fault
     always @(posedge clk or negedge rl[13]) begin
@@ -1376,13 +1380,13 @@ module ot_s81sl_cmp_pool #(
     always @(posedge clk or negedge rl[13]) if (!rl[13]) sob <= 10'd0; else if (go[9]) sob <= ob;
 endmodule
 
-// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6.
+// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6, PADZ 1.
 // Not dsfd_sl_t_cpl: that is the LM 5 / LA 4 lane of ot_s81sl_cmp_pool.sv, which has another number of cycles.
 module dsfd_sl_t_cplsa (
     input  wire        ck, rst,
     input  wire        i_v, input wire [1:0] i_role, input wire [31:0] i_d,
     output wire        o_v, output wire [31:0] o_y, output wire [31:0] o_y32, output wire fault
 );
-    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0)) u_l (
+    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0), .PADZ(1)) u_l (
         .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
 endmodule

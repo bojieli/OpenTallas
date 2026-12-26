@@ -82,7 +82,7 @@ module ot_s81sl_kv_leaf #(
  reg [1:0] count[0:15];
  reg [3:0] bank;reg [1:0] entry;reg [1:0] phase;reg draining;reg finishing;
  wire [575:0] rd[0:15];reg [575:0] packet;wire [575:0] rdm;
- wire [15:0] w_ok,r_ce,s_fault;wire [31:0] w_en,r_en;                    // write enable, read enable and entry at the slots
+ wire [15:0] w_ce,r_ce,s_fault;wire [31:0] w_en,r_en;                    // write enable, read enable and entry at the slots
  // events a bank per kind (static): KV 2 on even banks and bank 7 / 15 else 1; CN 3; IK 2 on banks 0..3 else 0
  function automatic [1:0] nev(input [3:0] k,input [3:0] b);
   nev=(k==K_CN)?2'd3:(k==K_IK)?((b<4)?2'd2:2'd0):((b[0]==0||b[2:0]==7)?2'd2:2'd1);
@@ -93,7 +93,7 @@ module ot_s81sl_kv_leaf #(
   wire [575:0] wd={34'd0,oa[14*b+:14],om[16*b+:16],od[512*b+:512]};
   for(w=0;w<9;w=w+1)begin:g_word
    ot_sram_1r1w2c_32x64_m1 u_m(.wclk(clk),.rclk(clk),
-    .w_ce_in(ov[b] && w_ok[b]),.w_addr_in({3'd0,w_en[2*b+:2]}),.wd_in(wd[64*w+:64]),.w_mask_in(64'hffffffffffffffff),
+    .w_ce_in(w_ce[b]),.w_addr_in({3'd0,w_en[2*b+:2]}),.wd_in(wd[64*w+:64]),.w_mask_in(64'hffffffffffffffff),
     .r_ce_in(r_ce[b]),.r_addr_in({3'd0,r_en[2*b+:2]}),.rd_out(rd[b][64*w+:64]));
   end
  end endgenerate
@@ -105,7 +105,7 @@ module ot_s81sl_kv_leaf #(
  generate if(RDX==0)begin:g_rd0
   assign rdm=rd[bank];assign r_en={16{entry}};assign s_fault=16'd0;
   for(b=0;b<16;b=b+1)begin:g_s
-   assign w_en[2*b+:2]=count[b];assign w_ok[b]=kbusy && count[b]<nev(kind,b);assign r_ce[b]=draining && phase==0 && bank==b;
+   assign w_en[2*b+:2]=count[b];assign w_ce[b]=kbusy && ov[b] && count[b]<nev(kind,b);assign r_ce[b]=draining && phase==0 && bank==b;
   end
  end else begin:g_rdx
   // the slots work in 4 groups (b mod 4, the groups the die seats side by side).  A group keeps its own copy of the slow job
@@ -124,7 +124,7 @@ module ot_s81sl_kv_leaf #(
    for(w=0;w<4;w=w+1)begin:g_s
     localparam integer SL=4*w+b;
     reg sel;reg [575:0] gr;reg [1:0] cn;reg sf;                     // cn: events stored in this slot
-    assign rn[2*SL+:2]=en_l;assign w_en[2*SL+:2]=cn;assign w_ok[SL]=kb_l && cn<nev(kd_l,SL);
+    assign rn[2*SL+:2]=en_l;assign w_en[2*SL+:2]=cn;assign w_ce[SL]=ov[SL] && (kb_l && cn<nev(kd_l,SL));
     always @(posedge clk)gr<=sel?rd[SL]:576'd0;
     always @(posedge clk or negedge rst_n)if(!rst_n)begin sel<=0;cn<=0;sf<=0;end else begin
      sel<=r_ce[SL];
@@ -192,22 +192,32 @@ module ot_s81sl_kv_leaf #(
     end
     if(draining)begin
      phase<=phase+1;
-     if(RDX==0 && phase==0 && count[bank]!=nev(kind,bank))kfault<=1;
+     if(RDX==0)begin                                               // no relays: the packet straight from the store
+      if(phase==0 && count[bank]!=nev(kind,bank))kfault<=1;
+      if(phase==1)packet<=rd[bank];
+      if(phase==2 || phase==3)begin
+       if(packet[541:528]>255)kfault<=1;
+       kx_wv<=1;kx_wa<={packet[535:528],2'b00}+(phase==3?2:0);
+       kx_wm<=phase==2?packet[519:512]:packet[527:520];
+       kx_wd<=phase==2?packet[255:0]:packet[511:256];
+      end
+     end
      if(phase==3)begin
       if(entry+2'd1<nev(kind,bank))entry<=entry+1;
-      else if(bank==lastbank)draining<=0;
+      else if(bank==lastbank)begin draining<=0;if(RDX==0)finishing<=1;end
       else begin bank<=bank+1;entry<=0;end
      end
     end
-    // the packet, RDL clocks after its read strobe
-    if(sqd[0])packet<=rdm;
-    if(sqd[1] || sqd[2])begin
-     if(packet[541:528]>255)kfault<=1;
-     kx_wv<=1;kx_wa<={packet[535:528],2'b00}+(sqd[2]?2:0);
-     kx_wm<=sqd[1]?packet[519:512]:packet[527:520];
-     kx_wd<=sqd[1]?packet[255:0]:packet[511:256];
+    if(RDX!=0)begin                                                // the packet, RDL clocks after its read strobe
+     if(sqd[0])packet<=rdm;
+     if(sqd[1] || sqd[2])begin
+      if(packet[541:528]>255)kfault<=1;
+      kx_wv<=1;kx_wa<={packet[535:528],2'b00}+(sqd[2]?2:0);
+      kx_wm<=sqd[1]?packet[519:512]:packet[527:520];
+      kx_wd<=sqd[1]?packet[255:0]:packet[511:256];
+     end
+     if(sqd[3])finishing<=1;
     end
-    if(sqd[3])finishing<=1;
    end else if(RDX==0 && (|ov))kfault<=1;
   end
  end
