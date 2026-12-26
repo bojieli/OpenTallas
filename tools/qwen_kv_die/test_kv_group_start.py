@@ -86,6 +86,12 @@ class Windows(unittest.TestCase):
         self.stops('first K request 318', doc(shift=dict(s, WN_3=s['WN_3'] - 4)))
         self.stops('32 groups', doc(shift=dict(WN_3=0)))
 
+    def test_kgo_to_vgo(self):
+        for gap, stop in ((GS.KV_GAP_MIN - 1, True), (GS.KV_GAP_MIN, False)):
+            with self.assertRaises(ValueError) as e:              # so early a vgo misses the V windows as well
+                GS.solve(doc(vgo=429 + gap), vals(), RUN, 335, {8192: PV})
+            self.assertEqual('benched from 1000' in str(e.exception), stop)
+
     def test_shift_top_and_lead(self):
         self.assertIn('WS_2', self.stops('shift 36 above 35', doc(kgo=428)))
         GS.solve(doc(), vals(), RUN, 333, {8192: PV})
@@ -123,6 +129,11 @@ class Lanes(unittest.TestCase):
     def test_refused_tables(self):
         with self.assertRaisesRegex(ValueError, 'different length'):
             GS.lane_values(bus(vreq=(9, 10)), AGES)
+        for sink, port in (('astk_ES__u_strip_u_strip_g_ep_3__u_ep', 'qi'), ('slg_ES_3', 'kreq')):      # one bit range on another lane
+            b = bus()
+            b['landing'].append(dict(sink=sink, members=[dict(sink_port=port, source='other', landed_stages=41)]))
+            with self.assertRaisesRegex(ValueError, f'{sink}.{port}: lanes of different length'):
+                GS.lane_values(b, AGES)
         b = bus()
         b['landing'] = [x for x in b['landing'] if x['sink'] != 'slg_WN_4' or x['members'][0]['sink_port'] != 'kreq']
         with self.assertRaisesRegex(ValueError, 'slg_WN_4.kreq'):
@@ -143,6 +154,41 @@ class Lanes(unittest.TestCase):
             b.write_text(json.dumps(bus(vreq=(8, 8))))
             with self.assertRaisesRegex(ValueError, 'made for bus groups'):
                 GS.load(f, b)
+
+
+class HbmRound(unittest.TestCase):
+    """read command PC -> PHY -> data at the core pins, over the landed lanes"""
+    def lanes(self, there=6, back=5, slow=10, drop=None):
+        L = []
+        for st in GS.STACKS:
+            for i in range(32):
+                pc, phy = f'kvpc_{st}_{i}', f'phy_{st}.u_sub.u_s{i // 4}'
+                L.append(dict(sink=phy, members=[dict(source=pc + '.pc__po', sink_port=f'po{i % 4}', landed_stages=there)]))
+                if pc != drop:
+                    L.append(dict(sink=pc, members=[dict(source=f'{phy}.pi{i % 4}', sink_port='pc__pi', landed_stages=slow if i == 9 else back)]))
+        return dict(landing=L)
+
+    def test_slow_channels_need_early_reads(self):
+        with self.assertRaisesRegex(ValueError, r'128 PCs: kvpc_WS_0: HBM data 40\.\.40 .* allowed 32\.\.39'):
+            GS.hbm_round(self.lanes())
+        r = GS.hbm_round(self.lanes(), early=10)
+        self.assertEqual((len(r), r['kvpc_EN_9'], r['kvpc_EN_8']), (128, 45, 40))
+
+    def test_limits(self):
+        GS.hbm_round(self.lanes(slow=14), early=10)                      # 49 = 42 + 10 - 3
+        GS.hbm_round(self.lanes(there=1, back=2, slow=2), early=10)      # 32 = 29 + 3
+        for bad in (dict(slow=15), dict(there=1, back=2, slow=1), dict(drop='kvpc_ES_3')):
+            with self.assertRaisesRegex(ValueError, 'HBM round trip, '):
+                GS.hbm_round(self.lanes(**bad), early=10)
+        with self.assertRaisesRegex(ValueError, 'HBM round trip, 4 PCs'):
+            GS.hbm_round(self.lanes(slow=14), early=10, phy_regs=1)
+
+    def test_lead_has_to_grow(self):
+        from tools.qwen_kv_die import kv_static_programme as P
+        self.assertEqual((P.hbm_early('', 335), P.hbm_early('10', 345), P.hbm_early('10', P.CTRL_LEAD_MIN + 10)), (0, 10, 10))
+        for raw, lead in (('10', P.CTRL_LEAD_MIN + 9), ('-1', 345)):
+            with self.assertRaisesRegex(ValueError, 'OT_KV_HBM_EARLY'):
+                P.hbm_early(raw, lead)
 
 
 if __name__ == '__main__':
