@@ -87953,3 +87953,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   - epyc9 pid 1849711 489 h lane CODEX-AC (last post 453 h ago): bash watch_sta.sh epyc9
 - 2026-12-25 22:17 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 109 GB, load 165.47 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 22:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 92.201637885 s (samples 92.201637885,104.373633413,42.175977447, io PSI avg10/avg60 22.82 22.37) at 06:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 22:18 PST trend: intel3 scratch2 159061 MB.
