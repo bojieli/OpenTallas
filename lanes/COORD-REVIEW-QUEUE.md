@@ -89030,3 +89030,5 @@ intel3: ok
 - 2026-12-26 02:14 PST FLEET ALERT epyc8 scratch2 free 93 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 02:14 PST trend: intel3 scratch2 162621 MB.
 - 2026-12-26 02:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1088 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 02:16 PST DIED [KV-HG] ot-run oth-ubuntu-3423347-1798278472 on loved-redfish: rc=1 after 1732 s, ended 10:16:37, log /srv/opentallas-scratch2/claude/KV-HG/w7hb/w7par_hb.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/w7hb/run_hb --mem 16 --threads 2 -- bash /srv/opentallas-scratch2/cl | class=DESIGN-FAIL cause=bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not lift it; bind_release.py says
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
