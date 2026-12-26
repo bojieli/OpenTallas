@@ -40,7 +40,7 @@ def run(root):
                 host_body_to_seq_capture_edges=4,ks_header_to_seq_capture_edges=2,
                 issuer_stage=job['issuer_stage'],host_word_count=417,
                 production_lifecycle_bound=False,die_v_sha256=job['native_die_sha256']),
-            host_slots=slots,ks_slots=dict(head_edge=ks-3,receiver_edge=ks,deadline=ks,slot=0),
+            host_slots=slots,ks_slots=dict(sent='behind_last_host_word',head_edge=ks-3,receiver_edge=ks,deadline=ks,slot=0),
             first_command_edge=first_command,phase_epoch_edge=0,
             issuer_phase_at_epoch=(-seq_ks)%4,issuer_phase_convention='preedge_phase_q',
             graph_epoch_receiver_edge=first_command-windows[stage]['position_windows'][0][0],

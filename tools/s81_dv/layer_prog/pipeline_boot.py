@@ -233,6 +233,7 @@ def compile_pipeline(calendar, bookings, root, out):
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     from layer_prog.reset_after_fault import check as reset_after_fault
     from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
+    from layer_prog.host_order import check as host_order_check
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -471,6 +472,8 @@ def compile_pipeline(calendar, bookings, root, out):
             gaps.append(dict(cause='native_split_job_chain_incomplete',stage=key[0],user=key[1],
                              position_index=key[2],rank=key[3],
                              missing_native_jobs=sorted(set(range(chain['total']))-chain['jobs'])))
+    # no host word passes a die while a job runs there: order of all frames at the head, a wrong order stops here
+    gaps.extend(host_order_check(bookings['jobs'], lambda user, stage: slots[user]['copy'].get(stage, 'A')))
     missing = sorted(expected-covered)
     result = dict(schema='opentallas.s81.pipeline_native_boot.v1',
         status=pipeline_status(gaps, missing),
