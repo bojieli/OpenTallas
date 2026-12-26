@@ -5932,3 +5932,4 @@
   | epyc13 | 104 GB | 0 | 256 GB free | new folders ok |
   | epyc14 | 157 GB | 3 (84 GB, oldest 0.0 h) | 160 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 87 GB free < floor 100 GB  |
+- 2026-12-25 20:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 04:40Z
