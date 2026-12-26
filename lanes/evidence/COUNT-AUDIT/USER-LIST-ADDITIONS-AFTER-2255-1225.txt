@@ -1,0 +1,10 @@
+ADDITIONS AFTER 22:55 PST, 25 December                                   COUNT
+The user was asked on version 64 (USER-LIST-2315-1225.v64-FROZEN.txt, sha e1c2eb09ebf2). That text no longer changes. Later findings go here.
+No number and no question has changed since then.
+
+1. S81 column type col_h10_r1__t1__cld01bb4ae 154534a97e67 (routed, not signed, section 5a): the row of this type in the S81 plan has one wrong
+   extra stage, so half of each x word arrives one clock late (XS4-RTL). Being checked: whether the counted database was built from that row, and
+   whether this is the same fault as in 5a.
+2. The router's own check doesn't see spacing errors between two fixed wires. Being made: a list of the signed blocks this concerns. No signature
+   changes for this alone; the strict layout check is separate evidence.
+3. nk caae5fdb6e10 against its source: 47,497 of 47,498 points proven, u_me.idle open; this is no fault, but not proven either.
