@@ -32,3 +32,7 @@ kv3_hub_Wi	b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	no	r
 kv3_hub_C	7cb4e4e38c9b957b3d3985d3b3a8d9c4403caee7b0b5a5233abbf7831949f4e0	no	routed, doesn't fit n30: old outline, new build planned	exact name
 kv3_io_ft	7e9e4e8583f5c175edb57fba51439f01fe6c4211cbc6492c9b8fc20662af3124	yes	signed, 2,540.16 um narrower than plan n30, 6 instead of 12 registers per bit; new build prepared	exact name
 kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	yes	signed, 2,540.16 um narrower than plan n30, 6 instead of 12 registers per bit; new build prepared	exact name
+kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	no	routed, doesn't fit n30: pins missing, new build planned	exact name; interim comparison with draft t7
+kv3_pv_v1	995ff772df77a99978ce08b82930287f933d200feaa6c399118ed895b758c076	no	row changed in n30, repair ordered	exact name; interim comparison with draft t7
+kv3_pv_v1e	3849d566e4a112e4e39fa2c144d154e864b36d671090c2f711a674ef83a80c08	no	row changed in n30, repair ordered	exact name; interim comparison with draft t7
+kv3_pve	66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	no	NO MARK YET: pins fit n30, inside not compared (new row: fault output 3 cycles later)	exact name; interim comparison with draft t7
