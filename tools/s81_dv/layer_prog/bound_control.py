@@ -198,6 +198,7 @@ def _leaf_route_table(die, leaf_routes):
     for sl,s in table.items():
         if die.slices()[sl]['sid']!=s['sid']:
             raise ValueError('leaf route report SID differs from source: '+sl)
+    LT.with_inner(table,{sl:die.slices()[sl].get('params','')for sl in table})
     return table
 
 

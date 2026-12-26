@@ -824,10 +824,12 @@ def norm_eps_bits():
     return struct.unpack('<I', struct.pack('<f', config['norm_eps']))[0]
 
 
-def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'):
+def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn', leaf=None):
     """slice-local hc_pre + RMSNorm + act-quant on ONE slice (the beat bench's proven sequence, issued through the
     seq_host calendar as CTL beats): HLOAD (5 leaves) -> GAIN -> NORMR per leaf (a0 = G-unit row R, a1 = global beat 5 sid + k, n = 3:
-    q + BF16 family) -> xfin go (eps).  The partial / rstd / XQ edges follow from the unit latencies."""
+    q + BF16 family) -> xfin go (eps).  The partial / rstd / XQ edges follow from the unit latencies.
+    leaf: this slice's leaf_transport.summary row (--leaf-routes).  Each NORMR then leaves at its leaf's own offset, so that the five
+    partials meet at the router; without it the 4 + 4 stages of the tables hold and the commands are consecutive"""
     eps = norm_eps_bits() if eps is None else eps
     s = die.slices()[sl]
     sid, smask = s['sid'], 1 << s['sid']
@@ -875,22 +877,32 @@ def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'
             dep_shift, t = need - t, need
     # one CTL beat a cycle (two CTL beats in one cycle are a sticky fault in xr); the 5 NORMs go on 5 edges
     go = []
+    off = [0, 1, 2, 3, 4]
+    if leaf is not None:
+        if leaf['norm_clash']:
+            raise ValueError(f'{sl}: the norm commands of leaves {leaf["norm_clash"]} fall on one edge, one body cannot serve both')
+        off = leaf['norm_issue']
     for k in range(5):
-        prog.vrow(eng, t + k, tn[k], what=f'{which} NORMR leaf {k} {sl} (hc_pre = leaf row {r_pre})')
-        prog.events.append(dict(cycle=t + k + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL',
+        prog.vrow(eng, t + off[k], tn[k], what=f'{which} NORMR leaf {k} {sl} (hc_pre = leaf row {r_pre})')
+        prog.events.append(dict(cycle=t + off[k] + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL',
                                 tag=f'{which}.NORMR.k{k}', payload=f'template {tn[k]}; hc_pre leaf row {r_pre}'))
-        go.append(t + k + lat)
-    prog.vrow(eng, t + 5, tx, what=f'{which} XFIN_GO {sl}')
-    prog.events.append(dict(cycle=t + 5 + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL', tag=f'{which}.XFIN_GO',
+        go.append(t + off[k] + lat)
+    t_go = t + max(off) + 1
+    prog.vrow(eng, t_go, tx, what=f'{which} XFIN_GO {sl}')
+    prog.events.append(dict(cycle=t_go + lat, inst=sl, port=cp['entry_port'], dir='in', kind='CTL', tag=f'{which}.XFIN_GO',
                             payload=f'template {tx}'))
     # derived internal / outgoing edges (plan values the bench checks at the slice boundary where they are visible)
     # NORM-DESKEW: four edges after leaf0, already present in go[-1]. The
     # previous faulting serializer restarted at each leaf, so adding another
     # four edges after the last command would double count that delay.
     last_partial = go[-1] + BEAT['go_to_partial_normr'] + XFIN['dl'] + XFIN['collector']
+    if leaf is not None:           # command way + unit + partial way + deskew: the same edge for all five leaves
+        last_partial = go[0] + leaf['norm_total'][0] + BEAT['go_to_partial_normr'] + XFIN['collector']
     xfin_delivery, _ = xfin_added(die.timing_contract)
     rstd = last_partial + XFIN['last_partial_to_rstd'] + xfin_delivery
     xq = rstd + XFIN['rstd_to_xq_ring']
+    if leaf is not None:           # the leaves send four edges apart, each behind its own way there and back
+        xq = rstd + BEAT['rstd_to_xq'] + max(leaf['dn'][k] + leaf['up'][k] + 4 * k for k in range(5))
     gap16 = ('the norm is lowered on ONE slice (smoke); the xfin NX snake (rstop K_NX) and the XQ all-gather are '
              'exchanges among all 16 slices whose beat cycles follow from every slice\'s go edge: the words need the '
              '16-slice norm composition (lower_norm on every slice + the snake / all-gather schedule), not compiled')
@@ -899,7 +911,7 @@ def lower_norm_smoke(die, prog, sl, t0, eps=None, r_h=0, r_gain=64, which='attn'
                             gap=gap16))
     prog.events.append(dict(cycle=xq, inst=sl, port='ro_e / ro_w', dir='out', kind='XQ', tag=f'{which}.x_allgather',
                             payload='act-quant x beats of the slice (fixture: golden FP8 codes)', plan_only=True, gap=gap16))
-    return dict(slice=sl, sid=sid, ctl_latency=cp, t_issue0=t0, last_partial=last_partial, rstd=rstd, xq_at_ring=xq,
+    return dict(slice=sl, sid=sid, ctl_latency=cp, normr_issue=[t + o for o in off], t_issue0=t0, last_partial=last_partial, rstd=rstd, xq_at_ring=xq,
                 end=xq, templates=[th, tg] + tn + [tx], hc_pre_row=r_pre, hc_pre_row_land=row_land, dep_shift=dep_shift,
                 hc_pre_source=pre_source, hc_pre_source_event_present=bool(rows_out), hc_pre_source_bound=False,
                 qualification='PARTIAL: previous-sublayer pre row must have a source-bound producer and transfer')
@@ -976,11 +988,19 @@ def norms_without_date(ops, which, bound):
     return out
 
 
+def check_leaf_routes(routes, bound):
+    """the leaf buses of a bound plan are not the 4 + 4 stages of the tables: its programme needs the plan's own depths"""
+    if bound and routes is None:
+        raise ValueError('a programme for a bound plan needs --leaf-routes, the depths of its leaf buses')
+
+
 def vq_mode_check(die, prog, sub, leaf_waits):
     """stop when a command sets the u_vq mode of a leaf while the vector before it is still being sent (leaf_wait.vq_mode_conflicts).
-    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is"""
+    The hardware does not check it.  The waits delay the norm of a leaf, the next command stays where it is.
+    sub None: no norm is priced, every norm command then has an unknown end.  `edges` gives per leaf the first command and the
+    edge from which the next one may come (None = unknown): the distance to the next layer is judged where layers are joined"""
     from layer_prog import leaf_wait as LW
-    rb = leaf_waits.get('rb_edge') or {sub['slice']: math.ceil(sub['rstd'])}
+    rb = leaf_waits.get('rb_edge') or ({sub['slice']: math.ceil(sub['rstd'])} if sub else {})
     by_sid = {v['sid']: (n, math.ceil(ctl_path(die, n)['edges'])) for n, v in die.slices().items()}
     end = {(str(e['inst']), e['issue']): int(re.search(r'busy until (\d+)', e['payload']).group(1))
            for e in prog.events if e.get('kind') == 'VS' and 'busy until' in str(e.get('payload'))}
@@ -1014,7 +1034,16 @@ def vq_mode_check(die, prog, sub, leaf_waits):
                                 for key, v in vec.items()})
     if bad:
         raise ValueError(f'{len(bad)} u_vq mode conflicts, first: {bad[0]}')
-    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())))
+    return dict(leaves=len(vec), vectors=sum(map(len, vec.values())),
+                edges={f'{i}.leaf{k}': dict(first=v[0][0], free=None if v[-1][1] is None else v[-1][1] + LW.VQ_SEND + LW.VQ_RESERVE + LW.STEP * k)
+                       for (i, k), v in sorted(vec.items())})
+
+
+def vq_layer_record(die, prog, sub, ops, bound):
+    """the u_vq record of one layer, also of a layer without a priced norm.  A bound programme stops when a norm has no date"""
+    which = sub['op'].rsplit('.', 1)[0] if sub else None
+    return dict(vq_mode_check(die, prog, sub, sub['leaf_waits'] if sub else {}), layer_change='UNKNOWN',
+                norms_without_date=norms_without_date(ops, which, bound))
 
 
 def row_ctl_events(die, prog):
@@ -1390,7 +1419,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if leaf_routes is not None:
         # S81-SVC-9 (opt-in): Engram REDUCE per-round-trip CTL split on the plan's leaf routes (layer_prog/leaf_transport.py)
         from layer_prog import leaf_transport as LT
-        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes))
+        ctx['leaf_route_summary'] = LT.summary(LT.load(leaf_routes), {n: i['params'] for n, i in die.slices().items()})
+    check_leaf_routes(ctx.get('leaf_route_summary'), bound_data is not None and not bound_data.get('diagnostic', False))
     for o in sched['ops']:
         unit, st, gap = op_unit(o['op'])
         rec = dict(id=o['id'], op=o['op'], start=o['start'], end=o['end'], unit=unit, status=st,
@@ -1433,7 +1463,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     if layer != 'head' and not any(x.get('family') for x in low if x['op'].endswith('attn.quant')):
         qop = next((o for o in sched['ops'] if o['op'] in ('attn.quant', 'mtp.attn.quant') or o['op'].endswith('attn.quant')), None)
         if qop is not None:
-            sub = lower_norm_smoke(die, prog, sl, t0=int(qop['start']), which=qop['op'].rsplit('.', 1)[0] or 'attn')
+            sub = lower_norm_smoke(die, prog, sl, t0=int(qop['start']), which=qop['op'].rsplit('.', 1)[0] or 'attn',
+                                   leaf=(ctx.get('leaf_route_summary') or {}).get(sl if sl.startswith('u_') else 'u_' + sl))
             for x in low:
                 if x['id'] == qop['id']:
                     x['emitted'] = dict(slice=sl, rows=len(prog.rows), templates=len(prog.templates))
@@ -1479,13 +1510,15 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         else:
             sub['entry_norm'] = norm_nx.emit(die, prog, sub, fixtures,
                                              [e['cycle'] for e in prog.events if e['kind'] == 'CTL'], entry_engram_inputs)
+    real = bound_data is not None and not bound_data.get('diagnostic', False)
     if sub is not None:
         # waits per leaf in front of the norm broadcast (layer_prog/leaf_wait.py); 'none' = all 0, recorded as unchecked
         plan_sha = sha256(xmid_plan) if bound_data is not None else sha256(tree / 'results/arch/s81_dv_1016/p4l/plan.json')
-        real = bound_data is not None and not bound_data.get('diagnostic', False)
         sub['leaf_waits'] = norm_leaf_waits(die, prog, sub, plan_sha, entry_norm == 'all', bound=real)
-        sub['vq_mode'] = dict(vq_mode_check(die, prog, sub, sub['leaf_waits']), layer_change='UNKNOWN',
-                              norms_without_date=norms_without_date(sched['ops'], qop['op'].rsplit('.', 1)[0], real))
+        sub['op'] = qop['op']
+    vq_mode = vq_layer_record(die, prog, sub, sched['ops'], real)
+    if sub is not None:
+        sub['vq_mode'] = vq_mode
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
     eng_go_limits = xfin_go_check(prog)
@@ -1570,7 +1603,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    capture_extra_edges=sched['capture_extra_edges'], vsw_lr_extra_edges=sched['vsw_lr_extra_edges']),
         reservation_delays=[dict(op=x['id'], **d) for x in low for d in x.get('reservation_delays', [])],
         reservation_delay_price='per-leg command/event shifts; PARTIAL producer lifetimes remain unbound; not a measured token price',
-        ops=sched['ops'], deps=sched['deps'], smoke=sub, line_slot_reserved=getattr(prog, 'line_avoid', {}), events=sorted(prog.events, key=lambda e: e['cycle']),
+        ops=sched['ops'], deps=sched['deps'], smoke=sub, vq_mode=vq_mode, line_slot_reserved=getattr(prog, 'line_avoid', {}), events=sorted(prog.events, key=lambda e: e['cycle']),
         event_words='LB2-S81/EVENTS: an encoded boundary event carries words [[edge, value hex, mask hex]] on `ports` '
                     '(LSB-first); dir in: the edge the consumer pin\'s landed register takes the value; dir out: the '
                     'edge the producer\'s output register takes it; boundary offdie = beyond the die\'s elastic link '
@@ -1610,7 +1643,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             used.update(getattr(_m, 'GB_QUAL_USED', {}) or {})
     if used:
         (out / 'gb_provider_qualification_used.json').write_text(json.dumps(used, indent=1, sort_keys=True) + '\n')
-    return dict(layer=layer, ops=len(low), status=stat, rows=len(prog.rows), templates=len(prog.templates), smoke=sub)
+    return dict(layer=layer, ops=len(low), status=stat, rows=len(prog.rows), templates=len(prog.templates), smoke=sub, vq_mode=vq_mode)
 
 
 # ================================================================================================= multi-user (MU-S81)
@@ -1736,7 +1769,7 @@ def main(argv=None):
                       entry_engram_inputs=a.entry_engram_inputs, svc_timing_profile=a.svc_timing_profile,
                       bound_data=None if a.bound_data is None else dict(dir=a.bound_data, manifest=a.bound_data_manifest,
                                                                           diagnostic=a.bound_data_diagnostic), leaf_routes=a.leaf_routes)
-    print(json.dumps(dict((k, v) for k, v in r.items() if k != 'smoke'), indent=None))
+    print(json.dumps(dict((k, v) for k, v in r.items() if k not in ('smoke', 'vq_mode')), indent=None))
     if r['smoke']:
         s = r['smoke']
         print(f"SMOKE {s['slice']} sid {s['sid']}: CTL latency {s['ctl_latency']['edges']} edges, last partial "
