@@ -972,3 +972,4 @@ QC	sle_st_b_v1__pv0e7b1dcc	no	no	6085f3c017f9	CLOCK-TAP-ONLY	0	14	0	clk_t127[0],
 QC	qfd_tile_nk_a0c	no	no	caae5fdb6e10	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=30c468d558e9
 QC	cbf_q00__cl1b5a6458	no	no	e9ac42e5dc61	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=99be1c26ad07
 S81	ot_s81sl_xrt3	no	no	622ffe3b922e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4045afa273e1
+S81	ot_s81_cfg7_seq	no	no	13aefbfc5d46	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=530ba5881930
