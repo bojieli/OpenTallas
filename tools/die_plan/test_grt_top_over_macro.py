@@ -17,10 +17,14 @@ HOOK = Path(os.environ.get("OT_TOPOPEN_HOOK", HERE / "grt_top_over_macro.tcl")) 
 IMAGE = os.environ.get("OT_DPG_IMAGE", "openroad/orfs:asap7lock")
 
 
-def _hooks(d, **kw):
+SIX = ("ot_s81sl_cap_ed", "ot_s81sl_cap_ld", "ot_s81sl_cap_tr", "ot_s81sl_cap_rt", "ot_s81ph_hq_pk2", "ot_s81ph_native_sel_hist_bank")
+OTHERS = ("dsdv_eng_rr_e_hw16", "ot_s81sl_capc5r", "ot_s81sl_cap_rt2", "ot_s81sl_cap", "s81sl_cap_rt", "OT_S81SL_CAP_RT", "ot_s81sl_cap_*", "")
+
+
+def _hooks(d, design="ot_s81sl_cap_rt", **kw):
     import core_flow
     d.mkdir()
-    cfg = core_flow.apply(d, core_flow.binding(250.0, 202.5), "t_kit", rc_cal=False, grt_pre_extra=("/work/drv.tcl",), **kw)
+    cfg = core_flow.apply(d, core_flow.binding(250.0, 202.5), design, rc_cal=False, grt_pre_extra=("/work/drv.tcl",), **kw)
     return cfg, (d / "grt_pre_core.tcl").read_text().splitlines(), (d / "grt_post_core.tcl").read_text().splitlines()
 
 
@@ -33,6 +37,32 @@ def test_off_by_default_and_outermost_when_named(tmp_path):
     assert pre1 == pre0 + ["source /work/grt_top_over_macro.tcl", "ot_topopen_on"]
     assert post1 == post0 + ["ot_topopen_off"]
     assert cfg1 == cfg0
+
+
+def test_the_kit_generator_takes_exactly_the_six_named_cores(tmp_path):
+    import core_flow
+    assert core_flow.top_over_macro_cores() == SIX
+    for i, c in enumerate(SIX):
+        assert _hooks(tmp_path / f"s{i}", design=c, grt_top_over_macro=True)[1][-1] == "ot_topopen_on"
+    for i, c in enumerate(OTHERS):
+        with pytest.raises(SystemExit, match="approved for"):
+            _hooks(tmp_path / f"o{i}", design=c, grt_top_over_macro=True)
+        assert not (tmp_path / f"o{i}" / "grt_pre_core.tcl").exists()
+        _hooks(tmp_path / f"d{i}", design=c)                      # without the option every core builds as before
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="tclsh not installed")
+def test_the_hook_itself_refuses_a_seventh_core():
+    def on(core):
+        # a named core gets past the check to the first database call, which plain tclsh does not have
+        env = {k: v for k, v in os.environ.items() if k != "DESIGN_NAME"}
+        if core is not None:
+            env["DESIGN_NAME"] = core
+        return subprocess.run(["tclsh"], input="source {%s}\nputs [catch {ot_topopen_on} e]:$e\n" % HOOK, env=env, capture_output=True, text=True).stdout
+    for c in SIX:
+        assert "ord::get_db_block" in on(c)
+    for c in OTHERS + (None,):
+        assert "is not one of the approved cores" in on(c)
 
 
 LEF = """VERSION 5.8 ;
@@ -113,7 +143,7 @@ def _route(tmp_path, case):
     shutil.copyfile(HOOK, tmp_path / "hook.tcl")
     tmp_path.chmod(0o755)
     r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--cpus=2", "--memory=6g", "-u", "%d:%d" % (os.getuid(), os.getgid()),
-                        "-e", "HOME=/tmp", "-e", "W=/t", "-e", "HOOK=/t/hook.tcl", "-e", "CASE=" + case, "-v", "%s:/t:ro" % tmp_path, IMAGE,
+                        "-e", "HOME=/tmp", "-e", "W=/t", "-e", "HOOK=/t/hook.tcl", "-e", "CASE=" + case, "-e", "DESIGN_NAME=ot_s81sl_cap_rt", "-v", "%s:/t:ro" % tmp_path, IMAGE,
                         "bash", "-lc", "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /t/case.tcl"],
                        capture_output=True, text=True, timeout=600)
     out = r.stdout + r.stderr

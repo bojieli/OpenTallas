@@ -6,7 +6,12 @@
 #   pre  global route, last line of the hook : ot_topopen_on   (after every layer setting of the kit)
 #   post global route, last line of the hook: ot_topopen_off  (after every route of the step: a later full global route
 #   with the real maximum would close the layer again); restores the maximum, error on any guide above it
+# Only for the six S81 cores the owner named for a top layer of M5 (2026-12-25): exact module names, no patterns.  Another core
+# needs its own yes from the owner first.  core_flow.py reads this list, so a kit is refused at generation as well.
+set ::ot_topopen_cores {ot_s81sl_cap_ed ot_s81sl_cap_ld ot_s81sl_cap_tr ot_s81sl_cap_rt ot_s81ph_hq_pk2 ot_s81ph_native_sel_hist_bank}
 proc ot_topopen_on {} {
+  set core [expr {[info exists ::env(DESIGN_NAME)] ? $::env(DESIGN_NAME) : ""}]
+  if {[lsearch -exact $::ot_topopen_cores $core] < 0} { error "OT_TOPOPEN: '$core' is not one of the approved cores" }
   set b [ord::get_db_block]; set t [ord::get_db_tech]
   set top $::env(MAX_ROUTING_LAYER); set min $::env(MIN_ROUTING_LAYER)
   set lv [[$t findLayer $top] getRoutingLevel]; set up [[$t findRoutingLayer [expr {$lv+1}]] getName]

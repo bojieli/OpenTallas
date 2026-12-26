@@ -244,6 +244,12 @@ def leaf_repeat_plan_optout(cfg, why):
     return True
 
 
+def top_over_macro_cores():
+    """the exact core names grt_top_over_macro.tcl is approved for (the list lives in that file)"""
+    m = re.search(r"^set ::ot_topopen_cores \{([^}]*)\}$", (TOOL / "grt_top_over_macro.tcl").read_text(), re.M)
+    return tuple(m.group(1).split())
+
+
 def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, grt_pre_extra=(),
           grt_post_extra=(), grt_nonport_hold=False, grt_top_over_macro=False):
     """copy the flow helpers into kit dir kd and return the config.mk lines (FLOW defaults).  grt_pre_extra /
@@ -252,7 +258,7 @@ def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_M
     grt_nonport_hold opts a NEW kit into the shared input-start exclusion during FF GRT repair only;
     TT setup and final full-path sign-off are unchanged. Default keeps the original generated files.
     grt_top_over_macro: opt-in, keeps the kit's top routing layer open over macros that are blocked up to the layer below
-    (grt_top_over_macro.tcl); on as the last line before, off as the last line after the global route step."""
+    (grt_top_over_macro.tcl, six named cores only); on as the last line before, off as the last line after the global route step."""
     kd = Path(kd)
     # HOLD-MARGIN-FAMILY 11-17 (lever 1): core kits (svc and hard cores) repair reg-to-reg hold to >= 15 ps; a recipe value above it stays
     import hold_margin_family as _HMF
@@ -287,6 +293,8 @@ def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_M
                                                              "source /work/core_drv_repair.tcl",
                                                              "source /work/core_final_repair.tcl"]
     if grt_top_over_macro:
+        if design not in top_over_macro_cores():
+            raise SystemExit(f"{design}: grt_top_over_macro is approved for {', '.join(top_over_macro_cores())} only")
         shutil.copyfile(TOOL / "grt_top_over_macro.tcl", kd / "grt_top_over_macro.tcl")
         pre += ["source /work/grt_top_over_macro.tcl", "ot_topopen_on"]
         post.append("ot_topopen_off")
