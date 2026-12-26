@@ -89737,3 +89737,4 @@ intel3: ok
 - 2026-12-26 04:46 PST RENDER [SMELL-WATCH -> HEAD-INT-R3, HEAD-REBUILD, HEAD-INT-R4, COORD; cc HEAD-INT-R3] 1 checkpoint render(s) started: 2755658 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/HEAD-REBUILD/hd_lep0N_9g/gen/hd_lep0N/vis_review/place-gp-1226-0445PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
+- OPS-LANE 04:46 PST trend: epyc10 scratch2 261410 MB (floor 50 GB), epyc14 scratch2 82794 MB (floor 150 GB). ALARM epyc14 below 90 GB;
