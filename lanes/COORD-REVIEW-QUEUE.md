@@ -87208,3 +87208,13 @@ intel3: ok
 - 2026-12-25 19:22 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-2262893-1798255078 on renewed-glider: rc=2 after 306 s, ended 03:22:57, log /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/bind2/bind.log, cmd: --plan-job bind --mem 48 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/ucie/bind2 -- env PYTHONDONTWRITEBYTEC | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: ERROR missing or mismatched per-type plan dead-input declaration: sle_ctl__c | evidence=./bind.log: bind: TREE-PRECHECK LIST TREE-PRECHECK 0 warning(s) in 21.8 s (report only) ./bind.log: {"modules": 84, "full_files": 10, "lib_files": 39, "ambiguous": 3, "undefined": 290, "substituted": [{"orig": "qfd_dv_slice2", "module": "qfd_dv_s8_flat", "unconnected_inputs": ["treq_i"], "open_outpu
 - 2026-12-25 19:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 23.714704099 s (samples 32.783344212,23.714704099,5.868073418, io PSI avg10/avg60 4.60 4.50) at 03:22Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-25 19:24 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-2646704-1798255187 on mighty-parakeet: rc=5 after 262 s, ended 03:24:05 env=wave+9, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/lane_1225/pp4test_DO_NOT_COUNT/otrun.log, cmd: --mem 40 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/lane_1225/pp4test_DO_NOT_COUNT -- bash /srv/opentall | class=DESIGN-FAIL cause=worst slack TT ['-1874.82'] OT_POSTPLACE_WORST start=u_bound.u_bin_i_pvw__u_ctl_cmd_p/q[25]$_DFF_P_ end=u_boun | evidence=./postplace4.log: REPORT ONLY (stage 1): start chain worst -465.5 ps, needed +50 ./postplace4.log: NOT CHECKED HERE: KV-HG's trunk simulation, distance of the areas to their pins, global route ./postplace4.log: STOP registers per tap (4599, 'clk_t128') ./postplace4.log: STOP 27 registers of 14 landi
+- 2026-12-25 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 90G; epyc14 98% 151G; epyc9 98% 152G; epyc10 98% 163G; epyc7100% 74G; intel3 97% 120G;
+# UNIT-FAIL 2026-12-25 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-2754089-1798252703.scope,oth-ubuntu-417393-1798254492.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
