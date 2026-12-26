@@ -32,10 +32,11 @@ FIFO = 24                    # rule 3
 WORDS = 6                    # Engram requests on one channel in one window: 6 rows, the 9 atoms of a row on 9 channels
 FIRST_REQUEST = 26           # token start (f_ks) -> first request (lower_eng)
 # Calculated bounds of S81-RTL-MAIN, hub evidence S81-RTL-MAIN/engram-1226 (no waiting write, response queue never full):
-# token start -> last request accepted with at most OPEN_MAX words ahead: about 1,050 edges
+# token start -> last request accepted with at most OPEN_MAX words ahead: about 1,125 edges on the T29.1 lanes
 LAST_ACCEPTED = 1200
 # last request -> its answer with a full channel: way there and back, refresh already due + reading out, words of other lanes on their way, each word
-ANSWER = 608 + 70 + 134 + 260 * FIFO
+# 848 = path through the whole tap chain on the T29.1 lanes, measured by SVC-RTL in RTL simulation (h3-engram-bound-1226/PATH-RESULT.txt); not on a bound die
+ANSWER = 848 + 70 + 134 + 260 * FIFO
 CHANNELS = 32
 FILE = 'hbm_readers.json'
 SCHEMA, TOKEN_SCHEMA = 'opentallas.s81.hbm_readers.v1', 'opentallas.s81.engram_token_check.v1'

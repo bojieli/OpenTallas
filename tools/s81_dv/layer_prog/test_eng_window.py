@@ -26,7 +26,7 @@ def codes(*readers, **kw):
 
 
 def test_the_numbers_of_the_rule():
-    assert (W.WAIT, W.OPEN_MAX, W.FIFO, W.WORDS, W.FIRST_REQUEST, W.LAST_ACCEPTED, W.ANSWER) == (4096, 4, 24, 6, 26, 1200, 7052)
+    assert (W.WAIT, W.OPEN_MAX, W.FIFO, W.WORDS, W.FIRST_REQUEST, W.LAST_ACCEPTED, W.ANSWER) == (4096, 4, 24, 6, 26, 1200, 7292)
 
 
 def test_four_open_words_pass_and_one_read_of_five_words_stops():
