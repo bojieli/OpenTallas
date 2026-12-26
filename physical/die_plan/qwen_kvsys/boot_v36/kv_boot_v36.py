@@ -402,11 +402,25 @@ def check_image(a):
         raise ValueError('the image does not fit the die: ' + '; '.join(bad))
 
 
+N30_K_RT = 31     # K round trip every frame of the frozen n30 lane table is padded to (request + answer lanes + 8)
+
+
+def check_k_rt(ages, env=os.environ):
+    """the n30 definition (OT_KV_BOOT_WIDE=1) may only be compiled at the round trip its lanes and head controllers have;
+    kv_static_ages falls back to 80 without a word when OT_KV_K_RT is missing"""
+    if env.get('OT_KV_BOOT_WIDE') != '1':
+        return
+    e, b = env.get('OT_KV_K_RT'), ages.get('qk', {}).get('k_rt_budget')
+    if e != str(N30_K_RT) or b != N30_K_RT:
+        raise ValueError(f'K round trip: OT_KV_K_RT={e}, ages file {b}, the plan has {N30_K_RT}')
+
+
 def compile_(a):
     from tools.qwen_kv_die import kv_static_programme as P
     P.MU = bool(P.LINK_MU if a.mu is None else a.mu)     # Native MU1 RTL requires the compiler's real 471-word MU layer image.
     P.AGES = str(Path(a.ages).resolve())   # priced_template (write) reads the SAME ages file the compile used
     ages = json.loads(Path(a.ages).read_text())
+    check_k_rt(ages)
     if a.qk is not None:
         ages['qk']['QK_ISSUE_AGE'] = a.qk
     os.environ['OT_KV_EMB_FILL_RELAYS'] = str(a.rs)

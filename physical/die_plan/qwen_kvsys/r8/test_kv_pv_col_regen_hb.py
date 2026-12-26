@@ -77,5 +77,12 @@ def test_regen_runs_the_hook_chain_and_stops_on_a_value_wrong_by_one(monkeypatch
     f.write_text(json.dumps(dict(W, values=dict(V8, **{"TRUNK_D.pair1": 112}))))
     with pytest.raises(ValueError, match="TRUNK_D.pair1"):
         H.regen(design())
+    monkeypatch.delenv("OT_BIND_PARAM_STRICT", raising=False)
     monkeypatch.delenv("OT_KV_HUB_BOOT_VALUES")
+    with pytest.raises(ValueError, match="OT_KV_HUB_BOOT_VALUES is not set"):
+        H.regen(design())
+    monkeypatch.setenv("OT_KV_HUB_BOOT_VALUES", "none")
     assert "NOT COMPARED" in H.regen(design())["record"]["boot_values_status"]
+    monkeypatch.setenv("OT_BIND_PARAM_STRICT", "1")
+    with pytest.raises(ValueError, match="OT_KV_HUB_BOOT_VALUES is none"):
+        H.regen(design())
