@@ -91254,3 +91254,4 @@ intel3: ok
 - 2026-12-26 10:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 22.6 h old (> 12 h); no counted database is released;
 - 2026-12-26 10:40 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 18:40Z
 - 2026-12-26 10:40 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 10:41 PST DIED [C1X-A] ot-run oth-ubuntu-1263196-1798310365 on mighty-parakeet: rc=1 after 113 s, ended 18:41:15 env=wave+12, log /srv/opentallas-scratch2/claude/C1X-A/k/kit_t4/gen/dsdv_slice_c1x_C__t4/supply_t4_ctl.out, cmd: --mem 20 --threads 4 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t4/gen/dsdv_slice_c1x_C__t4 - | class=DESIGN-FAIL cause=SUPPLY-CHECK FAIL cores checked 10 of 10 shift 200
