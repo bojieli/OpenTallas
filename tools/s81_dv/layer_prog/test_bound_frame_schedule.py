@@ -94,3 +94,35 @@ def test_a_bound_programme_carries_the_mark(monkeypatch):
     assert C.programme_status(True)['programme_status'] == 'PROGRAMME NOT PROVEN' and C.programme_status(True)['programme_open']
     monkeypatch.setattr(C, 'PROGRAMME_OPEN', ())
     assert C.programme_status(True) == {}
+
+
+class Stop(Exception):
+    pass
+
+
+@pytest.mark.parametrize('kind', ['bound', 'diagnostic', 'unbound'])
+def test_compile_layer_switches_the_check(kind, tmp_path, monkeypatch):
+    """the switch itself: compile_layer sets the plan for a bound die only and clears an old value first"""
+    import types
+
+    import dv_layer_compile as D
+    from layer_prog import bound_data as BD
+    plan, manifest = tmp_path / 'plan.json', tmp_path / 'manifest.json'
+    plan.write_text('{}')
+    manifest.write_text('{}')
+    for v in ('OT_S81_FRAME_BOUND_PLAN', 'OT_S81_FRAME_ASBUILT_MANIFEST', 'OT_S81_FRAME_PLAN'):
+        monkeypatch.setenv(v, 'old')                 # registers the variable, so that the test leaves nothing behind
+        if v != 'OT_S81_FRAME_BOUND_PLAN':
+            monkeypatch.delenv(v)
+    monkeypatch.setattr(BD, 'load_bind', lambda *a, **k: dict(bound=str(tmp_path), provenance=dict(plan=str(plan)), netlist_sha256='n'))
+    monkeypatch.setattr(BD, 'rebind_links', lambda *a, **k: {})
+    monkeypatch.setattr(D, 'Die', lambda *a, **k: types.SimpleNamespace(die_source={}, timing_contract={}))
+    monkeypatch.setattr(D, 'bound_rstop_xmid', lambda *a: (set(), plan))
+
+    def stop(*a):
+        raise Stop
+    monkeypatch.setattr(D, 'xfin_added', stop)       # the first step after the bind is loaded
+    bound = None if kind == 'unbound' else dict(dir=str(tmp_path), manifest=str(manifest), diagnostic=kind == 'diagnostic')
+    with pytest.raises(Stop):
+        D.compile_layer('L0', tmp_path / 'out', tmp_path, bound_data=bound)
+    assert D.os.environ.get('OT_S81_FRAME_BOUND_PLAN') == (str(plan) if kind == 'bound' else None)
