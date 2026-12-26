@@ -90910,3 +90910,4 @@ intel3: ok
 - OPS-LANE 09:12 PST trend: intel3 scratch2 151372 MB.
 - 2026-12-26 09:12 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-47518-1798305110 on outgoing-giraffe: rc=1 after 20 s, ended 17:12:07, log none, cmd: --mem 24 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/swaptest_e14/swaptest/dsdv_s | class=NO-LOG cause=rc 1 after 20 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-26 09:12 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-68195-1798305130 on outgoing-giraffe: rc=1 after 16 s, ended 17:12:23, log none, cmd: --mem 24 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/swaptest_e14/swaptest/dsdv_s | class=NO-LOG cause=rc 1 after 16 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-26 09:13 PST [PLACE-S81-LEAF watch] LIVE
