@@ -89844,3 +89844,5 @@ intel3: ok
   | epyc14 | 270 GB | 0 | 90 GB free | new folders ok |
   | intel3 | 475 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
 - OPS-LANE 05:15 PST trend: intel3 scratch2 149149 MB.
+- 2026-12-26 05:16 PST SMELL [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 kit-class(es): qkd_ectlk_q2__243.648x172.8 5_1_grt [GRT] epyc14: overflow 1822 at iteration 15 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 91 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
