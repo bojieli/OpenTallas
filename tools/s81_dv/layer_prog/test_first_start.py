@@ -24,42 +24,54 @@ def record(d, **kw):
     return d / 'first.json'
 
 
-def booking(h=6000, ks=5000, host=1000, epoch=0):
+def booking(h=7000, ks=5000, host=1000, epoch=0):
     return dict(hbc_book=dict(boot_header_edge=h, local_epoch_at_config_body_capture=epoch), ks_slots=dict(receiver_edge=ks),
                 host_slots=[dict(receiver_header_edge=host + 16 * i) for i in range(3)])
 
 
 def test_dates_are_counted_from_the_reset_pin():
-    assert F.check(CLK, booking(h=6000, ks=5700, host=1700, epoch=700)) == dict(
-        boot_header=8061, start=13065, first_host_word=9065, earliest=dict(boot_header=5906, start=6066, first_host_word=5906))
+    assert F.check(CLK, booking(h=7000, ks=5700, host=1700, epoch=700)) == dict(
+        boot_header=9061, start=14065, first_host_word=10065, earliest=dict(boot_header=9000, start=6066, first_host_word=9000))
 
 
 def test_boot_header_limit():
-    h = 5906 - 2061
-    assert F.check(CLK, booking(h=h))['boot_header'] == 5906
-    for bad in (h - 1, 20, 501, 2501):
-        with pytest.raises(ValueError, match='boot_header at clock .* earliest allowed 5906'):
+    h = 9000 - 2061
+    assert F.check(CLK, booking(h=h))['boot_header'] == 9000
+    for bad in (h - 1, 5906 - 2061, 20, 501, 2501):
+        with pytest.raises(ValueError, match='boot_header at clock .* earliest allowed 9000'):
             F.check(CLK, booking(h=bad))
 
 
+def test_first_words_wait_for_a_late_start():
+    """last START 6,100 + 2,900 = 9,000; a later START moves the limit"""
+    assert F.check(dict(CLK, last_start=6100), booking(h=9000 - 2061))['earliest']['boot_header'] == 9000
+    clk = dict(CLK, last_start=6101)
+    with pytest.raises(ValueError, match='boot_header at clock 9000 .* earliest allowed 9001'):
+        F.check(clk, booking(h=9000 - 2061))
+    assert F.check(clk, booking(h=9001 - 2061))['earliest']['first_host_word'] == 9001
+
+
 def test_start_waits_until_the_lanes_are_empty():
-    b = 2061 + 3900 + 4
-    assert F.check(CLK, booking(h=3900, ks=6066 - b, host=6066 - b))['start'] == 6066
+    b = 2061 + 7000 + 4
+    at = lambda clock: booking(h=7000, ks=0, host=9000 - clock, epoch=b - clock)      # the start alone is early
+    assert F.check(CLK, at(6066))['start'] == 6066
     with pytest.raises(ValueError, match='start at clock 6065 .* earliest allowed 6066'):
-        F.check(CLK, booking(h=3900, ks=6065 - b, host=6065 - b))
+        F.check(CLK, at(6065))
 
 
 def test_start_waits_for_the_last_reset_release():
     clk = dict(CLK, last_release=5905, ring_empty=1)
-    b = 2061 + 3860 + 4
+    b = 2061 + 7000 + 4
     with pytest.raises(ValueError, match='earliest allowed 5916'):
-        F.check(clk, booking(h=3860, ks=0, host=0, epoch=b - 5915))
-    assert F.check(clk, booking(h=3860, ks=0, host=0, epoch=b - 5916))['start'] == 5916
+        F.check(clk, booking(h=7000, ks=0, host=3085, epoch=b - 5915))
+    assert F.check(clk, booking(h=7000, ks=0, host=3084, epoch=b - 5916))['start'] == 5916
 
 
 def test_first_host_word_limit():
-    with pytest.raises(ValueError, match='first_host_word at clock 5905'):
-        F.check(CLK, booking(h=6000, host=0, epoch=2061 + 6004 - 5905, ks=9000))
+    at = lambda clock: booking(h=7000, host=0, epoch=2061 + 7004 - clock, ks=9000)
+    assert F.check(CLK, at(9000))['first_host_word'] == 9000
+    with pytest.raises(ValueError, match='first_host_word at clock 8999 .* earliest allowed 9000'):
+        F.check(CLK, at(8999))
 
 
 @pytest.mark.parametrize('b', [{}, dict(hbc_book={}), dict(booking(), ks_slots={}), booking(h=None), booking(h=True), booking(ks=-1), booking(host=1.5)])

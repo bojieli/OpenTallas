@@ -44,8 +44,8 @@ def run(root):
             first_command_edge=first_command,phase_epoch_edge=0,
             issuer_phase_at_epoch=(-seq_ks)%4,issuer_phase_convention='preedge_phase_q',
             graph_epoch_receiver_edge=first_command-windows[stage]['position_windows'][0][0],
-            hbc_book=dict(local_epoch_at_config_body_capture=0,boot_header_edge=6100,
-                boot_commit_edge=6110,clock_reset_id64=0x1021,
+            hbc_book=dict(local_epoch_at_config_body_capture=0,boot_header_edge=7000,
+                boot_commit_edge=7010,clock_reset_id64=0x1021,
                 prev_return_input_capture=end_edge+1000,local_status_sample=end_edge+4,
                 local_return_send=end_edge+6,expected_data_stage=int(stage[1:]),expected_data_rank=meta['rank'])))
     (root/'first_start.json').write_text(json.dumps(dict(schema='opentallas.s81.first_start.v1',

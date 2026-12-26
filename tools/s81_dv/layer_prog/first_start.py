@@ -16,6 +16,8 @@ from pathlib import Path
 SCHEMA = 'opentallas.s81.first_start.v1'
 CLOCKS = ('host_release', 'last_release', 'last_start', 'ring_empty')
 RESET_MARGIN = 10       # an index reader needs 6 clocks between its own release and a job header at its port, 8 with RSX 2 without stages (all stages of t2: 6)
+FIRST_WORD = 9000       # COORD 12-26: no word from the host side before this clock, and none before the last START + AFTER_START;
+AFTER_START = 2900      # the last START comes up to about 6,100 clocks after the reset pin release
 EDGE = 1                # the loader's own reset synchroniser is not simulated against the trace: one clock either way
 
 
@@ -63,9 +65,10 @@ def check(r, booking):
     if host:
         dates['first_host_word'] = body + min(host) - epoch
     empty = r['last_start'] + r['ring_empty']
-    need = dict(boot_header=r['last_start'], first_host_word=r['last_start'], start=max(empty, r['last_release'] + RESET_MARGIN))
+    word = max(FIRST_WORD, r['last_start'] + AFTER_START)
+    need = dict(boot_header=word, first_host_word=word, start=max(empty, r['last_release'] + RESET_MARGIN) + EDGE)
     for k, d in dates.items():
-        if d < need[k] + EDGE:
-            raise ValueError(f'{k} at clock {d} after the reset pin release, earliest allowed {need[k] + EDGE} '
+        if d < need[k]:
+            raise ValueError(f'{k} at clock {d} after the reset pin release, earliest allowed {need[k]} '
                              f'(last START {r["last_start"]}, lanes empty {empty}, last reset release {r["last_release"]})')
-    return dict(dates, earliest={k: need[k] + EDGE for k in dates})
+    return dict(dates, earliest={k: need[k] for k in dates})
