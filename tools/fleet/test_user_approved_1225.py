@@ -389,3 +389,21 @@ def test_a_dead_link_the_manifest_does_not_list(gate, tmp_path):
     assert KM.check(str(gate), released=True, user_ok=True)[0] is None
     rc, out = go(gate, m, g=Real())
     assert rc == 1 and "SKIP" in out and "/physical holds .fork.json" in out and gate.exists(), out
+
+
+def test_a_release_answers_the_keep_file_of_the_lane(t, tmp_path, monkeypatch, capsys):
+    """COORD 12-25: the lane folder's .keep (22 Dec broadcast) stays where it is; a release that names the tree lets only this tree go"""
+    m = ready(t, tmp_path)
+    keep = t.parent / ".keep"
+    keep.write_text("")
+    monkeypatch.setattr(D, "load_approved", lambda: A)
+    monkeypatch.setattr(D.load_markers(), "SCRATCH", __import__("re").compile(str(tmp_path / "srv")))
+    g = G()
+    g.self_alias, g.keep_refusal = (lambda: "epyc8"), OG.keep_refusal
+    assert ".keep file keeps it" in go(t, m, g=g)[1]                                        # called without ot-delete: as before
+    cmd = ["--caller", "FLEET", "--user-approved", m, "--execute", str(t)]
+    assert D.main(cmd, guard=g) == 1 and "keep marker" in capsys.readouterr().out and t.is_dir()
+    assert D.main(cmd + ["--release", str(t.parent), "FLEET", "the whole lane"], guard=g) != 0 and t.is_dir()          # must name the tree itself
+    capsys.readouterr()
+    assert D.main(cmd + ["--release", str(t), "FLEET", "this tree only"], guard=g) == 0, capsys.readouterr().out
+    assert not t.exists() and keep.exists()
