@@ -140,7 +140,7 @@ def stations(tmp_path, monkeypatch, count=2, own=2, far=1, cycles=6, old=None, n
         partitions=[dict(name="s_5N_C", type="C"), dict(name="s_5N_L0", type="L")],
         partition_types=dict(C=dict(internal_stations=row("dn0", own)), L=dict(internal_stations=row("leaf_i", far))),
         latency=dict(lanes=dict(dn_s_5N_L0=dict(dict(boundary=2, clock_landing=1, fixed=own + far, stations=0, pad=0, cycles=cycles),
-                                                **(lane or {}))))))))
+                                                **(lane or {})))))))
     (tmp_path / "provenance_bind.json").write_text(json.dumps(dict(provenance=dict(
         plan_sha256=sha or hashlib.sha256(plan.read_bytes()).hexdigest()))))
     return latency, plan
