@@ -179,7 +179,7 @@ puts [lsort [array names ::names ot_fwb_*_2]]
 
 def test_gen_phys_passes_every_knob():
     gp = (HERE / "gen_phys.py").read_text()
-    for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO"):
+    for k in ("OT_FWB_HI", "OT_FWB_LO", "OT_FWB_GAIN", "OT_FWB_MAX", "OT_FWB_BUFS", "OT_FWB_CLOCK", "OT_FWB_WIN_HI", "OT_FWB_WIN_LO", "OT_FWB_SINGLE_START"):
         assert f'"{k}"' in gp, k
 
 
@@ -205,3 +205,47 @@ puts [expr {[$bt getNet] eq $orig}]
 puts [$orig isDoNotTouch]
 """)
     assert out == ["2", "1", "1"]
+
+
+PORTS = r"""
+proc get_ports {quiet pats} {
+  # like OpenSTA: "x[*]" finds the bits of x, any other name only itself
+  set pat [lindex $pats 0]
+  set out {}
+  foreach q $::all {
+    if {[string range $pat end-2 end] eq {[*]}} {
+      set stem [string range $pat 0 end-2]
+      if {[string range $q 0 [expr {[string length $stem] - 1}]] eq $stem} { lappend out $q }
+    } elseif {$q eq $pat} { lappend out $q }
+  }
+  return $out
+}
+"""
+
+
+def data_ports(ports, x, single):
+    return tcl(PORTS + f"set ::all {{{' '.join(ports)}}}\nputs [join [ot_fwb_data_ports {x} {single}] \\n]")
+
+
+def test_single_bit_start_port_only_with_the_switch():
+    ports = ["fclk_out_grp", "grp[0]", "grp[1]", "cland_fstart_out_grp", "cland_fstart_out_grp2"]
+    assert data_ports(ports, "grp", 0) == ["grp[0]", "grp[1]"]
+    assert data_ports(ports, "grp", 1) == ["grp[0]", "grp[1]", "cland_fstart_out_grp"]
+
+
+def test_single_bit_start_port_without_a_data_bus():
+    assert data_ports(["cland_fstart_out_a"], "a", 0) == []
+    assert data_ports(["cland_fstart_out_a"], "a", 1) == ["cland_fstart_out_a"]
+
+
+def test_indexed_start_port_is_the_same_with_and_without_the_switch():
+    ports = ["grp[0]", "cland_fstart_out_grp[0]", "cland_fstart_out_grp"]   # the plain name next to an index = the bus itself
+    want = ["grp[0]", "cland_fstart_out_grp[0]"]
+    assert data_ports(ports, "grp", 0) == want and data_ports(ports, "grp", 1) == want
+
+
+def test_single_start_is_off_by_default_and_read_by_the_run():
+    t = TCL.read_text()
+    assert "[ot_fwb_knob OT_FWB_SINGLE_START 0]" in t and "[ot_fwb_data_ports $x $single]" in t
+    gp = (HERE / "gen_phys.py").read_text()
+    assert "export OT_FWB_SINGLE_START" not in gp                            # passed through only when the kit's env sets it
