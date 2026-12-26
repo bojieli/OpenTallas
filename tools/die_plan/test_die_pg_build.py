@@ -313,3 +313,53 @@ def test_m9_cut_default_is_the_phy_bridges_only():
     assert P.options([], dict(env, PG_M9_CUT="none")).m9_cut is None
     with pytest.raises(SystemExit):
         P.options([], dict(env, PG_M9_CUT="("))
+
+
+def bridge():
+    """a block over M9 stripe 1 with a full-width M8 wire on every M8 stripe: today each stripe is cut over it"""
+    w, h = 100000, 60000
+    obs = [("M8", 0, 2160 * (i + 1) - 240, w, 2160 * (i + 1) + 240) for i in range(6)]
+    obs += [("M9", 17280 * (i + 1) - 6480, 0, 17280 * (i + 1) + 6480, h) for i in range(5)]
+    lat = P.derive_lattice(obs, w, h)[0]
+    lat8, lat9 = lat["M8"], lat["M9"]
+    x = lat9.centre(2)                                          # both nets keep a stripe beside the block
+    box = (x - 8640, 0, x + 8640, 30000)
+    wires = [(box[0], lat8.centre(k) - 20, box[2], lat8.centre(k) + 20) for k in range(lat8.count)]
+    return lat8, lat9, box, wires
+
+
+def clear(e, wires, lat8):
+    _n, y, h, x0, x1 = e
+    other = wires + [(0, lat8.centre(k) - lat8.half_width, 10 ** 9, lat8.centre(k) + lat8.half_width) for k in range(lat8.count)]
+    return all(not (r[0] < x1 and r[2] > x0 and r[1] < y + h + P.CLR and r[3] > y - h - P.CLR) for r in other)
+
+
+def test_m8_bypass_moves_the_stripe_into_the_gap():
+    lat8, lat9, box, wires = bridge()
+    by, none = P.plan_bypasses(lat8, lat9, [(box, wires)], wires, {}, 10 ** 6)
+    assert not none and len(by) == lat8.count
+    for k, e in enumerate(by):
+        assert e[0] == lat8.net(k) and e[2] == lat8.half_width and abs(e[1] - lat8.centre(k)) <= lat8.half_pitch
+        assert e[3] <= box[0] and e[4] >= box[2] and clear(e, wires, lat8)
+    # planted: the unmoved stripe is red
+    assert not clear((lat8.net(0), lat8.centre(0), lat8.half_width, box[0], box[2]), wires, lat8)
+
+
+def test_m8_bypass_narrows_and_reports_no_band():
+    lat8, lat9, box, wires = bridge()
+    yk = lat8.centre(2)
+    hp, hw = lat8.half_pitch, lat8.half_width
+    walls = [(box[0], yk + hw + P.CLR + 500, box[2], yk + hp), (box[0], yk - hp, box[2], yk - hw - P.CLR)]
+    by, none = P.plan_bypasses(lat8, lat9, [(box, wires[2:3])], wires[2:3] + walls, {}, 10 ** 6)
+    assert not none and by[0][2] < hw and clear(by[0], wires[2:3] + walls, lat8)
+    full = [(box[0], yk - hp, box[2], yk + hp)]
+    by, none = P.plan_bypasses(lat8, lat9, [(box, full)], full, {}, 10 ** 6)
+    assert (2, 0) in none and all(clear(e, full, lat8) for e in by)
+
+
+def test_bypass_takes_vias_in_y_order():
+    lat8, lat9, box, wires = bridge()
+    by, _ = P.plan_bypasses(lat8, lat9, [(box, wires)], wires, {}, 10 ** 6)
+    ext = P.Bypassed(lat8, by)
+    ys = [ext.centre(k) for k in ext.index_range(0, 30000)]
+    assert ys == sorted(ys) and ext.count == lat8.count + len(by)

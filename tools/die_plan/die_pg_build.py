@@ -15,6 +15,10 @@ directly in OpenDB (HEAD die: 8,211 M8 + 1,024 M9 stripes, 4.2 M M8-M9 and 2.4 M
             signal wires): there the M9 stripe is cut along its whole width over each block M9 shape (obstruction or signal
             pin), pieces without a same-net M8 via are dropped and every remaining piece gets its own terminal pin.  The
             written M9 boxes are checked against all block M9 metal.  PG_M9_CUT=none keeps the refusal for every master.
+            For the same masters an M8 stripe that their M8 metal interrupts gets a BYPASS segment of the same net in a
+            free band between the die stripes (within one half-pitch, full width, narrower if only that fits), from the
+            nearest same-net M9 stripe left of the block to the nearest one right of it (one side if the other is blocked),
+            clear of all block M8 metal and listed intrusions; M7-M8 and M8-M9 vias land on it like on a stripe.
   vias      M8-M9 at every same-net crossing a piece covers across the whole M9 width; M7-M8 from every block M7 supply pin
             rectangle to the same-net M8 stripes it crosses (first, every K-th, last; all of them when only one or two).
   then      the reservation obstructions are removed.  die_pg_build_gc.tcl (run next) stores the global-connect rules and
@@ -341,10 +345,87 @@ def m9_hits(lat9, seg9, rects):
     return bad
 
 
+class Bypassed:
+    """the M8 lattice plus bypass segments, indices lat8.count + i, each (net, centre y, half width, x0, x1)"""
+
+    def __init__(self, lat8, extra):
+        self.base, self.extra = lat8, list(extra)
+        self.layer, self.width, self.half_width = lat8.layer, lat8.width, lat8.half_width
+        self.count = lat8.count + len(self.extra)
+
+    def centre(self, k):
+        return self.base.centre(k) if k < self.base.count else self.extra[k - self.base.count][1]
+
+    def net(self, k):
+        return self.base.net(k) if k < self.base.count else self.extra[k - self.base.count][0]
+
+    def hw(self, k):
+        return self.base.half_width if k < self.base.count else self.extra[k - self.base.count][2]
+
+    def index_range(self, lo, hi):
+        """as Lattice.index_range, in order of y (the via subsampling takes first, every K-th, last along a pin)"""
+        more = [self.base.count + i for i, e in enumerate(self.extra) if e[1] + e[2] >= lo and e[1] - e[2] <= hi]
+        return sorted(list(self.base.index_range(lo, hi)) + more, key=self.centre)
+
+
+def free_y(yk, reach, width, blocked, clr=CLR):
+    """centre nearest yk, at most reach away, of a horizontal wire of this width that keeps clr to every blocked
+    y interval (lo, hi); None if there is none"""
+    need = width // 2 + clr
+    ban = sorted((a - need, b + need) for a, b in blocked)
+    cand = [yk] + [a for a, _b in ban] + [b for _a, b in ban]
+    for y in sorted(cand, key=lambda v: (abs(v - yk), v)):
+        if abs(y - yk) <= reach and not any(a < y < b for a, b in ban):
+            return y
+    return None
+
+
+def plan_bypasses(lat8, lat9, blocks, shapes, seg9, die_w):
+    """blocks [(bbox, [M8 rects])] in die frame: the blocks whose M8 metal may be bypassed; shapes: every M8 rect that a
+    die stripe must keep clear of.  -> ([(net, y, half width, x0, x1)], [(stripe, block number) without a free band])"""
+    out, none = [], []
+    stripes = [(lat8.centre(k) - lat8.half_width, lat8.centre(k) + lat8.half_width) for k in range(lat8.count)]
+    widths = [lat8.width] + [w for w in (320, 200) if w < lat8.width]
+    for b, ((bx0, _by0, bx1, _by1), rects) in enumerate(blocks):
+        cut = {}
+        for r in rects:
+            add_cut(cut, lat8, r)
+        for k in sorted(cut):
+            n, yk = lat8.net(k), lat8.centre(k)
+            qs = lat9.of_net(n)
+            left = max((lat9.centre(q) for q in qs if lat9.centre(q) + lat9.half_width <= bx0), default=None)
+            right = min((lat9.centre(q) for q in qs if lat9.centre(q) - lat9.half_width >= bx1), default=None)
+            xa = None if left is None else max(0, left - lat9.half_width)
+            xb = None if right is None else min(die_w, right + lat9.half_width)
+            spans = [s for s in ((xa, xb), (xa, bx1), (bx0, xb)) if s[0] is not None and s[1] is not None]
+            found = None
+            for x0, x1 in dict.fromkeys(spans):
+                lo, hi = yk - lat8.half_pitch - lat8.width, yk + lat8.half_pitch + lat8.width
+                blocked = [(r[1], r[3]) for r in shapes if r[0] < x1 + CLR and r[2] > x0 - CLR and r[1] < hi and r[3] > lo]
+                blocked += [s for s in stripes if s[0] < hi and s[1] > lo]
+                blocked += [(y - h, y + h) for _n, y, h, a, c in out if a < x1 + CLR and c > x0 - CLR]
+                for w in widths:
+                    y = free_y(yk, lat8.half_pitch, w, blocked)
+                    if y is not None:
+                        found = (n, y, w // 2, x0, x1)
+                        break
+                if found:
+                    break
+            if found:
+                out.append(found)
+            else:
+                none.append((k, b))
+    return out, none
+
+
 def seg_of(segs, a, b):
     """index of the piece (sorted, disjoint) that covers [a, b], else -1"""
     j = bisect.bisect_right(segs, (a, float("inf"))) - 1
     return j if j >= 0 and segs[j][0] <= a and b <= segs[j][1] else -1
+
+
+def _hw(lat8, k):
+    return lat8.hw(k) if isinstance(lat8, Bypassed) else lat8.half_width
 
 
 def crossings(lat8, lat9, segs, seg9=None):
@@ -357,7 +438,7 @@ def crossings(lat8, lat9, segs, seg9=None):
         for q in lat9.of_net(n):
             x = lat9.centre(q)
             j = seg_of(segs[k], x - hw9, x + hw9)
-            if j >= 0 and (not seg9 or q not in seg9 or seg_of(seg9[q], y - lat8.half_width, y + lat8.half_width) >= 0):
+            if j >= 0 and (not seg9 or q not in seg9 or seg_of(seg9[q], y - _hw(lat8, k), y + _hw(lat8, k)) >= 0):
                 v89.append((x, y, n, k, j, q))
                 has.add((k, j))
     return v89, has, sum(len(v) for v in segs.values()) - len(has)
@@ -376,12 +457,12 @@ def via_sites(rect, net, lat8, segs, powered, wide, narrow):
     wide / narrow are the via half extents (hx7, hy7, hx8, hy8).  Per same-net stripe the wide via is tried first; the
     via centre is the stripe centre moved as far as needed to keep the M7 pad inside the pin and the M8 pad inside the stripe."""
     x0, y0, x1, y1 = rect
-    w, cx, hw = x1 - x0, (x0 + x1) // 2, lat8.half_width
+    w, cx = x1 - x0, (x0 + x1) // 2
     out = []
     for k in lat8.index_range(y0, y1):
         if lat8.net(k) != net:
             continue
-        yc = lat8.centre(k)
+        yc, hw = lat8.centre(k), _hw(lat8, k)
         for is_wide, (hx7, hy7, hx8, hy8) in ((True, wide), (False, narrow)):
             if w < 2 * hx7:
                 continue
@@ -619,6 +700,7 @@ def build(a):
     cuts = {}
     cut_by_master, m9_block = collections.Counter(), collections.Counter()
     cuts9, m9_cut_by_master, block_m9 = {}, collections.Counter(), []
+    block_m8, may_blocks = [], []
     for i in macros:
         _pg, cut8, cut9 = master_info(i.getMaster())
         f, mn = place(i), i.getMaster().getName()
@@ -627,6 +709,11 @@ def build(a):
             if n:
                 cut_by_master[mn] += n
         may_cut = bool(a.m9_cut) and re.fullmatch(a.m9_cut, mn) is not None
+        placed8 = [f(r) for r in cut8]
+        block_m8 += placed8
+        if may_cut and placed8:
+            bb = i.getBBox()
+            may_blocks.append(((bb.xMin(), bb.yMin(), bb.xMax(), bb.yMax()), placed8))
         for r in cut9:
             block_m9.append(f(r))
             if may_cut:
@@ -647,6 +734,12 @@ def build(a):
         raise PgError("block M9 metal under a die M9 stripe is not handled: %s" % dict(m9_block))
     segs = {k: cut_stripe(cuts.get(k, ()), W, lat8.width) for k in range(lat8.count)}
     seg9 = {q: cut_stripe(v, H, lat9.width) for q, v in cuts9.items()}
+    by, by_none = plan_bypasses(lat8, lat9, may_blocks, block_m8 + [tuple(r) for r in extra], seg9, W)
+    if by or by_none:
+        log("M8 bypasses", len(by), "narrower than the stripe", sum(1 for e in by if e[2] < hw8), "stripes with no free band", len(by_none))
+    for n_, y, h, x0, x1 in by:
+        segs[len(segs)] = [(x0, x1)]
+    base8, lat8 = lat8, Bypassed(lat8, by)
     v89, powered, dropped = crossings(lat8, lat9, segs, seg9)
     fed9 = {q: {seg_of(seg9[q], y, y) for _x, y, _n, _k, _j, qq in v89 if qq == q} for q in seg9}
     n9 = sum(len(v) for v in seg9.values())
@@ -778,10 +871,10 @@ def build(a):
             odb.dbSBox_create(sw[lat9.net(q)], L["M9"], lat9.centre(q) - hw9, y0, lat9.centre(q) + hw9, y1, "STRIPE")
     nseg = 0
     for k in range(lat8.count):
-        y = lat8.centre(k)
+        y, h = lat8.centre(k), lat8.hw(k)
         for j, (x0, x1) in enumerate(segs[k]):
             if (k, j) in powered:
-                odb.dbSBox_create(sw[lat8.net(k)], L["M8"], x0, y - hw8, x1, y + hw8, "STRIPE")
+                odb.dbSBox_create(sw[lat8.net(k)], L["M8"], x0, y - h, x1, y + h, "STRIPE")
                 nseg += 1
     log("stripes written M8 segs", nseg, "M9", lat9.count)
     for x, y, n, *_ in v89:
@@ -805,8 +898,9 @@ def build(a):
             part = [m[4] for m in mb if m[0] < r[2] and r[0] < m[2] and m[1] < r[3] and r[1] < m[3]]
             std_out.append((i.getName(), i.getMaster().getName(), r, part))
     log("std cells", nstd, "not fully inside one block outline", len(std_out))
-    stats = dict(schema=SCHEMA, input=a.pg_in, die=[W, H], m8_stripes=lat8.count, m9_stripes=lat9.count,
-                 lattice={l: dict(v._asdict()) for l, v in lat.items()}, plan=a.plan, other_obstructions_kept=kept_other,
+    stats = dict(schema=SCHEMA, input=a.pg_in, die=[W, H], m8_stripes=base8.count, m9_stripes=lat9.count,
+                 lattice={l: dict(v._asdict()) for l, v in lat.items()},
+                 m8_bypass=dict(count=len(by), narrow=sum(1 for e in by if e[2] < hw8), no_band=len(by_none)), plan=a.plan, other_obstructions_kept=kept_other,
                  m8_segments=nseg, m8_segments_dropped=dropped, m8_cuts_by_master=dict(cut_by_master), v89=len(v89),
                  v78=len(v78), v78_wide=sum(1 for v in v78 if v[3]), K=a.k, supply_pin_rects=nrect,
                  pin_stats={k: dict(v) for k, v in pin_stats.items()}, pin_pieces_without_via=tot_bad,
