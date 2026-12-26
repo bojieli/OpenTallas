@@ -84,6 +84,8 @@ def test_no_end_and_faults(tmp_path):
     lines = LOGS['T29_o0']
     assert G.check(T['T29'], log(tmp_path, [x for x in lines if not x.startswith('END')])) == ['the run has no END']
     assert G.check(T['T29'], log(tmp_path, ['UPF 10 face 0'] + lines)) == ['1 faults']
+    assert G.check(T['T29'], log(tmp_path, ['EF 10 slice 0'] + lines)) == ['1 faults']
+    assert G.check(T['T29'], log(tmp_path, ['EF 10 slice 0', 'UPF 10 face 0'] + lines)) == ['2 faults']
 
 
 def test_not_judged(tmp_path):
@@ -100,6 +102,21 @@ def test_not_judged(tmp_path):
         G.load(half)
 
 
+def test_two_words_with_one_date_make_the_table_unusable(tmp_path, capsys):
+    rows = T['T29'].read_text().splitlines(True)
+    i = [k for k, x in enumerate(rows) if x[0].isdigit()]
+    f = rows[i[0]].split('\t')
+    other = next(rows[k].split('\t') for k in i if rows[k].split('\t')[0] == f[0] and rows[k].split('\t')[1] != f[1])
+    first = f[3].split('-')[0]
+    # another slice at the same entry gets one word more, at a date that is taken
+    bad = tmp_path / 'twice.tsv'
+    bad.write_text(''.join(rows) + '\t'.join(other[:3] + [f'{first}-{first}\n']))
+    with pytest.raises(ValueError, match=f'two words dated {first} at entry {f[0]}'):
+        G.load(bad)
+    run = log(tmp_path, LOGS['T29_o0'])
+    assert G.main([str(bad), str(run)]) == 2 and 'NOT JUDGED' in capsys.readouterr().out
+
+
 def test_exit_codes(tmp_path, capsys):
     f = [tmp_path / n for n in 'abc']
     for p, k in zip(f, ('T29_o0', 'T29_pad_s4m1', 'T28_o0')):
@@ -107,6 +124,9 @@ def test_exit_codes(tmp_path, capsys):
     t = str(T['T29'])
     assert [G.main([t, str(p)]) for p in f] == [0, 1, 2]
     assert G.main([t, str(f[0]), str(f[1])]) == 1 and G.main([t, str(tmp_path / 'none')]) == 2 and G.main([t]) == 2
+    # several logs in one call: the worst one decides, in any order
+    for order, rc in (('ac', 2), ('ca', 2), ('bc', 2), ('cb', 2), ('acb', 2), ('cab', 2), ('ba', 1), ('ab', 1), ('aa', 0)):
+        assert G.main([t] + [str(f['abc'.index(x)]) for x in order]) == rc, order
     capsys.readouterr()
 
 
