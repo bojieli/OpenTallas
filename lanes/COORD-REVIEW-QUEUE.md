@@ -91824,3 +91824,5 @@ intel3: ok
 - OPS-LANE 13:53 PST trend: intel3 scratch2 145977 MB.
 - OPS-LANE 13:53 PST trend: epyc10 scratch2 105831 MB (floor 50 GB), epyc14 scratch2 70975 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 13:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-26 13:05:29 post-checkout flag=0 prev=1c223df28a04 new=1c223df28a04 user=ubuntu cwd=/home/ubuntu/coord cmd:[2331725 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-26 13:55 PST FLEET ALERT epyc8 scratch2 free 82 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-26 13:55 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 21:55Z
