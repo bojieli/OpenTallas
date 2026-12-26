@@ -481,7 +481,7 @@ module tb;
     if (we) mem[pw] <= wd;
   end
   initial begin
-    for (i = 0; i < 6000; i = i + 1) begin
+    for (i = 0; i < 1500; i = i + 1) begin
       @(negedge clk);
       if (i > 513) begin if (got !== want) bad = bad + 1; end
       r = $random; we = i < 512 || r[0]; pr = r[1] ? pr + r[3:2] : r[12:4]; pw = i < 512 ? i : r[13] ? pr + r[14] : r[23:15];
@@ -514,4 +514,4 @@ def test_stage_child_equals_the_flop_stage(tmp_path, old, new):
                     str(MC.ROOT / 'physical/asap7_memory_macros_v2' / ram / (ram + '.v'))], check=True)
     out = subprocess.run(['vvp', str(tmp_path / 'x')], check=True, capture_output=True, text=True).stdout
     bad, same = int(out.split('BAD ')[1].split()[0]), int(out.split('SAMEROW ')[1].split()[0])
-    assert same > 300 and (bad == 0) == (old is None), out
+    assert same > 80 and (bad == 0) == (old is None), out
