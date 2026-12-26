@@ -90241,3 +90241,4 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 06:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 06:31 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 06:31 PST trend: intel3 scratch2 148300 MB.
+- 2026-12-26 06:31 PST DIED [KVLEAF] ot-run oth-ubuntu-393887-1798295271 on tolerant-swine: rc=1 after 250 s, ended 06:31:48, log /home/ubuntu/kvleaf_k2rdy.out, cmd: --hosts epyc14 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KVLEAF/row/T -- bash /srv/opentallas-scratch2/claude/KVLEAF/row/T/ | class=DESIGN-FAIL cause=limit of this check: thresholds are the worst values in the PLAN ROWS of clean routed types (152 S81, 29 KV, 5
