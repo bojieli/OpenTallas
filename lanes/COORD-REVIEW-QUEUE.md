@@ -90570,3 +90570,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 109.3 h: no stage log, cpu idle 0.0 cores, job 109.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 108.6 h: no stage log, cpu idle 0.01 cores, job 108.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 109.3 h: no stage log, cpu idle 0.0 cores, job 109.3 h (hung)
+- 2026-12-26 07:53 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 15:53Z
