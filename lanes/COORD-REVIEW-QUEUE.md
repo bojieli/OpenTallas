@@ -91870,3 +91870,4 @@ intel3: ok
   intel3 | 479 / 1007 | 142 | 7.86 / 112 | ? / ? | -
   intel2 | 593 / 1007 | 129 | 7.84 / 112 | ? / ? | -
 - 2026-12-26 14:10 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
+- 2026-12-26 14:11 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:11Z
