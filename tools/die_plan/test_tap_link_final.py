@@ -44,15 +44,18 @@ def test_shipped_and_hooked_last():
     assert i == sorted(i)
 
 
-# a -> b 10 um apart on two taps, b -> INV -> c on one tap, far -> f2 300 um apart (never a short link)
+# r -> INV -> RESETN of g 10 um apart (a reset link gets its cell too); a -> b 10 um apart on two taps, b -> INV -> c on one tap, far -> f2 300 um apart (never a short link)
 NET = f"""module t(input wire clk_a, input wire clk_b, input wire d);
-  wire qa, qb, nb, qc, qf;
+  wire qa, qb, nb, qc, qf, qr, nr;
   {FF} a (.CLK(clk_a), .D(d), .QN(qa));
   {FF} b (.CLK(clk_b), .D(qa), .QN(qb));
   INVx2_ASAP7_75t_R i (.A(qb), .Y(nb));
   {FF} c (.CLK(clk_b), .D(nb), .QN(qc));
   {FF} f (.CLK(clk_b), .D(qc), .QN(qf));
   {FF} f2 (.CLK(clk_a), .D(qf), .QN());
+  {FF} r (.CLK(clk_a), .D(d), .QN(qr));
+  INVx2_ASAP7_75t_R ir (.A(qr), .Y(nr));
+  DFFASRHQNx1_ASAP7_75t_R g (.CLK(clk_a), .D(d), .QN(), .RESETN(nr), .SETN(d));
 endmodule
 """
 TCL = r"""
@@ -64,15 +67,16 @@ link_design t
 initialize_floorplan -die_area "0 0 800 800" -core_area "5 5 795 795" -site asap7sc7p5t
 set blk [ord::get_db_block]
 set u [[ord::get_db_tech] getDbUnitsPerMicron]
-foreach {n x} {a 10 b 20 i 25 c 30 f 330 f2 630} { set i [$blk findInst $n]; $i setLocation [expr {$x*$u}] [expr {100*$u}]; $i setPlacementStatus PLACED }
+foreach {n x} {a 10 b 20 i 25 c 30 f 330 f2 630 r 500 ir 505 g 510} { set i [$blk findInst $n]; $i setLocation [expr {$x*$u}] [expr {100*$u}]; $i setPlacementStatus PLACED }
 set ct_taps [list [list clk_a [$blk findNet clk_a] [expr {10*$u}] [expr {100*$u}]] [list clk_b [$blk findNet clk_b] [expr {30*$u}] [expr {100*$u}]]]
 if {[catch {source /w/tap_link_final.tcl; source /w/link_delay.tcl} e]} { puts "STOP $e" }
 foreach i [$blk getInsts] {
   set d {}; set c {}
   foreach it [$i getITerms] {
     set p [[$it getMTerm] getName]
-    if {$p in {D A}} { foreach o [[$it getNet] getITerms] { if {[$o isOutputSignal]} { set d [[$o getInst] getName] } } }
-    if {$p eq "CLK"} { set c [[$it getNet] getName] }
+    if {$p in {D A RESETN}} { foreach o [[$it getNet] getITerms] { if {[$o isOutputSignal]} { set d [[$o getInst] getName] } } }
+    if {$p eq "RESETN"} { set c "reset" }
+    if {$p eq "CLK" && $c ne "reset"} { set c [[$it getNet] getName] }
   }
   puts "CHK [$i getName] <- $d $c"
 }
@@ -97,9 +101,10 @@ def replay(env):
 
 def test_link_moves_to_one_tap_and_gets_cells():
     out, chk = replay({})
-    assert "across taps 1 -> 0" in out and "OT_LINK_DELAY cells 2 " in out, out[-3000:]
+    assert "across taps 1 -> 0" in out and "OT_LINK_DELAY cells 3 " in out, out[-3000:]
     assert chk["a"].split()[-1] == chk["b"].split()[-1] == chk["c"].split()[-1], chk
     assert chk["b"].startswith("ot_linkhb_") and chk["c"].startswith("ot_linkhb_"), chk
+    assert chk["g"].startswith("ot_linkhb_"), chk
     assert chk["f"].startswith("c ") and chk["f2"] == "f clk_a", chk        # 300 um links: no cell, no move
 
 

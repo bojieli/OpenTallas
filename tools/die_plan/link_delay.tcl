@@ -1,6 +1,6 @@
 # One delay cell in every very short register link, before the clock trees are built (opt-in OT_LINK_DELAY=1).
 # Two registers a few um apart with at most one cell between them keep only 3 to 10 ps of FF hold slack at zero skew (qwen sle_su_c: 10,048
-# such links inside one tap below +10 ps, 166 below 0), so ordinary skew inside a tap breaks them.  Every D pin that is fed by a register
+# such links inside one tap below +10 ps, 166 below 0), so ordinary skew inside a tap breaks them.  Every D, RESETN or SETN pin that is fed by a register
 # within OT_LINK_DELAY_UM (32) through at most OT_LINK_DELAY_DEPTH (1) cells gets one OT_LINK_DELAY_CELL (HB4xp67) next to it.  A buffer: no
 # logic, no register, no cycle.  Such links use a small part of the clock period, so setup is not at risk; the count is printed and
 # more than OT_LINK_DELAY_MAX cells stop the step.
@@ -16,9 +16,8 @@ namespace eval ::ot_link_delay {
   set todo {}
   foreach inst [$blk getInsts] {
    if {![isreg $inst]} continue
-   set d {}
-   foreach it [$inst getITerms] { if {[[$it getMTerm] getName] eq "D"} {set d $it} }
-   if {$d eq {} || [$d getNet] eq "NULL"} continue
+   foreach d [$inst getITerms] {
+   if {[[$d getMTerm] getName] ni {D RESETN SETN} || [$d getNet] eq "NULL"} continue
    lassign [ctr $inst] x y; set net [$d getNet]; set hit 0
    for {set k 0} {$k<=$depth} {incr k} {
     set drv {}
@@ -31,6 +30,7 @@ namespace eval ::ot_link_delay {
     set net [[lindex $in 0] getNet]
    }
    if {$hit} {lappend todo $d}
+   }
   }
   if {[llength $todo]>$max} {error "OT_LINK_DELAY [llength $todo] links need a cell, limit $max"}
   set n 0
