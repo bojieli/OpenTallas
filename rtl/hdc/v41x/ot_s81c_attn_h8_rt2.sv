@@ -68,6 +68,8 @@ endmodule
 // Names (n = stage, L = lowest core of the group, p = core): g_ob.g_s[n].g_g[L].u_op (580 operands), g_lb.g_s[n].g_g[L].u_lc
 // (14 load controls) / u_lw (512) / g_x[p].u_lx (32 per core); g_in[p].u_op / u_lc = the core copy; u_load_stage (core 0),
 // g_pr[p].g_c.u_ls (549) the sender; g_rst.g_s[n].g_g[L].u_rb, g_rst.g_k[p].u_rp the reset.
+// OT_S81C_TILE_SELCOPY (default off, only with OT_SVC_CORE_COPY, 0 cycles): the half select of the load word and the held upper half once
+//               per branch, one select register per 64 word bits; see g_sel below.  591 registers more per tile.
 // Registers per tile: 9,152 for core copies, senders and resets; + 2,470 / 4,684 / 9,112 per stage of width 4 / 2 / 1.
 // Negative controls: OT_SVC_CORE_COPY_MUT = 1 core 3 takes the operands without its register, 2 the load group of core 3
 // without its register, 3 the load word's half select not delayed with the word, 4 the sender of core 5 one edge late,
@@ -88,6 +90,11 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  input wire[1023:0]ld_w,input wire ld_w2v,iv,input wire[2:0]ibank,input wire[575:0]ib,
  output wire ov,output wire[255:0]oy,output wire[7:0]oflt
 );
+`ifdef OT_S81C_TILE_SELCOPY
+`ifndef OT_SVC_CORE_COPY
+ OT_S81C_TILE_SELCOPY_needs_OT_SVC_CORE_COPY u_bad_selcopy();   // no such module = compile error in every tool
+`endif
+`endif
 `ifdef OT_SVC_CORE_COPY
  // ---- OT_SVC_CORE_COPY (SVC-RTL 12-25, default off): this body replaces the one below; see the header above.
  localparam integer MUT=`OT_SVC_CORE_COPY_MUT;
@@ -161,6 +168,32 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   for(integer row=0;row<4;row++)for(integer h=0;h<8;h++)
    expand[16*(16*row+h)+:16]=x[16*(8*row+h)+:16];
  endfunction
+`ifdef OT_S81C_TILE_SELCOPY
+ // SVC-RTL 12-25 (opt-in with OT_SVC_CORE_COPY, 0 cycles): the half select and the held upper half once per branch, the select
+ // registers per 64 bits of the word, the load enables of the held half per 64 bits.  As below, one pending / pend_q / mode_q
+ // drives all 1,024 word bits of both branches.  Kept hierarchies: the flat synthesis merges equal registers of one module.
+ // Names (b = branch, k = 64-bit group): g_sel[b].u_pd, g_sel[b].g_t[k].u_tk / u_s, g_sel[b].g_m[k].u_se.
+ // Negative controls (OT_SVC_CORE_COPY_MUT): 3 as below for branch 1, 11 one select group (branch 1, bits 64 .. 127) one edge early,
+ // 12 one group of the held half (branch 1, bits 192 .. 255 = the columns of cores 4 .. 7) never loaded.
+ wire[2047:0]awb;
+ wire pn=rx&&!pending&&ld_v&&ld_mode&&!bad_group&&ld_w2v;   // the next state of pending
+ for(genvar b=0;b<2;b++)begin:g_sel
+  wire pb;wire[511:0]sec;
+  ot_hdc_v41x_kreg #(.W(1),.R(0)) u_pd(.clk(clk),.rst_n(1'b1),.d(pn),.q(pb));
+  for(genvar k=0;k<8;k++)begin:g_t
+   wire tk;
+   ot_hdc_v41x_kreg #(.W(1),.R(0)) u_tk(.clk(clk),.rst_n(1'b1),.d(ld_v&&ld_mode&&!pb&&!(MUT==12&&b==1&&k==3)),.q(tk));
+   ot_hdc_v41x_kreg #(.W(64),.R(0)) u_s(.clk(clk),.rst_n(1'b1),.d(tk?ld_w[512+64*k+:64]:sec[64*k+:64]),.q(sec[64*k+:64]));
+  end
+  wire[1023:0]e1=expand(sec),e0=expand(ld_w[511:0]);
+  for(genvar k=0;k<16;k++)begin:g_m
+   wire pq,mq;
+   ot_hdc_v41x_kreg #(.W(2),.R(0)) u_se(.clk(clk),.rst_n(1'b1),.d({pb,ld_mode}),.q({pq,mq}));
+   wire ps=((MUT==3&&b==1)||(MUT==11&&b==1&&k==1))?pb:pq;
+   assign awb[1024*b+64*k+:64]=ps?e1[64*k+:64]:(mq?e0[64*k+:64]:ld_w[64*k+:64]);
+  end
+ end
+`else
  reg pend_q,mode_q,take_q;reg[511:0]second;
  wire pend=(MUT==3)?pending:pend_q;
  always@(posedge clk)begin
@@ -168,6 +201,7 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
   if(take_q)second<=ld_w[1023:512];
  end
  wire[1023:0]aw=pend?expand(second):(mode_q?expand(ld_w[511:0]):ld_w);
+`endif
  // Stages of the list.  Index 0 = the tile's middle, n = stage n; every core sees the register of its group, which has the
  // number of the group's lowest core.  Operands (north pins of the cores) and load controls / load word (west pins) are
  // separate registers.  Every copy is a kept-hierarchy register (ot_hdc_v41x_kreg): "(* keep *) reg" copies of one
@@ -175,7 +209,12 @@ module ot_s81c_attn_tile_hc_h8_rt2 #(parameter integer PAIR = 0) (
  wire[580*8*(BD+1)-1:0]opc;wire[14*8*(BD+1)-1:0]lcc;wire[512*8*(BD+1)-1:0]lwc;wire[32*8*(BD+1)-1:0]lxc;
  for(genvar p=0;p<8;p++)begin:g_x0
   assign opc[580*p+:580]={iv,ibank,ib};assign lcc[14*p+:14]={av,am,a2,ab,ag};
+`ifdef OT_S81C_TILE_SELCOPY
+  localparam integer BO=MASK[p]?1024:0;
+  assign lwc[512*p+:512]=awb[BO+:512];assign lxc[32*p+:32]={awb[BO+768+16*p+:16],awb[BO+512+16*p+:16]};
+`else
   assign lwc[512*p+:512]=aw[511:0];assign lxc[32*p+:32]={aw[768+16*p+:16],aw[512+16*p+:16]};
+`endif
  end
  begin:g_ob
   for(genvar n=1;n<=BD;n++)begin:g_s
