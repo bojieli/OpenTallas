@@ -3,7 +3,7 @@
 // link endpoints; settings are decoded with hd_ctl's own host276 receiver.  Every rejection must be visible: no setting
 // reaches hd_ctl, context_valid stays low and a fault STATUS (type 8, boot fault bit 13) reaches the hd_ctl port.
 // +MUT=1 forces the whole body check good, 2..6 one compare each (body stage, body rank, COMMIT stage, COMMIT rank, COMMIT
-// identity): the bench has to FAIL with every one of them.
+// identity), 7 every later boot record refused, 8 none refused: the bench has to FAIL with every one of them.
 module tb_s81hd_boot_ctx;
  reg ck=0;always #0.4165 ck=~ck;
  reg rst=0;reg[7:0]stage=1;reg[1:0]rank=0;reg[63:0]ident=64'h5381C7C0DE1021;reg job=0;
@@ -17,12 +17,13 @@ module tb_s81hd_boot_ctx;
   .h_rx_o(hrx),.l1_rx_i(srq),.l1_tx_o(st),.link_ok_i(1'b1));
  wire cv,cf;wire[552:0]cd;ot_s81hd_host276_rx port(.ck(ck),.rn(rst),.lane(hrx),.v(cv),.frame(cd),.fault(cf));
  wire[7:0]bf=dut.hbc_fault;wire ctx=dut.ctxv;
+ reg[511:0]ob[0:2];reg ow=0,obad=0;reg[7:0]os;reg[1:0]orr;integer osn=0;
  integer nset=0,nfwd=0,nstat=0,nbad=0,errs=0,runs=0,MUT=0;reg[511:0]lastfwd;reg ctxseen=0;
  always@(posedge ck)if(rst)begin
   if(ctx)ctxseen<=1;
   if(cv)case(cd[3:0])
    6:begin nset++;if(cd[87:24]!=64'd1000+cd[23:16])nbad++;end
-   7:begin nfwd++;lastfwd=cd[527:16];end
+   7:begin nfwd++;lastfwd=cd[527:16];if(ow)begin if(osn>2||cd[527:16]!==ob[osn])obad<=1;osn++;end end
    8:begin if(cd[16+:17]!=0&&(cd[16+13]||bf==0))nstat++;end
    default:nbad++;endcase
  end
@@ -56,6 +57,8 @@ module tb_s81hd_boot_ctx;
   if(MUT==4)force dut.g_id.u_boot.stage_eq=1'b1;
   if(MUT==5)force dut.g_id.u_boot.rank_eq=1'b1;
   if(MUT==6)force dut.g_id.u_boot.id_eq=8'hff;
+  if(MUT==7)force dut.g_id.u_boot.own=1'b1;   // the circuit before 12-25 evening: records of every die are refused
+  if(MUT==8)force dut.g_id.u_boot.own=1'b0;
   // the same circuit as every one of 12 dies plus the limits of the stage range
   for(i=0;i<14;i=i+1)begin stage=i==12?0:i==13?240:1+i/4;rank=i;ident={$urandom,$urandom|1};reset(200);
    send(H,8+$urandom_range(30));send(body,8+$urandom_range(300));send(C,8);judge("own records, random gaps",1,0);end
@@ -96,9 +99,17 @@ module tb_s81hd_boot_ctx;
   reset(200);send(H,20);send(body,4200);judge("no COMMIT",0,8'h20);
   reset(200);job=1;hold(20);send(H,20);send(body,20);send(C,8);judge("job active during boot",0,8'h40);
   // boot record after a good boot
-  for(k=0;k<4;k=k+1)begin reset(200);send(H,20);send(body,20);send(C,100);if(!ctx)begin errs++;$display("FAIL no context before the repeated record");end
-   send(k==0?H:k==1?rec(0,stage,rank,ident^64'h10,crc):k==2?rec(0,stage+1,rank+1,ident,crc):C,40);ctxseen=0;
-   judge(k==0?"same LOAD after a good boot":k==1?"LOAD with another identity after a good boot":k==2?"LOAD for another die after a good boot":"second COMMIT after a good boot",0,8'h40);end
+  for(k=0;k<3;k=k+1)begin reset(200);send(H,20);send(body,20);send(C,100);if(!ctx)begin errs++;$display("FAIL no context before the repeated record");end
+   send(k==0?H:k==1?rec(0,stage,rank,ident^64'h10,crc):C,40);ctxseen=0;
+   judge(k==0?"same LOAD after a good boot":k==1?"LOAD with another identity after a good boot":"second COMMIT after a good boot",0,8'h40);end
+  // records of other dies after the own boot: all three pass unchanged and in order (every single bit of stage and rank)
+  for(k=0;k<11;k=k+1)begin reset(200);send(H,20);send(body,20);send(C,100);ow=1;osn=0;
+   os=k<8?stage^(8'd1<<k):k==10?8'd200:stage;orr=k==8?rank^2'd1:k==9?rank^2'd2:k==10?2'd3:rank;
+   ob[0]=rec(0,os,orr,64'h77,crc);ob[0][297:290]=k;ob[1]=body;ob[1][497:490]=os;ob[1][499:498]=orr;ob[2]=rec(1,os,orr,64'h77,crc);ob[2][297:290]=k;
+   for(j=0;j<3;j=j+1)send(ob[j],k==0?4:8+j);hold(300);ow=0;runs++;
+   if(!ctx||osn!=3||obad||bf!=0||dut.host_fault!=0||nstat!=0)begin errs++;$display("FAIL records of die %0d.%0d: %0d of 3 passed, changed %b, context %b, fault %b",os,orr,osn,obad,ctx,bf);end
+   else $display("ok    records of die %3d.%0d pass unchanged",os,orr);
+   nfwd=0;obad=0;judge("own settings after records of another die",1,0);end
   // reset in the middle of a boot: the rest of the old sequence is refused, a complete new one is accepted
   for(j=0;j<120;j=j+1)begin reset(200);k=$urandom_range(80);
    fork begin send(H,20);send(body,20);send(C,8);end hold(k+1);join_any disable fork;
