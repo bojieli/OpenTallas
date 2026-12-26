@@ -131,17 +131,90 @@ def test_defaults_give_the_netlist_of_main_before(tmp_path, n):
     assert equal(netlist(tmp_path, "a", "before", f, top, d, par), netlist(tmp_path, "b", "new", f, top, d, par))
 
 
-WRAPPERS = dict(l.split() for l in (FX / "wrappers_before.sha256").read_text().splitlines())
+WRAPPERS = dict(l.split() for l in (FX / "wrappers_before.tokens.sha256").read_text().splitlines())
+_TEXT = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
+_COND = re.compile(r"`(ifdef|ifndef|elsif)\s+(\w+)|`(else|endif)\b|`(define|undef)\s+(\w+)|`(\w+)")
+FORWARD = r"parameter \[4:0\] LF_VP_XR = 5'd0, |\.LF_VP_XR\(LF_VP_XR\), |\.VP_XR\(LF_VP_XR\[\w+\]\), "
+# parameters a wrapper gained later: file -> [(declaration, hand-over)].  HBC_ID_RECORD 0 = the netlist without it (yosys, HBC_ENABLE 0 and 1; COORD 12-25)
+ADDED = {"physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepw_mab_hbc_prod_mu_72.sv":
+         [("parameter integer HBC_ID_RECORD=0,", ".ID_RECORD(HBC_ID_RECORD),")]}
+
+
+def tokens(t):
+    """The words of a source as elaborated with no define given: comments, layout and the branches not taken are gone."""
+    t = _TEXT.sub(lambda m: m[0] if m[0][0] == '"' else " ", t)
+    on, out, stack, last = set(), [], [], 0
+    for m in _COND.finditer(t):
+        live = all(s[0] for s in stack)
+        if live:
+            out.append(t[last:m.start()])
+        last = m.end()
+        if m[1] in ("ifdef", "ifndef"):
+            v = (m[2] in on) == (m[1] == "ifdef")
+            stack.append([v, v])
+        elif m[1]:
+            v = not stack[-1][1] and m[2] in on
+            stack[-1] = [v, stack[-1][1] or v]
+        elif m[3] == "else":
+            stack[-1] = [not stack[-1][1], True]
+        elif m[3]:
+            stack.pop()
+        elif live:
+            out.append(m[0])
+            if m[4]:
+                (on.add if m[4] == "define" else on.discard)(m[5])
+    assert not stack, "`ifdef without `endif"
+    return re.findall(r'"(?:\\.|[^"\\\n])*"|\w+|[^\w\s]', "".join(out + [t[last:]]))
+
+
+def wrapper_sha(f, t):
+    """sha256 of the wrapper's words without the names it is known to have gained"""
+    o = re.sub(FORWARD, "", t)
+    for decl, hand in ADDED.get(f, []):
+        assert o.count(decl) == 1 and o.count(hand) == 1, (f, decl)
+        o = o.replace(decl, "").replace(hand, "")
+    return hashlib.sha256("\n".join(tokens(o)).encode()).hexdigest()
 
 
 def test_wrappers_only_gained_the_forward():
-    """The slice wrappers = main before + LF_VP_XR (default 0) handed to the leaves: taking the name out gives the old file."""
-    assert len(WRAPPERS) == 24
+    """The slice wrappers = main before + LF_VP_XR (default 0) handed to the leaves + ADDED, with no define given.  A change behind an `ifdef that is
+    off by default does not count; any other change does."""
+    assert len(WRAPPERS) == 24 and set(ADDED) <= set(WRAPPERS)
     for f, sha in WRAPPERS.items():
         t = (ROOT / f).read_text()
         assert t.count("parameter [4:0] LF_VP_XR = 5'd0, ") >= 1 and "LF_VP_XR = 5'b" not in t, f
-        o = re.sub(r"parameter \[4:0\] LF_VP_XR = 5'd0, |\.LF_VP_XR\(LF_VP_XR\), |\.VP_XR\(LF_VP_XR\[\w+\]\), ", "", t)
-        assert "VP_XR" not in o and hashlib.sha256(o.encode()).hexdigest() == sha, f
+        assert "VP_XR" not in re.sub(FORWARD, "", t) and wrapper_sha(f, t) == sha, f
+    assert re.search(r"parameter integer ID_RECORD=0\b", (ROOT / next(iter(ADDED))).with_name("dsdv_hostb_stage_hbc.sv").read_text())
+
+
+@pytest.mark.parametrize("f", sorted(WRAPPERS))
+def test_a_planted_change_of_a_wrapper_is_seen(f):
+    t, sha = (ROOT / f).read_text(), WRAPPERS[f]
+    end = t.rindex("endmodule")
+    behind = lambda s: t[:end] + s + t[end:]
+    assert wrapper_sha(f, behind("// note\n  /* more */\n`ifdef OT_NEW_SWITCH\n wire planted;\n`endif\n")) == sha
+    for s in ("wire planted;\n", "`ifndef OT_NEW_SWITCH\n wire planted;\n`endif\n", "`ifdef OT_NEW_SWITCH\n`else\n wire planted;\n`endif\n",
+              "`define OT_NEW_SWITCH\n", "`define OT_NEW_SWITCH\n`ifdef OT_NEW_SWITCH\n wire planted;\n`endif\n"):
+        assert wrapper_sha(f, behind(s)) != sha, s
+    assert wrapper_sha(f, t.replace("parameter [4:0] LF_VP_XR = 5'd0, ", "parameter [4:0] LF_VP_XR = 5'd0, parameter integer OTHER = 0, ", 1)) != sha
+
+
+def test_the_words_follow_define_and_undef():
+    src = "`define A\n`ifdef A\n x\n`elsif B\n y\n`else\n z\n`endif\n`undef A\n`ifdef A\n v\n`else\n \"// w\" // c\n`endif\n"
+    assert [w for w in tokens(src) if w not in ("`", "define", "undef", "A")] == ["x", '"// w"']
+
+
+def test_the_added_parameter_counts_only_in_its_file_and_with_default_0():
+    f, ((decl, hand),) = next(iter(ADDED.items()))
+    t = (ROOT / f).read_text()
+    with pytest.raises(AssertionError):
+        wrapper_sha(f, t.replace(decl, decl.replace("=0", "=1")))
+    with pytest.raises(AssertionError):
+        wrapper_sha(f, t.replace(hand, ".ID_RECORD(1),"))
+    g = next(x for x in WRAPPERS if x.endswith("mu72/ot_s81sl_slice_lepw_mab_hbc_prod_mu_72.sv") and x != f)
+    u = (ROOT / g).read_text()
+    assert "HBC_ID_RECORD" not in u
+    assert wrapper_sha(g, u.replace("parameter integer HBC_ENABLE=0,", "parameter integer HBC_ENABLE=0, " + decl)) != WRAPPERS[g]
 
 
 def test_neutral_kv_parameters_are_the_defaults_of_the_module():
