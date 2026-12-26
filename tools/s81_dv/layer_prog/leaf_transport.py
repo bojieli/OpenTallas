@@ -10,6 +10,7 @@ lower_vs.py and entry_norm.py are the as-built case of these terms:
                 body differs per leaf (a1 = global beat), so two leaves on one offset cannot be issued.
 """
 import json
+import re
 
 try:
     from . import lower_vpx as _LV
@@ -44,6 +45,36 @@ def slices(report):
     return out
 
 
+def inner(params):
+    """the leaf's own stations per leaf from the slice's LF_CS_<name>_D parameters (five 4-bit depths, leaf 0 low), absent = 0"""
+    out = {}
+    for n in ('VNI', 'PVS', 'VSP', 'VE', 'VER', 'SW', 'SWR', 'RA', 'RAR'):
+        hit = re.findall(r"\.LF_CS_" + n + r"_D\s*\(\s*(20\s*'h[0-9a-fA-F_]+|0)\s*\)", params or '')
+        if f'.LF_CS_{n}_D' in (params or '') and len(hit) != 1:
+            raise ValueError(f'LF_CS_{n}_D needs one explicit 20-bit hex literal')
+        v = int(hit[0].split('h')[1].replace('_', ''), 16) if hit and hit[0] != '0' else 0
+        out[n] = [v >> 4 * k & 15 for k in range(5)]
+    return out
+
+
+def with_inner(table, params):
+    """add the stations inside the leaves to the slices() table: NORMR passes VNI once; REDUCE passes PVS with the command and with the
+    read data, VSP with the read address, VE and VER around the mix unit (measured on ot_s81sl_leaf, tb_s81sl_leaf_eng)"""
+    for name, s in table.items():
+        i = inner(params[name])
+        s['norm_in'] = i['VNI']
+        s['eng_in'] = [2 * i['PVS'][k] + i['VSP'][k] + i['VE'][k] + i['VER'][k] for k in range(5)]
+    return table
+
+
+def eng_totals(s):
+    return [s['dn'][k] + s['up'][k] + s.get('eng_in', [0] * 5)[k] for k in range(5)]
+
+
+def norm_totals(s):
+    return [s['dn'][k] + s['up'][k] + s['pdsk'][k] + s.get('norm_in', [0] * 5)[k] for k in range(5)]
+
+
 def lo_after_ctl(s, leaf):
     return LO_LOCAL + s['dn'][leaf] + s['up'][leaf]
 
@@ -56,25 +87,27 @@ def _offsets(totals):
 def eng_ctls(s):
     """Engram REDUCE CTLs: [(issue offset, leaf mask)], ascending offset; equal round trips share one CTL"""
     groups = {}
-    for k, off in enumerate(_offsets([s['dn'][k] + s['up'][k] for k in range(5)])):
+    for k, off in enumerate(_offsets(eng_totals(s))):
         groups[off] = groups.get(off, 0) | 1 << k
     return sorted(groups.items())
 
 
 def norm_issue(s):
     """(NORMR issue offset per leaf, leaf groups that need one edge).  Groups must be empty for a slice to compile."""
-    off = _offsets([s['dn'][k] + s['up'][k] + s['pdsk'][k] for k in range(5)])
+    off = _offsets(norm_totals(s))
     return off, [[k for k in range(5) if off[k] == o] for o in sorted(set(off)) if off.count(o) > 1]
 
 
-def summary(report):
-    """the per-plan table a compile needs, plus the slices whose norm calendar has no legal issue"""
+def summary(report, params=None):
+    """the per-plan table a compile needs, plus the slices whose norm calendar has no legal issue.  params: {slice: its instance
+    parameters}, for the stations inside the leaves; without them the dates hold only for leaves that have none"""
     tab = {}
-    for name, s in sorted(slices(report).items()):
+    table = slices(report)
+    for name, s in sorted((with_inner(table, params) if params is not None else table).items()):
         off, clash = norm_issue(s)
         tab[name] = dict(sid=s['sid'], dn=s['dn'], up=s['up'], pdsk=s['pdsk'],
                          lo_after_ctl=[lo_after_ctl(s, k) for k in range(5)], eng_ctls=eng_ctls(s),
-                         norm_issue=off, norm_clash=clash)
+                         norm_issue=off, norm_clash=clash, norm_total=norm_totals(s))
     return tab
 
 

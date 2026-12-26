@@ -16,6 +16,8 @@
 // FV = n: set B also has n stages on the core fault lines (OT_S81DV_XF_FLV<n>): only fault rises n later, everything else as before.
 // +crb=1 / +ce=1 / +cf=1: the checks expect rb_* / e_* / the fault one cycle later than the RTL gives them (must FAIL).
 // +rstat=R +rstlen=L: a reset of L cycles, R cycles after go 2, while the fault of the bad job 2 stands (nothing else in flight): it must not come back.
+// +rd0=N: reset is released N cycles before go 0 (NORM first), +rd1=N: reset again after job 0, released N cycles before go 1 (ENG first);
+// without them it is released at cycle 3 once.
 // +short=1: the next go may come before the bad job's fault, so B need not show it.
 // +gap=G sets the go distance 2 -> 3, +gape=G 4 -> 5, so the new go can be placed on, just before and just after the old fault.
 // +define+XFIN_DLV_REPLAY: the group's 80 partials and golden rstd are replayed from np.mem (cycle after go, index, value; last line = rstd),
@@ -85,9 +87,9 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
         end
     end endgenerate
     // ---- job calendar
-    integer i, q, n = 0, gap = 1200, gape = 1200, gapo = 1200, dE, dR, fE, T [0:NJ], err = 0, ord = 0, shift = 0, ny = 0;
+    integer i, q, n = 0, gap = 1200, gape = 1200, gapo = 1200, rd0 = -1, rd1 = -1, dE, dR, fE, T [0:NJ], err = 0, ord = 0, shift = 0, ny = 0;
     integer ne [0:NJ-1], nrb [0:NJ-1], tf [0:1], tfe [0:1]; reg [NJ-1:0] fseen [0:1]; integer first_r [0:1], first_e [0:1], last_e [0:1], nea = 0, neb = 0, cut = 0, crb = 0, ce = 0, cf1 = 0, rstat = 0, rstlen = 1, short = 0;
-    initial begin void'($value$plusargs("gap=%d", gap)); void'($value$plusargs("gape=%d", gape)); void'($value$plusargs("gapo=%d", gapo)); void'($value$plusargs("crb=%d", crb)); void'($value$plusargs("ce=%d", ce)); void'($value$plusargs("cf=%d", cf1)); void'($value$plusargs("rstat=%d", rstat)); void'($value$plusargs("rstlen=%d", rstlen)); void'($value$plusargs("short=%d", short)); void'($value$plusargs("ord=%d", ord));
+    initial begin void'($value$plusargs("gap=%d", gap)); void'($value$plusargs("gape=%d", gape)); void'($value$plusargs("gapo=%d", gapo)); void'($value$plusargs("crb=%d", crb)); void'($value$plusargs("ce=%d", ce)); void'($value$plusargs("cf=%d", cf1)); void'($value$plusargs("rstat=%d", rstat)); void'($value$plusargs("rd0=%d", rd0)); void'($value$plusargs("rd1=%d", rd1)); void'($value$plusargs("rstlen=%d", rstlen)); void'($value$plusargs("short=%d", short)); void'($value$plusargs("ord=%d", ord));
         T[0] = 100; T[1] = 1300; T[2] = 1300 + gapo; T[3] = T[2] + gap; T[4] = T[3] + 1200; T[5] = T[4] + gape; T[6] = T[5] + 1200;
         for (i = 0; i < NJ; i = i + 1) begin ne[i] = 0; nrb[i] = 0; end fseen[0] = 0; fseen[1] = 0; tf[0] = -1; tf[1] = -1; tfe[0] = -1; tfe[1] = -1;
         first_r[0] = -1; first_r[1] = -1; first_e[0] = -1; first_e[1] = -1; last_e[0] = -1; last_e[1] = -1; end
@@ -96,7 +98,8 @@ module tb_s81dv_xfin_dlv #(parameter [63:0] DLVS = 64'h2222222222222222, paramet
     reg [97:0] he [0:31][0:NS-1]; reg [31:0] hd [0:31][0:NS-1];
     wire [63:0] dls = CAL == 0 ? DLVS : CAL; integer sh, hh; reg fexp;
     always @(posedge clk) begin
-        cyc <= cyc + 1; if (cyc == 3) rst_n <= 1'b1;
+        cyc <= cyc + 1; if (cyc == (rd0 < 0 ? 3 : T[0] - rd0)) rst_n <= 1'b1;
+        if (rd1 >= 0) begin if (cyc == T[1] - 300) rst_n <= 1'b0; if (cyc == T[1] - rd1) rst_n <= 1'b1; end
         if (rstat > 0) begin if (cyc == T[2] + rstat) rst_n <= 1'b0; if (cyc == T[2] + rstat + rstlen) rst_n <= 1'b1; end
         go <= 0; gog <= 0; sv <= 0; in_v <= 0; wl_v <= 0;
         if (cyc >= 10 && cyc < 10 + NV) begin wl_v <= 1; wl_i <= cyc - 10; end

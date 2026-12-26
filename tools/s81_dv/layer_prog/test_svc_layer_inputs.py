@@ -40,3 +40,64 @@ def test_new_arguments_are_last_and_every_recompile_passes_them_on():
     assert list(inspect.signature(DC.compile_layer).parameters)[-2:] == ['svc_cycles', 'svc_arrival']
     src = inspect.getsource(DC.compile_layer)
     assert src.count('return compile_layer(') == src.count('svc_cycles=svc_cycles, svc_arrival=svc_arrival)') == 2
+
+
+def _layer(tmp_path, monkeypatch, prof, die):
+    """compile_layer up to the first step behind the profile check (Die), which die() replaces"""
+    defs = CLOSING | STAGES if prof == 'closing_allq_stages1' else CLOSING - {'OT_SVC_ENG_XS', 'OT_SVC_NATIVE_RT2_CALENDAR'}
+    monkeypatch.setattr(DC, 'LAYERS', ('L00',))
+    monkeypatch.setattr(DC.XTIER, 'selected_defines', lambda: sorted(defs))
+    monkeypatch.setattr(DC, 'Die', die)
+    DC.compile_layer('L00', tmp_path / 'out', tmp_path, fixtures=tmp_path, svc_timing_profile=prof)
+
+
+def _job(tmp_path, prof):
+    """a real job of the profile: past its own profile check it reads the fixture, which this folder does not have"""
+    return lambda tree: L.Job(tmp_path, timing_profile=prof, heads=8)
+
+
+def test_job_refuses_the_dates_of_another_stage_set(tmp_path):
+    assert L.SVC_STAGES == 0
+    with pytest.raises(ValueError, match=r'closing_allq_stages1 needs set_stage_dates\(1\), active: 0'):
+        L.Job(tmp_path, timing_profile='closing_allq_stages1', heads=8)
+    L.set_stage_dates(1)
+    try:
+        with pytest.raises(ValueError, match=r'closing_allq needs set_stage_dates\(0\), active: 1'):
+            L.Job(tmp_path, timing_profile='closing_allq', heads=8)
+        with pytest.raises(FileNotFoundError, match='meta.json'):         # the matching pair gets past the check
+            L.Job(tmp_path, timing_profile='closing_allq_stages1', heads=8)
+    finally:
+        L.set_stage_dates(0)
+
+
+def test_layer_of_the_stage_set_builds_its_job_with_the_stage_dates(tmp_path, monkeypatch):
+    prof = 'closing_allq_stages1'
+    with pytest.raises(FileNotFoundError, match='meta.json'):
+        _layer(tmp_path, monkeypatch, prof, _job(tmp_path, prof))
+    assert L.SVC_STAGES == 0
+
+
+def test_stage_dates_do_not_outlive_a_layer_that_stops(tmp_path, monkeypatch):
+    dates = lambda: (L.SVC_STAGES,) + tuple(getattr(L, k) for k in L.stage_moves() if k not in ('PIO', 'KPV'))
+    before, seen = dates(), []
+
+    def stop(tree):
+        seen.append(dates())
+        raise RuntimeError('first layer stops')
+    with pytest.raises(RuntimeError, match='first layer stops'):
+        _layer(tmp_path, monkeypatch, 'closing_allq_stages1', stop)
+    assert seen[0][0] == 1 and seen[0] != before and dates() == before
+    with pytest.raises(FileNotFoundError, match='meta.json'):             # the next layer, without stages, in the same process
+        _layer(tmp_path, monkeypatch, 'closing_allq', _job(tmp_path, 'closing_allq'))
+    L.set_stage_dates(1)                                                  # dates a caller had set stay his
+    try:
+        with pytest.raises(RuntimeError):
+            _layer(tmp_path, monkeypatch, 'closing_allq_stages1', stop)
+        assert L.SVC_STAGES == 1
+    finally:
+        L.set_stage_dates(0)
+
+
+def test_command_line_takes_the_new_options_only_for_a_layer_programme():
+    assert {'svc_cycles', 'svc_arrival'} <= set(DC.MODE_OPTIONS['a layer programme'])
+    assert not {'svc_cycles', 'svc_arrival'} & {o for m, v in DC.MODE_OPTIONS.items() if m != 'a layer programme' for o in v}

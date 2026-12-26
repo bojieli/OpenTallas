@@ -25,6 +25,7 @@ import re
 import shlex
 import socket
 import subprocess
+import sys
 import time
 
 LAYER = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*M(\d+)\s*(?:#.*)?$", re.M)
@@ -983,6 +984,117 @@ def read_runner(runner, d, where, hosts, run=subprocess.run):
     return ""
 
 
+_OWN_DIR = re.compile(r"""\$\((?:cd\s+"?)?(?:\$\()?(?:dirname\s+)(?:--\s+)?"?\$(?:0|\{0\}|BASH_SOURCE|\{BASH_SOURCE(?:\[0\])?\})"?\)(?:"?\s*(?:&&|;)\s*pwd(?:\s+-P)?\s*\))?""")
+_VAR = re.compile(r"""\$(?:(\w)|\{(\w+)(?::?-([^}]*))?\}|([A-Za-z_]\w*))""")
+_ASSIGN_IN = re.compile(r"""(?:(?<=^)|(?<=[\s;&(]))([A-Za-z_]\w*)=("[^"\n]*"|'[^'\n]*'|[^\s;&|()]*)""")
+_FOR_IN = re.compile(r"(?:^|[;\s])for\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*)")
+WRAP_DEPTH = 4
+WRAP_MAX = 40
+
+
+def expand_script(text, path, args):
+    """the text of a script with the values it gives its variables itself put in, in order: NAME=value, $1 and ${1:-x} from the arguments, $(dirname "$0").  `for X in a b` gives one text
+    per word.  What it cannot know stays as it is written.  Comment lines are dropped."""
+    lines = [_OWN_DIR.sub(lambda m: os.path.dirname(path) or ".", ln) for ln in text.replace("\\\n", " ").splitlines() if not ln.lstrip().startswith("#")]
+    base = dict({str(i): str(v) for i, v in enumerate(args, 1)}, **{"0": path})
+    loops = [(m.group(1), m.group(2)) for m in _FOR_IN.finditer("\n".join(lines))]
+
+    def pass_over(fixed):
+        known = dict(base)
+
+        def value(m):
+            name = m.group(1) or m.group(2) or m.group(4)
+            if known.get(name):
+                return known[name]
+            return m.group(3) if m.group(3) is not None else m.group(0)
+        out = []
+        for ln in lines:
+            done, pos = "", 0
+            for m in _ASSIGN_IN.finditer(ln):
+                done += _VAR.sub(value, ln[pos:m.start()])
+                raw = m.group(2)
+                val = raw[1:-1] if raw[:1] in "\"'" and len(raw) > 1 else raw
+                val = val if raw[:1] == "'" else _VAR.sub(value, val)
+                known[m.group(1)] = val
+                known.update(fixed)
+                done += m.group(1) + "=" + (raw[:1] + val + raw[:1] if raw[:1] in "\"'" and raw else val)
+                pos = m.end()
+            for x, v in fixed.items():
+                if re.search(r"(?:^|[;\s])for\s+%s\s" % x, ln):
+                    known[x] = v
+            out.append(done + _VAR.sub(value, ln[pos:]))
+        return "\n".join(out)
+    first = pass_over({})
+    texts = [first]
+    for m in _FOR_IN.finditer(first):
+        texts += [pass_over({m.group(1): w}) for w in m.group(2).split()[:WRAP_MAX] if "$" not in w]
+    return texts if loops else texts[:1]
+
+
+def called_scripts(cmd):
+    """-> [(path, arguments)] of every script file the command executes that is no runner, route step or ECO tool by its name: `bash x.sh`, `./x.sh`, `source x.sh`, also inside `bash -c`"""
+    out = []
+
+    def one(argv, depth):
+        a, _ = _exec_of(argv)
+        if not a or depth > 6:
+            return
+        exe = os.path.basename(a[0])
+        if exe in SHELLS or exe in ("source", "."):
+            i = 1
+            code = False
+            while i < len(a) and a[i].startswith("-"):
+                code = code or bool(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a[i]))
+                i += 1
+            if code:
+                for sub in simple_commands(a[i]) if i < len(a) else []:
+                    one(sub, depth + 1)
+                return
+            a = a[i:]
+            if not a:
+                return
+            exe = os.path.basename(a[0])
+        elif not a[0].endswith(".sh"):
+            return
+        if not (RUNNER.match(exe) or ROUTE_STEP_TOOL.match(exe) or exe in ECO_ENTRY_TOOLS):
+            out.append((a[0], a[1:]))
+    for sc in simple_commands(cmd):
+        one(sc, 0)
+    return out
+
+
+def paths_in(texts):
+    """the absolute paths named in the texts, in order (docker's `-v "KIT":/work` too: the container's own path is not one of the host)"""
+    out = []
+    for t in texts:
+        out += [w.rstrip("/") for w in re.split(r"""[\s"'=:;,()<>|&]+""", t) if w.startswith("/") and w.count("/") > 2]
+    return list(dict.fromkeys(out))
+
+
+def wrapped_runs(d, cmd, hosts=(), run=subprocess.run):
+    """-> (route_runs_ex() of what the scripts named by the command run themselves, the paths those scripts name).  WRAPPER 12-25: `ot-run ... -- bash engc_grt.sh` was admitted with a ceiling of M6, because the runner stood
+    in the script and not in the command.  A script that cannot be read is said on stderr and holds nothing (nothing shows that it routes)."""
+    runs, texts, seen, todo = [], [" ".join(map(str, cmd))], set(), [(p, a, 0) for p, a in called_scripts(cmd)]
+    while todo and len(seen) < WRAP_MAX:
+        path, args, depth = todo.pop(0)
+        if (path, tuple(args)) in seen:
+            continue
+        seen.add((path, tuple(args)))
+        text = read_runner(path, d, "", hosts, run) if "$" not in path else ""
+        full = path if path.startswith("/") else os.path.join(d or "", path)
+        if not text and os.path.isfile(full):
+            text = read_runner(path, d, "local", (), run)
+        if not text:
+            sys.stderr.write("ot-run: LAYER-DEFAULT: the script %s could not be read: a routing step in it is not checked against the layer ceiling\n" % path)
+            continue
+        for t in expand_script(text, full, args):
+            texts.append(t)
+            runs += [r for r in route_runs_ex(t) if tuple(r) not in {tuple(x) for x in runs}]
+            if depth < WRAP_DEPTH:
+                todo += [(p, a, depth + 1) for p, a in called_scripts(t)]
+    return runs, paths_in(texts)
+
+
 def _config_forces(text, var):
     """True when config.mk assigns var with make's `override` directive: a make command line cannot change it"""
     return bool(re.search(r"^\s*override\s+(?:export\s+)?%s\s*[:?]?=" % var, text or "", re.M))
@@ -1053,7 +1165,10 @@ def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=None, r
 def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     """-> why this ROUTING command is not admitted for the ceiling of its kit(s), or ''.  A routing command whose kit cannot be read (no config.mk here, on
     none of the named hosts, no kit directory at all) is REFUSED (HOLD-UNREADABLE), never admitted.  There is no exemption (die lanes included)."""
-    runs = route_runs_ex(cmd)
+    runs, named = route_runs_ex(cmd), []
+    if not any(r for _, r, _s in runs):
+        more, named = wrapped_runs(d, cmd, hosts, run)
+        runs = runs + more
     if not any(r for _, r, _s in runs):
         return ""
     env = os.environ if env is None else env
@@ -1063,6 +1178,8 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     kits = list(dict.fromkeys(k for k in [d] + [k for k, _, _s in runs] if k))
     del LAST_DECISIONS[:]
     seen, judged = [], 0
+    if named and not any(read_config(k, hosts, run)[0].strip() for k in kits):      # a kit mounted into a container, or named in a way expand_script() does not follow
+        kits += [k for k in named if k not in kits and os.path.basename(k) != "config.mk"][:WRAP_MAX]
     for k in kits:
         text, _marked, where = read_config(k, hosts, run)
         if not text.strip():
