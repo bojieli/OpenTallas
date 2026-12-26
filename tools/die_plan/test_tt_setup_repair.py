@@ -80,6 +80,7 @@ proc exec {{args}} {{ return "TC_LIB_FILES = stub.lib" }}
 rename source actual_source
 proc source {{path}} {{
   if {{[file tail $path] eq "tt_setup_repair.tcl"}} {{ uplevel 1 [list actual_source $path] }}
+  if {{[file tail $path] eq "vclk_measured_hold.tcl"}} {{ proc ::ot_vclk_tt_bind {{virt}} {{ puts "TTBIND $virt"; return 342.0 }} }}
 }}
 proc read_liberty {{args}} {{}}
 proc read_db {{args}} {{}}
@@ -100,6 +101,7 @@ source {{{HERE / 'tt_setup_repair.tcl'}}}
     assert "OT_TT_SETUP_REPAIR measure TT setup wns -15.00" in result.stdout
     assert ("PROPAGATED clk" in result.stdout) is not postplace
     assert result.stdout.count("ESTIMATE -placement") == 1
+    assert ("TTBIND vclk" in result.stdout) is not postplace      # ideal clock before CTS: the plan value stays
 
 
 def test_modes_cts_grt_both_write_the_mode_into_the_flag_file(tmp_path, monkeypatch):

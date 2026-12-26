@@ -241,6 +241,14 @@ dict for {i p} [ot_pinreg_set] {
 set n [llength $arr]
 set mean [expr {$n ? [tcl::mathop::+ {*}$arr] / $n : -1}]
 set arr [lsort -real $arr]
+# TT-VCLK-MEASURED 12-25: the TT setup estimate times the ports against the measured arrival, as sign-off does; the band below still
+# compares the measurement with the plan value.  A kit from before that change (no ot_vclk_tt_bind in its helper) keeps the plan value.
+set ot_pg_port_vclk plan
+set ot_pg_vf [file join [file dirname [file normalize [info script]]] vclk_measured_hold.tcl]
+if {$ot_pg_C eq "TT" && [file isfile $ot_pg_vf]} {
+  source $ot_pg_vf
+  if {[llength [info procs ot_vclk_tt_bind]] && [ot_vclk_tt_bind $ot_pg_virtual] ne ""} { set ot_pg_port_vclk measured }
+}
 set ws [expr {[sta::worst_slack_cmd max] * 1e12}]
 set hs [expr {[sta::worst_slack_cmd min] * 1e12}]
 # HOLD-AFTER-TT-INTERNAL (HEAD-TILE-R4 11-29): FF hold over register -> register paths only (the sign-off internal_hold set).
@@ -269,7 +277,7 @@ set ot_pg_stop -150.0
 if {[info exists ::env(OT_POSTCTS_SETUP_STOP_PS)]} { set ot_pg_stop $::env(OT_POSTCTS_SETUP_STOP_PS) }
 set ot_pg_triage [expr {$ot_pg_C eq "TT" && $n && [string is double -strict $ot_pg_stop] && $ot_pg_stop < 0 && $ws < $ot_pg_stop}]
 set fh [open /work/postcts_gate_${ot_pg_c}.json w]
-puts $fh [format "{\"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"hold_wns_internal_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\", \"setup_below_limit\": %s, \"setup_limit_ps\": \"%s\"}" \
+puts $fh [format "{\"port_vclk\": \"$ot_pg_port_vclk\", \"corner\": \"%s\", \"pinreg_n\": %d, \"pinreg_mean_ps\": %.2f, \"pinreg_min_ps\": %.2f, \"pinreg_max_ps\": %.2f, \"bound_ps\": %.4f, \"dev_ps\": %.2f, \"tol_ps\": %.1f, \"setup_wns_est_ps\": %.2f, \"hold_wns_est_ps\": %.2f, \"hold_wns_internal_est_ps\": %.2f, \"rc\": \"%s\", \"parasitics\": \"%s\", \"verdict\": \"%s\", \"band_policy\": \"%s\", \"band_verdict\": \"%s\", \"setup_below_limit\": %s, \"setup_limit_ps\": \"%s\"}" \
   $ot_pg_C $n $mean [expr {$n ? [lindex $arr 0] : -1}] [expr {$n ? [lindex $arr end] : -1}] $ot_pg_bound $dev $ot_pg_tol $ws $hs $hsi \
   [expr {[info exists ::env(LAYER_PARASITICS_FILE)] ? $::env(LAYER_PARASITICS_FILE) : "platform setRC.tcl"}] $ot_pg_mode $v $ot_pg_band_policy $ot_pg_band_verdict [expr {$ot_pg_triage ? "true" : "false"}] $ot_pg_stop]
 close $fh
