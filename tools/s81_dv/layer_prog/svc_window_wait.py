@@ -16,15 +16,19 @@ MEASURED: longest first request -> last response of the 66 reads after the slot 
 ot_s81ph_ctrl_pcr + ot_s81_hbm_pcc and its device model, ring addresses 68 x user for user 0..7, 16 start slots, 384 refresh phases over the
 whole refresh period: 49,152 runs a lane pair, all passed (SOURCE).  ACCESS is the largest measured / 9 - round.  The reserve covers what the
 model does not know: a real part may have longer timings than its parameters, thermal refresh at twice the rate, or more traffic.
+The measurement had the channel to itself.  Until the file names one with the other readers of these channels, in
+"other_readers": {"file": path from the lane file, "sha256": ..}, every programme carries LIMIT and countable = false; no switch removes it.
 The measurement holds for T = 128 (no selected rows) and for rounds up to the longest measured one; anything else stops.
 
 OT_S81_SVC_WINDOW_LANES names the file, or is the word none (the constant of lower_svc, never for a bound plan):
 {"schema": SCHEMA, "plan_sha256": .., "hbm": {"access": cycles, "reserve_percent": n, "source": {all names of SOURCE}},
  "stages": {"OT_SVC_MWX": n, "OT_SVC_PCPIPE": n}, "slices": {"u_rsv_00": {"round": cycles, "odd": cycles}, .. 16}}
 OT_S81_SVC_WINDOW_WAIT: a longer wait on purpose; a shorter one than the lanes need is refused."""
+import hashlib
 import json
 import os
 import re
+import sys
 
 SCHEMA = 'opentallas.s81.svc_window_lanes.v2'
 READS, OPEN = 64 + 2, 8
@@ -32,6 +36,7 @@ ROUNDS = -(-READS // OPEN)
 SLICES = tuple(f'u_rsv_{i:02d}' for i in range(16))
 MEASURED = {17: 1106, 45: 1323, 57: 1414, 70: 1510, 79: 1578, 83: 1611, 98: 1725, 131: 2024}   # round -> longest wait, cycles of 833 ps
 ACCESS, RESERVE, FACE_STAGES, T_MEASURED = 106, 10, 5, 128
+LIMIT = 'wait not proven with other readers on the same HBM channels'
 STAGES = ('OT_SVC_MWX', 'OT_SVC_PCPIPE')
 SOURCE = dict(
     bench='hub evidence SVC-RTL/helper3-hbm-window-wait-1225.tgz tb4.sv, w66h.sh, sweeph.txt',
@@ -86,6 +91,21 @@ def needed(doc):
     return out
 
 
+def limits_of(doc, lanes_path):
+    """[] only when the measurement with the other readers is named and is there, byte for byte; else [LIMIT + why]"""
+    e = doc.get('other_readers')
+    e = e if isinstance(e, dict) else {}
+    name, sha = e.get('file'), e.get('sha256')
+    if not (isinstance(name, str) and name.strip() and isinstance(sha, str) and re.fullmatch('[0-9a-f]{64}', sha)):
+        return [f'{LIMIT}: no measurement named']
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(lanes_path)), name), 'rb') as f:
+            raw = f.read()
+    except OSError:
+        return [f'{LIMIT}: {name} not found']
+    return [] if raw.strip() and hashlib.sha256(raw).hexdigest() == sha else [f'{LIMIT}: {name} is not the file named']
+
+
 def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, wb=0, stages=None):
     """(cycles, record) for the GO word.  bound: a programme for a bound die (OT_BOUND_DATA); T, wb: rows and window ring base of the
     job; stages: stages_of() the define list the programme is dated for (None: not known to the caller)"""
@@ -95,7 +115,7 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
     if path in (None, '', 'none'):
         if bound:
             raise WindowWaitError('OT_S81_SVC_WINDOW_LANES: a programme for a bound plan needs the window lanes of that plan')
-        least, rec = default, dict(status='CONSTANT', note='not checked against any lanes')
+        least, rec, limits = default, dict(status='CONSTANT', note='not checked against any lanes'), [LIMIT + ': constant, no lanes']
     else:
         with open(path) as f:
             doc = json.load(f)
@@ -110,7 +130,7 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
         need = needed(doc)
         if stages is not None and doc['stages'] != stages:
             raise WindowWaitError(f'stages {doc["stages"]}, the define list has {stages}')
-        slowest = max(need, key=need.get)
+        slowest, limits = max(need, key=need.get), limits_of(doc, path)
         least, rec = need[slowest], dict(status='DERIVED', need=need, slowest=slowest, hbm=doc['hbm'], stages=doc['stages'], plan_sha256=doc.get('plan_sha256'))
     wait = least
     if asked:
@@ -119,7 +139,15 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
         wait = int(asked)
         if wait < least:
             raise WindowWaitError(f'OT_S81_SVC_WINDOW_WAIT={wait} is below the {least} cycles needed ({rec.get("slowest", "constant")})')
-    return wait, dict(rec, wait=wait)
+    for x in limits:
+        print(f'NOT COUNTABLE: {x}', file=sys.stderr)
+    return wait, dict(rec, wait=wait, limits=limits, countable=not limits)
+
+
+def programme_limits(jobs):
+    """what the manifest of a layer says about its attention jobs; a job without a wait record is not countable either"""
+    limits = sorted({x for j in jobs for x in (j.get('window_wait') or {}).get('limits', [LIMIT + ': no record'])})
+    return dict(limits=limits, countable=False) if limits else {}
 
 
 def check_go(schedule, wait):

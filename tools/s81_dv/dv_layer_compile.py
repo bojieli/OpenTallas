@@ -1602,6 +1602,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    verdict=bound_rec['verdict'], bind_dir=bound_rec['bind_dir'], bind_sha256=bound_rec['bind_sha256'],
                    bind_clean=bound_rec['bind_clean'], bind_errors=bound_rec['bind_errors'], counts=bound_rec['counts'],
                    scope=bound_rec['scope']))
+    from layer_prog.svc_window_wait import programme_limits
+    man.update(programme_limits(prog.svc))
     for p in sorted(out.rglob('*')):
         if p.is_file() and p.name != 'manifest.json':
             man['files'][str(p.relative_to(out))] = sha256(p)

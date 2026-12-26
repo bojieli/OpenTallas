@@ -1,4 +1,5 @@
 """WIN_LOAD -> GO wait from the lanes of the bound plan (svc_window_wait.py)"""
+import hashlib
 import json
 import math
 import sys
@@ -156,3 +157,29 @@ def test_build_hands_over_the_job_and_checks_its_own_go(monkeypatch, early):
         s = L.build(None, None, 0, window=dict(bound=True))[1]
         assert s['go'] - s['at']['WIN_LOAD'] == 1700
     assert seen == dict(T=j.T, wb=L.WB, bound=True)
+
+
+def test_limit_stays_without_the_other_readers(tmp_path, capsys):
+    m = tmp_path / 'readers.txt'
+    m.write_text('measured')
+    sha = hashlib.sha256(b'measured').hexdigest()
+    (tmp_path / 'empty.txt').write_text('')
+    nothing = hashlib.sha256(b'').hexdigest()
+    for e in (None, {}, '', 'yes', True, dict(file='readers.txt'), dict(sha256=sha), dict(file=' ', sha256=sha), dict(file='readers.txt', sha256=''),
+              dict(file='readers.txt', sha256=sha[:12]), dict(file='readers.txt', sha256='ab' * 32), dict(file='gone.txt', sha256=sha),
+              dict(file='empty.txt', sha256=nothing)):
+        n, r = wait(tmp_path, doc(**({} if e is None else dict(other_readers=e))), OT_S81_SVC_WINDOW_WAIT='99999')
+        assert r['countable'] is False and len(r['limits']) == 1 and r['limits'][0].startswith(W.LIMIT), e
+        assert 'NOT COUNTABLE: wait not proven with other readers on the same HBM channels' in capsys.readouterr().err
+        assert W.programme_limits([dict(window_wait=r)]) == dict(limits=r['limits'], countable=False)
+    r = wait(tmp_path, doc(other_readers=dict(file='readers.txt', sha256=sha)))[1]
+    assert r['countable'] is True and r['limits'] == [] and not capsys.readouterr().err
+    assert W.programme_limits([dict(window_wait=r)]) == {} == W.programme_limits([])
+    assert W.programme_limits([dict(window_wait=r), {}])['countable'] is False
+    assert wait(tmp_path, bound=False)[1]['countable'] is False
+
+
+def test_manifest_and_job_carry_the_limit():
+    src = Path(__file__).resolve().parents[1]
+    assert 'man.update(programme_limits(prog.svc))' in (src / 'dv_layer_compile.py').read_text()
+    assert 'window_wait=job.window_wait' in (src / 'layer_prog/lower_svc.py').read_text()
