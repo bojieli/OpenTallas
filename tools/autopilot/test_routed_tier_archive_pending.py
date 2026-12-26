@@ -98,3 +98,37 @@ def test_a_store_record_with_no_ledger_row_does_not_crash_and_gets_no_marker(tmp
     led.write_text(json.dumps({"units": {}}))
     out = [x for x in T.classify_all(idx, coord) if x.get("source") == "STORE"]
     assert len(out) == 1 and seen[0]["status"] == "NOT-EXPORTED" and not out[0].get("archive_pending")
+
+
+def test_a_host_held_record_passes_the_gates_of_an_index_row(tmp_path, monkeypatch):
+    """26 Dec: the gates of an INDEX row run on a host-held record too, and on no other signed-store record"""
+    ran = []
+    monkeypatch.setattr(T, "drop_wrong_outline", lambda c, rec, outlines, aliases=None: ran.append(c["record"]))
+    table(tmp_path, monkeypatch, [mrow()])
+    assert ran == [REC]
+    ran.clear()
+    d = tmp_path / "none"
+    d.mkdir()
+    table(d, monkeypatch, [])
+    d = tmp_path / "meta"
+    d.mkdir()
+    table(d, monkeypatch, [mrow()], ledger_state="meta")
+    assert ran == []
+
+
+def test_the_tally_cites_a_host_held_record_and_no_other_store_record():
+    import stage1_tally as S
+    cache = {"plans": {"p": {"die": "s81", "partition_types": 1, "types": {"x": 1}}}}
+    monkey = S.plan_units
+    S.plan_units = lambda c: {"s81": {"x": {"names": ["x"], "kind": "type", "signed": False, "composed": False, "unmatched": False}}}
+    try:
+        def one(**kw):
+            c = dict(die="s81", element="x", record=REC, odb_sha256=DB, source="STORE", plan="current", routed_evidence=True, routed=True)
+            c.update(kw)
+            return [r for r in S.tally([c], cache) if r["unit"] == "x"][0]["stage1"]
+        assert one(archive_pending="ARCHIVE-PENDING hosts epyc7 + epyc9 until 2026-12-29T00:00:00Z: archive pending") == "yes"
+        assert one(archive_pending="") == "no"
+        assert one(archive_pending="ARCHIVE-PENDING: AGIdock copy done, rtx-pro verification outstanding (AUTO-EXPORT)") == "no"
+        assert one(source="INDEX") == "yes"
+    finally:
+        S.plan_units = monkey

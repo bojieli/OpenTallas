@@ -280,10 +280,21 @@ EXPORT_ONLY_OK = (
 )
 
 
+def host_held(c):
+    """a signed-store record with a valid lanes/ARCHIVE-PENDING.tsv marker (two hosts, full read-back younger than 72 h; archive_pending.py): it counts like an
+    INDEX row.  A record in ledger state 'meta' has another label and stays out here until its INDEX row exists."""
+    return c.get("source") == "STORE" and (c.get("archive_pending") or "").startswith("ARCHIVE-PENDING hosts ")
+
+
+def citable(c):
+    """may a unit cite this row: an archive INDEX row, or a host-held record"""
+    return c.get("source", "INDEX") == "INDEX" or host_held(c)
+
+
 def export_only(c, held):
     """owner 12-10 (routed rule): an exported detailed-route record (record sha and database sha256 present, current plan) counts as stage 1; scan,
     PG, hash-bound evidence, outline, die-bay and router-DRC gates stay as labels.  Held rows and known shorts stay out."""
-    if c.get("plan", "current") != "current" or c.get("source", "INDEX") != "INDEX":
+    if c.get("plan", "current") != "current" or not citable(c):
         return False
     if not (HEX64_RE.match(c.get("record") or "") and HEX64_RE.match(c.get("odb_sha256") or "")):
         return False
@@ -346,7 +357,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
     deck_dbs = {c.get("odb_sha256") for c in items if c.get("odb_sha256") and (c.get("deck_mark") or c.get("deck_hold") in YES)}
     counter_dbs = counter_signed_dbs(cache)
     for c in items:
-        if c.get("source", "INDEX") != "INDEX":
+        if not citable(c):
             continue
         if c.get("odb_sha256") and c.get("odb_sha256") in notreal:
             continue                       # NOTREAL-GATE: a placeholder database is neither stage-1 evidence nor a signed export
