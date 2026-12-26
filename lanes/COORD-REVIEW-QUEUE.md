@@ -88547,3 +88547,13 @@ intel3: ok
 - OPS-LANE 00:24 PST trend: intel3 scratch2 157560 MB.
 - 2026-12-26 00:24 PST DIED [C1X-B] ot-run oth-ubuntu-3878099-1798272923 on loved-redfish: rc=1 after 559 s, ended 08:24:36, log /srv/opentallas-scratch2/claude/C1X-B/zn/run_t1_OLD.out, cmd: --mem 18 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-B/zn -- bash one.sh /srv/opentallas-sc | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc7 1.1 %
 - 2026-12-26 00:24 PST FLEET load table: 2026-12-26T08:24:51Z | intel2 56.51/112 421GB MemAvailable, disk 96% used | epyc7 128.91/96 376GB MemAvailable, disk 98% used | epyc8 113.17/96 203GB MemAvailable, disk 99% used | epyc9 72.76/96 401GB MemAvailable, disk 98% used | epyc10 132.80/96 282GB MemAvailable, disk 98% used | epyc13 99.97/96 412GB MemAvailable, disk 95% used | epyc14 81.93/96 425GB MemAvailable, disk 98% used | intel3 108.86/112 416GB MemAvailable, disk 96% used
+- 2026-12-26 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 105G; epyc14 98% 208G; epyc9 98% 199G; epyc10 98% 204G; epyc7 98% 184G; intel3 96% 154G;
+# UNIT-FAIL 2026-12-26 00:25:00 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-3795850-1798265292.scope
+epyc8: ok
+epyc9: oth-ubuntu-1157870-1798268589.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
