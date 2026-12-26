@@ -91459,3 +91459,4 @@ intel3: ok
 - 2026-12-26 11:47 PST DIED [PVSO] ot-run otrun-mighty-parakeet-3604122 on mighty-parakeet: rc=78 after 3 s, ended 19:47:07 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t2/synth.log, cmd: --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2 --stage /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (124 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 11:47 PST trend: epyc10 scratch2 105765 MB (floor 50 GB), epyc14 scratch2 77474 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 11:47 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:47Z: MemAvailable 474 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 11:47 PST trend: intel3 scratch2 157875 MB.
