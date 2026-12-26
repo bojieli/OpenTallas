@@ -550,7 +550,27 @@ module ot_s81sl_lep_core #(
       end
     end
     assign window_count=32'(wn);
-    assign wopen = wn != '0; assign wtag = w_t; assign terr = te;
+`ifdef OT_S81SL_LEP_NAKED
+    // An XB / XQ beat with no window open is no error by itself: a run without windows sends only such beats.  In a run that opens
+    // windows at this port it means that a window came too late, too early or not at all.  nks remembers the beat, arm the first
+    // command, so the beats in front of a late first window count too.  The beats carry no user: a command that opens at the right
+    // beat with the wrong user is not seen here (the programme compiler checks that, layer_prog/tag_window.py).
+    // Rule for the option: a port that gets mu_c commands sends no untagged XB / XQ beat between reset and the end of the run.
+    reg nk, nks, arm, nte;
+    always @(posedge clk or negedge tag_state_reset)
+        if (!tag_state_reset) begin nk <= 1'b0; nks <= 1'b0; arm <= 1'b0; nte <= 1'b0; end
+        else begin
+            nk <= rov && wn == '0 && (roq[3:1] == K_XB || roq[3:1] == K_XQ);
+            nks <= nks | nk; arm <= arm | mcv;
+`ifndef OT_S81SL_LEP_MUT_NAKED
+            nte <= nte | (nks && arm);
+`endif                                                   // MUTANT: the fault term cut
+        end
+    assign terr = te | nte;
+`else
+    assign terr = te;
+`endif
+    assign wopen = wn != '0; assign wtag = w_t;
 `ifdef OT_S81SL_LEP_MUT_WRONGCOPY
     assign wab = 1'b0;                                 // MUTANT: copy select ignored
 `else
