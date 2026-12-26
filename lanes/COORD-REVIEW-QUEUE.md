@@ -91757,3 +91757,13 @@ intel3: ok
 - 2026-12-26 13:23 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 21:23Z
 - 2026-12-26 13:23 PST DIED [C1X-A] ot-run otrun-renewed-glider-1116154 on renewed-glider: rc=78 after 2 s, ended 21:23:47, log /srv/opentallas-scratch2/claude/C1X-A/k/gp_t5/log, cmd: --mem 60 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-A/k/gp_t5 --hosts epyc9 --strict-host --no-spill -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (111 of 150 GB scratch free); a draining host takes n
 - 2026-12-26 13:24 PST FLEET ALERT epyc8 scratch2 free 88 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-26 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 88G; epyc14 99% 76G; epyc9 99% 112G; epyc10 99% 108G; epyc7 99% 137G; intel3 96% 147G;
+# UNIT-FAIL 2026-12-26 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
