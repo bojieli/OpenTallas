@@ -89967,3 +89967,4 @@ intel3: ok
 - OPS-LANE 05:41 PST trend: intel3 scratch2 148668 MB.
 - 2026-12-26 05:41 PST DIED [KVLEAF] ot-run otrun-tolerant-swine-30215 on tolerant-swine: rc=78 after 1 s, ended 05:41:16, log /home/ubuntu/kvleaf_rdy.out, cmd: --hosts epyc8 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-LEAF-ROWS-T30/t2 -- bash /srv/opentallas-scratch2/claude/ZERO-N | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (89 of 90 GB scratch free); a draining host takes no 
 - 2026-12-26 05:41 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 13:41Z
+- OPS-LANE 05:42 PST trend: epyc10 scratch2 247777 MB (floor 50 GB), epyc14 scratch2 98746 MB (floor 150 GB).
