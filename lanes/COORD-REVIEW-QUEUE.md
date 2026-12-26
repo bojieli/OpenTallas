@@ -91141,3 +91141,4 @@ intel3: ok
 - 2026-12-26 10:13 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 145 GB, falling 22 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): C1X-A 7 GB/h; S81-COL-WAVE 4 GB/h; IQ-LEPW-KV512 4 GB/h; QC-REBUILD 1 GB/h; KV-HUB-HGI 1 GB/h (cron disk_rate.py; read-only)
 - 2026-12-26 10:13 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:13Z: MemAvailable 550 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 10:13 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 10:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1568 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
