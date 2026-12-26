@@ -88871,3 +88871,5 @@ intel3: ok
 - 2026-12-26 01:28 PST DIED [C1X-A] ot-run oth-ubuntu-2169048-1798276405 on loved-redfish: rc=137 after 904 s, ended 09:28:22, log /srv/opentallas-scratch2/claude/C1X-A/k/chk2_t4r.out, cmd: --mem 24 --threads 1 --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/capdb/o -- docker run --rm - | class=OOM cause=SIGKILL (rc 137), memory limit
 - 2026-12-26 01:28 PST DIED [HEAD-REBUILD] ot-run oth-ubuntu-2044634-1798277206 on renewed-glider: rc=1 after 122 s, ended 09:28:43, log /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/fix/gate/fourth.log, cmd: --mem 30 --threads 2 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/HEAD-REBUILD/lep0N_so/fix/gate/fourth -- docker run - | class=TOOL-TRACEBACK cause=TypeError: 'int' object is not callable
 - OPS-LANE 01:29 PST trend: intel3 scratch2 193770 MB.
+- 2026-12-26 01:29 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 09:29Z
+- 2026-12-26 01:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1043 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
