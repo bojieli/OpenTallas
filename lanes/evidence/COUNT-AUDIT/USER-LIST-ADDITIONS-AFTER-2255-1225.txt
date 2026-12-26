@@ -32,9 +32,12 @@ Changed since then:
    of columns and of narrow vias stay as they are.
 8. KV kv3_hg_v3 08671ec21036 (not signed), named in 2f as not read yet: read once now. Five M4 wires overlap core metal of other nets inside
    qkd_ectlk_q3, the same fault as in kv3_hg_v1p3__r81da466fe. Second readings of both are running or follow.
-9. KV kv3_hgi_v5 9430d63fbbb0 (routed, not signed): the plan row changed after the build. It fits the earlier plan t10 (my pin dump of this database
-   has the same 9,857 pins and the same outline), but by one reading of KV-PC-ROWS it doesn't fit the new plan w6: 42 of its 127 clock and start
-   pins are up to 28.4 um off; data pins, registers and outline fit. It stays "routed" with a mark, like a block with an outline mismatch. DIE-KV
-   is asking whether version 3 of the plan can put the old places back; then it fits again. Otherwise it needs a rebuild.
-   How many more: of the 84 routed, unsigned KV blocks, 16 fitted t10, this one included, so at most 15 others can be affected. The comparison
-   with w6 is being asked for. 67 didn't fit t10 either, and one wasn't read.
+9. KV kv3_hgi_v5 9430d63fbbb0 (routed, not signed): the plan row changed after the build. It fits the earlier plan t10, but not the new plan w6: 42
+   of its 127 clock and start pins are 8.6 to 28.4 um off; data pins, registers and outline fit. Read by KV-PC-ROWS; the 42 places in the
+   database are confirmed by my own pin dump, the plan side isn't. All 42 lie at the seam to hub_Ei, and by KV-PC-ROWS the routed hub_Ei didn't
+   meet them on t10 either. It stays "routed" with a mark. DIE-KV decides whether the plan puts the old places back or moves hub_Ei's row; otherwise
+   a rebuild. It is the only one: 173 of the 174 counted KV databases were compared with w6, and no other routed or signed one fits t10 and not w6
+   (kv3_hg_v1p4 not read).
+10. QC coll_s 58d05a2d1e29: the check is finished (DIE-HEAD-QC). It stays among the 59 blocks of question 5: read of faces 3 and 4 built 387, needed 388;
+   expected arrival of face 4 built 381, needed 383; face 3 fits. coll_n is confirmed the same way. A common cure for both is calculated, not
+   simulated, about 5,800 registers, so 422,000 instead of 416,000 in all. The plan part can be ready by 28 December; the simulation has no date.
