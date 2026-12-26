@@ -10,6 +10,7 @@ order of the context; every context the image was not built for ended in a landi
        2. the counts are registered: go is used CTX_LATE = 2 edges later, so an event's first pin edge is go + start + 4
           (compiler: pin_edges 4).
        3. the pause between two K segments on one bank group follows the clock: 4 edges at 833 ps (3 at 1024 ps).
+  both 5. register copies for timing, no edge added (rf_kv5_copies.py).
   pcf  4. the front releases a last block of fewer than 8 rows once nothing has landed for 4 edges.
 """
 import json
@@ -18,6 +19,9 @@ import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rf_kv5_copies as COPIES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[5]
 REGEN = 'results/kv_host_regen_1'
@@ -117,6 +121,7 @@ def core(name, out):
         cal = (ROOT / LEAF / 'qkd_controller_context_calendar.sv').read_text()
         (out / 'qkd_controller_context_calendar.sv').write_text(edit(cal, CALENDAR, 'qkd_controller_context_calendar.sv'))
         shutil.copyfile(ROOT / LEAF / 'qkd_kv_context_shape.sv', out / 'qkd_kv_context_shape.sv')
+    COPIES.apply(out, pcc)
     # the core json names every source file; a kit follows that list, so it must name the files of this folder
     j = out / f'{name}_core.json'
     a, b = f'{REGEN}/{SRC[name]}/{name}/', f'{REGEN}/rtl_rf5/{name}/'

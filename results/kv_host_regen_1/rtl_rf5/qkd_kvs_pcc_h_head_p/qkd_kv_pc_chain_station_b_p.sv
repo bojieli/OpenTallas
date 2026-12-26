@@ -63,6 +63,17 @@ module qkd_kv_pc_chain_station_b_p #(
     wire [4:0] pm = (MUT == 1) ? 5'h0f : 5'h1f;
     wire h0 = c[F_V]     && ((c[F_PC0 +: 5] & pm) == (spc & pm));
     wire h1 = c[F_V + 1] && ((c[F_PC1 +: 5] & pm) == (spc & pm));
+    // RF5: h0 / h1 once per 64 data bits (0..3) and for address and context (4), each from its own copy of the hop register
+    wire [4:0] h0g, h1g;
+    genvar wg;
+    generate for (wg = 0; wg < 5; wg = wg + 1) begin : g_tap
+        (* keep *) reg v0, v1; (* keep *) reg [4:0] p0, p1;
+        wire [4:0] sp = spc;
+        always @(posedge ck) begin p0 <= di[F_PC0 +: 5]; p1 <= di[F_PC1 +: 5]; end
+        always @(posedge ck or negedge rs_q) if (!rs_q) begin v0 <= 1'b0; v1 <= 1'b0; end else begin v0 <= di[F_V]; v1 <= di[F_V + 1]; end
+        assign h0g[wg] = v0 && ((p0 & pm) == (sp & pm));
+        assign h1g[wg] = v1 && ((p1 & pm) == (sp & pm));
+    end endgenerate
     wire x0 = ev0 && c[F_EPC0 +: 5] == spc;
     wire x1 = ev1 && c[F_EPC1 +: 5] == spc;
     reg        hit;                       // context valid (bit 317), lagged
@@ -70,8 +81,9 @@ module qkd_kv_pc_chain_station_b_p #(
     // lag stage (CTX_LAG = 1): context / expected computed from the hop register one edge later than wes
     reg        hit_a, x_a; reg [60:0] ctx_a, eid_a; reg [28:0] ead_a; reg [4:0] epc_a; reg [1:0] est_a;
     always @(posedge ck) begin
-        if (h0 | h1) wes[287:1] <= {c[F_SV], c[F_SV], c[F_AD +: 29], h0 ? c[F_D0 +: 256] : c[F_D1 +: 256]};
-        if (h0 | h1) ctx_a <= c[F_CTX +: 61];
+        for (integer q = 0; q < 4; q = q + 1)
+            if (h0g[q] | h1g[q]) wes[1 + 64*q +: 64] <= h0g[q] ? c[F_D0 + 64*q +: 64] : c[F_D1 + 64*q +: 64];
+        if (h0g[4] | h1g[4]) begin wes[287:257] <= {c[F_SV], c[F_SV], c[F_AD +: 29]}; ctx_a <= c[F_CTX +: 61]; end
         if (x0 | x1) begin eid_a <= c[F_EID +: 61]; ead_a <= c[F_EAD +: 29]; epc_a <= x0 ? c[F_EPC0 +: 5] : c[F_EPC1 +: 5];
                            est_a <= c[F_EST +: 2]; end
     end

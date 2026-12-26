@@ -101,10 +101,11 @@ module qkd_ctrl_pc_sched_nc #(
     end endgenerate
     reg [6:0] dsel, dcnt;
     reg       hgo;
+    (* keep *) reg [11:0] hgo_b;     // RF5: copies of hgo (rf_kv5_copies.py)
     always @(posedge hclk) begin pc_q <= pc; dsel <= dtab[pc_q]; end
     always @(posedge hclk or negedge h_rn)
-        if (!h_rn) begin dcnt <= 7'd0; hgo <= 1'b0; end
-        else if (dcnt == dsel) hgo <= 1'b1;
+        if (!h_rn) begin dcnt <= 7'd0; hgo <= 1'b0; hgo_b <= 12'd0; end
+        else if (dcnt == dsel) begin hgo <= 1'b1; hgo_b <= {12{1'b1}}; end
         else dcnt <= dcnt + 7'd1;
 
     // ---- kc chain station --------------------------------------------------------------------------------------------
@@ -225,7 +226,7 @@ module qkd_ctrl_pc_sched_nc #(
     wire [4:0]  row_bank, col_bank, col_col;
     wire [18:0] row_row;
     ot_qkd_static_ctrl_pc_emb #(.CORE_CLOCK(CORE_CLOCK),.STATIC_REFRESH(STATIC_REFRESH),.CONTEXT_DESC(CONTEXT_DESC),.ENABLE(1), .PC(0), .PHASE(0),.PROFILE(PROFILE)) u_ctl (
-        .clk(hclk), .rst_n(hgo), .cmd_v(cmd_v), .cmd(cmd), .cmd_first(static_owner_q?static_first_q:10'd0),.reserved_rd(rdslot_q),.reserved_static_col(1'b0),.s_pending(s_pending),.reserved_write_col(wrslot_q),.boot_window(boot_win),.col_boot(col_boot), .cmd_credit(cmd_credit),
+        .clk(hclk), .rst_n(hgo), .rst_b(hgo_b), .col_bank_t(col_bank_t), .cmd_v(cmd_v), .cmd(cmd), .cmd_first(static_owner_q?static_first_q:10'd0),.reserved_rd(rdslot_q),.reserved_static_col(1'b0),.s_pending(s_pending),.reserved_write_col(wrslot_q),.boot_window(boot_win),.col_boot(col_boot), .cmd_credit(cmd_credit),
         .row_v(row_v), .row_op(row_op), .row_bank(row_bank), .row_row(row_row),
         .col_v(col_v), .col_bank(col_bank), .col_col(col_col), .col_we(col_we), .busy(), .phase_idle(ctl_phase_idle), .fault(ctl_fault),
         .s_context({c_context,c_d[274:256],c_d[284:280],c_d[279:275],c_d[255:0]}),.col_context(col_context),.s_v(c_v), .s_we(c_d[285]), .s_bank(c_d[284:280]), .s_col(c_d[279:275]), .s_row(c_d[274:256]),
@@ -252,23 +253,33 @@ module qkd_ctrl_pc_sched_nc #(
     reg  [7:0]  brow [0:31];
     reg  [33:0] tq [0:TQD-1];
     reg  [TQA:0] tw, tr;
+    // RF5: pointer copies: trc == tr, trd == tr1; copy k reads bits [6k +: 6] (k < 3) or [18 + 4(k-3) +: 4] of the tag
+    (* keep *) reg [7*TQA-1:0] trc; (* keep *) reg [3*TQA-1:0] trd;
+    wire [9:0] col_bank_t;
+    genvar tk;
     reg         f_tag;
     wire        rd_kv   = col_v && !col_we && !col_sr;
+    wire [7:0]  brow_hi = brow[col_bank_t[9:5]], brow_lo = brow[col_bank_t[4:0]];
     wire [9:0]  rj      = {col_bank[4:2], col_col, col_bank[1:0]};
     wire        t_empty = tw == tr;
     wire        t_full  = tw[TQA-1:0] == tr[TQA-1:0] && tw[TQA] != tr[TQA];
-    wire [33:0] t_head  = tq[tr[TQA-1:0]];
+    wire [33:0] t_head;
+    generate for (tk = 0; tk < 7; tk = tk + 1) begin : g_th
+        wire [33:0] w = tq[trc[TQA*tk +: TQA]];
+        if (tk < 3) begin : lo assign t_head[6*tk +: 6] = w[6*tk +: 6]; end
+        else begin : hi assign t_head[18 + 4*(tk-3) +: 4] = w[18 + 4*(tk-3) +: 4]; end
+    end endgenerate
     wire [9:0]  t_j     = (MUT == 3) ? {t_head[9:2], t_head[0], t_head[1]} : t_head[9:0];
     wire [7:0]  t_layer = t_head[17:10] - 8'(ROW0);
     always @(posedge hclk) begin
         if (row_v && row_op == 3'd1) brow[row_bank] <= row_row[7:0];
-        if (rd_kv) tq[tw[TQA-1:0]] <= {epoch_q,brow[col_bank], rj};
+        if (rd_kv) tq[tw[TQA-1:0]] <= {epoch_q,brow_hi[7:4],brow_lo[3:0], rj};
     end
     always @(posedge hclk or negedge h_rn)
-        if (!h_rn) begin tw <= '0; tr <= '0; f_tag <= 1'b0; end
+        if (!h_rn) begin tw <= '0; tr <= '0; trc <= '0; f_tag <= 1'b0; end
         else begin
             if (rd_kv) begin tw <= tw + 1'b1; if (t_full) f_tag <= 1'b1; end
-            if (kv_v)  begin tr <= tr + 1'b1; if (t_empty) f_tag <= 1'b1; end
+            if (kv_v)  begin tr <= tr + 1'b1; for (integer q = 0; q < 7; q = q + 1) trc[TQA*q +: TQA] <= trc[TQA*q +: TQA] + 1'b1; if (t_empty) f_tag <= 1'b1; end
         end
 
     // ---- landing ECC -> CDC hi ---------------------------------------------------------------------------------------
@@ -284,9 +295,15 @@ module qkd_ctrl_pc_sched_nc #(
     // KVCTRL core_s4: identical to e_sec/e_row <= f(tq[tr + kv_v]), but both candidates f(tq[tr]) and f(tq[tr1]) (tr1 a
     // register = tr + 1) are formed in parallel and the port child's kv_v selects LAST (core_s1: p_kv_v -> e_sec 13 levels).
     reg  [TQA-1:0] tr1;
-    always @(posedge hclk or negedge h_rn) if (!h_rn) tr1 <= TQA'(1); else if (kv_v) tr1 <= tr1 + 1'b1;
-    wire [33:0]  h_c0    = tq[tr[TQA-1:0]];
-    wire [33:0]  h_c1    = tq[tr1];
+    always @(posedge hclk or negedge h_rn) if (!h_rn) begin tr1 <= TQA'(1); trd <= {3{TQA'(1)}}; end
+        else if (kv_v) begin tr1 <= tr1 + 1'b1; for (integer q = 0; q < 3; q = q + 1) trd[TQA*q +: TQA] <= trd[TQA*q +: TQA] + 1'b1; end
+    wire [33:0]  h_c0    = t_head;
+    wire [33:0]  h_c1;
+    generate for (tk = 0; tk < 3; tk = tk + 1) begin : g_hc1
+        wire [33:0] w = tq[trd[TQA*tk +: TQA]];
+        assign h_c1[6*tk +: 6] = w[6*tk +: 6];
+    end endgenerate
+    assign h_c1[33:18] = 16'd0;            // not read
     wire [9:0]   h_c0_j  = (MUT == 3) ? {h_c0[9:2], h_c0[0], h_c0[1]} : h_c0[9:0];
     wire [9:0]   h_c1_j  = (MUT == 3) ? {h_c1[9:2], h_c1[0], h_c1[1]} : h_c1[9:0];
     wire [7:0]   h_c0_l  = h_c0[17:10] - 8'(ROW0);

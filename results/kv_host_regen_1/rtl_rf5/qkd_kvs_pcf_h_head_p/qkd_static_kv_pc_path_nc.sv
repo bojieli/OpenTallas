@@ -79,20 +79,24 @@ module qkd_kv_hbm_elastic_front_mc_nc #(
     genvar bank;
     generate for (bank=0; bank<4; bank=bank+1) begin : g_storage
         localparam integer LO=bank*75, WD=(LO+75>297)?297-LO:75;
-        localparam integer QW=(WD+3)/4;
+        localparam integer QW=(WD+7)/8;
+        // RF5: write pointer and write enable of this bank, == wp[AW-1:0] and land_v
+        (* keep *) reg lvb; (* keep *) reg [AW-1:0] wpb;
+        always @(posedge pll_hbm or negedge hr) if (!hr) begin lvb <= 1'b0; wpb <= 0; end
+          else begin lvb <= co_in[0]; if (lvb) wpb <= wpb + 1'b1; end
         reg [WD-1:0] bank_mem[0:DEPTH-1];
-        // RF-KV1 (DIE-KV-64/RF-B 11-03): each bank word is read as 4 sub-slices of <=19 bits, sub-slice s addressed by
-        // its own read-pointer copy bank*4+s (all 16 copies advance identically on take) -> ~600 mux loads per copy.
+        // RF-KV1 (DIE-KV-64/RF-B 11-03): each bank word is read as 4 sub-slices of <=19 bits (RF5: 8 of <=10), sub-slice s addressed by
+        // its own read-pointer copy bank*8+s (all 32 copies advance identically on take) -> ~300 mux loads per copy.
         // The 10-15 four-bank storage split collapsed the slice read to one copy per bank (copies 0/4/8/12, 12 copies
         // dead) -> one copy drove 75 x 32 = 2.4k mux loads (-109..-140 ps post-CTS/place on u_front.out_q).
         genvar sl;
-        for (sl=0; sl<4; sl=sl+1) begin : g_rd
+        for (sl=0; sl<8; sl=sl+1) begin : g_rd
             localparam integer SLO=sl*QW, SWD=(SLO+QW>WD)?WD-SLO:QW;
-            wire [WD-1:0] row=bank_mem[ra_c[AW*(bank*4+sl)+:AW]];
+            wire [WD-1:0] row=bank_mem[ra_c[AW*(bank*8+sl)+:AW]];
             assign mem_rd[LO+SLO+:SWD]=row[SLO+:SWD];
         end
         always @(posedge pll_hbm_data[bank])
-            if (land_v) bank_mem[wp[AW-1:0]] <= land_d[LO+:WD];
+            if (lvb) bank_mem[wpb] <= land_d[LO+:WD];
     end endgenerate
 
     // ---- release side: compiled blk_go, one ready check per block --------------------------------------------
@@ -111,7 +115,7 @@ module qkd_kv_hbm_elastic_front_mc_nc #(
     reg [296:0] out_q;
     // gate r1 (7.7k-load rp bits on the 32:1 read mux): the read address is REPLICATED once per <= 19-bit slice of the
     // 297-b word (16 keep_hierarchy pointer copies advancing on take exactly as rp), ~300 mux loads a copy
-    localparam integer NG = 16, SLW = (297 + NG - 1) / NG;
+    localparam integer NG = 32, SLW = (297 + NG - 1) / NG;
     wire [AW*NG-1:0] ra_c;
     genvar gr;
     generate for (gr = 0; gr < NG; gr = gr + 1) begin : g_ra
