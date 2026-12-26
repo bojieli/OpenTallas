@@ -87858,3 +87858,15 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 22:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 110 GB, load 210.90 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-25 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-25 22:07 PST DIED [IQ-LEPW-KV512] ot-run otrun-loved-redfish-3758782 on loved-redfish: rc=78 after 7 s, ended 06:07:16, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f/xs4.log, cmd: --mem 16 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f -- bash -c cd /srv | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/t29/t291f/s4.json
+- 2026-12-25 22:07 PST FLEET HOSTS TABLE 2026-12-25 22:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 313 / 1007 | 147 | 141.97 / 96 | ? / ? | -
+  epyc8 | 88 / 1007 | 110 | 210.90 / 96 | ? / ? | MEM<100GB
+  epyc9 | 452 / 1007 | 137 | 32.22 / 96 | ? / ? | -
+  epyc10 | 476 / 1007 | 426 | 92.46 / 96 | ? / ? | -
+  epyc13 | 369 / 1007 | 363 | 152.33 / 96 | ? / ? | -
+  epyc14 | 354 / 1007 | 130 | 116.78 / 96 | ? / ? | -
+  intel3 | 404 / 1007 | 155 | 77.24 / 112 | ? / ? | -
+  intel2 | 574 / 1007 | 106 | 18.72 / 112 | ? / ? | -
+- 2026-12-25 22:07 PST DIED [KV-HG] ot-run oth-ubuntu-1456911-1798265233 on mighty-parakeet: rc=1 after 18 s, ended 06:07:24, log /srv/opentallas-scratch2/claude/KV-HG/oldsim/oldbuild.out, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/KV-HG/oldsim --mem 30 --threads 12 -- bash /srv/opentallas-scratch2/claud | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./build.log: %Error: Exiting due to 12 error(s); job log tail: ./build.log: ... Known scopes under 'A.g.u': u_a, u_b, u_c ./build.log: %Error: tb_old.sv:53:389: Can't find definition of 'u_columns' in dotted scope/variable: 'A.g.u.u_columns' ./build.log: ... Known scopes under 'A.g.u': u_a, u_b, u_c ./
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
