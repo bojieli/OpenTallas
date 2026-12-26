@@ -87499,3 +87499,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:36 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-714135-1798259585 on renewed-glider: rc=14 after 236 s, ended 04:36:57, log /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_run/place.log, cmd: --mem 24 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_1 -- bash /srv/opentallas-scratch2/ | class=SETUP cause=OT-RUN-EVIDENCE ./gen/coll_ucie/env_provenance_check.log: 2026-12-26 04:36:57 UTC ENV-PROVENANCE FAIL: no kit_
 - OPS-LANE 20:37 PST trend: epyc10 scratch2 165384 MB (floor 50 GB), epyc14 scratch2 164493 MB (floor 150 GB).
 - 2026-12-25 20:37 PST FLEET ALERT epyc8 scratch2 free 80 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 20:38 PST trend: intel3 scratch2 88486 MB.
