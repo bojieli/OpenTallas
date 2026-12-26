@@ -91572,3 +91572,4 @@ intel3: ok
   - epyc7 pid 2168104 503 h lane CODEX-AC (last post 467 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 503 h lane CODEX-AC (last post 467 h ago): bash watch_sta.sh epyc9
 - 2026-12-26 12:17 PST DIED [SVC-RTL] ot-run otrun-outgoing-giraffe-744000 on outgoing-giraffe: rc=78 after 1 s, ended 20:17:14 env=wave+15, log none, cmd: --mem 24 --threads 1 --disk 2 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs_w__t1 -- ba | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (82 of 90 GB scratch free); a draining host takes no 
+- OPS-LANE 12:17 PST trend: epyc10 scratch2 100275 MB (floor 50 GB), epyc14 scratch2 77261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
