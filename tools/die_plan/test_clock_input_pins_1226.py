@@ -10,11 +10,11 @@ import schema as S
 from test_edge_clock_latency import TINY, _raw
 
 
-def moved(monkeypatch, dx):
+def moved(monkeypatch, dx, dy=0.0):
     raw, tn = _raw()
     P = S.Plan(raw)
     q = raw["partition_types"][tn]["clock"]["edge_clocks"][0]["tap_um"]
-    monkeypatch.setattr(G, "_snap_tap", lambda P_, x, y, **k: (x + dx, y))
+    monkeypatch.setattr(G, "_snap_tap", lambda P_, x, y, **k: (x + dx, y + dy))
     return P, tn, q
 
 
@@ -25,9 +25,10 @@ def test_record_names_planned_and_placed(monkeypatch):
     assert r == dict(port="fclk_in_i", planned=q, placed=[q[0] + 0.25, q[1]], move_um=0.25) and not said
 
 
+@pytest.mark.parametrize("axis", [0, 1])
 @pytest.mark.parametrize("dx,warn,stop", [(0.5, 0, 0), (0.52, 1, 0), (-9.99, 1, 0), (10.01, 0, 1), (-95.0, 0, 1)])
-def test_limits(monkeypatch, dx, warn, stop):
-    P, tn, _q = moved(monkeypatch, dx)
+def test_limits(monkeypatch, dx, warn, stop, axis):
+    P, tn, _q = moved(monkeypatch, *((dx, 0.0) if axis == 0 else (0.0, dx)))        # a pin of an E / W face moves in y
     said = []
     if stop:
         with pytest.raises(ValueError, match="fclk_in_i planned"):
