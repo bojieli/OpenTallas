@@ -768,6 +768,12 @@ def copy_signoff_bundle(destination, source=HERE, extra=()):
     # Keep the kit-specific NOMCAP payload if the kit already staged one.
     nomcap_source = source / "nomcap_libs"
     nomcap_target = destination / "nomcap_libs"
+    # NOMCAP-BUNDLE (TOOLFIX 12-26, capc5r x5): a tool tree copied without the liberty copies made a kit that routed and then
+    # crashed in nomcap_dir() at sign-off.  Refuse here, when the kit is made, unless stock libraries were asked for.
+    if (os.environ.get("OT_NOMCAP", "1").strip().lower() not in ("0", "off", "no", "false") and "signoff.py" in paths
+            and not any((d / "MANIFEST.json").is_file() for d in (nomcap_source, nomcap_target, destination / "nomcap"))):
+        raise ValueError(f"signoff: incomplete kit tool bundle: {nomcap_source}/MANIFEST.json is missing (the r708 nominal-"
+                         "capacitance libraries; copy tools/die_plan/nomcap_libs into the tool tree, or OT_NOMCAP=0 = stock libraries)")
     if ((nomcap_source / "MANIFEST.json").is_file()
             and not (destination / "nomcap" / "MANIFEST.json").is_file()
             and nomcap_source.resolve() != nomcap_target.resolve()):
