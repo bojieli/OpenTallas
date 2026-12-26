@@ -87297,3 +87297,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 96.6 h: no stage log, cpu idle 0.0 cores, job 96.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 97.3 h: no stage log, cpu idle 0.0 cores, job 97.3 h (hung)
 - OPS-LANE 19:52 PST trend: intel3 scratch2 114351 MB.
+- 2026-12-25 19:53 PST DIED [SVC-RTL] ot-run oth-ubuntu-2707348-1798257141 on civil-redfish: rc=1 after 68 s, ended 03:53:25, log none, cmd: --mem 18 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-RTL -- env TRIAL=1 LANDING= bash /dev/shm/SVC-RT | class=NO-LOG cause=rc 1 after 68 s: no log at none (the job named no log; stdout/stderr were not files)
