@@ -87826,3 +87826,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - OPS-LANE 21:59 PST trend: epyc10 scratch2 460631 MB (floor 50 GB), epyc14 scratch2 136124 MB (floor 150 GB).
 - 2026-12-25 22:00 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
 - 2026-12-25 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 833 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-25 22:00 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
