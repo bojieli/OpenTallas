@@ -50,7 +50,24 @@ def test_station_trees_off_reaches_the_topology_stage():
     assert both == f'OT_STATION_TREES_OFF={off} OT_NATIVE_RESET_SCOPE=selected '
 
 
-@pytest.mark.parametrize('value', ['', 'kv3_pv_v3', 'kv3_pv_v3:', 'kv3_pv_v3:a b', 'kv3_pv_v3:a;id', '$(bad):a', 'kv3_pv_v3:a\n', 7])
+@pytest.mark.parametrize('value', ['kv3_pv_v3', 'kv3_pv_v3:', 'kv3_pv_v3:a b', 'kv3_pv_v3:a;id', '$(bad):a', 'kv3_pv_v3:a\n', 7])
 def test_station_trees_off_refuses_other_text(value):
     with pytest.raises(ValueError):
         K.topology_env_prefix(dict(gen_env=dict(OT_STATION_TREES_OFF=value)))
+
+
+def test_relay_sites_file_reaches_the_topology_stage():
+    one, two = '/a/x_1.json:' + '0' * 64, '/a/y.json:' + 'f' * 64
+    assert K.topology_env_prefix(dict(gen_env=dict(OT_RELAY_SITES_FILE=one))) == f'OT_RELAY_SITES_FILE={one} '
+    both = K.topology_env_prefix(dict(gen_env=dict(OT_RELAY_SITES_FILE=one + ',' + two, OT_STATION_TREES_OFF='t:a', OT_NATIVE_RESET_SCOPE='selected')))
+    assert both == f'OT_STATION_TREES_OFF=t:a OT_RELAY_SITES_FILE={one},{two} OT_NATIVE_RESET_SCOPE=selected '
+
+
+@pytest.mark.parametrize('value', ['/a/x.json', 'x.json:' + '0' * 64, '/a/x.json:' + '0' * 63, '/a/x y.json:' + '0' * 64, '/a/$(bad).json', '/a/x.json:' + '0' * 64 + ',', 7])
+def test_relay_sites_file_refuses_other_text(value):
+    with pytest.raises(ValueError):
+        K.topology_env_prefix(dict(gen_env=dict(OT_RELAY_SITES_FILE=value)))
+
+
+def test_empty_station_settings_are_unset():
+    assert K.topology_env_prefix(dict(gen_env=dict(OT_RELAY_SITES_FILE='', OT_STATION_TREES_OFF=''))) == ''

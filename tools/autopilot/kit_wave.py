@@ -6131,20 +6131,28 @@ ENV_KEY_RE, ENV_VAL_RE = re.compile(r"OT_[A-Z0-9_]+"), re.compile(r"[A-Za-z0-9_.
 
 
 def topology_env_prefix(sp):
-    """Forward the opt-in native-topology selector and the left-out station trees, never arbitrary gen env."""
+    """Forward the opt-in native-topology selector and the station settings, never arbitrary gen env."""
     env = sp.get("gen_env") or {}
-    return station_trees_off_prefix(env) + native_reset_scope_prefix(env)
+    return station_env_prefix(env) + native_reset_scope_prefix(env)
 
 
-def station_trees_off_prefix(env):
-    """OT_STATION_TREES_OFF for the topology stage: it applies the station forms (kit_istations), so it must leave out the same
-    trees as kit_rtl did (KV-PV 12-26: without it kv3_pv_v3 stopped there).  "" when the spec does not set it."""
-    value = env.get("OT_STATION_TREES_OFF")
-    if value is None:
-        return ""
-    if not isinstance(value, str) or not re.fullmatch(r"\w+:\w+(?:,\w+)*", value, re.A):
-        raise ValueError(f"OT_STATION_TREES_OFF={value!r} is not TYPE:BUS[,BUS ...]")
-    return "OT_STATION_TREES_OFF=" + shlex.quote(value) + " "
+# KV-PV 12-26: the topology stage runs kit_istations again and writes the istations.tcl the kit keeps, so it needs the settings that change
+# that file.  Without them kv3_pv_v3 stopped there (trees), and the added register places were silently missing from the kit (sites).
+STATION_ENV = {"OT_STATION_TREES_OFF": (r"\w+:\w+(?:,\w+)*", "TYPE:BUS[,BUS ...]"),
+               "OT_RELAY_SITES_FILE": (r"/[^\s,:]+:[0-9a-f]{64}(?:,/[^\s,:]+:[0-9a-f]{64})*", "/PATH:SHA256[,/PATH:SHA256 ...]")}
+
+
+def station_env_prefix(env):
+    """The set STATION_ENV settings for the topology command; "" when the spec sets none.  Other text is refused."""
+    out = ""
+    for key, (form, text) in STATION_ENV.items():
+        value = env.get(key)
+        if value is None or value == "":           # as in kit_istations: empty is unset
+            continue
+        if not isinstance(value, str) or not re.fullmatch(form, value, re.A):
+            raise ValueError(f"{key}={value!r} is not {text}")
+        out += f"{key}={shlex.quote(value)} "
+    return out
 
 
 def native_reset_scope_prefix(env):
