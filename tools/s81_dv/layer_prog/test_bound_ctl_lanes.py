@@ -257,12 +257,31 @@ def test_query_relay_cycle_must_be_booked():
     assert [BC.query_offset(t1, h) - BC.query_offset(t0, h) for h in range(4)] == [0, 0, 1, 2]
 
 
+T2 = dict(KT=10, KB=0x0405080a, SRS=12, SQS=2)
+
+
+def stages(**kw):
+    return {k: kw.get(k, 0) for k in LB.IRG_STAGES}
+
+
+def reader_asbuilt(d, **kw):
+    """table slice -> as-built file; kw: slice = its list of defines (default: no stages)"""
+    t = {}
+    for sl in LB.READER_SLICES:
+        t[sl] = f'asbuilt_{sl}.json' if sl in kw else 'asbuilt_plain.json'
+        (d / t[sl]).write_text(json.dumps(dict(defines=kw.get(sl, ['OT_SVC_H8', 'OT_SVC_SRX=7']))))
+    f = d / 'readers.json'
+    f.write_text(json.dumps(t))
+    return f
+
+
 def rate_record(d, **kw):
     """a complete record of the index readers' rate; kw overrides its fields (None = field left out)"""
     log = d / 'rate.log'
     log.write_text('late 0\n')
     r = dict(schema=LB.RATE_SCHEMA, P=9, T0=1200, late_words=0,
              conditions=dict(controller_rtl=True, refresh=True, reader_load=True, address_sequence=True),
+             stage_sets=[stages(), stages(**T2)],
              sources=[dict(file='rate.log', sha256=hashlib.sha256(log.read_bytes()).hexdigest())])
     r.update(kw)
     f = d / 'rate.json'
@@ -277,7 +296,8 @@ def _scan(tmp_path, rec):
     straps = dict(uid=0x5B, ik=4, ek=5)
     die = type('Die', (), dict(links={}, strap=lambda self, inst, k: straps[k]))()
     return LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0),
-                    dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=3, **({} if rec is None else dict(idx_reader_rate=rec))))
+                    dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=3, idx_reader_asbuilt=reader_asbuilt(tmp_path),
+                         **({} if rec is None else dict(idx_reader_rate=rec))))
 
 
 COND = dict(controller_rtl=True, refresh=True, reader_load=True, address_sequence=True)
@@ -334,7 +354,7 @@ def test_booked_query_relay_reaches_the_reader_start(tmp_path):
     def starts(*types):
         f = tmp_path / 'plan.json'
         f.write_text(json.dumps(_relay_plan(*types)))
-        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, idx_reader_rate=rate_record(tmp_path), **C.bound_control_ctx(tmp_path / 'bind', f))
+        ctx = dict(layer='L20', fixtures=fx, idx_tree='rd', shard_k=kd, idx_reader_rate=rate_record(tmp_path), idx_reader_asbuilt=reader_asbuilt(tmp_path), **C.bound_control_ctx(tmp_path / 'bind', f))
         out = {}
         for d in depth:
             r = LB.lower(die, dict(op='attn.idx.topk_local', start=200.0, end=900.0), dict(ctx, shard_die=d))
@@ -356,3 +376,48 @@ def test_rx_return_need_stops_on_unbooked_relay(tmp_path, capsys):
     p['latency']['lep_query_relay'] = {'lep': dict(cycles=1)}
     f.write_text(json.dumps(p))
     assert RN.main([str(f)]) == 0
+
+
+STAGED = ['OT_IRG_KT=10', "OT_IRG_KB=32'h0405080a", 'OT_IRG_SRS=12', 'OT_IRG_SQS=2']
+
+
+@pytest.mark.parametrize('kw', [{}, dict(svc_4=STAGED), dict(svc_4=STAGED + ['OT_IRG_RSX=2']), {sl: STAGED for sl in LB.READER_SLICES}])
+def test_rate_holds_for_measured_reader_forms_also_mixed(tmp_path, kw):
+    assert LB.reader_rate(rate_record(tmp_path), reader_asbuilt(tmp_path, **kw)) == (9, 1200)
+
+
+@pytest.mark.parametrize('defines, why', [
+    (STAGED[:-1], 'not measured with the reader stages of svc_14: KT 10'), (STAGED[:-1] + ['OT_IRG_SQS=3'], 'not measured with'),
+    (STAGED + ['OT_IRG_LWS=1'], 'not measured with'), (STAGED + ['OT_IRG_LRQ=2'], 'not measured with'),
+    (STAGED + ['OT_IRG_QCS=2'], 'not measured with'), (STAGED + ['OT_IRG_IH=2'], 'no known stage'), (STAGED + ['OT_IRG_XX=1'], 'no known stage'), (STAGED + ['OT_IRG_KT=10'], 'stands twice'),
+    (['OT_IRG_KT=abc'], 'no number'), (['OT_IRG_KT'], 'no number'), ([], 'no list `defines`')])
+def test_rate_refused_for_another_reader_form(tmp_path, defines, why):
+    with pytest.raises(LB.ReaderRateError, match=why):
+        LB.reader_rate(rate_record(tmp_path), reader_asbuilt(tmp_path, svc_14=defines))
+
+
+def test_unstaged_reader_needs_its_own_measurement(tmp_path):
+    f = rate_record(tmp_path, stage_sets=[stages(**T2)])
+    assert LB.reader_rate(f, reader_asbuilt(tmp_path, **{sl: STAGED for sl in LB.READER_SLICES})) == (9, 1200)
+    with pytest.raises(LB.ReaderRateError, match='without stages, as in svc_0'):
+        LB.reader_rate(f, reader_asbuilt(tmp_path, svc_2=STAGED))
+
+
+@pytest.mark.parametrize('sets', [None, [], [dict(KT=10)], [dict(stages(), KT='10')], [dict(stages(), XX=0)]])
+def test_record_must_list_its_reader_forms(tmp_path, sets):
+    with pytest.raises(LB.ReaderRateError, match='stage_sets must list'):
+        LB.reader_rate(rate_record(tmp_path, stage_sets=sets), reader_asbuilt(tmp_path))
+
+
+def test_reader_forms_unknown_is_a_refusal(tmp_path, monkeypatch):
+    rec, t = rate_record(tmp_path), reader_asbuilt(tmp_path)
+    monkeypatch.delenv('OT_IDX_READER_ASBUILT', raising=False)
+    with pytest.raises(LB.ReaderRateError, match='no as-built files'):
+        LB.ctx_reader_rate(dict(idx_reader_rate=rec))
+    monkeypatch.setenv('OT_IDX_READER_ASBUILT', str(t))
+    assert LB.ctx_reader_rate(dict(idx_reader_rate=rec))[:2] == (9, 1200)
+    d = json.loads(t.read_text())
+    for bad in ({k: v for k, v in d.items() if k != 'svc_6'}, dict(d, svc_1='asbuilt_plain.json'), dict(d, svc_6='nix.json')):
+        t.write_text(json.dumps(bad))
+        with pytest.raises(LB.ReaderRateError, match='stages of the bound index readers unknown'):
+            LB.reader_rate(rec, t)

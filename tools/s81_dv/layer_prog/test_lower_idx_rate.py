@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lower_idx as LI  # noqa: E402
-from layer_prog.test_bound_ctl_lanes import rate_record  # noqa: E402
+from layer_prog.test_bound_ctl_lanes import rate_record, reader_asbuilt  # noqa: E402
 
 SCORE = dict(op='attn.idx.score', start=100.0, end=900.0)
 
@@ -27,7 +27,7 @@ def scan(monkeypatch, tmp_path):
     monkeypatch.setattr(LI, '_bench_ok', lambda: (True, 'x'))
     monkeypatch.delenv('OT_IDX_READER_RATE', raising=False)
     monkeypatch.delenv('OT_IDX_SHARD_DIE', raising=False)
-    return lambda **ctx: LI.lower(None, SCORE, dict(layer='L14', fixtures=tmp_path, **ctx))
+    return lambda **ctx: LI.lower(None, SCORE, dict(layer='L14', fixtures=tmp_path, idx_reader_asbuilt=reader_asbuilt(tmp_path), **ctx))
 
 
 def test_no_job_without_a_record(scan, tmp_path, monkeypatch):
@@ -59,3 +59,10 @@ def test_job_and_length_have_no_default_rate():
         LI.idx_job('x')
     with pytest.raises(TypeError):
         LI.scan_cycles(16)
+
+
+def test_no_job_for_readers_the_record_does_not_cover(scan, tmp_path):
+    rec = rate_record(tmp_path)
+    r = LI.lower(None, SCORE, dict(layer='L14', fixtures=tmp_path, idx_reader_rate=rec,
+                                   idx_reader_asbuilt=reader_asbuilt(tmp_path, svc_2=['OT_IRG_KT=11'])))
+    assert r['status'] == 'GAP' and 'reader stages of svc_2: KT 11' in r['gap']['missing'] and not r['events'] and 'idx_job' not in r
