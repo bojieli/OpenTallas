@@ -1181,6 +1181,17 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     names = {}
     if cache_path and Path(cache_path).exists():
         names = current_plan_names(json.loads(Path(cache_path).read_text()))
+
+    def gates(c, rec):
+        """the checks a row passes before it may be cited, the same for an INDEX row and a host-held one"""
+        drop_path_held(c, paths)
+        drop_unswept(c, rec, swept)
+        drop_pc_unchecked(c, pc_ok, aliases)
+        drop_wrong_outline(c, rec, outlines, aliases)
+        drop_unproven_repair(c, rec, repaired_ok)
+        drop_deck_failed(c, deck_bad, deck_marked)
+        drop_diebay_unread(c, bay_gates, bay_pass)
+
     out, seen = [], set()
     for r in rows:
         rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
@@ -1192,13 +1203,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         c["src"] = r.get("src") or ""
-        drop_path_held(c, paths)
-        drop_unswept(c, rec, swept)
-        drop_pc_unchecked(c, pc_ok, aliases)
-        drop_wrong_outline(c, rec, outlines, aliases)
-        drop_unproven_repair(c, rec, repaired_ok)
-        drop_deck_failed(c, deck_bad, deck_marked)
-        drop_diebay_unread(c, bay_gates, bay_pass)
+        gates(c, rec)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
@@ -1241,6 +1246,10 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         nest(c)
         c["plan"] = "any"
         c["source"] = "STORE"
+        if marker and c.get("archive_pending"):
+            # 26 Dec 2026: archive_pending.py says a host-held record counts like an INDEX row; so it passes the same gates and stage1_tally cites it (host_held)
+            c["plan"] = "current" if in_current_plan(die, row["element"], names) else "any"
+            gates(c, sig)
         out.append(c)
     return superseded_views(out)
 
