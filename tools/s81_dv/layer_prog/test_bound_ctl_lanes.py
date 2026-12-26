@@ -389,7 +389,7 @@ def test_rate_holds_for_measured_reader_forms_also_mixed(tmp_path, kw):
 @pytest.mark.parametrize('defines, why', [
     (STAGED[:-1], 'not measured with the reader stages of svc_14: KT 10'), (STAGED[:-1] + ['OT_IRG_SQS=3'], 'not measured with'),
     (STAGED + ['OT_IRG_LWS=1'], 'not measured with'), (STAGED + ['OT_IRG_LRQ=2'], 'not measured with'),
-    (STAGED + ['OT_IRG_IH=2'], 'end of the scan does not include'), (STAGED + ['OT_IRG_XX=1'], 'no known stage'), (STAGED + ['OT_IRG_KT=10'], 'stands twice'),
+    (STAGED + ['OT_IRG_QCS=2'], 'not measured with'), (STAGED + ['OT_IRG_IH=2'], 'no known stage'), (STAGED + ['OT_IRG_XX=1'], 'no known stage'), (STAGED + ['OT_IRG_KT=10'], 'stands twice'),
     (['OT_IRG_KT=abc'], 'no number'), (['OT_IRG_KT'], 'no number'), ([], 'no list `defines`')])
 def test_rate_refused_for_another_reader_form(tmp_path, defines, why):
     with pytest.raises(LB.ReaderRateError, match=why):

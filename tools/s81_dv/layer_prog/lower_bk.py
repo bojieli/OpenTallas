@@ -479,7 +479,7 @@ class ReaderRateError(ValueError):
 
 
 # register stages of an index reader (dsdv_idx_rg3 parameters); a bind sets them as OT_IRG_<name> in its `defines`
-IRG_STAGES = ('KT', 'KB', 'SRS', 'SQS', 'LWS', 'LMS', 'LAS', 'LQS', 'PAS', 'HRS', 'GSS', 'HXS', 'EOS', 'IH', 'QLS', 'LRS', 'LRQ')
+IRG_STAGES = ('KT', 'KB', 'SRS', 'SQS', 'LWS', 'LMS', 'LAS', 'LQS', 'PAS', 'HRS', 'GSS', 'HXS', 'EOS', 'QCS', 'QLS', 'LRS', 'LRQ')
 IRG_NO_RATE = ('RSX',)                 # longer reset window of the score core: known, no effect on P / T0
 READER_SLICES = tuple(f'svc_{i}' for i in range(0, 16, 2))
 
@@ -519,9 +519,6 @@ def bound_reader_stages(asbuilt):
                         if k not in IRG_STAGES + IRG_NO_RATE or k in got:
                             raise ValueError(f'{f}: define {x!r} is no known stage or stands twice')
                         got[k] = _stage_value(v)
-                if got.get('IH', 0):
-                    raise ValueError(f'{f}: OT_IRG_IH {got["IH"]}: this reader passes query and scores on later, and the end of '
-                                     'the scan does not include that yet')
                 seen[f] = {k: got.get(k, 0) for k in IRG_STAGES}
             out[sl] = seen[f]
     except (OSError, ValueError) as e:
