@@ -17,8 +17,10 @@ CALENDAR (schema opentallas.s81.calendar_order.v1).  Every date is an edge at th
                     replay    replay commands (mu_rc at seqhost), with user
                     landed    link words that go to the landing store, date = write pin of the store, with user
                               "at": "after_landed" lets this tool place the command (see below)
-                    landed_path  {edges, rbl}: the dates of `landed` are edges at the start of the RX path; edges = that path up
-                              to the write pin of the store as bound, rbl = 1 with the extra read register (RBL 1), else 0
+                    landed_path  {edges, rbl, lanes}: the dates of `landed` are edges at the start of the RX path; edges = that
+                              path up to the write pin of the store as bound; rbl = 1 with the extra read register (RBL 1), else
+                              0; lanes = collective lanes the words pass on that path.  RBL 1 costs 0 to 2 edges per lane
+                              (measured, three dies, 60 % and 100 % load): the check holds for both ends
                     link      link words given to the ring in the same slot a replayed one would use (elastic)
                     tp_merge  words of s_0S for the tree at s_0N (tm); pair_b: link words of pair B, date = release (elastic)
   seqhost           north / south: own V commands, date = issue; vi_s / vi_n: words that pass, date = source pin
@@ -43,6 +45,7 @@ NB, MIN_LEAD = 80, 2
 # edges from the input pin of the end slice to the slot in which the word is sent (ot_s81sl_slice_lep, IN_PIPE 1):
 # measured by tools/s81_slice/lep_order.sh: ro 2 (face, rov), tl 3 (pin, face, iq_r), qc 3 after its second beat = 4 after the first
 PIN_TO_SLOT = dict(ring=2, tree=3, query=4)
+RBL_LATE = 2                                                # most edges RBL 1 adds per collective lane
 AFTER = 'after_landed'
 REPLAY_TO_SLOT = 5          # dsdv_mu_land: rc pin -> first word 4 edges, lep replay flop 1
 TP_TO_CA, PAIR_B_TO_CA = 3, 2
@@ -136,11 +139,12 @@ def landed_at_pin(rows, path):
     """landed words at the write pin of the store; path None = the calendar gives them there already"""
     if path is None:
         return rows
-    if not isinstance(path, dict) or set(path) != {'edges', 'rbl'}:
-        raise Bad('landed_path needs edges and rbl')
-    if type(path['edges']) is not int or path['edges'] < 0 or path['rbl'] not in (0, 1) or type(path['rbl']) is not int:
+    if not isinstance(path, dict) or set(path) != {'edges', 'rbl', 'lanes'}:
+        raise Bad('landed_path needs edges, rbl and lanes')
+    if any(type(v) is not int for v in path.values()) or path['edges'] < 0 or path['rbl'] not in (0, 1) or path['lanes'] < 1:
         raise Bad(f'landed_path {path}')
-    return shift(rows, path['edges'] + path['rbl'])
+    late = RBL_LATE * path['rbl'] * path['lanes']
+    return [(lo + path['edges'], hi + path['edges'] + late, r) for lo, hi, r in rows]
 
 
 def place_replays(rows, landed, mu, nb):
@@ -164,6 +168,13 @@ def place_replays(rows, landed, mu, nb):
 
 
 def landing(landed, replay, nb):
+    """R3 with every landed word at its earliest and at its latest date"""
+    first, played = landing_at([(lo, lo, r) for lo, _, r in landed], replay, nb)
+    last, _ = landing_at([(hi, hi, r) for _, hi, r in landed], replay, nb)
+    return first + [h for h in last if h not in first], played
+
+
+def landing_at(landed, replay, nb):
     """R3: the landing store (one message): (findings, words it replays).  replay at the store's rc pin"""
     bad, out = [], []
     ev = sorted([(lo + 1, 0, r) for lo, _, r in landed] + [(lo + 1, 1, r) for lo, _, r in replay], key=lambda x: (x[0], -x[1]))

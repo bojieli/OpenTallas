@@ -105,8 +105,8 @@ def test_period_torn_word_and_missing_groups():
 def placed(rbl=0, edges=30, **k):
     c = cal()
     e = c['endpoints']['s_0N']
-    e['landed'] = [w(2000 - edges - rbl, count=80, user=3)]
-    e['landed_path'] = dict(edges=edges, rbl=rbl)
+    e['landed'] = [w(2000 - edges - 2 * rbl, count=80, user=3)]
+    e['landed_path'] = dict(edges=edges, rbl=rbl, lanes=1)
     e['replay'] = [dict(at='after_landed', source='replay', user=3)]
     return c
 
@@ -132,8 +132,33 @@ def test_read_register_forgotten_is_found():
     assert rules(c) == (1, ['R3'])
 
 
+def test_read_register_counts_per_lane_for_the_replay_and_not_for_a_full_store():
+    at = lambda lanes: placed(1)['endpoints']['s_0N'] | {'landed_path': dict(edges=30, rbl=1, lanes=lanes)}
+    for lanes in (1, 2, 3):
+        c = placed(1)
+        c['endpoints']['s_0N'] = at(lanes)
+        assert C.check(plan(), c)['replay_placed']['s_0N'][0]['at'] == 2080 - 105 + 2 * (lanes - 1)
+    c = placed(1)                                                        # one replay, then words that may come 0 to 2 edges late
+    e = c['endpoints']['s_0N']
+    e['replay'] = [w(2080 - 105, user=3), w(2400 - 105, user=5)]
+    e['landed'].append(w(0, count=80, user=5))
+    seen = []
+    for first in range(2120, 2180):                                      # source date of the second message
+        e['landed'][1]['at'] = first
+        seen.append(C.check(plan(), c)['findings'] == 0)
+    ok = 2120 + seen.index(True)
+    assert all(seen[ok - 2120:])
+    e['landed_path']['rbl'] = 0                                          # earliest end: the same limit as without the register
+    e['replay'][0]['at'] = 2080 - 105
+    e['landed'][1]['at'] = ok
+    assert C.check(plan(), c)['findings'] == 0
+    e['landed'][1]['at'] = ok - 1
+    assert C.check(plan(), c)['findings'] > 0
+
+
 def test_replay_that_cannot_be_placed_stops():
-    for change in (lambda e: e.pop('landed_path'), lambda e: e.pop('landed'), lambda e: e['landed_path'].pop('rbl'),
+    for change in (lambda e: e.pop('landed_path'), lambda e: e.pop('landed'), lambda e: e['landed_path'].pop('rbl'), lambda e: e['landed_path'].pop('lanes'),
+                   lambda e: e['landed_path'].update(lanes=0),
                    lambda e: e['landed_path'].update(rbl=2), lambda e: e['landed'][0].update(count=79),
                    lambda e: e['landed'][0].update(user=4), lambda e: e['replay'].append(w(5000, user=3))):
         c = placed()
