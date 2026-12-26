@@ -1,4 +1,4 @@
-# written 2026-12-26T02:49:54Z rows 1463 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 2
+# written 2026-12-26T02:51:30Z rows 1465 counted 936 (S81 HEAD QC KV 847, of these signed 410) added since the last write 2
 # RULE FROM 12-25 13:15 PST (COORD): only the paths in the last column (proven_copies: file read in full with the right sha, one per machine) count as a copy; every other path, index paths included, is NOT A COPY until hashed
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane. released_host_paths: single working copies with a release row in KEEP-RELEASES-1225.tsv, so they may be gone; the condition in that row (COORD's yes) still applies, every other copy and the database itself stay protected.
 odb_sha256	class	unit	source	index_paths	size_bytes	released_host_paths	proven_copies
@@ -1163,6 +1163,7 @@ ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	BASE OF A RUNNI
 7d06010beae6e8ab34e801e799791ecb3b2aa5280eeb4366c854b7246672eccc	BASE OF A RUNNING REPAIR	S81/ot_s81sl_leaf__t15	KEEP-EXTRA-1225.tsv: repaired database of S81-LEAF, waiting for checks	NONE NAMED IN THE INDEX	-	-	NONE
 c8011c1e7b50302c8530247ad35ce8ad735a26084532506d90b3012b85a00641	BASE OF A RUNNING REPAIR	S81/ot_s81sl_leaf__t60	KEEP-EXTRA-1225.tsv: repaired database of S81-LEAF, waiting for checks	NONE NAMED IN THE INDEX	-	-	NONE
 48c4815d1b2b1121e721b4a4fd481cd6ff93c6dddb37acd9050cd9fd628b1d5b	PACKET OR ITS BASE	S81/ot_s81sl_leaf__t25__cl55642d17	KEEP-EXTRA-1225.tsv: repaired copy of S81-LEAF, not proven yet	NONE NAMED IN THE INDEX	-	-	NONE
+f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	CANDIDATE, BASE OR RECORD	S81/ot_s81sl_leaf__t60	KEEP-EXTRA-1225.tsv: base of a running repair, keep until the packet of t60 has passed	NONE NAMED IN THE INDEX	-	-	NONE
 945637bf89a965a03e3dbf7c8acd344bb2f23fda17cdeb8ffd199f23a6f2cc39	PACKET OR ITS BASE	ot_s81sl_ve_m	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	313793179	-	NONE
 5b08c7125ca0b65c6abe48100491413bba09a33f09c3835398b1f045334647b6	PACKET OR ITS BASE	qkd_hr_core_peer	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	312719371	-	NONE
 542a6ef66cd080b67fc273df58a8b00c3b903cba2e38917e5a8f138b3deb2a58	PACKET OR ITS BASE	ot_s81hd_lep_pair	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	515380163	-	NONE
@@ -1176,6 +1177,7 @@ aa5029f9285fc89465ef33d7346e955b3782fa90e0e7e989624dd8921e7bc8a5	PACKET OR ITS B
 75b7b14ea044432a7f19fd2fe616c6dd362e85b0884c89f9270b966e0f23e3e5	PACKET OR ITS BASE	qkd_hr_cdc_pc	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	162742115	-	NONE
 83f8366e30ddf7accd111e3f993929aa3e75caf09fb15d99b7bc95f480028cb4	PACKET OR ITS BASE	qkd_hr_core_order	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	322150525	-	NONE
 de3812028c2646afcdc34d3763802e6be08d49e62c78c7001671668a0f1f5669	PACKET OR ITS BASE	ot_s81sl_xrt3	trim-packets old_db_sha256	NONE NAMED IN THE INDEX	-	-	NONE
+b01429c3bc470037d771fde8600b32ea8f3e0c1d2875f0c9415666b073575afa	PACKET OR ITS BASE	ot_v41_bf_col3_c	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	170639656	-	NONE
 687ceb9ac582f3ec8d0dce5b1a2e4b096999aa0397e23ee1ba0664334c0e06c1	PACKET OR ITS BASE	kv3_head_eighth_e2_216x216_abf6eff1c590d902	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	255870737	-	NONE
 8ba6362b976e32c071b88c67e14cec08f07704ed01ec872f74509f4679993280	PACKET OR ITS BASE	dsdv_gunit_l1	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	107542574	-	NONE
 5cb377f551443a9ec804d4a5ffdd5eeda9a276a8bd2ea2ce59ca8217046417b7	PACKET OR ITS BASE	qkd_hr_core_tx	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	111368338	-	NONE
@@ -1183,6 +1185,7 @@ de3812028c2646afcdc34d3763802e6be08d49e62c78c7001671668a0f1f5669	PACKET OR ITS B
 e921a5c69d254a43f3ce371b496a8d2ad1294a8ad9002579be7dfc9241c6617a	PACKET OR ITS BASE	ot_s81sl_xrt1	trim-packets old_db_sha256	NONE NAMED IN THE INDEX	-	-	NONE
 7b1b186754169d39e04116ca7df50c275b6b50b3722a3540a88a40f0b0914343	PACKET OR ITS BASE	ot_qwen_tp8_pv_join_t_172.8x172.8_85aaf398c3a917d9	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	146467890	-	NONE
 32a399c6d1331fdbae1b80a585dc531a8fcbec52a46edb7fbdbd014c0f57abe0	PACKET OR ITS BASE	qkd_kvs_pcf_h_head_p	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	126240209	-	NONE
+da69d202de4582a57995556cad9fa7ded061a5ae215b321a3d06f5423e1fe98b	PACKET OR ITS BASE	qkd_hr_cdc_hi	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	98497385	-	NONE
 cf7f0c05ea6b39a55321f76fe2e956aaca0425fcdc95eb9ac745cf1b0cd18ac0	PACKET OR ITS BASE	ot_v41_bf16_half	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	141941548	-	NONE
 550451afc2a177cc3524ee6934303af179bf7930d85123e423fc36dc34ca9b91	PACKET OR ITS BASE	qkd_hr_phy_pad	trim-packets new_db_sha256	NONE NAMED IN THE INDEX	41370320	-	NONE
 df4679592f61c230baa57459df38d34fcd5bec2b325852136b85b93301c47f05	CANDIDATE, BASE OR RECORD	kv3_io_cor_v1	pin dump pindump-KV-SIGN	NONE NAMED IN THE INDEX	-	-	NONE
@@ -1201,7 +1204,6 @@ d6d9fadcdb4a9548151c24e619cf59b35312a8539ea399c98d0c455c4f78e496	CANDIDATE, BASE
 a406e9d44d815f9654c989b3eebb5fb0b07bc7f25c540510acedc2abb7c0d858	CANDIDATE, BASE OR RECORD	hd_tile	pin dump pindump-1221	NONE NAMED IN THE INDEX	542865857	-	NONE
 9f0e19e275b1bead0d09f69f7ad78dee52c22e02dfdab4ecd156497a09a87603	CANDIDATE, BASE OR RECORD	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	pin dump pindump-QC-SIGN-A	NONE NAMED IN THE INDEX	-	-	NONE
 caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05	CANDIDATE, BASE OR RECORD	qfd_tile_nk_a0c	pin dump pindump-QC-SIGN-B	NONE NAMED IN THE INDEX	-	-	NONE
-f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	CANDIDATE, BASE OR RECORD	ot_s81sl_leaf__t60	pin dump pindump-S81-LEAF	NONE NAMED IN THE INDEX	-	-	NONE
 e74b36e142026b71e50c6376585836425b2f6ad8000f4fecb1bb664a68a2e764	CANDIDATE, BASE OR RECORD	dsdv_svc_sx_hrow	CANDIDATES-WAITING.tsv	NONE NAMED IN THE INDEX	-	-	NONE
 d189be184a94cde1c46e61087d18d45a5374f92e7700453bd2daa90657fb090c	CANDIDATE, BASE OR RECORD	dsdv_svc_sx_hrow	CANDIDATES-WAITING.tsv	NONE NAMED IN THE INDEX	-	-	NONE
 80cea504940235f38af1429eb56ae671cb989c777272d1a12d80d3c72b03c103	CANDIDATE, BASE OR RECORD	ot_s81sl_vn_b	CANDIDATES-WAITING.tsv	NONE NAMED IN THE INDEX	-	-	NONE

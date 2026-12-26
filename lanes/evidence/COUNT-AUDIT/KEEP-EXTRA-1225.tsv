@@ -31,3 +31,4 @@ ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	HEAD/hd_st_n3_t
 7d06010beae6e8ab34e801e799791ecb3b2aa5280eeb4366c854b7246672eccc	S81/ot_s81sl_leaf__t15	repaired database of S81-LEAF, waiting for checks	-
 c8011c1e7b50302c8530247ad35ce8ad735a26084532506d90b3012b85a00641	S81/ot_s81sl_leaf__t60	repaired database of S81-LEAF, waiting for checks	-
 48c4815d1b2b1121e721b4a4fd481cd6ff93c6dddb37acd9050cd9fd628b1d5b	S81/ot_s81sl_leaf__t25__cl55642d17	repaired copy of S81-LEAF, not proven yet	-
+f4d18c64c5fbc1bf1f9ba62aa24b46996c61ee5da3a217e739b6a1cce96dbfa1	S81/ot_s81sl_leaf__t60	base of a running repair, keep until the packet of t60 has passed	-
