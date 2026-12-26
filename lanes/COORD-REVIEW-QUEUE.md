@@ -91100,3 +91100,4 @@ intel3: ok
 - 2026-12-26 10:00 PST SMELL [SMELL-WATCH -> IQ-LEPW-KV512; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 3_3_place_gp [PLACE] epyc10: placement density 0.89 (> 0.8); render host-unfit: /srv/opentallas-scratch2 has 109 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-26 10:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 21.9 h old (> 12 h); no counted database is released;
 - OPS-LANE 10:00 PST trend: epyc10 scratch2 110921 MB (floor 50 GB), epyc14 scratch2 127594 MB (floor 150 GB).
+- 2026-12-26 10:01 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
