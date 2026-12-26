@@ -87951,3 +87951,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
   - epyc7 pid 2168093 489 h lane CODEX-AC (last post 453 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 489 h lane CODEX-AC (last post 453 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 489 h lane CODEX-AC (last post 453 h ago): bash watch_sta.sh epyc9
+- 2026-12-25 22:17 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 109 GB, load 165.47 (hw threads 96), job threads ?/?. Redirect the next launches.
