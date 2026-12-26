@@ -88268,3 +88268,4 @@ epyc10: oth-ubuntu-1466350-1798266211.scope,oth-ubuntu-869558-1798265343.scope,o
 epyc13: ok
 epyc14: oth-ubuntu-110761-1798264932.scope
 intel3: ok
+- OPS-LANE 23:25 PST trend: epyc10 scratch2 308961 MB (floor 50 GB), epyc14 scratch2 88868 MB (floor 150 GB). ALARM epyc14 below 90 GB;
