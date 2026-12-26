@@ -19,8 +19,9 @@ would build, minus the receiver's own planned IN stations, which stay there.  Th
 is a new tie value.  One strap strap_r8pad_out_<bus> per out bus, all payload bits, no pad / bits key.  The epoch bit does not pass the
 bank: reset must be held, with the clock running, for at least the ring's depth.
 ("out_bus": "...", "form": "registers", "bits": [[lo, hi], ...]) with bits: one bank per row on those bits only, the others go straight
-to the out-boundary register (QC gap registers 12-25: one bus, bit ranges with different depths).  These rows are HARDWARE ONLY: the lane
-accounting is per bus, so their strap strap_r8pad_out_<bus>__<n> is tied to 0 in every instance and a depth cannot be asked for here.
+to the out-boundary register (QC gap registers 12-25: one bus, bit ranges with different depths).  The lane accounting is per bus and
+does not see these rows: their strap strap_r8pad_out_<bus>__<n> is tied to the row's key pad (0..span, absent = 0) in every instance, and
+whoever asks for a depth above 0 owns the arrival of these bits at the receiver (verify expects the lane's cycles plus the pad on them).
 The form is always the row's, never picked from the pad: a new table cannot change the hardware, it can only change tie values or be
 refused.  One GROUP = the listed bits of one row with the same source port and the same pad (in every instance of the type) = one strap
 strap_r8pad_<bus>_<n> (bind.short_id form), n counted per bus in the order of the lowest bit.  The landed depth of a bit is its bound depth + its pad, as
@@ -117,7 +118,7 @@ def annotate_out(B, lane_pad):
 
 
 def out_bit_sites(B, by_type, short_id):
-    """out_bus rows with bits: -> ({(part, out bus): [(site, bits)]}, {type: {site: record}}); every strap is 0"""
+    """out_bus rows with bits: -> ({(part, out bus): [(site, bits, count)]}, {type: {site: record}}); the count is the row's pad, 0 without"""
     hit, sites = {}, {}
     for tn, ps in sorted(by_type.items()):
         seq, named = {}, set()
@@ -125,9 +126,11 @@ def out_bit_sites(B, by_type, short_id):
             if "out_bus" not in row or "bits" not in row:
                 continue
             bus, (base, span) = stem(row), base_span(row)
-            bad = sorted((set(row) - KEYS) | (set(row) & {"pad"}))
+            bad, pad = sorted(set(row) - KEYS), row.get("pad", 0)
             if bad or row["form"] != "registers":
                 raise ValueError(f"{tn} strap_pads: out_bus {bus} with bits takes form registers and no {bad or 'ring'}")
+            if type(pad) is not int or not base <= pad <= base + span:
+                raise ValueError(f"{tn} strap_pads: out_bus {bus} with bits: pad {pad!r} is outside {base}..{base + span}")
             widths = {p: [L["width"] for L in B.out_bus.get(p, []) if L.get("oname") == bus and not L.get("spine") and not L.get("plan")] for p in ps}
             if any(len(w) != 1 for w in widths.values()):
                 raise ValueError(f"{tn} strap_pads: out_bus {bus} must exist once in every instance: {widths}")
@@ -143,9 +146,9 @@ def out_bit_sites(B, by_type, short_id):
                 raise ValueError(f"{tn} strap_pads: strap name {site} collides")
             sites.setdefault(tn, {})[site] = dict(
                 kind="strap_pad", form="registers", bus=bus, inner=False, out=True, bits=js, width=len(js), source="", base=base, span=span,
-                lead=0, trail=0, fixed_ring=0, pads={p: 0 for p in ps}, counts={p: 0 for p in ps}, used=[0])
+                lead=0, trail=0, fixed_ring=0, pads={p: pad for p in ps}, counts={p: pad - base for p in ps}, used=[pad - base])
             for p in ps:
-                hit.setdefault((p, bus), []).append((site, js))
+                hit.setdefault((p, bus), []).append((site, js, pad - base))
     return hit, sites
 
 
