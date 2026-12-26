@@ -89994,3 +89994,4 @@ intel3: ok
 - 2026-12-26 05:48 PST DIED [C1X-B] ot-run oth-ubuntu-3935422-1798292864 on mighty-parakeet: rc=1 after 62 s, ended 13:48:42, log /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t9_b1/specs/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/C1X-B/t29/kit_t9_b1/work --hosts epyc13 --disk 2 -- bash -c [ -f /dev/shm/FLEET-t2 | class=PREFLIGHT-FAIL cause=- rowless_hook: rowless_block_release.tcl: old copy of the row-less hook without the record of its blockages (
 - 2026-12-26 05:50 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
 - 2026-12-26 05:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 17.7 h old (> 12 h); no counted database is released;
+- 2026-12-26 05:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 17.7 h old (> 12 h); no counted database is released;
