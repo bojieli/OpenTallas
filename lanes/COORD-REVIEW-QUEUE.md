@@ -88154,3 +88154,13 @@ intel3: ok
 - 2026-12-25 23:08 PST DIED [S81-LEAF-TIMING] ot-run oth-ubuntu-3776930-1798268901 on mighty-parakeet: rc=5 after 27 s, ended 07:08:39, log /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/log/hr_kvq.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvq --mem 14 --threads 8 -- env OT_LANE=S81-LEAF | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./failed1/hr_kvq.log: ot-run: RAN on epyc13 (unit oth-ubuntu-2115184-1798266318): exit 1; job log tail: ./failed1/hr_kvq.log: OT-RUN-EVIDENCE ./routes/kvq/layout_dump.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./failed1/hr_kvq.log: OT-RUN-EVIDENCE ./routes/kvq/layout_dump.log: Features included (+) or not (-): +GPU +GUI +Python ./failed1/hr_kvq.log:
 - OPS-LANE 23:08 PST trend: intel3 scratch2 178694 MB.
 - 2026-12-25 23:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-25 23:09 PST FLEET HOSTS TABLE 2026-12-25 23:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 399 / 1007 | 155 | 72.47 / 96 | ? / ? | -
+  epyc8 | 108 / 1007 | 103 | 169.12 / 96 | ? / ? | -
+  epyc9 | 267 / 1007 | 148 | 104.49 / 96 | ? / ? | -
+  epyc10 | 208 / 1007 | 318 | 166.35 / 96 | ? / ? | -
+  epyc13 | 296 / 1007 | 365 | 172.51 / 96 | ? / ? | -
+  epyc14 | 426 / 1007 | 88 | 78.96 / 96 | ? / ? | -
+  intel3 | 436 / 1007 | 174 | 60.04 / 112 | ? / ? | -
+  intel2 | 564 / 1007 | 91 | 64.07 / 112 | ? / ? | -
