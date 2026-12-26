@@ -685,12 +685,12 @@ def test_ring_start_spec():
         with pytest.raises(ValueError):
             face_guard.land_spec(bad)
 def _rs_registered(clk="fclk", ff="DFFLQNx1", inv="INVx3", neg="s32'00000000000000000000000000000001", inst="u_cland_ws_d",
-                   mod="ot_meso_wen_ff", d="st", ring_st="st_r", extra=()):
+                   mod="ot_meso_wen_ff", d="st", ring_st="st_r", extra=(), outs="", inner=""):
     """_rs_net with the landing start register (plan start_reg_buses): st -> u_cland_ws_d -> ring; no origin on this start"""
     typed = f"\\$paramod\\{mod}\\NEG={neg} "
     ws = (f"module {typed}(clk, d, q);\n input clk; input d; output q; wire n;\n"
-          f" {ff}{_X} f (.CLK(clk), .D(d), .QN(n));\n {inv}{_X} i (.A(n), .Y(q));\nendmodule\n")
-    net = _rs_net(top_extra=[f"{typed} {inst} (.clk({clk}), .d({d}), .q(st_r));", *extra])
+          f" {ff}{_X} f (.CLK(clk), .D(d), .QN(n));\n {inv}{_X} i (.A(n), .Y(q));\n{inner}endmodule\n")
+    net = _rs_net(top_extra=[f"{typed} {inst} (.clk({clk}), .d({d}), .q(st_r));", *extra], outs=outs)
     net = net.replace(".d(d), .st(st));", f".d(d), .st({ring_st}));")
     return ws + net.replace(" ot_origin u_cland_origin (.clk(clk), .st(st), .efall(strap_efall), .rq(rq));\n", "")
 
@@ -746,6 +746,78 @@ def test_land_mux_halfadder_count_decode_and_bad_output_control():
     assert _g(_mux_mod(body))["verdict"] == "PASS"
     bad = [x.replace(".A(hcon)", ".A(hsum)") for x in body]
     assert _g(_mux_mod(bad))["verdict"] == "FAIL"
+
+
+@pytest.mark.parametrize("name,kw,text", [
+    ("wired_to_port", dict(outs="st_r"), "wired to a port"),
+    ("inner_output_used_twice", dict(inner=f" DFFHQNx1{_X} x (.CLK(clk), .D(n), .QN(xq));\n"), "not one private"),
+    ("feeds_origin", dict(extra=[f"DFFLQNx1{_X} \\u_cland_origin/sf (.CLK(clk), .D(st_r), .QN(oq));"]), "outside ring"),
+])
+def test_landing_start_register_refusals_name_the_cause(name, kw, text):
+    r = _rs(_rs_registered(**kw))
+    assert r["verdict"] == "FAIL" and any(text in x for x in r["fails"]["land_slot"]), (name, r["fails"])
+
+
+def test_landing_start_register_second_driver():
+    # the ring's slots do not use the start here, so only the start register's own check can see the second driver
+    fs = f"DFFHQNx1{_X} \\u_cland_d/fs (.CLK(fclk), .D(st_r), .QN(fq));"
+    r = _rs(_rs_registered(ring_st="1'b1", extra=[fs]))
+    assert r["verdict"] == "PASS" and r["ring_start"]["st"]["writer_flops"] == 1, r["fails"]
+    r = _rs(_rs_registered(ring_st="1'b1", extra=[fs, f"BUFx2{_X} sd (.A(rst_n), .Y(st_r));"]))
+    assert r["verdict"] == "FAIL" and any("also driven elsewhere" in x for x in r["fails"]["land_slot"]), r["fails"]
+
+
+def _rs_start_path(cells, registered):
+    """the ring start passes `cells` (net st / st_r -> sx) before the ring"""
+    if registered:
+        return _rs_registered(ring_st="sx", extra=[c.replace("@", "st_r") for c in cells])
+    return _rs_net(top_extra=[c.replace("@", "st") for c in cells]).replace(".d(d), .st(st));", ".d(d), .st(sx));")
+
+
+@pytest.mark.parametrize("registered", [False, True])
+def test_ring_start_level(registered):
+    # START low must not write the ring: one inverter on the way fails, a buffer or an inverter pair passes
+    for cells in ([f"BUFx2{_X} l0 (.A(@), .Y(sx));"], [f"INVx1{_X} l0 (.A(@), .Y(sm));", f"INVx1{_X} l1 (.A(sm), .Y(sx));"]):
+        r = _rs(_rs_start_path(cells, registered))
+        assert r["verdict"] == "PASS", (cells, r["fails"])
+    r = _rs(_rs_start_path([f"INVx1{_X} l0 (.A(@), .Y(sx));"], registered))
+    assert r["verdict"] == "FAIL" and any("while the start is low" in x for x in r["fails"]["land_slot"]), r["fails"]
+
+
+def _rs_writer(cells):
+    """one more ring-clock flop `fs` inside the ring instance, D = net fd"""
+    return _rs_net().replace("module ot_ring(fclk, d, st);\n input fclk; input d; input st;\n",
+                             "module ot_ring(fclk, d, st);\n input fclk; input d; input st;\n"
+                             f" DFFHQNx1{_X} fs (.CLK(fclk), .D(fd), .QN(fq));\n " + "\n ".join(cells) + "\n", 1)
+
+
+@pytest.mark.parametrize("name,cells,text", [
+    ("follows_start", [f"BUFx2{_X} f0 (.A(st), .Y(fd));"], None),
+    ("inverted_start", [f"INVx1{_X} f0 (.A(st), .Y(fd));"], "D is the inverted start"),
+    ("reset_to_one", [f"INVx1{_X} f0 (.A(st), .Y(sn));", f"OR2x2{_X} f1 (.A(sn), .B(w1), .Y(fd));"], None),
+    ("set_by_start", [f"OR2x2{_X} f0 (.A(st), .B(w1), .Y(fd));"], "while the start is low"),
+    ("ungated", [f"XOR2x1{_X} f0 (.A(st), .B(w1), .Y(fd));"], "while the start is low"),
+    ("holds_own_state", [f"INVx1{_X} f0 (.A(fq), .Y(q));", f"INVx1{_X} f1 (.A(st), .Y(sn));",
+                         f"AO22x1{_X} f2 (.A1(st), .A2(w1), .B1(sn), .B2(q), .Y(fd));"], None),
+    ("holds_inverted_state", [f"INVx1{_X} f1 (.A(st), .Y(sn));",
+                              f"AO22x1{_X} f2 (.A1(st), .A2(w1), .B1(sn), .B2(fq), .Y(fd));"], "while the start is low"),
+    ("cancelled_leaf", [f"INVx1{_X} f0 (.A(w1), .Y(dn));", f"OR2x2{_X} f1 (.A(w1), .B(dn), .Y(one));",
+                        f"INVx1{_X} f2 (.A(st), .Y(sn));", f"NAND2x1{_X} f3 (.A(one), .B(st), .Y(fd));"],
+     "D is the inverted start"),
+    ("cancelled_leaf_constant", [f"INVx1{_X} f0 (.A(w1), .Y(dn));", f"OR2x2{_X} f1 (.A(w1), .B(dn), .Y(one));",
+                                 f"INVx1{_X} f2 (.A(st), .Y(sn));",
+                                 f"AO22x1{_X} f3 (.A1(st), .A2(w1), .B1(sn), .B2(one), .Y(fd));"], None),
+    ("cancelled_leaf_hold", [f"INVx1{_X} f0 (.A(w1), .Y(dn));", f"INVx1{_X} f1 (.A(fq), .Y(q));",
+                             f"AO22x1{_X} f2 (.A1(w1), .A2(q), .B1(dn), .B2(q), .Y(h));",
+                             f"INVx1{_X} f3 (.A(st), .Y(sn));",
+                             f"AO22x1{_X} f4 (.A1(st), .A2(w1), .B1(sn), .B2(h), .Y(fd));"], None),
+])
+def test_ring_start_level_per_writer(name, cells, text):
+    r = _rs(_rs_writer(cells))
+    if text is None:
+        assert r["verdict"] == "PASS" and r["ring_start"]["st"]["writer_flops"] == 7, (name, r["fails"])
+    else:
+        assert r["verdict"] == "FAIL" and any(text in x for x in r["fails"]["land_slot"]), (name, r["fails"])
 
 
 def _rs_status_helper(clock='fclk', module='ot_meso_ca_status_copy'):
