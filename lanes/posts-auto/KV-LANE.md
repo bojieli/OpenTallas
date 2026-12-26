@@ -295,3 +295,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 10:08 PST DONE [KV-PV] ot-run oth-ubuntu-1989040-1798308200 on outgoing-giraffe: rc=0 after 284 s, ended 18:08:01 env=wave+20, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT/synth.log, cmd: --mem 50 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/trial2_DO_NOT_COUNT -- env OT_STAGE
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 10:08 PST DONE [KV-PV] ot-run oth-ubuntu-1866270-1798308010 on outgoing-giraffe: rc=0 after 492 s, ended 18:08:18 env=wave+20, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r7/synth2.log, cmd: --mem 50 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r7 -- env OT_STAGE=2 bash /srv/opentallas-scratch2/
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
