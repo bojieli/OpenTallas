@@ -87975,3 +87975,13 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 22:24 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-4017373-1798266280 on renewed-glider: rc=1 after 9 s, ended 06:24:47, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/e0C_1225/near.log, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/e0C_1225 --mem 16 --threads 2 -- docker run --rm --network none --user 100 | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbTransform_apply'. | evidence=./near.log: odb::dbTransform::apply(odb::Point3D &) const ./near.log: odb::dbTransform::apply(odb::Rect &) const ./near.log: odb::dbTransform::apply(odb::Cuboid &) const ./near.log: odb::dbTransform::apply(odb::Polygon &) const ./near.log: ./near.log: swig/python detected a memory leak of type 'odb:
 - OPS-LANE 22:24 PST trend: epyc10 scratch2 393617 MB (floor 50 GB), epyc14 scratch2 124650 MB (floor 150 GB).
 - 2026-12-25 22:25 PST DIED [S81-LEAF-TIMING] ot-run oth-ubuntu-1415276-1798265165 on mighty-parakeet: rc=1 after 1140 s, ended 06:24:59, log /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/log/hr_kvpc.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvpc --mem 8 --threads 8 -- env OT_LANE=S81-LEAF | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./routes/kvpc/sta.log: FileNotFoundError: /srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard | evidence=./routes/kvpc/sta.log: File "/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/kvpc/src/tools/w18/corner_sta_ref.py", line 37, in main ./routes/kvpc/sta.log: setup_tt=C.run(o, "tt", a.macro), setup_ss=C.run(o, "ss", a.macro), hold_ff=C.run(o, "ff", a.macro), ./routes/kvpc/sta.log: ~~~~~^^^^^^
+- 2026-12-25 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 109G; epyc14 99% 122G; epyc9 98% 170G; epyc10 95% 384G; epyc7 98% 149G; intel3 96% 156G;
+# UNIT-FAIL 2026-12-25 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1003169-1798265219.scope,count-alarm.service,count-hourly-hub.service,ff-watch.service,qcplace-watch-coll_ftc.service,qcplace-watch-sle_fw_v2__cl6740750e.service,qcplace-watch-sle_fw_v2__cl69f5e854.service,qcplace-watch-sle_fw_v3.service,qcplace-watch-slw_fw_v1__clf51c11d8__cl592e3d37.service
+epyc7: oth-ubuntu-2122395-1798262644.scope
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-869558-1798265343.scope,oth-ubuntu-910069-1798265408.scope,oth-ubuntu-910086-1798265408.scope
+epyc13: ok
+epyc14: oth-ubuntu-110761-1798264932.scope
+intel3: ok
