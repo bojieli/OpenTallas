@@ -64,18 +64,44 @@ LANES_HARD = """    end
     assign dbg_y32 = lo_y32;
 """
 HARD_MODULE = """
-// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6.
+// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6, PADZ 1.
 // Not dsfd_sl_t_cpl: that is the LM 5 / LA 4 lane of ot_s81sl_cmp_pool.sv, which has another number of cycles.
 module dsfd_sl_t_cplsa (
     input  wire        ck, rst,
     input  wire        i_v, input wire [1:0] i_role, input wire [31:0] i_d,
     output wire        o_v, output wire [31:0] o_y, output wire [31:0] o_y32, output wire fault
 );
-    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0)) u_l (
+    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0), .PADZ(1)) u_l (
         .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
 endmodule
 """
-HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD))
+# KVLEAF 12-26: the ALTERNATE pool also takes a tag queue of 16 entries (TQB 4).  A read is open for POUT + PIN + VM latency + 1
+# edges: 8 in kv_leaf t2 at VM latency 4, but 9 with the registered leaf-store pins (OT_S81SL_VP_SRAMREG), one more than TQB 3
+# holds.  TQB 3 stays the default and the same netlist.
+TAG_STEPS = (
+    ("// ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)",
+     "// ot_s81sl_kv_leaf KV_CPQ: tag queue of 2^TQB open reads, 3 or 4"),
+    ("generate if (TQB != 3) begin : g_unsupported_tag_queue", "generate if (TQB != 3 && TQB != 4) begin : g_unsupported_tag_queue"),
+    ('$error("pool_safe_alternate only supports TQB=3")', '$error("pool_safe_alternate: TQB is 3 or 4")'),
+    ("(* keep *) reg [1:0] tq [0:7];", "(* keep *) reg [1:0] tq [0:(1 << TQB) - 1];"),
+    ("(* keep *) reg [2:0] tw, tr; (* keep *) reg [3:0] tn;", "(* keep *) reg [TQB-1:0] tw, tr; (* keep *) reg [TQB:0] tn;"),
+    ("tn == 4'd8 && push", "tn == (1 << TQB) && push"),
+    ("if (!rl[2]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (!rl[2]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("if (go[5]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (go[5]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("tw <= tw + 3'd1;", "tw <= tw + 1'b1;"),
+    ("tr <= tr + 3'd1;", "tr <= tr + 1'b1;"),
+    ("tn <= tn + {3'd0, push} - {3'd0, pop};", "tn <= tn + {{TQB{1'b0}}, push} - {{TQB{1'b0}}, pop};"))
+# PADZ 1, only in the block dsfd_sl_t_cplsa: the low half of the BF16 result is padding.  As a load-enabled 0 without reset it is undefined
+# until the first result, while synthesis ties it to 0: the layout of the block could not be proven equal.  Written on every edge, as
+# ot_s81sl_cmp_pool.sv does (KVLEAF 12-26).  PADZ 0 stays the default and the same netlist.
+PAD_STEPS = (
+    ("module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0\n",
+     "module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0,\n"
+     "    parameter integer PADZ = 0  // 1: the 16 padding bits of o_y are written 0 on every edge (block dsfd_sl_t_cplsa)\n"),
+    ("always @(posedge clk) if (yvc[g]) begin o_y[4*g +: 4] <= ybf[4*g +: 4]; o_y32[4*g +: 4] <= yy[4*g +: 4]; end",
+     "always @(posedge clk) begin\n            if (PADZ != 0 && g < 4) o_y[4*g +: 4] <= 4'd0; else if (yvc[g]) o_y[4*g +: 4] <= ybf[4*g +: 4];\n"
+     "            if (yvc[g]) o_y32[4*g +: 4] <= yy[4*g +: 4];\n        end"))
+HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD)) + TAG_STEPS + PAD_STEPS
 
 
 def add_hard_lanes(text):
