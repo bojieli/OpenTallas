@@ -645,6 +645,7 @@ def entry_pv_first(rec, entry):
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
     die_pos = None                                   # the die's position 0 .. 3 for the CFG frame; None = not sent
+    window_wait = None
     w_slack = None                                   # WIN_LOAD -> GO; build() sets it from the lanes of the bound plan; None = W_SLACK
 
     def __init__(self, fx, tag=0, mutant=None, owner_epoch=None, allq=None, timing_profile="legacy_fg3", pio_extra=0,
@@ -967,6 +968,12 @@ class Job:
             fr.append(('ROWS', [hdr(6, len(rw), tag)] + rw))
         return fr
 
+    def _scan_go(self, at, words):
+        """earliest GO after the id scan by the lanes of the bound plan (svc_window_wait.py); 0 without them"""
+        from svc_window_wait import scan_wait, scanned
+        w = self.window_wait or {}
+        return at['WIN_LOAD'] + scan_wait(w, w['need'], scanned(at, words)) if w.get('selected') else 0
+
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
     cycles = None                # svc_cycles.load() record of the bound plan's lane cycles; None = nominal lanes
 
@@ -1029,7 +1036,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += len(ws)
@@ -1115,7 +1122,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += 1 + stride * (len(ws) - 1)
@@ -1421,7 +1428,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
             raise ValueError('svc cycles table: only the H8 ALLQ on-die-P programme with its own SOT booking has dates')
         job.cycles_table, job.cycles = cycles['table'], svc_cycles.load(cycles['table'], cycles['plan'])
     from svc_window_wait import check_go, window_wait
-    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, **(window or {}))
+    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, ids=[int(g) for g in getattr(job, 'sel', ())], **(window or {}))
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1434,7 +1441,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     from dv_layer_compile import SEQ
     s['issue'] = s['s_j'] - SEQ['svc_to_sj']
     s = finish(job, s, ag)
-    check_go(s, job.w_slack)
+    check_go(s, job.w_slack, job.window_wait)
     return job, s
 
 
