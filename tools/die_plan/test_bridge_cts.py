@@ -162,3 +162,42 @@ def test_the_guard_is_loaded_before_the_hold_repair():
     ls = [l for l in (HERE / "bridge_cts_port_hold.tcl").read_text().splitlines() if not l.lstrip().startswith("#")]
     g = next(i for i, l in enumerate(ls) if l.startswith("source ") and "hold_sdc_guard.tcl" in l)
     assert g < next(i for i, l in enumerate(ls) if "repair_timing -hold" in l)
+
+
+def test_input_pins_get_their_delay_cells():
+    """ip_run (bridge_cts_rrl_pad.tcl): 4 cells on arst_n, 2 on each ft0_i bit, between the pin and every load; other pins untouched."""
+    tkinter = pytest.importorskip("tkinter")
+    src = (HERE / "bridge_cts_rrl_pad.tcl").read_text()
+    body = src[src.index("proc ip_run"):]
+    t = tkinter.Tcl()
+    t.eval(r"""
+set ::net(arst_n) arst_n; set ::net(ft0_i\[0\]) f0; set ::net(ft0_i\[1\]) f1; set ::net(ft1_i\[0\]) g0
+foreach {n l} {arst_n {a b} f0 c f1 d g0 e} { foreach x $l { set ::load($x) $n } }
+namespace eval ord { proc get_db_block {} {return blk}; proc get_db {} {return db} }
+proc db {m a} {return hb4}
+proc btn {p m} { if {$m eq "getName"} {return $p}; return $::net($p) }
+proc blk {m} { set r {}; set k 0; foreach p [array names ::net] { set c bt_[incr k]; interp alias {} $c {} btn $p; lappend r $c }; return $r }
+namespace eval odb {}
+proc odb::dbInst_create {blk ms name} { interp alias {} $name {} inst $name; return $name }
+proc odb::dbNet_create {blk name} { interp alias {} $name {} netm $name; return $name }
+proc netm {n m args} { if {$m eq "getITerms"} { set r {}; foreach x [array names ::load] { if {$::load($x) eq $n} {lappend r [term $x]} }; return $r } }
+foreach n {arst_n f0 f1 g0} { interp alias {} $n {} netm $n }
+proc term {x} { set c t_$x; interp alias {} $c {} termm $x; return $c }
+proc termm {x m args} { switch $m { isInputSignal {return 1} getInst {return iload} disconnect {unset ::load($x)} connect {set ::load($x) [lindex $args 0]} } }
+proc iload {m} {return {1 2}}
+proc inst {i m args} { switch $m { findITerm { set c p_${i}_[lindex $args 0]; interp alias {} $c {} pinm $i [lindex $args 0]; return $c } default {return} } }
+proc pinm {i p m args} { set ::pin($i,$p) [lindex $args 0] }
+""")
+    t.eval(body)
+    pin = lambda i, p: t.eval(f"set ::pin({i},{p})")
+
+    def chain(load):
+        net, n = t.eval(f"set ::load({load})"), 0
+        while net.startswith("ot_inpad_n_"):
+            i = "ot_inpad_" + net.rsplit("_", 1)[1]
+            assert pin(i, "Y") == net
+            net, n = pin(i, "A"), n + 1
+        return net, n
+
+    assert chain("a") == chain("b") == ("arst_n", 4)
+    assert chain("c") == ("f0", 2) and chain("d") == ("f1", 2) and chain("e") == ("g0", 0)
