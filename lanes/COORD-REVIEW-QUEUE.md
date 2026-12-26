@@ -91978,3 +91978,4 @@ intel3: ok
 - 2026-12-26 15:00 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
 - 2026-12-26 15:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1853 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 15:00 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 15:00 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t3 4_1_cts [CTS] epyc9: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 92 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
