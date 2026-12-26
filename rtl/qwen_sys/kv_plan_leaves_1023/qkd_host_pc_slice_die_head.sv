@@ -55,9 +55,51 @@ module qkd_host_pc_slice_die_head #(
  wire cv_s=PINCAP?cmp_v_q:ctrl_completion_v, cw_s=PINCAP?cmp_we_q:ctrl_completion_we;
  wire[31:0]ski_s=PINCAP?ski_q:ski, sdi_s=PINCAP?sdi_q:sdi, soi_s=PINCAP?soi_q:soi, sfi_s=PINCAP?sfi_q:sfi;
  // One physical capture before the boot and related boot-test consumers.
+`ifdef OT_LI_RESET_ORIGIN
+ // LI-RESETORIGIN 12-06 (verilog define OT_LI_RESET_ORIGIN, opt-in, default OFF = the `else text, same netlist):
+ // start-event origin of the boot chain.  The boot start (bgi, a one-edge pulse the sequencer issues a COUNTED number
+ // of edges after its own hbm reset release) no longer has to land a fixed time after THIS slice's hbm release:
+ //   - the pin capture bgi_c, the pending bit and the chain output bgo are reset by the HOST-side reset (first out,
+ //     released long before), so a start that arrives while this slice's hbm reset is still asserted (late / multicycle
+ //     reset leg) is neither lost here nor cut for the slices behind it in the chain;
+ //   - the slice's own boot_go is issued when the start has arrived AND this slice's hbm release is LI_BG edges old
+ //     (the guard the sequencer counted for every PC, T_HBM_GO, now counted from the local release: it covers the PC
+ //     controller's strap, 118, and the slice-vs-controller release skew, LI_BG - 118); a start that arrives after the
+ //     guard passes through on the same edge as before (bgi_q).
+ // The release itself is seen as registered data (bg_rel: a constant 1 shifted through 3 flops; every flop of this
+ // leaf is quiescent at its release edge), so the hbm reset legs may be multicycle.  define OT_LI_BOOT_GUARD=n (160).
+ // OT_LI_BOOT_MUT (bench only): 1 = guard ignored (in-window start passes), 2 = capture reset by the hbm reset (early
+ // start lost).  Bench: tools/qwen_static_kv/run_li_reset_origin.sh (hub part).
+`ifdef OT_LI_BOOT_GUARD
+ localparam integer LI_BG=`OT_LI_BOOT_GUARD;
+`else
+ localparam integer LI_BG=160;
+`endif
+`ifdef OT_LI_BOOT_MUT
+ localparam integer LI_BM=`OT_LI_BOOT_MUT;
+`else
+ localparam integer LI_BM=0;
+`endif
+ (* keep = "true" *) reg bgi_c;
+ reg bg_pend;reg[2:0]bg_rel;reg[9:0]bg_cnt;
+ always @(posedge ck_boot or negedge hbm_r)
+  if(!hbm_r)bg_rel<=3'b0;else bg_rel<={bg_rel[1:0],1'b1};
+ wire bg_up=bg_rel[2];
+ wire bg_set=(LI_BM==1)?bg_up:(bg_up&&bg_cnt==10'(LI_BG));
+ wire bg_er=(LI_BM==2)?hbm_r:host_r;
+ always @(posedge ck_boot or negedge bg_er)
+  if(!bg_er)begin bgi_c<=0;bg_pend<=0;bg_cnt<=0;end
+  else begin
+   bgi_c<=bgi;
+   bg_cnt<=!bg_up?10'd0:((bg_cnt==10'(LI_BG))?bg_cnt:bg_cnt+10'd1);
+   bg_pend<=(bg_pend|bgi_c)&!bg_set;
+  end
+ wire bgi_q=bg_set&(bgi_c|bg_pend);
+`else
  (* keep = "true" *) reg bgi_q;
  always @(posedge ck_boot or negedge hbm_r)
   if(!hbm_r)bgi_q<=0;else bgi_q<=bgi;
+`endif
  wire all_ack,boot_done,boot_ok,boot_fault;
  wire[287:0]es_i;
  (* keep = "true" *) reg[287:0]es_pin;
@@ -79,9 +121,18 @@ module qkd_host_pc_slice_die_head #(
  always @(posedge ck_station or negedge host_r)
   if(!host_r)sko<=0;else sko<=ski_s|(all_ack?one:32'd0);
  always @(posedge ck_boot or negedge hbm_r)
+`ifdef OT_LI_RESET_ORIGIN
+  if(!hbm_r)begin sdo<=0;soo<=0;sfo<=0;end
+  else begin
+`else
   if(!hbm_r)begin bgo<=0;sdo<=0;soo<=0;sfo<=0;end
   else begin
    bgo<=PINCAP?bgi_q:bgi;
+`endif
    sdo<=sdi_s|(boot_done?one:32'd0);soo<=soi_s|(boot_ok?one:32'd0);sfo<=sfi_s|(boot_fault?one:32'd0);
   end
+`ifdef OT_LI_RESET_ORIGIN
+ always @(posedge ck_boot or negedge bg_er)   // chain output: host-side reset, never cut by a slice still in hbm reset
+  if(!bg_er)bgo<=0;else bgo<=bgi_c;
+`endif
 endmodule

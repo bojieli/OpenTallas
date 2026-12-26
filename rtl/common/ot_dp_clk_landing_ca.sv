@@ -52,6 +52,8 @@ module ot_dp_clk_landing_ca #(
     // Default 0 = identical logic.
     parameter bit STATUS_REG = 0,
     parameter bit WFALL = 0, // DIE-HEAD-48 ring-write hold: writer on the falling edge of fclk (see wclk)
+    parameter bit SELLK = 0, // SELLK-1: read-select launch-side lockup (ot_meso_dsel SELLK); 0 = identical logic
+    parameter bit RCAP = 0,  // QC-PIPE-RTL: per-slot capture flops, the one-hot select after them (ot_meso_dsel RCAP); same cycles, 0 = identical logic
     parameter bit GUARD_REG = 0, // GUARD-REG-1 (see ot_meso_ring_ca; needs STATUS_REG); default 0 = identical logic
     // CLAND-QREG-1 (COORD 11-11, KV hub_Ei ring readout -> boundary flop TT -159.5): QREG = 1 adds ONE rclk register
     // stage on q (ot_meso_q_ff, kept, no reset: data only) between the ring readout flop and the receiver's boundary
@@ -147,7 +149,7 @@ module ot_dp_clk_landing_ca #(
 `endif
     ot_meso_ring_ca #(.W(RW), .DEPTH(DEPTH), .GUARD_LO(GUARD_LO), .GUARD_HI(GUARD_HI),
                       .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY), .STATUS_REG(STATUS_REG), .GUARD_REG(GUARD_REG),
-                      .DSREP(DSREP), .LITE(LITE)) u_ring (
+                      .DSREP(DSREP), .SELLK(SELLK), .RCAP(RCAP), .LITE(LITE)) u_ring (
         .tclk(wclk), .wen_clk(1'b0), .t_rst_n(t_rst_n), .t_d(RW'(d_r)), .rclk(clk), .r_rst_n(rst_n), .r_rst_x(1'b1), .k_s(KTW'(KM)),
         .r_d(ring_q), .r_v(rv), .r_lap_ok(lap_ok), .r_glo_ok(glo_ok), .r_ghi_ok(ghi_ok)
 `ifdef OT_MESO_CA_FV
@@ -187,6 +189,8 @@ module ot_dp_clk_landing_cas #(
     parameter integer TIMEOUT  = (1 << ($clog2(DEPTH) + 4)) - 1 + ARM + 2 * DEPTH + 8,
     parameter bit CONTROL_STATUS_COPY = 0, // appended to preserve positional parameters
     parameter bit WFALL = 0, // as ot_dp_clk_landing_ca
+    parameter bit SELLK = 0, // as ot_dp_clk_landing_ca
+    parameter bit RCAP = 0,  // as ot_dp_clk_landing_ca
     // WREG-1 (DIE-HEAD-58 TURNB, 11-03): 1 = the writer START t_rst_n is registered at the receiver face (one wclk edge,
     // == landing_writer_start W=1: K_new = K_old + 1 at bind, count_align_bind.strap_ties) and every (slot, 64-bit chunk)
     // write enable is its own register (fanout <= 64 per enable flop) instead of t_rst_n & slot-decode broadcast to W x
@@ -245,7 +249,16 @@ module ot_dp_clk_landing_cas #(
     // The generator (clock_landings.py, type key clock.landing_ring_lite) gives this form only to narrow rings that
     // share source partition and K with a FULL ring of the same type, which keeps the monitor for that group.
     // Implies the NARROW ring width at W <= 64.  Not with CONTROL_STATUS_COPY.  Default 0 = identical logic.
-    parameter bit LITE = 0
+    parameter bit LITE = 0,
+    // WEN-LOCAL-1 (needs WREG, see ot_meso_ring_ca WEN_LOCAL): per-chunk write-enable rotation; 0 added cycles.
+    parameter bit WEN_LOCAL = 0,
+    // Legacy rising/falling writer with physically local combinational slot decodes.
+    parameter bit WRITE_SELECT_LOCAL = 0,
+    // HIFANOUT-1 (HEAD-INT-R2 11-26, C-HIFANOUT-SELECT; needs WRITE_SELECT_LOCAL): one slot decode per WRITE_SELECT_BANK data bits
+    // instead of one per slot, so a decode drives at most WRITE_SELECT_BANK slot flops (hd_lep0N u_cland_unit_i0: tc[1] -> s_d[2][10],
+    // one decode net of 64 sinks, 2132 ps slew).  The enable of each flop is the same function of (start, count), so the ring is
+    // cycle-identical (0 added cycles, 0 added registers; bench rtl/test/meso/write_select_bank).  0 = one decode per slot, names unchanged.
+    parameter int WRITE_SELECT_BANK = 0
 ) (
     input  wire         fclk,
     input  wire         t_rst_n,     // sender start, forwarded with fclk (synchronous to fclk)
@@ -334,7 +347,8 @@ module ot_dp_clk_landing_cas #(
     wire [W-1:0] d_r = d_w;
 `endif
     ot_meso_ring_ca #(.W(RW), .DEPTH(DEPTH), .GUARD_LO(GUARD_LO), .GUARD_HI(GUARD_HI),
-                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY), .WREG(WREG), .WEN_NEG(WFALL), .DSREP(DSREP), .WRITE_CHUNK(WRITE_CHUNK), .STATUS_REG(STATUS_REG), .WRITE_TAIL(WRITE_TAIL), .READ_CHUNK(READ_CHUNK), .WLIVE(W), .RSTN(RSTREP), .GUARD_REG(GUARD_REG), .PLACEREP(PLACEREP), .LITE(LITE)) u_ring (
+                      .CONTROL_STATUS_COPY(CONTROL_STATUS_COPY), .WREG(WREG), .WEN_NEG(WFALL), .DSREP(DSREP), .SELLK(SELLK), .RCAP(RCAP), .WRITE_CHUNK(WRITE_CHUNK), .STATUS_REG(STATUS_REG), .WRITE_TAIL(WRITE_TAIL), .READ_CHUNK(READ_CHUNK), .WLIVE(W), .RSTN(RSTREP), .GUARD_REG(GUARD_REG), .PLACEREP(PLACEREP), .LITE(LITE), .WEN_LOCAL(WEN_LOCAL),
+                      .WRITE_SELECT_LOCAL(WRITE_SELECT_LOCAL), .WRITE_SELECT_BANK(WRITE_SELECT_BANK)) u_ring (
         .tclk(wclk), .wen_clk(WFALL ? fclk : wclk), .t_rst_n(t_rst_w), .t_d(RW'(d_r)), .rclk(clk), .r_rst_n(rst_n), .r_rst_x(rst_x), .k_s(strap_k),
         .r_d(ring_q), .r_v(rv), .r_lap_ok(lap_ok), .r_glo_ok(glo_ok), .r_ghi_ok(ghi_ok)
 `ifdef OT_MESO_CA_FV
@@ -344,6 +358,11 @@ module ot_dp_clk_landing_cas #(
 `ifndef SYNTHESIS
     initial begin
         if (W < 1) $fatal(1, "count-aligned landing requires a nonempty bundle");
+        if (WEN_LOCAL && !WREG) $fatal(1, "WEN_LOCAL needs WREG");
+        if (WRITE_SELECT_LOCAL && (WREG || CONTROL_STATUS_COPY || LITE))
+            $fatal(1, "WRITE_SELECT_LOCAL needs a full legacy writer and original status");
+        if (WRITE_SELECT_BANK < 0 || (WRITE_SELECT_BANK > 0 && !WRITE_SELECT_LOCAL))
+            $fatal(1, "WRITE_SELECT_BANK needs WRITE_SELECT_LOCAL and a non-negative width");
         if (DEPTH < 4 || (DEPTH & (DEPTH - 1)) != 0) $fatal(1, "DEPTH must be a power of two >= 4");
         if (GUARD_LO < 0 || GUARD_HI > DEPTH || GUARD_HI < GUARD_LO + 2) $fatal(1, "need 0 <= GUARD_LO, GUARD_LO+2 <= GUARD_HI <= DEPTH");
         if (LITE && CONTROL_STATUS_COPY) $fatal(1, "LITE ring has no status flags: CONTROL_STATUS_COPY must be 0");
@@ -368,6 +387,8 @@ module ot_meso_ring_ca #(
     parameter bit WREG = 0,         // WREG-1: registered writer start + registered per-(slot, chunk) write enables
     parameter bit WEN_NEG = 0,      // WREG with WFALL: write-enable flops on the falling edge of wen_clk (raw fclk)
     parameter int DSREP = 1,        // DSREP-1: read-select register copies per chunk (ot_meso_dsel SREP)
+    parameter bit SELLK = 0,        // SELLK-1: read-select launch-side lockup (ot_meso_dsel SELLK)
+    parameter bit RCAP = 0,         // QC-PIPE-RTL: per-slot capture readout (ot_meso_dsel RCAP), same cycles
     // STATUS-REG-1: every status read of the write domain ends at a private rclk flop per slot, with nothing but the slot
     // flop before it; the select/compare then sits between rclk flops (a full period), not on the fclk -> clk crossing
     // (io_ft_v1, io_cor_v1: written/lap_q -> lap_ok 480 ps TT vs 416.5 max_delay). The flops sample at the edge the old
@@ -402,7 +423,17 @@ module ot_meso_ring_ca #(
     // register below is then never assigned (constant-false guard on its process: no flop is built, names unchanged
     // at LITE 0) and r_v / r_lap_ok / r_glo_ok / r_ghi_ok are not driven with meaning (the wrapper ignores them).
     // Built: tc (only its slot bits have loads), s_d, the WREG enables, and the dch read select + readout.
-    parameter bit LITE = 0
+    parameter bit LITE = 0,
+    // WEN-LOCAL-1 (HEAD-W-SETUP 11-24, hd_lep0N_w u_cland_coll_i1: one fs_q / tc decode reaching 132 write-enable flops over
+    // a 165 um strip, TT -56.3 routed; needs WREG): each chunk computes its own next write enable from its OWN enable flops
+    // and t_rst_n, so fs_q and tc have no write-enable load.  The WREG enables satisfy wen[i] == t_go && tc[slot] == i after
+    // any edge, so the next enable is (t_rst_n && none of slots 0..DEPTH-2 enabled) for slot 0 and (t_rst_n && only slot i-1
+    // enabled) for slot i: the same word-for-word enables, 0 added cycles, no added register.  The full decode keeps the Ds
+    // at-most-one-hot for every state (face_guard _registered_atmost_one); an upset state returns to the start slot and stays
+    // until the next START (the WREG ring self-corrects in one edge; both are outside the fault-free academic claim).
+    parameter bit WEN_LOCAL = 0,
+    parameter bit WRITE_SELECT_LOCAL = 0,
+    parameter int WRITE_SELECT_BANK = 0     // HIFANOUT-1: slot-decode copies per WRITE_SELECT_BANK data bits (see ot_dp_clk_landing_cas)
 ) (
     input  logic         tclk,
     input  logic         wen_clk,    // WREG write-enable clock: tclk, or the raw fclk with WEN_NEG; unused when !WREG
@@ -456,7 +487,22 @@ module ot_meso_ring_ca #(
             for (genvar c = 0; c < WNC; c++) begin : ch
                 // WLIVE-1: a padding-only chunk's enable flop keeps its name/site but takes D = 0 (no start load)
                 localparam bit LIVE = (c * WWC) < WLIVE;
-                wire wen_d = LIVE ? (t_rst_n && (slot_nx == AW'(i))) : 1'b0;
+                wire wen_d;
+                if (WEN_LOCAL) begin : g_loc
+                    wire [DEPTH-1:0] own;                // WEN-LOCAL-1: this chunk's enables (slot order)
+                    for (genvar j = 0; j < DEPTH; j++) begin : o
+                        assign own[j] = wen[j * WNC + c];
+                    end
+`ifdef OT_MESO_CA_MUTANT_WENLOC
+                    // MUTANT: slot 1 follows the wrong predecessor
+                    wire nx = i == 0 ? ~(|own[DEPTH-2:0]) : (own[DEPTH-2:0] == (DEPTH-1)'(1) << (i == 1 ? 1 : i - 1));
+`else
+                    wire nx = i == 0 ? ~(|own[DEPTH-2:0]) : (own[DEPTH-2:0] == (DEPTH-1)'(1) << (i > 0 ? i - 1 : 0));
+`endif
+                    assign wen_d = LIVE ? (t_rst_n && nx) : 1'b0;
+                end else begin : g_dec
+                    assign wen_d = LIVE ? (t_rst_n && (slot_nx == AW'(i))) : 1'b0;
+                end
                 (* keep = "true" *) ot_meso_wen_ff #(.NEG(WEN_NEG)) u_wen (.clk(wen_clk), .d(wen_d), .q(wen[i * WNC + c]));
             end
         end
@@ -475,7 +521,41 @@ module ot_meso_ring_ca #(
         if (!t_go) begin tc <= '0; if (!CONTROL_STATUS_COPY && !LITE) s_w <= '0; end
         else begin tc <= tc + 1'b1; if (!CONTROL_STATUS_COPY && !LITE) s_w[tc[AW-1:0]] <= 1'b1; end
 `endif
-        if (t_go) begin
+    end
+    if (WRITE_SELECT_LOCAL && (WRITE_SELECT_BANK == 0 || WRITE_SELECT_BANK >= W)) begin : g_local_slot_write
+        // The original START and count select the same data and lap on this edge.
+        // Keep only the combinational slot decoder as a physical placement unit.
+        for (genvar i = 0; i < DEPTH; i++) begin : slot
+            wire selected;
+            ot_meso_write_slot_select #(.AW(AW), .SLOT(AW'(i))) u_enable (
+                .start(t_go), .count_slot(tc[AW-1:0]), .selected(selected));
+            always_ff @(posedge tclk) if (selected) begin
+                s_d[i] <= t_d;
+                s_lap[i] <= tc[AW];
+            end
+        end
+    end else if (WRITE_SELECT_LOCAL) begin : g_bank_slot_write
+        // HIFANOUT-1: the same decode, one copy per WRITE_SELECT_BANK data bits (keep_hierarchy keeps the copies apart); the lap flop
+        // stays with bank 0.  Enables are identical to g_local_slot_write, so no added cycle or register.
+        for (genvar i = 0; i < DEPTH; i++) begin : slot
+            for (genvar b = 0; b < (W + WRITE_SELECT_BANK - 1) / WRITE_SELECT_BANK; b++) begin : bank
+                localparam int LO = b * WRITE_SELECT_BANK;
+                localparam int HI = (LO + WRITE_SELECT_BANK > W) ? W : LO + WRITE_SELECT_BANK;
+                wire selected;
+`ifdef OT_MESO_CA_MUTANT_WSBANK
+                ot_meso_write_slot_select #(.AW(AW), .SLOT(AW'(i) ^ (b == 1 ? AW'(1) : AW'(0)))) u_enable (   // MUTANT: bank 1 decodes the wrong slot
+`else
+                ot_meso_write_slot_select #(.AW(AW), .SLOT(AW'(i))) u_enable (
+`endif
+                    .start(t_go), .count_slot(tc[AW-1:0]), .selected(selected));
+                always_ff @(posedge tclk) if (selected) begin
+                    s_d[i][HI-1:LO] <= t_d[HI-1:LO];
+                    if (b == 0) s_lap[i] <= tc[AW];
+                end
+            end
+        end
+    end else begin : g_legacy_slot_write
+        always_ff @(posedge tclk) if (t_go) begin
             if (!CONTROL_STATUS_COPY && !LITE) s_lap[tc[AW-1:0]] <= tc[AW];
             if (!WREG) s_d[tc[AW-1:0]] <= t_d;
         end
@@ -593,7 +673,7 @@ module ot_meso_ring_ca #(
             assign pl_c = RP0[AW-1:0];
 `endif
         end
-        ot_meso_dsel #(.W(WCH), .DEPTH(DEPTH), .REG(1), .SPLIT(0), .SREP(DSREP), .NR(RH)) u_dsel (.clk(rclk),
+        ot_meso_dsel #(.W(WCH), .DEPTH(DEPTH), .REG(1), .SPLIT(0), .SREP(DSREP), .NR(RH), .SELLK(SELLK), .RCAP(RCAP)) u_dsel (.clk(rclk),
             .align(~r_rst_cv), .on(r_rst_cv), .place(pl_c), .sd(sd_c), .y(rd_q[c*RSTEP +: WCH]));
     end
     logic r_v_c, r_lap_c, r_lap1_c;
@@ -752,6 +832,18 @@ module ot_meso_ring_ca #(
     assign r_glo_ok = glo3;
     assign r_ghi_ok = ghi3;
 `endif
+endmodule
+
+(* keep_hierarchy *)
+module ot_meso_write_slot_select #(
+    parameter integer AW = 2,
+    parameter logic [AW-1:0] SLOT = '0
+) (
+    input wire start,
+    input wire [AW-1:0] count_slot,
+    output wire selected
+);
+    assign selected = start && count_slot == SLOT;
 endmodule
 
 // Count origin of a region from its parent's start, forwarded beside a tree crossing (start wavefront).

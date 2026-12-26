@@ -11,6 +11,14 @@
 // phase-origin convention. The real die must prove that reset/PLL/phi-R origin.
 // PH0 and SAFE limits must come from actual clock/pin/relay profiles. Default
 // zero limits are deliberately illegal, not an unchecked production budget.
+//
+// LI-RESETORIGIN 12-06 (verilog define OT_LI_RESET_ORIGIN, opt-in, default OFF = the text above, same netlist):
+// asynchronous start crossing.  The phase counter q (origin = this leaf's reset release edge) and the phase_ok window
+// check are REMOVED: a start may be issued on any core edge and at any core / HBM phase.  The transport is what it
+// already was physically: toggle per lane -> 2-FF synchroniser -> event, metadata held META_HOLD_CORE core edges
+// (>= the synchroniser latency).  The HBM-side event edge then is uncertain by one HBM edge (in-window capture); the
+// landing calendar absorbs it with its start-event origin + slack (qkd_kv_landing_cal, same define) and the return
+// ring.  PH0 / SAFE_*_U are unused in this form; gap / held-metadata faults are unchanged.
 module qkd_static_kv_phase_launch #(
  parameter integer PH0=0, SAFE_LOW_U=0, SAFE_HIGH_U=0, META_HOLD_CORE=0, MUT=0,
  parameter integer SAME_CLOCK=0
@@ -31,26 +39,56 @@ module qkd_static_kv_phase_launch #(
  always @(posedge ck)rn<=rst_n;
  always @(posedge dst_ck)hr<=hrst_n;
  reg[2:0]go_q,tag;reg[35:0]meta_q,held;
+`ifdef OT_LI_RESET_ORIGIN
+ reg[7:0]hold_q;reg[7:0]lane_hold[0:2];
+ wire phase_ok=1'b1;
+`else
  reg[9:0]q;reg[7:0]hold_q;reg[7:0]lane_hold[0:2];
  wire[9:0]next_gap=(q==0)?10'd768:q;
  wire phase_ok=SAME_CLOCK||(next_gap>=10'(SAFE_LOW_U)&&next_gap<=10'(SAFE_HIGH_U));
+`endif
  reg gap_bad;integer i;
+`ifdef OT_KVPH_HELD_PIPE
+ // Opt-in same-cycle-exact retime of held!=meta_q (default OFF): neq_r always equals (held!=meta_q).
+ // held_next = rn ? (en ? meta_q : held) : 0 ; meta_q_next = {ctx_t,epoch,layer}. Both candidate
+ // compares come from registers/inputs in parallel with en; en only drives the final 2:1 select.
+ reg neq_r;
+ wire[35:0] meta_in={ctx_t,epoch,layer};
+ `define OT_KVPH_HNE neq_r
+ wire core_en;
+ always @(posedge ck)begin
+  if(!rn)neq_r<=|meta_in;
+`ifdef OT_KVPH_HELD_PIPE_MUT
+  else neq_r<=(held!=meta_in);   // MUTANT: ignores held update
+`else
+  else neq_r<=core_en?(meta_q!=meta_in):(held!=meta_in);
+`endif
+ end
+`else
+ `define OT_KVPH_HNE held!=meta_q
+`endif
  always @*begin
   gap_bad=0;for(integer k=0;k<3;k=k+1)if(go_q[k]&&lane_hold[k]!=0)gap_bad=1;
  end
  always @(posedge ck)meta_q<={ctx_t,epoch,layer};
  always @(posedge ck or negedge rn)begin
   if(!rn)begin
+`ifdef OT_LI_RESET_ORIGIN
+   go_q<=0;tag<=0;held<=0;hold_q<=0;fault_core<=0;idle_core<=0;
+`else
    go_q<=0;tag<=0;held<=0;q<=10'(PH0);hold_q<=0;fault_core<=0;idle_core<=0;
+`endif
    for(i=0;i<3;i=i+1)lane_hold[i]<=0;
   end else begin
    go_q<={vgo,kgo,ctrl_go};
+`ifndef OT_LI_RESET_ORIGIN
    q<=SAME_CLOCK ? 10'd0 : ((q>=625)?q-10'd625:q+10'd143);
+`endif
    if(hold_q!=0)hold_q<=hold_q-1'b1;
    for(i=0;i<3;i=i+1)if(lane_hold[i]!=0)lane_hold[i]<=lane_hold[i]-1'b1;
    idle_core<=hold_q==0&&go_q==0&&!ctrl_go&&!kgo&&!vgo;
    if(|go_q)begin
-    if((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&held!=meta_q))fault_core<=1;
+    if((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&`OT_KVPH_HNE))fault_core<=1;
     else if(!fault_core)begin
      tag<=tag^go_q;held<=meta_q;hold_q<=8'(META_HOLD_CORE);
      for(i=0;i<3;i=i+1)if(go_q[i])lane_hold[i]<=8'(META_HOLD_CORE);
@@ -58,6 +96,10 @@ module qkd_static_kv_phase_launch #(
    end
   end
  end
+`ifdef OT_KVPH_HELD_PIPE
+ // held update enable (same condition as the else-if branch above, rn high)
+ assign core_en=rn&&(|go_q)&&!((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&`OT_KVPH_HNE))&&!fault_core;
+`endif
  (* async_reg="true" *)reg[2:0]tag_meta,tag_sync;
  reg[2:0]seen;
  wire[2:0]observed=(MUT==1)?tag_meta:tag_sync;

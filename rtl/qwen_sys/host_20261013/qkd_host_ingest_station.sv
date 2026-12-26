@@ -4,7 +4,19 @@
 // host_es288 (qkd_host_static_pc). Source credits and real write ACKs travel on
 // separate reverse32-bit pulse vectors. Adjacent clocks/pins use the die budget.
 // No combinational wire crosses this station; each direction adds2 edges.
-module qkd_host_ingest_station #(parameter integer MUT=0)(
+// KV-RTL 12-08 (opt-in; both 0 = the original netlist): extra register ranks on the two ~290-bit launches that cross
+// > 405 um between PC slices.  HOP_STAGES ranks on fo (station -> next station), HES_STAGES ranks on host_es (station
+// -> this slice's static port).  Data ranks are enable-free, valid ranks reset.  The forward path is credit bounded
+// (four source credits per PC at the static port), so no queue depth changes; the credit round trip grows by
+// HOP_STAGES per station passed plus HES_STAGES.  +define+OT_KV_PC_HOP selects HOP_STAGES=2, HES_STAGES=1.
+// MUT==2 (bench negative control only): the valid of each added chain skips its last rank.
+module qkd_host_ingest_station #(parameter integer MUT=0,
+`ifdef OT_KV_PC_HOP
+ parameter integer HOP_STAGES=2, parameter integer HES_STAGES=1
+`else
+ parameter integer HOP_STAGES=0, parameter integer HES_STAGES=0
+`endif
+)(
  input wire ck,rst_n,input wire[4:0]lpc,
  input wire[290:0]fi,output wire[290:0]fo,
  output wire[287:0]host_es,input wire host_cr,host_ack,host_fault,
@@ -14,7 +26,43 @@ module qkd_host_ingest_station #(parameter integer MUT=0)(
 );
  reg[289:0]fdq,fod;reg fvq,fov;
  reg[286:0]hed;reg hev;
- wire[290:0]fq={fdq,fvq};assign fo={fod,fov};assign host_es={hed,hev};reg[31:0]cq,aq;reg[4:0]lq;
+ wire[290:0]fq={fdq,fvq};reg[31:0]cq,aq;reg[4:0]lq;
+ generate if(HOP_STAGES==0)begin:g_hop0
+  assign fo={fod,fov};
+ end else begin:g_hop
+  wire[290*(HOP_STAGES+1)-1:0]d;
+  assign d[289:0]=fod;
+  // one declaration per rank: a (* keep *) on a memory array is lost, and the two chains see identical data
+  for(genvar r=0;r<HOP_STAGES;r=r+1)begin:g_r
+   (* keep = 1, dont_touch = 1 *) reg[289:0]q;
+   always @(posedge ck) q<=d[r*290+:290];
+   assign d[(r+1)*290+:290]=q;
+  end
+  reg[HOP_STAGES-1:0]vq;
+  wire[HOP_STAGES:0]v={vq,fov};
+  integer j;
+  always @(posedge ck or negedge rst_n)
+   if(!rst_n)vq<=0;else for(j=0;j<HOP_STAGES;j=j+1)vq[j]<=v[j];
+  assign fo={d[HOP_STAGES*290+:290],v[(MUT==2)?HOP_STAGES-1:HOP_STAGES]};
+ end endgenerate
+ generate if(HES_STAGES==0)begin:g_hes0
+  assign host_es={hed,hev};
+ end else begin:g_hes
+  wire[287*(HES_STAGES+1)-1:0]d;
+  assign d[286:0]=hed;
+  // one declaration per rank: a (* keep *) on a memory array is lost, and the two chains see identical data
+  for(genvar r=0;r<HES_STAGES;r=r+1)begin:g_r
+   (* keep = 1, dont_touch = 1 *) reg[286:0]q;
+   always @(posedge ck) q<=d[r*287+:287];
+   assign d[(r+1)*287+:287]=q;
+  end
+  reg[HES_STAGES-1:0]vq;
+  wire[HES_STAGES:0]v={vq,hev};
+  integer j;
+  always @(posedge ck or negedge rst_n)
+   if(!rst_n)vq<=0;else for(j=0;j<HES_STAGES;j=j+1)vq[j]<=v[j];
+  assign host_es={d[HES_STAGES*287+:287],v[(MUT==2)?HES_STAGES-1:HES_STAGES]};
+ end endgenerate
  reg crq,ackq,hfq,ffq;
  wire[4:0]target=(MUT==1)?fq[5:1]^5'd1:fq[5:1];
  wire mine=fq[0]&&target==lq;

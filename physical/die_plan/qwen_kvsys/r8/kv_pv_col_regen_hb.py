@@ -115,6 +115,9 @@ def regen(ctx):
             raise ValueError("boot values do not fit the bound lanes: " + "; ".join(bad))
         rec["boot_values_file"] = f
         rec["ectl_hxk"] = score_depth(keep, d)
+    elif f == "none" and os.environ.get("OT_BIND_PARAM_STRICT") != "1":      # said on purpose, for trials without hub_C
+        rec["boot_values_status"] = "NOT COMPARED: OT_KV_HUB_BOOT_VALUES=none"
     else:
-        rec["boot_values_status"] = "NOT COMPARED: OT_KV_HUB_BOOT_VALUES not set"
+        raise ValueError(f"OT_KV_HUB_BOOT_VALUES is {f or 'not set'}: name the value file of this plan"
+                         " (none is only allowed in a trial without OT_BIND_PARAM_STRICT=1)")
     return dict(r, params=keep, record=rec)
