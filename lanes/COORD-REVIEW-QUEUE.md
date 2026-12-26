@@ -89122,3 +89122,5 @@ intel3: ok
 - 2026-12-26 02:29 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-116651-1798280910 on mighty-parakeet: rc=1 after 92 s, ended 10:29:53, log none, cmd: --mem 24 --threads 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/wtree_1225/v1n_eval/tab -- bash /srv/opentallas-scra | class=NO-LOG cause=rc 1 after 92 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 02:30 PST trend: intel3 scratch2 151858 MB.
 - 2026-12-26 02:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1103 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 02:30 PST trend: epyc10 scratch2 193689 MB (floor 50 GB), epyc14 scratch2 177952 MB (floor 150 GB).
+- 2026-12-26 02:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 14.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 14.5 h old (> 12 h); no counted database is released;
