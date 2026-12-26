@@ -801,6 +801,7 @@ def strap_ties(ca, plan):
         # WREG-1 (DIE-HEAD-58 TURNB): a receiver ring with a registered writer start (clock.landing_ring_wreg) starts
         # its writer one fclk edge later, exactly W = 1 at the receiver face: K_new = K_old + 1
         # (results/dh58_turnb_1103/wreg_equiv: WREG ring == plain ring behind one t_rst_n flop; q(K+1) == q_plain(K)).
+        # START-REG-1: a bus in landing_ring_wreg.start_reg_buses has a second START flop at the pin; depth carries that + 1 too.
         import clock_landings as CL
         wreg = CL.ring_write_reg(plan, ptype[q], bus)
         CL.check_ca_freg_declared(plan, ptype[q], bus, c, pid, BindError)   # FREG-DECL-1: the +1 must be declared
