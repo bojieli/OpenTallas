@@ -86634,3 +86634,7 @@ intel3: ok
   intel2 | 531 / 1007 | 135 | 6.31 / 112 | ? / ? | -
 - OPS-LANE 16:04 PST trend: epyc10 scratch2 178252 MB (floor 50 GB), epyc14 scratch2 181133 MB (floor 150 GB).
 - 2026-12-25 16:04 PST FLEET ALERT epyc8 scratch2 free 91 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+## 2026-12-26T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1225154134-2339fbb8 written 2026-12-25 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-26T00:05Z | 31 | 31 | 0 | 0 | 173 | 170 | 0 | 3 | 201 | +13 |
