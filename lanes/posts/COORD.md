@@ -11575,3 +11575,4 @@
 - 2026-12-25 22:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 16 GB < 20 GB
 - 2026-12-25 22:47 PST FLEET hub scratch2 free is back above 100 GB (101 GB).
 - 2026-12-25 22:50 PST FLEET epyc14 scratch2 free 106 GB (< 150): fleet floor alarm
+- 2026-12-25 22:53 PST FLEET load table: 2026-12-26T06:53:00Z | intel2 33.93/112 558GB MemAvailable, disk 98% used | epyc7 73.87/96 425GB MemAvailable, disk 99% used | epyc8 179.91/96 108GB MemAvailable, disk 99% used | epyc9 62.26/96 408GB MemAvailable, disk 98% used | epyc10 141.72/96 335GB MemAvailable, disk 96% used | epyc13 184.90/96 313GB MemAvailable, disk 97% used | epyc14 112.66/96 303GB MemAvailable, disk 99% used | intel3 82.52/112 395GB MemAvailable, disk 96% used
