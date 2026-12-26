@@ -36,6 +36,7 @@ MARK = "profile ROM content open"
 LEAF_PREFIX = "qkd_d2d_static"
 _LEAF = re.compile(r"\b(" + LEAF_PREFIX + r"\w*)\s*(?:#\s*\(((?:[^()]|\([^()]*\))*)\))?\s*(\w+)\s*\(")
 _TXDP = re.compile(r"\.TXDP\s*\(\s*([^()]*?)\s*\)")
+_WORD = re.compile(r"(?<!module )(?<!endmodule : )\b" + LEAF_PREFIX + r"\w*")
 _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 _USE = re.compile(r"`include\s*\"[^\"]*(?:d2d_cal_image|txdp\.svh|pair_image|boot_v36)[^\"]*\"|\$readmem[hb]\b|\bD2D_TOKEN_PERIOD\b")
 
@@ -69,9 +70,12 @@ def record_txdp(record):
 
 
 def leaf_txdp(text):
-    """[(instance, TXDP or None)] of every link leaf in an RTL text"""
-    x = [(m[3], _TXDP.search(m[2] or "")) for m in _LEAF.finditer(_COMMENT.sub(" ", text))]
-    return [(i, sv_int(v[1]) if v else None) for i, v in x]
+    """[(instance, TXDP or None)] of every link leaf in an RTL text.  A mention of the leaf's module that this reading does not cover (instance array,
+    escaped name, deeply nested parameters) counts as a leaf without a TXDP: what cannot be read must not pass."""
+    body = re.sub(r"\s+", " ", _COMMENT.sub(" ", text))
+    x = [(m[3], _TXDP.search(m[2] or "")) for m in _LEAF.finditer(body)]
+    n = len(_WORD.findall(body))
+    return [(i, sv_int(v[1]) if v else None) for i, v in x] + [(f"<unread leaf {k + 1}>", None) for k in range(n - len(x))]
 
 
 def built_txdp(t, files):

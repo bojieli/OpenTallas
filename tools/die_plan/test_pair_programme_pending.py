@@ -219,3 +219,65 @@ def test_the_committed_record_agrees_with_itself():
         pytest.skip("record not in this checkout")
     r = json.loads(f.read_text())
     assert P.record_txdp(r) == K and r["D2D_TXDP_K"][1] == 2 + r["HOST_REC_RT"] + 2 and r["D2D_TXDP_K"][2] == 1 + r["EMB_RT"] + 2
+
+
+@pytest.mark.parametrize("bad", [
+    "qkd_d2d_static_sfm #(.TXDP(62044606)) u_a [1:0] (.ck(clk));",
+    "qkd_d2d_static_sfm #(.TXDP(62044606)) \\u_a.b (.ck(clk));",
+    "\\qkd_d2d_static_sfm #(.X(f((1), g((2)))), .TXDP(62044606)) u_a (.ck(clk));",
+    "qkd_d2d_static_sfm #(.TXDP((32'h1))) u_a (.ck(clk));"])
+def test_a_leaf_that_cannot_be_read_stops(tmp_path, clean, bad):
+    """LEPW-ROW's review of #1645: next to a good leaf, a second one in a form the reading does not know"""
+    f = Path(_part(tmp_path / "o"))
+    assert P.findings(OPEN, LEAF, LEAF, clean + [str(f)], False) == ([], [])
+    f.write_text(f.read_text().replace("endmodule", bad + "\nendmodule"))
+    err, _w = P.findings(OPEN, LEAF, LEAF, clean + [str(f)], False)
+    assert len(err) == 1 and "TXDP <none>" in err[0]
+
+
+def test_the_leafs_own_module_text_is_no_leaf():
+    assert P.leaf_txdp("module qkd_d2d_static_sfm #(parameter TXDP = 1) (input ck);\nendmodule : qkd_d2d_static_sfm\n// qkd_d2d_static_sfm\n") == []
+
+
+# ---- the three calls in bind.py: the statements themselves are run, so a dropped argument or a dropped result turns these tests red
+def _after_import(n):
+    """the n-th block of bind.py that starts with `import pair_programme_pending`: the statements after it, as code"""
+    import ast
+    tree = ast.parse((HERE / "bind.py").read_text())
+    got = []
+    for node in ast.walk(tree):
+        for field in ("body", "orelse", "finalbody"):
+            b = getattr(node, field, None)
+            if isinstance(b, list):
+                got += [(x.lineno, b[i:i + (4 if n == 0 else 3)]) for i, x in enumerate(b)
+                        if isinstance(x, ast.Import) and x.names[0].name == "pair_programme_pending"]
+    assert len(got) == 2
+    return compile(ast.Module(body=sorted(got, key=lambda g: g[0])[n][1], type_ignores=[]), "bind.py", "exec")
+
+
+@pytest.mark.parametrize("trial", [False, True])
+def test_bind_keeps_errors_warnings_and_the_mark(tmp_path, clean, trial):
+    B, out = _binder(tmp_path / "t", record=OPEN, errors=["e0"], warns=["w0"], by_type={}, types=None), tmp_path / "out"
+    env = dict(B=B, out=out, a=NS(), _elab_trial=lambda a: trial, only_types_select=lambda *a: {"kv3_sys_c"})
+    exec(_after_import(0), dict(env, fl=clean + [_part(out)]))
+    assert (B.errors, B.warns) == (["e0"], ["w0"]) and (out / P.MARK_FILE).is_file()
+    exec(_after_import(0), dict(env, fl=clean + [_part(out, ", .TXDP(1)")]))
+    assert (len(B.errors), len(B.warns)) == ((1, 2) if trial else (2, 1))
+    assert json.loads((out / P.MARK_FILE).read_text())["types"]["kv3_sys_c"]["txdp_ok"] is False
+
+
+def test_kit_rtl_takes_the_mark_and_refuses_without_it(tmp_path, clean):
+    class BindError(Exception):
+        pass
+    B, out = _binder(tmp_path / "t", record=OPEN), tmp_path / "out"
+    fl = clean + [_part(out)]
+    env = dict(out=out, tn="kv3_sys_c", key="kv3_sys_c", btxt=Path(fl[-1]).read_text(), BindError=BindError)
+    with pytest.raises(BindError, match="PAIR_PROGRAMME"):
+        exec(_after_import(1), dict(env, man={}))
+    P.check_binder(B, {"kv3_sys_c"}, fl, False, out)
+    man = {}
+    exec(_after_import(1), dict(env, man=man))
+    assert man["pair_programme"]["kv3_sys_c"]["txdp_built"] == [K]
+    man = {}
+    exec(_after_import(1), dict(env, man=man, tn="kv3_pv_v3", key="kv3_pv_v3", btxt="module kv3_pv_v3_part; endmodule"))
+    assert man == {}
