@@ -175,6 +175,8 @@ STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10':
 # 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
 # #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
 # SVC-RTL/srlo-tgx-1225 (SRLO).  A switch or a value that is not here stops.
+# WQ_NE and PVQ_HEAD were run with the T29.1 stages LANDX and PVQ_WR only (SWITCH_NEEDS): without them they stop.
+SWITCH_NEEDS = {'OT_SVC_WQ_NE': 'OT_SVC_LANDX', 'OT_SVC_PVQ_HEAD': 'OT_SVC_PVQ_WR'}
 # Stage lines and load copies: (SRXA, SRXB, SRXO) -> the lists CC_W and the mask CC_MASK run on it, each also without the copies.
 SVC_COPY_FORMS = {
     (0xBD00, 2, 0x1110): ((44442, 240),), (0xBDF0, 0, 0x1110): ((44411, 240),), (0xABDF, 0, 0x1110): ((4441, 240),),
@@ -236,9 +238,15 @@ def set_stage_dates(on):
 def stages_of_defines(defines):
     """0 = no stage define, 1 = exactly the frozen set, 2 = exactly the frozen set and the T29.1 stages; anything else is refused by
     name: a partial set, a set value without dates, and next to a set any service switch SVC_SWITCHES does not know"""
-    have = {k: v or '1' for k, _, v in (str(d).partition('=') for d in defines)}
+    given = {}
+    for k, _, v in (str(d).partition('=') for d in defines):
+        given.setdefault(k, []).append(v or '1')
+    have = {k: v[-1] for k, v in given.items()}
     svc = {k: v for k, v in have.items() if k.startswith(('OT_SVC_', 'OT_S81C_TILE_'))}
     names, extra = ({'OT_SVC_' + k: str(v) for k, v in x.items()} for x in (STAGE_SET, STAGE_T291))
+    twice = [f'{k}={" / ".join(given[k])}' for k in sorted(svc) if len(set(given[k])) > 1]
+    if twice:
+        raise ValueError('svc stages: given twice with different values: ' + ', '.join(twice))
     old = {'OT_SVC_SRX', 'OT_SVC_SETAP_D', 'OT_SVC_PTAP_D'}      # existed before the set and keep their own dates
     scan = sorted(k for k in svc if k.startswith('OT_SVC_SCANX'))
     if scan:
@@ -256,6 +264,9 @@ def stages_of_defines(defines):
     bad = [f'{k}={v}' for k, v in sorted(rest.items()) if k not in COPY_KEYS and v not in SVC_SWITCHES.get(k, ())]
     if bad:
         raise ValueError('svc stages: no dates known for ' + ', '.join(bad))
+    bad = [f'{k} without {n}' for k, n in SWITCH_NEEDS.items() if k in svc and n not in svc]
+    if bad:
+        raise ValueError('svc stages: run only with the stage it belongs to: ' + ', '.join(bad))
     if why := copy_form_fault(svc):
         raise ValueError('svc stages: ' + why)
     return 1 + two
@@ -645,6 +656,7 @@ def entry_pv_first(rec, entry):
 class Job:
     """the layer's svc attention job, built once per (layer, fixtures, tag, mutant)"""
     die_pos = None                                   # the die's position 0 .. 3 for the CFG frame; None = not sent
+    window_wait = None
     w_slack = None                                   # WIN_LOAD -> GO; build() sets it from the lanes of the bound plan; None = W_SLACK
 
     def __init__(self, fx, tag=0, mutant=None, owner_epoch=None, allq=None, timing_profile="legacy_fg3", pio_extra=0,
@@ -967,6 +979,12 @@ class Job:
             fr.append(('ROWS', [hdr(6, len(rw), tag)] + rw))
         return fr
 
+    def _scan_go(self, at, words):
+        """earliest GO after the id scan by the lanes of the bound plan (svc_window_wait.py); 0 without them"""
+        from svc_window_wait import scan_wait, scanned
+        w = self.window_wait or {}
+        return at['WIN_LOAD'] + scan_wait(w, w['need'], scanned(at, words)) if w.get('selected') else 0
+
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
     cycles = None                # svc_cycles.load() record of the bound plan's lane cycles; None = nominal lanes
 
@@ -1029,7 +1047,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += len(ws)
@@ -1115,7 +1133,7 @@ class Job:
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
                 go_min = max(go_min, t + len(ws) + ROWS_SLACK)
             t += 1 + stride * (len(ws) - 1)
@@ -1421,7 +1439,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
             raise ValueError('svc cycles table: only the H8 ALLQ on-die-P programme with its own SOT booking has dates')
         job.cycles_table, job.cycles = cycles['table'], svc_cycles.load(cycles['table'], cycles['plan'])
     from svc_window_wait import check_go, window_wait
-    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, **(window or {}))
+    job.w_slack, job.window_wait = window_wait(W_SLACK, T=job.T, wb=WB, ids=[int(g) for g in getattr(job, 'sel', ())], **(window or {}))
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1434,7 +1452,7 @@ def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_bo
     from dv_layer_compile import SEQ
     s['issue'] = s['s_j'] - SEQ['svc_to_sj']
     s = finish(job, s, ag)
-    check_go(s, job.w_slack)
+    check_go(s, job.w_slack, job.window_wait)
     return job, s
 
 

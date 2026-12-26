@@ -18,7 +18,14 @@ whole refresh period: 49,152 runs a lane pair, all passed (SOURCE).  ACCESS is t
 model does not know: a real part may have longer timings than its parameters, thermal refresh at twice the rate, or more traffic.
 The measurement had the channel to itself.  Until the file names one with the other readers of these channels, in
 "other_readers": {"file": path from the lane file, "sha256": ..}, every programme carries LIMIT and countable = false; no switch removes it.
-The measurement holds for T = 128 (no selected rows) and for rounds up to the longest measured one; anything else stops.
+Rounds above the longest measured one stop.
+
+Selected rows (T > 128) are read behind the window on the same two channels, at scattered addresses: SELECTED gives the longest measured
+time of window and rows together, for the lanes and for the rows on ONE channel (counted by selected_rows).  Between two measured points the
+next larger lanes and rows count; above the largest ones the programme stops.  A slice asks for its last row when it has scanned all ids.
+If that is later than its window can be done, the channel may have run dry, and the whole time counts from the end of the scan.
+The programme is dated for the ids it was compiled with (selected_on_one_channel of the record).  A token with more rows on a channel needs
+its own dates; if it runs on these, the slice raises its sticky fault 10 (a row not landed at its release cycle, dsdv_svc_att.sv).
 
 OT_S81_SVC_WINDOW_LANES names the file, or is the word none (the constant of lower_svc, never for a bound plan):
 {"schema": SCHEMA, "plan_sha256": .., "hbm": {"access": cycles, "reserve_percent": n, "source": {all names of SOURCE}},
@@ -38,6 +45,16 @@ MEASURED = {17: 1106, 45: 1323, 57: 1414, 70: 1510, 79: 1578, 83: 1611, 98: 1725
 # 139 and 151: same bench binary, addresses, slots and refresh phases, 49,152 runs each, all passed; hub evidence
 # SVC-RTL/window-lanes/svcrtl-h2-hbm-window-wait-long-1226.tgz sha256 72736453f48f99e879dfacf158f494ce5ef10e9177601da071e874c74ab01f0e
 ACCESS, RESERVE, FACE_STAGES, T_MEASURED = 106, 10, 5, 128
+# hub evidence SVC-RTL/window-lanes/svcrtl-h2-selected-rows-random-1226.tar.zst and svcrtl-h2-selected-rows-same-bank-1226.tar.zst
+# lanes -> {selected rows on one channel: longest first request -> last response, cycles of 833 ps}; all runs passed; the larger of
+# 16 scattered row sets x 6 ring positions x 192 refresh phases (bench tb6.sv, sweep.txt sha256 741677ccb208296c78741aae597608ec1f13080cc38e04b3197cc8eb8125a63b) and
+# all rows on one bank x 19 block starts x 2 ring positions x 96 refresh phases (tb8.sv, sweep.txt sha256 214adc40d98243a4ed1bce14c274a0c38839c7a358bc58ba0e181b38171913c4
+# and 1e726a956db13095af40a4e2b8a9198a5de99e26fa3743b2aefebd1f9e1f3275).  Each further row costs about 58 cycles
+SELECTED = {79: {0: 1513, 2: 1679, 4: 1941, 8: 2147, 12: 2524, 16: 2624, 18: 2695, 20: 2801, 24: 3021, 28: 3254, 32: 3526, 36: 3699, 48: 4399, 64: 5344},
+            98: {0: 1649, 2: 1931, 4: 2086, 8: 2276, 12: 2661, 16: 2926, 18: 3037, 20: 3131, 24: 3383, 28: 3589, 32: 3841, 36: 4062, 48: 4723, 64: 5668},
+            131: {0: 1954, 2: 2176, 4: 2501, 8: 2654, 12: 2944, 16: 3108, 18: 3218, 20: 3344, 24: 3564, 28: 3797, 32: 4022, 36: 4247, 48: 4955, 64: 5880}}
+SCAN = 512                   # a slice looks at one id an edge; the longest list
+QUICKEST = 30                # least cycles of an access: tRCD + tCL = 28 HBM cycles of 900 ps
 LIMIT = 'wait not proven with other readers on the same HBM channels'
 STAGES = ('OT_SVC_MWX', 'OT_SVC_PCPIPE')
 SOURCE = dict(
@@ -71,8 +88,31 @@ def stages_of(defines):
     return out
 
 
-def needed(doc):
-    """slice -> cycles its window needs; every slice must have its own numbers"""
+def selected_rows(ids):
+    """most selected rows on one channel, over every rank and stack: row g lies on die g[5:4], stack g[7:6], channel g[8]"""
+    count = [0] * 32
+    for g in ids:
+        count[int(g) >> 4 & 31] += 1
+    return max(count)
+
+
+def _selected(name, lanes, rows):
+    L = [x for x in SELECTED if x >= lanes]
+    if not L:
+        raise WindowWaitError(f'{name}: {lanes} lane cycles, with selected rows measured only up to {max(SELECTED)}')
+    n = [x for x in SELECTED[min(L)] if x >= rows]
+    if not n:
+        raise WindowWaitError(f'{rows} selected rows on one channel, measured only up to {max(SELECTED[min(L)])}')
+    return SELECTED[min(L)][min(n)]
+
+
+def scan_wait(doc, need, scanned):
+    """WIN_LOAD -> GO when the last id is scanned `scanned` cycles after WIN_LOAD: see the text about selected rows above"""
+    return max(n + (scanned if scanned > (READS // OPEN) * (doc['slices'][k]['round'] + QUICKEST) else 0) for k, n in need.items())
+
+
+def needed(doc, selected=0):
+    """slice -> cycles its window and the selected rows behind it need; every slice must have its own numbers"""
     if doc.get('schema') != SCHEMA:
         raise WindowWaitError(f'window lanes: schema {doc.get("schema")!r}, expected {SCHEMA}')
     hbm, rows, src = doc.get('hbm') or {}, doc.get('slices') or {}, (doc.get('hbm') or {}).get('source') or {}
@@ -89,7 +129,10 @@ def needed(doc):
         r = _cycles(rows[n].get('round'), n + ' round', 1)
         if r > most:
             raise WindowWaitError(f'{n} round: {r} lane cycles, measured only up to {most}: measure it, do not extrapolate')
-        out[n] = -(-ROUNDS * (max(r, least) + each) * pct // 100) + _cycles(rows[n].get('odd'), n + ' odd') + once
+        time = ROUNDS * (max(r, least) + each)
+        if selected:
+            time = max(time, _selected(n, r, selected))
+        out[n] = -(-time * pct // 100) + _cycles(rows[n].get('odd'), n + ' odd') + once
     return out
 
 
@@ -108,9 +151,9 @@ def limits_of(doc, lanes_path):
     return [] if raw.strip() and hashlib.sha256(raw).hexdigest() == sha else [f'{LIMIT}: {name} is not the file named']
 
 
-def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, wb=0, stages=None):
-    """(cycles, record) for the GO word.  bound: a programme for a bound die (OT_BOUND_DATA); T, wb: rows and window ring base of the
-    job; stages: stages_of() the define list the programme is dated for (None: not known to the caller)"""
+def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, wb=0, stages=None, ids=()):
+    """(cycles, record) for the GO word.  bound: a programme for a bound die (OT_BOUND_DATA); T, wb, ids: rows, window ring base and selected
+    ids of the job; stages: stages_of() the define list the programme is dated for (None: not known to the caller)"""
     env = os.environ if env is None else env
     bound = bool(env.get('OT_BOUND_DATA')) if bound is None else bound
     path, asked = env.get('OT_S81_SVC_WINDOW_LANES'), env.get('OT_S81_SVC_WINDOW_WAIT')
@@ -125,15 +168,18 @@ def window_wait(default, plan_sha256=None, bound=None, env=None, T=T_MEASURED, w
             raise WindowWaitError('the bound plan has no sha256: the window lanes cannot be tied to it')
         if plan_sha256 and doc.get('plan_sha256') != plan_sha256:
             raise WindowWaitError(f'window lanes are for plan {str(doc.get("plan_sha256"))[:12]}, the programme for {plan_sha256[:12]}')
-        if T != T_MEASURED:
-            raise WindowWaitError(f'T = {T}: the wait is measured for the {T_MEASURED} window rows only, selected rows add reads')
+        if T != T_MEASURED + len(ids):
+            raise WindowWaitError(f'T = {T}: {T_MEASURED} window rows and {len(ids)} selected ids, the wait needs the id of every selected row')
         if wb % 32:
             raise WindowWaitError(f'window ring base {wb:#x} is not a multiple of 32 sectors: its bank order was not measured')
-        need = needed(doc)
+        most = selected_rows(ids)
+        need = needed(doc, most)
         if stages is not None and doc['stages'] != stages:
             raise WindowWaitError(f'stages {doc["stages"]}, the define list has {stages}')
         slowest, limits = max(need, key=need.get), limits_of(doc, path)
         least, rec = need[slowest], dict(status='DERIVED', need=need, slowest=slowest, hbm=doc['hbm'], stages=doc['stages'], plan_sha256=doc.get('plan_sha256'))
+        if len(ids):
+            rec.update(selected=len(ids), selected_on_one_channel=most, slices=doc['slices'])
     wait = least
     if asked:
         if not asked.isdigit():
@@ -152,9 +198,16 @@ def programme_limits(jobs):
     return dict(limits=limits, countable=False) if limits else {}
 
 
-def check_go(schedule, wait):
+def scanned(schedule_at, words):
+    """WIN_LOAD -> the last id is scanned at the latest: all SEL_IDS words are in, then one id an edge"""
+    return schedule_at['SEL_IDS'] - schedule_at['WIN_LOAD'] + words + SCAN
+
+
+def check_go(schedule, wait, record=None):
     """the built schedule itself: no GO closer to WIN_LOAD than the wait"""
     have = schedule['go'] - schedule['at']['WIN_LOAD']
+    if record and record.get('selected'):
+        wait = max(wait, scan_wait(record, record['need'], scanned(schedule['at'], len(schedule['frame_words']['SEL_IDS']))))
     if have < wait:
         raise WindowWaitError(f'GO leaves {have} cycles after WIN_LOAD, the window needs {wait}')
     return have

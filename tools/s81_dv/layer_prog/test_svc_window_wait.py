@@ -53,7 +53,7 @@ def test_only_what_was_measured(tmp_path):
     d['slices']['u_rsv_14']['round'] = 152
     with pytest.raises(W.WindowWaitError, match='u_rsv_14 round: 152 .* measured only up to 151'):
         wait(tmp_path, d)
-    for job, text in ((dict(T=136), 'T = 136'), (dict(T=64), 'T = 64'), (dict(wb=0x110), '0x110'), (dict(stages=W.stages_of(())), 'the define list has')):
+    for job, text in ((dict(T=136), 'T = 136: 128 window rows and 0 selected'), (dict(T=64), 'T = 64'), (dict(T=128, ids=[5]), '1 selected ids'), (dict(wb=0x110), '0x110'), (dict(stages=W.stages_of(())), 'the define list has')):
         with pytest.raises(W.WindowWaitError, match=text):
             wait(tmp_path, doc(), job=job)
     assert wait(tmp_path, doc(), job=dict(T=128, wb=0x100, stages=W.stages_of(['OT_SVC_MWX=13']))) == wait(tmp_path, doc())
@@ -65,6 +65,84 @@ def test_stages_come_from_the_define_list():
     for d in (('OT_SVC_MWX',), ('OT_SVC_MWX=x',), ('OT_SVC_MWX=3', 'OT_SVC_MWX=4')):
         with pytest.raises(W.WindowWaitError, match='OT_SVC_MWX'):
             W.stages_of(d)
+
+
+def group(n, die=0, stack=0, pc=0):
+    """n ids on one channel"""
+    return [k << 9 | pc << 8 | stack << 6 | die << 4 for k in range(n)]
+
+
+def test_rows_are_counted_on_the_fullest_channel():
+    assert W.selected_rows([]) == 0 and W.selected_rows(range(16)) == 16 and W.selected_rows(range(512)) == 16
+    assert W.selected_rows(group(5) + group(7, pc=1)) == 7 and W.selected_rows(group(5, die=3) + group(4, stack=3)) == 5
+    import lower_svc as L                                                                     # the same channel as in the HBM image of the job
+    for g in group(1, 2, 1, 1) + group(1, 1, 3, 0):
+        assert ((g >> 4) & 3, (g >> 6) & 3, (g >> 8) & 1) in ((2, 1, 1), (1, 3, 0))
+
+
+def test_selected_rows_take_the_measured_time(tmp_path):
+    lanes = max(W.SELECTED)
+    d = doc(slices={n: dict(round=lanes, odd=3) for n in W.SLICES})
+    window = wait(tmp_path, d)[0]
+    for n, longest in W.SELECTED[lanes].items():
+        if not n:
+            continue
+        w, r = wait(tmp_path, d, job=dict(T=128 + n + 1, ids=group(n) + group(1, die=2)))
+        assert w == max(window, math.ceil(longest * 110 / 100 + 21 - 1e-9)) and (r['selected'], r['selected_on_one_channel']) == (n + 1, n)
+    rows = sorted(W.SELECTED[lanes])
+    a, b = (wait(tmp_path, d, job=dict(T=128 + n, ids=group(n)))[0] for n in (rows[-2] + 1, rows[-1]))
+    assert a == b                                                                             # between two points: the larger one
+    d['slices'] = {n: dict(round=min(W.SELECTED) - 9, odd=3) for n in W.SLICES}
+    n = rows[-1]                                                                              # shorter lanes than measured: the shortest measured ones
+    assert wait(tmp_path, d, job=dict(T=128 + n, ids=group(n)))[0] == math.ceil(W.SELECTED[min(W.SELECTED)][n] * 110 / 100 + 21 - 1e-9)
+
+
+def test_selected_rows_outside_the_measurement_stop(tmp_path):
+    lanes, most = max(W.SELECTED), max(W.SELECTED[max(W.SELECTED)])
+    d = doc(slices={n: dict(round=lanes, odd=0) for n in W.SLICES})
+    with pytest.raises(W.WindowWaitError, match=f'{most + 1} selected rows on one channel, measured only up to {most}'):
+        wait(tmp_path, d, job=dict(T=129 + most, ids=group(most + 1)))
+    d['slices']['u_rsv_07']['round'] = lanes + 1
+    wait(tmp_path, d)
+    with pytest.raises(W.WindowWaitError, match=f'u_rsv_07: {lanes + 1} lane cycles, with selected rows measured only up to {lanes}'):
+        wait(tmp_path, d, job=dict(T=129, ids=group(1)))
+
+
+def test_the_table_grows_with_lanes_and_rows():
+    for L, row in W.SELECTED.items():
+        assert sorted(row) == list(row) and 0 in row
+        for a, b in zip(list(row), list(row)[1:]):
+            assert row[a] <= row[b]
+    for a, b in zip(sorted(W.SELECTED), sorted(W.SELECTED)[1:]):
+        assert all(W.SELECTED[a][n] <= W.SELECTED[b][n] for n in W.SELECTED[a])
+
+
+def test_a_late_scan_counts_from_its_end():
+    d, need = dict(slices=dict(a=dict(round=131), b=dict(round=43))), dict(a=4000, b=3000)
+    early, late = 8 * (43 + 30), 8 * (131 + 30)
+    assert W.scan_wait(d, need, early) == 4000 and W.scan_wait(d, need, early + 1) == 4000
+    assert W.scan_wait(d, need, 1200) == 4200 and W.scan_wait(d, need, late) == 3000 + late and W.scan_wait(d, need, late + 1) == 4001 + late
+    s = dict(go=5288, at=dict(WIN_LOAD=0, SEL_IDS=late - 512 - 3), frame_words=dict(SEL_IDS=[0] * 4))
+    rec = dict(d, need=need, selected=9)
+    assert W.scanned(s['at'], 4) == late + 1
+    with pytest.raises(W.WindowWaitError, match='needs 5289'):
+        W.check_go(s, 4000, rec)
+    assert W.check_go(dict(s, go=5289), 4000, rec) == 5289 and W.check_go(s, 4000) == 5288 and W.check_go(s, 4000, dict(rec, selected=0)) == 5288
+
+
+@pytest.mark.parametrize('heads', [16, 8])
+def test_the_schedule_waits_for_the_scan(heads):
+    import lower_svc as L
+    def go(rec):
+        j = T.synth(heads)
+        j.w_slack, j.window_wait = 600, rec
+        k = [n for n, _ in j.frames].index('WIN_LOAD') + 1
+        j.frames = j.frames[:k] + [('SEL_IDS', [L.hdr(7, 1, j.tag, spec=1 << 10), 5])] + j.frames[k:]
+        s = T.run(j)
+        return s['go'] - s['at']['WIN_LOAD'], W.scanned(s['at'], 2), s
+    rec = dict(selected=1, need=dict(a=3000), slices=dict(a=dict(round=10)))
+    have, end, s = go(rec)
+    assert have == 3000 + end and W.check_go(s, 600, rec) == have and go(None)[0] < have
 
 
 def test_go_of_the_built_schedule():
@@ -148,6 +226,8 @@ def test_build_hands_over_the_job_and_checks_its_own_go(monkeypatch, early):
     monkeypatch.setattr(L, '_ages', lambda *a: dict(T.AG))
     monkeypatch.setattr(L, '_op_t', lambda *a: None)
     monkeypatch.setattr(W, 'window_wait', lambda default, **k: (seen.update(k), (1700, {}))[1])
+    check, records = W.check_go, []
+    monkeypatch.setattr(W, 'check_go', lambda s, w, r=None: (records.append(r), check(s, w, r))[1])
     schedule = j.schedule
     monkeypatch.setattr(j, 'schedule', lambda *a: (setattr(j, 'w_slack', 1700 - early), schedule(*a), setattr(j, 'w_slack', 1700))[1], raising=False)
     if early:
@@ -156,7 +236,8 @@ def test_build_hands_over_the_job_and_checks_its_own_go(monkeypatch, early):
     else:
         s = L.build(None, None, 0, window=dict(bound=True))[1]
         assert s['go'] - s['at']['WIN_LOAD'] == 1700
-    assert seen == dict(T=j.T, wb=L.WB, bound=True)
+    assert seen == dict(T=j.T, wb=L.WB, ids=[], bound=True)
+    assert len(records) == 1 and records[0] is j.window_wait              # with the record, so the end of the id scan is checked too
 
 
 def test_limit_stays_without_the_other_readers(tmp_path, capsys):

@@ -66,7 +66,30 @@ OWN_STAGES = ('OT_SVC_PVQ_WR=', 'OT_SVC_MERGE_PR=', 'OT_SVC_LANDX=', 'OT_SVC_LAN
 
 def test_t291_list_is_set_2_and_its_frozen_part_set_1():
     assert L.stages_of_defines(AS_BUILT) == L.stages_of_defines(FULL + T291) == 2
-    assert L.stages_of_defines([d for d in AS_BUILT if not d.startswith(OWN_STAGES)]) == 1
+    frozen = [d for d in AS_BUILT if not d.startswith(OWN_STAGES)]
+    assert L.stages_of_defines([d for d in frozen if d not in L.SWITCH_NEEDS]) == 1
+
+
+@pytest.mark.parametrize('name, stage', [('OT_SVC_WQ_NE', 'OT_SVC_LANDX'), ('OT_SVC_PVQ_HEAD', 'OT_SVC_PVQ_WR')])
+def test_switch_without_the_stage_it_was_run_with_stops(name, stage):
+    assert L.stages_of_defines(FULL + T291 + [name]) == 2
+    with pytest.raises(ValueError, match=f'{name} without {stage}$'):
+        L.stages_of_defines(FULL + [name])
+
+
+def test_switch_given_twice():
+    assert L.stages_of_defines(AS_BUILT + ['OT_SVC_PBWA=9', 'OT_SVC_GDX=1']) == 2          # the same value again: no question which counts
+    for base in ([], AS_BUILT):
+        for a, b in (('OT_SVC_PBWA=9', 'OT_SVC_PBWA=10'), ('OT_SVC_SRX=7', 'OT_SVC_SRX=16'), ('OT_SVC_LANDX=3', 'OT_SVC_LANDX')):
+            with pytest.raises(ValueError, match='given twice with different values: ' + a.partition('=')[0] + '='):
+                L.stages_of_defines([a] + base + [b])
+
+
+@pytest.mark.parametrize('n', [4, 5, 8])
+def test_address_copy_not_built_stops(n):
+    rest = [d for d in AS_BUILT if not d.startswith('OT_SVC_PBWA=')]
+    with pytest.raises(ValueError, match=f'no dates known for OT_SVC_PBWA={n}$'):
+        L.stages_of_defines(rest + [f'OT_SVC_PBWA={n}'])
 
 
 @pytest.mark.parametrize('name', ['OT_SVC_' + k for k in L.STAGE_T291])
