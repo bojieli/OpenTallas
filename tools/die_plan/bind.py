@@ -8165,6 +8165,12 @@ def cmd_bind(a):
     except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
         print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
         return 4
+    import capture_pin_gate      # QC su_c 12-26: capture registers of the built type(s) beside their pins: > OT_CAPTURE_PIN_MAX_UM (200) fails
+    try:
+        capture_pin_gate.check(raw, capture_pin_gate.resolve_targets(raw.get("partition_types") or {}, os.environ.get("OT_BIND_ONLY_TYPES")), path=a.plan)
+    except capture_pin_gate.CapturePinError as exc:
+        print("bind: REFUSED: " + str(exc), flush=True)
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is None:
