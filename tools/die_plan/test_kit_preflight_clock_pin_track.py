@@ -1,4 +1,4 @@
-"""kit_preflight.clock_pin_track: a partition clock pin off its track stops the kit (COORD 12-25, five M7 taps of QC sle_su_c)."""
+"""kit_preflight.clock_pin_track: a partition clock pin off its track is a finding: WARN by default, a stop with OT_KIT_FINDING_STOP=1 (COORD 12-25, five M7 taps of QC sle_su_c)."""
 import json
 import os
 import re
@@ -16,6 +16,12 @@ from test_kit_contract import _partition, write_kit
 # the kit's own M7 tracks and pins as built: k5v_sle_su_c, plan row 13f37dcc305b; 16 nm off in x
 REAL = dict(clk_t139=(29.424, 934.176), clk_t140=(72.624, 307.808), clk_t141=(845.392, 340.192), clk_t143=(974.992, 1355.42), clk_t144=(77.392, 37.792))
 TRACKS = "make_tracks M7 -x_offset 0.032 -x_pitch 0.064 -y_offset 0.032 -y_pitch 0.064\n"
+
+
+@pytest.fixture(autouse=True)
+def stops(monkeypatch):
+    """the tests below judge the finding itself; what it does without the switch is at the end of the file"""
+    monkeypatch.setenv("OT_KIT_FINDING_STOP", "1")
 
 
 @pytest.fixture
@@ -189,3 +195,35 @@ def test_pins_whose_track_is_not_checked_are_named(kit, capsys):
     (kit / "pins.json").write_text("{}")
     KP.check(kit)
     assert "track NOT checked: no clock port found" in capsys.readouterr().out
+
+
+def test_the_default_warns_and_goes_on(kit, capsys, monkeypatch):
+    """OWNER 11-13: kit preflight findings are advisory"""
+    monkeypatch.delenv("OT_KIT_FINDING_STOP")
+    place(kit, REAL)
+    err, issues, r = track(kit)
+    assert err == [] and issues == []
+    c = r["checks"]["clock_pin_track"]
+    assert c["verdict"] == "PASS" and len(c["warnings"]) == 5 and "clk_t139" in " ".join(c["warnings"])
+    out = capsys.readouterr().out
+    assert all(re.search(rf"(?m)^KIT_PREFLIGHT WARN clock_pin_track: .*{n} at", out) for n in REAL)
+    assert "5 finding(s), the kit goes on; OT_KIT_FINDING_STOP=1 makes them stop it" in out
+
+
+def test_a_clean_kit_has_no_warning(kit, capsys, monkeypatch):
+    monkeypatch.delenv("OT_KIT_FINDING_STOP")
+    place(kit, {n: on(p) for n, p in REAL.items()})
+    assert track(kit)[2]["checks"]["clock_pin_track"]["warnings"] == [] and "WARN clock_pin_track" not in capsys.readouterr().out
+
+
+def test_the_switch_in_the_kit_or_the_environment(kit, monkeypatch):
+    place(kit, REAL)
+    monkeypatch.delenv("OT_KIT_FINDING_STOP")
+    cfg = (kit / "config.mk").read_text()
+    (kit / "config.mk").write_text(cfg + "export OT_KIT_FINDING_STOP = 1\n")
+    assert len(track(kit)[0]) == 5
+    monkeypatch.setenv("OT_KIT_FINDING_STOP", "0")                 # the environment wins
+    assert track(kit)[0] == []
+    monkeypatch.setenv("OT_KIT_FINDING_STOP", "yes")
+    assert "must be 0 or 1" in track(kit)[0][0]
+    assert KP.CORE_STOP_DEFAULT == "0"
