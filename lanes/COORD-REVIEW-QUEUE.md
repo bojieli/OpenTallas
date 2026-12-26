@@ -90324,3 +90324,5 @@ intel3: oth-ubuntu-950808-1798287567.scope
 - 2026-12-26 07:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1373 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 07:00 PST FLEET epyc14 scratch2 free 70 GB (< 150): fleet floor alarm
 - 2026-12-26 07:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 18.9 h old (> 12 h); no counted database is released;
+- 2026-12-26 07:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 18.8 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 18.9 h old (> 12 h); no counted database is released;
+- 2026-12-26 07:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
