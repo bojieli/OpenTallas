@@ -332,6 +332,22 @@ def ctrl_lead(rf4=None, raw=None):
 
 CTRL_LEAD = ctrl_lead()
 
+
+def hbm_early(raw=None, lead=None):
+    """OT_KV_HBM_EARLY: edges by which all PC reads start before the K / V fetch roots ask for them (long lanes PC <-> HBM PHY).
+    The controller lead has to grow by the same amount: the first K read keeps its distance to ctrl_go, and so to a refresh before the layer."""
+    raw = os.environ.get('OT_KV_HBM_EARLY') if raw is None else raw
+    lead = CTRL_LEAD if lead is None else lead
+    v = 0 if raw in (None, '') else int(raw)
+    if v < 0:
+        raise ValueError(f'OT_KV_HBM_EARLY={v}: 0 or more edges')
+    if v and lead - v < CTRL_LEAD_MIN:
+        raise ValueError(f'OT_KV_HBM_EARLY={v} needs OT_KV_CTRL_LEAD of at least {CTRL_LEAD_MIN + v}, compiled {lead}')
+    return v
+
+
+HBM_EARLY = hbm_early()
+
 # KV-PC-LDPR 12-25: PC cores that read only the rows of the running context (rf_kv5_context.py; landing group with
 # qkd_static_kv_boot_cdc_ctx).  The two row descriptors and the two read runs of every PC programme carry the context mark;
 # the cores use their go two edges later, because the row counts of the context are registered.
@@ -1552,6 +1568,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
         kgo_ev = start_qk - lead_k - crossing_core(e_k + cal_pin_edges(pr), pr) - 1 - pr['groups'] - 1
         d_v = att8192['PV_START'] + lead_k - lead_v - 2
     gs = group_start_doc() if pr['kind'] == 'die' else None
+    if HBM_EARLY and not gs:
+        raise ValueError('OT_KV_HBM_EARLY needs OT_KV_GROUP_START: only there the landed lanes to the HBM are checked')
     if gs:                                                  # roots measured against the first request at every group (kv_group_start.py)
         kgo_ev, d_v = gs[0]['kgo'] - (LR.START_LEAD - pr['start_relays']), gs[0]['vgo'] - gs[0]['kgo']
     wdie = writer_die(_die_rs, pr.get('cal_deltas') or CAL_DELTAS_ZERO) if _die_rs and pr['kind'] == 'die' else None
@@ -1583,7 +1601,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             raise ValueError('group starts: PC groups of different bus depth (pads) are not benched')
         if rel['ctrl_go'] < 0:
             raise ValueError(f'group starts: ctrl_go {rel["ctrl_go"]} before the layer start')
-        group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], rel['kgo'] - rel['ctrl_go'], pv_start_by_context(pr, service_end))
+        group_start = GS.solve(gs[0], GS.lane_values(gs[1], dict(vport=pr['vport_ages'])), rel['attention_run'], rel['kgo'] - rel['ctrl_go'] - HBM_EARLY, pv_start_by_context(pr, service_end))
+        GS.hbm_round(gs[1], HBM_EARLY)
     rows = []
     for s in range(1, 37):
         base = starts[0] if s == 1 else 0
@@ -1678,8 +1697,8 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             pc = 32 * s + pcl
             pl, shift = plans[pc], pc_shift[pc]
             try:
-                z, runs, k0, v0, opens = pc_programme(pl['k']['issue'], pl['v']['issue'], e_k + CTRL_LEAD + shift + pc_pad[pc],
-                                                      e_v + CTRL_LEAD + shift + pc_pad[pc], pc_ctx[pc] if PCC_CTX else None)
+                z, runs, k0, v0, opens = pc_programme(pl['k']['issue'], pl['v']['issue'], e_k + CTRL_LEAD - HBM_EARLY + shift + pc_pad[pc],
+                                                      e_v + CTRL_LEAD - HBM_EARLY + shift + pc_pad[pc], pc_ctx[pc] if PCC_CTX else None)
             except ValueError as err:
                 raise ValueError(f'PC {pc}: {err}') from None
             ctl_open = max(ctl_open, opens)
