@@ -4898,6 +4898,7 @@ def evaluate(rec, insertion_target=None):
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     plan_scope_guard(rec)
+    pair_image_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4970,6 +4971,52 @@ def plan_scope_guard(rec):
             if k in rec:
                 rec[k] = "NOT SIGNED" if k == "local_verdict" else False
     put_gate_scope_mark(rec, (rec.get("inputs") or {}).get("kit"))
+
+
+PAIR_OPEN, PAIR_CLOSED = "PAIR_PROGRAMME_OPEN.json", "PAIR_PROGRAMME_CLOSED.json"
+
+
+def pair_image_problem(kit):
+    """PAIR-IMAGE 12-26 (COORD): None, or why a kit built while the common link image was open cannot be signed.  Such a kit carries PAIR_OPEN with the
+    TXDP its netlist is built with (a shift-register depth per byte).  `pair_programme_pending.py close` compares it with the FINAL image and writes
+    PAIR_CLOSED; the receipt must be a PASS for exactly this mark, these types and this TXDP."""
+    mark = Path(kit) / PAIR_OPEN
+    if not (mark.exists() or mark.is_symlink()):
+        return None
+    try:
+        raw = mark.read_bytes()
+        types = json.loads(raw)["pair_programme"]
+        built = {t: list(m["txdp_built"]) for t, m in types.items()}
+        if not built or not all(v and all(type(x) is int for x in v) for v in built.values()):
+            raise ValueError("no TXDP in it")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return f"{PAIR_OPEN} cannot be read ({type(e).__name__}: {e})"
+    try:
+        c = json.loads((Path(kit) / PAIR_CLOSED).read_text())
+    except FileNotFoundError:
+        return f"profile ROM content open: {', '.join(sorted(built))} not yet compared with the final link image ({PAIR_CLOSED} missing)"
+    except (OSError, ValueError) as e:
+        return f"{PAIR_CLOSED} cannot be read ({type(e).__name__}: {e})"
+    if not isinstance(c, dict) or c.get("verdict") != "PASS" or not re.fullmatch(r"[0-9a-f]{64}", str(c.get("image_sha256"))):
+        return f"{PAIR_CLOSED} is no PASS against a named image"
+    if c.get("mark_sha256") != hashlib.sha256(raw).hexdigest() or c.get("types") != sorted(built):
+        return f"{PAIR_CLOSED} belongs to another mark"
+    if type(c.get("txdp")) is not int or any(x != c["txdp"] for v in built.values() for x in v):
+        return f"built with TXDP {built}, the final link image has {c.get('txdp')}: another netlist"
+    return None
+
+
+def pair_image_guard(rec):
+    """PAIR-IMAGE 12-26: pair_image_problem() is NOT SIGNED under every profile; kits without the mark are unchanged"""
+    kit = (rec.get("inputs") or {}).get("kit")
+    why = next((w for w in (pair_image_problem(k) for k in dict.fromkeys(str(x) for x in ([kit, kit_config(kit)[1]] if kit else []) if x)) if w), None)
+    if why:
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("pair_image:")] + [f"pair_image: {why}"]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
 
 
 def postroute_sdc_guard(rec):
