@@ -15,6 +15,82 @@ def _masked_rtl(text):
                   lambda m: re.sub(r'[^\n]', ' ', m[0]), text, flags=re.S)
 
 
+_DIRECTIVE = re.compile(r'`(ifdef|ifndef|elsif|else|endif|define|undef|undefineall|include)\b[ \t]*([A-Za-z_][\w$]*)?')
+
+
+def define_names(defines):
+    """{name} of a define list as it is given to synthesis: NAME, NAME=VALUE, -DNAME, -DNAME=VALUE"""
+    out = set()
+    for d in defines:
+        d = re.sub(r'^-D', '', str(d).strip()).split('=', 1)[0].strip()
+        if not re.fullmatch(r'[A-Za-z_][\w$]*', d):
+            raise ValueError(f'unreadable define {d!r}')
+        out.add(d)
+    return out
+
+
+def _active_rtl(text, defines, foreign=()):
+    """Comments, strings, directives and every block that is inactive under DEFINES as spaces of the same length (line breaks kept),
+    so a position in the result is the position in TEXT.  FOREIGN: names some other source file defines or undefines; whether they
+    hold here depends on the read order, so a condition on one of them is an error, as is anything else that is not plainly decided."""
+    code = _masked_rtl(text)
+    on, stack, out, last, included = define_names(defines), [], [], 0, False
+    space = lambda t: re.sub(r'[^\n]', ' ', t)
+    active = lambda: all(f['on'] for f in stack)
+    def holds(name, live):
+        if live and name in foreign:
+            raise ValueError(f'`ifdef {name}: another source file changes this define')
+        if live and included and name not in on:
+            raise ValueError(f'`ifdef {name} after an `include: the included file may define it')
+        return name in on
+    for hit in _DIRECTIVE.finditer(code):
+        if hit.start() < last:
+            continue                                             # inside a macro body
+        kind, name = hit[1], hit[2]
+        if kind in ('ifdef', 'ifndef', 'elsif', 'define', 'undef') and not name:
+            raise ValueError(f'`{kind} without a name')
+        piece = code[last:hit.start()]
+        out.append(piece if active() else space(piece))
+        end = hit.end(2) if kind in ('ifdef', 'ifndef', 'elsif', 'undef') else hit.end(1)
+        if kind in ('ifdef', 'ifndef'):
+            live = active()
+            yes = holds(name, live) == (kind == 'ifdef')
+            stack.append(dict(on=yes, taken=yes, closed=False, live=live))
+        elif kind in ('elsif', 'else', 'endif'):
+            if not stack or (kind != 'endif' and stack[-1]['closed']):
+                raise ValueError(f'`{kind} without an open `ifdef')
+            top = stack[-1]
+            if kind == 'endif':
+                stack.pop()
+            elif kind == 'else':
+                top.update(on=not top['taken'], taken=True, closed=True)
+            else:
+                yes = not top['taken'] and holds(name, top['live'])
+                top.update(on=yes, taken=top['taken'] or yes)
+        elif kind == 'define':
+            m = re.compile(r'(?:\\\n|[^\n])*').match(code, hit.end(1))   # the macro body is not code of this place
+            end = m.end()
+            if active():
+                on.add(name)
+        elif active():
+            if kind == 'include':
+                included = True
+            else:
+                on.discard(name) if kind == 'undef' else on.clear()
+        out.append(space(code[hit.start():end]))
+        last = end
+    if stack:
+        raise ValueError('`ifdef without `endif')
+    out.append(code[last:])
+    return ''.join(out)
+
+
+def _foreign_defines(texts):
+    """{key: names that another text defines or undefines}"""
+    names = {k: {m[2] for m in _DIRECTIVE.finditer(_masked_rtl(t)) if m[1] in ('define', 'undef') and m[2]} for k, t in texts.items()}
+    return {k: set().union(*(v for j, v in names.items() if j != k)) for k in texts}
+
+
 def _code_rename(text, old, new):
     matches = list(re.finditer(r'\b'+re.escape(old)+r'\b', _masked_rtl(text)))
     for hit in reversed(matches):
@@ -22,8 +98,23 @@ def _code_rename(text, old, new):
     return text
 
 
-def _instance_type_spans(text, master, instance):
-    code = _masked_rtl(text)
+def _balanced(text):
+    """TEXT opens and closes its own `ifdef blocks, so it can be taken out as a whole"""
+    depth = 0
+    for hit in _DIRECTIVE.finditer(_masked_rtl(text)):
+        if hit[1] in ('elsif', 'else') and not depth:
+            return False
+        depth += (hit[1] in ('ifdef', 'ifndef')) - (hit[1] == 'endif')
+        if depth < 0:
+            return False
+    return depth == 0
+
+
+def _instance_type_spans(text, master, instance, defines=None, foreign=()):
+    """DEFINES = the define list of the synthesis run: only code that is active under it is searched.  None: no directive is evaluated."""
+    if defines is not None and master not in text:
+        return []
+    code = _masked_rtl(text) if defines is None else _active_rtl(text, defines, foreign)
     spans = []
     for hit in re.finditer(r'\b'+re.escape(master)+r'\b', code):
         i = hit.end()
@@ -45,11 +136,13 @@ def _instance_type_spans(text, master, instance):
         while i < len(code) and code[i].isspace():
             i += 1
         if re.match(re.escape(instance)+r'\s*\(', code[i:]):
+            if defines is not None and not _balanced(text[hit.start():i]):
+                raise ValueError(f'{master} {instance}: an `ifdef block begins or ends inside the instance head')
             spans.append((hit.start(), hit.end(), i))
     return spans
 
 
-def specialize_native_children(rtl_dir, children):
+def specialize_native_children(rtl_dir, children, defines=None):
     """Only selected instances use the hard view; other parameterizations remain native.
 
     A source module may serve both a hardened bank and soft banks with different
@@ -63,6 +156,7 @@ def specialize_native_children(rtl_dir, children):
              if p.suffix in ('.sv', '.v') and not p.name.endswith('_bb.v')]
     texts = {p:p.read_text() for p in paths}
     masters = {c.get('native_master', c['master']) for c in children}
+    foreign = _foreign_defines(texts)
     counts = {}
     for master in sorted(masters):
         alias = master+'__soft'
@@ -79,7 +173,7 @@ def specialize_native_children(rtl_dir, children):
             raise ValueError('duplicate selected native instance for '+master)
         for child in selected:
             leaf = child['inst'].split('.')[-1]
-            hits = [(p, a, b, end) for p,t in texts.items() for a,b,end in _instance_type_spans(t, alias, leaf)]
+            hits = [(p, a, b, end) for p,t in texts.items() for a,b,end in _instance_type_spans(t, alias, leaf, defines, foreign[p])]
             if len(hits) != 1:
                 raise ValueError(f'hard child {master}/{leaf}: expected one source instance, found {len(hits)}')
             p,a,b,end = hits[0]
@@ -179,7 +273,7 @@ def dedupe_sources(paths, alias_dir):
     return out
 
 
-def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_profile=None):
+def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_profile=None, defines=None):
     """Materialize selected fixed-port calls after checking their exact source seal.
 
     Contracts use the existing signed_children parameter_contracts format. The
@@ -189,7 +283,8 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
     and seal; it allows distinct fixed masters for one native parameterized module.
     It supports unique lexical instances, not arbitrary
     cloning of shared generate/module bodies. Post-elaboration inventory detects
-    a lexical instance that elaborates more than once.
+    a lexical instance that elaborates more than once. DEFINES is the define list
+    of the synthesis run; blocks inactive under it are neither searched nor checked.
     """
     root = Path(rtl_dir)
     paths = [p for p in sorted(root.iterdir()) if p.suffix in (".sv", ".v")]
@@ -198,6 +293,7 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
     sealed = {(c["master"], c["instance"]) for c in contracts}
     if len(selected) != len(children) or len(sealed) != len(contracts) or selected != sealed:
         raise ValueError("selected hard-child instances differ from sealed assembly contracts")
+    foreign = _foreign_defines(sources)
     bindings = []
     by_selected = {(c['master'], c['inst']): c for c in children}
     for contract in contracts:
@@ -216,14 +312,15 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
         if not isinstance(contract.get("child_params"), dict):
             raise ValueError(f"missing sealed child parameters: {master}/{instance}")
         hits = [(p, a, b, end) for p, text in sources.items()
-                for a, b, end in _instance_type_spans(text, native_master, leaf)]
+                for a, b, end in _instance_type_spans(text, native_master, leaf, defines, foreign[p])]
         if len(hits) != 1:
             raise ValueError(f"{master}/{instance}: expected one source instance, found {len(hits)}")
         path, _, type_end, instance_start = hits[0]
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest != contract.get("binding_sha256"):
             raise ValueError(f"{master}/{instance}: selected binding source differs from sealed bytes")
-        overrides = _named_overrides(sources[path][type_end:instance_start])
+        code = sources[path] if defines is None else _active_rtl(sources[path], defines, foreign[path])
+        overrides = _named_overrides(code[type_end:instance_start])
         for parameter, expression in overrides.items():
             if parameter not in contract['child_params']:
                 raise ValueError(f"{master}/{instance}: unsealed parameter override {parameter}")
@@ -254,9 +351,10 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
             c.get('native_master', c['master']) in module_names(text) for text in sources.values())}
         native = [c for c in children if c.get('native_master', c['master']) in native_masters]
         if native:
-            specialize_native_children(stage, native)
+            specialize_native_children(stage, native, defines)
         # Some parent closures already omit the native child body and stage the
         # fixed view directly. Only seal the explicitly listed calls in that case.
+        paths_by_name = {p.name: p for p in paths}
         for contract in contracts:
             master, instance = contract["master"], contract["instance"]
             native_master = contract.get('native_master', master)
@@ -264,7 +362,7 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
                 continue
             leaf = instance.split(".")[-1]
             hits = [(p, a, b, end) for p in stage.iterdir() if not p.name.endswith("_bb.v")
-                    for a, b, end in _instance_type_spans(p.read_text(), native_master, leaf)]
+                    for a, b, end in _instance_type_spans(p.read_text(), native_master, leaf, defines, foreign.get(paths_by_name[p.name], ()))]
             if len(hits) != 1:
                 raise ValueError(f"{master}/{instance}: fixed source instance is ambiguous")
             p, a, _, end = hits[0]
@@ -279,6 +377,8 @@ def assemble_fixed_children(rtl_dir, children, contracts, receipt=None, parent_p
     result = dict(schema="opentallas.kit_assembly.v1", bindings=bindings,
                   changed_sources=changed, cycles_changed=0,
                   elaborated_inventory="NOT RUN")
+    if defines is not None:
+        result['defines'] = sorted(define_names(defines))
     if parent_profile is not None:
         result['parent_profile'] = parent_profile
     if receipt:
@@ -373,7 +473,7 @@ def main():
     contracts = json.loads(Path(args.contracts).read_text())
     if args.command == 'assemble':
         result = assemble_fixed_children(args.rtl_dir, contracts["children"], contracts["parameter_contracts"],
-                                         args.receipt, contracts.get('parent_profile'))
+                                         args.receipt, contracts.get('parent_profile'), contracts.get('defines'))
     else:
         result = hierarchy_inventory(
             json.loads(Path(args.yosys_json).read_text()), args.top, contracts["children"],
