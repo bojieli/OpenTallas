@@ -8,9 +8,11 @@ import pytest
 import clock_landings as CL
 import count_align_bind as CAB
 import start_reg_rows as SRR
+import type_split as TS
 from clock_landing_verify import Verification
 from clock_landings import Landings, LandingError, ring_write_reg
 from test_clock_landings import B_BODY
+from test_param_wrap_hard_ring import _hard, _signed_child
 from test_count_straps import strap_vehicle
 
 
@@ -61,13 +63,13 @@ def test_other_bus_is_untouched():
     assert r["depth"] == 1 and "start_reg" not in r
 
 
-def _verify(entry, flop, neg=1, clk="clk_region_s", d_ok=True):
+def _verify(entry, flop, neg=1, clk="clk_region_s", d_ok=True, ring_on_pin=False):
     v = object.__new__(Verification)
     w = dict(buses=["i"], dsrep=1, **({"start_reg_buses": ["i"]} if entry else {}))
     v.raw = dict(partition_types=dict(S={}, D=dict(clock=dict(landing_ring_wreg=w))))
     v.parts, v.region = dict(s=dict(type="S"), d=dict(type="D")), dict(s="s", d="d")
     v.errors, v.expected, v.checks = [], set(), 0
-    ring = N(path="d.u_cland_i", module="ot_dp_clk_landing_cas", params={}, ports=dict(t_rst_n=["ws" if flop else "start"]))
+    ring = N(path="d.u_cland_i", module="ot_dp_clk_landing_cas", params={}, ports=dict(t_rst_n=["ws" if flop and not ring_on_pin else "start"]))
     f = N(path="d.u_cland_ws_i", module="ot_meso_wen_ff", params=dict(NEG=neg), ports=dict(clk=[clk], d=["start" if d_ok else "x"], q=["ws"]))
     v.byname = {c.path: c for c in ([ring, f] if flop else [ring])}
     v.term = lambda b: ("top", b, 0) if str(b).startswith("clk_") else ("net", b)
@@ -84,6 +86,7 @@ def test_verifier_accepts_only_agreement():
     assert any("falling edge" in e for e in _verify(True, True, neg=0).errors)
     assert any("u_cland_ws_i.clk" in e for e in _verify(True, True, clk="clk_region_d").errors)
     assert any("u_cland_ws_i.d" in e for e in _verify(True, True, d_ok=False).errors)
+    assert any("u_cland_i.t_rst_n" in e for e in _verify(True, True, ring_on_pin=True).errors)      # flop there, ring still on the pin
 
 
 def test_verifier_and_bind_count_the_same_strap():
@@ -119,3 +122,36 @@ def test_split_copy_keeps_only_its_buses():
     w = dict(buses=["a", "b", "c"], dsrep=8, start_reg_buses=["a", "b"])
     assert CL.ring_wreg_subset(w, ["b", "c"]) == dict(buses=["b", "c"], dsrep=8, start_reg_buses=["b"])
     assert CL.ring_wreg_subset(w, ["c"]) == dict(buses=["c"], dsrep=8) and w["start_reg_buses"] == ["a", "b"]
+
+
+def test_type_split_gives_every_part_its_own_start_registers():
+    ts = TS.TypeSplit.__new__(TS.TypeSplit)
+    ts.tn, ts.n, ts.cut, ts.bus_piece = "t", 2, None, dict(a=0, b=1, c=1)
+    ts.T = [dict(clock={}), dict(clock={})]
+    ts._landing_contract = lambda lc: None
+    ts._clock_rest(dict(landing_ring_wreg=dict(buses=["a", "b", "c"], dsrep=8, start_reg_buses=["a", "b"])))
+    assert [t["clock"]["landing_ring_wreg"] for t in ts.T] == [dict(buses=["a"], dsrep=8, start_reg_buses=["a"]),
+                                                               dict(buses=["b", "c"], dsrep=8, start_reg_buses=["b"])]
+
+
+def test_hard_ring_is_refused():
+    base, params = _signed_child()
+    p, t = _plan(sr=None)
+    p["partition_types"]["B"]["clock"]["landing_ring_wreg"].update(dsrep=1)
+    params = dict(params, WFALL=1)
+    _hard(p, base, params)
+    assert ".WFALL(1)" in Landings(p, t).type_rtl("B", B_BODY)                                       # the hard ring itself binds
+    p["partition_types"]["B"]["clock"]["landing_ring_wreg"]["start_reg_buses"] = ["y"]
+    with pytest.raises(LandingError, match="needs a soft ring"):
+        Landings(p, t).type_rtl("B", B_BODY)
+
+
+def test_built_block_with_a_bus_name_that_does_not_end_in_i():
+    p = _plan(sr=["ft1_i"], buses=["ft1_i", "i_u_ep_xo"])[0]
+    rtl = "ot_meso_wen_ff #(.NEG(1)) u_cland_ws_ft1_i (.clk(c));\nDFFLQNx1_ASAP7_75t_R \\u_cland_ws_i_u_ep_xo/_0_  (.CLK(c));\n"
+    assert CL.start_reg_mismatch(p, "B", rtl) == ["B.i_u_ep_xo: the block has u_cland_ws_i_u_ep_xo, but start_reg_buses does not name it (strap K one short)"]
+
+
+def test_register_without_a_ring_is_unexpected_infrastructure():
+    from test_clock_landing_verify import vehicle
+    assert any("unexpected/unpriced infrastructure b.u_cland_ws_z" in e for e in vehicle("extra_start_reg")["errors"])

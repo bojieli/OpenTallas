@@ -418,7 +418,7 @@ def ring_wreg_subset(cfg, buses):
     return out
 
 
-START_REG_INST = re.compile(r"\bu_cland_ws_([A-Za-z]\w*?_i)(?![A-Za-z0-9])")
+START_REG_INST = re.compile(r"\bu_cland_ws_(\w+)")      # the whole identifier: a name that is no planned bus is reported as it stands
 
 
 def start_reg_mismatch(plan, tn, text):
