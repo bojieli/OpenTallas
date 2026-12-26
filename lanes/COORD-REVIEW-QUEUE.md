@@ -88724,3 +88724,4 @@ intel3: ok
   epyc14 | 407 / 1007 | 224 | 65.65 / 96 | ? / ? | -
   intel3 | 479 / 1007 | 150 | 63.82 / 112 | ? / ? | -
   intel2 | 409 / 1007 | 147 | 76.04 / 112 | ? / ? | -
+- 2026-12-26 01:00 PST RENDER [SMELL-WATCH -> private; cc COORD] 1 checkpoint render(s) started: qcrbcoll-kt9 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/private/QC-REBUILD-B-coll/t5/kit/vis_review/place-gp-1226-0100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
