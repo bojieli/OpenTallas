@@ -1,6 +1,7 @@
 """OPUS-FIX-S81-SVC-R9 11-22 (COORD 18:0x): per-helper svc memory closure (s81_svc_mem_cones), its plan rows and the
 plan_gate_pre MACROGHOST check."""
 import json
+import re
 import shutil
 import subprocess
 
@@ -422,6 +423,97 @@ def test_eix_second_reader_of_the_wire_between_word_and_stage_refuses(bit):
     s = eix_text(hop=True).replace('endmodule', f'    assign peek = w_u_rsv_06_u_u_att_cat_Y[{bit}];\nendmodule')
     with pytest.raises(C.ConeError, match=r'cat_Y: 2 readers, want the one stage register'):
         C.close_struct(s)
+
+
+# the forms bind.py writes for the T29 slices (svc_hi t6, 12-25): OT_SVC_MWX stages are kept register modules, a (* keep *) register keeps its
+# attribute, the step is a field of a stage word, and the memory word passes a plain alias before the concatenation in front of the stage
+def kreg(i, d, q, W=512, R=0, mod='ot_hdc_v41x_kreg', clk='clk', rst="1'b1"):
+    return f"    {mod} #(.R({R}), .W({W})) {i} (\n        .clk({clk}),\n        .d({d}),\n        .q({q}),\n        .rst_n({rst})\n    );\n"
+
+
+def real_text(wdata=None, eix=True, stage=kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q')):
+    G = PREFIXES[0]
+    P = 'w_' + G[2:]
+    s = eix_text(G, hop=True) if eix else bound_text(G)
+    wd = re.search(r'\.WR_DATA\((\S+?)\)', s)[1]
+    s = s.replace(f'.WR_DATA({wd})', '.WR_DATA(mw_b[511:0])')
+    s = s.replace(f"{P}765_Y[1:0] == 2'b10", "lx_word_Y[45:44] == 2'b10")
+    wires = ('    wire [511:0] mw12_q;\n    wire [511:0] mw13_q;\n    wire [511:0] mw_a;\n    wire [511:0] mw_b;\n    assign mw_a = '
+             + (wdata or 'mw13_q[511:0]') + ';\n    assign mw_b = mw_a[511:0];\n' + kreg('u_mw12', 'mw11[511:0]', 'mw12_q') + stage)
+    if eix:
+        packed = P + 'src_fbec4fd5cfde05d7eac1_Y'
+        s = s.replace(f'{packed}[1023:0]}};', f'{P}962_Y[1023:0]}};').replace(f'reg [1035:0] {G}st1_q;', f'(* keep *) reg [1035:0] {G}st1_q;')
+        wires += f'    wire [1023:0] {P}962_Y;\n    assign {P}962_Y = {packed}[1023:0];\n'
+    return s.replace('endmodule', wires + 'endmodule')
+
+
+def test_real_bind_form_is_closed():
+    G = PREFIXES[0]
+    closed, steps, _ = C.close_struct(real_text())
+    assert steps == ['stage', 'pmem'] and C.closed_pmem(closed) == (C.PMEM_STAGE, C.PMEM_STAGE)
+    assert '.pstep(lx_word_Y[45:44])' in closed and '.wd(mw_b[511:0])' in closed
+    assert f'(* keep *) reg [1035:1024] {G}st1_q;' in closed and closed.count(kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q')) == 1
+    assert C.check_macros(closed, plan_contents(G), 't') == dict(pmem=4, stage=8)
+
+
+def test_old_skid_form_stays_the_skid_form():
+    """the same write stages without OT_SVC_EIX: the skid registers read the word's alias, so the capture child takes them over"""
+    closed = C.close_struct(real_text(eix=False))[0]
+    assert C.closed_pmem(closed) == (C.PMEM_CAPTURE, C.PMEM_CAPTURE) and 'g_pskid_sk0_q' not in closed and C.PMEM_STAGE not in closed
+
+
+@pytest.mark.parametrize('eix', [False, True])
+def test_word_read_by_the_skid_and_by_a_stage_refuses(eix):
+    """neither form may be chosen when the word feeds both: an alias more on the skid form, a skid reader more on the stage form"""
+    G = PREFIXES[0]
+    P = 'w_' + G[2:]
+    extra = f'    wire [1023:0] {P}77_Y;\n    assign {P}77_Y = {P}src_fbec4fd5cfde05d7eac1_Y[1023:0];\n'
+    if eix:
+        extra += f'    assign {P}78_Y = sel_Y[0] ? {P}77_Y[1023:0] : {P}u_eng_driver_g_pskid_sk0_Q[1023:0];\n'
+    with pytest.raises(C.ConeError):
+        C.close_struct(real_text(eix=eix).replace('endmodule', extra + 'endmodule'))
+
+
+@pytest.mark.parametrize('wdata', [
+    '{mw13_q[511:2], mw13_q[0], mw13_q[1]}',                    # one bit swapped with its neighbour
+    '{mw13_q[511:301], mw12_q[300], mw13_q[299:0]}',            # one bit from the stage before
+    'mw13_q[511:0] & {512{en}}',                                # logic between the stage and the memory
+    '~mw13_q[511:0]',
+    'mw13_q[510:0]',
+])
+def test_write_data_must_be_the_stage_bit_by_bit(wdata):
+    with pytest.raises(C.ConeError, match='WR_DATA'):
+        C.close_struct(real_text(wdata))
+
+
+@pytest.mark.parametrize('stage', [
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', R=1, rst='rst_n'),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', R=1),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', rst='rst_n'),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', rst='ub_133'),    # a pin the bind left unbound: that netlist has bind errors
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', clk='clk_b'),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', W=511),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q', mod='ot_some_latch'),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q[511:0]'),
+    kreg('u_mw13', 'mw12_q[511:0]', 'mw13_q') + kreg('u_mw13b', 'mw12_q[511:0]', 'mw13_q'),
+    '',                                                         # no driver at all
+])
+def test_only_a_plain_register_module_counts_as_a_stage(stage):
+    with pytest.raises(C.ConeError, match='WR_DATA'):
+        C.close_struct(real_text(stage=stage))
+
+
+@pytest.mark.parametrize('old,new', [
+    ("lx_word_Y[45:44] == 2'b10", "lx_word_Y[46:44] == 2'b10"),              # not the 2-bit step
+    ("962_Y = w_u_rsv_06_u_u_att_src_fbec4fd5cfde05d7eac1_Y[1023:0]", "962_Y = ~w_u_rsv_06_u_u_att_src_fbec4fd5cfde05d7eac1_Y[1023:0]"),
+    ('endmodule', '    assign peek = w_u_rsv_06_u_u_att_962_Y[5];\nendmodule'),
+    ('(* keep *) reg [1035:0]', '(* blackbox *) reg [1035:0]'),
+])
+def test_real_bind_form_any_difference_refuses(old, new):
+    s = real_text()
+    assert s.count(old) == 1
+    with pytest.raises(C.ConeError):
+        C.close_struct(s.replace(old, new))
 
 
 def test_macro_check_wants_the_plan_rows_and_no_native_memory():

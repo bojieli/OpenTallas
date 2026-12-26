@@ -117,6 +117,24 @@ def _concat_parts(s):
         else: cur += c
     return [p.strip() for p in parts + [cur]]
 
+KEEP = r'(?:\(\* keep \*\) )?'      # the bind writes a register whose RTL carries (* keep *) as `(* keep *) reg [n:0] r;`
+KREG = 'ot_hdc_v41x_kreg'      # rtl: always_ff @(posedge clk) q <= d with R = 0; a kept-hierarchy stage (OT_SVC_MWX), so the bind keeps the instance
+
+
+def kreg_output(source, net, width):
+    """True if `net` is the whole q of ONE KREG instance without reset (R = 0, rst_n tied 1) on the port clk with W = width and nothing else
+    connects to it by a port named q; False if no q port names it (the caller then refuses it); every other form raises."""
+    rows = re.findall(r'^\s*([\w$]+)\s*((?:#\([^;]*?\)\s*)?)([\w$]+)\s*\(((?:[^;])*?\.q\(\s*' + re.escape(net) + r'\s*\)[^;]*)\);', source, re.M)
+    if not rows: return False
+    if len(rows) != 1: raise ConeError('%s is the q of %d instances' % (net, len(rows)))
+    mod, par, inst, body = rows[0]
+    par = dict(re.findall(r'\.(\w+)\(([^()]*)\)', par)); pins = re.findall(r'\.(\w+)\(([^()]*)\)', body); con = dict(pins)
+    if (mod != KREG or par != {'R': '0', 'W': str(width)} or len(pins) != 4 or set(con) != {'clk', 'd', 'q', 'rst_n'}
+            or con['clk'].strip() != 'clk' or con['rst_n'].strip() != "1'b1" or con['q'].strip() != net):
+        raise ConeError('%s: driver %s %s is not a plain %d-bit stage: %s %s' % (net, mod, inst, width, par, {k: v[:40] for k, v in con.items()}))
+    return True
+
+
 def flop_root(source, expr, width):
     """The root net of `expr` if it is the `width` contiguous bits of one flop's Q, else ConeError (S10-SVC 12-03).
     Accepts only pure alias / part-select / concatenation assigns ending in bits [width-1:0] of ONE net of that width which is
@@ -141,7 +159,7 @@ def flop_root(source, expr, width):
         else:
             hi = int(m[2]); lo = int(m[3]) if m[3] is not None else hi
         a = asg.get(n, [])
-        if not a or (len(a) == 1 and a[0][0] is None and re.fullmatch(r'[\w$]+', a[0][1]) and re.search(r'^\s*reg (?:\[\d+:0\] )?%s;' % re.escape(a[0][1]), source, re.M)):
+        if not a or (len(a) == 1 and a[0][0] is None and re.fullmatch(r'[\w$]+', a[0][1]) and re.search(r'^\s*' + KEEP + r'reg (?:\[\d+:0\] )?%s;' % re.escape(a[0][1]), source, re.M)):
             return [(n, i) for i in range(lo, hi + 1)]       # a root (flop Q candidate, or an undriven / cell-driven net: checked below)
         if len(a) != 1 or a[0][0] is not None: raise ConeError('%s has partial / multiple assigns' % n)
         if n in seen: raise ConeError('alias loop at %s' % n)
@@ -154,6 +172,7 @@ def flop_root(source, expr, width):
     if b != [(root, i) for i in range(width)] or widths.get(root) != width:
         raise ConeError('not the %d contiguous bits of one %d-bit net' % (width, width))
     a = asg.get(root, [])
+    if not a and kreg_output(source, root, width): return root
     if len(a) != 1 or a[0][0] is not None: raise ConeError('root %s is not a flop Q alias' % root)
     r = a[0][1]
     lhs = re.findall(r'(?<![\w$])%s\s*(?:\[[^\]]*\])?\s*<=' % re.escape(r), source)
@@ -229,8 +248,13 @@ def pmem_struct(source, *, t2_mask_tree=False):
         raise ConeError('pmem upper half has another reader')
     phase2 = one(r'^\s*assign ' + re.escape(second) + r' = (' + re.escape(P) + r'src_\w+_Y)\[0\] \? ' + re.escape(pm)
                  + r"\[511:0\] : \{512\{1'b1\}\};", source, 'second')
-    phase = one(r'^\s*assign ' + re.escape(phase2) + r" = (\S+_Y)\[1:0\] == 2'b10;", source, 'phase2') + '[1:0]'
-    if not re.search(r'^\s*assign \S+_Y = ' + re.escape(packed) + r'\[1023:0\];', source, re.M):
+    # the 2-bit step: a net of its own, or a field of a stage word (OT_SVC_EIX: word[45:44])
+    phase, hi, lo = one(r'^\s*assign ' + re.escape(phase2) + r" = ([\w$]+_Y\[(\d+):(\d+)\]) == 2'b10;", source, 'phase2')
+    if int(hi) != int(lo) + 1:
+        raise ConeError('pmem step %s is not 2 bits' % phase)
+    # the skid form reads the word's alias in the skid muxes; a plain alias on the way to an OT_SVC_EIX stage does not make it one
+    alias = re.findall(r'^\s*assign (\S+_Y) = ' + re.escape(packed) + r'\[1023:0\];', source, re.M)
+    if not any(re.search(r'\? ' + re.escape(x) + r'\[1023:0\] : ' + re.escape(E) + r'driver_g_pskid_sk', source) for x in alias):
         return pmem_stage(source, G, line, ports, pm, packed, second, owner + '[0]', phase, pr, t2_mask_tree)
     payload = one(r'^\s*assign (\S+_Y) = ' + re.escape(packed) + r'\[1023:0\];', source, 'payload')
     owner = owner + '[0]'
@@ -279,7 +303,7 @@ def pmem_stage(source, G, line, ports, pm, packed, second, owner, phase, pr, t2_
     its other bits.  Anything between the word and R, another reader, another clocking or another use of R raises."""
     def refs(net):
         return [l for l in source.splitlines() if re.search(r'(?<![\w$])' + re.escape(net) + r'(?![\w$])', l)
-                and not re.match(r'\s*(?:wire|reg) (?:\[\d+:0\] )?' + re.escape(net) + r';', l)]
+                and not re.match(r'\s*' + KEEP + r'(?:wire|reg) (?:\[\d+:0\] )?' + re.escape(net) + r';', l)]
     def bare(l):
         return re.sub(r'\s*//.*$', '', l.strip())
     edits, net, width, hops = {}, packed, 1024, 0
@@ -295,7 +319,7 @@ def pmem_stage(source, G, line, ports, pm, packed, second, owner, phase, pr, t2_
         if parts[-1] not in (net, '%s[%d:0]' % (net, width - 1)) or net in ' '.join(parts[:-1]):
             raise ConeError('pmem word %s is not the low part of %s' % (net, (m[2] or m[3])))
         to = m[2] or m[3]
-        w = one(r'^\s*' + ('wire' if m[2] else 'reg') + r' \[(\d+):0\] ' + re.escape(to) + r';', source, 'declaration of ' + to)
+        w = one(r'^\s*' + ('wire' if m[2] else KEEP + 'reg') + r' \[(\d+):0\] ' + re.escape(to) + r';', source, 'declaration of ' + to)
         if m[3]:
             break
         if m[2]:
@@ -311,7 +335,7 @@ def pmem_stage(source, G, line, ports, pm, packed, second, owner, phase, pr, t2_
     edits[use[0]] = use[0].replace(expr, '{' + ', '.join(rest) + '}', 1)
     own = [l for l in source.splitlines() if re.search(r'(?<![\w$])' + re.escape(reg) + r'(?![\w$])', l)]
     q = [l for l in own if re.fullmatch(r'assign [\w$]+ = ' + re.escape(reg) + ';', bare(l))]
-    decl = [l for l in own if bare(l) == 'reg [%d:0] %s;' % (rw - 1, reg)]
+    decl = [l for l in own if re.fullmatch(KEEP + re.escape('reg [%d:0] %s;' % (rw - 1, reg)), bare(l))]
     if len(own) != 3 or len(q) != 1 or len(decl) != 1:
         raise ConeError('pmem stage register %s references differ: %s' % (reg, sorted(bare(l)[:90] for l in own)))
     cap = 'w_' + G[2:] + 'pmem_capture_Q'
