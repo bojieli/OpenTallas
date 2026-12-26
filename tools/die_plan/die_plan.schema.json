@@ -3300,6 +3300,9 @@
          "internal"
         ]
        },
+       "core_tap_every_core": {
+        "type": "boolean"
+       },
        "core_tap_resite": {
         "type": [
          "object",

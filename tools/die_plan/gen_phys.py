@@ -25,6 +25,7 @@ import bisect
 import hashlib as _hashlib
 import gzip
 import json
+import functools
 import math
 import os
 import re
@@ -2895,6 +2896,51 @@ def budget_tap_rows(P, tn):
     return grid_count, rows
 
 
+@functools.lru_cache(maxsize=1)
+def _core_tap_keys():
+    """the fields the plan format allows in clock.taps[] (schema.py), plus the ones schema.core_taps adds itself"""
+    def walk(o):
+        if isinstance(o, dict):
+            p = o.get("properties")
+            if isinstance(p, dict) and "core_tap_every_core" in p:
+                return set(p["taps"]["items"]["properties"])
+            for v in o.values():
+                got = walk(v)
+                if got:
+                    return got
+        elif isinstance(o, list):
+            for v in o:
+                got = walk(v)
+                if got:
+                    return got
+        return None
+    return frozenset(walk(S.SCHEMA) | {"core_group"})
+
+
+def _check_core_taps(P, tn, rows):
+    """CORE-TAP-OWN 12-25 (S81-LEAF-ROWS: 87 taps with `pins: [a, b]` gave a tap to the first block only, 55 of 142 had none, nothing said so).
+    Stops: a core tap with a field nobody reads (a plan that skipped the validator), two taps on one block and pin, and, with
+    clock.core_tap_every_core, a hard_cores[] block without a tap."""
+    ck = P.types[tn].get("clock", {}) or {}
+    for tp in ck.get("taps", []) or []:
+        odd = sorted(k for k in set(tp) - _core_tap_keys() if not k.startswith("_")) if tp.get("kind") == "core" else []
+        if odd:
+            raise ValueError(f"type {tn}: core tap {tp.get('name')} has unknown field(s) {', '.join(odd)}; one tap feeds the block in its name only")
+    seen = {}
+    for port, inst, pin, *_ in rows:
+        for q, other in seen.get(inst, []):
+            if q == pin or "*" in (q, pin):
+                raise ValueError(f"type {tn}: core taps {other} and {port} both take {inst} pin {pin if q == '*' else q}")
+        seen.setdefault(inst, []).append((pin, port))
+    if ck.get("core_tap_every_core"):
+        if ck.get("core_taps") != "early":
+            raise ValueError(f"type {tn}: clock.core_tap_every_core needs clock.core_taps early")
+        bare = [i for i in (content_physical_identity(c)[0] for c in P.types[tn].get("hard_cores", []) or []) if i not in seen]
+        if bare:
+            raise ValueError(f"type {tn}: {len(bare)} block(s) without a core tap of their own (clock.core_tap_every_core): {' '.join(bare)}")
+    return rows
+
+
 def core_tap_rows(P, tn, corner="TT", pending=None):
     """[(port, core inst, clock pin or '*', early_ps, insertion_ps)] of the type's early core taps: a tap named
     `<inst>` takes every clock pin of that core, `<inst>.<pin>` one pin.  A merged tap on a core with no native view
@@ -2935,7 +2981,7 @@ def core_tap_rows(P, tn, corner="TT", pending=None):
                 out.append((n, hit[0], hit[1], S.core_tap_early_ps(P, tp, corner, P.types[tn]), S.core_tap_insertion_ps(tp, corner)))
     physical = {c["inst"]: content_physical_identity(c)[0] for c in P.types[tn].get("hard_cores", [])
                 if "physical_inst" in c or "physical_master" in c}
-    return [(n, physical.get(inst, inst), pin, early, insertion) for n, inst, pin, early, insertion in out]
+    return _check_core_taps(P, tn, [(n, physical.get(inst, inst), pin, early, insertion) for n, inst, pin, early, insertion in out])
 
 
 
