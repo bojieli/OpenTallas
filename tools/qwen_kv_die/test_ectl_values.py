@@ -15,8 +15,8 @@ def chain():
         'dl': cell('dly', dict(d=[11], q=[21]))}),
         S.CTRL: dict(ports=ports), 'head_x': dict(ports=dict(a={'direction': 'input'}, y={'direction': 'output'})),
         'dly': dict(ports=dict(d={'direction': 'input'}, q={'direction': 'output'}))}
-    m = lambda sink, port, landed: dict(sink=sink, sink_port=port, sink_bits=[[0, 0]], landed=landed, asbuilt=2)
-    table = dict(members=[m('h', 'a', 10)] + [m('ctl', p, 27) for p in S.PORTS])
+    m = lambda sink, port, landed, asb=0: dict(sink=sink, sink_port=port, sink_bits=[[0, 0]], landed=landed, asbuilt=asb)
+    table = dict(members=[m('h', 'a', 8)] + [m('ctl', p, 27 if p == 's1' else 25, 2 if p == 's1' else 0) for p in S.PORTS])
     return dict(modules=mods), dict(top='top', transport=[dict(module='dly', map={'q': 'd'}, stages=2)]), table, {'ctl': 'hg_0', 'h': 'hub'}
 
 
@@ -27,13 +27,58 @@ def test_score_path():
 
 def test_missing_or_double_path_stops():
     e, a, t, p = chain(); u = copy.deepcopy(t); del u['members'][1]
-    with pytest.raises(ValueError, match='ctl.s0'):
+    with pytest.raises(ValueError, match=r'ctl.s0\[0\] from h.y: no entry'):
         S.score_paths(e, a, [u], p)
-    e['modules']['top']['cells']['h2'] = dict(type='head_x', connections=dict(a=[1], y=[10]))                    # same score from a second, faster head
-    e['modules']['top']['cells']['ctl']['connections']['s0'] = [10, 30]; e['modules']['top']['cells']['h2']['connections']['y'] = [30]
-    t = copy.deepcopy(t); t['members'][1]['sink_bits'] = [[0, 1]]; t['members'].append(dict(sink='h2', sink_port='a', sink_bits=[[0, 0]], landed=9, asbuilt=2))
-    with pytest.raises(ValueError, match='32, 33'):
+
+
+def second_head(module='head_x', pin='a', entry=True, own_bit=True):
+    """a second head that is one cycle faster, on its own bit of s0 or in front of the first head"""
+    e, a, t, p = chain(); C = e['modules']['top']['cells']
+    if module not in e['modules']:
+        e['modules'][module] = dict(ports={})
+    e['modules'][module] = dict(ports=e['modules'][module]['ports'] | {pin: {'direction': 'input'}, 'y': {'direction': 'output'}})
+    C['h2'] = dict(type=module, connections={pin: [1], 'y': [30]}); C['ctl']['connections']['s0'] = [10, 30]
+    t['members'][1]['sink_bits'] = [[0, 1]]
+    if entry:
+        t['members'].append(dict(sink='h2', sink_port=pin, sink_bits=[[0, 0]], landed=7, asbuilt=0))
+    return e, a, [t], p
+
+
+@pytest.mark.parametrize('kw,why', [(dict(), '32, 33'), (dict(entry=False), 'h2.a.0. from ctl.t: no entry'), (dict(module='mux_x'), 'h2 .mux_x. drives a score input'),
+                                    (dict(pin='port_a'), '32, 33')])
+def test_faster_second_path_stops(kw, why):
+    with pytest.raises(ValueError, match=why):
+        S.score_paths(*second_head(**kw))
+
+
+def test_foreign_cell_inside_the_path_stops():
+    e, a, t, p = chain(); C = e['modules']['top']['cells']; e['modules']['mux_x'] = e['modules']['head_x']
+    C['h0'] = dict(type='head_x', connections=dict(a=[1], y=[40])); C['m'] = dict(type='mux_x', connections=dict(a=[40], y=[41])); C['h']['connections']['a'] = [1, 41]
+    t['members'][0]['sink_bits'] = [[0, 1]]; t['members'].append(dict(sink='h0', sink_port='a', sink_bits=[[0, 0]], landed=7, asbuilt=0))
+    with pytest.raises(ValueError, match='m .mux_x. lies in the score path'):
         S.score_paths(e, a, [t], p)
+
+
+def test_one_bit_without_entry_or_without_driver_stops():
+    e, a, t, p = chain(); c = e['modules']['top']['cells']; c['ctl']['connections']['s0'] = [10, 14]; c['h']['connections']['y'].append(14)
+    with pytest.raises(ValueError, match=r's0.1. from h.y: no entry'):
+        S.score_paths(e, a, [t], p)
+    t['members'][1]['sink_bits'] = [[0, 1]]; assert S.score_paths(e, a, [t], p)[0]['added_now'] == 33
+    c['h']['connections']['y'].pop()
+    with pytest.raises(ValueError, match=r's0.1.: added cycles \[\]'):
+        S.score_paths(e, a, [t], p)
+
+
+@pytest.mark.parametrize('st', [0, 1, 3])
+def test_stages_of_the_netlist_must_be_those_of_the_table(st):
+    e, a, t, p = chain(); a['transport'][0]['stages'] = st
+    with pytest.raises(ValueError, match=f's1.0. from h.y: {st} delay stages in the netlist, 2 in the table'):
+        S.score_paths(e, a, [t], p)
+
+
+def test_skipped_pins_are_clock_and_reset_only():
+    assert all(S.SKIP.search(x) for x in ('rst_n', 'reset', 'ck', 'clk_t12', 'por', 'rst0', 'f_rst'))
+    assert not any(S.SKIP.search(x) for x in ('port_a', 'report', 'ckpt', 'burst_v', 'first', 'clkgate_en_x'.replace('clk', 'c')))
 
 
 def plan(rq=10, kr=13, relay=33):
@@ -65,3 +110,22 @@ def test_old_core_foreign_record_and_no_record():
     w = V.values(plan(), LAND, ROWS); old = dict(db_sha256=DB, values=dict(RESPONSE_LAT=26, QK_ISSUE_AGE=37, HXK=48))
     assert len(V.compare(w, old, DB)) == 2 and V.compare(w, REC, 'b' * 64) and V.compare(w, None, DB)
     assert V.compare(w, dict(REC, values={}), DB)
+
+
+def test_second_controller_missing_controller_and_no_type_stop():
+    two = dict(rows=[dict(r, ectl='ctl0', added_now=r['added_now'] + 5) for r in ROWS['rows']] + ROWS['rows'])
+    with pytest.raises(ValueError, match='more than one controller'):
+        V.values(plan(), LAND, two)
+    with pytest.raises(ValueError, match='1 head-group partitions, the score table 0'):
+        V.values(plan(), LAND, dict(rows=[]))
+    p = plan(); p['partitions'][0]['type'] = 'kv3_hub_C'
+    with pytest.raises(ValueError, match='0 head-group partitions'):
+        V.values(p, LAND, ROWS)
+    assert V.compare({}, REC, DB)
+
+
+def test_landing_of_another_plan_stops():
+    V.same_plan('p' * 64, dict(plan_binding=dict(plan_sha256='p' * 64)))
+    for b in ({}, dict(plan_binding=dict(plan_sha256='q' * 64))):
+        with pytest.raises(ValueError, match='landing table'):
+            V.same_plan('p' * 64, b)

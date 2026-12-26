@@ -24,10 +24,15 @@ def values(plan, landing, score):
                 at.setdefault(q[e]['part'], {}).setdefault(k, set()).add((i, lanes[i]['cycles'] + next(iter(pad))))
     path = {}
     for r in score['rows']:
-        path.setdefault(r['partition'], {})[r['port']] = (r['ectl'], r['added_now'])
+        q = path.setdefault(r['partition'], {})
+        if r['port'] in q or any(e != r['ectl'] for e, _ in q.values()):
+            raise ValueError(f'{r["partition"]}: more than one controller, {r["ectl"]} is the second')
+        q[r['port']] = (r['ectl'], r['added_now'])
     extra = lambda t, port: sum(int(e['D']) for e in plan['partition_types'][t].get('relay_depth', []) if e.get('inst') == 'ectl' and e.get('port') == port)
-    out = {}
-    for p in sorted(n for n, t in ty.items() if t == 'kv3_hg' or t.startswith('kv3_hg_')):
+    out = {}; hg = {n for n, t in ty.items() if t == 'kv3_hg' or t.startswith('kv3_hg_')}
+    if not hg or set(path) != hg:
+        raise ValueError(f'plan has {len(hg)} head-group partitions, the score table {len(path)} with a controller: only in one of them {sorted(hg ^ set(path), key=str)[:6]}')
+    for p in sorted(hg):
         a, s = at.get(p, {}), {k: (e, n + extra(ty[p], k)) for k, (e, n) in path.get(p, {}).items()}
         if {len(a.get(k, ())) for k in ('rq', 'krsp')} != {1} or set(s) != {'s0', 's1', 's2', 's3'} or len(set(s.values())) != 1:
             raise ValueError(f'{p}: request {a.get("rq")}, answer {a.get("krsp")}, score path {s}')
@@ -37,8 +42,16 @@ def values(plan, landing, score):
     return out
 
 
+def same_plan(plan_sha256, landing):
+    b = (landing.get('plan_binding') or {}).get('plan_sha256')
+    if b != plan_sha256:
+        raise ValueError(f'landing table was made for plan {str(b)[:12]}, not {plan_sha256[:12]}')
+
+
 def compare(want, record, db_sha256):
     """findings; empty = this core fits every controller of the plan"""
+    if not want:
+        return ['no controller in the plan values']
     if not record:
         return ['no record of the built values']
     if record.get('db_sha256') != db_sha256 or len(str(db_sha256)) != 64:
@@ -51,6 +64,9 @@ if __name__ == '__main__':
     P, L, S, O = sys.argv[1:5]; sc = json.load(open(S))
     if sc.get('table_sha256', sha(sc['table'])) != sha(L):
         raise SystemExit(f'score table was made from {sc["table"]}, not from {L}')
-    w = values(json.load(open(P)), json.load(open(L)), sc)
-    json.dump(dict(plan_sha256=sha(P), landing_sha256=sha(L), score_sha256=sha(S), controllers=w), open(O, 'w'), indent=1)
+    if not sc.get('netlist_sha256'):
+        raise SystemExit('score table without the sha256 of its netlist: made by an old ectl_score_paths.py')
+    land = json.load(open(L)); same_plan(sha(P), land)
+    w = values(json.load(open(P)), land, sc)
+    json.dump(dict(plan_sha256=sha(P), landing_sha256=sha(L), score_sha256=sha(S), netlist_sha256=sc['netlist_sha256'], controllers=w), open(O, 'w'), indent=1)
     print(len(w), 'controllers', sorted({tuple(x['values'].values()) for x in w.values()}), sha(O))
