@@ -1,10 +1,12 @@
 """OT_BKSEL_FLTSTOP (dsdv_bk_selids / dsdv_bk_sel_vmtx, bk_sel t2): the selector's fault word stops the position sender and marks the scores
 that go to the parent die.  Off by default, no pin, no cycle.
 
-  off               the file with the option's code cut out, and the netlist of dsdv_bk_selids with every other option
+  off               the file with the option's code cut out: the netlist of dsdv_bk_selids and of the whole block dsdv_bk_sel_vmtx, with every
+                    set of other options (selector and hardened transmitter are the instances they are in the block: pins compared)
   on                after a fault word nothing is armed and fault is set, in every state (induction), with and without OT_BKSEL_IDSP
   red controls      a wrong word type, a missing half of the stop and a lost sticky bit must fail that proof
 The whole block (3 dies, real selector and transmitter) runs in tools/s81_dv/layer_prog/bk/run_fault_stop.sh."""
+import json
 import subprocess
 
 import pytest
@@ -69,6 +71,31 @@ def test_off_is_the_netlist_without_it(tmp_path, d):
     a = netlist(tmp_path, "a", "new", [f, SEL], TOP, ["SYNTHESIS", *d])
     assert equal(a, netlist(tmp_path, "b", "new", [L20S, SEL], TOP, ["SYNTHESIS", *d]))
     assert not equal(a, netlist(tmp_path, "r", "new", [L20S, SEL], TOP, ["SYNTHESIS", *d, OPT]))   # red control: the switch does something
+
+
+def block(tmp_path, tag, text):
+    """The file without the hardened transmitter: its instance stays, with every pin."""
+    a = text.index("module dsdv_idx_tx_n32")
+    f = tmp_path / f"{tag}.sv"
+    f.write_text(text[:a] + text[text.index("endmodule", a) + len("endmodule"):])
+    return f
+
+
+@needs_yosys
+@pytest.mark.parametrize("d", [*OTHERS, ["OT_BKQ_ECO3", "OT_BKSEL_A3P", "OT_BKSEL_L4", "OT_BKSEL_IDSP", "OT_BKSEL_RB1", "OT_BKSEL_HCNT"]])
+def test_off_is_the_same_block(tmp_path, d):
+    text, top = (ROOT / L20S).read_text(), "dsdv_bk_sel_vmtx"
+    rrd = tmp_path / "rrd.sv"
+    rrd.write_text(module("dsdv_bk_rrd", SEL))
+    a = netlist(tmp_path, "a", "new", [block(tmp_path, "cut", without_opt(text)), rrd], top, ["SYNTHESIS", *d])
+    new = block(tmp_path, "now", text)
+    cells = [c for c in json.loads(a.read_text())["modules"][top]["cells"].values()]
+    assert {"dsdv_bk_sel", "dsdv_idx_tx_n32"} <= {c["type"].split("\\")[-1] for c in cells if not c["type"].startswith("$")}
+    assert equal(a, netlist(tmp_path, "b", "new", [new, rrd], top, ["SYNTHESIS", *d]))
+    assert not equal(a, netlist(tmp_path, "r", "new", [new, rrd], top, ["SYNTHESIS", *d, OPT]))
+    bad = tmp_path / "bad.sv"                                                # red control: one input of the block tied off
+    bad.write_text(new.read_text().replace(".i_b(cb)", ".i_b(ca)"))
+    assert not equal(a, netlist(tmp_path, "m", "new", [bad, rrd], top, ["SYNTHESIS", *d]))
 
 
 @needs_yosys
