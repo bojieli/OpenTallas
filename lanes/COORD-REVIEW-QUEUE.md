@@ -87510,3 +87510,4 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 20:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:42Z: MemAvailable 338 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-25 20:42 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 20:43 PST trend: intel3 scratch2 88466 MB.
+- 2026-12-25 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 758 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
