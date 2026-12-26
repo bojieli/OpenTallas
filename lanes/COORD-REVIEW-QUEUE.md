@@ -90540,3 +90540,4 @@ intel3: ok
   [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
 - OPS-LANE 07:46 PST trend: intel3 scratch2 134088 MB.
 - 2026-12-26 07:48 PST DIED [C1X-A] ot-run oth-ubuntu-3933126-1798300065 on loved-redfish: rc=1 after 31 s, ended 15:48:13 env=wave+12, log /srv/opentallas-scratch2/claude/C1X-A/k/bridge_t8/coresup.out, cmd: --mem 24 --threads 1 --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t8/gen/dsdv_slice_c1x_ | class=DESIGN-FAIL cause=swig/python detected a memory leak of type 'odb::Rect *', no destructor found.
+- 2026-12-26 07:48 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 15:48Z
