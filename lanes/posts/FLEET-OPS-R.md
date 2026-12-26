@@ -9584,3 +9584,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-25 19:30 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 19:30 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 144 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-25 19:34 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 134 GB, falling 14 GB/h, floor 50 GB in 5.9 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; private 4 GB/h; DIE-HEAD 4 GB/h units oth-ubuntu-1314433-1798252542; QC-REBUILD 3 GB/h; S81-LEAF-SIGN 2 GB/h (cron disk_rate.py; read-only)
+- 2026-12-25 19:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8123 min, rt/current cf0209011334: exit 4 (see /home/ubuntu/merge-queue/log)
