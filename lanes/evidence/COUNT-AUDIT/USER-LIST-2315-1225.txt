@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 51. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 52.
 
 =====================================================================
 SUMMARY
@@ -52,8 +52,8 @@ What you are asked (the first two hold up routing tonight):
      standard grid only. Without it they need a repair, which nobody has tried.
   9. May repaired blocks replace the counted ones: a) the 13 blocks of group E, b) two small cores in the 216 S81 columns (cfg7_seq, and
      sstn_base566 once the tool change behind it is reviewed)? No number changes. Recommended: yes to both.
-  10. Housekeeping. a) May 13 sealed folders (about 33 GB, mostly in the machines' memory) be deleted? Recommended: yes; whatever existed nowhere
-      else is saved. The other 15 stay for now. b) A sealed KV source tree was deleted by mistake. Is the copy on epyc7 enough? Recommended:
+  10. Housekeeping. a) May 14 sealed folders (about 41 GB, mostly in the machines' memory) be deleted? Recommended: yes; whatever existed nowhere
+      else is saved on disk. The other 14 stay for now. b) A sealed KV source tree was deleted by mistake. Is the copy on epyc7 enough? Recommended:
       yes, keep the tree KV-WIDE/tree_hl there as the reference and delete none of the 15 related trees. See 7.
 
 Also important, without a change of numbers: five signed blocks probably wait too short a time (section 5).
@@ -106,6 +106,7 @@ Also important, without a change of numbers: five signed blocks probably wait to
      slw_st_b_v2__ pva66d0f22__pv3d7bec84, pva66d0f22__pvb80e2003, pvc2ec5bfb
   Shown for one slice at a time: with the cure 24 of 24 words are right, without it none. The 12 st_b blocks also need one clock more on
   the bus from st_a. These 12 and seven of the 17 others were simulated from the counted databases, the rest in the source. Two neighbouring
+  tiles were only timing models. A 30th block, slw_st_a_v2__clf4365a62 (not signed), has not been simulated.
   Others (33), read from the counted netlists, not simulated except for the four stations st_b, which are marked with *. 32 of the 33 need the
   cure, by calculation. Only sle_fw_v2__cl69f5e854 has a single differing connection, where the whole word arrives shifted together with
   its own valid bit. In the others, words are split over two or three buses that the blocks delay differently, so the parts of a word
@@ -184,7 +185,9 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         them (79 leaves, 216 columns). The leaves t72 and t8 also use inner wires of ve_m, ve_s and vsw, which later versions have to keep.
   In short: 14 S81 blocks with a repaired clock pin have passed timing and match the new plan. 12 of them are listed here; the two collective
   lanes wait for their supply grid records (section 4). The number of signed blocks doesn't change.
-  Condition for all 13: the joint simulation leaves the numbers unchanged. SIMULATION QUEUED (a first run did not carry out the exchanges and proves nothing).
+  Condition for all 13: a joint simulation leaves the numbers unchanged. EXPECTED, NOT SIMULATED: two runs left the numbers unchanged, but
+  they did not carry out the exchanges and prove nothing. The counter accepts a new database only once its record is in the signed store and in
+  the export list; for these 13 that is missing. Nothing is booked before a run has really carried out the exchanges.
 
 =====================================================================
 4. REPAIRED BLOCKS THAT STILL WAIT FOR A CHECK
@@ -215,7 +218,8 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
         The counted cfg7_seq fits the wiring of 19 of the 216 columns, the new one all 216. In the 103 columns read so far, 99 also need a small
         change of the wiring, and all 97 columns with a hold result fail hold and need that repair. Each column is changed only after its own
         three checks; none is ready yet. The furthest, pv1619ecc6, passed the general layout
-        checks, but it fails the supply via check (three clock vias among others) and hold (FF -77.62 ps). It was never signed. The new records go to the archive as soon as it has space.
+        checks, but it fails the supply via check (three clock vias among others) and hold (FF -77.62 ps). It was never signed. 
+        The new records go to the archive as soon as it has space.
 
 =====================================================================
 5. REMARKS WITHOUT A CHANGE OF NUMBERS
@@ -255,8 +259,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
   j. Five signed blocks wait a shorter time than the die plan asks for, so they would read too early. None of this is simulated yet; the simulations
      are being ordered.
      KV qkd_ectlk_q0 to q3 (q3: built value not read yet): all four are being rebuilt in the KV team.
-     For q0 see also 1f.
-     In q1 the old waiting values were read from the block itself. They are placed, no date yet.
+     For q0 see 1f. In q1 the old waiting values were read from the block itself. They are placed, no date yet.
      S81 dsdv_bksel_c 11f32154a370: it waits 6 clocks, the next S81 plan needs 18. The new core 18e1374ae095 is finished and signed; it
      replaces the old one once the S81 lane has checked that it fits the plan. No date yet.
 
@@ -332,15 +335,14 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      files in the seal list, 1,232 on epyc7 have other content, 28 are missing, and 3,829 files are not in the list.
      The closest tree to the sealed state is KV-WIDE/tree_hl on epyc7: 135 of the 327,098 files are changed and 12 are missing.
   b. 28 sealed folders wait for your answer (question 10a), 50.9 GB. None has been deleted; no process of ours has a file open in them.
-     Recommended to go: 13 folders, about 33 GB. Every file that isn't in the repository's main branch is saved on disk and checked again; t2c has
-     a full copy on disk.
+     Recommended to go: 14 folders, 40.9 GB. Every file that isn't in the repository's main branch or in a full copy on disk is saved on disk and
+     was checked again after copying.
        epyc13 /dev/shm/SVC-RTL-tb/ tree 6.66 GB, tree7 0.87, tree7f 1.94, tree7w 0.43
        epyc13 /dev/shm/svcrtl_hiopt/ root, root2, 0.22 GB each;  /dev/shm/S81-LEPW-ROW/review/w65 1.59 GB
-       epyc13 /dev/shm/C1X-B/rst6/tree 7.02 GB;  /dev/shm/SVC-HI-ROWS/t2c (small)
+       epyc13 /dev/shm/C1X-B/rst6/tree 7.02 GB;  /dev/shm/SVC-HI-ROWS/ t29 7.82 GB, t2c (small)
        epyc10 /dev/shm/SVC-HI/ reh_tree_t29 8.14 GB, btest 0.57 GB
        intel2 /srv/opentallas-scratch2/claude/KV-HG/ tfix 2.71 GB, t1318 2.70 GB (on disk)
-     Stay for now: 15 folders.
-       epyc13 /dev/shm/SVC-HI-ROWS/t29 7.82 GB; compared with its copy on disk, result being entered
+     Stay for now: 14 folders.
        epyc8 /dev/shm/QC-SIGN-A/lec_su_l1 1.83 GB: copies made by its team, not checked by us
        epyc13 /dev/shm/S81-LEPW-ROW/review/, 13 folders, 8.1 GB, test output, not saved, can be made again by its team's account:
          t96, tw_m1389, tw_r, t55, t_78, t_89n, t_m1389, t_r, t_mut, t_74b, t84, t90, t_mut02
