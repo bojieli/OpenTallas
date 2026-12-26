@@ -555,7 +555,8 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
     """what a compile of a placed die needs beyond the nominal lanes -> ctx['svc_cycles'] for lower(), or None.
     cycles = lane cycles table (svc_cycles.py), arrival = res.json of svc_arrival_check.py --go-offset 0 on the same bind.  A die with
     -DOT_SVC_GDX needs both: its slices start with offset 0 until the boot CFG frame has loaded the bind's values, and the frame, the bind
-    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  Without the define and without a table nothing is written."""
+    and the table have to name the same ones.  Writes prog/svc_boot_cfg.json.  Without the define and without a table nothing is written.
+    A bind with registers between the halves of a slice needs both too, and the arrival check has to count exactly those registers."""
     gdx, out = 'OT_SVC_GDX' in {str(d).partition('=')[0] for d in defines}, Path(out)
     if gdx and (cycles is None or arrival is None):
         why = ('SVC_BOOT_MISSING: the die has start offsets (OT_SVC_GDX); needed: '
@@ -566,6 +567,10 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
             raise ValueError(why)
     if arrival is not None and not gdx:
         raise ValueError('svc boot: an arrival check is given, but the die has no start offsets (no OT_SVC_GDX)')
+    seams = {} if bind_dir is None or diagnostic and cycles is None else svc_cycles.bind_seams(bind_dir)
+    if any(map(any, seams.values())) and (cycles is None or arrival is None or not gdx):
+        raise ValueError('SVC_SEAMS_UNDATED: slices ' + ', '.join(sorted(seams)) + ' have registers between their halves; the programme has their dates '
+                         'only with OT_SVC_GDX, the lane cycles table and the arrival check of this bind')
     if cycles is None:
         return None
     raw = hashlib.sha256(Path(plan).read_bytes()).hexdigest()              # bind.py records the plan file as given, maybe a .gz
@@ -577,8 +582,12 @@ def bound_inputs(out, defines, cycles=None, arrival=None, plan=None, bind_plan_s
         res = json.loads(Path(arrival).read_text())
         if Path(res.get('bind') or '').resolve() != Path(bind_dir).resolve():
             raise ValueError(f'svc boot: the arrival check is for bind {res.get("bind")}, this compile uses {bind_dir}')
+        svc_cycles.check_seams(seams, res)
         rec = boot_record(res, provisional=diagnostic)
-        check_boot(rec['frame'], res, diagnostic, json.loads(Path(cycles).read_text()))
+        table = json.loads(Path(cycles).read_text())
+        check_boot(rec['frame'], res, diagnostic, table)
+        svc_cycles.check_p_path(table['adds'], res)
+        rec['seams'] = {s: list(v) for s, v in seams.items()}
         rec['check_sha256'] = hashlib.sha256(Path(arrival).read_bytes()).hexdigest()
         (out / 'prog').mkdir(parents=True, exist_ok=True)
         (out / 'prog/svc_boot_cfg.json').write_text(json.dumps(rec, indent=1) + '\n')
@@ -1529,6 +1538,19 @@ def bench_image(job, s, out, base=60):
 _CACHE = {}
 
 
+def hbm_readers(job, s):
+    """when this job is on the memory channels, for eng_window.py: the own row, window rows and selected rows from the first frame on, all
+    landed before GO; the new index key (three writes) after its frame"""
+    from lower_idx import IK_GUARD
+    from svc_window_wait import OPEN
+    at, cyc = s['at'], getattr(job, 'cycles', None)
+    out = [dict(name=f'attention job {job.tag:#04x} rows', first=min(at[k] for k in ('OWN_ROW', 'WIN_LOAD') if k in at), last=s['go'], done=s['go'], open=None, limit=2 * OPEN, writes=True)]   # a row = 1 or 2 words
+    if 'IK_ROW' in at:
+        end = max(c for c, _ in s['frame_words']['IK_ROW']) + IK_GUARD + max((p['dn'] + p['in'] for p in (cyc or {}).get('paths', {}).values()), default=0)
+        out.append(dict(name=f'attention job {job.tag:#04x} new key', first=at['IK_ROW'], last=end, done=None, open=3, limit=3, writes=True))
+    return out
+
+
 def lower(die, op, ctx):
     name = op['op']
     fx = ctx.get('fixtures')
@@ -1612,6 +1634,7 @@ def lower(die, op, ctx):
             ev.append(dict(cycle=t, inst=inst, port='jd', ports=['jd'], dir='out', kind='SVCDONE', tag='attn.job',
                            payload='done {fault, done} = 01 one edge', words=[[t - 1, '1', '3'], [t, '0', '3']]))
         r['events'] = ev
+        r['hbm_readers'] = hbm_readers(job, s)
         # the lanes' valid bits (a data lane may hold stale bits while v = 0: dsdv_svc_rs.sv:264 pv_d <= rm_d every edge)
         r['port_valid'] = [dict(inst=i, ports=pp, bit=0) for i in ('u_rsv_05', 'u_rsv_11') for pp in (['q'], ['pv_v', 'pv_d'])]
         im = job.hbm_image()

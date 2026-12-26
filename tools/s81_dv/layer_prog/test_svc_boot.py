@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lower_svc as L  # noqa: E402
 import svc_cycles as SC  # noqa: E402
+from test_svc_seams import groups  # noqa: E402
 
 PLANS = json.loads((HERE / 'svc/lanes_bench.json').read_text())['plans']
 
@@ -143,6 +144,7 @@ def bound(tmp_path, name='T29rows', **kw):
     d, plan, tab, arr = tmp_path / 'bind', tmp_path / 'plan.json', tmp_path / 'cycles.json', tmp_path / 'res.json'
     d.mkdir(exist_ok=True), plan.write_text('{}\n')
     r = dict(res(name), bind=str(d))
+    (d / 'bus_groups.json').write_text(json.dumps(groups({s: (v['seam_in'], v['seam_out']) for s, v in r['slices'].items() if int(s) % 2})))
     v = SC.level(r)
     arr.write_text(json.dumps(r))
     tab.write_text(json.dumps(dict(schema=SC.SCHEMA, plan='test', plan_sha256=SC.plan_sha(plan), e_minus_w=0, pv_drift=v['pv_drift'], paths=v['so_paths'],
@@ -158,6 +160,7 @@ def test_a_placed_die_gets_table_and_frame(tmp_path):
 
 
 def test_a_die_without_offsets_changes_nothing(tmp_path):
+    (tmp_path / 'bus_groups.json').write_text(json.dumps(groups({})))
     assert L.bound_inputs(tmp_path / 'out', ['OT_SVC_ALLQ'], bind_dir=tmp_path) is None and not (tmp_path / 'out').exists()
 
 
@@ -179,6 +182,9 @@ def test_foreign_inputs_stop(tmp_path):
             L.bound_inputs(tmp_path / 'out', **dict(kw, **bad))
     r = json.loads(other['arrival'].read_text())                           # the right folder name, another bind's lanes
     kw['arrival'].write_text(json.dumps(dict(r, bind=str(kw['bind_dir']))))
+    with pytest.raises(ValueError, match='svc seams'):
+        L.bound_inputs(tmp_path / 'out', **kw)
+    (kw['bind_dir'] / 'bus_groups.json').write_text((other['bind_dir'] / 'bus_groups.json').read_text())        # and the same seams: the table is for other lanes
     with pytest.raises(ValueError, match='cycles table'):
         L.bound_inputs(tmp_path / 'out', **kw)
     assert not (tmp_path / 'out/prog').exists()
