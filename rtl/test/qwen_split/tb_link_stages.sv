@@ -58,12 +58,12 @@ task boot; begin for(i=0;i<66;i=i+1) begin tw=(i%2==0); rw=!tw; ba=i<64?i/2:32; 
 initial begin for(i=0;i<LOOP;i=i+1) lf[i]=0;
  tick(20);
  for(r=0;r<ROUNDS;r=r+1) begin
-  rst=0; if(r==0||r%6==5) por=0; tick(20+rnd(20)); por=1; tick(rnd(9)); rst=1; tick(EARLY?0:60+rnd(40)); boot; tick(100);
+  mut=0; rst=0; if(r==0||r%6==5) por=0; tick(20+rnd(20)); por=1; tick(rnd(9)); rst=1; tick(EARLY?0:60+rnd(40)); boot; tick(100);
   bb=1; tick(3); bb=0;
-  for(k=0;k<3;k=k+1) begin
-   tick(r%4==3 && k==0 ? rnd(400) : 100+rnd(1900)); mut=1+rnd(3); tick(700);
+  for(k=0;k<1+(r%6==4);k=k+1) begin      // moments: any, in the admission run, in the token run (starts near 1,370), in the pauses
+   tick(r%4==3 ? rnd(400) : r%4==1 ? 1350+rnd(500) : 100+rnd(2500)); mut=1+rnd(3); tick(700);
    rq=1; tick(3); rq=0; tick(200); cl=1; tick(1); cl=0;
-  end tick(1700); $display("round %0d cyc %0d bad %0d first %0d win %0d else %0d first %0d aborts %0d running %0d starts %0d tok %0d tx %0d rx %0d x %0d",r,cyc,bad,first,cwin,cbad,cfirst,abn,abrun,starts,ts,txn,rxn,x);
+  end tick(300); $display("round %0d cyc %0d bad %0d first %0d win %0d else %0d first %0d aborts %0d running %0d starts %0d tok %0d tx %0d rx %0d x %0d",r,cyc,bad,first,cwin,cbad,cfirst,abn,abrun,starts,ts,txn,rxn,x);
  end
  $display("RS %0d AS %0d SEED %0d cycles %0d link different %0d first %0d | calendar different: near an abort %0d, elsewhere %0d first %0d | aborts %0d in a running program %0d starts %0d during abort %0d token starts %0d frames sent %0d received %0d unknown %0d",
   RS,AS,SEED,cyc,bad,first,cwin,cbad,cfirst,abn,abrun,starts,st2,ts,txn,rxn,x); $finish; end

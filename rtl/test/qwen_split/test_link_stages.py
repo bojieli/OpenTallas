@@ -41,13 +41,13 @@ class LinkStages(unittest.TestCase):
                 m = OUT.search(o)
                 self.assertTrue(m, o[-600:])
                 return [int(x) for x in m.groups()]
-            keys = [(3, 2, 1, 5), (3, 2, 2, 5), (200, 1, 1, 2), (2, 300, 1, 4)]
+            keys = [(3, 2, 1, 6), (3, 2, 2, 6), (200, 1, 1, 2), (2, 300, 1, 6)]
             with ThreadPoolExecutor(len(keys)) as p:
                 r = dict(zip(keys, p.map(run, keys)))
             for k in keys[:2]:
                 link, near, else_, aborts, running, starts, sent = r[k]
                 self.assertEqual((link, else_), (0, 0), k)
-                self.assertTrue(near and aborts >= 3 and running and starts > 3 and sent > 10, r[k])      # the stimulus really aborts running work
+                self.assertTrue(near and aborts >= 3 and running >= 2 and starts > 6 and sent > 20, r[k])      # the stimulus really aborts running work
             self.assertGreater(r[keys[2]][0], 0)
             self.assertGreater(r[keys[3]][2], 0)
 
