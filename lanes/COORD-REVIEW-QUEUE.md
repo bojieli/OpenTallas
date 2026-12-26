@@ -91202,3 +91202,14 @@ intel3: ok
 - 2026-12-26 10:22 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-2577614-1798309326 on renewed-glider: rc=3 after 15 s, ended 18:22:15 env=wave+12, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/pads_2_3_floorplan_tapcell.odb.txt, cmd: --mem 16 --threads 1 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/ds | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./stage_odb_cap.log: 2026-12-26 16:49:42 STAGE-CAP placeholder /srv/opentallas-scratch2/claude
 - OPS-LANE 10:22 PST trend: intel3 scratch2 146184 MB.
 - 2026-12-26 10:23 PST DIED [C1X-A] ot-run oth-ubuntu-2562054-1798309257 on renewed-glider: rc=1 after 162 s, ended 18:23:33 env=wave+12, log /srv/opentallas-scratch2/claude/C1X-A/k/kit_t5/gen/dsdv_slice_c1x_C__t5/supply_t5_ctl.out, cmd: --mem 20 --threads 4 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k/kit_t5/gen/dsdv_slice_c1x_C__t5 -- | class=DESIGN-FAIL cause=SUPPLY-CHECK FAIL cores checked 10 of 10 shift 200
+- 2026-12-26 10:24 PST FLEET-FIX HOST TABLE 18:24Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 391 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 368 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 312 GB | 0 | 106 GB free | new folders ok |
+  | epyc9 | 235 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 415 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 252 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 431 GB | 0 | 105 GB free | new folders ok |
+  | intel3 | 530 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
