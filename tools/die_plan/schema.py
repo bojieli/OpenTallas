@@ -2499,6 +2499,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["s
                                                            "items": {"type": "integer", "minimum": 0}}},
         "lead": {"type": "integer", "minimum": 0}, "trail": {"type": "integer", "minimum": 0},
         "fixed_ring": {"type": "integer", "minimum": 4, "maximum": 130},
+        "span": {"type": "integer", "minimum": 1, "maximum": 31},
         "pad": {"type": "integer", "minimum": 1}, "note": {"type": "string"},
         "sites_um": {"type": "array", "items": _xy}}}}
 # R-REACH (RULEBOOK-1113, tools/die_plan/reach_rules.py): reach_homes = where the soft logic of the named face buses is

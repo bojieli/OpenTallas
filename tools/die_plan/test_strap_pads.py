@@ -399,7 +399,7 @@ def test_out_ring_wrong_tie_fails_verify(tmp_path, monkeypatch):
 
 @T.needs_yosys
 @pytest.mark.parametrize("cycles,row,msg", [(7, OUT, "are left for the sender"), (300, OUT, "are left for the sender"),
-                                           (30, dict(OUT, pad=9), "not allowed"), (30, dict(OUT, bits=[[0, 1]]), "not allowed"),
+                                           (30, dict(OUT, pad=9), "not allowed"), (30, dict(OUT, bits=[[0, 1]]), "takes form registers"),
                                            (30, dict(OUT, out_bus="zz_o"), "needs exactly one plan lane")])
 def test_out_ring_refused_rows(tmp_path, monkeypatch, capsys, cycles, row, msg):
     rc, _out, _l = _run_out(tmp_path, monkeypatch, "obad", row, cycles, cmds=("elab", "bind"))
@@ -483,3 +483,55 @@ def test_kit_refuses_a_ring_it_cannot_place(tmp_path):
 
 def test_bound_straps_reach_the_kit_with_their_width():
     assert BR.declared is not None and SP.RING_SPAN.bit_length() == 7
+
+
+# ---------------------------------------------------------------- QC gap registers 12-25: span, and out_bus rows with bits
+GAP = {"out_bus": "ys_o", "form": "registers", "bits": [[1, 2]], "span": 2}
+
+
+def test_register_span():
+    assert SP.base_span({"bus": "i_s", "form": "registers"}) == (0, 7) and SP.base_span({"bus": "i_s", "form": "registers", "span": 31}) == (0, 31)
+    for bad in (0, 32, True, "7"):
+        with pytest.raises(ValueError, match="span"):
+            SP.base_span({"bus": "i_s", "form": "registers", "span": bad})
+    with pytest.raises(ValueError, match="span"):
+        SP.base_span({"bus": "i_s", "form": "ring", "span": 8})
+    B, hit, _hin, sites, _r = _sites({"a": [20, 20, 3, 3], "b": [4, 4, 3, 3]}, [{"bus": "i_s", "form": "registers", "span": 20}])
+    (big, small) = (sites["T"][f"strap_r8pad_i_s_{n}"] for n in (0, 1))
+    assert big["counts"] == {"a": 20, "b": 4} and small["counts"] == {"a": 3, "b": 3}
+    B.strap_pad_sites = sites
+    assert B.r8_pad_width("T", "strap_r8pad_i_s_0") == 5
+    assert ".DMAX(20), .CW(5)" in SP.bank_rtl("s", big)[1][0] and "CW" not in SP.bank_rtl("s", dict(big, span=15))[1][0]
+    with pytest.raises(ValueError, match="outside 0..19"):
+        _sites({"a": [20, 20, 3, 3]}, [{"bus": "i_s", "form": "registers", "span": 19}])
+
+
+@T.needs_yosys
+def test_long_register_bank_binds_and_verifies(tmp_path, monkeypatch):
+    rc, out = _run(tmp_path, monkeypatch, "span", [{"bus": "d0_i", "form": "registers", "span": 20}], split=False)
+    assert rc == 0 and _verdict(out) == "PASS"
+    assert "input wire [4:0] strap_r8pad_d0_i_0," in _rtl(out) and ".DMAX(20), .CW(5)" in _rtl(out)
+
+
+@T.needs_yosys
+def test_out_bits_are_hardware_with_a_zero_tie(tmp_path, monkeypatch):
+    rc0, base, lane = _run_out(tmp_path, monkeypatch, "gbase", None, 30)
+    rc, out, _ = _run_out(tmp_path, monkeypatch, "gap", GAP, 30)
+    assert rc0 == rc == 0 and _verdict(out) == "PASS"
+    v = _sender(out, "A1")
+    assert re.search(r"ot_dp_dly_cnt #\(\.W\(2\), \.DMAX\(2\)\) u_r8b_strap_r8pad_out_ys_o_0 .*\.d\(\{obp_ys_o\[2\], obp_ys_o\[1\]\}\)", v), v[-3000:]
+    assert re.search(r"assign obq_ys_o = \{.*r8b_strap_r8pad_out_ys_o_0\[1\], r8b_strap_r8pad_out_ys_o_0\[0\], obp_ys_o\[0\]\};", v)
+    assert _lat(out, lane) == _lat(base, lane)                       # tie 0: the lane accounting does not move
+    top = next((out / "rtl").glob("*_bound_top.sv"))
+    m = re.search(r"\.strap_r8pad_out_ys_o_0\(4'b0000\)", top.read_text())
+    assert m
+    top.write_text(top.read_text().replace(m[0], m[0].replace("0000", "0001")))
+    assert T._bind(tmp_path / "plan_gap.json", out, "verify") != 0 or _verdict(out) != "PASS"
+
+
+@T.needs_yosys
+@pytest.mark.parametrize("row,msg", [(dict(GAP, pad=1), "takes form registers"), (dict(GAP, bits=[[0, 999]]), "outside the"),
+                                     (dict(GAP, out_bus="zz_o"), "must exist once")])
+def test_out_bits_refused_rows(tmp_path, monkeypatch, capsys, row, msg):
+    rc, _out, _l = _run_out(tmp_path, monkeypatch, "gbad", row, 30, cmds=("elab", "bind"))
+    assert rc != 0 and msg in "".join(capsys.readouterr())
