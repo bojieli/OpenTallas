@@ -317,3 +317,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 11:54 PST DIED [KV-PV] ot-run oth-ubuntu-285072-1798314868 on outgoing-giraffe: rc=1 after 12 s, ended 19:54:38, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/kit_w8e/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8c/kit_w8e/kit --hosts epyc8 -- bash -c [ -f /srv/opentallas-scratc | class=SETUP cause=gen phys: ERROR OT_TAP_OFFSET_FILE refused by clock_table_release: plan /srv/opentallas-scratch2/claude/KV-PV-
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 11:56 PST DONE [KV-PV] ot-run oth-ubuntu-48662-1798314336 on outgoing-giraffe: rc=0 after 648 s, ended 19:56:21, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r8/gen.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r8 --mem 24 --threads 16 -- env TRUNK=/srv/opentallas-scratch2/claude/KV-
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
