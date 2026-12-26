@@ -1,4 +1,4 @@
-LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 46. DRAFT.
+LIST FOR THE USER, 25 December 23:15 PST                                COUNT, version 47. DRAFT.
 
 =====================================================================
 SUMMARY
@@ -208,14 +208,15 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      Cure: correct the plan value; the layout stays. Proof by trial bind open.
   c. Five signed QC types fit the die only with the corrected plan: the cure is in range and simulated per connection, not yet for a
      whole die. Three of them are also in b, so b and c together are 17 types.
-  d. The new KV plan: 33 routed types get a mark. 28 kv3_pv types: the row changed, repair or rebuild ordered. 5 kv3_hub types don't fit
+  d. The new KV plan is still a draft: its errors are being repaired, and it is fixed at 00:15 PST at the earliest. All of d was compared
+     against a draft and is repeated after that; nothing here is final. So far 33 routed types would get a mark. 28 kv3_pv types: the row changed, repair or rebuild ordered. 5 kv3_hub types don't fit
      it, new build planned. Three signed types keep the signature and get a mark, because row and block don't match:
      kv3_io_ft, kv3_io_ft_v1: 2,540 um narrower than the row, 6 instead of 12 registers per bit; the row has 66 clock taps, read
        from the counted databases, 35 of them in kv3_io_ft and 36 in kv3_io_ft_v1 don't match it. Being rebuilt.
      kv3_sys_SD_v1: the row has 19 clock taps, the block 11. The outline fits. Whether the plan goes back to 11 is open.
      The timing of kv3_phy, kv3_phy_v1, kv3_io_cor and kv3_sys_SD with the new clock rows comes by 26 Dec 06:00 PST.
      kv3_pve: pins fit, inside not compared, no mark yet.
-     COMPARISON OF THE COUNTED DATABASES WITH THE NEW KV PLAN DUE 22:45 PST.
+     The comparison of the counted databases themselves with the plan also runs against a draft and is repeated after the plan is fixed.
   e. Four svc_hi types (t2_att, t3, t4_att, t5_att), fault very likely: the counted merge core delivers its word 2 cycles later than
      the source assumes, so the beat number leaves too early. Shown in the bench of the engine alone, not yet tested in a complete
      programme (an earlier run was invalid). By the source, wrong numbers appear without a fault message if another final beat
@@ -284,7 +285,7 @@ Twelve of the fifteen blocks in 2a and 2b also have a logic fault (section 5).
      sle_fw_v1__clf58b4dfb) the record itself can't be read any more. No fault known, no signature changes.
   m. Antenna rules were never checked in this project, because the academic technology file has none; no sign-off rests on them. Records that
      name "0 antenna violations" prove nothing by it; how many there are is being counted, result 26 Dec 09:00 PST.
-  n. Registers of the 90 signed KV blocks against the current die plan: 60 match. Three were built with other values than the plan has now:
+  n. Registers of the 90 signed KV blocks against the die plan as it stood this evening (still a draft): 60 match. Three were built with other values than the plan has now:
      qkd_ectlk_q1 and q2 (already in 5) and qkd_hr_core_prompt (already in 1a). Three have a known logic fault that was already in their source:
      kv3_head_eighth_e0, qkd_kvs_pcc, qkd_kvs_pcc_h_head_p (all in 1a). For 13 the comparison isn't settled, with no wrong value found so
      far. 11 haven't been read yet; ten of them come by 26 Dec 12:00 PST, kv3_io_cor has no date.
