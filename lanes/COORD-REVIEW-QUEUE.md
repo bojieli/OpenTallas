@@ -89667,3 +89667,13 @@ intel3: ok
 - 2026-12-26 04:23 PST DIED [COUNT] ot-run oth-ubuntu-1874560-1798287746 on loved-redfish: rc=1 after 106 s, ended 12:23:57, log /srv/opentallas-scratch2/claude/COUNT/pinscan_21/qkd_hr_ingest_eng.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/pinscan_21 --mem 40 --threads 1 -- docker run --rm --network none -u | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./qkd_hr_ingest_eng.log: KeyError: 'bus' | evidence=./qkd_hr_ingest_eng.log: want = {pin_key(p) for p in rows} ./qkd_hr_ingest_eng.log: File "/w/odb_short_scan.py", line 1212, in <setcomp> ./qkd_hr_ingest_eng.log: want = {pin_key(p) for p in rows} ./qkd_hr_ingest_eng.log: File "/w/odb_short_scan.py", line 1204, in pin_key ./qkd_hr_ingest_eng.log: ret
 - 2026-12-26 04:24 PST DIED [COUNT] ot-run oth-ubuntu-1945024-1798287846 on loved-redfish: rc=1 after 25 s, ended 12:24:23, log /srv/opentallas-scratch2/claude/COUNT/pinscan_21/qkd_hr_phy_pad.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/pinscan_21 --mem 40 --threads 1 -- docker run --rm --network none -u | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./qkd_hr_phy_pad.log: KeyError: 'bus' | evidence=./qkd_hr_phy_pad.log: want = {pin_key(p) for p in rows} ./qkd_hr_phy_pad.log: File "/w/odb_short_scan.py", line 1212, in <setcomp> ./qkd_hr_phy_pad.log: want = {pin_key(p) for p in rows} ./qkd_hr_phy_pad.log: File "/w/odb_short_scan.py", line 1204, in pin_key ./qkd_hr_phy_pad.log: return p["bus"] if
 - 2026-12-26 04:24 PST DIED [SVC-LO-C] ot-run oth-ubuntu-346808-1798287819 on mighty-parakeet: rc=1 after 68 s, ended 12:24:43, log none, cmd: --mem 8 --threads 2 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/chk_br -- docker run --rm --memory=8g - | class=NO-LOG cause=rc 1 after 68 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./b2p/dump.log: ot-run: PREFLIGHT WARN: the command names 2 path(s) present on no candidate host (epyc13): /srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/c291d_phy_bridge__2/kit/gen/phy_bridge__2:/k:ro, /srv/opentallas-scratch2/claude/PHY-BR
+- 2026-12-26 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 87G; epyc14 99% 85G; epyc9 98% 147G; epyc10 98% 149G; epyc7 99% 123G; intel3 96% 148G;
+# UNIT-FAIL 2026-12-26 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-933094-1798283177.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: oth-ubuntu-916715-1798287492.scope
+intel3: ok
