@@ -1703,7 +1703,9 @@ SCHEMA = {
             "die_relays": {"type": "object", "additionalProperties": {
                 "type": "object", "additionalProperties": False, "required": ["parent", "site", "sites_um"],
                 "properties": {"parent": _name, "site": {"type": "integer", "minimum": 0},
-                               "sites_um": {"type": "array", "minItems": 1, "items": _xy}}}},
+                               "sites_um": {"type": "array", "minItems": 1, "items": _xy},
+                               # the LAST stage of the chain drives on the falling edge (hold lockup, no added cycle)
+                               "output_fall": {"type": "boolean"}}}},
             # OWNER DECISION 13c: "broadcast" = explicit START broadcast riding the wavefront (start_i / start_o_<k>
             # beside arst_n / rst_o_<k>; control state released by reset AND run; reset_tree.start_broadcast)
             "start": {"enum": ["none", "broadcast"]},

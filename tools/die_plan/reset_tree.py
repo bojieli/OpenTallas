@@ -3298,6 +3298,8 @@ def _die_relay_rows(P, sol):
         sites = [tuple(float(v) for v in s) for s in d.get("sites_um") or []]
         if not sites:
             raise ResetError(f"reset.die_relays {p}: no sites")
+        if not isinstance(d.get("output_fall", False), bool):
+            raise ResetError(f"reset.die_relays {p}: output_fall must be boolean")
         a, b = wf_hop_ends(P, p, sol)
         ch = [a] + sites + [b]
         out[p] = (sites, max(_man(u, v) for u, v in zip(ch, ch[1:])))
@@ -3577,15 +3579,17 @@ def wf_plan(P):
     return out
 
 
-def _die_relay_chain(lines, net, p, n, clk, ind, kind):
+def _die_relay_chain(lines, net, p, n, clk, ind, kind, fall=False):
     """R-REACH-1 die reset relays: n registered ot_dp_rrelay stages net -> ... at die top (clocked by the child's die
-    clock); returns the last stage's net (the child's arst_n / start_i)."""
+    clock); returns the last stage's net (the child's arst_n / start_i).  fall (reset.die_relays <p>.output_fall): the
+    LAST stage is ot_dp_rrelay_nl (same posedge state, output on the falling edge): a hold lockup, no added cycle."""
     c = clk(p) if callable(clk) else clk
     tag = re.sub(r"\W", "_", p)
     for i in range(1, n + 1):
         q = f"{kind}_rl_{tag}_{i}"
         lines.append(f"{ind}wire {q};")
-        lines.append(f"{ind}ot_dp_rrelay u_{q} (.clk({c}), .d({net}), .q({q}));  // die reset relay {i}/{n} "
+        cell = "ot_dp_rrelay_nl" if fall and i == n else "ot_dp_rrelay"
+        lines.append(f"{ind}{cell} u_{q} (.clk({c}), .d({net}), .q({q}));  // die reset relay {i}/{n} "
                      f"(reset.die_relays, +1 release cycle)")
         net = q
     return net
@@ -3607,7 +3611,8 @@ def wf_die_rtl(P, ind="    ", clk="clk"):
             if net not in {n for d in outs.values() for n in d.values()}:
                 lines.append(f"{ind}wire {net};")
             outs.setdefault(r["parent"], {})[r["source"].split(".")[-1]] = net
-            arst[p] = _die_relay_chain(lines, net, p, r.get("die_relays", 0), clk, ind, "rstw")
+            arst[p] = _die_relay_chain(lines, net, p, r.get("die_relays", 0), clk, ind, "rstw",
+                                        fall=((P.reset.get("die_relays") or {}).get(p) or {}).get("output_fall", False))
     return lines, arst, outs
 
 
