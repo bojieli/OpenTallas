@@ -13,6 +13,7 @@ All dates of one die are in that die's own counter; nothing is converted here.  
 import math
 
 SCHEMA = 'opentallas.s81.ring_output_dates.v1'
+POINT = 'merge_input'                       # the dates are those at the merge, the way of the word to it (lanes, stages) included
 QUEUE_WORDS, WORDS_PER_1000 = 512, 764
 MARGIN_BEFORE = math.ceil(QUEUE_WORDS * 1000 / WORDS_PER_1000)
 MARGIN_AFTER = 3
@@ -51,6 +52,8 @@ def ring_book(bookings):
     plan = bookings.get('selected_physical_plan_fingerprint')
     if not plan or b.get('physical_plan_fingerprint') != plan:
         return {}, ['ring_output_dates_not_of_the_selected_plan']
+    if b.get('point') != POINT:
+        return {}, ['ring_output_dates_taken_at_another_point']
     return b['adapters'], []
 
 

@@ -23,7 +23,7 @@ def good():
     way = [dict(adapter_id=f'd{d}', first_frame_edge=10000 * d, last_frame_edge=10000 * d + 100 + 16 * N, frames=3 + 2 * N + 1) for d in (1, 2)]
     ring = {f'd{d}': dict(receiver_clock_identity=f'ck{d}', known=[0, 90000], intervals=[[10000 * d - B - 50, 10000 * d - B - 1],
             [10000 * d + 100 + 16 * N + 4, 10000 * d + 400]]) for d in (1, 2)}
-    return (dict(selected_physical_plan_fingerprint='p', ring_output_dates=dict(schema=H.SCHEMA, physical_plan_fingerprint='p', adapters=ring)),
+    return (dict(selected_physical_plan_fingerprint='p', ring_output_dates=dict(schema=H.SCHEMA, physical_plan_fingerprint='p', point='merge_input', adapters=ring)),
             dict(transit_route=route, host_slots=host, ks_slots=ks, host_way=way, host_distance=3))
 
 
@@ -79,6 +79,8 @@ R = ('ring_output_dates', 'adapters', 'd1')
 UNKNOWN = [
     (lambda b, j: drop(b, 'ring_output_dates'), 'host_ring_output_dates_missing'),
     (lambda b, j: b['ring_output_dates'].update(schema='x'), 'host_ring_output_dates_missing'),
+    (lambda b, j: b['ring_output_dates'].update(point='ring_output'), 'host_ring_output_dates_taken_at_another_point'),
+    (lambda b, j: b['ring_output_dates'].pop('point'), 'host_ring_output_dates_taken_at_another_point'),
     (lambda b, j: b['ring_output_dates'].update(physical_plan_fingerprint='q'), 'host_ring_output_dates_not_of_the_selected_plan'),
     (lambda b, j: drop(b, 'selected_physical_plan_fingerprint'), 'host_ring_output_dates_not_of_the_selected_plan'),
     (lambda b, j: drop(b, *R), 'host_ring_output_dates_unknown'),
