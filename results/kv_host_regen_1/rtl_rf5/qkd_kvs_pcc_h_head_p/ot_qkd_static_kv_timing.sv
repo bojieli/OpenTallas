@@ -109,6 +109,8 @@ module ot_qkd_static_kv_timing #(
     wire [10:0] first_sector=context_accept?context_sector(9'd0,desc_vpass,desc_k_order_b,desc_k_count0):{1'b0,desc_first};
     reg [31:0] open, done, stale, refreshed;
     reg [1:0] rrds_c; reg [3:0] noact_c; reg [RW-1:0] ref_c; reg ref_pend; reg [4:0] rb; reg fault_r;
+    (* keep *) reg [31:0] blk_a;      // == blk, for act_okb
+    (* keep *) reg rsel_q, lead_q;    // == (ref_c is LEAD or LEAD + 1), == (ref_c == LEAD)
     reg running; reg [31:0] blk;   // blk: one-hot of rb while a REFpb is pending
     reg streaming; reg [2:0] last_q; reg [10:0] nm1;  // DIE-KV-67/LEC 11-04: last = nm1[9:7] without context descriptors
     wire [2:0] last = CONTEXT_DESC != 0 ? last_q : nm1[9:7];
@@ -240,7 +242,7 @@ module ot_qkd_static_kv_timing #(
       (row_fire && c_op == PRE) ? stale & ~c_oh :
       (row_fire && c_op == ACT && S && c_s) ? stale | c_oh : stale;
     wire [31:0] ready_blk_next = (row_fire && c_op == REFPB) ? 32'b0 :
-      (REF_MODE && ref_c == RW'(LEAD)) ? (32'b1 << bsel) : blk;
+      (REF_MODE && lead_q) ? (32'b1 << bsel) : blk;
     for (genvar b = 0; b < 32; b = b + 1) begin : bank
       reg [4:0] rcd; reg [RAS_W-1:0] ras; reg [8:0] aok; reg [2:0] rtp; reg aok_zr, rcd_zr;   // == 0 flags, registered
       reg ras_zr, rtp_zr;   // DIE-KV-71/HHP 11-05: ras == 0, rtp == 0 && (!W || wrr == 0), registered from the next state
@@ -304,23 +306,25 @@ module ot_qkd_static_kv_timing #(
       assign keys[b*7 +: 7] = refreshed[b] ? 7'd127 : base + ((!open[b] && aok_busy[b]) ? 7'd64 : 7'd0);
     end
     // ---- per-bank-group state ----------------------------------------------------------
-    wire [3:0] rrdl_z, ccdl_z, faw_z;
+    wire [3:0] rrdl_z, rrdl_y, ccdl_z, faw_z;
     for (genvar g = 0; g < 4; g = g + 1) begin : bgs
-      reg [2:0] rrdl; reg [1:0] ccdl; reg [FAW_W-1:0] faw; reg rrdl_zr, faw_zr, ccdl_zr;   // registered (== 0) flags
+      reg [2:0] rrdl; reg [1:0] ccdl; reg [FAW_W-1:0] faw; reg rrdl_zr, faw_zr, ccdl_zr; (* keep *) reg rrdl_za;   // registered (== 0) flags
       wire act_g = row_fire && c_op == ACT && c_bank[1:0] == 2'(g);
       // FAW slot g takes this ACT if it is the lowest free slot
       wire ccdl_e = (rd_ok && rd_bgoh[g]) || (W && wr_ok && hb[1:0] == 2'(g)) || (s_go && sb[1:0] == 2'(g));
       wire faw_take = row_fire && c_op == ACT && faw == 0 && (g == 0 || !(|faw_z[g == 0 ? 0 : g-1:0]));
       always @(posedge clk or negedge rst_n)
-        if (!rst_n) begin rrdl <= 0; ccdl <= 0; faw <= 0; rrdl_zr <= 1'b1; faw_zr <= 1'b1; ccdl_zr <= 1'b1; end
+        if (!rst_n) begin rrdl <= 0; ccdl <= 0; faw <= 0; rrdl_zr <= 1'b1; rrdl_za <= 1'b1; faw_zr <= 1'b1; ccdl_zr <= 1'b1; end
         else begin
           if (act_g) rrdl <= 3'(T_RRDL - 1); else if (rrdl != 0) rrdl <= rrdl - 1'b1;
           if (ccdl_e) ccdl <= 2'(T_CCDL - 1); else if (ccdl != 0) ccdl <= ccdl - 1'b1;
           if (faw_take) faw <= FAW_W'(T_FAW - 1); else if (faw != 0) faw <= faw - 1'b1;
           rrdl_zr <= act_g ? (T_RRDL - 1 == 0) : (rrdl <= 3'd1);
+          rrdl_za <= act_g ? (T_RRDL - 1 == 0) : (rrdl <= 3'd1);
           ccdl_zr <= ccdl_e ? (T_CCDL - 1 == 0) : (ccdl <= 2'd1);
           faw_zr  <= faw_take ? (T_FAW - 1 == 0) : (faw <= 4'd1);
         end
+      assign rrdl_y[g] = rrdl_za;
       assign rrdl_z[g] = rrdl_zr; assign ccdl_z[g] = ccdl_zr; assign faw_z[g] = faw_zr;
     end
     wire faw_ok = |faw_z;
@@ -404,7 +408,7 @@ module ot_qkd_static_kv_timing #(
     endfunction
     // candidates (no dynamic indexing on the decision path): per-bank ACT eligibility, the 4-bank
     // groups of sets k and k+1, lowest-first one-hot selection; PRE of finished banks, lowest first
-    wire [31:0] act_okb = ~open & ~done & ~blk & aok_z & {8{rrdl_z}};
+    wire [31:0] act_okb = ~open & ~done & ~blk_a & aok_z & {8{rrdl_y}};
     // r8: k as a registered one-hot (koh) and the k+1 validity as a registered flag (k1v), both
     // updated exactly with j/last, so the set selection is an AND-OR, not a k-decoded mux.
     reg [7:0] koh; reg k1v;
@@ -458,7 +462,7 @@ module ot_qkd_static_kv_timing #(
     wire [WQ-1:0] sl_act;
     for (genvar i = 0; i < WQ; i = i + 1) begin : wqa
       assign sl_act[i] = W && wq_v[i] && !(|(wq_oh[i] & (open | blk))) && (|(wq_oh[i] & aok_z)) && rrdl_z[wq_bank[i][1:0]] &&
-                         !(REF_MODE && (ref_c == RW'(LEAD) || ref_c == RW'(LEAD + 1)) && wq_bank[i] == bsel);
+                         !(REF_MODE && rsel_q && wq_bank[i] == bsel);
     end
     // The candidate (oldest queued write whose bank can open) is REGISTERED and re-validated at use
     // against the current bank state with one-hot reductions, keeping the queue indexing and the
@@ -476,7 +480,7 @@ module ot_qkd_static_kv_timing #(
       if (!rst_n) begin wcand_q <= 1'b0; wab <= 0; wab_oh <= 0; wcrd_q <= 1'b0; end
       else begin wcand_q <= W && wcand; wab <= wab_n; wab_oh <= wab_oh_n; wcrd_q <= wcrd_n; end
     wire wact_ok = wcand_q && !(|(wab_oh & (open | blk))) && (|(wab_oh & aok_z)) && rrdl_z[wab[1:0]] &&
-                   !(REF_MODE && (ref_c == RW'(LEAD) || ref_c == RW'(LEAD + 1)) && wab == bsel) &&
+                   !(REF_MODE && rsel_q && wab == bsel) &&
                    !act_block && noact_c == 0 && rrds_c == 0 && faw_ok;
     // ---- PULLIN: refresh ahead of schedule while not reading ---------------------------------
     localparam integer PIW = $clog2(PULLIN + 2);
@@ -498,7 +502,7 @@ module ot_qkd_static_kv_timing #(
     for (genvar b = 0; b < 32; b = b + 1) begin : twin_oh
       assign ab_oh[b] = sb_oh[b ^ 2];
     end
-    wire s_refsel = REF_MODE && (ref_c == RW'(LEAD) || ref_c == RW'(LEAD + 1));   // bsel is about to be taken
+    wire s_refsel = REF_MODE && rsel_q;   // bsel is about to be taken
     wire s_unav = (|(sb_oh & ((aok_busy & ~open) | blk))) || (|(sb_oh & open) && !s_hit) || (s_refsel && sb == bsel);
     wire s_av_a = !(|(ab_oh & (open | blk | aok_busy))) && (|(ab_oh & aok_z)) && !(s_refsel && (sb ^ 5'd2) == bsel);
     wire s_sw = S && (TWIN != 0) && sq_ne && !swe && !sfl && !scm && !s_hit && s_unav && s_av_a;
@@ -594,7 +598,8 @@ module ot_qkd_static_kv_timing #(
       if (!rst_b[11]) begin
         streaming <= 0;v_consumer_order<=0;context_active<=0;context_v<=0;context_kb<=0;context_k0<=0;ordinal<=0;context_count<=0; last_q <= 0; nm1 <= 0;
         j <= 0; n <= 0; row <= 0; open <= 0; done <= 0; stale <= 0; refreshed <= 0;
-        rrds_c <= 0; noact_c <= 0; ref_pend <= 0; blk <= 0; rb <= 0; fault_r <= 0;
+        rrds_c <= 0; noact_c <= 0; ref_pend <= 0; blk <= 0; blk_a <= 0; rb <= 0; fault_r <= 0;
+        rsel_q <= (RPH + PERIOD == LEAD) || (RPH + PERIOD == LEAD + 1); lead_q <= RPH + PERIOD == LEAD;
         ref_c <= RW'(RPH + PERIOD); ref_is1 <= (RW'(RPH + PERIOD) == RW'(1)); running <= 0; phase <= 0;
         c_v <= 0; c_prio <= 0; c_op <= PRE; c_bank <= 0; c_oh <= 0; c_s <= 0; c_sp <= 0; c_srow <= 0;
         sq_n <= 0; sq_nz <= 1'b0; sq_rp <= 0; sq_rpc <= 0; sb <= 0; sc <= 0; srw <= 0; swe <= 0; sb_oh <= 0; sfl <= 0; scm <= 0; swait <= 0; swait_ge <= 0;
@@ -650,6 +655,7 @@ module ot_qkd_static_kv_timing #(
         if (noact_c != 0) noact_c <= noact_c - 1'b1;
 
         // refresh schedule
+        rsel_q <= ref_n == RW'(LEAD) || ref_n == RW'(LEAD + 1); lead_q <= ref_n == RW'(LEAD);
         ref_c <= ref_n; ref_is1 <= (ref_n == RW'(1)); phase <= ~phase;
         // register the row decision for this PC's next slot (an off-slot cycle issues nothing)
         c_v <= slot_next && r_v; c_prio <= r_prio; c_op <= r_op; c_bank <= r_bank; c_oh <= r_oh; c_w <= W && r_w;
@@ -683,15 +689,15 @@ module ot_qkd_static_kv_timing #(
           else if (row_fire && (c_op == PREALL || (c_op == PRE && c_bank == so_b))) so_v <= 1'b0;
         end
         if (!PI) begin
-          if (REF_MODE && ref_c == RW'(LEAD)) begin ref_pend <= 1; rb <= bsel; blk <= 32'b1 << bsel; end
+          if (REF_MODE && lead_q) begin ref_pend <= 1; rb <= bsel; blk <= 32'b1 << bsel; blk_a <= 32'b1 << bsel; end
         end else begin
           if (row_fire && (c_op == ACT || c_op == REFPB)) sact <= 0; else if (sact != 4'hf) sact <= sact + 1'b1;
-          if (ref_c == RW'(LEAD)) begin
+          if (lead_q) begin
             if (ep) begin ref_pend <= 1; ep <= 0; end                 // a pending pull-in becomes this slot's REFpb
             else if (pin != 0 && !pi_idle) begin pin <= pin - 1'b1; skip <= 1; end  // paid ahead: skip (only while reading)
-            else begin ref_pend <= 1; rb <= bsel; blk <= 32'b1 << bsel; end
-          end else if (ep_start) begin ep <= 1; rb <= bsel; blk <= 32'b1 << bsel; end
-          else if (ep && |(blk & open)) begin ep <= 0; blk <= 0; end   // the chosen bank opened meanwhile
+            else begin ref_pend <= 1; rb <= bsel; blk <= 32'b1 << bsel; blk_a <= 32'b1 << bsel; end
+          end else if (ep_start) begin ep <= 1; rb <= bsel; blk <= 32'b1 << bsel; blk_a <= 32'b1 << bsel; end
+          else if (ep && |(blk & open)) begin ep <= 0; blk <= 0; blk_a <= 0; end   // the chosen bank opened meanwhile
           if (ref_due) skip <= 0;
         end
         // a due refresh that cannot issue (bank open / not granted) is a held fault
@@ -712,7 +718,7 @@ module ot_qkd_static_kv_timing #(
           PRE: begin open <= open & ~c_oh; stale <= stale & ~c_oh; end
           PREALL: begin open <= 0; stale <= 0; end
           REFPB: begin
-            noact_c <= 4'(T_RREFD - 1); ref_pend <= 0; blk <= 0;
+            noact_c <= 4'(T_RREFD - 1); ref_pend <= 0; blk <= 0; blk_a <= 0;
             if (PI && ep && !ref_pend) begin ep <= 0; pin <= pin + 1'b1; end
             refreshed <= (&(refreshed | (32'b1 << rb))) ? 32'b0 : (refreshed | (32'b1 << rb));
           end

@@ -177,6 +177,13 @@ def solve(doc, vals, run, lead, pv_starts):
     return out
 
 
+def rebase(doc, run):
+    """doc moved to the attention run of this compile.  A longer QC layer moves the run in the layer; kgo, vgo and every request move with it,
+    so shifts and windows stay.  A document without its own run (older files) is taken as it is; solve() stops if it doesn't fit."""
+    d = run - doc['run'] if 'run' in doc else 0
+    return dict(doc, kgo=doc['kgo'] + d, vgo=doc['vgo'] + d, run=run, moved=d) if d else doc
+
+
 def load(path, bus_groups_path):
     doc = json.loads(Path(path).read_text())
     raw = Path(bus_groups_path).read_bytes()
@@ -185,6 +192,8 @@ def load(path, bus_groups_path):
     for k in ('kgo', 'vgo'):
         if type(doc.get(k)) is not int:
             raise ValueError(f'{path}: {k} missing')
+    if 'run' in doc and type(doc['run']) is not int:
+        raise ValueError(f'{path}: run (attention run the roots were made for) must be an integer')
     if not doc.get('stack_start_from'):
         raise ValueError(f'{path}: stack_start_from (the bench that measured the stack starts) missing')
     got = hashlib.sha256(raw).hexdigest()
@@ -224,7 +233,7 @@ def main():
     ss = {k: int(v) for k, v in (x.split('=') for x in a.stack_start.split(','))}
     kgo, vgo = propose(vals, ss, a.run, a.pv_start)
     kgo, vgo = a.kgo or kgo, a.vgo or vgo
-    doc = dict(schema=SCHEMA, bus_groups_sha256=hashlib.sha256(raw).hexdigest(), stack_start=ss, stack_start_from=a.src, kgo=kgo, vgo=vgo,
+    doc = dict(schema=SCHEMA, bus_groups_sha256=hashlib.sha256(raw).hexdigest(), stack_start=ss, stack_start_from=a.src, run=a.run, kgo=kgo, vgo=vgo,
                pc_stages={g: [int(x) for x in a.pc_stages.split(',')] for g in GROUPS})
     r = solve(doc, vals, a.run, a.lead, {8192: a.pv_start})
     Path(a.out).write_text(json.dumps(doc, indent=1) + '\n')

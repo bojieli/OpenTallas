@@ -286,18 +286,22 @@ class Out:
                 r["mismatch"] = f"bind applied {bad} on {len([1 for i, b in got if not _same_value(b, exp)])} inst, regen {exp}"
 
     def rtl_check(self, table):
-        """the bound RTL itself (BIND_DIR/rtl) must carry the regenerated values: table = [(constant, module_re, param)];
-        every instance of the module must hold the constant's value (as integers), else MISMATCH."""
+        """the bound RTL itself (BIND_DIR/rtl) must carry the regenerated values: table = [(constant, module_re, param
+        [, instance_re])]; every instance of the module (matching instance_re) must hold the constant's value (as
+        integers), else MISMATCH.  A constant that is split per PV pair (FLAG_D_pvw_*) is checked by those rows only."""
         if not self.B or not (self.B.dir / "rtl").is_dir():
             return
-        for name, mod, param in table:
+        for name, mod, param, *inst_re in table:
+            if f"{name}_pvw_0" in self.c:
+                continue                                         # the law number; the per-pair rows carry the RTL value
             r = self.c.get(name)
             if not r or r["status"] not in ("OK", "WARN") or r["value"] is None:
                 continue
             want = _int(r["sv_literal"]) if "sv_literal" in r else r["value"]   # TXDP / AP_OFS literals -> int
             if isinstance(want, list):
                 continue
-            insts = {i: v for i, v in self.B.rtl_insts(mod).items() if param in v["params"]}
+            insts = {i: v for i, v in self.B.rtl_insts(mod).items()
+                     if param in v["params"] and (not inst_re or re.search(inst_re[0], i))}
             got = {}
             for i, v in insts.items():
                 try:
@@ -715,7 +719,9 @@ def kv_pv_trunk(o):
         c0 = cols[min(cols)]
         trunk = TD + max(dc)
         flag = max(tot.values()) - (c0["cmd_asb"] + c0["flag_asb"] - FD - TD) - trunk
-        regen[side] = dict(TRUNK_D=trunk, FLAG_D=flag, cmd_delta_uniform=len(dc) == 1,
+        # KV-HG 12-26: FLAG_D is the law number (check slot of column 0); the ctl tile samples all flags TRUNK_D + FLAG_D
+        # after the start, so ITS parameter is law + k0 of its own column 0 = max(cmd + flag) - TRUNK_D
+        regen[side] = dict(TRUNK_D=trunk, FLAG_D=flag, FLAG_D_tile=max(tot.values()) - trunk, cmd_delta_uniform=len(dc) == 1,
                            flag_uniform=len(set(tot.values())) == 1)
         per[side] = cols
     same = regen["S"]["TRUNK_D"] == regen["N"]["TRUNK_D"] and regen["S"]["FLAG_D"] == regen["N"]["FLAG_D"]
@@ -740,7 +746,10 @@ def kv_pv_trunk(o):
     o.add("TRUNK_D", law["TRUNK_D"], "rtl", "TRUNK_D_asb + max_s Delta(cmd_s) (pv_trunk_gen)",
           dict(asbuilt=TD, sides=regen), inst=r"pvw_\d__u_ctl$", group="pv", status=st, note=note)
     o.add("FLAG_D", law["FLAG_D"], "rtl", "max_s(D_s + R_s) - TRUNK_D - (D+R - TRUNK_D - FLAG_D)_asb",
-          dict(asbuilt=FD), inst=r"pvw_\d__u_ctl$", group="pv", status=st, note=note)
+          dict(asbuilt=FD), group="pv", status=st, note=note)
+    for side, pvw in (("S", "pvw_0"), ("N", "pvw_1")):
+        o.add(f"FLAG_D_{pvw}", regen[side]["FLAG_D_tile"], "rtl", "max_s(D_s + R_s) - TRUNK_D (law FLAG_D + k0 of column 0)",
+              inst=pvw + r"__u_ctl$", param="FLAG_D", group="pv", status=st, note=note)
 
 
 def kv_vport(o):
@@ -1316,7 +1325,10 @@ RTL_CHECK = {
     "qwen_kvsys": [("RESPONSE_LAT", r"qkd_ectl3_kiss_st\w*", "RESPONSE_LAT"), ("QK_ISSUE_AGE", r"qkd_ectl3_kiss_st\w*", "QK_ISSUE_AGE"),
                    ("AP_OFS", r"qkd_ahub_static_dw\w*", "AP_OFS"), ("FR_OFS", r"qkd_ahub_static_dw\w*", "FR_OFS"),
                    ("KVN_A0", r"qkd_seq_core_static_s\w*", "KVN_A0"), ("TRUNK_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "TRUNK_D"),
-                   ("FLAG_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D"), ("D2D_TXDP_K", r"qkd_d2d_static\w*", "TXDP")],
+                   ("FLAG_D", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D"),
+                   ("FLAG_D_pvw_0", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D", r"pvw_0__u_ctl$"),
+                   ("FLAG_D_pvw_1", r"ot_qwen_tp8_pv_wide_ctl_tbf\w*", "FLAG_D", r"pvw_1__u_ctl$"),
+                   ("D2D_TXDP_K", r"qkd_d2d_static\w*", "TXDP")],
 }
 
 

@@ -34,7 +34,7 @@ module qkd_attn_cal_gen_r18 #(
 )(
  input wire ck,rst_n,
  input wire [24:0] cfg_cal,
- input wire [109:0] cfg_x,              // {PV_START_FIX 10, STATUS_DELAY 9 (KV-RETIRE tail: STATUS waits for the longest fault lane), PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
+ input wire [110:0] cfg_x,              // {SERVICE_PAD bit 10 (1), PV_START_FIX 10, STATUS_DELAY 9 (KV-RETIRE tail: STATUS waits for the longest fault lane), PUB_GAP 10, STACK_ADD EN ES WN WS 4 x 8, EXP_ADD 10, Z_ADD 10, SERVICE_PAD 10, D_RL_ADD 9, PV_LAG 10 signed}, static
  input wire go,
  input wire [13:0] ctx_t,
  input wire [15:0] epoch,
@@ -48,9 +48,10 @@ module qkd_attn_cal_gen_r18 #(
  localparam integer PUB_D=(MUT==16)?73:75;    // HUB_PUB - HUB_RECIP
  localparam [15:0] ZB_BASE=16'd265+ZB_ADD;   // ZB_ADD 0: 16'd265, the as-built Z base
  reg [24:0] cfg_q;reg [11:0] k_dr,k_po0,k_po1;reg [15:0] k_lm,k_rl;reg cfg_bad;
- reg [109:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
+ reg [110:0] x_q;reg [15:0] k_zb,k_exp,k_pg;reg [15:0] k_pvo,k_se,k_tx,k_en;reg [9:0] k_dr0;
  wire signed [9:0] c_pl=(MUT==9)?10'sd0:x_q[9:0];wire [8:0] c_da=(MUT==10)?9'd0:x_q[18:10];
- wire [9:0] c_sp=(MUT==11)?10'd0:x_q[28:19],c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];wire [8:0] c_sd=(MUT==19)?9'd213:x_q[99:91];  // MUT 19 (bench only): the old constant
+ wire [10:0] c_sp=(MUT==11)?11'd0:{(MUT==21)?1'b0:x_q[110],x_q[28:19]};   // MUT 21 (bench only): SERVICE_PAD bit 10 dropped
+ wire [9:0] c_za=(MUT==12)?10'd0:x_q[38:29],c_xa=(MUT==13)?10'd0:x_q[48:39],c_pg=(MUT==15)?10'd0:x_q[90:81];wire [8:0] c_sd=(MUT==19)?9'd213:x_q[99:91];  // MUT 19 (bench only): the old constant
  wire [9:0] c_pf=(MUT==20)?10'd0:x_q[109:100];reg [15:0] k_pf;reg [16:0] k_rf;   // fixed PV_START and the R that goes with it (static)
  wire [7:0] c_dq=cfg_q[7:0],c_fd=cfg_q[24:17];wire [8:0] c_dr=(MUT==17)?{1'b0,cfg_q[15:8]}:cfg_q[16:8];  // MUT 17 (bench only): D_RL bit 8 dropped
  always @(posedge ck)begin
@@ -220,7 +221,7 @@ module qkd_kvs_attn_r18 #(parameter integer MUT=0,parameter integer NIS=24,param
     input wire [109:0] i_ctl,
     input wire [NIS-1:0] issue_c,
     input wire [2:0] run_c,
-    input wire [109:0] cfg_x
+    input wire [110:0] cfg_x
 );
     localparam integer NRV=19;
     wire [7:0] attn_root__cfg_pv_lead = i_ctl[7:0];
@@ -316,7 +317,7 @@ module qkd_kvs_attn_fl_r18 #(parameter integer MUT=0, parameter integer RETIRE_S
     output wire [164:0] ahs, output wire [536:0] prg,
     output wire [47:0] acal_WS, output wire [47:0] acal_WN, output wire [47:0] acal_ES, output wire [47:0] acal_EN,
     output wire [7:0] arh, input wire [109:0] i_ctl,
-    input wire [109:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
+    input wire [110:0] cfg_x                                    // hub_C boot fields, as qkd_attn_cal_gen_r18
 );
     localparam integer NIS = 24;
     wire [533:0] fl_land__fin;

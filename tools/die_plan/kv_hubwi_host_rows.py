@@ -97,6 +97,10 @@ def apply(plan, asbuilt, tree, views, plan_dir, tname="kv3_hub_Wi"):
             if want != pins:
                 errs.append(f"{h['inst']}: LEF pins != plan pins_file ({len(pins - want)} only in LEF, "
                             f"{len(want - pins)} only in plan; e.g. {sorted(pins ^ want)[:3]})")
+    import kv_peer_dieid_guard as peer      # KV-PEER 12-26: die_id on both sides or on neither
+    for h in by_mod.get(peer.MODULE, []):
+        errs += peer.row_errors(h, peer.defined(asbuilt.get("defines")), plan_dir,
+                                tree / views / peer.MODULE / f"{peer.MODULE}.lef")
     for f in LEAF_PREFER:
         if not (tree / f).is_file():
             errs.append(f"leaf prefer missing: {f}")

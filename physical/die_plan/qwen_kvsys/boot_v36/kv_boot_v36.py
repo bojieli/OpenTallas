@@ -258,9 +258,12 @@ def derive_ages(paths, rs, k_rt, qk_override=None):
 def hub_boot_values(environ=None):
     """the lane values of hub_C for boot image 10, from the same file the calendar is compiled with (OT_KV_HUB_BOOT_VALUES);
     None: no file, or 'none' = a hub_C without boot-loaded lane values"""
-    path = (os.environ if environ is None else environ).get('OT_KV_HUB_BOOT_VALUES', '')
+    env = os.environ if environ is None else environ
+    path = env.get('OT_KV_HUB_BOOT_VALUES', '')
     if path in ('', 'none'):
         return None
+    from tools.qwen_kv_die import kv_astk_links
+    kv_astk_links.table_from_env(env)                        # stops on values of another plan or another landing table
     doc = json.loads(Path(path).read_text())
     return doc.get('values', doc)
 
@@ -453,6 +456,12 @@ def check_vport(ages, landed, env=os.environ):
     bad = [f'{k} {vp.get(k, {}).get("WP")} for {n}' for k, n in sorted(landed.items()) if vp.get(k, {}).get('WP') != n]
     if bad or not landed or set(vp) != set(landed):
         raise ValueError(f'V port wait: request ages of {len(bad)} ports are not the landed lanes ({", ".join(bad[:4])}); ages made for a die with pads?')
+    # one RT per port serves both halves: a half whose request + reply is shorter or longer is taken in the wrong cycle.  RT = 9 + the longer half,
+    # so the sum below cannot see it (L2516, 2026-12-26: one half one cycle off passed)
+    side = {k: v.get('sides') for k, v in sorted(vp.items())}
+    bad = [f'{k} {s}' for k, s in side.items() if not isinstance(s, (list, tuple)) or len(s) != 2 or None in s or s[0] != s[1]]
+    if bad:
+        raise ValueError(f'V port wait: the two halves of {len(bad)} ports do not have one round trip ({", ".join(bad[:4])})')
     # DQ = RL - (4 + W + RT) with one RL for all ports, the longest port waits 0: a wait that was cut breaks the common sum
     total = {k: v['DQ'] + v['W'] + v['RT'] for k, v in vp.items()}
     if len(set(total.values())) > 1 or min(v['DQ'] for v in vp.values()):

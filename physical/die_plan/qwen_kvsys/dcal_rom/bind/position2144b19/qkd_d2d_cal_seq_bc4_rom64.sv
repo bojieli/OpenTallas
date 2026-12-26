@@ -201,27 +201,31 @@ module qkd_d2d_cal_seq_pin_bc4 #(parameter VIAMAP = "physical/die_plan/qwen_kvsy
             default: profile_addr = profile_li;
         endcase
     end
-    // SEG2 is ready before the outer pin-stage reset releases. The other
+    // The reader has its own registered copy of the lane reset, and the eight profile words load on profile_tag_valid
+    // alone: the raw lane reset is no term of their 256 enables (kv3_sys_c trial g6: 267 failing setup ends from it).
+    // The sequencer first uses SEG2 long after rel1 rises (see test_dcal_reset_copy.py for the measured reserve); the other
     // scalar reads finish inside the already suppressed 66-edge init stream.
+    (* keep = 1, dont_touch = 1 *) reg land_profile;
     always @(posedge ck) begin
-        if (!rst_n) begin profile_phase <= 0; profile_tag_valid <= 0; end
+        land_profile <= rst_n;
+        profile_tag <= profile_addr;
+        if (!land_profile) begin profile_phase <= 0; profile_tag_valid <= 0; end
         else begin
             if (profile_phase < 8) profile_phase <= profile_phase + 1'b1;
-            profile_tag <= profile_addr;
             profile_tag_valid <= 1;
-            if (profile_tag_valid) begin
-                case (profile_tag)
-                    36: profile_period <= profile_data;
-                    37: profile_tx_seg1 <= profile_data;
-                    38: profile_rx_seg1 <= profile_data;
-                    39: profile_tx_seg2 <= profile_data;
-                    40: profile_rx_seg2 <= profile_data;
-                    41: profile_adm_ofs <= profile_data;
-                    42: profile_adm_len <= profile_data;
-                    43: profile_first_ofs <= profile_data;
-                    default: ;
-                endcase
-            end
+        end
+        if (profile_tag_valid) begin
+            case (profile_tag)
+                36: profile_period <= profile_data;
+                37: profile_tx_seg1 <= profile_data;
+                38: profile_rx_seg1 <= profile_data;
+                39: profile_tx_seg2 <= profile_data;
+                40: profile_rx_seg2 <= profile_data;
+                41: profile_adm_ofs <= profile_data;
+                42: profile_adm_len <= profile_data;
+                43: profile_first_ofs <= profile_data;
+                default: ;
+            endcase
         end
     end
     ot_rom_64x32_m2 #(.VIAMAP(VIAMAP), .INSTANCE(INSTANCE)) u_profile (

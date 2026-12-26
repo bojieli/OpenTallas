@@ -56,10 +56,12 @@ print('bench nets at the lock:', drv)
 out = ['`timescale 1ns/1ps', 'module sub;'] + wires + [body, 'endmodule', 'package hbv;', f'localparam integer NF={len(F.FIELDS)};',
        'localparam integer V[0:NF-1]=\'{' + ','.join(str(v[f[0]]) for f in F.FIELDS) + '};']
 out += [f"localparam integer I_{f[0].replace('.', '_')}={i};" for i, f in enumerate(F.FIELDS)] + ['endpackage']
-ret = []
-for st in F.STACKS:
-    for k in range(4):
-        ret.append(re.search(r'\.d\((\w+)\[30:0\]\)', ins[f'kvhb_ret_{st}_{k}']).group(1))
+lane = {}                                                # header lanes end at the control tiles, no pad between
+for p in (0, 1):
+    for n in re.search(r'\.in_valid\(\{([^}]*)\}', ins[f'pvw_{p}__u_ctl']).group(1).split(', '):
+        m = re.fullmatch(r'(n_pvh_(\w\w_\d)__r\d+)\[0\]', n)
+        lane[m.group(2)] = m.group(1)
+ret = [lane[f'{st}_{k}'] for st in F.STACKS for k in range(4)]
 rh = [re.search(r'\.d\((\w+)\[\d+:0\]\)', ins[f'kvhb_rh_{p}_{h}']).group(1) for p in (0, 1) for h in ('a0', 'a1', 'b0', 'b1')]
 out += ['`define SET_PVH(D) begin ' + ' '.join(f's.{n}=D[{i}];' for i, n in enumerate(ret)) + ' end',
         '`define SET_RQ(D) begin ' + ' '.join(f's.n_pvrq_{st}_{k}=D[{4 * i + k}];' for i, st in enumerate(F.STACKS) for k in range(4)) + ' end',

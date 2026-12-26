@@ -14,6 +14,7 @@ The as-built file's split_lane_reference must have been made for the as-built fi
 too, but only after the elab; KV's t10 was released with a reference of an older `prefer` list (12-25).  Compared here for every plan with a release file.
 
 release_holds.json beside this file: {"plans": {"<plan sha256>": {"plan": name, "types": {TYPE: reason}}}}.  A counting bind that contains such a type stops.
+Its "asbuilts": {"<as-built sha256>": {"file": name, "env": {VAR: value}}} names settings a bind with that file needs; another value stops every bind.
 
 The sha256 of the release file itself comes with the bind: --release-sha or OT_BIND_RELEASE_SHA, as COORD names it at the release.  A counting bind without it
 stops; every bind with a release file writes OUT/bind_release.json (release file, its sha, what was compared) for the count.
@@ -32,6 +33,7 @@ SHA_KEYS = ("schema_py", "landing", "asbuilt", "plan", "tree")
 SHOWN = 8
 RECORD = "bind_release.json"
 HOLDS = "release_holds.json"
+VARIANTS = 1000          # more than any type has instances
 SNAPSHOT_RUN = False        # set only by split_reference_carry.py snapshot: it measures the set a new reference is made for and ends before any lane is bound
 # a class that by its nature has no input yet when the pre-check runs beside the bind
 NEVER_BESIDE_A_BIND = {"RESETID": "compares with a finished bind; there is none yet"}
@@ -258,8 +260,14 @@ def bound_types(types, requested):
     matches no plan type is left to that function, which knows the types made at the bind too"""
     if requested is None:
         return set(types)
-    return {t for t, row in types.items() for k in (t, (row or {}).get("split_of") or t, t.split("__v")[0])
-            if any(fnmatch.fnmatchcase(k, r) for r in requested)}
+    return {t for t, row in types.items() if any(fnmatch.fnmatchcase(k, r) for k in _names(t, row) for r in requested)}
+
+
+def _names(t, row):
+    """every name under which a request reaches plan type t: itself, its split base, its variant base, and the variants T__v1 .. the bind makes of it when
+    its instances differ (Binder TYPE_SPLIT).  Without those a held type could be bound as T__v1 (12-25)"""
+    yield from (t, (row or {}).get("split_of") or t, t.split("__v")[0])
+    yield from (f"{t}__v{k}" for k in range(1, VARIANTS))
 
 
 def held(plan, bound, trial=False, table=None):
@@ -274,6 +282,20 @@ def held(plan, bound, trial=False, table=None):
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         return [f"RELEASE-HOLD {p} can't be read: {type(e).__name__}: {str(e)[:200]}"], []
     return ([], lines) if trial else (lines, [])
+
+
+def form(asbuilt, table=None):
+    """-> [stop lines]: settings the bind of this as-built file needs otherwise (release_holds.json "asbuilts": sha -> env).  12-25: OT_KV_BOOT_WIDE=1 was
+    asked for a bind whose netlist holds the narrow modules; the binder sees that only after the elab.  "0" is the same as unset; a trial stops too."""
+    if not asbuilt:
+        return []                       # the as-built section stands in the plan itself: no file, no row
+    p = Path(table) if table else Path(__file__).resolve().parent / HOLDS
+    try:
+        rows = json.loads(p.read_text()).get("asbuilts") or {} if p.exists() else {}
+        want = (rows.get(sha256(asbuilt)) or {}).get("env") or {} if rows else {}
+        return [f"BIND-SETTING {k} is {os.environ.get(k)!r}, this as-built file needs {v!r}" for k, v in sorted(want.items()) if (os.environ.get(k) or "0") != v]
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        return [f"BIND-SETTING {p} or {asbuilt} can't be read: {type(e).__name__}: {str(e)[:200]}"]
 
 
 def incomplete(plan, lines, skip_env=""):

@@ -7189,6 +7189,11 @@ def load_plan(path):
         raw["asbuilt"] = ab
     if "asbuilt" not in raw:
         raise BindError(f"{path}: no `asbuilt` section (README: As-built binding)")
+    import kv_peer_dieid_guard          # KV-PEER 12-26: a hub_Wi with die_id on one side only is refused
+    try:
+        kv_peer_dieid_guard.check_hub(raw, raw["asbuilt"], Path(path).parent, raw["asbuilt"].get("base") or E.REPO)
+    except kv_peer_dieid_guard.PeerDieIdError as exc:
+        raise BindError(f"{path}: {exc}")
     _gate_manifest_paths(raw["asbuilt"], Path(_AB_OVERRIDE.get("path") or path), bool(_AB_OVERRIDE.get("path")))
     if _AB_OVERRIDE.get("path"):
         # Validate declared paths before normalizing them for internal consumers.
@@ -8067,8 +8072,8 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
-    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: no counting bind of the type with the link leaf
-    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a))
+    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: the type with the link leaf needs the record's TXDP and gets a mark
+    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a), out)
     B.errors.extend(_ppe)
     B.warns.extend(_ppw)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
@@ -8294,6 +8299,10 @@ def cmd_bind(a):
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
+    if files:                                    # RING-WRITER-STOP 12-26: write stages of the bound rings == what strap K counts (a LITE ring raises no fault)
+        import start_reg_rows
+        _bound = (getattr(B, "probe_only", None) or {}).get("emitted")
+        B.errors.extend(start_reg_rows.bind_stops(raw, {t: B.types[t] for t in (B.by_type if _bound is None else _bound)}, out / "rtl"))
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
@@ -10072,6 +10081,14 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; no mark, no kit
+    try:
+        _ppm = pair_programme_pending.kit_mark(out, key, btxt)
+    except ValueError as exc:
+        raise BindError(f"kit-rtl {tn}: PAIR_PROGRAMME {exc}") from exc
+    if _ppm:
+        man["pair_programme"] = _ppm
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME {_ppm}", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.
@@ -10227,7 +10244,7 @@ def _bind_release(a):
         _hold_stop, _hold_note = _BR.held(a.plan, _BR.bound_types(_types, only_types_requested()), trial)
     except (OSError, ValueError, AttributeError):
         _hold_stop, _hold_note = [], []                  # a plan that can't be read has its own message
-    stop, note = stop + _hold_stop, note + _hold_note
+    stop, note = stop + _hold_stop + _BR.form(a.asbuilt), note + _hold_note
     for x in note:
         print(f"bind: LIST {x}", flush=True)
     _BR.record(a.out, a.plan, named, stop, note, trial)

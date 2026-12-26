@@ -54,8 +54,22 @@ def test_stacks_must_agree():
 def test_unencodable_offset():
     with pytest.raises(ValueError, match="no EO_E"):
         M.pair(4, 127)
+    assert M.leaf_bits() == 9
+    with pytest.raises(ValueError, match="9-bit"):
+        M.pair(7, 512)
     with pytest.raises(ValueError, match="8-bit"):
-        M.pair(7, 256)
+        M.pair(7, 256, 8)
+
+
+def test_width_comes_from_the_leaves(tmp_path):
+    d = tmp_path / "rtl/qwen_sys/kv_plan_leaves_1023"
+    d.mkdir(parents=True)
+    for m in M.EP:
+        (d / f"{m}.sv").write_text((LEAF.parent / f"{m}.sv").read_text().replace("wire [8:0] eo =", "wire [7:0] eo ="))
+    assert M.leaf_bits(tmp_path) == 8 and M.pair(6, 176, 8) == (72, 0) and M.pair(6, 176, 9) == (200, 0)     # the numbers of one width are wrong in the other
+    (d / f"{M.EP[0]}.sv").write_text(LEAF.read_text())
+    with pytest.raises(ValueError, match="width of eo"):
+        M.leaf_bits(tmp_path)
 
 
 LEAF = Path(__file__).resolve().parents[4] / "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv"
@@ -63,7 +77,7 @@ LEAF = Path(__file__).resolve().parents[4] / "rtl/qwen_sys/kv_plan_leaves_1023/q
 
 def rtl_eo(tmp_path, rows):
     """eo of the leaf's own source line, simulated, for [(EO_E, EO_RL, e)]"""
-    line = re.findall(r"^\s*(wire \[7:0\] eo = [^;]*;)", LEAF.read_text(), re.M)
+    line = re.findall(r"^\s*(wire \[8:0\] eo = [^;]*;)", LEAF.read_text(), re.M)
     assert len(line) == 1
     top = "".join(f"m #(.EO_E({a}), .EO_RL({r})) u{i}(3'd{e});\n" for i, (a, r, e) in enumerate(rows))
     show = "".join(f'$display("%0d", u{i}.eo);\n' for i in range(len(rows)))
@@ -77,7 +91,7 @@ def rtl_eo(tmp_path, rows):
 def test_every_pair_gives_its_offset_in_the_leaf(tmp_path):
     want, rows = [], []
     for e in range(1, 8):
-        for t in range(256):
+        for t in range(512):
             try:
                 a, r = M.pair(e, t)
             except ValueError:
@@ -86,7 +100,7 @@ def test_every_pair_gives_its_offset_in_the_leaf(tmp_path):
             want.append(t)
             rows.append((a, r, e))
     assert rtl_eo(tmp_path, rows) == want
-    assert rtl_eo(tmp_path, [(29, 0, 6), (72, 0, 6), (71, 0, 6)]) == [174, 176, 170]      # one off in EO_E is another offset
+    assert rtl_eo(tmp_path, [(29, 0, 6), (200, 0, 6), (199, 0, 6), (72, 0, 6)]) == [174, 176, 170, 432]      # one off in EO_E is another offset
 
 
 def lanes(qi, zi, zn):
@@ -107,7 +121,7 @@ def test_plan_w6_and_its_cure():
     z = z[:3] + [18] + z[4:]
     p, r = M.ep_offset(lanes(qi, dict(zi, WN=z, EN=z), zn))
     assert r["eo"] == [0, 34, 57, 93, 128, 151, 176, 200] and r["zb_add"] == 24 + 210 - 99
-    assert p["astk_WN__u_strip_u_strip_g_ep_6__u_ep"] == dict(EO_E=72, EO_RL=0)
+    assert p["astk_WN__u_strip_u_strip_g_ep_6__u_ep"] == dict(EO_E=200, EO_RL=0)
 
 
 def test_two_attn_leaves():

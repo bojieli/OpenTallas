@@ -14,7 +14,7 @@ LANES = {p: 84 + n for n, p in enumerate(PORTS)}
 
 
 def ages(**kw):
-    return dict(vport={p: dict(WP=kw.get(p, n), DQ=5 * i, W=207 - 5 * i, RT=133) for i, (p, n) in enumerate(LANES.items())})
+    return dict(vport={p: dict(WP=kw.get(p, n), DQ=5 * i, W=207 - 5 * i, RT=133, sides=[124, 124]) for i, (p, n) in enumerate(LANES.items())})
 
 
 def test_older_die_pads_above_15():
@@ -48,6 +48,18 @@ def test_waits_cut_at_15_stop():
     for v in a["vport"].values():
         v["DQ"] = min(15, v["DQ"])
     with pytest.raises(ValueError, match="not aligned, DQ . W . RT from 280"):
+        B.check_vport(a, LANES, N30)
+
+
+@pytest.mark.parametrize("sides", [[125, 124], [123, 124], [124, None], None])
+def test_unequal_halves_stop(sides):
+    """one RT serves both halves; DQ + W + RT stays equal here, so only the comparison of the halves can stop it"""
+    a = ages()
+    v = a["vport"]["vport_EN_0"]
+    v["sides"] = sides
+    if sides and sides[1] and max(sides) == 125:
+        v.update(RT=134, W=v["W"] - 1)
+    with pytest.raises(ValueError, match="two halves of 1 ports .*vport_EN_0"):
         B.check_vport(a, LANES, N30)
 
 

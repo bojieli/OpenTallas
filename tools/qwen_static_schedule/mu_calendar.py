@@ -971,6 +971,18 @@ def kv_link_params(pair, svh=None):
     return dict(op_latency={ours: int(w["L1_35"][theirs]) for theirs, ours in ops}, dv_l0_reserve=1, dv_l0_front=front)
 
 
+KV_TOKEN_PERIOD = None     # the pair's one token period (OT_KV_TOKEN_PERIOD, set by kv_static_programme); None = the frame's own shortest
+
+
+def kv_token_pad(t0, quantum, period=None):
+    """idle clocks after the last layer: up to the beat cycle, or up to the pair's given token period"""
+    if period is None:
+        return (-t0) % quantum
+    if period < t0 or period % quantum:
+        raise ScheduleError(f"token period {period}: the multi-user frame needs at least {t0} clocks, a multiple of {quantum}")
+    return period - t0
+
+
 def kv_frame_params(rows, emb_wait=None):
     """the calendar on the KV die's own stage frame: layer period = the image's stage length (stages 2..36), L0 extra =
     stage 1's excess (the link-calendar token path; mu_calendar SOURCED layer_period 6,886 is the composed estimate);
@@ -991,7 +1003,7 @@ def kv_frame_params(rows, emb_wait=None):
         p["emb_wait"] = emb_wait
     from . import mu_opcal as O
     t0 = single_user_period(dict(SOURCED, users=KV_USERS, occupancy="measured", head_chunks=8, head_tok_ofs=O.EMB_T, **p))
-    p["token_pad"] = (-t0) % p["kv_phase_quantum"]
+    p["token_pad"] = kv_token_pad(t0, p["kv_phase_quantum"], KV_TOKEN_PERIOD)
     if KV_LINK is not None:
         if emb_wait is not None:
             raise ScheduleError("link-calendar frame and emb_wait both place the L0 front: choose one")

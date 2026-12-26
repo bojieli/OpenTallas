@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """KV-PC-LDPR 2026-12-25: proof that the register copies of rf_kv5_copies.py change nothing.
 
-usage: rf_kv5_copies_proof.py OLD_ROOT NEW_ROOT WORK [--jobs N] [--break] [--only CORE.MODULE]      (yosys from $YOSYS)
+usage: rf_kv5_copies_proof.py OLD_ROOT NEW_ROOT WORK [--jobs N] [--break] [--second] [--only CORE.MODULE]      (yosys from $YOSYS)
+--second: the copies of rf_kv5_copies2.py; OLD_ROOT then is the folder without that second set only.
 OLD_ROOT / NEW_ROOT = rtl_rf5 folders without and with the copies.  For every changed module, with the parameters it has in the core:
   base  after 6 edges in reset every copy equals its original, from any starting state
   step  if every copy equals its original, it does so one edge later, for any inputs and any other state
@@ -60,6 +61,21 @@ FRT = ('qkd_kv_hbm_elastic_front_mc_nc', 'hrst', {'qkd_static_kv_pc_path_nc.sv':
                                                                                    ('        // RF-KV1 (DIE-KV-64', FRONTB)]},
        ('qkd_static_kv_pc_path_nc.sv', 'if (lvb) wpb <=', 'if (land_v || co_in[0]) wpb <='))
 WORK = dict(qkd_kvs_pcc=[SCHED, chain(''), MRG], qkd_kvs_pcc_h_head_p=[SCHEDH, chain('_p'), MRG], qkd_kvs_pcf=[FRT], qkd_kvs_pcf_h_head_p=[FRT])
+
+# second set (rf_kv5_copies2.py)
+SECOND = """    always @* begin
+      assume (blk_a == blk); assume (rrdl_y == rrdl_z);
+      assume (rsel_q == (ref_c == RW'(LEAD) || ref_c == RW'(LEAD + 1))); assume (lead_q == (ref_c == RW'(LEAD)));
+    end
+"""
+LEFT = ' always @* for(integer z=0;z<N;z=z+1) assume (lz[z] == (left_q[z] != 0));\n'
+OWN = '    always @* assume (own_e == own);\n'
+TIM2 = sched(SECOND, "rsel_q <= ref_n == RW'(LEAD) ||", "rsel_q <= ref_n == RW'(LEAD + 2) ||")
+CAL2 = ('qkd_controller_context_calendar', 'rst_n', {'qkd_controller_context_calendar.sv': [(' wire [N-1:0] fire,live;\n', LEFT)]},
+        ('qkd_controller_context_calendar.sv', "lz[i]<=left_q[i]!=10'd1;", "lz[i]<=left_q[i]!=10'd2;"))
+MRG2 = ('qkd_static_kv_pc_es_merge_b', 'rst_n', {'qkd_static_kv_pc_es_merge_b.sv': [('    // slice word pin flop\n', OWN)]},
+        ('qkd_static_kv_pc_es_merge_b.sv', 'own_e <= !emb_boot_ready;', "own_e <= 1'b0;"))
+WORK2 = dict(qkd_kvs_pcc=[TIM2, CAL2, MRG2], qkd_kvs_pcc_h_head_p=[TIM2, CAL2, MRG2])
 
 
 def sources(root, core):
@@ -135,7 +151,7 @@ def main():
     old, new, work = Path(a[0]), Path(a[1]), Path(a[2])
     bad = 0
     with cf.ThreadPoolExecutor(jobs) as ex:
-        for f in cf.as_completed([ex.submit(prove, old, new, work, c, i, broken) for c, v in WORK.items() for i in v if only in f'{c}.{i[0]}']):
+        for f in cf.as_completed([ex.submit(prove, old, new, work, c, i, broken) for c, v in (WORK2 if '--second' in sys.argv else WORK).items() for i in v if only in f'{c}.{i[0]}']):
             core, mod, _, r = f.result()
             ok = isinstance(r, dict) and all(r.values())
             good = isinstance(r, dict) and not ok if broken else ok

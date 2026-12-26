@@ -53,11 +53,11 @@ module qkd_controller_context_calendar #(parameter integer REFRESH_ROOTS=0,CONTE
  assign root_invalid=0;
  end endgenerate
  reg sealed;reg [15:0] active_epoch;reg [18:0] active_row;
- reg [15:0] wait_q[0:N-1];reg [9:0] left_q[0:N-1];reg [3:0] burst_q[0:N-1];
+ reg [15:0] wait_q[0:N-1];reg [9:0] left_q[0:N-1];(* keep *) reg [N-1:0] lz;reg [3:0] burst_q[0:N-1];
  wire [N-1:0] fire,live;
  genvar g;
  generate for(g=0;g<N;g=g+1)begin:events
- assign live[g]=left_q[g]!=0;
+ assign live[g]=lz[g];   // == (left_q[g]!=0)
  assign fire[g]=live[g]&&(wait_q[g]==0);
  end endgenerate
  reg [42:0] event_cmd;reg [2:0] event_mask;
@@ -89,7 +89,7 @@ module qkd_controller_context_calendar #(parameter integer REFRESH_ROOTS=0,CONTE
  low_seen<=0;high_seen<=0;sealed<=0;active_epoch<=0;active_row<=0;active_nk<=0;active_nv<=0;active_k0<=0;active_kb<=0;
  static_cmd<=0;reserved_rd<=0;reserved_static_col<=0;reserved_write_col<=0;
  static_epoch<=0;static_read_q<=0;fault<=0;idle<=1;
- for(i=0;i<N;i=i+1)begin wait_q[i]<=0;left_q[i]<=0;burst_q[i]<=0;end
+ for(i=0;i<N;i=i+1)begin wait_q[i]<=0;left_q[i]<=0;lz[i]<=1'b0;burst_q[i]<=0;end
  end else begin
  static_cmd<=event_cmd;reserved_rd<=event_mask[0];reserved_static_col<=event_mask[1];reserved_write_col<=event_mask[2];
  static_epoch<=active_epoch;static_read_q<=static_read;idle<=!(|live)&&!go_c&&!go_n;
@@ -109,12 +109,13 @@ module qkd_controller_context_calendar #(parameter integer REFRESH_ROOTS=0,CONTE
  for(i=0;i<N;i=i+1)begin
  wait_q[i]<=image[i][15:0]+16'(MUT==1)+(REFRESH_ROOTS!=0 && image[i][91:89]!=0 && image[i][91:89]<7 ? root_wait[image[i][91:89]]-16'd1 : 16'd0);
  if(REFRESH_ROOTS!=0 && image[i][91:89]==7)fault<=1;left_q[i]<=CONTEXT_DESC!=0 && image[i][87:86]!=0 && !image[i][88] ? {1'b0,(image[i][87:86]==1?nk:nv)} : image[i][25:16];
+ lz[i]<=CONTEXT_DESC!=0 && image[i][87:86]!=0 && !image[i][88] ? (image[i][87:86]==1 ? nk!=0 : nv!=0) : image[i][25:16]!=0;
  if(CONTEXT_DESC!=0 && (image[i][87:86]==3 || (image[i][88]&&image[i][87:86]==0)))fault<=1;burst_q[i]<=0;
  end
  end
  end else for(i=0;i<N;i=i+1)if(live[i])begin
  if(fire[i])begin
- left_q[i]<=left_q[i]-10'd1;
+ left_q[i]<=left_q[i]-10'd1;lz[i]<=left_q[i]!=10'd1;
  next_wait=burst_q[i]==image[i][29:26]?{8'b0,image[i][37:30]}:16'd0;
  // Partial order-B K segments can repeat a bank group before tCCDL (3 edges at 1024 ps, 4 at 833 ps).
  // Insert only the statically known missing boundary edges; never wait on ready.

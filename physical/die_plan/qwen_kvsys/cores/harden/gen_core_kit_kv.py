@@ -1270,6 +1270,18 @@ def clamp_face_columns(ff):
     return ff.replace(FF_COL_UNCLAMPED, "set col [expr {max(0, ($px - $ff_x0) / $ff_cpitch)}]")
 
 
+def check_required_ports(cj, rec, mod):
+    old = [f for f in rec.get("require_files", []) if f not in cj.get("files", [])]
+    if old:
+        raise SystemExit(f"{mod}: core json lacks {len(old)} source(s) required by the recipe, e.g. {old[:2]}: it names "
+                         "older sources (recipe require_files)")
+    """recipe "require_ports": ports the core must have (with its "defines"). A core json bound to older sources lacks
+    them, and building it would silently drop the logic behind them (core_peer die_id: every die acted as die 0)."""
+    missing = [p for p in rec.get("require_ports", []) if p not in cj["port_decl"]]
+    if missing:
+        raise SystemExit(f"{mod}: core json lacks port(s) {missing} required by the recipe (defines {rec.get('defines', [])})")
+
+
 def resolve_recipe(recs, mod):
     """recipe of core `mod`: _default, then every matching 'prefix*' entry (shorter prefix first), then the exact
     entry -- the most specific entry wins (an exact core entry used to be overridden by a matching wildcard)"""
@@ -1518,6 +1530,14 @@ def main():
         tid = f"{astk_strap_master.MASTER}__{w:g}x{h:g}"
     recs = json.load(open(a.recipes)) if Path(a.recipes).is_file() else {}
     rec = resolve_recipe(recs, mod)
+    check_required_ports(cj, rec, mod)
+    import sys
+    sys.path.insert(0, str(REPO / "tools/die_plan"))
+    import kv_peer_dieid_guard          # KV-PEER 12-26: core_peer die_id on both sides or on neither
+    try:
+        kv_peer_dieid_guard.check_core(cj, rec, plan, hc, plandir, REPO)
+    except kv_peer_dieid_guard.PeerDieIdError as exc:
+        raise SystemExit(f"{mod}: {exc}")
     if not a.hard_children and rec.get("hard_children"):
         a.hard_children = str(REPO / rec["hard_children"])
     kd = Path(a.out) / tid
@@ -2139,7 +2159,7 @@ def main():
            "export PLATFORM = asap7",
            "export VERILOG_FILES = " + " ".join(srcs),
            "export VERILOG_INCLUDE_DIRS = /work/rtl",
-           "export VERILOG_DEFINES = -DSYNTHESIS",
+           "export VERILOG_DEFINES = -DSYNTHESIS" + "".join(f" -D{d}" for d in rec.get("defines", [])),
            "export SDC_FILE = /work/constraint.sdc",
            f"export DIE_AREA = 0 0 {w:g} {h:g}",
            f"export CORE_AREA = {m:g} {m:g} {w - m:g} {h - m:g}",

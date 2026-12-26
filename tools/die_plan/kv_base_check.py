@@ -3,6 +3,8 @@
 
 plan_of_record/split_lane_receipts.json of such a tree carries a "base" object (main has none, and nothing here acts then):
     {"receipt": "n30base", "vport_bounds": {"DQ": 104, "RT": 150}}
+A second netlist of the same base has its own lanes and so its own receipt.  "receipts_by_netlist": {"<as-built netlist path>": "<name>"}
+names it; that netlist takes only that receipt, every other netlist only "receipt".
 In the bind each of these is an error, the first three while the lanes are packed (split_source_guard, after the RTL receipts pass):
   * the split-lane reference is another one than the named receipt (main1225 also stands for main's older astk modules);
   * OT_KV_PV_ELASTIC is defined for the die or a type: it adds ports to the V port, the receipted lanes do not know them;
@@ -78,8 +80,17 @@ def elastic_uses(ab, plan):
                    if re.search(rf"{ELASTIC}\b", json.dumps(d.get("verilog_defines")))]
 
 
-def receipt_errors(table, base, reference):
-    name = base["receipt"]
+def receipt_name(base, netlists=()):
+    """the one receipt this set of as-built netlists must have; netlists that name different ones have none"""
+    own = base.get("receipts_by_netlist") or {}
+    names = {own.get(str(n), base["receipt"]) for n in netlists or [""]}
+    return names.pop() if len(names) == 1 else None
+
+
+def receipt_errors(table, base, reference, netlists=()):
+    name = receipt_name(base, netlists)
+    if name is None:
+        return [f"KV_BASE_CHECK the as-built netlists {sorted(map(str, netlists))} belong to different receipts"]
     want = (table.get("references") or {}).get(name)
     if want is None:
         return [f"KV_BASE_CHECK the base names receipt {name}, which the table does not hold"]
@@ -100,7 +111,8 @@ def bind_errors(reference, b):
     table, base = base_of(b.base)
     if base is None:
         return []
-    errs = receipt_errors(table, base, reference)
+    nets = b.ab.get("netlist") or []
+    errs = receipt_errors(table, base, reference, [nets] if isinstance(nets, str) else nets)
     errs += [f"KV_BASE_CHECK {ELASTIC} is set ({u}); the receipted lanes do not know its ports" for u in
              elastic_uses(b.ab, getattr(b, "plan", None) or {})]
     return errs + static_errors(b.base, base)

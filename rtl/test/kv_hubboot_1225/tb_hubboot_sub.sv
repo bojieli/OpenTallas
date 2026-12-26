@@ -35,7 +35,7 @@ module tb_hubboot_sub; import hbv::*;
   eq("join0",s.pvw_0__u_ctl.cfg_join,`F(JOIN_GO_pair0));eq("join1",s.pvw_1__u_ctl.cfg_join,`F(JOIN_GO_pair1));
   eq("ap WS",$signed(s.ahub.strap_ofs_ap[7:0]),`F(AP_OFS_WS));eq("ap WN",$signed(s.ahub.strap_ofs_ap[15:8]),`F(AP_OFS_WN));eq("ap ES",$signed(s.ahub.strap_ofs_ap[23:16]),`F(AP_OFS_ES));eq("ap EN",$signed(s.ahub.strap_ofs_ap[31:24]),`F(AP_OFS_EN));eq("fr",$signed(s.ahub.strap_ofs_fr),`F(FR_OFS));
   eq("start lag",s.kvhb_start.lag,`F(HUB_START_DLY));
-  begin automatic logic[109:0] q=s.kvs_attn.cfg_x;eq("PV_START_FIX",q[109:100],`F(PV_START_FIX));eq("STATUS_DELAY",q[99:91],`F(STATUS_DELAY));eq("PV_LAG",$signed(q[9:0]),`F(PV_LAG));eq("D_RL_ADD",q[18:10],`F(D_RL_ADD));eq("SERVICE_PAD",q[28:19],`F(SERVICE_PAD));eq("Z_ADD",q[38:29],`F(Z_ADD));eq("EXP_ADD",q[48:39],`F(EXP_ADD));
+  begin automatic logic[110:0] q=s.kvs_attn.cfg_x;eq("SERVICE_PAD_HI",q[110],`F(SERVICE_PAD_HI));eq("PV_START_FIX",q[109:100],`F(PV_START_FIX));eq("STATUS_DELAY",q[99:91],`F(STATUS_DELAY));eq("PV_LAG",$signed(q[9:0]),`F(PV_LAG));eq("D_RL_ADD",q[18:10],`F(D_RL_ADD));eq("SERVICE_PAD",q[28:19],`F(SERVICE_PAD));eq("Z_ADD",q[38:29],`F(Z_ADD));eq("EXP_ADD",q[48:39],`F(EXP_ADD));
    eq("ST WS",q[56:49],`F(STACK_ADD_WS));eq("ST WN",q[64:57],`F(STACK_ADD_WN));eq("ST ES",q[72:65],`F(STACK_ADD_ES));eq("ST EN",q[80:73],`F(STACK_ADD_EN));eq("PUB_GAP",q[90:81],`F(PUB_GAP));end
   // lanes: random words, every path compared with its own boot value
   seen=0;for(c=0;c<2600;c=c+1)begin
@@ -48,7 +48,7 @@ module tb_hubboot_sub; import hbv::*;
    if(c>1200&&e<20)begin
     for(k=0;k<16;k=k+1)begin
      j=c+1-v[I_E_DLY_WS_0+k]-6;if(er[k]!=={hq[k][j%2048][13:10],hq[k][j%2048][7:1],hq[k][j%2048][0]})eq("E read port",k,-1);
-     j=c+1-v[I_RET_PAD_WS_0+k]-3;px=(k/4)%2;kx=4*(k/8)+k%4;if({ie[px][16*kx+:16],it[px][14*kx+:14],iv[px][kx]}!==hr[k][j%2048])eq("return port",k,-1);seen=seen+2;end
+     j=c;px=(k/4)%2;kx=4*(k/8)+k%4;if({ie[px][16*kx+:16],it[px][14*kx+:14],iv[px][kx]}!==hr[k][j%2048])eq("return port",k,-1);seen=seen+2;end
     for(k=0;k<8;k=k+1)begin j=c+1-v[I_RH_PAD_pair0_a0+k]-3;if(ho[k]!==hh[k][j%2048])eq("result lane",k,-1);seen=seen+1;end end
    @(negedge ck);end
   // flush lock: each of the 12 faults alone

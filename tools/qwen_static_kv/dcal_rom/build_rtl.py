@@ -6,6 +6,20 @@ ROOT = Path(__file__).resolve().parents[3]
 D = ROOT / "rtl/qwen_sys/d2d_static_20261015"
 
 
+HOLD = """    // EPOCH_HOLD > 0 (version 3): after an abort the link end still shows halt when the next epoch's strobe arrives, and halt wins, so the
+    // calendar stayed stopped until a second strobe or a reset.  halt is ignored on the strobe edge and for EPOCH_HOLD edges after it.  The
+    // abort is a level that lasts until the next epoch begins, so a new one in that window still stops the calendar at its end, and the first
+    // start of an epoch comes later than the window (ADM_OFS).  0 = as before.
+    reg [5:0] hold_n;
+    wire hold_go = epoch_go && !epoch_go_q;
+    wire hold = (EPOCH_HOLD != 0) && (hold_go || hold_n != 0);
+    always @(posedge ck or negedge land1[0])
+        if (!land1[0]) hold_n <= 0; else if (hold_go) hold_n <= EPOCH_HOLD[5:0]; else if (hold_n != 0) hold_n <= hold_n - 6'd1;
+    always @(posedge ck or negedge land1[0])
+        if (!land1[0]) halt_q <= 1; else halt_q <= halt && !hold;
+"""
+
+
 def drop_auto_go(core):
     """KV-KITS-5 10-27 (COORD sys_c LEC ruling): auto_go and tok_start have the same next state (both cleared every
     edge, both set at e == E_TOK - GO_OFS - 2 and at pcnt == rom_period under AUTO && eact && !halt) and the same reset
@@ -52,6 +66,10 @@ def build():
     top = (D / "qkd_d2d_cal_seq_bc4.sv").read_text()
     top = top.replace("module qkd_d2d_cal_seq_pin_bc4 #(", "module qkd_d2d_cal_seq_pin_rom64 #(parameter VIAMAP = \"\", parameter INSTANCE = \"kv_dcal\", ")
     top = re.sub(r"    `include \"d2d_cal_image_mu.svh\"\n", "", top)
+    old_head = "parameter integer EP_SKEW = 3, parameter integer MUT = 0) ("
+    old_halt = "    always @(posedge ck or negedge land1[0])\n        if (!land1[0]) halt_q <= 1; else halt_q <= halt;\n"
+    assert top.count(old_head) == 1 and top.count(old_halt) == 1, "halt capture of the tile changed"
+    top = top.replace(old_head, old_head[:-3] + ",\n                                parameter integer EPOCH_HOLD = 0) (").replace(old_halt, HOLD)
     a = top.index("    ot_qwen_d2d_cal_seq_bc4 #(")
     z = top.index("    // ---- merge", a)
     inst = """    wire [5:0] profile_li;
@@ -76,27 +94,31 @@ def build():
             default: profile_addr = profile_li;
         endcase
     end
-    // SEG2 is ready before the outer pin-stage reset releases. The other
+    // The reader has its own registered copy of the lane reset, and the eight profile words load on profile_tag_valid
+    // alone: the raw lane reset is no term of their 256 enables (kv3_sys_c trial g6: 267 failing setup ends from it).
+    // The sequencer first uses SEG2 long after rel1 rises (see test_dcal_reset_copy.py for the measured reserve); the other
     // scalar reads finish inside the already suppressed 66-edge init stream.
+    (* keep = 1, dont_touch = 1 *) reg land_profile;
     always @(posedge ck) begin
-        if (!rst_n) begin profile_phase <= 0; profile_tag_valid <= 0; end
+        land_profile <= rst_n;
+        profile_tag <= profile_addr;
+        if (!land_profile) begin profile_phase <= 0; profile_tag_valid <= 0; end
         else begin
             if (profile_phase < 8) profile_phase <= profile_phase + 1'b1;
-            profile_tag <= profile_addr;
             profile_tag_valid <= 1;
-            if (profile_tag_valid) begin
-                case (profile_tag)
-                    36: profile_period <= profile_data;
-                    37: profile_tx_seg1 <= profile_data;
-                    38: profile_rx_seg1 <= profile_data;
-                    39: profile_tx_seg2 <= profile_data;
-                    40: profile_rx_seg2 <= profile_data;
-                    41: profile_adm_ofs <= profile_data;
-                    42: profile_adm_len <= profile_data;
-                    43: profile_first_ofs <= profile_data;
-                    default: ;
-                endcase
-            end
+        end
+        if (profile_tag_valid) begin
+            case (profile_tag)
+                36: profile_period <= profile_data;
+                37: profile_tx_seg1 <= profile_data;
+                38: profile_rx_seg1 <= profile_data;
+                39: profile_tx_seg2 <= profile_data;
+                40: profile_rx_seg2 <= profile_data;
+                41: profile_adm_ofs <= profile_data;
+                42: profile_adm_len <= profile_data;
+                43: profile_first_ofs <= profile_data;
+                default: ;
+            endcase
         end
     end
     ot_rom_64x32_m2 #(.VIAMAP(VIAMAP), .INSTANCE(INSTANCE)) u_profile (

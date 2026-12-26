@@ -430,6 +430,28 @@ def start_reg_mismatch(plan, tn, text):
             + [f"{tn}.{b}: the block has u_cland_ws_{b}, but start_reg_buses does not name it (strap K one short)" for b in sorted(have - want)])
 
 
+RING_INST = re.compile(r"\bot_dp_clk_landing_cas\s*#\(((?:\s*\.\w+\s*\([^()]*\)\s*,?)*)\s*\)\s*\\?u_cland_(\w+)\s*\(")
+
+
+def ring_writer_mismatch(plan, tn, text):
+    """RING-WRITER-STOP (KV-PC-ROWS 12-26): the write stages every SOFT ring of a bound block really has (WREG + FREG + the START
+    register u_cland_ws_<bus>) against ring_write_reg(...)["depth"], the number count_align_bind.strap_ties adds to its strap K.  One
+    off = every word wrong; a LITE ring has no monitor and raises no fault then.  text = the block's bound RTL.  -> findings (empty = agree)"""
+    flops = set(START_REG_INST.findall(text))
+    out = []
+    for par, bus in RING_INST.findall(text):
+        v = dict(re.findall(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", par))
+        have = int(v.get("WREG", 0)) + int(v.get("FREG", 0)) + (bus in flops)
+        want = (ring_write_reg(plan, tn, bus) or {}).get("depth", 0)
+        if have != want:
+            out.append(f"{tn}.{bus}: the block has {have} write stage(s) (WREG {v.get('WREG', 0)}, FREG {v.get('FREG', 0)}, START register "
+                       f"{int(bus in flops)}), strap K counts {want}: every word would be wrong" + (", without a fault (LITE ring)" if v.get("LITE") == "1" else ""))
+    n, m = len(re.findall(r"\bot_dp_clk_landing_cas\s*(?:#|\\?u_)", re.sub(r"//[^\n]*", "", text))), len(RING_INST.findall(re.sub(r"//[^\n]*", "", text)))
+    if n != m:                                   # never pass over a ring in silence
+        out.append(f"{tn}: {n} landing ring(s) in the block, only {m} readable (parameters or u_cland_<bus> name): their write stages are not checked")
+    return start_reg_mismatch(plan, tn, text) + out
+
+
 def ring_write_reg(plan, tn, bus):
     """WREG-1 (DIE-HEAD-58 TURNB 11-03): {"depth": 1, "dsrep": n} when receiver type tn opts bus into the registered
     ring writer (partition_types[tn].clock.landing_ring_wreg = {"buses": [...], "dsrep": n}; a split copy

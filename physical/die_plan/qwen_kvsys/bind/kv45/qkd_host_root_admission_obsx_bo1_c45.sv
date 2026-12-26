@@ -616,6 +616,9 @@ end else begin:g_mu
  .host_observer_fault(host_observer_fault));
  qkd_host_peer_rank_codec #(.RANK(RANK))u_peer_codec(
  .ck(ck_peer),
+`ifdef OT_KV_PEER_DIEID
+ .die_rank(pd_rank),
+`endif
  .por_n(por_n&&pll_locked),
  .tx_valid(local_tx_valid),
  .tx_data(local_tx_data),
@@ -700,17 +703,127 @@ end else begin:g_mu
  // Each legacy fact input carries the actual same completed global fence
  // certificate: all native drains, resets and retraining were proved upstream.
  assign token_wrap_fence_valid=recovery_complete;assign token_wrap_drained=recovery_complete;assign token_wrap_link_reset_seen=recovery_complete;assign token_wrap_retraining_done=recovery_complete;
- qkd_host_peer_root_mux u_root_mux(.ck(ck_root_mux),.por_n(por_n),.physical_rx_valid(peer_rx_valid),.physical_rx_data(peer_rx_data),.physical_rx_ready(peer_rx_ready),.physical_tx_valid(peer_tx_valid),.physical_tx_data(peer_tx_data),.physical_tx_ready(peer_tx_ready),
+`ifdef OT_KV_PEER_DIEID
+ wire[2:0]pd_rank;wire pd_bypass,pd_hold,pd_co_token_request_valid,pd_co_token_grant_ready,pd_co_engine_result_v;
+ wire pd_co_token_request_ready;
+ wire pd_co_token_grant_valid;
+ wire[15:0] pd_co_token_grant_epoch;
+ wire[17:0] pd_co_token_grant_token;
+ wire[17:0] pd_co_token_grant_position;
+ wire[1:0] pd_co_token_grant_gen;
+ wire[58:0] pd_co_token_grant_tag;
+ wire pd_co_allocated_valid;
+ wire pd_co_allocated_delivered;
+ wire pd_co_identity_fault;
+ wire pd_co_recovery_complete;
+ qkd_host_peer_die_sel u_peer_die_sel(.ck(ck_root_mux),.por_n(por_n),.die_id(die_id),.die_rank(pd_rank),.die_bypass(pd_bypass),.die_hold(pd_hold),
+  .token_request_valid(token_request_valid),.token_grant_ready(token_grant_ready),.engine_result_v(engine_result_v),
+  .co_token_request_valid(pd_co_token_request_valid),.co_token_grant_ready(pd_co_token_grant_ready),.co_engine_result_v(pd_co_engine_result_v),
+  .allocated_valid_c(codec_allocated_valid),.allocated_delivered_c(codec_allocated_delivered),.allocated_epoch_c(codec_allocated_epoch),
+  .allocated_token_c(codec_allocated_token),.allocated_position_c(codec_allocated_position),.allocated_gen_c(codec_allocated_gen),
+  .codec_fault(peer_protocol_fault),.codec_recovery_clear(native_recovery_clear),
+  .co_token_request_ready(pd_co_token_request_ready),.co_token_grant_valid(pd_co_token_grant_valid),.co_token_grant_epoch(pd_co_token_grant_epoch),.co_token_grant_token(pd_co_token_grant_token),.co_token_grant_position(pd_co_token_grant_position),.co_token_grant_gen(pd_co_token_grant_gen),.co_token_grant_tag(pd_co_token_grant_tag),.co_allocated_valid(pd_co_allocated_valid),.co_allocated_delivered(pd_co_allocated_delivered),.co_identity_fault(pd_co_identity_fault),.co_recovery_complete(pd_co_recovery_complete),
+  .token_request_ready(token_request_ready),.token_grant_valid(token_grant_valid),.token_grant_epoch(token_grant_epoch),.token_grant_token(token_grant_token),.token_grant_position(token_grant_position),.token_grant_gen(token_grant_generation),.token_grant_tag(token_grant_tag),.allocated_valid(allocated_valid),.allocated_delivered(allocated_delivered),.identity_fault(coordinator_identity_fault),.recovery_complete(recovery_complete));
+`endif
+ qkd_host_peer_root_mux u_root_mux(.ck(ck_root_mux),
+`ifdef OT_KV_PEER_DIEID
+ .die_bypass(pd_bypass),.die_hold(pd_hold),
+`endif
+ .por_n(por_n),.physical_rx_valid(peer_rx_valid),.physical_rx_data(peer_rx_data),.physical_rx_ready(peer_rx_ready),.physical_tx_valid(peer_tx_valid),.physical_tx_data(peer_tx_data),.physical_tx_ready(peer_tx_ready),
  .local_tx_valid(local_tx_valid),.local_tx_data(local_tx_data),.local_tx_ready(local_tx_ready),.local_rx_valid(local_rx_valid),.local_rx_data(local_rx_data),.local_rx_ready(local_rx_ready),
  .coordinator_rx_valid(coordinator_rx_valid),.coordinator_rx_data(coordinator_rx_data),.coordinator_rx_ready(coordinator_rx_ready),.coordinator_tx_valid(coordinator_tx_valid),.coordinator_tx_data(coordinator_tx_data),.coordinator_tx_ready(coordinator_tx_ready),.fault(root_mux_fault));
  qkd_host_tp8_coordinator_mu #(.MU(1),.POST_UID_SLOT(1))u_coordinator(.ck_codec(ck_coordinator_codec),.ck_lifecycle(ck_coordinator_lifecycle),.ck_post(ck_coordinator_post),.por_n(por_n),
  .peer_rx_valid(coordinator_rx_valid),.peer_rx_data(coordinator_rx_data),.peer_rx_ready(coordinator_rx_ready),.peer_tx_valid(coordinator_tx_valid),.peer_tx_data(coordinator_tx_data),.peer_tx_ready(coordinator_tx_ready),
- .token_request_valid(token_request_valid),.token_request_token(token_request_token),.token_request_position(token_request_position),.token_request_gen(token_request_generation),.token_request_ready(token_request_ready),
- .token_grant_valid(token_grant_valid),.token_grant_ready(token_grant_ready),.token_grant_epoch(token_grant_epoch),.token_grant_token(token_grant_token),.token_grant_position(token_grant_position),.token_grant_gen(token_grant_generation),.token_grant_tag(token_grant_tag),.allocated_valid(allocated_valid),.allocated_delivered(allocated_delivered),
+ 
+`ifdef OT_KV_PEER_DIEID
+.token_request_valid(pd_co_token_request_valid)
+`else
+.token_request_valid(token_request_valid)
+`endif
+,.token_request_token(token_request_token),.token_request_position(token_request_position),.token_request_gen(token_request_generation),
+`ifdef OT_KV_PEER_DIEID
+.token_request_ready(pd_co_token_request_ready)
+`else
+.token_request_ready(token_request_ready)
+`endif
+,
+ 
+`ifdef OT_KV_PEER_DIEID
+.token_grant_valid(pd_co_token_grant_valid)
+`else
+.token_grant_valid(token_grant_valid)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_ready(pd_co_token_grant_ready)
+`else
+.token_grant_ready(token_grant_ready)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_epoch(pd_co_token_grant_epoch)
+`else
+.token_grant_epoch(token_grant_epoch)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_token(pd_co_token_grant_token)
+`else
+.token_grant_token(token_grant_token)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_position(pd_co_token_grant_position)
+`else
+.token_grant_position(token_grant_position)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_gen(pd_co_token_grant_gen)
+`else
+.token_grant_gen(token_grant_generation)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.token_grant_tag(pd_co_token_grant_tag)
+`else
+.token_grant_tag(token_grant_tag)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.allocated_valid(pd_co_allocated_valid)
+`else
+.allocated_valid(allocated_valid)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.allocated_delivered(pd_co_allocated_delivered)
+`else
+.allocated_delivered(allocated_delivered)
+`endif
+,
  .engine_admit_ready(engine_admit_ready),.dispatch_valid(dispatch_valid),.dispatched(dispatched),.cohort_tag(cohort_tag),.cohort_gen(cohort_gen),.accepted_ranks(accepted_ranks),.participant_trace(participant_trace),.participant_token(participant_token),.participant_pos(participant_pos),
- .engine_result_v(engine_result_v),.engine_result_tag(engine_result_tag),.engine_result_gen(engine_result_gen),.engine_result_done(engine_result_done),.engine_result_fault(engine_result_fault),.engine_result_cause(engine_result_cause),.engine_result_token(engine_result_token),.engine_result_value(engine_result_value),.engine_result_cycles(engine_result_cycles),.engine_result_cr(engine_result_cr),
+ 
+`ifdef OT_KV_PEER_DIEID
+.engine_result_v(pd_co_engine_result_v)
+`else
+.engine_result_v(engine_result_v)
+`endif
+,.engine_result_tag(engine_result_tag),.engine_result_gen(engine_result_gen),.engine_result_done(engine_result_done),.engine_result_fault(engine_result_fault),.engine_result_cause(engine_result_cause),.engine_result_token(engine_result_token),.engine_result_value(engine_result_value),.engine_result_cycles(engine_result_cycles),.engine_result_cr(engine_result_cr),
  .program_consensus(program_consensus),.program_epoch(coordinator_program_epoch),.program_digest(coordinator_program_digest),.certificate_valid(coordinator_certificate_valid),.certificate(coordinator_certificate),.certificate_prefix(coordinator_certificate_prefix),
- .wrap_locked(coordinator_wrap_locked),.identity_fault(coordinator_identity_fault),.recovery_complete(recovery_complete),.post_pending(coordinator_post_pending),.fault(coordinator_fault));
+ .wrap_locked(coordinator_wrap_locked),
+`ifdef OT_KV_PEER_DIEID
+.identity_fault(pd_co_identity_fault)
+`else
+.identity_fault(coordinator_identity_fault)
+`endif
+,
+`ifdef OT_KV_PEER_DIEID
+.recovery_complete(pd_co_recovery_complete)
+`else
+.recovery_complete(recovery_complete)
+`endif
+,.post_pending(coordinator_post_pending),.fault(coordinator_fault));
 end endgenerate
 
  // All three source clocks are bound to the core clock in the KV plan; no new CDC or runtime edge.

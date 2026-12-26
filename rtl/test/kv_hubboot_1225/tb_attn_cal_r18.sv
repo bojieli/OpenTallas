@@ -12,7 +12,7 @@ module tb_attn_cal_r18;
  wire[175:0] a,b,w;wire[15:0] ax,at,ae,ac,bx,bt,be,bc;wire ad,av,af,bd,bv,bf,wd,wf;
  qkd_attn_cal_gen_r17 #(.SERVICE_END(1777+PAD),.STATUS_DELAY(SDL),.ZB_ADD(ZA+XA)) u17(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),8'(BIG?0:S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(a),.rx_cmd(ax),.tx_first(at),.end_age(ae),.cal_epoch(ac),.done(ad),.valid(av),.fault(af));
  qkd_attn_cal_gen_bw #(.G3S2(1),.RX_CMD(2),.STRETCH(1),.SERVICE_END(1777+PAD)) ubw(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(S),8'(Q)}),.go(go),.ctx_t(T),.epoch(ep),.cal(w),.rx_cmd(),.tx_first(),.end_age(),.cal_epoch(),.done(wd),.valid(),.fault(wf));
- qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(D),8'(Q)}),.cfg_x({10'(FIX),9'(SDL),10'(PG),32'd0,10'(XA),10'(ZA),10'(PAD),9'(ADD),10'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
+ qkd_attn_cal_gen_r18 #(.MUT(MUT)) u18(.ck(ck),.rst_n(rst_n),.cfg_cal({8'(F),9'(D),8'(Q)}),.cfg_x({1'(PAD>>10),10'(FIX),9'(SDL),10'(PG),32'd0,10'(XA),10'(ZA),10'(PAD),9'(ADD),10'(LAG)}),.go(go),.ctx_t(T),.epoch(ep),.cal(b),.rx_cmd(bx),.tx_first(bt),.end_age(be),.cal_epoch(bc),.done(bd),.valid(bv),.fault(bf));
  integer t,errs=0,n=0,ff=0,ef=0,first=0,need=0,nT=0,x,held=0;wire[175:0] r=BIG?w:a;integer d,pvx,rx;
  integer df=0;reg[8*200-1:0] dn;initial begin if($value$plusargs("dump=%s",dn))df=$fopen(dn,"w");repeat(6)@(negedge ck);rst_n=1;repeat(8)@(negedge ck);
   for(t=1;t<=8204;t=t+1)begin go=t<=8192;T=14'(t);ep=16'(t);@(posedge ck);#0.1;

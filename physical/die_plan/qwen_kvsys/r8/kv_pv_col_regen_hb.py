@@ -103,6 +103,19 @@ def v_start(d):
     return [] if v["PV_START_FIX"] == n else [f"PV_START_FIX {v['PV_START_FIX']}, the calendar gives {n}"]
 
 
+def pub_gap(keep, d):
+    """the hub exports FR_LEAD edges earlier: value file and bound calendar block must have the same count, and PUB_GAP must hold it.
+    FR_OFS is given without these registers (see kv_static_programme.hub_boot_terms)."""
+    v = d.get("values", d)
+    lead = {int(p["FR_LEAD"]) for p in keep.values() if "FR_LEAD" in p} or {0}
+    if len(lead) != 1 or type(d.get("fr_lead")) is not int or {d["fr_lead"]} != lead:
+        return [f"fr_lead {d.get('fr_lead')!r} in the value file, {sorted(lead)} registers bound from ahub to pvfin"]
+    if not all(isinstance(v.get(n), int) for n in ("PUB_GAP", "FR_OFS", "HUB_START_DLY")):
+        return ["PUB_GAP, FR_OFS or HUB_START_DLY missing in the value file"]
+    n = 3 - v["FR_OFS"] + v["HUB_START_DLY"] + d["fr_lead"]
+    return [] if v["PUB_GAP"] == n else [f"PUB_GAP {v['PUB_GAP']}, the bound path needs {n}"]
+
+
 def regen(ctx):
     r = _load("kv_pv_col_regen_d24", HERE / "kv_pv_col_regen_d24.py").regen(view(ctx))
     keep, boot = split(ctx, r["params"])
@@ -110,7 +123,7 @@ def regen(ctx):
     f = os.environ.get("OT_KV_HUB_BOOT_VALUES")
     if f and f != "none":
         d = json.loads(Path(f).read_text())
-        bad = compare(boot, d.get("values", d)) + v_start(d)
+        bad = compare(boot, d.get("values", d)) + v_start(d) + pub_gap(keep, d)
         if bad:
             raise ValueError("boot values do not fit the bound lanes: " + "; ".join(bad))
         rec["boot_values_file"] = f

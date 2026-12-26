@@ -13,7 +13,7 @@ module tb_attn_link_slot;
  always @(posedge ck)begin rxp[0]<={rs,rp};txp_[0]<={sl,sk,sb};for(i=1;i<512;i=i+1)begin rxp[i]<=rxp[i-1];txp_[i]<=txp_[i-1];end end
  wire [548:0] rq=(RXN==0)?{rs,rp}:rxp[RXN-1];wire [9:0] tq=(TXN==0)?{sl,sk,sb}:txp_[TXN-1];
  wire txv;wire [547:0] txo;
- wire [109:0] cx={10'(FIX),9'(SD),10'(PG),8'd24,8'd0,8'd26,8'd0,10'(XADD),10'(ZADD),10'(PAD),9'(RL),10'(LAG)};
+ wire [110:0] cx={1'(PAD>>10),10'(FIX),9'(SD),10'(PG),8'd24,8'd0,8'd26,8'd0,10'(XADD),10'(ZADD),10'(PAD),9'(RL),10'(LAG)};
  qkd_kvs_attn_fl_r18 #(.RETIRE_STATIC(1)) u(.ck(ck),.rst_n(rst_n),.ufs_WS(1'b0),.ufs_WN(1'b0),.ufs_ES(1'b0),.ufs_EN(1'b0),
   .ufh(1'b0),.ufp0(1'b0),.ufp1(1'b0),.uff(1'b0),.ufk_WS(1'b0),.ufk_WN(1'b0),.ufk_ES(1'b0),.ufk_EN(1'b0),
   .d2d__srx({521'd0,rq[548]}),.d2d__rx_payload(rq[547:0]),.d2d__att_tx_slot(tq[9]),.d2d__att_tx_kind(tq[8:5]),.d2d__att_tx_beat(tq[4:0]),.fin(fin),

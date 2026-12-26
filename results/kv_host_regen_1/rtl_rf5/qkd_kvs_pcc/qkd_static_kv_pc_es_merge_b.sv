@@ -66,13 +66,15 @@ module qkd_static_kv_pc_es_merge_b #(
     always @(posedge ck) rs_q <= rst_n;
     // phase: own = boot window (the slice owns the controller face)
     reg own;
-    always @(posedge ck or negedge rs_q) if (!rs_q) own <= 1'b1; else own <= !emb_boot_ready;
+    (* keep *) reg own_e;      // == own, for the read word only
+    always @(posedge ck or negedge rs_q) if (!rs_q) begin own <= 1'b1; own_e <= 1'b1; end
+        else begin own <= !emb_boot_ready; own_e <= !emb_boot_ready; end
     // slice word pin flop
     reg [287:0] hq;
     always @(posedge ck) hq[287:1] <= hes[287:1];
     always @(posedge ck or negedge rs_q) if (!rs_q) hq[0] <= 1'b0; else hq[0] <= hes[0];
     // the embedding endpoint (unchanged master), er steered by phase
-    wire [260:0] er_e = (own && MUT != 4) ? 261'd0 : er;
+    wire [260:0] er_e = (own_e && MUT != 4) ? 261'd0 : er;
     wire [287:0] ees;
     wire         emb_fault;
     qkd_embedding_static_pc_strap #(.ROW0(ROW0), .MUT(MUT == 2 ? 2 : 0), .RETIME(RETIME)) u_emb (.ck(ck), .rst_n(rs_q),

@@ -12,6 +12,8 @@
 //   +IMG boot words of a compiled image as they are (+DIR)
 //   +WL only the write of this pass  +WLAY layer of the word minus the running one  +WU user of the word minus the running one
 //   +EMB one embedding read this long after the start  +BOOTW=1 one boot write before the first start  +SHOW=1 every static word
+//   +D=n two reads as the embedding endpoint sends them, banks +B1 then +B2, n edges after the last layer start (after its pitch +P);
+//   +TR=1 the refreshes of channel 0 from the last layer on, for +TL more edges, and its last access
 //   controls: +DROP=q one written word of channel q lost  +LCD=n the landing group gets another context than the reader
 // The boot words come from ctx_prep.py (pc_programme of the compiler); +DG, +VG and the shift of the group must match them.
 module tb;
@@ -56,7 +58,7 @@ module tb;
  // key = {row 19, bank 5, col 5} = the writer's address
  function automatic [255:0] init(input integer q,key); for(integer j=0;j<8;j++) init[32*j+:32]=32'(key)*32'h9E3779B1^32'(q*4099+j*65537); endfunction
  // ---- cores and memory ----
- wire [327:0] po[0:3]; reg [288:0] pi[0:3]; wire [3:0] cf; integer en=0,g0=0; always @(posedge ck) en=en+1;
+ wire [260:0] her[0:3]; wire [3:0] hcv,hcw; wire [287:0] bes; wire [327:0] po[0:3]; reg [288:0] pi[0:3]; wire [3:0] cf; integer en=0,g0=0; always @(posedge ck) en=en+1;
  integer rd[0:3],wr[0:3],ffc[0:3],rgap[0:3];
  genvar q; generate for(q=0;q<4;q=q+1) begin:c
   reg [127:0] a[0:2]; reg [304:0] b[0:2]; wire [304:0] o; wire [297:0] x; wire [7:0] oc; wire [296:0] of; wire [127:0] f=a[2]; wire fo;
@@ -75,8 +77,8 @@ module tb;
   end
 `else
   if(1) begin:n
-  qkd_kvs_pcc__n u(.i_next(di),.pc__po(po[q]),.ck(ck),.hrst_n(rst_n),.i_grp_c({f[127:105],f[70:0]}),.o_grp_c(oc),.pcf_x(x),.pc__cfg_stack(stack),.pc__hcompletion_v(),.pc__hcompletion_we(),
-   .pc__her(),.pc__hes(288'b0),.pc__land_er(1'b0),.pc__land_er_259(2'b0),.pc__land_es(),.pc__pc(5'(4*ORD[grp]+q)),.pc__pi(pi[q]),.rst_n(rst_n),.i_prev(299'b0),.o_next(),.o_prev(),.pc__fi(1'b0),
+  qkd_kvs_pcc__n u(.i_next(di),.pc__po(po[q]),.ck(ck),.hrst_n(rst_n),.i_grp_c({f[127:105],f[70:0]}),.o_grp_c(oc),.pcf_x(x),.pc__cfg_stack(stack),.pc__hcompletion_v(hcv[q]),.pc__hcompletion_we(hcw[q]),
+   .pc__her(her[q]),.pc__hes(q==0?bes:288'b0),.pc__land_er(1'b0),.pc__land_er_259(2'b0),.pc__land_es(),.pc__pc(5'(4*ORD[grp]+q)),.pc__pi(pi[q]),.rst_n(rst_n),.i_prev(299'b0),.o_next(),.o_prev(),.pc__fi(1'b0),
    .pc__fo(fo),.pc__ki(33'b0),.pc__ko(),.x__est__0_1(emg));
   qkd_kvs_pcf__n p(.ck(ck),.rst_n(rst_n),.hrst_n(rst_n),.pcf_x(x),.i_grp_f(f[104:71]),.o_grp_f(of));
   end
@@ -158,6 +160,9 @@ module tb;
   for(integer a=0;a<6;a++) begin tick; i_ctl[79:72]=8'(a); i_ctl[143:80]=frontw[a]; i_ctl[192:191]={1'b1,a==5}; end tick; i_ctl[192:191]=0;
   for(integer a=0;a<6;a++) begin tick; i_ctl[79:72]=8'(a); i_ctl[143:80]=landw[a]; i_ctl[193]=1; end tick; i_ctl[193]=0;
   repeat(300) tick; if(BOOTW) inject(1'b1,19'd7); repeat(300+SK) tick; run=1;
+`ifdef HOST_SLICE
+  if(BW>0) host_boot;
+`endif
   for(integer k=0;k<TOK;k++) for(integer l=0;l<LAY;l++) begin
    // token k reads the rows below C and writes row R
    automatic integer R,C; if(US>1) U=k%US; C=TT+(GROW?k/US:0)-700*U; if(C<1) C=1; R=GROW?C-1:wrow(k);
@@ -173,11 +178,26 @@ module tb;
     begin repeat(P) tick; end
    join
   end
-  repeat(400) tick;
+  if(D>=0) begin while(en-g0<D) tick; pair(B1,19'd24430,0); repeat(6) tick; pair(B2,19'd24575,1); repeat(1500) tick; end
+  repeat(TL) tick;
+  if(D>=0) $display("PAIR phase %0d issue %0d banks %0d %0d answers %0d after %0d %0d last access %0d",SK,D,B1,B2,nr,l1,l2,la0);
+  if(TR) $display("LAST access %0d write %0d",la0,lw0);
   $display("CTX %s | T %0d%s U %0d | LD %0d DG %0d CK %0d CV %0d | K rows %0d wrong %0d V rows %0d wrong %0d, of them written before K %0d V %0d | puts %0d out of step %0d | landing fault %0d group fault %0d ring bits %0d:%h writer fault %b/%0d core fault %0d/%0d/%0d/%0d | reads %0d writes %0d longest refresh gap %0d | first put %0d",
    (cfb<0&&kbad+vbad==0&&nmiss==0&&lff<0&&rfl<0&&!wf&&ffc[0]<0&&ffc[1]<0&&ffc[2]<0&&ffc[3]<0&&kq.size()==0&&vq.size()==0)?"PASS":"FAIL",TT,GROW?"+":"",U,LD,DG,CK,CV,kn,kbad,vn,vbad,krow,vrow,np,nmiss,lff,rfl,cfb,cfv,wf,wfc,ffc[0],ffc[1],ffc[2],ffc[3],rd[0],wr[0],rgap[0],putk);
   $display("CORE FAULT BITS first at %0d: %b (return hbm/core 304..301 region, front hold/overflow/go)",cfb,cfv); c[0].u_chk.report; c[1].u_chk.report; c[2].u_chk.report; c[3].u_chk.report; $finish; end
  // one word straight into core 0, as its embedding endpoint (read) or its boot slice (write) sends it
+ // ---- the pair of embedding reads after the last layer ----
+ integer D=-1,B1=22,B2=15,TR=0,TL=400,l1=-1,l2=-1,nr=0,t1=-1,t2=-1,la0=-1,lw0=-1;
+ initial begin void'($value$plusargs("D=%d",D)); void'($value$plusargs("B1=%d",B1)); void'($value$plusargs("B2=%d",B2)); void'($value$plusargs("TR=%d",TR)); void'($value$plusargs("TL=%d",TL)); end
+ always @(posedge ck) if(run) begin if(po[0][28]&&t1<0) begin la0=en-g0; if(po[0][29]) lw0=en-g0; end
+  if(TR!=0&&curl==LAY-1&&po[0][0]&&po[0][3:1]==6) $display("R %0d %0d",en-g0,po[0][8:4]); end
+ always @(negedge ck) if(t1>=0&&`C.er[0]===1'b1) begin nr++; if(nr==1) l1=en-t1; if(nr==2) l2=en-t2; end
+ task pair(input integer b,input [18:0] rw,input integer k); if(k!=0) t2=en; else t1=en; force `C.es={1'b0,1'b0,5'(b),5'd3,rw,256'h0,1'b1}; tick; force `C.es=288'b0; tick; release `C.es; endtask
+`ifdef HOST_SLICE
+`include "host_slice.svh"
+`else
+ assign bes=0;
+`endif
  task inject(input we,input [18:0] rw); force `C.es={1'b0,we,5'd2,5'd3,rw,256'h1234,1'b1}; tick; release `C.es; endtask
  // rows of this group for K (t[2:0] = group) and V ({t[5:4],t[0]} = group), stack t[8:7]; group 1: t[5:0] = 0?001
  function automatic integer wrow(input integer k); wrow=512*15+128*32'(stack)+((k&2)?64:0)+((k&1)?8:0)+16*32'(grp[2:1])+32'(grp); endfunction

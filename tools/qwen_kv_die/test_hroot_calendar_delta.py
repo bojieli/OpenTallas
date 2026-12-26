@@ -1,6 +1,7 @@
 """Executable HROOT calendar delta checks; absolute die qualification is separate."""
 import ast
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 import unittest
 import kvjc3_pc_chain as C
@@ -9,9 +10,11 @@ import kvjc3_pc_chain as C
 def programme_functions():
     # Load the production image functions without unrelated link-image imports.
     tree = ast.parse(Path(__file__).with_name('kv_static_programme.py').read_text())
+    # The ES_* constants come from the same file, so a new one can't be missing here.
     tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef) and
-                 n.name in ('es_cfg_words', 'hroot_landing')]
-    ns = dict(ES_CFG_CTRL_LAT=92, ES_CFG_WORDS=(1024, 8))
+                 n.name in ('es_cfg_words', 'hroot_landing') or isinstance(n, ast.Assign) and
+                 all(x.id.startswith('ES_') for t in n.targets for x in ast.walk(t) if isinstance(x, ast.Name))]
+    ns = dict(sys=sys)
     exec(compile(tree, 'kv_static_programme.py', 'exec'), ns)
     return ns
 
