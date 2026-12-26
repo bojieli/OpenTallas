@@ -87695,3 +87695,12 @@ intel3: oth-ubuntu-2836336-1798255677.scope
 - 2026-12-25 21:24 PST DIED [S81-LEAF] ot-run oth-ubuntu-1663561-1798261868 on outgoing-giraffe: rc=2 after 829 s, ended 05:24:50, log /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec8/o_ot_s81_svc_merge_h4_DPT4/run.log, cmd: --mem 16 --threads 4 --disk 1 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-LIBS/lec8/o_ot_s81_svc_merge_h4_DPT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: LEC UNPROVEN: ot_s81_svc_merge_h4 660 compare points not proved; each depends on X  | evidence=./run.log: ot-run: io pressure full avg60: epyc8 0.2 % ./run.log: ot-run: -> epyc8 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/83ec095e7da1 (caller; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on outgoing-giraffe as oth-ubun
 - 2026-12-25 21:25 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 21:25
 - 2026-12-25 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 119G; epyc14 ?; epyc9 98% 154G; epyc10 95% 444G; epyc7 98% 169G; intel3 98% 79G;
+# UNIT-FAIL 2026-12-25 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service
+epyc7: oth-ubuntu-2122395-1798262644.scope
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1046746-1798258952.scope
+epyc14: SSH-FAILED
+intel3: oth-ubuntu-2836336-1798255677.scope
