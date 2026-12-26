@@ -216,6 +216,10 @@ def rx_latency(bookings, booking, mu, root):
                   field_bits=r['field_bits'], field_source=r['field_source'])] if r['fits'] is False else []), r
 
 
+def pipeline_status(gaps, missing):
+    return 'READY_FOR_RTL' if not gaps and not missing else 'PARTIAL'
+
+
 def compile_pipeline(calendar, bookings, root, out):
     """Emit actual booked packets; report every missing full-production authority."""
     graph = calendar.get('pipeline_graph')
@@ -228,6 +232,7 @@ def compile_pipeline(calendar, bookings, root, out):
     if bookings.get('tp_ranks') != [0, 1, 2, 3]:
         raise ValueError('release S81 requires all four actual TP ranks explicitly')
     from layer_prog.reset_after_fault import check as reset_after_fault
+    from layer_prog.host_ring_quiet import check as host_ring_check, return_in_the_past
     reset_hold = reset_after_fault(bookings.get('reset_after_fault'))     # refuses a missing or short reset
     expected = {(stage, user, p, rank) for stage in stages for user in slots
                 for p in range(6) for rank in bookings['tp_ranks']}
@@ -242,8 +247,8 @@ def compile_pipeline(calendar, bookings, root, out):
     from layer_prog.head_root_boot import pipeline_guard
     head_boot,head_gaps=pipeline_guard(bookings,root)
     gaps.extend(head_gaps)
-    # u_vq holds one mode register and does not report a command that comes too early: no layer states the distance to the next one yet
-    gaps.append(dict(cause='u_vq_distance_between_layers_unknown'))
+    from layer_prog import vq_layer_change
+    vq_jobs = []
     reset_contract = None
     reset_ref = bookings.get('reset_boot_contract')
     if reset_ref:
@@ -331,6 +336,9 @@ def compile_pipeline(calendar, bookings, root, out):
             raise ValueError('actual native first command differs from booked first-command anchor')
         if booking.get('issuer_phase_convention') != 'preedge_phase_q':
             raise ValueError('issuer phase book must name preedge phase_q explicitly')
+        vq_edges, vq_missing = vq_layer_change.record(root / booking['native_programme'], job['native_job_count'])
+        vq_jobs.append(dict(job=index, resource=(stage, slots[user]['copy'].get(stage, 'A'), rank), clock=contract['clock_reset_identity'],
+                            start=seq_ks + D.SEQ['job_to_age0'], edges=vq_edges, missing=vq_missing))
         # Core accepts at K+3 and compares preedge phase_q+1;
         # phase(E)+(K+3-E)+1 == phase(E)+K-E (mod4).
         epoch = uint(booking, 'phase_epoch_edge')
@@ -359,8 +367,12 @@ def compile_pipeline(calendar, bookings, root, out):
             raise ValueError('actual HOST/template writes overlap booked KS launch')
         packets = encode_boot(job['words'], context, host_slots, ks53=ks, ks_slots=ks_slots,
                               transit_route=booking.get('transit_route', []))
+        # a die that sends a host frame on drops it if its own ring word leaves in the same clock
+        ring_gaps, ring_quiet = host_ring_check(bookings, booking, slots[user]['copy'].get(stage, 'A'))
+        gaps.extend(dict(g, job=index) for g in ring_gaps)
         hbc = hbc_payload(context, booking, host_slots, len(job['words']), ks_slots['receiver_edge'])
-        if booking['hbc_book']['local_status_sample'] < end_edge+4:
+        # a return date in the past samples nothing; any other sample waits for the end of the job
+        if not return_in_the_past(booking['hbc_book']) and booking['hbc_book']['local_status_sample'] < end_edge+4:
             gaps.append(dict(job=index,cause='status_sample_before_actual_busy_clears',
                              actual_END=end_edge,earliest_status_sample=end_edge+4,
                              booked_status_sample=booking['hbc_book']['local_status_sample']))
@@ -405,13 +417,15 @@ def compile_pipeline(calendar, bookings, root, out):
             HBE_reload_seq_capture_span=last_host_capture-host_slots[0]['receiver_header_edge'],
             pipeline_window=window, receiver_contract=contract, receiver_capability=capability,native_mu_calendar=mu,
             native_mu_last_init_seq_capture=(host_slots[max(job['native_mu_initialization_indices'])]['receiver_body_capture_edge']+4 if job['native_mu_initialization_indices']else None),
-            static_ks6_enabled=False, inline_ARM_emitted=False, hbc=hbc, packets=packets)
+            static_ks6_enabled=False, inline_ARM_emitted=False, host_ring_quiet=ring_quiet, hbc=hbc, packets=packets)
         (path/'programme.json').write_text(json.dumps(record,indent=1)+'\n')
         compiled.append(dict(stage=stage,rank=rank,user=user,position_index=pos,
                              native_job=job['native_job'],dir=path.name,
                              programme_payload_sha256=job['programme_payload_sha256'],
                              programme_tag32=f'{job["programme_tag32"]:08x}',
                              first_command_edge=first_cmd,end_command_edge=end_edge))
+    # u_vq holds one mode register and does not report a command that comes too early
+    gaps.extend(vq_layer_change.check(vq_jobs))
     # A later job cannot load PW/template data until the old real END has
     # propagated through busy status to RX (body >= END+2, seq capture >= END+6).
     physical = {}
@@ -464,7 +478,7 @@ def compile_pipeline(calendar, bookings, root, out):
                              missing_native_jobs=sorted(set(range(chain['total']))-chain['jobs'])))
     missing = sorted(expected-covered)
     result = dict(schema='opentallas.s81.pipeline_native_boot.v1',
-        status='READY_FOR_RTL' if not gaps and not missing else 'PARTIAL',
+        status=pipeline_status(gaps, missing),
         calendar_source_sha256=calendar['checker']['source_sha256'],
         graph_positions=6, expected_stage_positions=len(expected), emitted=len(compiled),
         missing_stage_positions=[dict(stage=s,user=u,position_index=p,rank=r) for s,u,p,r in missing],
