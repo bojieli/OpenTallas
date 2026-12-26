@@ -91995,3 +91995,14 @@ intel3: ok
 - 2026-12-26 15:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 3 clone(s) still on a hub:OpenTallas origin ( intel2=3(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - OPS-LANE 15:08 PST trend: intel3 scratch2 143371 MB.
 - 2026-12-26 15:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- OPS-LANE 15:09 PST trend: epyc10 scratch2 102003 MB (floor 50 GB), epyc14 scratch2 68326 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 15:09 PST FLEET HOSTS TABLE 2026-12-26 15:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 561 / 1007 | 139 | 9.64 / 96 | ? / ? | -
+  epyc8 | 455 / 1007 | 82 | 32.45 / 96 | ? / ? | -
+  epyc9 | 509 / 1007 | 96 | 9.37 / 96 | ? / ? | -
+  epyc10 | 569 / 1007 | 98 | 9.14 / 96 | ? / ? | -
+  epyc13 | 508 / 1007 | 97 | 16.54 / 96 | ? / ? | -
+  epyc14 | 504 / 1007 | 66 | 7.96 / 96 | ? / ? | -
+  intel3 | 597 / 1007 | 140 | 4.51 / 112 | ? / ? | -
+  intel2 | 595 / 1007 | 132 | 7.49 / 112 | ? / ? | -
