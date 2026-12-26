@@ -90642,3 +90642,4 @@ intel3: ok
 - 2026-12-26 08:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 08:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-26T16:10:01Z.
 - 2026-12-26 08:10 PST DIED [SVC-LO-C] ot-run oth-ubuntu-2189499-1798300143 on civil-redfish: rc=1 after 1307 s, ended 16:10:45, log /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs__t1/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs__t1/kit --hosts epyc10 -- bash -c [ -f /srv/opentallas-scra | class=TOOL-TRACEBACK cause=ValueError: macro lib /work/macros/ot_sram_1r1w_160x265_m1_r0c0_tt.lib: no ff view ot_sram_1r1w_160x265_m1_r0c
+- 2026-12-26 08:10 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
