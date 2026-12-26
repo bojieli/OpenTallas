@@ -88969,3 +88969,13 @@ intel3: ok
 - 2026-12-26 02:00 PST FLEET epyc13 hourly: dockerd D-state 5 of 220 threads; io PSI avg10=29.76 avg60=28.31; load 181.39
 - 2026-12-26 02:00 PST DIED [KVLEAF] ot-run oth-ubuntu-2498149-1798276439 on tolerant-swine: rc=1 after 2808 s, ended 02:00:41, log /home/ubuntu/kvleaf_vpx.out, cmd: --hosts epyc8 --mem 16 --threads 16 --dir /srv/opentallas-scratch2/claude/KVLEAF/vpx -- python3 vpboth.py out | class=DESIGN-FAIL cause=## mut_addr HI_D,HI_GS,HO_D,HO_GS,HQX (0, 0, 0, 0, 1) NOT AS EXPECTED (errors, reads, odd rows) [(0, 9981, 168 | evidence=./out/main_21214/build.log: 25 | (* keep *) wire [W:0] p [0:L]; ./out/main_21214/build.log: | ^ ./out/main_21214/build.log: /srv/opentallas-scratch2/claude/KVLEAF/vpx/rtl/hdc/ot_hdc_prefix.sv:25:27: Example path: tb.u_b.g_ln[0].u_l.u_core.g_u_m37.u.u.u_cpa.p ./out/main_21214/build.log: /srv/opentall
 - 2026-12-26 02:01 PST RENDER [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 checkpoint render(s) started: cbn_q00 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbn_q00__cldbcda913/gen/cbn_q00__cldbcda913/vis_review/place-gp-1226-0200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-26 02:01 PST FLEET HOSTS TABLE 2026-12-26 02:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 180 / 1007 | 349 | 127.70 / 96 | ? / ? | -
+  epyc8 | 316 / 1007 | 99 | 129.66 / 96 | ? / ? | -
+  epyc9 | 337 / 1007 | 167 | 101.35 / 96 | ? / ? | -
+  epyc10 | 473 / 1007 | 213 | 106.41 / 96 | ? / ? | -
+  epyc13 | 305 / 1007 | 472 | 178.83 / 96 | ? / ? | -
+  epyc14 | 233 / 1007 | 193 | 46.78 / 96 | ? / ? | -
+  intel3 | 449 / 1007 | 163 | 75.86 / 112 | ? / ? | -
+  intel2 | 470 / 1007 | 134 | 144.64 / 112 | ? / ? | -
