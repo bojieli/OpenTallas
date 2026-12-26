@@ -198,5 +198,104 @@ def test_a_first_word_for_every_die_is_asked_for(dies):
         Host(dies(), (0, 1)).start({0: [1]})
 
 
+# ---- the rules of the host program itself, with a recording port in place of the dies (no Verilator needed)
+OK = 1 << 76
+
+
+class Port:
+    """records every call; answers[n] = [(clocks after the n-th send, die, status word), ...]"""
+    def __init__(self, *answers):
+        self.t, self.calls, self.answers, self.due = 0, [], list(answers), []
+
+    def reset(self, level):
+        self.calls.append(("reset", level, self.t))
+
+    def send(self, die, word):
+        self.calls.append(("send", die, self.t))
+        if self.answers:
+            self.due += [(self.t + dt, die_, w) for dt, die_, w in self.answers.pop(0)]
+
+    def advance(self, n):
+        self.t += n
+        now = sorted(x for x in self.due if x[0] <= self.t)
+        self.due = [x for x in self.due if x[0] > self.t]
+        return [(d, w) for _, d, w in now]
+
+
+ALIVE2 = [[(300, 0, OK)], [(300, 1, OK)]]           # answers to the two first words
+
+
+def token(x):
+    return OK | 1 << 64 | x
+
+
+def started(*answers):
+    p = Port(*ALIVE2, *answers)
+    h = Host(p, (0, 1))
+    h.start(FIRST)
+    return h, p
+
+
+def test_two_resets_with_the_times_of_the_contract():
+    _, p = started()
+    assert p.calls[:6] == [("reset", 0, 0), ("reset", 1, 2600), ("reset", 0, 6100), ("reset", 1, 8700),
+                           ("send", 0, 17700), ("send", 1, 17700)]
+
+
+@pytest.mark.parametrize("bit", range(71, 76))
+def test_every_fault_bit_refuses_the_token(bit):
+    h, _ = started([(100, 0, token(5)), (200, 1, OK | 1 << bit)])
+    with pytest.raises(Refused, match="1: 'fault bits"):
+        h.run(0, 1)
+
+
+@pytest.mark.parametrize("bit", range(71, 76))
+def test_a_later_clean_frame_does_not_delete_a_fault(bit):
+    h, _ = started([(100, 0, token(5)), (200, 1, OK | 1 << bit), (900, 1, OK)])
+    with pytest.raises(Refused, match="1: 'fault bits"):
+        h.run(0, 1)
+
+
+def test_a_die_that_is_not_alive_refuses_the_token():
+    h, _ = started([(100, 0, token(5)), (200, 1, 0)])
+    with pytest.raises(Refused, match="1: 'not alive"):
+        h.run(0, 1)
+
+
+def test_a_die_that_is_not_alive_stops_the_start():
+    with pytest.raises(HostError, match="1: 'not alive"):
+        Host(Port([(300, 0, OK)], [(300, 1, 0)]), (0, 1)).start(FIRST)
+
+
+@pytest.mark.parametrize("die", [0, 1])
+def test_two_tokens_for_one_job_are_refused(die):
+    h, _ = started([(100, 0, token(5)), (400, die, token(5))])
+    with pytest.raises(Refused, match="2 tokens for one job"):
+        h.run(0, 1)
+
+
+def test_a_token_nobody_asked_for_stops_the_next_job():
+    h, p = started([(100, 0, token(5))], [(100, 0, token(6))])
+    p.due.append((p.t + 10, 1, token(9)))
+    h._advance(50)
+    sends = len([c for c in p.calls if c[0] == "send"])
+    with pytest.raises(Refused, match="nobody asked for"):
+        h.run(0, 1)
+    assert len([c for c in p.calls if c[0] == "send"]) == sends         # the job was not sent
+
+
+@pytest.mark.parametrize("answer", [[(100, 0, token(5)), (200, 1, OK | 1 << 75)], [(100, 0, token(5)), (400, 0, token(5))], []])
+def test_after_a_refusal_nothing_runs_until_a_new_start(answer):
+    h, p = started(answer)
+    with pytest.raises(HostError):
+        h.run(0, 1)
+    h.tokens.clear()                                                    # only the state "stopped" is left to hold it
+    with pytest.raises(HostError, match="not started"):
+        h.run(0, 1)
+    p.answers = [*ALIVE2, [(100, 1, token(7))]]
+    h.start(FIRST)
+    assert h.run(1, 1) == (1, 7)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
