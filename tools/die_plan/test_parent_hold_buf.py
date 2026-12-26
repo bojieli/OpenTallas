@@ -133,3 +133,33 @@ def test_check_with_unmeasured_ports_fails_closed(tmp_path, capsys):
     top.write_text(TOP)
     assert B.main(["check", "--top", str(top), "--contracts", str(p), "--die", "HEAD"]) == 3
     assert "NOT a pass" in capsys.readouterr().err
+
+
+# 12-26: the check never looked at an instance with a parameterised header, so it passed with the port unpadded (DIE-HEAD-QC)
+def _top(header, expr="d"):
+    return f"module top;\n    wire d;\n    {header} (\n        .p({expr})\n    );\nendmodule\n"
+
+
+@pytest.mark.parametrize("header", ["rx u", "rx #(.W(1), .D($clog2(8))) u", "rx #(\n        .W(1)\n    ) u", "rx #(.W(1))\n    \\u.0 "])
+def test_every_instance_form_is_checked_and_padded(header):
+    c = {"rx": {"p": 40.0}}
+    text = _top(header)
+    assert [b for b in B.check(text, c) if "not buffered" in b]
+    out, rec = B.apply(text, c)
+    assert len(rec["chains"]) == 1 and B.check(out, c) == []
+
+
+@pytest.mark.parametrize("text", [_top("rx u [1:0]"), "module top;\n    rx #(.W(1) u (.p(d));\nendmodule\n", "module top;\n    rx u (d);\nendmodule\n"])
+def test_a_use_that_cannot_be_read_fails_the_check_and_stops_apply(text):
+    c = {"rx": {"p": 40.0}}
+    assert any("cannot be read" in b for b in B.check(text, c))
+    with pytest.raises(ValueError, match="cannot be read"):
+        B.apply(text, c)
+
+
+def test_a_netlist_with_nothing_to_check_is_not_a_pass():
+    assert any("nothing checked" in b for b in B.check("module top;\n    other u (\n        .p(d)\n    );\nendmodule\n", {"rx": {"p": 40.0}}))
+
+
+def test_a_concatenation_on_a_contracted_port_is_not_passed_over():
+    assert B.check(_top("rx u", "{a, b}"), {"rx": {"p": 40.0}}) == ["u.p not buffered"]
