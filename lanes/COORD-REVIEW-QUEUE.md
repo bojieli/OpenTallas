@@ -91583,3 +91583,13 @@ intel3: ok
 - 2026-12-26 12:23 PST FLEET ALERT epyc8 scratch2 free 84 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 12:24 PST DIED [C3X-LEPE] ot-run oth-ubuntu-684381-1798309443 on mighty-parakeet: rc=2 after 7208 s, ended 20:24:05 env=wave+14, log /srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_c3x_C__t1/place/place.out, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_c3x_C__t1/work/gen/dsdv_slice_c3x_C__t1 --stage /srv/op | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: Took 33 seconds: write_db /work/run/results/asap7/dp_dsdv_slice_c3x_C__t1/base/3_3_place_gp-failed.odb ./run_place.log: Error: global_place.tcl, 69 GPL-0305 ./run_place.log: Elapsed time: 1:20:59.38[h:]min:sec. CPU time: user 6616.49 sys 98.58 (138%). Peak memory: 11878512KB. ./run_
 - 2026-12-26 12:25 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): $mb $x pid $pid $(tr 0   < /proc/$pid/cmdline 2>/dev/null | cut -c1-120);
+- 2026-12-26 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14100% 59G; epyc9 99% 112G; epyc10 99% 103G; epyc7 99% 135G; intel3 96% 150G;
+# UNIT-FAIL 2026-12-26 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
