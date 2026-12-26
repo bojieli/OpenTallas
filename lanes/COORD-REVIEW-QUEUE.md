@@ -89591,3 +89591,4 @@ intel3: ok
 - 2026-12-26 04:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1208 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 04:15 PST trend: intel3 scratch2 151327 MB.
 - 2026-12-26 04:15 PST SMELL [SMELL-WATCH -> QC-REBUILD-A; cc COORD] 1 kit-class(es): k5p_cbf_q01_s2 5_2_route [DRT] epyc7: iteration-3 violations 5676 (> 1500); render host-unfit: /srv/opentallas-scratch2 has 133 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-26 04:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 8637 min, rt/current 5e13695bb9bc: exit 4 (see /home/ubuntu/merge-queue/log)
