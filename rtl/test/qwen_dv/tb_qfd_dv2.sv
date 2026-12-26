@@ -55,14 +55,30 @@ module tb_qfd_dv2 (input wire ck);
     generate for (k = 0; k < N; k = k + 1) begin : g_s
         wire [515:0] cn0, cn1, cn2, cn3, cs0, cs1, cs2, cs3;
         wire [513:0] l9i = (k % 2 == 0) ? ((k + 1 < N) ? l9o[k+1] : 514'd0) : l9o[k-1];
-        tb_dv2_slice #(.MUT(MUT), .SU_LT(SU_LT), .HD_W130(HD_W130), .MU_NU(MU_NU), .FACE(FACE), .ARF(ARF), .RP(RP), .SIDX(k)) u (.treq_i(treqc[k]), .treq_o(treqc[k+1]),.ck(ck), .rst_n(rst_n), .cmd_i(cmdc[k]), .cmd_o(cmdc[k+1]),
-            .hr_i(hrc[k]), .hr_o(hrc[k+1]), .rs_s(rss[k]), .rs_n(rsn[k]), .l9_i(l9i), .l9_o(l9o[k]),
-            .st_up_i(stu[k]), .st_up_o(stu[k+1]), .st_dn_i(std_[k+1]), .st_dn_o(std_[k]),
-            .sc_up_i(scu[k]), .sc_up_o(scu[k+1]), .sc_dn_i(scd[k+1]), .sc_dn_o(scd[k]),
-            .ch_up_i(cho[k+1]), .ch_dn_o(cho[k]), .ch_dn_i(chr[k]), .ch_up_o(chr[k+1]),
-            .cw_n0(cn0), .cw_n1(cn1), .cw_n2(cn2), .cw_n3(cn3), .cw_s0(cs0), .cw_s1(cs1), .cw_s2(cs2), .cw_s3(cs3), .st(st[k]),
-            .cc_o(cc[k]), .ag_up_i(agc[k+1]), .ag_dn_o(agc[k]));
-        assign vw_v[k] = u.vw_v; assign vw_a[24*k +: 24] = u.vw_a;
+`define DV2_PORTS (.treq_i(treqc[k]), .treq_o(treqc[k+1]),.ck(ck), .rst_n(rst_n), .cmd_i(cmdc[k]), .cmd_o(cmdc[k+1]), \
+            .hr_i(hrc[k]), .hr_o(hrc[k+1]), .rs_s(rss[k]), .rs_n(rsn[k]), .l9_i(l9i), .l9_o(l9o[k]), \
+            .st_up_i(stu[k]), .st_up_o(stu[k+1]), .st_dn_i(std_[k+1]), .st_dn_o(std_[k]), \
+            .sc_up_i(scu[k]), .sc_up_o(scu[k+1]), .sc_dn_i(scd[k+1]), .sc_dn_o(scd[k]), \
+            .ch_up_i(cho[k+1]), .ch_dn_o(cho[k]), .ch_dn_i(chr[k]), .ch_up_o(chr[k+1]), \
+            .cw_n0(cn0), .cw_n1(cn1), .cw_n2(cn2), .cw_n3(cn3), .cw_s0(cs0), .cw_s1(cs1), .cw_s2(cs2), .cw_s3(cs3), .st(st[k]), \
+            .cc_o(cc[k]), .ag_up_i(agc[k+1]), .ag_dn_o(agc[k]), .vw_v(vw_v[k]), .vw_a(vw_a[24*k +: 24]))
+        // slice instance (bound/gen_bound_slices.py puts its register lines here)
+`ifdef DV2_HB   // FACE 3, N 12, --hierarchical: four parameterless blocks (the four slice forms of qfd_dv_slice_die), each translated once
+        if (k == 0) begin : hb
+            qfd_hb_w5 u `DV2_PORTS;
+        end
+        else if (k == N - 1) begin : hb
+            qfd_hb_e5 u `DV2_PORTS;
+        end
+        else if (k == 2 || k == 4 || k == 7 || k == 9) begin : hb
+            qfd_hb_l9h u `DV2_PORTS;
+        end
+        else begin : hb
+            qfd_hb_flat u `DV2_PORTS;
+        end
+`else
+        tb_dv2_slice #(.MUT(MUT), .SU_LT(SU_LT), .HD_W130(HD_W130), .MU_NU(MU_NU), .FACE(FACE), .ARF(ARF), .RP(RP), .SIDX(k)) u `DV2_PORTS;
+`endif
 `ifdef DV2_XHEAD
         // corridor word {tag 8 [515:508], xl 128, ib 379, go [0]}; tag = {vB, sB 3, vA, sA 3}
         assign xh_xtv[k] = u.xt_v; assign xh_xta[24*k +: 24] = u.xt_a; assign xh_hf[k] = u.hd_fault;
@@ -167,9 +183,9 @@ module tb_dv2_slice #(parameter integer MUT = 0, parameter integer SU_LT = 0, pa
     input  wire [47:0] sc_up_i, output wire [47:0] sc_up_o, input wire [47:0] sc_dn_i, output wire [47:0] sc_dn_o,
     input  wire [1094:0] ch_up_i, output wire [1094:0] ch_dn_o, input wire [1037:0] ch_dn_i, output wire [1037:0] ch_up_o,
     output wire [515:0] cw_n0, cw_n1, cw_n2, cw_n3, cw_s0, cw_s1, cw_s2, cw_s3,
-    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o);
-    // VM-write probe (testbench observation only; read by tb_qfd_dv2 as u.vw_v / u.vw_a): the station-result write port
-    wire vw_v; wire [23:0] vw_a;
+    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o,
+    // VM-write probe (testbench observation only): the station-result write port; ports, so --hierarchical can take the slice
+    output wire vw_v, output wire [23:0] vw_a);
     // QW-XHEAD heads probe (+DV2_XHEAD, read as u.xt_v / u.xt_a / u.hd_fault): the slice x-stream tap write + heads fault
     wire xt_v, hd_fault; wire [23:0] xt_a;
     generate if (FACE == 0) begin : g_m
@@ -236,3 +252,61 @@ module tb_dv2_slice #(parameter integer MUT = 0, parameter integer SU_LT = 0, pa
         assign treq_o = 9'd0;
     end endgenerate
 endmodule
+`ifdef DV2_HB
+module qfd_hb_w5 (
+    input  wire [8:0] treq_i, output wire [8:0] treq_o,
+    input  wire ck, input wire rst_n,
+    input  wire [115:0] cmd_i, output wire [115:0] cmd_o, input wire [452:0] hr_i, output wire [452:0] hr_o,
+    input  wire [1027:0] rs_s, input wire [1027:0] rs_n, input wire [513:0] l9_i, output wire [513:0] l9_o,
+    input  wire [1087:0] st_up_i, output wire [1087:0] st_up_o, input wire [1087:0] st_dn_i, output wire [1087:0] st_dn_o,
+    input  wire [47:0] sc_up_i, output wire [47:0] sc_up_o, input wire [47:0] sc_dn_i, output wire [47:0] sc_dn_o,
+    input  wire [1094:0] ch_up_i, output wire [1094:0] ch_dn_o, input wire [1037:0] ch_dn_i, output wire [1037:0] ch_up_o,
+    output wire [515:0] cw_n0, cw_n1, cw_n2, cw_n3, cw_s0, cw_s1, cw_s2, cw_s3,
+    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o,
+    // VM-write probe (testbench observation only): the station-result write port; ports, so --hierarchical can take the slice
+    output wire vw_v, output wire [23:0] vw_a);
+    tb_dv2_slice #(.FACE(3), .SIDX(0)) u (.*);
+endmodule
+module qfd_hb_e5 (
+    input  wire [8:0] treq_i, output wire [8:0] treq_o,
+    input  wire ck, input wire rst_n,
+    input  wire [115:0] cmd_i, output wire [115:0] cmd_o, input wire [452:0] hr_i, output wire [452:0] hr_o,
+    input  wire [1027:0] rs_s, input wire [1027:0] rs_n, input wire [513:0] l9_i, output wire [513:0] l9_o,
+    input  wire [1087:0] st_up_i, output wire [1087:0] st_up_o, input wire [1087:0] st_dn_i, output wire [1087:0] st_dn_o,
+    input  wire [47:0] sc_up_i, output wire [47:0] sc_up_o, input wire [47:0] sc_dn_i, output wire [47:0] sc_dn_o,
+    input  wire [1094:0] ch_up_i, output wire [1094:0] ch_dn_o, input wire [1037:0] ch_dn_i, output wire [1037:0] ch_up_o,
+    output wire [515:0] cw_n0, cw_n1, cw_n2, cw_n3, cw_s0, cw_s1, cw_s2, cw_s3,
+    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o,
+    // VM-write probe (testbench observation only): the station-result write port; ports, so --hierarchical can take the slice
+    output wire vw_v, output wire [23:0] vw_a);
+    tb_dv2_slice #(.FACE(3), .SIDX(11)) u (.*);
+endmodule
+module qfd_hb_l9h (
+    input  wire [8:0] treq_i, output wire [8:0] treq_o,
+    input  wire ck, input wire rst_n,
+    input  wire [115:0] cmd_i, output wire [115:0] cmd_o, input wire [452:0] hr_i, output wire [452:0] hr_o,
+    input  wire [1027:0] rs_s, input wire [1027:0] rs_n, input wire [513:0] l9_i, output wire [513:0] l9_o,
+    input  wire [1087:0] st_up_i, output wire [1087:0] st_up_o, input wire [1087:0] st_dn_i, output wire [1087:0] st_dn_o,
+    input  wire [47:0] sc_up_i, output wire [47:0] sc_up_o, input wire [47:0] sc_dn_i, output wire [47:0] sc_dn_o,
+    input  wire [1094:0] ch_up_i, output wire [1094:0] ch_dn_o, input wire [1037:0] ch_dn_i, output wire [1037:0] ch_up_o,
+    output wire [515:0] cw_n0, cw_n1, cw_n2, cw_n3, cw_s0, cw_s1, cw_s2, cw_s3,
+    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o,
+    // VM-write probe (testbench observation only): the station-result write port; ports, so --hierarchical can take the slice
+    output wire vw_v, output wire [23:0] vw_a);
+    tb_dv2_slice #(.FACE(3), .SIDX(2)) u (.*);
+endmodule
+module qfd_hb_flat (
+    input  wire [8:0] treq_i, output wire [8:0] treq_o,
+    input  wire ck, input wire rst_n,
+    input  wire [115:0] cmd_i, output wire [115:0] cmd_o, input wire [452:0] hr_i, output wire [452:0] hr_o,
+    input  wire [1027:0] rs_s, input wire [1027:0] rs_n, input wire [513:0] l9_i, output wire [513:0] l9_o,
+    input  wire [1087:0] st_up_i, output wire [1087:0] st_up_o, input wire [1087:0] st_dn_i, output wire [1087:0] st_dn_o,
+    input  wire [47:0] sc_up_i, output wire [47:0] sc_up_o, input wire [47:0] sc_dn_i, output wire [47:0] sc_dn_o,
+    input  wire [1094:0] ch_up_i, output wire [1094:0] ch_dn_o, input wire [1037:0] ch_dn_i, output wire [1037:0] ch_up_o,
+    output wire [515:0] cw_n0, cw_n1, cw_n2, cw_n3, cw_s0, cw_s1, cw_s2, cw_s3,
+    output wire [106:0] st, output wire [49:0] cc_o, input wire [9:0] ag_up_i, output wire [9:0] ag_dn_o,
+    // VM-write probe (testbench observation only): the station-result write port; ports, so --hierarchical can take the slice
+    output wire vw_v, output wire [23:0] vw_a);
+    tb_dv2_slice #(.FACE(3), .SIDX(1)) u (.*);
+endmodule
+`endif

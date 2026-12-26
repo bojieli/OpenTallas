@@ -90,10 +90,16 @@ class LowerError(D.LowerError):
     pass
 
 
-def stn_result_shift(s):
+def stn_nb_shift(s, lv):
+    """level 9: the receiver's sum waits for the neighbour word; edges that word arrives later against the own one than as-built"""
+    x = D.stn_transport()
+    return x[s].get('nb', 0) if x and lv == 9 else 0
+
+
+def stn_result_shift(s, lv=8):
     """edges slice s's station result reaches ctl later than the as-built l8_ar (DV_STN_TRANSPORT; 0 unset)"""
     x = D.stn_transport()
-    return x[s]['result'] if x else 0
+    return x[s]['result'] + stn_nb_shift(s, lv) if x else 0
 
 
 def stn_cfg_shift(s):
@@ -102,10 +108,10 @@ def stn_cfg_shift(s):
     return x[s]['cfg'] if x else 0
 
 
-def stn_busy_shift(s):
+def stn_busy_shift(s, lv=8):
     """edges slice s's station (its own last region output, before the r_d lane) stays busy longer than as-built"""
     x = D.stn_transport()
-    return x[s]['busy'] if x else 0
+    return x[s]['busy'] + stn_nb_shift(s, lv) if x else 0
 
 
 def stn_result_shift_max():
@@ -133,6 +139,9 @@ def load_ages(path=None):
         if a.get('source_scope') != 'native_zero_parent_transport':
             raise LowerError('native matrix profile has no explicit parent transport contract')
         D.check_memory_profile(a, 'DV_MAT_AGES')
+        if D.BOUND:
+            a['l8_ar'] += D.BOUND.mx('ctl_to_out')
+            a['xc_cc'] += D.BOUND.mx('cmd_to_ctl', 'ctl_to_out')
         for k in ('station_r_v', 'result_age', 'stn_lead', 'command_to_stn_cfg', 'tile'):
             if k not in a: raise LowerError(f'native matrix profile missing {k}')
     return a
@@ -288,7 +297,7 @@ def lower_matvec(name, t0, ages, chain, own=None, regions=None, row0=0, period=L
     if running_k and dst != DST_AR and not native:
         # All input k blocks must follow cfg, after the previous round drains.
         period = max(period, prefix_edges + rv + RV_SLACK + STN_LEAD + 8
-                     + max(stn_busy_shift(s) - stn_cfg_shift(s) for s in range(N)))
+                     + max(stn_busy_shift(s, lv) - stn_cfg_shift(s) for s in range(N)))
     deliveries, stn, exp_ar, exp_vm, last_far = [], [], [], {}, {}
     for r, rl in enumerate(rounds_of(own, name)):
         for s, bl, role in rl:
@@ -296,18 +305,23 @@ def lower_matvec(name, t0, ages, chain, own=None, regions=None, row0=0, period=L
                 if mutant == 'nostagger':
                     far = [t0 + 96 * r - LAR - stn_result_shift(s) + j for j in range(words_of(bl[0]))]
                 else:
-                    far = [t0 + 8 * bl[0]['block'] + j - LAR - stn_result_shift(s) - 2 * s for j in range(words_of(bl[0]))]
+                    far = [t0 + 8 * bl[0]['block'] + j - LAR - stn_result_shift(s) - D.ch_out_edges(s) for j in range(words_of(bl[0]))]
             else:
-                far = [t0 + r * period + j for j in range(sum(words_of(b) for b in bl) if lv != 7 else words_of(bl[0]))]
+                far = [t0 + r * period + D.hr_edges(s) + j for j in range(sum(words_of(b) for b in bl) if lv != 7 else words_of(bl[0]))]
             nw = sum(words_of(b) for b in bl)
-            land = far[0] + stn_cfg_shift(s) - prefix_edges - lead
-            lo = last_far.get(s, -10 ** 9) + busy_age + stn_busy_shift(s) + result_guard
+            own_path = D.BOUND.at('cmd_to_ctl', s) if D.BOUND else 0   # command pin -> ctl: both window limits are at ctl
+            land = far[0] + stn_cfg_shift(s) - prefix_edges - lead - own_path
+            lo = last_far.get(s, -10 ** 9) + busy_age + stn_busy_shift(s, lv) + result_guard - own_path
             if native and name in ('o', 'down'):
                 # Late config follows the entire raw-near burst. Chain.put may move
                 # only inside this real gap, never onto a live near input.
                 raw_far = far[0] - prefix_edges
                 lo = max(lo, raw_far - ages['tile']['native_far'] + ages['tile']['native_near']
-                         + kc * 8 - ages['command_to_stn_cfg'])
+                         + kc * 8 - ages['command_to_stn_cfg'] + (D.stn_transport()[s]['near'] if D.BOUND else 0) - own_path)
+            if land < lo and D.BOUND:
+                # the result time follows the tile data, not this command: go on, but keep the shortage as an open point
+                D.BOUND.open.append(dict(kind='STN_WINDOW', matvec=name, round=r, slice=s, short=lo - land))
+                lo = land - 3 * N                   # any free edge near it, so that the rest can still be composed
             if land < lo:
                 raise LowerError(f'{name} round {r} slice {s}: STN window empty (land {land} < previous results {lo})')
             if role == 'snd':
@@ -354,7 +368,7 @@ def ar_collisions(low, ages):
         for f in d['far']:
             out0 = f + ages['l8_ar'] + stn_result_shift(s)   # leaves W5 (slice 0) this edge when s = 0
             for m in range(s, -1, -1):
-                occ.setdefault((m, out0 + 2 * s - 2 * m), []).append(s)
+                occ.setdefault((m, out0 + D.ch_out_edges(s) - D.ch_out_edges(m)), []).append(s)
     return sorted((k, v) for k, v in occ.items() if len(v) > 1)
 
 
@@ -423,7 +437,7 @@ def lower_lm(t0, ages, chain, row0=0, period=LM_PERIOD, die_rank=0, mutant=None,
     recv = sorted(last)
     if len(recv) != AMNB:
         raise LowerError(f'{len(recv)} LM-head receivers (amnb {AMNB})')
-    ready = {s: last[s] + rv + stn_result_shift(s) + 8 for s in recv}   # + the 5-edge compare tree and the running best
+    ready = {s: last[s] + rv + stn_result_shift(s, 9) + 8 for s in recv}   # + the 5-edge compare tree and the running best
     # the root emits first (its candidate merges locally); far receivers next, collision-free on the dn chain
     occ, emits = {}, {}
     if 0 in ready:
