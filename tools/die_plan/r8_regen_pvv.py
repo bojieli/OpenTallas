@@ -21,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PADS_REL = "physical/die_plan/qwen_kvsys/r8/kv_pv_v_pads.py"
-KEEP_OUT = ("bus_groups.json", "r8_derived.json", "r8_stale_all.json", "r8_stale_all.tsv", "bind_report.json")
+KEEP_OUT = ("bind_sinks.json", "bus_groups.json", "r8_derived.json", "r8_stale_all.json", "r8_stale_all.tsv", "bind_report.json")
 
 
 def inverse_alias(spec):
@@ -155,6 +155,7 @@ def regen_pv_v(table, base_table, plan, asbuilt, bus_groups, root, ctx, stale_be
     oid = {m["id"] for m in old["members"]}
     nid = {m["id"] for m in new["members"]}
     out = dict(old)
+    out.update({k: new[k] for k in ("plan_binding", "pv_rule", "own_vport", "coverage") if k in new})      # the new table's, never the old one's
     out.update(members=new["members"], summary=dict(new["summary"], min_pe2_pad=e_min), source_bind=str(nv),
                source_r8_sha256=new["source_r8_sha256"],
                note=str(old.get("note", "")).split(" | R8-REGEN-PVV")[0] +

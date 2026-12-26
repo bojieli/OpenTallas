@@ -47,3 +47,21 @@ def test_staged_provider_must_be_a_physical_output(tmp_path):
     lef.write_text('PIN clk\n  DIRECTION INPUT ;\n  USE CLOCK ;\nEND clk\n')
     with pytest.raises(ValueError, match='must declare lclk OUTPUT CLOCK'):
         HCS.validate_macro_views(p, 'mid', tmp_path)
+
+
+def test_one_bit_vector_source_port_is_spelled_like_its_own_clock():
+    """gen_phys names a [0:0] clock port 'X[0]' (sdc_bit0): the related macro clock follows, and only together with its master"""
+    p, row = source_plan()
+    text = GP.sdc(p, 'mid', GP.type_pins(p, 'mid'), ['clk_coll_blk'])
+    ctx = SL.kit_context(p, 'mid')
+    line = SL.hard_clock_source_sdc(row, 'clk_coll_blk[0]')
+    assert '-source [get_ports {clk_coll_blk[0]}]' in line and line in text
+    assert not SL.lint(text, **ctx)
+    for bad in (SL.hard_clock_source_sdc(row),                                   # bare name under a bit-named master
+                line.replace('clk_coll_blk[0]', 'clk_coll_blk[1]'),              # another bit
+                line.replace('{clk_coll_blk[0]}', '{clk}'),                      # another port
+                line.replace('-multiply_by 5', '-multiply_by 6'),
+                line.replace('/lclk}', '/clk}'), ''):
+        assert any('hard_clock' in e for e in SL.lint(text.replace(line, bad), **ctx)), bad
+    plain = GP.sdc(p, 'mid', GP.type_pins(p, 'mid'))                             # bit name under a bare master
+    assert any('hard_clock' in e for e in SL.lint(plain.replace(SL.hard_clock_source_sdc(row), line), **ctx))

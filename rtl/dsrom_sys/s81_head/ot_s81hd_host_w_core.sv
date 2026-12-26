@@ -25,6 +25,11 @@
 // keep): +1 cycle on EVERY host276 h_rx_o frame (HFWD type 7, CSR type 6, fault STATUS type 8, all others); the lane0 ingress / HBC dates,
 // peer0/peer1 RX and the lane1 seam are unchanged.  The plan declares the cycle as fixed_cycles +1 on the host_rx lane (LAT_HD_HOST_RX +1).
 // TX_STAGE=0 = the DH58 circuit (bench reference); production default 1 after the lockstep bench passed (HEAD-94 11-11).
+// DIE-HEAD-QC 12-25 (hd_host_w babf48a7ce was built with the defaults above and rejects every boot record): ID_RECORD=1 takes
+// stage, rank and clock/reset identity from the host's LOAD record and checks the boot records by order and window instead of
+// boot-clock dates (ot_s81hd_boot_ctx); PHASE_BOUND, LOCAL_*, CLOCK_RESET_ID and BOOT_*_EDGE are then unused.  link_ok_i = ready && !fault
+// of the block's own coll_i0 landing: until then the lane receiver sees the link as down, so words from before a reset that the
+// landing ring still holds cannot reach the freshly reset endpoint.  ID_RECORD=0 is the previous circuit; link_ok_i is then unused.
 module ot_s81hd_host_w_core #(
  parameter[1:0]CH_B=2'b11,
  parameter integer LOCAL_STAGE=255,LOCAL_RANK=4,PHASE_BOUND=0,
@@ -32,6 +37,7 @@ module ot_s81hd_host_w_core #(
  parameter integer SPLIT_MUT=0,
  parameter integer L0_STAGE=1,
  parameter integer TX_STAGE=1,
+ parameter integer ID_RECORD=0,
  parameter[63:0]CLOCK_RESET_ID=0,
  parameter[47:0]BOOT_HEADER_EDGE=48'hffffffffffff,
  parameter[47:0]BOOT_COMMIT_EDGE=48'hffffffffffff
@@ -41,6 +47,7 @@ module ot_s81hd_host_w_core #(
  output wire[511:0]coll_o0,
  input wire[276:0]h_tx_i,output wire[275:0]h_rx_o,
  input wire[557:0]l1_rx_i,
+ input wire link_ok_i,
  output wire[553:0]l1_tx_o
 );
  (* keep="true",face_keep="true" *)reg job_active_pin;
@@ -62,8 +69,9 @@ module ot_s81hd_host_w_core #(
  wire[1:0]lv,txv;wire[1105:0]ld,txd;wire[3:0]lf0;
  assign lv[1]=lv1;assign ld[1105:553]=ld1;
  wire l0v_q;wire[552:0]l0d_q;wire[3:0]l0f_q;
+ wire[513:0]rx0={coll_i0[513]&&(ID_RECORD==0||link_ok_i),coll_i0[512:0]};
  ot_s81hd_mesh_lane u_lane0(.ck(ck),.rst_n(rst_n),.chb(CH_B[0]),
-  .rx(coll_i0),.tx(coll_o0),.tx_v(txv[0]),.tx_d(txd[552:0]),
+  .rx(rx0),.tx(coll_o0),.tx_v(txv[0]),.tx_d(txd[552:0]),
   .rx_v(l0v_q),.rx_d(l0d_q),.flt(l0f_q));
  generate if(L0_STAGE!=0&&SPLIT_MUT!=5)begin:g_l0s
   (* keep="true" *)reg l0s_v;(* keep="true" *)reg[3:0]l0s_f;(* keep="true" *)reg[552:0]l0s_d;
@@ -94,6 +102,13 @@ module ot_s81hd_host_w_core #(
  wire[3:0]return_fault;wire[11:0]hbc_stage_fault;wire[7:0]hbc_fault;
  wire[514:0]f_host;wire[52:0]ks;wire[2:0]ks_slot;wire[5:0]arm_mask;wire arm_commit;
  wire[47:0]receiver_edge,boot_edge;
+ generate if(ID_RECORD!=0)begin:g_id
+  ot_s81hd_boot_ctx u_boot(.ck(ck),.rst_n(rst_n),.job_active(job_active_pin),
+   .ring_i(from_prev),.local_ring(to_local),.context_valid(ctxv),.fault(hbc_fault));
+  assign next_ro=local_ro;assign return_fault=4'd0;assign hbc_stage_fault=12'd0;
+  assign f_host=515'd0;assign ks=53'd0;assign ks_slot=3'd0;assign arm_mask=6'd0;assign arm_commit=1'b0;
+  assign receiver_edge=48'd0;assign boot_edge=48'd0;
+ end else begin:g_dates
  dsdv_hostb_stage_hbc #(.ENABLE(1),.LOCAL_STAGE(LOCAL_STAGE),.LOCAL_RANK(LOCAL_RANK),
   .PHASE_BOUND(PHASE_BOUND),.RETURN_LOCAL(0),.RX_ONLY(1),.HOST_FRAMES(1),.CLOCK_RESET_ID(CLOCK_RESET_ID),
   .BOOT_HEADER_EDGE(BOOT_HEADER_EDGE),.BOOT_COMMIT_EDGE(BOOT_COMMIT_EDGE))u_hbc(
@@ -104,6 +119,7 @@ module ot_s81hd_host_w_core #(
   .f_host(f_host),.ks_descriptor(ks),.ks_slot(ks_slot),.arm_mask(arm_mask),
   .arm_commit(arm_commit),.fault(hbc_stage_fault),.context_valid(ctxv),
   .receiver_edge(receiver_edge),.boot_edge(boot_edge),.hbc_fault(hbc_fault));
+ end endgenerate
  wire[16:0]source_fault={
   (f_host[0]||arm_commit||ks[52]),
   (|return_fault),(|hbc_stage_fault),(|hbc_fault),crtxf,crxf,

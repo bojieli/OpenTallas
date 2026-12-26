@@ -2263,6 +2263,9 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     # Explicit PHY clock pads are proved clock-only through the actual netlist,
     # not exempted by their spelling. Opaque native endpoints require typed pins.
     res_pad = {}
+    pad_ins = {p['name'] for p in pad_clocks or () if p.get('dir') == 'in'}
+    pad_through = {p['source_clock_port'] for p in pad_clocks or ()          # pad_clock.py pass-through: input pad -> output pad
+                   if p.get('dir') == 'out' and p.get('source_clock_port') in pad_ins}
     for pad in pad_clocks or ():
         if pad.get('dir') != 'in':
             continue
@@ -2299,7 +2302,10 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                         why = f'clock buffer cycle at {path}'; break
                     stack.append((child, ci)); continue
                 why = f'data/untyped load {master} {path}/{pin}'; break
-        if why is None and not terminals:
+        if why is None and name in pad_through:
+            if terminals:
+                why = f'{terminals} register / macro clock load(s) on a passed-through clock (want buffers to the output only)'
+        elif why is None and not terminals:
             why = 'no sequential or typed native clock load'
         if why:
             fail('pad_clock', name, why)

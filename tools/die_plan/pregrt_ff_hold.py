@@ -233,12 +233,20 @@ set pg_fail ""; set pg_xt "nan"
 set pg_taps [dict create]
 if {[info exists hg_txt]} {
   set pg_skip {}; set pg_ffe [dict create]
+  # CORE-LAUNCH 12-25 (S81-GUNIT, COORD): OT_PREGRT_HOLD_CORE_LAUNCH=1 (plan clock.pregrt_hold_core_launch, off by default) also widens
+  # the core taps.  Early source latency is read at the LAUNCH clock pin only, so this guards exactly the paths a core launches into another
+  # tap; before it they kept the family margin (leaf t15: 18 of 28 routed hold misses start at a core, 0 are guarded pairs).
+  # value = the overlay's early value as read in file order (a plain line sets early too, a later -early line replaces it).
+  set pg_core [dict create]
   set pg_cf [file join [file dirname $hg_gold] core_taps_ff.sdc]
   if {[file exists $pg_cf]} {
     set pg_f [open $pg_cf]
     foreach pg_l [split [read $pg_f] "\n"] {
-      if {![regexp {^set_clock_latency -source (-early |-late )?-clock \S+ (-?[0-9.]+) \[get_ports \{?([^\}\]]+)\}?\]\s*$} $pg_l -> pg_k pg_e pg_pl]} continue
-      foreach pg_p $pg_pl { if {$pg_k eq ""} { lappend pg_skip $pg_p } elseif {$pg_k eq "-early "} { dict set pg_ffe $pg_p $pg_e } }
+      if {![regexp {^set_clock_latency -source (-early |-late )?-clock (\S+) (-?[0-9.]+) \[get_ports \{?([^\}\]]+)\}?\]\s*$} $pg_l -> pg_k pg_ck pg_e pg_pl]} continue
+      foreach pg_p $pg_pl {
+        if {$pg_k eq ""} { lappend pg_skip $pg_p } elseif {$pg_k eq "-early "} { dict set pg_ffe $pg_p $pg_e }
+        if {$pg_k eq "" || ($pg_k eq "-early " && [dict exists $pg_core $pg_p])} { dict set pg_core $pg_p [list $pg_ck $pg_e] }
+      }
     }
     close $pg_f
   }
@@ -248,6 +256,11 @@ if {[info exists hg_txt]} {
       if {$pg_p in $pg_skip || ![llength [get_ports -quiet $pg_p]]} continue
       if {[dict exists $pg_ffe $pg_p]} { dict set pg_taps $pg_p [list $pg_ck [dict get $pg_ffe $pg_p]] } else { dict set pg_taps $pg_p [list $pg_ck $pg_e] }
     }
+  }
+  if {[info exists ::env(OT_PREGRT_HOLD_CORE_LAUNCH)] && $::env(OT_PREGRT_HOLD_CORE_LAUNCH) eq "1"} {
+    set pg_ncl 0
+    dict for {pg_p pg_v} $pg_core { if {[llength [get_ports -quiet $pg_p]]} { dict set pg_taps $pg_p $pg_v; incr pg_ncl } }
+    puts "OT_PREGRT_FF_HOLD core launch guard on: $pg_ncl core taps widened with the grid taps"
   }
 }
 set pg_pm [expr {[info exists ::env(OT_PREGRT_HOLD_PORT_MARGIN)] && [string is double -strict $::env(OT_PREGRT_HOLD_PORT_MARGIN)] ? $::env(OT_PREGRT_HOLD_PORT_MARGIN) : 5.0}]
@@ -696,7 +709,7 @@ def set_die_clock(clock):
     """gen_phys calls this once after the plan validates: DIE-level clock.pregrt_ff_hold / pregrt_hold_guard_ps become the default
     of every type that does not name its own (type-level wins).  Absent = unchanged behaviour."""
     DIE_CLOCK.clear()
-    DIE_CLOCK.update({k: v for k, v in (clock or {}).items() if k in ("pregrt_ff_hold", "pregrt_hold_guard_ps")})
+    DIE_CLOCK.update({k: v for k, v in (clock or {}).items() if k in ("pregrt_ff_hold", "pregrt_hold_guard_ps", "pregrt_hold_core_launch")})
 
 
 def _clock_val(t, key):
@@ -749,6 +762,9 @@ def config_lines(t):
     if not enabled(t):
         return []
     lines = [CONFIG, f"export OT_PREGRT_HOLD_GUARD = {guard_ps(t):g}"]
+    # CORE-LAUNCH 12-25: plan clock.pregrt_hold_core_launch true = the cross-tap guard also covers paths launched at a core tap; absent or false = no line
+    if _clock_val(t, "pregrt_hold_core_launch") is True:
+        lines.append("export OT_PREGRT_HOLD_CORE_LAUNCH = 1")
     # S81-COL-HOLD-MARGIN 11-17 (COORD): per-item knob OT_PREGRT_HOLD_PORT_MARGIN_PS (kit_wave item_env) sets the pre-GRT same-tap /
     # port hold margin (tcl default 5 ps) of THIS kit only; unset or empty = today's behaviour (no line, the tcl default applies).
     pm = os.environ.get("OT_PREGRT_HOLD_PORT_MARGIN_PS", "").strip()

@@ -69,7 +69,7 @@ def rebound_extra(derived, extra):
 
 REGEN_BY_KIND = {
     "kv_pv_v_landing": "python3 -I physical/die_plan/qwen_kvsys/r8/kv_pv_v_pads.py pads BIND_NOPVV R8_LANDING OUT.json --e-min-pad 10 "
-                       "(BIND_NOPVV = a strict bind with this table removed from asbuilt.land_r8_extra), install OUT.json as the table, rebind",
+                       "(BIND_NOPVV = a strict FULL bind with this table removed from asbuilt.land_r8_extra: bind_sinks.json is needed), install OUT.json as the table, rebind",
 }
 
 

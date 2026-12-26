@@ -2184,6 +2184,25 @@ class Landings:
             raise LandingErrors(errs)
         return out
 
+    def _expose_planned_tap(self, tn, key, name, port, extra):
+        """A forwarded clock leaves on a tap the bound leaf module does not have as a port yet.  The logical leaf may have one
+        clock while its physical wrapper has several planned tap inputs.  Expose ONLY a tap already in that physical interface,
+        used by an actual clock export.  Do not remap any data or leaf clock.  True = the port is (now) an input of tn."""
+        contract = self.types[key].get("clock", {}).get("landing_contract", {})
+        if contract.get("forwarded_clock_only_inputs") is not True:
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: {name} contract source_clock_port {port} is not an input port of the type"))   # BIND-ALL-ERRORS: type-level, collect
+        import schema
+        if not hasattr(self, "_physical_clock_plan"):
+            self._physical_clock_plan = schema.Plan(self.plan, getattr(self, "plan_path", None))
+        if port not in {n for n, _x, _y in schema.tap_grid(self._physical_clock_plan, key)}:
+            self._collect_err(tn, None, None, None, LandingError(f"{tn}: forwarded clock source {port} is not a planned physical tap input"))   # BIND-ALL-ERRORS: type-level, collect
+            return False
+        needed = self.forwarded_clock_only_inputs.setdefault(tn, [])
+        if port not in needed:
+            needed.append(port)
+            extra.append(f"    input wire {port}  /* planned physical tap: forwarded-clock export only */")
+        return contract.get("forwarded_clock_only_inputs") is True
+
     def _street_rtl(self, tn, text, key):
         """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station, each on
         the local reset of the tap nearest to that station; the clock beside the output is the street's own (the data leaves on it).
@@ -2208,8 +2227,8 @@ class Landings:
                 continue
             clk = src.get(f"fclk_out_{o}", "clk")
             if clk != "clk" and not re.search(r"\binput\s+(?:wire\s+)?" + re.escape(clk) + r"\b", head):
-                self._collect_err(tn, o, None, None, LandingError(f"{tn}: forwarded clock source {clk} of {o} is not an input of the street"))
-                continue
+                if not self._expose_planned_tap(tn, key, f"fclk_out_{o}", clk, extra):   # STREET-FWD-TAP 12-25: as for every other type
+                    continue
             extra += [f"    input wire fclk_in_{i}  /* street leg: no load, the data is captured on the street clock */",
                       f"    input wire cland_fstart_in_{i}", f"    output wire fclk_out_{o}", f"    output wire cland_fstart_out_{o}"]
             logic.append(f"    assign fclk_out_{o} = {clk};")
@@ -2375,23 +2394,7 @@ class Landings:
         def _exp(name):
             s_ = exp_src.get(name, "clk")
             if s_ != "clk" and not re.search(r"\binput\s+(?:wire\s+)?" + re.escape(s_) + r"\b", head):
-                contract = self.types[key].get("clock", {}).get("landing_contract", {})
-                if contract.get("forwarded_clock_only_inputs") is not True:
-                    self._collect_err(tn, None, None, None, LandingError(f"{tn}: {name} contract source_clock_port {s_} is not an input port of the type"))   # BIND-ALL-ERRORS: type-level, collect
-                # The logical leaf may have one clock while its physical
-                # wrapper has several planned tap inputs. Expose ONLY a tap
-                # already in that physical interface, used by an actual clock
-                # export. Do not remap any data or leaf clock.
-                import schema
-                if not hasattr(self, "_physical_clock_plan"):
-                    self._physical_clock_plan = schema.Plan(self.plan, getattr(self, "plan_path", None))
-                planned = {n for n, _x, _y in schema.tap_grid(self._physical_clock_plan, key)}
-                if s_ not in planned:
-                    self._collect_err(tn, None, None, None, LandingError(f"{tn}: forwarded clock source {s_} is not a planned physical tap input"))   # BIND-ALL-ERRORS: type-level, collect
-                needed = self.forwarded_clock_only_inputs.setdefault(tn, [])
-                if s_ not in needed:
-                    needed.append(s_)
-                    extra.append(f"    input wire {s_}  /* planned physical tap: forwarded-clock export only */")
+                self._expose_planned_tap(tn, key, name, s_, extra)
             return s_
         for b in mask["outputs"]:
             extra.append(f"    output wire fclk_out_{b}")
@@ -2891,7 +2894,15 @@ class Landings:
         lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
         head = "\n".join(lines) + "\n" + ",\n".join(extra)
         self.emitted_types.add(tn)
-        emitted = head + marker + "\n".join(logic) + "\n" + body
+        logic_text = "\n".join(logic)
+
+        def landed_ok(m):   # gen_rtl.wrapper landed:<bus>: true only while the bus's own ring is ready and fault-free
+            b = m.group(1)
+            if not re.search(rf"\.ready\((?:landing_ready_{b}|landing_ready_raw_{b})\)", logic_text):
+                raise LandingError(f"{tn}.{b}: landed:{b} is bound, but the bus has no landing ring here")
+            return f"    wire landed_ok_{b} = landing_ready_{b} && !landing_fault_{b};"
+        body = re.sub(r"^    wire landed_ok_(\w+) = 1'b1;$", landed_ok, body, flags=re.M)
+        emitted = head + marker + logic_text + "\n" + body
         return self._regional_origin_source(tn, key, emitted)
 
     def _regional_origin_source(self, tn, key, text):
