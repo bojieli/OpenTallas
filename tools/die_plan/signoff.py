@@ -5141,6 +5141,12 @@ def put_carry_over(rec, kit):
                              "cts_differs_from_source": c["cts_differs_from_source"]}
         if c["cts_differs_from_source"]:
             rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
+        try:                                                        # the resume plan says when the runner's own setup / hold repair rewrote the named file
+            fix = json.loads((p.parent / "resume.json").read_text()).get("cts_repaired")
+        except (OSError, ValueError):
+            fix = None
+        if fix:
+            rec["carry_over"]["cts_repaired"] = fix
     except (OSError, ValueError, KeyError, TypeError) as e:
         rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
     print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")

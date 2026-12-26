@@ -72,12 +72,27 @@ def ff_reference(kit):
     return dict(ref="sdc", ff_bound=None, tol=None)
 
 
+def tt_reference(kit):
+    """'rebind' = TT sign-off times the ports against the measured pin-register mean of the built clock tree; 'sdc' = against the
+    SDC latency.  Same decision as signoff.py (evaluate: --ff-vclk rebind also rebinds TT; resolve_tt_vclk for a hard-core contract)."""
+    ref = ff_reference(kit)["ref"]
+    if ref == "rebind":
+        return "rebind"
+    cc = hard_core_latency_contract(kit)
+    return "rebind" if ref == "bound-ff" and cc and cc.get("io_reference_ps") is None else "sdc"
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    tt = argv[:1] == ["--tt"]
+    argv = argv[1:] if tt else argv
     if len(argv) != 1:
-        print("usage: vclk_ref.py KITDIR", file=sys.stderr)
+        print("usage: vclk_ref.py [--tt] KITDIR", file=sys.stderr)
         return 2
     try:
+        if tt:
+            print(tt_reference(argv[0]))
+            return 0
         r = ff_reference(argv[0])
     except (RefError, ValueError, OSError) as e:
         print(f"VCLK_REF ERROR {e}", file=sys.stderr)
