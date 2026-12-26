@@ -1,4 +1,4 @@
-"""D and RL come from the plan: a longer lane moves D, a late window, a torn ring word and a short RL are refused"""
+"""D and RL come from the plan: a longer lane moves D, a late window and a short RL are refused"""
 import copy
 import sys
 from pathlib import Path
@@ -39,6 +39,12 @@ def test_value_and_lane_changes():
     assert delays(M.compute(plan(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8), prog())[0])[0] == delays(c)[0] + 1
 
 
+def test_torn_word_counts_from_the_later_lane():
+    c, info = M.compute(plan(lepf__s_0N_C__s_0N_LP=8), prog())
+    assert c['events'] == M.compute(plan(kd_s_0N=8, lepf__s_0N_C__s_0N_LP=8), prog())[0]['events']
+    assert any('torn' in n for n in info['notes']) and not any('torn' in n for n in M.compute(plan(), prog())[1]['notes'])
+
+
 def test_old_table_on_a_new_plan():
     p = prog('s_7N')
     old, _ = M.compute(plan(), p)
@@ -51,7 +57,6 @@ def test_old_table_on_a_new_plan():
 
 
 @pytest.mark.parametrize('pl,pr,text', [
-    (plan(lepf__s_0N_C__s_0N_LP=8), prog(), 'torn'),
     (plan(), prog(lead=1), 'lead'),
     (plan(), prog('s_3N'), 'no mu_c'),
     (plan(), prog(kit_issue=8000), 'outside'),

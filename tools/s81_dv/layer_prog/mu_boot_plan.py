@@ -39,12 +39,11 @@ def lane(plan, name):
 
 
 def ages(plan, endpoint):
-    """(mu_c lane, ring word lane) of one end slice; the two ring word lanes (data, last bit) have to be equal"""
+    """(mu_c lane, ring word lane, torn) of one end slice.  The word is complete when the later of its two lanes (data, last bit)
+    is through; torn = they differ, which a register in the receiving end slice has to even out"""
     mu = lane(plan, f'unit__seqhost__{endpoint}_LP')
     kd, last = lane(plan, f'kd_{endpoint}'), lane(plan, f'lepf__{endpoint}_C__{endpoint}_LP')
-    if kd != last:
-        raise ValueError(f'{endpoint}: ring word is torn, kd_{endpoint} {kd} cycles, lepf {last}')
-    return mu, kd
+    return mu, max(kd, last), kd != last
 
 
 def integer(v, name, lo=0):
@@ -69,7 +68,7 @@ def compute(plan, prog):
             raise ValueError(f'window {i}: end slice {ep!r} has no mu_c')
         if not str(w.get('source') or '').strip():
             raise ValueError(f'window {i}: source of first_beat missing')
-        mu, ro = used.setdefault(ep, ages(plan, ep))
+        mu, ro, _ = used.setdefault(ep, ages(plan, ep))
         d = integer(w['first_beat'], f'window {i} first_beat') + ro - mu - 1 - lead
         if not slots + 2 <= d <= rl - 2:
             raise ValueError(f'window {i} at {ep}: D {d} outside {slots + 2} .. {rl - 2} (lanes mu_c {mu}, ring word {ro})')
@@ -77,7 +76,7 @@ def compute(plan, prog):
         rows.append(dict(kind=0, endpoint=ENDPOINTS.index(ep), delay=d, attributes=[a] * slots))
     while len(rows) < ROWS:
         rows.append(dict(kind=1, endpoint=ENDPOINTS.index('s_0N'), delay=slots + 2, attributes=[dict(ab=0, land=0)] * slots))
-    notes = []
+    notes = [f'{ep}: ring word is torn in the plan, the later lane ({v[1]}) counts' for ep, v in used.items() if v[2]]
     if prog.get('rx_book') is None:
         notes.append('RL not checked against the return lanes: no rx_book')
     else:
@@ -85,7 +84,7 @@ def compute(plan, prog):
         if rl < need:
             raise ValueError(f'RL {rl} below {need}, the last mu_rt would find no start entry')
     return dict(schema='opentallas.s81.seqhost_native_boot.v1', slot_gaps=gaps, kit_issue=prog['kit_issue'],
-                return_latency=rl, events=rows), dict(lanes={ep: dict(mu_c=m, ring_word=r) for ep, (m, r) in used.items()},
+                return_latency=rl, events=rows), dict(lanes={ep: dict(mu_c=m, ring_word=r) for ep, (m, r, _) in used.items()},
                                                       lead=lead, notes=notes)
 
 
@@ -100,7 +99,7 @@ def check(plan, config, prog):
         if ep != w['endpoint']:
             bad.append(f'window {i}: at {ep}, the program sends at {w["endpoint"]}')
             continue
-        mu, ro = ages(plan, ep)
+        mu, ro, _ = ages(plan, ep)
         lead = w['first_beat'] + ro - (e['delay'] + 1 + mu)
         if lead < MIN_LEAD:
             bad.append(f'window {i} at {ep}: mu_c {lead} edges before the first ring word, at least {MIN_LEAD} needed')
