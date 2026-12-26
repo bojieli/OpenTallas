@@ -11,7 +11,7 @@ import hub_coord  # noqa: E402  (stdlib only; the name of the ledger-row baselin
 INPUTS = tuple("lanes/" + n for n in (
     "CODEX-DNC-LIFT.tsv", "COUNT-DO-NOT-COUNT.tsv", "COUNT-REVOKED.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
     "OUTLINE-AGREED.tsv", "COUNT-ALIAS.tsv", "COUNT-OWNER-RETIRED.tsv", "DIE-OBLIGATION.tsv", "DIE-KEEPOUT-EXTRA.tsv", "SLOT-CHECK.tsv",
-    "SLOT-CLEARED.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "LEC-UNIT.tsv", "LEC-EVIDENCE.tsv", "LEC-OVERRIDE.tsv",
+    "SLOT-CLEARED.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "LEC-UNIT.tsv", "LEC-EVIDENCE.tsv", "LEC-OVERRIDE.tsv", "EQUIV-PROOF-LOST.tsv",
     "COUNT-LEC-AUDIT.tsv", "SHORT-SCAN.tsv", "PWR-PRECHECK.tsv", "SIGNED-VERIFIED.tsv", "OLD-STACK.tsv", "RECORD-DB.tsv",
     "STAGE2-TIMING.tsv", "MERGED-DRC.tsv", "MDRC-WAIVER-ALLOW.tsv", "MDRC-WAIVER-RULED.tsv", "COUNT-DIRECT.tsv",
     # 12-10 21:46 hub loss: tables edited by hand after the last autosave were reverted by a sync; these are committed with the rest

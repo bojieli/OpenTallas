@@ -153,9 +153,26 @@ def deck_markers(note):
     return int(found[0][0]), d
 
 
+# PIN-CUT-PLACES 12-26: the queue's note on the accepted pin cuts (merged_drc_queue.pin_cut_mark).  Exactly ONE well-formed note that says the places are clean, or that the table
+# lists none for these cores, is dropped before the grammar; every other form (MARKER, NOT LOOKED AT, no table sha, a second note) stays in the text and so blocks (fail closed).
+_PIN_CUT_NOTE = re.compile(r"(?:^|(?<=\s))PIN-CUTS (?:none listed for these cores|[1-9][0-9]* places clean)(?:: (?P<cores>[A-Za-z0-9_$]+ [0-9]+(?:, [A-Za-z0-9_$]+ [0-9]+)*))?"
+                           r"(?:; in the direct parent: [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12}(?:, [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12})*)? \[table [0-9a-f]{12}\](?=\s|$)")
+
+
+def _drop_pin_cut_note(note):
+    return _PIN_CUT_NOTE.sub(" ", note) if note.count("PIN-CUTS") == 1 else note
+
+
+def pin_cut_cores(detail):
+    """-> {core: clean places} of the row's one well-formed note (0 = this version of the core has no accepted cut), None when the note is missing or says anything else"""
+    note = str(detail or "")
+    m = _PIN_CUT_NOTE.search(note) if note.count("PIN-CUTS") == 1 else None
+    return None if m is None else {c.split()[0]: int(c.split()[1]) for c in (m["cores"] or "").split(", ") if c}
+
+
 def deck_only(detail):
     """True only for a row detail that the grammar above reads completely: deck rules only, the clean landing stated, no unknown token"""
-    note = str(detail or "")
+    note = _drop_pin_cut_note(str(detail or ""))
     got = deck_markers(note)
     if not got:
         return False

@@ -216,3 +216,43 @@ def test_unpriced_postkit_station_is_not_treated_as_local_wiring(tmp_path, monke
     """)
     with pytest.raises(ValueError, match="without a price"):
         routes.collect(None, latency)
+
+
+def test_two_plan_rows_for_one_bus_stop(tmp_path, monkeypatch):
+    latency, plan = stations(tmp_path, monkeypatch)
+    doc = json.loads(plan.read_text())
+    doc["partition_types"]["C"]["internal_stations"] *= 2
+    plan.write_text(json.dumps(doc))
+    (tmp_path / "provenance_bind.json").write_text(json.dumps(dict(provenance=dict(
+        plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest()))))
+    with pytest.raises(ValueError, match="more than one row"):
+        routes.collect(None, latency, plan)
+
+
+def test_a_bit_through_another_lanes_station_stops(tmp_path, monkeypatch):
+    # as many stations on the way as the lane has, but one of them belongs to dn1
+    latency, plan = stations(tmp_path, monkeypatch, old=".d(st1)", new=".d({st1[160:1], alt[0]})")
+    wrapper = tmp_path / "bound.sv"
+    wrapper.write_text(wrapper.read_text() + "\nwire [160:0] alt;\not_dp_st #(.W(161)) u_ist_dn1_0 (.d(st0), .q(alt));")
+    with pytest.raises(ValueError, match="every station"):
+        routes.collect(None, latency, plan)
+
+
+def test_two_stations_on_one_bit_stop(tmp_path, monkeypatch):
+    latency, plan = stations(tmp_path, monkeypatch)
+    wrapper = tmp_path / "bound.sv"
+    wrapper.write_text(wrapper.read_text() + "\not_dp_st #(.W(161)) u_ist_dn1_0 (.d(cmd0), .q(st0));")
+    with pytest.raises(ValueError, match="multiple emitted station drivers"):
+        routes.collect(None, latency, plan)
+
+
+def test_cascaded_landing_of_two_widths_stops(tmp_path, monkeypatch):
+    wrapper, latency = fixture(tmp_path, monkeypatch, 1)
+    wrapper.write_text(wrapper.read_text() + """
+    wire [33:0] land0;
+    ot_dp_clk_landing_cas #(.W(34), .DEPTH(4)) u_cland_up0 (
+        .fclk(f), .t_rst_n(r), .clk(clk), .d(up0), .q(land0[32:0]),
+        .ready(rd));
+    """)
+    with pytest.raises(ValueError, match="landing width differs"):
+        routes.collect(None, latency)

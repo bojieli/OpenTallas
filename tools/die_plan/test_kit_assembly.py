@@ -170,5 +170,89 @@ class KitAssembly(unittest.TestCase):
                     A.dedupe_sources([a/'prefix.sv', b/'prefix.sv'], root/'aliases')
 
 
+class ConditionalSource(unittest.TestCase):
+    """blocks that synthesis never sees are neither searched nor checked; everything undecided stops"""
+    HEAD = 'module leaf #(parameter P=0,parameter D=0)(input a,output y); assign y=a; endmodule\n'
+
+    def run_one(self, body, defines=('SYNTHESIS',), extra=None):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'source.sv'
+            source.write_text(self.HEAD + 'module top(input a,output y);\n' + body + '\nendmodule\n')
+            for name, text in (extra or {}).items():
+                (root / name).write_text(text)
+            (root / 'leaf_bb.v').write_text('(* blackbox *) module leaf(input a,output y); endmodule\n')
+            contract = dict(master='leaf', instance='u_ld3', child_params=dict(P=0),
+                            binding_sha256=hashlib.sha256(source.read_bytes()).hexdigest())
+            A.assemble_fixed_children(root, [dict(master='leaf', inst='u_ld3')], [contract],
+                                      defines=None if defines is None else list(defines))
+            return source.read_text()
+
+    def test_simulation_only_parameter(self):
+        out = self.run_one('leaf\n`ifndef SYNTHESIS\n  #(.D(24))\n`endif\n  u_ld3(.a(a),.y(y));')
+        self.assertIn('leaf u_ld3(.a(a),.y(y));', out)
+        self.assertNotIn('`', out)
+
+    def test_a_real_unknown_parameter_still_stops(self):
+        for body in ('leaf #(.D(24)) u_ld3(a,y);', 'leaf\n`ifdef SYNTHESIS\n#(.D(24))\n`endif\nu_ld3(a,y);',
+                     'leaf\n`ifndef SYNTHESIS\n#(.P(0))\n`else\n#(.D(24))\n`endif\nu_ld3(a,y);'):
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, 'unsealed parameter override D'):
+                self.run_one(body)
+
+    def test_a_changed_value_in_the_active_branch_stops(self):
+        with self.assertRaisesRegex(ValueError, 'P differs'):
+            self.run_one('leaf\n`ifndef SYNTHESIS\n#(.P(0))\n`else\n#(.P(3))\n`endif\nu_ld3(a,y);')
+
+    def test_the_define_list_decides_not_a_fixed_name(self):
+        body = 'leaf\n`ifdef WIDE\n#(.D(24))\n`endif\nu_ld3(a,y);'
+        self.assertIn('leaf u_ld3', self.run_one(body))
+        for name in ('WIDE', 'WIDE=1', '-DWIDE'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsealed'):
+                self.run_one(body, ('SYNTHESIS', name))
+
+    def test_active_else_elsif_and_nested_blocks(self):
+        body = ('`ifdef SIM\nleaf #(.D(1)) u_ld3(a,y);\n`elsif SYNTHESIS\n`ifdef SIM\nleaf #(.D(2)) u_ld3(a,y);\n`else\n'
+                'leaf #(.P(0)) u_ld3(a,y); // `endif in a comment\n`endif\n`elsif SYNTHESIS\nleaf #(.D(3)) u_ld3(a,y);\n`else\nleaf #(.D(4)) u_ld3(a,y);\n`endif')
+        out = self.run_one(body)
+        self.assertEqual(out.count('leaf u_ld3(a,y);'), 1)
+        self.assertEqual(out.count('leaf__soft #'), 5)   # four inactive ones and the definition
+
+    def test_an_instance_only_in_the_inactive_part_is_not_found(self):
+        for body in ('`ifndef SYNTHESIS\nleaf u_ld3(a,y);\n`endif', '`ifdef SYNTHESIS\n`else\nleaf u_ld3(a,y);\n`endif',
+                     '`ifdef SIM\n`ifdef SYNTHESIS\nleaf u_ld3(a,y);\n`endif\n`endif'):
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, 'expected one source instance, found 0'):
+                self.run_one(body)
+
+    def test_defines_of_the_file_itself(self):
+        self.assertIn('leaf u_ld3', self.run_one('`define X\n`ifdef X\nleaf u_ld3(a,y);\n`endif'))
+        self.assertIn('leaf u_ld3', self.run_one('`define X\n`undef X\n`ifndef X\nleaf u_ld3(a,y);\n`endif'))
+        self.assertIn('leaf u_ld3', self.run_one('`ifdef SIM\n`define X\n`endif\n`ifndef X\nleaf u_ld3(a,y);\n`endif'))
+        self.assertIn('leaf u_ld3', self.run_one('`define M(q) \\\n`ifdef SIM \\\n q\nleaf u_ld3(a,y);'))
+
+    def test_what_cannot_be_decided_stops(self):
+        cases = {'without `endif': ('`ifdef SIM\nleaf u_ld3(a,y);', None), 'without an open': ('leaf u_ld3(a,y);\n`endif', None),
+                 'without a name': ('`ifdef\nleaf u_ld3(a,y);\n`endif', None),
+                 'another source file': ('`ifndef FAST\nleaf u_ld3(a,y);\n`endif', {'cfg.v': '`define FAST\n'}),
+                 'after an `include': ('`include "cfg.svh"\n`ifndef FAST\nleaf u_ld3(a,y);\n`endif', None),
+                 'inside the instance head': ('`ifdef SYNTHESIS\nleaf\n`else\nother\n`endif\nu_ld3(a,y);', None)}
+        for text, (body, extra) in cases.items():
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, text):
+                self.run_one(body, extra=extra)
+        with self.assertRaisesRegex(ValueError, 'without an open'):
+            self.run_one('`ifdef SIM\n`else\n`else\nleaf u_ld3(a,y);\n`endif')
+
+    def test_positions_stay_those_of_the_source(self):
+        text = 'a\n`ifdef SIM\nleaf x(b);\n`else // c\nleaf y(b);\n`endif\n"`ifdef"\nz'
+        code = A._active_rtl(text, ['SYNTHESIS'])
+        self.assertEqual((len(code), code.count('\n')), (len(text), text.count('\n')))
+        self.assertEqual([m for m in range(len(text)) if code[m] == '\n'], [m for m in range(len(text)) if text[m] == '\n'])
+        self.assertEqual(code.split(), ['a', 'leaf', 'y(b);', 'z'])
+        self.assertEqual(code.index('leaf'), text.index('leaf y'))
+
+    def test_without_a_define_list_nothing_changes(self):
+        with self.assertRaisesRegex(ValueError, 'found 0'):
+            self.run_one('leaf\n`ifndef SYNTHESIS\n#(.D(24))\n`endif\nu_ld3(a,y);', None)
+
+
 if __name__ == '__main__':
     unittest.main()

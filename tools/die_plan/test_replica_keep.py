@@ -181,6 +181,7 @@ is_place {*u_ist_leafup_o0_0[./]q\\[4[0-9]\\]*} 1.0 2.0 ist:leafup_o0:bit
 def test_bound_plan_stations_are_kept(monkeypatch):
     """FABLE-FIX-S81-LEAF: per-lane stations of ONE bound module (plain regs, equal D) get a module-scoped keep."""
     monkeypatch.delenv("OT_REPLICA_KEEP", raising=False)
+    monkeypatch.setenv("OT_BOUND_KEEP", "0")          # this rule alone; driver_x has a twin and is kept by bound_reg_keep
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "leaf_bound.sv").write_text(BOUND)
         ist = Path(d) / "istations.tcl"

@@ -9,7 +9,7 @@ latency is treated as a global availability date.
 import json
 from pathlib import Path
 
-from layer_prog.kv_bank_contract import ADAPTER_DONE, dispatch, pool_dispatch, program_timing, sukv_contract
+from layer_prog.kv_bank_contract import ADAPTER_DONE, dispatch, pool_dispatch, program_timing, seam_word, sukv_contract
 from layer_prog.lower_vs import ctl_payload, row_write, _dvc
 
 OPS = [r'^(?:mtp\.)?attn\.(?:kv_norm\..*|kv_rope_qdq|cmp\.(?:k_norm\..*|norm\..*|k_rope_qdq|row_qdq|pool))$']
@@ -49,6 +49,8 @@ def validate(program, sched):
     for key, field in (('KV_SEAM_IN', 'in'), ('KV_SEAM_OUT', 'out')):
         if bound.get(key, 0) != seam.get(field, 0):
             raise ValueError('programme kv_seam differs from the bound kv_leaf '+key)
+    if seam_word(bound.get('KV_SEAM')) != seam.get('relay', 0):
+        raise ValueError('programme dates differ from the bound kv_leaf KV_SEAM')
     commit, readable = timing['native_write_commit_after_done'], timing['native_read_ready_after_done']
     ops = {o['id']: o for o in sched['ops']}
     seen, intervals, records, reads = {}, [], {}, []

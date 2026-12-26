@@ -228,6 +228,23 @@ def test_die_obligation_is_a_mark(tmp_path):
     assert r["die_obligation"] == "die ties 105 straps" and r["stage1"] == "yes"
 
 
+def test_a_lost_proof_file_shows_its_own_label_and_no_mark(tmp_path):                 # COORD 12-26
+    lanes_dir(tmp_path, LEC_EVIDENCE="%s\tEQUIVALENT\n%s\tEQUIVALENT\n%s\tNOT_EQUIVALENT\n" % (A, B, "c" * 64))
+    (tmp_path / "EQUIV-PROOF-LOST.tsv").write_text("%s\tarchive folder empty\n%s\tx\n%s\tx\n%s\t\n" % (A, "c" * 64, "d" * 64, B))
+    rows = M.apply([row("lost", odb_sha256=A), row("kept", odb_sha256=B), row("neq", odb_sha256="c" * 64), row("none", odb_sha256="d" * 64)], tmp_path)
+    assert [r["equivalence"] for r in rows] == [M.PROOF_LOST, "EQUIVALENT", "NOT-EQUIVALENT", "PENDING"]
+    assert not M.is_marked(rows[0]) and "\nQC\tlost\t" not in M.pending_text(rows, tmp_path, "now")
+
+
+def test_a_proof_of_an_older_verified_database_is_not_the_counted_ones(tmp_path):     # COORD 12-26: sle_cland_w2104_s_s34 counted 346edbc718db, proof of 06ee51d397ee
+    lanes_dir(tmp_path, LEC_EVIDENCE="%s\tEQUIVALENT\n" % A)
+    (tmp_path / "SIGNED-VERIFIED.tsv").write_text("".join("QC\t%s\t%s\tyes\t0\tPASS\t%s\tarchive\n" % (u, A, u) for u in ("old", "same")))
+    rows = M.apply([row("old", odb_sha256=B), row("same", odb_sha256=A)], tmp_path)
+    assert [r["equivalence"] for r in rows] == ["PENDING", "EQUIVALENT"]
+    (tmp_path / "LEC-EVIDENCE.tsv").write_text("%s\tNOT_EQUIVALENT\n" % A)              # an alarm of the older database is not hidden
+    assert M.apply([row("old", odb_sha256=B)], tmp_path)[0]["equivalence"] == "NOT-EQUIVALENT"
+
+
 def test_a_proof_of_one_database_does_not_lift_the_others(tmp_path):                  # S81-SVC 12-08: sx_hrow
     (tmp_path / "LEC-UNIT.tsv").write_text("QC\ta\tNOT-EQUIVALENT\told\nQC\ta\tEQUIVALENT\tnew build\t%s\n" % B)
     rows = M.apply([row("a", odb_sha256=A), row("a", odb_sha256=B), row("a")], tmp_path)

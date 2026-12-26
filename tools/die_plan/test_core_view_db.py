@@ -599,3 +599,19 @@ def test_an_extract_without_the_low_layers_is_refused(tmp_path):
     with pytest.raises(ValueError, match="without M1 to M3"):
         C.read_truth(f)
     assert C.main(["compare", str(view(tmp_path)), str(f)]) == 2
+
+
+@pytest.mark.parametrize("name,view,db", [
+    ("ot_s81dv_eng_finish.lef", "194582a69d4a6fd0e2a608004d3e10c9287a6e50dddfd9a8bef5c2e70192bedb", "62632dbdb708fcc8e9c26a7d7f5ad1f1655607af1e80238e12087d3808772dda"),
+    ("ot_s81dv_norm_finish.lef", "839b83d277b8d819a24f851503c7c66b36a8274917df23a104a7aa668f62d880", "7e45396df30ab779864e9c473d7519fa837b503a76248dcafb02d39b2bff20a3"),
+    ("ot_s81sl_egg.lef", "db7413079ce529d08f4445e9c78e28d132872ee4c2485b249dd3df6c7c2fa2b3", "cb96efd3c1f1a1f1bc7e66ab3e5ac82ec816a6786145831aa32e781de4d28490"),
+    ("ot_s81sl_egn.lef", "d12412c70cce94956785ff2f26da3fdf1ea9f3bdf7618f74a3fabc31e9026b9a", "b2ffa454af0e75d43db1ae55be74329178d8449df3be1041dc336f72f92f9a28")])
+def test_a_default_kit_gets_the_exchanged_slice_core(name, view, db):
+    """map.json replaces the plan's view first, core_cuts.tsv sees its result: the row of that view must lead to the new pair too, and so must
+    every other listed view of the core (PR #1758: four rows still led to the old databases)"""
+    import lef_override
+    t, first = C.table(), lef_override.rows()[name]
+    assert first["external"]                                           # the kit's view after select(), or its base where the store lacks it
+    for sha in (first["sha256"], first["base_sha256"]):
+        assert (t[(name, sha)]["sha256"], t[(name, sha)]["db_sha256"]) == (view, db), sha[:12]
+    assert {(r["sha256"], r["db_sha256"]) for (n, _), r in t.items() if n == name} == {(view, db)}

@@ -178,6 +178,7 @@ OPTIONAL_LEDGERS = {
     "GATE-UNVERIFIABLE.tsv": "an unverifiable-gate list, read for marks only",
     "EXCLUDE-LIFT-OK.tsv": "a lift approval: absent, an exclude is NOT lifted",
     "LEC-OVERRIDE.tsv": "an override: absent, no LEC result is overridden",
+    "EQUIV-PROOF-LOST.tsv": "a label list: absent, an EQUIVALENT whose proof file is lost is shown as plain EQUIVALENT; it moves no count",
 }
 
 

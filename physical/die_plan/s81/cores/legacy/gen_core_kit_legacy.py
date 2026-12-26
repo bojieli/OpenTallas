@@ -1991,6 +1991,7 @@ def main():
         spec, hcb = prepare_hard_children(spec, rec["hard_children"], REPO,
                                          hc["outline_um"], rec.get("core_margin", CORE_MARGIN_UM))
     hard_masters = {c["master"] for c in hcb}
+    children_unsigned = list({c["master"]: c["unsigned"] for c in hcb if c.get("unsigned")}.values())    # routed, not signed yet: blocks the sign-off, not the route
     mr = multi_root_contract(mod, spec, rec)   # None (single root) or the declared multi-root contract; refuses else
     # S81-CORE-LAT-R21 (COORD R20 ruling (e)): a multi-root core takes a master slice only in the multi-root form
     # (clock_entries[], one entry per root pin, master_slice.py); kit_apply refuses the single-entry form and any
@@ -2063,7 +2064,7 @@ def main():
             if not (md / f"{master}{ext}").is_file():
                 raise SystemExit(f"{master}: no {ext} in {m['view']} (native TT/FF models required)")
             shutil.copyfile(md / f"{master}{ext}", kd / "macros" / f"{master}{ext}")
-        if master in hard_masters:
+        if master in hard_masters and master not in {r["master"] for r in children_unsigned}:
             from signed_child_evidence import stage_signed_child_evidence
             stage_signed_child_evidence(md, master, kd / "macros")
         if f"/work/macros/{master}.lef" not in lefs:
@@ -2107,7 +2108,8 @@ def main():
                                 rec["hard_children"].get("parameter_contracts", []),
                                 receipt=kd / "kit_assembly.json",
                                 parent_profile=dict(top=mod, parameters=dict(spec.get("params", {}) or {},
-                                                                            **rec.get("params", {}))))
+                                                                            **rec.get("params", {}))),
+                                defines=["SYNTHESIS"] + list(spec.get("defines", []) or []) + rec.get("defines", []))   # = VERILOG_DEFINES of config.mk
 
     # pins: exact plan centres + plan shapes, on the kit tracks
     rf1_m9 = rec.get("rf1_access_m9") is True
@@ -2384,7 +2386,10 @@ def main():
         measured_in="KIT/signoff/signoff.json core_latency; views <module>.core.json")
     (kd / "core.json").write_text(json.dumps(dict(
         module=mod, plan_type=ptype, boundary_role=roles,
-        clock_contract=clock_contract), indent=1) + "\n")
+        clock_contract=clock_contract, **({"children_unsigned": children_unsigned} if children_unsigned else {})), indent=1) + "\n")
+    if children_unsigned:
+        import unsigned_children
+        unsigned_children.write(kd, children_unsigned)
     (kd / "boundary_guard_context.json").write_text(json.dumps(dict(
         schema="opentallas.core_boundary_guard_context.v1", source_core_json="core.json", clock_ports=list(rootb),
         unused_clock_ports=[], reset_ports=rsb, data_pin_exemptions=[]), indent=1) + "\n")
