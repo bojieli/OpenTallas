@@ -121,12 +121,13 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     src = Path(a.elab) / "asbuilt.json"
-    if not src.is_file():
-        print(f"STN-DEADLANE not checked: no {src} (run bind.py elab first)")
+    import bind_files as BF
+    if not BF.exists(src):
+        print(f"STN-DEADLANE not checked: no {src}, .zst or .gz (run bind.py elab first)")
         return 2
-    dst = out / "asbuilt.json"
-    if not dst.exists():
-        os.symlink(src.resolve(), dst)
+    if not BF.exists(out / "asbuilt.json"):
+        for q in BF.forms(src):
+            os.symlink(q.resolve(), out / q.name)
     import bind
     import native_istations as NI
     bind._AB_OVERRIDE["path"] = a.asbuilt

@@ -26,6 +26,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+
 CHECK = "CONE-DEPTH"
 OVERHEAD_PS = 130.0
 DEFAULT_PERIOD_PS = 833.0
@@ -182,14 +185,11 @@ def find_yosys_json(asbuilt=None, yosys_json=None, tree=None, env=None):
     if asbuilt:
         cands += [Path(asbuilt).parent / "asbuilt.json", Path(asbuilt).parent / "bind" / "asbuilt.json"]
     for c in cands:
-        if c and Path(c).is_file():
-            try:
-                with open(c) as f:
-                    head = f.read(2000)
-                if '"modules"' in head:
-                    return Path(c)
-            except OSError:
-                continue
+        if c and BF.exists(c):
+            with BF.open_bytes(c) as f:                 # a damaged file raises: findings() reports it as not checked
+                head = f.read(2000)
+            if b'"modules"' in head:
+                return Path(c)
     return None
 
 
@@ -198,7 +198,7 @@ def findings(raw, plan_path=None, tree=None, asbuilt=None, yosys_json=None, **kw
         p = find_yosys_json(asbuilt, yosys_json, tree)
         if p is None:
             return []                       # no elab json next to this plan: nothing to judge, no line
-        yj = json.loads(p.read_text())
+        yj = BF.load(p)
         rows, budget, ps, nmod = judge(raw, yj)
         idx = type_index(raw)
         out = [f"WARN ADV-CONE-DEPTH {r[0]}: deepest register/port cone {r[1]:g} levels x {ps:g} ps = {r[2]:g} ps over the {budget:g} ps stage budget "

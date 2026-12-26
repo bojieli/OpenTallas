@@ -25,9 +25,12 @@ SVC-ARRIVAL 12-06 (REVIEW-SVCR change d), for netlists with the redesign knobs (
    with the knobs) the seam depth is taken from all attention-side sinks of that slice, which must then sit at ONE
    landed depth; the basis is recorded per slice (seam_in_basis).
 """
-import argparse, gzip, hashlib, json, re, sys
+import argparse, hashlib, json, re, sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
 
 SCHEMA = 'opentallas.s81.svc_sched_lat.v1'
 CLASS = {'dn_o': 'dn', 'ro': 'pr', 'go_v': 'gather', 'go_d': 'gather', 'so_v': 'scatter', 'so_d': 'scatter',
@@ -56,7 +59,6 @@ def neighbour(sid, face):
 
 def modules(path):
     """stream the (large, pretty-printed) Yosys JSON; yield (name, module) of the face wrappers and attention shares."""
-    op = gzip.open if str(path).endswith('.gz') else open
     name, buf = None, []
 
     def done():
@@ -64,7 +66,7 @@ def modules(path):
         # the last module is followed by the closing braces of "modules" and of the file
         dec = json.JSONDecoder()
         return dec.raw_decode(t[t.index('{'):])[0]
-    with op(path, 'rt') as f:
+    with BF.open_text(path) as f:
         for line in f:
             if line.startswith('    "'):
                 m = HEAD.match(line.rstrip('\n'))
@@ -300,9 +302,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     bg = a.bind_dir / 'bus_groups.json'
     nl = a.bind_dir / 'asbuilt.json'
-    if not nl.is_file():
-        nl = a.bind_dir / 'asbuilt.json.gz'
     try:
+        nl = next(iter(BF.forms(nl)), nl)
         faces, att = netlist_facts(nl)
         wrapper = {str(s): [att[s][1], att[s][2]] for s in sorted(att)}
         att, cut_basis = source_cut(a.bind_dir, a.tree, att)

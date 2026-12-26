@@ -1162,6 +1162,8 @@ def elab(ab, base, out_dir, mem_gb=32, idx=None, on_sources=None):
             rec["parameterized_interface_restore"] = ABI.restore(js, ab["slang_parameterized_blackboxes"])
         except ValueError as e:
             raise ElabError(str(e)) from e
+    import bind_files as BF
+    BF.supersede(js)                 # a packed netlist of an earlier elaboration must not stand in for this one
     rec.update(json=str(js), script=str(sc), top=ab["top"])
     # ASBUILT-SRC-PORTABLE-1129: the record names its tree root and every source's content hash, so a reused ELAB read on
     # another host / tree copy maps its absolute paths onto that tree and proves the content (portable_sources)

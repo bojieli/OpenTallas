@@ -1,7 +1,10 @@
 """BINDER3: R8 head checks on a bound QC top (bind_sinks.json): tap.hw/cid -> xh0..3 landed depth per slice, and the
 head -> column go (xh*.n_d / s_d sources) landed depth per sink.  Usage: xt1_heads_check.py BIND_OUT OUT.json"""
 import json, re, sys, collections
-s = json.load(open(sys.argv[1] + '/bind_sinks.json'))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tools/die_plan'))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+s = BF.load(sys.argv[1] + '/bind_sinks.json')
 tap = collections.defaultdict(set)
 col = collections.defaultdict(lambda: collections.defaultdict(set))
 for k, v in s.items():

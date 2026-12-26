@@ -22,6 +22,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 CHECK = "ADV-STN-DEADLANE"
 MAX_LINES = 40
 HERE = Path(__file__).resolve().parent
@@ -55,7 +58,7 @@ def findings(raw, plan_path, tree=None, **kw):
             return lines_from_report(json.loads(Path(rp).read_text()), sha)
         elab = kw.get("elab") or os.environ.get("OT_STN_DEADLANE_ELAB")
         ab = kw.get("asbuilt") or os.environ.get("OT_STN_DEADLANE_ASBUILT")
-        if not (elab and ab and (Path(elab) / "asbuilt.json").is_file()):
+        if not (elab and ab and BF.exists(Path(elab) / "asbuilt.json")):
             return [_w("not checked (no elab netlist: set OT_STN_DEADLANE_ELAB=<bind.py elab --out dir> + OT_STN_DEADLANE_ASBUILT, "
                        "or OT_STN_DEADLANE_REPORT=<stn_deadlane.json>)")]
         with tempfile.TemporaryDirectory(prefix="stn_deadlane_") as td:

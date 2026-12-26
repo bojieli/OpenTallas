@@ -369,13 +369,8 @@ def r8_options(ab, base):
 
 
 def _load(p):
-    import gzip
-    p = Path(p)
-    for q in (p, Path(str(p) + ".gz")):
-        if q.exists():
-            with (gzip.open(q, "rt") if q.suffix == ".gz" else open(q)) as f:
-                return json.load(f)
-    return None
+    import bind_files as BF
+    return BF.load(p, None)           # plain, .zst or .gz; damaged = an error, never None
 
 
 def main(argv=None):
@@ -403,6 +398,8 @@ def main(argv=None):
         import schema as S
         raw = S.load(plan)
     yjs = _load(d / "asbuilt.json")
+    if yjs is None:
+        ap.error(f"{d}: no asbuilt.json, .zst or .gz: the latency consumers cannot be checked")
     res = check(yosys_leaves(yjs, ab.get("top")), _load(d / "bus_groups.json"), _load(d / "param_regen.json"), ab, raw,
                 r8_options(ab, a.base), src_root=Path(a.base))
     res.update(bind_dir=str(d), plan=plan, manifest=man)

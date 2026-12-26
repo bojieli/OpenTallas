@@ -16,6 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools/die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json: plain, .zst or .gz)
 import bind_elab as E
 
 
@@ -98,8 +99,8 @@ def main(argv=None):
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
     units = a.unit + (json.loads(a.units_json.read_text()) if a.units_json else [])
-    ab_hash, top_hash = digest(a.asbuilt), digest(a.bound_top)
-    yjs = json.loads(a.asbuilt.read_text())
+    ab_hash, top_hash = BF.sha256(a.asbuilt), digest(a.bound_top)
+    yjs = BF.load(a.asbuilt)
     manifest = json.loads(a.manifest.read_text())
     rec = extract(yjs, manifest, units, asbuilt_sha256=ab_hash, top_sha256=top_hash)
     a.out.parent.mkdir(parents=True, exist_ok=True)

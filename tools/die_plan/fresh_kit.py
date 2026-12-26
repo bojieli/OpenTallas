@@ -16,6 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -139,8 +142,9 @@ def prepare(source, profile, plan, output, *, type_name=None, core_spec=None, ov
                 old_receipt=bind_out/'native_topology.json'
                 cfg_sha=hashlib.sha256(Path(overrides['asbuilt']).read_bytes()).hexdigest()
                 reusable=old_receipt.is_file() and read(old_receipt).get('asbuilt_sha256')==cfg_sha
-                if cached.is_file() and reusable:
-                    (regenerated/'asbuilt.json').symlink_to(cached)
+                if reusable and BF.exists(cached):
+                    for q in BF.forms(cached):
+                        (regenerated/q.name).symlink_to(q)
                 else:
                     step('native_elab',dp/'bind.py','elab',context,'--out',regenerated,
                          '--asbuilt',overrides['asbuilt'],'--mem',mem)
