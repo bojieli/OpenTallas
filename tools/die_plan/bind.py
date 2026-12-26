@@ -8147,7 +8147,8 @@ def cmd_bind(a):
             files = []                       # strict default: downstream sees exactly what a first-error stop left it
     if B.ab.get("txdp_pair") and files:         # opt-in: link delays of both dies against the one pair image, from the emitted netlist
         import txdp_pair_bind
-        B.errors.extend(txdp_pair_bind.errors(B.ab["txdp_pair"], B.types, B.base, out, _elab_trial(a)))
+        B.errors.extend(txdp_pair_bind.errors(B.ab["txdp_pair"], B.types, B.base, out, _elab_trial(a),
+                                              only_types_select(B.by_type, B.types)))
     n_tied = sum(len(v) for v in B.tied_pins.values())
     if n_tied > 200:
         # the per-bit TIED list is capped at 200 lines; state the true count so a strict report is honest

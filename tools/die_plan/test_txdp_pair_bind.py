@@ -61,7 +61,20 @@ def test_no_emitted_netlist(d):
     (d / "out/rtl/qfd_qc_glue_part.sv").unlink(); assert "no emitted netlist" in run(d, row())[0]
 
 
+
+def test_bind_of_other_types_skips(d, capsys):
+    (d / "out/rtl/qfd_qc_glue_part.sv").unlink()
+    assert B.errors(row(), TY, d, d / "out", False, {"nk"}) == [] and "SKIP glue" in capsys.readouterr().out
+    assert "no emitted netlist" in B.errors(row(), TY, d, d / "out", False, {"glue"})[0]
+    assert "declaration" in B.errors(row(die="S81"), TY, d, d / "out", False, {"nk"})[0]
+
+
+def test_old_mark_goes(d):
+    assert run(d, row(peer=None), trial=True) == [] and mark(d)
+    assert run(d, row()) == [] and not mark(d)
+
+
 def test_bind_calls_it():
     s = (Path(__file__).parent / "bind.py").read_text()
-    assert re.search(r'if B\.ab\.get\("txdp_pair"\) and files:.*\n\s+import txdp_pair_bind\n\s+B\.errors\.extend\(txdp_pair_bind\.errors\(', s)
+    assert re.search(r'if B\.ab\.get\("txdp_pair"\) and files:.*\n\s+import txdp_pair_bind\n\s+B\.errors\.extend\(txdp_pair_bind\.errors\([^\n]*\n\s+only_types_select\(B\.by_type, B\.types\)\)\)', s)
     assert s.index("files = B.emit(out)") < s.index("txdp_pair_bind.errors(") < s.index("undriven_census(getattr(B")
