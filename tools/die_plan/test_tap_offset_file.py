@@ -112,3 +112,15 @@ def test_gen_phys_reads_the_replaced_row(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "_tap_offset_rows", lambda P, tn, tab: {n: (dict(v), dict(v)) for n, v in tab.items()})
     P = type("P", (), dict(clock=raw["clock"]))()
     assert G.tap_offset_table(P, "t") == NEW and G.tap_offset_table(P, "u") == OLD
+
+
+@pytest.mark.parametrize("table", [OLD, dict(NEW, clk_t1=OLD["clk_t1"]), {k: v for k, v in NEW.items() if k != "clk_t1"}, {}])
+def test_generator_that_kept_the_plan_row_stops(tmp_path, monkeypatch, table):
+    """P built from the untouched plan while the setting is on: the kit agrees with P, so only the file's own row shows it"""
+    k = Kit(tmp_path); _raw, rec = k.apply(); d = _kit(tmp_path / "k", tt=table, ff=table, other=table, lint=table)
+    monkeypatch.setattr(G, "_tap_offset_rows", lambda P, tn, tab: {n: (dict(v), dict(v)) for n, v in tab.items()})
+    k.raw["clock"]["tap_offset"]["per_port_ps"]["t"] = table
+    P = type("P", (), dict(clock=k.raw["clock"]))()
+    with pytest.raises(T.TapOffsetError, match="did not use the file's row"):
+        T.verify_kit(d, G.tap_offset_table(P, "t"), rec, "{:.4f}".format)
+    assert not (d / T.RECORD).exists()

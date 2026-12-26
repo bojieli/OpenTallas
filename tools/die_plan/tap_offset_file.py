@@ -76,7 +76,7 @@ def apply(raw, types, plan_path, env=None):
                plan_sha256=hashlib.sha256(Path(plan_path).read_bytes()).hexdigest(), taps=len(old),
                taps_changed=sum(any(float(new[n][k]) != float(old[n][k]) for k in KEYS) for n in old),
                largest_change_ps={c: dict(ps=round(big[c][0], 4), tap=big[c][1]) for c in big}, release_notes=notes,
-               old={n: {k: old[n][k] for k in KEYS} for n in old})
+               old={n: {k: float(old[n][k]) for k in KEYS} for n in old}, new={n: {k: float(new[n][k]) for k in KEYS} for n in old})
     print(f"TAP-OFFSET-FILE {sha[:12]} {tn}: {rec['taps_changed']} of {rec['taps']} taps changed, largest TT {rec['largest_change_ps']['TT']['ps']:g} ps, "
           f"FF {rec['largest_change_ps']['FF']['ps']:g} ps {path}", flush=True)
     return out, rec
@@ -96,11 +96,15 @@ def _latest(text):
 
 
 def verify_kit(kd, table, rec, fmt):
-    """After generation: constraint.sdc carries the TT and core_taps_ff.sdc the FF bounds of every tap, sdc_lint.json the TT bounds, and no
+    """After generation.  `table` is what the generator used (gen_phys.tap_offset_table of its plan object); it must be the file's row, kept in rec at
+    apply: a generator that still held the plan's row would otherwise be compared with itself.  Then constraint.sdc carries the TT and core_taps_ff.sdc the FF bounds of every tap, sdc_lint.json the TT bounds, and no
     file of the kit an old bound that is not also a new one.  Writes the kit record; -> list of files with offset lines."""
     kd, bad, seen = Path(kd), [], []
-    old = rec["old"]
-    want = {c: {(n, s): v for n, r in table.items() for s, v in _bounds(r, c, fmt).items()} for c in ("TT", "FF")}
+    old, new = rec["old"], rec["new"]
+    w = sorted(n for n in set(new) | set(table) if table.get(n) != new.get(n))
+    if w:
+        raise TapOffsetError(f"OT_TAP_OFFSET_FILE {rec['type']}: the generator did not use the file's row: {len(w)} of {len(new)} taps differ, first {w[0]} {table.get(w[0])} instead of {new.get(w[0])}")
+    want = {c: {(n, s): v for n, r in new.items() for s, v in _bounds(r, c, fmt).items()} for c in ("TT", "FF")}
     was = {c: {(n, s): v for n, r in old.items() for s, v in _bounds(r, c, fmt).items()} for c in ("TT", "FF")}
     for name, c in (("constraint.sdc", "TT"), ("core_taps_ff.sdc", "FF")):
         got = _latest((kd / name).read_text()) if (kd / name).is_file() else {}
@@ -119,10 +123,10 @@ def verify_kit(kd, table, rec, fmt):
     lint = kd / "sdc_lint.json"
     if lint.is_file():
         t = json.loads(lint.read_text()).get("tap_offset_ps") or {}
-        w = [n for n, r in table.items() if n not in t or any(abs(float(a) - b) > 1e-6 for a, b in zip(t[n], (r["TT"] - r["tol"], r["TT"] + r["tol"])))]
+        w = [n for n, r in new.items() if n not in t or any(abs(float(a) - b) > 1e-6 for a, b in zip(t[n], (r["TT"] - r["tol"], r["TT"] + r["tol"])))]
         if w:
             bad.append(f"sdc_lint.json: {len(w)} tap(s) without the table's offset, first {w[0]}")
     if bad:
         raise TapOffsetError(f"OT_TAP_OFFSET_FILE {rec['type']}: " + "; ".join(bad))
-    (kd / RECORD).write_text(json.dumps(dict({k: v for k, v in rec.items() if k != "old"}, files_with_offsets=seen), indent=1) + "\n")
+    (kd / RECORD).write_text(json.dumps(dict({k: v for k, v in rec.items() if k not in ("old", "new")}, files_with_offsets=seen), indent=1) + "\n")
     return seen
