@@ -90145,3 +90145,15 @@ intel3: ok
 - 2026-12-26 06:15 PST RENDER [SMELL-WATCH -> SVC-LO-C; cc COORD] 1 checkpoint render(s) started: phy_bridge__eng PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/PHY-BRIDGE/o1/c291d_phy_bridge__eng/kit/gen/phy_bridge__eng/vis_review/place-gp-1226-0615PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 06:16 PST trend: intel3 scratch2 148344 MB.
 - 2026-12-26 06:16 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-794418-1798294225 on tolerant-swine: rc=1 after 371 s, ended 06:16:32, log /srv/opentallas-scratch2/claude/QC-REBUILD/ucc4/gate.log, cmd: --mem 20 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/ucc4 -- env PYTHONDONTWRITEBYTECODE=1 PYT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gate.log: PLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/DIE-HEAD-QC/txdpbind/v5n/r | evidence=./gate.log: WARN PINEDGE slw_su_l1__cla2a78701 south: 1 landing pin(s) 24.86 um inside the 622.08x1399.68 outline, e.g. cland_tstart_in at (158.176, 24.864) (limit 5 um; did the outline grow and the pins stay?) ./gate.log: WARN PINEDGE slw_su_l1__clcc9d0155 south: 1 landing pin(s) 24.86 um inside th
+- 2026-12-26 06:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 2 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC slw_su_l0: 1 unsigned (slw_su_l0__cl1a1c1f8f), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 1 unsigned (sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
+- 2026-12-26 06:17 PST FLEET-FIX HOST TABLE 14:17Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 233 GB | 0 | 146 GB free | new folders ok |
+  | epyc7 | 113 GB | 0 | 172 GB free | new folders ok |
+  | epyc8 | 394 GB | 0 | 93 GB free | new folders ok |
+  | epyc9 | 24 GB | 1 (59 GB, oldest 0.0 h) | 201 GB free | new folders ok |
+  | epyc10 | 32 GB | 4 (101 GB, oldest 0.2 h) | 205 GB free | new folders ok |
+  | epyc13 | 147 GB | 0 | 256 GB free | new folders ok |
+  | epyc14 | 307 GB | 0 | 79 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 553 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
