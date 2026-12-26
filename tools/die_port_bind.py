@@ -351,7 +351,12 @@ def _parse_ranges(s):
     return out
 
 
+DIRECTIVE = re.compile(r'`(?:ifn?def|elsif)\s+\w+|`(?:else|endif)(?!\w)')
+
+
 def parse_modules(text: str, path: str):
+    """every module of the text.  A header's `ifdef / `endif words are taken out before its lists are split at commas (12-26, QC-REBUILD-A: the port
+    in front of such a line was dropped, so a bind never saw it open): ports of every branch are listed; port_branches names those declared differently."""
     text = strip_comments(text)
     masked = _lexical_mask(text, strings=True)
     mods = []
@@ -367,7 +372,7 @@ def parse_modules(text: str, path: str):
         if seg.lstrip().startswith('#'):
             j = seg.find('(')
             k = _closing_paren(seg, j)
-            plist = seg[j + 1:k]
+            plist = DIRECTIVE.sub(' ', seg[j + 1:k])
             for item in _split_commas(plist):
                 pm = re.match(r'\s*(?:parameter|localparam)?\s*(?:(?:integer|int|logic|bit|signed|unsigned|real|string)\b\s*|\[[^\]]*\]\s*)*(\w+)\s*=\s*(.+)$', item.strip(), re.S)
                 if pm:
@@ -375,10 +380,10 @@ def parse_modules(text: str, path: str):
             i = k + 1
         j = seg.find('(', i)
         semi = seg.find(';', i)
-        ports, order, port_errors = {}, [], []
+        ports, order, port_errors, branches = {}, [], [], set()
         if j >= 0 and (semi < 0 or j < semi):
             k = _closing_paren(seg, j)
-            plist = seg[j + 1:k]
+            plist = DIRECTIVE.sub(' ', seg[j + 1:k])
             body = seg[k + 1:]
             cur = (None, [])
             for item in _split_commas(plist):
@@ -394,8 +399,13 @@ def parse_modules(text: str, path: str):
                     cur = (d, _parse_ranges(pr) + _parse_ranges(ur))
                 elif pr:
                     cur = (cur[0], _parse_ranges(pr) + _parse_ranges(ur))
-                ports[pn] = cur if d or pr or cur[0] else (None, [])
-                order.append(pn)
+                new = cur if d or pr or cur[0] else (None, [])
+                if pn in ports:
+                    if ports[pn] != new:
+                        branches.add(pn)
+                else:
+                    order.append(pn)
+                ports[pn] = new
         else:
             body = seg[i:]
         # Declaration keywords inside strings must not resolve non-ANSI ports.
@@ -418,6 +428,7 @@ def parse_modules(text: str, path: str):
         parsed = Module(name, path, params, ports, body, order)
         parsed.localparams = localparams
         parsed.port_parse_errors = port_errors
+        parsed.port_branches = branches
         mods.append(parsed)
     return mods
 

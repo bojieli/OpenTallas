@@ -2037,7 +2037,7 @@ class Binder:
             if m is not None:
                 env = m.env({k: (int(v) if re.fullmatch(r"-?\d+", str(v)) else v) for k, v in c.params.items() if k in m.params})
                 gone = self._liw_absent.get(f, {}).get(c.module, ())
-                res = {pn: m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input" and pn not in gone}
+                res = {pn: None if pn in getattr(m, "port_branches", ()) else m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input" and pn not in gone}
             elif same:
                 # header not parseable: presence is still judged, widths are not
                 res = {pn: None for pn in rec[0]}
