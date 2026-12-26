@@ -91696,3 +91696,6 @@ intel3: ok
 - 2026-12-26 13:10 PST FLEET epyc14 scratch2 free 81 GB (< 150): fleet floor alarm
 - 2026-12-26 13:12 PST FLEET load table: 2026-12-26T21:11:58Z | intel2 8.51/112 600GB MemAvailable, disk 97% used | epyc7 25.70/96 598GB MemAvailable, disk 99% used | epyc8 7.69/96 515GB MemAvailable, disk 99% used | epyc9 9.84/96 523GB MemAvailable, disk 99% used | epyc10 11.08/96 576GB MemAvailable, disk 99% used | epyc13 20.15/96 445GB MemAvailable, disk 99% used | epyc14 9.34/96 470GB MemAvailable, disk 99% used | intel3 12.56/112 515GB MemAvailable, disk 96% used
 - 2026-12-26 13:12 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 21:12Z
+- OPS-LANE 13:13 PST trend: epyc10 scratch2 101269 MB (floor 50 GB), epyc14 scratch2 82749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 13:13 PST trend: intel3 scratch2 149685 MB.
+- 2026-12-26 13:13 PST [PLACE-S81-LEAF watch] LIVE
