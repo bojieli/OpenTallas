@@ -393,3 +393,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-27 05:20 PST DONE [KV-PV] ot-run oth-ubuntu-142102-1798375760 on civil-redfish: rc=0 after 1852 s, ended 13:20:02, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/bind_kv3_pv_v1.out, cmd: --mem 24 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1 -- bash /srv/opentallas-scratch2/claud
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-27 05:22 PST DONE [KV-PV] ot-run oth-ubuntu-762901-1798377620 on civil-redfish: rc=0 after 145 s, ended 13:22:28, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/v6steps.log, cmd: --mem 12 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1 -- bash /srv/opentallas-scratch2/claud
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
