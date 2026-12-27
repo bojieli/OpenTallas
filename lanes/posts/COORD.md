@@ -12011,3 +12011,4 @@
 - 2026-12-27 00:07 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 970 GB, load 73.92 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 00:10 PST FLEET epyc8 disk 00:10 PST: 90% used, 802 GB free (posted on change only: bucket or >=15 GB step; last 820 GB)
 - 2026-12-27 00:11 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=10.83 avg60=10.35; load 76.12
+- 2026-12-27 00:18 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 968 GB, load 61.17 (hw threads 96), job threads ?/?. Redirect the next launches.
