@@ -94638,3 +94638,5 @@ intel3: ok
 - 2026-12-27 05:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 41.1 h old (> 12 h); no counted database is released;
 - 2026-12-27 05:22 PST DIED [SF-QC-SLWE] ot-run oth-ubuntu-3281998-1798377621 on tolerant-swine: rc=1 after 152 s, ended 05:22:49, log /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one4/one4.log, cmd: --mem 20 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one4/run -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=ONE2FAIL sta_cland_w515_s_s10 [ERROR DRT-1231] Pin u_ring/u_ring.s_d\[1\]\[188\]$_DFFE_NP_/CLK does not have a
 - 2026-12-27 05:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 90.741686994 s (samples 90.741686994,151.067989971,44.088798269, io PSI avg10/avg60 9.89 13.56) at 13:18Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 05:24 PST trend: intel3 scratch2 484697 MB.
+- OPS-LANE 05:24 PST trend: epyc10 scratch2 386865 MB (floor 50 GB), epyc14 scratch2 543634 MB (floor 150 GB).
