@@ -95599,3 +95599,4 @@ intel3: ok
 - OPS-LANE 11:11 PST trend: intel3 scratch2 417694 MB.
 - OPS-LANE 11:11 PST trend: epyc10 scratch2 211297 MB (floor 50 GB), epyc14 scratch2 380583 MB (floor 150 GB).
 - 2026-12-27 11:14 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 11:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 58 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 1, 'YOUNG': 32, 'NO-DATA': 12, 'KEEP': 3, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 21.9 h] REPORT-ONLY: lane-own kit (D; epyc14 1926853 deck [NO-PROGRESS: no new non-iteration log line for 12.0 h] REPORT-ONLY: sibling healthy
