@@ -94139,3 +94139,4 @@ intel3: ok
   | epyc14 | 86 GB | 0 | 602 GB free | new folders ok |
   | intel3 | 5 GB | 2 (96 GB, oldest 0.1 h) | 734 GB free | new folders ok |
 - 2026-12-27 02:44 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 02:44 PST DIED [SF-HEAD] ot-run oth-ubuntu-2944178-1798367931 on outgoing-giraffe: rc=1 after 352 s, ended 10:44:38, log /srv/opentallas-scratch2/claude/SF-HEAD/log/rr_lwg.log, cmd: --mem 56 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/lw_g -- env MEMG=56 CPUS=16 bash /srv/ope | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./rr/rr.log: AttributeError: 'NoneType' object has no attribute 'getGuides' | evidence=./rr/rr.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./rr/rr.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./rr/rr.log: Traceback (most recent call last): ./rr/rr.log: File "/m/rr.py", line 41, in <m
