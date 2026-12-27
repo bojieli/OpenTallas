@@ -94963,3 +94963,4 @@ intel3: ok
   epyc14 | 196 / 1007 | 404 | 138.02 / 96 | ? / ? | -
   intel3 | 221 / 1007 | 436 | 63.71 / 112 | ? / ? | -
   intel2 | 360 / 1007 | 469 | 114.08 / 112 | ? / ? | -
+- 2026-12-27 07:02 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): die_plan m1v1.run [SILENT] epyc7: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
