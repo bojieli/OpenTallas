@@ -92517,3 +92517,4 @@ intel3: ok
   | epyc14 | 468 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 481 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 18:03 PST DIED [KVLEAF] ot-run oth-ubuntu-1802417-1798336938 on tolerant-swine: rc=7 after 73 s, ended 18:03:28, log /home/ubuntu/kvleaf_bind_c7b.out, cmd: --hosts intel3 --strict-host --mem 130 --threads 8 --disk 1 --dir /srv/opentallas-scratch2/claude/KVLEAF/t2bind_c7 -- bash /srv/opentallas-s | class=CHECKER-RC cause=RELAYSCAN ot_s81sl_kv_leaf__t2 ['clean', '87ad8c8b0253f4b1'] PASS (finished, exit rc 7: findings or verdict)
+- 18:03 DIE-QC epyc14 scratch2 free 57 GB, falling -5 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
