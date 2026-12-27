@@ -1,4 +1,4 @@
-# written 2026-12-27T13:40:00Z rows 1512 counted 910 (S81 HEAD QC KV 821, of these signed 254) added since the last write 5
+# written 2026-12-27T14:10:00Z rows 1515 counted 910 (S81 HEAD QC KV 821, of these signed 254) added since the last write 3
 # RULE FROM 12-25 13:15 PST (COORD): only the paths in the last column (proven_copies: file read in full with the right sha, one per machine) count as a copy; every other path, index paths included, is NOT A COPY until hashed
 # COUNT: databases that must not lose their last copies. size_bytes = unpacked size from the archive index or the packet file, - if unknown or contradictory. Rewritten every 30 min by keeplist.py; rows are only added. Older than 60 min, or KEEP-DBS-ALERT.txt newer than this file: delete nothing. Paths from the archive index only, not checked for existence; workstation paths are left out since 12-25 11:00, the files are gone there (OWNER 12-23: archive only on agidock). A database missing here is NOT proven free: ask its lane. released_host_paths: single working copies with a release row in KEEP-RELEASES-1225.tsv, so they may be gone; the condition in that row (COORD's yes) still applies, every other copy and the database itself stay protected.
 odb_sha256	class	unit	source	index_paths	size_bytes	released_host_paths	proven_copies
@@ -919,6 +919,9 @@ cf8ad09d3b39a5890e31083dc55c3d3746ab8e19a9f04f1b577078e6625c2b8c	CANDIDATE, BASE
 b12800051d24b17cfa92b84307ec5b44c1148c1e81f5ccca87c4ef068c0eeca2	CANDIDATE, BASE OR RECORD	QC/sta_cland_w515_s_s10	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	24658373	-	NONE
 1eb5e1297019279dcb10c833b5ee39008dfe092986a1c986b5632aba4b212213	CANDIDATE, BASE OR RECORD	HEAD/hd_tile	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	524707884	-	NONE
 327cae364328569b35f06902bf08d261947c49cb754ac3f8cea8f644602ddeb2	CANDIDATE, BASE OR RECORD	HEAD/hd_lep0N_w	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	850006101	-	NONE
+13fda60801667ba66f9c10d47861282902102e2a5b8584ad58a83351a68af4a3	CANDIDATE, BASE OR RECORD	QC/sta_cland_w515_s_s10_1	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	-	-	NONE
+2ca65d19cafa859b9353d6a29a8b1b9ca583c5337c8604ad6f6b836d5a066a73	CANDIDATE, BASE OR RECORD	QC/sta_cland_w537_s_s10	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	-	-	NONE
+52a0754a42dee5bcd8878325c88c5e62c69a11c6aa7ea19fbfd9ded91ee8db3c	CANDIDATE, BASE OR RECORD	QC/sta_cland_w1574_e_s26	DIE-BOUND.tsv	NONE NAMED IN THE INDEX	-	-	NONE
 3ab144f93a889d671a24d30a7ada523dfa7be479c5e0588c5a4bf2753487e0c6	PACKET OR ITS BASE	QC/slw_st_a_v2__clf4365a62	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/slw_st_a_v2__clf4365a62__ax_3ab144f93a/6_final.odb	1067416125	-	NONE
 d1aea55f21eb9e16bfe3845c2915039af4c193ff0ce46e4026171614997f3f3e	PACKET OR ITS BASE	QC/slw_su_l0__cl1a1c1f8f	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/slw_su_l0__cl1a1c1f8f__ax_d1aea55f21/6_final.odb	929146197	-	NONE
 30c21744fcf501ac265de89e1f0f50ee0fa59b777982d7b3f11a9f858e510249	CANDIDATE, BASE OR RECORD	QC/sle_su_l1__cl5ea486db	ARCHIVE-WAITING-1225.tsv	/archive/opentallas-signed-1114/qwen_compute/sle_su_l1__cl5ea486db__ax_30c21744fc/6_final.odb	935061889	-	NONE
