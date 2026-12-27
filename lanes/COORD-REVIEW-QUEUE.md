@@ -94528,3 +94528,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 130.3 h: no stage log, cpu idle 0.0 cores, job 130.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 129.6 h: no stage log, cpu idle 0.01 cores, job 129.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 130.3 h: no stage log, cpu idle 0.0 cores, job 130.3 h (hung)
+- 2026-12-27 04:53 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-2536524-1798374103 on renewed-glider: rc=1 after 2500 s, ended 12:53:13, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/drfix/k291_iq_C__t1_r2/otrun.log, cmd: --mem 140 --threads 32 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/drfix/k291_iq_C__t1_r2 --  | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./fix.log: [ERROR DRT-1231] Pin u_bound.u_cland_xring_i1/u_ring.dch\[16\].sd_c\[372\]$_DFFE_NP
