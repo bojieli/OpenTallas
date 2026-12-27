@@ -94096,3 +94096,4 @@ intel3: ok
 - OPS-LANE 02:27 PST trend: intel3 scratch2 757458 MB.
 - 2026-12-27 02:29 PST FLEET watch: intel3 MemAvailable 3.4% (line 10%, level 2). Top 3 by memory: 66 GB /dpkit-svc_hi_dsdv_svc_rs__t5-4013544 paused=false oth-ubuntu-3994801-1798360216;66 GB /c3xlepe-eco-lepe2 paused=false oth-ubuntu-43281-1798361095;65 GB /dpkit-dsdv_slice_c3x_C__t1-243329 paused=false oth-ubuntu-231209-1798361590; No action by me.
 - 2026-12-27 02:29 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 02:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2543 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
