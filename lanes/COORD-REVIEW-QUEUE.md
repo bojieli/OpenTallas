@@ -95701,3 +95701,4 @@ intel3: ok
 - 2026-12-27 12:10 PST FLEET epyc8 disk 12:10 PST: 95% used, 442 GB free (posted on change only: bucket or >=15 GB step; last 459 GB)
 - 2026-12-27 12:10 PST FLEET load table: 2026-12-27T20:10:03Z | intel2 38.26/112 496GB MemAvailable, disk 88% used | epyc7 0.94/96 887GB MemAvailable, disk 96% used | epyc8 17.68/96 593GB MemAvailable, disk 95% used | epyc9 9.50/96 586GB MemAvailable, disk 94% used | epyc10 20.23/96 553GB MemAvailable, disk 98% used | epyc13 12.47/96 372GB MemAvailable, disk 92% used | epyc14 45.39/96 321GB MemAvailable, disk 96% used | intel3 22.67/112 543GB MemAvailable, disk 88% used
 - OPS-LANE 12:11 PST trend: intel3 scratch2 417490 MB.
+- OPS-LANE 12:12 PST trend: epyc10 scratch2 207273 MB (floor 50 GB), epyc14 scratch2 340208 MB (floor 150 GB).
