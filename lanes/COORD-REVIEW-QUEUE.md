@@ -92651,3 +92651,8 @@ intel3: ok
 - 2026-12-26 18:50 PST FLEET epyc8 disk 18:50 PST: 99% used, 93 GB free (posted on change only: bucket or >=15 GB step; last 58 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 18:50 PST trend: intel3 scratch2 640106 MB.
 - 2026-12-26 18:51 PST DIED [SIGN-HQ] ot-run oth-ubuntu-18369-1798339874 on tolerant-swine: rc=1 after 21 s, ended 18:51:32, log /srv/opentallas-scratch2/claude/SIGN-HQ/nc/b816cbed7820.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SIGN-HQ/nc/run/b816cbed7820 --mem 40 --threads 2 --disk 10 -- docker run  | class=DESIGN-FAIL cause=/w/gk/merged_gds_drc_pya.py:180
+- 2026-12-26 18:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-26 18:52 PST: 50 running jobs, PROGRESSING 44, PLATEAU 0, SLOW 2, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 12.8 h job 12.8 h: no new meaningful log line for 12.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 120.3 h: no stage log, cpu idle 0.0 cores, job 120.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 119.6 h: no stage log, cpu idle 0.01 cores, job 119.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 120.3 h: no stage log, cpu idle 0.0 cores, job 120.3 h (hung)
