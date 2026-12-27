@@ -96124,3 +96124,4 @@ intel3: ok
 - OPS-LANE 15:32 PST trend: intel3 scratch2 402288 MB.
 - OPS-LANE 15:34 PST trend: epyc10 scratch2 191765 MB (floor 50 GB), epyc14 scratch2 316791 MB (floor 150 GB).
 - 2026-12-27 15:34 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:34Z: MemAvailable 717 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 15:37 PST trend: intel3 scratch2 402288 MB.
