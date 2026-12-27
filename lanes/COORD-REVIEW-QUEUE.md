@@ -92444,3 +92444,4 @@ intel3: ok
 - 2026-12-26 17:33 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:32Z
 - 17:33 DIE-QC epyc14 scratch2 free 54 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 17:34 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 54 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- OPS-LANE 17:34 PST trend: intel3 scratch2 135292 MB.
