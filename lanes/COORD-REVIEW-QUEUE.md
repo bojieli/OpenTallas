@@ -92505,3 +92505,14 @@ intel3: ok
 - OPS-LANE 18:01 PST trend: epyc10 scratch2 84995 MB (floor 50 GB), epyc14 scratch2 57428 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 18:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 32 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; COUNT-AUDIT 0 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-26 18:01 PST DIED [IQ-LEPW-KV512] ot-run otrun-civil-redfish-1439192 on civil-redfish: rc=78 after 1 s, ended 02:01:54 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp25/jobs/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp25/work/gen/dsdv_slice_lepw_mu_C__t1 --stage / | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (82 of 150 GB scratch free); a draining host takes n
+- 2026-12-26 18:02 PST FLEET-FIX HOST TABLE 02:02Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 475 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 475 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 424 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 198 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 366 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 346 GB | 0 | 110 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 468 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 481 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
