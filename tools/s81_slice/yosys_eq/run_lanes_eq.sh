@@ -6,6 +6,9 @@
 # equiv_status -assert.  Register duplication mapping: the per-lane copies of the fragment / assembly state and of the V header
 # that opt_merge cannot merge (they feed themselves) are tied to their masters with equiv_add, so each pair is itself a proof
 # obligation, not an assumption about reachable states.
+# Pairing: only the ports and the state registers are paired by name; every other internal wire is hidden first, so that
+# equiv_make does not pair same-named helper wires (loop integers, selects re-grouped per lane) whose values differ by
+# construction.  Every output is still an $equiv obligation.
 # Negative control: the same comparison with OT_S81SL_RSTOP_MUT_LANE2 (one lane's forward select broken) must be UNPROVEN.
 # Not proven here: timing, and behaviour from a power-up state outside equiv_induct's induction (same caveat as any k-induction
 # with $equiv cells).  Needs yosys >= 0.68 ($YOSYS overrides).  Exit 0 = every expected verdict.
@@ -23,6 +26,7 @@ design -reset
 read_verilog -sv -DSYNTHESIS $c ${side#*|} $R/rtl/lib/ot_rst_relay.sv $S/$t.sv
 hierarchy -top $t
 proc; setattr -mod -unset keep_hierarchy; setattr -unset keep; setattr -mod -unset keep; flatten; memory; memory_map; opt -full; opt_clean; async2sync; opt_clean
+rename -hide w:* x:* %d w:on_n %d w:own_v %d w:fr_on %d w:fr_n %d w:asm_v %d w:vt_n %d w:xfv_q %d w:xfs_q %d w:iv %d w:xf_q %d w:neo_q %d w:nwo_q %d w:cid_q %d w:sid_c %d w:iw %d w:ie %d w:ci_q %d w:on_b %d w:fr_b %d w:vts %d w:vph_c %d w:xfv_c %d w:ofv_c %d w:civ_c %d w:vxE_c %d w:vxW_c %d w:dwv_c %d w:dwi_c %d w:dww_c %d w:dev_c %d w:dei_c %d w:dew_c %d w:tier %d w:map_e %d w:map_w %d w:he_nz %d w:hw_nz %d w:h_e %d w:h_w %d w:sid1 %d w:xoh %d w:u_rr* %d w:g_xmid* %d w:g_xo* %d w:u_ln*.on_n %d w:u_ln*.fr_n %d w:u_ln*.fr_on %d w:u_ln*.xfv_l %d w:u_ln*.xfs_l %d w:u_ln*.ivh %d
 rename $t ${side%|*}
 design -stash d_${side%|*}
 EOS
