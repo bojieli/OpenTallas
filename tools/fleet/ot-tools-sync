@@ -1835,7 +1835,7 @@ def start_catchup():
     systemd-run fails) keep the detached child.  The unit WAITS for the fetch lock: the timed-out git may still hold it until the tick exits."""
     if os.environ.get("INVOCATION_ID"):
         cmd = fetch_cmd()
-        cmd[1:2] = ["-w", str(FETCH_STEADY_S)]
+        cmd[1:2] = ["-w", str(FETCH_CATCHUP_S)]    # the tick may go on to promote for longer than one fetch timeout; RuntimeMaxSec bounds the unit
         p = run(["systemd-run", "--user", "--collect", "--quiet", "--unit=ot-rt-fetch-catchup", "-p", f"RuntimeMaxSec={FETCH_CATCHUP_S}"] + cmd, timeout=60)
         if p.returncode == 0:
             return
