@@ -93971,3 +93971,15 @@ intel3: ok
 - 2026-12-27 02:00 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t9 4_1_cts [SILENT] epyc13: log silent 1.1 h (> 1 h); render render-skipped: MemAvailable 148 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 02:02 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 744 GB, load 60.57 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 02:02 PST SMELL [SMELL-WATCH -> C3X-O; cc COORD] 1 kit-class(es): eco_lepe otrun2 [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 02:02 PST trend: intel3 scratch2 762726 MB.
+- 2026-12-27 02:02 PST FLEET HOSTS TABLE 2026-12-27 02:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 146 / 1007 | 620 | 54.87 / 96 | ? / ? | -
+  epyc8 | 198 / 1007 | 666 | 104.80 / 96 | ? / ? | -
+  epyc9 | 248 / 1007 | 908 | 49.32 / 96 | ? / ? | -
+  epyc10 | 227 / 1007 | 583 | 50.86 / 96 | ? / ? | -
+  epyc13 | 137 / 1007 | 828 | 116.59 / 96 | ? / ? | -
+  epyc14 | 179 / 1007 | 610 | 81.08 / 96 | ? / ? | -
+  intel3 | 87 / 1007 | 744 | 60.57 / 112 | ? / ? | MEM<100GB
+  intel2 | 265 / 1007 | 691 | 123.81 / 112 | ? / ? | -
+- 2026-12-27 02:02 PST SMELL [SMELL-WATCH -> REVIEW-SVCHI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t6 4_1_cts [SILENT] intel3: log silent 1.0 h (> 1 h); render render-skipped: MemAvailable 90 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
