@@ -41,3 +41,6 @@
 
 ## 23:32 PST
 - Ready for route (picture viewed, views all known): pvfb42a1ad (kit epyc7), pv22267ca0 (kit intel2). pvf9acce4c recount running; pv110cabb8 pv37074264 pre-route running. Queued: pvc6132d1e (epyc13) pv291547b4 (epyc7).
+
+## 23:36 PST
+- pv291547b4: epyc7 route waiter withdrawn on FLEET order (never admitted); kit on epyc7; re-queue when FLEET says.
