@@ -94714,3 +94714,6 @@ intel3: ok
   | epyc13 | 57 GB | 0 | 754 GB free | new folders ok |
   | epyc14 | 76 GB | 1 (25 GB, oldest 0.0 h) | 443 GB free | new folders ok |
   | intel3 | 69 GB | 0 | 460 GB free | new folders ok |
+- OPS-LANE 05:59 PST trend: intel3 scratch2 471423 MB.
+- OPS-LANE 06:00 PST trend: epyc10 scratch2 363640 MB (floor 50 GB), epyc14 scratch2 453027 MB (floor 150 GB).
+- 2026-12-27 05:59 PST [PLACE-S81-LEAF watch] LIVE
