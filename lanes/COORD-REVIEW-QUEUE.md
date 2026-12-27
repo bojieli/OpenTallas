@@ -93320,3 +93320,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-26 22:25 PST DIED [QC-SIGN-A] ot-run otrun-tolerant-swine-1512692 on tolerant-swine: rc=78 after 2 s, ended 22:25:25, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/rbo --mem 24 --threads 4 -- true | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/rbo exists on none of the candidate hosts
+- OPS-LANE 22:26 PST trend: intel3 scratch2 886433 MB.
