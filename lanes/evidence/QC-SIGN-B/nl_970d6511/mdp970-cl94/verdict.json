@@ -1,0 +1,57 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 3933639,
+ "hard_cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf",
+  "qfd_tile_nk_a0c",
+  "qfd_tile_nl_a0c"
+ ],
+ "empty_allowed": [],
+ "same_pin_landings": {
+  "SHORT.M6": 78395
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/private/QC-SIGN-B/nlx/mdp970/cbx_q10__cl94a12200_h/parent/6_final.def",
+ "parent_def_sha256": "fa23fda3af10faaec5923630f892af46f31aa06b9e64d1b749788b501dd27505",
+ "allow_empty": "(^|>)ot_(sram|rom)_.*$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_romleaf",
+  "qfd_tile_nk_a0c",
+  "qfd_tile_nl_a0c"
+ ],
+ "tool_sha256": "3113669bcc8d48ebf1368170199473743776414c26104140a8b7ed560ed27e35",
+ "core_sha256": {
+  "qfd_tile_nk_a0c": "708c07cd4f0277f9e60a6bd1467a68da8cd4edd6d4d030ca114d7ec60880b9d5",
+  "qfd_tile_nl_a0c": "16b528296e527e8ef28f486c93af0e7f1958b60aea6814d3276c6731b6369640",
+  "ot_qwen_tile_lsl_rawfault_m3": "d90a2608acbf8679ee5b3c1c4809bf384a3581adb0fc608772a4cd95179853cb",
+  "ot_qwen_tile_romleaf": "0631990b1beda6f0b8f58ce0dcfc9d9fe6da3e015dd07c37c0e415f9709a5ce7"
+ },
+ "core_db_sha256": {
+  "qfd_tile_nk_a0c": "caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05",
+  "qfd_tile_nl_a0c": "970d651157602397854e83e11dd39085fee75a20308f418dbce4bf33e0254d56",
+  "ot_qwen_tile_lsl_rawfault_m3": "c486cb9e3cc5655426b757947a5f8020b71689460fff44a038d3073e77aa4351",
+  "ot_qwen_tile_romleaf": "1a624166f4f624040e2c1d20c23136f3f448b74b07d2420611e9acf52406f764"
+ },
+ "deck_sha256": "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "qfd_tile_nk_a0c": [
+   "ot_rom_4096x266_m8"
+  ],
+  "qfd_tile_nl_a0c": [
+   "ot_rom_4096x266_m8"
+  ],
+  "ot_qwen_tile_romleaf": [
+   "ot_rom_4096x266_m8"
+  ]
+ }
+}
