@@ -3430,6 +3430,14 @@ def pad_bumps(P, tn, kit_rtl_filelist=None, root=None):
     return out
 
 
+def macro_pin_net_rows(bump_ports, pads, macros):
+    """Every die port that lies on a hard-macro pin: the macro_pin pads plus the declared bumps (bump_ports, which also
+    repeats the pads).  A declared bump's master is the PLACED view's (physical_inst forms rename it)."""
+    views = {m[0]: m[1] for m in macros}
+    names = {p["port"] for p in pads}
+    return pads + [dict(b, module=views[b["inst"]]) for b in bump_ports or [] if b["port"] not in names]
+
+
 def pad_abut_wire_config(mk, kd):
     """config.mk text with POST_DETAIL_ROUTE_TCL = pad_abut_wire.tcl.  An existing POST_DETAIL_ROUTE_TCL line is kept working:
     it is replaced by a chain file that sources pad_abut_wire.tcl and then the kit's own hook."""
@@ -11456,7 +11464,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         hook.write_text(hook.read_text() + "\nuplevel #0 {source /work/serdes_lanes_release.tcl}\n")
     if rck_early_exports(P, tn):
         shutil.copyfile(Path(__file__).with_name("rck_early_report.tcl"), kd / "rck_early_report.tcl")
-    bump_out = pad_bumps(P, tn, root=root)       # PAD-IN-DIRECT-1 11-17: output AND input macro_pin pads
+    # PAD-IN-DIRECT-1 11-17: output AND input macro_pin pads.  PORT-ON-PIN 12-26 (kv3_sys_c: 1168 M5 shorts at detail
+    # route, one per UCIe PHY bit): declared hard-IP line-side bumps (bump_ports) lie on their macro pins too and need
+    # the same direct net; before this only the pads were marked, so buffer_ports put a BUF between port and pin.
+    bump_out = macro_pin_net_rows(bump_ports, pad_bumps(P, tn, root=root), macros)
     if bump_out:
         # S81-PMATX-DT 11-09 (DIE-S81-85, serdes__t14 a11 G2 u_ptx -> io_pma_tx -249 ps): a macro_pin output pad's die pin
         # IS the macro pin (0 um), but ORFS buffer_ports put its port buffer outside the PMA stack (~270 um down + back,
