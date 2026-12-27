@@ -39,9 +39,16 @@ import math
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
-import pin_width as PW
+# The kit generators load this file by path (importlib), which does not put tools/die_plan on sys.path: the sibling
+# imports here (pin_width now, core_infra / ft_ports later) need it.
+_HERE = str(Path(__file__).resolve().parent)
+if _HERE not in sys.path:
+    sys.path.append(_HERE)
+
+import pin_width as PW  # noqa: E402
 
 SCHEMA = "opentallas.master_plan_slice.v1"
 KINDS = ("partition", "core")
