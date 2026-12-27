@@ -92446,3 +92446,4 @@ intel3: ok
 - 2026-12-26 17:34 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 54 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - OPS-LANE 17:34 PST trend: intel3 scratch2 135292 MB.
 - OPS-LANE 17:36 PST trend: epyc10 scratch2 94531 MB (floor 50 GB), epyc14 scratch2 54350 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 17:38 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:38Z
