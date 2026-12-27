@@ -95670,3 +95670,13 @@ intel3: ok
 - 2026-12-27 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3113 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 12:01 PST trend: intel3 scratch2 417521 MB.
 - OPS-LANE 12:02 PST trend: epyc10 scratch2 207647 MB (floor 50 GB), epyc14 scratch2 340218 MB (floor 150 GB).
+- 2026-12-27 12:04 PST FLEET HOSTS TABLE 2026-12-27 12:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 888 / 1007 | 328 | 1.54 / 96 | ? / ? | -
+  epyc8 | 576 / 1007 | 443 | 20.06 / 96 | ? / ? | -
+  epyc9 | 595 / 1007 | 487 | 9.79 / 96 | ? / ? | -
+  epyc10 | 554 / 1007 | 202 | 20.35 / 96 | ? / ? | -
+  epyc13 | 371 / 1007 | 635 | 12.21 / 96 | ? / ? | -
+  epyc14 | 351 / 1007 | 332 | 52.12 / 96 | ? / ? | -
+  intel3 | 547 / 1007 | 407 | 21.04 / 112 | ? / ? | -
+  intel2 | 508 / 1007 | 430 | 39.24 / 112 | ? / ? | -
