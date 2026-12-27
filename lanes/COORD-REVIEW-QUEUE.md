@@ -94320,3 +94320,4 @@ intel3: ok
   3a7
   > gate_w2 1
 - 03:39 DIE-QC epyc14 scratch2 free 593 GB, falling 13 GB/h, floor ETA 43 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-27 03:42 PST DIED [hub-coord] ot-run oth-ubuntu-753808-1798371370 on tolerant-swine: rc=6 after 390 s, ended 03:42:25, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL-DRC/route0713j.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/opd --hosts intel2 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_L | class=DESIGN-FAIL cause=OP 03:42:01 pv0713a75a STOP repair rc 5
