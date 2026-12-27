@@ -976,13 +976,19 @@ def bound_pc_groups(plan_path=None):
                 raise ValueError(f'{tn}: the four cores of the group have different bound {k} depths {v}; one landing calendar cannot serve them')
         if type(r.get('core_edges')) is not int or r['core_edges'] < 1:
             raise ValueError(f'{tn}: no return edge count of the bound cores ({r.get("core_edges")!r})')
-        if r.get('ld_max') not in (8, 16):
-            raise ValueError(f'{tn}: landing calendar LD range {r.get("ld_max")!r}: 8 or 16 expected')
+        if r.get('ld_max') not in (8, 16, 32):
+            raise ValueError(f'{tn}: landing calendar LD range {r.get("ld_max")!r}: 8, 16 or 32 expected')
         ld = r['core_edges'] + r['go'][0] + r['back'][0]
         if ld > r['ld_max']:
             raise ValueError(f'{tn}: LD {ld} = {r["core_edges"]} + go {r["go"][0]} + back {r["back"][0]} is over the calendar range {r["ld_max"]}')
         out[tn] = dict(go=r['go'][0], back=r['back'][0], ld=ld, ld_max=r['ld_max'])
     return out
+
+
+def group_start_ld_fits(ld, bound_ld=None):
+    """a group-start LD: 0..15, or above that only the LD of the bound table (plan_pc_group_ld, checked there against the
+    type's calendar range, 16 or 32)"""
+    return 0 <= ld < 16 or (bound_ld is not None and ld == bound_ld)
 
 
 def plan_pc_group_ld(plan_path=None):
@@ -1893,7 +1899,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             if group_start:                                 # measured on the bound split cores; LD above 8 needs the LDX landing
                 x = group_start[f'{stn}_{g}']
                 h0, h0_l, ld_g, rc_g = x['h0_front'], x['h0_landing'], x['ld'], x['rc']
-                if not (3 <= h0 < 256 and h0_l < 256 and ld_g < 16 and rc_g < 16):
+                if not (3 <= h0 < 256 and h0_l < 256 and group_start_ld_fits(ld_g, ld_by.get(f'{stn}_{g}')) and rc_g < 16):
                     raise ValueError(f'group {stn}{g}: calendar constant outside its field')
             group[f'{stn}_{g}'] = dict(index=8 * s + g, pcs=pcs, K=dict(P0=kp0, GAP=kgap, n=len(k[0]['put'])),
                                        V=dict(P0=vp0, GAP=vgap, n=len(v[0]['put'])), H0_front=h0, H0_landing=h0_l, XU=xu,

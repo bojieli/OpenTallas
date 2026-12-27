@@ -7,7 +7,8 @@
 go   = slg.o_pc<q> -> kvpc<q>.i_grp_c / _f ; back = kvpc<q>.o_grp_c / _f -> slg.i_pc<q> ; both bit by bit through ot_dp_dly[_keep] and
 assigns.  Exit 1, never a 0, for: bits of one bus with different depths, _c / _f halves that differ, a missing part, a constant or a chain
 through any other cell.  Unequal CORES are no reading error here (see "equal"); the boot compiler refuses them.
-ld_max = 16 when the landing calendar of the type is built with LDX = 1, else 8 (LD field [8:4] / [7:4] of landing word 3),
+ld_max = 32 / 16 when the landing calendar of the type is built with LDX = 2 / 1, else 8 (LD field [9:4] / [8:4] / [7:4] of
+landing word 3),
 read in the RTL that bind elaborated.
 core_edges = registers inside the bound core between the two, counted in its RTL (CORE_RTL); LD = core_edges + go + back.
 Counting by lane KV-PC-ROWS (KV-PC-ROWS-pcdepth.py 2808be5aa86a)."""
@@ -114,7 +115,7 @@ def bind_modules(sources):
 
 
 def ld_max(slg, mods):
-    """LD range of the landing calendar below group module slg: 16 with .LDX(1) on it, 8 with .LDX(0) or none"""
+    """LD range of the landing calendar below group module slg: 32 with .LDX(2) on it, 16 with .LDX(1), 8 with .LDX(0) or none"""
     seen = []
     while True:
         if slg not in mods or slg in seen:
@@ -125,9 +126,9 @@ def ld_max(slg, mods):
             raise ValueError(f"{slg}: {len(cal)} landing calendars")
         if cal:
             v = re.findall(r"\.LDX\s*\(([^)]*)\)", cal[0])
-            if len(v) > 1 or (v and v[0].strip() not in ("0", "1")):
+            if len(v) > 1 or (v and v[0].strip() not in ("0", "1", "2")):
                 raise ValueError(f"{slg}: LDX values {v}")
-            return 16 if v and v[0].strip() == "1" else 8
+            return {"1": 16, "2": 32}.get(v[0].strip() if v else "0", 8)
         sub = set(re.findall(r"^\s*(qkd_kvs_grp\w*)\s+(?:#\s*\([^;]*?\)\s*)?\w+\s*\(", mods[slg], re.M))
         if len(sub) != 1:
             raise ValueError(f"{slg}: group modules below it {sorted(sub)}")
