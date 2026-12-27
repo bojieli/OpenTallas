@@ -95390,3 +95390,5 @@ intel3: ok
   | epyc13 | 299 GB | 0 | 625 GB free | new folders ok |
   | epyc14 | 101 GB | 0 | 381 GB free | new folders ok |
   | intel3 | 241 GB | 0 | 424 GB free | new folders ok |
+- OPS-LANE 09:35 PST trend: epyc10 scratch2 258702 MB (floor 50 GB), epyc14 scratch2 390145 MB (floor 150 GB).
+- OPS-LANE 09:35 PST trend: intel3 scratch2 435131 MB.
