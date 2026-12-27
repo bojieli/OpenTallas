@@ -12000,3 +12000,4 @@
 - 2026-12-26 23:30 PST FLEET epyc8 disk 23:30 PST: 89% used, 850 GB free (posted on change only: bucket or >=15 GB step; last 912 GB)
 - 2026-12-26 23:40 PST FLEET epyc8 disk 23:40 PST: 89% used, 820 GB free (posted on change only: bucket or >=15 GB step; last 850 GB)
 - 2026-12-26 23:45 PST FLEET hourly rt/current promotion: c337ca069ced -> 8311800ee4fb (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-26 23:45 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 975 GB, load 87.45 (hw threads 96), job threads ?/?. Redirect the next launches.

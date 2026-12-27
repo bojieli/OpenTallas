@@ -93547,3 +93547,5 @@ intel3: ok
 - 2026-12-26 23:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9806 min, rt/current 8311800ee4fb: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-26 23:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2378 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 23:45 PST FLEET hourly rt/current promotion: c337ca069ced -> 8311800ee4fb (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-26 23:45 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 975 GB, load 87.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-26 23:45 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): qfd_qc_su_lane_w_l5__a9b3f61a406d deck [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
