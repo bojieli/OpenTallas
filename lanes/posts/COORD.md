@@ -11955,3 +11955,4 @@
 - 2026-12-26 18:58 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 19:07 PST FLEET PIN STOPPED 19:07 PST on intel3 (N=10): ft-pin-ra0aece8d.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-26 19:08 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=20.74 avg60=21.83; load 78.79
+- 2026-12-26 19:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.1 h old (> 12 h); no counted database is released;
