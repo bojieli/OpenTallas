@@ -21,3 +21,6 @@
 
 ## 21:19 PST
 - pvee6f8140 route ADMITTED and running on epyc8 (first route of this lane). intel3 not used; partial copy left at intel3 prep/pvee6f8140 (77 MB, not deleted). Ask FLEET before route 2.
+
+## 21:50 PST
+- TOOLFIX shorts3.py (sha 1557792d0196) released: crst2.sh now uses it with its gate SHORTS VERDICT PASS (the shorts2 near-patch count is no longer a stop, per TOOLFIX; shorts3 reads exact patch rects). Old script kept as run/crst2.shorts2-old. Rerunning pre-route for pv291547b4 pv22267ca0 pvf9acce4c (intel2), pv81a5dbf4 pvc6132d1e (intel3), pvf1445dce (epyc7).
