@@ -94190,3 +94190,13 @@ intel3: ok
 - 2026-12-27 03:06 PST FLEET watch: epyc7 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 98 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3770591 paused=false oth-ubuntu-3677993-1798365813;85 GB /prd-s2eco-dp_cbf_q00_s2-1602084 paused=false oth-ubuntu-1570844-1798360442;63 GB /qrbA-q01m1v1 paused=false oth-ubuntu-1896559-1798361242; No action by me.
 - 2026-12-27 03:06 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 584 GB, load 49.15 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 03:07 PST FLEET HOSTS TABLE 2026-12-27 03:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 94 / 1007 | 584 | 49.15 / 96 | ? / ? | MEM<100GB
+  epyc8 | 216 / 1007 | 644 | 76.16 / 96 | ? / ? | -
+  epyc9 | 258 / 1007 | 812 | 67.95 / 96 | ? / ? | -
+  epyc10 | 197 / 1007 | 535 | 78.27 / 96 | ? / ? | -
+  epyc13 | 139 / 1007 | 808 | 57.85 / 96 | ? / ? | -
+  epyc14 | 212 / 1007 | 599 | 42.64 / 96 | ? / ? | -
+  intel3 | 205 / 1007 | 691 | 46.86 / 112 | ? / ? | -
+  intel2 | 358 / 1007 | 640 | 109.63 / 112 | ? / ? | -
