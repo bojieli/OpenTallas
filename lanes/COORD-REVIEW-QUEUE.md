@@ -92427,3 +92427,15 @@ intel3: ok
 - 2026-12-26 17:30 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-26 17:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 29.3 h old (> 12 h); no counted database is released;
 - 2026-12-26 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2003 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 17:31 PST trend: epyc10 scratch2 94919 MB (floor 50 GB), epyc14 scratch2 54350 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 17:31 PST FLEET-FIX HOST TABLE 01:31Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 474 GB | 0 | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 475 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 424 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 151 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 390 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 376 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 412 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 475 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
