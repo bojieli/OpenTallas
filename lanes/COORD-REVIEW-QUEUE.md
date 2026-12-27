@@ -93623,3 +93623,4 @@ intel3: ok
 - 2026-12-27 00:11 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=10.83 avg60=10.35; load 76.12
 - OPS-LANE 00:11 PST trend: intel3 scratch2 826179 MB.
 - 2026-12-27 00:14 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 00:14 PST DIED [hub-coord] ot-run oth-ubuntu-2856750-1798356081 on tolerant-swine: rc=6 after 3177 s, ended 00:14:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pv8995e794.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv8995e794 --hosts intel3 -- env OT_STAGE=2 OT_HE | class=NO-PATTERN cause=OP 08:13:59 pv8995e794 STOP repair rc 5
