@@ -93351,3 +93351,4 @@ intel3: ok
   | epyc13 | 142 GB | 0 | 923 GB free | new folders ok |
   | epyc14 | 153 GB | 0 | 726 GB free | new folders ok |
   | intel3 | 58 GB | 0 | 859 GB free | new folders ok |
+- 2026-12-26 22:38 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current a21782196655 != hub 4812dbe88f3f
