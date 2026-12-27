@@ -93511,3 +93511,4 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 23:25 PST trend: epyc10 scratch2 803483 MB (floor 50 GB), epyc14 scratch2 716698 MB (floor 150 GB).
 - 2026-12-26 23:25 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-3711040-1798355508 on mighty-parakeet: rc=1 after 848 s, ended 07:25:50, log /srv/opentallas-scratch2/claude/SF-KV-QKD/recip/old2.log, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/recip -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./old2.log: - drc: NOT RUN | evidence=./old2.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3711040-1798355508 after 524 s ./old2.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stampe
+- OPS-LANE 23:26 PST trend: intel3 scratch2 834483 MB.
