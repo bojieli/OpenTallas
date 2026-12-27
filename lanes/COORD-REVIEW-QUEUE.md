@@ -94334,3 +94334,4 @@ intel3: ok
 - OPS-LANE 03:48 PST trend: intel3 scratch2 675872 MB.
 - OPS-LANE 03:48 PST trend: epyc10 scratch2 519504 MB (floor 50 GB), epyc14 scratch2 601589 MB (floor 150 GB).
 - 2026-12-27 03:49 PST DIED [SVC-RTL] ot-run oth-ubuntu-2921308-1798372144 on ubuntu: rc=1 after 10 s, ended 03:49:08, log /tmp/claude-1000/s/119614727096/scratchpad/cj_t3_rs.log, cmd: --mem 100 --threads 8 --disk 2 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/b1821/cjobn_t3_rs -- en | class=SETUP cause=2026-12-27T11:49:07Z BIND_DONE STOP start check: 2026-12-27T11:49:07Z civil-redfish STOP svc_hi_dsdv_svc_rs__t
+- 2026-12-27 03:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 39.7 h old (> 12 h); no counted database is released;
