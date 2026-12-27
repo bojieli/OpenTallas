@@ -94532,3 +94532,4 @@ intel3: ok
 - OPS-LANE 04:54 PST trend: intel3 scratch2 663420 MB.
 - OPS-LANE 04:54 PST trend: epyc10 scratch2 411019 MB (floor 50 GB), epyc14 scratch2 570374 MB (floor 150 GB).
 - 2026-12-27 04:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 25.828946731 s (samples 25.828946731,16.401241465,29.056399134, io PSI avg10/avg60 7.52 5.62) at 12:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-27 04:56 PST FLEET watch: intel3 MemAvailable 4.5% (line 10%, level 2). Top 3 by memory: 92 GB /dpkit-dsdv_slice_c1x_C__t5-24393 paused=false oth-ubuntu-10902-1798360972;91 GB /dpkit-dsdv_slice_c1x_C__t5-2330186 paused=false oth-ubuntu-2315635-1798370062;90 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582; No action by me.
