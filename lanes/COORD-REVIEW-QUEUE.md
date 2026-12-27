@@ -96060,3 +96060,4 @@ intel3: ok
 - OPS-LANE 14:57 PST trend: intel3 scratch2 395225 MB.
 - OPS-LANE 14:59 PST trend: epyc10 scratch2 199295 MB (floor 50 GB), epyc14 scratch2 317486 MB (floor 150 GB).
 - 2026-12-27 14:59 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 15:00 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 2 kit-class(es): ot_s81_kp4_dchn_ deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970cbb5 deck [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
