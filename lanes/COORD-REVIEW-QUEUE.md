@@ -92339,3 +92339,4 @@ intel3: ok
 - 2026-12-26 16:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 17:00 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-26 17:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1973 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 17:00 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 01:00Z
