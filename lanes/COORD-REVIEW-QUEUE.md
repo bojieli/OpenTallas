@@ -92870,3 +92870,4 @@ intel3: ok
 - 2026-12-26 19:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 19:59 PST DIED [hub-coord] ot-run oth-ubuntu-3541684-1798343611 on tolerant-swine: rc=5 after 359 s, ended 19:59:28, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/st2_pv81a5dbf4.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pv81a5dbf4 --hosts intel3 -- env OT_LANE=COL-REBUI | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'odb_short_scan'
 - 2026-12-26 19:59 PST FLEET ALERT epyc8 scratch2 free 83 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-26 20:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2153 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
