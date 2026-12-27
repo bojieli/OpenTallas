@@ -93494,3 +93494,4 @@ intel3: ok
 - 2026-12-26 23:18 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-REBUILD-A, QC-PUB; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: glue PLACE-GP: WNS -237.7 ps, TNS -7683, 32 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-A/glue_1226211350/gen/glue/vis_review/place-gp-1226-2300PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 23:20 PST trend: epyc10 scratch2 804823 MB (floor 50 GB), epyc14 scratch2 718909 MB (floor 150 GB).
+- OPS-LANE 23:21 PST trend: intel3 scratch2 842579 MB.
