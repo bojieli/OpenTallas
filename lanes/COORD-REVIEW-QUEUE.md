@@ -95068,3 +95068,4 @@ intel3: ok
   | epyc13 | 54 GB | 0 | 682 GB free | new folders ok |
   | epyc14 | 91 GB | 0 | 403 GB free | new folders ok |
   | intel3 | 46 GB | 0 | 449 GB free | new folders ok |
+- 2026-12-27 07:30 PST SMELL [SMELL-WATCH -> S81-GUNIT; cc COORD] 1 kit-class(es): gunit__t1 5_2_route [DRT] epyc10: iteration-3 violations 2514 (> 1500); render epyc10:/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t295/kit/gen/gunit__t1/smell_review/5_2_route-1227-0730PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
