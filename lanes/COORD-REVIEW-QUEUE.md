@@ -92682,3 +92682,4 @@ intel3: ok
 - OPS-LANE 18:57 PST trend: epyc10 scratch2 102014 MB (floor 50 GB), epyc14 scratch2 1057927 MB (floor 150 GB).
 - 2026-12-26 18:58 PST DIED [hub-coord] ot-run oth-ubuntu-224499-1798340239 on tolerant-swine: rc=7 after 53 s, ended 18:58:09, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/prep_pv22267ca0.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pv22267ca0 --hosts intel2 -- env OT_LANE=COL-REBU | class=NO-PATTERN cause=WV 02:58:08 col_h9_r2__t1__clce45cab5__pv22267ca0 STOP constraints do not belong to this column
 - 2026-12-26 18:58 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-26 18:58 PST [PLACE-S81-LEAF watch] LIVE
