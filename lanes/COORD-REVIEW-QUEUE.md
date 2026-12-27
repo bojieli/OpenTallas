@@ -93574,3 +93574,5 @@ intel3: ok
 - OPS-LANE 23:56 PST trend: epyc10 scratch2 783818 MB (floor 50 GB), epyc14 scratch2 700313 MB (floor 150 GB).
 - 2026-12-26 23:56 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-3728409-1798357811 on tolerant-swine: rc=3 after 374 s, ended 23:56:20, log /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/expdefs/out.txt, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/expdefs --mem 16 --threads 4 -- bash -c docker run --rm - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rb/route_binding.2c28f7a3b955cfd3.check/check.size11.log: Completing 50% with 4 violations.
 - 2026-12-26 23:56 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 972 GB, load 83.94 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 23:56 PST trend: intel3 scratch2 827579 MB.
+- 2026-12-26 23:57 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 808 GB, load 36.14 (hw threads 112), job threads ?/?. Redirect the next launches.
