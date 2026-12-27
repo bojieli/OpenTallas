@@ -6,7 +6,7 @@ HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
 HEAD	slot-fit	1	re-route
-QC	die-obligation	158	ECO
+QC	die-obligation	163	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	42	ECO
 QC	mdrc-recheck	11	check-only
@@ -33,7 +33,7 @@ S81	no-die-bay-readback	15	check-only
 S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	5	re-route
 S81	slot-not-checked	1	check-only
-KV	die-obligation	111	ECO
+KV	die-obligation	116	ECO
 KV	layout-to-replace	67	re-route
 KV	router-DRC>0	30	ECO
 KV	record-DRC-rule FAIL	18	ECO
