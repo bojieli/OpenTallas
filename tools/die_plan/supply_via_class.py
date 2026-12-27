@@ -23,6 +23,11 @@ to come from the repository (--recipe-source COMMIT:PATH).  Either way the new g
 definition, boxes of the definition and number.  One via only in the old or only in the new grid and nothing is covered.
 V5.M6.AUX.2: the deck tests vertical edges on a horizontal layer and so reports a V5 that fills its M6 wire exactly.  Here V5 is judged by geometry:
 as wide as the M6 = legal; narrower = BLOCKS, supply or not (the owner's answer does not name that form).
+DECLARED REMOVALS (COORD 2026-12-26): a database from which grid vias were taken out after the grid was made (a repair) no longer equals its recipe.
+--declared-removals FILE names every via taken out, one "net viadefinition x y" per line (database units, the via's origin).  Criterion 4 then holds only
+when (a) no via of the database is outside the recipe grid, (b) the vias of the recipe grid that the database lacks are EXACTLY the listed ones, with
+multiplicity (an unlisted removal or a listed via that is still there blocks), (c) every listed net is a supply net of that grid, and (d) the supply
+connectivity check of sign-off (pg_connectivity.py) measures PASS on the database.  Anything else: nothing is covered.
 Reads only.  exit 0 = nothing blocks, 1 = something blocks, 2 = no verdict (never a pass)."""
 import argparse, collections, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
@@ -132,15 +137,50 @@ def grid_vias(text):
     return out
 
 
-def same_grid(old, new, old_defs, new_defs):
-    """the two via lists and the boxes of their definitions -> dict(only_old, only_new, definitions_differ, exact, examples); counts with multiplicity"""
-    a, b = (collections.Counter(tuple(x.replace("{", " ").replace("}", " ").split()) for x in t.splitlines()) for t in (old, new))
+def via_list(text):
+    return collections.Counter(tuple(x.replace("{", " ").replace("}", " ").split()) for x in text.splitlines() if x.strip())
+
+
+def read_removals(text):
+    """the declared removal list -> Counter of (net, viadefinition, x, y); raises on anything that is not such a line or on an empty list"""
+    got = collections.Counter()
+    for line in text.splitlines():
+        f = line.split()
+        if not f or f[0].startswith("#"):
+            continue
+        if len(f) != 4:
+            raise ValueError("unreadable line in the declared removals: %r" % line[:80])
+        got[(f[0], f[1], str(int(f[2])), str(int(f[3])))] += 1
+    if not got:
+        raise ValueError("the declared removal list is empty")
+    return got
+
+
+def same_grid(old, new, old_defs, new_defs, removed=None):
+    """the two via lists and the boxes of their definitions -> dict(only_old, only_new, definitions_differ, exact, examples); counts with multiplicity.
+    removed = Counter of declared removals: the database (old) may then lack exactly those vias of the recipe grid (new), no other and no fewer"""
+    a, b = via_list(old), via_list(new)
     d, e = (dict(x.split(" ", 1) for x in t.splitlines() if x.strip()) for t in (old_defs, new_defs))
-    used = {k[1] for k in a} | {k[1] for k in b}
+    listed = removed or collections.Counter()
+    used = {k[1] for k in a} | {k[1] for k in b - listed}       # a definition used only by listed, removed vias has nothing left to compare
     differ = sorted(k for k in used if not d.get(k) or d.get(k) != e.get(k))
     gone, more = a - b, b - a
-    return dict(only_old=sum(gone.values()), only_new=sum(more.values()), definitions_differ=differ, exact=bool(a) and not gone and not more and not differ,
-                examples=[" ".join(k) for k in sorted(gone)[:5]] + ["+ " + " ".join(k) for k in sorted(more)[:5]])
+    unlisted, still = more - listed, listed - more
+    out = dict(only_old=sum(gone.values()), only_new=sum(more.values()), definitions_differ=differ, exact=bool(a) and not gone and not unlisted
+               and not still and not differ, examples=[" ".join(k) for k in sorted(gone)[:5]] + ["+ " + " ".join(k) for k in sorted(more)[:5]])
+    if removed is not None:
+        out.update(declared_removals=sum(listed.values()), unlisted_removals=sum(unlisted.values()), listed_not_removed=sum(still.values()),
+                   examples=["off-recipe " + " ".join(k) for k in sorted(gone)[:5]] + ["unlisted " + " ".join(k) for k in sorted(unlisted)[:5]]
+                   + ["listed, not removed " + " ".join(k) for k in sorted(still)[:5]])
+    return out
+
+
+def pg_connectivity(odb, out):
+    """the sign-off supply connectivity check on this database -> its measurement verdict ("PASS" is the only one accepted here)"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import pg_connectivity as PG
+    r = PG.run(odb, Path(out).with_suffix(".pg"), IMAGE, OPENROAD, docker="docker")
+    return r.get("finding_verdict", r.get("verdict"))
 
 
 def inside(cut, m):
@@ -329,7 +369,7 @@ def read_lyrdb(path):
     return got
 
 
-def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None):
+def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None, removals=None):
     """-> the class report of one database (also written to `out`); raises when the database cannot be read"""
     odb, out = Path(odb).resolve(), Path(out).resolve()
     raw = out.with_suffix(".rows.json")
@@ -337,6 +377,9 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, so
     base = ["docker", "run", "--rm", "--network", "none", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-e", "HOME=/tmp",
             "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/o" % out.parent, "-v", "%s:/tool:ro" % Path(__file__).resolve().parent, "-e", "SVC_ODB=/db/%s" % odb.name]
     regen, env = None, []
+    removed = read_removals(Path(removals).read_text()) if removals else None
+    if removed and not recipe:
+        raise RuntimeError("declared removals need the grid recipe")
     if recipe:
         recipe = Path(recipe).resolve()
         if kit_recipe:
@@ -353,9 +396,14 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, so
         if r.returncode or not vias.is_file() or n.get("EMPTY") != "0" or len(n) != 3:
             raise RuntimeError("the supply grid was not made again (%s): rc %d: %s" % (n, r.returncode, (r.stdout + r.stderr)[-1200:]))
         regen = dict(recipe_sha256=hashlib.sha256(recipe.read_bytes()).hexdigest(), vias_before=int(n["BEFORE"]), vias_removed_left=0, vias_after=int(n["AFTER"]),
-                     recipe_source=source, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs"))))
+                     recipe_source=source, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs")), removed=removed))
+        if removed is not None:
+            regen["removals_sha256"] = hashlib.sha256(Path(removals).read_bytes()).hexdigest()
+            regen["pg_connectivity"] = pg_connectivity(odb, out) if regen["exact"] else "NOT RUN"
+            regen["exact"] = regen["exact"] and regen["pg_connectivity"] == "PASS"
         regen["recipe_check"] = "recipe is the kit's file" if kit_recipe else "recipe not compared with a kit"
-        regen["recipe_check"] += ", grid reproduced exactly" if regen["exact"] else ", grid NOT reproduced"
+        ok = ", grid reproduced exactly" if removed is None else ", grid reproduced but for the %d declared removals, supply connectivity PASS" % sum(removed.values())
+        regen["recipe_check"] += ok if regen["exact"] else ", grid NOT reproduced"
         env = ["-e", "SVC_GRID=/o/%s" % vias.name]
     cmd = base + env + ["-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -386,6 +434,7 @@ def main(argv=None):
     ap.add_argument("--grid-recipe", help="pdn.tcl that makes this block's supply grid; without it no via is covered")
     ap.add_argument("--kit-recipe", help="pdn.tcl of the kit that built the block; must be the same file content as --grid-recipe")
     ap.add_argument("--recipe-source", help="COMMIT:PATH of the generator the recipe comes from, when the kit no longer exists")
+    ap.add_argument("--declared-removals", help="file of the grid vias taken out after the grid was made: 'net viadefinition x y' per line")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--markers", help="new_markers.jsonl of a merged DRC run of this database")
     g.add_argument("--lyrdb", help="deck report of this database")
@@ -393,7 +442,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         marks = [json.loads(x) for x in open(a.markers) if x.strip()] if a.markers else read_lyrdb(a.lyrdb) if a.lyrdb else None
-        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe, a.kit_recipe, a.recipe_source)
+        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe, a.kit_recipe, a.recipe_source, a.declared_removals)
     except Exception as e:  # noqa: BLE001 - no verdict is never a pass
         print("SUPPLY_VIA NO-VERDICT %s: %s" % (type(e).__name__, str(e)[:1300]))
         return 2
