@@ -92482,3 +92482,5 @@ intel3: ok
 - 2026-12-26 17:57 PST DIED [SVC-LO-A] ot-run otrun-loved-redfish-258540 on loved-redfish: rc=78 after 3 s, ended 01:57:50, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview/run.out, cmd: --mem 40 --threads 4 --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview -- bash /srv/opentallas-scratch2/cl | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (140 of 150 GB scratch free); a draining host takes n
 - 2026-12-26 17:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 17:59 PST DIED [SVC-LO-A] ot-run otrun-outgoing-giraffe-2312278 on outgoing-giraffe: rc=78 after 2 s, ended 01:59:32, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview/run.out, cmd: --mem 40 --threads 4 --disk 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview -- bash /srv/opentallas-scratch2/cl | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
+- OPS-LANE 17:59 PST trend: intel3 scratch2 135291 MB.
+- 2026-12-26 17:59 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:59Z
