@@ -36,10 +36,40 @@ WR, CR = "OT_S81SL_VP_WRITEPORT", "OT_S81SL_CRR"
 KV = {"KV_XD": 0, "KV_KST": 0, "KV_XMRG": 0, "KV_YBASE": 0, "KV_XST": 0, "KV_SEAM": 0, "KV_CPQ": 3}
 
 
+# XTRUNK (x-chain: shared relay trunk + 4 kept last-stage copies) is cycle-identical to the 4 chains but not register-identical,
+# so the register-by-register comparisons below read this tree with the old 4 chains put back.  The block is matched whole:
+# any other edit of it stays visible.  test_xtrunk_equals_the_four_chains proves the two blocks equal.
+XT_NEW = """    // XTRUNK: one shared relay trunk (DX - 1 stages), then one copy of the last stage per 1104-bit xc group.  (* keep *):
+    // the 4 copies share their d, and opt_merge would fold them into one flop bank
+    wire [1103:0] xw5;
+    ot_s81sl_rly #(.W(1104), .D(DX > 0 ? DX - 1 : 0)) u_xt (.clk(clk), .d(xw4), .q(xw5));
+    genvar c;
+    generate for (c = 0; c < 4; c = c + 1) begin : g_xc
+        if (DX > 0) begin : g_f
+            (* keep *) reg [1103:0] r;
+            always @(posedge clk) r <= xw5;
+            assign xc[1104 * c +: 1104] = r;
+        end else begin : g_w
+            assign xc[1104 * c +: 1104] = xw5;
+        end
+    end endgenerate
+"""
+XT_OLD = """    genvar c;
+    generate for (c = 0; c < 4; c = c + 1) begin : g_xc
+        ot_s81sl_rly #(.W(1104), .D(DX)) u_x (.clk(clk), .d(xw4), .q(xc[1104 * c +: 1104]));
+    end endgenerate
+"""
+
+
 def netlist(tmp, tag, tree, files, top, defs=(), par=()):
     src = []
     for i, f in enumerate(files):
-        if tree == "new" or f == DL:
+        if tree == "new" and f in (SL, W3):
+            t = (ROOT / f).read_text()
+            assert t.count(XT_NEW) == 1, f
+            src.append(tmp / f"{tag}_{i}_{Path(f).name}")
+            src[-1].write_text(t.replace(XT_NEW, XT_OLD))
+        elif tree == "new" or f == DL:
             src.append(ROOT / f)
         else:
             p = tmp / f"{tag}_{i}_{Path(f).name}"
@@ -202,6 +232,10 @@ def test_wrappers_only_gained_the_forward():
     for f, sha in WRAPPERS.items():
         t = (ROOT / f).read_text()
         assert t.count("parameter [4:0] LF_VP_XR = 5'd0, ") >= 1 and "LF_VP_XR = 5'b" not in t, f
+        t = re.sub(r"    wire \[1103:0\] xw5;\n(?=    // ---- )", "", t)      # XTRUNK (landed files)
+        t = re.sub(r"    ot_s81sl_rly #\(\.W\(1104\), \.D\(DX > 0 \? DX - 1 : 0\)\) u_xt \(\.clk\(ck_C\), \.d\(xw4\), \.q\(xw5\)\);[^\n]*\n", "", t)
+        t = re.sub(r"ot_s81sl_xfo #\(\.W\(1104\), \.D\(DX > 0 \? 1 : 0\)\)( u_x\d \(\.clk\(ck_C\), \.d\()xw5\)", r"ot_s81sl_rly #(.W(1104), .D(DX))\1xw4)", t)
+        t = t.replace(XT_NEW, XT_OLD)
         o = without(without(t, "OT_S81SL_RBWAIT"), "OT_S81_COLL_RBL1").replace("#(.CORE_CRED(12)\n        ) u_ln", "#(.CORE_CRED(12)) u_ln")
         o = re.sub(r"    parameter integer HBC_ID_RECORD=0,[^\n]*\n|\.ID_RECORD\(HBC_ID_RECORD\),", "", o)
         o = re.sub(r"parameter \[4:0\] LF_VP_XR = 5'd0, |\.LF_VP_XR\(LF_VP_XR\), |\.VP_XR\(LF_VP_XR\[\w+\]\), ", "", o)
@@ -232,3 +266,25 @@ def test_comparison_sees_small_changes(tmp_path):
         subprocess.run([YOSYS, "-q", "-p", f"read_verilog -sv {v}; hierarchy -top t; proc; flatten; opt_expr; opt_clean; write_json {out[i]}"], check=True)
     assert equal(out[0], out[0])
     assert [equal(out[0], out[i]) for i in range(1, 7)] == [False] * 6
+
+
+@needs_yosys
+def test_xtrunk_equals_the_four_chains(tmp_path):
+    """Sequential equivalence of XT_OLD and XT_NEW (narrowed to 16 bits, DX = 6) from any initial state: outputs agree from
+    cycle 6 on.  Red control: one copy a stage short must not prove."""
+    def blk(n, body):
+        body = body.replace("1103", "15").replace("1104", "16")
+        return (f"module {n}(input wire clk, input wire [15:0] xw4, output wire [63:0] xc);\n"
+                f"    localparam integer DX = 6;\n{body}endmodule\n")
+    rly = (ROOT / SL).read_text()
+    rly = rly[rly.index("module ot_s81sl_rly"):]
+    rly = rly[:rly.index("endmodule") + len("endmodule")] + "\n"
+    short = XT_NEW.replace("if (DX > 0) begin : g_f", "if (DX > 0 && c != 3) begin : g_f")
+    assert short != XT_NEW
+    for tag, new, want in (("ok", XT_NEW, True), ("short", short, False)):
+        v = tmp_path / f"{tag}.sv"
+        v.write_text(rly + blk("gold", XT_OLD) + blk("gate", new))
+        r = subprocess.run([YOSYS, "-q", "-p", f"read_verilog -sv {v}; hierarchy; proc; flatten; "
+                            "miter -equiv -flatten -make_assert gold gate m; hierarchy -top m; "
+                            "sat -verify -prove-asserts -seq 9 -prove-skip 6 m"], capture_output=True, text=True)
+        assert (r.returncode == 0) == want, (tag, r.stderr[-600:])
