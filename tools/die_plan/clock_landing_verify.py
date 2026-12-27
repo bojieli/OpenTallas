@@ -135,7 +135,7 @@ class Verification:
         for c in self.F.cells:
             pn=c.path.split('.',1)[0]
             if c.kind=='glue' and c.ytype=='$mux' and pn in {ident(q) for q in copies}:muxes[pn].append(c)
-        unused_out={}
+        unused_out={};strap=set()
         for q,role in sorted(copies.items()):
             pre=ident(q)+'.';tx=[pre+'u_cland_rstart_tx'];t=self.raw['partition_types'][self.parts[q]['type']]
             import clock_landings as CL
@@ -150,7 +150,7 @@ class Verification:
                 got=[m for m in muxes[ident(q)] if len(m.ports.get('Y',[]))==1 and key(m.ports['A'][0])==a and key(m.ports['B'][0])==b]
                 if not got and unread_ok:return   # nothing reads this select: synthesis removes it; a reader of any other mux fails its own check
                 if len(got)!=1:self.fail(f'{q}: role strap {name}: {len(got)} muxes with arms origin / relay');return
-                m=got[0]
+                m=got[0];strap.add(m.path)
                 if self.term(m.ports['S'][0])!=sel:
                     self.fail(f'{q}: role strap {name}: select {self.term(m.ports["S"][0])!r} is not the {role} tie');return
                 self.mux_sel[m.ports['Y'][0]]=m.ports['B' if role=='relay' else 'A'][0]
@@ -174,13 +174,12 @@ class Verification:
                     c=self.byname.get(path)
                     if c is not None and c.module=='ot_dp_landing_relay':self.expected.add(path)
                 unused_out.update({b:rx.path for b in rx.ports.get('q',[])})
-        allowed={m.path for v in muxes.values() for m in v}
         for c in self.F.cells:
             for port,bits in c.ports.items():
                 for b in bits:
                     if isinstance(b,str):continue   # constants / open outputs are not a net
                     src=unused_out.get(b)
-                    if src is not None and c.path!=src and c.path not in allowed:
+                    if src is not None and c.path!=src and c.path not in strap:
                         self.fail(f'{c.path}.{port}: reads the unused role hardware {src}')
 
     def term(self,net,seen=()):
@@ -1094,13 +1093,19 @@ class Verification:
                     plain=(self.raw['partition_types'].get(self.parts[q]['type']) or {}).get('landing_relay_rx_pin_plain') is True
                     for i in range(nrx):   # RELAY-RX-STAGES: n declared stages between the pin and the rx flop (same clock)
                         if i==0 and plain:   # RX-PIN-PLAIN: the pin stage is one reset-less ot_dp_rrelay
-                            rp=ident(q)+'.u_cland_rstart_rx_p0';st=self.byname.get(rp)
-                            if st is None or st.module!='ot_dp_rrelay':self.fail(rp+': declared plain pin stage (ot_dp_rrelay) absent');break
-                            self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(rp,'q');continue
+                            pin=self._plain_pin_stage(q,rxd)
+                            if pin is None:break
+                            rxd=pin;continue
                         st=self.instance(ident(q)+f'.u_cland_rstart_rx_p{i}','ot_dp_landing_relay')
                         if not st:break
                         self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(ident(q)+f'.u_cland_rstart_rx_p{i}','q')
                     self.equal_input(rx,'d',[rxd])
+
+    def _plain_pin_stage(self,q,rxd):
+        """RX-PIN-PLAIN: exactly the declared reset-less ot_dp_rrelay on q's region clock, D = the pin.  -> its Q"""
+        rp=ident(q)+'.u_cland_rstart_rx_p0';st=self.byname.get(rp)
+        if st is None or st.module!='ot_dp_rrelay':self.fail(rp+': declared plain pin stage (ot_dp_rrelay) absent');return None
+        self.clock(st,q);self.equal_input(st,'d',[rxd]);return self.output(rp,'q')
 
     def _observer_relay(self):
         """ROW-18: a sidecar observer row with ready_relay prices exactly one ot_dp_landing_face on the observer part's clock

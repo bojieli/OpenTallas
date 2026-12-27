@@ -125,3 +125,70 @@ def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, c
         monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt=dict(kit_station_evidence=value)))
         assert V.cmd_verify(N(plan="p.json", out=str(tmp_path), mem=4, asbuilt=None)) == 2
     assert "nothing was verified" in capsys.readouterr().out
+
+
+def _run_verify(tmp_path, monkeypatch, cuts, want_stages):
+    """cmd_verify itself on the small die p.u_leaf -> p.u_bout_o -> q.u_bin_i -> q.u_sink (2 stages bound); yosys, lint
+    and the plan loaders are stubbed, everything after the netlist is the real code."""
+    import json
+    import bind
+    import bind_sink_sidecar as SS
+    cells = [_leaf("p.u_leaf", "y", 1, "output"), _st("p.u_bout_o", 1, 2), _st("q.u_bin_i", 2, 3),
+             _leaf("q.u_sink", "a", 3, "input")]
+    F = N(cells=cells, const_drivers={}, top_ports={})
+    (tmp_path / "bind_report.json").write_text(json.dumps(dict(files=[], types={}, proof={}, n_errors=0)))
+    (tmp_path / "asbuilt_sources.json").write_text("{}")
+    (tmp_path / "bind_names.json").write_text(json.dumps({"p.u_leaf": "src", "q.u_sink": "dst"}))
+    (tmp_path / "bind_sinks.json").write_text(json.dumps({"dst.a[0]": ["pin", "src.y[0]", want_stages, False]}))
+    monkeypatch.setattr(SS, "required_sink_sidecar", lambda out: out / "bind_sinks.json")
+    monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt={}, die=dict(name="x"), partition_types={}, partitions=[]))
+    monkeypatch.setattr(V, "require_declared", lambda *a: None)
+    monkeypatch.setattr(bind, "plan_base", lambda *a: str(tmp_path))
+    for f in ("other_bind_files", "pair_cell_sources", "core_split_stubs", "tech_cell_stubs"):
+        monkeypatch.setattr(V, f, lambda *a, **k: [])
+    monkeypatch.setattr(V, "native_lib_stubs", lambda lib, vdir: (vdir / "lib_stubs.sv").write_text("") or [])
+    monkeypatch.setattr(V.E, "yosys_script", lambda *a, **k: "")
+    monkeypatch.setattr(V.E, "run_yosys", lambda sc, log, m, mem: (tmp_path / "verify/bound.json").write_text("{}"))
+    monkeypatch.setattr(V.E, "flatten", lambda *a: F)
+    monkeypatch.setattr(V.E, "module_index", lambda *a: {})
+    monkeypatch.setattr(V, "lint", lambda *a, **k: dict(ran=False))
+
+    class Sources:
+        def __init__(self, *a):
+            self.added, self.ambiguous = {}, {}
+
+        def closure(self, names):
+            return [], []
+    monkeypatch.setattr(V, "LintSources", Sources)
+
+    def source_cuts(out, raw, predicted=None):
+        if predicted is not None:
+            predicted.update(source_bus_chain_stations=sum(n for n, _ in cuts.values()), source_core_chain_stations=0)
+        return dict(cuts)
+    monkeypatch.setattr(V, "kit_source_cuts", source_cuts)
+    monkeypatch.setattr(V, "kit_dest_cuts", lambda out: {})
+    code = V.cmd_verify(N(plan=str(tmp_path / "p.json"), out=str(tmp_path), mem=4, asbuilt=None))
+    return code, json.loads((tmp_path / "verify_report.json").read_text())
+
+
+def test_cmd_verify_gives_predicted_credit_its_own_verdict_and_exit_code(tmp_path, monkeypatch):
+    code, r = _run_verify(tmp_path, monkeypatch, {("p", "o"): (2, "L0")}, 4)
+    assert (code, r["verdict"], r["counts"]["mismatched"]) == (3, "PASS_PREDICTED_CREDIT", 0)
+    k = r["kit_source_credit"]
+    assert (k["raw_mismatched_credited_match"], k["matched_both"]) == (1, 0)
+    assert k["predicted"]["sinks_resting_on_predicted"] == 1 and k["predicted"]["source_bus_chain_stations"] == 2
+
+
+def test_cmd_verify_plain_pass_needs_no_predicted_station_and_a_short_lane_fails(tmp_path, monkeypatch):
+    code, r = _run_verify(tmp_path, monkeypatch, {}, 2)
+    assert (code, r["verdict"]) == (0, "PASS")
+    assert r["kit_source_credit"]["predicted"]["sinks_resting_on_predicted"] == 0
+    code, r = _run_verify(tmp_path, monkeypatch, {}, 4)
+    assert (code, r["verdict"]) == (1, "FAIL")
+
+
+def test_a_refused_verify_leaves_no_earlier_pass_standing(tmp_path, monkeypatch):
+    assert _run_verify(tmp_path, monkeypatch, {}, 2)[0] == 0
+    monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt=dict(kit_station_evidence="")))
+    assert V.cmd_verify(N(plan="p.json", out=str(tmp_path), mem=4, asbuilt=None)) == 2
+    assert not (tmp_path / "verify_report.json").exists() and (tmp_path / "verify_report.prev.json").exists()

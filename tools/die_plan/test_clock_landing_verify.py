@@ -620,6 +620,7 @@ def _role_errors(role='origin',mutant=None):
     unused=12 if role=='origin' else 10
     if mutant=='raw_unread':cells=cells[:4]
     if mutant=='open_outputs':cells[0].ports['start_d']=['x'];cells.append(cell('a.u_y','ot_dp_rrelay',d=[2],q=['x']))
+    if mutant=='unused_mux':cells.append(cell('a.$ternary$9','$mux','$mux',S=[30],A=[unused],B=[3],Y=[41]))
     if mutant=='unused_read':cells.append(cell('a.u_x','ot_dp_landing_relay',d=[unused],q=[40]))
     drv={10:[(0,'start',0)],11:[(0,'start_d',0)],12:[(1,'q',0)],20:[(2,'Y',0)],21:[(3,'Y',0)],22:[(4,'Y',0)]}
     v=Verification.__new__(Verification)
@@ -637,7 +638,7 @@ def test_role_strap_mux_reads_the_tied_arm(role):
     assert v.term(20)==v.term(12 if role=='relay' else 10)
 
 @pytest.mark.parametrize('role',['origin','relay'])
-@pytest.mark.parametrize('mutant',['wrong_select','swapped','pin_live','unused_read'])
+@pytest.mark.parametrize('mutant',['wrong_select','swapped','pin_live','unused_read','unused_mux'])
 def test_role_strap_mutants_fail(role,mutant):assert _role_errors(role,mutant)[1]
 
 
@@ -675,3 +676,20 @@ def test_up_seam_instance_with_a_same_region_edge_still_gets_its_clock_wire():
 
 @pytest.mark.parametrize('role',['origin','relay'])
 def test_role_strap_raw_select_that_nothing_reads_may_be_absent(role):assert _role_errors(role,'raw_unread')[1]==[]
+
+
+def _plain_pin(module='ot_dp_rrelay',clk=1,d=30,present=True):
+    st=N(path='a.u_cland_rstart_rx_p0',module=module,ports=dict(clk=[clk],d=[d],q=[50]),kind='leaf',ytype=None,params={})
+    v=Verification.__new__(Verification)
+    v.F=N(cells=[st]);v.G=N(drv={50:[(0,'q',0)]},top_in={1:('clk_region_r0',0),2:('clk_region_r1',0),30:('pin',0),31:('other',0)})
+    v.errors=[];v.memo={};v.expected=set();v.mux_sel={};v.checks=0;v.byname={st.path:st} if present else {}
+    v.region=dict(a='r0')
+    q=v._plain_pin_stage('a',('top','pin',0))
+    return q,v.errors
+
+def test_plain_pin_stage_is_the_declared_relay_on_the_region_clock_from_the_pin():
+    q,errors=_plain_pin()
+    assert errors==[] and q is not None
+
+@pytest.mark.parametrize('fault',[dict(module='ot_dp_landing_relay'),dict(clk=2),dict(d=31),dict(present=False)])
+def test_plain_pin_stage_faults_fail(fault):assert _plain_pin(**fault)[1]

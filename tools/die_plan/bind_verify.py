@@ -12,6 +12,8 @@ bind_names.json path -- stays a leaf, its outputs are compared as pins: DIE-S81-
   * the partition clock of the same domain / the partition's synchronised reset.
 Sinks or sources inside a dissolved parent's glue are counted (not matched by name: Yosys renames glue cells).
 Writes DIR/verify_report.json; exit 0 only with 0 mismatches, 0 unbound, 0 tied, 0 undriven, 0 multiply-driven.
+Exit 1 = FAIL; 2 = refused, nothing verified; 3 = PASS_PREDICTED_CREDIT (matches only with kit stations predicted from
+the plan).
 Verilator lint of the bound top runs when a Verilator is found ($OT_BIND_VERILATOR or the opentallas 5.050 install).
 """
 import json
@@ -832,6 +834,9 @@ def cmd_verify(a):
     _b._AB_OVERRIDE["path"] = getattr(a, "asbuilt", None)
     raw = load_plan(a.plan)
     out = Path(a.out).resolve()
+    old = out / "verify_report.json"
+    if old.is_file():                 # a verify that refuses must not leave an earlier PASS standing
+        old.replace(out / "verify_report.prev.json")
     from bind_sink_sidecar import required_sink_sidecar
     try:
         sink_path = required_sink_sidecar(out)
