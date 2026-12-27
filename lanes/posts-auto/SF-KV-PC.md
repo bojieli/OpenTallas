@@ -1,0 +1,1 @@
+- 2026-12-26 22:55 PST DONE [SF-KV-PC] ot-run oth-ubuntu-2185542-1798354400 on outgoing-giraffe: rc=0 after 139 s, ended 06:55:35, log /srv/opentallas-scratch2/claude/SF-KV-PC/kits/kv3_pc_v1__cl4ea58a5c__r8afe1e027/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PC/kits/kv3_pc_v1__cl4ea58a5c__r8afe1e027/kv3_pc_v1__cl4ea58a5c__r8afe1e027 
