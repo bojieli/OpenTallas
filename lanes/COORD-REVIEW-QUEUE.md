@@ -92172,3 +92172,8 @@ intel3: ok
 - 2026-12-26 16:00 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 16:03 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 16:03 DIE-QC epyc14 scratch2 free 57 GB, falling 5 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 16:04 PST trend: intel3 scratch2 136769 MB.
+## 2026-12-27T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1226154133-453ab921 written 2026-12-26 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-27T00:05Z | 28 | 28 | 0 | 0 | 160 | 159 | 0 | 1 | 187 | -14 |
