@@ -95626,3 +95626,14 @@ intel3: ok
 - 2026-12-27 11:31 PST SMELL [SMELL-WATCH -> SVC-LO-A; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t4 5_1_grt [SILENT] intel3: log silent 1.1 h (> 1 h); render intel3:/srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4/smell_review/5_1_grt-1227-1130PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 11:31 PST trend: intel3 scratch2 417453 MB.
 - OPS-LANE 11:31 PST trend: epyc10 scratch2 208574 MB (floor 50 GB), epyc14 scratch2 365458 MB (floor 150 GB).
+- 2026-12-27 11:35 PST FLEET-FIX HOST TABLE 19:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 251 GB | 0 | 433 GB free | new folders ok |
+  | epyc7 | 826 GB | 0 | 328 GB free | new folders ok |
+  | epyc8 | 403 GB | 0 | 452 GB free | new folders ok |
+  | epyc9 | 258 GB | 0 | 487 GB free | new folders ok |
+  | epyc10 | 327 GB | 0 | 203 GB free | new folders ok |
+  | epyc13 | 281 GB | 0 | 621 GB free | new folders ok |
+  | epyc14 | 365 GB | 0 | 357 GB free | new folders ok |
+  | intel3 | 279 GB | 0 | 407 GB free | new folders ok |
