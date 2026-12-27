@@ -94864,3 +94864,4 @@ intel3: ok
 - OPS-LANE 06:19 PST trend: intel3 scratch2 470507 MB.
 - 2026-12-27 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 568 GB free (posted on change only: bucket or >=15 GB step; last 587 GB)
 - OPS-LANE 06:20 PST trend: epyc10 scratch2 347499 MB (floor 50 GB), epyc14 scratch2 446641 MB (floor 150 GB).
+- 2026-12-27 06:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10203 min, rt/current 5208caf8bf71: exit 4 (see /home/ubuntu/merge-queue/log)
