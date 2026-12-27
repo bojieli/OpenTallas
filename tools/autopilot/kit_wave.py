@@ -2421,6 +2421,17 @@ def flow_files_refresh_cmd(kit, work=None, files=None):
             c64 = base64.b64encode(gzip.compress(_flow_source_bytes("die_plan/grt_pg_replay.tcl"), 9, mtime=0)).decode()
             r = shlex.quote(str(kit) + "/grt_pg_replay.tcl")
             parts.append(f"if [ -f {k} ]; then echo {c64} | base64 -d | gzip -dc > {r}.new && [ -s {r}.new ] && {{ cmp -s {r}.new {r} || mv -f {r}.new {r}; }}; rm -f {r}.new; fi")
+            # VCLK-SET 12-27: and it calls procs of vclk_measured_hold.tcl (kit_flow_refresh.VCLK_SET); only where the kit holds a helper too old for it (as kit_flow_refresh.vclk_set_stale).  Attached to this entry because
+            # the launch sends one FLOW_REFRESH_FILES entry per command.
+            h = shlex.quote(str(kit) + "/vclk_measured_hold.tcl")
+            sets = []
+            for n2, s2 in (("vclk_ref.py", "die_plan/vclk_ref.py"), ("hold_sdc_guard.tcl", "die_plan/hold_sdc_guard.tcl"),
+                           ("clock_family.tcl", "../physical/common_flow/clock_family.tcl"), ("vclk_measured_hold.tcl", "die_plan/vclk_measured_hold.tcl")):
+                c2 = base64.b64encode(gzip.compress(_flow_source_bytes(s2), 9, mtime=0)).decode()
+                q = shlex.quote(str(kit) + "/" + n2)
+                sets.append(f"echo {c2} | base64 -d | gzip -dc > {q}.new && [ -s {q}.new ] && {{ cmp -s {q}.new {q} || mv -f {q}.new {q}; }}; rm -f {q}.new")
+            ref = shlex.quote(str(kit) + "/vclk_ref.py")
+            parts.append(f"if [ -f {k} ] && [ -f {h} ] && ! {{ grep -q 'proc ot_vclk_tt_bind' {h} && grep -qe --tt {ref} 2>/dev/null; }}; then " + "; ".join(sets) + "; fi")
     cmd = "; ".join(parts) or "true"
     if len(cmd) > FLOW_REFRESH_CMD_MAX:
         raise RuntimeError(f"flow_files_refresh_cmd: command is {len(cmd)} chars, over {FLOW_REFRESH_CMD_MAX} (one ssh argument holds 131,072 bytes): split FLOW_REFRESH_FILES or send it on stdin")
