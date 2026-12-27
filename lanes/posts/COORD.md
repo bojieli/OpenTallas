@@ -11938,3 +11938,4 @@
 - 2026-12-26 18:00 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-26 18:00 PST FLEET-FIX local machine / free 105 GB, back above 40 GB
 - 2026-12-26 18:04 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-26 18:08 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.03 avg60=0.07; load 36.53
