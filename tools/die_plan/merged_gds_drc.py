@@ -160,10 +160,14 @@ FLAT_MODE = "flat-windows-location-v1"
 WINDOW_MARGIN_UM = 5.0
 # F6 (FABLE-INDEP re-review 11-27): the gate is only valid on the calibrated BEOL deck.  A deck whose awk cut stops matching section headers has zero rules, every report is empty and the
 # run would PASS; so the generated beol.lydrc is pinned by sha256 (calibration deck d8b963c69872, H10 R2 windows #16/#26/#32 + su_smr seeded fixture) and a mismatch aborts the run.
-PINNED_BEOL_DECK_SHA256 = "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1"       # stack13.lydrc, sections above
-PINNED_STACK14_DECK_SHA256 = "ced5fff03439480623b84d9185fd1dc9ed38ed4c3c8fa3b8827f164c172e9236"    # old 14-layer databases
+PINNED_BEOL_DECK_SHA256 = "ea26e29007c8f91de1c58a8232d7b905ce544a5039661cd57e8832550ab09cf3"       # stack13.lydrc, sections above (corner slivers kept)
+PINNED_STACK14_DECK_SHA256 = "756e655264ce5871807cd348253154f27d5588817419f5476284f5d14310ebe0"    # old 14-layer databases
 PINNED_PLATFORM_DECK_SHA256 = "117ce33c32b3956291e47df15750ef001d0643441a6895695b531362441392a8"   # platform deck (no stack14 files beside the tool): M3-V9 only
-PRIOR_DECK_SHA256 = {"d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"}      # M3-M7 deck: earlier verdicts stay bound
+PRIOR_DECK_SHA256 = {"d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",     # M3-M7 deck: earlier verdicts stay bound
+                     # the two decks before 12-26 (stack13 / stack14_pre_20261226.lydrc) dropped corner slivers; COORD: their verdicts stay
+                     # bound until a real marker is found on that database
+                     "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1",
+                     "ced5fff03439480623b84d9185fd1dc9ed38ed4c3c8fa3b8827f164c172e9236"}
 DECK_PINS = (PINNED_BEOL_DECK_SHA256, PINNED_STACK14_DECK_SHA256, PINNED_PLATFORM_DECK_SHA256)
 DEFAULT_HALO_UM = 1.0          # F5: the only halo the gate accepts (verdicts record it; gate_check compares)
 MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larger halo is meaningless and a negative one empties the HARDCORE zone
@@ -172,7 +176,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"316472a34d46c03615a212394e48e87097b588f82d6d184bafaf91542b814e40",
+PRIOR_TOOL_SHA256 = {"0cc9ae62b9f704e8a0673e7cba3dc757fab275759aab7641dd66c3ad2f3b52e4",     # before SLIVER-DECKS 12-26
+                     "316472a34d46c03615a212394e48e87097b588f82d6d184bafaf91542b814e40",
                      "1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
                      "994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
                      "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
@@ -206,7 +211,7 @@ def sha256_file(path):
 
 # Standalone differential diagnostics only. Stack13.v1 uses assumed upper-layer rules.
 STACK13_PINS = {
-    "stack.lydrc": "e6db8156b98ee9cdd616cdf9aa38ea0003e550b18450b7035ac5a2a4bea8ade4",
+    "stack.lydrc": "5ab37bdc1ceccf0cc11e78df2fcb6289417cbf05fd69ef75717e6700a881d872",
     "stack.lyt": "63d3a7d9a16bf59ed4a4f2a0e07aeacd2b1b0f431964db175d34404d3239d14e",
     "stack.lef": "e96e8a98aa6980911fc4be5ef9bab39ff2c9ee781cfc9433e1f4635c440d9b84",
 }

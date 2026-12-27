@@ -134,6 +134,20 @@ def _rename(block, pairs):
     return block
 
 
+# A corner-to-corner violation just under its limit is a polygon one database unit wide; ``.polygons.not_interacting(...)`` and
+# ``.polygons.not(...)`` merge it away once the other set is not empty (planted controls, 26 Dec 2026: M1/M2/M3.S.6, V0.S.1).
+# V1/V2/V3.S.1 selected a set against itself and could never report: they now mirror V0.S.1.
+def keep_slivers(s):
+    for pat, rep, n in ((r"^(m[123]\.space\([^\n]*?)\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 15),
+                        (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1),
+                        (r"^(v[0123]\.edges\.and\([^\n]*?\.space\(23\.nm, euclidian\))\.polygons\.not\(", r"\1.polygons(1.dbu).not(", 4),
+                        (r"^(v([123])\.space\(27\.nm, )projection\)\.polygons\.not_interacting\(v\2spaceortho\)",
+                         r"\1euclidian).polygons(1.dbu).not_interacting(v\2spaceortho)", 3)):
+        s, k = re.subn(pat, rep, s, flags=re.M)
+        assert k == n, "lydrc: sliver rules changed (%s: %d of %d)" % (pat, k, n)
+    return s
+
+
 def build_lydrc(base):
     """fine layers: the platform M8 (H) / M9 (V) / V8 rule blocks (width, spacing, area, edge length, cut size, cut spacing,
     enclosure) copied to M10..M12 / V10, V11; V9 now joins M9-M10; thick M13/M14, V12, V13: assumed width, spacing, area, cut rules"""
@@ -159,7 +173,7 @@ def build_lydrc(base):
                 '(%s - %s).output("%s.AUX.1", "%s must be inside the upper metal")\n(%s - %s).output("%s.AUX.2", "%s must be inside the lower metal")\n'
                 % (low, cw, c, c, cw, low, cs, c, c, cs, low, hi, c, c, low, lo, c, c))
     i = s.rindex("</text>")
-    return s[:i] + add + s[i:]
+    return keep_slivers(s[:i] + add + s[i:])
 
 
 # ---------------------------------------------------------------------------------------------------------------- OpenRCX
