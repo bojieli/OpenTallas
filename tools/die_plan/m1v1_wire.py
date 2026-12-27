@@ -7,7 +7,8 @@ the LOG's DRT-1231 line and sha256; the kit check passes.  Stage 1 only: the row
 M1/V1 check clean.
 
 Before global route: sourced first in the kit's POST_GLOBAL_ROUTE_TCL (stored in 5_1_grt.odb, detail route loads it).
-With a 5_1_grt.odb already there, or with no such hook: PRE_DETAIL_ROUTE_TCL, or first in the file it already names.
+Always also at detail route (PRE_DETAIL_ROUTE_TCL, or first in the file it already names): the rules wrap detailed_route there and
+put the PDK's 18 nm back when it returns, so the routed database is not saved with the router-only values.
 A kit that has routed is left alone."""
 import hashlib
 import json
@@ -40,23 +41,40 @@ def install(kd):
         return "left alone: already routed"
     shutil.copyfile(Path(__file__).with_name(RULES), kd / RULES)
     (kd / RECORD).unlink(missing_ok=True)    # the normal rules again: an older fallback record no longer describes the kit
-    variables = ["PRE_DETAIL_ROUTE_TCL"] if stage_file(kd, "5_1_grt.odb") else ["POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"]
-    for var in variables:
-        name = hook_file(config, var)
-        if name is None:
-            continue
-        if name != RULES:
-            hook = kd / name
-            if not hook.is_file():
-                raise SystemExit("m1v1_wire: %s = /work/%s is not a kit file" % (var, name))
-            text = hook.read_text()
-            if LINE not in text:
-                hook.write_text(LINE + text)
-        return "loaded by %s (/work/%s)" % (var, name)
-    if re.search(r"^(?:override\s+)?export\s+PRE_DETAIL_ROUTE_TCL\b", config, re.M):
+    done = []
+    if not stage_file(kd, "5_1_grt.odb"):
+        name = hook_file(config, "POST_GLOBAL_ROUTE_TCL")
+        if name is not None:
+            prefix(kd, "POST_GLOBAL_ROUTE_TCL", name)
+            done.append("POST_GLOBAL_ROUTE_TCL (/work/%s)" % name)
+    # detail route too, always: only there is detailed_route wrapped, which puts the PDK spacing back before the database is saved
+    name = hook_file(config, "PRE_DETAIL_ROUTE_TCL")
+    declared = re.search(r"^(?:override\s+)?export\s+PRE_DETAIL_ROUTE_TCL\b", config, re.M)
+    if name is not None and (name == RULES or (kd / name).is_file()):
+        prefix(kd, "PRE_DETAIL_ROUTE_TCL", name)
+        done.append("PRE_DETAIL_ROUTE_TCL (/work/%s)" % name)
+    elif not declared:
+        mk.write_text(config.rstrip("\n") + "\nexport PRE_DETAIL_ROUTE_TCL = /work/%s\n" % RULES)
+        done.append("config.mk: export PRE_DETAIL_ROUTE_TCL added (RESYNTH-GUARD may now see config.mk as newer than restored results)")
+    elif not done:
+        if name is not None:
+            prefix(kd, "PRE_DETAIL_ROUTE_TCL", name)    # not a kit file: refuses
         raise SystemExit("m1v1_wire: PRE_DETAIL_ROUTE_TCL is not a /work file; add `%s` to that hook by hand" % LINE.strip())
-    mk.write_text(config.rstrip("\n") + "\nexport PRE_DETAIL_ROUTE_TCL = /work/%s\n" % RULES)
-    return "config.mk: export PRE_DETAIL_ROUTE_TCL added (RESYNTH-GUARD may now see config.mk as newer than restored results)"
+    else:
+        done.append("PRE_DETAIL_ROUTE_TCL not wired: the routed database keeps the raised M1 / V1 spacing")
+    return "loaded by " + ", ".join(done)
+
+
+def prefix(kd, var, name):
+    """source the rules first in the kit hook `var` names"""
+    if name == RULES:
+        return
+    hook = kd / name
+    if not hook.is_file():
+        raise SystemExit("m1v1_wire: %s = /work/%s is not a kit file" % (var, name))
+    text = hook.read_text()
+    if LINE not in text:
+        hook.write_text(LINE + text)
 
 
 def fallback(kd, log, m1, v1):

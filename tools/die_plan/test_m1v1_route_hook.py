@@ -40,6 +40,7 @@ def test_generator_install_passes_and_is_idempotent(tmp_path):
     gen_phys.m1v1_route_install(kd)
     gen_phys.m1v1_route_install(kd)
     assert (kd / "grt_post.tcl").read_text().count("source /work/m1v1_route_rules.tcl") == 1
+    assert (kd / "config.mk").read_text().count("export PRE_DETAIL_ROUTE_TCL = /work/m1v1_route_rules.tcl") == 1
     assert KC.m1v1_route_hook(kd, now=AFTER) == ([], dict(applies=True))
 
 
@@ -65,8 +66,8 @@ def resumed(kd, log=""):
 
 
 def test_resume_from_grt_needs_the_pre_detail_form(tmp_path):
-    kd = kit(tmp_path, CFG)
-    gen_phys.m1v1_route_install(kd)
+    kd = kit(tmp_path, CFG, "source /work/m1v1_route_rules.tcl\n")    # wired at global route only (the older form)
+    (kd / "m1v1_route_rules.tcl").write_text("# M1V1-RULES\n")
     resumed(kd)
     assert KC.m1v1_route_hook(kd, now=AFTER)[0]
     m1v1_wire.install(kd)
@@ -137,3 +138,24 @@ def test_rules_raise_and_fallback_lowers_a_raised_database(tmp_path):
     assert run_rules(tmp_path, 30) == ["30", "30", "30", "30"]      # the normal form never lowers
     assert run_rules(tmp_path, 25, "set ::m1v1_nm {M1 20 V1 0}\n") == ["20", "20", "18", "18"]
     assert run_rules(tmp_path, 27, "set ::m1v1_nm {M1 0 V1 27}\n") == ["18", "18", "27", "27"]
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_detail_route_sees_raised_values_and_leaves_the_pdk_values(tmp_path):
+    router = 'proc detailed_route {args} {puts "IN $::sp(M1) $::v54(M1) $::sp(V1) $::v54(V1) $args"; if {$args eq "bad"} {error boom}}\n'
+    (tmp_path / "t.tcl").write_text(STUB % (18, 18) + router + 'source {%s}\nsource {%s}\ndetailed_route a\nputs "OUT $sp(M1) $v54(M1) $sp(V1) $v54(V1)"\n'
+                                    'detailed_route b\nputs "ERR [catch {detailed_route bad} m] $m $sp(M1) $sp(V1)"\n'
+                                    % ((Path(__file__).with_name("m1v1_route_rules.tcl"),) * 2))
+    out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True).stdout
+    assert [l for l in out.split("\n") if l.startswith(("IN", "OUT", "ERR"))] == [
+        "IN 25 25 27 27 a", "OUT 18 18 18 18", "IN 25 25 27 27 b", "IN 25 25 27 27 bad", "ERR 1 boom 18 18"]
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_post_route_wrapper_restores_a_database_raised_at_global_route(tmp_path):
+    import route_prehook
+    stub = STUB % (25, 25) + "namespace eval ::ord {}\nset ::all_args {-output_drc x}\nset ::env(RESULTS_DIR) {%s}\n" % tmp_path
+    stub += 'proc write_db {p} {puts "SAVE $::sp(M1) $::v54(M1) $::sp(V1) $::v54(V1)"; close [open $p w]}\n' + route_prehook.SNIPPET
+    (tmp_path / "s.tcl").write_text(stub)
+    out = subprocess.run(["tclsh", str(tmp_path / "s.tcl")], capture_output=True, text=True, check=True).stdout
+    assert "SAVE 18 18 18 18" in out
