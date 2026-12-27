@@ -93039,3 +93039,5 @@ intel3: ok
 - 2026-12-27 04:42 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_c/gen/serdes__t2 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
 - 2026-12-26 20:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9624 min, rt/current 0e8b2fa1e5f2: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-26 20:43 PST FLEET hourly rt/current promotion: 20cc8d9435f2 -> 0e8b2fa1e5f2 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 20:43 PST trend: epyc10 scratch2 979777 MB (floor 50 GB), epyc14 scratch2 843266 MB (floor 150 GB).
+- 2026-12-26 20:43 PST [PLACE-S81-LEAF watch] LIVE
