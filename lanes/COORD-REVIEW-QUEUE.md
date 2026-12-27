@@ -93983,3 +93983,4 @@ intel3: ok
   intel3 | 87 / 1007 | 744 | 60.57 / 112 | ? / ? | MEM<100GB
   intel2 | 265 / 1007 | 691 | 123.81 / 112 | ? / ? | -
 - 2026-12-27 02:02 PST SMELL [SMELL-WATCH -> REVIEW-SVCHI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t6 4_1_cts [SILENT] intel3: log silent 1.0 h (> 1 h); render render-skipped: MemAvailable 90 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 02:02 PST trend: epyc10 scratch2 594813 MB (floor 50 GB), epyc14 scratch2 625558 MB (floor 150 GB).
