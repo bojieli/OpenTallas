@@ -95588,3 +95588,4 @@ intel3: ok
   | epyc13 | 309 GB | 0 | 623 GB free | new folders ok |
   | epyc14 | 352 GB | 0 | 372 GB free | new folders ok |
   | intel3 | 298 GB | 0 | 405 GB free | new folders ok |
+- 2026-12-27 11:05 PST HOST-REPORT 2026-12-27 11:05 | tolera L48.65/112 units0 free436G | loved- L1.16/96 units0 free329G | outgoi L48.40/96 units7 free459G | renewe L12.00/96 units8 free489G | civil- L8.61/96 units5 free207G | mighty L14.85/96 units7 free624G | exact- L53.04/96 units11 free373G | helped L28.23/112 units11 free406G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
