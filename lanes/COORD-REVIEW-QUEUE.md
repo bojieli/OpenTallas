@@ -96080,3 +96080,14 @@ intel3: ok
 - 2026-12-27 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 15:07 PST trend: intel3 scratch2 402256 MB.
 - 2026-12-27 15:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-27 15:09 PST FLEET-FIX HOST TABLE 23:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 222 GB | 0 | 413 GB free | new folders ok |
+  | epyc7 | 842 GB | 0 | 328 GB free | new folders ok |
+  | epyc8 | 703 GB | 0 | 388 GB free | new folders ok |
+  | epyc9 | 425 GB | 0 | 415 GB free | new folders ok |
+  | epyc10 | 484 GB | 0 | 194 GB free | new folders ok |
+  | epyc13 | 241 GB | 0 | 537 GB free | new folders ok |
+  | epyc14 | 370 GB | 0 | 310 GB free | new folders ok |
+  | intel3 | 224 GB | 0 | 392 GB free | new folders ok |
