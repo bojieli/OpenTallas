@@ -94865,3 +94865,4 @@ intel3: ok
 - 2026-12-27 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 568 GB free (posted on change only: bucket or >=15 GB step; last 587 GB)
 - OPS-LANE 06:20 PST trend: epyc10 scratch2 347499 MB (floor 50 GB), epyc14 scratch2 446641 MB (floor 150 GB).
 - 2026-12-27 06:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10203 min, rt/current 5208caf8bf71: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-27 06:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 1f813cc13f64 != hub 5208caf8bf71. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
