@@ -92631,3 +92631,4 @@ intel3: ok
   | epyc13 | 370 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 425 GB | 0 | 1057 GB free | new folders ok |
   | intel3 | 361 GB | 0 | 615 GB free | new folders ok |
+- 18:33 DIE-QC epyc14 scratch2 free 1058 GB, falling -2000 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
