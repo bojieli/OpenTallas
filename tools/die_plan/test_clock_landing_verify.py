@@ -1,3 +1,4 @@
+import pytest
 from types import SimpleNamespace as N
 from collections import defaultdict
 from clock_landing_verify import Verification
@@ -51,10 +52,29 @@ def vehicle(mutant=None,reset_tree=None):
     if mutant=='reset_depth':ring.ports['rst_n']=[br]
     bc=cell('b.u_cland_collect_rst_n_t0','ot_dp_landing_collect',{'clk':[bclk],'rst_n':[bt],'ready_i':ring.ports['ready'],'fault_i':ring.ports['fault']},{'ready_o':1,'fault_o':1})
     bu=cell('b.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[bclk],'rst_n':[br],'ready_i':bc.ports['ready_o'],'fault_i':bc.ports['fault_o']},{'ready_o':1,'fault_o':1})
-    mr=cell('a.u_cland_monitor_0','ot_dp_clk_landing',{'clk':[aclk],'fclk':[bclk],'rst_n':[ar],'d':bu.ports['ready_o']+bu.ports['fault_o']},{'q':2,'ready':1,'fault':1})
+    st,mclk=bu.ports['ready_o']+bu.ports['fault_o'],bclk
+    if mutant and mutant.startswith('monrelay'):
+        # R-REACH-1: the child status and its forwarded clock pass one planned top-level relay
+        rl=cell('u_cland_rl1_b','ot_die_mon_relay_fwd',{'clk':[bclk if mutant!='monrelay_bad_clk' else aclk],
+                'ready_i':bu.ports['ready_o'],'fault_i':bu.ports['fault_o']},{'ready_o':1,'fault_o':1,'clk_o':1})
+        if mutant!='monrelay_bypassed':st,mclk=rl.ports['ready_o']+rl.ports['fault_o'],rl.ports['clk_o'][0]
+    mr=cell('a.u_cland_monitor_0','ot_dp_clk_landing',{'clk':[aclk],'fclk':[mclk],'rst_n':[ar],'d':st},{'q':2,'ready':1,'fault':1})
     r=boolean('a.and0','$logic_and',mr.ports['q'][0],mr.ports['ready'][0]);nf=boolean('a.not0','$logic_not',mr.ports['fault'][0]);r=boolean('a.and1','$logic_and',r,nf)
     f=boolean('a.or0','$logic_or',mr.ports['q'][1],mr.ports['fault'][0])
-    au=cell('a.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[aclk],'rst_n':[ar],'ready_i':[r],'fault_i':[f]},{'ready_o':1,'fault_o':1})
+    ri,fi=[r],[f]
+    if mutant and mutant.startswith('tie'):
+        # QC-VERIFY-CHILD: type A has a second seam child port that instance a does not use (no edge)
+        def use(name,value,rr,ff):
+            return (boolean(name+'_o','$logic_or',boolean(name+'_n','$logic_not',value),rr),boolean(name+'_a','$logic_and',value,ff))
+        r0,f0=use('a.use0','1',r,f)
+        m1=cell('a.u_cland_monitor_1','ot_dp_clk_landing',{'clk':[aclk],'fclk':['0' if mutant!='tie_clock' else bclk],'rst_n':[ar],
+                'd':['1' if mutant!='tie_ready' else '0','0']},{'q':2,'ready':1,'fault':1})
+        r1=boolean('a.c1_and0','$logic_and',m1.ports['q'][0],m1.ports['ready'][0])
+        r1=boolean('a.c1_and1','$logic_and',r1,boolean('a.c1_not','$logic_not',m1.ports['fault'][0]))
+        f1=boolean('a.c1_or','$logic_or',m1.ports['q'][1],m1.ports['fault'][0])
+        r1,f1=use('a.use1','0' if mutant!='tie_use' else '1',r1,f1)
+        ri,fi=[r1,r0],[f1,f0]
+    au=cell('a.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[aclk],'rst_n':[ar],'ready_i':ri,'fault_i':fi},{'ready_o':1,'fault_o':1})
     if mutant=='status':au.ports['ready_i']=[f]
     rdy=au.ports['ready_o'][0]
     if mutant and mutant.startswith('relay') and mutant!='relay_missing':
@@ -100,6 +120,14 @@ def vehicle(mutant=None,reset_tree=None):
     if mutant=='ca_wrong_count':ring.params['K']=-1
     if mutant=='ca_wrong_depth':ring.params['DEPTH']=8
     if mutant=='wrong_child':table['collector']['edges'][0]['src']='a'
+    if mutant and mutant.startswith('tie'):
+        A['children'].append(dict(part='b',node='rst_root_n',index=1,seam=True))
+        tc=[dict(index=0,seam=True),dict(index=1,seam=True)]
+        if mutant!='tie_undeclared':raw['partition_types']['A']['clock']=dict(landing_contract=dict(tieable_children=tc))
+    if mutant=='tie_dropped_edge':table['collector']['edges']=[]
+    if mutant and mutant.startswith('monrelay') and mutant!='monrelay_unplanned':
+        raw['clock']=dict(landing_network=dict(edges=[dict(id=f'cland_mon_{k}__b',relays=[dict(kind='fwd_clock_relay',xy_um=[1,1])])
+                                                      for k in ('ready','fault','clk')]))
     if mutant in ('count_regions','bad_region_count'):
         table['regions'][0].update(parts=2 if mutant=='bad_region_count' else 1,box_um=[0,0,10,10])
         table['regions'][1].update(parts=1,box_um=[10,0,20,10])
@@ -179,6 +207,24 @@ def test_ring_and_status_can_use_distinct_declared_taps():assert vehicle('differ
 
 def test_wrong_child_edge_fails_actual_status_and_clock_checks():assert vehicle('wrong_child')['errors']
 
+
+def test_unused_tieable_child_port_verified():assert vehicle('tie')['errors']==[]
+
+@pytest.mark.parametrize('mutant',['tie_ready','tie_clock','tie_use'])
+def test_unused_child_port_must_be_tied_neutral(mutant):assert vehicle(mutant)['errors']
+
+def test_unused_child_port_must_be_declared_tieable():
+    with pytest.raises(ValueError,match='does not declare it tieable'):vehicle('tie_undeclared')
+
+def test_dropped_collector_edge_fails_although_the_port_is_tieable():
+    try:errors=vehicle('tie_dropped_edge')['errors']
+    except ValueError:return
+    assert any('never reaches the root' in s for s in errors)
+
+def test_planned_monitor_relay_verified():assert vehicle('monrelay')['errors']==[]
+
+@pytest.mark.parametrize('mutant',['monrelay_bad_clk','monrelay_bypassed','monrelay_unplanned'])
+def test_monitor_relay_mutants_fail(mutant):assert vehicle(mutant)['errors']
 
 def test_count_aligned_ring_and_start_tree_verified():assert vehicle('ca')['errors']==[]
 
