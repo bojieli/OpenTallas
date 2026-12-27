@@ -285,3 +285,6 @@ def test_rank_line_post_appends_generator_lines_before_the_gate(tmp_path):
     assert "rs_rank_line {u_ist_x_0.q} 300.000 690.000 300.000 510.000 asc" in out and "proc rs_rank_line" in out
     assert (tmp_path / "istations.tcl.pre_rankline").read_text() == body
     assert P.main([str(tmp_path), "ty"]) == 2                                                               # never twice
+    gen = body.replace("close $is_fh", "rs_rank_line {u_ist_x_1.q} 1 2 3 4 asc\nclose $is_fh")              # generator already seated one rank
+    calls, _, skipped = P.plan_lines(t, gen, dict(min_bits=128, span_um=180.0, min_um=40.0))
+    assert not any("u_ist_x_1.q" in c for c in calls) and [s["rank"] for s in skipped] == ["u_ist_x_1.q"]

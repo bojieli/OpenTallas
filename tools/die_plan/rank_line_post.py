@@ -60,7 +60,10 @@ def plan_lines(t, text, cfg):
     """-> (calls, rows, skipped) for type t (plan partition_types entry)"""
     buses = {b["name"]: b for b in t.get("buses", [])}
     entries = {e["conn"][4:]: e for e in t.get("internal_stations", []) if str(e.get("conn", "")).startswith("bus:")}
-    own = t.get("relay_rank_sites") or {}
+    own = dict(t.get("relay_rank_sites") or {})
+    for m in re.finditer(r"^rs_rank_line \{([^}]*)\}", text, re.M):   # ranks the generator already put on a line (plan rows, rank_line_types)
+        for n in m.group(1).split():
+            own[n] = "istations.tcl"
     calls, rows, skipped = [], [], []
     for bus, st in stations(text).items():
         b = buses.get(bus)
@@ -76,7 +79,7 @@ def plan_lines(t, text, cfg):
             ends = ends[::-1]        # chain emitted from the face side (out bus launched at the face)
         for k, (kind, names, p, no) in enumerate(st):
             if any(n in own for n in names):
-                skipped.append(dict(bus=bus, rank=names[0], why="plan relay_rank_sites owns it"))
+                skipped.append(dict(bus=bus, rank=names[0], why="already on a line (plan relay_rank_sites or a generator rs_rank_line)"))
                 continue
             prev = pts[k - 1] if k else ends[0]
             nxt = pts[k + 1] if k + 1 < len(pts) else ends[1]
