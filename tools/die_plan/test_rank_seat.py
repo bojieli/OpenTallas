@@ -202,6 +202,7 @@ def test_rank_line_cfg_longest_regex_and_defaults():
     b = dict(rank_line_types={"^col_": {}, "^col_h9_r0_p3__": dict(span_um=120, min_bits=512)})
     assert K.rank_line_cfg(b, "col_h9_r0_p6__t1__pv0") == dict(min_bits=512, span_um=180.0, min_um=40.0)
     assert K.rank_line_cfg(b, "col_h9_r0_p3__t1__cl8") == dict(min_bits=512, span_um=120.0, min_um=40.0)
+    assert K.rank_line_cfg(dict(rank_line_types={"^kv3_sys_c$": dict(min_bits=128, inserted=True)}), "kv3_sys_c") == dict(min_bits=128, span_um=180.0, min_um=40.0, inserted=True)
     assert K.rank_line_cfg(b, "ot_s81sl_leaf__t1") is None and K.rank_line_cfg({}, "col_x") is None and K.rank_line_cfg(None, "col_x") is None
 
 
@@ -254,3 +255,33 @@ def test_grt_iterations_from_the_plan_and_the_env_wins(monkeypatch):
     assert gen_phys._grt_cong_iters(b, "ot_s81sl_leaf__t1") == 12 and gen_phys._grt_cong_iters({}, "col_x") == 10 and gen_phys._grt_cong_iters() == 10
     monkeypatch.setenv("OT_GRT_CONG_ITERS", "20")
     assert gen_phys._grt_cong_iters(b, "col_h9_r0_p3__t1") == 20
+
+
+def test_inserted_stations_get_lines_only_when_the_row_asks():
+    """REVIEW-KV3-SYS 12-26: u_ist_ stations of a wide bus on lines across the hop (kv3_sys_c rx_payload blobs)"""
+    t = _type()
+    e = dict(conn="bus:x", regs_um=[[300.0, 600.0], [600.0, 600.0], [900.0, 600.0]], from_um=[0.0, 600.0], to_um=[1200.0, 600.0])
+    names = ["u_ist_x_0", "u_ist_x_1", "u_ist_x_2"]
+    assert K.inserted_rank_lines(t, e, IN_E, 548, e["regs_um"], names, CFG) == []                          # no inserted key: unchanged
+    got = K.inserted_rank_lines(t, e, IN_E, 548, e["regs_um"], names, dict(CFG, inserted=True))
+    assert [c for c, _ in got] == [f"rs_rank_line {{u_ist_x_{j}.q}} {x:.3f} 690.000 {x:.3f} 510.000 asc" for j, x in enumerate((300.0, 600.0, 900.0))]
+    assert K.inserted_rank_lines(t, e, IN_E, 100, e["regs_um"], names, dict(CFG, inserted=True)) == []      # narrower than min_bits
+    assert K.inserted_rank_lines(dict(t, relay_rank_sites={"u_ist_x_1.q": {}}), e, IN_E, 548, e["regs_um"], names,
+                                 dict(CFG, inserted=True))[1][0].startswith("rs_rank_line {u_ist_x_2.q}")   # the plan's own row wins
+    assert K.inserted_rank_lines(t, e, IN_E, 548, e["regs_um"], ["u_bin_x_pad0"] + names[1:], dict(CFG, inserted=True))[0][1]["rank"] == "u_ist_x_1.q"
+
+
+def test_rank_line_post_appends_generator_lines_before_the_gate(tmp_path):
+    import rank_line_post as P
+    t = dict(_type(), buses=[dict(name="x", width=548, dir="in", face="E", order="lsb_low")],
+             internal_stations=[dict(conn="bus:x", regs_um=[[300.0, 600.0], [600.0, 600.0]], from_um=[0.0, 600.0], to_um=[1200.0, 600.0])])
+    (tmp_path / "kit_plan.json").write_text(json.dumps(dict(partition_types=dict(ty=t))))
+    body = ("proc is_coverage_gate {} {}\nis_place {*u_ist_x_0[./]*} 300.0 600.0 ist:x\nis_place {*u_ist_x_1[./]*} 600.0 600.0 ist:x\n"
+            "is_place_alt {*u_lpad_x[./]r\\[0\\]\\[*} {*u_lpad_x[./]q\\[*} {*u_lpad_x[./]*} 900.0 600.0 ist:x\nis_coverage_gate\n")
+    (tmp_path / "istations.tcl").write_text(body)
+    assert P.main([str(tmp_path), "ty", "--min-bits", "128"]) == 0
+    out = (tmp_path / "istations.tcl").read_text()
+    assert out.endswith("rs_rank_line {u_lpad_x.r[0] u_lpad_x.q} 900.000 690.000 900.000 510.000 asc\nis_coverage_gate\n")
+    assert "rs_rank_line {u_ist_x_0.q} 300.000 690.000 300.000 510.000 asc" in out and "proc rs_rank_line" in out
+    assert (tmp_path / "istations.tcl.pre_rankline").read_text() == body
+    assert P.main([str(tmp_path), "ty"]) == 2                                                               # never twice
