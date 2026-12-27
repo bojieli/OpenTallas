@@ -95077,3 +95077,4 @@ intel3: ok
 - 2026-12-27 07:34 PST HOST-UP epyc14 after 7 min
 - OPS-LANE 07:35 PST trend: intel3 scratch2 455196 MB.
 - 2026-12-27 07:38 PST HOST-DOWN epyc14 since 12-27 15:35 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 07:38 PST trend: epyc10 scratch2 278630 MB (floor 50 GB), epyc14 scratch2 412495 MB (floor 150 GB).
