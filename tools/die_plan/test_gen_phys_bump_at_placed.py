@@ -3,8 +3,12 @@
 kit_gen_lint bump_pin_at_macro fails a kit where it does not."""
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_phys as G           # noqa: E402
@@ -141,3 +145,50 @@ def test_all_def_orients_agree_with_lint_geometry():
     for o in ("R0", "MX", "MY", "R180", "R90", "R270", "MXR90", "MYR90"):
         x0, y0, x1, y1 = G._orient_rect(o, w, h, *r)
         assert (x0 + 10, y0 + 20, x1 + 10, y1 + 20) == KC._place_rect(r, 10, 20, o, w, h), o
+
+
+# PORT-ON-PIN 12-26: a declared bump port lies on its macro pin, so its net must stay the direct port <-> pin net
+def test_declared_bump_net_stays_direct(tmp_path):
+    kd = _kit(tmp_path, 25.38)
+    assert "set pdt_rows {{io_pad_refclk phy refclk 1 input}}" in (kd / "pad_bump_dt.tcl").read_text()
+    assert (kd / "face_flops.tcl").read_text().startswith("source /work/pad_bump_dt.tcl\n")   # PRE_GLOBAL_PLACE, before buffer_ports
+    mk = (kd / "config.mk").read_text()
+    assert "pad_abut_wire.tcl" in mk + "".join(p.read_text() for p in kd.glob("*chain*.tcl"))  # the net still gets its segment
+    assert "pad_abut_strip.tcl" in mk + "".join(p.read_text() for p in kd.glob("*chain*.tcl"))
+    assert (kd / "pad_abut_wire.tcl").is_file() and (kd / "pad_abut_strip.tcl").is_file()
+
+
+def test_macro_pin_net_rows_once_per_port_with_placed_master():
+    pad = dict(port="io_a", inst="u_phy", module="phy_placed", pin="a", dir="input", width=1)
+    bump = dict(port="bump_b", inst="u_phy", module="logical_name", pin="b", dir="output", width=4)
+    rows = G.macro_pin_net_rows([bump, pad], [pad], [("u_phy", "phy_placed")])
+    assert [(r["port"], r["module"]) for r in rows] == [("io_a", "phy_placed"), ("bump_b", "phy_placed")]
+    assert G.macro_pin_net_rows(None, [], []) == []
+
+
+def _run_dt(tmp_path, kd, port_iterms):
+    """pad_bump_dt.tcl against a mock odb: one port whose net has `port_iterms` instance pins; returns (rc, output)."""
+    mock = tmp_path / f"mock{port_iterms}.tcl"
+    mock.write_text("""
+proc ord::get_db_block {} { return blk }
+proc blk {m} { return bt }
+proc bt {m} { if {$m eq "getName"} { return {io_pad_refclk[0]} }; return net }
+proc net {m args} { if {$m eq "getITerms"} { return [lrepeat %d it] }; if {$m eq "getName"} { return n }; puts "MARKED $args" }
+proc it {m} { switch $m { getInst {return inst} isInputSignal {return 1} isOutputSignal {return 0} getMTerm {return mterm} } }
+proc inst {m} { return master }
+proc master {m} { return phy }
+proc mterm {m} { return refclk }
+""" % port_iterms)
+    run = tmp_path / f"run{port_iterms}.tcl"
+    run.write_text(f"namespace eval ord {{}}\nsource {mock}\nsource {kd / 'pad_bump_dt.tcl'}\n")
+    r = subprocess.run(["tclsh", str(run)], capture_output=True, text=True, timeout=60)
+    return r.returncode, r.stdout + r.stderr
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+def test_dt_tcl_marks_direct_net_and_refuses_any_other_shape(tmp_path):
+    kd = _kit(tmp_path, 25.38)
+    rc, out = _run_dt(tmp_path, kd, 1)
+    assert rc == 0 and "MARKED 1" in out and "dont_touch 1 macro_pin pad nets" in out, out
+    rc, out = _run_dt(tmp_path, kd, 2)
+    assert rc != 0 and "is not the direct phy/refclk pad net" in out, out
