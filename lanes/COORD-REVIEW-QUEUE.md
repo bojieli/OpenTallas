@@ -94530,3 +94530,5 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 130.3 h: no stage log, cpu idle 0.0 cores, job 130.3 h (hung)
 - 2026-12-27 04:53 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-2536524-1798374103 on renewed-glider: rc=1 after 2500 s, ended 12:53:13, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/drfix/k291_iq_C__t1_r2/otrun.log, cmd: --mem 140 --threads 32 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/drfix/k291_iq_C__t1_r2 --  | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./fix.log: [ERROR DRT-1231] Pin u_bound.u_cland_xring_i1/u_ring.dch\[16\].sd_c\[372\]$_DFFE_NP
 - OPS-LANE 04:54 PST trend: intel3 scratch2 663420 MB.
+- OPS-LANE 04:54 PST trend: epyc10 scratch2 411019 MB (floor 50 GB), epyc14 scratch2 570374 MB (floor 150 GB).
+- 2026-12-27 04:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 25.828946731 s (samples 25.828946731,16.401241465,29.056399134, io PSI avg10/avg60 7.52 5.62) at 12:54Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
