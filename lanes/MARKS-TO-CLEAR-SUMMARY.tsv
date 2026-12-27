@@ -27,7 +27,7 @@ S81	PRL	37	re-route
 S81	repair-controls-unproven	37	check-only
 S81	router-DRC>0	24	ECO
 S81	keepout	23	ECO
-S81	archive-pending	18	check-only
+S81	archive-pending	20	check-only
 S81	slot-fit	17	re-route
 S81	no-die-bay-readback	15	check-only
 S81	signed-source-unverified	7	re-sign-off

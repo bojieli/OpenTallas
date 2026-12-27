@@ -3040,3 +3040,5 @@
 2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w515_s_s10_2	stage1 yes signed no	stage1 yes signed yes	new record / database 6905f47b9a62
 2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w515_s_s10_3	stage1 yes signed no	stage1 yes signed yes	new record / database c03c1d51fe7d
 2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	new record / database a75ee6f4d0cd
+2026-12-27 04:31 run 1227043109-35888807	S81	ot_s81c_attn_hcore	stage1 yes signed no	stage1 yes signed yes	new record / database 414ad3fffad2
+2026-12-27 04:31 run 1227043109-35888807	S81	ot_s81sl_vs	stage1 yes signed no	stage1 yes signed yes	new record / database e9eef03d5cc3
