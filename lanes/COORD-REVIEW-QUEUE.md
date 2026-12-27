@@ -93672,3 +93672,4 @@ intel3: ok
   - epyc7 pid 2168093 515 h lane CODEX-AC (last post 479 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 515 h lane CODEX-AC (last post 479 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 515 h lane CODEX-AC (last post 479 h ago): bash watch_sta.sh epyc9
+- 2026-12-27 00:17 PST RENDER [SMELL-WATCH -> C3X-LEPE; cc COORD] 1 checkpoint render(s) started: 1869027 GRT on epyc10: epyc10:/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_lepe_mu_C__t1/work/gen/dsdv_slice_lepe_mu_C__t1/vis_review/grt-1227-0015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
