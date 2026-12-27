@@ -93578,3 +93578,4 @@ intel3: ok
 - 2026-12-26 23:57 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 808 GB, load 36.14 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-26 23:57 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-26 23:58 PST FLEET watch: intel3 MemAvailable 2.9% (line 10%, level 2). Top 3 by memory: 101 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2212467 paused=false oth-ubuntu-2212264-1798338918;84 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-959011 paused=false oth-ubuntu-953355-1798349103;35 GB /ot-rb-2555721-0-check paused=false oth-ubuntu-2555266-1798355048; No action by me.
+- 2026-12-26 23:58 PST [PLACE-S81-LEAF watch] LIVE
