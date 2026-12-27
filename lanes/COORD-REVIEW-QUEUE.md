@@ -94346,3 +94346,4 @@ intel3: ok
 - 2026-12-27 03:52 PST HOST-DOWN epyc14 since 12-27 11:50 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 03:53 PST trend: intel3 scratch2 672206 MB.
 - OPS-LANE 03:53 PST trend: epyc10 scratch2 490860 MB (floor 50 GB), epyc14 scratch2 594631 MB (floor 150 GB).
+- 2026-12-27 03:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:54Z: MemAvailable 333 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
