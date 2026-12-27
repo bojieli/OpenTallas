@@ -92523,3 +92523,5 @@ intel3: ok
 - 2026-12-26 18:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (104 GB) at 2026-12-27T02:05:01Z.
 - 2026-12-26 18:05 PST HOST-REPORT 2026-12-26 18:05 | tolera L5.03/112 units0 free119G | loved- L12.03/96 units3 free141G | outgoi L7.64/96 units5 free63G | renewe L67.65/96 units5 free87G | civil- L36.19/96 units4 free70G | mighty L36.84/96 units7 free111G | exact- L9.31/96 units3 free57G | helped L7.39/112 units6 free130G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-26 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 18:06 PST trend: epyc10 scratch2 92687 MB (floor 50 GB), epyc14 scratch2 57428 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
