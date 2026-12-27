@@ -94380,3 +94380,13 @@ intel3: ok
 - 2026-12-27 04:05 PST DONE 04:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 04:06 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-1113964-1798370826 on loved-redfish: rc=1 after 4172 s, ended 12:05:58, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix3/rr/pcf.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD --threads 4 --mem 44 -- bash /srv/opentallas-scratch2/claude/SF- | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./m1fix3/rr/pcf.log: [ERROR DRT-1231] Pin u_front.g_storage\[2\].bank_mem\[26\]\[67\]$_DFFE_PP | evidence=./m1fix3/rr/pcf.log: OT_RIPPED clknet_leaf_375_ck[0] ./m1fix3/rr/pcf.log: OT_RIPPED clknet_leaf_213_ck[0] ./m1fix3/rr/pcf.log: [INFO DRT-0199] Number of violations = 55. ./m1fix3/rr/pcf.log: [ERROR DRT-1231] Pin u_front.g_storage\[2\].bank_mem\[26\]\[67\]$_DFFE_PP_/CLK does not have access point ./m
 - 2026-12-27 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 04:08 PST FLEET HOSTS TABLE 2026-12-27 04:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 121 / 1007 | 548 | 55.48 / 96 | ? / ? | -
+  epyc8 | 393 / 1007 | 614 | 91.64 / 96 | ? / ? | -
+  epyc9 | 275 / 1007 | 761 | 42.23 / 96 | ? / ? | -
+  epyc10 | 220 / 1007 | 409 | 106.63 / 96 | ? / ? | -
+  epyc13 | 116 / 1007 | 792 | 37.70 / 96 | ? / ? | -
+  epyc14 | 238 / 1007 | 577 | 67.43 / 96 | ? / ? | -
+  intel3 | 184 / 1007 | 649 | 57.22 / 112 | ? / ? | -
+  intel2 | 432 / 1007 | 596 | 85.45 / 112 | ? / ? | -
