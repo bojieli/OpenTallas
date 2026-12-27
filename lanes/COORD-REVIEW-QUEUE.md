@@ -94698,3 +94698,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 131.3 h: no stage log, cpu idle 0.0 cores, job 131.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 130.6 h: no stage log, cpu idle 0.01 cores, job 130.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 131.3 h: no stage log, cpu idle 0.0 cores, job 131.3 h (hung)
+- 2026-12-27 05:53 PST FLEET watch: epyc10 MemAvailable 8.8% (line 10%, level 1). Top 3 by memory: 91 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;90 GB /otc-170082-29068 paused=false oth-ubuntu-1299577-1798367506;55 GB /dpkit-gunit__t1-452347 paused=false oth-ubuntu-437028-1798355291; No action by me.
