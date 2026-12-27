@@ -1,5 +1,7 @@
 """M1/V1 route hook: the kit check warns before the date, refuses after it, and accepts each way of sourcing the rules."""
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -100,4 +102,38 @@ def test_fallback_needs_a_drt1231_log_and_passes_the_check(tmp_path):
     m1v1_wire.fallback(kd, kd / "drt.log", 20, 27)
     assert (kd / "m1v1_route_rules.tcl").read_text().startswith("set ::m1v1_nm {M1 20 V1 27}\n")
     assert json.loads((kd / "m1v1_fallback.json").read_text())["reason"] == "DRT-1231"
-    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
+    errors, info = KC.m1v1_route_hook(kd, now=AFTER)
+    assert errors == [] and info["fallback"]["m1_nm"] == 20 and "fallback" in info["warning"]
+    m1v1_wire.install(kd)
+    assert not (kd / "m1v1_fallback.json").exists()
+    assert "::m1v1_nm {" not in (kd / "m1v1_route_rules.tcl").read_text().split("\n")[0]
+
+
+STUB = """
+namespace eval ord {proc get_db_tech {} {return tech}}
+proc tech {cmd args} { if {$cmd eq "getDbUnitsPerMicron"} {return 1000}; return L_[lindex $args 0] }
+foreach L {M1 V1} {
+  set ::sp($L) %d; set ::v54($L) %d
+  proc L_$L {cmd args} [string map [list @ $L] {
+    switch $cmd { getSpacing {return $::sp(@)} setSpacing {set ::sp(@) [lindex $args 0]} getV54SpacingRules {return R_@} }
+  }]
+  proc R_$L {cmd args} [string map [list @ $L] {
+    if {$cmd eq "getSpacing"} {return $::v54(@)} else {set ::v54(@) [lindex $args 0]}
+  }]
+}
+"""
+
+
+def run_rules(tmp_path, start, prefix=""):
+    (tmp_path / "t.tcl").write_text(STUB % (start, start) + prefix + 'source {%s}\nputs "END $sp(M1) $v54(M1) $sp(V1) $v54(V1)"\n'
+                                    % Path(__file__).with_name("m1v1_route_rules.tcl"))
+    out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True).stdout
+    return out.split("END ")[1].split()
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_rules_raise_and_fallback_lowers_a_raised_database(tmp_path):
+    assert run_rules(tmp_path, 18) == ["25", "25", "27", "27"]
+    assert run_rules(tmp_path, 30) == ["30", "30", "30", "30"]      # the normal form never lowers
+    assert run_rules(tmp_path, 25, "set ::m1v1_nm {M1 20 V1 0}\n") == ["20", "20", "18", "18"]
+    assert run_rules(tmp_path, 27, "set ::m1v1_nm {M1 0 V1 27}\n") == ["18", "18", "27", "27"]

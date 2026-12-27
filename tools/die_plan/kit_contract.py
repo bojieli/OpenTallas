@@ -2159,7 +2159,12 @@ def m1v1_route_hook(kd, now=None):
             loaded = True
     rules = kd / "m1v1_route_rules.tcl"
     if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
-        return [], dict(applies=True)
+        record = kd / "m1v1_fallback.json"
+        if not record.is_file():
+            return [], dict(applies=True)
+        warning = "DRT-1231 fallback in force (m1v1_fallback.json): label the row; no signature without a clean M1/V1 check"
+        print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+        return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
     msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
            "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts); "
            "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")

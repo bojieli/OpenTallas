@@ -39,6 +39,7 @@ def install(kd):
     if stage_file(kd, "5_2_route.odb"):
         return "left alone: already routed"
     shutil.copyfile(Path(__file__).with_name(RULES), kd / RULES)
+    (kd / RECORD).unlink(missing_ok=True)    # the normal rules again: an older fallback record no longer describes the kit
     variables = ["PRE_DETAIL_ROUTE_TCL"] if stage_file(kd, "5_1_grt.odb") else ["POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"]
     for var in variables:
         name = hook_file(config, var)
