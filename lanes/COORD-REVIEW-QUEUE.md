@@ -93242,3 +93242,13 @@ intel3: ok
 - 2026-12-26 22:01 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-405773-1798350171 on tolerant-swine: rc=1 after 1112 s, ended 22:01:20, log /srv/opentallas-scratch2/claude/QC-REBUILD/q01eco/e/eco.log, cmd: --mem 64 --threads 16 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/q01eco/e -- bash /srv/opentallas-scratch | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./eco.log: [ERROR DRT-1231] Pin u_bound.u_ft_serdes_tx_tx_flit_o_3/q\[457\]$_DFF_P_/CLK does n | evidence=./eco.log: [INFO DRT-0195] Start 0th optimization iteration. ./eco.log: [ERROR DRT-1231] Pin u_bound.u_ft_serdes_tx_tx_flit_o_4/q\[302\]$_DFF_P_/CLK does not have access point ./eco.log: [ERROR DRT-1231] Pin u_bound.u_ft_serdes_tx_tx_flit_o_4/q\[232\]$_DFF_P_/CLK does not have access point ./eco.log
 - 2026-12-26 22:01 PST SMELL [SMELL-WATCH -> SVC-LO-A; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t7 4_1_cts [CTS] epyc14: CTS stage 2.2 h (> 2 h); render epyc14:/srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t7/kit/gen/svc_lo_dsdv_svc_rs__t7/smell_review/4_1_cts-1226-2200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 22:03 DIE-QC epyc14 scratch2 free 741 GB, falling 53 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-26 22:04 PST FLEET HOSTS TABLE 2026-12-26 22:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 241 / 1007 | 827 | 40.50 / 96 | ? / ? | -
+  epyc8 | 309 / 1007 | 1037 | 92.43 / 96 | ? / ? | -
+  epyc9 | 191 / 1007 | 1019 | 71.16 / 96 | ? / ? | -
+  epyc10 | 310 / 1007 | 910 | 55.44 / 96 | ? / ? | -
+  epyc13 | 262 / 1007 | 966 | 40.45 / 96 | ? / ? | -
+  epyc14 | 284 / 1007 | 740 | 84.88 / 96 | ? / ? | -
+  intel3 | 157 / 1007 | 873 | 45.02 / 112 | ? / ? | -
+  intel2 | 371 / 1007 | 851 | 82.07 / 112 | ? / ? | -
