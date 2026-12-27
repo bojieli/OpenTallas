@@ -1829,6 +1829,21 @@ def fetch_cmd():
             "+refs/heads/main:refs/remotes/origin/main"]
 
 
+def start_catchup():
+    """TOOLFIX 12-27: under systemd the follow unit's KillMode=control-group kills every child when the tick ends, a new session included, so the
+    detached catch-up never finished and origin/main stopped moving.  Start it as a transient user unit of its own; outside systemd (or if
+    systemd-run fails) keep the detached child.  The unit WAITS for the fetch lock: the timed-out git may still hold it until the tick exits."""
+    if os.environ.get("INVOCATION_ID"):
+        cmd = fetch_cmd()
+        cmd[1:2] = ["-w", str(FETCH_STEADY_S)]
+        p = run(["systemd-run", "--user", "--collect", "--quiet", "--unit=ot-rt-fetch-catchup", "-p", f"RuntimeMaxSec={FETCH_CATCHUP_S}"] + cmd, timeout=60)
+        if p.returncode == 0:
+            return
+        log(f"catch-up unit not started ({(p.stderr or p.stdout).strip()[:200]}): detached child instead")
+    S.Popen(["timeout", str(FETCH_CATCHUP_S)] + fetch_cmd(), cwd=str(REPO), stdin=S.DEVNULL, stdout=S.DEVNULL, stderr=S.DEVNULL,
+            start_new_session=True)
+
+
 def fetch_runtime_main():
     """FLEET 12-12 (HUB-GIT-STORE: the 1-minute follow killed a multi-GB fetch every 300 s and left a 3.6-5.1 GB tmp_pack each time, 75 GB in 7 h).
     Cause: the first fetch after a gap has to bring every tree of the gap (the repo has ~326k tree entries, blob:none still sends all trees) and takes
@@ -1840,8 +1855,7 @@ def fetch_runtime_main():
     if p.returncode == FETCH_BUSY:
         log("fetch of origin/main already running (catch-up in flight): using the local origin/main")
     elif p.returncode == 124:
-        S.Popen(["timeout", str(FETCH_CATCHUP_S)] + fetch_cmd(), cwd=str(REPO), stdin=S.DEVNULL, stdout=S.DEVNULL, stderr=S.DEVNULL,
-                start_new_session=True)
+        start_catchup()
         log(f"fetch of origin/main needs more than {FETCH_STEADY_S} s: continuing it detached under the fetch lock (up to {FETCH_CATCHUP_S} s); using the local origin/main now")
     elif p.returncode:
         raise RuntimeError(f"git fetch {REMOTE} main: {(p.stderr or p.stdout).strip()[:300]}")
