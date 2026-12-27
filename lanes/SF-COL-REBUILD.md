@@ -60,3 +60,10 @@
 - Fix (COORD agreed): run/obsnets.sh W (flow's short scan on adopt/reviewed.odb) + run/addobs.sh W (append macro_sites nets to o/v4nets.txt, old kept .pre-obs). No check changed. Must be a standard step before every column route.
 - Lists extended: pvee6f8140 29->337, pvf1445dce 10->407, pv81a5dbf4 11->115, pvc6132d1e 11->460, pv8995e794 29->354. Six ready columns: running.
 - Running pvf1445dce, pv81a5dbf4 (epyc8), pvc6132d1e (epyc13) were launched with the short lists and will stop at the scan (225 and 103 unreleased overlap nets). Asked FLEET to restart them in the same slots.
+
+## 27 Dec 01:1x PST - M1/V1 rules in the column reroute (FLEET/COORD M1/V1 scan)
+- reviewed dbs carry the plain 18 nm M1/V1 spacing. Inlined DRC-FIX m1v1_route_rules.tcl (216bc9139b28; M1 25, V1 27) before pin_access in the lane's private route script (op/rtblk/50ed13b1ab68/.../hold_eco_internal_route.tcl) on epyc8, epyc13, intel3 (old: .pre-m1v1) before the queued routes started. Other hosts: patch at launch with run/patch_route_m1v1.py.
+- Only rerouted nets are covered; frozen wiring is not. Every column result still owes the M1/V1 check. If a route fails DRT-1231 with these values, use the file's ::m1v1_nm fallback.
+
+## 27 Dec 01:37 PST - correction to the M1/V1 entry above
+- pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e were admitted and their first-pass route scripts read BEFORE the patch landed (route logs born 01:09-01:29): first pass has NO M1/V1 rules. Repair rounds re-read the script and will carry them. pv8995e794 and later launches carry them from the first pass. All owe the M1/V1 check either way.
