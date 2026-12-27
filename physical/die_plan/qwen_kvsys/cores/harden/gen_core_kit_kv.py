@@ -2291,6 +2291,8 @@ def main():
     import kit_reset_contract
     reset_contract = kit_reset_contract.stage(kd, mod, kit_reset_contract.DIE_CONTRACT["qwen_kvsys"])
     apply_die_bays(kd, plan, cj["type"], a.tool)     # DIE-BAYS 12-09: opt-in (OT_GEN_DIE_BAYS=1 or plan clock.die_bays_macro_halo_um); default off
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.kv.core_freeze.v1", type=tid, module=mod, outline_um=[w, h],
               plan_sha256=sha(a.plan), pins_file=hc["pins_file"], pins_sha256=sha(plandir / hc["pins_file"]),
               core_json_sha256=sha(a.core_json), pins=len(allp), plan_pins=len(pins), added_pins=len(added),

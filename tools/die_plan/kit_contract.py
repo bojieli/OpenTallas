@@ -2143,7 +2143,12 @@ def m1v1_route_hook(kd, now=None):
         return [], dict(applies=False)
     cfg = mk.read_text()
     loaded = False
-    for var in ("POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"):
+    # a resume from an existing 5_1_grt.odb does not rerun the POST_GLOBAL_ROUTE hook: it counts only if that global route ran it
+    variables = ["POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"]
+    if list(kd.glob("run/results/asap7/*/*/5_1_grt.odb")) and not any(
+            "M1V1-RULES V1" in log.read_text(errors="replace") for log in kd.glob("run/logs/asap7/*/*/5_1_grt.log")):
+        variables = ["PRE_DETAIL_ROUTE_TCL"]
+    for var in variables:
         found = re.findall(r"^(?:override\s+)?export\s+%s\s*[:?]?=\s*/work/(\S+)\s*$" % var, cfg, re.M)
         if not found:
             continue
@@ -2154,9 +2159,15 @@ def m1v1_route_hook(kd, now=None):
             loaded = True
     rules = kd / "m1v1_route_rules.tcl"
     if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
-        return [], dict(applies=True)
+        record = kd / "m1v1_fallback.json"
+        if not record.is_file():
+            return [], dict(applies=True)
+        warning = "DRT-1231 fallback in force (m1v1_fallback.json): label the row; no signature without a clean M1/V1 check"
+        print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+        return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
     msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
-           "source it first in POST_GLOBAL_ROUTE_TCL, or set PRE_DETAIL_ROUTE_TCL to it")
+           "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts); "
+           "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")
     if (time.time() if now is None else now) < M1V1_REFUSE_AT:
         print(f"WARNING m1v1_route_hook {msg} (refused from 2026-12-27 08:45)", file=sys.stderr)
         return [], dict(applies=True, warning=msg)

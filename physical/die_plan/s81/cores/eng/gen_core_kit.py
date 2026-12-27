@@ -273,6 +273,8 @@ def main():
     MS.plan_tree_cts(kd, cfg)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     rec_sha = hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest()
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.s81.core_freeze.v1", type=f"{c['module']}__{w:g}x{h:g}", module=c["module"],
               outline_um=[w, h], cores_json_sha256=sha(a.cores), pins_file=c["pins_file"],
               pins_sha256=sha(repo / "physical/die_plan/s81" / c["pins_file"]), pins=len(pins), clocks=clks,

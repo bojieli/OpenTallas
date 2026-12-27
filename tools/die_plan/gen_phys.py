@@ -4491,15 +4491,9 @@ PG_ROW_GUIDES_LINES = ["# PG-ROW-GUIDES-1: move M6 guides off the PG pair rows b
 
 def m1v1_route_install(kd):
     """M1/V1 at source: the tech LEF gives the router 18 nm, so its via pads made M1.S.2 / M1.S.6 / V1.S.4 markers that route DRC
-    never reports.  m1v1_route_rules.tcl raises the rules on the database; sourced first in grt_post.tcl they are stored in
-    5_1_grt.odb, which detail route loads (no PRE_DETAIL_ROUTE_TCL chaining, whatever hook the kit sets there)."""
-    kd = Path(kd)
-    shutil.copyfile(Path(__file__).with_name("m1v1_route_rules.tcl"), kd / "m1v1_route_rules.tcl")
-    post = kd / "grt_post.tcl"
-    line = "source /work/m1v1_route_rules.tcl\n"
-    text = post.read_text()
-    if line not in text:
-        post.write_text(line + text)
+    never reports.  m1v1_wire.py makes the kit load m1v1_route_rules.tcl before detail route."""
+    import m1v1_wire
+    m1v1_wire.install(kd)
 
 
 def pg_row_guides_lines(cfg):
