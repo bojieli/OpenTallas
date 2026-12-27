@@ -95648,3 +95648,5 @@ intel3: ok
 - 2026-12-27 11:45 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 kit-class(es): l6_t2 5_2_route [DRT] epyc14: fell < 70 % from iteration 3 to 6: 70 -> 24; render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/l6_t2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 11:46 PST PLATEAU-REPAIR [SMELL-WATCH -> QC-REBUILD-B, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: l6_t2 epyc14 oth-ubuntu-569958-1798398872: DRT plateau at 10 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 11:46 PST trend: intel3 scratch2 417437 MB.
+- OPS-LANE 11:46 PST trend: epyc10 scratch2 204793 MB (floor 50 GB), epyc14 scratch2 327107 MB (floor 150 GB).
