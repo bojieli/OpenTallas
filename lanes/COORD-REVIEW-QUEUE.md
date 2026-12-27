@@ -93189,3 +93189,6 @@ intel3: ok
 - 2026-12-26 21:39 PST DIED [SF-HEAD] ot-run otrun-tolerant-swine-292672 on tolerant-swine: rc=78 after 3 s, ended 21:39:02, log none, cmd: --mem 30 --threads 2 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/netv -- bash /srv/opentallas-scratch2/claude | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SF-HEAD/netv/lw_3f2844.v
 - OPS-LANE 21:39 PST trend: epyc10 scratch2 965985 MB (floor 50 GB), epyc14 scratch2 778936 MB (floor 150 GB).
 - 2026-12-26 21:40 PST FLEET epyc8 disk 21:40 PST: 86% used, 1052 GB free (posted on change only: bucket or >=15 GB step; last 1013 GB)
+- OPS-LANE 21:41 PST trend: intel3 scratch2 904568 MB.
+- 2026-12-27 05:40 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t12_d/gen/serdes__t12 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
+- 2026-12-27 05:41 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d/gen/serdes__t2 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
