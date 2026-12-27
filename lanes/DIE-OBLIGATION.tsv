@@ -400,13 +400,13 @@ QC	sle_cland_w517_n_s10	open: receipt belongs to another layout (receipt names d
 QC	sle_cland_w537_e_s10	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w653_w_s12	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change)
 QC	sle_cland_w94_s_s3	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-QC	sta_cland_w1081_e_s18	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+QC	sta_cland_w1081_e_s18	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); counted db a2bfe39e0b88 (COUNT 12-27): M1/V1 repaired and re-signed (record 6e1b7b66cbbb); netlist text, abstract and ETM unchanged, no equivalence run
 QC	sta_cland_w515_s_s10_1	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-QC	sta_cland_w515_s_s10_2	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-QC	sta_cland_w515_s_s10_3	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+QC	sta_cland_w515_s_s10_2	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); counted db 6905f47b9a62 (COUNT 12-27): M1/V1 repaired and re-signed (record 46f8031f6b03); netlist text, abstract and ETM unchanged, no equivalence run
+QC	sta_cland_w515_s_s10_3	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); counted db c03c1d51fe7d (COUNT 12-27): M1/V1 repaired and re-signed (record dc10fca3ac2c); netlist text, abstract and ETM unchanged, no equivalence run
 QC	sta_cland_w537_s_s10	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sta_cland_w537_s_s10_1	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-QC	sta_cland_w632_e_s11	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+QC	sta_cland_w632_e_s11	open: receipt belongs to another layout (receipt names db 016f78086baf of dsdv_eng_rr_h1); recheck running (COORD 12-24: remark only, no status change); counted db a75ee6f4d0cd (COUNT 12-27): M1/V1 repaired and re-signed (record 3ab0fdb738f8); netlist text, abstract and ETM unchanged, no equivalence run
 S81	ot_s81sl_xrt3	FALLING-EDGE REGISTERS AT PORTS: db 622ffe3b922e; parameters RING_LAND/FACE_LAND/OLAT differ from the die netlist, same cycles; parents bind the matching view, named via places in PIN-CUT-GAPS-1226.tsv (COORD 12-26); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_s81sl_xrt1	DRC FAIL: 1 real marker (PIN-GAP rules_wide scan by HEAD-DRC-FIX, lanes/work/PIN-GAP/dumps2/ot_s81sl_xrt1-6a1fb6f8764a.out; odb 6a1fb6f8764a = the counted database): M5 pin gap 60.0 nm, 72 required, clk against dl_w[835]; COORD 12-24 YES: not DRC proven, stays signed as counted; trim by HEAD-DRC-FIX.; M5 PIN WIDTH, REPAIR RUNNING (12-25): 1 clock pins on M5 are 48 nm wide, layer rule M5.W.3, db 6a1fb6f8764a; repair by DRC-FIX trims the pin box to 24 nm next to the counted db; list evidence/HEAD-DRC-FIX/M5-48-PINS-1225.tsv 62a8c73a00ee; no count change (COORD); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_s81_mu72_lnland	DRC FAIL: 4 real markers (PIN-GAP rules_wide scan by HEAD-DRC-FIX, lanes/work/PIN-GAP/dumps2/ot_s81_mu72_lnland-cdf96f7c0c91.out; odb cdf96f7c0c91 = the counted database): M5 pin gap 60.0 nm, 72 required, k_li_d[276] against ck_k; COORD 12-24 YES: not DRC proven, stays signed as counted; trim by HEAD-DRC-FIX.; M5 PIN WIDTH, REPAIR RUNNING (12-25): 2 clock pins on M5 are 48 nm wide, layer rule M5.W.3, db cdf96f7c0c91; repair by DRC-FIX trims the pin box to 24 nm next to the counted db; list evidence/HEAD-DRC-FIX/M5-48-PINS-1225.tsv 62a8c73a00ee; no count change (COORD); DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
@@ -706,15 +706,15 @@ S81	dsfd_node_LLd	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off un
 S81	dsdv_idx_tx_n32	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_gunit_l3	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_dsrom_su_hcpost_lane_pr	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	ot_s81sl_egn	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	ot_s81sl_egncounted db ad92659a7456 (COUNT 12-27): M1/V1 repaired and re-signed (record af9920afb5f8); netlist text identical, no equivalence run; face_guard NOT RUN
 S81	dsdv_gunit_l4r	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	ot_s81sl_vq	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	ot_s81sl_vqcounted db 4690c41caa93 (COUNT 12-27): M1/V1 repaired and re-signed (record 61002510afbb); netlist text identical, no equivalence run; face_guard NOT RUN
 S81	dsdv_gunit_l1f_ba1	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_svc_sx_hrow	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_gunit_l1f_ba0	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_gunit_l1f_bf	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_gunit_l5f	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	ot_s81sl_vsw	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	ot_s81sl_vswcounted db 4706c42b7f6b (COUNT 12-27): M1/V1 repaired and re-signed (record a02c8df2b586); netlist text identical, no equivalence run; face_guard NOT RUN
 S81	ot_v41_bf16_half	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsfd_bf_front_roots	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_s81sl_egg	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
@@ -726,7 +726,7 @@ S81	dsdv_eng_rr_h1	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off u
 S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_s81sl_vn_a	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_s81sl_vn_b	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	ot_s81sl_ve_s	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	ot_s81sl_ve_scounted db 580992877762 (COUNT 12-27): M1/V1 repaired and re-signed (record b8834906d01e); netlist text identical, no equivalence run; face_guard NOT RUN
 S81	ot_s81dv_eng_finish	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	serdes__t15__cla3d02796	LOGIC FAULT (COORD 12-26): db 374ebeb77310 has clock buffers with no input, 1193 registers without clock (netlist count by COUNT 12-26; cause rck_star two legs on one site, PR #1228). No signature; rebuild required.
 S81	serdes__t16	LOGIC FAULT (COORD 12-26): db 00dbe49ff45e has clock buffers with no input, 2385 registers without clock (netlist count by COUNT 12-26; cause rck_star two legs on one site, PR #1228). No signature; rebuild required.

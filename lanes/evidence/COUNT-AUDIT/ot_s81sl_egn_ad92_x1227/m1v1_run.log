@@ -1,0 +1,9 @@
+host_drain: WARNING: the hub (intel2) does not answer and no copy of its drain limits is cached here; NO host limits are known, only the disk floor + margin holds a host back
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc14): /srv/opentallas-scratch2/claude/COUNT/m1v1:/w (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc14         admits    82 GB (avail 200, reserve 0, fresh 0, peak 302.2, headroom 0, waiters 3/176 GB, oldest 0.1 h) load 62/96 running 26 disk 621 GB 
+ot-run: io pressure full avg60: epyc14 0.3 %
+ot-run: -> epyc14
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/7a0f96a36985 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on exact-sole as oth-ubuntu-662390-1798364857 after 1 s
+R16 COUNT:egn M1.S.2=0 M1.S.4-5=0 M1.S.6=0 V1.S.4=0 library=5 control=PASS
+ot-run: RAN on epyc14 (unit oth-ubuntu-662390-1798364857): exit 0
