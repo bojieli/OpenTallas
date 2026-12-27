@@ -297,6 +297,7 @@ CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent po
 CLOSURE-SVC-HI-REVIEW-1219			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI			-	2026-12-19 11:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-LO-1221			-	2026-12-22 01:53	dead	COORD	no heartbeat, no recent post, no running unit or container
+CLOSURE-SVC-LO			-	2026-12-27 03:39	idle	COORD	no unit or container running, last post 2026-12-27 03:39 (under 24 h): wake or replace if work is expected
 CLOSURE-TABLE-1219			-	2026-12-19 08:36	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-TIMING			-	2026-12-19 10:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-1220			-	2026-12-22 03:24	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -587,7 +588,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-27 08:39	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-27 09:39	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1612,6 +1613,7 @@ KV-RSTREACH	KV		-	2026-11-24 22:19	dead	COORD	no heartbeat, no recent post, no r
 KV-RTL	KV		-	2026-12-08 06:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-SEATGEO	KV		-	2026-11-29 00:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-SENDER-SKEW	KV		-	2026-11-25 09:45	dead	COORD	no heartbeat, no recent post, no running unit or container
+KV-SIGN	KV		-	2026-12-26 09:29	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-SIGNOFF-LANE	KV		-	2026-12-19 01:06	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-SITE-READ	KV		-	2026-11-18 09:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-SPINE-REWIRE	KV		-	2026-11-24 06:06	dead	COORD	no heartbeat, no recent post, no running unit or container
