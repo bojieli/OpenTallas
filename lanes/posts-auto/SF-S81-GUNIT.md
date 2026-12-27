@@ -1,0 +1,1 @@
+- 2026-12-26 20:45 PST DONE [SF-S81-GUNIT] ot-run oth-ubuntu-1667114-1798344616 on outgoing-giraffe: rc=0 after 2120 s, ended 04:45:33, log /srv/opentallas-scratch2/claude/SF-S81-GUNIT/w3/gunit_l4r-85fe04f1d36d.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-S81-GUNIT --mem 34 --threads 2 --disk 4 -- env MEM=20 bash /srv/opental
