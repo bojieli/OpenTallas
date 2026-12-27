@@ -95203,3 +95203,14 @@ intel3: ok
 - 2026-12-27 08:17 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:17Z: MemAvailable 255 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 08:19 PST trend: epyc10 scratch2 270243 MB (floor 50 GB), epyc14 scratch2 409008 MB (floor 150 GB).
 - OPS-LANE 08:20 PST trend: intel3 scratch2 441716 MB.
+- OPS-LANE 08:24 PST trend: epyc10 scratch2 269788 MB (floor 50 GB), epyc14 scratch2 405339 MB (floor 150 GB).
+- 2026-12-27 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 508G; epyc14 95% 396G; epyc9 93% 524G; epyc10 97% 264G; epyc7 96% 366G; intel3 88% 432G;
+# UNIT-FAIL 2026-12-27 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
