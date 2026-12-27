@@ -92967,3 +92967,4 @@ intel3: ok
   - epyc7 pid 2168093 511 h lane CODEX-AC (last post 475 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 511 h lane CODEX-AC (last post 475 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 511 h lane CODEX-AC (last post 475 h ago): bash watch_sta.sh epyc9
+- 2026-12-26 20:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 140 containers {'NO-PROGRESS': 1, 'YOUNG': 113, 'NO-DATA': 18, 'KEEP': 2, 'PROGRESS': 6}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 13.0 h] REPORT-ONLY: lane-own kit (D
