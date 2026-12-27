@@ -467,6 +467,39 @@ def orpatch_post_gpl_lines(cfg, kd=None, env=None):
             ("override " if ovr else "") + "export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"]
 
 
+def station_spread_lines(cfg, kd=None, env=None):
+    """STATION-SPREAD (STATION-FIX-TOOL 12-26, user: "structurally fix every type with station pile-up"): DEFAULT ON.  After global
+    placement every wide bus-station / landing-pad register rank (u_ist_* / u_lpad_*, >= OT_STSPREAD_MIN_BITS bits) that sits as a
+    compact blob is laid on a line across its hop (station_spread.tcl as POST_GLOBAL_PLACE_TCL; see its header).  Ranks already
+    spread are left alone.  The kit's effective POST_GLOBAL_PLACE_TCL (last assignment; an override export wins) keeps running
+    first via OT_STSPREAD_PREV_POST_GPL.  Gen env OT_STSPREAD=0 -> [] (kit unchanged); OT_STSPREAD_<KNOB> gen env values are
+    written through (MIN_BITS, SPAN_UM, BITS_PER_UM, MIN_UM, REACH_UM, RE)."""
+    env = os.environ if env is None else env
+    if (env.get("OT_STSPREAD", "1") or "1").strip() == "0":
+        return []
+    rx = re.compile(r"(override\s+)?export\s+POST_GLOBAL_PLACE_TCL\s*[:?]?=\s*(.*?)\s*$")
+    prev, ovr = "", False
+    for line in cfg:
+        m = rx.match(line)
+        if m and (m.group(1) or not ovr):
+            prev, ovr = m.group(2), bool(m.group(1)) or ovr
+    if prev == "/work/station_spread.tcl":
+        return []
+    if kd is not None:
+        shutil.copyfile(Path(__file__).with_name("station_spread.tcl"), Path(kd) / "station_spread.tcl")
+    out = ["# STATION-SPREAD (STATION-FIX-TOOL 12-26, default on; gen env OT_STSPREAD=0 = off): wide station / landing-pad ranks on lines across their hop after GPL"]
+    for k in STSPREAD_KNOBS:
+        v = (env.get(k, "") or "").strip()
+        if v:
+            out.append(f"export {k} = {v}")
+    return out + [f"export OT_STSPREAD_PREV_POST_GPL = {prev}",
+                  ("override " if ovr else "") + "export POST_GLOBAL_PLACE_TCL = /work/station_spread.tcl"]
+
+
+STSPREAD_KNOBS = ("OT_STSPREAD_MIN_BITS", "OT_STSPREAD_SPAN_UM", "OT_STSPREAD_BITS_PER_UM", "OT_STSPREAD_MIN_UM", "OT_STSPREAD_REACH_UM",
+                  "OT_STSPREAD_RE")
+
+
 def write_orfs_image(out, env=None):
     """TOOL-ORPATCH 11-28: gen env OT_KIT_ORFS_IMAGE -> K/orfs_image; run_kit.sh runs the ORFS main run (not LEC, not sign-off) in that
     image.  Unset/empty = no file (stock image).  A malformed tag raises."""
@@ -11262,6 +11295,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
     import router_tech_rules as _RTR; cfg += _RTR.stage(kd, _RTR.setting(tn))   # ROUTER-TECH 12-05 (WING-NM): deck M4.S.5/M5.S.5 PRL rule in the tech LEF; default prl on the S81 column wing kit only, opt-in elsewhere
     import core_ck_delay as _CKD; cfg += _CKD.install(P.types[tn], kd)   # XTAP2 12-05, opt-in hard_cores[].clk_pin_delay (seam hold closed on the clock)
+    cfg += station_spread_lines(cfg, kd)    # STATION-SPREAD 12-26, default on (gen env OT_STSPREAD=0 = off; chains the kit's POST_GLOBAL_PLACE_TCL)
     cfg += orpatch_post_gpl_lines(cfg, kd)   # TOOL-ORPATCH O2 11-29, opt-in OT_EST_NET_LAYERS=1 (last: chains the kit's POST_GLOBAL_PLACE_TCL)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:
