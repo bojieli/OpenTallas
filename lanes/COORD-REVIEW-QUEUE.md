@@ -93433,3 +93433,4 @@ intel3: ok
 - 2026-12-26 23:10 PST FLEET epyc8 disk 23:10 PST: 88% used, 912 GB free (posted on change only: bucket or >=15 GB step; last 939 GB)
 - OPS-LANE 23:10 PST trend: epyc10 scratch2 856068 MB (floor 50 GB), epyc14 scratch2 727864 MB (floor 150 GB).
 - 2026-12-26 23:10 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.48; load 54.39
+- OPS-LANE 23:11 PST trend: intel3 scratch2 869562 MB.
