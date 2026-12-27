@@ -93092,3 +93092,4 @@ intel3: ok
   epyc14 | 293 / 1007 | 804 | 77.01 / 96 | ? / ? | -
   intel3 | 332 / 1007 | 906 | 40.66 / 112 | ? / ? | -
   intel2 | 389 / 1007 | 932 | 92.44 / 112 | ? / ? | -
+- 21:03 DIE-QC epyc14 scratch2 free 805 GB, falling 61 GB/h, floor ETA 12 h; exported 2004 tiles, region.odb deleted 1164
