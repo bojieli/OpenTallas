@@ -116,8 +116,75 @@ class Verification:
             return ('missing',path,port,bit)
         return self.pin(path,port,bit)
 
+    def _role_copies(self):
+        """{instance: 'origin'|'relay'} of the landed partitions whose type is one role-strap type (both role hardwares)."""
+        ca=(getattr(self,'table',None) or {}).get('count_aligned') or {}
+        if not ca.get('strap_form'):return {}
+        return {pn:v['role'] for pn,v in (ca.get('parts') or {}).items()
+                if pn in self.parts and v.get('role') in ('origin','relay')
+                and (self.raw['partition_types'].get(self.parts[pn]['type']) or {}).get('landing_role_strap') is True}
+
+    def _role_muxes(self):
+        """QC-VERIFY-CHILD ROLE-STRAP (clock_landings._origin_rolestrap_rtl): cland_start / _d / _raw = strap_ca_relay ? relay
+        : origin.  Each of the three muxes must exist once, its select must be the tie of this copy's bound role, and its arms
+        must be exactly this partition's origin (A) and relay rx (B); only then does it read as the selected arm.  The
+        other role's hardware is inert: its start pin tied 0 and its outputs used by nothing but those muxes."""
+        copies=self._role_copies()
+        if not copies:return
+        muxes=defaultdict(list);users=defaultdict(list)
+        for c in self.F.cells:
+            pn=c.path.split('.',1)[0]
+            if c.kind=='glue' and c.ytype=='$mux' and pn in {ident(q) for q in copies}:muxes[pn].append(c)
+        unused_out={};strap=set()
+        for q,role in sorted(copies.items()):
+            pre=ident(q)+'.';tx=[pre+'u_cland_rstart_tx'];t=self.raw['partition_types'][self.parts[q]['type']]
+            import clock_landings as CL
+            tx+=[pre+'u_cland_rstart_tx'+x for _p,x in CL.relay_tx_extra(t)]
+            tx+=[pre+f'u_cland_rstart_tx_p{i}' for i in range(CL._relay_tx_extra_stages(t))]
+            nrx=CL._relay_rx_extra_stages(t)
+            rxs=[pre+f'u_cland_rstart_rx_p{i}' for i in range(nrx)]+[pre+'u_cland_rstart_rx']
+            org=self.byname.get(pre+'u_cland_origin');rx=self.byname.get(rxs[-1]);first=self.byname.get(rxs[0])
+            if org is None or rx is None or first is None:self.fail(q+': role strap: origin and relay rx hardware required');continue
+            sel=('const','1' if role=='relay' else '0')
+            def one(name,a,b,key,unread_ok=False):
+                got=[m for m in muxes[ident(q)] if len(m.ports.get('Y',[]))==1 and key(m.ports['A'][0])==a and key(m.ports['B'][0])==b]
+                if not got and unread_ok:return   # nothing reads this select: synthesis removes it; a reader of any other mux fails its own check
+                if len(got)!=1:self.fail(f'{q}: role strap {name}: {len(got)} muxes with arms origin / relay');return
+                m=got[0];strap.add(m.path)
+                if self.term(m.ports['S'][0])!=sel:
+                    self.fail(f'{q}: role strap {name}: select {self.term(m.ports["S"][0])!r} is not the {role} tie');return
+                self.mux_sel[m.ports['Y'][0]]=m.ports['B' if role=='relay' else 'A'][0]
+            one('start',self.output(org.path,'start'),self.output(rx.path,'q'),self.term)
+            d=[self.term(b) for b in rx.ports.get('d',[])]
+            one('start_d',self.output(org.path,'start_d'),d[0] if d else None,self.term)
+            ro,rr=org.ports.get('rst_raw_n',[]),rx.ports.get('rst_raw_n',[])
+            if len(ro)==1 and len(rr)==1:
+                one('start_raw',self.release(ro[0]),self.release(rr[0]),self.release,unread_ok=True)
+            else:self.fail(q+': role strap: one-bit raw resets required')
+            if role=='relay':
+                self.equal_input(org,'p_start',[('const','0')])
+                for path in tx:
+                    if path in self.byname:self.expected.add(path)
+                self.expected.add(org.path)
+                unused_out.update({b:org.path for p in ('start','start_d') for b in org.ports.get(p,[])})
+                unused_out.update({b:path for path in tx[:1] for b in getattr(self.byname.get(path),'ports',{}).get('q',[])})
+            else:
+                self.equal_input(first,'d',[('const','0')])
+                for path in rxs:
+                    c=self.byname.get(path)
+                    if c is not None and c.module=='ot_dp_landing_relay':self.expected.add(path)
+                unused_out.update({b:rx.path for b in rx.ports.get('q',[])})
+        for c in self.F.cells:
+            for port,bits in c.ports.items():
+                for b in bits:
+                    if isinstance(b,str):continue   # constants / open outputs are not a net
+                    src=unused_out.get(b)
+                    if src is not None and c.path!=src and c.path not in strap:
+                        self.fail(f'{c.path}.{port}: reads the unused role hardware {src}')
+
     def term(self,net,seen=()):
         if isinstance(net,str):return ('const',net)
+        if net in getattr(self,'mux_sel',{}) and net not in seen:return self.term(self.mux_sel[net],seen+(net,))
         if net in self.memo:return self.memo[net]
         if net in seen:return ('loop',)
         ds=self.G.drv.get(net,[])
@@ -245,6 +312,19 @@ class Verification:
             cache[tn]=m
         return cache[tn]
 
+    def _lrst_raw(self,part,lr,tree,need):
+        """LOCAL-RESET-RAW-1 (clock_landings.pick_local_reset_raw, the emitter's own rule, re-derived here from the tree and
+        never from the bind receipt): the planned raw name stands when it has the needed depth within reach of the copy's
+        site; a gone or far one is the nearest non-ported raw relay of exactly that depth within reach."""
+        import clock_landings as CL, reset_tree as RT
+        row=next((r for r in self._tclock(part).get('landing_local_resets') or []
+                  if 'u_cland_lrst_'+ident(str(r.get('name')))==lr[0]),None)
+        if row is None or not row.get('xy_um'):return lr[1]
+        dep=self.tree_depths(tree)
+        relays={r['q']:(dep.get(r['q']),tuple(r['xy'])) for r in tree['relays'] if re.fullmatch(r'rst_rl_\d+',r['q'])}
+        ported=set(RT.out_relays(tree)) if tree.get('outs') else set()
+        return CL.pick_local_reset_raw(lr[1],row['xy_um'],need,relays,ported,CL.LOCAL_RESET_REACH_UM)[0]
+
     @staticmethod
     def tree_depths(tree):
         rows={r['q']:r for r in tree['relays']};memo={'rst_root_n':0}
@@ -261,7 +341,7 @@ class Verification:
         d=0;seen=set()
         while True:
             if net in seen:return (('loop',),d)
-            seen.add(net);ds=self.G.drv.get(net,[])
+            seen.add(net);net=getattr(self,'mux_sel',{}).get(net,net);ds=self.G.drv.get(net,[])
             if net in self.G.top_in or len(ds)!=1:return (self.term(net),d)
             ci,port,_=ds[0];c=self.F.cells[ci]
             if c.kind=='glue' and port=='Y' and c.ytype in ('$buf','$pos') and len(c.ports.get('A',[]))==1:net=c.ports['A'][0];continue
@@ -290,6 +370,11 @@ class Verification:
         if tree is None:
             self.fail(c.path+': no planned reset tree for type '+self.parts[part]['type']+' (inactive landing type)');return
         rows={r['q']:r for r in tree['relays']};prefix=ident(part)+'.'
+        # QC-VERIFY-CHILD: a plan stage may name the raw pad copy rr_t<k> of tap rst_n_t<k> (landing_collector.raw): the
+        # tree row is the tap's, whose cycle-equal copy <name>_r the walk already allows.  Parent and depth stay checked.
+        if node and node not in rows:
+            m=re.fullmatch(r'rr_t(\d+)',node)
+            if m and f'rst_n_t{m[1]}' in rows:node=f'rst_n_t{m[1]}'
         # DIE-S81-32/BIND: since reset_tree 68e405472 (DIE-S81-27) a non-START wavefront out relay drives only its
         # port rst_o_<k>; its tap net rst_n_t<j> is driven by the same-d, same-depth copy <name>_t (same release
         # cycle).  The copy is a legitimate hop only at an out-relay tap; every other hop keeps the exact planned names.
@@ -304,6 +389,7 @@ class Verification:
             return
         def walk(net,n,seen):
             if n in seen:return False
+            net=getattr(self,'mux_sel',{}).get(net,net)
             ds=self.G.drv.get(net,[])
             if len(ds)!=1:return False
             ci,port,bit=ds[0];up=self.F.cells[ci]
@@ -339,6 +425,7 @@ class Verification:
             up=self._local_copy(c,part,port,lr)
             if up is None:return
             dep=self.tree_depths(tree)
+            if dep.get(node):lr=(lr[0],self._lrst_raw(part,lr,tree,dep[node]-1))
             if dep.get(lr[1]) is None or dep.get(node) is None or dep[lr[1]]+1!=dep[node]:
                 self.fail(f'{c.path}: local reset copy {lr[0]} raw {lr[1]} depth {dep.get(lr[1])} + 1 != planned {node} depth {dep.get(node)}');return
             ib=up.ports.get('d',[])
@@ -408,6 +495,8 @@ class Verification:
         return f'rst_n_t{tap}'
 
     def _check_all(self):
+        self.mux_sel={}
+        self._role_muxes()
         rows=[r for r in self.table['ports'] if r['port'] not in self.legs];ports={p['id']:p for p in self.raw['ports']}
         for r in rows:
             pr=ports[r['port']];bus=pr['dst']['bus'];path=ident(r['dst'])+'.u_cland_'+bus
@@ -749,7 +838,9 @@ class Verification:
             up=self._local_copy(c,pn,'rst_raw_n',lr)
             if up is None:return
             # the copy's D is exactly the planned raw tree node (same walk as every planned reset)
-            self.check_reset(up,pn,lr[1],port='d',wave=True)
+            tree=self.reset_tree(self.parts[pn]['type'],wave=True);dep=self.tree_depths(tree) if tree else {}
+            raw=self._lrst_raw(pn,lr,tree,dep[lr[1]]) if dep.get(lr[1]) is not None else lr[1]
+            self.check_reset(up,pn,raw,port='d',wave=True)
         elif self.term(bits[0])[1:2]!=() and str(self.term(bits[0])[1]).startswith(prefix+'u_cland_lrst_'):
             self.fail(c.path+': undeclared local reset copy on rst_raw_n');return
         if self.release(bits[0])!=self.release(sb[0]):
@@ -999,11 +1090,22 @@ class Verification:
                     node,relay=self._raw_node(q,ins,qi)
                     self.clock(rx,q);self.check_reset(rx,q,node,relay,port='rst_raw_n')
                     rxd=self.output(ident(pn)+'.u_cland_rstart_tx'+txpin.get(q,CL.RELAY_TX_PIN)[len(CL.RELAY_TX_PIN):],'q')
+                    plain=(self.raw['partition_types'].get(self.parts[q]['type']) or {}).get('landing_relay_rx_pin_plain') is True
                     for i in range(nrx):   # RELAY-RX-STAGES: n declared stages between the pin and the rx flop (same clock)
+                        if i==0 and plain:   # RX-PIN-PLAIN: the pin stage is one reset-less ot_dp_rrelay
+                            pin=self._plain_pin_stage(q,rxd)
+                            if pin is None:break
+                            rxd=pin;continue
                         st=self.instance(ident(q)+f'.u_cland_rstart_rx_p{i}','ot_dp_landing_relay')
                         if not st:break
                         self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(ident(q)+f'.u_cland_rstart_rx_p{i}','q')
                     self.equal_input(rx,'d',[rxd])
+
+    def _plain_pin_stage(self,q,rxd):
+        """RX-PIN-PLAIN: exactly the declared reset-less ot_dp_rrelay on q's region clock, D = the pin.  -> its Q"""
+        rp=ident(q)+'.u_cland_rstart_rx_p0';st=self.byname.get(rp)
+        if st is None or st.module!='ot_dp_rrelay':self.fail(rp+': declared plain pin stage (ot_dp_rrelay) absent');return None
+        self.clock(st,q);self.equal_input(st,'d',[rxd]);return self.output(rp,'q')
 
     def _observer_relay(self):
         """ROW-18: a sidecar observer row with ready_relay prices exactly one ot_dp_landing_face on the observer part's clock
