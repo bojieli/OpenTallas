@@ -461,6 +461,9 @@ class Verification:
         if self.table.get('count_aligned'):
             from clock_landings import ca_port
             self._check_origins([r for r in rows if ca_port(self.table['count_aligned'],r['port'])],ports)
+        import clock_landings as CL, landing_tie_children as LTC
+        self._collector_graph()
+        mon=CL.monitor_relays(self.raw)   # R-REACH-1 status relays, from the plan (never from the netlist)
         for pn,p in self.parts.items():
             info=self.collector['types'][p['type']]
             if not info['mask']['active']:continue
@@ -468,20 +471,36 @@ class Verification:
             for src in info['local_sources']:
                 path=ident(pn)+'.u_cland_'+src['name']
                 sources.append(dict(node=src.get('node') or f"rst_n_t{src['tap']}",ready=self.output(path,'ready'),fault=self.output(path,'fault')))
+            # QC-VERIFY-CHILD 12-26: the type row lists the child PORTS of the shared RTL; which of them THIS instance
+            # uses is its own collector edges.  An unused port is allowed only as a declared tieable child, and then the
+            # netlist must tie it neutral (ready 1, fault 0, clock 0, use strap 0).
+            tieable={int(c['index']):bool(c.get('seam')) for c in (self._tclock(pn).get('landing_contract') or {}).get('tieable_children') or []}
+            use_ports=LTC.seam_use_ports([dict(index=i,seam=s) for i,s in tieable.items()])
             for child in info['children']:
-                edges=[e for e in self.collector['edges'] if e['dst']==pn and e['dst_index']==child['index']]
-                if len(edges)!=1:raise ValueError('landing verify: exact collector child edge absent/ambiguous')
-                edge=edges[0]
-                if bool(edge['seam'])!=bool(child['seam']):raise ValueError('landing verify: collector seam mismatch')
-                cn=edge['src'];root=self.root_collect[cn];r=self.output(root,'ready_o');f=self.output(root,'fault_o')
+                i=child['index']
+                edges=[e for e in self.collector['edges'] if e['dst']==pn and e['dst_index']==i]
+                if len(edges)>1:raise ValueError(f'landing verify: {pn}: collector child {i} has {len(edges)} edges')
+                if edges:
+                    edge=edges[0]
+                    if bool(edge['seam'])!=bool(child['seam']):raise ValueError('landing verify: collector seam mismatch')
+                    cn=edge['src'];root=self.root_collect[cn];r=self.output(root,'ready_o');f=self.output(root,'fault_o')
+                    r,f,fclk=self._monitor_relays(mon.get(cn),cn,pn,bool(child['seam']),r,f)
+                else:
+                    if tieable.get(i)!=bool(child['seam']):
+                        raise ValueError(f"landing verify: {pn}: collector child {i} has no edge and type {p['type']} "
+                                         "does not declare it tieable with that seam form")
+                    r,f,fclk=('const',LTC.READY[-1]),('const',LTC.FAULT[-1]),('const',LTC.CLOCK[-1])
                 if child['seam']:
                     path=ident(pn)+'.u_cland_monitor_'+str(child['index']);c=self.instance(path,'ot_dp_clk_landing')
                     if c:
-                        self.clock(c,pn);self.clock(c,cn,'fclk');self.check_reset(c,pn,child['node'])
+                        self.clock(c,pn);self.equal_input(c,'fclk',[fclk]);self.check_reset(c,pn,child['node'])
                         self.equal_input(c,'d',[r,f])
                         if len(c.ports.get('q',[]))!=2:self.fail(path+': monitor must retain both status bits')
                     r=boolean('and',[self.output(path,'q',0),self.output(path,'ready'),('not',self.output(path,'fault'))])
                     f=boolean('or',[self.output(path,'q',1),self.output(path,'fault')])
+                    if i in use_ports:   # LTC.qualified_status: (!use || ready), (use && fault)
+                        use=('const','1' if edges else '0')
+                        r=boolean('or',[('not',use),r]);f=boolean('and',[use,f])
                 else:
                     # DIE-S81-29: a same-region status pin pair is captured by its own face flops (clk, d = the child's
                     # registered root output); the reduction reads their q
@@ -533,7 +552,8 @@ class Verification:
         actual={c.path for c in self.F.cells if c.module in ('ot_dp_clk_landing','ot_dp_landing_collect','ot_dp_clk_landing_ca','ot_dp_landing_face',
                                                              'ot_dp_landing_origin','ot_dp_landing_root','ot_dp_landing_relay',
                                                              'ot_dp_clk_landing_cas','ot_dp_landing_origin_s','ot_dp_landing_origin_s_regional',
-                                                             'ot_dp_landing_relay_rep')}
+                                                             'ot_dp_landing_relay_rep',
+                                                             'ot_die_mon_relay','ot_die_mon_relay_fwd')}
         actual|={c.path for c in self.F.cells if c.module=='ot_dp_rrelay' and re.fullmatch(r'.*\.g_tt_raw_regions\.g_region\[[0-9]+\]\.u_raw_copy',c.path)}
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and
@@ -541,6 +561,46 @@ class Verification:
         actual|={c.path for c in self.F.cells if c.module=='ot_meso_wen_ff' and '.u_cland_ws_' in c.path}   # START-REG-1
         for x in sorted(actual-self.expected):self.fail('unexpected/unpriced infrastructure '+x)
         for x in sorted(self.expected-actual):self.fail('missing infrastructure instance '+x)
+
+    def _collector_graph(self):
+        """QC-VERIFY-CHILD: the per-instance children are read from the edges, so the edges must themselves be complete:
+        every active instance but the root has exactly one parent edge, into a child port its parent type has, and every
+        parent chain ends at the root.  A dropped edge therefore fails here even where the child port is tieable."""
+        types=self.collector['types'];root=self.collector.get('root')
+        active={pn for pn,p in self.parts.items() if types[p['type']]['mask']['active']}
+        parent={};slots=set()
+        if not active and not self.collector['edges']:return   # no landing collector on this die
+        for e in self.collector['edges']:
+            s,d,i=e['src'],e['dst'],e['dst_index']
+            if s not in active or d not in active:self.fail(f'collector edge {s} -> {d}: not between active instances');continue
+            if s in parent:self.fail(f'collector: {s} has two parent edges')
+            if (d,i) in slots:self.fail(f'collector: child port {i} of {d} has two edges')
+            if i not in {c['index'] for c in types[self.parts[d]['type']]['children']}:
+                self.fail(f'collector edge {s} -> {d}: type has no child port {i}')
+            parent[s]=d;slots.add((d,i))
+        if root not in active:self.fail(f'collector root {root!r} is not an active instance');return
+        if root in parent:self.fail(f'collector root {root} has a parent edge')
+        for pn in sorted(active):
+            n=pn;seen=set()
+            while n!=root and n in parent and n not in seen:seen.add(n);n=parent[n]
+            if n!=root:self.fail(f'collector: status of {pn} never reaches the root {root} (stops at {n})')
+
+    def _monitor_relays(self,plan_row,cn,pn,seam,r,f):
+        """The status of child cn as it arrives at parent pn: (ready, fault, forwarded clock) after the planned relay
+        chain u_cland_rl<k>_<cn> (clock_landings.MON_RELAY_RTL); no planned relays: the source terms."""
+        fclk=('top','clk_region_'+ident(self.region[cn]),0)
+        if not plan_row:return r,f,fclk
+        fwd=plan_row['form']=='fwd_clock_relay'
+        if fwd!=seam:self.fail(f"monitor relays of {cn}: {plan_row['form']} on a {'seam' if seam else 'same-region'} edge")
+        for k in range(1,len(plan_row['relays'])+1):
+            path=f'u_cland_rl{k}_{ident(cn)}';c=self.instance(path,'ot_die_mon_relay_fwd' if fwd else 'ot_die_mon_relay')
+            if c:
+                if fwd:self.equal_input(c,'clk',[fclk])
+                else:self.clock(c,pn)
+                self.equal_input(c,'ready_i',[r]);self.equal_input(c,'fault_i',[f])
+            r,f=self.output(path,'ready_o'),self.output(path,'fault_o')
+            if fwd:fclk=self.output(path,'clk_o')
+        return r,f,fclk
 
     def ring_start(self,ring,src,dst,bus,start):
         """START-REG-1: the writer START of a ring.  A bus in landing_ring_wreg.start_reg_buses passes exactly one falling-edge
