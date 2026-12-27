@@ -94905,3 +94905,4 @@ intel3: ok
 - OPS-LANE 06:34 PST trend: intel3 scratch2 468072 MB.
 - OPS-LANE 06:35 PST trend: epyc10 scratch2 338077 MB (floor 50 GB), epyc14 scratch2 437294 MB (floor 150 GB).
 - 2026-12-27 06:36 PST FLEET watch: epyc10 MemAvailable 1.7% (line 10%, level 2). Top 3 by memory: 86 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;54 GB /dpkit-gunit__t1-452347 paused=false oth-ubuntu-437028-1798355291;52 GB /dpkit-gunit__t1-1697404 paused=false oth-ubuntu-1674963-1798380060; No action by me.
+- 2026-12-27 06:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current 1f813cc13f64 != hub 5208caf8bf71
