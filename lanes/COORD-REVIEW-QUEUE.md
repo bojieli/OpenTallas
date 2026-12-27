@@ -92869,3 +92869,4 @@ intel3: ok
 - OPS-LANE 19:58 PST trend: epyc10 scratch2 1006621 MB (floor 50 GB), epyc14 scratch2 940292 MB (floor 150 GB).
 - 2026-12-26 19:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 19:59 PST DIED [hub-coord] ot-run oth-ubuntu-3541684-1798343611 on tolerant-swine: rc=5 after 359 s, ended 19:59:28, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/st2_pv81a5dbf4.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pv81a5dbf4 --hosts intel3 -- env OT_LANE=COL-REBUI | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'odb_short_scan'
+- 2026-12-26 19:59 PST FLEET ALERT epyc8 scratch2 free 83 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
