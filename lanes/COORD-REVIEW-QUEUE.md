@@ -94861,3 +94861,5 @@ intel3: ok
 - 2026-12-27 06:17 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 341 GB, load 125.43 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 06:18 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
 - 2026-12-27 06:19 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+- OPS-LANE 06:19 PST trend: intel3 scratch2 470507 MB.
+- 2026-12-27 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 568 GB free (posted on change only: bucket or >=15 GB step; last 587 GB)
