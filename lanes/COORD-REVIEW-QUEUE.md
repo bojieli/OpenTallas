@@ -94296,3 +94296,13 @@ intel3: ok
 - 2026-12-27 03:32 PST DIED [S81-LEAF] ot-run oth-ubuntu-3644755-1798370089 on outgoing-giraffe: rc=7 after 1679 s, ended 11:32:23, log /srv/opentallas-scratch2/claude/S81-LEAF/m1fix/t27/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF/m1fix/t27 --mem 60 --threads 16 --disk 20 -- bash /srv/opentallas | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./run.log: [ERROR DRT-1231] Pin u_bound.u_cland_monitor_0/_137_/B does not have access point | evidence=./run.log: image sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29 ./run.log: STOP route failed ./run.log: [ERROR DRT-1231] Pin _47635_/A does not have access point ./run.log: [ERROR DRT-1231] Pin _47712_/Y does not have access point ./run.log: [ERROR DRT-1231] Pin u_bound.u_cl
 - 2026-12-27 03:32 PST RENDER [SMELL-WATCH -> C3X-LEPE; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c3x_C__t1 GRT on epyc13: epyc13:/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_c3x_C__t1/work/gen/dsdv_slice_c3x_C__t1/vis_review/grt-1227-0330PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-27 03:32 PST RENDER [SMELL-WATCH -> S81-LINK; cc COORD] 2 checkpoint render(s) started: serdes__t1 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t1__clb45db5be_d/gen/serdes__t1__clb45db5be/vis_review/place-gp-1227-0330PST | serdes__t1 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t1__clfe1f0815_p40b/serdes__t1__clfe1f0815/vis_review/place-gp-1227-0330PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 03:33 PST trend: intel3 scratch2 707396 MB.
+- OPS-LANE 03:33 PST trend: epyc10 scratch2 549565 MB (floor 50 GB), epyc14 scratch2 608463 MB (floor 150 GB).
+- 2026-12-27 03:33 PST WAITER w8 EVENT 11:33:38Z
+  CHANGE:
+  1,3d0
+  < gate_t4 1
+  < gate_pk_t1 1
+  < armP 0
+  7d3
+  < gate_w2 1
