@@ -98,3 +98,8 @@
 - Private col4pg.sh: repair rounds also release macro_sites nets (as SF-COL-DRC col4pg_sf.sh); pass still needs 0 overlaps (.pre-macro kept). pvee6f8140 had stopped on 1 such net.
 - Wire-overlap fix confirmed: first scan 0 macro overlaps on pvf1445dce, pv81a5dbf4, pvc6132d1e (23 to 267 shorts left for the rounds).
 - Relaunched in place: pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e resume from their first-pass db (scan + rounds only); pv8995e794, pv22267ca0 from the start.
+
+## 27 Dec 05:27 PST (per FLEET moves)
+- Running: pvee6f8140 (epyc7, resume), pv81a5dbf4 (epyc8, round 1), pvc6132d1e (epyc13, round 1, past pin access), pv8995e794 (intel3), pv22267ca0 (intel2), pvfb42a1ad (epyc9).
+- Queued for memory: pvf1445dce (epyc7, resume), pv37074264 (epyc9). Kits moved with sha checks (reviewed, base, PICTURE_OK, hei_routed).
+- Not launched: pv291547b4, pv110cabb8, pvf9acce4c (intel2). FLEET: no floor override after 08:45.
