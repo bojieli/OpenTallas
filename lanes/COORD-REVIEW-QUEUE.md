@@ -94462,3 +94462,13 @@ intel3: ok
 - OPS-LANE 04:23 PST trend: intel3 scratch2 663967 MB.
 - OPS-LANE 04:24 PST trend: epyc10 scratch2 419001 MB (floor 50 GB), epyc14 scratch2 586617 MB (floor 150 GB).
 - 2026-12-27 04:24 PST DIED [SF-HEAD] ot-run oth-ubuntu-765611-1798374026 on outgoing-giraffe: rc=1 after 250 s, ended 12:24:31, log /srv/opentallas-scratch2/claude/SF-HEAD/log/rr_hwh.log, cmd: --mem 64 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/hw_h -- env MEMG=64 CPUS=16 bash /srv/ope | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./rr/route.log: [ERROR DRT-0222] Pin clk_t47_tb1_d0/A is not visited by any guide | evidence=./rr/route.log: [INFO DRT-0028] Complete M13. ./rr/route.log: [INFO DRT-0028] Complete V13. ./rr/route.log: [INFO DRT-0028] Complete Pad. ./rr/route.log: [ERROR DRT-0222] Pin clk_t47_tb1_d0/A is not visited by any guide ./rr/route.log: complete 100000 nets. ./rr/route.log: Error: rrun.tcl, 21 DRT-02
+- 2026-12-27 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 611G; epyc14 92% 570G; epyc9 90% 720G; epyc10 95% 409G; epyc7 93% 540G; intel3 81% 649G;
+# UNIT-FAIL 2026-12-27 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
