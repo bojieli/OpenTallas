@@ -94103,3 +94103,4 @@ intel3: ok
 - OPS-LANE 02:32 PST trend: intel3 scratch2 754878 MB.
 - 2026-12-27 02:33 PST HOST-UP epyc14 after 29 min
 - 2026-12-27 02:33 PST SMELL [SMELL-WATCH -> KV-BRIDGE; cc COORD] 1 kit-class(es): kit 4_1_cts [CTS] epyc8: post-CTS hold -93 ps (< -50); render render-skipped: MemAvailable 146 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 02:33 PST SMELL [SMELL-WATCH -> SF-QC-CB; cc COORD] 1 kit-class(es): cbf_q01 mdrc [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
