@@ -94640,3 +94640,13 @@ intel3: ok
 - 2026-12-27 05:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 90.741686994 s (samples 90.741686994,151.067989971,44.088798269, io PSI avg10/avg60 9.89 13.56) at 13:18Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 05:24 PST trend: intel3 scratch2 484697 MB.
 - OPS-LANE 05:24 PST trend: epyc10 scratch2 386865 MB (floor 50 GB), epyc14 scratch2 543634 MB (floor 150 GB).
+- 2026-12-27 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 597G; epyc14 93% 532G; epyc9 91% 654G; epyc10 95% 378G; epyc7 95% 429G; intel3 86% 474G;
+# UNIT-FAIL 2026-12-27 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
