@@ -92205,3 +92205,4 @@ intel3: ok
 - 2026-12-26 16:15 PST FLEET load table: 2026-12-27T00:14:54Z | intel2 7.70/112 596GB MemAvailable, disk 97% used | epyc7 16.63/96 524GB MemAvailable, disk 99% used | epyc8 14.36/96 551GB MemAvailable, disk 100% used | epyc9 31.81/96 349GB MemAvailable, disk 99% used | epyc10 10.80/96 579GB MemAvailable, disk 99% used | epyc13 27.48/96 444GB MemAvailable, disk 99% used | epyc14 9.85/96 560GB MemAvailable, disk 100% used | intel3 5.35/112 597GB MemAvailable, disk 97% used
 - 2026-12-26 16:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1928 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 16:15 PST trend: epyc10 scratch2 99711 MB (floor 50 GB), epyc14 scratch2 57940 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 16:17 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 00:17Z
