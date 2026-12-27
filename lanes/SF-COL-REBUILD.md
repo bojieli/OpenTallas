@@ -92,3 +92,9 @@
 - pv8995e794 FAILED again 03:46: "Argument list too long: docker". The tool passes the release list as one docker env argument (limit 128 KB); 10513 nets exceed it. LIMIT for any release list: keep under ~3000 nets / 100 KB.
 - Lists cut down (run/extra_small.py): core-metal overlap nets + risk.py reset nets + clock nets with <=18 nm box-edge sliver; 1184 to 1878 nets, <= 36 KB, all 7 columns. Signal-pin slivers are no longer released (a DRT-1231 there gets its net added by hand).
 - pv8995e794 relaunched on intel3 (29 conflict + 1772 extra nets), queued for memory; pv22267ca0 still queued on intel2 and picks up the new list at admission.
+
+## 27 Dec 04:35 PST
+- M1/V1 rules REMOVED from the private route script (all op hosts): every route step that loaded them on a column db stopped DRT-1231 (3 repair rounds on buffer Y and flop CLK pins; earlier pv22267ca0 first pass). First passes without the rules had none. Column results owe the M1/V1 check as before.
+- Private col4pg.sh: repair rounds also release macro_sites nets (as SF-COL-DRC col4pg_sf.sh); pass still needs 0 overlaps (.pre-macro kept). pvee6f8140 had stopped on 1 such net.
+- Wire-overlap fix confirmed: first scan 0 macro overlaps on pvf1445dce, pv81a5dbf4, pvc6132d1e (23 to 267 shorts left for the rounds).
+- Relaunched in place: pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e resume from their first-pass db (scan + rounds only); pv8995e794, pv22267ca0 from the start.
