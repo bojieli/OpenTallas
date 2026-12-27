@@ -1,49 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-19 17:01:20	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m11/gen/kv3_pv_v4n:cts	124	1853	yes	-
-2026-12-19 17:01:24	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n:cts	124	1854	yes	-
-2026-12-19 17:02:41	tolerant-swine	KV-HUBC	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1219055147/gen/kv3_hub_Wi:cts	124	1854	yes	-
-2026-12-19 17:02:42	tolerant-swine	KV-HUBC	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1219060512/gen/kv3_hub_Wi:cts	124	1853	yes	-
-2026-12-19 17:19:28	renewed-glider	-	pid	999999999	66	0	no	-
-2026-12-19 17:19:28	renewed-glider	-	status	oth-abc	3	0	no	-
-2026-12-19 17:19:28	renewed-glider	-	status	oth-nope	66	0	no	-
-2026-12-19 17:19:28	renewed-glider	-	status	otrun-h-1	3	0	no	-
-2026-12-19 17:19:28	renewed-glider	-	status	otrun-h-2	0	0	no	-
-2026-12-19 17:19:28	renewed-glider	-	status	otrun-nope-1	66	0	no	-
-2026-12-19 17:19:29	renewed-glider	-	pid	999999999	66	0	no	-
-2026-12-19 17:19:29	renewed-glider	-	status	oth-nope	66	0	no	-
-2026-12-19 17:19:29	renewed-glider	-	status	otrun-nope-1	66	0	no	-
-2026-12-19 17:19:30	renewed-glider	-	status	otrun-h-9	71	1	no	-
-2026-12-19 17:19:31	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1808	yes	-
-2026-12-19 17:19:31	renewed-glider	-	pid	3092092	2	0	no	-
-2026-12-19 17:19:31	renewed-glider	-	pid	3092338	2	0	no	-
-2026-12-19 17:19:31	renewed-glider	-	status	otrun-h-8	124	1	yes	-
-2026-12-19 17:19:31	renewed-glider	-	status	otrun-h-8	5	0	no	-
-2026-12-19 17:19:33	renewed-glider	-	pid	3092092	70	2	no	-
-2026-12-19 17:19:33	renewed-glider	-	pid	3092338	70	2	no	-
-2026-12-19 17:19:33	renewed-glider	-	pid	3092697	4	0	no	-
-2026-12-19 17:19:33	renewed-glider	-	pid	3092913	4	0	no	-
-2026-12-19 17:19:34	renewed-glider	-	pid	3092697	124	1	yes	-
-2026-12-19 17:19:35	renewed-glider	-	pid	3092913	124	1	yes	-
-2026-12-19 17:19:37	renewed-glider	-	pid	3093315	9	2	no	-
-2026-12-19 17:19:38	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
-2026-12-19 17:19:38	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
-2026-12-19 17:19:38	renewed-glider	-	pid	3093449	9	2	no	-
-2026-12-19 17:19:38	renewed-glider	-	status	otrun-h-127	127	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
-2026-12-19 17:19:39	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
-2026-12-19 17:19:40	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
-2026-12-19 17:19:40	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
-2026-12-19 17:19:40	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
-2026-12-19 17:19:40	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
-2026-12-19 17:19:41	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-3/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
-2026-12-19 17:19:41	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-4/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
 2026-12-19 17:32:13	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m11/gen/kv3_pv_v4n:cts	124	1853	yes	-
 2026-12-19 17:32:18	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n:cts	124	1854	yes	-
 2026-12-19 17:33:34	tolerant-swine	KV-HUBC	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1219055147/gen/kv3_hub_Wi:cts	124	1853	yes	-
