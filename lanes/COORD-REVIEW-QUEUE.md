@@ -96014,3 +96014,5 @@ intel3: ok
 - OPS-LANE 14:27 PST trend: intel3 scratch2 406935 MB.
 - OPS-LANE 14:28 PST trend: epyc10 scratch2 199518 MB (floor 50 GB), epyc14 scratch2 319695 MB (floor 150 GB).
 - 2026-12-27 14:29 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 14:32 PST trend: intel3 scratch2 404008 MB.
+- 2026-12-27 14:32 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 448 GB, falling 79 GB/h, floor 50 GB in 5.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): IQ-LEPW-KV512 73 GB/h; C3X-O 0 GB/h; EPYC13-MEM 0 GB/h; ARCHIVE-SPACE-HG 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
