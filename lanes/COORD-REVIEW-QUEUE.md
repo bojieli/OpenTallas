@@ -92439,3 +92439,4 @@ intel3: ok
   | epyc13 | 376 GB | 0 | 111 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 412 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 475 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 17:32 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 57 GB, falling 4 GB/h, floor 50 GB in 1.9 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): SVC-LO-B-T291 4 GB/h units oth-ubuntu-3062199-1798328077; ADOPT-LANE 0 GB/h; ARCHIVE-SPACE-SLE 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h AUTO-RETIRE would run on epyc14 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
