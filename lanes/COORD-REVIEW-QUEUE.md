@@ -94162,3 +94162,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 127.6 h: no stage log, cpu idle 0.0 cores, job 127.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 128.3 h: no stage log, cpu idle 0.0 cores, job 128.3 h (hung)
 - 2026-12-27 02:53 PST DIED [hub-coord] ot-run oth-ubuntu-3501911-1798360108 on tolerant-swine: rc=6 after 8706 s, ended 02:53:05, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL-DRC/route89.log, cmd: --mem 100 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/opd --hosts epyc14 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_L | class=DESIGN-FAIL cause=C3 10:42:59 pv89bf360c round 1 routed, [INFO DRT-0199] Number of violations = 100.
+- OPS-LANE 02:53 PST trend: epyc10 scratch2 569154 MB (floor 50 GB), epyc14 scratch2 611311 MB (floor 150 GB).
