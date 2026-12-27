@@ -9801,3 +9801,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798390804	/srv/opentallas-scratch2/claude/DRC-FIX/v1en/v1en.py	?	v1en.py	dt.run	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DRC-FIX
 1798390804	/srv/opentallas-scratch2/claude/C3X-O/m1v1	?	m1v1	ctl	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	C3X-O
 1798391704	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t3/kit/gen/svc_lo_dsdv_svc_rs__t3	?	svc_lo_dsdv_svc_rs__t3	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t3/kit/gen/svc_lo_dsdv_svc_rs__t3/vis_review/place-gp-1227-0915PST	SVC-LO-B
+1798392604	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6_iocv1	?	s6_iocv1	gds	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SF-KV-HUB
+1798392604	/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_t2/kit/gen/svc_lo_dsdv_svc_rs__t2	?	svc_lo_dsdv_svc_rs__t2	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	intel3:/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/smell_review/4_1_cts-1227-0930PST (rendering)	REVIEW-SVC-LO
