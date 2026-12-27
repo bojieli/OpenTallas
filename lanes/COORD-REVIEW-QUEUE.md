@@ -92976,3 +92976,13 @@ intel3: ok
 - 2026-12-26 20:20 PST FLEET epyc8 disk 20:20 PST: 98% used, 176 GB free (posted on change only: bucket or >=15 GB step; last 93 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 20:20 PST trend: intel3 scratch2 945430 MB.
 - OPS-LANE 20:23 PST trend: epyc10 scratch2 984367 MB (floor 50 GB), epyc14 scratch2 879545 MB (floor 150 GB).
+- 2026-12-26 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 194G; epyc14 88% 857G; epyc9 86% 1.1T; epyc10 87% 962G; epyc7 88% 922G; intel3 73% 924G;
+# UNIT-FAIL 2026-12-26 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-redwatch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
