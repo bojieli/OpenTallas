@@ -95273,3 +95273,14 @@ intel3: ok
 - OPS-LANE 09:00 PST trend: intel3 scratch2 435169 MB.
 - 2026-12-27 09:00 PST SMELL [SMELL-WATCH -> C3X-O; cc COORD] 1 kit-class(es): m1v1 ctl [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 09:01 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): v1en.py dt.run [SILENT] epyc7: log silent 1.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 09:03 PST FLEET-FIX HOST TABLE 17:03Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 248 GB | 0 | 425 GB free | new folders ok |
+  | epyc7 | 375 GB | 0 | 359 GB free | new folders ok |
+  | epyc8 | 291 GB | 0 | 494 GB free | new folders ok |
+  | epyc9 | 302 GB | 0 | 515 GB free | new folders ok |
+  | epyc10 | 264 GB | 0 | 259 GB free | new folders ok |
+  | epyc13 | 160 GB | 0 | 647 GB free | new folders ok |
+  | epyc14 | 130 GB | 0 | 389 GB free | new folders ok |
+  | intel3 | 269 GB | 0 | 424 GB free | new folders ok |
