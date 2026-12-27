@@ -92295,3 +92295,4 @@ intel3: ok
   | epyc14 | 476 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 474 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 16:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1943 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 16:30 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 28.4 h old (> 12 h); no counted database is released;
