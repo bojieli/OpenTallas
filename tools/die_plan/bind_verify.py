@@ -741,6 +741,33 @@ def other_bind_files(out, rep, srcs):
     return bad
 
 
+def pair_cell_sources(raw, base, have_files):
+    """PAIR-CELL-SRC: the pair_cdc cells the bind adds (ot_pair_*, ot_qc_start_out) are not in the elab closure: their sources come
+    from the as-built files, else rtl/qwen_split/<cell>.sv; a cell a listed source already names is not added twice."""
+    import pair_cdc
+    base, have, out = Path(base), {Path(f).stem for f in have_files}, []
+    for f in list(raw["asbuilt"].get("files", [])) + [f"rtl/qwen_split/{n}.sv" for n in pair_cdc.EMITTED]:
+        stem = Path(f).stem
+        if (stem.startswith("ot_pair_") or stem == "ot_qc_start_out") and stem not in have and (base / f).is_file():
+            have.add(stem)
+            out.append(str((base / f).resolve()))
+    return out
+
+
+def verify_defines(raw):
+    """VERIFY-TYPE-DEFINES: the as-built defines plus every type's verilog_defines (ports under `ifdef, e.g. OT_TXDP_SEL, exist in the
+    bound RTL).  One yosys run has one define set, so two values of one macro across types stop the verify."""
+    ds = list(raw["asbuilt"].get("defines", []))
+    ds += sorted({x for t in raw.get("partition_types", {}).values() for x in (t.get("verilog_defines") or [])} - set(ds))
+    by = {}
+    for d in ds:
+        by.setdefault(str(d).split("=")[0], set()).add(str(d))
+    bad = {k: sorted(v) for k, v in by.items() if len(v) > 1}
+    if bad:
+        raise ValueError(f"verify: one macro with two values across types: {bad}")
+    return ds
+
+
 def cmd_verify(a):
     import bind as _b
     _b._AB_OVERRIDE["path"] = getattr(a, "asbuilt", None)
@@ -765,13 +792,14 @@ def cmd_verify(a):
     dissolve = sorted({t["module"] for t in rep["types"].values()})     # as bound (variants / renamed included)
     dissolve = sorted(set(dissolve) | {g["module"] for gs in rep.get("bound_groups", {}).values() for g in gs})
     ab = dict(netlist=[f for f in gen if f.endswith("_bound_top.sv")], top=top, dissolve=dissolve,
-              defines=raw["asbuilt"].get("defines", []), substitute={})
+              defines=verify_defines(raw), substitute={})
     full = [f for f in gen if not f.endswith("_bound_top.sv")]
     rs = Path(E.REPO / "rtl/lib/ot_reset_sync.sv")
     # leaf interfaces: lib files, files of dissolved parents that also define leaves (not the die top / shims), variants
     pfull = [f for f in srcs.get("full", []) if f not in srcs.get("tops", []) and not Path(f).name.startswith("shim_")]
     lib = [f for f in srcs.get("lib", []) + pfull + rep.get("extra_lib", []) if f not in full] + \
         ([str(rs)] if str(rs) not in srcs.get("lib", []) else [])
+    lib += pair_cell_sources(raw, _b.plan_base(a.plan, raw), lib + full)
     vdir = out / "verify"
     vdir.mkdir(exist_ok=True)
     sc = vdir / "bound.ys"
