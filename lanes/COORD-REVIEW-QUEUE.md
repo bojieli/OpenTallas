@@ -94270,3 +94270,4 @@ intel3: ok
   | epyc13 | 71 GB | 2 (220 GB, oldest 0.3 h) | 808 GB free | new folders ok |
   | epyc14 | 127 GB | 0 | 596 GB free | new folders ok |
   | intel3 | 136 GB | 0 | 692 GB free | new folders ok |
+- 2026-12-27 03:20 PST FLEET epyc8 disk 03:20 PST: 92% used, 642 GB free (posted on change only: bucket or >=15 GB step; last 658 GB)
