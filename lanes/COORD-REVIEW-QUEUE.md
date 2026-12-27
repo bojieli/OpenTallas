@@ -93539,3 +93539,4 @@ intel3: ok
   | epyc13 | 66 GB | 2 (150 GB, oldest 0.1 h) | 875 GB free | new folders ok |
   | epyc14 | 108 GB | 2 (104 GB, oldest 0.1 h) | 694 GB free | new folders ok |
   | intel3 | 59 GB | 0 | 814 GB free | new folders ok |
+- 2026-12-26 23:38 PST DIED [DIE-S81] ot-run oth-ubuntu-4190119-1798354200 on civil-redfish: rc=1 after 2931 s, ended 07:38:44, log /srv/opentallas-scratch2/claude/DIE-S81/t293c/bind/job/bind.log, cmd: --mem 76 --die --threads 8 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-S81/t293c/bind/job -- env OT_LA | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/DIE-S81/o/t28.; job log tail: ./bind.log: bind: plan_gate_pre WARN DERIVEDNAME svc_hi_dsdv_svc_pvso_entry__t1: 3 station end(s) name a leaf that is not in the type's contents / hard_cores (internal_stations.11.launch = leaf output (bus:o_attn_i1_p); internal_stations.12
