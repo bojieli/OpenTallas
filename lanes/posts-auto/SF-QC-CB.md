@@ -1,0 +1,1 @@
+- 2026-12-26 19:39 PST DONE [SF-QC-CB] ot-run oth-ubuntu-2917863-1798341331 on mighty-parakeet: rc=0 after 1431 s, ended 03:39:18, log /srv/opentallas-scratch2/claude/SF-QC-CB/run/cbf_q01/x.log, cmd: --mem 90 --threads 12 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-CB/run/cbf_q01 -- docker run --rm --network n
