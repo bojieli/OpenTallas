@@ -96121,3 +96121,4 @@ intel3: ok
 - 2026-12-27 15:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 15:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3323 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 15:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 40 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 2, 'YOUNG': 18, 'NO-DATA': 8, 'KEEP': 1, 'PROGRESS': 9}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 22.6 h] REPORT-ONLY: lane-own kit (D; epyc14 1926853 deck [NO-PROGRESS: no new non-iteration log line for 16.3 h] REPORT-ONLY: sibling healthy
+- OPS-LANE 15:32 PST trend: intel3 scratch2 402288 MB.
