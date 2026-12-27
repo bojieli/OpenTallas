@@ -6178,3 +6178,11 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 127.3 h: no stage log, cpu idle 0.0 cores, job 127.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 126.6 h: no stage log, cpu idle 0.0 cores, job 126.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 127.3 h: no stage log, cpu idle 0.0 cores, job 127.3 h (hung)
+- 2026-12-27 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-27 02:52 PST: 128 running jobs, PROGRESSING 114, PLATEAU 0, SLOW 7, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 20.8 h job 20.8 h: no new meaningful log line for 20.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 m1v1 run stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: coll_ftc_7cd23c runs on epyc9 (FLEET 23:11); in.odb renamed here so m1_run.sh skips it with BADSHA
+  NO-PROGRESS epyc14 m1v1 gds stage 6.6 h job 6.6 h: no new meaningful log line for 6.6 h; last: Warning: No mapping for layer 'M8', purpose 'BLK' - layer is ignored (line=4416303, cell=, file=core
+  NO-PROGRESS intel3 w gds stage 6.6 h job 6.6 h: no new meaningful log line for 6.6 h; last: Warning: DEF UNITS does not match reader DBU (DEF UNITS is 1000 and corresponds to a DBU of 0.001, b
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 128.3 h: no stage log, cpu idle 0.0 cores, job 128.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 127.6 h: no stage log, cpu idle 0.0 cores, job 127.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 128.3 h: no stage log, cpu idle 0.0 cores, job 128.3 h (hung)
