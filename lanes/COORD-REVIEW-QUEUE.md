@@ -94984,3 +94984,4 @@ intel3: ok
 - 07:09 DIE-QC epyc14 scratch2 free 407 GB, falling 37 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 07:10 PST trend: intel3 scratch2 459710 MB.
 - 2026-12-27 07:10 PST FLEET epyc8 disk 07:10 PST: 93% used, 527 GB free (posted on change only: bucket or >=15 GB step; last 553 GB)
+- 2026-12-27 07:11 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 569 GB, load 135.98 (hw threads 96), job threads ?/?. Redirect the next launches.
