@@ -2734,7 +2734,8 @@ _B["grt_cong_iters_types"] = {"type": "object", "additionalProperties": {"type":
 # at least min_bits (512) sit on a line of span_um (180) across the bus travel direction (45 degrees at a turn); min_um (40) of
 # free line or the rank keeps its point block.  Absent = byte-identical kits.
 _B["rank_line_types"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
-    "min_bits": {"type": "integer", "minimum": 1}, "span_um": {"type": "number", "exclusiveMinimum": 0}, "min_um": {"type": "number", "exclusiveMinimum": 0}}}}
+    "min_bits": {"type": "integer", "minimum": 1}, "span_um": {"type": "number", "exclusiveMinimum": 0}, "min_um": {"type": "number", "exclusiveMinimum": 0},
+    "inserted": {"type": "boolean"}}}}   # REVIEW-KV3-SYS 12-26: inserted u_ist_ stations on lines too (kit_istations inserted_rank_lines)
 _B["r_dly_lockup"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
     "seg": {"type": "integer", "minimum": 1}, "tail_groups": {"type": "integer", "minimum": 0}, "pad_min_stations": {"type": "integer", "minimum": 0},
     "inst_seg": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
