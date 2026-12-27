@@ -13722,6 +13722,9 @@
        "min_um": {
         "type": "number",
         "exclusiveMinimum": 0
+       },
+       "inserted": {
+        "type": "boolean"
        }
       }
      }
