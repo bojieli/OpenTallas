@@ -95420,3 +95420,4 @@ intel3: ok
 - 2026-12-27 09:54 PST DIED [hub-coord] ot-run oth-ubuntu-1209541-1798374820 on tolerant-swine: rc=20 after 19264 s, ended 09:54:17, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvc6132d1e.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvc6132d1e --hosts epyc13 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=OP 17:54:16 pvc6132d1e strict DRC rc 1 DRC_TRUTH markers 963 class_a 366 class_b 0 class_l 3 real 530 odb 5cf1
 - OPS-LANE 09:55 PST trend: epyc10 scratch2 265335 MB (floor 50 GB), epyc14 scratch2 389558 MB (floor 150 GB).
 - OPS-LANE 09:55 PST trend: intel3 scratch2 434127 MB.
+- 2026-12-27 09:59 PST [PLACE-S81-LEAF watch] LIVE
