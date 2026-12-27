@@ -10,3 +10,6 @@
 ## 20:49 PST
 - D2 preps done (READY-FOR-PICTURE): pv81a5dbf4 pvf1445dce pv291547b4 pvee6f8140 pv22267ca0 pvf9acce4c; pvc6132d1e still running. Their pre-route stage waits for TOOLFIX shorts3.py (auto2 runs cut list and die pads meanwhile; recount fails closed).
 - Launched D2 preps: pv110cabb8 pv37074264 (intel2), pv8995e794 pvfb42a1ad (epyc7).
+
+## 20:59 PST
+- pvee6f8140: pre-route passed; 5 column views checked against core metal and added to op/wv/core_missing.json (front_roots 1 piece on pin x0[124], cfg7_seq_bfp pins q4[4] q3[64]; bf16 has 2 view pins outside core metal, not resolved); picture viewed; route submitted epyc7 100 GB, queued for memory (asked FLEET).
