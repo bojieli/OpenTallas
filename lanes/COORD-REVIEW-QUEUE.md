@@ -94891,3 +94891,4 @@ intel3: ok
   | epyc14 | 156 GB | 0 | 426 GB free | new folders ok |
   | intel3 | 97 GB | 0 | 458 GB free | new folders ok |
 - 2026-12-27 06:29 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 06:29 PST trend: intel3 scratch2 469793 MB.
