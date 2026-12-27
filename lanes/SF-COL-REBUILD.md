@@ -32,3 +32,6 @@
 ## 22:56 PST
 - Routes: pvee6f8140 (epyc8, running), pvf1445dce (epyc8, admitted 22:51), pv8995e794 (epyc14, queued). Kits copied with equal shas; core_missing 5f8ee0f31d42 on all route hosts. pv81a5dbf4 pv291547b4 wait for a FLEET host (ask when a 90 GB prep ends).
 - Partial unused copy also at epyc10 prep/pv8995e794 (not deleted).
+
+## 23:00 PST
+- Four routes: pvee6f8140 pvf1445dce pv81a5dbf4 (epyc8, running), pv8995e794 (epyc14, queued). Ready and waiting for a host: pv291547b4, pvc6132d1e (picture viewed). Pre-route pending: pv22267ca0 pvf9acce4c pvfb42a1ad pv110cabb8; prep pv37074264 running. No new preps until routes catch up.
