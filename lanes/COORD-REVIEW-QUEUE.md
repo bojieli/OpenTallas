@@ -94008,3 +94008,15 @@ intel3: ok
 - 2026-12-27 02:12 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - 2026-12-27 02:12 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=16.13 avg60=13.80; load 138.07
 - OPS-LANE 02:12 PST trend: intel3 scratch2 758707 MB.
+- 2026-12-27 02:12 PST FLEET-FIX HOST TABLE 10:12Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 49 GB | 1 (32 GB, oldest 0.0 h) | 689 GB free | new folders ok |
+  | epyc7 | 71 GB | 0 | 619 GB free | new folders ok |
+  | epyc8 | 52 GB | 1 (16 GB, oldest 0.1 h) | 664 GB free | new folders ok |
+  | epyc9 | 125 GB | 0 | 905 GB free | new folders ok |
+  | epyc10 | 103 GB | 0 | 577 GB free | new folders ok |
+  | epyc13 | 0 GB | 0 | 825 GB free | new folders ok |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 8 GB | 0 | 741 GB free | new folders ok |
+- 2026-12-27 02:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 61.484014517 s (samples 116.064876295,61.484014517,20.242765423, io PSI avg10/avg60 8.62 12.29) at 10:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
