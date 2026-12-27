@@ -95418,3 +95418,5 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 135.3 h: no stage log, cpu idle 0.0 cores, job 135.3 h (hung)
 - 2026-12-27 09:52 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:52Z: MemAvailable 511 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-27 09:54 PST DIED [hub-coord] ot-run oth-ubuntu-1209541-1798374820 on tolerant-swine: rc=20 after 19264 s, ended 09:54:17, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvc6132d1e.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvc6132d1e --hosts epyc13 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=OP 17:54:16 pvc6132d1e strict DRC rc 1 DRC_TRUTH markers 963 class_a 366 class_b 0 class_l 3 real 530 odb 5cf1
+- OPS-LANE 09:55 PST trend: epyc10 scratch2 265335 MB (floor 50 GB), epyc14 scratch2 389558 MB (floor 150 GB).
+- OPS-LANE 09:55 PST trend: intel3 scratch2 434127 MB.
