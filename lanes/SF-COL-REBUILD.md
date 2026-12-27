@@ -74,3 +74,8 @@
 ## 27 Dec 02:35 PST
 - pv22267ca0 route launched and admitted on intel2 (FLEET 02:32), workspace op/ built there; first launch with the extended release list (599) and M1/V1 rules from the first pass. Next host request 03:45 (pvfb42a1ad epyc7, second intel2 unit).
 - pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e: first detailed-route iterations running.
+
+## 27 Dec 02:5x PST - DRT-1231 (from SF-COL-DRC via COORD)
+- Their cause fits pv8995e794: RESETN pin crossed a 3.99 um DRT box edge by 42 nm on a frozen net (my 1-site move made it 96 nm). Ran their opd/risk.py (sha 14bdc72f2cea, unchanged) on adopt/reviewed.odb of the 7 unlaunched columns, flagged nets appended to o/v4nets.txt (old .pre-risk): pvfb42a1ad +680, pv8995e794 +919, pv110cabb8 +921, pv291547b4 +1095, pv37074264 +696, pvf9acce4c +1044.
+- Standard before every column route: run/obsnets.sh, run/addobs.sh, then risk.sh. The 5 running routes were launched without the risk nets; if one fails DRT-1231, run risk.sh and relaunch.
+- Contingency for 'scan rc 8' in a repair round: their opd/col4pg_sf.sh line 38 (not applied, unproven).
