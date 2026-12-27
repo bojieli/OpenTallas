@@ -140,6 +140,7 @@ REQUIRED_LEDGERS = (
 # counted, and a waiver that is missing is simply not applied) -- failing safe in the deflating
 # direction, which is the direction we can live with.
 OPTIONAL_LEDGERS = {
+    "INDEX-RECORD.tsv": "names the sign-off record of an archive INDEX row written without one (routed_tier.index_record_rows): absent, those rows have no record and the unit is not routed by them",
     "CODEX-DNC-LIFT.tsv": "absent, private control holds remain in force for all records",
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     ".tally.last": "the swap guard baseline (the previous published tally): absent, the guard is off and the header says so (SWAP GUARD OFF); tracked so a restore cannot silently change it",

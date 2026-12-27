@@ -1109,6 +1109,38 @@ def record_bodies(listing, cache_dir=None):
     return out
 
 
+def index_record_rows(path, rows, bodies):
+    """lanes/INDEX-RECORD.tsv  die <tab> element <tab> database sha256 <tab> record sha256 <tab> record body path [<tab> why]
+    An archive INDEX row written with an EMPTY record column carries no sign-off record id, so its (archived) record is never read and the unit has no
+    routed evidence of its own.  A row here names it: applied only to a record-less INDEX row of exactly that die, element and database, only when the
+    body file hashes to the named record id and the record names no other database.  It adds no sign-off: classify_record judges the body as usual."""
+    want = {}
+    try:
+        lines = Path(path).read_text().split("\n")
+    except OSError:
+        return 0
+    for ln in lines:
+        f = ln.split("\t")
+        if ln.startswith("#") or len(f) < 5 or not (HEX64.match(f[2]) and HEX64.match(f[3])):
+            continue
+        try:
+            body = verified_body(Path(f[4]).read_bytes(), f[3])
+        except OSError:
+            body = None
+        named = ((body or {}).get("inputs") or {}).get("odb_sha256")
+        if body is None or named not in (None, "", f[2]):
+            print("INDEX-RECORD refused %s/%s: %s" % (f[0], f[1], "body unreadable or not the named record" if body is None else "record names another database"), file=sys.stderr)
+            continue
+        want[(f[0], f[1], f[2])] = (f[3], body)
+    n = 0
+    for r in rows:
+        hit = want.get((r.get("die"), r.get("element"), r.get("sha256")))
+        if hit and not r.get("record"):
+            r["record"], bodies[hit[0]] = hit
+            n += 1
+    return n
+
+
 def with_bodies(listing, rows, bodies):
     """a copy of the listing whose by-meta record map holds the verified bodies, for the sign-off judge (which looks up by meta path).
     A meta path named by rows of different records gets none: the judge must not read another record's body."""
@@ -1171,6 +1203,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
     bodies = record_bodies(a, record_cache)
+    index_record_rows(hub_coord.lanes(coord) / "INDEX-RECORD.tsv", rows, bodies)
     with tempfile.TemporaryDirectory() as tmpd:
         judged = Path(tmpd) / "index.json"
         judged.write_text(json.dumps(with_bodies(a, rows, bodies)))
