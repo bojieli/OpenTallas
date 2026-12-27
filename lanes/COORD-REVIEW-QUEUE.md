@@ -93594,3 +93594,4 @@ intel3: ok
 - OPS-LANE 00:06 PST trend: epyc10 scratch2 777767 MB (floor 50 GB), epyc14 scratch2 696690 MB (floor 150 GB).
 - OPS-LANE 00:06 PST trend: intel3 scratch2 827587 MB.
 - 2026-12-27 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 00:07 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 970 GB, load 73.92 (hw threads 96), job threads ?/?. Redirect the next launches.
