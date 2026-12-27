@@ -95425,3 +95425,13 @@ intel3: ok
 - OPS-LANE 10:00 PST trend: epyc10 scratch2 256565 MB (floor 50 GB), epyc14 scratch2 388373 MB (floor 150 GB).
 - 2026-12-27 10:00 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): gk dt.run [SILENT] epyc7: log silent 2.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 10:00 PST trend: intel3 scratch2 430761 MB.
+- 2026-12-27 10:03 PST FLEET HOSTS TABLE 2026-12-27 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 847 / 1007 | 339 | 10.89 / 96 | ? / ? | -
+  epyc8 | 487 / 1007 | 468 | 32.37 / 96 | ? / ? | -
+  epyc9 | 427 / 1007 | 502 | 26.80 / 96 | ? / ? | -
+  epyc10 | 564 / 1007 | 250 | 8.41 / 96 | ? / ? | -
+  epyc13 | 369 / 1007 | 627 | 21.37 / 96 | ? / ? | -
+  epyc14 | 200 / 1007 | 377 | 69.47 / 96 | ? / ? | -
+  intel3 | 424 / 1007 | 420 | 47.38 / 112 | ? / ? | -
+  intel2 | 472 / 1007 | 438 | 56.73 / 112 | ? / ? | -
