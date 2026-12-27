@@ -93796,3 +93796,5 @@ intel3: ok
 - 2026-12-27 01:06 PST FLEET watch: epyc9 MemAvailable 4.0% (line 6%, level 2). Top 3 by memory: 130 GB /dpkit-dsdv_slice_kv512_C__t1-585137 paused=false oth-ubuntu-584555-1798335881;112 GB /dpkit-dsdv_slice_iq_C__t1-427222 paused=false oth-ubuntu-424234-1798335175;99 GB /dpkit-kv3_sys_c-2994254 paused=false oth-ubuntu-2962824-1798345372; No action by me.
 - 2026-12-27 01:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 130.010491636 s (samples 130.010491636,135.011968345,125.802133642, io PSI avg10/avg60 20.29 16.84) at 09:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-27 01:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 01:07 PST trend: epyc10 scratch2 670535 MB (floor 50 GB), epyc14 scratch2 640935 MB (floor 150 GB).
+- OPS-LANE 01:07 PST trend: intel3 scratch2 779591 MB.
