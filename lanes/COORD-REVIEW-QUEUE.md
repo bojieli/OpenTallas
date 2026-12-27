@@ -93869,3 +93869,4 @@ intel3: ok
   - epyc9 pid 1849711 516 h lane CODEX-AC (last post 480 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 01:17 PST trend: intel3 scratch2 772823 MB.
 - OPS-LANE 01:17 PST trend: epyc10 scratch2 668447 MB (floor 50 GB), epyc14 scratch2 637448 MB (floor 150 GB).
+- 2026-12-27 01:17 PST RENDER [SMELL-WATCH -> COORD; cc COORD] 1 checkpoint render(s) started: dsdv_slice_lepw_mu_C__t1 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/REVIEW-IQLK/arm_lepw/work/gen/dsdv_slice_lepw_mu_C__t1/vis_review/place-gp-1227-0115PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
