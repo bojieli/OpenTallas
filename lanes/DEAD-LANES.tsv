@@ -57,6 +57,7 @@ LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent post, no runnin
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGED-DRC			-	2026-12-07 09:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 MILESTONES			-	2026-12-16 22:14	dead	COORD	no heartbeat, no recent post, no running unit or container
+NOPROG-WATCHDOG			-	2026-12-26 18:15	idle	COORD	no unit or container running, last post 2026-12-26 18:15 (under 24 h): wake or replace if work is expected
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARK-STALE			-	2026-12-23 11:17	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -124,6 +125,7 @@ TILE-ABSTRACT		lane id added 12-11 (COORD R47)	a03eb39cd78bf8471	2026-12-11 10:0
 S81-PG-REPAIR	S81	lane id added 12-11 (COORD R47)	a928003c48ed64fa3	2026-12-11 13:38	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DEAD-RESUME	S81	lane id added 12-11 (COORD R47)	a0873036ef0bcbe1d	2026-12-11 19:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DEAD-RESUME	KV	lane id added 12-11 (COORD R47)	a34aded231a1ab230	2026-12-11 10:40	dead	COORD	no heartbeat, no recent post, no running unit or container
+SIGN-HQ		lane id added 12-11 (COORD R47)	a37b964dba904de42	2026-12-26 18:51	idle	COORD	no unit or container running, last post 2026-12-26 18:51 (under 24 h): wake or replace if work is expected
 QC-KITLESS-DRC	QC	lane id added 12-11 (COORD R47)	a662a34a259b3f274	2026-12-11 23:27	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-MINKIT	QC	lane id added 12-11 (COORD R47)	a65e043e471968c9a	2026-12-11 08:32	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SWEEP-FIX	QC	lane id added 12-11 (COORD)	a44302067a41d9389	2026-12-12 18:46	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -572,7 +574,7 @@ DIE-GEOM-MEASURE			-		dead	COORD	no heartbeat, no recent post, no running unit o
 DIE-HEAD-PIPE	HEAD		-	2026-12-24 20:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-HEAD-QC	HEAD		-	2026-12-26 06:14	idle	COORD	no unit or container running, last post 2026-12-26 06:14 (under 24 h): wake or replace if work is expected
 DIE-HEAD-ROUTE-1	HEAD		-	2026-11-15 03:26	dead	COORD	no heartbeat, no recent post, no running unit or container
-DIE-HEAD	HEAD		-	2026-12-26 00:54	idle	COORD	no unit or container running, last post 2026-12-26 00:54 (under 24 h): wake or replace if work is expected
+DIE-HEAD	HEAD		-	2026-12-26 00:54	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-INTEG-1201			-	2026-12-01 18:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-INTEG-1203			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-INTEG			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -586,7 +588,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-27 00:03	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-27 01:04	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
