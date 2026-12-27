@@ -79,3 +79,8 @@
 - Their cause fits pv8995e794: RESETN pin crossed a 3.99 um DRT box edge by 42 nm on a frozen net (my 1-site move made it 96 nm). Ran their opd/risk.py (sha 14bdc72f2cea, unchanged) on adopt/reviewed.odb of the 7 unlaunched columns, flagged nets appended to o/v4nets.txt (old .pre-risk): pvfb42a1ad +680, pv8995e794 +919, pv110cabb8 +921, pv291547b4 +1095, pv37074264 +696, pvf9acce4c +1044.
 - Standard before every column route: run/obsnets.sh, run/addobs.sh, then risk.sh. The 5 running routes were launched without the risk nets; if one fails DRT-1231, run risk.sh and relaunch.
 - Contingency for 'scan rc 8' in a repair round: their opd/col4pg_sf.sh line 38 (not applied, unproven).
+
+## 27 Dec 03:4x PST
+- DEFECT in my earlier fix: onepass3h.sh line 7 (FIRST launch of a column, when o/v4_old is absent) rewrites o/v4nets.txt with the via-conflict nets only, so the appended release nets were lost on first launches (pv22267ca0 launched with 15 nets). The four relaunched columns and pv8995e794 kept theirs; pv81a5dbf4 first scan now shows 0 macro overlaps, 23 shorts.
+- Fix: per-column o/release_extra.txt (run/extra.sh) merged after line 7 by the private onepass3h.sh (run/patch_op_extra.py; intel2, intel3, epyc7; .pre-extra kept). Content: core-metal overlap nets + risk.py reset nets + run/risk_all.py (any std pin crossing a box edge by <=18 nm).
+- pv22267ca0 FAILED 03:12 DRT-1231 on a CLK pin (12 nm sliver, frozen clknet_leaf_42_clk_t4), M1/V1 rules loaded. If it recurs with the widened list: m1v1_wire fallback (::m1v1_nm), recorded.
