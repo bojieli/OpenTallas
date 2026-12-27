@@ -282,12 +282,20 @@ module ot_s81sl_rstopt #(
 `endif
     // V selects
     (* keep *) reg [NGV-1:0] ofv_c, ofs_c, civ_c; (* keep *) reg [NGVX-1:0] vxE_c, vxW_c;
+`ifdef OT_S81SL_RSTOP_LANES4
+    (* keep *) reg [3*NGV-1:0] vph_c;            // train phase one-hots (capture enables: in the lanes)
+`else
     (* keep *) reg [3*NGV-1:0] vtc_c, vph_c;     // train capture enables (slot s group g at s*NGV+g) / phase one-hots
+`endif
     (* keep *) reg [5*NGV-1:0] xfv_c;            // fragment valid copies per V group (fragment merge)
     // gather selects
+`ifndef OT_S81SL_RSTOP_LANES4
     (* keep *) reg [NGG-1:0] gas_c, gcs_c, gos_c;
+`endif
     // slot write enables of the assembly buffer (next state) and on_n copies
+`ifndef OT_S81SL_RSTOP_LANES4
     (* keep *) reg [4*NGV-1:0] frw_c; (* keep *) reg [2*NGV-1:0] onn_c;
+`endif
     always @(posedge clk) begin
 `ifndef OT_S81SL_RSTOP_LANES4
         for (k = 0; k < NGL; k = k + 1) begin
