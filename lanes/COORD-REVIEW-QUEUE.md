@@ -94508,3 +94508,4 @@ intel3: ok
 - 04:39 DIE-QC epyc14 scratch2 free 560 GB, falling 35 GB/h, floor ETA 15 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 04:38 PST trend: intel3 scratch2 663643 MB.
 - OPS-LANE 04:39 PST trend: epyc10 scratch2 416977 MB (floor 50 GB), epyc14 scratch2 573165 MB (floor 150 GB).
+- 2026-12-27 04:40 PST FLEET die-memwatch: epyc10 MemAvailable 5% (51 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3282259-1798373061;ot-heavy-exit oth-ubuntu-3309742-1798373104;ot-heavy-exit oth-ubuntu-3408529-1798373359;ot-heavy-exit oth-ubuntu-3503652-1798373563;]; largest resident containers: dpkit-dsdv_slice_c1x_C__t7-445879 92.89GiB;dpkit-gunit__t1-452347 55.11GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
