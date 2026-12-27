@@ -96033,3 +96033,5 @@ intel3: ok
   | intel3 | 228 GB | 0 | 394 GB free | new folders ok |
 - 14:40 DIE-QC epyc14 scratch2 free 313 GB, falling -7 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 14:38 PST trend: epyc10 scratch2 199488 MB (floor 50 GB), epyc14 scratch2 319695 MB (floor 150 GB).
+- OPS-LANE 14:42 PST trend: intel3 scratch2 404015 MB.
+- 2026-12-27 14:42 PST FLEET load table: 2026-12-27T22:42:14Z | intel2 43.90/112 481GB MemAvailable, disk 88% used | epyc7 1.16/96 889GB MemAvailable, disk 96% used | epyc8 4.54/96 737GB MemAvailable, disk 95% used | epyc9 8.51/96 726GB MemAvailable, disk 95% used | epyc10 6.92/96 649GB MemAvailable, disk 98% used | epyc13 22.24/96 429GB MemAvailable, disk 93% used | epyc14 25.42/96 520GB MemAvailable, disk 96% used | intel3 14.06/112 406GB MemAvailable, disk 89% used
