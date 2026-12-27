@@ -93727,3 +93727,14 @@ intel3: ok
 - OPS-LANE 00:36 PST trend: epyc10 scratch2 730046 MB (floor 50 GB), epyc14 scratch2 665654 MB (floor 150 GB).
 - OPS-LANE 00:37 PST trend: intel3 scratch2 800722 MB.
 - 2026-12-27 00:37 PST DIED [hub-coord] ot-run oth-ubuntu-4003396-1798348430 on tolerant-swine: rc=6 after 12238 s, ended 00:37:39, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvee6f8140.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvee6f8140 --hosts epyc8 -- env OT_STAGE=2 OT_HEA | class=DESIGN-FAIL cause=PADFIN OK pads out {'M8': 94116, 'M9': 94116} obstructions 6 fillers removed 1060 empty sites in/before/after 
+- 2026-12-27 00:39 PST FLEET-FIX HOST TABLE 08:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 82 GB | 1 (32 GB, oldest 0.0 h) | 717 GB free | new folders ok |
+  | epyc7 | 19 GB | 0 | 655 GB free | new folders ok |
+  | epyc8 | 113 GB | 1 (56 GB, oldest 0.1 h) | 753 GB free | new folders ok |
+  | epyc9 | 65 GB | 0 | 952 GB free | new folders ok |
+  | epyc10 | 90 GB | 0 | 697 GB free | new folders ok |
+  | epyc13 | 91 GB | 0 | 857 GB free | new folders ok |
+  | epyc14 | 226 GB | 0 | 645 GB free | new folders ok |
+  | intel3 | 118 GB | 3 (330 GB, oldest 0.1 h) | 777 GB free | new folders ok |
