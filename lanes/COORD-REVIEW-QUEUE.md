@@ -93308,3 +93308,14 @@ intel3: ok
 - 2026-12-26 22:22 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-1412339-1798352454 on tolerant-swine: rc=1 after 75 s, ended 22:22:04, log /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/so/w515_s_s10_2/orig/so.log, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/so/w515_s_s10_2/orig --mem 24 --threads 4 -- env OT_AUTO_ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - drc: NOT RUN | evidence=./so.log: ot-heavy: admitted on tolerant-swine as oth-ubuntu-1412339-1798352454 after 2 s ./so.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (git rev of the tree running signoff.py): record stamped flow_tag UNRESOLVED ./so.log: SIGNOFF WARN route: route binding not established (no route c
 - 2026-12-26 22:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: rt/current a21782196655 != hub 4812dbe88f3f. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-26 22:24 PST DIED [SVC-LO-A] ot-run oth-ubuntu-1914181-1798338021 on civil-redfish: rc=137 after 14633 s, ended 06:24:10 env=wave+12, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/kit_t4/place.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --stage /srv/opentallas-scrat | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run_place.log: OT_MULTIVT sizing_leakage_limit 1000 ./run_place.log: Took 17 seconds: read_db /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t4/base/3_4_place_resized.odb ./run_place.log: read_sdc /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t4/base/2_floorplan.sdc ./run_place.log: source /work/
+- OPS-LANE 22:25 PST trend: epyc10 scratch2 920042 MB (floor 50 GB), epyc14 scratch2 748291 MB (floor 150 GB).
+- 2026-12-26 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 87% 996G; epyc14 90% 731G; epyc9 86% 1017G; epyc10 88% 899G; epyc7 90% 803G; intel3 75% 866G;
+# UNIT-FAIL 2026-12-26 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-redwatch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
