@@ -92975,3 +92975,4 @@ intel3: ok
 - 2026-12-26 20:19 PST FLEET epyc8 scratch2 free 175 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-26 20:20 PST FLEET epyc8 disk 20:20 PST: 98% used, 176 GB free (posted on change only: bucket or >=15 GB step; last 93 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 20:20 PST trend: intel3 scratch2 945430 MB.
+- OPS-LANE 20:23 PST trend: epyc10 scratch2 984367 MB (floor 50 GB), epyc14 scratch2 879545 MB (floor 150 GB).
