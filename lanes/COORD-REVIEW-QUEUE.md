@@ -92788,3 +92788,13 @@ intel3: ok
 - 2026-12-26 19:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.3 h old (> 12 h); no counted database is released;
 - OPS-LANE 19:22 PST trend: epyc10 scratch2 1027898 MB (floor 50 GB), epyc14 scratch2 986683 MB (floor 150 GB).
 - 2026-12-26 19:25 PST DIED [SF-HEAD] ot-run otrun-tolerant-swine-1062824 on tolerant-swine: rc=78 after 3 s, ended 19:25:04, log /srv/opentallas-scratch2/claude/SF-HEAD/cure/ln/filt.log, cmd: --mem 24 --threads 2 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/cure/ln -- docker run --rm --network none -- | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SF-HEAD/cure/ln/r2
+- 2026-12-26 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 84G; epyc14 87% 968G; epyc9 85% 1.1T; epyc10 87% 993G; epyc7 87% 1.1T; intel3 73% 906G;
+# UNIT-FAIL 2026-12-26 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
