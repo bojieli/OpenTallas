@@ -93783,3 +93783,4 @@ intel3: ok
   intel3 | 276 / 1007 | 779 | 39.46 / 112 | ? / ? | -
   intel2 | 379 / 1007 | 708 | 82.27 / 112 | ? / ? | -
 - 2026-12-27 01:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:00Z: MemAvailable 233 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 01:00 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 kit-class(es): cbf_q00_s2 signoff [SILENT] epyc7: log silent 1.2 h (> 1 h); render render-skipped: MemAvailable 133 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
