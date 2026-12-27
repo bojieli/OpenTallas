@@ -1,0 +1,86 @@
+{
+ "schema": "opentallas.qc.lane_core_views.v1",
+ "note": "Which database each QC su lane-core view was made from (qc_lane_boot_check.py). old = fixed memory wait of 9; new = loadable wait. A view that matches no row stops the bind. Add a row when a new view is exported. A row says what a view is, not that the core may be counted.",
+ "views": [
+  {
+   "module": "qfd_qc_su_lane_w_l0",
+   "db_sha256": "e8bdca2ee03a081fb398bc3b94c0a805a277223ef78868943a8d63f14dd1dd88",
+   "generation": "old",
+   "lef_sha256": "983bf5f4fca32fdd5c82f6cbeaa92eae315ac716edeea42ec710e221315d5419",
+   "tt_lib_sha256": "a56f64fa5f1b60f745b88cc1573a732becd914750613bd306037b884703d8078",
+   "ff_lib_sha256": "6fb8d836798908cb7519263efd019ecb33b65856e99d36ad8ae29e9a3084aac3"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l1",
+   "db_sha256": "a2b1791919d3133aebfedd87d0f395b84eebe40b5550c9a5d82d040529c4db43",
+   "generation": "old",
+   "lef_sha256": "a5e35584e4fe41326b0ba55cb2581e2f774fe11920e71c4c735e783173bb89da",
+   "tt_lib_sha256": "38aedbdff18c7a57a01d3c1a624faaf246fa08e4d9797a1456f9da6731041b54",
+   "ff_lib_sha256": "a10752df86223cf3874dbd2474266e6291d40e94dc0bd67341c98fbb9ae68cd5"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l2",
+   "db_sha256": "88ed5c607e68d4e09c95b8164629d92c0409d2d1f3bccdcbccf1be6e83cd93f9",
+   "generation": "old",
+   "lef_sha256": "11adcb1a40b4b118be0667dd1a76e8ceca0b7fef436ee9419049dd8ecb97c7d6",
+   "tt_lib_sha256": "1ef7dde491dbe1bdf3320c60568f13d5001e089f6c34e4e698b9d7324c9d235e",
+   "ff_lib_sha256": "eabd7a82a7e35a7067de0eeec8ac50b6f1ba429c5b6e383957766325b638cbe1"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l3",
+   "db_sha256": "71b7774d9cdbae0a1ff9a48f1359727572610d8e3f8ac010374010b1aede000c",
+   "generation": "old",
+   "lef_sha256": "2402a79edcc3eb1efeaaf9f4762a842502d4a9d3f1d2d7956259663a462927cd",
+   "tt_lib_sha256": "3fa7ef8335580ba4fc8fa52f8547d03680d80c609feb45f1e31c21401aebacab",
+   "ff_lib_sha256": "2e930ab16cec826b6db8d67053a4a0b6e4006c38220ed128bd668c0738777812"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l4",
+   "db_sha256": "b679baa414c588ccf05d7ee5e3ff10367ae7d2b67d2c51f98138990034a1f96d",
+   "generation": "old",
+   "lef_sha256": "854ae13110d8ef70eebe7e90c56243f706bf821ecb7db69d1ccd6764b9b91d56",
+   "tt_lib_sha256": "fcb65da699c6cced593ddf0027e906de290f108426cbb643a88fd8d3fe3e0321",
+   "ff_lib_sha256": "99d4d141a8acee1f882105f760add7ab249842e73283bd7bcfde1e7c6e2aba0b"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l5",
+   "db_sha256": "a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c629ba0bb1",
+   "generation": "old",
+   "lef_sha256": "a0af9bcaa01fedbee89c8b5481a8c956ad8582ebfdf7b55b073136240270f58c",
+   "tt_lib_sha256": "0362bb61d13f29297d10754e00ac5219258bd3cce31b499cabe161858feb1ca0",
+   "ff_lib_sha256": "d47a1d94787d1449be0a9abce1d4e49fa8b7a1cf7ea33f59c3be08ef0835fff2"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l6",
+   "db_sha256": "1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7",
+   "generation": "old",
+   "lef_sha256": "67ac2927be6e67c54bb090d29d564f37e68aabb124667d29c9db3dba0a09dce7",
+   "tt_lib_sha256": "5714195c356d1db2120248b290061ef224c06965800d2a4738c1054158a31e8f",
+   "ff_lib_sha256": "fa41ae0ee0831b7f7202b8cd0e174f19b51ad01b9706e698f924c67167de9e06"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l7",
+   "db_sha256": "e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee",
+   "generation": "old",
+   "lef_sha256": "2f8e5a1a0f30fb061e8b01c1ce7e7066eadfbb24e905d4561de7652afcfa9ea3",
+   "tt_lib_sha256": "0f34f4330d5247025ee779990412afc0675ff0d81be356b69346af9b16db9ade",
+   "ff_lib_sha256": "837cd9b290756272ff23391e926cc062a0595ea7488706f85853c32b256e5a90"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l2",
+   "db_sha256": "2b9f6976412064b35b3bf7f74948b2fae37228a66bd54dc38df2c92b7cc3f3f3",
+   "generation": "new",
+   "lef_sha256": "11adcb1a40b4b118be0667dd1a76e8ceca0b7fef436ee9419049dd8ecb97c7d6",
+   "tt_lib_sha256": "9b011cd167a0924f025e8ed5c5a3634df290831758311271132fc4c30bda49c0",
+   "ff_lib_sha256": "bfe11fcd2edddc9e028d6495c86f70a551ca0326d7b704e9a7ee8e3e0499fb20"
+  },
+  {
+   "module": "qfd_qc_su_lane_w_l4",
+   "db_sha256": "9205f7531aace27e4de17391bb935e795a2ef1a83c8cf7b8a8332b8302e62596",
+   "generation": "new",
+   "lef_sha256": "854ae13110d8ef70eebe7e90c56243f706bf821ecb7db69d1ccd6764b9b91d56",
+   "tt_lib_sha256": "7e3d3d8663f687ecb8f4fb957373281f58a31175e958c6db6de61e9a4b1ce8fa",
+   "ff_lib_sha256": "2a5e365d4d93d54b758d8d565ebdd8ecce226e077dcc01fd607bf72f99c82004"
+  }
+ ]
+}
