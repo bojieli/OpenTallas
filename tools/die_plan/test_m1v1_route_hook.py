@@ -1,5 +1,8 @@
 """M1/V1 route hook: the kit check warns before the date, refuses after it, and accepts each way of sourcing the rules."""
+import json
 from pathlib import Path
+
+import pytest
 
 import gen_phys
 import kit_contract as KC
@@ -83,4 +86,18 @@ def test_wire_uses_an_existing_pre_detail_hook_on_a_resumed_kit(tmp_path):
     before = (kd / "config.mk").read_text()
     m1v1_wire.install(kd)
     assert (kd / "config.mk").read_text() == before
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
+
+
+def test_fallback_needs_a_drt1231_log_and_passes_the_check(tmp_path):
+    kd = kit(tmp_path, CFG)
+    (kd / "bad.log").write_text("nothing\n")
+    with pytest.raises(SystemExit):
+        m1v1_wire.fallback(kd, kd / "bad.log", 20, 27)
+    (kd / "drt.log").write_text("[ERROR DRT-1231] Pin x/CLK does not have access point\n")
+    with pytest.raises(SystemExit):
+        m1v1_wire.fallback(kd, kd / "drt.log", 25, 27)
+    m1v1_wire.fallback(kd, kd / "drt.log", 20, 27)
+    assert (kd / "m1v1_route_rules.tcl").read_text().startswith("set ::m1v1_nm {M1 20 V1 27}\n")
+    assert json.loads((kd / "m1v1_fallback.json").read_text())["reason"] == "DRT-1231"
     assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []

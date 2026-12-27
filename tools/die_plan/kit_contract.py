@@ -2161,7 +2161,8 @@ def m1v1_route_hook(kd, now=None):
     if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
         return [], dict(applies=True)
     msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
-           "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts)")
+           "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts); "
+           "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")
     if (time.time() if now is None else now) < M1V1_REFUSE_AT:
         print(f"WARNING m1v1_route_hook {msg} (refused from 2026-12-27 08:45)", file=sys.stderr)
         return [], dict(applies=True, warning=msg)
