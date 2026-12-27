@@ -94020,3 +94020,4 @@ intel3: ok
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 8 GB | 0 | 741 GB free | new folders ok |
 - 2026-12-27 02:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 61.484014517 s (samples 116.064876295,61.484014517,20.242765423, io PSI avg10/avg60 8.62 12.29) at 10:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-27 02:13 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 740 GB, load 76.01 (hw threads 112), job threads ?/?. Redirect the next launches.
