@@ -95934,3 +95934,14 @@ intel3: ok
 - 2026-12-27 14:05 PST DONE 14:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 14:07 PST trend: intel3 scratch2 406961 MB.
+- 2026-12-27 14:08 PST FLEET-FIX HOST TABLE 22:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 274 GB | 0 | 414 GB free | new folders ok |
+  | epyc7 | 841 GB | 0 | 328 GB free | new folders ok |
+  | epyc8 | 654 GB | 0 | 420 GB free | new folders ok |
+  | epyc9 | 365 GB | 0 | 444 GB free | new folders ok |
+  | epyc10 | 413 GB | 0 | 194 GB free | new folders ok |
+  | epyc13 | 403 GB | 0 | 573 GB free | new folders ok |
+  | epyc14 | 432 GB | 0 | 308 GB free | new folders ok |
+  | intel3 | 226 GB | 0 | 397 GB free | new folders ok |
