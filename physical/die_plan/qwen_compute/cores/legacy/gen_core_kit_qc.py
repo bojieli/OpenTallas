@@ -1646,6 +1646,8 @@ def main():
         (kd / "lec_hints.json").write_text(json.dumps(rec["lec_hints"], indent=1) + "\n")
     import lec_gray_twin                          # KW-FIX-24: GRAY-MSB TWIN hints by default, before kit_hash
     lec_gray_twin.stage(kd, mod)
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.qc.core_freeze.v1", kit=f"{mod}_{suffix}", module=mod, plan_type=ptype,
               outline_um=[w, h], ref_tile=rec.get("ref_tile"), spec=spec_src or f"{rec['ref_tile']}/spec.json",
               spec_sha256=hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest(),

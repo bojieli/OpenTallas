@@ -3,6 +3,7 @@ from pathlib import Path
 
 import gen_phys
 import kit_contract as KC
+import m1v1_wire
 
 AFTER = KC.M1V1_REFUSE_AT + 1
 
@@ -49,3 +50,37 @@ def test_routed_kit_is_not_judged(tmp_path):
     done.mkdir(parents=True)
     (done / "5_2_route.odb").write_bytes(b"")
     assert KC.m1v1_route_hook(kd, now=AFTER) == ([], dict(applies=False))
+
+
+def resumed(kd, log=""):
+    for sub, name, text in (("results", "5_1_grt.odb", ""), ("logs", "5_1_grt.log", log)):
+        d = kd / "run" / sub / "asap7/x/base"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(text)
+
+
+def test_resume_from_grt_needs_the_pre_detail_form(tmp_path):
+    kd = kit(tmp_path, CFG)
+    gen_phys.m1v1_route_install(kd)
+    resumed(kd)
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0]
+    m1v1_wire.install(kd)
+    assert "export PRE_DETAIL_ROUTE_TCL = /work/m1v1_route_rules.tcl" in (kd / "config.mk").read_text()
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
+
+
+def test_grt_that_ran_the_hook_counts(tmp_path):
+    kd = kit(tmp_path, CFG)
+    gen_phys.m1v1_route_install(kd)
+    resumed(kd, "M1V1-RULES V1 spacing 27\n")
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
+
+
+def test_wire_uses_an_existing_pre_detail_hook_on_a_resumed_kit(tmp_path):
+    kd = kit(tmp_path, CFG + "export PRE_DETAIL_ROUTE_TCL = /work/pre.tcl\n")
+    (kd / "pre.tcl").write_text("puts pre\n")
+    resumed(kd)
+    before = (kd / "config.mk").read_text()
+    m1v1_wire.install(kd)
+    assert (kd / "config.mk").read_text() == before
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
