@@ -95536,3 +95536,4 @@ intel3: ok
   | epyc13 | 265 GB | 0 | 628 GB free | new folders ok |
   | epyc14 | 208 GB | 0 | 375 GB free | new folders ok |
   | intel3 | 309 GB | 0 | 415 GB free | new folders ok |
+- 2026-12-27 10:35 PST DIED [hub-coord] ot-run oth-ubuntu-3372831-1798376969 on tolerant-swine: rc=20 after 19565 s, ended 10:35:05, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvee6f8140.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvee6f8140 --hosts epyc7 -- env OT_STAGE=2 OT_HEA | class=DESIGN-FAIL cause=OP 18:35:05 pvee6f8140 strict DRC rc 1 DRC_TRUTH markers 1774 class_a 1036 class_b 0 class_l 24 real 553 odb 8
