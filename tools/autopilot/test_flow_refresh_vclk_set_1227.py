@@ -30,6 +30,7 @@ def _always(kit):
 def _wave(kit):
     for ent in W.FLOW_REFRESH_FILES:     # as the launch does: one entry per command
         subprocess.run(["bash", "-c", W.flow_files_refresh_cmd(kit, None, [ent])], check=True)
+    subprocess.run(["bash", "-c", W.vclk_set_refresh_cmd(kit)], check=True)
 
 
 def test_helpers_follow_the_script(tmp_path):
@@ -57,3 +58,9 @@ def test_fitting_edited_helper_is_kept(tmp_path):
         (kit / "vclk_ref.py").write_text("# --tt\n")
         run(kit)
         assert (kit / "vclk_measured_hold.tcl").read_text() == mine, run.__name__
+
+
+def test_the_launch_sends_the_set_after_the_script():
+    src = Path(W.__file__).read_text()
+    assert 0 < src.index("flow_files_refresh_cmd(K, None if core else W, [_ent])") < src.index("remote(vclk_set_refresh_cmd(K))") < src.index('run("resume_inputs"')
+    assert len("bash -c " + W.shlex.quote(W.vclk_set_refresh_cmd("/srv/" + "x" * 300))) < W.FLOW_REFRESH_CMD_MAX
