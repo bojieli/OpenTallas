@@ -94544,3 +94544,6 @@ intel3: ok
   | epyc13 | 124 GB | 0 | 765 GB free | new folders ok |
   | epyc14 | 220 GB | 1 (80 GB, oldest 0.1 h) | 550 GB free | new folders ok |
   | intel3 | 0 GB | 1 (100 GB, oldest 0.0 h) | 647 GB free | new folders ok |
+- OPS-LANE 04:59 PST trend: intel3 scratch2 650753 MB.
+- 2026-12-27 04:59 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:59Z: MemAvailable 116 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 04:59 PST [PLACE-S81-LEAF watch] LIVE
