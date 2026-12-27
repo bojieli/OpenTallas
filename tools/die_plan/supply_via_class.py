@@ -3,26 +3,28 @@
 
 OWNER 2026-12-25 (about 19:00 PST, relayed by COORD): VDD/VSS vias of the GENERATED standard supply grid count as deck-only for V4.M5.AUX.2 and
 V2.M3.AUX.2 ("V(x) must be exactly as wide as the wire above it", ASAP7 manual 3.13 / 3.15).  A signal via on a pin that is too wide keeps blocking.
+The same answer names "V5.M6.AUX.2 if same form" (COORD relay of 2026-12-27): a V5 is covered only when it has that same form, i.e. it passes every
+criterion below exactly as a V4 does: a cut narrower than the M6 above it, in a generated supply-grid array, under a strap of its own net.
 
   supply_via_class.py --odb 6_final.odb --out class.json --grid-recipe pdn.tcl [--markers new_markers.jsonl | --lyrdb core.lyrdb]
 
 Every V2 / V4 / V5 cut of the database is compared with the merged metal above it, so the answer does not depend on how the deck counts (it reports a
 marker inside a via definition once, however often the definition is used).  A narrower cut is COVERED only when ALL of this holds:
-  1. layer V4 or V2 (V5 never: see below);
+  1. layer V2, V4 or V5;
   2. the cut belongs to a via of a special net of type POWER or GROUND, drawn as grid (shape type STRIPE);
   3. the via definition is a generated array: block via VIA<a><b>_<rows>_<cols>_<pitch>_<pitch> whose cuts are exactly that array of the technology
      via's own cut (a hand-drawn definition, a plain technology via and any other shape are not);
   4. the generator puts it there: the grid is removed and made again from --grid-recipe, and the new grid has the same via at the same point on the
      same net.  Without a recipe nothing is covered;
   5. all metal at the cut, above and below, is of the same net (one other net, or a macro / block pin of another net, blocks);
-  6. the connection is closed: the cut lies inside both metals, a strap of the net runs over a V4, the next via of the
+  6. the connection is closed: the cut lies inside both metals, a strap of the net runs over a V4 or a V5, the next via of the
      stack stands on a V2, and another via or wire of the net meets it below.
 Everything else that is narrower BLOCKS, with the first reason that failed.
 The recipe must be the block's own (COORD 2026-12-25): with a kit, --kit-recipe names its pdn.tcl and the hashes must be equal; without one the recipe has
 to come from the repository (--recipe-source COMMIT:PATH).  Either way the new grid must equal the old one in both directions: same net, place, via
 definition, boxes of the definition and number.  One via only in the old or only in the new grid and nothing is covered.
 V5.M6.AUX.2: the deck tests vertical edges on a horizontal layer and so reports a V5 that fills its M6 wire exactly.  Here V5 is judged by geometry:
-as wide as the M6 = legal; narrower = BLOCKS, supply or not (the owner's answer does not name that form).
+as wide as the M6 = legal; narrower = BLOCKS unless it is the generated supply grid by the criteria above; a signal or clock V5 always blocks.
 DECLARED REMOVALS (COORD 2026-12-26): a database from which grid vias were taken out after the grid was made (a repair) no longer equals its recipe.
 --declared-removals FILE names every via taken out, one "net viadefinition x y" per line (database units, the via's origin).  Criterion 4 then holds only
 when (a) no via of the database is outside the recipe grid, (b) the vias of the recipe grid that the database lacks are EXACTLY the listed ones, with
@@ -39,7 +41,7 @@ SCHEMA = "opentallas.supply_via_class.v1"
 IMAGE = "openroad/orfs:asap7lock-ot6"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 RULE = {"V2": "V2.M3.AUX.2", "V4": "V4.M5.AUX.2", "V5": "V5.M6.AUX.2"}
-COVERABLE = frozenset({"V2", "V4"})
+COVERABLE = frozenset({"V2", "V4", "V5"})
 METALS = {"V2": ("M2", "M3"), "V4": ("M4", "M5"), "V5": ("M5", "M6")}
 VERTICAL = {"M3": True, "M5": True, "M6": False}            # routing direction of the metal above the cut
 ARRAY = re.compile(r"^VIA(\d)(\d)_(\d+)_(\d+)_(\d+)_(\d+)$")
@@ -222,7 +224,7 @@ def judge(cut, layer, own, up, down):
         return "BLOCKS", "the regenerated grid has no such via here (placed by hand, or no recipe given), " + text
     if not any(inside(cut, s["box"]) for s in down):
         return "BLOCKS", "the cut is not inside the metal below it"
-    if layer == "V4" and not any(s["kind"] == "strap" and inside(cut, s["box"]) for s in up):
+    if layer in ("V4", "V5") and not any(s["kind"] == "strap" and inside(cut, s["box"]) for s in up):
         return "BLOCKS", "no strap of the net over the cut"
     if not any(s["id"] != own["id"] for s in up):             # V2: the M3 pad carries no strap, the next via of the stack must stand on it
         return "BLOCKS", "nothing of the net above the via: the connection is open"
