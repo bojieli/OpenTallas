@@ -9,6 +9,7 @@ writes ot_s81sl_slice_c1x (HB = 0, xr1) and ot_s81sl_slice_c3x (HB = 1, xr3), sa
       leaf k -> up_l<k> (668 b = the 667-b up word + the leaf fault) -> u_up<k> (D = DLK<k>) -> up_x<k>
     so a region seam lands one bundle per leaf and direction (not the 5-leaf buses);
   * the leaf fault taken from up_l<k> through u_ft<k> (D = DLF<k>; 0 = the original direct OR);
+  * the x chains as one shared relay trunk u_xt plus the 4 last-stage copies u_x0..u_x3 (ot_s81sl_xfo);
   * the glue flops moved into children (ot_s81sl_slice_glue.sv): ot_s81sl_ckf (forwarded clock branches),
     ot_s81sl_mk (x-chain epoch marker = the original mkq), ot_s81sl_sflt (registered slice fault OR).
 With DLK<k> = DL and DLF<k> = 0 the module is the original slice cycle for cycle (tb_s81sl_slice_x checks it).
@@ -173,8 +174,11 @@ def gen(hb: int) -> str:
     w("    wire [1:0] mkq; wire [1103:0] xw4;")
     w("    ot_s81sl_mk u_mk (.clk(clk), .rst_n(rst_n), .mk(mkq));")
     w("    assign xw4 = {xw_d[1100:565], xw_d[0], mkq[1], xw_d[564:0], mkq[1]};")
+    # XTRUNK: one shared relay trunk (DX - 1 stages), then one kept copy of the last stage per 1104-bit xc group
+    w("    wire [1103:0] xw5;")
+    w("    ot_s81sl_rly #(.W(1104), .D(DX > 0 ? DX - 1 : 0)) u_xt (.clk(clk), .d(xw4), .q(xw5));")
     for c in range(4):
-        w(f"    ot_s81sl_rly #(.W(1104), .D(DX)) u_x{c} (.clk(clk), .d(xw4), .q(xc[{1104 * c + 1103}:{1104 * c}]));")
+        w(f"    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x{c} (.clk(clk), .d(xw5), .q(xc[{1104 * c + 1103}:{1104 * c}]));")
     w("    ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));")
     flt = "    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));"
     ifrb(w, [flt.replace("f_xf, f_eg", "f_xf | f_rbw, f_eg")], [flt])

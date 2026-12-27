@@ -455,9 +455,19 @@ module ot_s81sl_slice #(
     reg [1:0] mkq;
     always @(posedge clk or negedge rst_n) if (!rst_n) mkq <= 2'b00; else mkq <= {mkq[0], 1'b1};
     wire [1103:0] xw4 = {xw_d[1100:565], xw_d[0], mkq[1], xw_d[564:0], mkq[1]};
+    // XTRUNK: one shared relay trunk (DX - 1 stages), then one copy of the last stage per 1104-bit xc group.  (* keep *):
+    // the 4 copies share their d, and opt_merge would fold them into one flop bank
+    wire [1103:0] xw5;
+    ot_s81sl_rly #(.W(1104), .D(DX > 0 ? DX - 1 : 0)) u_xt (.clk(clk), .d(xw4), .q(xw5));
     genvar c;
     generate for (c = 0; c < 4; c = c + 1) begin : g_xc
-        ot_s81sl_rly #(.W(1104), .D(DX)) u_x (.clk(clk), .d(xw4), .q(xc[1104 * c +: 1104]));
+        if (DX > 0) begin : g_f
+            (* keep *) reg [1103:0] r;
+            always @(posedge clk) r <= xw5;
+            assign xc[1104 * c +: 1104] = r;
+        end else begin : g_w
+            assign xc[1104 * c +: 1104] = xw5;
+        end
     end endgenerate
     // slice fault (sticky in every sub-leaf), registered
     reg flt;

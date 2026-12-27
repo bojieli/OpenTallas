@@ -4,6 +4,7 @@
 // flat parent ot_s81sl_slice_c{1,3}x is wires-only for tools/landed_parent/lp.py.  Same logic, same edges:
 //   ot_s81sl_ckf   forwarded clock branches (the original assign ck_* = {N{clk}}): one clock output per lane
 //   ot_s81sl_mk    x-chain epoch marker (the original mkq: a registered relay of the released reset)
+//   ot_s81sl_xfo   last stage of the x chains, one copy per xc group (XTRUNK: behind the shared trunk u_xt)
 //   ot_s81sl_sflt  slice fault = registered OR of the sub-leaf sticky faults (the original flt)
 // ---------------------------------------------------------------------------------------------------------------------
 module ot_s81sl_ckf (
@@ -22,6 +23,20 @@ module ot_s81sl_mk (
     output reg  [1:0] mk
 );
     always @(posedge clk or negedge rst_n) if (!rst_n) mk <= 2'b00; else mk <= {mk[0], 1'b1};
+endmodule
+
+// (* keep *): the 4 instances share d, and opt_merge would fold them into one flop bank
+module ot_s81sl_xfo #(parameter integer W = 1, parameter integer D = 1) (   // D = 0 or 1
+    input  wire         clk,
+    input  wire [W-1:0] d,
+    output wire [W-1:0] q
+);
+    generate if (D == 0) begin : g0 assign q = d; end
+    else begin : gd
+        (* keep *) reg [W-1:0] r;
+        always @(posedge clk) r <= d;
+        assign q = r;
+    end endgenerate
 endmodule
 
 module ot_s81sl_sflt #(parameter integer N = 10) (

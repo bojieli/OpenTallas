@@ -130,10 +130,12 @@ module ot_s81sl_slice_c1x #(
     wire [1:0] mkq; wire [1103:0] xw4;
     ot_s81sl_mk u_mk (.clk(clk), .rst_n(rst_n), .mk(mkq));
     assign xw4 = {xw_d[1100:565], xw_d[0], mkq[1], xw_d[564:0], mkq[1]};
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x0 (.clk(clk), .d(xw4), .q(xc[1103:0]));
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x1 (.clk(clk), .d(xw4), .q(xc[2207:1104]));
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x2 (.clk(clk), .d(xw4), .q(xc[3311:2208]));
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x3 (.clk(clk), .d(xw4), .q(xc[4415:3312]));
+    wire [1103:0] xw5;
+    ot_s81sl_rly #(.W(1104), .D(DX > 0 ? DX - 1 : 0)) u_xt (.clk(clk), .d(xw4), .q(xw5));
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x0 (.clk(clk), .d(xw5), .q(xc[1103:0]));
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x1 (.clk(clk), .d(xw5), .q(xc[2207:1104]));
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x2 (.clk(clk), .d(xw5), .q(xc[3311:2208]));
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x3 (.clk(clk), .d(xw5), .q(xc[4415:3312]));
     ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));
 `ifdef OT_S81SL_RBWAIT
     ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf | f_rbw, f_eg}), .q(fault));

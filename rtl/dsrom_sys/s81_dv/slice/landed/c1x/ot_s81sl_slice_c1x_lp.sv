@@ -71,6 +71,7 @@ module ot_s81sl_slice_c1x_lp #(
     wire [559:0] rt_q;
     wire [1:0] mkq; wire [1103:0] xw4;
     assign xw4 = {xw_d[1100:565], xw_d[0], mkq[1], xw_d[564:0], mkq[1]};
+    wire [1103:0] xw5;
     // ---- regional reset runs (1-bit plain hops: they define the landing epochs; region C holds the root)
     wire lpr_root;  ot_pl_pad #(.W(1), .N(1)) u_lpr_root (.ck(ck_C), .d(rst_n), .q(lpr_root));
     wire lpr_C;  ot_pl_pad #(.W(1), .N(5)) u_lpr_C (.ck(ck_C), .d(lpr_root), .q(lpr_C));   // 0 hop(s) from C
@@ -157,10 +158,11 @@ module ot_s81sl_slice_c1x_lp #(
     ot_s81sl_rly #(.W(560), .D(DR)) u_rt (.clk(ck_C), .d(rt), .q(rt_q));   // region C, t = 0
     ot_s81sl_capc2 u_cap (.clk(ck_C), .rst_n(lpr_c_u_cap), .rt_w(rt_q[279:0]), .rt_e(rt_q[559:280]), .cfg_v(cfg_v), .cfg_d(cfg_d), .cw_s_v(cw_v_x[5:0]), .cw_s_a(cw_a_x[71:0]), .cw_s_d(cw_d_x[191:0]), .cw_n_v(cw_v_x[9:6]), .cw_n_a(cw_a_x[119:72]), .cw_n_d(cw_d_x[319:192]), .fault(f_cap));   // region C, t = 0
     ot_s81sl_mk u_mk (.clk(ck_C), .rst_n(lpr_c_u_mk), .mk(mkq));   // region C, t = 0
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x0 (.clk(ck_C), .d(xw4), .q(xc[1103:0]));   // region C, t = 0
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x1 (.clk(ck_C), .d(xw4), .q(xc[2207:1104]));   // region C, t = 0
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x2 (.clk(ck_C), .d(xw4), .q(xc[3311:2208]));   // region C, t = 0
-    ot_s81sl_rly #(.W(1104), .D(DX)) u_x3 (.clk(ck_C), .d(xw4), .q(xc[4415:3312]));   // region C, t = 0
+    ot_s81sl_rly #(.W(1104), .D(DX > 0 ? DX - 1 : 0)) u_xt (.clk(ck_C), .d(xw4), .q(xw5));   // region C, t = 0
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x0 (.clk(ck_C), .d(xw5), .q(xc[1103:0]));   // region C, t = 0
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x1 (.clk(ck_C), .d(xw5), .q(xc[2207:1104]));   // region C, t = 0
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x2 (.clk(ck_C), .d(xw5), .q(xc[3311:2208]));   // region C, t = 0
+    ot_s81sl_xfo #(.W(1104), .D(DX > 0 ? 1 : 0)) u_x3 (.clk(ck_C), .d(xw5), .q(xc[4415:3312]));   // region C, t = 0
     ot_s81sl_ckf u_ckf (.clk(ck_C), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));   // region C, t = 0
     ot_s81sl_sflt u_flt (.clk(ck_C), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));   // region C, t = 0
 endmodule
