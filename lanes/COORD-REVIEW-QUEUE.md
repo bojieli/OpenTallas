@@ -93233,3 +93233,4 @@ intel3: ok
 - 2026-12-27 05:56 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla2127225_d/gen/serdes__t15__cla2127225 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
 - 2026-12-27 05:58 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
 - 2026-12-26 21:58 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 21:59 PST trend: epyc10 scratch2 943137 MB (floor 50 GB), epyc14 scratch2 759531 MB (floor 150 GB).
