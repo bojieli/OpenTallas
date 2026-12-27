@@ -95041,3 +95041,14 @@ intel3: ok
 - OPS-LANE 07:17 PST trend: epyc10 scratch2 291874 MB (floor 50 GB), epyc14 scratch2 416271 MB (floor 150 GB).
 - OPS-LANE 07:20 PST trend: intel3 scratch2 462299 MB.
 - OPS-LANE 07:22 PST trend: epyc10 scratch2 291293 MB (floor 50 GB), epyc14 scratch2 414272 MB (floor 150 GB).
+- OPS-LANE 07:25 PST trend: intel3 scratch2 460409 MB.
+- 2026-12-27 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 526G; epyc14 95% 405G; epyc9 93% 561G; epyc10 97% 285G; epyc7 95% 380G; intel3 87% 450G;
+# UNIT-FAIL 2026-12-27 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
