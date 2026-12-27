@@ -147,10 +147,12 @@ def _rename(block, pairs):
 
 # A corner-to-corner violation just under its limit is a polygon one database unit wide; ``.polygons.not_interacting(...)`` and
 # ``.polygons.not(...)`` merge it away once the other set is not empty (planted controls, 26 Dec 2026: M1/M2/M3.S.6, V0.S.1).
-# V1/V2/V3.S.1 select a set against itself and cannot report; that is left as it was (separate change).
+# V1/V2/V3.S.1 selected a set against itself and could never report: they now mirror V0.S.1.
 def keep_slivers(s):
     for pat, rep, n in ((r"^(m[123]\.space\([^\n]*?)\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 15),
-                        (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1)):
+                        (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1),
+                        (r"^(v([123])\.space\(27\.nm, )projection\)\.polygons\.not_interacting\(v\2spaceortho\)",
+                         r"\1euclidian).polygons(1.dbu).not_interacting(v\2spaceortho)", 3)):
         s, k = re.subn(pat, rep, s, flags=re.M)
         assert k == n, "lydrc: sliver rules changed (%s: %d of %d)" % (pat, k, n)
     return s

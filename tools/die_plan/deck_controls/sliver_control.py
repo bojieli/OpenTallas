@@ -21,8 +21,8 @@ for name, layer in (("M1", 19), ("M2", 20), ("M3", 30)):
     if beol_only and name != "M3": continue
     place(name + ".S.6", True, layer, lines(14))        # 19.80 nm, limit 20
     place(name + ".S.6", False, layer, lines(15))       # 21.21 nm
-for name, layer, d in (("V0", 18, 19),):
-    if beol_only: continue
+for name, layer, d in (("V0", 18, 19), ("V1", 21, 18), ("V2", 25, 18), ("V3", 35, 18)):
+    if beol_only and name != "V3": continue
     place(name + ".S.1", True, layer, vias(d))          # under 27 nm
     place(name + ".S.1", False, layer, vias(20))        # 28.28 nm
 
