@@ -95565,3 +95565,5 @@ intel3: ok
 - 2026-12-27 11:00 PST FLEET epyc8 disk 11:00 PST: 94% used, 459 GB free (posted on change only: bucket or >=15 GB step; last 474 GB)
 - 2026-12-27 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3053 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 11:00 PST RENDER [SMELL-WATCH -> REVIEW-SVC-LO; cc COORD] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs_w__t1 PLACE-GP on intel3: intel3:/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_rswq/kit/gen/svc_lo_dsdv_svc_rs_w__t1/vis_review/place-gp-1227-1100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 11:01 PST trend: intel3 scratch2 415637 MB.
+- OPS-LANE 11:01 PST trend: epyc10 scratch2 214480 MB (floor 50 GB), epyc14 scratch2 381715 MB (floor 150 GB).
