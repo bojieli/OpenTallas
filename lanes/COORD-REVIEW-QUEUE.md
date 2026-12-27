@@ -93082,3 +93082,13 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-27 05:01 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla2127225/gen/serdes__t15__cla2127225 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
 - 2026-12-27 05:01 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t16/gen/serdes__t16 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
+- 2026-12-26 21:03 PST FLEET HOSTS TABLE 2026-12-26 21:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 285 / 1007 | 874 | 46.09 / 96 | ? / ? | -
+  epyc8 | 537 / 1007 | 1006 | 30.40 / 96 | ? / ? | -
+  epyc9 | 212 / 1007 | 1031 | 91.40 / 96 | ? / ? | -
+  epyc10 | 318 / 1007 | 953 | 79.80 / 96 | ? / ? | -
+  epyc13 | 150 / 1007 | 987 | 49.52 / 96 | ? / ? | -
+  epyc14 | 293 / 1007 | 804 | 77.01 / 96 | ? / ? | -
+  intel3 | 332 / 1007 | 906 | 40.66 / 112 | ? / ? | -
+  intel2 | 389 / 1007 | 932 | 92.44 / 112 | ? / ? | -
