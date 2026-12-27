@@ -95622,3 +95622,4 @@ intel3: ok
 - 2026-12-27 11:26 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:26Z: MemAvailable 596 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 11:26 PST trend: epyc10 scratch2 208574 MB (floor 50 GB), epyc14 scratch2 375454 MB (floor 150 GB).
 - 2026-12-27 11:29 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 11:30 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t4 s2close.queue [SILENT] epyc13: log silent 1.1 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/C1X-A/k/kit_t4/gen/dsdv_slice_c1x_C__t4/smell_review/s2close.queue-1227-1130PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
