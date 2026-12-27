@@ -95400,3 +95400,4 @@ intel3: ok
 - OPS-LANE 09:45 PST trend: epyc10 scratch2 265343 MB (floor 50 GB), epyc14 scratch2 389572 MB (floor 150 GB).
 - 2026-12-27 09:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 09:45 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 5_2_route [DRT] epyc8: iteration-0 violations 300804 (> 300000); render epyc8:/srv/opentallas-scratch2/claude/REVIEW-IQLK/arm_lepw/work/gen/dsdv_slice_lepw_mu_C__t1/smell_review/5_2_route-1227-0945PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 09:45 PST trend: intel3 scratch2 435182 MB.
