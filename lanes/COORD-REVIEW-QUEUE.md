@@ -93576,3 +93576,4 @@ intel3: ok
 - 2026-12-26 23:56 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 972 GB, load 83.94 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 23:56 PST trend: intel3 scratch2 827579 MB.
 - 2026-12-26 23:57 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 808 GB, load 36.14 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-26 23:57 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
