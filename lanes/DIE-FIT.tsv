@@ -555,20 +555,20 @@ KV	kv_cland_w416_ns_b8e9d	yes	yes	19365b2c74f6	FITS	0	0	0
 KV	kv_cland_w44_ew_aca8a	yes	yes	4f2d939a29ec	FITS	0	0	0	
 KV	kv_cland_w523_ew_05742	yes	yes	42b0eef99c4d	FITS	0	0	0	
 KV	kv_cland_w523_ew_23deb	yes	yes	1e2a838a32f5	FITS	0	0	0	
-KV	kv_cland_w523_ns_23deb	yes	yes	e4c20515d46a	FITS	0	0	0	
+KV	kv_cland_w523_ns_23deb	yes	yes	3587c36ec3c2	FITS	0	0	0	top-pin shapes identical to the replaced database e4c20515d46a (COUNT 12-27)
 KV	kv_cland_w524_ns_52911	yes	yes	640afcd339d8	FITS	0	0	0	
 KV	kv_cland_w525_ns_4e51a	yes	yes	9bcd23e17a40	FITS	0	0	0	
-KV	kv_cland_w544_ns_695d2	yes	yes	9a1e0a5f6695	FITS	0	0	0	
+KV	kv_cland_w544_ns_695d2	yes	yes	38a5c12a15e3	FITS	0	0	0	top-pin shapes identical to the replaced database 9a1e0a5f6695 (COUNT 12-27)
 KV	kv_cland_w549_ew_bf94f	yes	yes	46e111a26d0c	FITS	0	0	0	
 KV	kv_cland_w549_ns_ebde9	yes	yes	6765fee14f68	FITS	0	0	0	
 KV	kv_cland_w550_ns_45e4b	yes	yes	ea5671d1f19f	FITS	0	0	0	
 KV	kv_cland_w553_ns_b2e63	yes	yes	cc7e1752fbbe	FITS	0	0	0	
 KV	kv_cland_w573_ns_a0a9f	yes	yes	9ca7304cdbb5	FITS	0	0	0	
 KV	kv_cland_w652_ns_2a350	yes	yes	0136c2c909ec	FITS	0	0	0	
-KV	kv_cland_w653_ns_304c2	yes	yes	3bec4ea2e7ba	FITS	0	0	0	
+KV	kv_cland_w653_ns_304c2	yes	yes	33122f38e90e	FITS	0	0	0	top-pin shapes identical to the replaced database 3bec4ea2e7ba (COUNT 12-27)
 KV	kv_cland_w65_ew_43b80	yes	yes	3f1fb265340d	FITS	0	0	0	
-KV	kv_cland_w672_ns_3ae78	yes	yes	a6595addd9e9	FITS	0	0	0	
-KV	kv_cland_w781_ns_9f2d9	yes	yes	d3fa5c917a8d	FITS	0	0	0	
+KV	kv_cland_w672_ns_3ae78	yes	yes	089d7f0226c9	FITS	0	0	0	top-pin shapes identical to the replaced database a6595addd9e9 (COUNT 12-27)
+KV	kv_cland_w781_ns_9f2d9	yes	yes	d1954d1bfdce	FITS	0	0	0	top-pin shapes identical to the replaced database d3fa5c917a8d (COUNT 12-27)
 KV	kv_cland_w800_ns_d4b51	yes	yes	9f324c9700cc	FITS	0	0	0	
 KV	kv_cland_w83_ew_4b021	yes	yes	ad0600703407	FITS	0	0	0	
 KV	kv_cland_w909_ns_e56d0	yes	yes	48ab4a56b79c	FITS	0	0	0	

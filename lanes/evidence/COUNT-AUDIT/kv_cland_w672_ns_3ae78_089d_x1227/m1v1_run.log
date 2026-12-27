@@ -1,0 +1,9 @@
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc7): /srv/opentallas-scratch2/claude/DRC-FIX/req:/w (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc7          admits     4 GB (avail 122, reserve 42, fresh 0, peak 27.6, headroom 0, waiters 2/104 GB, oldest 0.0 h) load 52/96 running 15 disk 548 GB 
+ot-run: io pressure full avg60: epyc7 0.2 %
+ot-run: -> epyc7 (will queue: admits 4 GB < 8 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/0224a828933a (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 81 - 48 headroom - 28 expected growth of 15 running [stage peaks 28 GB over 24 build procs] (x0) - 0 unstarted = 5 GB vs expected peak 8 GB of class 'docker:unit#.sh' (p90 of its completed runs, else the request), admissible 5 GB [avail=123 grow=28 ledger=42 class=ordinary]
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2058406-1798373409 after 86 s
+R16 COUNT:w672_ns_3ae78 M1.S.2=0 M1.S.4-5=0 M1.S.6=0 V1.S.4=0 library=1 control=PASS
+ot-run: RAN on epyc7 (unit oth-ubuntu-2058406-1798373409): exit 0
