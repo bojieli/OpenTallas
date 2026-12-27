@@ -69,7 +69,8 @@
 //   Mutants (negative controls): OT_S81SL_XS4_MUT_NSEL (node 5 read selects one edge early),
 //   OT_S81SL_XS4_MUT_NWR (node 3 write controls one node early against its data).
 // Mutants (negative controls; DUT only): OT_S81SL_XS_MUT_BANK / _OFF / _QSWAP (as main), OT_S81SL_XS4_MUT_WCOPY (one
-// rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
+// rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_BFPART / _QPART (one table group left out of the
+// BF / q lookup valid OR, XS4-POR), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
 // misses the window open), OT_S81SL_XS4_MUT_EXP (q1 exponent half select swapped).
 // ---------------------------------------------------------------------------------------------------------------------
 `ifdef SYNTHESIS
@@ -1414,7 +1415,13 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         reg v; reg [1:0] s; integer x;
         always @* begin
             v = 1'b0; s = 2'd0;
-            for (x = 0; x < 12; x = x + 1) begin v = v | qpv[x][gc]; s = s | qps[x][2*gc +: 2]; end
+            for (x = 0; x < 12; x = x + 1) begin
+`ifdef OT_S81SL_XS4_MUT_QPART
+                if (x != 5)                                          // negative control: group 5 left out of the valid OR
+`endif
+                v = v | qpv[x][gc];
+                s = s | qps[x][2*gc +: 2];
+            end
         end
         assign qv[gc] = v; assign qs[gc] = s;
     end endgenerate
@@ -1440,10 +1447,10 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             always @* begin
                 vl = 1'b0; vh = 1'b0; sl = 2'd0; sh = 2'd0;
                 for (x = 0; x < 10; x = x + 1) begin
-                    vl = vl | bpvl[x][2*gc + gj];          vh = vh | bpvh[x][2*gc + gj];
 `ifdef OT_S81SL_XS4_MUT_BFPART
-                    if (x == 3) begin vl = 1'b0; vh = 1'b0; end      // negative control: groups 0..2 dropped from the valid OR
+                    if (x != 3)                                      // negative control: group 3 left out of the valid OR
 `endif
+                    begin vl = vl | bpvl[x][2*gc + gj];    vh = vh | bpvh[x][2*gc + gj]; end
                     sl = sl | bpsl[x][2*(2*gc + gj) +: 2]; sh = sh | bpsh[x][2*(2*gc + gj) +: 2];
                 end
             end
