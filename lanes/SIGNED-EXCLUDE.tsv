@@ -248,3 +248,4 @@ QC	slw_su_l1__clcc9d0155	KNOWN DEFECT 12-26 (COORD): parent of a child core with
 QC	qfd_tile_nk_a0c	KNOWN DEFECT 12-26 (COORD): (failing child cores rawfault c486cb9e / romleaf 1a624166, M1/V1 markers, deck b19f2e643408): signature off until repaired, routed stays; delete this row when a repaired database signs
 KV	qkd_kvs_pcf	KNOWN DEFECT 12-27 (COORD): M1/V1 markers on the counted database bd980c620872 (deck b19f2e643408), signature off; replaced by the rtl_rf5 version when it signs
 KV	qkd_kvs_pcf_h_head_p	KNOWN DEFECT 12-27 (COORD): M1/V1 markers on the counted database a5b1e197a4d5 (deck b19f2e643408), signature off; replaced by the rtl_rf5 version when it signs
+HBM	ot_hgi_sm_xload_cl2_bdring	KNOWN DEFECT 12-27 (COORD): real own-wiring M1/V1 DRC markers, deck b19f2e643408, planted control PASS (V1.S.4 846; DRC-FIX); database 6b4aafd7ce32; signature off until repaired, routed stays; HBM parked, repair deferred; delete this row when a repaired database signs
