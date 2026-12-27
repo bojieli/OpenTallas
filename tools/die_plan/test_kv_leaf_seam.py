@@ -59,6 +59,20 @@ def test_red_busy_window_open(tmp_path):
     assert r[4] != r[5]          # both engines ran: the window was not closed
 
 
+@pytest.mark.skipif(not shutil.which("yosys"), reason="no yosys")
+@pytest.mark.parametrize("seam", ["00000000", T2, "00001000"])
+def test_yosys_elaborates(tmp_path, seam):
+    """The synthesis frontend must take the leaf in both read paths (a generate name used from outside its loop passed iverilog
+    and failed yosys, a3085bed071d).  Bank, pool and store memory are black boxes with the bench models' headers."""
+    bb = [re.search(r"module %s\b.*?\);[ \t]*(?=\n)" % m, TB.read_text(), re.S).group(0)
+          for m in ("ot_sram_1r1w2c_32x64_m1", "ot_s81sl_kv_bank", "ot_s81sl_cmp_pool")]
+    (tmp_path / "bb.v").write_text("".join(f"(* blackbox *) {h}\nendmodule\n" for h in bb))
+    r = subprocess.run(["yosys", "-q", "-p", f"read_verilog -sv {tmp_path / 'bb.v'}; read_verilog -sv {DLY}; read_verilog -defer -sv -noautowire {LEAF}; "
+                        f"chparam -set CNIK 1 -set CP 1 -set KV_SEAM 32'h{seam} ot_s81sl_kv_leaf; hierarchy -check -top ot_s81sl_kv_leaf; proc"],
+                       capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-600:]
+
+
 # the error flag of the leaf (slice files): with KV_SEAM one register per source, one clock later and none lost; without it the direct OR
 SLICES = [SL / "ot_s81sl_slice.sv", ROOT / "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice.sv"]
 FLT_TB = """module t; reg clk=0, rst_n=0; reg [5:0] s=0; wire f; integer i, n=0, bad=0; reg [5:0] p=0;

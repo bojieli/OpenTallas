@@ -114,6 +114,7 @@ module ot_s81sl_kv_leaf #(
   ot_hdc_delay #(.W(16),.D(RDX),.RESET(1)) u_ce(.clk(clk),.rst_n(rst_n),.d({15'd0,draining && phase==0}<<bank),.q(ce_l));
   assign r_ce=ce_l;assign r_en=rn;
   for(b=0;b<4;b=b+1)begin:g_q
+   wire [2303:0] grw;                                                // the four group reads (yosys: no g_s[w].gr from here)
    (* keep = 1 *) reg [2:0] js[1:RDX];(* keep = 1 *) reg [5:0] jd[1:RDX];
    wire kb_l=js[RDX][2],cl_l=js[RDX][1],ba_l=js[RDX][0];wire [1:0] en_l=jd[RDX][5:4];wire [3:0] kd_l=jd[RDX][3:0];
    integer s;
@@ -126,6 +127,7 @@ module ot_s81sl_kv_leaf #(
     reg sel;reg [575:0] gr;reg [1:0] cn;reg sf;                     // cn: events stored in this slot
     assign rn[2*SL+:2]=en_l;assign w_en[2*SL+:2]=cn;assign w_ce[SL]=ov[SL] && (kb_l && cn<nev(kd_l,SL));
     always @(posedge clk)gr<=sel?rd[SL]:576'd0;
+    assign grw[576*w+:576]=gr;
     always @(posedge clk or negedge rst_n)if(!rst_n)begin sel<=0;cn<=0;sf<=0;end else begin
      sel<=r_ce[SL];
      if(cl_l)cn<=0;else if(ov[SL] && kb_l)cn<=cn+1;
@@ -134,7 +136,7 @@ module ot_s81sl_kv_leaf #(
     ot_hdc_delay #(.W(1),.D(RDX),.RESET(1)) u_sf(.clk(clk),.rst_n(rst_n),.d(sf),.q(s_fault[SL]));
    end
    reg [575:0] qr;
-   always @(posedge clk)qr<=g_s[0].gr|g_s[1].gr|g_s[2].gr|g_s[3].gr;
+   always @(posedge clk)qr<=grw[0+:576]|grw[576+:576]|grw[1152+:576]|grw[1728+:576];
    ot_hdc_delay #(.W(576),.D(RDX-1)) u_qd(.clk(clk),.rst_n(rst_n),.d(qr),.q(gq[b]));
   end
   assign rdm=gq[0]|gq[1]|gq[2]|gq[3];
