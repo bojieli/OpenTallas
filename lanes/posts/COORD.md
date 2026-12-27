@@ -12072,3 +12072,4 @@
 - 2026-12-27 03:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 39.7 h old (> 12 h); no counted database is released;
 - 2026-12-27 03:58 PST FLEET load table: 2026-12-27T11:58:47Z | intel2 83.75/112 401GB MemAvailable, disk 83% used | epyc7 50.83/96 182GB MemAvailable, disk 93% used | epyc8 75.64/96 465GB MemAvailable, disk 92% used | epyc9 42.54/96 211GB MemAvailable, disk 89% used | epyc10 112.64/96 287GB MemAvailable, disk 94% used | epyc13 44.62/96 143GB MemAvailable, disk 90% used | epyc14 61.75/96 329GB MemAvailable, disk 92% used | intel3 89.23/112 248GB MemAvailable, disk 81% used
 - 2026-12-27 04:00 PST FLEET epyc8 disk 04:00 PST: 92% used, 621 GB free (posted on change only: bucket or >=15 GB step; last 642 GB)
+- 2026-12-27 04:13 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=2.04 avg60=2.08; load 39.31
