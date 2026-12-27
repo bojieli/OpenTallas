@@ -94255,3 +94255,4 @@ intel3: ok
   - epyc7 pid 2168104 518 h lane CODEX-AC (last post 482 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 518 h lane CODEX-AC (last post 482 h ago): bash watch_sta.sh epyc9
 - 2026-12-27 03:17 PST RENDER [SMELL-WATCH -> S81-GUNIT; cc COORD] 1 checkpoint render(s) started: gunit__t1 GRT on epyc10: epyc10:/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t295/kit/gen/gunit__t1/vis_review/grt-1227-0315PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-27 03:18 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 584 GB, load 66.38 (hw threads 96), job threads ?/?. Redirect the next launches.

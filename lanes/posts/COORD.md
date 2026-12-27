@@ -12065,3 +12065,4 @@
 - 2026-12-27 03:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 39.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 39.1 h old (> 12 h); no counted database is released;
 - 2026-12-27 03:12 PST FLEET watch: epyc7 MemAvailable 2.0% (line 10%, level 2). Top 3 by memory: 98 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3770591 paused=false oth-ubuntu-3677993-1798365813;87 GB /prd-s2eco-dp_cbf_q00_s2-1602084 paused=false oth-ubuntu-1570844-1798360442;77 GB /sfkvhub-m1fix-deck-before paused=false oth-ubuntu-205547-1798368084; No action by me.
 - 2026-12-27 03:13 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.01; load 52.88
+- 2026-12-27 03:18 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 584 GB, load 66.38 (hw threads 96), job threads ?/?. Redirect the next launches.
