@@ -93691,3 +93691,13 @@ intel3: ok
 - 2026-12-27 00:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69 signed but not counted for 109.0 h: missing gate merged-GDS DRC (retired record sle_st_a_v1__cl989804f6__cl18eece69: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-27 00:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v2__pv30dda31f__pvd2ec7769 signed but not counted for 89.6 h: missing gate merged-GDS DRC (retired record sle_st_a_v2__pv30dda31f__pvd2ec7769: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-27 00:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_st_a_v2__clf4365a62 signed but not counted for 50.4 h: missing gate merged-GDS DRC (retired record slw_st_a_v2__clf4365a62: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-27 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 90% 773G; epyc14 91% 662G; epyc9 87% 969G; epyc10 90% 741G; epyc7 91% 689G; intel3 77% 792G;
+# UNIT-FAIL 2026-12-27 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-redwatch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
