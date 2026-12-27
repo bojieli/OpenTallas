@@ -38,3 +38,6 @@
 
 ## 23:25 PST
 - Admitted: pvee6f8140 pvf1445dce pv81a5dbf4 (epyc8), pv8995e794 (intel3). Queued for memory: pvc6132d1e (epyc13), pv291547b4 (epyc7). Partial unused copies, not deleted: intel3 prep/pvee6f8140, epyc10 prep/pv8995e794.partial or prep/pv8995e794, epyc7 prep/pv291547b4.viewonly.
+
+## 23:32 PST
+- Ready for route (picture viewed, views all known): pvfb42a1ad (kit epyc7), pv22267ca0 (kit intel2). pvf9acce4c recount running; pv110cabb8 pv37074264 pre-route running. Queued: pvc6132d1e (epyc13) pv291547b4 (epyc7).
