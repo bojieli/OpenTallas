@@ -11930,3 +11930,4 @@
 - 2026-12-26 17:30 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-26 17:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 29.3 h old (> 12 h); no counted database is released;
 - 2026-12-26 17:34 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 54 GB (< 60). Biggest writers (10 s): none above 1 MB/s
+- 2026-12-26 17:40 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
