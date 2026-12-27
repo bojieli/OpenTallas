@@ -1,7 +1,9 @@
 # Pre-detail-route: the router does not know ASAP7's M1 / V1 spacing rules (tech LEF says 18 nm); raise them on the loaded
 # database so via pads keep M1.S.2/S.6 and V1.S.4 from cell pins and each other. Source before detailed_route. lane DRC-FIX
 # The raised values are for the router only.  Left in the saved database they change later steps (a regenerated supply grid picks
-# other via arrays), so detailed_route is wrapped: raised for each call, put back to the PDK's 18 nm when it returns.
+# other via arrays), so detailed_route is wrapped: raised for each call and, with OT_M1V1_RESTORE=1, put back to 18 nm after it.
+# The restore is OFF by default: route_bind's re-check of a database saved at 18 nm can stop with DRT-1231 (no pin access) and
+# refuse the record.  With the restore off the saved database keeps the raised values; run the supply-via check on it.
 proc m1v1_raise {} {
   set t [ord::get_db_tech]; set u [$t getDbUnitsPerMicron]
   set exact [info exists ::m1v1_nm]
@@ -15,6 +17,10 @@ proc m1v1_raise {} {
   }
 }
 proc m1v1_restore {} {
+  if {![info exists ::env(OT_M1V1_RESTORE)] || $::env(OT_M1V1_RESTORE) ne "1"} {
+    puts "M1V1-RESTORE off: the saved database keeps the raised M1 / V1 spacing (OT_M1V1_RESTORE=1 restores 18 nm)"
+    return
+  }
   set t [ord::get_db_tech]; set d [expr {round(18 * [$t getDbUnitsPerMicron] / 1000.0)}]
   foreach name {M1 V1} {
     set l [$t findLayer $name]

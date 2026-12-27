@@ -1,5 +1,6 @@
 """M1/V1 route hook: the kit check warns before the date, refuses after it, and accepts each way of sourcing the rules."""
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -125,6 +126,11 @@ foreach L {M1 V1} {
 """
 
 
+def env_restore(on):
+    e = {k: v for k, v in os.environ.items() if k != "OT_M1V1_RESTORE"}
+    return dict(e, OT_M1V1_RESTORE="1") if on else e
+
+
 def run_rules(tmp_path, start, prefix=""):
     (tmp_path / "t.tcl").write_text(STUB % (start, start) + prefix + 'source {%s}\nputs "END $sp(M1) $v54(M1) $sp(V1) $v54(V1)"\n'
                                     % Path(__file__).with_name("m1v1_route_rules.tcl"))
@@ -146,7 +152,7 @@ def test_detail_route_sees_raised_values_and_leaves_the_pdk_values(tmp_path):
     (tmp_path / "t.tcl").write_text(STUB % (18, 18) + router + 'source {%s}\nsource {%s}\ndetailed_route a\nputs "OUT $sp(M1) $v54(M1) $sp(V1) $v54(V1)"\n'
                                     'detailed_route b\nputs "ERR [catch {detailed_route bad} m] $m $sp(M1) $sp(V1)"\n'
                                     % ((Path(__file__).with_name("m1v1_route_rules.tcl"),) * 2))
-    out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True, env=env_restore(True)).stdout
     assert [l for l in out.split("\n") if l.startswith(("IN", "OUT", "ERR"))] == [
         "IN 25 25 27 27 a", "OUT 18 18 18 18", "IN 25 25 27 27 b", "IN 25 25 27 27 bad", "ERR 1 boom 18 18"]
 
@@ -157,5 +163,16 @@ def test_post_route_wrapper_restores_a_database_raised_at_global_route(tmp_path)
     stub = STUB % (25, 25) + "namespace eval ::ord {}\nset ::all_args {-output_drc x}\nset ::env(RESULTS_DIR) {%s}\n" % tmp_path
     stub += 'proc write_db {p} {puts "SAVE $::sp(M1) $::v54(M1) $::sp(V1) $::v54(V1)"; close [open $p w]}\n' + route_prehook.SNIPPET
     (tmp_path / "s.tcl").write_text(stub)
-    out = subprocess.run(["tclsh", str(tmp_path / "s.tcl")], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["tclsh", str(tmp_path / "s.tcl")], capture_output=True, text=True, check=True, env=env_restore(True)).stdout
     assert "SAVE 18 18 18 18" in out
+    off = subprocess.run(["tclsh", str(tmp_path / "s.tcl")], capture_output=True, text=True, check=True, env=env_restore(False)).stdout
+    assert "SAVE 25 25 25 25" in off
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_restore_is_off_by_default(tmp_path):
+    router = 'proc detailed_route {args} {}\n'
+    (tmp_path / "t.tcl").write_text(STUB % (18, 18) + router + 'source {%s}\ndetailed_route a\nputs "OUT $sp(M1) $v54(M1) $sp(V1) $v54(V1)"\n'
+                                    % Path(__file__).with_name("m1v1_route_rules.tcl"))
+    out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True, env=env_restore(False)).stdout
+    assert "OUT 25 25 27 27" in out and "M1V1-RESTORE off" in out

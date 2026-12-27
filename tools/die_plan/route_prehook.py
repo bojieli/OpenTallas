@@ -37,7 +37,8 @@ if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -e
   }
   # DRC-FIX 12-27: m1v1_route_rules.tcl raises the M1 / V1 spacing for the router only; a database saved with it gives other supply
   # via arrays later.  Put the PDK's 18 nm back before any save (a kit that loaded the rules at global route carries them here).
-  if {[info commands ::ord::get_db_tech] ne "" && [catch {
+  # Only with OT_M1V1_RESTORE=1: route_bind can refuse a database saved at 18 nm (DRT-1231), so the restore is off by default.
+  if {[info exists ::env(OT_M1V1_RESTORE)] && $::env(OT_M1V1_RESTORE) eq "1" && [info commands ::ord::get_db_tech] ne "" && [catch {
     set ot_t [ord::get_db_tech]; set ot_d [expr {round(18 * [$ot_t getDbUnitsPerMicron] / 1000.0)}]
     foreach ot_n {M1 V1} {
       set ot_l [$ot_t findLayer $ot_n]; set ot_c 0
