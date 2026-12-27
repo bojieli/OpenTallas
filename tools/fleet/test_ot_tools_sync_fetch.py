@@ -1,4 +1,5 @@
 import importlib.machinery, importlib.util, os, pathlib, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 P = str(pathlib.Path(__file__).with_name("ot-tools-sync"))
 
@@ -43,12 +44,37 @@ class FetchRuntimeMain(unittest.TestCase):
         self.assertTrue(any("already running" in x for x in self.logs))
 
     def test_timeout_hands_the_fetch_to_one_detached_catchup_run(self):
-        self.assertEqual(self.run_with(124), "f" * 40)
+        with mock.patch.dict(os.environ):
+            os.environ.pop("INVOCATION_ID", None)
+            self.assertEqual(self.run_with(124), "f" * 40)
         self.assertEqual(len(self.popen), 1)
         args, kw = self.popen[0]
         self.assertEqual(args[0][:2], ["timeout", "7200"])
         self.assertEqual(args[0][2:4], ["flock", "-n"])
         self.assertTrue(kw["start_new_session"])
+
+    def run_under_systemd(self, unit_rc):
+        def fake(cmd, cwd=None, timeout=900, env=None, input=None):
+            self.cmds.append(cmd)
+            return subprocess.CompletedProcess(cmd, unit_rc if cmd[0] == "systemd-run" else 124, "", "x")
+        self.cmds, self.m.run = [], fake
+        with mock.patch.dict(os.environ, {"INVOCATION_ID": "abc"}):
+            self.assertEqual(self.m.fetch_runtime_main(), "f" * 40)
+        return self.cmds[1]
+
+    def test_under_systemd_the_catchup_is_a_unit_of_its_own_and_waits_for_the_lock(self):
+        cmd = self.run_under_systemd(0)
+        self.assertEqual(cmd[:3], ["systemd-run", "--user", "--collect"])
+        self.assertIn("RuntimeMaxSec=7200", cmd)
+        i = cmd.index("flock")
+        self.assertEqual(cmd[i:i + 5], ["flock", "-w", "300", "-E", "99"])
+        self.assertIn("+refs/heads/main:refs/remotes/origin/main", cmd)
+        self.assertFalse(self.popen)
+
+    def test_a_failed_unit_start_falls_back_to_the_detached_child(self):
+        self.run_under_systemd(1)
+        self.assertEqual(len(self.popen), 1)
+        self.assertTrue(any("catch-up unit not started" in x for x in self.logs))
 
     def test_a_real_git_failure_still_raises(self):
         with self.assertRaises(RuntimeError):
