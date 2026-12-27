@@ -96066,3 +96066,4 @@ intel3: ok
 - 2026-12-27 15:03 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:03Z: MemAvailable 649 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 15:04 PST trend: epyc10 scratch2 199294 MB (floor 50 GB), epyc14 scratch2 317486 MB (floor 150 GB).
 - 2026-12-27 15:05 PST HOST-REPORT 2026-12-27 15:05 | tolera L35.89/112 units0 free414G | loved- L1.58/96 units0 free329G | outgoi L3.63/96 units3 free389G | renewe L8.30/96 units8 free421G | civil- L6.44/96 units4 free195G | mighty L23.27/96 units7 free540G | exact- L15.80/96 units6 free311G | helped L15.57/112 units8 free386G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-27 15:05 PST DONE 15:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
