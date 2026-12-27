@@ -95076,3 +95076,4 @@ intel3: ok
 - 2026-12-27 07:34 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-2479863-1798374477 on loved-redfish: rc=1 after 11214 s, ended 15:34:48, log /srv/opentallas-scratch2/claude/SF-KV-QKD/slot/qkd_kvs_pcc_h_head_p__293.76x267.84.go.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD --threads 8 --mem 40 -- bash /srv/opentallas-scratch2/claude/SF- | class=DESIGN-FAIL cause=- hold_ff: FAIL WNS -2.42 ps < 0 | evidence=./kit_q2c/qkd_ectlk_q2__278.208x172.8/run_route.log: 400 | 0 | 385 | 0 | +0.2% | 12.157 | 0.000 | u_ref.u_leaf.u_a.u.u.g_static_rows.u_rows.g_data.g_macro[1].u_s/wd_in[11] ./kit_q2c/qkd_ectlk_q2__278.208x172.8/run_route.log: 410 | 0 | 395 | 0 | +0.2% | 12.661 | 0.000 | u_ref.u_leaf.u_b.u.g_static_ro
 - 2026-12-27 07:34 PST HOST-UP epyc14 after 7 min
 - OPS-LANE 07:35 PST trend: intel3 scratch2 455196 MB.
+- 2026-12-27 07:38 PST HOST-DOWN epyc14 since 12-27 15:35 UTC: Timeout, server 88.216.197.85 not responding.
