@@ -93257,3 +93257,14 @@ intel3: ok
 - 2026-12-26 22:05 PST HOST-REPORT 2026-12-26 22:05 | tolera L80.53/112 units0 free852G | loved- L38.71/96 units23 free829G | outgoi L97.90/96 units28 free1035G | renewe L72.29/96 units11 free1018G | civil- L54.25/96 units14 free906G | mighty L34.68/96 units17 free967G | exact- L73.59/96 units33 free741G | helped L42.24/112 units26 free873G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 22:06 PST trend: intel3 scratch2 890699 MB.
 - 2026-12-26 22:06 PST DONE 22:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-26 22:06 PST FLEET-FIX HOST TABLE 06:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 157 GB | 0 | 851 GB free | new folders ok |
+  | epyc7 | 75 GB | 0 | 822 GB free | new folders ok |
+  | epyc8 | 161 GB | 0 | 1030 GB free | new folders ok |
+  | epyc9 | 77 GB | 0 | 1017 GB free | new folders ok |
+  | epyc10 | 141 GB | 3 (117 GB, oldest 0.0 h) | 901 GB free | new folders ok |
+  | epyc13 | 174 GB | 0 | 965 GB free | new folders ok |
+  | epyc14 | 109 GB | 7 (456 GB, oldest 0.1 h) | 739 GB free | new folders ok |
+  | intel3 | 73 GB | 2 (100 GB, oldest 0.0 h) | 869 GB free | new folders ok |
