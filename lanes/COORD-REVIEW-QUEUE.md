@@ -94399,3 +94399,5 @@ intel3: ok
 - 2026-12-27 04:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10072 min, rt/current 9c6f662e5f1a: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-27 04:13 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=2.04 avg60=2.08; load 39.31
 - OPS-LANE 04:13 PST trend: intel3 scratch2 663479 MB.
+- OPS-LANE 04:14 PST trend: epyc10 scratch2 419804 MB (floor 50 GB), epyc14 scratch2 590974 MB (floor 150 GB). ALARM epyc10 fell 114 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-27.tsv;
+- 2026-12-27 04:14 PST [PLACE-S81-LEAF watch] LIVE
