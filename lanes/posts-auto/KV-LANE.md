@@ -361,3 +361,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 22:44 PST DONE [KV-PV] ot-run oth-ubuntu-823600-1798351183 on tolerant-swine: rc=0 after 2664 s, ended 22:44:04, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8i/elab.out, cmd: --mem 20 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8i -- bash /srv/opentallas-scratch2/cl
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-26 23:45 PST DONE [KV-PV] ot-run oth-ubuntu-2041255-1798353850 on tolerant-swine: rc=0 after 3660 s, ended 23:45:05, log /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8i/bind.out, cmd: --mem 24 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/v1n_w8i -- bash /srv/opentallas-scratch2/cl
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
