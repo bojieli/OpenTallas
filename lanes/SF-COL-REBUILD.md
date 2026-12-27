@@ -24,3 +24,7 @@
 
 ## 21:50 PST
 - TOOLFIX shorts3.py (sha 1557792d0196) released: crst2.sh now uses it with its gate SHORTS VERDICT PASS (the shorts2 near-patch count is no longer a stop, per TOOLFIX; shorts3 reads exact patch rects). Old script kept as run/crst2.shorts2-old. Rerunning pre-route for pv291547b4 pv22267ca0 pvf9acce4c (intel2), pv81a5dbf4 pvc6132d1e (intel3), pvf1445dce (epyc7).
+
+## 22:45 PST
+- shorts3 VERDICT PASS: pvf1445dce pv81a5dbf4 pv291547b4 pv8995e794 (+pvee6f8140 earlier); pictures viewed, PICTURE_OK written. New view fingerprints (payload536_d2m3, payload536_d3, cfg7_seq_bfp d6ed) being compared with core metal.
+- pvee6f8140 first route pass still running on epyc8.
