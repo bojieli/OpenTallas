@@ -92298,3 +92298,4 @@ intel3: ok
 - 2026-12-26 16:30 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 28.4 h old (> 12 h); no counted database is released;
 - OPS-LANE 16:30 PST trend: epyc10 scratch2 97179 MB (floor 50 GB), epyc14 scratch2 57940 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 16:30 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t7 4_1_cts [CTS] epyc10: CTS stage 2.1 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 95 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-26 16:33 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 00:33Z
