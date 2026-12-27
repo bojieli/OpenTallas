@@ -92537,3 +92537,4 @@ intel3: ok
 - 2026-12-26 18:13 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 18:14 PST trend: intel3 scratch2 110840 MB.
 - 2026-12-26 18:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2048 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 18:15 PST NOTICE [NOPROG-WATCHDOG -> DRC-FIX] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DRC-FIX/par/svc2/recip2bf (epyc13 oth-ubuntu-234932-1798293931 drc, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (7/7 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-234932-1798293931 <why>.
