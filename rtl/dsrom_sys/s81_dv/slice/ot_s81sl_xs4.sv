@@ -269,6 +269,20 @@ endmodule
             end
     end
 endmodule
+// XS4-POR: q arrival-table lookup partial of ONE table group, for the 4 lookup copies.
+// ln[16 copy + 8 p + i] = the copy's line of beat 8 group + i, parity p.
+(* keep_hierarchy = 1 *) module ot_s81sl_xs4_qpart (input wire [63:0] ln, input wire [7:0] v0, input wire [7:0] v1,
+    input wire [15:0] s0, input wire [15:0] s1, output reg [3:0] v, output reg [7:0] s);
+    integer c, i;
+    always @* begin
+        v = 4'd0; s = 8'd0;
+        for (c = 0; c < 4; c = c + 1)
+            for (i = 0; i < 8; i = i + 1) begin
+                if (ln[16*c + i])     begin v[c] = v[c] | v0[i]; s[2*c +: 2] = s[2*c +: 2] | s0[2*i +: 2]; end
+                if (ln[16*c + 8 + i]) begin v[c] = v[c] | v1[i]; s[2*c +: 2] = s[2*c +: 2] | s1[2*i +: 2]; end
+            end
+    end
+endmodule
 // calendar reader due term (one instance per consumer group: same function, own gates)
 (* keep_hierarchy = 1 *) module ot_s81sl_xs4_due (input wire act, input wire cnz, input wire [23:0] t, input wire [23:0] age, output wire due);
     assign due = act && cnz && t == age;
@@ -1382,14 +1396,25 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     end endgenerate
     // ---- stage 2: table lookups (one-hot index lines) -> registered one-hot read-mux lines
-    // q lookups L: v, s
+    // q lookups L: v, s.  XS4-POR: the same split by table group as BF below (g_tg[g], g = 0..11: beats 8 g .. 8 g + 7 = lines
+    // 96 p + 8 g + i); u_p takes the group's own table bits and each copy's 16 line bits of that group, and returns 3 bits a copy.
     wire qv [0:3]; wire [1:0] qs [0:3];
+    wire [3:0] qpv [0:11]; wire [7:0] qps [0:11];                                // [copy L]
+    generate for (gc = 0; gc < 12; gc = gc + 1) begin : g_qp
+        wire [63:0] ln;                                                          // [16 L + 8 p + i]
+        genvar gy;
+        for (gy = 0; gy < 4; gy = gy + 1) begin : g_ln
+            assign ln[16*gy +: 8]     = qln[gy][8*gc +: 8];
+            assign ln[16*gy + 8 +: 8] = qln[gy][96 + 8*gc +: 8];
+        end
+        ot_s81sl_xs4_qpart u_p (.ln(ln), .v0(tqv[0][8*gc +: 8]), .v1(tqv[1][8*gc +: 8]),
+            .s0(tqs[0][16*gc +: 16]), .s1(tqs[1][16*gc +: 16]), .v(qpv[gc]), .s(qps[gc]));
+    end endgenerate
     generate for (gc = 0; gc < 4; gc = gc + 1) begin : g_qk
         reg v; reg [1:0] s; integer x;
         always @* begin
             v = 1'b0; s = 2'd0;
-            for (x = 0; x < 192; x = x + 1)
-                if (qln[gc][x]) begin v = v | tqv[x / 96][x % 96]; s = s | tqs[x / 96][2 * (x % 96) +: 2]; end
+            for (x = 0; x < 12; x = x + 1) begin v = v | qpv[x][gc]; s = s | qps[x][2*gc +: 2]; end
         end
         assign qv[gc] = v; assign qs[gc] = s;
     end endgenerate
