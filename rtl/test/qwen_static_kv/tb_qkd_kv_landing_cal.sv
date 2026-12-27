@@ -6,14 +6,15 @@
 // first HBM edge >= kgo/vgo edge + XU) and of every landing put (LD later), and checks each r_put / l_put edge and
 // sector exactly, no extra puts, arm one edge after the K start, epoch/layer/ctx, fault 0.  MUT must FAIL.
 module tb_qkd_kv_landing_cal;
- parameter integer MUT=0, PH0=0, SAME_CLOCK=0;
+ parameter integer MUT=0, PH0=0, SAME_CLOCK=0, LDX=0;
+ integer early=0;                             // +EARLY=n: a second K start n edges after the last return-slot put
  localparam integer HBM_U = SAME_CLOCK ? 625 : 768;
  reg ck=0; always #(SAME_CLOCK ? 0.4165 : 0.416667) ck=~ck;
  reg rst_n=0, cfg_we=0, kgo=0, vgo=0; reg [7:0] cfg_addr=0; reg [63:0] cfg_data=0;
  reg [13:0] ctx_t=0; reg [15:0] epoch=16'd7; reg [5:0] layer=6'd3;
  wire arm,fault; wire [15:0] l_epoch,r_epoch; wire [5:0] l_layer,r_layer; 
  wire [3:0] l_put,r_put; wire [39:0] l_sector,r_sector;
- qkd_kv_landing_cal #(.MUT(MUT),.PH0(PH0),.SAME_CLOCK(SAME_CLOCK)) dut(.ck(ck),.rst_n(rst_n),.cfg_we(cfg_we),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
+ qkd_kv_landing_cal #(.MUT(MUT),.PH0(PH0),.SAME_CLOCK(SAME_CLOCK),.LDX(LDX)) dut(.ck(ck),.rst_n(rst_n),.cfg_we(cfg_we),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
   .kgo(kgo),.vgo(vgo),.ctx_t(ctx_t),.epoch(epoch),.layer(layer),.arm(arm),.l_epoch(l_epoch),.l_layer(l_layer),
   .l_put(l_put),.l_sector(l_sector),.r_put(r_put),.r_sector(r_sector),.r_epoch(r_epoch),.r_layer(r_layer),.fault(fault));
  integer cs,ce,cT,ph0,xu,h0,rc,ld,kgo_r,vgo_r,nk,nv,kp0,kg,vp0,vg,fd,i,x,cyc=0,E0=-1,tmp,errors=0,rp=0,lp=0,tot,armed_at=-1;
@@ -47,7 +48,7 @@ module tb_qkd_kv_landing_cal;
   @(negedge ck); cfg_we=1; cfg_addr=0; cfg_data={cs[1:0],ce[2:0]};
   @(negedge ck); cfg_addr=1; cfg_data=xu;
   @(negedge ck); cfg_addr=2; cfg_data=h0;
-  @(negedge ck); cfg_addr=3; cfg_data={ld[3:0],rc[3:0]};
+  @(negedge ck); cfg_addr=3; cfg_data={ld[5:0],rc[3:0]};
   @(negedge ck); cfg_addr=4; cfg_data={kg[3:0],kp0[8:0]};
   @(negedge ck); cfg_addr=5; cfg_data={vg[3:0],vp0[8:0]};
   @(negedge ck); cfg_we=0;
@@ -57,6 +58,17 @@ module tb_qkd_kv_landing_cal;
   kgo=1; sched(E0+kgo_r,0,nk); @(negedge ck); kgo=0; ctx_t=14'h3fff;   // T is latched at kgo
   while(cyc!=E0+vgo_r-2)@(negedge ck);
   vgo=1; sched(E0+vgo_r,nk,nv); @(negedge ck); vgo=0;
+  if($value$plusargs("EARLY=%d",early))begin
+   // the K start is seen (kgo_q) `early` edges after the last put: early <= LD leaves that put in the delay line -> fault
+   while(cyc!=redge[tot-1]+early-2)@(negedge ck);
+   if(fault)begin $display("FAULT before the second start");errors=errors+1;end
+   ctx_t=14'(cT); kgo=1; @(negedge ck); kgo=0;
+   repeat(4)@(negedge ck);
+   if(fault!==(early<=ld))begin $display("EARLY %0d ld %0d fault %0d",early,ld,fault);errors=errors+1;end
+   $display("%s landing_cal early %0d ld %0d errors %0d",errors==0?"PASS":"FAIL",early,ld,errors);
+   if(errors!=0)$fatal(1,"early start check");
+   $finish;
+  end
   repeat(2000)@(negedge ck);
   if(rp!=tot||lp!=tot)begin $display("COUNT r %0d l %0d of %0d",rp,lp,tot);errors=errors+1;end
   if(armed_at!=E0+kgo_r)begin $display("ARM at %0d want %0d",armed_at,E0+kgo_r);errors=errors+1;end
@@ -68,7 +80,7 @@ module tb_qkd_kv_landing_cal;
   $finish;
  end
  // checks at every negedge (after the posedge that updated the outputs; cyc = that edge's index)
- always @(negedge ck)if(E0>=0)begin
+ always @(negedge ck)if(E0>=0&&!(early!=0&&cyc>redge[tot-1]+early-2))begin
   #0.01;
   if(arm&&armed_at<0)armed_at=cyc;
   if(r_put!==4'h0&&r_put!==4'hf)begin $display("r_put split");errors=errors+1;end

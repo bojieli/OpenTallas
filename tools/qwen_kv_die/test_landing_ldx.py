@@ -53,3 +53,11 @@ def test_generator_option(flag):
     env = dict(os.environ, OT_KV_LCAL_LDX=flag, PYTHONPATH=str(HERE), PYTHONDONTWRITEBYTECODE='1')
     r = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True, check=True)
     assert r.stdout.split() == [str(flag == '1')] * 2
+
+
+def test_ldx2_file_is_current_and_adds_modules_only():
+    out = (D.ROOT / D.OUT2).read_text()
+    assert D.derive2((D.ROOT / D.OUT).read_text(), (D.ROOT / D.WRAP).read_text()) == out
+    names = [ln.split()[1] for ln in out.splitlines() if ln.startswith('module ')]
+    assert names == ['qkd_kvs_grp_l2', 'qkd_kvs_grp_h_l2', 'qkd_kvs_grp_r2c_l2', 'qkd_kvs_grp_h_r2c_l2']
+    assert out.count('.LDX(2)) u_lcal (') == 2 and '.LDX(1)' not in out

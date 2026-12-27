@@ -157,7 +157,11 @@ def test_core_registers_are_counted(tmp_path, name, old, new, want):
 
 
 def test_reader_refuses_unknown_ldx(tmp_path):
-    assert rd(tmp_path, ldx=2)['errors']
+    assert rd(tmp_path, ldx=3)['errors']
+
+
+def test_reader_takes_ldx2_as_range_32(tmp_path):
+    assert rd(tmp_path, ldx=2)['ld_max'] == 32
 
 
 @pytest.mark.parametrize('edit,why', [
@@ -188,6 +192,16 @@ def test_ld_is_core_plus_go_plus_back(tmp_path, monkeypatch):
     assert len(ld) == 32 and set(ld.values()) == {10, 7}
     # the calendar go is delayed by the bound go depth, the shallower groups are padded
     assert P.plan_pc_group_extra(plan) == 3 and set(P.plan_pc_group_pads(plan).values()) == {2}
+
+
+def test_group_start_ld_above_15_only_from_the_bound_table():
+    assert P.group_start_ld_fits(15) and P.group_start_ld_fits(22, 22) and P.group_start_ld_fits(16, 16)
+    assert not P.group_start_ld_fits(16) and not P.group_start_ld_fits(22, 16) and not P.group_start_ld_fits(-1, 22)
+
+
+def test_range_32_takes_ld_22(tmp_path, monkeypatch):
+    plan = setup(tmp_path, monkeypatch, dict(kv3_pc_a=ty(10, 8, 32)))
+    assert set(P.plan_pc_group_ld(plan).values()) == {22}
 
 
 def test_declared_rows_do_not_set_the_depth(tmp_path, monkeypatch):
