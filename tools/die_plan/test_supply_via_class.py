@@ -239,3 +239,89 @@ def test_a_marker_the_cuts_do_not_explain_blocks_the_result(monkeypatch, tmp_pat
     m.write_text(json.dumps(dict(category="V4.M5.AUX.2", bbox=[x, 1.0, x + .024, 1.024])) + "\n")
     assert S.main(["--odb", str(odb), "--out", str(out), "--markers", str(m), "--grid-recipe", str(rec), "--recipe-source", SRC]) == code
     assert json.loads(out.read_text())["verdict"] == ("BLOCKS" if code else "COVERED")
+
+
+# DECLARED REMOVALS (COORD 2026-12-26): the database may lack exactly the listed vias of the recipe grid
+V2_ = "VSS VIA45 7 7\n"
+DEF2 = DEF + "VIA45 V4,0,0,1,1\n"
+
+
+@pytest.mark.parametrize("old,new,listed,olddefs,pg,exact", [
+    (V, V + V2_, V2_, DEF, "PASS", True),                                       # the listed via is the one missing (its definition left the database with it)
+    (V, V + V2_ + "VSS VIA45 8 8\n", V2_, DEF, "PASS", False),                  # an unlisted removal
+    (V, V + V2_, V2_ + "VSS VIA45 8 8\n", DEF, "PASS", False),                  # a listed via the grid does not have
+    (V + V2_, V + V2_, V2_, DEF2, "PASS", False),                               # listed as removed but still there
+    (V, V + V2_ + V2_, V2_, DEF, "PASS", False),                                # two missing, one listed
+    (V + "VDD VIA45 9 9\n", V + V2_, V2_, DEF2, "PASS", False),                 # an off-recipe via
+    (V, V + V2_, V2_, DEF, "FAIL", False),                                      # supply connectivity does not pass
+    (V, V + V2_, V2_, DEF, "PASS-WITH-DIE-OBLIGATION", False),
+    (V, V + V2_, V2_, DEF.replace("V4,-1,-1", "V4,-2,-1"), "PASS", False)])     # a definition still in use differs
+def test_declared_removals(monkeypatch, tmp_path, old, new, listed, olddefs, pg, exact):
+    odb, out, rec, rm = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl", tmp_path / "removed.txt"
+    odb.write_bytes(b"db")
+    rec.write_text("pdn")
+    rm.write_text(listed)
+
+    def run(cmd, **k):
+        if "-python" in cmd:
+            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+        else:
+            grid(out, old=old, new=new, olddefs=olddefs, newdefs=DEF2)
+        return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    monkeypatch.setattr(S, "pg_connectivity", lambda o, u: pg)
+    code = S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec), "--recipe-source", SRC, "--declared-removals", str(rm)])
+    assert code == (0 if exact else 1)
+    assert json.loads(out.read_text())["regenerated"]["exact"] is exact
+
+
+@pytest.mark.parametrize("text", ["", "# none\n", "VSS VIA45 7\n", "VSS VIA45 7.5 7\n"])
+def test_a_removal_list_is_read_whole_or_not_at_all(text):
+    with pytest.raises(ValueError):
+        S.read_removals(text)
+
+
+def test_without_a_declared_list_a_removed_via_still_blocks():
+    assert not S.same_grid(V, V + V2_, DEF2, DEF2)["exact"]
+
+
+def _classify_with_real_connectivity(monkeypatch, tmp_path, listed, new, newdefs, run_result):
+    """only the containers and PG.run are stand-ins: S.pg_connectivity itself is called"""
+    import sys, types
+    odb, out, rec, rm = tmp_path / "x.odb", tmp_path / "o.json", tmp_path / "pdn.tcl", tmp_path / "removed.txt"
+    odb.write_bytes(b"db")
+    rec.write_text("pdn")
+    rm.write_text(listed)
+    fake, seen = types.ModuleType("pg_connectivity"), []
+    fake.run = lambda db, od, *a, **k: seen.append(Path(db)) or run_result
+    monkeypatch.setitem(sys.modules, "pg_connectivity", fake)
+
+    def run(cmd, **k):
+        if "-python" in cmd:
+            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+        else:
+            grid(out, old=V, new=new, olddefs=DEF, newdefs=newdefs)
+        return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
+    monkeypatch.setattr(S.subprocess, "run", run)
+    code = S.main(["--odb", str(odb), "--out", str(out), "--grid-recipe", str(rec), "--recipe-source", SRC, "--declared-removals", str(rm)])
+    return code, json.loads(out.read_text())["regenerated"], seen
+
+
+@pytest.mark.parametrize("result,code", [(dict(verdict="PASS"), 0), (dict(finding_verdict="PASS", verdict="REPORT"), 0), (dict(verdict="FAIL"), 1),
+                                         (dict(finding_verdict="FAIL", verdict="PASS"), 1), (dict(verdict="NOT RUN"), 1),
+                                         (dict(verdict="PASS-WITH-DIE-OBLIGATION"), 1), (dict(verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION"), 1), ({}, 1)])
+def test_the_real_connectivity_call_decides(monkeypatch, tmp_path, capsys, result, code):
+    got, g, seen = _classify_with_real_connectivity(monkeypatch, tmp_path, V2_, V + V2_, DEF2, result)
+    assert got == code and seen == [(tmp_path / "x.odb").resolve()]
+    assert "DECLARED-REMOVALS 1 of 5 grid vias (20.000%)" in capsys.readouterr().out
+
+
+ARR = "VSS VIA45_1_2_58_58 7 7\n"
+
+
+@pytest.mark.parametrize("listed,newdefs", [(ARR, DEF + "VIA45_1_2_58_58 M4,0,0,1,1 V4,0,0,1,1 V4,2,0,3,1\n"),   # a generated array may not be declared removed
+                                            (ARR, "VIA45_1_2_58_58 M4,0,0,1,1;V4,0,0,1,1;V4,2,0,3,1\n"),
+                                            (V2_, DEF)])                                                             # no definition: unknown form
+def test_only_a_single_cut_via_may_be_declared_removed(monkeypatch, tmp_path, listed, newdefs):
+    got, g, seen = _classify_with_real_connectivity(monkeypatch, tmp_path, listed, V + listed, newdefs, dict(verdict="PASS"))
+    assert got == 1 and g["listed_not_single_cut"] == 1 and not g["exact"] and seen == []
