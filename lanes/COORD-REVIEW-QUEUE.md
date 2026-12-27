@@ -92890,3 +92890,14 @@ intel3: ok
   intel2 | 457 / 1007 | 1010 | 45.63 / 112 | ? / ? | -
 - 20:03 DIE-QC epyc14 scratch2 free 909 GB, falling 99 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 20:03 PST trend: epyc10 scratch2 1001794 MB (floor 50 GB), epyc14 scratch2 930916 MB (floor 150 GB).
+- 2026-12-26 20:04 PST FLEET-FIX HOST TABLE 04:04Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 288 GB | 0 | 1009 GB free | new folders ok |
+  | epyc7 | 76 GB | 0 | 952 GB free | new folders ok |
+  | epyc8 | 409 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 110 GB | 0 | 1077 GB free | new folders ok |
+  | epyc10 | 114 GB | 0 | 974 GB free | new folders ok |
+  | epyc13 | 228 GB | 0 | 1059 GB free | new folders ok |
+  | epyc14 | 159 GB | 1 (24 GB, oldest 0.0 h) | 908 GB free | new folders ok |
+  | intel3 | 224 GB | 0 | 966 GB free | new folders ok |
