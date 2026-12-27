@@ -94703,3 +94703,14 @@ intel3: ok
 - OPS-LANE 05:54 PST trend: intel3 scratch2 472670 MB.
 - 2026-12-27 05:54 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 496 GB, falling 199 GB/h, floor 50 GB in 2.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): REVIEW-PVSO 6 GB/h units oth-ubuntu-3156258-1798373538,oth-ubuntu-332398-1798378847,oth-ubuntu-3489553-1798374852; PVSO 3 GB/h; SVC-HI 2 GB/h units oth-ubuntu-2967746-1798372831; COL-REBUILD 2 GB/h units oth-ubuntu-3780191-1798376036; SF-QC-CB 1 GB/h units oth-ubuntu-2370096-1798370332,oth-ubuntu-2581772-1798371325,oth-ubuntu-707530-1798363386 (cron disk_rate.py; read-only)
 - OPS-LANE 05:54 PST trend: epyc10 scratch2 368830 MB (floor 50 GB), epyc14 scratch2 460056 MB (floor 150 GB).
+- 2026-12-27 05:58 PST FLEET-FIX HOST TABLE 13:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 125 GB | 0 | 489 GB free | new folders ok |
+  | epyc7 | 74 GB | 2 (254 GB, oldest 0.0 h) | 406 GB free | new folders ok |
+  | epyc8 | 73 GB | 1 (90 GB, oldest 0.2 h) | 579 GB free | new folders ok |
+  | epyc9 | 23 GB | 14 (784 GB, oldest 0.4 h) | 632 GB free | new folders ok |
+  | epyc10 | 82 GB | 3 (360 GB, oldest 2.0 h) | 358 GB free | new folders ok |
+  | epyc13 | 57 GB | 0 | 754 GB free | new folders ok |
+  | epyc14 | 76 GB | 1 (25 GB, oldest 0.0 h) | 443 GB free | new folders ok |
+  | intel3 | 69 GB | 0 | 460 GB free | new folders ok |
