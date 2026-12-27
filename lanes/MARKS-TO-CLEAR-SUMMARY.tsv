@@ -11,6 +11,7 @@ QC	layout-to-replace	47	re-route
 QC	keepout	42	ECO
 QC	mdrc-recheck	11	check-only
 QC	equivalence-unproven	9	check-only
+QC	archive-pending	8	check-only
 QC	slot-fit	5	re-route
 QC	record-DRC-rule FAIL	2	ECO
 QC	signed-source-unverified	2	re-sign-off
@@ -26,6 +27,7 @@ S81	PRL	37	re-route
 S81	repair-controls-unproven	37	check-only
 S81	router-DRC>0	24	ECO
 S81	keepout	23	ECO
+S81	archive-pending	17	check-only
 S81	slot-fit	17	re-route
 S81	no-die-bay-readback	15	check-only
 S81	signed-source-unverified	7	re-sign-off
@@ -37,6 +39,7 @@ KV	router-DRC>0	30	ECO
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	slot-fit	5	re-route
+KV	archive-pending	4	check-only
 KV	record-DRC-NOT-MEASURED	4	check-only
 KV	old-stack	3	re-route
 KV	signed-source-unverified	3	re-sign-off
