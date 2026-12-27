@@ -94126,3 +94126,15 @@ intel3: ok
 - 2026-12-27 02:41 PST HOST-DOWN epyc14 since 12-27 10:39 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 02:42 PST trend: intel3 scratch2 752007 MB.
 - 2026-12-27 02:42 PST DIED [SVC-LO-A] ot-run oth-ubuntu-2911120-1798367856 on outgoing-giraffe: rc=1 after 935 s, ended 10:42:45 env=wave+12, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t6/kit/gen/svc_lo_dsdv_svc_rs__t6/rstmove/apply.log, cmd: --mem 48 --threads 2 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t6 -- docker run --rm --network non | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
+- OPS-LANE 02:43 PST trend: epyc10 scratch2 573453 MB (floor 50 GB), epyc14 scratch2 616970 MB (floor 150 GB).
+- 2026-12-27 02:43 PST FLEET-FIX HOST TABLE 10:43Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 152 GB | 1 (48 GB, oldest 0.1 h) | 663 GB free | new folders ok |
+  | epyc7 | 17 GB | 0 | 597 GB free | new folders ok |
+  | epyc8 | 129 GB | 2 (116 GB, oldest 0.1 h) | 651 GB free | new folders ok |
+  | epyc9 | 152 GB | 0 | 833 GB free | new folders ok |
+  | epyc10 | 52 GB | 3 (200 GB, oldest 0.2 h) | 559 GB free | new folders ok |
+  | epyc13 | 70 GB | 0 | 817 GB free | new folders ok |
+  | epyc14 | 86 GB | 0 | 602 GB free | new folders ok |
+  | intel3 | 5 GB | 2 (96 GB, oldest 0.1 h) | 734 GB free | new folders ok |
