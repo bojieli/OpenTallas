@@ -93528,3 +93528,14 @@ intel3: ok
 - 2026-12-26 23:35 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-4033993-1798356420 on mighty-parakeet: rc=1 after 511 s, ended 07:35:27, log /srv/opentallas-scratch2/claude/SF-KV-QKD/ahub/new.log, cmd: --mem 50 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/ahub -- bash /srv/opentallas-scratch2/clau | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./new.log: - hold_ff: FAIL WNS -19.71 ps < 0 | evidence=./new.log: 28efee03db68edf9 ot_qkh_recip_leaf_tt.lib ./new.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./new.log: short_scan
 - OPS-LANE 23:35 PST trend: epyc10 scratch2 800454 MB (floor 50 GB), epyc14 scratch2 711731 MB (floor 150 GB).
 - OPS-LANE 23:36 PST trend: intel3 scratch2 834728 MB.
+- 2026-12-26 23:38 PST FLEET-FIX HOST TABLE 07:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 102 GB | 0 | 764 GB free | new folders ok |
+  | epyc7 | 89 GB | 0 | 716 GB free | new folders ok |
+  | epyc8 | 107 GB | 1 (56 GB, oldest 0.1 h) | 819 GB free | new folders ok |
+  | epyc9 | 41 GB | 0 | 984 GB free | new folders ok |
+  | epyc10 | 104 GB | 1 (120 GB, oldest 0.1 h) | 775 GB free | new folders ok |
+  | epyc13 | 66 GB | 2 (150 GB, oldest 0.1 h) | 875 GB free | new folders ok |
+  | epyc14 | 108 GB | 2 (104 GB, oldest 0.1 h) | 694 GB free | new folders ok |
+  | intel3 | 59 GB | 0 | 814 GB free | new folders ok |
