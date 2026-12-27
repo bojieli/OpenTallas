@@ -54,3 +54,9 @@
 ## 27 Dec 00:35 PST
 - pv110cabb8, pv37074264, pvf9acce4c: viewed, PICTURE_OK; ready to route, waiting for hosts (FLEET: ask again 01:45).
 - pv110cabb8 views compared with counted cores (cfg7 13ae, cfg7_bfp ba6f, qbank_N 7aed, col3_c 9228, node_NNfd 8b35): uncovered M4 core metal cfg7_bfp 18, col3_c 14, qbank_N 3 pieces; added to the lane's own core_missing (sha 0af51a51404b, old 5f8ee0f3 kept). node_NNfd: 1 of 2 view pins lies outside core metal (not resolved; same kind of note as bf16_half 0ac6).
+
+## 27 Dec 01:00 PST - FLOW GAP, affects every rebuilt column (also in S81-COL.md)
+- Cause (MEASURED): swapcore keeps old wiring; wires cross the new core's M4/M5 obstruction; only nets in w/o/v4nets.txt are released. pvee6f8140: 125 surviving overlap nets = exactly the pre-route overlap nets that the first pass had not selected (0 missing). Its run stopped at the first short scan (rc 8, 160 overlaps).
+- Fix (COORD agreed): run/obsnets.sh W (flow's short scan on adopt/reviewed.odb) + run/addobs.sh W (append macro_sites nets to o/v4nets.txt, old kept .pre-obs). No check changed. Must be a standard step before every column route.
+- Lists extended: pvee6f8140 29->337, pvf1445dce 10->407, pv81a5dbf4 11->115, pvc6132d1e 11->460, pv8995e794 29->354. Six ready columns: running.
+- Running pvf1445dce, pv81a5dbf4 (epyc8), pvc6132d1e (epyc13) were launched with the short lists and will stop at the scan (225 and 103 unreleased overlap nets). Asked FLEET to restart them in the same slots.
