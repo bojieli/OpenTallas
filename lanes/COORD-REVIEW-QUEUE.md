@@ -94149,3 +94149,4 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - OPS-LANE 02:47 PST trend: intel3 scratch2 751077 MB.
 - OPS-LANE 02:48 PST trend: epyc10 scratch2 570781 MB (floor 50 GB), epyc14 scratch2 615762 MB (floor 150 GB).
+- 2026-12-27 02:48 PST DIED [S81-STREET] ot-run oth-ubuntu-950435-1798368125 on renewed-glider: rc=139 after 385 s, ended 10:48:28, log /srv/opentallas-scratch2/claude/S81-STREET/w119/eco_s7S/eco.log, cmd: --max-wait 300 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/eco_s7S --mem 25 --threads 8 --  | class=CRASH-SEGV cause=SIGSEGV (rc 139) | evidence=./eco.log: 14# _PyRun_AnyFileObject in /lib/x86_64-linux-gnu/libpython3.10.so.1.0 ./eco.log: 15# Py_RunMain in /lib/x86_64-linux-gnu/libpython3.10.so.1.0 ./eco.log: 16# main in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad ./eco.log: 17# 0x0000000000029D90 in /lib/x86_64-linux-gnu/libc.
