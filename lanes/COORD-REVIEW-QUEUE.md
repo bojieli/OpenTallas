@@ -94778,3 +94778,4 @@ intel3: ok
   epyc14  samples 143 min   43 GB P5  181 P50  394 | <100 GB:  2 samples  <80 GB:  2 samples (27 10:20, 27 10:40)
   intel2  samples  95 min  214 GB P5  247 P50  412 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min   30 GB P5   96 P50  469 | <100 GB:  9 samples  <80 GB:  2 samples (27 10:30, 27 10:40)
+- 2026-12-27 06:00 PST SMELL [SMELL-WATCH -> S81-LEAF; cc COORD] 1 kit-class(es): r1 deck [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
