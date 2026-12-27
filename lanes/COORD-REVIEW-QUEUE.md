@@ -95284,3 +95284,13 @@ intel3: ok
   | epyc13 | 160 GB | 0 | 647 GB free | new folders ok |
   | epyc14 | 130 GB | 0 | 389 GB free | new folders ok |
   | intel3 | 269 GB | 0 | 424 GB free | new folders ok |
+- 2026-12-27 09:03 PST FLEET HOSTS TABLE 2026-12-27 09:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 434 / 1007 | 359 | 16.27 / 96 | ? / ? | -
+  epyc8 | 442 / 1007 | 494 | 52.61 / 96 | ? / ? | -
+  epyc9 | 563 / 1007 | 515 | 24.05 / 96 | ? / ? | -
+  epyc10 | 480 / 1007 | 259 | 9.18 / 96 | ? / ? | -
+  epyc13 | 273 / 1007 | 647 | 59.17 / 96 | ? / ? | -
+  epyc14 | 209 / 1007 | 389 | 62.92 / 96 | ? / ? | -
+  intel3 | 481 / 1007 | 424 | 40.95 / 112 | ? / ? | -
+  intel2 | 480 / 1007 | 425 | 50.70 / 112 | ? / ? | -

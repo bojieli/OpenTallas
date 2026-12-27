@@ -10405,3 +10405,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-27 08:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2903 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2918 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 08:52 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 458 GB, top writers 4 h: moved 21 GB, COUNT 20 GB, SF-HEAD 13 GB, SF-S81-CSLICE 7 GB, KVLEAF 6 GB | epyc7 freed 6 GB, top writers 4 h: SF-KV-QKD 18 GB, COL-REBUILD 11 GB, S81-LINK 11 GB, QC-REBUILD 10 GB, SF-KV-HUB 7 GB | epyc8 freed 0 GB, top writers 4 h: SF-HEAD 20 GB, REVIEW-SVC-LO 12 GB, KV-BRIDGE 9 GB, SVC-LO-C 8 GB, SVC-LO-B-T294 6 GB | epyc9 freed 0 GB, top writers 4 h: rtl-xtrunk 68 GB, IQ-LEPW-KV512 23 GB, KV-HUB-HGI 17 GB, COL-REBUILD 12 GB, C3X-O 10 GB | epyc10 freed 0 GB, top writers 4 h: REVIEW-C1X 13 GB, DIE-S81 13 GB, SVC-LO-C 7 GB, SVC-HI 7 GB, REVIEW-SVCHI 5 GB | epyc13 freed 0 GB, top writers 4 h: C3X-O 43 GB, C1X-A 42 GB, SVC-LO-B-T294 13 GB, REVIEW-SVC-LO 10 GB, COL-REBUILD 8 GB | epyc14 freed 376 GB, top writers 4 h: QC-REBUILD-B 16 GB, SF-S81-CSLICE 7 GB, SF-S81-GUNIT 6 GB, REVIEW-SVC-LO 6 GB, SF-SVC-DSFD 6 GB | intel3 freed 0 GB, top writers 4 h: REVIEW-SVC-LO 19 GB, SVC-LO-A-T291 12 GB, REVIEW-PVSO 8 GB, SVC-HI 5 GB, SF-QC-CB 5 GB | FAILED UNITS: none
+- 2026-12-27 09:03 PST FLEET HOSTS TABLE 2026-12-27 09:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 434 / 1007 | 359 | 16.27 / 96 | ? / ? | -
+  epyc8 | 442 / 1007 | 494 | 52.61 / 96 | ? / ? | -
+  epyc9 | 563 / 1007 | 515 | 24.05 / 96 | ? / ? | -
+  epyc10 | 480 / 1007 | 259 | 9.18 / 96 | ? / ? | -
+  epyc13 | 273 / 1007 | 647 | 59.17 / 96 | ? / ? | -
+  epyc14 | 209 / 1007 | 389 | 62.92 / 96 | ? / ? | -
+  intel3 | 481 / 1007 | 424 | 40.95 / 112 | ? / ? | -
+  intel2 | 480 / 1007 | 425 | 50.70 / 112 | ? / ? | -
