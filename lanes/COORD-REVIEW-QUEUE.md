@@ -92308,3 +92308,4 @@ intel3: ok
 - 2026-12-26 16:38 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 00:38Z
 - 2026-12-26 16:38 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - OPS-LANE 16:39 PST trend: intel3 scratch2 136706 MB.
+- 2026-12-26 16:40 PST FLEET epyc14 scratch2 free 57 GB (< 150): fleet floor alarm
