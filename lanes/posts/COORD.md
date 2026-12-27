@@ -12001,3 +12001,4 @@
 - 2026-12-26 23:40 PST FLEET epyc8 disk 23:40 PST: 89% used, 820 GB free (posted on change only: bucket or >=15 GB step; last 850 GB)
 - 2026-12-26 23:45 PST FLEET hourly rt/current promotion: c337ca069ced -> 8311800ee4fb (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-26 23:45 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 975 GB, load 87.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-26 23:51 PST FLEET die-memwatch: epyc13 MemAvailable 5% (51 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3337137-1798354524;]; largest resident containers: dpkit-dsdv_slice_c1x_C__t4-3134210 92.32GiB;dpkit-svc_hi_dsdv_svc_pvso_entry__t1-1586006 116.1GiB;dpkit-dsdv_slice_c3x_C__t1-406027 82.79GiB;kvpvr-v3a1-hold-plan 568KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
