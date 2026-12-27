@@ -93771,3 +93771,14 @@ intel3: ok
 - 2026-12-27 00:59 PST DIED [DIE-S81] ot-run oth-ubuntu-3106564-1798361967 on civil-redfish: rc=2 after 9 s, ended 08:59:31, log /srv/opentallas-scratch2/claude/DIE-S81/t301/bind/bind.log, cmd: --mem 75 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DIE-S81/t301/bind -- sg ubuntu -c env PYTHONDONTWRIT | class=SETUP cause=usage: bind.py bind [-h] --out OUT [--r8-out R8_OUT] [--mem MEM] [--strict] | evidence=./bind.log: [--expect-parent-sha256 EXPECT_PARENT_SHA256] ./bind.log: [--types TYPES] [--allow-src-root PATH] ./bind.log: [--allow-external-paths] [--allow-torn-words FILE] ./bind.log: [--release-sha SHA256] [--trial] [--omit-sink-sidecar] ./bind.log: plan ./bind.log: bind.py bind: error: argument -
 - 2026-12-27 00:59 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 00:59 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 950 GB, load 61.87 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-27 01:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2453 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 01:00 PST FLEET HOSTS TABLE 2026-12-27 01:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 157 / 1007 | 647 | 57.23 / 96 | ? / ? | -
+  epyc8 | 264 / 1007 | 736 | 60.31 / 96 | ? / ? | -
+  epyc9 | 63 / 1007 | 950 | 61.87 / 96 | ? / ? | MEM<100GB
+  epyc10 | 233 / 1007 | 663 | 40.69 / 96 | ? / ? | -
+  epyc13 | 160 / 1007 | 851 | 53.42 / 96 | ? / ? | -
+  epyc14 | 213 / 1007 | 630 | 71.17 / 96 | ? / ? | -
+  intel3 | 276 / 1007 | 779 | 39.46 / 112 | ? / ? | -
+  intel2 | 379 / 1007 | 708 | 82.27 / 112 | ? / ? | -
