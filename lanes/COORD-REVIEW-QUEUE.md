@@ -95681,3 +95681,4 @@ intel3: ok
   intel3 | 547 / 1007 | 407 | 21.04 / 112 | ? / ? | -
   intel2 | 508 / 1007 | 430 | 39.24 / 112 | ? / ? | -
 - 2026-12-27 12:05 PST HOST-REPORT 2026-12-27 12:05 | tolera L38.73/112 units0 free428G | loved- L1.20/96 units0 free329G | outgoi L19.30/96 units6 free443G | renewe L9.61/96 units7 free488G | civil- L20.19/96 units5 free202G | mighty L12.02/96 units8 free636G | exact- L53.29/96 units13 free333G | helped L25.28/112 units10 free408G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-27 12:05 PST DONE 12:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
