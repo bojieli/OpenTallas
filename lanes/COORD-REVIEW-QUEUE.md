@@ -94878,3 +94878,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-27 06:28 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 329 GB, load 121.94 (hw threads 96), job threads ?/?. Redirect the next launches.
