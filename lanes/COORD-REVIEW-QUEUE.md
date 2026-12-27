@@ -95087,3 +95087,4 @@ intel3: ok
 - 2026-12-27 07:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2858 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 07:45 PST trend: intel3 scratch2 450818 MB.
 - 2026-12-27 07:45 PST ALERT [FLEET-OPS-R -> COORD] lane quota: rtl-xtrunk on epyc9 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-27 07:45 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 15:45Z: MemAvailable 236 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
