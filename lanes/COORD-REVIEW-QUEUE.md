@@ -94583,3 +94583,4 @@ intel3: ok
 - OPS-LANE 05:14 PST trend: intel3 scratch2 486177 MB.
 - OPS-LANE 05:14 PST trend: epyc10 scratch2 390957 MB (floor 50 GB), epyc14 scratch2 551028 MB (floor 150 GB).
 - 2026-12-27 05:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2708 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 05:15 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 380 GB, load 100.42 (hw threads 96), job threads ?/?. Redirect the next launches.
