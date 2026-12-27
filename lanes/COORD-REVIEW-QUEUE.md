@@ -92888,3 +92888,5 @@ intel3: ok
   epyc14 | 331 / 1007 | 911 | 57.60 / 96 | ? / ? | -
   intel3 | 410 / 1007 | 966 | 50.41 / 112 | ? / ? | -
   intel2 | 457 / 1007 | 1010 | 45.63 / 112 | ? / ? | -
+- 20:03 DIE-QC epyc14 scratch2 free 909 GB, falling 99 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 20:03 PST trend: epyc10 scratch2 1001794 MB (floor 50 GB), epyc14 scratch2 930916 MB (floor 150 GB).
