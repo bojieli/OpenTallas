@@ -11,6 +11,12 @@ sys.path.insert(0, str(HERE))
 import kv_static_programme as P  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _declared_rows(monkeypatch):
+    """these tests cover the declared-row image of record; the bound-RTL rule is test_pc_group_depth.py"""
+    monkeypatch.setenv('OT_KV_PC_GROUP_DEPTHS', P.LEGACY_DEPTHS)
+
+
 def _plan(types, **extra):
     f = Path(tempfile.mkdtemp()) / 'plan.json'
     f.write_text(json.dumps(dict(partition_types=types, **extra)))
