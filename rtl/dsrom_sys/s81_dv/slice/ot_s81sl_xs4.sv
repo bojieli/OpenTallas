@@ -69,7 +69,8 @@
 //   Mutants (negative controls): OT_S81SL_XS4_MUT_NSEL (node 5 read selects one edge early),
 //   OT_S81SL_XS4_MUT_NWR (node 3 write controls one node early against its data).
 // Mutants (negative controls; DUT only): OT_S81SL_XS_MUT_BANK / _OFF / _QSWAP (as main), OT_S81SL_XS4_MUT_WCOPY (one
-// rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
+// rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_BFPART / _QPART (one table group left out of the
+// BF / q lookup valid OR, XS4-POR), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
 // misses the window open), OT_S81SL_XS4_MUT_EXP (q1 exponent half select swapped).
 // ---------------------------------------------------------------------------------------------------------------------
 `ifdef SYNTHESIS
@@ -248,6 +249,40 @@ endmodule
     for (j = 0; j < 80; j = j + 1) begin : g_ln
         assign ln[j] = hi[(j / 40) * 5 + (j % 40) / 8] && lo[(j % 40) % 8];
     end endgenerate
+endmodule
+// XS4-POR: BF arrival-table lookup partial of ONE table group, for the 8 lookup copies (kept: the logic stays with its table flops).
+// ln[8 copy + 4 p + i] = the copy's line of unit bu = 4 group + i, parity p; v<p> / s<p> = the group's valid / source bits of parity p.
+(* keep_hierarchy = 1 *) module ot_s81sl_xs4_bfpart (input wire [63:0] ln, input wire [7:0] v0, input wire [7:0] v1,
+    input wire [15:0] s0, input wire [15:0] s1, output reg [7:0] vl, output reg [7:0] vh, output reg [15:0] sl, output reg [15:0] sh);
+    integer c, i;
+    always @* begin
+        vl = 8'd0; vh = 8'd0; sl = 16'd0; sh = 16'd0;
+        for (c = 0; c < 8; c = c + 1)
+            for (i = 0; i < 4; i = i + 1) begin
+                if (ln[8*c + i]) begin
+                    vl[c] = vl[c] | v0[2*i];                  vh[c] = vh[c] | v0[2*i + 1];
+                    sl[2*c +: 2] = sl[2*c +: 2] | s0[4*i +: 2]; sh[2*c +: 2] = sh[2*c +: 2] | s0[4*i + 2 +: 2];
+                end
+                if (ln[8*c + 4 + i]) begin
+                    vl[c] = vl[c] | v1[2*i];                  vh[c] = vh[c] | v1[2*i + 1];
+                    sl[2*c +: 2] = sl[2*c +: 2] | s1[4*i +: 2]; sh[2*c +: 2] = sh[2*c +: 2] | s1[4*i + 2 +: 2];
+                end
+            end
+    end
+endmodule
+// XS4-POR: q arrival-table lookup partial of ONE table group, for the 4 lookup copies.
+// ln[16 copy + 8 p + i] = the copy's line of beat 8 group + i, parity p.
+(* keep_hierarchy = 1 *) module ot_s81sl_xs4_qpart (input wire [63:0] ln, input wire [7:0] v0, input wire [7:0] v1,
+    input wire [15:0] s0, input wire [15:0] s1, output reg [3:0] v, output reg [7:0] s);
+    integer c, i;
+    always @* begin
+        v = 4'd0; s = 8'd0;
+        for (c = 0; c < 4; c = c + 1)
+            for (i = 0; i < 8; i = i + 1) begin
+                if (ln[16*c + i])     begin v[c] = v[c] | v0[i]; s[2*c +: 2] = s[2*c +: 2] | s0[2*i +: 2]; end
+                if (ln[16*c + 8 + i]) begin v[c] = v[c] | v1[i]; s[2*c +: 2] = s[2*c +: 2] | s1[2*i +: 2]; end
+            end
+    end
 endmodule
 // calendar reader due term (one instance per consumer group: same function, own gates)
 (* keep_hierarchy = 1 *) module ot_s81sl_xs4_due (input wire act, input wire cnz, input wire [23:0] t, input wire [23:0] age, output wire due);
@@ -1362,29 +1397,62 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     end endgenerate
     // ---- stage 2: table lookups (one-hot index lines) -> registered one-hot read-mux lines
-    // q lookups L: v, s
+    // q lookups L: v, s.  XS4-POR: the same split by table group as BF below (g_tg[g], g = 0..11: beats 8 g .. 8 g + 7 = lines
+    // 96 p + 8 g + i); u_p takes the group's own table bits and each copy's 16 line bits of that group, and returns 3 bits a copy.
     wire qv [0:3]; wire [1:0] qs [0:3];
+    wire [3:0] qpv [0:11]; wire [7:0] qps [0:11];                                // [copy L]
+    generate for (gc = 0; gc < 12; gc = gc + 1) begin : g_qp
+        wire [63:0] ln;                                                          // [16 L + 8 p + i]
+        genvar gy;
+        for (gy = 0; gy < 4; gy = gy + 1) begin : g_ln
+            assign ln[16*gy +: 8]     = qln[gy][8*gc +: 8];
+            assign ln[16*gy + 8 +: 8] = qln[gy][96 + 8*gc +: 8];
+        end
+        ot_s81sl_xs4_qpart u_p (.ln(ln), .v0(tqv[0][8*gc +: 8]), .v1(tqv[1][8*gc +: 8]),
+            .s0(tqs[0][16*gc +: 16]), .s1(tqs[1][16*gc +: 16]), .v(qpv[gc]), .s(qps[gc]));
+    end endgenerate
     generate for (gc = 0; gc < 4; gc = gc + 1) begin : g_qk
         reg v; reg [1:0] s; integer x;
         always @* begin
             v = 1'b0; s = 2'd0;
-            for (x = 0; x < 192; x = x + 1)
-                if (qln[gc][x]) begin v = v | tqv[x / 96][x % 96]; s = s | tqs[x / 96][2 * (x % 96) +: 2]; end
+            for (x = 0; x < 12; x = x + 1) begin
+`ifdef OT_S81SL_XS4_MUT_QPART
+                if (x != 5)                                          // negative control: group 5 left out of the valid OR
+`endif
+                v = v | qpv[x][gc];
+                s = s | qps[x][2*gc +: 2];
+            end
         end
         assign qv[gc] = v; assign qs[gc] = s;
     end endgenerate
-    // BF lookups (group k, copy c): lo entry 2 bu, hi entry 2 bu + 1
+    // BF lookups (group k, copy c): lo entry 2 bu, hi entry 2 bu + 1.
+    // XS4-POR (12-27, c3x routing knot): the AND-OR over the 80 lines is split by arrival-table group.  u_p of g_bp[g] takes table
+    // group g's own bits (g_tg[12 + g]: beats 8 g .. 8 g + 7 = lines 40 p + 4 g + i, i = 0..3, both parities p) and each copy's 8
+    // line bits of that group, and returns 6 bits a copy.  Each line bit goes to one group; no table bit is shipped to the copies.
+    wire [7:0]  bpvl [0:9], bpvh [0:9]; wire [15:0] bpsl [0:9], bpsh [0:9];    // [copy = 2 k + c]
+    generate for (gc = 0; gc < 10; gc = gc + 1) begin : g_bp
+        wire [63:0] ln;                                                          // [8 copy + 4 p + i]
+        genvar gy;
+        for (gy = 0; gy < 8; gy = gy + 1) begin : g_ln
+            assign ln[8*gy +: 4]     = bln1[gy / 2][gy % 2][4*gc +: 4];
+            assign ln[8*gy + 4 +: 4] = bln1[gy / 2][gy % 2][40 + 4*gc +: 4];
+        end
+        ot_s81sl_xs4_bfpart u_p (.ln(ln), .v0(tbv[0][8*gc +: 8]), .v1(tbv[1][8*gc +: 8]),
+            .s0(tbs[0][16*gc +: 16]), .s1(tbs[1][16*gc +: 16]), .vl(bpvl[gc]), .vh(bpvh[gc]), .sl(bpsl[gc]), .sh(bpsh[gc]));
+    end endgenerate
     wire bvl [0:3][0:1], bvh [0:3][0:1]; wire [1:0] bsl [0:3][0:1], bsh [0:3][0:1];
     generate for (gc = 0; gc < 4; gc = gc + 1) begin : g_bk
         for (gj = 0; gj < 2; gj = gj + 1) begin : g_c
             reg vl, vh; reg [1:0] sl, sh; integer x;
             always @* begin
                 vl = 1'b0; vh = 1'b0; sl = 2'd0; sh = 2'd0;
-                for (x = 0; x < 80; x = x + 1)
-                    if (bln1[gc][gj][x]) begin
-                        vl = vl | tbv[x / 40][2 * (x % 40)];     vh = vh | tbv[x / 40][2 * (x % 40) + 1];
-                        sl = sl | tbs[x / 40][4 * (x % 40) +: 2]; sh = sh | tbs[x / 40][4 * (x % 40) + 2 +: 2];
-                    end
+                for (x = 0; x < 10; x = x + 1) begin
+`ifdef OT_S81SL_XS4_MUT_BFPART
+                    if (x != 3)                                      // negative control: group 3 left out of the valid OR
+`endif
+                    begin vl = vl | bpvl[x][2*gc + gj];    vh = vh | bpvh[x][2*gc + gj]; end
+                    sl = sl | bpsl[x][2*(2*gc + gj) +: 2]; sh = sh | bpsh[x][2*(2*gc + gj) +: 2];
+                end
             end
             assign bvl[gc][gj] = vl; assign bvh[gc][gj] = vh; assign bsl[gc][gj] = sl; assign bsh[gc][gj] = sh;
         end

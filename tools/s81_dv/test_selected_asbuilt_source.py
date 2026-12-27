@@ -109,7 +109,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c')
+                                 '0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):

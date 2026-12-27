@@ -498,8 +498,13 @@ def resolve(die, slice_inst, source_root=None):
         #   6a168490 = 6c4c0687 with the NARROW accumulator / hold loops written as 32-bit slices instead of single bits (yosys elaboration
         #     time; lanes IQ-LEPW-KV512 and XS4-RTL 12-25).  Text without NARROW equal to 6c4c0687 in 9 define sets, so its default / RDQ /
         #     HOPS / XOUT / XBPIPE receipts carry over.  NARROW forms: equivalence with e4abe482 and 6c4c0687 proven, xs4_equiv.sh repeated.
+        #   0fb74e72 = 6a168490 with the q and BF arrival-table lookups split by table group (kept bfpart / qpart modules; lane XS4-POR
+        #     12-27): purely combinational regrouping, no register added or removed, no define read by the new logic.  Repeated on this
+        #     source: xs4_equiv.sh default, wreg, rdq, hops, narrow, narrowh, narrowx, xout1, xout4, pipe, pipen PASS; old-vs-new
+        #     every-edge lockstep tools/s81_slice/xs4_lockstep.sh default and narrow 39/39.
         pipe_shas = ('6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc',
-                     '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c')
+                     '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c',
+                     '0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f')
         narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, *pipe_shas)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
@@ -542,8 +547,8 @@ def resolve(die, slice_inst, source_root=None):
             if xout:
                 if source_sha not in (xout_sha, *pipe_shas):
                     raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
-                # XS4-RTL 12-25: NARROW with XOUT2 and no hops, source 6a168490 only (xs4_equiv.sh narrowx, 21 cases)
-                narrow_out = narrow and source_sha == pipe_shas[1] and not hop_edges and xout == ['OT_S81SL_XS4_XOUT2']
+                # XS4-RTL 12-25: NARROW with XOUT2 and no hops, sources 6a168490 / 0fb74e72 only (xs4_equiv.sh narrowx, 21 cases)
+                narrow_out = narrow and source_sha in pipe_shas[1:] and not hop_edges and xout == ['OT_S81SL_XS4_XOUT2']
                 if not narrow_out and (added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4'])):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
                 added_out += int(xout[0][-1])

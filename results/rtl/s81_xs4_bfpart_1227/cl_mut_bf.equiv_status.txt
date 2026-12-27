@@ -1,0 +1,22 @@
+
+46. Executing EQUIV_STATUS pass.
+Found 543127 $equiv cells in eq:
+  Of those cells 543110 are proven and 17 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539087: \g_bk[0].g_c[0].vl_gold \g_bk[0].g_c[0].vl_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539086: \g_bk[0].g_c[0].vh_gold \g_bk[0].g_c[0].vh_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539077: \g_bk[1].g_c[0].vl_gold \g_bk[1].g_c[0].vl_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539076: \g_bk[1].g_c[0].vh_gold \g_bk[1].g_c[0].vh_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539067: \g_bk[2].g_c[0].vl_gold \g_bk[2].g_c[0].vl_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539066: \g_bk[2].g_c[0].vh_gold \g_bk[2].g_c[0].vh_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539057: \g_bk[3].g_c[0].vl_gold \g_bk[3].g_c[0].vl_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539056: \g_bk[3].g_c[0].vh_gold \g_bk[3].g_c[0].vh_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459939: \bvl[0]_gold \bvl[0]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459938: \bvl[2]_gold \bvl[2]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459937: \bvl[4]_gold \bvl[4]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459936: \bvl[6]_gold \bvl[6]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459935: \bvh[0]_gold \bvh[0]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459934: \bvh[2]_gold \bvh[2]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459933: \bvh[4]_gold \bvh[4]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459932: \bvh[6]_gold \bvh[6]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$423295: \u_ctl.p1_gobf_gold \u_ctl.p1_gobf_gate
+Found a total of 17 unproven $equiv cells.

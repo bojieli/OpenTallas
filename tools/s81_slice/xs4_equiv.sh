@@ -6,7 +6,7 @@
 # words + ring all-gather beats in near / far / random ring order, four slice offsets), late-beat offset programs
 # (must fault on the same edge), seven fault-injection classes, and an in-flight reset with program restart.
 # [mut] = rdq | rdqw build the OT_S81SL_XS4_RDQ form (macro read landing pair; reference relay 3 / 4 edges; all cases must PASS), mutrdq its negative control.
-# [mut] = wreg builds the OT_S81SL_XS4_WREG form (all cases must PASS); bank | off | qswap | wcopy | tpar | exp builds that negative control (DUT only; the reference is a renamed
+# [mut] = wreg builds the OT_S81SL_XS4_WREG form (all cases must PASS); bank | off | qswap | wcopy | tpar | exp | bfpart | qpart builds that negative control (DUT only; the reference is a renamed
 # copy whose mutant defines cannot be set) and its listed cases must FAIL.  Final line XS4_EQUIV_BENCH PASS|FAIL.
 set -u; O=$(realpath -m $1); MUT=${2:-}; mkdir -p $O
 V=verilator; [ -x ~/.local/opentallas-tools/verilator-5.050/bin/verilator ] && V=~/.local/opentallas-tools/verilator-5.050/bin/verilator
@@ -21,6 +21,8 @@ case "$MUT" in
   tpar) D="+define+OT_S81SL_XS4_MUT_TPAR";;
   wreg) D="+define+OT_S81SL_XS4_WREG";;  # FAM-S81-SLICE 11-21: write-port register stage, must PASS every legal case
   exp) D="+define+OT_S81SL_XS4_MUT_EXP";;
+  bfpart) D="+define+OT_S81SL_XS4_MUT_BFPART";;  # XS4-POR: BF table group 3 left out of the lookup valid OR
+  qpart) D="+define+OT_S81SL_XS4_MUT_QPART";;  # XS4-POR: q table group 5 left out of the lookup valid OR
   rdq) D="+define+OT_S81SL_XS4_RDQ";;  # DSDV 12-05: macro read landing pair (+2 edges), must PASS every legal case
   rdqw) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_WREG";;  # both stages (+3 edges), must PASS every legal case
   mutrdq) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_MUT_RDQ";;  # negative control: read-mux lines 1 edge early
