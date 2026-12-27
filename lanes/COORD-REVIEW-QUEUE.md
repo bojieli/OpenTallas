@@ -95548,3 +95548,5 @@ intel3: ok
 - 2026-12-27 10:45 PST SMELL [SMELL-WATCH -> IQ-LEPW-KV512; cc COORD] 1 kit-class(es): dsdv_slice_kv512_C__t1 s2close.queue [SILENT] epyc9: log silent 1.0 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_kv512_C__t1_r5/work/gen/dsdv_slice_kv512_C__t1/smell_review/s2close.queue-1227-1045PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 10:46 PST trend: epyc10 scratch2 208718 MB (floor 50 GB), epyc14 scratch2 382723 MB (floor 150 GB).
 - OPS-LANE 10:46 PST trend: intel3 scratch2 420782 MB.
+- OPS-LANE 10:51 PST trend: intel3 scratch2 420120 MB.
+- OPS-LANE 10:51 PST trend: epyc10 scratch2 221326 MB (floor 50 GB), epyc14 scratch2 382395 MB (floor 150 GB).
