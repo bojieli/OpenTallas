@@ -94636,3 +94636,4 @@ intel3: ok
 - OPS-LANE 05:19 PST trend: intel3 scratch2 484871 MB.
 - OPS-LANE 05:19 PST trend: epyc10 scratch2 388879 MB (floor 50 GB), epyc14 scratch2 546519 MB (floor 150 GB).
 - 2026-12-27 05:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 41.1 h old (> 12 h); no counted database is released;
+- 2026-12-27 05:22 PST DIED [SF-QC-SLWE] ot-run oth-ubuntu-3281998-1798377621 on tolerant-swine: rc=1 after 152 s, ended 05:22:49, log /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one4/one4.log, cmd: --mem 20 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one4/run -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=ONE2FAIL sta_cland_w515_s_s10 [ERROR DRT-1231] Pin u_ring/u_ring.s_d\[1\]\[188\]$_DFFE_NP_/CLK does not have a
