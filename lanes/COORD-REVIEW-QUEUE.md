@@ -95269,3 +95269,4 @@ intel3: ok
 - OPS-LANE 08:55 PST trend: intel3 scratch2 439152 MB.
 - OPS-LANE 08:59 PST trend: epyc10 scratch2 265267 MB (floor 50 GB), epyc14 scratch2 400855 MB (floor 150 GB).
 - 2026-12-27 08:59 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 09:00 PST FLEET epyc8 disk 09:00 PST: 94% used, 495 GB free (posted on change only: bucket or >=15 GB step; last 512 GB)
