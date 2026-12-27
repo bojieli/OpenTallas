@@ -94007,3 +94007,4 @@ intel3: ok
 - 2026-12-27 02:12 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: manifest check failed ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-27 02:12 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - 2026-12-27 02:12 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=16.13 avg60=13.80; load 138.07
+- OPS-LANE 02:12 PST trend: intel3 scratch2 758707 MB.
