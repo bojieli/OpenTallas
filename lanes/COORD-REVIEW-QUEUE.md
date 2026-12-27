@@ -92712,3 +92712,4 @@ intel3: ok
   | intel3 | 201 GB | 0 | 611 GB free | new folders ok |
 - 19:03 DIE-QC epyc14 scratch2 free 1023 GB, falling 69 GB/h, floor ETA 14 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 19:03 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:03Z: MemAvailable 354 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-26 19:04 PST DIED [hub-coord] ot-run oth-ubuntu-2645849-1798340586 on tolerant-swine: rc=7 after 60 s, ended 19:04:03, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/prep_pvc6132d1e.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvc6132d1e --hosts intel3 -- env OT_LANE=COL-REBU | class=NO-PATTERN cause=WV 03:04:02 col_h9_r2__t1__clce45cab5__pvc6132d1e STOP constraints do not belong to this column
