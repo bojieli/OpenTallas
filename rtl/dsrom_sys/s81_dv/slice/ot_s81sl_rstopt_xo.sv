@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+// RTL-RSTOP4 (12-27): bare define OT_S81SL_RSTOP_LANES4 splits the line data path into 4 lane sub-modules of 276 b
+// (ot_s81sl_rstopt_xo_lane, u_ln[0..3].u_lane) so the ring stop's ~13.7k signal pins no longer meet in one block.  Same ports, same
+// outputs on every edge; default (define absent) = the monolithic form, unchanged.  Needs W == 4 * V.
 // ---------------------------------------------------------------------------------------------------------------------
 // S81-FIX2/XG (10-21): ot_s81sl_rstopt_xo = ot_s81sl_rstopt (RG-FFN 00f45f497, structurally safe ring stop: kept one-hot
 // DKS selects, regional reset leaves, unreset datapath) + the HEAD XB EGRESS of ot_s81sl_rstop_xo (RG-HEAD c2fa3f9b3),
@@ -106,9 +109,21 @@ module ot_s81sl_rstopt_xo #(
     output reg  [2:0]      g_v,
     output reg  [2:0]      g_fam,
     output reg  [20:0]     g_idx,
+`ifdef OT_S81SL_RSTOP_LANES4
+    output wire [3071:0]   g_d,
+`else
     output reg  [3071:0]   g_d,
+`endif
+`ifdef OT_S81SL_RSTOP_LANES4
+    output reg             dl_ev, output wire [W-1:0] dl_e,
+`else
     output reg             dl_ev, output reg [W-1:0] dl_e,
+`endif
+`ifdef OT_S81SL_RSTOP_LANES4
+    output reg             dl_wv, output wire [W-1:0] dl_w,
+`else
     output reg             dl_wv, output reg [W-1:0] dl_w,
+`endif
     output reg             dl_vv, output reg [V-1:0] dl_vb,
     input  wire [2:0]      ci_dir,
     input  wire [W-1:0]    ci_b,
@@ -125,8 +140,13 @@ module ot_s81sl_rstopt_xo #(
     integer i, k, s;
 
     // ---------------------------------------------------------------- reset relay: rr[0..1] control clears, rr[2..7] split
+`ifdef OT_S81SL_RSTOP_LANES4
+    wire [11:0] rr;                              // rr[8..11]: the control copies of lanes 0..3
+    ot_rst_relay #(.REGIONS(12), .SYNC_STAGES(2), .TREE_STAGES(1)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rr));
+`else
     wire [7:0] rr;
     ot_rst_relay #(.REGIONS(8), .SYNC_STAGES(2), .TREE_STAGES(1)) u_rr (.clk(clk), .rst_n_in(rst_n), .rst_n(rr));
+`endif
     wire rs_a = rr[0], rs_b = rr[1];
     wire [NSP-1:0] sp = rr[7:2];
 
@@ -196,12 +216,23 @@ module ot_s81sl_rstopt_xo #(
         assign sid_x = sid;
     end endgenerate
     // ---------------------------------------------------------------- input flops (data: no reset)
+`ifdef OT_S81SL_RSTOP_LANES4
+    wire [W-1:0] iw, ie, ci_q;                   // held in the lanes
+    wire [4 * V - 1:0] on_b, fr_b;               // own / V-assembly 4-slot buffers: slot L in lane L
+    reg [V-1:0] iv; reg [4:0] xfs_q; reg [5*V-1:0] xf_q; reg [172:0] neo_q, nwo_q; reg [2:0] cid_q;
+    reg [3:0] sid_c;
+    always @(posedge clk) begin
+        iv <= vi_x; xfs_q <= xf_s_x; xf_q <= xf_x; neo_q <= nx_eo_x; nwo_q <= nx_wo_x;
+        cid_q <= ci_dir_x; sid_c <= sid_x;
+    end
+`else
     reg [W-1:0] iw, ie, ci_q; reg [V-1:0] iv; reg [4:0] xfs_q; reg [5*V-1:0] xf_q; reg [172:0] neo_q, nwo_q; reg [2:0] cid_q;
     reg [3:0] sid_c;
     always @(posedge clk) begin
         iw <= ri_w_x; ie <= ri_e_x; iv <= vi_x; xfs_q <= xf_s_x; xf_q <= xf_x; neo_q <= nx_eo_x; nwo_q <= nx_wo_x; ci_q <= ci_b_x;
         cid_q <= ci_dir_x; sid_c <= sid_x;
     end
+`endif
     reg [4:0] xfv_q;
     always @(posedge clk or negedge rs_a) if (!rs_a) xfv_q <= 5'd0; else xfv_q <= xf_v_x;
 
@@ -280,7 +311,9 @@ module ot_s81sl_rstopt_xo #(
         end
     wire vt_on = vt_n != 2'd0;
 
+`ifndef OT_S81SL_RSTOP_LANES4
     reg [4 * V - 1:0] on_b, fr_b;                // own / V-assembly 4-slot fragment buffers (written below)
+`endif
     // ---------------------------------------------------------------- pin-decoded kept selects (same edge as the inputs)
     wire fe_p = ri_w_x[0] && ri_w_x[3:1] != K_NX && ri_w_x[8:4] > 5'd1;
     wire fw_p = ri_e_x[0] && ri_e_x[3:1] != K_NX && ri_e_x[8:4] > 5'd1;
@@ -307,11 +340,15 @@ module ot_s81sl_rstopt_xo #(
     wire xl_p = xoh && ri_e_x[0] && ri_e_x[3:1] == K_XB && ri_e_x[8:4] == 5'd1 && xfl_p;
     wire xo_n = xoh && own_v_nx && on_b[3:1] == K_XB && xfo_n;
     wire xa_n = xoh && asm_v_nx && fr_b[3:1] == K_XB && xfa_n;
+`ifndef OT_S81SL_RSTOP_LANES4
     // line E / W selects (group 0 = header)
     (* keep *) reg [NGL-1:0] fe_c, fw_c, ce_c, cw_c, oe_c, ow_c, ae_c, aw_c;
     (* keep *) reg [NGLX-1:0] neE_c, neW_c, nwE_c, nwW_c;
     (* keep *) reg cze_c, czw_c, cne_c, cnw_c;
+`endif
+`ifndef OT_S81SL_RSTOP_LANES4
     (* keep *) reg [NGL-1:0] xl_c, xo_c, xa_c;     // head egress (W line only)
+`endif
     // V selects
     (* keep *) reg [NGV-1:0] ofv_c, ofs_c, civ_c; (* keep *) reg [NGVX-1:0] vxE_c, vxW_c;
     (* keep *) reg [3*NGV-1:0] vtc_c, vph_c;     // train capture enables (slot s group g at s*NGV+g) / phase one-hots
@@ -321,6 +358,7 @@ module ot_s81sl_rstopt_xo #(
     // slot write enables of the assembly buffer (next state) and on_n copies
     (* keep *) reg [4*NGV-1:0] frw_c; (* keep *) reg [2*NGV-1:0] onn_c;
     always @(posedge clk) begin
+`ifndef OT_S81SL_RSTOP_LANES4
         for (k = 0; k < NGL; k = k + 1) begin
             fe_c[k] <= fe_p && sp[(k / 30 + 0) % NSP];
             fw_c[k] <= fw_p && sp[(k / 30 + 1) % NSP];
@@ -339,6 +377,7 @@ module ot_s81sl_rstopt_xo #(
         end
         cze_c <= ce_p && hz_p && sp[5]; cne_c <= ce_p && !hz_p && sp[5];
         czw_c <= cw_p && hz_p && sp[0]; cnw_c <= cw_p && !hz_p && sp[0];
+`endif
         for (k = 0; k < NGV; k = k + 1) begin
             ofv_c[k] <= ofv_p && sp[1]; ofs_c[k] <= ofs_p && sp[2]; civ_c[k] <= cv_p && sp[3];
         end
@@ -347,13 +386,16 @@ module ot_s81sl_rstopt_xo #(
         // ci_q every reset edge.  vts is read only under vph_c (0 in reset, set by a vt_go after release), so reads are
         // unchanged; a vts bit whose ci_b source is tied in the parent is then a constant proved in the reset window
         // (was: free power-up value until the first train, folded by synthesis -> gold_only, NOT EQUIVALENT).
+`ifndef OT_S81SL_RSTOP_LANES4
         for (k = 0; k < 3 * NGV; k = k + 1) vtc_c[k] <= vtc_p || !sp[(k / 30 + 0) % NSP];
+`endif
         for (k = 0; k < NGV; k = k + 1) begin                       // train phases: 1 on the edge after the ci edge
             vph_c[k] <= vt_go && sp[(k / 30 + 3) % NSP];
             vph_c[NGV + k] <= vph_c[k];
             vph_c[2 * NGV + k] <= vph_c[NGV + k];
         end
         for (k = 0; k < 5 * NGV; k = k + 1) xfv_c[k] <= xf_v_x[k / NGV];
+`ifndef OT_S81SL_RSTOP_LANES4
         for (k = 0; k < NGG; k = k + 1) begin
             gas_c[k] <= asm_v_nx && sp[(k / 30 + 1) % NSP];
             gcs_c[k] <= cxo_p && sp[(k / 30 + 4) % NSP];
@@ -366,6 +408,7 @@ module ot_s81sl_rstopt_xo #(
             frw_c[3 * NGV + k] <= fr_on_nx && fr_n_nx == 2'd3 && sp[3];
             onn_c[2 * k +: 2]  <= on_n_nx;
         end
+`endif
     end
     function automatic integer gl(input integer b); gl = (b < 21) ? 0 : 1 + (b - 21) / LG; endfunction
     function automatic integer gvf(input integer b); gvf = b / VG; endfunction
@@ -377,6 +420,34 @@ module ot_s81sl_rstopt_xo #(
             of[i] = 1'b0;
             for (k = 0; k < 5; k = k + 1) of[i] = of[i] | (xfv_c[k * NGV + gvf(i)] & xf_q[k * V + i]);
         end
+`ifdef OT_S81SL_RSTOP_LANES4
+    // ---------------------------------------------------------------- the 4 line lanes (own / assembly slot L in lane L)
+    wire [V-1:0] vt_w [0:3];
+    wire [3 * V - 1:0] vts = {vt_w[3], vt_w[2], vt_w[1]};
+    wire [W-1:0] ro_e_l, ro_w_l;
+    wire [180:0] nbe_l, nbw_l;
+    wire [3:0] nx_p = {wW_p, wE_p, nW_p, nE_p};
+    wire [1023:0] gd_o, gd_w, gd_e;
+    assign g_d = {gd_e, gd_w, gd_o};
+    genvar ln;
+    generate for (ln = 0; ln < 4; ln = ln + 1) begin : u_ln
+        localparam integer GLO = (ln == 0) ? 21 : 0;
+        localparam integer GHI = (V < 1045 - ln * V) ? V : 1045 - ln * V;
+        ot_s81sl_rstopt_xo_lane #(.LANE(ln), .V(V)) u_lane (.clk(clk), .rs_c(rr[8 + ln]), .rs_b(rs_b), .sp(sp),
+            .hp_w(ri_w_x[8:0]), .hp_e(ri_e_x[8:0]), .hp_c(ci_b_x[8:0]), .hp_cd(ci_dir_x), .hp_v(vi_x[3:0]),
+            .hp_xfv(xf_v_x), .hp_xfs(xf_s_x), .he_nz(he_nz), .hw_nz(hw_nz),
+            .hp_ef(ri_e_x[20]), .xoh(xoh), .xo_ok(on_b[3:1] == K_XB && xfo_n), .xa_ok(fr_b[3:1] == K_XB && xfa_n),
+            .h_e(h_e), .h_w(h_w), .sid1(sid1), .nx_p(nx_p), .nbe(nbe_l), .nbw(nbw_l),
+            .di_w(ri_w_x[ln * V +: V]), .di_e(ri_e_x[ln * V +: V]), .di_c(ci_b_x[ln * V +: V]), .of(of), .iv(iv),
+            .iw(iw[ln * V +: V]), .ie(ie[ln * V +: V]), .ci_q(ci_q[ln * V +: V]),
+            .on_s(on_b[ln * V +: V]), .fr_s(fr_b[ln * V +: V]), .vts_s(vt_w[ln]),
+            .ro_e(ro_e_l[ln * V +: V]), .ro_w(ro_w_l[ln * V +: V]),
+            .dl_e(dl_e[ln * V +: V]), .dl_w(dl_w[ln * V +: V]),
+            .gd_o(gd_o[ln * V + GLO - 21 +: GHI - GLO]), .gd_w(gd_w[ln * V + GLO - 21 +: GHI - GLO]),
+            .gd_e(gd_e[ln * V + GLO - 21 +: GHI - GLO]));
+    end endgenerate
+    wire [W-1:0] own = on_b, asm_b = fr_b;
+`else
     always @(posedge clk)
         for (i = 0; i < V; i = i + 1) begin
             // slot 0: a start fragment (any count) or count 0; slot s = 1..3: count s without start
@@ -385,19 +456,24 @@ module ot_s81sl_rstopt_xo #(
                 if (ofv_c[gvf(i)] && !ofs_c[gvf(i)] && onn_c[2 * gvf(i) +: 2] == s) on_b[s * V + i] <= of[i];
         end
     wire [W-1:0] own = on_b;                     // == the old own register in the own_v cycle
+`endif
 
     // ---------------------------------------------------------------- V receive: 4-slot assembly buffer
+`ifndef OT_S81SL_RSTOP_LANES4
     always @(posedge clk)
         for (i = 0; i < V; i = i + 1)
             for (s = 0; s < 4; s = s + 1) if (frw_c[s * NGV + gvf(i)]) fr_b[s * V + i] <= iv[i];
     wire [W-1:0] asm_b = fr_b;                   // == the old asm_b register in the asm_v cycle
+`endif
     wire v_nx = iv_v && iv_k == K_NX && !fr_on, v_cs = iv_v && iv_k != K_XQ && iv_k != K_XB && iv_k != K_NX && !fr_on;
 
     // ---------------------------------------------------------------- V train capture (fragments 1..3 of a ci XB beat)
+`ifndef OT_S81SL_RSTOP_LANES4
     reg [3 * V - 1:0] vts;
     always @(posedge clk)
         for (i = 0; i < V; i = i + 1)
             for (s = 0; s < 3; s = s + 1) if (vtc_c[s * NGV + gvf(i)]) vts[s * V + i] <= ci_q[V + s * V + i];
+`endif
 
     // ---------------------------------------------------------------- source words
     function automatic [W-1:0] hdr(input [W-1:0] b, input [4:0] h, input [3:0] sd);
@@ -407,13 +483,23 @@ module ot_s81sl_rstopt_xo #(
         begin nxb = {W{1'b0}}; nxb[0] = 1'b1; nxb[3:1] = K_NX; nxb[8:4] = {1'b0, f[171:168]}; nxb[12:9] = sd;
               nxb[20:13] = f[167:160]; nxb[21 +: 160] = f[159:0]; end
     endfunction
+`ifndef OT_S81SL_RSTOP_LANES4
     wire [W-1:0] fwe = hdr(iw, iw_h - 5'd1, iw[12:9]), fww = hdr(ie, ie_h - 5'd1, ie[12:9]);
+`endif
     wire [W-1:0] nbE = nxb(neo_q, sid1), nbW = nxb(nwo_q, sid1);
+`ifdef OT_S81SL_RSTOP_LANES4
+    assign nbe_l = nbE[180:0], nbw_l = nbW[180:0];
+`endif
+`ifndef OT_S81SL_RSTOP_LANES4
     wire [W-1:0] oee = hdr(own, h_e, sid1), oew = hdr(own, h_w, sid1);
     wire [W-1:0] aee = hdr(asm_b, h_e, sid1), aew = hdr(asm_b, h_w, sid1);
     wire [W-1:0] cze = hdr(ci_q, h_e, sid1), czw = hdr(ci_q, h_w, sid1);
+`endif
+`ifndef OT_S81SL_RSTOP_LANES4
     wire [W-1:0] oex = hdr(own, 5'd1, sid1), aex = hdr(asm_b, 5'd1, sid1);   // egress (xl: ie unchanged, hops already 1)
+`endif
 
+`ifndef OT_S81SL_RSTOP_LANES4
     // ---------------------------------------------------------------- line outputs (AND-OR of one-hot kept selects)
     reg [W-1:0] e_nx, w_nx;
     always @(*)
@@ -439,6 +525,7 @@ module ot_s81sl_rstopt_xo #(
         if (!rs_b) begin roe0 <= 1'b0; row0 <= 1'b0; end
         else begin roe0 <= e_nx[0]; row0 <= w_nx[0]; end
     always @(posedge clk) begin roe_d <= e_nx[W-1:1]; row_d <= w_nx[W-1:1]; end
+`endif
 `ifdef OT_S81SL_RSTOP_MUT_XOUT
     localparam integer XO_N = (XOUT > 0) ? XOUT - 1 : 0;
 `else
@@ -447,8 +534,13 @@ module ot_s81sl_rstopt_xo #(
     // XOUT chain: one named register per stage (valid bit reset, data unreset); XO_N = 0 is the plain wires
     wire [W-1:0] xe_c [0:XO_N];
     wire [W-1:0] xw_c [0:XO_N];
+`ifdef OT_S81SL_RSTOP_LANES4
+    assign xe_c[0] = ro_e_l;
+    assign xw_c[0] = ro_w_l;
+`else
     assign xe_c[0] = {roe_d, roe0};
     assign xw_c[0] = {row_d, row0};
+`endif
     genvar xs;
     generate for (xs = 0; xs < XO_N; xs = xs + 1) begin : g_xo
         (* keep = "true" *) reg xe_v, xw_v;
@@ -518,15 +610,246 @@ module ot_s81sl_rstopt_xo #(
     wire [171:0] fv = {iv[7:4], iv[20:13], iv[21 +: 160]}, fi = nxf(ie), fwd = nxf(iw);
     wire [W-1:0] g0h = asm_v ? asm_b : cxo ? ci_q : own;              // header fields only (g_fam / g_idx)
     always @(posedge clk) begin
+`ifndef OT_S81SL_RSTOP_LANES4
         for (i = 0; i < 1024; i = i + 1)
             g_d[i] <= (gas_c[i / GG] & asm_b[21 + i]) | (gcs_c[i / GG] & ci_q[21 + i]) | (gos_c[i / GG] & own[21 + i]);
         g_d[3071:1024] <= {ie[21 +: 1024], iw[21 +: 1024]};
+`endif
         g_fam <= {ie_k == K_XB, iw_k == K_XB, g0h[3:1] == K_XB};
         g_idx <= {ie[19:13], iw[19:13], g0h[19:13]};
+`ifdef OT_S81SL_RSTOP_LANES4
+        dl_vb <= iv;
+`else
         dl_e <= iw; dl_w <= ie; dl_vb <= iv;
+`endif
         for (i = 0; i < 172; i = i + 1) begin
             nxw_d[i] <= (dwv_c[i / NG] & fv[i]) | (dwi_c[i / NG] & fi[i]) | (dww_c[i / NG] & fwd[i]);
             nxe_d[i] <= (dev_c[i / NG] & fv[i]) | (dei_c[i / NG] & fi[i]) | (dew_c[i / NG] & fwd[i]);
         end
     end
 endmodule
+
+`ifdef OT_S81SL_RSTOP_LANES4
+// ---------------------------------------------------------------------------------------------------------------------
+// RTL-RSTOP4: one 276-b lane of the ring stop.  Lane L holds line bits [L*276 +: 276] of ri_w / ri_e / ci_b / ro_e / ro_w /
+// dl_e / dl_w, fragment slot L of the own and V-assembled beats, train fragment L (L = 1..3) and its contiguous part of the
+// three 1,024-b gather words.  It has its own copies of the line / ci / V header pin state and of the fragment counters and
+// decodes its own kept selects, on the same edges as the monolithic form.  Lane 0 also has the header group (bits 0..20)
+// and the NX words (bits 0..180).  keep_hierarchy stops synthesis merging the per-lane copies again.
+// ---------------------------------------------------------------------------------------------------------------------
+(* keep_hierarchy = "yes" *)
+module ot_s81sl_rstopt_xo_lane #(
+    parameter integer LANE = 0,
+    parameter integer V = 276
+) (
+    input  wire            clk,
+    input  wire            rs_c,         // reset leaf of this lane's control copies
+    input  wire            rs_b,         // reset of the line valid bits (lane 0)
+    input  wire [5:0]      sp,           // split leaves of the select decodes
+    // header pins (after the XMID stage)
+    input  wire [8:0]      hp_w,         // ri_w[8:0]
+    input  wire [8:0]      hp_e,         // ri_e[8:0]
+    input  wire            hp_ef,        // ri_e[20] (head egress flag)
+    input  wire [8:0]      hp_c,         // ci_b[8:0]
+    input  wire [2:0]      hp_cd,        // ci_dir
+    input  wire [3:0]      hp_v,         // vi[3:0]
+    input  wire [4:0]      hp_xfv,
+    input  wire [4:0]      hp_xfs,
+    // static straps and lane-0 header inputs
+    input  wire            he_nz,
+    input  wire            hw_nz,
+    input  wire            xoh,          // this stop is the head egress stop
+    input  wire            xo_ok,        // own-buffer header is a flagged XB beat
+    input  wire            xa_ok,        // assembly-buffer header is a flagged XB beat
+    input  wire [4:0]      h_e,
+    input  wire [4:0]      h_w,
+    input  wire [3:0]      sid1,
+    input  wire [3:0]      nx_p,         // {wW_p, wE_p, nW_p, nE_p}
+    input  wire [180:0]    nbe,
+    input  wire [180:0]    nbw,
+    // data
+    input  wire [V-1:0]    di_w,
+    input  wire [V-1:0]    di_e,
+    input  wire [V-1:0]    di_c,
+    input  wire [V-1:0]    of,           // merged own fragment
+    input  wire [V-1:0]    iv,           // V input flops
+    output reg  [V-1:0]    iw,
+    output reg  [V-1:0]    ie,
+    output reg  [V-1:0]    ci_q,
+    output reg  [V-1:0]    on_s,         // own buffer, slot LANE
+    output reg  [V-1:0]    fr_s,         // V-assembly buffer, slot LANE
+    output wire [V-1:0]    vts_s,        // V train fragment LANE (0 in lane 0)
+    output wire [V-1:0]    ro_e,
+    output wire [V-1:0]    ro_w,
+    output reg  [V-1:0]    dl_e,
+    output reg  [V-1:0]    dl_w,
+    // gather part: line bits [GLO, GHI) of this lane; lane widths 255 / 276 / 276 / 217
+    output reg  [((V < 1045 - LANE * V) ? V : 1045 - LANE * V) - ((LANE == 0) ? 21 : 0) - 1:0] gd_o,
+    output reg  [((V < 1045 - LANE * V) ? V : 1045 - LANE * V) - ((LANE == 0) ? 21 : 0) - 1:0] gd_w,
+    output reg  [((V < 1045 - LANE * V) ? V : 1045 - LANE * V) - ((LANE == 0) ? 21 : 0) - 1:0] gd_e
+);
+    localparam [2:0] K_XQ = 3'd1, K_XB = 3'd2, K_NX = 3'd3;
+    localparam integer LG = 30;
+    localparam integer NL = (LANE == 0) ? 1 + (V - 21 + LG - 1) / LG : (V + LG - 1) / LG;   // line select groups
+    localparam integer NLX = 1 + (180 - 21) / LG + 1;                                       // lane-0 NX groups
+    localparam integer VG = 15, NGV = (V + VG - 1) / VG;
+    localparam integer GLO = (LANE == 0) ? 21 : 0;
+    localparam integer GHI = (V < 1045 - LANE * V) ? V : 1045 - LANE * V;
+    localparam integer NGL = (GHI - GLO + LG - 1) / LG;
+    localparam integer HDR = (LANE == 0) ? 21 : 0;
+    integer i, k;
+    function automatic integer gl(input integer b); gl = (LANE == 0) ? ((b < 21) ? 0 : 1 + (b - 21) / LG) : b / LG; endfunction
+
+    always @(posedge clk) begin iw <= di_w; ie <= di_e; ci_q <= di_c; end
+
+    // ---- own copy of the fragment / assembly state
+    reg [4:0] xfv_l, xfs_l; reg [3:0] ivh; reg [1:0] on_n, fr_n; reg fr_on;
+    always @(posedge clk) begin xfs_l <= hp_xfs; ivh <= hp_v; end
+    wire ofv = |xfv_l, ofs = |(xfv_l & xfs_l);
+    wire own_v_nx = ofv && !ofs && on_n == 2'd3;
+    wire asm_v_nx = fr_on && fr_n == 2'd3;
+    wire fr_start = ivh[0] && (ivh[3:1] == K_XQ || ivh[3:1] == K_XB);
+    wire fr_on_nx = fr_on ? (fr_n != 2'd3) : fr_start;
+    wire [1:0] fr_n_nx = fr_on ? fr_n + 2'd1 : (fr_start ? 2'd1 : fr_n);
+    wire [1:0] on_n_nx = ofv ? (ofs ? 2'd1 : on_n + 2'd1) : on_n;
+    always @(posedge clk or negedge rs_c)
+        if (!rs_c) begin xfv_l <= 5'd0; on_n <= 2'd0; fr_on <= 1'b0; fr_n <= 2'd0; end
+        else begin xfv_l <= hp_xfv; on_n <= on_n_nx; fr_on <= fr_on_nx; fr_n <= fr_n_nx; end
+
+    // ---- own pin decodes
+`ifdef OT_S81SL_RSTOP_MUT_LANE2
+    // MUTANT (negative control): lane 2 also forwards the E-bound beats that end here (hops 1)
+    wire fe_p = hp_w[0] && hp_w[3:1] != K_NX && hp_w[8:4] > ((LANE == 2) ? 5'd0 : 5'd1);
+`else
+    wire fe_p = hp_w[0] && hp_w[3:1] != K_NX && hp_w[8:4] > 5'd1;
+`endif
+    wire fw_p = hp_e[0] && hp_e[3:1] != K_NX && hp_e[8:4] > 5'd1;
+    wire ce_p = hp_c[0] && hp_cd[0], cw_p = hp_c[0] && hp_cd[1];
+    wire hz_p = hp_c[8:4] == 5'd0;
+    wire cxb_p = hp_c[0] && hp_c[3:1] == K_XB;
+`ifdef OT_S81SL_RSTOP_MUT_CIXB
+    wire cxo_p = 1'b0;
+`else
+    wire cxo_p = cxb_p && (hp_cd[0] || hp_cd[1]);
+`endif
+    wire vtc_p = cxb_p && hp_cd[2];
+    wire xl_p = xoh && hp_e[0] && hp_e[3:1] == K_XB && hp_e[8:4] == 5'd1 && hp_ef;
+    wire xo_n = xoh && own_v_nx && xo_ok;
+    wire xa_n = xoh && asm_v_nx && xa_ok;
+    wire won_p = (|hp_xfv) && ((LANE == 0) ? (|(hp_xfv & hp_xfs)) || on_n_nx == 2'd0 : !(|(hp_xfv & hp_xfs)) && on_n_nx == LANE);
+    wire frw_p = (LANE == 0) ? !fr_on_nx : fr_on_nx && fr_n_nx == LANE;
+
+    // ---- kept one-hot selects (<= 30 bits a copy)
+    (* keep *) reg [NL-1:0] fe_c, fw_c, ce_c, cw_c, oe_c, ow_c, ae_c, aw_c;
+    (* keep *) reg [NL-1:0] xl_c, xo_c, xa_c;     // head egress (W line only)
+    (* keep *) reg [NGV-1:0] won_c, frw_c, vtc_c;
+    (* keep *) reg [NGL-1:0] gas_c, gcs_c, gos_c;
+    always @(posedge clk) begin
+        for (k = 0; k < NL; k = k + 1) begin
+            fe_c[k] <= fe_p && sp[(k + LANE + 0) % 6];
+            fw_c[k] <= fw_p && sp[(k + LANE + 1) % 6];
+            ce_c[k] <= ce_p && sp[(k + LANE + 2) % 6];
+            cw_c[k] <= cw_p && sp[(k + LANE + 3) % 6];
+            oe_c[k] <= own_v_nx && he_nz && sp[(k + LANE + 4) % 6];
+            ow_c[k] <= own_v_nx && hw_nz && sp[(k + LANE + 5) % 6];
+            ae_c[k] <= asm_v_nx && he_nz && sp[(k + LANE + 2) % 6];
+            aw_c[k] <= asm_v_nx && hw_nz && sp[(k + LANE + 3) % 6];
+            xl_c[k] <= xl_p && sp[(k + LANE + 5) % 6];
+            xo_c[k] <= xo_n && sp[(k + LANE + 0) % 6];
+            xa_c[k] <= xa_n && sp[(k + LANE + 1) % 6];
+        end
+        for (k = 0; k < NGV; k = k + 1) begin
+            won_c[k] <= won_p && sp[(LANE + 1) % 6];
+            frw_c[k] <= frw_p && sp[LANE];
+            vtc_c[k] <= vtc_p || !sp[(LANE + 2) % 6];     // J3: also loads while in reset
+        end
+        for (k = 0; k < NGL; k = k + 1) begin
+            gas_c[k] <= asm_v_nx && sp[(k + LANE + 1) % 6];
+            gcs_c[k] <= cxo_p && sp[(k + LANE + 4) % 6];
+            gos_c[k] <= own_v_nx && sp[(k + LANE + 5) % 6];
+        end
+    end
+
+    // ---- fragment slot LANE of the own / assembled / train words
+    always @(posedge clk)
+        for (i = 0; i < V; i = i + 1) begin
+            if (won_c[i / VG]) on_s[i] <= of[i];
+            if (frw_c[i / VG]) fr_s[i] <= iv[i];
+        end
+    generate if (LANE != 0) begin : g_vts
+        reg [V-1:0] vts;
+        integer j;
+        always @(posedge clk) for (j = 0; j < V; j = j + 1) if (vtc_c[j / VG]) vts[j] <= ci_q[j];
+        assign vts_s = vts;
+    end else begin : g_novts
+        assign vts_s = {V{1'b0}};
+    end endgenerate
+
+    // ---- line outputs: AND-OR of the one-hot sources
+    reg [V-1:0] e_nx, w_nx;
+    generate if (LANE == 0) begin : g_hdr
+        (* keep *) reg [NLX-1:0] neE_c, neW_c, nwE_c, nwW_c;
+        (* keep *) reg cze_c, czw_c, cne_c, cnw_c;
+        integer j;
+        always @(posedge clk) begin
+            for (j = 0; j < NLX; j = j + 1) begin
+                neE_c[j] <= nx_p[0] && sp[1]; neW_c[j] <= nx_p[1] && sp[2]; nwE_c[j] <= nx_p[2] && sp[3]; nwW_c[j] <= nx_p[3] && sp[4];
+            end
+            cze_c <= ce_p && hz_p && sp[5]; cne_c <= ce_p && !hz_p && sp[5];
+            czw_c <= cw_p && hz_p && sp[0]; cnw_c <= cw_p && !hz_p && sp[0];
+        end
+        function automatic [V-1:0] hdr(input [V-1:0] b, input [4:0] h, input [3:0] sd);
+            begin hdr = b; hdr[8:4] = h; hdr[12:9] = sd; end
+        endfunction
+        wire [V-1:0] fwe = hdr(iw, iw[8:4] - 5'd1, iw[12:9]), fww = hdr(ie, ie[8:4] - 5'd1, ie[12:9]);
+        wire [V-1:0] oee = hdr(on_s, h_e, sid1), oew = hdr(on_s, h_w, sid1);
+        wire [V-1:0] aee = hdr(fr_s, h_e, sid1), aew = hdr(fr_s, h_w, sid1);
+        wire [V-1:0] cze = hdr(ci_q, h_e, sid1), czw = hdr(ci_q, h_w, sid1);
+        wire [V-1:0] oex = hdr(on_s, 5'd1, sid1), aex = hdr(fr_s, 5'd1, sid1);
+        always @(*)
+            for (j = 0; j < V; j = j + 1) begin
+                if (j < 21) begin
+                    e_nx[j] = (fe_c[0] & fwe[j]) | (neE_c[0] & nbe[j]) | (neW_c[0] & nbw[j]) | (oe_c[0] & oee[j]) |
+                              (ae_c[0] & aee[j]) | (cze_c & cze[j]) | (cne_c & ci_q[j]);
+                    w_nx[j] = (fw_c[0] & fww[j]) | (nwE_c[0] & nbe[j]) | (nwW_c[0] & nbw[j]) | (ow_c[0] & oew[j]) |
+                              (aw_c[0] & aew[j]) | (czw_c & czw[j]) | (cnw_c & ci_q[j]) |
+                              (xl_c[0] & ie[j]) | (xo_c[0] & oex[j]) | (xa_c[0] & aex[j]);
+                end else begin
+                    e_nx[j] = (fe_c[gl(j)] & iw[j]) | (oe_c[gl(j)] & on_s[j]) | (ae_c[gl(j)] & fr_s[j]) | (ce_c[gl(j)] & ci_q[j]);
+                    w_nx[j] = (fw_c[gl(j)] & ie[j]) | (ow_c[gl(j)] & on_s[j]) | (aw_c[gl(j)] & fr_s[j]) | (cw_c[gl(j)] & ci_q[j]) |
+                              (xl_c[gl(j)] & ie[j]) | (xo_c[gl(j)] & on_s[j]) | (xa_c[gl(j)] & fr_s[j]);
+                    if (j <= 180) begin
+                        e_nx[j] = e_nx[j] | (neE_c[gl(j)] & nbe[j]) | (neW_c[gl(j)] & nbw[j]);
+                        w_nx[j] = w_nx[j] | (nwE_c[gl(j)] & nbe[j]) | (nwW_c[gl(j)] & nbw[j]);
+                    end
+                end
+            end
+        reg roe0, row0; reg [V-1:1] roe_d, row_d;
+        always @(posedge clk or negedge rs_b)
+            if (!rs_b) begin roe0 <= 1'b0; row0 <= 1'b0; end
+            else begin roe0 <= e_nx[0]; row0 <= w_nx[0]; end
+        always @(posedge clk) begin roe_d <= e_nx[V-1:1]; row_d <= w_nx[V-1:1]; end
+        assign ro_e = {roe_d, roe0}; assign ro_w = {row_d, row0};
+    end else begin : g_body
+        integer j;
+        always @(*)
+            for (j = 0; j < V; j = j + 1) begin
+                e_nx[j] = (fe_c[gl(j)] & iw[j]) | (oe_c[gl(j)] & on_s[j]) | (ae_c[gl(j)] & fr_s[j]) | (ce_c[gl(j)] & ci_q[j]);
+                w_nx[j] = (fw_c[gl(j)] & ie[j]) | (ow_c[gl(j)] & on_s[j]) | (aw_c[gl(j)] & fr_s[j]) | (cw_c[gl(j)] & ci_q[j]) |
+                              (xl_c[gl(j)] & ie[j]) | (xo_c[gl(j)] & on_s[j]) | (xa_c[gl(j)] & fr_s[j]);
+            end
+        reg [V-1:0] roe_d, row_d;
+        always @(posedge clk) begin roe_d <= e_nx; row_d <= w_nx; end
+        assign ro_e = roe_d; assign ro_w = row_d;
+    end endgenerate
+
+    // ---- deliveries and gather part
+    always @(posedge clk) begin
+        dl_e <= iw; dl_w <= ie;
+        for (i = 0; i < GHI - GLO; i = i + 1)
+            gd_o[i] <= (gas_c[i / LG] & fr_s[GLO + i]) | (gcs_c[i / LG] & ci_q[GLO + i]) | (gos_c[i / LG] & on_s[GLO + i]);
+        gd_w <= iw[GHI-1:GLO];
+        gd_e <= ie[GHI-1:GLO];
+    end
+endmodule
+`endif
