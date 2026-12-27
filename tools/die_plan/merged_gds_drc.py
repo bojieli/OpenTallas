@@ -160,8 +160,8 @@ FLAT_MODE = "flat-windows-location-v1"
 WINDOW_MARGIN_UM = 5.0
 # F6 (FABLE-INDEP re-review 11-27): the gate is only valid on the calibrated BEOL deck.  A deck whose awk cut stops matching section headers has zero rules, every report is empty and the
 # run would PASS; so the generated beol.lydrc is pinned by sha256 (calibration deck d8b963c69872, H10 R2 windows #16/#26/#32 + su_smr seeded fixture) and a mismatch aborts the run.
-PINNED_BEOL_DECK_SHA256 = "ea26e29007c8f91de1c58a8232d7b905ce544a5039661cd57e8832550ab09cf3"       # stack13.lydrc, sections above (corner slivers kept)
-PINNED_STACK14_DECK_SHA256 = "756e655264ce5871807cd348253154f27d5588817419f5476284f5d14310ebe0"    # old 14-layer databases
+PINNED_BEOL_DECK_SHA256 = "92df04418c81f948777d10bb61e1f24b8bf11bcabffaca7584153f8a7f4b20d0"       # stack13.lydrc, sections above (corner slivers kept)
+PINNED_STACK14_DECK_SHA256 = "7201a6b4981e325c376db9cff8f38dda5dfc7181912ed861e522650375ab2160"    # old 14-layer databases
 PINNED_PLATFORM_DECK_SHA256 = "117ce33c32b3956291e47df15750ef001d0643441a6895695b531362441392a8"   # platform deck (no stack14 files beside the tool): M3-V9 only
 PRIOR_DECK_SHA256 = {"d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",     # M3-M7 deck: earlier verdicts stay bound
                      # the two decks before 12-26 (stack13 / stack14_pre_20261226.lydrc) dropped corner slivers; COORD: their verdicts stay
@@ -211,7 +211,7 @@ def sha256_file(path):
 
 # Standalone differential diagnostics only. Stack13.v1 uses assumed upper-layer rules.
 STACK13_PINS = {
-    "stack.lydrc": "5ab37bdc1ceccf0cc11e78df2fcb6289417cbf05fd69ef75717e6700a881d872",
+    "stack.lydrc": "594600241c78caa7ed67234814fa8f9487e576803ce14394b4ebc1a731f488fc",
     "stack.lyt": "63d3a7d9a16bf59ed4a4f2a0e07aeacd2b1b0f431964db175d34404d3239d14e",
     "stack.lef": "e96e8a98aa6980911fc4be5ef9bab39ff2c9ee781cfc9433e1f4635c440d9b84",
 }

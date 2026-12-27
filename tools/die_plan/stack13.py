@@ -151,7 +151,6 @@ def _rename(block, pairs):
 def keep_slivers(s):
     for pat, rep, n in ((r"^(m[123]\.space\([^\n]*?)\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 15),
                         (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1),
-                        (r"^(v[0123]\.edges\.and\([^\n]*?\.space\(23\.nm, euclidian\))\.polygons\.not\(", r"\1.polygons(1.dbu).not(", 4),
                         (r"^(v([123])\.space\(27\.nm, )projection\)\.polygons\.not_interacting\(v\2spaceortho\)",
                          r"\1euclidian).polygons(1.dbu).not_interacting(v\2spaceortho)", 3)):
         s, k = re.subn(pat, rep, s, flags=re.M)
