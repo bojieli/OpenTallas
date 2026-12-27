@@ -1,0 +1,3939 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "dp_sle_st_a_v1__cl989804f6__cled3c1d7b",
+ "generated": "2026-12-10T22:07:09+00:00",
+ "host": "helped-puma",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base",
+  "orfs": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run",
+  "design": "dp_sle_st_a_v1__cl989804f6__cled3c1d7b",
+  "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b",
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.odb",
+  "spef": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.spef",
+  "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/constraint.sdc",
+  "sdc_source": "kit",
+  "synth": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/1_2_yosys.v",
+  "final_v": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.v",
+  "metrics": {
+   "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/logs/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/5_2_route.json",
+   "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/logs/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/5_1_grt.json",
+   "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/logs/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_report.json"
+  },
+  "drc_rpt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/reports/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/5_route_drc.rpt",
+  "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/pins.json",
+  "sdc_lint_ctx": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/sdc_lint.json",
+  "record": null,
+  "library_config": null,
+  "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427"
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 0.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "in-session override after read_sdc",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 0.0,
+   "hold": 25.0
+  },
+  "sdc_uncertainty_overridden": {
+   "setup": {
+    "sdc": 0.0,
+    "signoff": 0.0,
+    "changed": false
+   }
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "pg_connectivity": "required",
+  "short_scan": "required",
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "rebind",
+  "ff_vclk_contract": "kit per-corner insertion binding /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/sdc_lint.json",
+  "insertion_bound": {
+   "tt": 280.0,
+   "ff": 226.8,
+   "tol": 40.0,
+   "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/sdc_lint.json"
+  },
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:asap7lock), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": null,
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+   "cells": 2385604.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "fclk_in_b_hw_ctl_hc0_i",
+    "fclk_in_b_tw_data_i",
+    "fclk_in_rs_s0",
+    "fclk_in_rs_s1",
+    "fclk_in_x_ctl_fw_i",
+    "fclk_in_x_fw_ctl_i",
+    "fclk_in_x_fw_i",
+    "fclk_in_x_st_b_i",
+    "fclk_in_cland_dn_0",
+    "vclk",
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "fclk_out_cland_up"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_b_hw_ctl_hc0_i": 833.0,
+    "fclk_in_b_tw_data_i": 833.0,
+    "fclk_in_rs_s0": 833.0,
+    "fclk_in_rs_s1": 833.0,
+    "fclk_in_x_ctl_fw_i": 833.0,
+    "fclk_in_x_fw_ctl_i": 833.0,
+    "fclk_in_x_fw_i": 833.0,
+    "fclk_in_x_st_b_i": 833.0,
+    "fclk_in_cland_dn_0": 833.0,
+    "vclk": 833.0,
+    "fclk_out_cws0_o": 0.0,
+    "fclk_out_x_ctl_fw_o": 0.0,
+    "fclk_out_x_ctl_o": 0.0,
+    "fclk_out_x_fe_o": 0.0,
+    "fclk_out_x_fw_ctl_o": 0.0,
+    "fclk_out_x_st_b_o": 0.0,
+    "fclk_out_cland_up": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "fclk_out_cland_up"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c10",
+    "clk_c2",
+    "clk_c3",
+    "clk_c4",
+    "clk_c5",
+    "clk_c6",
+    "clk_c7",
+    "clk_c8",
+    "clk_c9",
+    "clk_t1",
+    "clk_t10",
+    "clk_t100",
+    "clk_t101",
+    "clk_t102",
+    "clk_t103",
+    "clk_t104",
+    "clk_t105",
+    "clk_t106",
+    "clk_t107",
+    "clk_t108",
+    "clk_t109",
+    "clk_t11",
+    "clk_t110",
+    "clk_t111",
+    "clk_t112",
+    "clk_t113",
+    "clk_t114",
+    "clk_t115",
+    "clk_t116",
+    "clk_t117",
+    "clk_t118",
+    "clk_t119",
+    "clk_t12",
+    "clk_t120",
+    "clk_t121",
+    "clk_t122",
+    "clk_t123",
+    "clk_t124",
+    "clk_t125",
+    "clk_t126",
+    "clk_t127",
+    "clk_t128",
+    "clk_t129",
+    "clk_t13",
+    "clk_t130",
+    "clk_t131",
+    "clk_t132",
+    "clk_t133",
+    "clk_t134",
+    "clk_t135",
+    "clk_t136",
+    "clk_t137",
+    "clk_t138",
+    "clk_t139",
+    "clk_t14",
+    "clk_t140",
+    "clk_t141",
+    "clk_t142",
+    "clk_t143",
+    "clk_t144",
+    "clk_t145",
+    "clk_t146",
+    "clk_t147",
+    "clk_t148",
+    "clk_t149",
+    "clk_t15",
+    "clk_t150",
+    "clk_t151",
+    "clk_t152",
+    "clk_t153",
+    "clk_t154",
+    "clk_t155",
+    "clk_t156",
+    "clk_t157",
+    "clk_t158",
+    "clk_t159",
+    "clk_t16",
+    "clk_t160",
+    "clk_t161",
+    "clk_t162",
+    "clk_t163",
+    "clk_t164",
+    "clk_t165",
+    "clk_t166",
+    "clk_t167",
+    "clk_t168",
+    "clk_t169",
+    "clk_t17",
+    "clk_t170",
+    "clk_t171",
+    "clk_t172",
+    "clk_t173",
+    "clk_t174",
+    "clk_t175",
+    "clk_t176",
+    "clk_t177",
+    "clk_t178",
+    "clk_t179",
+    "clk_t18",
+    "clk_t180",
+    "clk_t181",
+    "clk_t182",
+    "clk_t183",
+    "clk_t184",
+    "clk_t185",
+    "clk_t186",
+    "clk_t187",
+    "clk_t188",
+    "clk_t189",
+    "clk_t19",
+    "clk_t190",
+    "clk_t191",
+    "clk_t192",
+    "clk_t193",
+    "clk_t194",
+    "clk_t195",
+    "clk_t196",
+    "clk_t197",
+    "clk_t198",
+    "clk_t199",
+    "clk_t2",
+    "clk_t20",
+    "clk_t200",
+    "clk_t201",
+    "clk_t202",
+    "clk_t203",
+    "clk_t204",
+    "clk_t205",
+    "clk_t206",
+    "clk_t207",
+    "clk_t208",
+    "clk_t209",
+    "clk_t21",
+    "clk_t210",
+    "clk_t211",
+    "clk_t212",
+    "clk_t213",
+    "clk_t214",
+    "clk_t215",
+    "clk_t216",
+    "clk_t217",
+    "clk_t218",
+    "clk_t219",
+    "clk_t22",
+    "clk_t220",
+    "clk_t221",
+    "clk_t222",
+    "clk_t223",
+    "clk_t224",
+    "clk_t225",
+    "clk_t226",
+    "clk_t227",
+    "clk_t228",
+    "clk_t229",
+    "clk_t23",
+    "clk_t230",
+    "clk_t231",
+    "clk_t232",
+    "clk_t233",
+    "clk_t234",
+    "clk_t235",
+    "clk_t236",
+    "clk_t237",
+    "clk_t238",
+    "clk_t239",
+    "clk_t24",
+    "clk_t240",
+    "clk_t241",
+    "clk_t242",
+    "clk_t243",
+    "clk_t244",
+    "clk_t245",
+    "clk_t246",
+    "clk_t247",
+    "clk_t248",
+    "clk_t249",
+    "clk_t25",
+    "clk_t250",
+    "clk_t251",
+    "clk_t252",
+    "clk_t253",
+    "clk_t254",
+    "clk_t255",
+    "clk_t256",
+    "clk_t257",
+    "clk_t258",
+    "clk_t259",
+    "clk_t26",
+    "clk_t260",
+    "clk_t261",
+    "clk_t262",
+    "clk_t263",
+    "clk_t264",
+    "clk_t265",
+    "clk_t266",
+    "clk_t267",
+    "clk_t268",
+    "clk_t269",
+    "clk_t27",
+    "clk_t270",
+    "clk_t271",
+    "clk_t272",
+    "clk_t273",
+    "clk_t274",
+    "clk_t275",
+    "clk_t276",
+    "clk_t277",
+    "clk_t278",
+    "clk_t279",
+    "clk_t28",
+    "clk_t280",
+    "clk_t281",
+    "clk_t282",
+    "clk_t283",
+    "clk_t284",
+    "clk_t285",
+    "clk_t286",
+    "clk_t287",
+    "clk_t288",
+    "clk_t289",
+    "clk_t29",
+    "clk_t290",
+    "clk_t291",
+    "clk_t292",
+    "clk_t293",
+    "clk_t294",
+    "clk_t295",
+    "clk_t296",
+    "clk_t297",
+    "clk_t298",
+    "clk_t299",
+    "clk_t3",
+    "clk_t30",
+    "clk_t300",
+    "clk_t301",
+    "clk_t302",
+    "clk_t303",
+    "clk_t304",
+    "clk_t305",
+    "clk_t306",
+    "clk_t307",
+    "clk_t308",
+    "clk_t309",
+    "clk_t31",
+    "clk_t310",
+    "clk_t311",
+    "clk_t312",
+    "clk_t313",
+    "clk_t314",
+    "clk_t315",
+    "clk_t316",
+    "clk_t317",
+    "clk_t318",
+    "clk_t319",
+    "clk_t32",
+    "clk_t320",
+    "clk_t321",
+    "clk_t322",
+    "clk_t323",
+    "clk_t324",
+    "clk_t325",
+    "clk_t326",
+    "clk_t327",
+    "clk_t328",
+    "clk_t329",
+    "clk_t33",
+    "clk_t330",
+    "clk_t331",
+    "clk_t332",
+    "clk_t333",
+    "clk_t334",
+    "clk_t335",
+    "clk_t336",
+    "clk_t337",
+    "clk_t338",
+    "clk_t339",
+    "clk_t34",
+    "clk_t340",
+    "clk_t341",
+    "clk_t342",
+    "clk_t343",
+    "clk_t344",
+    "clk_t345",
+    "clk_t346",
+    "clk_t347",
+    "clk_t348",
+    "clk_t349",
+    "clk_t35",
+    "clk_t350",
+    "clk_t351",
+    "clk_t352",
+    "clk_t353",
+    "clk_t354",
+    "clk_t355",
+    "clk_t356",
+    "clk_t357",
+    "clk_t358",
+    "clk_t359",
+    "clk_t36",
+    "clk_t360",
+    "clk_t361",
+    "clk_t362",
+    "clk_t363",
+    "clk_t364",
+    "clk_t365",
+    "clk_t366",
+    "clk_t367",
+    "clk_t368",
+    "clk_t369",
+    "clk_t37",
+    "clk_t370",
+    "clk_t371",
+    "clk_t372",
+    "clk_t373",
+    "clk_t374",
+    "clk_t375",
+    "clk_t376",
+    "clk_t377",
+    "clk_t378",
+    "clk_t379",
+    "clk_t38",
+    "clk_t380",
+    "clk_t381",
+    "clk_t382",
+    "clk_t383",
+    "clk_t384",
+    "clk_t385",
+    "clk_t386",
+    "clk_t387",
+    "clk_t388",
+    "clk_t389",
+    "clk_t39",
+    "clk_t4",
+    "clk_t40",
+    "clk_t41",
+    "clk_t42",
+    "clk_t43",
+    "clk_t44",
+    "clk_t45",
+    "clk_t46",
+    "clk_t47",
+    "clk_t48",
+    "clk_t49",
+    "clk_t5",
+    "clk_t50",
+    "clk_t51",
+    "clk_t52",
+    "clk_t53",
+    "clk_t54",
+    "clk_t55",
+    "clk_t56",
+    "clk_t57",
+    "clk_t58",
+    "clk_t59",
+    "clk_t6",
+    "clk_t60",
+    "clk_t61",
+    "clk_t62",
+    "clk_t63",
+    "clk_t64",
+    "clk_t65",
+    "clk_t66",
+    "clk_t67",
+    "clk_t68",
+    "clk_t69",
+    "clk_t7",
+    "clk_t70",
+    "clk_t71",
+    "clk_t72",
+    "clk_t73",
+    "clk_t74",
+    "clk_t75",
+    "clk_t76",
+    "clk_t77",
+    "clk_t78",
+    "clk_t79",
+    "clk_t8",
+    "clk_t80",
+    "clk_t81",
+    "clk_t82",
+    "clk_t83",
+    "clk_t84",
+    "clk_t85",
+    "clk_t86",
+    "clk_t87",
+    "clk_t88",
+    "clk_t89",
+    "clk_t9",
+    "clk_t90",
+    "clk_t91",
+    "clk_t92",
+    "clk_t93",
+    "clk_t94",
+    "clk_t95",
+    "clk_t96",
+    "clk_t97",
+    "clk_t98",
+    "clk_t99",
+    "fclk_in_b_hw_ctl_hc0_i[0]",
+    "fclk_in_b_tw_data_i[0]",
+    "fclk_in_cland_dn_0[0]",
+    "fclk_in_rs_s0[0]",
+    "fclk_in_rs_s1[0]",
+    "fclk_in_x_ctl_fw_i[0]",
+    "fclk_in_x_fw_ctl_i[0]",
+    "fclk_in_x_fw_i[0]",
+    "fclk_in_x_st_b_i[0]",
+    "fclk_out_cland_up[0]",
+    "fclk_out_cws0_o[0]",
+    "fclk_out_x_ctl_fw_o[0]",
+    "fclk_out_x_ctl_o[0]",
+    "fclk_out_x_fe_o[0]",
+    "fclk_out_x_fw_ctl_o[0]",
+    "fclk_out_x_st_b_o[0]"
+   ],
+   "inputs": [
+    "arst_n",
+    "b_hw_ctl_hc0_i",
+    "b_tw_data_i",
+    "cland_dn_fault_0",
+    "cland_dn_ready_0",
+    "cland_fstart_in_b_hw_ctl_hc0_i",
+    "cland_fstart_in_b_tw_data_i",
+    "cland_fstart_in_rs_s0",
+    "cland_fstart_in_rs_s1",
+    "cland_fstart_in_x_ctl_fw_i",
+    "cland_fstart_in_x_fw_ctl_i",
+    "cland_fstart_in_x_fw_i",
+    "cland_fstart_in_x_st_b_i",
+    "cland_rstart_in",
+    "cws0_i",
+    "rs_s0",
+    "rs_s1",
+    "start_i",
+    "strap_ca_k_b_hw_ctl_hc0_i",
+    "strap_ca_k_b_tw_data_i",
+    "strap_ca_k_rs_s0",
+    "strap_ca_k_rs_s1",
+    "strap_ca_k_x_ctl_fw_i",
+    "strap_ca_k_x_fw_ctl_i",
+    "strap_ca_k_x_fw_i",
+    "strap_ca_k_x_st_b_i",
+    "x_ctl_fw_i",
+    "x_fw_ctl_i",
+    "x_fw_i",
+    "x_hc1_i",
+    "x_st_b_i"
+   ],
+   "outputs": [
+    "b_hw_ctl_hc0_o",
+    "cland_fstart_out_cws0_o",
+    "cland_fstart_out_x_ctl_fw_o",
+    "cland_fstart_out_x_ctl_o",
+    "cland_fstart_out_x_fe_o",
+    "cland_fstart_out_x_fw_ctl_o",
+    "cland_fstart_out_x_st_b_o",
+    "cland_up_fault",
+    "cland_up_ready",
+    "cws0_o",
+    "fclk_out_cland_up",
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "x_ctl_fw_o",
+    "x_ctl_o",
+    "x_fe_o",
+    "x_fw_ctl_o",
+    "x_st_b_o"
+   ],
+   "overlay": "applied vclk in_min -85 out_min 106.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 299.377155 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+   "sdc_wns_max": -7.64,
+   "sdc_wns_min": -136.3,
+   "sdc_tns_max": -7.64,
+   "sdc_tns_min": -117254.96,
+   "sdc_nviol_max": 1.0,
+   "sdc_nviol_min": 1036.0,
+   "std_wns_max": -7.64,
+   "std_wns_min": -116.92,
+   "std_tns_max": -7.64,
+   "std_tns_min": -97180.22,
+   "std_nviol_max": 1.0,
+   "std_nviol_min": 1036.0,
+   "std_min_start": {
+    "port": 1036.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "cws0_i",
+     "start_i",
+     "x_hc1_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 2.0,
+   "cap_viol": 0.0,
+   "fanout_max": 35.0,
+   "fanout_worst_net": "clknet_leaf_3_clk_t112",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 4771208.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 36217,
+    "min": 23.37,
+    "mean": 301.65,
+    "max": 366.87,
+    "spread": 343.5
+   },
+   "insertion_pinflops": {
+    "n": 5512,
+    "min": 51.82,
+    "mean": 299.02,
+    "max": 364.72,
+    "spread": 312.9
+   },
+   "port_pinflops": {
+    "clk_t1": {
+     "n": 201,
+     "min": 282.27,
+     "max": 318.41,
+     "in": null,
+     "out": {
+      "n": 201,
+      "min": 282.27,
+      "max": 318.41
+     }
+    },
+    "clk_t111": {
+     "n": 227,
+     "min": 275.42,
+     "max": 304.25,
+     "in": null,
+     "out": {
+      "n": 227,
+      "min": 275.42,
+      "max": 304.25
+     }
+    },
+    "clk_t112": {
+     "n": 290,
+     "min": 255.12,
+     "max": 292.11,
+     "in": null,
+     "out": {
+      "n": 290,
+      "min": 255.12,
+      "max": 292.11
+     }
+    },
+    "clk_t2": {
+     "n": 163,
+     "min": 243.37,
+     "max": 311.39,
+     "in": null,
+     "out": {
+      "n": 163,
+      "min": 243.37,
+      "max": 311.39
+     }
+    },
+    "clk_t218": {
+     "n": 52,
+     "min": 295.69,
+     "max": 323.51,
+     "in": null,
+     "out": {
+      "n": 52,
+      "min": 295.69,
+      "max": 323.51
+     }
+    },
+    "clk_t233": {
+     "n": 119,
+     "min": 240.97,
+     "max": 305.76,
+     "in": null,
+     "out": {
+      "n": 119,
+      "min": 240.97,
+      "max": 305.76
+     }
+    },
+    "clk_t236": {
+     "n": 158,
+     "min": 267.96,
+     "max": 292.92,
+     "in": null,
+     "out": {
+      "n": 158,
+      "min": 267.96,
+      "max": 292.92
+     }
+    },
+    "clk_t238": {
+     "n": 269,
+     "min": 257.9,
+     "max": 336.91,
+     "in": null,
+     "out": {
+      "n": 269,
+      "min": 257.9,
+      "max": 336.91
+     }
+    },
+    "clk_t239": {
+     "n": 15,
+     "min": 275.14,
+     "max": 364.72,
+     "in": {
+      "n": 15,
+      "min": 275.14,
+      "max": 364.72
+     },
+     "out": null
+    },
+    "clk_t244": {
+     "n": 303,
+     "min": 271.63,
+     "max": 344.86,
+     "in": {
+      "n": 3,
+      "min": 273.91,
+      "max": 333.92
+     },
+     "out": {
+      "n": 300,
+      "min": 271.63,
+      "max": 344.86
+     }
+    },
+    "clk_t274": {
+     "n": 564,
+     "min": 245.97,
+     "max": 307.0,
+     "in": null,
+     "out": {
+      "n": 564,
+      "min": 245.97,
+      "max": 307.0
+     }
+    },
+    "clk_t3": {
+     "n": 145,
+     "min": 279.92,
+     "max": 304.68,
+     "in": null,
+     "out": {
+      "n": 145,
+      "min": 279.92,
+      "max": 304.68
+     }
+    },
+    "clk_t329": {
+     "n": 1,
+     "min": 281.44,
+     "max": 302.24,
+     "in": {
+      "n": 1,
+      "min": 281.44,
+      "max": 302.24
+     },
+     "out": null
+    },
+    "clk_t35": {
+     "n": 156,
+     "min": 228.12,
+     "max": 294.95,
+     "in": null,
+     "out": {
+      "n": 156,
+      "min": 228.12,
+      "max": 294.95
+     }
+    },
+    "clk_t38": {
+     "n": 58,
+     "min": 255.95,
+     "max": 282.45,
+     "in": null,
+     "out": {
+      "n": 58,
+      "min": 255.95,
+      "max": 282.45
+     }
+    },
+    "clk_t382": {
+     "n": 62,
+     "min": 283.72,
+     "max": 314.65,
+     "in": {
+      "n": 62,
+      "min": 283.72,
+      "max": 314.65
+     },
+     "out": null
+    },
+    "clk_t384": {
+     "n": 464,
+     "min": 261.78,
+     "max": 303.27,
+     "in": null,
+     "out": {
+      "n": 464,
+      "min": 261.78,
+      "max": 303.27
+     }
+    },
+    "clk_t385": {
+     "n": 553,
+     "min": 266.18,
+     "max": 297.88,
+     "in": null,
+     "out": {
+      "n": 553,
+      "min": 266.18,
+      "max": 297.88
+     }
+    },
+    "clk_t386": {
+     "n": 349,
+     "min": 269.95,
+     "max": 295.82,
+     "in": null,
+     "out": {
+      "n": 349,
+      "min": 269.95,
+      "max": 295.82
+     }
+    },
+    "clk_t387": {
+     "n": 467,
+     "min": 270.3,
+     "max": 303.62,
+     "in": {
+      "n": 259,
+      "min": 270.41,
+      "max": 299.91
+     },
+     "out": {
+      "n": 208,
+      "min": 270.3,
+      "max": 303.62
+     }
+    },
+    "clk_t388": {
+     "n": 377,
+     "min": 271.03,
+     "max": 300.3,
+     "in": {
+      "n": 377,
+      "min": 271.03,
+      "max": 300.3
+     },
+     "out": null
+    },
+    "clk_t389": {
+     "n": 336,
+     "min": 266.8,
+     "max": 305.07,
+     "in": {
+      "n": 336,
+      "min": 266.8,
+      "max": 305.07
+     },
+     "out": null
+    },
+    "clk_t39": {
+     "n": 46,
+     "min": 282.66,
+     "max": 311.15,
+     "in": null,
+     "out": {
+      "n": 46,
+      "min": 282.66,
+      "max": 311.15
+     }
+    },
+    "clk_t4": {
+     "n": 124,
+     "min": 275.69,
+     "max": 302.49,
+     "in": null,
+     "out": {
+      "n": 124,
+      "min": 275.69,
+      "max": 302.49
+     }
+    },
+    "clk_t5": {
+     "n": 5,
+     "min": 288.64,
+     "max": 314.55,
+     "in": {
+      "n": 2,
+      "min": 293.82,
+      "max": 314.46
+     },
+     "out": {
+      "n": 3,
+      "min": 288.64,
+      "max": 314.55
+     }
+    },
+    "fclk_in_cland_dn_0[0]": {
+     "n": 8,
+     "min": -79.78,
+     "max": 53.75,
+     "in": {
+      "n": 8,
+      "min": -79.78,
+      "max": 53.75
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 41233.0,
+      "worst_abs_ps": 336.55,
+      "bounded": false,
+      "worst_signed_ps": -336.55,
+      "worst_launch": "u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_",
+      "worst_capture": "u_bound.u_u_r0",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 295.98,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 41233.0,
+      "worst_abs_ps": 350.09,
+      "bounded": false,
+      "worst_signed_ps": 350.09,
+      "worst_launch": "u_bound.u_cland_b_tw_data_i",
+      "worst_capture": "u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 318.18,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 36291.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 45335.0,
+     "pairs": 41233.0,
+     "inter_clock": 98.0
+    },
+    "method": "tag",
+    "seconds": 366.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R",
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+    "sta_cland_w1081_e_s18",
+    "sta_cland_w1574_e_s26",
+    "sta_cland_w259_s_s6",
+    "sta_cland_w515_s_s10",
+    "sta_cland_w515_s_s10_1",
+    "sta_cland_w537_s_s10",
+    "sta_cland_w632_e_s11"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": -8.56,
+   "ocv5_wns_min": -134.34,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "sta_cland_w1574_e_s26",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib",
+      "liberty_sha256": "4ea7d2fdaa1f6c086822f280e1810e96bb8e4c03816d694052fb22ae60b9137c",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        223.92212,
+        243.76268,
+        150.91737,
+        162.40021
+       ],
+       "max_clock_tree_path": [
+        270.20761,
+        293.77377,
+        181.90399,
+        194.61072
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w1574_e_s26_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib"
+     },
+     {
+      "master": "sta_cland_w1081_e_s18",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib",
+      "liberty_sha256": "673a460ee8b9422460285756a0824cb30bcedcce70f7aaa2fb129023dde39d11",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        229.50731,
+        252.03494,
+        121.47178,
+        130.14406
+       ],
+       "max_clock_tree_path": [
+        259.02438,
+        282.03857,
+        147.72945,
+        157.30672
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w1081_e_s18_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib"
+     },
+     {
+      "master": "sta_cland_w515_s_s10",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib",
+      "liberty_sha256": "6edffdfee92c0e757d1f0bc80225f41a503323456710217a5456b5ee4f89bcd1",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        240.75359,
+        263.95026,
+        91.94041,
+        96.6171
+       ],
+       "max_clock_tree_path": [
+        264.1546,
+        287.53082,
+        119.2334,
+        124.99263
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib"
+     },
+     {
+      "master": "sta_cland_w515_s_s10_1",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib",
+      "liberty_sha256": "3a69138b7561c920a12b7e12f283f9142a3bf7fefe350f20bb102edab6e2fce1",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        238.25978,
+        261.57932,
+        90.53314,
+        95.41706
+       ],
+       "max_clock_tree_path": [
+        264.59482,
+        288.42728,
+        121.06151,
+        127.49718
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_1_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib"
+     },
+     {
+      "master": "sta_cland_w632_e_s11",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib",
+      "liberty_sha256": "db1fc945e26bdfc7f35f584fd5a9967a77b562aa8c40e24206184d784f211399",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        230.45189,
+        253.22644,
+        113.37661,
+        122.40314
+       ],
+       "max_clock_tree_path": [
+        257.18961,
+        281.33224,
+        136.35736,
+        146.03125
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w632_e_s11_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib"
+     },
+     {
+      "master": "sta_cland_w537_s_s10",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib",
+      "liberty_sha256": "f1f508f23420a3ddba9912e813276ddcaa9461552010ceb1007672e8208bbbcf",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        242.02988,
+        265.1568,
+        90.71244,
+        95.57438
+       ],
+       "max_clock_tree_path": [
+        265.41711,
+        288.96503,
+        116.62852,
+        122.54031
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w537_s_s10_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib"
+     },
+     {
+      "master": "sta_cland_w259_s_s6",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib",
+      "liberty_sha256": "e203f97c0f1aa1870b3dcf7d279cb535c41f9d6372d2eeb6bac24ff00aa1e584",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        241.48087,
+        264.36664,
+        82.74799,
+        86.40599
+       ],
+       "max_clock_tree_path": [
+        265.6412,
+        289.30246,
+        99.61291,
+        103.2231
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w259_s_s6_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib"
+     },
+     {
+      "master": "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib",
+      "liberty_sha256": "4f42c7fbac1381b58a095b00ebacea6666779b05cc83910be635fefd58924629",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        244.46042,
+        264.97067
+       ],
+       "max_clock_tree_path": [
+        278.12555,
+        301.11609
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib"
+     }
+    ],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R",
+     "ot_sram_1r1w_128x256_m1_r2c2",
+     "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+     "sta_cland_w1081_e_s18",
+     "sta_cland_w1574_e_s26",
+     "sta_cland_w259_s_s6",
+     "sta_cland_w515_s_s10",
+     "sta_cland_w515_s_s10_1",
+     "sta_cland_w537_s_s10",
+     "sta_cland_w632_e_s11"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/tt/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "sta_cland_w1574_e_s26: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib",
+     "sta_cland_w1081_e_s18: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib",
+     "sta_cland_w515_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib",
+     "sta_cland_w515_s_s10_1: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib",
+     "sta_cland_w632_e_s11: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib",
+     "sta_cland_w537_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib",
+     "sta_cland_w259_s_s6: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib",
+     "qfd_dv_s8_station_tail1_h17_n7_s8_bt3: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib"
+    ]
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+   "cells": 2385604.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "fclk_in_b_hw_ctl_hc0_i",
+    "fclk_in_b_tw_data_i",
+    "fclk_in_rs_s0",
+    "fclk_in_rs_s1",
+    "fclk_in_x_ctl_fw_i",
+    "fclk_in_x_fw_ctl_i",
+    "fclk_in_x_fw_i",
+    "fclk_in_x_st_b_i",
+    "fclk_in_cland_dn_0",
+    "vclk",
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "fclk_out_cland_up"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_b_hw_ctl_hc0_i": 833.0,
+    "fclk_in_b_tw_data_i": 833.0,
+    "fclk_in_rs_s0": 833.0,
+    "fclk_in_rs_s1": 833.0,
+    "fclk_in_x_ctl_fw_i": 833.0,
+    "fclk_in_x_fw_ctl_i": 833.0,
+    "fclk_in_x_fw_i": 833.0,
+    "fclk_in_x_st_b_i": 833.0,
+    "fclk_in_cland_dn_0": 833.0,
+    "vclk": 833.0,
+    "fclk_out_cws0_o": 0.0,
+    "fclk_out_x_ctl_fw_o": 0.0,
+    "fclk_out_x_ctl_o": 0.0,
+    "fclk_out_x_fe_o": 0.0,
+    "fclk_out_x_fw_ctl_o": 0.0,
+    "fclk_out_x_st_b_o": 0.0,
+    "fclk_out_cland_up": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "fclk_out_cland_up"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c10",
+    "clk_c2",
+    "clk_c3",
+    "clk_c4",
+    "clk_c5",
+    "clk_c6",
+    "clk_c7",
+    "clk_c8",
+    "clk_c9",
+    "clk_t1",
+    "clk_t10",
+    "clk_t100",
+    "clk_t101",
+    "clk_t102",
+    "clk_t103",
+    "clk_t104",
+    "clk_t105",
+    "clk_t106",
+    "clk_t107",
+    "clk_t108",
+    "clk_t109",
+    "clk_t11",
+    "clk_t110",
+    "clk_t111",
+    "clk_t112",
+    "clk_t113",
+    "clk_t114",
+    "clk_t115",
+    "clk_t116",
+    "clk_t117",
+    "clk_t118",
+    "clk_t119",
+    "clk_t12",
+    "clk_t120",
+    "clk_t121",
+    "clk_t122",
+    "clk_t123",
+    "clk_t124",
+    "clk_t125",
+    "clk_t126",
+    "clk_t127",
+    "clk_t128",
+    "clk_t129",
+    "clk_t13",
+    "clk_t130",
+    "clk_t131",
+    "clk_t132",
+    "clk_t133",
+    "clk_t134",
+    "clk_t135",
+    "clk_t136",
+    "clk_t137",
+    "clk_t138",
+    "clk_t139",
+    "clk_t14",
+    "clk_t140",
+    "clk_t141",
+    "clk_t142",
+    "clk_t143",
+    "clk_t144",
+    "clk_t145",
+    "clk_t146",
+    "clk_t147",
+    "clk_t148",
+    "clk_t149",
+    "clk_t15",
+    "clk_t150",
+    "clk_t151",
+    "clk_t152",
+    "clk_t153",
+    "clk_t154",
+    "clk_t155",
+    "clk_t156",
+    "clk_t157",
+    "clk_t158",
+    "clk_t159",
+    "clk_t16",
+    "clk_t160",
+    "clk_t161",
+    "clk_t162",
+    "clk_t163",
+    "clk_t164",
+    "clk_t165",
+    "clk_t166",
+    "clk_t167",
+    "clk_t168",
+    "clk_t169",
+    "clk_t17",
+    "clk_t170",
+    "clk_t171",
+    "clk_t172",
+    "clk_t173",
+    "clk_t174",
+    "clk_t175",
+    "clk_t176",
+    "clk_t177",
+    "clk_t178",
+    "clk_t179",
+    "clk_t18",
+    "clk_t180",
+    "clk_t181",
+    "clk_t182",
+    "clk_t183",
+    "clk_t184",
+    "clk_t185",
+    "clk_t186",
+    "clk_t187",
+    "clk_t188",
+    "clk_t189",
+    "clk_t19",
+    "clk_t190",
+    "clk_t191",
+    "clk_t192",
+    "clk_t193",
+    "clk_t194",
+    "clk_t195",
+    "clk_t196",
+    "clk_t197",
+    "clk_t198",
+    "clk_t199",
+    "clk_t2",
+    "clk_t20",
+    "clk_t200",
+    "clk_t201",
+    "clk_t202",
+    "clk_t203",
+    "clk_t204",
+    "clk_t205",
+    "clk_t206",
+    "clk_t207",
+    "clk_t208",
+    "clk_t209",
+    "clk_t21",
+    "clk_t210",
+    "clk_t211",
+    "clk_t212",
+    "clk_t213",
+    "clk_t214",
+    "clk_t215",
+    "clk_t216",
+    "clk_t217",
+    "clk_t218",
+    "clk_t219",
+    "clk_t22",
+    "clk_t220",
+    "clk_t221",
+    "clk_t222",
+    "clk_t223",
+    "clk_t224",
+    "clk_t225",
+    "clk_t226",
+    "clk_t227",
+    "clk_t228",
+    "clk_t229",
+    "clk_t23",
+    "clk_t230",
+    "clk_t231",
+    "clk_t232",
+    "clk_t233",
+    "clk_t234",
+    "clk_t235",
+    "clk_t236",
+    "clk_t237",
+    "clk_t238",
+    "clk_t239",
+    "clk_t24",
+    "clk_t240",
+    "clk_t241",
+    "clk_t242",
+    "clk_t243",
+    "clk_t244",
+    "clk_t245",
+    "clk_t246",
+    "clk_t247",
+    "clk_t248",
+    "clk_t249",
+    "clk_t25",
+    "clk_t250",
+    "clk_t251",
+    "clk_t252",
+    "clk_t253",
+    "clk_t254",
+    "clk_t255",
+    "clk_t256",
+    "clk_t257",
+    "clk_t258",
+    "clk_t259",
+    "clk_t26",
+    "clk_t260",
+    "clk_t261",
+    "clk_t262",
+    "clk_t263",
+    "clk_t264",
+    "clk_t265",
+    "clk_t266",
+    "clk_t267",
+    "clk_t268",
+    "clk_t269",
+    "clk_t27",
+    "clk_t270",
+    "clk_t271",
+    "clk_t272",
+    "clk_t273",
+    "clk_t274",
+    "clk_t275",
+    "clk_t276",
+    "clk_t277",
+    "clk_t278",
+    "clk_t279",
+    "clk_t28",
+    "clk_t280",
+    "clk_t281",
+    "clk_t282",
+    "clk_t283",
+    "clk_t284",
+    "clk_t285",
+    "clk_t286",
+    "clk_t287",
+    "clk_t288",
+    "clk_t289",
+    "clk_t29",
+    "clk_t290",
+    "clk_t291",
+    "clk_t292",
+    "clk_t293",
+    "clk_t294",
+    "clk_t295",
+    "clk_t296",
+    "clk_t297",
+    "clk_t298",
+    "clk_t299",
+    "clk_t3",
+    "clk_t30",
+    "clk_t300",
+    "clk_t301",
+    "clk_t302",
+    "clk_t303",
+    "clk_t304",
+    "clk_t305",
+    "clk_t306",
+    "clk_t307",
+    "clk_t308",
+    "clk_t309",
+    "clk_t31",
+    "clk_t310",
+    "clk_t311",
+    "clk_t312",
+    "clk_t313",
+    "clk_t314",
+    "clk_t315",
+    "clk_t316",
+    "clk_t317",
+    "clk_t318",
+    "clk_t319",
+    "clk_t32",
+    "clk_t320",
+    "clk_t321",
+    "clk_t322",
+    "clk_t323",
+    "clk_t324",
+    "clk_t325",
+    "clk_t326",
+    "clk_t327",
+    "clk_t328",
+    "clk_t329",
+    "clk_t33",
+    "clk_t330",
+    "clk_t331",
+    "clk_t332",
+    "clk_t333",
+    "clk_t334",
+    "clk_t335",
+    "clk_t336",
+    "clk_t337",
+    "clk_t338",
+    "clk_t339",
+    "clk_t34",
+    "clk_t340",
+    "clk_t341",
+    "clk_t342",
+    "clk_t343",
+    "clk_t344",
+    "clk_t345",
+    "clk_t346",
+    "clk_t347",
+    "clk_t348",
+    "clk_t349",
+    "clk_t35",
+    "clk_t350",
+    "clk_t351",
+    "clk_t352",
+    "clk_t353",
+    "clk_t354",
+    "clk_t355",
+    "clk_t356",
+    "clk_t357",
+    "clk_t358",
+    "clk_t359",
+    "clk_t36",
+    "clk_t360",
+    "clk_t361",
+    "clk_t362",
+    "clk_t363",
+    "clk_t364",
+    "clk_t365",
+    "clk_t366",
+    "clk_t367",
+    "clk_t368",
+    "clk_t369",
+    "clk_t37",
+    "clk_t370",
+    "clk_t371",
+    "clk_t372",
+    "clk_t373",
+    "clk_t374",
+    "clk_t375",
+    "clk_t376",
+    "clk_t377",
+    "clk_t378",
+    "clk_t379",
+    "clk_t38",
+    "clk_t380",
+    "clk_t381",
+    "clk_t382",
+    "clk_t383",
+    "clk_t384",
+    "clk_t385",
+    "clk_t386",
+    "clk_t387",
+    "clk_t388",
+    "clk_t389",
+    "clk_t39",
+    "clk_t4",
+    "clk_t40",
+    "clk_t41",
+    "clk_t42",
+    "clk_t43",
+    "clk_t44",
+    "clk_t45",
+    "clk_t46",
+    "clk_t47",
+    "clk_t48",
+    "clk_t49",
+    "clk_t5",
+    "clk_t50",
+    "clk_t51",
+    "clk_t52",
+    "clk_t53",
+    "clk_t54",
+    "clk_t55",
+    "clk_t56",
+    "clk_t57",
+    "clk_t58",
+    "clk_t59",
+    "clk_t6",
+    "clk_t60",
+    "clk_t61",
+    "clk_t62",
+    "clk_t63",
+    "clk_t64",
+    "clk_t65",
+    "clk_t66",
+    "clk_t67",
+    "clk_t68",
+    "clk_t69",
+    "clk_t7",
+    "clk_t70",
+    "clk_t71",
+    "clk_t72",
+    "clk_t73",
+    "clk_t74",
+    "clk_t75",
+    "clk_t76",
+    "clk_t77",
+    "clk_t78",
+    "clk_t79",
+    "clk_t8",
+    "clk_t80",
+    "clk_t81",
+    "clk_t82",
+    "clk_t83",
+    "clk_t84",
+    "clk_t85",
+    "clk_t86",
+    "clk_t87",
+    "clk_t88",
+    "clk_t89",
+    "clk_t9",
+    "clk_t90",
+    "clk_t91",
+    "clk_t92",
+    "clk_t93",
+    "clk_t94",
+    "clk_t95",
+    "clk_t96",
+    "clk_t97",
+    "clk_t98",
+    "clk_t99",
+    "fclk_in_b_hw_ctl_hc0_i[0]",
+    "fclk_in_b_tw_data_i[0]",
+    "fclk_in_cland_dn_0[0]",
+    "fclk_in_rs_s0[0]",
+    "fclk_in_rs_s1[0]",
+    "fclk_in_x_ctl_fw_i[0]",
+    "fclk_in_x_fw_ctl_i[0]",
+    "fclk_in_x_fw_i[0]",
+    "fclk_in_x_st_b_i[0]",
+    "fclk_out_cland_up[0]",
+    "fclk_out_cws0_o[0]",
+    "fclk_out_x_ctl_fw_o[0]",
+    "fclk_out_x_ctl_o[0]",
+    "fclk_out_x_fe_o[0]",
+    "fclk_out_x_fw_ctl_o[0]",
+    "fclk_out_x_st_b_o[0]"
+   ],
+   "inputs": [
+    "arst_n",
+    "b_hw_ctl_hc0_i",
+    "b_tw_data_i",
+    "cland_dn_fault_0",
+    "cland_dn_ready_0",
+    "cland_fstart_in_b_hw_ctl_hc0_i",
+    "cland_fstart_in_b_tw_data_i",
+    "cland_fstart_in_rs_s0",
+    "cland_fstart_in_rs_s1",
+    "cland_fstart_in_x_ctl_fw_i",
+    "cland_fstart_in_x_fw_ctl_i",
+    "cland_fstart_in_x_fw_i",
+    "cland_fstart_in_x_st_b_i",
+    "cland_rstart_in",
+    "cws0_i",
+    "rs_s0",
+    "rs_s1",
+    "start_i",
+    "strap_ca_k_b_hw_ctl_hc0_i",
+    "strap_ca_k_b_tw_data_i",
+    "strap_ca_k_rs_s0",
+    "strap_ca_k_rs_s1",
+    "strap_ca_k_x_ctl_fw_i",
+    "strap_ca_k_x_fw_ctl_i",
+    "strap_ca_k_x_fw_i",
+    "strap_ca_k_x_st_b_i",
+    "x_ctl_fw_i",
+    "x_fw_ctl_i",
+    "x_fw_i",
+    "x_hc1_i",
+    "x_st_b_i"
+   ],
+   "outputs": [
+    "b_hw_ctl_hc0_o",
+    "cland_fstart_out_cws0_o",
+    "cland_fstart_out_x_ctl_fw_o",
+    "cland_fstart_out_x_ctl_o",
+    "cland_fstart_out_x_fe_o",
+    "cland_fstart_out_x_fw_ctl_o",
+    "cland_fstart_out_x_st_b_o",
+    "cland_up_fault",
+    "cland_up_ready",
+    "cws0_o",
+    "fclk_out_cland_up",
+    "fclk_out_cws0_o",
+    "fclk_out_x_ctl_fw_o",
+    "fclk_out_x_ctl_o",
+    "fclk_out_x_fe_o",
+    "fclk_out_x_fw_ctl_o",
+    "fclk_out_x_st_b_o",
+    "x_ctl_fw_o",
+    "x_ctl_o",
+    "x_fe_o",
+    "x_fw_ctl_o",
+    "x_st_b_o"
+   ],
+   "overlay": "applied vclk in_min -85 out_min 106.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 233.585408 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+   "sdc_wns_max": 61.52,
+   "sdc_wns_min": -65.48,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -51275.82,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 1036.0,
+   "std_wns_max": 61.52,
+   "std_wns_min": -111.89,
+   "std_tns_max": 0.0,
+   "std_tns_min": -99361.34,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 1036.0,
+   "std_min_start": {
+    "port": 1036.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "cws0_i",
+     "start_i",
+     "x_hc1_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 2.0,
+   "cap_viol": 0.0,
+   "fanout_max": 35.0,
+   "fanout_worst_net": "clknet_leaf_3_clk_t112",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 4771208.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 36217,
+    "min": 22.19,
+    "mean": 235.77,
+    "max": 306.88,
+    "spread": 284.69
+   },
+   "insertion_pinflops": {
+    "n": 5512,
+    "min": 41.28,
+    "mean": 233.31,
+    "max": 304.63,
+    "spread": 263.35
+   },
+   "port_pinflops": {
+    "clk_t1": {
+     "n": 201,
+     "min": 211.14,
+     "max": 246.96,
+     "in": null,
+     "out": {
+      "n": 201,
+      "min": 211.14,
+      "max": 246.96
+     }
+    },
+    "clk_t111": {
+     "n": 227,
+     "min": 213.33,
+     "max": 242.1,
+     "in": null,
+     "out": {
+      "n": 227,
+      "min": 213.33,
+      "max": 242.1
+     }
+    },
+    "clk_t112": {
+     "n": 290,
+     "min": 193.65,
+     "max": 229.12,
+     "in": null,
+     "out": {
+      "n": 290,
+      "min": 193.65,
+      "max": 229.12
+     }
+    },
+    "clk_t2": {
+     "n": 163,
+     "min": 178.88,
+     "max": 246.92,
+     "in": null,
+     "out": {
+      "n": 163,
+      "min": 178.88,
+      "max": 246.92
+     }
+    },
+    "clk_t218": {
+     "n": 52,
+     "min": 229.21,
+     "max": 256.53,
+     "in": null,
+     "out": {
+      "n": 52,
+      "min": 229.21,
+      "max": 256.53
+     }
+    },
+    "clk_t233": {
+     "n": 119,
+     "min": 178.81,
+     "max": 243.87,
+     "in": null,
+     "out": {
+      "n": 119,
+      "min": 178.81,
+      "max": 243.87
+     }
+    },
+    "clk_t236": {
+     "n": 158,
+     "min": 205.32,
+     "max": 230.4,
+     "in": null,
+     "out": {
+      "n": 158,
+      "min": 205.32,
+      "max": 230.4
+     }
+    },
+    "clk_t238": {
+     "n": 269,
+     "min": 193.97,
+     "max": 272.61,
+     "in": null,
+     "out": {
+      "n": 269,
+      "min": 193.97,
+      "max": 272.61
+     }
+    },
+    "clk_t239": {
+     "n": 15,
+     "min": 217.64,
+     "max": 304.63,
+     "in": {
+      "n": 15,
+      "min": 217.64,
+      "max": 304.63
+     },
+     "out": null
+    },
+    "clk_t244": {
+     "n": 303,
+     "min": 204.81,
+     "max": 278.23,
+     "in": {
+      "n": 3,
+      "min": 206.96,
+      "max": 267.5
+     },
+     "out": {
+      "n": 300,
+      "min": 204.81,
+      "max": 278.23
+     }
+    },
+    "clk_t274": {
+     "n": 564,
+     "min": 181.76,
+     "max": 234.62,
+     "in": null,
+     "out": {
+      "n": 564,
+      "min": 181.76,
+      "max": 234.62
+     }
+    },
+    "clk_t3": {
+     "n": 145,
+     "min": 212.97,
+     "max": 238.08,
+     "in": null,
+     "out": {
+      "n": 145,
+      "min": 212.97,
+      "max": 238.08
+     }
+    },
+    "clk_t329": {
+     "n": 1,
+     "min": 210.17,
+     "max": 230.88,
+     "in": {
+      "n": 1,
+      "min": 210.17,
+      "max": 230.88
+     },
+     "out": null
+    },
+    "clk_t35": {
+     "n": 156,
+     "min": 169.15,
+     "max": 236.04,
+     "in": null,
+     "out": {
+      "n": 156,
+      "min": 169.15,
+      "max": 236.04
+     }
+    },
+    "clk_t38": {
+     "n": 58,
+     "min": 196.48,
+     "max": 222.84,
+     "in": null,
+     "out": {
+      "n": 58,
+      "min": 196.48,
+      "max": 222.84
+     }
+    },
+    "clk_t382": {
+     "n": 62,
+     "min": 214.27,
+     "max": 245.4,
+     "in": {
+      "n": 62,
+      "min": 214.27,
+      "max": 245.4
+     },
+     "out": null
+    },
+    "clk_t384": {
+     "n": 464,
+     "min": 198.67,
+     "max": 240.41,
+     "in": null,
+     "out": {
+      "n": 464,
+      "min": 198.67,
+      "max": 240.41
+     }
+    },
+    "clk_t385": {
+     "n": 553,
+     "min": 198.23,
+     "max": 230.06,
+     "in": null,
+     "out": {
+      "n": 553,
+      "min": 198.23,
+      "max": 230.06
+     }
+    },
+    "clk_t386": {
+     "n": 349,
+     "min": 198.12,
+     "max": 224.15,
+     "in": null,
+     "out": {
+      "n": 349,
+      "min": 198.12,
+      "max": 224.15
+     }
+    },
+    "clk_t387": {
+     "n": 467,
+     "min": 209.07,
+     "max": 242.24,
+     "in": {
+      "n": 259,
+      "min": 209.18,
+      "max": 238.75
+     },
+     "out": {
+      "n": 208,
+      "min": 209.07,
+      "max": 242.24
+     }
+    },
+    "clk_t388": {
+     "n": 377,
+     "min": 202.91,
+     "max": 232.1,
+     "in": {
+      "n": 377,
+      "min": 202.91,
+      "max": 232.1
+     },
+     "out": null
+    },
+    "clk_t389": {
+     "n": 336,
+     "min": 202.9,
+     "max": 240.73,
+     "in": {
+      "n": 336,
+      "min": 202.9,
+      "max": 240.73
+     },
+     "out": null
+    },
+    "clk_t39": {
+     "n": 46,
+     "min": 210.52,
+     "max": 240.21,
+     "in": null,
+     "out": {
+      "n": 46,
+      "min": 210.52,
+      "max": 240.21
+     }
+    },
+    "clk_t4": {
+     "n": 124,
+     "min": 209.69,
+     "max": 235.83,
+     "in": null,
+     "out": {
+      "n": 124,
+      "min": 209.69,
+      "max": 235.83
+     }
+    },
+    "clk_t5": {
+     "n": 5,
+     "min": 212.91,
+     "max": 238.8,
+     "in": {
+      "n": 2,
+      "min": 218.1,
+      "max": 238.71
+     },
+     "out": {
+      "n": 3,
+      "min": 212.91,
+      "max": 238.8
+     }
+    },
+    "fclk_in_cland_dn_0[0]": {
+     "n": 8,
+     "min": -90.32,
+     "max": 43.26,
+     "in": {
+      "n": 8,
+      "min": -90.32,
+      "max": 43.26
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 41233.0,
+      "worst_abs_ps": 267.94,
+      "bounded": false,
+      "worst_signed_ps": -267.94,
+      "worst_launch": "u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_",
+      "worst_capture": "u_bound.u_u_r0",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 229.96,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 41233.0,
+      "worst_abs_ps": 298.87,
+      "bounded": false,
+      "worst_signed_ps": 298.87,
+      "worst_launch": "u_bound.u_cland_b_tw_data_i",
+      "worst_capture": "u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 259.83,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 36291.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 45335.0,
+     "pairs": 41233.0,
+     "inter_clock": 98.0
+    },
+    "method": "tag",
+    "seconds": 419.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R",
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+    "sta_cland_w1081_e_s18",
+    "sta_cland_w1574_e_s26",
+    "sta_cland_w259_s_s6",
+    "sta_cland_w515_s_s10",
+    "sta_cland_w515_s_s10_1",
+    "sta_cland_w537_s_s10",
+    "sta_cland_w632_e_s11"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 60.77,
+   "ocv5_wns_min": -124.73,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/ot_sram_1r1w_128x256_m1_r2c2_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib",
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "sta_cland_w1574_e_s26",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib",
+      "liberty_sha256": "cc3d73c7bd57e029856f86d1ca16efc4369ce2e5c65bac3ba735ba8d62c08ade",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        174.78915,
+        183.7961,
+        120.66302,
+        125.96912
+       ],
+       "max_clock_tree_path": [
+        215.59447,
+        227.19632,
+        150.20566,
+        157.0974
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w1574_e_s26_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib"
+     },
+     {
+      "master": "sta_cland_w1081_e_s18",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib",
+      "liberty_sha256": "23fc4da652979de3c1dd271d3593077a6177b35e909c559df2c81fd6d4a756fd",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        176.07396,
+        185.33159,
+        96.64288,
+        100.53464
+       ],
+       "max_clock_tree_path": [
+        202.7606,
+        213.06807,
+        121.24243,
+        126.58491
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w1081_e_s18_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib"
+     },
+     {
+      "master": "sta_cland_w515_s_s10",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib",
+      "liberty_sha256": "d68d59e5693608b1a0c03b2cf3122c24c27f8c2d5954a5d78bd16df2e034240e",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        182.50729,
+        191.99471,
+        72.49274,
+        74.8876
+       ],
+       "max_clock_tree_path": [
+        203.60585,
+        213.83423,
+        98.27597,
+        102.26369
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib"
+     },
+     {
+      "master": "sta_cland_w515_s_s10_1",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib",
+      "liberty_sha256": "dcd1307ba47a3075de2416ba173cdbb8f9ff71373e75ef6d3cb7dca806bd482b",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        180.31439,
+        189.85374,
+        71.45148,
+        73.98765
+       ],
+       "max_clock_tree_path": [
+        203.74532,
+        214.34732,
+        100.48517,
+        104.99918
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_1_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib"
+     },
+     {
+      "master": "sta_cland_w632_e_s11",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib",
+      "liberty_sha256": "42ad81a8f991c10db6a9e22a21ead1743503c23f44f20dc29002e2234e0b599c",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        175.95757,
+        185.45537,
+        89.82594,
+        93.62766
+       ],
+       "max_clock_tree_path": [
+        201.23087,
+        212.31683,
+        111.01054,
+        115.81664
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w632_e_s11_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib"
+     },
+     {
+      "master": "sta_cland_w537_s_s10",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib",
+      "liberty_sha256": "961049d70b41a690735bd0a4b4a9242afdc3859cdc39e3f01eafff936044a103",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        183.22572,
+        192.63902,
+        71.57126,
+        74.11949
+       ],
+       "max_clock_tree_path": [
+        203.64034,
+        214.13216,
+        96.12194,
+        100.20779
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w537_s_s10_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib"
+     },
+     {
+      "master": "sta_cland_w259_s_s6",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib",
+      "liberty_sha256": "c00b8d6353f52f07bbd52a01ee9c49e8ff63414c82c1db33427509f4a6b8895c",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        181.82628,
+        191.09048,
+        64.95156,
+        66.70864
+       ],
+       "max_clock_tree_path": [
+        204.32979,
+        214.76875,
+        79.87321,
+        82.18493
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/sta_cland_w259_s_s6_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib"
+     },
+     {
+      "master": "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+      "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib",
+      "liberty_sha256": "b54a2f4740e8daa3aeb3de4fe80492db3e534a41e0c90694836c92e3abc9b5b2",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        195.46219,
+        204.24551
+       ],
+       "max_clock_tree_path": [
+        229.92079,
+        242.34882
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib"
+     }
+    ],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFHQNx3_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R",
+     "ot_sram_1r1w_128x256_m1_r2c2",
+     "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+     "sta_cland_w1081_e_s18",
+     "sta_cland_w1574_e_s26",
+     "sta_cland_w259_s_s6",
+     "sta_cland_w515_s_s10",
+     "sta_cland_w515_s_s10_1",
+     "sta_cland_w537_s_s10",
+     "sta_cland_w632_e_s11"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/ff/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "sta_cland_w1574_e_s26: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib",
+     "sta_cland_w1081_e_s18: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib",
+     "sta_cland_w515_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib",
+     "sta_cland_w515_s_s10_1: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib",
+     "sta_cland_w632_e_s11: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib",
+     "sta_cland_w537_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib",
+     "sta_cland_w259_s_s6: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib",
+     "qfd_dv_s8_station_tail1_h17_n7_s8_bt3: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib"
+    ]
+   }
+  }
+ },
+ "view_libs": {
+  "tt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/sle_st_a_v1__cl989804f6__cled3c1d7b_tt.lib",
+  "ff": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/sle_st_a_v1__cl989804f6__cled3c1d7b_ff.lib"
+ },
+ "sdc_lint": {
+  "verdict": "PASS",
+  "mode": "kit sdc_lint.json",
+  "errors": [],
+  "n_errors": 0,
+  "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/constraint.sdc",
+  "sdc_source": "kit"
+ },
+ "face_guard": {
+  "verdict": "PASS",
+  "top": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+  "checked": 10616,
+  "ok": 10616,
+  "fail_counts": {},
+  "fails": {},
+  "dead_declared": [],
+  "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/1_2_yosys.v",
+  "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/pins.json",
+  "boundary_context": null,
+  "one_station_ft_slots": []
+ },
+ "route": {
+  "drc": 0,
+  "antenna_nets": 0,
+  "drc_source": "5_2_route.json",
+  "antenna_source": "5_2_route.json",
+  "binding": {
+   "schema": "opentallas.route_binding.v1",
+   "state": "FLOW-UNEDITED",
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.odb",
+   "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+   "seed": {
+    "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/5_2_route.odb",
+    "sha256": "fbb3a1a3fe1d74051d712a97c4933d658cf4ae1d1dc767a9024239dcf9dea9e4",
+    "anchor": "router log sha1 f05323db07b82149082f (5_2_route.log)"
+   },
+   "digest": null,
+   "added": null,
+   "markers": null,
+   "receipt": null,
+   "iter0": null,
+   "report_drc": 0,
+   "report_source": "5_2_route.json",
+   "drc": null,
+   "source": "5_2_route.json; final DB is the flow's own output of the router DB (router log sha1 f05323db07b82149082f (5_2_route.log)): no sign of an edit, geometry not compared",
+   "reason": null,
+   "antenna": 0,
+   "antenna_source": null,
+   "evidence": null,
+   "rechecked_state": null,
+   "need_gb": null,
+   "at": "2026-12-10T22:54:44+00:00",
+   "budget_s": 1800.0,
+   "note": "final DB is the flow's own output of the router DB (router log sha1 f05323db07b82149082f (5_2_route.log)): no sign of an edit, geometry not compared"
+  }
+ },
+ "latch_swap": {
+  "verdict": "PASS",
+  "synth": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "final": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "synth_netlist": "1_2_yosys.v",
+  "final_netlist": "6_final.v",
+  "reason": null
+ },
+ "pg_connectivity": {
+  "blocking": false,
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 1192780,
+    "bterms": 1,
+    "iterms": 2385604,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "fast union-find: one network, every supply pin on it"
+    }
+   },
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 1193637,
+    "bterms": 1,
+    "iterms": 2385604,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "fast union-find: one network, every supply pin on it"
+    }
+   }
+  },
+  "instances": 2385604,
+  "macros": 15,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_before_global_connect": 0,
+  "open_after": 0,
+  "supply_iterms_connected_by_signoff": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock",
+  "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/pg_connectivity/pg_check.log",
+  "wall_s": 209.2,
+  "pin_coverage": {
+   "checked": true,
+   "nets": {
+    "VDD": {
+     "pin_rects": 2386050,
+     "pins": 2386050,
+     "untouched": 0,
+     "pieces": 2386050,
+     "partial_pins": 0,
+     "unreached_pieces": 0
+    },
+    "VSS": {
+     "pin_rects": 2386052,
+     "pins": 2386052,
+     "untouched": 0,
+     "pieces": 2386052,
+     "partial_pins": 0,
+     "unreached_pieces": 0
+    }
+   },
+   "miswired_count": 0,
+   "miswired": [],
+   "unreached_pieces": 0,
+   "untouched_pins": 0
+  }
+ },
+ "short_scan": {
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock",
+  "scope": "net/net (signal and supply), every layer, database geometry",
+  "die_pads_mode": "report",
+  "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+  "tool_sha256": "208cfca38205b6f1cbc647f0ffc119f4f1db51106085dd8ed4253747d9f94519",
+  "tool": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/odb_short_scan.py",
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/short_scan/scan.log",
+  "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/short_scan/short_scan.json",
+  "wall_s": 1160.3,
+  "die_pads_mark": "DIE-PAD-HITS pg 110 tap 17 (kit without die-spot reservation: not failed)",
+  "schema": "opentallas.signoff_short_scan.v1",
+  "verdict": "PASS",
+  "shorts": 0,
+  "block_pin_shapes": 11224,
+  "die_um": [
+   622.08,
+   1339.2
+  ],
+  "short_pairs": 0,
+  "shapes": 87679342,
+  "nets_wired": 192192,
+  "fixed_wired": 0,
+  "layers": [
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6",
+   "M7",
+   "M8",
+   "RVTN",
+   "RVTP",
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V6",
+   "V7"
+  ],
+  "macro_pin_landing": {
+   "rule": 2,
+   "checked": 0,
+   "open_on_suspect": 0,
+   "first": [],
+   "macro_masters": 9,
+   "suspect_masters": 0,
+   "macro_connections": 15917
+  },
+  "die_pads": {
+   "pg_pads": 43428,
+   "tap_pads": 402,
+   "shapes_checked": 9219,
+   "pg_hits": 110,
+   "tap_hits": 17,
+   "own_net_excluded": 0,
+   "first": [
+    {
+     "layer": "M8",
+     "net": "u_bound.cland_b_tw_data_i\\[565\\]",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.cland_reader_start_b_tw_data_i_5_x\\[6\\]",
+     "pad": "tap"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_pd15_x_fw_i_86.r\\[6\\]\\[0\\]",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_u_btab.u_bt.rq_lo\\[312\\]",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_u_btab.u_bt.rq_lo\\[355\\]",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.x_fw_ctl_o_s0\\[84\\]",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_ft_b_hw_ctl_hc0_o_0/_0958_",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "net12209",
+     "pad": "pg"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_ft_x_fw_ctl_o_2/net12908",
+     "pad": "tap"
+    },
+    {
+     "layer": "M8",
+     "net": "u_bound.u_ft_x_fw_ctl_o_2/net12908",
+     "pad": "tap"
+    }
+   ]
+  },
+  "tech_top": 9,
+  "spacing_table": {
+   "M4": 24,
+   "M5": 24
+  },
+  "wire_layers": {
+   "M1": 192182,
+   "M2": 192182,
+   "M3": 184474,
+   "M4": 74119,
+   "M5": 45661,
+   "M6": 18452,
+   "M7": 12093,
+   "M8": 2183
+  },
+  "pin_layers": [
+   "M4",
+   "M5",
+   "M6",
+   "M7"
+  ],
+  "first": []
+ },
+ "children": {
+  "schema": "opentallas.signoff_children.v1",
+  "masters": [
+   {
+    "master": "ot_sram_1r1w_128x256_m1_r2c2",
+    "libs": {
+     "ff": "293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49",
+     "tt": "2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48"
+    },
+    "lef_sha256": "86f2608011f6d5903bea0aad4da167ff9d9bf120d23508d10b69db450a816eaf",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+    "libs": {
+     "ff": "b54a2f4740e8daa3aeb3de4fe80492db3e534a41e0c90694836c92e3abc9b5b2",
+     "tt": "4f42c7fbac1381b58a095b00ebacea6666779b05cc83910be635fefd58924629"
+    },
+    "lef_sha256": "37f59b74cb0d9afb934fe0740311a325aa0b72d2f2575e82b4f6aba6e4f8def5",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w1081_e_s18",
+    "libs": {
+     "ff": "23fc4da652979de3c1dd271d3593077a6177b35e909c559df2c81fd6d4a756fd",
+     "tt": "673a460ee8b9422460285756a0824cb30bcedcce70f7aaa2fb129023dde39d11"
+    },
+    "lef_sha256": "e1098a38b5c0a0e040ae4774daa321163f57f6848b5fbebc344fceaea0ba885c",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w1574_e_s26",
+    "libs": {
+     "ff": "cc3d73c7bd57e029856f86d1ca16efc4369ce2e5c65bac3ba735ba8d62c08ade",
+     "tt": "4ea7d2fdaa1f6c086822f280e1810e96bb8e4c03816d694052fb22ae60b9137c"
+    },
+    "lef_sha256": "b4dae9422720847c89a2924a99cb74fe3a8521b902bf251868e0db83d43ea9d9",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w259_s_s6",
+    "libs": {
+     "ff": "c00b8d6353f52f07bbd52a01ee9c49e8ff63414c82c1db33427509f4a6b8895c",
+     "tt": "e203f97c0f1aa1870b3dcf7d279cb535c41f9d6372d2eeb6bac24ff00aa1e584"
+    },
+    "lef_sha256": "7cccd97173a13de9294cc65ec5674873ae2a217b27930684d417fba6979b532e",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w515_s_s10",
+    "libs": {
+     "ff": "d68d59e5693608b1a0c03b2cf3122c24c27f8c2d5954a5d78bd16df2e034240e",
+     "tt": "6edffdfee92c0e757d1f0bc80225f41a503323456710217a5456b5ee4f89bcd1"
+    },
+    "lef_sha256": "eb70db6dbd769af75f35d5b67692f43c6ebbecbb2a9d84b0ce141181a50182f1",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w515_s_s10_1",
+    "libs": {
+     "ff": "dcd1307ba47a3075de2416ba173cdbb8f9ff71373e75ef6d3cb7dca806bd482b",
+     "tt": "3a69138b7561c920a12b7e12f283f9142a3bf7fefe350f20bb102edab6e2fce1"
+    },
+    "lef_sha256": "ca26d6f2a4324a7d415ca598df00121eab76dd63e07d834307f04031b57eee88",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w537_s_s10",
+    "libs": {
+     "ff": "961049d70b41a690735bd0a4b4a9242afdc3859cdc39e3f01eafff936044a103",
+     "tt": "f1f508f23420a3ddba9912e813276ddcaa9461552010ceb1007672e8208bbbcf"
+    },
+    "lef_sha256": "281ce78d04441380bdb36222447024f0377c5e1cc85b206b14f24f3c03efc981",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   },
+   {
+    "master": "sta_cland_w632_e_s11",
+    "libs": {
+     "ff": "42ad81a8f991c10db6a9e22a21ead1743503c23f44f20dc29002e2234e0b599c",
+     "tt": "db1fc945e26bdfc7f35f584fd5a9967a77b562aa8c40e24206184d784f211399"
+    },
+    "lef_sha256": "9d21b2298fb752e45a7d4fb4268f7bd9f7c848f80fccb11530ec8e2981347d89",
+    "odb_sha256": null,
+    "record_sha256": null,
+    "miss": "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+   }
+  ],
+  "bound": 0,
+  "unbound": 9,
+  "rule": "QC-PARENT-ECO 12-05 (FABLE-REVIEW-R3 Q4): a parent record names the child views it was timed with; information only"
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "FAIL",
+   "wns_ps": -7.64,
+   "tns_ps": -7.64,
+   "violators": 1.0,
+   "sdc_wns_ps": -7.64,
+   "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 299.377155 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+   "reason": null
+  },
+  "hold_ff": {
+   "verdict": "PASS",
+   "wns_ps": -111.89,
+   "tns_ps": -99361.34,
+   "violators": 1036.0,
+   "sdc_wns_ps": -65.48,
+   "overlay": "applied vclk in_min -85 out_min 106.6",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 233.585408 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+   "reason": null,
+   "local_raw_verdict": "FAIL",
+   "port_only_needs_parent": true,
+   "port_start_ports": [
+    "arst_n",
+    "cws0_i",
+    "start_i",
+    "x_hc1_i"
+   ]
+  },
+  "drv": {
+   "verdict": "FAIL",
+   "by_corner": {
+    "tt": {
+     "slew": 2.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 2.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {
+    "tt": {
+     "slew": 2.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 2.0,
+     "cap": 0.0
+    }
+   }
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 35.0,
+   "worst_net": "clknet_leaf_3_clk_t112"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   }
+  },
+  "clock": {
+   "verdict": "NOT RUN",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "sta_cland_w1574_e_s26",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib",
+       "liberty_sha256": "4ea7d2fdaa1f6c086822f280e1810e96bb8e4c03816d694052fb22ae60b9137c",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         223.92212,
+         243.76268,
+         150.91737,
+         162.40021
+        ],
+        "max_clock_tree_path": [
+         270.20761,
+         293.77377,
+         181.90399,
+         194.61072
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w1574_e_s26_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib"
+      },
+      {
+       "master": "sta_cland_w1081_e_s18",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib",
+       "liberty_sha256": "673a460ee8b9422460285756a0824cb30bcedcce70f7aaa2fb129023dde39d11",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         229.50731,
+         252.03494,
+         121.47178,
+         130.14406
+        ],
+        "max_clock_tree_path": [
+         259.02438,
+         282.03857,
+         147.72945,
+         157.30672
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w1081_e_s18_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib"
+      },
+      {
+       "master": "sta_cland_w515_s_s10",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib",
+       "liberty_sha256": "6edffdfee92c0e757d1f0bc80225f41a503323456710217a5456b5ee4f89bcd1",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         240.75359,
+         263.95026,
+         91.94041,
+         96.6171
+        ],
+        "max_clock_tree_path": [
+         264.1546,
+         287.53082,
+         119.2334,
+         124.99263
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib"
+      },
+      {
+       "master": "sta_cland_w515_s_s10_1",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib",
+       "liberty_sha256": "3a69138b7561c920a12b7e12f283f9142a3bf7fefe350f20bb102edab6e2fce1",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         238.25978,
+         261.57932,
+         90.53314,
+         95.41706
+        ],
+        "max_clock_tree_path": [
+         264.59482,
+         288.42728,
+         121.06151,
+         127.49718
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_1_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib"
+      },
+      {
+       "master": "sta_cland_w632_e_s11",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib",
+       "liberty_sha256": "db1fc945e26bdfc7f35f584fd5a9967a77b562aa8c40e24206184d784f211399",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         230.45189,
+         253.22644,
+         113.37661,
+         122.40314
+        ],
+        "max_clock_tree_path": [
+         257.18961,
+         281.33224,
+         136.35736,
+         146.03125
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w632_e_s11_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib"
+      },
+      {
+       "master": "sta_cland_w537_s_s10",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib",
+       "liberty_sha256": "f1f508f23420a3ddba9912e813276ddcaa9461552010ceb1007672e8208bbbcf",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         242.02988,
+         265.1568,
+         90.71244,
+         95.57438
+        ],
+        "max_clock_tree_path": [
+         265.41711,
+         288.96503,
+         116.62852,
+         122.54031
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w537_s_s10_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib"
+      },
+      {
+       "master": "sta_cland_w259_s_s6",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib",
+       "liberty_sha256": "e203f97c0f1aa1870b3dcf7d279cb535c41f9d6372d2eeb6bac24ff00aa1e584",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         241.48087,
+         264.36664,
+         82.74799,
+         86.40599
+        ],
+        "max_clock_tree_path": [
+         265.6412,
+         289.30246,
+         99.61291,
+         103.2231
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w259_s_s6_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib"
+      },
+      {
+       "master": "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib",
+       "liberty_sha256": "4f42c7fbac1381b58a095b00ebacea6666779b05cc83910be635fefd58924629",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         244.46042,
+         264.97067
+        ],
+        "max_clock_tree_path": [
+         278.12555,
+         301.11609
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib"
+      }
+     ],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R",
+      "ot_sram_1r1w_128x256_m1_r2c2",
+      "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+      "sta_cland_w1081_e_s18",
+      "sta_cland_w1574_e_s26",
+      "sta_cland_w259_s_s6",
+      "sta_cland_w515_s_s10",
+      "sta_cland_w515_s_s10_1",
+      "sta_cland_w537_s_s10",
+      "sta_cland_w632_e_s11"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/tt/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "sta_cland_w1574_e_s26: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_tt.lib",
+      "sta_cland_w1081_e_s18: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_tt.lib",
+      "sta_cland_w515_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_tt.lib",
+      "sta_cland_w515_s_s10_1: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_tt.lib",
+      "sta_cland_w632_e_s11: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_tt.lib",
+      "sta_cland_w537_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_tt.lib",
+      "sta_cland_w259_s_s6: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_tt.lib",
+      "qfd_dv_s8_station_tail1_h17_n7_s8_bt3: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_tt.lib"
+     ]
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "sta_cland_w1574_e_s26",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib",
+       "liberty_sha256": "cc3d73c7bd57e029856f86d1ca16efc4369ce2e5c65bac3ba735ba8d62c08ade",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         174.78915,
+         183.7961,
+         120.66302,
+         125.96912
+        ],
+        "max_clock_tree_path": [
+         215.59447,
+         227.19632,
+         150.20566,
+         157.0974
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w1574_e_s26_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib"
+      },
+      {
+       "master": "sta_cland_w1081_e_s18",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib",
+       "liberty_sha256": "23fc4da652979de3c1dd271d3593077a6177b35e909c559df2c81fd6d4a756fd",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         176.07396,
+         185.33159,
+         96.64288,
+         100.53464
+        ],
+        "max_clock_tree_path": [
+         202.7606,
+         213.06807,
+         121.24243,
+         126.58491
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w1081_e_s18_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib"
+      },
+      {
+       "master": "sta_cland_w515_s_s10",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib",
+       "liberty_sha256": "d68d59e5693608b1a0c03b2cf3122c24c27f8c2d5954a5d78bd16df2e034240e",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         182.50729,
+         191.99471,
+         72.49274,
+         74.8876
+        ],
+        "max_clock_tree_path": [
+         203.60585,
+         213.83423,
+         98.27597,
+         102.26369
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib"
+      },
+      {
+       "master": "sta_cland_w515_s_s10_1",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib",
+       "liberty_sha256": "dcd1307ba47a3075de2416ba173cdbb8f9ff71373e75ef6d3cb7dca806bd482b",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         180.31439,
+         189.85374,
+         71.45148,
+         73.98765
+        ],
+        "max_clock_tree_path": [
+         203.74532,
+         214.34732,
+         100.48517,
+         104.99918
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w515_s_s10_1_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib"
+      },
+      {
+       "master": "sta_cland_w632_e_s11",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib",
+       "liberty_sha256": "42ad81a8f991c10db6a9e22a21ead1743503c23f44f20dc29002e2234e0b599c",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         175.95757,
+         185.45537,
+         89.82594,
+         93.62766
+        ],
+        "max_clock_tree_path": [
+         201.23087,
+         212.31683,
+         111.01054,
+         115.81664
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w632_e_s11_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib"
+      },
+      {
+       "master": "sta_cland_w537_s_s10",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib",
+       "liberty_sha256": "961049d70b41a690735bd0a4b4a9242afdc3859cdc39e3f01eafff936044a103",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         183.22572,
+         192.63902,
+         71.57126,
+         74.11949
+        ],
+        "max_clock_tree_path": [
+         203.64034,
+         214.13216,
+         96.12194,
+         100.20779
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w537_s_s10_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib"
+      },
+      {
+       "master": "sta_cland_w259_s_s6",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib",
+       "liberty_sha256": "c00b8d6353f52f07bbd52a01ee9c49e8ff63414c82c1db33427509f4a6b8895c",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         181.82628,
+         191.09048,
+         64.95156,
+         66.70864
+        ],
+        "max_clock_tree_path": [
+         204.32979,
+         214.76875,
+         79.87321,
+         82.18493
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/sta_cland_w259_s_s6_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib"
+      },
+      {
+       "master": "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+       "liberty": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib",
+       "liberty_sha256": "b54a2f4740e8daa3aeb3de4fe80492db3e534a41e0c90694836c92e3abc9b5b2",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         195.46219,
+         204.24551
+        ],
+        "max_clock_tree_path": [
+         229.92079,
+         242.34882
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib"
+      }
+     ],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFHQNx3_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R",
+      "ot_sram_1r1w_128x256_m1_r2c2",
+      "qfd_dv_s8_station_tail1_h17_n7_s8_bt3",
+      "sta_cland_w1081_e_s18",
+      "sta_cland_w1574_e_s26",
+      "sta_cland_w259_s_s6",
+      "sta_cland_w515_s_s10",
+      "sta_cland_w515_s_s10_1",
+      "sta_cland_w537_s_s10",
+      "sta_cland_w632_e_s11"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/ff/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "sta_cland_w1574_e_s26: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1574_e_s26_ff.lib",
+      "sta_cland_w1081_e_s18: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w1081_e_s18_ff.lib",
+      "sta_cland_w515_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_ff.lib",
+      "sta_cland_w515_s_s10_1: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w515_s_s10_1_ff.lib",
+      "sta_cland_w632_e_s11: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w632_e_s11_ff.lib",
+      "sta_cland_w537_s_s10: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w537_s_s10_ff.lib",
+      "sta_cland_w259_s_s6: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/sta_cland_w259_s_s6_ff.lib",
+      "qfd_dv_s8_station_tail1_h17_n7_s8_bt3: no signed child view provenance next to /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/macros/qfd_dv_s8_station_tail1_h17_n7_s8_bt3_ff.lib"
+     ]
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [
+    "TT setup related pair skew 336.6 ps > 80 (u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_ -> u_bound.u_u_r0)",
+    "TT hold related pair skew 350.1 ps > 80 (u_bound.u_cland_b_tw_data_i -> u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_)",
+    "FF setup related pair skew 267.9 ps > 80 (u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_ -> u_bound.u_u_r0)",
+    "FF hold related pair skew 298.9 ps > 80 (u_bound.u_cland_b_tw_data_i -> u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_)"
+   ],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 5512,
+      "min": 51.82,
+      "mean": 299.02,
+      "max": 364.72,
+      "spread": 312.9
+     },
+     "all": {
+      "n": 36217,
+      "min": 23.37,
+      "mean": 301.65,
+      "max": 366.87,
+      "spread": 343.5
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 41233.0,
+        "worst_abs_ps": 336.55,
+        "bounded": false,
+        "worst_signed_ps": -336.55,
+        "worst_launch": "u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_",
+        "worst_capture": "u_bound.u_u_r0",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 295.98,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 41233.0,
+        "worst_abs_ps": 350.09,
+        "bounded": false,
+        "worst_signed_ps": 350.09,
+        "worst_launch": "u_bound.u_cland_b_tw_data_i",
+        "worst_capture": "u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 318.18,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 36291.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 45335.0,
+       "pairs": 41233.0,
+       "inter_clock": 98.0
+      },
+      "method": "tag",
+      "seconds": 366.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 5512,
+      "min": 41.28,
+      "mean": 233.31,
+      "max": 304.63,
+      "spread": 263.35
+     },
+     "all": {
+      "n": 36217,
+      "min": 22.19,
+      "mean": 235.77,
+      "max": 306.88,
+      "spread": 284.69
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 41233.0,
+        "worst_abs_ps": 267.94,
+        "bounded": false,
+        "worst_signed_ps": -267.94,
+        "worst_launch": "u_bound.u_pd9_x_hc1_i_83.q$_DFF_P_",
+        "worst_capture": "u_bound.u_u_r0",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 229.96,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 41233.0,
+        "worst_abs_ps": 298.87,
+        "bounded": false,
+        "worst_signed_ps": 298.87,
+        "worst_launch": "u_bound.u_cland_b_tw_data_i",
+        "worst_capture": "u_bound.u_bin_b_tw_data_i/q[181]$_DFF_P_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 259.83,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 36291.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 45335.0,
+       "pairs": 41233.0,
+       "inter_clock": 98.0
+      },
+      "method": "tag",
+      "seconds": 419.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [
+    "TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+    "FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)"
+   ],
+   "insertion_band_info": [],
+   "insertion_target_ps": 280.0,
+   "insertion_bound": {
+    "tt": 280.0,
+    "ff": 226.8,
+    "tol": 40.0,
+    "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/sdc_lint.json"
+   }
+  },
+  "sdc_lint": {
+   "verdict": "PASS",
+   "mode": "kit sdc_lint.json",
+   "errors": [],
+   "n_errors": 0,
+   "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/constraint.sdc",
+   "sdc_source": "kit"
+  },
+  "face_guard": {
+   "verdict": "PASS",
+   "top": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+   "checked": 10616,
+   "ok": 10616,
+   "fail_counts": {},
+   "fails": {},
+   "dead_declared": [],
+   "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/1_2_yosys.v",
+   "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/pins.json",
+   "boundary_context": null,
+   "one_station_ft_slots": []
+  },
+  "drc": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json",
+   "binding": "FLOW-UNEDITED",
+   "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+   "seed": {
+    "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/5_2_route.odb",
+    "sha256": "fbb3a1a3fe1d74051d712a97c4933d658cf4ae1d1dc767a9024239dcf9dea9e4",
+    "anchor": "router log sha1 f05323db07b82149082f (5_2_route.log)"
+   },
+   "digest": null,
+   "report_count": 0,
+   "added": null,
+   "note": "final DB is the flow's own output of the router DB (router log sha1 f05323db07b82149082f (5_2_route.log)): no sign of an edit, geometry not compared"
+  },
+  "antenna": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json"
+  },
+  "merged_gds_drc": {
+   "verdict": "NOT RUN",
+   "reason": "gated view(s) ['qfd_dv_s8_station_tail1_h17_n7_s8_bt3.lef', 'sta_cland_w1081_e_s18.lef', 'sta_cland_w1574_e_s26.lef', 'sta_cland_w259_s_s6.lef', 'sta_cland_w515_s_s10.lef', 'sta_cland_w515_s_s10_1.lef', 'sta_cland_w537_s_s10.lef', 'sta_cland_w632_e_s11.lef'] have no core GDS for these LEF bytes (the merged DRC would leave the core EMPTY): file it with corridor_view.py make --pack or core_gds_pack.py",
+   "gated": [
+    "qfd_dv_s8_station_tail1_h17_n7_s8_bt3.lef",
+    "sta_cland_w1081_e_s18.lef",
+    "sta_cland_w1574_e_s26.lef",
+    "sta_cland_w259_s_s6.lef",
+    "sta_cland_w515_s_s10.lef",
+    "sta_cland_w515_s_s10_1.lef",
+    "sta_cland_w537_s_s10.lef",
+    "sta_cland_w632_e_s11.lef"
+   ],
+   "no_core_gds": [
+    "qfd_dv_s8_station_tail1_h17_n7_s8_bt3.lef",
+    "sta_cland_w1081_e_s18.lef",
+    "sta_cland_w1574_e_s26.lef",
+    "sta_cland_w259_s_s6.lef",
+    "sta_cland_w515_s_s10.lef",
+    "sta_cland_w515_s_s10_1.lef",
+    "sta_cland_w537_s_s10.lef",
+    "sta_cland_w632_e_s11.lef"
+   ],
+   "corridor_views": {}
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 4771208,
+   "first": null
+  },
+  "pg_connectivity": {
+   "verdict": "PASS",
+   "blocking": false,
+   "schema": "opentallas.pg_connectivity.v1",
+   "reason": null,
+   "tcl_verdict": "PASS",
+   "tcl_reasons": [],
+   "errors": [],
+   "rc": 0,
+   "nets": {
+    "VDD": {
+     "type": "POWER",
+     "sshapes": 1192780,
+     "bterms": 1,
+     "iterms": 2385604,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "fast union-find: one network, every supply pin on it"
+     }
+    },
+    "VSS": {
+     "type": "GROUND",
+     "sshapes": 1193637,
+     "bterms": 1,
+     "iterms": 2385604,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "fast union-find: one network, every supply pin on it"
+     }
+    }
+   },
+   "instances": 2385604,
+   "macros": 15,
+   "macros_without_supply_pin": 0,
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "open_before_global_connect": 0,
+   "open_after": 0,
+   "supply_iterms_connected_by_signoff": 0,
+   "open_by_master": {},
+   "unconnected_instances": [],
+   "unconnected_instance_messages": 0,
+   "unconnected_nodes": [],
+   "unconnected_node_messages": 0,
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.odb",
+   "image": "openroad/orfs:asap7lock",
+   "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/pg_connectivity/pg_check.log",
+   "wall_s": 209.2,
+   "pin_coverage": {
+    "checked": true,
+    "nets": {
+     "VDD": {
+      "pin_rects": 2386050,
+      "pins": 2386050,
+      "untouched": 0,
+      "pieces": 2386050,
+      "partial_pins": 0,
+      "unreached_pieces": 0
+     },
+     "VSS": {
+      "pin_rects": 2386052,
+      "pins": 2386052,
+      "untouched": 0,
+      "pieces": 2386052,
+      "partial_pins": 0,
+      "unreached_pieces": 0
+     }
+    },
+    "miswired_count": 0,
+    "miswired": [],
+    "unreached_pieces": 0,
+    "untouched_pins": 0
+   },
+   "finding_verdict": "PASS"
+  },
+  "netlist_alias": {
+   "verdict": "PASS",
+   "problems": 0,
+   "first": [],
+   "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/run/results/asap7/dp_sle_st_a_v1__cl989804f6__cled3c1d7b/base/6_final.v",
+   "modules": 1,
+   "assigns": 7,
+   "buffers": 140396
+  },
+  "fwd_pads": {
+   "verdict": "PASS",
+   "limit": 10,
+   "max_pads": 0,
+   "ports": {
+    "fclk_out_cland_up": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_cland_up"
+    },
+    "fclk_out_cws0_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_cws0_o"
+    },
+    "fclk_out_x_ctl_fw_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_ctl_fw_o"
+    },
+    "fclk_out_x_ctl_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_ctl_o"
+    },
+    "fclk_out_x_fe_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_fe_o"
+    },
+    "fclk_out_x_fw_ctl_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_fw_ctl_o"
+    },
+    "fclk_out_x_st_b_o": {
+     "pads": 0,
+     "depth": 0,
+     "root": "fclk_out_x_st_b_o"
+    }
+   },
+   "failing": []
+  },
+  "latch_swap": {
+   "verdict": "PASS",
+   "synth": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "final": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "synth_netlist": "1_2_yosys.v",
+   "final_netlist": "6_final.v",
+   "reason": null
+  },
+  "short_scan": {
+   "verdict": "PASS",
+   "shorts": 0,
+   "short_pairs": 0,
+   "odb_sha256": "d76815d11287d15fa4cb10289740d6c461786be4e20ec96261a6b692ef95b427",
+   "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_st_a_v1__cl989804f6__cled3c1d7b/attempt_6/gen__s2aff/sle_st_a_v1__cl989804f6__cled3c1d7b/signoff/short_scan/short_scan.json",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "first": []
+  },
+  "timing_modes": {
+   "verdict": "PASS",
+   "applicable": true,
+   "step": "signoff",
+   "tt": 280.0,
+   "ff": 226.8,
+   "mm": false
+  },
+  "io_hold_parent": {
+   "verdict": "NOT RUN",
+   "required": false,
+   "problems": [
+    "matching real-parent PASS receipt missing"
+   ],
+   "blocking": false
+  },
+  "route_layer": {
+   "max_routing_layer": "M8",
+   "wire_layers": {
+    "M1": 192182,
+    "M2": 192182,
+    "M3": 184474,
+    "M4": 74119,
+    "M5": 45661,
+    "M6": 18452,
+    "M7": 12093,
+    "M8": 2183
+   },
+   "allowed_above": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "grt_max_layer": "M8",
+   "verdict": "PASS"
+  }
+ },
+ "reasons": [],
+ "verdict": "SIGNED",
+ "io_hold": {
+  "mode": "sender_min",
+  "die": "qwen_compute",
+  "receiver_type": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+  "input_ports": [
+   "arst_n",
+   "b_hw_ctl_hc0_i",
+   "b_tw_data_i",
+   "cland_fstart_in_b_hw_ctl_hc0_i",
+   "cland_fstart_in_b_tw_data_i",
+   "cland_fstart_in_rs_s0",
+   "cland_fstart_in_rs_s1",
+   "cland_fstart_in_x_ctl_fw_i",
+   "cland_fstart_in_x_fw_ctl_i",
+   "cland_fstart_in_x_fw_i",
+   "cland_fstart_in_x_st_b_i",
+   "cws0_i",
+   "rs_s0",
+   "rs_s1",
+   "start_i",
+   "x_ctl_fw_i",
+   "x_fw_ctl_i",
+   "x_fw_i",
+   "x_hc1_i",
+   "x_st_b_i"
+  ],
+  "plan_sha256": "26b1174fd518a9e6aaf1b0bab10e701a393554e63e1c698971056d2c1cd2d908",
+  "requirement": "real parent FF hold and TT/FF related-pair CPPR",
+  "provisional_views_allowed": true,
+  "port_start_hold_ports": [
+   "arst_n",
+   "cws0_i",
+   "start_i",
+   "x_hc1_i"
+  ]
+ },
+ "local_verdict": "NOT SIGNED",
+ "parent_qualification": {
+  "status": "CONTRACT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "blocks_closure": false,
+  "parent_hold_contract": "tools/die_plan/parent_hold_buf.py",
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "release_qualified": false,
+ "legacy_verdict": "NOT SIGNED",
+ "legacy_reasons": [
+  "setup_tt: FAIL WNS -7.64 ps, 1 endpoints",
+  "drv: FAIL TT slew 2.0 cap 0.0, FF slew 2.0 cap 0.0",
+  "clock: NOT RUN TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM); FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+  "merged_gds_drc: NOT RUN"
+ ],
+ "advisories": [
+  "clock: NOT RUN",
+  "drv: FAIL",
+  "io_hold_parent: NOT RUN",
+  "hold_ff: boundary hold -111.89 ps (io_hold_parent, die STA; advisory)",
+  "merged_gds_drc: NOT RUN (stage 3, pending: gated view(s) ['qfd_dv_s8_station_tail1_h17_n7_s8_bt3.lef', 'sta_cland_w1081_e_s18.lef', 'sta_cland_w1574_e_s26.lef', 'sta_cland_w259_s_s6.lef', 'sta_cland_w515_s_s10.lef', 'sta_cland_w515_s_s10_1.lef', 'sta_cland_w537_s_s10.lef', 'sta_clan)"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "PASS",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS",
+  "fwd_pads": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 840.64,
+ "setup_within_tolerance": true,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)",
+ "stage3_pending": [
+  "merged_gds_drc"
+ ],
+ "max_layer_used": "M8",
+ "insertion_band": {
+  "schema": "opentallas.insertion_band.v1",
+  "verdict": "ADVISORY",
+  "outside": [
+   "ff",
+   "tt"
+  ],
+  "corners": {
+   "tt": {
+    "mean_ps": 319.73,
+    "min_ps": 36.86,
+    "max_ps": 372.63,
+    "n": 5511,
+    "bound_ps": 280.0,
+    "tol_ps": 20.0,
+    "window_ps": [
+     260.0,
+     300.0
+    ],
+    "dev_ps": 39.73,
+    "in_window": false,
+    "gate_verdict": "PASS",
+    "band_verdict": "ADVISORY",
+    "band_policy": "gate",
+    "parasitics": "global_routing",
+    "setup_wns_est_ps": -10.45,
+    "hold_wns_est_ps": -165.45
+   },
+   "ff": {
+    "mean_ps": 248.69,
+    "min_ps": 27.4,
+    "max_ps": 308.53,
+    "n": 5511,
+    "bound_ps": 226.8,
+    "tol_ps": 20.0,
+    "window_ps": [
+     206.8,
+     246.8
+    ],
+    "dev_ps": 21.89,
+    "in_window": false,
+    "gate_verdict": "PASS",
+    "band_verdict": "ADVISORY",
+    "band_policy": "gate",
+    "parasitics": "global_routing",
+    "setup_wns_est_ps": 59.65,
+    "hold_wns_est_ps": -134.06
+   }
+  },
+  "grt_measured_ff": {
+   "corner": "FF",
+   "source": "vclk_measured_hold.tcl",
+   "parasitics": "global_routing",
+   "pinreg_n": 5519,
+   "pinreg_mean_ps": 248.390489,
+   "bound_ps": 226.8,
+   "tol_ps": 40.0,
+   "dev_ps": 21.590489,
+   "band_verdict": "PASS"
+  },
+  "sources": [
+   "postcts_gate_tt.json",
+   "postcts_gate_ff.json",
+   "vclk_measured_band.json"
+  ],
+  "rule": "OWNER 11-03 19:12: in-flow insertion window is advisory (not a stop, not a sign-off reason); the band is carried to die STA"
+ },
+ "flow_tag": "flow-20261108-ef-qc"
+}
