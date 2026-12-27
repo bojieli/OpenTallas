@@ -93544,3 +93544,4 @@ intel3: ok
 - OPS-LANE 23:41 PST trend: epyc10 scratch2 794151 MB (floor 50 GB), epyc14 scratch2 710387 MB (floor 150 GB).
 - OPS-LANE 23:41 PST trend: intel3 scratch2 834420 MB.
 - 2026-12-26 23:43 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 23:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9806 min, rt/current 8311800ee4fb: exit 4 (see /home/ubuntu/merge-queue/log)
