@@ -94523,3 +94523,8 @@ intel3: ok
 - OPS-LANE 04:49 PST trend: epyc10 scratch2 412318 MB (floor 50 GB), epyc14 scratch2 571001 MB (floor 150 GB).
 - 2026-12-27 04:50 PST FLEET watch: intel3 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 92 GB /dpkit-dsdv_slice_c1x_C__t5-24393 paused=false oth-ubuntu-10902-1798360972;90 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;86 GB /dpkit-dsdv_slice_c1x_C__t5-2330186 paused=false oth-ubuntu-2315635-1798370062; No action by me.
 - 2026-12-27 04:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 647 GB, load 74.70 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-27 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-27 04:52 PST: 129 running jobs, PROGRESSING 117, PLATEAU 1, SLOW 7, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 22.8 h job 22.8 h: no new meaningful log line for 22.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 130.3 h: no stage log, cpu idle 0.0 cores, job 130.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 129.6 h: no stage log, cpu idle 0.01 cores, job 129.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 130.3 h: no stage log, cpu idle 0.0 cores, job 130.3 h (hung)
