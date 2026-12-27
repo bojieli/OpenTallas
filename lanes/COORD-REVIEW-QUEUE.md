@@ -93883,3 +93883,13 @@ intel3: ok
 - 2026-12-27 01:22 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 111.752505794 s (samples 112.110083153,94.264149254,111.752505794, io PSI avg10/avg60 12.20 12.87) at 09:17Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-27 01:24 PST DIED [KV-PV] ot-run oth-ubuntu-3199732-1798362168 on civil-redfish: rc=7 after 1286 s, ended 09:24:10, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8h7/bind_kv3_pv_v1.out, cmd: --mem 24 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8h7 -- bash /srv/opentallas-scratch2/claud | class=DESIGN-FAIL cause=BIND_RC 0 kv3_pv_v1 | evidence=./run/bind_kv3_pv_v1/kitsteps.log: KIT_RTL_RC 0 kv3_pv_v1 ./run/bind_kv3_pv_v1/kitsteps.log: STATIONS_RC 1 kv3_pv_v1 ./run/bind_kv3_pv_v1/kitsteps.log: kit_istations: kv3_pv_v1 i_vport_ES_2_out_v_lo_p_2: packed receiver delay u_lpad_i_vport_ES_2_out_v_lo_p_2 is D=11, the tree plans 10 stations
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-27 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 721G; epyc14 92% 622G; epyc9 87% 952G; epyc10 92% 641G; epyc7 92% 633G; intel3 78% 747G;
+# UNIT-FAIL 2026-12-27 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: oth-ubuntu-2711022-1798361014.scope
+epyc13: ok
+epyc14: ok
+intel3: ok

@@ -12030,3 +12030,4 @@
 - 2026-12-27 01:11 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=9.37 avg60=10.02; load 94.07
 - 2026-12-27 01:17 PST FLEET watch: epyc7 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 81 GB /dpkit-svc_hi_dsdv_svc_rs__t1-1088162 paused=false oth-ubuntu-1030929-1798359097;73 GB /dpkit-svc_lo_dsdv_svc_rs__t1-2453510 paused=false oth-ubuntu-2281306-1798351940;66 GB /prd-s2eco-dp_cbf_q00_s2-1602084 paused=false oth-ubuntu-1570844-1798360442; No action by me.
 - 2026-12-27 01:20 PST FLEET epyc8 disk 01:20 PST: 91% used, 722 GB free (posted on change only: bucket or >=15 GB step; last 742 GB)
+- 2026-12-27 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 721G; epyc14 92% 622G; epyc9 87% 952G; epyc10 92% 641G; epyc7 92% 633G; intel3 78% 747G;
