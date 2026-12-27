@@ -92688,3 +92688,13 @@ intel3: ok
 - 2026-12-26 19:00 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t5 4_1_cts [SILENT] epyc9: log silent 1.0 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/C1X-A/k/kit_t5/gen/dsdv_slice_c1x_C__t5/smell_review/4_1_cts-1226-1900PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-26 19:01 PST DIED [REVIEW-PVSO] ot-run oth-ubuntu-2497405-1798340078 on mighty-parakeet: rc=1 after 394 s, ended 03:01:09, log /srv/opentallas-scratch2/claude/REVIEW-PVSO/pvso_t1/render.out, cmd: --mem 24 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REVIEW-PVSO/pvso_t1 -- bash /srv/opentallas-scratch2/claude/REVIEW | class=TOOL-TRACEBACK cause=KeyError: 'signoff' | evidence=./rev/dump.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./rev/dump.log: Features included (+) or not (-): +GPU +GUI +Python ./rev/dump.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./rev/dump.log: Components of this program may be licensed under more restrictive lic
 - 2026-12-26 19:01 PST RENDER [SMELL-WATCH -> REVIEW-SVC-LO; cc COORD] 1 checkpoint render(s) started: 1727799 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t7/kit/gen/svc_lo_dsdv_svc_rs__t7/vis_review/place-gp-1226-1900PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-26 19:02 PST FLEET HOSTS TABLE 2026-12-26 19:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 438 / 1007 | 1097 | 24.71 / 96 | ? / ? | -
+  epyc8 | 430 / 1007 | 86 | 11.56 / 96 | ? / ? | -
+  epyc9 | 182 / 1007 | 1088 | 76.36 / 96 | ? / ? | -
+  epyc10 | 356 / 1007 | 97 | 56.97 / 96 | ? / ? | -
+  epyc13 | 312 / 1007 | 1095 | 70.13 / 96 | ? / ? | -
+  epyc14 | 391 / 1007 | 1027 | 17.37 / 96 | ? / ? | -
+  intel3 | 306 / 1007 | 612 | 37.60 / 112 | ? / ? | -
+  intel2 | 562 / 1007 | 1055 | 23.75 / 112 | ? / ? | -
