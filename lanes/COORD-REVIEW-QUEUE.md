@@ -96067,3 +96067,13 @@ intel3: ok
 - OPS-LANE 15:04 PST trend: epyc10 scratch2 199294 MB (floor 50 GB), epyc14 scratch2 317486 MB (floor 150 GB).
 - 2026-12-27 15:05 PST HOST-REPORT 2026-12-27 15:05 | tolera L35.89/112 units0 free414G | loved- L1.58/96 units0 free329G | outgoi L3.63/96 units3 free389G | renewe L8.30/96 units8 free421G | civil- L6.44/96 units4 free195G | mighty L23.27/96 units7 free540G | exact- L15.80/96 units6 free311G | helped L15.57/112 units8 free386G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-27 15:05 PST DONE 15:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-27 15:06 PST FLEET HOSTS TABLE 2026-12-27 15:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 889 / 1007 | 328 | 1.11 / 96 | ? / ? | -
+  epyc8 | 812 / 1007 | 388 | 6.97 / 96 | ? / ? | -
+  epyc9 | 676 / 1007 | 420 | 8.76 / 96 | ? / ? | -
+  epyc10 | 657 / 1007 | 194 | 6.11 / 96 | ? / ? | -
+  epyc13 | 328 / 1007 | 539 | 23.76 / 96 | ? / ? | -
+  epyc14 | 443 / 1007 | 310 | 13.54 / 96 | ? / ? | -
+  intel3 | 398 / 1007 | 385 | 16.90 / 112 | ? / ? | -
+  intel2 | 416 / 1007 | 413 | 35.74 / 112 | ? / ? | -
