@@ -95773,3 +95773,4 @@ intel3: ok
 - 2026-12-27 12:59 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 13:01 PST trend: intel3 scratch2 412445 MB.
 - OPS-LANE 13:02 PST trend: epyc10 scratch2 203996 MB (floor 50 GB), epyc14 scratch2 329532 MB (floor 150 GB).
+- 2026-12-27 13:05 PST HOST-REPORT 2026-12-27 13:05 | tolera L40.42/112 units0 free424G | loved- L0.90/96 units0 free329G | outgoi L5.39/96 units5 free451G | renewe L11.01/96 units8 free491G | civil- L19.31/96 units4 free200G | mighty L14.53/96 units8 free612G | exact- L31.69/96 units10 free322G | helped L16.59/112 units11 free403G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
