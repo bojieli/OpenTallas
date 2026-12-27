@@ -58,9 +58,20 @@ def vehicle(mutant=None,reset_tree=None):
         rl=cell('u_cland_rl1_b','ot_die_mon_relay_fwd',{'clk':[bclk if mutant!='monrelay_bad_clk' else aclk],
                 'ready_i':bu.ports['ready_o'],'fault_i':bu.ports['fault_o']},{'ready_o':1,'fault_o':1,'clk_o':1})
         if mutant!='monrelay_bypassed':st,mclk=rl.ports['ready_o']+rl.ports['fault_o'],rl.ports['clk_o'][0]
-    mr=cell('a.u_cland_monitor_0','ot_dp_clk_landing',{'clk':[aclk],'fclk':[mclk],'rst_n':[ar],'d':st},{'q':2,'ready':1,'fault':1})
-    r=boolean('a.and0','$logic_and',mr.ports['q'][0],mr.ports['ready'][0]);nf=boolean('a.not0','$logic_not',mr.ports['fault'][0]);r=boolean('a.and1','$logic_and',r,nf)
-    f=boolean('a.or0','$logic_or',mr.ports['q'][1],mr.ports['fault'][0])
+        if mutant=='monrelay_swapped':   # relay ready_i <- child fault, fault_i <- child ready
+            rl.ports['ready_i'],rl.ports['fault_i']=rl.ports['fault_i'],rl.ports['ready_i']
+    if mutant and mutant.startswith('samerelay'):
+        # same-region edge: one ot_die_mon_relay on the PARENT's region clock, then the parent's status face flops
+        rl=cell('u_cland_rl1_b','ot_die_mon_relay',{'clk':[aclk if mutant!='samerelay_bad_clk' else bclk],
+                'ready_i':bu.ports['ready_o'],'fault_i':bu.ports['fault_o']},{'ready_o':1,'fault_o':1})
+        fq=[cell(f'a.u_cland_face_{k}_0','ot_dp_landing_face',{'clk':[aclk],'d':rl.ports[k+'_o']},{'q':1}).ports['q'][0]
+            for k in ('ready','fault')]
+    if mutant and mutant.startswith('samerelay'):
+        r,f=fq
+    else:
+        mr=cell('a.u_cland_monitor_0','ot_dp_clk_landing',{'clk':[aclk],'fclk':[mclk],'rst_n':[ar],'d':st},{'q':2,'ready':1,'fault':1})
+        r=boolean('a.and0','$logic_and',mr.ports['q'][0],mr.ports['ready'][0]);nf=boolean('a.not0','$logic_not',mr.ports['fault'][0]);r=boolean('a.and1','$logic_and',r,nf)
+        f=boolean('a.or0','$logic_or',mr.ports['q'][1],mr.ports['fault'][0])
     ri,fi=[r],[f]
     if mutant and mutant.startswith('tie'):
         # QC-VERIFY-CHILD: type A has a second seam child port that instance a does not use (no edge)
@@ -125,6 +136,14 @@ def vehicle(mutant=None,reset_tree=None):
         tc=[dict(index=0,seam=True),dict(index=1,seam=True)]
         if mutant!='tie_undeclared':raw['partition_types']['A']['clock']=dict(landing_contract=dict(tieable_children=tc))
     if mutant=='tie_dropped_edge':table['collector']['edges']=[]
+    if mutant and mutant.startswith('samerelay'):
+        A['children'][0]['seam']=False;table['collector']['edges'][0]['seam']=False
+        kind='fwd_clock_relay' if mutant=='samerelay_wrong_form' else 'region_relay'
+        raw['clock']=dict(landing_network=dict(edges=[dict(id=f'cland_mon_{k}__b',relays=[dict(kind=kind,xy_um=[1,1])])
+                                                      for k in (('ready','fault','clk') if mutant=='samerelay_wrong_form' else ('ready','fault'))]))
+    if mutant=='two_parents':table['collector']['edges'].append(dict(src='b',dst='a',dst_index=1,seam=True))
+    if mutant=='two_edges_one_port':table['collector']['edges'].append(dict(src='a',dst='a',dst_index=0,seam=True))
+    if mutant=='root_parent':table['collector']['edges'].append(dict(src='a',dst='b',dst_index=0,seam=True))
     if mutant and mutant.startswith('monrelay') and mutant!='monrelay_unplanned':
         raw['clock']=dict(landing_network=dict(edges=[dict(id=f'cland_mon_{k}__b',relays=[dict(kind='fwd_clock_relay',xy_um=[1,1])])
                                                       for k in ('ready','fault','clk')]))
@@ -225,6 +244,24 @@ def test_planned_monitor_relay_verified():assert vehicle('monrelay')['errors']==
 
 @pytest.mark.parametrize('mutant',['monrelay_bad_clk','monrelay_bypassed','monrelay_unplanned'])
 def test_monitor_relay_mutants_fail(mutant):assert vehicle(mutant)['errors']
+
+def test_relay_with_ready_and_fault_swapped_fails():
+    errors=vehicle('monrelay_swapped')['errors']
+    assert any('ready_i' in s for s in errors) and any('fault_i' in s for s in errors)
+
+def test_same_region_relay_verified():assert vehicle('samerelay')['errors']==[]
+
+def test_same_region_relay_on_the_wrong_region_clock_fails():
+    assert any(s.startswith('u_cland_rl1_b.clk') for s in vehicle('samerelay_bad_clk')['errors'])
+
+def test_relay_form_not_matching_the_seam_fails():
+    assert any('same-region edge' in s for s in vehicle('samerelay_wrong_form')['errors'])
+
+@pytest.mark.parametrize('mutant,text',[('two_parents','two parent edges'),('root_parent','has a parent edge')])
+def test_collector_graph_faults_are_named(mutant,text):
+    try:errors=vehicle(mutant)['errors']
+    except ValueError:return pytest.fail('stopped before the graph report')
+    assert any(text in s for s in errors),errors
 
 def test_count_aligned_ring_and_start_tree_verified():assert vehicle('ca')['errors']==[]
 
