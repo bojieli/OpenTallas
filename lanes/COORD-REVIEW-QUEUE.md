@@ -93994,3 +93994,5 @@ intel3: ok
 - 2026-12-27 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 02:07 PST trend: intel3 scratch2 759071 MB.
 - 2026-12-27 02:08 PST HOST-DOWN epyc14 since 12-27 10:03 UTC: Timeout, server 88.216.197.85 not responding.
+- 02:09 DIE-QC epyc14 scratch2 free  GB, falling 1064 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-27 02:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
