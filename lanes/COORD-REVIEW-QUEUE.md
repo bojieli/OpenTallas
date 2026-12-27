@@ -95295,3 +95295,5 @@ intel3: ok
   intel3 | 481 / 1007 | 424 | 40.95 / 112 | ? / ? | -
   intel2 | 480 / 1007 | 425 | 50.70 / 112 | ? / ? | -
 - 2026-12-27 09:04 PST DIED [hub-coord] ot-run oth-ubuntu-3780191-1798376036 on tolerant-swine: rc=6 after 16279 s, ended 09:04:39, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pv8995e794.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv8995e794 --hosts intel3 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=PADFIN OK pads out {'M8': 94116, 'M9': 94116} obstructions 6 fillers removed 1577 empty sites in/before/after 
+- OPS-LANE 09:04 PST trend: epyc10 scratch2 265267 MB (floor 50 GB), epyc14 scratch2 398316 MB (floor 150 GB).
+- 2026-12-27 09:05 PST HOST-REPORT 2026-12-27 09:05 | tolera L51.17/112 units0 free424G | loved- L15.87/96 units7 free360G | outgoi L73.96/96 units10 free495G | renewe L23.36/96 units9 free519G | civil- L8.93/96 units5 free260G | mighty L59.59/96 units10 free648G | exact- L78.09/96 units14 free389G | helped L40.03/112 units11 free425G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
