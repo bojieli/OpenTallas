@@ -95598,3 +95598,4 @@ intel3: ok
 - 11:09 DIE-QC epyc14 scratch2 free 373 GB, falling 3 GB/h, floor ETA 114 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:11 PST trend: intel3 scratch2 417694 MB.
 - OPS-LANE 11:11 PST trend: epyc10 scratch2 211297 MB (floor 50 GB), epyc14 scratch2 380583 MB (floor 150 GB).
+- 2026-12-27 11:14 PST [PLACE-S81-LEAF watch] LIVE
