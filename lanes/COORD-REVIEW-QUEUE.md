@@ -95108,3 +95108,5 @@ intel3: ok
 - OPS-LANE 07:54 PST trend: epyc10 scratch2 274611 MB (floor 50 GB), epyc14 scratch2 410247 MB (floor 150 GB).
 - 2026-12-27 07:54 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-2479912-1798374477 on loved-redfish: rc=1 after 12380 s, ended 15:54:14, log /srv/opentallas-scratch2/claude/SF-KV-QKD/slot/qkd_kvs_pcc__293.76x267.84.go.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD --threads 8 --mem 40 -- bash /srv/opentallas-scratch2/claude/SF- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./slot/qkd_kvs_pcc__293.76x267.84.go.log: - hold_ff: FAIL WNS -2.36 ps < 0 | evidence=./slot/qkd_kvs_pcc__293.76x267.84.go.log: SIGNOFF WARNING no flow tag carries the kit rt/tree (freeze.json:source_commit): record stamped flow_tag UNRESOLVED ./slot/qkd_kvs_pcc__293.76x267.84.go.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final
 - OPS-LANE 07:55 PST trend: intel3 scratch2 448019 MB.
+- OPS-LANE 07:59 PST trend: epyc10 scratch2 274478 MB (floor 50 GB), epyc14 scratch2 409152 MB (floor 150 GB).
+- 2026-12-27 07:59 PST [PLACE-S81-LEAF watch] LIVE
