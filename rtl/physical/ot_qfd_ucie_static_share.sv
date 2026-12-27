@@ -15,47 +15,85 @@ module qfd_ucie_static_share #(parameter integer RXW = 1043)(
  input wire[1:0]rx_slot,input wire phy_rx_valid,input wire[RXW-1:0]phy_rx,
  output wire phy_tx_valid,output wire[1042:0]phy_tx,
  output wire[1:0]rx_valid,output wire[1161:0]rx_frames,output reg fault);
- assign phy_tx_valid=|tx_slot;
-`ifdef OT_UCIE_SHARE_MUT_VALID_SELECT
- wire select_r=tx_valid[1];
+ // OT_UCIE_RELAY (12-26, off by default): one register rank on EVERY input, so the long pin-to-gearbox crossings of the placed block
+ // (bin register -> gearbox txp/txp5 874 um, gearbox rx_frame -> bout register 728 um) each get a relay half way.  Latency: +1 clk edge on
+ // phy_tx/phy_tx_valid and on rx_frames/rx_valid, for both streams.  All inputs move together because p and r share one mux and one
+ // slot calendar and rx_slot is checked against phy_rx_valid.  No buffer or credit depends on it (static calendar).
+ wire[1:0]tx_slot_i,tx_valid_i,rx_slot_i;wire phy_rx_valid_i;wire[596:0]p_frame_i;wire[564:0]r_frame_i;wire[RXW-1:0]phy_rx_i;
+`ifdef OT_UCIE_TIMING
+ wire[18:0]tx_sel_r_i;
+`endif
+`ifdef OT_UCIE_RELAY
+ (* keep *)reg[596:0]p_frame_q;(* keep *)reg[564:0]r_frame_q;(* keep *)reg[RXW-1:0]phy_rx_q;
+ reg[1:0]tx_slot_q,tx_valid_q,rx_slot_q;reg phy_rx_valid_q;
+ always @(posedge clk)begin p_frame_q<=p_frame;r_frame_q<=r_frame;phy_rx_q<=phy_rx;end   // data: no reset
+ always @(posedge clk or negedge rst_n)
+  if(!rst_n)begin tx_slot_q<=0;tx_valid_q<=0;rx_slot_q<=0;phy_rx_valid_q<=0;end
+  else begin tx_slot_q<=tx_slot;tx_valid_q<=tx_valid;rx_slot_q<=rx_slot;phy_rx_valid_q<=phy_rx_valid;end
+ assign p_frame_i=p_frame_q,r_frame_i=r_frame_q,phy_rx_i=phy_rx_q;
+`ifdef OT_UCIE_SHARE_MUT_RELAY_SLOT
+ assign rx_slot_i=rx_slot;          // mutant: the receive slot is not delayed with the PHY data
 `else
- wire select_r=tx_slot[1];
+ assign rx_slot_i=rx_slot_q;
+`endif
+ assign tx_slot_i=tx_slot_q,tx_valid_i=tx_valid_q,phy_rx_valid_i=phy_rx_valid_q;
+`ifdef OT_UCIE_TIMING
+ (* keep *)reg[18:0]tx_sel_q;
+`ifdef OT_UCIE_SHARE_MUT_RELAY_SEL
+ assign tx_sel_r_i=tx_sel_r;        // mutant: the select copies are not delayed with the frames
+`else
+ always @(posedge clk)tx_sel_q<=tx_sel_r;
+ assign tx_sel_r_i=tx_sel_q;
+`endif
+`endif
+`else
+ assign tx_slot_i=tx_slot,tx_valid_i=tx_valid,rx_slot_i=rx_slot,phy_rx_valid_i=phy_rx_valid;
+ assign p_frame_i=p_frame,r_frame_i=r_frame,phy_rx_i=phy_rx;
+`ifdef OT_UCIE_TIMING
+ assign tx_sel_r_i=tx_sel_r;
+`endif
+`endif
+ assign phy_tx_valid=|tx_slot_i;
+`ifdef OT_UCIE_SHARE_MUT_VALID_SELECT
+ wire select_r=tx_valid_i[1];
+`else
+ wire select_r=tx_slot_i[1];
 `endif
 `ifdef OT_UCIE_TIMING
  // OT_UCIE_TIMING (12-26, off by default): one register drove 597 multiplexer bits over 750 um (-272 ps in the placed block)
- wire[607:0]tx_r={43'b0,r_frame},tx_p={11'b0,p_frame};wire[607:0]tx_m;
- for(genvar k=0;k<19;k=k+1)begin:g_sel assign tx_m[32*k+:32]=tx_sel_r[k]?tx_r[32*k+:32]:tx_p[32*k+:32];end
+ wire[607:0]tx_r={43'b0,r_frame_i},tx_p={11'b0,p_frame_i};wire[607:0]tx_m;
+ for(genvar k=0;k<19;k=k+1)begin:g_sel assign tx_m[32*k+:32]=tx_sel_r_i[k]?tx_r[32*k+:32]:tx_p[32*k+:32];end
  assign phy_tx={446'b0,tx_m[596:0]};
 `else
- assign phy_tx=select_r?{478'b0,r_frame}:{446'b0,p_frame};
+ assign phy_tx=select_r?{478'b0,r_frame_i}:{446'b0,p_frame_i};
 `endif
 `ifdef OT_UCIE_SHARE_MUT_RX_TYPE
- assign rx_frames={phy_rx[596:32],phy_rx[596:0]};
+ assign rx_frames={phy_rx_i[596:32],phy_rx_i[596:0]};
 `else
- assign rx_frames={phy_rx[564:0],phy_rx[596:0]};
+ assign rx_frames={phy_rx_i[564:0],phy_rx_i[596:0]};
 `endif
- assign rx_valid=rx_slot & {2{phy_rx_valid}};
+ assign rx_valid=rx_slot_i & {2{phy_rx_valid_i}};
  // bits above the R565 / P597 frame must be zero (frame-type check); a 597-b receiver has no bits above P597
  wire rx_hi_r,rx_hi_p;
- if(RXW>597)begin:g_rx_hi assign rx_hi_r=|phy_rx[RXW-1:565];assign rx_hi_p=|phy_rx[RXW-1:597];end
- else begin:g_rx_597 assign rx_hi_r=|phy_rx[596:565];assign rx_hi_p=1'b0;end
+ if(RXW>597)begin:g_rx_hi assign rx_hi_r=|phy_rx_i[RXW-1:565];assign rx_hi_p=|phy_rx_i[RXW-1:597];end
+ else begin:g_rx_597 assign rx_hi_r=|phy_rx_i[596:565];assign rx_hi_p=1'b0;end
  initial if(RXW!=1043 && RXW!=597)$error("qfd_ucie_static_share RXW must be 1043 or 597");
 `ifdef OT_UCIE_TIMING
  // the same checks one edge later from registers beside the logic (sticky), and every select copy against the slot bit
  reg f_slot,f_rx,ck_v;reg[18:0]sel_q;reg slot_q;
- always @(posedge clk)begin sel_q<=tx_sel_r;slot_q<=tx_slot[1];end
+ always @(posedge clk)begin sel_q<=tx_sel_r_i;slot_q<=tx_slot_i[1];end
  always @(posedge clk or negedge rst_n)
  if(!rst_n)begin f_slot<=0;f_rx<=0;ck_v<=0;fault<=0;end
  else begin
   ck_v<=1;
-  f_slot<=(tx_slot==2'b11)||(rx_slot==2'b11)||(tx_valid!==tx_slot);
-  f_rx<=(phy_rx_valid!==(|rx_slot))||(phy_rx_valid && ((rx_slot[1] && rx_hi_r)||(!rx_slot[1] && rx_hi_p)));
+  f_slot<=(tx_slot_i==2'b11)||(rx_slot_i==2'b11)||(tx_valid_i!==tx_slot_i);
+  f_rx<=(phy_rx_valid_i!==(|rx_slot_i))||(phy_rx_valid_i && ((rx_slot_i[1] && rx_hi_r)||(!rx_slot_i[1] && rx_hi_p)));
   if(f_slot||f_rx||(ck_v && sel_q!={19{slot_q}}))fault<=1;
  end
 `else
  always @(posedge clk or negedge rst_n)
- if(!rst_n)fault<=0;else if((tx_slot==2'b11)||(rx_slot==2'b11)||
- (tx_valid!==tx_slot)||(phy_rx_valid!==( |rx_slot))||
- (phy_rx_valid && ((rx_slot[1] && rx_hi_r)||(!rx_slot[1] && rx_hi_p))))fault<=1;
+ if(!rst_n)fault<=0;else if((tx_slot_i==2'b11)||(rx_slot_i==2'b11)||
+ (tx_valid_i!==tx_slot_i)||(phy_rx_valid_i!==( |rx_slot_i))||
+ (phy_rx_valid_i && ((rx_slot_i[1] && rx_hi_r)||(!rx_slot_i[1] && rx_hi_p))))fault<=1;
 `endif
 endmodule
