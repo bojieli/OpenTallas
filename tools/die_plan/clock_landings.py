@@ -1383,6 +1383,22 @@ def drop_undriven_local_sources(sources, logic, extra=()):
     return keep, stale
 
 
+def _append_ports(tn, head, extra):
+    """Add port declarations to an ANSI module header.  The last port of `head` can carry an end-of-line comment: the
+    comma goes before it, never inside it.  The result is checked: two declarations without a comma between them refuse."""
+    if extra:
+        lines = head.splitlines()
+        code, sep, comment = lines[-1].partition("//")
+        lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
+        head = "\n".join(lines) + "\n" + ",\n".join(extra)
+    ports = re.sub(r"//[^\n]*|/\*.*?\*/", " ", head, flags=re.S)
+    bad = re.search(r"\b(?:input|output|inout)\b[^,]*?\b(?:input|output|inout)\b", ports)
+    if bad:
+        raise LandingError(f"{tn}: emitted module header has two port declarations with no comma between them: "
+                           f"{' '.join(bad.group(0).split())[:160]}")
+    return head
+
+
 class Landings:
     def __init__(self, plan, table, *, require_geometry=True, ca_variants=False, plan_path=None, collect=False):
         """BIND-ALL-ERRORS 11-24: _init; collect=True (strict / --all-gaps bind) lists every per-port / per-partition /
@@ -2319,7 +2335,7 @@ class Landings:
         if not hasattr(self, "leg_sites"):
             self.leg_sites = {}
         self.leg_sites[tn] = sites
-        return head + "".join(",\n" + e for e in extra) + marker + "\n".join(logic) + "\n" + body
+        return _append_ports(tn, head, extra) + marker + "\n".join(logic) + "\n" + body
 
     def _type_rtl(self, tn, text, base=None, inst=None, depth=None):
         """Emit actual landing hardware before each incoming boundary/station.
@@ -2970,11 +2986,7 @@ class Landings:
             self._ring_reset_fan(tn, key, logic, body)
         if raw_graph is not None:
             self.reset_placements[tn]["literal_raw_branches"] = raw_graph.validate(body + "\n" + "\n".join(logic))
-        # The former last port can carry an end-of-line comment.
-        lines = head.splitlines()
-        code, sep, comment = lines[-1].partition("//")
-        lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
-        head = "\n".join(lines) + "\n" + ",\n".join(extra)
+        head = _append_ports(tn, head, extra)
         self.emitted_types.add(tn)
         logic_text = "\n".join(logic)
 
