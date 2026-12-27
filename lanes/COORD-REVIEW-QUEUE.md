@@ -93499,3 +93499,13 @@ intel3: ok
 - 2026-12-26 23:22 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:22Z: MemAvailable 225 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 23:23 PST FLEET load table: 2026-12-27T07:22:59Z | intel2 87.50/112 372GB MemAvailable, disk 78% used | epyc7 50.07/96 236GB MemAvailable, disk 91% used | epyc8 110.19/96 273GB MemAvailable, disk 88% used | epyc9 93.19/96 188GB MemAvailable, disk 86% used | epyc10 108.92/96 224GB MemAvailable, disk 90% used | epyc13 67.35/96 154GB MemAvailable, disk 89% used | epyc14 53.49/96 209GB MemAvailable, disk 91% used | intel3 36.78/112 235GB MemAvailable, disk 76% used
 - 2026-12-26 23:23 PST DIED [SF-KV-PV] ot-run oth-ubuntu-2784671-1798355752 on outgoing-giraffe: rc=3 after 1095 s, ended 07:23:43, log /srv/opentallas-scratch2/claude/SF-KV-PV/v0e2/trim2.log, cmd: --mem 100 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/v0e2 -- bash run_trim2.sh | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory | evidence=./trim2.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/c337ca069ced (current; TOOLSTALE reference for the whole run) ./trim2.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 219 - 48 headroom - 77 expected growth of 16 running
+- 2026-12-26 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 89% 881G; epyc14 91% 700G; epyc9 86% 1009G; epyc10 90% 786G; epyc7 91% 721G; intel3 76% 815G;
+# UNIT-FAIL 2026-12-26 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-redwatch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
