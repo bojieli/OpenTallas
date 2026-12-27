@@ -92423,3 +92423,7 @@ intel3: ok
 - 2026-12-26 17:27 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:27Z
 - 2026-12-26 17:28 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 17:29 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:29Z: MemAvailable 542 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 17:29 PST trend: intel3 scratch2 135292 MB.
+- 2026-12-26 17:30 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
+- 2026-12-26 17:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 29.3 h old (> 12 h); no counted database is released;
+- 2026-12-26 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2003 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
