@@ -94893,3 +94893,5 @@ intel3: ok
 - 2026-12-27 06:29 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 06:29 PST trend: intel3 scratch2 469793 MB.
 - 2026-12-27 06:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2783 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 06:30 PST trend: epyc10 scratch2 337568 MB (floor 50 GB), epyc14 scratch2 436765 MB (floor 150 GB).
+- 2026-12-27 06:30 PST FLEET watch: epyc10 MemAvailable 7.4% (line 10%, level 1). Top 3 by memory: 92 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;54 GB /dpkit-gunit__t1-452347 paused=false oth-ubuntu-437028-1798355291;45 GB /dpkit-gunit__t1-1697404 paused=false oth-ubuntu-1674963-1798380060; No action by me.
