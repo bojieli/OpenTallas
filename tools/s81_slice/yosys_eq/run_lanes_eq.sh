@@ -42,8 +42,8 @@ EOS
     done
     cat <<EOS
 cd ..
-equiv_simple -seq 4
 equiv_induct -seq 4
+equiv_simple -seq 4
 tee -o $O/$n.status equiv_status
 equiv_status -assert
 EOS
@@ -51,13 +51,13 @@ EOS
 }
 CASES=""
 add() { gen "$@"; CASES="$CASES $1"; }
-add rstopt        ot_s81sl_rstopt    ""                          ""
-add rstopt_xmid   ot_s81sl_rstopt    "-DOT_S81SL_RSTOP_XMID1"    ""
-add rstopt_xo     ot_s81sl_rstopt_xo ""                          ""
-add rstopt_xo_xmid ot_s81sl_rstopt_xo "-DOT_S81SL_RSTOP_XMID1"   ""
-add rstopt_xo_xout1 ot_s81sl_rstopt_xo "-DOT_S81SL_RSTOP_XOUT1"  ""
-add ctl_rstopt    ot_s81sl_rstopt    ""                          "-DOT_S81SL_RSTOP_MUT_LANE2"
-add ctl_rstopt_xo ot_s81sl_rstopt_xo ""                          "-DOT_S81SL_RSTOP_MUT_LANE2"
+add rstopt_xo      ot_s81sl_rstopt_xo ""                          ""
+add ctl_rstopt_xo  ot_s81sl_rstopt_xo ""                          "-DOT_S81SL_RSTOP_MUT_LANE2"
+add rstopt         ot_s81sl_rstopt    ""                          ""
+add ctl_rstopt     ot_s81sl_rstopt    ""                          "-DOT_S81SL_RSTOP_MUT_LANE2"
+add rstopt_xmid    ot_s81sl_rstopt    "-DOT_S81SL_RSTOP_XMID1"    ""
+add rstopt_xo_xmid ot_s81sl_rstopt_xo "-DOT_S81SL_RSTOP_XMID1"    ""
+add rstopt_xo_xout1 ot_s81sl_rstopt_xo "-DOT_S81SL_RSTOP_XOUT1"   ""
 J=${J:-4}
 printf '%s\n' $CASES | xargs -P $J -I{} sh -c 'rc=0; "$0" -q -l "$1/{}.log" "$1/{}.ys" > "$1/{}.out" 2>&1 || rc=$?; echo $rc > "$1/{}.rc"' "$Y" "$O"
 bad=0
