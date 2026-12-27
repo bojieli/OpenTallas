@@ -94580,3 +94580,6 @@ intel3: ok
 - 2026-12-27 05:13 PST DIED [SF-QC-SLWE] ot-run oth-ubuntu-3038091-1798377062 on tolerant-swine: rc=1 after 170 s, ended 05:13:46, log /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one3/one3.log, cmd: --mem 20 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE/fix/one3/run -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=ONE2FAIL sta_cland_w515_s_s10 [ERROR DRT-1231] Pin u_ring/u_ring.s_d\[1\]\[188\]$_DFFE_NP_/CLK does not have a
 - 2026-12-27 05:14 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.17 avg60=1.53; load 38.16
 - 2026-12-27 05:14 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 05:14 PST trend: intel3 scratch2 486177 MB.
+- OPS-LANE 05:14 PST trend: epyc10 scratch2 390957 MB (floor 50 GB), epyc14 scratch2 551028 MB (floor 150 GB).
+- 2026-12-27 05:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2708 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
