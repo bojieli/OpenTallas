@@ -94082,3 +94082,4 @@ intel3: ok
 - 2026-12-27 02:24 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 739 GB, load 74.23 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 02:24 PST DIED [SVC-LO-A] ot-run oth-ubuntu-3822479-1798358961 on outgoing-giraffe: rc=78 after 8124 s, ended 10:24:39 env=wave+12, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t6/place.log, cmd: --mem 100 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t6/kit/gen/svc_lo_dsdv_svc_rs__t6 --stage /srv/opentallas-scra | class=NOT-RUN cause=NOT-RUN the unit did not start (ot-run status 255)
 - 2026-12-27 02:25 PST FLEET epyc14 MemAvailable 102 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-27 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 665G; epyc14 ?; epyc9 88% 885G; epyc10 93% 572G; epyc7 92% 614G; intel3 78% 740G;
