@@ -92484,3 +92484,4 @@ intel3: ok
 - 2026-12-26 17:59 PST DIED [SVC-LO-A] ot-run otrun-outgoing-giraffe-2312278 on outgoing-giraffe: rc=78 after 2 s, ended 01:59:32, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview/run.out, cmd: --mem 40 --threads 4 --disk 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview -- bash /srv/opentallas-scratch2/cl | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
 - OPS-LANE 17:59 PST trend: intel3 scratch2 135291 MB.
 - 2026-12-26 17:59 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:59Z
+- 2026-12-26 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2033 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
