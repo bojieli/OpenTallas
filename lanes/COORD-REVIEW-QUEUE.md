@@ -94512,3 +94512,4 @@ intel3: ok
 - 2026-12-27 04:41 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 58 GB of 1007, scratch2 free 406 GB, load 107.35 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 04:43 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 57.611668336 s (samples 102.903134523,57.611668336,48.854938917, io PSI avg10/avg60 13.82 13.30) at 12:39Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 04:44 PST trend: intel3 scratch2 662500 MB.
+- 2026-12-27 04:44 PST [PLACE-S81-LEAF watch] LIVE
