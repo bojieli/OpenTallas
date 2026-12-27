@@ -93939,3 +93939,4 @@ intel3: ok
 - 2026-12-27 01:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 01:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9925 min, rt/current 7a0f96a36985: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-27 01:44 PST FLEET hourly rt/current promotion: 8311800ee4fb -> 7a0f96a36985 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-27 01:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2498 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
