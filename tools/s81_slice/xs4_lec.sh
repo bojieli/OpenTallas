@@ -17,6 +17,9 @@ side() {  # name file
   echo "read_verilog -sv -DSYNTHESIS -DDSFD_PQ_STATIC_X2 ${DEFS:-} $g $2"
   echo "hierarchy -check -top ot_s81sl_xs4"
   echo "proc; memory -nomap; setattr -mod -unset keep_hierarchy *; flatten; async2sync; opt_clean"
+  # the memory macros have no SAT model (equiv_induct stops on them): their pins become ports of both sides, matched by
+  # instance name (macro outputs = the same free inputs, macro inputs = compared outputs)
+  echo "expose -evert t:ot_rom_4096x72_m8 t:ot_sram_1r1w_128x256_m1_r2c2 t:ot_sram_1r1w2c_128x64_m1"
   echo "rename ot_s81sl_xs4 $1"
   echo "design -stash $1"
 }

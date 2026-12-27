@@ -3,7 +3,7 @@
 # must be cycle identical: OLD_XS4_SV (e.g. git show <rev>:rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv > old.sv), its modules renamed
 # ot_s81sl_xs4old*, and the tree's file get the SAME inputs on the same edge; xw_v / xw_d / fault are compared on EVERY edge (during
 # reset and after a fault too).  Stimulus = xs4_equiv.sh's (tb_s81sl_xs4_equiv.sv patched): production L0 / L2 programs, late-beat
-# offsets, fault injections, in-flight resets, plus dense random traffic (+dense=1, several seeds).
+# offsets, fault injections, in-flight resets, plus dense random lookups (+dense=1 with a controller stand-in, several seeds).
 # form = default | narrow (NARROW + XOUT2, the dsdv C kit form) | rdq; MUT=<name> (env) adds +define+OT_S81SL_XS4_MUT_<name> to the
 # NEW side only: the run must then FAIL.  Final line XS4_LOCKSTEP PASS|FAIL.
 set -u; O=$(realpath -m $1); OLD=$(realpath $2); FORM=${3:-default}; mkdir -p $O
@@ -92,6 +92,56 @@ run L2_reset    L2n9  +legal=1 +rstat=500
 run L0_reset    L0n5  +legal=1 +rstat=900
 run L0_frst     L0n5  +inj=1 +injt=443 +rstat=520
 for r in 37 61 333 701 1201; do run L0_reset_$r L0r8 +rstat=$r +seed=$r; done
-for k in 1 2 3 4 5 6; do run dense_$k L0n5 +dense=1 +seed=$((100 + k)); run dense_reset_$k L2n9 +dense=1 +seed=$((200 + k)) +rstat=$((150 + 97 * k)); done
+# dense random lookups: the controller of BOTH sides replaced by one stand-in (stream heads are a hash of the edges since reset: q and
+# BF heads on most edges over the FULL beat / unit range, both parities), gather beats random over the full beat range
+python3 - $O <<'PY' || { echo "XS4_LOCKSTEP FAIL"; exit 3; }
+import re, sys
+O = sys.argv[1]
+def stub(src, name, out):
+    s = open(src).read()
+    m = re.search(r"^module %s \(.*?^\);\n" % name, s, re.S | re.M); e = s.index("\nendmodule", m.end())
+    body = '''    reg [31:0] n;
+    function automatic [31:0] h(input [31:0] a, input [31:0] b);
+        reg [31:0] x;
+        begin x = (a * 32'h9E3779B1) ^ (b * 32'h85EBCA77); x = x ^ (x >> 15); x = x * 32'h2C1B3C6D; x = x ^ (x >> 12); x = x * 32'h297A2D39; h = x ^ (x >> 15); end
+    endfunction
+    reg [169:0] hq_r; reg [4:0] qc_r; reg [42:0] hb_r; reg bc_r; reg [609:0] br; reg [68:0] bv_r;
+    integer k; reg [31:0] r, u; reg [33:0] hd;
+    always @(posedge clk or negedge rc[0])
+        if (!rc[0]) begin n <= 0; hq_r <= 0; qc_r <= 0; hb_r <= 0; bc_r <= 0; br <= 0; bv_r <= 0; fault <= 0; end
+        else begin
+            n <= n + 1; fault <= 0;
+            if (n >= 16) begin
+                r = h(n, 1); u = h(n, 2);
+                hd = {(u[31] ? 16'd192 : 16'd0) + 16'(u[14:0] % 192), (u[31] ? 16'd192 : 16'd0) + 16'(u[30:16] % 192), r[5:4]};
+                hq_r <= {5{hd}}; qc_r <= {5{r[1:0] != 0}}; bc_r <= r[3:2] != 0;
+                for (k = 0; k < 4; k = k + 1) begin u = h(n, 10 + k); hb_r[7 + 9*k +: 9] <= (u[0] ? 9'd48 : 9'd0) + 9'(u[20:4] % 40); end
+                u = h(n, 3); hb_r[6:0] <= u[6:0];
+                for (k = 0; k < 19; k = k + 1) br[32*k +: 32] <= h(n, 100 + k);
+                br[609:608] <= 2'(h(n, 200)); bv_r <= {5'(h(n, 201)), h(n, 202), h(n, 203)};
+            end
+        end
+    assign hq_o = hq_r; assign qc_o = qc_r; assign hb_o = hb_r; assign hbk_o = hb_r[42:7]; assign bc_o = bc_r; assign bc_hr_o = br; assign bv_o = bv_r;
+'''
+    open(out, "w").write(s[:m.end()] + body + s[e:])
+stub(O + "/xs4old.sv", "ot_s81sl_xs4old_ctl", O + "/xs4old_dense.sv")
+stub("rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv", "ot_s81sl_xs4_ctl", O + "/xs4new_dense.sv")
+s = open(O + "/tb.sv").read()
+a = "7'($urandom % (n_gf[s] ? 24 : 12))"; assert s.count(a) == 1
+s = s.replace(a, "7'($urandom % (n_gf[s] ? 80 : 96))")
+open(O + "/tb_dense.sv", "w").write(s)
+PY
+DSRC=${SRC/"$O/xs4old.sv $S/ot_s81sl_xs4.sv $O/tb.sv"/"$O/xs4old_dense.sv $O/xs4new_dense.sv $O/tb_dense.sv"}
+$V --cc --exe --build -j ${J:-8} -O2 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --x-assign 0 --x-initial 0 \
+  +define+DSFD_PQ_STATIC_X2 --prefix Vxs4eq --top-module tb_s81sl_xs4_equiv --Mdir $O/objd $D $M $DSRC \
+  $S/test/tb_s81sl_xs4_equiv.cpp -o tb > $O/build_dense.log 2>&1 || { echo BUILD_FAILED; grep -i error $O/build_dense.log | head -20; echo "XS4_LOCKSTEP FAIL"; exit 3; }
+dense() {  # case plusargs...
+  local n=$1; shift; local w=$O/p_L0n5
+  (cd $w && $O/objd/tb +stim=$w/stim.txt +OT_ROM_DIR=$w +cycles=20000 +dense=1 "$@" > $O/case_$n.log 2>&1)
+  N=$((N + 1)); grep -q '^XS4_EQUIV PASS' $O/case_$n.log || ALL=0
+  echo "XS4_CASE $n $(grep -ho '^XS4_EQUIV \(PASS\|FAIL\)' $O/case_$n.log) :: $(grep -h '^XS4_EQUIV cycles' $O/case_$n.log)"
+  grep -h '^MISMATCH' $O/case_$n.log | head -2
+}
+for k in 1 2 3 4 5 6; do dense dense_$k +seed=$((100 + k)); dense dense_reset_$k +seed=$((200 + k)) +rstat=$((1500 + 977 * k)); done
 echo "XS4_LOCKSTEP cases=$N"
 [ $ALL = 1 ] && { echo "XS4_LOCKSTEP PASS"; exit 0; }; echo "XS4_LOCKSTEP FAIL"; exit 1
