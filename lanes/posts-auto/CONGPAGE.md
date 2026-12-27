@@ -1,0 +1,1 @@
+- 2026-12-27 04:09 PST DONE [CONGPAGE] ot-run oth-ubuntu-1974311-1798373194 on loved-redfish: rc=0 after 170 s, ended 12:09:20, log /srv/opentallas-scratch2/claude/CONGPAGE/svc_hi_t1.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/CONGPAGE --mem 40 --threads 2 --disk 1 --max-wait 240 -- docker run --rm -
