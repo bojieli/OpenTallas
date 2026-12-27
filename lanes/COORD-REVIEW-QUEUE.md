@@ -95379,3 +95379,14 @@ intel3: ok
 - 2026-12-27 09:31 PST SMELL [SMELL-WATCH -> SF-KV-HUB; cc COORD] 1 kit-class(es): s6_iocv1 gds [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 09:32 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 42.442900444 s (samples 51.900830548,42.442900444,37.399368173, io PSI avg10/avg60 6.30 5.40) at 17:29Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-27 09:33 PST DIED [REVIEW-SVC-LO] ot-run oth-ubuntu-3052253-1798366943 on mighty-parakeet: rc=2 after 25877 s, ended 17:33:34 env=wave+15, log /srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_rsb/place.log, cmd: --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_rsb/kit/gen/svc_lo_dsdv_svc_rs__t1 --stage /srv/opentallas-scra | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: write_db /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t1/base/3_5_place_dp-failed.odb ./run_place.log: Took 1192 seconds: write_db /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t1/base/3_5_place_dp-failed.odb ./run_place.log: Error: detail_place.tcl, 47 DPL-0033 ./run_place.log: 
+- 2026-12-27 09:33 PST FLEET-FIX HOST TABLE 17:33Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 241 GB | 0 | 438 GB free | new folders ok |
+  | epyc7 | 474 GB | 0 | 341 GB free | new folders ok |
+  | epyc8 | 321 GB | 0 | 482 GB free | new folders ok |
+  | epyc9 | 231 GB | 0 | 512 GB free | new folders ok |
+  | epyc10 | 258 GB | 0 | 259 GB free | new folders ok |
+  | epyc13 | 299 GB | 0 | 625 GB free | new folders ok |
+  | epyc14 | 101 GB | 0 | 381 GB free | new folders ok |
+  | intel3 | 241 GB | 0 | 424 GB free | new folders ok |
