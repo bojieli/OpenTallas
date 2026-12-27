@@ -1,0 +1,5 @@
+
+## 20:34 PST
+- Route workspace built on epyc7 and intel3 (/srv/opentallas-scratch2/claude/COL-REBUILD/op): copy of the S81-COL route and check scripts, all S81-COL-WAVE paths moved under op/, inner cuts of the counted cores + the D2 cores (op/cuts, 23 files). S81-COL files not changed. Hub launcher: evidence/COL-REBUILD/run/oproute.sh HOST UNIT (needs PICTURE_OK).
+- Pre-route stage: pv81a5dbf4 (intel3) and pvf1445dce (epyc7) passed cut list, die pads and pg_core_links; signal-short recount running. No column routed or signed.
+- Open: fit check of the new cores' clock pins covers only the remaining ot_s81_sstn_base566 instances, not *_d3 / *_x2c3 / payload536_d2m3 etc.; the merged DRC set needs the D2 core databases, which are not booked.
