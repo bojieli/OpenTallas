@@ -755,3 +755,5 @@ QC	qc_cland_w517_s_d4_bci10_codex	DRC FAILS (12-26, COORD): real M1/V1 markers, 
 QC	sle_cland_w515_s_200	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w765_e_200	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w767_e_200	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	dsdv_slice_iq_C__t1	ROUTED ONLY (COUNT 12-27, host-held db b4a1d88deb80): capc5r arrivals STOP; long first hop ft0/ft1/ft3 >405 um (reseat+timing owed); timing owed; LEC owed; egg merged DRC owed; M1/V1 never checked; drc_truth NOT MEASURED; GRT overflow 11; opens not analysed; core view xrt3 48e6eb56d6e8 from db 622ffe3b922e
+S81	dsdv_slice_kv512_C__t1	ROUTED ONLY (COUNT 12-27, host-held db 157d95a4102a): ROUTE DRC 1 (M5 spacing, clk_c1 vs data net); capc5r arrivals STOP; timing owed; LEC owed; egg merged DRC owed; M1/V1 never checked; drc_truth NOT MEASURED; opens not analysed; core view xrt1 b51f572f8bc3 from db 6a1fb6f8764a
