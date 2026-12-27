@@ -209,7 +209,8 @@ def cmd_edge_obs(a):
         'if {$n != [llength $::ot_edge_obs]} { error "OT_EDGE_OBS: removed $n of [llength $::ot_edge_obs]" }\n' % body)
     if a.config_mk:
         cfg = open(a.config_mk).read()
-        if 'PRE_DETAIL_ROUTE_TCL' not in cfg:
+        # m1v1_wire's own line does not count: the raised M1 / V1 spacing still reaches detail route through 5_1_grt.odb
+        if not any('PRE_DETAIL_ROUTE_TCL' in l and 'm1v1_route_rules.tcl' not in l for l in cfg.splitlines()):
             open(a.config_mk, 'a').write('\n# macro_edge_rules.py edge-obs (opt-in kit knob): temporary M4/M5 blockages outside macro edges during detailed route only\n'
                                         'export PRE_DETAIL_ROUTE_TCL = %s\nexport POST_DETAIL_ROUTE_TCL = %s\n' % (a.kit_add or a.add, a.kit_del or a.del_))
     print('edge-obs rectangles', len(rs)); return 0
