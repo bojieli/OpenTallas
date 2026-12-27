@@ -93034,3 +93034,4 @@ intel3: ok
 - 2026-12-26 20:39 PST DIED [hub-coord] ot-run oth-ubuntu-3441897-1798344726 on tolerant-swine: rc=1 after 1657 s, ended 20:39:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/st2_pvf1445dce.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvf1445dce --hosts epyc7 -- env OT_LANE=COL-REBUIL | class=CHECKER-RC cause=JUDGE_APPLY PASS (finished, exit rc 1: findings or verdict)
 - 2026-12-26 20:39 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:39Z: MemAvailable 284 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 20:40 PST FLEET epyc8 disk 20:40 PST: 86% used, 1075 GB free (posted on change only: bucket or >=15 GB step; last 438 GB)
+- OPS-LANE 20:40 PST trend: intel3 scratch2 936861 MB.
