@@ -94522,3 +94522,4 @@ intel3: ok
 - OPS-LANE 04:49 PST trend: intel3 scratch2 663416 MB.
 - OPS-LANE 04:49 PST trend: epyc10 scratch2 412318 MB (floor 50 GB), epyc14 scratch2 571001 MB (floor 150 GB).
 - 2026-12-27 04:50 PST FLEET watch: intel3 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 92 GB /dpkit-dsdv_slice_c1x_C__t5-24393 paused=false oth-ubuntu-10902-1798360972;90 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;86 GB /dpkit-dsdv_slice_c1x_C__t5-2330186 paused=false oth-ubuntu-2315635-1798370062; No action by me.
+- 2026-12-27 04:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 647 GB, load 74.70 (hw threads 112), job threads ?/?. Redirect the next launches.
