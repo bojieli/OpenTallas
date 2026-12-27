@@ -95901,3 +95901,4 @@ intel3: ok
 - 2026-12-27 13:46 PST SMELL [SMELL-WATCH -> S81-INT-R3, C1X-A, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_c1x_C__t7 5_2_route [SILENT] epyc10: log silent 1.0 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/C1X-B/t29/kit_t7_b1/work/gen/dsdv_slice_c1x_C__t7/smell_review/5_2_route-1227-1345PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - OPS-LANE 13:47 PST trend: intel3 scratch2 411676 MB.
+- OPS-LANE 13:48 PST trend: epyc10 scratch2 203036 MB (floor 50 GB), epyc14 scratch2 316062 MB (floor 150 GB).
