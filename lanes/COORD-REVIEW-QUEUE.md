@@ -93782,3 +93782,4 @@ intel3: ok
   epyc14 | 213 / 1007 | 630 | 71.17 / 96 | ? / ? | -
   intel3 | 276 / 1007 | 779 | 39.46 / 112 | ? / ? | -
   intel2 | 379 / 1007 | 708 | 82.27 / 112 | ? / ? | -
+- 2026-12-27 01:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:00Z: MemAvailable 233 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
