@@ -93878,3 +93878,5 @@ intel3: ok
 - 2026-12-27 01:20 PST FLEET epyc8 disk 01:20 PST: 91% used, 722 GB free (posted on change only: bucket or >=15 GB step; last 742 GB)
 - 2026-12-27 01:20 PST DISK-WARN epyc9 /srv/opentallas-scratch: only 129 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-27 01:20 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-1836918-1798363109 on mighty-parakeet: rc=2 after 147 s, ended 09:20:49, log none, cmd: --strict-host --no-spill --mem 10 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8h --hosts epyc13 -- env RETRY=2 bash /srv | class=NO-LOG cause=rc 2 after 147 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./kv3_hub_Wo_a/kit8.log: 2026-12-27T09:16:26Z STOP no bound part ./kv3_hub_Wo_a/kit8.log: 2026-12-27T09:18:32Z tools 8311800ee4fb80d582a9480352e40512add49303, tree /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w7r_hub/tree, plan 04cb81fa9
+- OPS-LANE 01:22 PST trend: intel3 scratch2 770187 MB.
+- OPS-LANE 01:22 PST trend: epyc10 scratch2 658575 MB (floor 50 GB), epyc14 scratch2 636033 MB (floor 150 GB).
