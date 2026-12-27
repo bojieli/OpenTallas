@@ -93624,3 +93624,4 @@ intel3: ok
 - OPS-LANE 00:11 PST trend: intel3 scratch2 826179 MB.
 - 2026-12-27 00:14 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 00:14 PST DIED [hub-coord] ot-run oth-ubuntu-2856750-1798356081 on tolerant-swine: rc=6 after 3177 s, ended 00:14:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pv8995e794.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv8995e794 --hosts intel3 -- env OT_STAGE=2 OT_HE | class=NO-PATTERN cause=OP 08:13:59 pv8995e794 STOP repair rc 5
+- 2026-12-27 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2408 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
