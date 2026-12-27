@@ -92177,3 +92177,5 @@ intel3: ok
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-27T00:05Z | 28 | 28 | 0 | 0 | 160 | 159 | 0 | 1 | 187 | -14 |
+- OPS-LANE 16:05 PST trend: epyc10 scratch2 99106 MB (floor 50 GB), epyc14 scratch2 58168 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 16:05 PST HOST-REPORT 2026-12-26 16:05 | tolera L4.84/112 units0 free130G | loved- L16.33/96 units3 free143G | outgoi L9.47/96 units6 free64G | renewe L23.34/96 units5 free98G | civil- L11.09/96 units4 free97G | mighty L29.15/96 units8 free89G | exact- L8.78/96 units3 free57G | helped L5.28/112 units4 free133G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
