@@ -11937,3 +11937,4 @@
 - 2026-12-26 18:00 PST FLEET epyc14 scratch2 free 57 GB (< 150): fleet floor alarm
 - 2026-12-26 18:00 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 59 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-26 18:00 PST FLEET-FIX local machine / free 105 GB, back above 40 GB
+- 2026-12-26 18:04 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
