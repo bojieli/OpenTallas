@@ -92616,3 +92616,5 @@ intel3: ok
 - 2026-12-26 18:30 PST FLEET-FIX epyc14 root fs / free 214 GB, back at/above 160 GB
 - 18:30 DIE-QC resumed the same 0 containers (free 950 GB > 700)
 - 2026-12-26 18:30 PST RENDER [SMELL-WATCH -> SVC-LO-B; cc COORD] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs__t2 PLACE-GP on intel3: intel3:/srv/opentallas-scratch2/claude/SVC-LO-B-T291/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/vis_review/place-gp-1226-1830PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-26 18:30 PST FLEET-FIX intel3 root fs / free 314 GB, back at/above 160 GB
+- 2026-12-26 18:30 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
