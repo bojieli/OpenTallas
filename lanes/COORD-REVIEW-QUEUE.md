@@ -93591,3 +93591,6 @@ intel3: ok
 - 00:03 DIE-QC epyc14 scratch2 free 681 GB, falling 29 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-27 00:05 PST HOST-REPORT 2026-12-27 00:05 | tolera L78.15/112 units0 free756G | loved- L116.24/96 units27 free691G | outgoi L94.58/96 units18 free805G | renewe L86.90/96 units12 free971G | civil- L34.72/96 units12 free761G | mighty L79.87/96 units17 free869G | exact- L97.38/96 units30 free681G | helped L49.79/112 units22 free809G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-27 00:05 PST DONE 00:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 00:06 PST trend: epyc10 scratch2 777767 MB (floor 50 GB), epyc14 scratch2 696690 MB (floor 150 GB).
+- OPS-LANE 00:06 PST trend: intel3 scratch2 827587 MB.
+- 2026-12-27 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
