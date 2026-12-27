@@ -1,0 +1,1 @@
+- 2026-12-27 03:43 PST DONE [SVC-LO-B-T294] ot-run oth-ubuntu-1318643-1798371395 on loved-redfish: rc=0 after 437 s, ended 11:43:49, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/work/t296d/parse_t2/client.log, cmd: --mem 8 --threads 1 --hosts epyc7 --strict-host --no-spill --max-wait 300 --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/work/t296d/par
