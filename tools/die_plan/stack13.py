@@ -145,6 +145,17 @@ def _rename(block, pairs):
     return block
 
 
+# A corner-to-corner violation just under its limit is a polygon one database unit wide; ``.polygons.not_interacting(...)`` and
+# ``.polygons.not(...)`` merge it away once the other set is not empty (planted controls, 26 Dec 2026: M1/M2/M3.S.6, V0.S.1).
+# V1/V2/V3.S.1 select a set against itself and cannot report; that is left as it was (separate change).
+def keep_slivers(s):
+    for pat, rep, n in ((r"^(m[123]\.space\([^\n]*?)\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 15),
+                        (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1)):
+        s, k = re.subn(pat, rep, s, flags=re.M)
+        assert k == n, "lydrc: sliver rules changed (%s: %d of %d)" % (pat, k, n)
+    return s
+
+
 def build_lydrc(base):
     """added metals: width, spacing, area; added cuts: size, spacing; 20 nm enclosure on two opposite sides for V9 (M10) and V10;
     V9 joins M9-M10"""
@@ -166,7 +177,7 @@ def build_lydrc(base):
                 '(%s - %s).output("%s.AUX.1", "%s must be inside the upper metal")\n(%s - %s).output("%s.AUX.2", "%s must be inside the lower metal")\n'
                 % (low, cw, c, c, cw, low, cs, c, c, cs, low, hi, c, c, low, lo, c, c))
     i = s.rindex("</text>")
-    return s[:i] + add + s[i:]
+    return keep_slivers(s[:i] + add + s[i:])
 
 
 # ---------------------------------------------------------------------------------------------------------------- OpenRCX
