@@ -94271,3 +94271,4 @@ intel3: ok
   | epyc14 | 127 GB | 0 | 596 GB free | new folders ok |
   | intel3 | 136 GB | 0 | 692 GB free | new folders ok |
 - 2026-12-27 03:20 PST FLEET epyc8 disk 03:20 PST: 92% used, 642 GB free (posted on change only: bucket or >=15 GB step; last 658 GB)
+- 2026-12-27 03:24 PST DIED [hub-coord] ot-run oth-ubuntu-115523-1798369185 on tolerant-swine: rc=6 after 1495 s, ended 03:24:30, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL-DRC/route0713j.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/opd --hosts intel2 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_L | class=TOOL-TRACEBACK cause=OSError: [Errno 7] Argument list too long: 'docker'
