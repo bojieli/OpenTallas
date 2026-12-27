@@ -95373,3 +95373,6 @@ intel3: ok
 - 2026-12-27 09:25 PST DIED [hub-coord] ot-run oth-ubuntu-1083369-1798374795 on tolerant-swine: rc=20 after 17530 s, ended 09:25:14, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pv81a5dbf4.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv81a5dbf4 --hosts epyc8 -- env OT_STAGE=2 OT_HEA | class=DESIGN-FAIL cause=OP 17:25:13 pv81a5dbf4 strict DRC rc 2 DRC_TRUTH STOP load-box passes: 4 marker(s) reported with full context 
 - OPS-LANE 09:25 PST trend: intel3 scratch2 435116 MB.
 - 2026-12-27 09:29 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 09:30 PST trend: epyc10 scratch2 265256 MB (floor 50 GB), epyc14 scratch2 390656 MB (floor 150 GB).
+- OPS-LANE 09:30 PST trend: intel3 scratch2 435115 MB.
+- 2026-12-27 09:30 PST SMELL [SMELL-WATCH -> REVIEW-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t2 4_1_cts [CTS] intel3: CTS stage 2.2 h (> 2 h); render intel3:/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/smell_review/4_1_cts-1227-0930PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
