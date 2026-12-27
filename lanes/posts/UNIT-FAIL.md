@@ -1,5 +1,5 @@
-# UNIT-FAIL 2026-12-26 18:25:01 (hourly; failed systemd user/system units per live host)
-intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+# UNIT-FAIL 2026-12-26 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
 epyc7: ok
 epyc8: ok
 epyc9: ok
