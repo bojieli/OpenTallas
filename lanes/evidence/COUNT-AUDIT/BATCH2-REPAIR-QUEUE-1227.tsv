@@ -1,41 +1,41 @@
 unit	repair_status (from lane files 27 Dec 00:30; "none recorded" = not found by COUNT, not asked of the lanes)
-kv_cland_w523_ew_05742	none recorded
-kv_cland_w523_ew_23deb	none recorded
-kv_cland_w523_ns_23deb	none recorded
-kv_cland_w544_ns_695d2	none recorded
-kv_cland_w549_ew_bf94f	none recorded
-kv_cland_w550_ns_45e4b	none recorded
-kv_cland_w652_ns_2a350	none recorded
-kv_cland_w672_ns_3ae78	none recorded
-kv_cland_w781_ns_9f2d9	none recorded
-qc_cland_w517_s_d4_bci00_codex	none recorded
-qc_cland_w517_s_d4_bci10_codex	none recorded
-sle_cland_w515_s_200	none recorded
-sle_cland_w515_s_201	none recorded
-sle_cland_w517_n_s10_2	none recorded
-sle_cland_w537_e_s10	none recorded
-sle_cland_w537_s_s10	none recorded
-sle_cland_w537_w_s10	none recorded
-sle_cland_w765_e_200	none recorded
-sle_cland_w767_e_200	none recorded
-sta_cland_w1081_e_s18	DRC-FIX route-rule reroute trial: 0 markers (PR #1858); no signed db yet
-sta_cland_w515_s_s10_1	none recorded
-sta_cland_w515_s_s10_2	repaired db 6905f47b9a62, M1/V1 0/0/0/0, exchange packet (QC-SIGN-A); not booked
-sta_cland_w515_s_s10_3	repaired db c03c1d51fe7d, M1/V1 0, exchange packet (QC-SIGN-A); not booked
-sta_cland_w537_s_s10	none recorded
-sta_cland_w632_e_s11	exchange candidate a75ee6f4d0cd (QC-SIGN-A); M1/V1 count asked of DRC-FIX; not booked
-sta_region_nb0_h15_n9_s11_bt3	none recorded
-hd_serdes	none recorded
-sle_st_a_v1__cl67389ecd	none recorded
-sle_st_a_v1__cl989804f6__cl18eece69	none recorded
-sle_st_a_v1__cl989804f6__cled3c1d7b	none recorded
-sle_st_a_v2__pv30dda31f__pv88773f93	none recorded
-sle_st_a_v2__pv30dda31f__pvd2ec7769	none recorded
-sle_st_a_v2__pv4242de79	none recorded
-slw_st_a_v1__clb036e152	none recorded
-slw_st_a_v1__clfc5867a6__pvdf8e5ca4	none recorded
-slw_st_a_v1__clfc5867a6__pvf82a6c28	none recorded
-slw_st_a_v2__cl9f076a5c	none recorded
-slw_st_a_v2__clf4365a62	none recorded
-slw_su_l1__clcc9d0155	none recorded
+kv_cland_w523_ew_05742	taken: KV-SIGN (27 Dec)
+kv_cland_w523_ew_23deb	taken: KV-SIGN (27 Dec)
+kv_cland_w523_ns_23deb	taken: KV-SIGN (27 Dec)
+kv_cland_w544_ns_695d2	taken: KV-SIGN (27 Dec)
+kv_cland_w549_ew_bf94f	taken: KV-SIGN (27 Dec)
+kv_cland_w550_ns_45e4b	taken: KV-SIGN (27 Dec)
+kv_cland_w652_ns_2a350	taken: KV-SIGN (27 Dec)
+kv_cland_w672_ns_3ae78	taken: KV-SIGN (27 Dec)
+kv_cland_w781_ns_9f2d9	taken: KV-SIGN (27 Dec)
+qc_cland_w517_s_d4_bci00_codex	taken: QC-SIGN-A (27 Dec)
+qc_cland_w517_s_d4_bci10_codex	taken: QC-SIGN-A (27 Dec)
+sle_cland_w515_s_200	taken: QC-SIGN-A (27 Dec)
+sle_cland_w515_s_201	taken: QC-SIGN-A (27 Dec)
+sle_cland_w517_n_s10_2	taken: QC-SIGN-A (27 Dec)
+sle_cland_w537_e_s10	taken: QC-SIGN-A (27 Dec)
+sle_cland_w537_s_s10	taken: QC-SIGN-A (27 Dec)
+sle_cland_w537_w_s10	taken: QC-SIGN-A (27 Dec)
+sle_cland_w765_e_200	taken: QC-SIGN-A (27 Dec)
+sle_cland_w767_e_200	taken: QC-SIGN-A (27 Dec)
+sta_cland_w1081_e_s18	QC-SIGN-A repaired, M1/V1 0 with control; NOT booked: new record checks.unconstrained FAIL, sent back (27 Dec 01:15)
+sta_cland_w515_s_s10_1	QC-SIGN-A packet 13fda6080166; M1/V1 count pending; re-time needed (unconstrained)
+sta_cland_w515_s_s10_2	QC-SIGN-A repaired, M1/V1 0 with control; NOT booked: new record checks.unconstrained FAIL, sent back (27 Dec 01:15)
+sta_cland_w515_s_s10_3	QC-SIGN-A repaired, M1/V1 0 with control; NOT booked: new record checks.unconstrained FAIL, sent back (27 Dec 01:15)
+sta_cland_w537_s_s10	taken: QC-SIGN-A (27 Dec)
+sta_cland_w632_e_s11	QC-SIGN-A repaired, M1/V1 0 with control; NOT booked: new record checks.unconstrained FAIL, sent back (27 Dec 01:15)
+sta_region_nb0_h15_n9_s11_bt3	taken: QC-SIGN-A (27 Dec)
+hd_serdes	taken: SF-HEAD, queued after its 4 units (27 Dec)
+sle_st_a_v1__cl67389ecd	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+sle_st_a_v1__cl989804f6__cl18eece69	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+sle_st_a_v1__cl989804f6__cled3c1d7b	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+sle_st_a_v2__pv30dda31f__pv88773f93	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+sle_st_a_v2__pv30dda31f__pvd2ec7769	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+sle_st_a_v2__pv4242de79	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+slw_st_a_v1__clb036e152	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+slw_st_a_v1__clfc5867a6__pvdf8e5ca4	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+slw_st_a_v1__clfc5867a6__pvf82a6c28	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+slw_st_a_v2__cl9f076a5c	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
+slw_st_a_v2__clf4365a62	taken: QC-SIGN-A (27 Dec)
+slw_su_l1__clcc9d0155	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
 qfd_tile_nk_a0c	SF-QC-QFD repairing child cores rawfault c486 / romleaf 1a62; trial not accepted
