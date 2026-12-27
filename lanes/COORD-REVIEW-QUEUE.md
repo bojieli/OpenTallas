@@ -92486,3 +92486,4 @@ intel3: ok
 - 2026-12-26 17:59 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 01:59Z
 - 2026-12-26 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2033 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 18:00 PST FLEET epyc14 scratch2 free 57 GB (< 150): fleet floor alarm
+- 2026-12-26 18:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:00Z: MemAvailable 457 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
