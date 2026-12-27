@@ -218,7 +218,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
             "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 64, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
-            "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
+            "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "kit_topology_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
             # steps up to the first step whose input fingerprint changed (kit_resume.py); die/global false opts out
@@ -6556,6 +6556,8 @@ def spec_for(cfg, die, item, hub, parent=None, kind="type"):
             "lint_mem_gb": int((d.get("lint_mem_gb_by_item") or {}).get(item, opt(cfg, die, "lint_mem_gb"))),
             # S81 c8s 11-24: 24 kits MEMCG-OOM at the fixed 8 GiB kit_rtl cap (216 MB plan); option kit_rtl_mem_gb (die > global)
             "kit_rtl_mem_gb": int(opt(cfg, die, "kit_rtl_mem_gb") or 8),
+            # KVLEAF 12-27: kv_leaf t2 MEMCG-OOM at the fixed 8 GiB kit_topology cap; kit_topology_mem_gb_by_item (die) > kit_topology_mem_gb (die > global)
+            "kit_topology_mem_gb": int((d.get("kit_topology_mem_gb_by_item") or {}).get(item, opt(cfg, die, "kit_topology_mem_gb") or 8)),
             "geom_advisory": opt(cfg, die, "geom_advisory") is not False,
             "place_spill": bool(opt(cfg, die, "place_spill") if opt(cfg, die, "place_spill") is not None else True),
             **({"place_spill_hosts": opt_get(cfg, die, "place_spill_hosts")}
@@ -8484,7 +8486,7 @@ def counted_now(cfg, st, die, item, block=None):
 # src_base (KW-FIX-44 11-10, COORD): the commit a wave source tree actually started from; src_sha names the commit its
 # switch inputs came from, and the tree was never at it.  A record of provenance, so not an input.
 INPUT_SKIP = {"kit_self_contained", "src_base", "die", "item", "kind", "event", "gen_host", "roam_hosts", "work", "root", "hosts", "hub", "place_prefer", "place_mem_gb",
-              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
+              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "kit_topology_mem_gb", "bind_mem_gb", "ot_run", "crit",
               "start_delay_s", "resume_from", "kit_rtl_reuse", "future_lec", "src", "plan", "queue_src", "region_guide_geom", "leafslew_form",
               "prov_views", "geom_advisory", "place_spill", "hold_items", "route_hold_items", "dedup_group",
               "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins",
@@ -16052,7 +16054,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             context_args += f" --reviewed-station-source {q(reviewed_station['station_receipt']['path'])}"
         prep = (f"cd {q(tsrc)} && {topology_env_prefix(sp)}python3 -I {q(helper)} prepare-stations {q(plan_ov)} {q(T)} {q(W)}/rtl "
                 f"--native-plan {q(source_plan)}{context_args}")
-        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False, action="kit_topology"))
+        rc, txt = run("kit_topology", otrun(int(sp.get("kit_topology_mem_gb") or 8), 2, W, prep, gh, roam=False, action="kit_topology"))
         if rc:
             return fail("kit_topology", txt)
     if not core and kit_rtl_arg and not reuse_applied:
