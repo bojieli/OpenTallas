@@ -9750,3 +9750,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798376411	/srv/opentallas-scratch2/claude/SF-KV-HUB/m1fix_hroot	?	m1fix_hroot	gds	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SF-KV-HUB
 1798376411	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d/gen/serdes__t2	?	serdes__t2	GRT	CHECKPOINT	GRT render rendering	epyc8:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d/gen/serdes__t2/vis_review/grt-1227-0500PST	S81-LINK
 1798376411	/srv/opentallas-scratch2/claude/S81-STREET/w119/kit/street_stn__s_7S_x10__s_7S_x11/work/gen/street_stn__s_7S_x10__s_7S_x11	?	street_stn__s_7S_x10__s_7S_x11	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc9:/srv/opentallas-scratch2/claude/S81-STREET/w119/kit/street_stn__s_7S_x10__s_7S_x11/work/gen/street_stn__s_7S_x10__s_7S_x11/vis_review/place-gp-1227-0500PST	S81-STREET
+1798377305	/srv/opentallas-scratch2/claude/REVIEW-PVSO/arm_v1n/kit/gen/kv3_pv_v1n	KV	kv3_pv_v1n	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	render-skipped: MemAvailable 146 GB < 150 GB	KV-OWN-PV-R2
+1798377305	/srv/opentallas-scratch2/claude/SF-S81-LEAF/m1v1t/o	?	o	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	SF-S81-LEAF
