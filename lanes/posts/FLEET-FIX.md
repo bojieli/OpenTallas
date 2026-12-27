@@ -7096,3 +7096,14 @@
   | epyc14 | 208 GB | 0 | 375 GB free | new folders ok |
   | intel3 | 309 GB | 0 | 415 GB free | new folders ok |
 - 2026-12-27 10:55 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:55Z: MemAvailable 624 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 11:05 PST FLEET-FIX HOST TABLE 19:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 269 GB | 0 | 435 GB free | new folders ok |
+  | epyc7 | 826 GB | 0 | 328 GB free | new folders ok |
+  | epyc8 | 402 GB | 0 | 458 GB free | new folders ok |
+  | epyc9 | 281 GB | 0 | 488 GB free | new folders ok |
+  | epyc10 | 374 GB | 0 | 206 GB free | new folders ok |
+  | epyc13 | 309 GB | 0 | 623 GB free | new folders ok |
+  | epyc14 | 352 GB | 0 | 372 GB free | new folders ok |
+  | intel3 | 298 GB | 0 | 405 GB free | new folders ok |
