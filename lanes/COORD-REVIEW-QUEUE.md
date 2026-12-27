@@ -93035,3 +93035,4 @@ intel3: ok
 - 2026-12-26 20:39 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:39Z: MemAvailable 284 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-26 20:40 PST FLEET epyc8 disk 20:40 PST: 86% used, 1075 GB free (posted on change only: bucket or >=15 GB step; last 438 GB)
 - OPS-LANE 20:40 PST trend: intel3 scratch2 936861 MB.
+- 2026-12-27 04:41 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t12_c/gen/serdes__t12 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
