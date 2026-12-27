@@ -92587,3 +92587,4 @@ intel3: ok
   - epyc7 pid 2168104 509 h lane CODEX-AC (last post 473 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 509 h lane CODEX-AC (last post 473 h ago): bash watch_sta.sh epyc9
 - 2026-12-26 18:19 PST DIED [IQ-LEPW-KV512] ot-run otrun-loved-redfish-705304 on loved-redfish: rc=78 after 3 s, ended 02:19:02 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp25/jobs/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp25/work/gen/dsdv_slice_lepw_mu_C__t1 --stage / | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (136 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 18:19 PST trend: intel3 scratch2 107544 MB.
