@@ -3031,3 +3031,12 @@
 2026-12-27 03:09 run 1227031001-8a6200ab	KV	kv_cland_w553_ns_b2e63	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real own-wiring M1/V1 DRC markers, deck b19f2e643408, planted control PASS (M1.S.2 27, M1.S.4-5 0, M1.S.6 0, V1.S.4 323; DRC-FIX); database cc7e1752fbbe; signature off until repaired, routed stays
 2026-12-27 03:09 run 1227031001-8a6200ab	KV	kv_cland_w573_ns_a0a9f	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real own-wiring M1/V1 DRC markers, deck b19f2e643408, planted control PASS (M1.S.2 37, M1.S.4-5 0, M1.S.6 2, V1.S.4 303; DRC-FIX); database 9ca7304cdbb5; signature off until repaired, routed stays
 2026-12-27 03:09 run 1227031001-8a6200ab	KV	kv_cland_w653_ns_304c2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real own-wiring M1/V1 DRC markers, deck b19f2e643408, planted control PASS (M1.S.2 27, M1.S.4-5 0, M1.S.6 0, V1.S.4 342; DRC-FIX); database 3bec4ea2e7ba; signature off until repaired, routed stays
+2026-12-27 04:05 run 1227040515-5e81b251	S81	ot_s81sl_egn	stage1 yes signed no	stage1 yes signed yes	new record / database ad92659a7456
+2026-12-27 04:05 run 1227040515-5e81b251	S81	ot_s81sl_ve_s	stage1 yes signed no	stage1 yes signed yes	new record / database 580992877762
+2026-12-27 04:05 run 1227040515-5e81b251	S81	ot_s81sl_vq	stage1 yes signed no	stage1 yes signed yes	new record / database 4690c41caa93
+2026-12-27 04:05 run 1227040515-5e81b251	S81	ot_s81sl_vsw	stage1 yes signed no	stage1 yes signed yes	new record / database 4706c42b7f6b
+2026-12-27 04:05 run 1227040515-5e81b251	HEAD	hd_ctl_e	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real own-wiring M1/V1 DRC markers, deck b19f2e643408, planted control PASS (M1.S.2 13, V1.S.4 9; DRC-FIX); database a350408a6122; signature off until repaired, routed stays; delete this row when a
+2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w1081_e_s18	stage1 yes signed no	stage1 yes signed yes	new record / database a2bfe39e0b88
+2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w515_s_s10_2	stage1 yes signed no	stage1 yes signed yes	new record / database 6905f47b9a62
+2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w515_s_s10_3	stage1 yes signed no	stage1 yes signed yes	new record / database c03c1d51fe7d
+2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	new record / database a75ee6f4d0cd
