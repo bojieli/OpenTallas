@@ -92157,3 +92157,14 @@ intel3: ok
   | intel3 | 476 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-26 16:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1913 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 16:00 PST FLEET epyc14 scratch2 free 60 GB (< 150): fleet floor alarm
+- OPS-LANE 16:00 PST trend: epyc10 scratch2 95702 MB (floor 50 GB), epyc14 scratch2 61029 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 16:00 PST FLEET HOSTS TABLE 2026-12-26 16:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 527 / 1007 | 142 | 22.50 / 96 | ? / ? | -
+  epyc8 | 470 / 1007 | 72 | 7.60 / 96 | ? / ? | -
+  epyc9 | 449 / 1007 | 97 | 24.32 / 96 | ? / ? | -
+  epyc10 | 591 / 1007 | 93 | 10.52 / 96 | ? / ? | -
+  epyc13 | 470 / 1007 | 88 | 13.51 / 96 | ? / ? | -
+  epyc14 | 575 / 1007 | 59 | 9.00 / 96 | ? / ? | -
+  intel3 | 600 / 1007 | 133 | 5.60 / 112 | ? / ? | -
+  intel2 | 603 / 1007 | 129 | 5.45 / 112 | ? / ? | -
