@@ -398,18 +398,31 @@ def own_regs(text, macros=()):
     return out
 
 
-def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=()):
+def wraps_bound(rtl, bound, macros=()):
+    """True when a file of `rtl` instantiates a module of the bound file `bound` under the name u_bound"""
+    names = {m.group(1) for m in MODULE.finditer(bound.read_text(errors="replace"))}
+    for p in sorted(Path(rtl).glob("*.sv")):
+        if p == bound:
+            continue
+        t = p.read_text(errors="replace")
+        if "u_bound" in t and bound_instances(t, macros).get("u_bound", (None,))[0] in names:
+            return True
+    return False
+
+
+def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=(), wrapped=False):
     """{key: verdict} of one type.  text = the bound module file; ist_buses {bus: stations} = the plan stations the kit adds later (None: the
-    text is the kit's own RTL, which has them); macros = the defines the kit elaborates with (SEATMATCH-DEFINES-1129)"""
-    inst = bound_instances(text, macros)
-    ident = set(re.findall(r"[A-Za-z_]\w*", text))
-    # a kit whose top wraps the bound module keys its seats u_bound.<path>, while `text` is the bound module itself: judge <path>
-    if "u_bound" not in inst and "u_bound" not in ident and any(BOUND_PREFIX.match(k) for k in relay_sites):
+    text is the kit's own RTL, which has them); macros = the defines the kit elaborates with (SEATMATCH-DEFINES-1129);
+    wrapped = the kit instantiates the bound module as u_bound (wraps_bound), so its keys may start u_bound."""
+    # a kit whose top wraps the bound module keys its seats u_bound.<path>, while `text` is the bound module itself: judge <path>, once
+    if wrapped and any(BOUND_PREFIX.match(k) for k in relay_sites):
         bare = {k: BOUND_PREFIX.sub("", k) for k in relay_sites}
         if len(set(bare.values())) == len(bare):
             got = judge({bare[k]: v for k, v in relay_sites.items()}, text, ist_buses, modules,
                         clones={BOUND_PREFIX.sub("", c) for c in clones} if clones else clones, macros=macros)
             return {k: got[bare[k]] for k in relay_sites}
+    inst = bound_instances(text, macros)
+    ident = set(re.findall(r"[A-Za-z_]\w*", text))
     has_y = any(i.startswith("u_y_") for i in ident)
     twin = {}
     for k in relay_sites:
@@ -577,11 +590,12 @@ def kit_scan(kit):
     text = f.read_text(errors="replace")
     mac = kit_macros(kit)
     mods, cl = kit_modules(kit, mac), kit_clones(kit)
-    v = judge(rs, text, modules=mods, clones=cl, macros=mac)
+    wrap = wraps_bound(kit / "rtl", f, mac)
+    v = judge(rs, text, modules=mods, clones=cl, macros=mac, wrapped=wrap)
     for k, alts in kit_rank_alts(kit).items():           # RANKALT-1129: a rank line seats when ANY of its alternative names seats
         if k in v and not v[k].startswith("OK"):
             for a in alts[1:]:
-                va = judge({a: rs[k]}, text, modules=mods, clones=cl, macros=mac)[a]
+                va = judge({a: rs[k]}, text, modules=mods, clones=cl, macros=mac, wrapped=wrap)[a]
                 if va.startswith("OK"):
                     v[k] = va
                     break
