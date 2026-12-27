@@ -92454,3 +92454,5 @@ intel3: ok
 - 2026-12-26 17:42 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 94 GB, falling 11 GB/h, floor 50 GB in 4.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): IQ-LEPW-KV512 10 GB/h; EPYC13-MEM 0 GB/h; ARCHIVE-SPACE-HG 0 GB/h; ARCHIVE-SPACE-QFD 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-26 17:43 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:43Z
 - 2026-12-26 17:43 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 17:44 PST trend: intel3 scratch2 135291 MB.
+- 2026-12-26 17:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2018 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
