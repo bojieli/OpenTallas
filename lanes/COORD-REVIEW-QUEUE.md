@@ -92987,3 +92987,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 20:25 PST trend: intel3 scratch2 945266 MB.
+- 2026-12-26 20:26 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 130.615809294 s (samples 148.747335156,117.428337356,130.615809294, io PSI avg10/avg60 24.75 23.18) at 04:19Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
