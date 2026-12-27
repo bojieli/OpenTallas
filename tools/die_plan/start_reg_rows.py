@@ -52,7 +52,7 @@ def bind_stops(plan, types, rtl_dir):
     out = []
     for tn in sorted(types):
         of = types[tn].get("split_of", tn)
-        mine = files.get(types[tn].get("module") or tn) or files.get(tn)
+        mine = files.get(re.sub(r"_part$", "", types[tn].get("module") or tn)) or files.get(tn)     # the file keys lost _part
         if not mine:
             if ((plan["partition_types"].get(of) or {}).get("clock") or {}).get("landing_ring_wreg"):
                 out.append(f"RING_WRITER_STOP {tn}: no bound RTL of this type in {rtl_dir}, the write stages of its rings are not checked")

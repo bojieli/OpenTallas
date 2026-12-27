@@ -55,6 +55,16 @@ def test_files_of_the_bind(tmp_path):
     assert SRR.bind_stops(_plan(None), dict(B=types["B"]), tmp_path) == []
 
 
+def test_a_split_types_part_module_is_found(tmp_path):
+    """the bind names a split type's module and file <x>_part: the lookup strips the suffix the file keys lost"""
+    types = dict(B=dict(module="dp_B_part"))
+    (tmp_path / "dp_B_part.sv").write_text(_rtl(LITE + ", .WREG(1)", False))
+    assert SRR.bind_stops(_plan(WREG), types, tmp_path) == []
+    (tmp_path / "dp_B_part.sv").write_text(_rtl(LITE, False))                             # and the found file is still judged
+    r = SRR.bind_stops(_plan(WREG), types, tmp_path)
+    assert len(r) == 1 and "not checked" not in r[0]
+
+
 def test_bind_calls_it_before_the_error_list_is_written():
     import inspect
 
