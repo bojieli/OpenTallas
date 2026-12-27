@@ -11988,3 +11988,4 @@
 - 2026-12-26 22:20 PST FLEET epyc8 disk 22:20 PST: 87% used, 999 GB free (posted on change only: bucket or >=15 GB step; last 1040 GB)
 - 2026-12-26 22:21 PST FLEET load table: 2026-12-27T06:21:21Z | intel2 107.68/112 323GB MemAvailable, disk 76% used | epyc7 41.16/96 442GB MemAvailable, disk 90% used | epyc8 106.67/96 283GB MemAvailable, disk 87% used | epyc9 71.69/96 100GB MemAvailable, disk 86% used | epyc10 58.97/96 208GB MemAvailable, disk 88% used | epyc13 74.33/96 190GB MemAvailable, disk 88% used | epyc14 79.35/96 285GB MemAvailable, disk 90% used | intel3 55.66/112 165GB MemAvailable, disk 75% used
 - 2026-12-26 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 87% 996G; epyc14 90% 731G; epyc9 86% 1017G; epyc10 88% 899G; epyc7 90% 803G; intel3 75% 866G;
+- 2026-12-26 22:34 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 1016 GB, load 83.38 (hw threads 96), job threads ?/?. Redirect the next launches.
