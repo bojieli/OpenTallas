@@ -96017,3 +96017,4 @@ intel3: ok
 - OPS-LANE 14:32 PST trend: intel3 scratch2 404008 MB.
 - 2026-12-27 14:32 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 448 GB, falling 79 GB/h, floor 50 GB in 5.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): IQ-LEPW-KV512 73 GB/h; C3X-O 0 GB/h; EPYC13-MEM 0 GB/h; ARCHIVE-SPACE-HG 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-27 14:32 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:32Z: MemAvailable 529 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 14:33 PST trend: epyc10 scratch2 199518 MB (floor 50 GB), epyc14 scratch2 319695 MB (floor 150 GB).
