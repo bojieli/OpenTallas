@@ -95053,3 +95053,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 07:27 PST trend: epyc10 scratch2 289354 MB (floor 50 GB), epyc14 scratch2 414281 MB (floor 150 GB).
+- 2026-12-27 07:29 PST HOST-DOWN epyc14 since 12-27 15:27 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-27 07:29 PST [PLACE-S81-LEAF watch] LIVE
