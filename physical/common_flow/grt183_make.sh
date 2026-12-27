@@ -500,7 +500,8 @@ stall_off() { [ "${OT_GRT_STALL_RESUME:-1}" = 0 ] || grep -q '^export OT_GRT_STA
 # OT_GRT_POST_MAX_S is only an optional diagnostic log threshold (default0).
 # Zero, from config or environment, disables that diagnostic; it never enables
 # a wall-time cap. Progressing pinned jobs keep their work and checkpoints.
-cfg_num() { local v; v=$(sed -n "s/^export $1[[:space:]]*=[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p" "$W/config.mk" 2>/dev/null | tail -1)
+# 'override export X = N' counts like 'export X = N' (a kit's override line was skipped: OT_DPL_DIAMOND_LIMIT_S = 0 lost, 3_5 killed at 3600 s)
+cfg_num() { local v; v=$(sed -n "s/^\(override[[:space:]][[:space:]]*\)\{0,1\}export $1[[:space:]]*=[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\2/p" "$W/config.mk" 2>/dev/null | tail -1)
   printf '%s' "${v:-$2}"; }
 POST_MAX=${OT_GRT_POST_MAX_S:-$(cfg_num OT_GRT_POST_MAX_S 0)}
 # S81-CONG REPAIR-NOPROGRESS 11-16 (FABLE-FIX-S81-CONG; COORD / FABLE-FLOW-0913: 8 jobs in 16 h silent to the 12 h line inside the
