@@ -26,8 +26,11 @@ as wide as the M6 = legal; narrower = BLOCKS, supply or not (the owner's answer 
 DECLARED REMOVALS (COORD 2026-12-26): a database from which grid vias were taken out after the grid was made (a repair) no longer equals its recipe.
 --declared-removals FILE names every via taken out, one "net viadefinition x y" per line (database units, the via's origin).  Criterion 4 then holds only
 when (a) no via of the database is outside the recipe grid, (b) the vias of the recipe grid that the database lacks are EXACTLY the listed ones, with
-multiplicity (an unlisted removal or a listed via that is still there blocks), (c) every listed net is a supply net of that grid, and (d) the supply
-connectivity check of sign-off (pg_connectivity.py) measures PASS on the database.  Anything else: nothing is covered.
+multiplicity (an unlisted removal or a listed via that is still there blocks), (c) every listed via is a form this tool would block, never a generated
+array: its definition has exactly ONE cut, and (d) the supply connectivity check of sign-off (pg_connectivity.py) measures PASS on the database.
+Anything else: nothing is covered.
+LIMIT: only vias are compared with the recipe, not wires (with or without this option): a database whose supply straps were cut still reads as the same grid
+as long as its vias match, and connectivity only asks that each net is still one network.  IR drop is not measured.
 Reads only.  exit 0 = nothing blocks, 1 = something blocks, 2 = no verdict (never a pass)."""
 import argparse, collections, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
@@ -156,6 +159,11 @@ def read_removals(text):
     return got
 
 
+def cut_count(definition):
+    """"M4,..  M5,..  V4,.." -> the number of cut boxes of a via definition"""
+    return sum(1 for b in re.split(r"[\s;]+", definition or "") if re.match(r"V\d+,", b))
+
+
 def same_grid(old, new, old_defs, new_defs, removed=None):
     """the two via lists and the boxes of their definitions -> dict(only_old, only_new, definitions_differ, exact, examples); counts with multiplicity.
     removed = Counter of declared removals: the database (old) may then lack exactly those vias of the recipe grid (new), no other and no fewer"""
@@ -169,9 +177,12 @@ def same_grid(old, new, old_defs, new_defs, removed=None):
     out = dict(only_old=sum(gone.values()), only_new=sum(more.values()), definitions_differ=differ, exact=bool(a) and not gone and not unlisted
                and not still and not differ, examples=[" ".join(k) for k in sorted(gone)[:5]] + ["+ " + " ".join(k) for k in sorted(more)[:5]])
     if removed is not None:
+        arrays = {k: n for k, n in listed.items() if cut_count(e.get(k[1])) != 1}      # only a single-cut via may be declared removed
+        out["exact"] = out["exact"] and not arrays
+        out["listed_not_single_cut"] = sum(arrays.values())
         out.update(declared_removals=sum(listed.values()), unlisted_removals=sum(unlisted.values()), listed_not_removed=sum(still.values()),
                    examples=["off-recipe " + " ".join(k) for k in sorted(gone)[:5]] + ["unlisted " + " ".join(k) for k in sorted(unlisted)[:5]]
-                   + ["listed, not removed " + " ".join(k) for k in sorted(still)[:5]])
+                   + ["listed, not removed " + " ".join(k) for k in sorted(still)[:5]] + ["listed, not single-cut " + " ".join(k) for k in sorted(arrays)[:5]])
     return out
 
 
@@ -399,6 +410,7 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, so
                      recipe_source=source, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs")), removed=removed))
         if removed is not None:
             regen["removals_sha256"] = hashlib.sha256(Path(removals).read_bytes()).hexdigest()
+            regen["removed_share_of_grid"] = round(sum(removed.values()) / max(regen["vias_after"], 1), 6)
             regen["pg_connectivity"] = pg_connectivity(odb, out) if regen["exact"] else "NOT RUN"
             regen["exact"] = regen["exact"] and regen["pg_connectivity"] == "PASS"
         regen["recipe_check"] = "recipe is the kit's file" if kit_recipe else "recipe not compared with a kit"
@@ -446,8 +458,10 @@ def main(argv=None):
     except Exception as e:  # noqa: BLE001 - no verdict is never a pass
         print("SUPPLY_VIA NO-VERDICT %s: %s" % (type(e).__name__, str(e)[:1300]))
         return 2
-    print("SUPPLY_VIA %s %s %s cuts %d %s" % (rep["verdict"], rep["block"], rep["db_sha256"][:12], rep["cuts"],
-          json.dumps({k: {c: v[c] for c in ("LEGAL", "COVERED", "BLOCKS")} for k, v in sorted(rep["rules"].items())})))
+    g = rep["regenerated"] or {}
+    note = " DECLARED-REMOVALS %d of %d grid vias (%.3f%%)" % (g["declared_removals"], g["vias_after"], 100 * g["removed_share_of_grid"]) if "removed_share_of_grid" in g else ""
+    print("SUPPLY_VIA %s %s %s cuts %d %s%s" % (rep["verdict"], rep["block"], rep["db_sha256"][:12], rep["cuts"],
+          json.dumps({k: {c: v[c] for c in ("LEGAL", "COVERED", "BLOCKS")} for k, v in sorted(rep["rules"].items())}), note))
     return {"COVERED": 0, "BLOCKS": 1}.get(rep["verdict"], 2)
 
 
