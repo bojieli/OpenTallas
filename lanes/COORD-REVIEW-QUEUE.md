@@ -95502,3 +95502,4 @@ intel3: ok
   - epyc7 pid 2168093 525 h lane CODEX-AC (last post 489 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 525 h lane CODEX-AC (last post 489 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 525 h lane CODEX-AC (last post 489 h ago): bash watch_sta.sh epyc9
+- 2026-12-27 10:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.24; load 20.08
