@@ -93812,3 +93812,4 @@ intel3: ok
   | intel3 | 104 GB | 0 | 755 GB free | new folders ok |
 - 2026-12-27 01:10 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 644 GB, load 57.49 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 01:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 952 GB, load 62.63 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-27 01:10 PST DIED [KV-HUB-HGI] ot-run otrun-mighty-parakeet-1687226 on mighty-parakeet: rc=78 after 14 s, ended 09:10:55, log none, cmd: --strict-host --no-spill --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8h --hosts epyc13 -- bash /srv/opentallas- | class=SSH-DROP cause=NOT-RUN HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is ref
