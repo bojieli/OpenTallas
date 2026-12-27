@@ -92592,3 +92592,4 @@ intel3: ok
 - 2026-12-26 18:20 PST DIED [IQ-LEPW-KV512] ot-run otrun-loved-redfish-725441 on loved-redfish: rc=78 after 3 s, ended 02:20:03 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp15/jobs/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp15/work/gen/dsdv_slice_lepw_mu_C__t1 --stage / | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (132 of 150 GB scratch free); a draining host takes n
 - 2026-12-26 18:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 142 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-26 18:20 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 134 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-26 18:21 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
