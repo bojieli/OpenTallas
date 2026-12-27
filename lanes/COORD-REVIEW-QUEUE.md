@@ -93595,3 +93595,13 @@ intel3: ok
 - OPS-LANE 00:06 PST trend: intel3 scratch2 827587 MB.
 - 2026-12-27 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-27 00:07 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 970 GB, load 73.92 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-27 00:08 PST FLEET HOSTS TABLE 2026-12-27 00:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 201 / 1007 | 691 | 80.60 / 96 | ? / ? | -
+  epyc8 | 259 / 1007 | 803 | 71.84 / 96 | ? / ? | -
+  epyc9 | 92 / 1007 | 970 | 73.92 / 96 | ? / ? | MEM<100GB
+  epyc10 | 156 / 1007 | 756 | 35.80 / 96 | ? / ? | -
+  epyc13 | 155 / 1007 | 867 | 76.91 / 96 | ? / ? | -
+  epyc14 | 266 / 1007 | 677 | 89.89 / 96 | ? / ? | -
+  intel3 | 135 / 1007 | 808 | 45.51 / 112 | ? / ? | -
+  intel2 | 314 / 1007 | 753 | 73.89 / 112 | ? / ? | -
