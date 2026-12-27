@@ -93921,3 +93921,14 @@ intel3: ok
 - OPS-LANE 01:37 PST trend: epyc10 scratch2 641430 MB (floor 50 GB), epyc14 scratch2 638809 MB (floor 150 GB).
 - 2026-12-27 01:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 104.076363747 s (samples 104.076363747,141.094634703,77.184306121, io PSI avg10/avg60 14.95 14.17) at 09:33Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-27 01:40 PST FLEET epyc8 disk 01:40 PST: 91% used, 706 GB free (posted on change only: bucket or >=15 GB step; last 722 GB)
+- 2026-12-27 01:40 PST FLEET-FIX HOST TABLE 09:40Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 17 GB | 0 | 691 GB free | new folders ok |
+  | epyc7 | 0 GB | 5 (64 GB, oldest 0.0 h) | 625 GB free | new folders ok |
+  | epyc8 | 86 GB | 1 (56 GB, oldest 0.0 h) | 704 GB free | new folders ok |
+  | epyc9 | 24 GB | 0 | 950 GB free | new folders ok |
+  | epyc10 | 146 GB | 4 (220 GB, oldest 0.1 h) | 610 GB free | new folders ok |
+  | epyc13 | 95 GB | 0 | 838 GB free | new folders ok |
+  | epyc14 | 80 GB | 2 (180 GB, oldest 0.0 h) | 624 GB free | new folders ok |
+  | intel3 | 51 GB | 1 (110 GB, oldest 0.1 h) | 743 GB free | new folders ok |
