@@ -67,3 +67,6 @@
 
 ## 27 Dec 01:37 PST - correction to the M1/V1 entry above
 - pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e were admitted and their first-pass route scripts read BEFORE the patch landed (route logs born 01:09-01:29): first pass has NO M1/V1 rules. Repair rounds re-read the script and will carry them. pv8995e794 and later launches carry them from the first pass. All owe the M1/V1 check either way.
+
+## 27 Dec 01:5x PST
+- Release lists extended for the six ready columns: pvfb42a1ad 293->502, pv22267ca0 317->599, pv37074264 291->742, pv291547b4 34->105 (both kit copies), pv110cabb8 21->263, pvf9acce4c 1839->2095. Seven columns ready to route (with pv8995e794); FLEET: no host, ask again 02:30.
