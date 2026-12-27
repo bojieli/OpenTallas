@@ -5,6 +5,8 @@ Description=OpenTallas: refresh the release count and append lanes/SIGN-RATE.tsv
 Type=oneshot
 WorkingDirectory=%h/coord
 Environment=COUNT_COORD=%h/coord
+# the counter from rt/<sha>/tools has no lanes/ beside it: name the coordination checkout (release_tree_plan STOP)
+Environment=OT_COORD_DIR=%h/coord
 ExecStart=/usr/bin/python3 -I %h/coord/tools/count_hourly.py
 Nice=15
 IOSchedulingClass=idle
