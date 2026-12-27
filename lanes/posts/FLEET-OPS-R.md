@@ -10292,3 +10292,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-27 02:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: IQ-LEPW-KV512 on epyc9 wrote 56 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-27 02:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2558 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 03:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2573 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 03:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10004 min, rt/current 0224a828933a: exit 4 (see /home/ubuntu/merge-queue/log)
