@@ -92340,3 +92340,26 @@ intel3: ok
 - 2026-12-26 17:00 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-26 17:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1973 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 17:00 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 01:00Z
+- OPS-LANE 17:01 PST trend: epyc10 scratch2 98053 MB (floor 50 GB), epyc14 scratch2 54350 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 17:00 PST FLEET-FIX HOST TABLE 01:00Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 475 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 476 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 302 GB | 0 | 55 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 165 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 443 GB | 0 | 95 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 382 GB | 0 | 113 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 415 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 472 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 17:00 PST FLEET HOSTS TABLE 2026-12-26 17:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 524 / 1007 | 142 | 18.87 / 96 | ? / ? | -
+  epyc8 | 480 / 1007 | 55 | 32.98 / 96 | ? / ? | -
+  epyc9 | 232 / 1007 | 96 | 23.64 / 96 | ? / ? | -
+  epyc10 | 524 / 1007 | 95 | 11.57 / 96 | ? / ? | -
+  epyc13 | 459 / 1007 | 113 | 14.35 / 96 | ? / ? | -
+  epyc14 | 463 / 1007 | 53 | 8.54 / 96 | ? / ? | -
+  intel3 | 579 / 1007 | 132 | 6.29 / 112 | ? / ? | -
+  intel2 | 603 / 1007 | 120 | 5.65 / 112 | ? / ? | -
+- 2026-12-26 17:00 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 2 kit-class(es): ot_s81hd_he_epc__1d9d8d2b865e deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | ot_v41_bf_col3_c__9228721635f5 deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
