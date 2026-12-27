@@ -6649,3 +6649,4 @@
   | epyc13 | 346 GB | 0 | 110 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 468 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 481 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 18:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (104 GB) at 2026-12-27T02:05:01Z.
