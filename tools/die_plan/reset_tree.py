@@ -3072,6 +3072,12 @@ def is_core_reset(module, pin):
     return base in CORE_RESET_NAMES or CORE_RESET_PINS.get(module) == pin
 
 
+# RESET-PIN0-TIED 12-27 (DIE-KV): a core row may tie its reset port in the wrapper (native_port_adapter.tie, KV kv3_astk
+# rst_n -> 1'b1).  The pin `rst_n[0]` then has no leaf in the netlist, so it gets no relay target.
+def is_tied_reset(core, pin):
+    return pin.endswith("[0]") and pin[:-3] in ((core.get("native_port_adapter") or {}).get("tie") or {})
+
+
 def core_reset_targets(P, tn):
     """Active-low hard-core reset pins, transformed into the type frame, with legal local relay sites.
 
@@ -3106,7 +3112,7 @@ def core_reset_targets(P, tn):
                 continue
         pd = pin_table_dir(P, tn, c)
         for name, _layer, x, y in check.core_pins(c, pd):
-            if not is_core_reset(c.get("module"), name):
+            if not is_core_reset(c.get("module"), name) or is_tied_reset(c, name):
                 continue
             cw, ch = c["outline_um"]
             o = c.get("orient", "R0")
