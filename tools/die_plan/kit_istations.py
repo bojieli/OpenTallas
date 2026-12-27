@@ -814,6 +814,29 @@ def inserted_rank_lines(t, e, bus, width, regs, names, cfg, reversed_=False):
     return out
 
 
+def packed_rank_lines(t, e, bus, width, regs, sites, packed, cfg, floating=False):
+    """RANK-SEAT auto lines of a packed receiver delay u_lpad_<bus> (ot_dp_dly / _cnt): register stage j at its packed site
+    regs[k] (sites = packed_sites), on a line across the hop prev site -> next site (chain ends from_um / to_um).  The last
+    stage of an ot_dp_dly is named q[b], so it is an alternative name.  floating = the chain is sites=float (no is_place):
+    lines only when the rank_line_types row says inserted: true (REVIEW-SVC-LO 12-26, svc_lo float landing pads), so a
+    float kit without that key is unchanged.  -> [(rs_rank_line call, kit_rank_lines row)]."""
+    if not cfg or width < cfg["min_bits"] or (floating and not cfg.get("inserted")):
+        return []
+    own = t.get("relay_rank_sites") or {}
+    out = []
+    for sj, (j, k) in enumerate(sites):
+        names = [packed["instance"] + f".r[{j}]"] + ([packed["instance"] + ".q"]
+                                                    if j == packed["depth"] - 1 and packed["master"] == "ot_dp_dly" else [])
+        if any(nm in own for nm in names):
+            continue
+        rl = auto_rank_line(t, regs[k], regs[sites[sj - 1][1]] if sj else e.get("from_um"),
+                            regs[sites[sj + 1][1]] if sj + 1 < len(sites) else e.get("to_um"), bus, cfg)
+        if rl:
+            out.append((rank_line_call(names, rl[0], rl[1]),
+                        dict(rank=names[-1], line_um=[list(rl[0][:2]), list(rl[0][2:])], order=rl[1])))
+    return out
+
+
 def _genbug_gate(text):
     """GENBUG-1: the is_place_alt / coverage block is part of a kit's istations.tcl only when the plan has a packed lane-pad
     station that uses it; a kit without one stays byte-equal to the generator before GENBUG-1 (KIT-CHAN identity)."""
@@ -2901,18 +2924,20 @@ def main(argv):
                     tcl.append(PACKED_EXACT_BANK_TCL)
                 tcl.append(call)
             sites=packed_sites(regs,packed['depth'])
+            if floating and not channel and exact_meta is None:
+                # REVIEW-SVC-LO 12-26: a FLOAT packed pad chain gets its rank lines only with the row key inserted: true
+                for call,row_ in packed_rank_lines(t,e,b,W,regs,sites,packed,rl_cfg,floating=True):
+                    rl_calls.append(call)
+                    rl_rows.append(row_)
             for sj,(j,k) in enumerate(sites):
                 if floating or channel or exact_meta is not None:
                     break
                 x,y=regs[k]
                 # RANK-SEAT auto (budgets.rank_line_types): the packed pad rank of a wide bus on a line instead of a block
-                rl_names=[packed['instance']+f'.r[{j}]']+([packed['instance']+'.q'] if j == packed['depth']-1 and packed["master"] == "ot_dp_dly" else [])
-                if rl_cfg and W >= rl_cfg['min_bits'] and not any(nm in (t.get('relay_rank_sites') or {}) for nm in rl_names):
-                    rl=auto_rank_line(t,regs[k],regs[sites[sj-1][1]] if sj else e.get('from_um'),
-                                      regs[sites[sj+1][1]] if sj+1 < len(sites) else e.get('to_um'),b,rl_cfg)
-                    if rl:
-                        rl_calls.append(rank_line_call(rl_names,rl[0],rl[1]))
-                        rl_rows.append(dict(rank=rl_names[-1],line_um=[list(rl[0][:2]),list(rl[0][2:])],order=rl[1]))
+                if sj == 0:
+                    for call,row_ in packed_rank_lines(t,e,b,W,regs,sites,packed,rl_cfg):
+                        rl_calls.append(call)
+                        rl_rows.append(row_)
                 pattern='*'+packed['instance']+f'[./]r\\[{j}\\]\\[*'
                 anyg='*'+packed['instance']+'[./]*'
                 if j == packed['depth'] - 1:
@@ -3073,6 +3098,11 @@ def main(argv):
                   f"{max(g['hop_um'] for g in bgrp['groups'].values())} um, {bgrp['unresolved_bits']} bits keep the merged site)")
         elif floating:
             print(f"kit_istations: {tn} {bus}: sites=float, {len(names)} stages left to placement")
+            # REVIEW-SVC-LO 12-26: float stations of a wide bus still get rank lines when the row says inserted: true
+            # (no is_place: GPL would pile every bit round one point at the bus crossing; svc_lo t5/t7 PACKED-SEVERE)
+            for call, row_ in inserted_rank_lines(t, e, b, W, regs, names, rl_cfg, regs is not e["regs_um"]):
+                rl_calls.append(call)
+                rl_rows.append(row_)
         else:
             for (x, y), nm in zip(regs, names):
                 tcl.extend(ordered_station_row(nm, W, x, y, bus, b.get("face"), t.get("outline_um")))
