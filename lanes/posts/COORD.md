@@ -12043,3 +12043,4 @@
 - 2026-12-27 02:00 PST FLEET epyc8 disk 02:00 PST: 91% used, 673 GB free (posted on change only: bucket or >=15 GB step; last 689 GB)
 - 2026-12-27 02:02 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 744 GB, load 60.57 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 02:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 02:10
+- 2026-12-27 02:11 PST FLEET watch: intel3 MemAvailable 8.5% (line 10%, level 1). Top 3 by memory: 65 GB /c3xlepe-eco-lepe2 paused=false oth-ubuntu-43281-1798361095;61 GB /dpkit-svc_hi_dsdv_svc_rs__t5-4013544 paused=false oth-ubuntu-3994801-1798360216;61 GB /dpkit-dsdv_slice_c3x_C__t1-243329 paused=false oth-ubuntu-231209-1798361590; No action by me.
