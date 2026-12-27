@@ -1,0 +1,1 @@
+- 2026-12-26 19:39 PST DONE [SF-QC-QFD] ot-run oth-ubuntu-2470790-1798340010 on mighty-parakeet: rc=0 after 2736 s, ended 03:39:01, log /srv/opentallas-scratch2/claude/SF-QC-QFD/nl970d/m1v1.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-QFD/nl970d/run --mem 32 --threads 8 --disk 3 -- docker run --rm --n
