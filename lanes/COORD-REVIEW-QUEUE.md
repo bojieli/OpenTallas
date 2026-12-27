@@ -94566,3 +94566,4 @@ intel3: ok
   epyc14 | 271 / 1007 | 538 | 91.48 / 96 | ? / ? | -
   intel3 | 145 / 1007 | 475 | 80.37 / 112 | ? / ? | -
   intel2 | 315 / 1007 | 549 | 144.83 / 112 | ? / ? | -
+- 2026-12-27 05:04 PST RENDER [SMELL-WATCH -> S81-STREET; cc COORD] 1 checkpoint render(s) started: street_stn__s_7S_x10__s_7S_x11 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/S81-STREET/w119/kit/street_stn__s_7S_x10__s_7S_x11/work/gen/street_stn__s_7S_x10__s_7S_x11/vis_review/place-gp-1227-0500PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
