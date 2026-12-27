@@ -94111,3 +94111,5 @@ intel3: ok
 - 2026-12-27 02:35 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 605 GB, load 40.41 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 02:35 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 738 GB, load 72.19 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 02:36 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 10:36Z: MemAvailable 168 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 02:36 PST trend: epyc10 scratch2 574070 MB (floor 50 GB), epyc14 scratch2 620189 MB (floor 150 GB).
+- OPS-LANE 02:36 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [intel3: 1798367501 SIGTERM pid 1552452 openroad 17649MiB;1798367514 SIGTERM pid 1552452 openroad 17680MiB;0;]
