@@ -92619,3 +92619,4 @@ intel3: ok
 - 2026-12-26 18:30 PST FLEET-FIX intel3 root fs / free 314 GB, back at/above 160 GB
 - 2026-12-26 18:30 PST FLEET-FIX DISKWATCH epyc8 /srv/opentallas-scratch2 free 58 GB (< 60). Biggest writers (10 s): none above 1 MB/s
 - 2026-12-26 18:31 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:31Z: MemAvailable 466 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 18:32 PST trend: epyc10 scratch2 83658 MB (floor 50 GB), epyc14 scratch2 1082471 MB (floor 150 GB).
