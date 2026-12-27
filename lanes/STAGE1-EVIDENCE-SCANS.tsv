@@ -1,4 +1,4 @@
-# 2026-12-26 16:11 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-26 16:19 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -483,7 +483,7 @@ QC	cbn_q11__cl49ae4555	9d13c03eed0d45488b075db5138ff10e3d12d948e70e060c5af51596b
 QC	cbn_q11__cl5cc92dfe	b353a1f9b2a12c76e60dfea000fb7e2e36f024f57b81aa741960391bbdee530f	0	263930	264058	4991	-	-	0	EVIDENCE	record 021d73e9fb7c | odb b353a1f9b2a1 | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbx_q10__cl89936551	19bd41672305544f786472f7277068ab543269a9760548c69582416ea810173d	0	169960	170087	4475	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbx_q10__cl89936551_h	e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	0	205097	205227	4477	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	cbx_q10__cl94a12200_h	b46255cf0c0a2b99d12ef26b3a4749c90d39078ed9c280fea4f0ac1fa8ef148c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	cbx_q10__cl94a12200_h	5982278210e8f386d21a40fa994b6ecb6ebbeb23288da9bf808a9a42ab0914a8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	coll_core	272454ab8731ecc72ba80beb88e8e3add60b3722b17ee2c0766e482ccf5f0154	0	373099	376541	7512	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	0	84595	84628	4715	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ft__cla4a25d77	c8760043925ca222c909abbc43a684f524cd26fa22e4f372adeabfe3bcfbb91a	0	101717	101760	4723	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -524,7 +524,7 @@ QC	qfd_qc_su_lane_w_l5	a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c62
 QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7	0	280640	281765	1198	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_qc_su_lane_w_l7	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	0	280862	281987	1198	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_tile_nk_a0c	caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	qfd_tile_nl_a0c	2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	qfd_tile_nl_a0c	970d651157602397854e83e11dd39085fee75a20308f418dbce4bf33e0254d56	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w120_s_s3	26712989e61081e68bcd6f2c41dd0e487874a11a136b6fcc986c1b38bcd4467b	0	3750	3755	263	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w2104_s_s34	346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7	0	57755	57762	4420	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w257_e_s6	5175e2cf48c76f065cb5514ca452de5158aab574ef37fc3514c040e8008c1971	0	7536	7541	554	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
