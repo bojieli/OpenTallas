@@ -6,3 +6,7 @@
 
 ## 20:43 PST
 - BLOCKER: pre-route recount shorts2.py (TOOLFIX) crashes on pvf1445dce (getLayerRule AttributeError, fails closed). Sent to TOOLFIX a7e66d1266e8c6f3e; not edited here. pv81a5dbf4 recount still running.
+
+## 20:49 PST
+- D2 preps done (READY-FOR-PICTURE): pv81a5dbf4 pvf1445dce pv291547b4 pvee6f8140 pv22267ca0 pvf9acce4c; pvc6132d1e still running. Their pre-route stage waits for TOOLFIX shorts3.py (auto2 runs cut list and die pads meanwhile; recount fails closed).
+- Launched D2 preps: pv110cabb8 pv37074264 (intel2), pv8995e794 pvfb42a1ad (epyc7).
