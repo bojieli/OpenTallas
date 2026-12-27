@@ -12036,3 +12036,4 @@
 - 2026-12-27 01:28 PST FLEET watch: intel3 MemAvailable 4.0% (line 10%, level 2). Top 3 by memory: 79 GB /otc-363524-30047 paused=false oth-ubuntu-335779-1798362014;63 GB /c3xlepe-eco-lepe2 paused=false oth-ubuntu-43281-1798361095;54 GB /otc-1633351-15284 paused=false oth-ubuntu-1602508-1798351549; No action by me.
 - 2026-12-27 01:31 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 745 GB, load 85.59 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 01:40 PST FLEET epyc8 disk 01:40 PST: 91% used, 706 GB free (posted on change only: bucket or >=15 GB step; last 722 GB)
+- 2026-12-27 01:44 PST FLEET hourly rt/current promotion: 8311800ee4fb -> 7a0f96a36985 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
