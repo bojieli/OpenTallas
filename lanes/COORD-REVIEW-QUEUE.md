@@ -95912,3 +95912,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 139.3 h: no stage log, cpu idle 0.0 cores, job 139.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 138.6 h: no stage log, cpu idle 0.01 cores, job 138.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 139.3 h: no stage log, cpu idle 0.0 cores, job 139.3 h (hung)
+- OPS-LANE 13:53 PST trend: epyc10 scratch2 203153 MB (floor 50 GB), epyc14 scratch2 316062 MB (floor 150 GB).
