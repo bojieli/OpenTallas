@@ -18,3 +18,6 @@
 - pvee6f8140 route: moved epyc7 -> epyc8 (FLEET), shas equal; queued in ot-heavy on epyc8 for memory.
 - pre-route: pv291547b4 recount stopped rc 7 (0 shorted nets, 1 net near added metal by the +-200 nm patch approximation); waits for TOOLFIX shorts3.py with the two crash cases.
 - FLEET: no new routes on intel2; ask before routes 3-6.
+
+## 21:19 PST
+- pvee6f8140 route ADMITTED and running on epyc8 (first route of this lane). intel3 not used; partial copy left at intel3 prep/pvee6f8140 (77 MB, not deleted). Ask FLEET before route 2.
