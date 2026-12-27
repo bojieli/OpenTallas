@@ -92522,3 +92522,4 @@ intel3: ok
 - OPS-LANE 18:04 PST trend: intel3 scratch2 132729 MB.
 - 2026-12-26 18:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (104 GB) at 2026-12-27T02:05:01Z.
 - 2026-12-26 18:05 PST HOST-REPORT 2026-12-26 18:05 | tolera L5.03/112 units0 free119G | loved- L12.03/96 units3 free141G | outgoi L7.64/96 units5 free63G | renewe L67.65/96 units5 free87G | civil- L36.19/96 units4 free70G | mighty L36.84/96 units7 free111G | exact- L9.31/96 units3 free57G | helped L7.39/112 units6 free130G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-26 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
