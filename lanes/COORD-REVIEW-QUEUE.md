@@ -95114,3 +95114,14 @@ intel3: ok
 - OPS-LANE 08:00 PST trend: intel3 scratch2 448001 MB.
 - 2026-12-27 08:00 PST SMELL [SMELL-WATCH -> REVIEW-C1X; cc COORD] 2 kit-class(es): dsdv_slice_c1x_C__t9 5_2_route [DRT] epyc14: iteration-0 violations 326377 (> 300000); render epyc14:/srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t9/kit_t9_b1v/work/gen/dsdv_slice_c1x_C__t9/smell_review/5_2_route-1227-0800PST (rendering) | dsdv_slice_c1x_C__t10 5_2_route [DRT] intel3: iteration-0 violations 320539 (> 300000); render intel3:/srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t10/kit_t10/gen/dsdv_slice_c1x_C__t10/smell_review/5_2_route-1227-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 08:01 PST SMELL [SMELL-WATCH -> REVIEW-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t1 4_1_cts [CTS] epyc13: CTS stage 2.1 h (> 2 h); render epyc13:/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_rs/kit/gen/svc_lo_dsdv_svc_rs__t1/smell_review/4_1_cts-1227-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 08:01 PST FLEET-FIX HOST TABLE 16:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 64 GB | 0 | 445 GB free | new folders ok |
+  | epyc7 | 230 GB | 0 | 370 GB free | new folders ok |
+  | epyc8 | 257 GB | 0 | 513 GB free | new folders ok |
+  | epyc9 | 161 GB | 0 | 525 GB free | new folders ok |
+  | epyc10 | 155 GB | 0 | 268 GB free | new folders ok |
+  | epyc13 | 12 GB | 0 | 667 GB free | new folders ok |
+  | epyc14 | 144 GB | 0 | 400 GB free | new folders ok |
+  | intel3 | 193 GB | 0 | 437 GB free | new folders ok |
