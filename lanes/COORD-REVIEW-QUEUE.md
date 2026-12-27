@@ -92595,3 +92595,14 @@ intel3: ok
 - 2026-12-26 18:21 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - OPS-LANE 18:22 PST trend: epyc10 scratch2 91316 MB (floor 50 GB), epyc14 scratch2 57428 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 18:22 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3848062-1798332529 on civil-redfish: rc=137 after 5617 s, ended 02:22:23 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1/jobs/grt.out, cmd: --mem 80 --threads 8 --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1/work/gen/dsdv_slice_lepw_mu_C__t1 --stage /srv/o | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run_grt.log: [INFO GRT-9130] OT congestion iteration 4/10: 2D overflow 385697 (H 179967 V 205730) max 26 on 93104 edges, delta -42453. ./run_grt.log: [INFO GRT-0102] Start extra iteration 5/10 ./run_grt.log: [INFO GRT-9130] OT congestion iteration 5/10: 2D overflow 326575 (H 152438 V 174137) max 2
+- OPS-LANE 18:24 PST trend: intel3 scratch2 107369 MB.
+- 2026-12-26 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 60G; epyc14100% 57G; epyc9 99% 87G; epyc10 99% 82G; epyc7 99% 133G; intel3 97% 105G;
+# UNIT-FAIL 2026-12-26 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
