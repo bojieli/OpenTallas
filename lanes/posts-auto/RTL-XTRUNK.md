@@ -1,0 +1,1 @@
+- 2026-12-27 05:41 PST DONE [RTL-XTRUNK] ot-run oth-ubuntu-3381680-1798377610 on ubuntu: rc=0 after 1279 s, ended 05:41:22, log /tmp/claude-1000/s/119614727096/scratchpad/xtrunk-a83f/fleet/pytest.txt, cmd: --mem 16 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/rtl-xtrunk -- bash /srv/opentallas-scratch2/claude/rtl-xtrunk/x/jo
