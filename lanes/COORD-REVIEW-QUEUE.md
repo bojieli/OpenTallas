@@ -93710,3 +93710,5 @@ intel3: ok
 - 2026-12-27 00:29 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 968 GB, load 71.28 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 00:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 00:29 PST FLEET watch: epyc9 MemAvailable 3.9% (line 6%, level 2). Top 3 by memory: 126 GB /dpkit-dsdv_slice_kv512_C__t1-585137 paused=false oth-ubuntu-584555-1798335881;113 GB /dpkit-dsdv_slice_iq_C__t1-427222 paused=false oth-ubuntu-424234-1798335175;100 GB /dpkit-kv3_sys_c-2994254 paused=false oth-ubuntu-2962824-1798345372; No action by me.
+- 2026-12-27 00:30 PST FLEET epyc8 disk 00:30 PST: 90% used, 760 GB free (posted on change only: bucket or >=15 GB step; last 777 GB)
+- 2026-12-27 00:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2423 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
