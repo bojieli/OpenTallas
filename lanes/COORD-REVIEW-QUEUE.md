@@ -92323,3 +92323,4 @@ intel3: ok
 - 2026-12-26 16:46 PST SMELL [SMELL-WATCH -> QC-REBUILD-A; cc COORD] 1 kit-class(es): k5p_cbf_q00_s2 5_2_route [DRT] epyc7: iteration-0 violations 301578 (> 300000); render host-unfit: /srv/opentallas-scratch2 has 142 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 16:49 PST trend: intel3 scratch2 135296 MB.
 - 2026-12-26 16:49 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 00:49Z
+- 2026-12-26 16:50 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
