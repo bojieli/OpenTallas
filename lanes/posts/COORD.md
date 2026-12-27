@@ -11912,3 +11912,4 @@
 - 2026-12-26 16:26 PST FLEET ALERT epyc8 scratch2 free 63 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 16:30 PST FLEET epyc14 scratch2 free 57 GB (< 150): fleet floor alarm
 - 2026-12-26 16:30 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 28.4 h old (> 12 h); no counted database is released;
+- 2026-12-26 16:33 PST FLEET-FIX DISKWATCH epyc14 /srv/opentallas-scratch2 free 57 GB (< 60). Biggest writers (10 s): none above 1 MB/s
