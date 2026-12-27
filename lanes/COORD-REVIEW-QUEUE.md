@@ -93011,3 +93011,14 @@ intel3: ok
 - OPS-LANE 20:33 PST trend: epyc10 scratch2 981471 MB (floor 50 GB), epyc14 scratch2 855525 MB (floor 150 GB).
 - 2026-12-27 04:33 UTC FFEXACT outgoing-giraffe SWAP kit=/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t12/gen/serdes__t12 modules=ot_s81_kp4_dchn:cc493b64ea79->8bc587a4f5b9 reason=FF-LIB-EXACT (FUNC-DEFECTS 11-30): superseded _ff.lib carried no real FF model (
 - 2026-12-26 20:33 PST DIED [SF-HEAD] ot-run oth-ubuntu-1414159-1798342683 on tolerant-swine: rc=1 after 3356 s, ended 20:33:57, log /srv/opentallas-scratch2/claude/SF-HEAD/cure/ln/drc.log, cmd: --mem 110 --threads 16 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/cure/ln -- env OT_LANE=SF-HEAD OT_DRC_TRUT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./drc.log: DRC_TRUTH markers 1703 class_a 1349 class_b 0 class_l 37 real 2 odb f994428f04a6 | evidence=./drc.log: ot-run: localhost admits 186 GB (avail 439, reserve 0, fresh 0, peak 329.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 34/112 running 22 disk 1016 GB ./drc.log: ot-run: io pressure full avg60: localhost 0.0 % ./drc.log: ot-run: -> localhost (will queue: admits 186 GB < 110 GB) ./drc.l
+- 2026-12-26 20:34 PST FLEET-FIX HOST TABLE 04:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 197 GB | 0 | 973 GB free | new folders ok |
+  | epyc7 | 231 GB | 0 | 913 GB free | new folders ok |
+  | epyc8 | 375 GB | 0 | 1084 GB free | new folders ok |
+  | epyc9 | 144 GB | 1 (110 GB, oldest 0.1 h) | 1030 GB free | new folders ok |
+  | epyc10 | 141 GB | 0 | 958 GB free | new folders ok |
+  | epyc13 | 146 GB | 0 | 1013 GB free | new folders ok |
+  | epyc14 | 147 GB | 10 (455 GB, oldest 0.2 h) | 833 GB free | new folders ok |
+  | intel3 | 205 GB | 0 | 918 GB free | new folders ok |
