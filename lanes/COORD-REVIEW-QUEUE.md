@@ -93268,3 +93268,5 @@ intel3: ok
   | epyc13 | 174 GB | 0 | 965 GB free | new folders ok |
   | epyc14 | 109 GB | 7 (456 GB, oldest 0.1 h) | 739 GB free | new folders ok |
   | intel3 | 73 GB | 2 (100 GB, oldest 0.0 h) | 869 GB free | new folders ok |
+- 2026-12-26 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-26 22:07 PST DIED [hub-coord] ot-run oth-ubuntu-1609051-1798350249 on tolerant-swine: rc=1 after 1385 s, ended 22:07:03, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/st2_pvfb42a1ad.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvfb42a1ad --hosts epyc7 -- env OT_LANE=COL-REBUIL | class=CHECKER-RC cause=JUDGE_APPLY PASS (finished, exit rc 1: findings or verdict)
