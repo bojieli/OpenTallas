@@ -276,12 +276,12 @@ def test_rank_line_post_appends_generator_lines_before_the_gate(tmp_path):
     t = dict(_type(), buses=[dict(name="x", width=548, dir="in", face="E", order="lsb_low")],
              internal_stations=[dict(conn="bus:x", regs_um=[[300.0, 600.0], [600.0, 600.0]], from_um=[0.0, 600.0], to_um=[1200.0, 600.0])])
     (tmp_path / "kit_plan.json").write_text(json.dumps(dict(partition_types=dict(ty=t))))
-    body = ("proc is_coverage_gate {} {}\nis_place {*u_ist_x_0[./]*} 300.0 600.0 ist:x\nis_place {*u_ist_x_1[./]*} 600.0 600.0 ist:x\n"
-            "is_place_alt {*u_lpad_x[./]r\\[0\\]\\[*} {*u_lpad_x[./]q\\[*} {*u_lpad_x[./]*} 900.0 600.0 ist:x\nis_coverage_gate\n")
+    body = ("set is_fh [open f a]\nproc is_coverage_gate {} {}\nis_place {*u_ist_x_0[./]*} 300.0 600.0 ist:x\nis_place {*u_ist_x_1[./]*} 600.0 600.0 ist:x\n"
+            "is_place_alt {*u_lpad_x[./]r\\[0\\]\\[*} {*u_lpad_x[./]q\\[*} {*u_lpad_x[./]*} 900.0 600.0 ist:x\nclose $is_fh\nis_coverage_gate\n")
     (tmp_path / "istations.tcl").write_text(body)
     assert P.main([str(tmp_path), "ty", "--min-bits", "128"]) == 0
     out = (tmp_path / "istations.tcl").read_text()
-    assert out.endswith("rs_rank_line {u_lpad_x.r[0] u_lpad_x.q} 900.000 690.000 900.000 510.000 asc\nis_coverage_gate\n")
+    assert out.endswith("rs_rank_line {u_lpad_x.r[0] u_lpad_x.q} 900.000 690.000 900.000 510.000 asc\nclose $is_fh\nis_coverage_gate\n")   # before the close
     assert "rs_rank_line {u_ist_x_0.q} 300.000 690.000 300.000 510.000 asc" in out and "proc rs_rank_line" in out
     assert (tmp_path / "istations.tcl.pre_rankline").read_text() == body
     assert P.main([str(tmp_path), "ty"]) == 2                                                               # never twice

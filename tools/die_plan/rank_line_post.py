@@ -145,8 +145,13 @@ def main(argv):
         os.utime(bak, (st.st_atime, st.st_mtime))
     head = "" if "proc rs_rank_line " in text else K.RANK_TCL + "\n"
     add = f"{MARK}: {len(calls)} lines, cfg {json.dumps(cfg, sort_keys=True)}\n" + head + "\n".join(calls) + "\n"
-    i = text.find("\nis_coverage_gate")     # lines before the GENBUG-1 coverage gate so a SEAT-MISS is counted
-    new = text[:i + 1] + add + text[i + 1:] if i >= 0 else text + ("" if text.endswith("\n") else "\n") + add
+    # before the station-record channel is closed (rs_rank_line writes to is_fh; C3X-LEPE 12-26: lepe stopped at 3_3 "can not find
+    # channel named file4" when the lines sat after `close $is_fh`), and so before the GENBUG-1 coverage gate (SEAT-MISS counted)
+    i = text.find("\nis_coverage_gate")
+    head_end = i if i >= 0 else len(text)
+    c = text.rfind("\nclose $is_fh", 0, head_end)
+    at = c if c >= 0 else i
+    new = text[:at + 1] + add + text[at + 1:] if at >= 0 else text + ("" if text.endswith("\n") else "\n") + add
     ist.write_text(new)
     os.utime(ist, (st.st_atime, st.st_mtime))
     (kd / "rank_line_post.json").write_text(json.dumps(rep, indent=1) + "\n")
