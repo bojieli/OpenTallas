@@ -93340,3 +93340,14 @@ intel3: ok
 - 2026-12-26 22:35 PST DIED [QC-REBUILD-A] ot-run otrun-tolerant-swine-1791888 on tolerant-swine: rc=78 after 3 s, ended 22:35:27, log /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom/seat.log, cmd: --mem 8 --threads 2 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom -- python3 -I /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom/r2r/ucie_relay_seat.tcl
 - OPS-LANE 22:36 PST trend: intel3 scratch2 880001 MB.
 - 2026-12-26 22:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 68.788337323 s (samples 65.641035281,71.597811278,68.788337323, io PSI avg10/avg60 12.73 11.81) at 06:32Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-26 22:36 PST FLEET-FIX HOST TABLE 06:36Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 131 GB | 1 (40 GB, oldest 0.0 h) | 821 GB free | new folders ok |
+  | epyc7 | 61 GB | 0 | 755 GB free | new folders ok |
+  | epyc8 | 105 GB | 0 | 984 GB free | new folders ok |
+  | epyc9 | 34 GB | 0 | 1017 GB free | new folders ok |
+  | epyc10 | 186 GB | 1 (100 GB, oldest 0.2 h) | 894 GB free | new folders ok |
+  | epyc13 | 142 GB | 0 | 923 GB free | new folders ok |
+  | epyc14 | 153 GB | 0 | 726 GB free | new folders ok |
+  | intel3 | 58 GB | 0 | 859 GB free | new folders ok |
