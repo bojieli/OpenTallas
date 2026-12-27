@@ -93158,3 +93158,4 @@ intel3: ok
 - 2026-12-26 21:28 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 21:30 PST FLEET epyc8 disk 21:30 PST: 87% used, 1013 GB free (posted on change only: bucket or >=15 GB step; last 994 GB)
 - 2026-12-26 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2243 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-26 21:30 PST DIED [hub-coord] ot-run oth-ubuntu-3194612-1798346879 on tolerant-swine: rc=7 after 2560 s, ended 21:30:36, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/st2_pvf9acce4c.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvf9acce4c --hosts intel2 -- env OT_LANE=COL-REBUI | class=CHECKER-RC cause=JUDGE_APPLY PASS (finished, exit rc 7: findings or verdict)
