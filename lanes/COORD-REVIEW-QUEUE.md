@@ -94797,3 +94797,4 @@ intel3: ok
   intel3 | 130 / 1007 | 457 | 82.15 / 112 | ? / ? | -
   intel2 | 365 / 1007 | 484 | 107.13 / 112 | ? / ? | -
 - 2026-12-27 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 06:08 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:08Z: MemAvailable 145 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
