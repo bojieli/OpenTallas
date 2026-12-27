@@ -95650,3 +95650,5 @@ intel3: ok
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 11:46 PST trend: intel3 scratch2 417437 MB.
 - OPS-LANE 11:46 PST trend: epyc10 scratch2 204793 MB (floor 50 GB), epyc14 scratch2 327107 MB (floor 150 GB).
+- OPS-LANE 11:51 PST trend: intel3 scratch2 417460 MB.
+- OPS-LANE 11:51 PST trend: epyc10 scratch2 207885 MB (floor 50 GB), epyc14 scratch2 345236 MB (floor 150 GB).
