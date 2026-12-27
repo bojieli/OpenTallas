@@ -2427,6 +2427,23 @@ def flow_files_refresh_cmd(kit, work=None, files=None):
     return cmd
 
 
+def vclk_set_refresh_cmd(kit):
+    """VCLK-SET 12-27: the refreshed tt_setup_repair.tcl calls procs of vclk_measured_hold.tcl, so a kit whose helper is too old for it takes the whole set (as kit_flow_refresh.vclk_set_stale).  Its own ssh
+    command: with every FLOW_REFRESH_FILES entry it would pass FLOW_REFRESH_CMD_MAX.  Run it after the tt_setup_repair.tcl entry."""
+    import base64, gzip
+    def at(name):
+        return shlex.quote(str(kit) + "/" + name)
+    sets = []
+    for name, src in (("vclk_ref.py", "die_plan/vclk_ref.py"), ("hold_sdc_guard.tcl", "die_plan/hold_sdc_guard.tcl"),
+                      ("clock_family.tcl", "../physical/common_flow/clock_family.tcl"), ("vclk_measured_hold.tcl", "die_plan/vclk_measured_hold.tcl")):
+        c64 = base64.b64encode(gzip.compress(_flow_source_bytes(src), 9, mtime=0)).decode()
+        q = at(name)
+        sets.append(f"echo {c64} | base64 -d | gzip -dc > {q}.new && [ -s {q}.new ] && {{ cmp -s {q}.new {q} || mv -f {q}.new {q}; }}; rm -f {q}.new")
+    h = at("vclk_measured_hold.tcl")
+    return (f"if [ -f {at('tt_setup_repair.tcl')} ] && [ -f {h} ] && ! {{ grep -q 'proc ot_vclk_tt_bind' {h} && grep -qe --tt {at('vclk_ref.py')} 2>/dev/null; }}; then "
+            + "; ".join(sets) + "; fi")
+
+
 def pregrt_refresh_cmd(kit, pad=None):
     """HOLD-PAD-FLOW 11-24: ONE shell command that regenerates the kit's existing pregrt_ff_hold.tcl with rt/current's
     pregrt_ff_hold.py (planned hold pad; pregrt_ff_hold.refresh: the kit's own hold_gate.tcl head and AUTO / same-leaf / RC
@@ -16184,6 +16201,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     for _i, _ent in enumerate(FLOW_REFRESH_FILES):
         run("flow_files_refresh" + (f"_{_i}" if _i else ""), remote(flow_files_refresh_cmd(K, None if core else W, [_ent])),
             idempotent=True)
+    run("flow_files_refresh_vclk", remote(vclk_set_refresh_cmd(K)), idempotent=True)     # VCLK-SET 12-27: after the loop that refreshed tt_setup_repair.tcl
     # HOLD-PAD-FLOW 11-24: spec pregrt_refresh (die option pregrt_refresh): the kit's pre-GRT hold build from rt/current (planned
     # hold pad) instead of the pinned snapshot's form.  Advisory: a failure leaves the gen-time file; before the inputs are fingerprinted.
     if sp.get("pregrt_refresh") and not core:
