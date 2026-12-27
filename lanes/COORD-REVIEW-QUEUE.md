@@ -93438,3 +93438,5 @@ intel3: ok
 - 2026-12-26 23:13 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 23:15 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 29.258449085 s (samples 29.258449085,37.594095527,27.927130788, io PSI avg10/avg60 3.20 2.80) at 07:13Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-26 23:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2348 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 23:15 PST trend: epyc10 scratch2 829033 MB (floor 50 GB), epyc14 scratch2 719963 MB (floor 150 GB).
+- 2026-12-26 23:15 PST SMELL [SMELL-WATCH -> S81-LEAF; cc COORD] 1 kit-class(es): m1v1 run [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
