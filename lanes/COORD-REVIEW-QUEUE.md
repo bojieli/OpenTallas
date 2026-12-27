@@ -93357,3 +93357,4 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-26 22:40 PST DIED [SF-HEAD] ot-run oth-ubuntu-1880147-1798353592 on outgoing-giraffe: rc=1 after 16 s, ended 06:40:03, log none, cmd: --mem 40 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/chk_he -- docker run --rm --network none  | class=NO-LOG cause=rc 1 after 16 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-26 22:40 PST FLEET epyc8 disk 22:40 PST: 87% used, 983 GB free (posted on change only: bucket or >=15 GB step; last 999 GB)
+- OPS-LANE 22:40 PST trend: epyc10 scratch2 911399 MB (floor 50 GB), epyc14 scratch2 744351 MB (floor 150 GB).
