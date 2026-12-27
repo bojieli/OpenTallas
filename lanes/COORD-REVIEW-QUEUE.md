@@ -92878,3 +92878,13 @@ intel3: ok
 - 2026-12-26 20:01 PST SMELL [SMELL-WATCH -> SF-KV-QKD; cc COORD] 1 kit-class(es): qkd_ectlk_q2__243.648x172.8 5_1_grt [GRT] epyc7: overflow 6043 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/SF-KV-QKD/hg/ectlk_m5t/qkd_ectlk_q2__243.648x172.8/smell_review/5_1_grt-1226-2000PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-26 20:02 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-782799-1798338123 on loved-redfish: rc=137 after 6009 s, ended 04:02:07 env=wave+11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp15/jobs/place.022157.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_lepw_mu_C__t1_sp15/work/gen/dsdv_slice_lepw_mu_C__t1 --stage / | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run_place.log: 2860 | 0.5830 | 5.139640e+07 | -0.02% | 9.14e+19 | (ot_region_xg_ring_router_grp) ./run_place.log: 2870 | 0.5729 | 5.110394e+07 | -0.57% | 1.19e+20 | (ot_region_xg_ring_router_grp) ./run_place.log: 2880 | 0.5690 | 5.108828e+07 | -0.03% | 1.57e+20 | (ot_region_xg_ring_router_grp) ./r
 - 2026-12-26 20:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 132 containers {'NO-PROGRESS': 1, 'GRT-LABEL': 1, 'YOUNG': 104, 'NO-DATA': 16, 'KEEP': 3, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 13.0 h] REPORT-ONLY: lane-own kit (D; epyc7 kvcore-qkd_ectlk_q2__243.648x172.8_ 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 6043 at round 10 > 1000] 
+- 2026-12-26 20:02 PST FLEET HOSTS TABLE 2026-12-26 20:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 280 / 1007 | 951 | 43.21 / 96 | ? / ? | -
+  epyc8 | 517 / 1007 | 80 | 9.97 / 96 | ? / ? | -
+  epyc9 | 219 / 1007 | 1077 | 62.72 / 96 | ? / ? | -
+  epyc10 | 285 / 1007 | 978 | 68.45 / 96 | ? / ? | -
+  epyc13 | 318 / 1007 | 1060 | 84.41 / 96 | ? / ? | -
+  epyc14 | 331 / 1007 | 911 | 57.60 / 96 | ? / ? | -
+  intel3 | 410 / 1007 | 966 | 50.41 / 112 | ? / ? | -
+  intel2 | 457 / 1007 | 1010 | 45.63 / 112 | ? / ? | -
