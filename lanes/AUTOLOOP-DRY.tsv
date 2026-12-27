@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-26 20:42 PST
+# AUTOLOOP dry list 2026-12-26 20:52 PST
 # SETUP rows 60 measured (+26 left out: setup not measured 26) | HELD-REDESIGN 54, NOADAPTER 1, NOT-AUTO 4, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 1, KV 0, QC 1, S81 3; held for redesign: KV 17, S81 37
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -53,7 +53,7 @@ HELD-REDESIGN	KV	kv3_hg_v1__r88f4bfb40	cts	-2222.3	epyc10	kv	KV-AREA (lane silen
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t5	cts	-433901.0	epyc13	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild; NOPROG running intel3 2_4_floorplan_pdn /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t5_k1/gen/svc_hi_dsdv_svc_rs__t5	/srv/opentallas-scratch2/claude/M11-SVC-HI/dpl/nr34_t5a
 HELD-REDESIGN	KV	kv3_hgi_v2__cl2862d491	place	-70.5	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v2cl2862d/gen/kv3_hgi_v2__cl2862d491
 HELD-REDESIGN	KV	kv3_hgi_v2__cle0015330	place	-71.8	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v2cle001d/gen/kv3_hgi_v2__cle0015330
-HELD-REDESIGN	S81	serdes__t14	place	-222.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t14_r2/gen/serdes__t14
+HELD-REDESIGN	S81	serdes__t14	place	-222.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/S81-LINK/k0/serdes__t14	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t14_r2/gen/serdes__t14
 HELD-REDESIGN	S81	serdes__t3	place	-225.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/trial/serdes__t3_r2/gen/serdes__t3
 HELD-REDESIGN	KV	kv3_pv_v4	place	-397.9	epyc10	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hot/v4pairFlow
 HELD-REDESIGN	KV	kv3_hgi_v6	place	-451.1	epyc9	kv	PLACE-KV (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/bind9/kits/v6k/gen/kv3_hgi_v6
