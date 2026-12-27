@@ -92492,3 +92492,13 @@ intel3: ok
 - 2026-12-26 18:00 PST FLEET-FIX local machine / free 105 GB, back above 40 GB
 - 2026-12-26 18:01 PST DIED [KVLEAF] ot-run otrun-tolerant-swine-3241176 on tolerant-swine: rc=78 after 2 s, ended 18:01:25, log /home/ubuntu/kvleaf_bind_c7.out, cmd: --hosts intel3 --strict-host --mem 130 --threads 8 --disk 1 --dir /srv/opentallas-scratch2/claude/KVLEAF/t2bind_c7 -- bash /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (129 of 150 GB scratch free); a draining host takes 
 - 2026-12-26 18:01 PST DIED [SVC-LO-A] ot-run otrun-loved-redfish-340675 on loved-redfish: rc=78 after 1 s, ended 02:01:29, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview/run.out, cmd: --mem 40 --threads 4 --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/coreview -- bash /srv/opentallas-scratch2/cl | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (140 of 150 GB scratch free); a draining host takes n
+- 2026-12-26 18:01 PST FLEET HOSTS TABLE 2026-12-26 18:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 523 / 1007 | 140 | 14.97 / 96 | ? / ? | -
+  epyc8 | 562 / 1007 | 58 | 5.91 / 96 | ? / ? | -
+  epyc9 | 296 / 1007 | 86 | 44.70 / 96 | ? / ? | -
+  epyc10 | 457 / 1007 | 83 | 36.16 / 96 | ? / ? | -
+  epyc13 | 395 / 1007 | 110 | 38.16 / 96 | ? / ? | -
+  epyc14 | 512 / 1007 | 56 | 10.24 / 96 | ? / ? | -
+  intel3 | 582 / 1007 | 129 | 7.90 / 112 | ? / ? | -
+  intel2 | 603 / 1007 | 118 | 11.36 / 112 | ? / ? | -
