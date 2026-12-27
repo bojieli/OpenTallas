@@ -587,6 +587,14 @@ def station_tree(tn, t, entry, txt, man, tcl, rep, bound_bus_width):
                 # FAM-KV-IOPC-R4 11-22: the plan's efault eq stations (bind.py u_efs<D>_efault_<n>) read only the bus epoch; every node
                 # carries the same epoch at its depth, so they hang on the first reader's node (all readers are K stations from the face)
                 who = {atts[0]["name"]}
+            if not who and not ctx and re.search(r"^\s*ot_dp_dly_keep\s.*\su_pd\d+_", ln):
+                # KV-PV 12-27: a shared landing-pad trunk (bind_pad_tail_split u_pd<K>_..) reads one bit of the bus ahead of the
+                # per-core tail copies.  Every node carrying the bit is K stations from the face, so it hangs on the first reader
+                # that declares the bit.
+                got = [m.group(1) for m in qre.finditer(ln)]
+                if len(got) == 1 and got[0] is not None:
+                    who = {a["name"] for a in atts if int(got[0]) in a["_bits"]}
+                    who = {sorted(who)[0]} if who else who
             if len(who) != 1:
                 raise FormError(f"kit_istations: {tn} {bus_name}: read of {last_q} not owned by exactly one tree reader "
                                 f"(owners {sorted(who)}): {ln.strip()[:120]}")
