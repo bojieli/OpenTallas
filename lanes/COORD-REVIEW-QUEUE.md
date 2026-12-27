@@ -95057,3 +95057,14 @@ intel3: ok
 - 2026-12-27 07:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 07:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2843 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 07:30 PST trend: intel3 scratch2 460394 MB.
+- 2026-12-27 07:30 PST FLEET-FIX HOST TABLE 15:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 72 GB | 0 | 453 GB free | new folders ok |
+  | epyc7 | 44 GB | 0 | 377 GB free | new folders ok |
+  | epyc8 | 190 GB | 2 (73 GB, oldest 0.1 h) | 521 GB free | new folders ok |
+  | epyc9 | 87 GB | 0 | 555 GB free | new folders ok |
+  | epyc10 | 112 GB | 0 | 280 GB free | new folders ok |
+  | epyc13 | 54 GB | 0 | 682 GB free | new folders ok |
+  | epyc14 | 91 GB | 0 | 403 GB free | new folders ok |
+  | intel3 | 46 GB | 0 | 449 GB free | new folders ok |
