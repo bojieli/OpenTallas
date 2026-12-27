@@ -92387,3 +92387,4 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - OPS-LANE 17:11 PST trend: epyc10 scratch2 97569 MB (floor 50 GB), epyc14 scratch2 54350 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-26 17:11 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 01:11Z
+- 2026-12-26 17:11 PST DISK-RATE intel2 /srv/opentallas-scratch: free 32 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 2 GB/h; COUNT-AUDIT 0 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
