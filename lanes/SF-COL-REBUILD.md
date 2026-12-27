@@ -87,3 +87,8 @@
 
 ## 27 Dec 03:42 PST
 - Launched per FLEET: pv22267ca0 again on intel2 (queued: intel2 short of its 128 GB headroom), pv8995e794 on intel3 (running; release_extra 10487 merged, 10513 nets released). release_extra built for all 7 unlaunched/relaunched columns (4975 to 12828 nets). Next host request 04:30: pvfb42a1ad (epyc7), a second intel2 unit.
+
+## 27 Dec 03:50 PST
+- pv8995e794 FAILED again 03:46: "Argument list too long: docker". The tool passes the release list as one docker env argument (limit 128 KB); 10513 nets exceed it. LIMIT for any release list: keep under ~3000 nets / 100 KB.
+- Lists cut down (run/extra_small.py): core-metal overlap nets + risk.py reset nets + clock nets with <=18 nm box-edge sliver; 1184 to 1878 nets, <= 36 KB, all 7 columns. Signal-pin slivers are no longer released (a DRT-1231 there gets its net added by hand).
+- pv8995e794 relaunched on intel3 (29 conflict + 1772 extra nets), queued for memory; pv22267ca0 still queued on intel2 and picks up the new list at admission.
