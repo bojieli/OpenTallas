@@ -95600,3 +95600,6 @@ intel3: ok
 - OPS-LANE 11:11 PST trend: epyc10 scratch2 211297 MB (floor 50 GB), epyc14 scratch2 380583 MB (floor 150 GB).
 - 2026-12-27 11:14 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 11:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 58 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 1, 'YOUNG': 32, 'NO-DATA': 12, 'KEEP': 3, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 21.9 h] REPORT-ONLY: lane-own kit (D; epyc14 1926853 deck [NO-PROGRESS: no new non-iteration log line for 12.0 h] REPORT-ONLY: sibling healthy
+- OPS-LANE 11:16 PST trend: intel3 scratch2 417491 MB.
+- OPS-LANE 11:16 PST trend: epyc10 scratch2 211293 MB (floor 50 GB), epyc14 scratch2 375784 MB (floor 150 GB).
+- 2026-12-27 11:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 2 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC slw_su_l0: 1 unsigned (slw_su_l0__cl1a1c1f8f), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 1 unsigned (sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
