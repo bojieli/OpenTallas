@@ -579,3 +579,99 @@ def test_ready_relay_bypassed_by_the_and_fails():assert any('ready relay q absen
 
 def test_ready_relay_in_netlist_but_not_declared_fails():
     e=vehicle('relay_unspecified')['errors'];assert any('registered monitor root absent' in s or 'unexpected/unpriced' in s for s in e)
+
+
+def _raw_pad_copy_errors(parent_ok=True,name='u_rrl_0_r'):
+    """A START stage planned on rr_t0, the raw pad copy of tap rst_n_t0 (u_rrl_0_r, same D as u_rrl_0)."""
+    def cell(path,module,**ports):return N(path=path,module=module,ports=ports,kind='leaf',ytype=None,params={})
+    tree=dict(root=[0,0],sync_stages=2,relays=[dict(name='u_rrl_0',q='rst_n_t0',d='rst_root_n',xy=[1,0])])
+    cells=[cell('a.u_rst_in','ot_dp_rrelay',clk=[1],d=[2],q=[3]),
+           cell('a.'+name,'ot_dp_rrelay',clk=[1],d=[3 if parent_ok else 2],q=[4]),
+           cell('a.u_stage','ot_dp_landing_relay',clk=[1],rst_raw_n=[4])]
+    v=Verification.__new__(Verification)
+    v.F=N(cells=cells);v.G=N(drv={3:[(0,'q',0)],4:[(1,'q',0)]},top_in={});v.errors=[];v.memo={}
+    v.parts={'a':dict(name='a',type='A')};v.raw=dict(partition_types=dict(A={}))
+    v.reset_tree=lambda tn,wave=False:tree
+    v.check_reset(cells[2],'a','rr_t0',port='rst_raw_n',wave=True)
+    return v.errors
+
+def test_stage_on_raw_pad_copy_name_verified():assert _raw_pad_copy_errors()==[]
+
+def test_raw_pad_copy_with_wrong_parent_or_relay_fails():
+    assert _raw_pad_copy_errors(parent_ok=False)
+    assert _raw_pad_copy_errors(name='u_other_r')
+
+
+def _role_errors(role='origin',mutant=None):
+    """One role-strap partition a: origin + relay rx hardware and the three strap_ca_relay muxes."""
+    def cell(path,module,ytype=None,**ports):
+        return N(path=path,module=module,ports=ports,kind='glue' if ytype else 'leaf',ytype=ytype,params={})
+    sel='1' if role=='relay' else '0'
+    if mutant=='wrong_select':sel='0' if role=='relay' else '1'
+    pin='0' if role=='origin' else 30
+    pstart='0' if role=='relay' else 31
+    if mutant=='pin_live':pin,pstart=(30,pstart) if role=='origin' else (pin,31)
+    arms=lambda a,b:dict(A=[b if mutant=='swapped' else a],B=[a if mutant=='swapped' else b])
+    cells=[cell('a.u_cland_origin','ot_dp_landing_origin_s',p_start=[pstart],rst_raw_n=[2],start=[10],start_d=[11]),
+           cell('a.u_cland_rstart_rx','ot_dp_landing_relay',d=[pin],rst_raw_n=[3],q=[12]),
+           cell('a.$ternary$1','$mux','$mux',S=[sel],Y=[20],**arms(10,12)),
+           cell('a.$ternary$2','$mux','$mux',S=[sel],Y=[21],**arms(11,pin)),
+           cell('a.$ternary$3','$mux','$mux',S=[sel],Y=[22],**arms(2,3))]
+    unused=12 if role=='origin' else 10
+    if mutant=='raw_unread':cells=cells[:4]
+    if mutant=='open_outputs':cells[0].ports['start_d']=['x'];cells.append(cell('a.u_y','ot_dp_rrelay',d=[2],q=['x']))
+    if mutant=='unused_read':cells.append(cell('a.u_x','ot_dp_landing_relay',d=[unused],q=[40]))
+    drv={10:[(0,'start',0)],11:[(0,'start_d',0)],12:[(1,'q',0)],20:[(2,'Y',0)],21:[(3,'Y',0)],22:[(4,'Y',0)]}
+    v=Verification.__new__(Verification)
+    v.F=N(cells=cells);v.G=N(drv=drv,top_in={2:('r0',0),3:('r1',0),30:('pin',0),31:('tpin',0)})
+    v.errors=[];v.memo={};v.expected=set();v.mux_sel={};v.checks=0;v.byname={c.path:c for c in cells}
+    v.parts={'a':dict(name='a',type='A')};v.raw=dict(partition_types=dict(A=dict(landing_role_strap=True)))
+    v.table=dict(count_aligned=dict(strap_form=True,parts=dict(a=dict(role=role))))
+    v._role_muxes()
+    return v,v.errors
+
+@pytest.mark.parametrize('role',['origin','relay'])
+def test_role_strap_mux_reads_the_tied_arm(role):
+    v,errors=_role_errors(role)
+    assert errors==[]
+    assert v.term(20)==v.term(12 if role=='relay' else 10)
+
+@pytest.mark.parametrize('role',['origin','relay'])
+@pytest.mark.parametrize('mutant',['wrong_select','swapped','pin_live','unused_read'])
+def test_role_strap_mutants_fail(role,mutant):assert _role_errors(role,mutant)[1]
+
+
+def _lrst_errors(netlist_raw,planned='rst_rl_1'):
+    """A planned local-reset raw far from its copy's site: the emitter takes the nearest relay of the same depth."""
+    def cell(path,module,**ports):return N(path=path,module=module,ports=ports,kind='leaf',ytype=None,params={})
+    rows=[dict(name='u_rrl_1',q='rst_rl_1',d='rst_root_n',xy=[900,0]),dict(name='u_rrl_2',q='rst_rl_2',d='rst_root_n',xy=[10,0]),
+          dict(name='u_rrl_3',q='rst_rl_3',d='rst_root_n',xy=[50,0]),dict(name='u_rrl_4',q='rst_n_t0',d='rst_rl_2',xy=[20,0])]
+    tree=dict(root=[0,0],sync_stages=2,relays=rows)
+    nets={'rst_root_n':3,'rst_rl_1':4,'rst_rl_2':5,'rst_rl_3':6}
+    cells=[cell('a.u_rst_in','ot_dp_rrelay',clk=[1],d=[2],q=[3])]+[cell('a.u_rrl_%d'%k,'ot_dp_rrelay',clk=[1],d=[3],q=[nets['rst_rl_%d'%k]]) for k in (1,2,3)]
+    cells+=[cell('a.u_cland_lrst_s','ot_dp_rrelay',clk=[1],d=[nets[netlist_raw]],q=[7]),
+            cell('a.u_stage','ot_dp_landing_relay',clk=[1],rst_raw_n=[7])]
+    v=Verification.__new__(Verification)
+    v.F=N(cells=cells);v.G=N(drv={c.ports['q'][0]:[(i,'q',0)] for i,c in enumerate(cells) if 'q' in c.ports},top_in={})
+    v.errors=[];v.memo={};v.parts={'a':dict(name='a',type='A')};v.checks=0
+    v.raw=dict(partition_types=dict(A=dict(clock=dict(landing_local_resets=[dict(name='s',raw=planned,xy_um=[0,0],consumers=['u_stage'])]))))
+    v.reset_tree=lambda tn,wave=False:tree
+    v.check_reset(cells[-1],'a','rst_n_t0',port='rst_raw_n',wave=True)
+    return v.errors
+
+def test_local_reset_raw_repick_verified():assert _lrst_errors('rst_rl_2')==[]
+
+@pytest.mark.parametrize('net',['rst_rl_1','rst_rl_3'])
+def test_local_reset_raw_other_than_the_pick_fails(net):assert _lrst_errors(net)
+
+
+def test_up_seam_instance_with_a_same_region_edge_still_gets_its_clock_wire():
+    from clock_landings import seam_clock_nets
+    parts={q:dict(name=q,type=ty) for q,ty in (('a','U'),('b','U'),('c','S'),('d','U'))}
+    collector=dict(edges=[dict(src='a',dst='c',seam=True),dict(src='b',dst='c',seam=False)],
+                   parts={q:dict(active=q!='d') for q in parts},
+                   types=dict(U=dict(mask=dict(up_seam=True)),S=dict(mask=dict(up_seam=False))))
+    assert seam_clock_nets(collector,parts)==['a','b']
+
+@pytest.mark.parametrize('role',['origin','relay'])
+def test_role_strap_raw_select_that_nothing_reads_may_be_absent(role):assert _role_errors(role,'raw_unread')[1]==[]

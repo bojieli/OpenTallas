@@ -14,12 +14,14 @@ Sinks or sources inside a dissolved parent's glue are counted (not matched by na
 Writes DIR/verify_report.json; exit 0 only with 0 mismatches, 0 unbound, 0 tied, 0 undriven, 0 multiply-driven.
 Verilator lint of the bound top runs when a Verilator is found ($OT_BIND_VERILATOR or the opentallas 5.050 install).
 """
+import hashlib
 import json
 import re
 import os
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import bind_elab as E
 from bind import Binder, Graph, Rules, _tmap, load_plan, sv_id  # noqa: F401
@@ -45,6 +47,9 @@ VERIFY_RULES = {
         {"module": "ot_dp_hd", "map": {"y": "a"}, "drop_in": [], "stages": 0},
         # decision 13c consumer-tap relay: reset traced through d; the START (run) leg is checked by the lockstep tests
         {"module": "ot_dp_rgate", "map": {"q": "d"}, "drop_in": ["clk", "run"], "stages": 1},
+        # pair_cdc rows: the cell takes the place of an ot_dp_dly, same name, ports and nominal depth D
+        {"module": "ot_pair_strobe_rx", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 1, "stages_param": "D"},
+        {"module": "ot_pair_rst_rx", "map": {"q": "d"}, "drop_in": ["clk"], "stages": 1, "stages_param": "D"},
     ],
     "reducers": [{"module": "ot_dp_or", "out": "y"}, {"module": "ot_dp_and", "out": "y", "op": "and"}],
     "sources": [{"module": "ot_reset_sync|ot_dp_rsync_s[23]", "kind": "reset", "outputs": {"sync_rst_n": "low"},
@@ -563,7 +568,8 @@ class KitSourceCredit:
         for ci, c in enumerate(G.F.cells):
             if G.kind[ci] != "transport":
                 continue
-            k = ".".join(c.path.split(".")[-2:])
+            # want keys are sv_id names (one "_"); the emitted instance keeps a bus's "__" (u_bout_d2d_rom__x)
+            k = ".".join(sv_id(x) for x in c.path.split(".")[-2:])
             if k in want:
                 self.cells[ci], self.lane_of[ci] = want[k]
                 found.add(k)
@@ -615,6 +621,77 @@ class KitSourceCredit:
         return got[:2] + [got[2] + kc] + got[3:], kc, got, lanes
 
 
+def root_lock_reset(F, G, s, lock_of, die_port):
+    """QC-VERIFY-LOCKQ: True when graph source s is the die reset root qualifier u_rst_lockq.q, proven structurally:
+    d is this partition's u_rst_root synchroniser of the die reset port, and locked is the tie (reset.source.hold) or
+    exactly the declared lock leaf pin.  lock_of(partition) -> the reset tree's 'lock' dict or None."""
+    if s[0] != "pin" or s[2] != "q":
+        return False
+    c = F.cells[s[1]]
+    if c.module != "ot_dp_lockq" or not c.path.endswith(".u_rst_lockq"):
+        return False
+    prefix = c.path[:-len("u_rst_lockq")]
+    lock = lock_of(prefix.split(".")[0])
+    d, locked = c.ports.get("d", []), c.ports.get("locked", [])
+    if not lock or len(d) != 1 or len(locked) != 1:
+        return False
+    ds = G.drv.get(d[0], [])
+    if len(ds) != 1:
+        return False
+    root, port = F.cells[ds[0][0]], ds[0][1]
+    if root.path != prefix + "u_rst_root" or not re.fullmatch(r"ot_dp_rsync_s[23]", root.module) or port != "sync_rst_n":
+        return False
+    a = root.ports.get("async_rst_n", [])
+    if len(a) != 1 or tuple(G.source(a[0])[:2]) != ("top", die_port):
+        return False
+    ls = G.source(locked[0])
+    if lock.get("tied"):
+        return tuple(ls[:2]) == ("const", "1")
+    return ls[0] == "pin" and ls[2] == lock.get("pin") and F.cells[ls[1]].path.endswith(str(lock.get("inst")))
+
+
+def kit_station_depth(text, bus):
+    """stations of bus <bus> that a kit's source really holds: the u_ist_<bus>_<j> chain plus the deepest per-core chain
+    u_ist_<bus>__<tag>_<j> (comments ignored; a chain that does not start at 0 or has a gap counts 0)."""
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+    heads = "|".join(re.escape(h) for h in {sv_id(bus), bus})     # "__" separates the core tag: never collapsed
+    chains = {}
+    for n in set(re.findall(r"\b(u_ist_\w+)\s*\(", code)):
+        m = re.fullmatch(rf"u_ist_(?:{heads})(?:__(\w+?))?_(\d+)", n)
+        if m:
+            chains.setdefault(m.group(1), set()).add(int(m.group(2)))
+    depth = {tag: len(s) if s == set(range(len(s))) else 0 for tag, s in chains.items()}
+    return depth.get(None, 0) + max((d for tag, d in depth.items() if tag is not None), default=0)
+
+
+def kit_evidence_cuts(raw, base, cuts, ptype_of):
+    """QC-VERIFY-KITEVIDENCE: with asbuilt kit_station_evidence (manifest {"types": {type: [{"path", "sha256"}]}}), a
+    credit is what the named kit files hold, never what the plan says will be inserted: no file = no credit, so the sink
+    stays short and verify fails.  -> (cuts, record).  Key absent: cuts unchanged, record None."""
+    name = raw["asbuilt"].get("kit_station_evidence")
+    if not name:
+        return cuts, None
+    types = json.loads((Path(base) / name).read_text())["types"]
+    texts, out, rec = {}, {}, dict(proven=0, differs=[], no_file=[])
+    for (part, bus), (planned, lane) in sorted(cuts.items()):
+        t = ptype_of(part)
+        if t not in texts:
+            texts[t] = None
+            for f in types.get(t, []):
+                data = (Path(base) / f["path"]).read_bytes()
+                if hashlib.sha256(data).hexdigest() != f["sha256"]:
+                    raise ValueError(f"kit_station_evidence: {f['path']} is not the file of the recorded sha256")
+                texts[t] = (texts[t] or "") + data.decode() + "\n"
+        found = kit_station_depth(texts[t], bus) if texts[t] else 0
+        if found == planned:
+            rec["proven"] += 1
+        else:
+            (rec["differs"] if texts[t] else rec["no_file"]).append([t, bus, planned, found])
+        if found:
+            out[(part, bus)] = (found, lane)
+    return out, rec
+
+
 def kit_source_cuts(out, raw):
     """{(source partition, bus_out): (n, lane)} of a bind dir made with raw['asbuilt'] kit_source_station_pricing"""
     sel = raw["asbuilt"].get("kit_source_station_pricing")
@@ -622,7 +699,10 @@ def kit_source_cuts(out, raw):
         return {}
     import lane_asbuilt_latency as LAL
     rows, module_of, ptype_of, types, _land, _pm = LAL.load_bind_dir(out, raw)
-    return LAL.source_cuts(raw, rows, module_of, ptype_of, types, sel)
+    cuts = LAL.source_cuts(raw, rows, module_of, ptype_of, types, sel)
+    for k, (n, lane) in LAL.source_core_cuts(raw, rows, module_of, ptype_of, types, sel).items():
+        cuts[k] = (cuts.get(k, (0, lane))[0] + n, lane)
+    return cuts
 
 
 def kit_dest_cuts(out):
@@ -913,6 +993,12 @@ def cmd_verify(a):
     # VERIFY-PRICING-1: kit source stations priced in the lane but inserted later by the source kit (switch on only)
     kcuts = kit_source_cuts(out, raw)
     dcuts = kit_dest_cuts(out)
+    evidence = {}
+    if raw["asbuilt"].get("kit_station_evidence"):
+        ptype = {sv_id(p["name"]): p["type"] for p in raw.get("partitions", [])}
+        base_ = _b.plan_base(a.plan, raw)
+        kcuts, evidence["source"] = kit_evidence_cuts(raw, base_, kcuts, lambda p: ptype.get(sv_id(p)))
+        dcuts, evidence["receiver"] = kit_evidence_cuts(raw, base_, dcuts, lambda p: ptype.get(sv_id(p)))
     kit = KitSourceCredit(G, kcuts, dcuts)
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
                  stations_priced=sum(n for n, _ in kcuts.values()), faces_unmatched=kit.unmatched[:50],
@@ -929,6 +1015,11 @@ def cmd_verify(a):
     import leaf_input_copies as LIC    # opt-in leaf_input_copies: every bit of the added port must see the source and stages of the pin it copies
     lic = LIC.verify_map(raw, [(c.path.split(".")[0], names.get(c.path)) for ci, c in enumerate(F.cells)
                                if G.kind[ci] == "leaf" and names.get(c.path)])
+    import reset_tree as RT
+    die_port = RT.die_reset_port(SimpleNamespace(reset=raw.get("reset") or {}, die=raw.get("die") or {}, path=a.plan))
+    types_of = {sv_id(p["name"]): p["type"] for p in raw.get("partitions", [])}
+    def lock_of(part):
+        return (landing_verify.reset_tree(types_of[part]) or {}).get("lock") if landing_verify and part in types_of else None
     for ci, c in enumerate(F.cells):
         if G.kind[ci] in ("transport", "reducer", "source", "glue"):
             continue
@@ -993,6 +1084,8 @@ def cmd_verify(a):
                     # registered-pin hard partition (bind.py reg_hard): no synchroniser of ours inside the bare
                     # macro, its leaf reset is the delivered die reset (arst_n) as in a wavefront hard partition
                     got = want
+                if want == ["rst", "low"] and got[0] == "pin" and root_lock_reset(F, G, s, lock_of, die_port):
+                    got = want          # the die reset, held by the proven root qualifier u_rst_lockq
                 if want == ["start"] and got == ["rst", "low"]:
                     # local START tap start_t<k> = ot_dp_rgate(raw reset, run): its reset leg traces to the die reset
                     # (run is dropped like on every gated tap); START timing is proven by the lockstep tests
@@ -1014,6 +1107,8 @@ def cmd_verify(a):
                     cnt["mismatched"] += 1
                     if len(mism) < 200:
                         mism.append((key, want, got) + ((dict(kit_source_credit=kc, raw=raw_got),) if kc else ()))
+    if evidence:
+        kstat["evidence"] = evidence
     cnt["pipe_declared"] = cnt_pipe   # sinks compared with a declared +D core-input pipe (bind_core_input_pipe.json)
     if bin_copies:
         cnt["bin_copy"] = len(bin_want)   # sinks compared as their pure-wiring leaf's input bit (bind_bin_copies.json)
@@ -1033,9 +1128,9 @@ def cmd_verify(a):
     cl, cl_missing = LS.closure(leafm)
     gen_rtl = [f for f in rep["files"]]
     if not ab0.get("lint_split"):
-        lt = lint(out, top, cl + gen_rtl + [str(rs)], ab0.get("defines", []), ab0.get("lint_waive", []))
+        lt = lint(out, top, cl + gen_rtl + [str(rs)], verify_defines(raw), ab0.get("lint_waive", []))
     else:
-        lt = lint_split(out, top, F, G, gen_rtl, LS, prefer, rs, lib, ab0)
+        lt = lint_split(out, top, F, G, gen_rtl, LS, prefer, rs, lib, dict(ab0, defines=verify_defines(raw)))
     lt["closure_files"], lt["closure_missing"] = len(cl), cl_missing
     lt["closure_added"] = dict(sorted(LS.added.items())[:200])
     lt["closure_ambiguous"] = {k: v[:4] for k, v in sorted(LS.ambiguous.items())[:50]}

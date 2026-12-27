@@ -308,6 +308,33 @@ def source_cuts(plan, rows, module_of, ptype_of, types, sel=True):
     return out
 
 
+def source_core_cuts(plan, rows, module_of, ptype_of, types, sel=True):
+    """QC-VERIFY-KITCORE: {(source partition, bus_out): (n, lane)} per-core pin-face chains (internal_stations entries
+    with 'core') that the SOURCE kit inserts and the bound source module does not hold.  check() counts them in the
+    source end (side_stages kit_core); source_cuts() holds only the bus chain."""
+    if not sel:
+        return {}
+    only = None if sel is True else set(sel)
+    out = {}
+    for r in rows:
+        lane = r.get("lane")
+        if not lane or "src" in set(r.get("macro_pin_reg_ends") or ()):
+            continue
+        st = ptype_of(r["src"])
+        typ = types.get(st)
+        if only is not None and st not in only and (typ or {}).get("split_of") not in only:
+            continue
+        ms, md = module_of(r["src"]), module_of(r["dst"])
+        if ms is None or ms.core_chain_depth(sv_id(r["bus_out"])):
+            continue
+        if md is not None and md.has(f"u_rs_{sv_id(r['bus_in'])}"):
+            continue                                 # reset spine: no lane latency
+        n = kit_depth(typ, r["bus_out"])[1]
+        if n:
+            out[(r["src"], r["bus_out"])] = (n, lane)
+    return out
+
+
 def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), pricing=None):
     """rows: bind_latency buses (lane, src, dst, bus_out, bus_in, macro_pin_reg_ends?); module_of(part) -> ModuleIndex
     or None; ptype_of(part) -> plan type name; types: type name -> plan type; landing_of(lane) -> bound landing cycles.

@@ -1169,6 +1169,15 @@ MON_RELAY_RTL = [
     "endmodule"]
 
 
+def seam_clock_nets(collector, parts):
+    """Instances whose forwarded monitor clock the top names (cland_clock_<pn>): every seam edge source, and every active
+    instance of an up_seam type, which connects fclk_out_cland_up even where its own edge is same-region."""
+    out = [e["src"] for e in collector["edges"] if e["seam"]]
+    out += [pn for pn, p in parts.items() if pn not in out and (collector["parts"].get(pn) or {}).get("active")
+            and collector["types"][p["type"]]["mask"].get("up_seam")]
+    return out
+
+
 RELAY_TX_PIN = "cland_rstart_out"
 
 
@@ -3991,8 +4000,7 @@ class Landings:
             for pn,p in self.collector["parts"].items():
                 if p["active"] and p["parent"] is not None:
                     decl += [f"    wire cland_ready_{ident(pn)}, cland_fault_{ident(pn)};"]
-            for e in self.collector["edges"]:
-                if e["seam"]:decl.append(f"    wire cland_clock_{ident(e['src'])};")
+            decl += [f"    wire cland_clock_{ident(pn)};" for pn in seam_clock_nets(self.collector, self.parts)]
             # R-REACH-1 monitor relays: child status (and forwarded clock) -> relay chain -> parent's cland_dn_* pins
             mrl = monitor_relays(self.plan)
             self.monitor_relay_sites = []
