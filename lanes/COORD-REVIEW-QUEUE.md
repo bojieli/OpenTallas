@@ -92282,3 +92282,16 @@ intel3: ok
 - 2026-12-26 16:27 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 00:27Z
 - OPS-LANE 16:29 PST trend: intel3 scratch2 136707 MB.
 - 2026-12-26 16:28 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 16:30 PST FLEET epyc14 scratch2 free 57 GB (< 150): fleet floor alarm
+- 2026-12-26 16:30 PST FLEET-FIX HOST TABLE 00:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 474 GB | 0 | 126 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 478 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 335 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 261 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 487 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 358 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 476 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 474 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-26 16:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 1943 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
