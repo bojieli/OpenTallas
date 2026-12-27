@@ -93352,3 +93352,4 @@ intel3: ok
   | epyc14 | 153 GB | 0 | 726 GB free | new folders ok |
   | intel3 | 58 GB | 0 | 859 GB free | new folders ok |
 - 2026-12-26 22:38 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current a21782196655 != hub 4812dbe88f3f
+- 2026-12-26 22:38 PST DIED [QC-REBUILD-B] ot-run oth-ubuntu-1768191-1798353238 on outgoing-giraffe: rc=137 after 260 s, ended 06:38:09 env=wave+14, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/rt_sle_su_c/route.out, cmd: --mem 64 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/rt_sle_su_c/gen/sle_su_c -- env OT_LANE | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./hold_gate.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 14748, timing group from output port. ./hold_gate.log: [WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_2
