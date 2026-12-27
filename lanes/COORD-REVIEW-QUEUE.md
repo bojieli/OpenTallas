@@ -93938,3 +93938,4 @@ intel3: ok
 - OPS-LANE 01:42 PST trend: epyc10 scratch2 623410 MB (floor 50 GB), epyc14 scratch2 638259 MB (floor 150 GB).
 - 2026-12-27 01:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 01:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 9925 min, rt/current 7a0f96a36985: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-27 01:44 PST FLEET hourly rt/current promotion: 8311800ee4fb -> 7a0f96a36985 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
