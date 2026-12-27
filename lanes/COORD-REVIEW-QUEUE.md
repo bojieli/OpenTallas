@@ -93893,3 +93893,4 @@ epyc10: oth-ubuntu-2711022-1798361014.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-27 01:25 PST FLEET load table: 2026-12-27T09:25:28Z | intel2 120.28/112 326GB MemAvailable, disk 80% used | epyc7 39.32/96 94GB MemAvailable, disk 92% used | epyc8 92.53/96 244GB MemAvailable, disk 91% used | epyc9 44.02/96 149GB MemAvailable, disk 87% used | epyc10 32.78/96 359GB MemAvailable, disk 92% used | epyc13 82.93/96 216GB MemAvailable, disk 89% used | epyc14 76.00/96 241GB MemAvailable, disk 92% used | intel3 59.69/112 141GB MemAvailable, disk 78% used
