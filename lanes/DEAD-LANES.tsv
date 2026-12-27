@@ -586,7 +586,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-26 22:03	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-26 23:03	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2905,7 +2905,6 @@ S81-LEAF-RING	S81		-	2026-12-25 13:38	dead	COORD	no heartbeat, no recent post, n
 S81-LEAF-ROWS-SK	S81		-	2026-12-26 05:30	idle	COORD	no unit or container running, last post 2026-12-26 05:30 (under 24 h): wake or replace if work is expected
 S81-LEAF-SIGN	S81		-	2026-12-26 01:12	idle	COORD	no unit or container running, last post 2026-12-26 01:12 (under 24 h): wake or replace if work is expected
 S81-LEAF-SVC	S81		-	2026-12-09 22:06	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-LEAF	S81		-	2026-12-26 09:20	idle	COORD	no unit or container running, last post 2026-12-26 09:20 (under 24 h): wake or replace if work is expected
 S81-LEAFBCAST	S81		-	2026-12-03 04:54	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEG405	S81		-	2026-11-26 10:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEPFLF-HOLD	S81		-	2026-11-24 01:41	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -3095,6 +3094,7 @@ SIGN-KV2			-	2026-12-24 21:14	dead	COORD	no heartbeat, no recent post, no runnin
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGN-QC-HEAD-R2	QC		-	2026-12-22 03:22	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 SIGN-QC-HEAD	QC		-	2026-12-10 07:38	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+SIGN-QC-QFD	QC		-	2026-12-23 12:37	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 SIGN-QC-REST	QC		-	2026-12-24 19:11	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 SIGN-QC-SLE	QC		-	2026-12-24 19:37	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 SIGN-QC-SLW	QC		-	2026-12-24 22:19	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -3223,6 +3223,7 @@ TOOLFIX-PR-1221			-		dead	COORD	no heartbeat, no recent post, no running unit or
 TOOLFIX-packproof			-	2026-12-24 17:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-rcx			-	2026-12-24 13:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-reach			-	2026-12-24 18:47	dead	COORD	no heartbeat, no recent post, no running unit or container
+TOOLFIX			-	2026-12-26 10:52	idle	COORD	no unit or container running, last post 2026-12-26 10:52 (under 24 h): wake or replace if work is expected
 TOOLPLACE-BOUNDED			-	2026-11-30 04:29	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLS-CONVERGE-1115			-	2026-11-17 05:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLS-DECOUPLE-2			-	2026-11-19 04:25	dead	COORD	no heartbeat, no recent post, no running unit or container
