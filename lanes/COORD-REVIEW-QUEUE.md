@@ -94867,3 +94867,14 @@ intel3: ok
 - 2026-12-27 06:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10203 min, rt/current 5208caf8bf71: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-27 06:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 1f813cc13f64 != hub 5208caf8bf71. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - OPS-LANE 06:24 PST trend: intel3 scratch2 470498 MB.
+- OPS-LANE 06:25 PST trend: epyc10 scratch2 339048 MB (floor 50 GB), epyc14 scratch2 438861 MB (floor 150 GB).
+- 2026-12-27 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 568G; epyc14 94% 429G; epyc9 92% 620G; epyc10 96% 332G; epyc7 95% 398G; intel3 87% 460G;
+# UNIT-FAIL 2026-12-27 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
