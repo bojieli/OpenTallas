@@ -6274,3 +6274,11 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 140.3 h: no stage log, cpu idle 0.0 cores, job 140.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 139.6 h: no stage log, cpu idle 0.01 cores, job 139.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 140.3 h: no stage log, cpu idle 0.0 cores, job 140.3 h (hung)
+- 2026-12-27 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-27 15:52 PST: 37 running jobs, PROGRESSING 19, PLATEAU 2, SLOW 9, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 33.8 h job 33.8 h: no new meaningful log line for 33.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc14 qfd_tile_nl_a0c__2fa6fa0a9c21 deck stage 20.7 h job 20.7 h: no new meaningful log line for 16.6 h; last: "not_interacting" in: stack.lydrc:194
+  NO-PROGRESS epyc9 m1v1 gds stage 10.6 h job 10.7 h: no new meaningful log line for 10.6 h; last: Warning: No mapping for layer 'M9', purpose 'BLK' - layer is ignored (line=27738597, cell=, file=cor
+  NO-PROGRESS epyc9 m1v1 ctl stage 8.0 h job 8.2 h: no new meaningful log line for 8.0 h; last: Total elapsed: 56.820s  Memory: 908.00M
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 141.3 h: no stage log, cpu idle 0.0 cores, job 141.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 140.6 h: no stage log, cpu idle 0.01 cores, job 140.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 141.3 h: no stage log, cpu idle 0.0 cores, job 141.3 h (hung)
