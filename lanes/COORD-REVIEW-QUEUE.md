@@ -93385,3 +93385,4 @@ intel3: ok
 - OPS-LANE 22:55 PST trend: epyc10 scratch2 875429 MB (floor 50 GB), epyc14 scratch2 734565 MB (floor 150 GB).
 - OPS-LANE 22:56 PST trend: intel3 scratch2 884325 MB.
 - 2026-12-26 22:58 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 22:59 PST DIED [SVC-LO-A] ot-run oth-ubuntu-1927218-1798338040 on civil-redfish: rc=137 after 16736 s, ended 06:59:33 env=wave+12, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/kit_t6/place.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/kit_t6/kit/gen/svc_lo_dsdv_svc_rs__t6 --stage /srv/opentallas-scrat | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run_place.log: OT_MULTIVT sizing_leakage_limit 1000 ./run_place.log: Took 14 seconds: read_db /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t6/base/3_4_place_resized.odb ./run_place.log: read_sdc /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t6/base/2_floorplan.sdc ./run_place.log: source /work/
