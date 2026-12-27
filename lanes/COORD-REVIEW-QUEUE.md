@@ -93435,3 +93435,4 @@ intel3: ok
 - 2026-12-26 23:10 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.48; load 54.39
 - OPS-LANE 23:11 PST trend: intel3 scratch2 869562 MB.
 - 2026-12-26 23:13 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-3554797-1798355162 on mighty-parakeet: rc=1 after 422 s, ended 07:13:00, log /srv/opentallas-scratch2/claude/SF-KV-QKD/recip/new.log, cmd: --mem 60 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/recip -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./new.log: - drc: NOT RUN | evidence=./new.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3554797-1798355162 after 131 s ./new.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped 
+- 2026-12-26 23:13 PST [PLACE-S81-LEAF watch] LIVE
