@@ -44,3 +44,9 @@
 
 ## 23:36 PST
 - pv291547b4: epyc7 route waiter withdrawn on FLEET order (never admitted); kit on epyc7; re-queue when FLEET says.
+
+## 27 Dec 00:45 PST
+- pv8995e794: first pass on intel3 FAILED 00:14, DRT-1231 "no access point" on flop u_bound.u_u_r0_u_y_rt_4a_1.u.o[1] RESETN. pin_access had stored an M1 access point for it; no other flop of that master lacks one; root cause NOT found. Fix: flop moved 1 site left in adopt/reviewed.odb (swaps with a FILLERxp5, now R variant). New reviewed sha ef34b05a; old = reviewed.pre-move.odb 1db7beaf; failed run kept as kit/s2/eco.fail1, c3_adopt.fail1. Not yet rerun: asked FLEET for a host. Placement/power gate runs at the rerun's insert step; not yet run.
+- pvee6f8140: first pass routed (123 markers, to the repair rounds); "rc 4 refused pg_obstructions_left" is the expected die-pad case, padfin.py running.
+- pvf1445dce, pv81a5dbf4: first pass running. pvc6132d1e queued epyc13.
+- Pre-route VERDICT PASS: pvf9acce4c, pv110cabb8, pv37074264 (new-view comparison and pictures still to do).
