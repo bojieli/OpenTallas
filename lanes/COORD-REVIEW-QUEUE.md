@@ -93920,3 +93920,4 @@ intel3: ok
 - OPS-LANE 01:37 PST trend: intel3 scratch2 761744 MB.
 - OPS-LANE 01:37 PST trend: epyc10 scratch2 641430 MB (floor 50 GB), epyc14 scratch2 638809 MB (floor 150 GB).
 - 2026-12-27 01:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 104.076363747 s (samples 104.076363747,141.094634703,77.184306121, io PSI avg10/avg60 14.95 14.17) at 09:33Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-27 01:40 PST FLEET epyc8 disk 01:40 PST: 91% used, 706 GB free (posted on change only: bucket or >=15 GB step; last 722 GB)
