@@ -82,7 +82,7 @@ def test_a_v2_needs_the_next_via_of_the_stack_above_it():
     assert J("V2", dict(array=False), own + [dict(own[0], box=[-40, -17, 40, 17], id=3)], rail, cut) == "BLOCKS"
 
 
-def test_v5_is_judged_by_its_own_width_and_never_covered():
+def test_v5_is_judged_by_its_own_width_and_a_signal_v5_blocks():
     own = dict(net="a", sig="SIGNAL", special=False, shape="ROUTE", array=False)
     wire = lambda h: [dict(box=[-400, -h, 400, h], net="a", sig="SIGNAL", kind="wire", id=5), dict(box=[-23, -16, 23, 16], net="a", sig="SIGNAL", kind="via", id=1)]
     down = [dict(box=[-12, -27, 12, 27], net="a", sig="SIGNAL", kind="via", id=1)]
@@ -91,7 +91,15 @@ def test_v5_is_judged_by_its_own_width_and_never_covered():
     assert J("V5", own, wire(144), down, v5) == "BLOCKS"
     up = [dict(box=[-400, -144, 400, 144], net="VDD", sig="POWER", kind="strap", id=2)]
     dn = [dict(box=[-60, -27, 60, 27], net="VDD", sig="POWER", kind=k, id=i) for k, i in (("via", 1), ("strap", 6))]
-    assert J("V5", None, up, dn, [17, -16, 41, 16]) == "BLOCKS"        # narrow supply V5: the ruling does not name it
+    c = [17, -16, 41, 16]
+    assert J("V5", None, up, dn, c) == "COVERED"                        # narrow supply V5 of the generated grid: the same form as V4
+    # controls: the same geometry blocks as soon as one criterion fails
+    for bad in (dict(sig="SIGNAL", special=False), dict(sig="SIGNAL"), dict(sig="CLOCK"), dict(special=False), dict(array=False), dict(shape="ROUTE"),
+                dict(regenerated=False)):
+        assert J("V5", bad, up, dn, c) == "BLOCKS", bad
+    assert J("V5", None, [dict(up[0], kind="via"), dict(up[0], kind="via", id=1)], dn, c) == "BLOCKS"      # no strap over it
+    assert J("V5", None, up, dn[:1], c) == "BLOCKS"                     # open below
+    assert J("V5", None, up + [dict(box=[30, -16, 200, 16], net="a", sig="SIGNAL", kind="wire", id=9)], dn, c) == "BLOCKS"
 
 
 def test_width_is_measured_on_the_merged_metal():
