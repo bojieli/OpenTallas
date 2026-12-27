@@ -92904,3 +92904,4 @@ intel3: ok
 - 2026-12-26 20:05 PST HOST-REPORT 2026-12-26 20:05 | tolera L33.01/112 units0 free1010G | loved- L47.41/96 units20 free953G | outgoi L11.53/96 units5 free81G | renewe L63.83/96 units7 free1078G | civil- L75.71/96 units16 free974G | mighty L79.90/96 units14 free1058G | exact- L73.33/96 units33 free908G | helped L44.06/112 units27 free965G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 20:05 PST trend: intel3 scratch2 987911 MB.
 - 2026-12-26 20:05 PST DONE 20:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-26 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
