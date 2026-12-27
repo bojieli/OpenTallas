@@ -92684,3 +92684,4 @@ intel3: ok
 - 2026-12-26 18:58 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-26 18:58 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-26 19:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2093 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 19:00 PST trend: intel3 scratch2 632691 MB.

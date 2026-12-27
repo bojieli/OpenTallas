@@ -1,0 +1,1 @@
+- 2026-12-26 19:00 PST DONE [REVIEW-C1X] ot-run oth-ubuntu-1528277-1798340163 on loved-redfish: rc=0 after 242 s, ended 03:00:00, log /srv/opentallas-scratch2/claude/REVIEW-C1X/t8/ppr.log, cmd: --direct --threads 2 --mem 24 --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/t8 --hosts loved-redfish --no-spill -- bash /srv/opentallas-s
