@@ -94093,3 +94093,4 @@ epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
 - 2026-12-27 02:27 PST FLEET load table: 2026-12-27T10:26:53Z | intel2 118.26/112 253GB MemAvailable, disk 81% used | epyc7 42.99/96 342GB MemAvailable, disk 92% used | epyc8 108.88/96 161GB MemAvailable, disk 92% used | epyc9 38.48/96 349GB MemAvailable, disk 88% used | epyc10 84.75/96 206GB MemAvailable, disk 93% used | epyc13 108.71/96 158GB MemAvailable, disk 89% used | epyc14 71.29/96 102GB MemAvailable, disk 92% used | intel3 55.97/112 66GB MemAvailable, disk 78% used
+- OPS-LANE 02:27 PST trend: intel3 scratch2 757458 MB.
