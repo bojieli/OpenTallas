@@ -93023,3 +93023,4 @@ intel3: ok
   | epyc14 | 147 GB | 10 (455 GB, oldest 0.2 h) | 833 GB free | new folders ok |
   | intel3 | 205 GB | 0 | 918 GB free | new folders ok |
 - 2026-12-26 20:35 PST DIED [SVC-LO-C] ot-run oth-ubuntu-4058949-1798346089 on loved-redfish: rc=1 after 24 s, ended 04:35:10, log /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs_w__t1/kit/gen/svc_lo_dsdv_svc_rs_w__t1/rstmove/apply.log, cmd: --mem 48 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t291b/kit_rs_w__t1 -- docker run --rm --netw | class=DESIGN-FAIL cause=RSTMOVE FAIL core pin source u_bound.u_rrl_9655/_1_ (INVx13_ASAP7_75t_SL) is not a buffered copy of u_bound.rs
+- OPS-LANE 20:35 PST trend: intel3 scratch2 940479 MB.
