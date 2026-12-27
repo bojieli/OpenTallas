@@ -93373,3 +93373,4 @@ intel3: ok
 - 2026-12-26 22:50 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 54.864225266 s (samples 64.878966709,54.864225266,45.915722115, io PSI avg10/avg60 13.15 14.34) at 06:47Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-26 22:50 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:50Z: MemAvailable 440 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 22:50 PST trend: epyc10 scratch2 865538 MB (floor 50 GB), epyc14 scratch2 737751 MB (floor 150 GB).
+- OPS-LANE 22:51 PST trend: intel3 scratch2 884320 MB.
