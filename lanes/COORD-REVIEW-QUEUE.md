@@ -94450,3 +94450,4 @@ intel3: ok
   - epyc7 pid 2168093 519 h lane CODEX-AC (last post 483 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 519 h lane CODEX-AC (last post 483 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 519 h lane CODEX-AC (last post 483 h ago): bash watch_sta.sh epyc9
+- 2026-12-27 04:17 PST RENDER [SMELL-WATCH -> S81-LINK; cc COORD] 1 checkpoint render(s) started: serdes__t2 GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d/gen/serdes__t2/vis_review/grt-1227-0415PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
