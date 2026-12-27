@@ -92168,3 +92168,5 @@ intel3: ok
   epyc14 | 575 / 1007 | 59 | 9.00 / 96 | ? / ? | -
   intel3 | 600 / 1007 | 133 | 5.60 / 112 | ? / ? | -
   intel2 | 603 / 1007 | 129 | 5.45 / 112 | ? / ? | -
+- 2026-12-26 16:00 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 00:00Z
+- 2026-12-26 16:00 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
