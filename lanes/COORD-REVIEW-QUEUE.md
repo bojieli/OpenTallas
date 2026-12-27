@@ -93142,3 +93142,13 @@ intel3: ok
 - OPS-LANE 21:20 PST trend: intel3 scratch2 915566 MB.
 - OPS-LANE 21:24 PST trend: epyc10 scratch2 966988 MB (floor 50 GB), epyc14 scratch2 792915 MB (floor 150 GB).
 - 2026-12-26 21:25 PST DIED [hub-coord] ot-run oth-ubuntu-3831636-1798346721 on tolerant-swine: rc=6 after 3014 s, ended 21:25:02, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL-DRC/route89.log, cmd: --mem 100 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/opd --hosts epyc14 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_L | class=DESIGN-FAIL cause=HEARTBEAT 1800s log=/srv/opentallas-scratch2/claude/SF-COL-DRC/opd/w/col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c/
+- 2026-12-26 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 87% 995G; epyc14 89% 777G; epyc9 86% 1.1T; epyc10 88% 944G; epyc7 89% 865G; intel3 74% 888G;
+# UNIT-FAIL 2026-12-26 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-redwatch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
