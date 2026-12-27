@@ -999,7 +999,12 @@ def bound_slices(path_types, emitted):
     None (= every torn word stops) when an svc type is emitted and no slice is recognised: a renamed cell must not disarm the stop"""
     emitted = set(emitted)
     got = {int(n) for path, tys in path_types.items() if emitted & set(tys) for n in re.findall(r"\bu_rsv_(\d\d)\b", str(path))}
-    return got if got or not any(is_svc(t) for t in emitted) else None
+    # STREET-SLICES 12-26 (COORD): a street station type named after svc units (street_stn__svc_14__svc_15) owns no slice cell.  It answers
+    # for the words of the units its name gives; it is not an svc type whose cells were lost (that stopped its bind on EVERY torn word).
+    named = {t: {int(n) for n in re.findall(r"(?<![A-Za-z0-9])svc_(\d+)", str(t))} for t in emitted if str(t).startswith("street_")}
+    if not got and any(is_svc(t) and not named.get(t) for t in emitted):
+        return None
+    return got.union(*named.values())
 
 
 def owns_slices(slices):
