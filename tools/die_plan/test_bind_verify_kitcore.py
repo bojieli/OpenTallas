@@ -71,64 +71,57 @@ class _G:
         return self.src[n]
 
 
-def _lockq(**fault):
+def _lockq(**f):
     cell = lambda path, module, ports: N(path=path, module=module, ports=ports)
-    cells = [cell("s." + fault.get("name", "u_rst_lockq"), "ot_dp_lockq", {"d": [1], "locked": [2], "q": [3]}),
-             cell("s." + fault.get("root", "u_rst_root"), "ot_dp_rsync_s2", {"async_rst_n": [4], "sync_rst_n": [1]})]
-    F = N(cells=cells)
-    G = _G({1: [(1, "sync_rst_n", 0)]},
-           {4: ("top", fault.get("port", "rst_n"), 0, 0), 2: fault.get("locked", ("const", "1", "literal"))})
-    lock = fault.get("lock", dict(tied=True))
-    return V.root_lock_reset(F, G, ("pin", 0, "q", 0, 0), lambda part: lock, "rst_n")
+    cells = [cell("s." + f.get("name", "u_rst_lockq"), f.get("lmod", "ot_dp_lockq"),
+                  {"d": [1], "locked": [2], "q": [3], "clk": [5]}),
+             cell("s." + f.get("root", "u_rst_root"), f.get("rmod", "ot_dp_rsync_s2"),
+                  {"async_rst_n": [4], "sync_rst_n": [1], "clk": [6]}),
+             cell(f.get("pll", "s.u_u_pll"), "pll", {"locked": [2]})]
+    G = _G({1: [(1, "sync_rst_n", f.get("rbit", 0))]},
+           {4: ("top", f.get("port", "rst_n"), 0, 0), 2: f.get("locked", ("const", "1", "literal")),
+            5: ("top", f.get("lclk", "clk_region_s"), 0, 0), 6: ("top", f.get("rclk", "clk_region_s"), 0, 0)})
+    lock = f.get("lock", dict(tied=True))
+    s = ("pin", 0, "q", f.get("qbit", 0), f.get("qstages", 0))
+    return V.root_lock_reset(N(cells=cells), G, s, lambda part: lock, "rst_n")
+
+
+PLL = dict(inst="u_pll", pin="locked")
+
+
+def _pll(bit=0, stages=0, **f):
+    return _lockq(lock=f.pop("lock", PLL), locked=("pin", 2, "locked", bit, stages), **f)
 
 
 def test_root_lockq_is_reset_only_with_the_whole_root_proven():
-    assert _lockq() is True
-    assert _lockq(name="u_other_lockq") is False
-    assert _lockq(root="u_rsync_elsewhere") is False              # d is not this root's synchroniser
-    assert _lockq(port="other_i") is False                        # synchroniser not on the die reset
-    assert _lockq(locked=("const", "0", "literal")) is False      # never releases
-    assert _lockq(lock=None) is False                             # no qualifier planned
-    assert _lockq(lock=dict(inst="u_pll", pin="locked")) is False  # PLL form planned, tie built
+    assert _lockq() is True and _pll() is True
+    for bad in (dict(name="u_other_lockq"), dict(lmod="ot_dp_rrelay"), dict(root="u_rsync_elsewhere"),
+                dict(rmod="ot_dp_rrelay"), dict(rbit=1), dict(port="other_i"), dict(qbit=1), dict(qstages=1),
+                dict(lclk="clk_region_t"), dict(lclk="x", rclk="x"), dict(locked=("const", "0", "literal")),
+                dict(lock=None), dict(lock=PLL)):
+        assert _lockq(**bad) is False, bad
 
 
-KIT = """module k (input clk);
-  ot_dp_st u_ist_o_0 (.clk(clk));
-  ot_dp_st u_ist_o_1 (.clk(clk));
-endmodule
-"""
+def test_lock_pin_must_be_bit_0_direct_from_the_declared_instance_of_this_partition():
+    assert _pll(pll="s.u_other_u_pll") is False               # name only ends the same
+    assert _pll(pll="z.u_u_pll") is False                     # another partition
+    assert _pll(bit=1) is False
+    assert _pll(stages=3) is False
+    assert _pll(lock=dict(inst="", pin="locked")) is False
 
 
-def _evidence(tmp_path, text):
-    import hashlib, json
-    (tmp_path / "kit.sv").write_text(text)
-    man = dict(types=dict(S=[dict(path="kit.sv", sha256=hashlib.sha256(text.encode()).hexdigest())]))
-    (tmp_path / "ev.json").write_text(json.dumps(man))
-    return V.kit_evidence_cuts(dict(asbuilt=dict(kit_station_evidence="ev.json")), tmp_path,
-                               {("p", "o"): (2, "L0")}, {"p": "S"}.get)
+def test_a_pass_on_predicted_stations_is_not_a_pass():
+    assert V.final_verdict(True, dict(raw_mismatched_credited_match=0)) == ("PASS", 0)
+    assert V.final_verdict(True, dict(raw_mismatched_credited_match=1)) == ("PASS_PREDICTED_CREDIT", 3)
+    assert V.final_verdict(False, dict(raw_mismatched_credited_match=1)) == ("FAIL", 1)
 
 
-def test_credit_is_what_the_kit_holds_and_one_removed_station_fails_the_sink(tmp_path):
-    G = _chain("u_bout_o")
-    cuts, rec = _evidence(tmp_path, KIT)
-    assert cuts == {("p", "o"): (2, "L0")} and rec["proven"] == 1
-    assert _cmp(G, V.KitSourceCredit(G, cuts), 3, 4)[0] is True
-    for planted in (KIT.replace("  ot_dp_st u_ist_o_1 (.clk(clk));\n", ""),
-                    KIT.replace("  ot_dp_st u_ist_o_1", "  // ot_dp_st u_ist_o_1")):
-        cuts, rec = _evidence(tmp_path, planted)
-        assert rec["differs"] == [["S", "o", 2, 1]]
-        assert _cmp(G, V.KitSourceCredit(G, cuts), 3, 4)[0] is False
-
-
-def test_no_kit_file_no_credit(tmp_path):
-    (tmp_path / "ev.json").write_text('{"types": {}}')
-    cuts, rec = V.kit_evidence_cuts(dict(asbuilt=dict(kit_station_evidence="ev.json")), tmp_path,
-                                    {("p", "o"): (2, "L0")}, {"p": "S"}.get)
-    assert cuts == {} and rec["no_file"] == [["S", "o", 2, 0]]
-
-
-def test_station_depth_needs_an_unbroken_chain_and_adds_the_core_chain():
-    assert V.kit_station_depth("x u_ist_o__c0_0 (a); x u_ist_o__c1_0 (a); x u_ist_o_0 (a);", "o") == 2
-    assert V.kit_station_depth("x u_ist_o_1 (a);", "o") == 0
-    assert V.kit_station_depth("x u_ist_o_beat_0 (a);", "o") == 0       # another bus, not a core of this one
-    assert V.kit_station_depth("x u_ist_d__o_0 (a);", "d__o") == 1
+def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, capsys):
+    (tmp_path / "bind_report.json").write_text('{"files": [], "types": {}}')
+    (tmp_path / "asbuilt_sources.json").write_text("{}")
+    import bind_sink_sidecar as SS
+    monkeypatch.setattr(SS, "required_sink_sidecar", lambda out: out / "bind_sinks.json")
+    for value in ("", None, "ev.json"):
+        monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt=dict(kit_station_evidence=value)))
+        assert V.cmd_verify(N(plan="p.json", out=str(tmp_path), mem=4, asbuilt=None)) == 2
+    assert "nothing was verified" in capsys.readouterr().out

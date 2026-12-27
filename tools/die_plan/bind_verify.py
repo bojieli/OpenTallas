@@ -14,7 +14,6 @@ Sinks or sources inside a dissolved parent's glue are counted (not matched by na
 Writes DIR/verify_report.json; exit 0 only with 0 mismatches, 0 unbound, 0 tied, 0 undriven, 0 multiply-driven.
 Verilator lint of the bound top runs when a Verilator is found ($OT_BIND_VERILATOR or the opentallas 5.050 install).
 """
-import hashlib
 import json
 import re
 import os
@@ -622,77 +621,53 @@ class KitSourceCredit:
 
 
 def root_lock_reset(F, G, s, lock_of, die_port):
-    """QC-VERIFY-LOCKQ: True when graph source s is the die reset root qualifier u_rst_lockq.q, proven structurally:
-    d is this partition's u_rst_root synchroniser of the die reset port, and locked is the tie (reset.source.hold) or
-    exactly the declared lock leaf pin.  lock_of(partition) -> the reset tree's 'lock' dict or None."""
-    if s[0] != "pin" or s[2] != "q":
+    """QC-VERIFY-LOCKQ: True when graph source s is bit 0 of the die reset root qualifier u_rst_lockq.q with 0 stages,
+    proven structurally: d is this partition's u_rst_root synchroniser of the die reset port, both flops run on one die
+    clock port, and locked is the tie (reset.source.hold) or bit 0 of exactly the declared lock leaf pin of this
+    partition, direct.  lock_of(partition) -> the reset tree's 'lock' dict or None."""
+    if s[0] != "pin" or tuple(s[2:5]) != ("q", 0, 0):
         return False
     c = F.cells[s[1]]
     if c.module != "ot_dp_lockq" or not c.path.endswith(".u_rst_lockq"):
         return False
     prefix = c.path[:-len("u_rst_lockq")]
     lock = lock_of(prefix.split(".")[0])
-    d, locked = c.ports.get("d", []), c.ports.get("locked", [])
-    if not lock or len(d) != 1 or len(locked) != 1:
+    d, locked, ck = c.ports.get("d", []), c.ports.get("locked", []), c.ports.get("clk", [])
+    if not lock or len(d) != 1 or len(locked) != 1 or len(ck) != 1:
         return False
     ds = G.drv.get(d[0], [])
     if len(ds) != 1:
         return False
-    root, port = F.cells[ds[0][0]], ds[0][1]
-    if root.path != prefix + "u_rst_root" or not re.fullmatch(r"ot_dp_rsync_s[23]", root.module) or port != "sync_rst_n":
+    root, port, bit = F.cells[ds[0][0]], ds[0][1], ds[0][2]
+    if root.path != prefix + "u_rst_root" or not re.fullmatch(r"ot_dp_rsync_s[23]", root.module) \
+            or (port, bit) != ("sync_rst_n", 0):
         return False
-    a = root.ports.get("async_rst_n", [])
-    if len(a) != 1 or tuple(G.source(a[0])[:2]) != ("top", die_port):
+    a, rck = root.ports.get("async_rst_n", []), root.ports.get("clk", [])
+    if len(a) != 1 or len(rck) != 1 or tuple(G.source(a[0])[:3]) != ("top", die_port, 0):
+        return False
+    k = tuple(G.source(ck[0])[:3])
+    if k != tuple(G.source(rck[0])[:3]) or k[0] != "top" or not str(k[1]).startswith("clk_"):
         return False
     ls = G.source(locked[0])
     if lock.get("tied"):
         return tuple(ls[:2]) == ("const", "1")
-    return ls[0] == "pin" and ls[2] == lock.get("pin") and F.cells[ls[1]].path.endswith(str(lock.get("inst")))
+    inst, pin = lock.get("inst"), lock.get("pin")
+    if not inst or not pin or ls[0] != "pin" or tuple(ls[2:5]) != (pin, 0, 0):
+        return False
+    return F.cells[ls[1]].path in (prefix + inst, prefix + "u_" + inst)
 
 
-def kit_station_depth(text, bus):
-    """stations of bus <bus> that a kit's source really holds: the u_ist_<bus>_<j> chain plus the deepest per-core chain
-    u_ist_<bus>__<tag>_<j> (comments ignored; a chain that does not start at 0 or has a gap counts 0)."""
-    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
-    heads = "|".join(re.escape(h) for h in {sv_id(bus), bus})     # "__" separates the core tag: never collapsed
-    chains = {}
-    for n in set(re.findall(r"\b(u_ist_\w+)\s*\(", code)):
-        m = re.fullmatch(rf"u_ist_(?:{heads})(?:__(\w+?))?_(\d+)", n)
-        if m:
-            chains.setdefault(m.group(1), set()).add(int(m.group(2)))
-    depth = {tag: len(s) if s == set(range(len(s))) else 0 for tag, s in chains.items()}
-    return depth.get(None, 0) + max((d for tag, d in depth.items() if tag is not None), default=0)
+def final_verdict(ok, kstat):
+    """-> (verdict, exit code).  COORD 27 Dec: a pass that rests on kit stations predicted from the plan (no measured
+    netlist evidence) is not PASS: PASS_PREDICTED_CREDIT, non-zero exit."""
+    if not ok:
+        return "FAIL", 1
+    if kstat.get("raw_mismatched_credited_match", 0):
+        return "PASS_PREDICTED_CREDIT", 3
+    return "PASS", 0
 
 
-def kit_evidence_cuts(raw, base, cuts, ptype_of):
-    """QC-VERIFY-KITEVIDENCE: with asbuilt kit_station_evidence (manifest {"types": {type: [{"path", "sha256"}]}}), a
-    credit is what the named kit files hold, never what the plan says will be inserted: no file = no credit, so the sink
-    stays short and verify fails.  -> (cuts, record).  Key absent: cuts unchanged, record None."""
-    name = raw["asbuilt"].get("kit_station_evidence")
-    if not name:
-        return cuts, None
-    types = json.loads((Path(base) / name).read_text())["types"]
-    texts, out, rec = {}, {}, dict(proven=0, differs=[], no_file=[])
-    for (part, bus), (planned, lane) in sorted(cuts.items()):
-        t = ptype_of(part)
-        if t not in texts:
-            texts[t] = None
-            for f in types.get(t, []):
-                data = (Path(base) / f["path"]).read_bytes()
-                if hashlib.sha256(data).hexdigest() != f["sha256"]:
-                    raise ValueError(f"kit_station_evidence: {f['path']} is not the file of the recorded sha256")
-                texts[t] = (texts[t] or "") + data.decode() + "\n"
-        found = kit_station_depth(texts[t], bus) if texts[t] else 0
-        if found == planned:
-            rec["proven"] += 1
-        else:
-            (rec["differs"] if texts[t] else rec["no_file"]).append([t, bus, planned, found])
-        if found:
-            out[(part, bus)] = (found, lane)
-    return out, rec
-
-
-def kit_source_cuts(out, raw):
+def kit_source_cuts(out, raw, predicted=None):
     """{(source partition, bus_out): (n, lane)} of a bind dir made with raw['asbuilt'] kit_source_station_pricing"""
     sel = raw["asbuilt"].get("kit_source_station_pricing")
     if not sel:
@@ -700,7 +675,11 @@ def kit_source_cuts(out, raw):
     import lane_asbuilt_latency as LAL
     rows, module_of, ptype_of, types, _land, _pm = LAL.load_bind_dir(out, raw)
     cuts = LAL.source_cuts(raw, rows, module_of, ptype_of, types, sel)
-    for k, (n, lane) in LAL.source_core_cuts(raw, rows, module_of, ptype_of, types, sel).items():
+    core = LAL.source_core_cuts(raw, rows, module_of, ptype_of, types, sel)
+    if predicted is not None:
+        predicted.update(source_bus_chain_stations=sum(n for n, _ in cuts.values()),
+                         source_core_chain_stations=sum(n for n, _ in core.values()))
+    for k, (n, lane) in core.items():
         cuts[k] = (cuts.get(k, (0, lane))[0] + n, lane)
     return cuts
 
@@ -860,6 +839,10 @@ def cmd_verify(a):
         print(f"bind: ERROR {exc}")
         return 2
     rep = json.loads((out / "bind_report.json").read_text())
+    if "kit_station_evidence" in raw["asbuilt"]:
+        print("bind: verify REFUSED: asbuilt.kit_station_evidence is not supported (a text search of a kit is not "
+              "evidence; no measured netlist form exists yet); nothing was verified.")
+        return 2
     require_declared(raw["asbuilt"], _b.plan_base(a.plan, raw))    # before the multi-hour read, not after it
     srcs = json.loads((out / "asbuilt_sources.json").read_text())
     gen = [f for f in rep["files"]]
@@ -991,14 +974,9 @@ def cmd_verify(a):
     mism, tied_ex = [], []
     seen = set()
     # VERIFY-PRICING-1: kit source stations priced in the lane but inserted later by the source kit (switch on only)
-    kcuts = kit_source_cuts(out, raw)
+    predicted = {}
+    kcuts = kit_source_cuts(out, raw, predicted)
     dcuts = kit_dest_cuts(out)
-    evidence = {}
-    if raw["asbuilt"].get("kit_station_evidence"):
-        ptype = {sv_id(p["name"]): p["type"] for p in raw.get("partitions", [])}
-        base_ = _b.plan_base(a.plan, raw)
-        kcuts, evidence["source"] = kit_evidence_cuts(raw, base_, kcuts, lambda p: ptype.get(sv_id(p)))
-        dcuts, evidence["receiver"] = kit_evidence_cuts(raw, base_, dcuts, lambda p: ptype.get(sv_id(p)))
     kit = KitSourceCredit(G, kcuts, dcuts)
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
                  stations_priced=sum(n for n, _ in kcuts.values()), faces_unmatched=kit.unmatched[:50],
@@ -1107,8 +1085,9 @@ def cmd_verify(a):
                     cnt["mismatched"] += 1
                     if len(mism) < 200:
                         mism.append((key, want, got) + ((dict(kit_source_credit=kc, raw=raw_got),) if kc else ()))
-    if evidence:
-        kstat["evidence"] = evidence
+    predicted["receiver_core_stations"] = sum(n for n, _ in dcuts.values())
+    predicted["sinks_resting_on_predicted"] = kstat["raw_mismatched_credited_match"]
+    kstat["predicted"] = predicted
     cnt["pipe_declared"] = cnt_pipe   # sinks compared with a declared +D core-input pipe (bind_core_input_pipe.json)
     if bin_copies:
         cnt["bin_copy"] = len(bin_want)   # sinks compared as their pure-wiring leaf's input bit (bind_bin_copies.json)
@@ -1141,11 +1120,12 @@ def cmd_verify(a):
              asbuilt_proof=rep["proof"], asbuilt_errors=rep["n_errors"])
     ok = (cnt["mismatched"] == 0 and cnt["unbound"] == 0 and cnt["tied"] == 0 and cnt["multiply_driven"] == 0 and
           not missing and not errs and rep["n_errors"] == 0 and (not lt.get("ran") or lt.get("errors") == 0))
-    v["verdict"] = "PASS" if ok else "FAIL"
+    v["verdict"], code = final_verdict(ok, kstat)
     (out / "verify_report.json").write_text(json.dumps(v, indent=1))
     print(json.dumps(dict(verdict=v["verdict"], **cnt, leaves_missing=len(missing), lint=lt.get("errors"),
                           asbuilt_errors=rep["n_errors"], kit_source_credited=kstat["sinks"],
-                          kit_source_lanes=kstat["lanes_priced"])))
+                          kit_source_lanes=kstat["lanes_priced"],
+                          predicted_credit=kstat["predicted"])))
     for m in mism[:10]:
         print("  ", m)
-    return 0 if ok else 1
+    return code
