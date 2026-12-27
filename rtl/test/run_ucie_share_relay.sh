@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# qfd_ucie_static_share with OT_UCIE_RELAY = the build without it, one clock later.  Red controls: the receive slot or the select copies not delayed.
+# qfd_ucie_static_share with OT_UCIE_RELAY = the build without it, delayed by its stage counts (2 sender, 1 receiver as the face builds it; also 1/1).
+# Red controls: the receive slot registered, the select copies not delayed, the R frame skipping a stage, a stage count built unlike the one expected, no relay.
+# The parent calendar is checked by run_ucie_relay_face.sh.
 # $1 = work dir (iverilog)
 set -eu
 R=$(cd "$(dirname "$0")/../.." && pwd); W=${1:-$(mktemp -d)}; mkdir -p "$W"; S=$R/rtl/physical/ot_qfd_ucie_static_share.sv
@@ -17,8 +19,13 @@ run() {  # name expect(pass|fail) defines...
 }
 run plain pass -DOT_UCIE_RELAY
 run timing pass -DOT_UCIE_RELAY -DOT_UCIE_TIMING
-run red_slot fail -DOT_UCIE_RELAY -DOT_UCIE_SHARE_MUT_RELAY_SLOT
-run red_slot_timing fail -DOT_UCIE_RELAY -DOT_UCIE_TIMING -DOT_UCIE_SHARE_MUT_RELAY_SLOT
+run one_one pass -DOT_UCIE_RELAY -DOT_UCIE_TIMING -Ptb_ucie_share_relay.TXS=1
+run red_slot fail -DOT_UCIE_RELAY -DOT_UCIE_SHARE_MUT_RELAY_SLOTREG
+run red_slot_timing fail -DOT_UCIE_RELAY -DOT_UCIE_TIMING -DOT_UCIE_SHARE_MUT_RELAY_SLOTREG
 run red_sel fail -DOT_UCIE_RELAY -DOT_UCIE_TIMING -DOT_UCIE_SHARE_MUT_RELAY_SEL
+run red_skip fail -DOT_UCIE_RELAY -DOT_UCIE_SHARE_MUT_RELAY_SKIP
+run red_skip_timing fail -DOT_UCIE_RELAY -DOT_UCIE_TIMING -DOT_UCIE_SHARE_MUT_RELAY_SKIP
+run red_count_tx fail -DOT_UCIE_RELAY -Ptb_ucie_share_relay.TXS=1 -Ptb_ucie_share_relay.ETXS=2
+run red_count_rx fail -DOT_UCIE_RELAY -Ptb_ucie_share_relay.RXS=2 -Ptb_ucie_share_relay.ERXS=1
 run red_no_relay fail
 echo UCIE_SHARE_RELAY_PASS

@@ -6,7 +6,7 @@
 // This combinational boundary adds no storage stage; codec pins are registered.
 // RXW (QC-P4 10-23, COORD R7): received FDI width.  1043 = the raw PHY frame (default).  597 = behind the SIX_FIVE
 // gearbox, whose RX frame is 597 b: the 446 upper bits do not exist, so they are no port (as built they were a literal 0).
-module qfd_ucie_static_share #(parameter integer RXW = 1043)(
+module qfd_ucie_static_share #(parameter integer RXW = 1043, parameter integer RELAY_TX = 2, parameter integer RELAY_RX = 1)(   // RELAY_*: stages, OT_UCIE_RELAY only
  input wire clk,rst_n,input wire[1:0]tx_slot,tx_valid,
 `ifdef OT_UCIE_TIMING
  input wire[18:0]tx_sel_r,   // kept copies of tx_slot[1], same edge (plan key leaf_input_copies): copy k selects bits 32k +: 32
@@ -15,35 +15,58 @@ module qfd_ucie_static_share #(parameter integer RXW = 1043)(
  input wire[1:0]rx_slot,input wire phy_rx_valid,input wire[RXW-1:0]phy_rx,
  output wire phy_tx_valid,output wire[1042:0]phy_tx,
  output wire[1:0]rx_valid,output wire[1161:0]rx_frames,output reg fault);
- // OT_UCIE_RELAY (12-26, off by default): one register rank on EVERY input, so the long pin-to-gearbox crossings of the placed block
- // (bin register -> gearbox txp/txp5 874 um, gearbox rx_frame -> bout register 728 um) each get a relay half way.  Latency: +1 clk edge on
- // phy_tx/phy_tx_valid and on rx_frames/rx_valid, for both streams.  All inputs move together because p and r share one mux and one
- // slot calendar and rx_slot is checked against phy_rx_valid.  No buffer or credit depends on it (static calendar).
+ // OT_UCIE_RELAY (12-26, off by default): register ranks on the frame-side inputs, so the long pin-to-gearbox crossings of the
+ // placed block (bin register -> gearbox txp/txp5 874 um, gearbox rx_frame -> bout register 728 um) get relays on the way:
+ // RELAY_TX stages on every sender input (frames, slot, valid, select copies together, so they stay aligned) and RELAY_RX
+ // stages on phy_rx / phy_rx_valid.  A frame reaches the far codec RELAY_TX + RELAY_RX clk edges later: the face calendar's
+ // PHY (PU) grows by that (ot_qfd_collective_static_io passes the same numbers and checks PU).  rx_slot is NOT registered: it
+ // is the face's rx_expect_v, one signal for this check and for the codec, and both see the frame after the RELAY_RX edges.
  wire[1:0]tx_slot_i,tx_valid_i,rx_slot_i;wire phy_rx_valid_i;wire[596:0]p_frame_i;wire[564:0]r_frame_i;wire[RXW-1:0]phy_rx_i;
 `ifdef OT_UCIE_TIMING
  wire[18:0]tx_sel_r_i;
 `endif
 `ifdef OT_UCIE_RELAY
- (* keep *)reg[596:0]p_frame_q;(* keep *)reg[564:0]r_frame_q;(* keep *)reg[RXW-1:0]phy_rx_q;
- reg[1:0]tx_slot_q,tx_valid_q,rx_slot_q;reg phy_rx_valid_q;
- always @(posedge clk)begin p_frame_q<=p_frame;r_frame_q<=r_frame;phy_rx_q<=phy_rx;end   // data: no reset
- always @(posedge clk or negedge rst_n)
-  if(!rst_n)begin tx_slot_q<=0;tx_valid_q<=0;rx_slot_q<=0;phy_rx_valid_q<=0;end
-  else begin tx_slot_q<=tx_slot;tx_valid_q<=tx_valid;rx_slot_q<=rx_slot;phy_rx_valid_q<=phy_rx_valid;end
- assign p_frame_i=p_frame_q,r_frame_i=r_frame_q,phy_rx_i=phy_rx_q;
-`ifdef OT_UCIE_SHARE_MUT_RELAY_SLOT
- assign rx_slot_i=rx_slot;          // mutant: the receive slot is not delayed with the PHY data
+ initial if(RELAY_TX<1 || RELAY_RX<1)$error("qfd_ucie_static_share RELAY_TX and RELAY_RX must be 1 or more");
+ wire[596:0]p_t[0:RELAY_TX];wire[564:0]r_t[0:RELAY_TX];wire[1:0]slot_t[0:RELAY_TX],valid_t[0:RELAY_TX];
+ assign p_t[0]=p_frame,r_t[0]=r_frame,slot_t[0]=tx_slot,valid_t[0]=tx_valid;
+ for(genvar i=0;i<RELAY_TX;i=i+1)begin:g_tx
+  (* keep *)reg[596:0]p_frame_q;(* keep *)reg[564:0]r_frame_q;reg[1:0]tx_slot_q,tx_valid_q;
+  always @(posedge clk)begin p_frame_q<=p_t[i];r_frame_q<=r_t[i];end   // data: no reset
+  always @(posedge clk or negedge rst_n)
+   if(!rst_n)begin tx_slot_q<=0;tx_valid_q<=0;end else begin tx_slot_q<=slot_t[i];tx_valid_q<=valid_t[i];end
+  assign p_t[i+1]=p_frame_q,r_t[i+1]=r_frame_q,slot_t[i+1]=tx_slot_q,valid_t[i+1]=tx_valid_q;
+ end
+ wire[RXW-1:0]rx_t[0:RELAY_RX];wire rxv_t[0:RELAY_RX];
+ assign rx_t[0]=phy_rx,rxv_t[0]=phy_rx_valid;
+ for(genvar i=0;i<RELAY_RX;i=i+1)begin:g_rx
+  (* keep *)reg[RXW-1:0]phy_rx_q;reg phy_rx_valid_q;
+  always @(posedge clk)phy_rx_q<=rx_t[i];
+  always @(posedge clk or negedge rst_n)if(!rst_n)phy_rx_valid_q<=0;else phy_rx_valid_q<=rxv_t[i];
+  assign rx_t[i+1]=phy_rx_q,rxv_t[i+1]=phy_rx_valid_q;
+ end
+ assign p_frame_i=p_t[RELAY_TX],tx_slot_i=slot_t[RELAY_TX],tx_valid_i=valid_t[RELAY_TX];
+`ifdef OT_UCIE_SHARE_MUT_RELAY_SKIP
+ assign r_frame_i=r_t[RELAY_TX-1];  // mutant: the R frame skips one stage
 `else
- assign rx_slot_i=rx_slot_q;
+ assign r_frame_i=r_t[RELAY_TX];
 `endif
- assign tx_slot_i=tx_slot_q,tx_valid_i=tx_valid_q,phy_rx_valid_i=phy_rx_valid_q;
+ assign phy_rx_i=rx_t[RELAY_RX],phy_rx_valid_i=rxv_t[RELAY_RX];
+`ifdef OT_UCIE_SHARE_MUT_RELAY_SLOTREG
+ (* keep *)reg[1:0]rx_slot_q;       // mutant: the receive slot registered too (PR 1862's first form): share and codec then need
+ always @(posedge clk or negedge rst_n)if(!rst_n)rx_slot_q<=0;else rx_slot_q<=rx_slot;   // different rx_expect dates
+ assign rx_slot_i=rx_slot_q;
+`else
+ assign rx_slot_i=rx_slot;
+`endif
 `ifdef OT_UCIE_TIMING
- (* keep *)reg[18:0]tx_sel_q;
+ wire[18:0]sel_t[0:RELAY_TX];assign sel_t[0]=tx_sel_r;
+ for(genvar i=0;i<RELAY_TX;i=i+1)begin:g_txs_sel
+  (* keep *)reg[18:0]tx_sel_q;always @(posedge clk)tx_sel_q<=sel_t[i];assign sel_t[i+1]=tx_sel_q;
+ end
 `ifdef OT_UCIE_SHARE_MUT_RELAY_SEL
  assign tx_sel_r_i=tx_sel_r;        // mutant: the select copies are not delayed with the frames
 `else
- always @(posedge clk)tx_sel_q<=tx_sel_r;
- assign tx_sel_r_i=tx_sel_q;
+ assign tx_sel_r_i=sel_t[RELAY_TX];
 `endif
 `endif
 `else

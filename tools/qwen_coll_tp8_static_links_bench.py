@@ -201,6 +201,7 @@ def main():
                     help="SerDes calendar LS: an integer, or 'cal' / 'cal-N' = the COMPILED calendar (Q-COLLCAL3: "
                          "tools/qwen_split/lane_groups.collective_calendar of the --real-lanes LX (else --lx) and --relays)")
     ap.add_argument("--xu", type=int, default=0)
+    ap.add_argument("--phy-ucie", type=int, default=0, help="six_five: override the compiled UCIe PU (negative control)")
     ap.add_argument("--xs", type=int, default=0)
     ap.add_argument("--phi", type=int, default=0, choices=(0, 1))
     ap.add_argument("--production", action="store_true")
@@ -297,6 +298,8 @@ def main():
     if a.six_five:
         a.parent=True;a.shared_ucie=True
         PU=20  # r10 200 MHz block-stage gearbox: 19 core edges + registered codec pin
+        if "OT_UCIE_RELAY" in PHYS: PU=23   # plus the share's sender and receiver relay ranks
+        if a.phy_ucie: PU=a.phy_ucie        # negative control: a calendar compiled for another PHY
     if a.parent:a.qfd=True
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
