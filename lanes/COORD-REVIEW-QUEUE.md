@@ -93681,3 +93681,4 @@ intel3: ok
 - OPS-LANE 00:21 PST trend: epyc10 scratch2 763357 MB (floor 50 GB), epyc14 scratch2 679422 MB (floor 150 GB).
 - OPS-LANE 00:21 PST trend: intel3 scratch2 816692 MB.
 - 2026-12-27 00:23 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: manifest check failed
+- 2026-12-27 00:24 PST FLEET watch: epyc9 MemAvailable 5.6% (line 6%, level 1). Top 3 by memory: 130 GB /dpkit-dsdv_slice_kv512_C__t1-585137 paused=false oth-ubuntu-584555-1798335881;117 GB /dpkit-dsdv_slice_iq_C__t1-427222 paused=false oth-ubuntu-424234-1798335175;100 GB /dpkit-kv3_sys_c-2994254 paused=false oth-ubuntu-2962824-1798345372; No action by me.
