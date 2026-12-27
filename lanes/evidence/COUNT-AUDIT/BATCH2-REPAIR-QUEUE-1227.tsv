@@ -39,3 +39,4 @@ slw_st_a_v2__cl9f076a5c	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
 slw_st_a_v2__clf4365a62	taken: QC-SIGN-A (27 Dec)
 slw_su_l1__clcc9d0155	taken: SF-QC-SLWE (27 Dec, ETA >24 h)
 qfd_tile_nk_a0c	SF-QC-QFD repairing child cores rawfault c486 / romleaf 1a62; trial not accepted
+hd_ctl_e	none recorded (DRC-FIX 27 Dec 02:30; drop row drafted)
