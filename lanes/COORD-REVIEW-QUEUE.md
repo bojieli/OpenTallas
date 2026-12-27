@@ -96137,3 +96137,4 @@ intel3: ok
   | epyc13 | 352 GB | 0 | 512 GB free | new folders ok |
   | epyc14 | 448 GB | 0 | 308 GB free | new folders ok |
   | intel3 | 210 GB | 0 | 392 GB free | new folders ok |
+- 15:40 DIE-QC epyc14 scratch2 free 309 GB, falling 3 GB/h, floor ETA 93 h; exported 2004 tiles, region.odb deleted 1164
