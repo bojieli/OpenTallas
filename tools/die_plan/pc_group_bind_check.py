@@ -46,13 +46,14 @@ def rebased_sources(out, base):
     return p
 
 
-def check(out, files, emitted, base):
-    """-> {type: record}; a record has `findings` (empty = pass)"""
+def check(out, files, emitted, base, modules=None):
+    """-> {type: record}; a record has `findings` (empty = pass).  modules: {type: module name}: bind writes a type as <module>.sv"""
     by_stem = {Path(f).stem: Path(f) for f in files}
     todo = {}
     for tn in sorted(emitted):
-        f = by_stem.get(re.sub(r"\W", "_", tn)) or by_stem.get(tn)
-        if tn.startswith("kv3_pc") or (f and _GROUP.search(f.read_text(errors="replace"))):
+        mod = (modules or {}).get(tn) or tn
+        f = by_stem.get(mod) or by_stem.get(re.sub(r"\W", "_", tn)) or by_stem.get(tn)
+        if tn.startswith("kv3_pc") or mod.startswith("kv3_pc") or (f and _GROUP.search(f.read_text(errors="replace"))):
             todo[tn] = f
     if not todo:
         return {}
@@ -77,14 +78,14 @@ def check(out, files, emitted, base):
     return recs
 
 
-def bind_check(out, files, emitted, base, environ=None):
+def bind_check(out, files, emitted, base, environ=None, modules=None):
     """-> dict(mode, refuse, types, errors, lines), or None when the bind has no such type.  `errors` are bind errors naming their type."""
     given = (os.environ if environ is None else environ).get(ENV, "").strip().lower()
     emitted = set(emitted)
     if given == "off":
         hit = sorted(t for t in emitted if t.startswith("kv3_pc"))
         return dict(mode="off", refuse=False, types={}, errors=[], lines=[f"WARN {CODE} OFF ({ENV}=off): {len(hit)} kv3_pc types not checked"]) if hit else None
-    recs = check(out, files, emitted, base)
+    recs = check(out, files, emitted, base, modules)
     if not recs:
         return None
     lines = []

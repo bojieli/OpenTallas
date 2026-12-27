@@ -8250,7 +8250,8 @@ def cmd_bind(a):
     # PC-GROUP-LD 12-25: kv3_pc types: equal stages slg <-> four cores and LD within the landing calendar, read in the bound RTL
     if files:
         import pc_group_bind_check
-        _pcg = pc_group_bind_check.bind_check(out, files, getattr(B, "_emit_set", None) or set(B.by_type), B.base)
+        _pcg = pc_group_bind_check.bind_check(out, files, getattr(B, "_emit_set", None) or set(B.by_type), B.base,
+                                             modules={n: t.get("module") for n, t in B.types.items()})
         if _pcg is not None:
             for _l in _pcg["lines"]:
                 print(f"bind: {_l}", flush=True)

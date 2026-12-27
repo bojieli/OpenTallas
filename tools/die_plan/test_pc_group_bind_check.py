@@ -176,7 +176,7 @@ def test_real_bind_refuses_only_the_named_type(tmp_path, monkeypatch):
     typ = sorted(rep["types"])[0]
     seen = []
 
-    def fake(o, files, emitted, base):
+    def fake(o, files, emitted, base, modules=None):
         seen.append((set(emitted), all(Path(f).is_file() for f in files)))
         return {typ: dict(findings=["go stages differ over the four cores: [1, 3, 3, 3]"])}
     monkeypatch.setattr(C, "check", fake)
@@ -187,3 +187,15 @@ def test_real_bind_refuses_only_the_named_type(tmp_path, monkeypatch):
     rc, rep = strict()
     assert rc == 1 and rep["errors"] == [f"{C.CODE} {typ}: go stages differ over the four cores: [1, 3, 3, 3]"]
     assert set(rep["type_receipt"]["refused"]) == {typ} and rep["type_receipt"]["n_unattributed"] == 0
+
+
+def test_type_whose_module_name_differs(tmp_path, monkeypatch):
+    """bind writes <module>.sv: the file is found by module name, and a renamed kv3_pc module is not skipped (review of #1267)"""
+    f = tmp_path / "kv3_pc_v3_part.sv"
+    f.write_text("module kv3_pc_v3_part; endmodule\n")
+    seen = C.check(tmp_path, [str(f)], ["kv3_pc_v3"], tmp_path, {"kv3_pc_v3": "kv3_pc_v3_part"})
+    assert "no bound RTL file of this type" not in seen["kv3_pc_v3"]["findings"]
+    g = tmp_path / "x_part.sv"
+    g.write_text("  qkd_kvs_grp u ();\n")
+    assert list(C.check(tmp_path, [str(g)], ["ren"], tmp_path, {"ren": "x_part"})) == ["ren"]
+    assert C.check(tmp_path, [str(g)], ["ren"], tmp_path) == {}
