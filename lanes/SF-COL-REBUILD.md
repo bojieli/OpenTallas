@@ -28,3 +28,7 @@
 ## 22:45 PST
 - shorts3 VERDICT PASS: pvf1445dce pv81a5dbf4 pv291547b4 pv8995e794 (+pvee6f8140 earlier); pictures viewed, PICTURE_OK written. New view fingerprints (payload536_d2m3, payload536_d3, cfg7_seq_bfp d6ed) being compared with core metal.
 - pvee6f8140 first route pass still running on epyc8.
+
+## 22:56 PST
+- Routes: pvee6f8140 (epyc8, running), pvf1445dce (epyc8, admitted 22:51), pv8995e794 (epyc14, queued). Kits copied with equal shas; core_missing 5f8ee0f31d42 on all route hosts. pv81a5dbf4 pv291547b4 wait for a FLEET host (ask when a 90 GB prep ends).
+- Partial unused copy also at epyc10 prep/pv8995e794 (not deleted).
