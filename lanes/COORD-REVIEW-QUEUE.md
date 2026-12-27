@@ -92385,3 +92385,5 @@ intel3: ok
 - 2026-12-26 17:10 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-26 17:10 PST DIED [KV-PV] ot-run oth-ubuntu-574335-1798330335 on outgoing-giraffe: rc=137 after 3506 s, ended 01:10:38 env=wave+21, log /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r8/place.log, cmd: --mem 50 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PV/kit_v3_w7r8 -- env OT_STAGE=1 OT_STAGE2_CLOSE=0 TMPDIR=/srv/ | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./place.log: Took 88 seconds: repair_design -verbose -cap_margin 20 -slew_margin 50 ./place.log: Floating nets: ./place.log: [WARNING RSZ-0020] found 2 floating nets. ./place.log: [WARNING RSZ-0095] found 24 floating pins. ./place.log: Report metrics stage 3, resizer... ./place.log: FAIL_route make 
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- OPS-LANE 17:11 PST trend: epyc10 scratch2 97569 MB (floor 50 GB), epyc14 scratch2 54350 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-26 17:11 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 01:11Z
