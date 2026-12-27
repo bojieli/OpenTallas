@@ -24,8 +24,8 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 173,
-  "max": 173
+  "last": 176,
+  "max": 176
  },
  "DIE-OBLIGATION.tsv": {
   "last": 757,
@@ -56,7 +56,7 @@
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
-  "last": 246,
+  "last": 243,
   "max": 260
  },
  "SLOT-OUTLINES.tsv": {
@@ -76,8 +76,8 @@
   "max": 1
  },
  "evidence/PIN-GAP-RESULTS.tsv": {
-  "last": 800,
-  "max": 800
+  "last": 803,
+  "max": 803
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
