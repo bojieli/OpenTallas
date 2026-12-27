@@ -94319,3 +94319,4 @@ intel3: ok
   > armP 0
   3a7
   > gate_w2 1
+- 03:39 DIE-QC epyc14 scratch2 free 593 GB, falling 13 GB/h, floor ETA 43 h; exported 2004 tiles, region.odb deleted 1164
