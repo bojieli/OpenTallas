@@ -94938,3 +94938,14 @@ intel3: ok
 - 2026-12-27 06:58 PST DIED [DRC-FIX] ot-run oth-ubuntu-3945817-1798383365 on mighty-parakeet: rc=1 after 142 s, ended 14:58:19, log /srv/opentallas-scratch2/claude/DRC-FIX/pr1888/chk/iter0.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/pr1888 --mem 32 --threads 8 --disk 8 -- docker run --rm --network | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./chk/iter0.log: [ERROR DRT-1231] Pin _40975_/Y does not have access point | evidence=./chk/iter0.log: [ERROR DRT-1231] Pin _58687_/Y does not have access point ./chk/iter0.log: [ERROR DRT-1231] Pin _47252_/Y does not have access point ./chk/iter0.log: [ERROR DRT-1231] Pin _40975_/Y does not have access point ./chk/iter0.log: Completing 20% with 0 violations. ./chk/iter0.log: elapsed
 - 2026-12-27 06:59 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 06:59 PST DIED [S81-LINK] ot-run oth-ubuntu-733556-1798350660 on outgoing-giraffe: rc=6 after 32910 s, ended 14:59:25 env=wave+12, log /srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d/run_grt.log, cmd: --mem 90 --threads 16 --disk 80 --dir /srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2_d --hosts epyc8 -- bash -c cd /srv/opentallas-s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run_grt.log: LEC_ASYNC flow ended rc 6 with FAIL_POSTCTS: LEC aborted, wrapper exits and rel | evidence=./run_grt.log: LEC_ASYNC 2026-12-27 06:10:50 start (1): echo LEC_PREPLACE_DROPPED R-MINIMAL ./run_grt.log: OT_LEGACY_GATE grt FAIL: TT global-routing insertion gate failed: FAIL exit 0 ./run_grt.log: OT_LEGACY_GATE GRT layer M11 = config.mk MAX_ROUTING_LAYER ./run_grt.log: OT_LEGACY_GATE ADVISORY TT
+- 2026-12-27 06:59 PST FLEET-FIX HOST TABLE 14:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 83 GB | 0 | 470 GB free | new folders ok |
+  | epyc7 | 52 GB | 0 | 385 GB free | new folders ok |
+  | epyc8 | 215 GB | 0 | 552 GB free | new folders ok |
+  | epyc9 | 10 GB | 2 (112 GB, oldest 1.5 h) | 578 GB free | new folders ok |
+  | epyc10 | 63 GB | 1 (150 GB, oldest 2.9 h) | 289 GB free | new folders ok |
+  | epyc13 | 105 GB | 0 | 701 GB free | new folders ok |
+  | epyc14 | 91 GB | 1 (60 GB, oldest 0.1 h) | 406 GB free | new folders ok |
+  | intel3 | 107 GB | 0 | 440 GB free | new folders ok |
