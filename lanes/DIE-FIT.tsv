@@ -992,3 +992,6 @@ S81	ot_s81sl_ve_s	no	no	580992877762	FITS	0	0	0	plan ports vs pin dump (die_fit_
 S81	ot_s81sl_vq	no	no	4690c41caa93	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=cbb80bed33b2
 S81	ot_s81sl_vs	no	no	e9eef03d5cc3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=c2395969fd04
 S81	ot_s81c_attn_hcore	no	no	414ad3fffad2	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=0d6d8be83192
+QC	sta_cland_w515_s_s10_1	no	no	13fda6080166	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=15181cde462f
+QC	sta_cland_w537_s_s10	no	no	2ca65d19cafa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=53bae98d2f13
+QC	sta_cland_w1574_e_s26	no	no	52a0754a42de	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8094bf6c817e

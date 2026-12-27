@@ -1,0 +1,8 @@
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc7): /srv/opentallas-scratch2/claude/DRC-FIX/req:/w (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc7          admits    55 GB (avail 197, reserve 67.3, fresh 0, peak 25.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 31/96 running 14 disk 544 GB 
+ot-run: io pressure full avg60: epyc7 0.9 %
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9c6f662e5f1a (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2274706-1798373975 after 1 s
+R16 COUNT:sta_cland_w515_s_s10_1 M1.S.2=0 M1.S.4-5=0 M1.S.6=0 V1.S.4=0 library=1 control=PASS
+ot-run: RAN on epyc7 (unit oth-ubuntu-2274706-1798373975): exit 0
