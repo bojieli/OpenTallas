@@ -93389,3 +93389,5 @@ intel3: ok
 - 2026-12-26 23:00 PST FLEET epyc8 disk 23:00 PST: 88% used, 939 GB free (posted on change only: bucket or >=15 GB step; last 983 GB)
 - 2026-12-26 23:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2333 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-26 23:00 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 23:00 PST trend: epyc10 scratch2 874500 MB (floor 50 GB), epyc14 scratch2 733938 MB (floor 150 GB).
+- 2026-12-26 23:00 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): qfd_qc_su_lane_w_l4__b679baa414c5 deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
