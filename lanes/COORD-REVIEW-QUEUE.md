@@ -95126,3 +95126,13 @@ intel3: ok
   | epyc14 | 144 GB | 0 | 400 GB free | new folders ok |
   | intel3 | 193 GB | 0 | 437 GB free | new folders ok |
 - 2026-12-27 08:01 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): qfd_qc_su_lane_w_l2__88ed5c607e68 deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 08:02 PST FLEET HOSTS TABLE 2026-12-27 08:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 312 / 1007 | 369 | 42.51 / 96 | ? / ? | -
+  epyc8 | 440 / 1007 | 511 | 88.95 / 96 | ? / ? | -
+  epyc9 | 305 / 1007 | 525 | 52.97 / 96 | ? / ? | -
+  epyc10 | 310 / 1007 | 268 | 37.65 / 96 | ? / ? | -
+  epyc13 | 136 / 1007 | 667 | 68.24 / 96 | ? / ? | -
+  epyc14 | 231 / 1007 | 400 | 137.40 / 96 | ? / ? | -
+  intel3 | 357 / 1007 | 437 | 55.33 / 112 | ? / ? | -
+  intel2 | 295 / 1007 | 445 | 74.98 / 112 | ? / ? | -
