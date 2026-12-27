@@ -94147,3 +94147,4 @@ intel3: ok
 - 2026-12-27 02:46 PST HOST-UP epyc14 after 7 min
 - 2026-12-27 02:46 PST RENDER [SMELL-WATCH -> S81-INT-R3, C1X-A, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t7 GRT on epyc10: epyc10:/srv/opentallas-scratch2/claude/C1X-B/t29/kit_t7_b1/work/gen/dsdv_slice_c1x_C__t7/vis_review/grt-1227-0245PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- OPS-LANE 02:47 PST trend: intel3 scratch2 751077 MB.
