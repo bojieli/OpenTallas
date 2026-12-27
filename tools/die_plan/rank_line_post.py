@@ -129,8 +129,14 @@ def main(argv):
     calls, rows, skipped = plan_lines(t, text, cfg)
     rep = dict(type=tn, cfg=cfg, plan=str(plan), lines=rows, skipped=skipped, n_lines=len(calls))
     print(f"rank_line_post: {tn}: {len(calls)} station ranks on lines (min_bits {cfg['min_bits']}, span {cfg['span_um']} um), {len(skipped)} skipped")
+    per = {}
+    for r in rows:
+        per[r["bus"]] = per.get(r["bus"], 0) + 1
+    for bus, n in sorted(per.items()):
+        print(f"rank_line_post:   {bus}: {n} ranks")
+    for s_ in skipped:
+        print(f"rank_line_post:   SKIP {s_.get('bus')} {s_.get('rank', '')}: {s_['why']}")
     if dry or not calls:
-        print(json.dumps(rep, indent=1)[:4000])
         return 0
     st = ist.stat()
     bak = kd / "istations.tcl.pre_rankline"
