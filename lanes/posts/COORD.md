@@ -12101,3 +12101,4 @@
 - 2026-12-27 06:14 PST FLEET watch: epyc10 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 86 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;55 GB /dpkit-gunit__t1-452347 paused=false oth-ubuntu-437028-1798355291;36 GB /otc-1092025-5596 paused=false oth-ubuntu-4132295-1798354028; No action by me.
 - 2026-12-27 06:14 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.95 avg60=0.63; load 46.37
 - 2026-12-27 06:17 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 341 GB, load 125.43 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-27 06:20 PST FLEET epyc8 disk 06:20 PST: 93% used, 568 GB free (posted on change only: bucket or >=15 GB step; last 587 GB)
