@@ -1,0 +1,1 @@
+- 2026-12-26 20:30 PST DONE [S81-LINK] ot-run oth-ubuntu-2126705-1798345659 on outgoing-giraffe: rc=0 after 144 s, ended 04:30:01, log /home/ubuntu/coord/autopilot/private_specs/S81-LINK/serdes__t2_1226/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t2 --hosts epyc8 -- bash -c cd /srv/opentallas-scratch2/claud
