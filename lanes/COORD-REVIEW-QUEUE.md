@@ -93216,3 +93216,4 @@ intel3: ok
 - OPS-LANE 21:49 PST trend: epyc10 scratch2 954426 MB (floor 50 GB), epyc14 scratch2 773099 MB (floor 150 GB).
 - 2026-12-26 21:49 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-REBUILD-A, QC-PUB; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: coll_ucie PLACE-GP: WNS -323.1 ps, TNS -3758, 3 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-A/coll_ucie_1226204931/gen/coll_ucie/vis_review/place-gp-1226-2130PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-26 21:50 PST FLEET epyc8 disk 21:50 PST: 86% used, 1090 GB free (posted on change only: bucket or >=15 GB step; last 1052 GB)
