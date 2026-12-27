@@ -94858,3 +94858,4 @@ intel3: ok
   - epyc9 pid 1849711 521 h lane CODEX-AC (last post 485 h ago): bash watch_sta.sh epyc9
 - 2026-12-27 06:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE, QC-PUB] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s5_sc2_leaf_dn0
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-27 06:17 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 341 GB, load 125.43 (hw threads 96), job threads ?/?. Redirect the next launches.
