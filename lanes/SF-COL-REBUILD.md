@@ -103,3 +103,7 @@
 - Running: pvee6f8140 (epyc7, resume), pv81a5dbf4 (epyc8, round 1), pvc6132d1e (epyc13, round 1, past pin access), pv8995e794 (intel3), pv22267ca0 (intel2), pvfb42a1ad (epyc9).
 - Queued for memory: pvf1445dce (epyc7, resume), pv37074264 (epyc9). Kits moved with sha checks (reviewed, base, PICTURE_OK, hei_routed).
 - Not launched: pv291547b4, pv110cabb8, pvf9acce4c (intel2). FLEET: no floor override after 08:45.
+
+## 27 Dec 06:28 PST
+- Repair rounds converging: pvc6132d1e 267 -> 3 shorts after round 1 (0 macro overlaps). pvee6f8140 (120 shorts, 1 overlap, now released), pvf1445dce (131), pv81a5dbf4 (23): round 1 running. No DRT-1231 in any route step since the M1/V1 rules were removed.
+- First passes running: pv8995e794, pv22267ca0, pvfb42a1ad, pv37074264. pvf1445dce stayed on epyc7 (FLEET plan change); an unused kit copy sits on epyc14.
