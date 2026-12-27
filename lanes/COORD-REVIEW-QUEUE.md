@@ -93173,3 +93173,14 @@ intel3: ok
 - 21:33 DIE-QC epyc14 scratch2 free 768 GB, falling 73 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 21:33 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-1317884-1798349510 on loved-redfish: rc=1 after 127 s, ended 05:33:53, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbf_q01_s2/eco1/dump.log, cmd: --mem 40 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/k5p_cbf_q01_s2/eco1 -- docker run --rm - | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./dump.log: TypeError: dbWireDecoder.getRect() missing 4 required positional arguments: 'delta | evidence=./dump.log: SIG via VIA12 ./dump.log: SIG M5 pt 572136 42720 op 4 ./dump.log: Traceback (most recent call last): ./dump.log: File "/e/dump.py", line 19, in <module> ./dump.log: elif op==dec.RECT: print("SIG",lay,"rect",dec.getRect()) ./dump.log: TypeError: dbWireDecoder.getRect() missing 4 required 
 - OPS-LANE 21:34 PST trend: epyc10 scratch2 966069 MB (floor 50 GB), epyc14 scratch2 785644 MB (floor 150 GB).
+- 2026-12-26 21:35 PST FLEET-FIX HOST TABLE 05:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 303 GB | 0 | 923 GB free | new folders ok |
+  | epyc7 | 7 GB | 1 (40 GB, oldest 0.0 h) | 863 GB free | new folders ok |
+  | epyc8 | 203 GB | 0 | 1029 GB free | new folders ok |
+  | epyc9 | 86 GB | 0 | 1023 GB free | new folders ok |
+  | epyc10 | 47 GB | 0 | 943 GB free | new folders ok |
+  | epyc13 | 93 GB | 0 | 976 GB free | new folders ok |
+  | epyc14 | 238 GB | 2 (116 GB, oldest 0.1 h) | 765 GB free | new folders ok |
+  | intel3 | 80 GB | 0 | 884 GB free | new folders ok |
