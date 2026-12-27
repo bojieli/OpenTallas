@@ -70,3 +70,7 @@
 
 ## 27 Dec 01:5x PST
 - Release lists extended for the six ready columns: pvfb42a1ad 293->502, pv22267ca0 317->599, pv37074264 291->742, pv291547b4 34->105 (both kit copies), pv110cabb8 21->263, pvf9acce4c 1839->2095. Seven columns ready to route (with pv8995e794); FLEET: no host, ask again 02:30.
+
+## 27 Dec 02:35 PST
+- pv22267ca0 route launched and admitted on intel2 (FLEET 02:32), workspace op/ built there; first launch with the extended release list (599) and M1/V1 rules from the first pass. Next host request 03:45 (pvfb42a1ad epyc7, second intel2 unit).
+- pvee6f8140, pvf1445dce, pv81a5dbf4, pvc6132d1e: first detailed-route iterations running.
