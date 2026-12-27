@@ -94401,3 +94401,4 @@ intel3: ok
 - OPS-LANE 04:13 PST trend: intel3 scratch2 663479 MB.
 - OPS-LANE 04:14 PST trend: epyc10 scratch2 419804 MB (floor 50 GB), epyc14 scratch2 590974 MB (floor 150 GB). ALARM epyc10 fell 114 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-27.tsv;
 - 2026-12-27 04:14 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 04:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2648 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
