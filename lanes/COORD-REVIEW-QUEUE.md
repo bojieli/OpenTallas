@@ -93709,3 +93709,4 @@ intel3: ok
 - 2026-12-27 00:28 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:28Z: MemAvailable 115 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-27 00:29 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 968 GB, load 71.28 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-27 00:29 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 00:29 PST FLEET watch: epyc9 MemAvailable 3.9% (line 6%, level 2). Top 3 by memory: 126 GB /dpkit-dsdv_slice_kv512_C__t1-585137 paused=false oth-ubuntu-584555-1798335881;113 GB /dpkit-dsdv_slice_iq_C__t1-427222 paused=false oth-ubuntu-424234-1798335175;100 GB /dpkit-kv3_sys_c-2994254 paused=false oth-ubuntu-2962824-1798345372; No action by me.
