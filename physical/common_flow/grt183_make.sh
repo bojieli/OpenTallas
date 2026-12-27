@@ -470,6 +470,11 @@ if ! grep -qF "$HOOK" "$S" 2>/dev/null; then
   if ! grep -q '^ *source_step_tcl PRE GLOBAL_ROUTE' "$S" 2>/dev/null; then echo "OT_GRT183_RESUME inactive: no PRE GLOBAL_ROUTE step in $S"; exec "$@"; fi
   sed -i "s|^\( *\)source_step_tcl PRE GLOBAL_ROUTE|\1$HOOK\n&|" "$S"
 fi
+# DPL-LIMIT-SCOPE 12-27: mark the legalizer call in the same disposable copy, so the diamond limit below times detailed_placement alone (not the PRE DETAIL_PLACE hooks or report_metrics)
+DP=$SD/detail_place.tcl
+if [ -f "$DP" ] && ! grep -qF OT_DPL_LEGALIZE "$DP"; then
+  sed -i 's|^\( *\)log_cmd detailed_placement .*|\1puts "OT_DPL_LEGALIZE begin"; flush stdout\n&\n\1puts "OT_DPL_LEGALIZE end"; flush stdout|' "$DP"
+fi
 # KW-FIX-17 11-05 GRT-STALL: grt_stall_resume.tcl (when the kit carries it) goes right before the GRT-0183 hook
 SHOOK="source /work/grt_stall_resume.tcl"
 if [ -f "$W/grt_stall_resume.tcl" ] && ! grep -qF "$SHOOK" "$S" 2>/dev/null; then
@@ -590,6 +595,9 @@ dpl_check() {   # $1 = stage pid: past the limit inside the diamond 3_5 -> stop 
   [ "$DPL_LIM" -gt 0 ] && [ -z "$dpl_fb" ] || return 1
   Dl=$(ls "$W"/run/logs/asap7/*/base/3_5_place_dp.tmp.log 2>/dev/null | head -1)
   [ -n "$Dl" ] && [ "$(stat -c %Y "$Dl")" -ge "$RUN_T0" ] || { dpl_t0=""; return 1; }
+  if grep -qF OT_DPL_LEGALIZE "$DP" 2>/dev/null; then      # marked script: count only while a detailed_placement call is open (no marker found: the whole step, as before)
+    [ "$(grep -c '^OT_DPL_LEGALIZE begin' "$Dl")" -gt "$(grep -c '^OT_DPL_LEGALIZE end' "$Dl")" ] || { dpl_t0=""; return 1; }
+  fi
   case " $(dpl_kit_args) " in *" -use_diamond_legalizer "*) ;; *) return 1;; esac
   if dpl_kit_override; then [ -n "${dpl_ovr_noted:-}" ] || { echo "OT_DPL_DIAMOND_LIMIT off: the kit sets DETAIL_PLACEMENT_ARGS with 'override', a make command-line fallback cannot replace it"; dpl_ovr_noted=1; }; return 1; fi
   now=$(date +%s); [ -n "$dpl_t0" ] || dpl_t0=$now
@@ -722,7 +730,12 @@ while [ -n "$dstop" ] || [ -n "$gstop2" ]; do
   if [ -n "$gstop2" ]; then gpl_fb=1; echo "OT_GPL_RB_GUARD restart $nrst/$GUARD_MAX with GPL_ROUTABILITY_DRIVEN=0 $(date -u '+%F %T')"; fi
   [ -z "$dpl_fb" ] || rxa+=("DETAIL_PLACEMENT_ARGS=$DFB")
   [ -z "$gpl_fb" ] || rxa+=("GPL_ROUTABILITY_DRIVEN=0")
-  watch_run "$@" "${rxa[@]}"; rc=$?
+  # DPL-LIMIT-SCOPE 12-27: after a diamond-limit stop only detailed placement is repeated (3_1-3_4 of the stopped run stand); a routability stop repeats the place stage
+  rcmd=()
+  for a in "$@"; do
+    if [ -n "$dstop" ] && [ -z "$gstop2" ] && [ "$a" = do-place ] && ls "$W"/run/results/asap7/*/base/3_4_place_resized.odb >/dev/null 2>&1; then rcmd+=(do-3_5_place_dp do-3_place); else rcmd+=("$a"); fi
+  done
+  watch_run "${rcmd[@]}" "${rxa[@]}"; rc=$?
   echo "OT_GUARD_RESTART $nrst rc $rc $(date -u '+%F %T')"
 done
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
