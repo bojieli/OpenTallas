@@ -93895,3 +93895,5 @@ epyc14: ok
 intel3: ok
 - 2026-12-27 01:25 PST FLEET load table: 2026-12-27T09:25:28Z | intel2 120.28/112 326GB MemAvailable, disk 80% used | epyc7 39.32/96 94GB MemAvailable, disk 92% used | epyc8 92.53/96 244GB MemAvailable, disk 91% used | epyc9 44.02/96 149GB MemAvailable, disk 87% used | epyc10 32.78/96 359GB MemAvailable, disk 92% used | epyc13 82.93/96 216GB MemAvailable, disk 89% used | epyc14 76.00/96 241GB MemAvailable, disk 92% used | intel3 59.69/112 141GB MemAvailable, disk 78% used
 - 2026-12-27 01:27 PST DIED [SF-QC-CB] ot-run otrun-mighty-parakeet-2008546 on mighty-parakeet: rc=1 after 0 s, ended 09:27:07, log /srv/opentallas-scratch2/claude/SF-QC-CB/nl_r6/log/so.log, cmd: --forward-env OT_AUTO_EXPORT --mem 48 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-CB/nl_r6 -- env O | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
+- OPS-LANE 01:27 PST trend: intel3 scratch2 764617 MB.
+- OPS-LANE 01:27 PST trend: epyc10 scratch2 657811 MB (floor 50 GB), epyc14 scratch2 635462 MB (floor 150 GB).
