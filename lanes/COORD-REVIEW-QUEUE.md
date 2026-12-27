@@ -93403,3 +93403,13 @@ intel3: ok
 - 23:03 DIE-QC epyc14 scratch2 free 717 GB, falling 21 GB/h, floor ETA 32 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-26 23:03 PST DIED [QC-REBUILD-A] ot-run oth-ubuntu-938559-1798351413 on tolerant-swine: rc=137 after 3622 s, ended 23:03:52, log /srv/opentallas-scratch2/claude/QC-REBUILD/q01eco/diag_norules/eco.log, cmd: --mem 64 --threads 16 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/q01eco/diag_norules -- bash /srv/opental | class=OOM cause=OT-RUN-EVIDENCE ./eco.log: elapsed time = 00:35:48, memory = 41298.29 (MB). | evidence=./eco.log: Completing 20% with 196 violations. ./eco.log: elapsed time = 00:15:40, memory = 42653.70 (MB). ./eco.log: Completing 30% with 300 violations. ./eco.log: elapsed time = 00:27:07, memory = 43413.57 (MB). ./eco.log: Completing 40% with 369 violations. ./eco.log: elapsed time = 00:35:48, mem
 - 2026-12-26 23:04 PST DIED [S81-STREET] ot-run oth-ubuntu-4016722-1798353740 on civil-redfish: rc=1 after 1316 s, ended 07:04:13, log /srv/opentallas-scratch2/claude/S81-STREET/w119/m1v1/804824d0fcdd.run.log, cmd: --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/m1v1 --mem 8 --threads 4 -- docker run --rm -- | class=OOM cause=OT-RUN-EVIDENCE ./804824d0fcdd.run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./804824d0fcdd.run.log: ot-run: io pressure full avg60: epyc10 0.8 % ./804824d0fcdd.run.log: ot-run: -> epyc10 ./804824d0fcdd.run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5b5aa7516f7a (current; TOOLSTALE reference for the whole run) ./804824d0fcdd.run.
+- 2026-12-26 23:05 PST FLEET HOSTS TABLE 2026-12-26 23:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 299 / 1007 | 745 | 43.67 / 96 | ? / ? | -
+  epyc8 | 407 / 1007 | 920 | 83.87 / 96 | ? / ? | -
+  epyc9 | 161 / 1007 | 1013 | 74.40 / 96 | ? / ? | -
+  epyc10 | 421 / 1007 | 846 | 42.49 / 96 | ? / ? | -
+  epyc13 | 154 / 1007 | 887 | 78.00 / 96 | ? / ? | -
+  epyc14 | 304 / 1007 | 715 | 72.03 / 96 | ? / ? | -
+  intel3 | 208 / 1007 | 855 | 49.50 / 112 | ? / ? | -
+  intel2 | 337 / 1007 | 784 | 86.40 / 112 | ? / ? | -
