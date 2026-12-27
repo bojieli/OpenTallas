@@ -50,3 +50,7 @@
 - pvee6f8140: first pass routed (123 markers, to the repair rounds); "rc 4 refused pg_obstructions_left" is the expected die-pad case, padfin.py running.
 - pvf1445dce, pv81a5dbf4: first pass running. pvc6132d1e queued epyc13.
 - Pre-route VERDICT PASS: pvf9acce4c, pv110cabb8, pv37074264 (new-view comparison and pictures still to do).
+
+## 27 Dec 00:35 PST
+- pv110cabb8, pv37074264, pvf9acce4c: viewed, PICTURE_OK; ready to route, waiting for hosts (FLEET: ask again 01:45).
+- pv110cabb8 views compared with counted cores (cfg7 13ae, cfg7_bfp ba6f, qbank_N 7aed, col3_c 9228, node_NNfd 8b35): uncovered M4 core metal cfg7_bfp 18, col3_c 14, qbank_N 3 pieces; added to the lane's own core_missing (sha 0af51a51404b, old 5f8ee0f3 kept). node_NNfd: 1 of 2 view pins lies outside core metal (not resolved; same kind of note as bf16_half 0ac6).
