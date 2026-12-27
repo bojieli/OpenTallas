@@ -95125,3 +95125,4 @@ intel3: ok
   | epyc13 | 12 GB | 0 | 667 GB free | new folders ok |
   | epyc14 | 144 GB | 0 | 400 GB free | new folders ok |
   | intel3 | 193 GB | 0 | 437 GB free | new folders ok |
+- 2026-12-27 08:01 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): qfd_qc_su_lane_w_l2__88ed5c607e68 deck [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
