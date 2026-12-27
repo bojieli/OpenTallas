@@ -84,3 +84,6 @@
 - DEFECT in my earlier fix: onepass3h.sh line 7 (FIRST launch of a column, when o/v4_old is absent) rewrites o/v4nets.txt with the via-conflict nets only, so the appended release nets were lost on first launches (pv22267ca0 launched with 15 nets). The four relaunched columns and pv8995e794 kept theirs; pv81a5dbf4 first scan now shows 0 macro overlaps, 23 shorts.
 - Fix: per-column o/release_extra.txt (run/extra.sh) merged after line 7 by the private onepass3h.sh (run/patch_op_extra.py; intel2, intel3, epyc7; .pre-extra kept). Content: core-metal overlap nets + risk.py reset nets + run/risk_all.py (any std pin crossing a box edge by <=18 nm).
 - pv22267ca0 FAILED 03:12 DRT-1231 on a CLK pin (12 nm sliver, frozen clknet_leaf_42_clk_t4), M1/V1 rules loaded. If it recurs with the widened list: m1v1_wire fallback (::m1v1_nm), recorded.
+
+## 27 Dec 03:42 PST
+- Launched per FLEET: pv22267ca0 again on intel2 (queued: intel2 short of its 128 GB headroom), pv8995e794 on intel3 (running; release_extra 10487 merged, 10513 nets released). release_extra built for all 7 unlaunched/relaunched columns (4975 to 12828 nets). Next host request 04:30: pvfb42a1ad (epyc7), a second intel2 unit.
