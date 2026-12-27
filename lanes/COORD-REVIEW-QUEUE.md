@@ -92719,3 +92719,4 @@ intel3: ok
 - 2026-12-26 19:05 PST DONE 19:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-26 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-26 19:07 PST FLEET PIN STOPPED 19:07 PST on intel3 (N=10): ft-pin-ra0aece8d.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
+- OPS-LANE 19:07 PST trend: epyc10 scratch2 92953 MB (floor 50 GB), epyc14 scratch2 1040568 MB (floor 150 GB).
