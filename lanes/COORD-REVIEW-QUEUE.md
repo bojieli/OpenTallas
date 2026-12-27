@@ -94879,3 +94879,14 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-27 06:28 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 329 GB, load 121.94 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-27 06:29 PST FLEET-FIX HOST TABLE 14:29Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 102 GB | 0 | 475 GB free | new folders ok |
+  | epyc7 | 112 GB | 1 (154 GB, oldest 0.0 h) | 397 GB free | new folders ok |
+  | epyc8 | 230 GB | 0 | 567 GB free | new folders ok |
+  | epyc9 | 32 GB | 10 (560 GB, oldest 0.9 h) | 620 GB free | new folders ok |
+  | epyc10 | 11 GB | 1 (150 GB, oldest 2.4 h) | 329 GB free | new folders ok |
+  | epyc13 | 122 GB | 0 | 729 GB free | new folders ok |
+  | epyc14 | 156 GB | 0 | 426 GB free | new folders ok |
+  | intel3 | 97 GB | 0 | 458 GB free | new folders ok |
