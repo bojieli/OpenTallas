@@ -95358,3 +95358,4 @@ intel3: ok
 - OPS-LANE 09:20 PST trend: epyc10 scratch2 265266 MB (floor 50 GB), epyc14 scratch2 395596 MB (floor 150 GB).
 - OPS-LANE 09:20 PST trend: intel3 scratch2 435146 MB.
 - 2026-12-27 09:21 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:21Z: MemAvailable 467 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 09:22 PST DIED [hub-coord] ot-run oth-ubuntu-270263-1798379842 on tolerant-swine: rc=20 after 14194 s, ended 09:22:39, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvf1445dce.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvf1445dce --hosts epyc7 -- env OT_STAGE=2 OT_HEA | class=DESIGN-FAIL cause=OP 17:22:38 pvf1445dce strict DRC rc 1 DRC_TRUTH markers 775 class_a 301 class_b 0 class_l 10 real 397 odb d55
