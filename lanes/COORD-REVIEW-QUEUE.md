@@ -93762,3 +93762,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 126.3 h: no stage log, cpu idle 0.0 cores, job 126.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 125.6 h: no stage log, cpu idle 0.01 cores, job 125.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 126.3 h: no stage log, cpu idle 0.0 cores, job 126.3 h (hung)
+- 2026-12-27 00:55 PST FLEET load table: 2026-12-27T08:54:54Z | intel2 92.10/112 392GB MemAvailable, disk 80% used | epyc7 51.69/96 214GB MemAvailable, disk 92% used | epyc8 61.57/96 261GB MemAvailable, disk 90% used | epyc9 59.46/96 85GB MemAvailable, disk 87% used | epyc10 39.33/96 287GB MemAvailable, disk 91% used | epyc13 76.94/96 142GB MemAvailable, disk 89% used | epyc14 64.73/96 211GB MemAvailable, disk 92% used | intel3 31.92/112 278GB MemAvailable, disk 77% used
