@@ -92656,3 +92656,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 120.3 h: no stage log, cpu idle 0.0 cores, job 120.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 119.6 h: no stage log, cpu idle 0.01 cores, job 119.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 120.3 h: no stage log, cpu idle 0.0 cores, job 120.3 h (hung)
+- OPS-LANE 18:52 PST trend: epyc10 scratch2 103842 MB (floor 50 GB), epyc14 scratch2 1068908 MB (floor 150 GB).
+- 2026-12-26 18:53 PST DIED [hub-coord] ot-run otrun-tolerant-swine-111289 on tolerant-swine: rc=78 after 5 s, ended 18:53:57, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL-DRC/h2_pva2370bfd.log, cmd: --mem 100 --threads 16 --disk 1 --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/h2_pva2370bfd --hosts epyc8 -- env OT_STAGE=2 OT_HEAVY_STAG | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/SF-COL-DRC/h2_pva2370bfd exists on none of the candidate 
