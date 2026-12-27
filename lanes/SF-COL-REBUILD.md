@@ -35,3 +35,6 @@
 
 ## 23:00 PST
 - Four routes: pvee6f8140 pvf1445dce pv81a5dbf4 (epyc8, running), pv8995e794 (epyc14, queued). Ready and waiting for a host: pv291547b4, pvc6132d1e (picture viewed). Pre-route pending: pv22267ca0 pvf9acce4c pvfb42a1ad pv110cabb8; prep pv37074264 running. No new preps until routes catch up.
+
+## 23:25 PST
+- Admitted: pvee6f8140 pvf1445dce pv81a5dbf4 (epyc8), pv8995e794 (intel3). Queued for memory: pvc6132d1e (epyc13), pv291547b4 (epyc7). Partial unused copies, not deleted: intel3 prep/pvee6f8140, epyc10 prep/pv8995e794.partial or prep/pv8995e794, epyc7 prep/pv291547b4.viewonly.
