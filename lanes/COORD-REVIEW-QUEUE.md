@@ -95245,3 +95245,5 @@ intel3: ok
 - OPS-LANE 08:44 PST trend: epyc10 scratch2 267333 MB (floor 50 GB), epyc14 scratch2 404042 MB (floor 150 GB).
 - 2026-12-27 08:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 2918 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 08:45 PST trend: intel3 scratch2 438671 MB.
+- 2026-12-27 08:45 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 kit-class(es): sle_su_c 5_2_route [DRT] epyc8: iteration-3 violations 2062 (> 1500); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/QC-REBUILD-B/rt_sle_su_c/gen/sle_su_c/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
