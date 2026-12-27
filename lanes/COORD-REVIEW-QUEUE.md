@@ -93041,3 +93041,4 @@ intel3: ok
 - 2026-12-26 20:43 PST FLEET hourly rt/current promotion: 20cc8d9435f2 -> 0e8b2fa1e5f2 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 20:43 PST trend: epyc10 scratch2 979777 MB (floor 50 GB), epyc14 scratch2 843266 MB (floor 150 GB).
 - 2026-12-26 20:43 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-26 20:44 PST DIED [SF-KV-PV] ot-run oth-ubuntu-1057062-1798343342 on outgoing-giraffe: rc=4 after 3356 s, ended 04:44:55, log /srv/opentallas-scratch2/claude/SF-KV-PV/v0e2/launch4.log, cmd: --mem 100 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/v0e2 -- bash run.sh | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./launch4.log: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/20cc8d9435f2/tools/die
