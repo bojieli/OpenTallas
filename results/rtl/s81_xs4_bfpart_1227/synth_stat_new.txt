@@ -1,0 +1,60 @@
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+   201280 ot_s81sl_xs4
+        5 ot_s81sl_xs4_bad
+      119 ot_s81sl_xs4_bdec
+      720 ot_s81sl_xs4_bfpart
+       87 ot_s81sl_xs4_due
+       66 ot_s81sl_xs4_fetch
+       45 ot_s81sl_xs4_pdec
+      372 ot_s81sl_xs4_qpart
+       88 ot_s81sl_xs4_rng
+        7 ot_s81sl_xs4_rst
+
+        +----------Count including submodules.
+        | 
+   121794 wires
+   441249 wire bits
+     4301 public wires
+   308930 public wire bits
+      336 ports
+     9272 port bits
+        - memories
+        - memory bits
+        - processes
+   201280 cells
+      893   $_ANDNOT_
+    52863   $_AND_
+      415   $_DFFE_PN0P_
+       15   $_DFFE_PN1P_
+     1644   $_DFFE_PP_
+      579   $_DFF_PN0_
+    59935   $_DFF_P_
+     1115   $_MUX_
+    73003   $_NAND_
+     7843   $_NOR_
+       95   $_NOT_
+      731   $_ORNOT_
+     1159   $_OR_
+      538   $_SDFF_PN0_
+       19   $_SDFF_PP0_
+        1   $_SDFF_PP1_
+      180   $_XNOR_
+      108   $_XOR_
+      107   $scopeinfo
+        7   ot_rom_4096x72_m8
+        6   ot_sram_1r1w2c_128x64_m1
+       24   ot_sram_1r1w_128x256_m1_r2c2
+       58 submodules
+        6   ot_s81sl_xs4_bad
+        8   ot_s81sl_xs4_bdec
+       10   ot_s81sl_xs4_bfpart
+       14   ot_s81sl_xs4_due
+        2   ot_s81sl_xs4_fetch
+        4   ot_s81sl_xs4_pdec
+       12   ot_s81sl_xs4_qpart
+        1   ot_s81sl_xs4_rng
+        1   ot_s81sl_xs4_rst
+

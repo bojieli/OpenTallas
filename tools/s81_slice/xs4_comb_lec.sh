@@ -2,7 +2,9 @@
 # xs4_comb_lec.sh CLONE GOLD_SV OUTDIR (XS4-POR, cwd = repo root or any): combinational LEC of ot_s81sl_xs4 for a change that keeps every
 # register (names 1:1): after flatten every flip-flop and every memory macro instance is cut into ports on both sides (expose -evert-dff /
 # -evert), so all register next-state, enable and macro-pin logic and every output is compared as a function of the register and macro
-# outputs, without induction.  DEFS / GATE_DEFS (env) as in xs4_lec.sh.  Last line XS4_COMB_LEC EQUIVALENT | FAIL.
+# outputs, without induction.
+# Known flow residue, present gold against gold too (XS4-POR 12-27): one bit, u_ctl.p1_gobf (read of an internal memory in unchanged ctl
+# text) stays unproven, so the last line then reads FAIL; compare the unproven list with a gold-against-gold run.  DEFS / GATE_DEFS (env) as in xs4_lec.sh.  Last line XS4_COMB_LEC EQUIVALENT | FAIL.
 set -euo pipefail
 C=$1; G=$2; O=$3; mkdir -p $O
 Y=~/.local/opentallas-tools/yosys-0.68/bin/yosys; [ -x $Y ] || Y=yosys

@@ -1,0 +1,119 @@
+XS4_CASE L0_near_s5 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_far_s0 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1725 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1142
+MISMATCH xw cyc=1142 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1150 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L0_rand_s15 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1702 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1119
+MISMATCH xw cyc=1119 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1127 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_near_s9 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1135 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_rand_s3 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1717 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1134
+MISMATCH xw cyc=1134 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1142 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_far_s12 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1734 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1151
+MISMATCH xw cyc=1151 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1159 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L0_rand_s8 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1713 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1130
+MISMATCH xw cyc=1130 bits: b2=1/0 b8=1/0 b11=1/0 b16=1/0 b17=1/0 b21=1/0 b22=1/0 b23=1/0 b25=1/0 b26=1/0
+MISMATCH xw cyc=1138 bits: b2=1/0 b3=1/0 b5=1/0 b9=1/0 b11=1/0 b15=1/0 b21=1/0 b22=1/0 b24=1/0 b25=1/0
+XS4_CASE L0_offm1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=1 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=465 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1126
+MISMATCH xw cyc=1126 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1134 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L2_offm1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1717 events=331 legal=0 expfault=1 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=472 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1133
+MISMATCH xw cyc=1133 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1141 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L0_inj1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=1 injt=443 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=459 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj2 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=2 injt=456 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=472 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj3 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=3 injt=469 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=485 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj4 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=4 injt=482 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=498 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj5 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=5 injt=495 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=846 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj6 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=6 injt=508 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=563 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_inj7 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=7 injt=521 rstat=0 valid=411 bf=84 qnz=312 ref_fault_at=537 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1135 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L2_inj1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=1 injt=457 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=473 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1135 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_inj2 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=2 injt=474 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=490 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1135 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_inj7 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1710 events=331 legal=0 expfault=0 inj=7 injt=559 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=575 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1127
+MISMATCH xw cyc=1127 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1135 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L2_reset XS4_EQUIV FAIL :: XS4_EQUIV cycles=2234 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=500 valid=441 bf=84 qnz=346 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1651
+MISMATCH xw cyc=1651 bits: b1=1/0 b2=1/0 b4=1/0 b5=1/0 b6=1/0 b7=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0
+MISMATCH xw cyc=1659 bits: b2=1/0 b6=1/0 b7=1/0 b8=1/0 b14=1/0 b15=1/0 b16=1/0 b17=1/0 b19=1/0 b20=1/0
+XS4_CASE L0_reset XS4_EQUIV FAIL :: XS4_EQUIV cycles=2634 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=900 valid=605 bf=84 qnz=510 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=2051
+MISMATCH xw cyc=2051 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=2059 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_frst XS4_EQUIV FAIL :: XS4_EQUIV cycles=2254 events=331 legal=0 expfault=0 inj=1 injt=443 rstat=520 valid=451 bf=84 qnz=356 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1671
+MISMATCH xw cyc=1671 bits: b294=1/0 b295=1/0 b296=1/0 b297=1/0 b299=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0
+MISMATCH xw cyc=1679 bits: b294=1/0 b296=1/0 b300=1/0 b301=1/0 b302=1/0 b303=1/0 b306=1/0 b308=1/0 b309=1/0 b312=1/0
+XS4_CASE L0_reset_37 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1774 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=37 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1191
+MISMATCH xw cyc=1191 bits: b1=1/0 b2=1/0 b6=1/0 b7=1/0 b10=1/0 b12=1/0 b13=1/0 b14=1/0 b15=1/0 b16=1/0
+MISMATCH xw cyc=1199 bits: b1=1/0 b3=1/0 b4=1/0 b8=1/0 b11=1/0 b12=1/0 b13=1/0 b14=1/0 b15=1/0 b16=1/0
+XS4_CASE L0_reset_61 XS4_EQUIV FAIL :: XS4_EQUIV cycles=1798 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=61 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1215
+MISMATCH xw cyc=1215 bits: b4=1/0 b5=1/0 b6=1/0 b7=1/0 b9=1/0 b10=1/0 b11=1/0 b14=1/0 b15=1/0 b16=1/0
+MISMATCH xw cyc=1223 bits: b1=1/0 b2=1/0 b3=1/0 b4=1/0 b5=1/0 b6=1/0 b8=1/0 b9=1/0 b10=1/0 b18=1/0
+XS4_CASE L0_reset_333 XS4_EQUIV FAIL :: XS4_EQUIV cycles=2070 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=333 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1487
+MISMATCH xw cyc=1487 bits: b2=1/0 b4=1/0 b6=1/0 b9=1/0 b11=1/0 b12=1/0 b13=1/0 b14=1/0 b17=1/0 b19=1/0
+MISMATCH xw cyc=1495 bits: b3=1/0 b6=1/0 b8=1/0 b9=1/0 b11=1/0 b13=1/0 b17=1/0 b19=1/0 b24=1/0 b25=1/0
+XS4_CASE L0_reset_701 XS4_EQUIV FAIL :: XS4_EQUIV cycles=2438 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=701 valid=520 bf=84 qnz=425 ref_fault_at=-1 mismatches=8 fault_mismatches=0 post_fault_mismatches=0 first_bad=1855
+MISMATCH xw cyc=1855 bits: b1=1/0 b4=1/0 b7=1/0 b8=1/0 b10=1/0 b11=1/0 b14=1/0 b17=1/0 b23=1/0 b24=1/0
+MISMATCH xw cyc=1863 bits: b1=1/0 b2=1/0 b5=1/0 b6=1/0 b9=1/0 b11=1/0 b12=1/0 b13=1/0 b15=1/0 b16=1/0
+XS4_CASE L0_reset_1201 XS4_EQUIV FAIL :: XS4_EQUIV cycles=2938 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=1201 valid=711 bf=140 qnz=560 ref_fault_at=-1 mismatches=16 fault_mismatches=0 post_fault_mismatches=0 first_bad=1130
+MISMATCH xw cyc=1130 bits: b2=1/0 b3=1/0 b6=1/0 b7=1/0 b8=1/0 b9=1/0 b10=1/0 b11=1/0 b12=1/0 b18=1/0
+MISMATCH xw cyc=1138 bits: b4=1/0 b13=1/0 b14=1/0 b15=1/0 b17=1/0 b20=1/0 b22=1/0 b23=1/0 b29=1/0 b33=1/0
+XS4_CASE dense_1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18055 qnz=269 ref_fault_at=45 mismatches=2485 fault_mismatches=0 post_fault_mismatches=0 first_bad=76
+MISMATCH xw cyc=76 bits: b195=1/0 b199=1/0 b202=1/0 b203=1/0 b205=1/0 b207=1/0 b209=1/0 b214=1/0 b216=1/0 b217=1/0
+MISMATCH xw cyc=104 bits: b65=1/0 b66=1/0 b67=1/0 b71=1/0 b72=1/0 b73=1/0 b75=1/0 b77=1/0 b81=1/0 b86=1/0
+XS4_CASE dense_reset_1 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=2477 valid=18688 bf=18061 qnz=257 ref_fault_at=2524 mismatches=2547 fault_mismatches=0 post_fault_mismatches=0 first_bad=104
+MISMATCH xw cyc=104 bits: b160=1/0 b162=1/0 b169=1/0 b172=1/0 b174=1/0 b175=1/0 b226=1/0 b229=1/0 b231=1/0 b232=1/0
+MISMATCH xw cyc=141 bits: b304=1/0 b309=1/0 b311=1/0 b312=1/0 b313=1/0 b315=1/0 b316=1/0 b317=1/0 b318=1/0 b354=1/0
+XS4_CASE dense_2 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18056 qnz=265 ref_fault_at=42 mismatches=2575 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b32=1/0 b33=1/0 b34=1/0 b35=1/0 b37=1/0 b40=1/0 b42=1/0 b46=1/0 b47=1/0 b50=1/0
+MISMATCH xw cyc=141 bits: b306=1/0 b312=1/0 b314=1/0 b317=1/0 b318=1/0 b353=1/0 b354=1/0 b355=1/0 b358=1/0 b361=1/0
+XS4_CASE dense_reset_2 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=3454 valid=18678 bf=18047 qnz=259 ref_fault_at=3501 mismatches=2517 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b149=1/0 b150=1/0 b152=1/0 b153=1/0 b154=1/0 b155=1/0 b156=1/0 b159=1/0 b160=1/0 b163=1/0
+MISMATCH xw cyc=76 bits: b21=1/0 b22=1/0 b25=1/0 b26=1/0 b30=1/0 b112=1/0 b114=1/0 b115=1/0 b117=1/0 b119=1/0
+XS4_CASE dense_3 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18054 qnz=264 ref_fault_at=52 mismatches=2512 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b33=1/0 b35=1/0 b39=1/0 b40=1/0 b42=1/0 b45=1/0 b48=1/0 b51=1/0 b52=1/0 b54=1/0
+MISMATCH xw cyc=141 bits: b307=1/0 b311=1/0 b312=1/0 b317=1/0 b319=1/0 b352=1/0 b354=1/0 b355=1/0 b356=1/0 b357=1/0
+XS4_CASE dense_reset_3 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=4431 valid=18682 bf=18044 qnz=264 ref_fault_at=4478 mismatches=2469 fault_mismatches=0 post_fault_mismatches=0 first_bad=76
+MISMATCH xw cyc=76 bits: b22=1/0 b23=1/0 b24=1/0 b25=1/0 b30=1/0 b31=1/0 b112=1/0 b114=1/0 b115=1/0 b122=1/0
+MISMATCH xw cyc=174 bits: b80=1/0 b81=1/0 b82=1/0 b83=1/0 b84=1/0 b89=1/0 b91=1/0 b92=1/0 b94=1/0 b95=1/0
+XS4_CASE dense_4 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18054 qnz=265 ref_fault_at=45 mismatches=2478 fault_mismatches=0 post_fault_mismatches=0 first_bad=103
+MISMATCH xw cyc=103 bits: b743=1/0 b744=1/0 b746=1/0 b750=1/0 b751=1/0 b788=1/0 b795=1/0 b797=1/0 b798=1/0 b816=1/0
+MISMATCH xw cyc=104 bits: b66=1/0 b69=1/0 b70=1/0 b71=1/0 b78=1/0 b80=1/0 b81=1/0 b82=1/0 b83=1/0 b85=1/0
+XS4_CASE dense_reset_4 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=5408 valid=18691 bf=18063 qnz=257 ref_fault_at=5455 mismatches=2480 fault_mismatches=0 post_fault_mismatches=0 first_bad=141
+MISMATCH xw cyc=141 bits: b305=1/0 b307=1/0 b308=1/0 b309=1/0 b311=1/0 b312=1/0 b313=1/0 b315=1/0 b316=1/0 b318=1/0
+MISMATCH xw cyc=144 bits: b295=1/0 b297=1/0 b299=1/0 b300=1/0 b303=1/0 b320=1/0 b322=1/0 b325=1/0 b326=1/0 b327=1/0
+XS4_CASE dense_5 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18053 qnz=264 ref_fault_at=52 mismatches=2530 fault_mismatches=0 post_fault_mismatches=0 first_bad=76
+MISMATCH xw cyc=76 bits: b192=1/0 b195=1/0 b198=1/0 b199=1/0 b201=1/0 b204=1/0 b205=1/0 b208=1/0 b211=1/0 b215=1/0
+MISMATCH xw cyc=103 bits: b737=1/0 b738=1/0 b739=1/0 b740=1/0 b741=1/0 b743=1/0 b746=1/0 b747=1/0 b749=1/0 b751=1/0
+XS4_CASE dense_reset_5 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=6385 valid=18686 bf=18059 qnz=255 ref_fault_at=6432 mismatches=2478 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b32=1/0 b33=1/0 b34=1/0 b36=1/0 b37=1/0 b40=1/0 b41=1/0 b45=1/0 b46=1/0 b47=1/0
+MISMATCH xw cyc=76 bits: b21=1/0 b22=1/0 b23=1/0 b25=1/0 b26=1/0 b29=1/0 b30=1/0 b31=1/0 b113=1/0 b116=1/0
+XS4_CASE dense_6 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=0 valid=18696 bf=18053 qnz=262 ref_fault_at=45 mismatches=2548 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b34=1/0 b40=1/0 b41=1/0 b44=1/0 b45=1/0 b49=1/0 b50=1/0 b51=1/0 b54=1/0 b58=1/0
+MISMATCH xw cyc=76 bits: b194=1/0 b198=1/0 b202=1/0 b203=1/0 b205=1/0 b207=1/0 b208=1/0 b210=1/0 b213=1/0 b216=1/0
+XS4_CASE dense_reset_6 XS4_EQUIV FAIL :: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=7362 valid=18690 bf=18061 qnz=258 ref_fault_at=7409 mismatches=2482 fault_mismatches=0 post_fault_mismatches=0 first_bad=63
+MISMATCH xw cyc=63 bits: b150=1/0 b152=1/0 b154=1/0 b155=1/0 b156=1/0 b159=1/0 b161=1/0 b165=1/0 b171=1/0 b172=1/0
+MISMATCH xw cyc=76 bits: b28=1/0 b30=1/0 b31=1/0 b112=1/0 b113=1/0 b116=1/0 b117=1/0 b118=1/0 b120=1/0 b123=1/0
+XS4_LOCKSTEP cases=39
+XS4_LOCKSTEP FAIL
