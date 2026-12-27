@@ -93338,3 +93338,5 @@ intel3: ok
 - 2026-12-26 22:34 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 1016 GB, load 83.38 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 22:35 PST trend: epyc10 scratch2 915938 MB (floor 50 GB), epyc14 scratch2 744709 MB (floor 150 GB).
 - 2026-12-26 22:35 PST DIED [QC-REBUILD-A] ot-run otrun-tolerant-swine-1791888 on tolerant-swine: rc=78 after 3 s, ended 22:35:27, log /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom/seat.log, cmd: --mem 8 --threads 2 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom -- python3 -I /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-REBUILD/k_ucie_relay1/geom/r2r/ucie_relay_seat.tcl
+- OPS-LANE 22:36 PST trend: intel3 scratch2 880001 MB.
+- 2026-12-26 22:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 68.788337323 s (samples 65.641035281,71.597811278,68.788337323, io PSI avg10/avg60 12.73 11.81) at 06:32Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
