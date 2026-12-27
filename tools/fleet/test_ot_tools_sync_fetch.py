@@ -67,7 +67,7 @@ class FetchRuntimeMain(unittest.TestCase):
         self.assertEqual(cmd[:3], ["systemd-run", "--user", "--collect"])
         self.assertIn("RuntimeMaxSec=7200", cmd)
         i = cmd.index("flock")
-        self.assertEqual(cmd[i:i + 5], ["flock", "-w", "300", "-E", "99"])
+        self.assertEqual(cmd[i:i + 5], ["flock", "-w", "7200", "-E", "99"])
         self.assertIn("+refs/heads/main:refs/remotes/origin/main", cmd)
         self.assertFalse(self.popen)
 
