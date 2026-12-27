@@ -474,6 +474,8 @@ fi
 DP=$SD/detail_place.tcl
 if [ -f "$DP" ] && ! grep -qF OT_DPL_LEGALIZE "$DP"; then
   sed -i 's|^\( *\)log_cmd detailed_placement .*|\1puts "OT_DPL_LEGALIZE begin"; flush stdout\n&\n\1puts "OT_DPL_LEGALIZE end"; flush stdout|' "$DP"
+  # the DPL35-RELEGAL retry above calls the legalizer inside its own one-line 'if': mark that call too, so the retry stays under the limit
+  sed -i 's|\(log_cmd detailed_placement {\*}\$[A-Za-z_]*\)\( } ;# OT_DPL35_RELEGAL\)|puts "OT_DPL_LEGALIZE begin"; flush stdout; \1; puts "OT_DPL_LEGALIZE end"; flush stdout\2|' "$DP"
 fi
 # KW-FIX-17 11-05 GRT-STALL: grt_stall_resume.tcl (when the kit carries it) goes right before the GRT-0183 hook
 SHOOK="source /work/grt_stall_resume.tcl"
