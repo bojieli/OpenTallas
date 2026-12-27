@@ -13,3 +13,8 @@
 
 ## 20:59 PST
 - pvee6f8140: pre-route passed; 5 column views checked against core metal and added to op/wv/core_missing.json (front_roots 1 piece on pin x0[124], cfg7_seq_bfp pins q4[4] q3[64]; bf16 has 2 view pins outside core metal, not resolved); picture viewed; route submitted epyc7 100 GB, queued for memory (asked FLEET).
+
+## 21:15 PST
+- pvee6f8140 route: moved epyc7 -> epyc8 (FLEET), shas equal; queued in ot-heavy on epyc8 for memory.
+- pre-route: pv291547b4 recount stopped rc 7 (0 shorted nets, 1 net near added metal by the +-200 nm patch approximation); waits for TOOLFIX shorts3.py with the two crash cases.
+- FLEET: no new routes on intel2; ask before routes 3-6.
