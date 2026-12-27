@@ -37,9 +37,9 @@ KV	die-obligation	123	ECO
 KV	layout-to-replace	67	re-route
 KV	router-DRC>0	30	ECO
 KV	record-DRC-rule FAIL	18	ECO
+KV	archive-pending	9	check-only
 KV	keepout	6	ECO
 KV	slot-fit	5	re-route
-KV	archive-pending	4	check-only
 KV	record-DRC-NOT-MEASURED	4	check-only
 KV	old-stack	3	re-route
 KV	signed-source-unverified	3	re-sign-off

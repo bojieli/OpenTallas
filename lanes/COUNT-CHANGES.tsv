@@ -3042,3 +3042,8 @@
 2026-12-27 04:05 run 1227040515-5e81b251	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	new record / database a75ee6f4d0cd
 2026-12-27 04:31 run 1227043109-35888807	S81	ot_s81c_attn_hcore	stage1 yes signed no	stage1 yes signed yes	new record / database 414ad3fffad2
 2026-12-27 04:31 run 1227043109-35888807	S81	ot_s81sl_vs	stage1 yes signed no	stage1 yes signed yes	new record / database e9eef03d5cc3
+2026-12-27 05:29 run 1227052949-82abcc90	KV	kv_cland_w523_ns_23deb	stage1 yes signed no	stage1 yes signed yes	new record / database 3587c36ec3c2
+2026-12-27 05:29 run 1227052949-82abcc90	KV	kv_cland_w544_ns_695d2	stage1 yes signed no	stage1 yes signed yes	new record / database 38a5c12a15e3
+2026-12-27 05:29 run 1227052949-82abcc90	KV	kv_cland_w653_ns_304c2	stage1 yes signed no	stage1 yes signed yes	new record / database 33122f38e90e
+2026-12-27 05:29 run 1227052949-82abcc90	KV	kv_cland_w672_ns_3ae78	stage1 yes signed no	stage1 yes signed yes	new record / database 089d7f0226c9
+2026-12-27 05:29 run 1227052949-82abcc90	KV	kv_cland_w781_ns_9f2d9	stage1 yes signed no	stage1 yes signed yes	no sign-off record
