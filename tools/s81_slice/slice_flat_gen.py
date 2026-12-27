@@ -51,6 +51,21 @@ def sel(n, lo, hi):
     return f"{n}[{hi}:{lo}]" if hi > lo else f"{n}[{lo}]"
 
 
+LEAF_CS = ".CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)"   # S81-LEAF-CYC shared quad stations
+
+
+def ifrb(w, then, other=None):
+    """`ifdef OT_S81SL_RBWAIT (rstd wait per beat leaf, off by default) / `else / `endif"""
+    w("`ifdef OT_S81SL_RBWAIT")
+    for ln in then:
+        w(ln)
+    if other is not None:
+        w("`else")
+        for ln in other:
+            w(ln)
+    w("`endif")
+
+
 def gen(hb: int) -> str:
     top = f"ot_s81sl_slice_c{3 if hb else 1}x"
     fd, fu = fields(DN), fields(UP)
@@ -82,6 +97,7 @@ def gen(hb: int) -> str:
     w("    output wire            fault")
     w(");")
     w("    wire [4:0] c_v_x, sw_v_x, lo_v_x, p_v_x; wire [159:0] c_d_x; wire rb_v_x; wire [31:0] rb_d_x;")
+    ifrb(w, ["    wire [4:0] rb_v_w; wire [31:0] rb_d_w; wire f_rbw;   // rstd wait per leaf (u_rbw)"])
     w("    wire gv_x; wire [1:0] gc_x; wire [31:0] gd_x;")
     w("    wire [49:0] sw_a_x; wire [39:0] sw_m_x; wire [1279:0] sw_d_x, lo_d_x; wire [159:0] p_d_x;")
     w("    wire [9:0] cw_v_x; wire [119:0] cw_a_x; wire [319:0] cw_d_x;")
@@ -96,7 +112,8 @@ def gen(hb: int) -> str:
                 parts.append(SHARED[n])
             else:
                 parts.append(f"{DN_X[n]}[{wd * k + wd - 1}:{wd * k}]" if wd > 1 else f"{DN_X[n]}[{k}]")
-        w(f"    assign dn_x{k} = {{{', '.join(parts)}}};")
+        dn = f"    assign dn_x{k} = {{{', '.join(parts)}}};"
+        ifrb(w, [dn.replace("rb_v_x, rb_d_x", f"rb_v_w[{k}], rb_d_w")], [dn])
     for n, wd in UP:
         if n == "fault":
             continue
@@ -112,7 +129,7 @@ def gen(hb: int) -> str:
         for n, _ in UP:
             lo, hi = fu[n]
             cs.append(f"{n}({sel(f'up_l{k}', lo, hi)})")
-        w(f"    ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT)) u_lf{k} (" + ", ".join("." + c for c in cs) + ");")
+        w(f"    ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), {LEAF_CS}) u_lf{k} (" + ", ".join("." + c for c in cs) + ");")
         w(f"    ot_s81sl_rly #(.W({WDN}), .D(DLK{k})) u_dn{k} (.clk(clk), .d(dn_x{k}), .q(dn_l{k}));")
         w(f"    ot_s81sl_rly #(.W({WUP - 1}), .D(DLK{k})) u_up{k} (.clk(clk), .d(up_l{k}[{WUP - 1}:1]), .q(up_x{k}));")
         w(f"    ot_s81sl_rly #(.W(1), .D(DLF{k})) u_ft{k} (.clk(clk), .d(up_l{k}[0]), .q(f_l{k}));")
@@ -120,6 +137,9 @@ def gen(hb: int) -> str:
     w("    wire dl_ev, dl_wv, dl_vv, is_v, cfg_v, x_go, x_sv, x_rbv, f_xg, f_xr, f_cap, f_xf, xw_v;")
     w("    wire [1103:0] dl_e, dl_w, ci_b; wire [275:0] dl_vb; wire [2:0] ci_dir; wire [159:0] is_d, cfg_d;")
     w("    wire [31:0] x_eps, x_s, x_rbd, x_scale; wire x_mode;")
+    ifrb(w, ["    // rstd wait per leaf (u_rbw, ot_s81sl_slice_glue.sv): between xrt and the leaf relays",
+             "    ot_s81sl_rbw u_rbw (.clk(clk), .rst_n(rst_n), .go(x_go), .mode(x_mode), .w(c_d_x[145:96]), .i_v(rb_v_x), .i_d(rb_d_x),",
+             "        .o_v(rb_v_w), .o_d(rb_d_w), .fault(f_rbw));"])
     w("    wire xe_v, eg_v, f_eg; wire [1:0] xe_c, eg_c; wire [31:0] xe_hh, xe_kk, xe_dd, eg_d; wire [7:0] x_si;")
     w("    wire [172:0] nx_wi, nx_ei, nx_eo, nx_wo; wire [1100:0] xw_d;")
     w("    ot_s81sl_xg u_xg (.clk(clk), .rst_n(rst_n), .sid(sid), .ri_w(ri_w), .ri_e(ri_e), .ro_e(ro_e), .ro_w(ro_w),")
@@ -137,7 +157,7 @@ def gen(hb: int) -> str:
     if not hb:
         w("    assign bo = 513'd0;      // C1 has no band port")
     w("    ot_s81dv_xfin u_xf (.clk(clk), .rst_n(rst_n), .go(x_go), .mode(x_mode), .sid(sid), .eps(x_eps), .s_v(x_sv),")
-    w("        .s_i(x_si), .s(x_s),")
+    w("        .s_i(x_si[6:0]), .s(x_s),")
     w("        .wi_v(nx_wi[172]), .wi_h(nx_wi[171:168]), .wi_b(nx_wi[167:160]), .wi_d(nx_wi[159:0]),")
     w("        .ei_v(nx_ei[172]), .ei_h(nx_ei[171:168]), .ei_b(nx_ei[167:160]), .ei_d(nx_ei[159:0]),")
     w("        .eo_v(nx_eo[172]), .eo_h(nx_eo[171:168]), .eo_b(nx_eo[167:160]), .eo_d(nx_eo[159:0]),")
@@ -156,7 +176,8 @@ def gen(hb: int) -> str:
     for c in range(4):
         w(f"    ot_s81sl_rly #(.W(1104), .D(DX)) u_x{c} (.clk(clk), .d(xw4), .q(xc[{1104 * c + 1103}:{1104 * c}]));")
     w("    ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));")
-    w("    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));")
+    flt = "    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));"
+    ifrb(w, [flt.replace("f_xf, f_eg", "f_xf | f_rbw, f_eg")], [flt])
     w("endmodule")
     return "\n".join(L) + "\n"
 
