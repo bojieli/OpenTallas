@@ -92727,3 +92727,4 @@ intel3: ok
 - 2026-12-26 19:09 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-3871464 on outgoing-giraffe: rc=78 after 1 s, ended 03:09:37, log /srv/opentallas-scratch2/claude/COUNT/colclk/t_epyc8.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/colclk --mem 40 --threads 1 -- docker run --rm --network none -u 100 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (87 of 90 GB scratch free); a draining host takes no 
 - OPS-LANE 19:10 PST trend: intel3 scratch2 612330 MB.
 - 2026-12-26 19:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 31.1 h old (> 12 h); no counted database is released;
+- 2026-12-26 19:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
