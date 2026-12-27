@@ -1,4 +1,4 @@
-# 2026-12-27 07:15 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-27 07:30 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -235,6 +235,8 @@ S81	dsdv_gunit_l4r	85fe04f1d36d7035bd12ddd3a9e43a1ac74c0c3b15b32b6bbe1e3adf31f86
 S81	dsdv_gunit_l5	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	0	151742	153115	1909	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_gunit_l5f	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	0	89006	89429	202	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	0	53515	53708	1965	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+S81	dsdv_slice_iq_C__t1	b4a1d88deb8047df3d95a712956006b9e3d32a2aba3dbf27d8e058248e080c7c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	dsdv_slice_kv512_C__t1	157d95a4102ad6218ab25667c4ddbd6255f278c8f4e4a6db18f15f8f5c3159e3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	dsdv_slice_lepe_mu_LP__t2	7f5c9e6ec7b3c44c6354ce4d3a805bba6bbaed25e1b331d72d661acfb385a623	0	290547	291578	8655	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_slice_lepe_nh_mus_LP__t1	03399c61820c20ef9e8ff438aaaebff63826dbe86e73fa5d0099ea3203f0ef82	0	226380	226973	6607	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_slice_lepw_mu_LP__t2	f6e03dc3ea4a451f57aaf262511cf57522a77fe3f1413859d480a1b093716da3	0	265694	266684	8770	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-

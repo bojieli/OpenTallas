@@ -3050,3 +3050,5 @@
 2026-12-27 06:12 run 1227061252-96525495	QC	sta_cland_w1574_e_s26	stage1 yes signed no	stage1 yes signed yes	no sign-off record
 2026-12-27 06:12 run 1227061252-96525495	QC	sta_cland_w515_s_s10_1	stage1 yes signed no	stage1 yes signed yes	new record / database 13fda6080166
 2026-12-27 06:12 run 1227061252-96525495	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	new record / database 2ca65d19cafa
+2026-12-27 07:30 run 1227073039-5042094a	S81	dsdv_slice_iq_C__t1	stage1 no signed no	stage1 yes signed no	new record / database b4a1d88deb80
+2026-12-27 07:30 run 1227073039-5042094a	S81	dsdv_slice_kv512_C__t1	stage1 no signed no	stage1 yes signed no	new record / database 157d95a4102a
