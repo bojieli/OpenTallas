@@ -95902,3 +95902,13 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - OPS-LANE 13:47 PST trend: intel3 scratch2 411676 MB.
 - OPS-LANE 13:48 PST trend: epyc10 scratch2 203036 MB (floor 50 GB), epyc14 scratch2 316062 MB (floor 150 GB).
+- OPS-LANE 13:52 PST trend: intel3 scratch2 406964 MB.
+- 2026-12-27 13:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-27 13:52 PST: 55 running jobs, PROGRESSING 39, PLATEAU 0, SLOW 8, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 31.8 h job 31.8 h: no new meaningful log line for 31.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc14 qfd_tile_nl_a0c__2fa6fa0a9c21 deck stage 18.7 h job 18.7 h: no new meaningful log line for 14.6 h; last: "not_interacting" in: stack.lydrc:194
+  NO-PROGRESS epyc14 svc_lo_dsdv_svc_rs__t7 4_1_cts stage 18.1 h job 18.2 h: no new meaningful log line for 11.2 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc9 m1v1 gds stage 8.6 h job 8.7 h: no new meaningful log line for 8.6 h; last: Warning: No mapping for layer 'M9', purpose 'BLK' - layer is ignored (line=27738597, cell=, file=cor
+  NO-PROGRESS epyc9 m1v1 ctl stage 6.0 h job 6.2 h: no new meaningful log line for 6.0 h; last: Total elapsed: 56.820s  Memory: 908.00M
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 139.3 h: no stage log, cpu idle 0.0 cores, job 139.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 138.6 h: no stage log, cpu idle 0.01 cores, job 138.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 139.3 h: no stage log, cpu idle 0.0 cores, job 139.3 h (hung)
