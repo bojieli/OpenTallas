@@ -94360,3 +94360,4 @@ intel3: ok
   | intel3 | 121 GB | 1 (100 GB, oldest 0.1 h) | 656 GB free | new folders ok |
 - 2026-12-27 03:56 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 105.319576742 s (samples 105.319576742,123.264832992,63.258105849, io PSI avg10/avg60 6.87 7.72) at 11:51Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-27 03:56 PST HOST-UP epyc14 after 5 min
+- 2026-12-27 03:58 PST DIED [hub-coord] ot-run oth-ubuntu-1712965-1798362693 on tolerant-swine: rc=6 after 10630 s, ended 03:58:09, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvc6132d1e.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvc6132d1e --hosts epyc13 -- env OT_STAGE=2 OT_HE | class=TOOL-TRACEBACK cause=[ERROR DRT-1231] Pin u_bound.u_y_xd_u_bn12_e_r1_0_0.q\[56\]$_DFF_P_/CLK does not have access point
