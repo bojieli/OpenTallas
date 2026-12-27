@@ -95435,3 +95435,14 @@ intel3: ok
   epyc14 | 200 / 1007 | 377 | 69.47 / 96 | ? / ? | -
   intel3 | 424 / 1007 | 420 | 47.38 / 112 | ? / ? | -
   intel2 | 472 / 1007 | 438 | 56.73 / 112 | ? / ? | -
+- 2026-12-27 10:04 PST FLEET-FIX HOST TABLE 18:04Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 247 GB | 0 | 437 GB free | new folders ok |
+  | epyc7 | 784 GB | 0 | 339 GB free | new folders ok |
+  | epyc8 | 421 GB | 0 | 465 GB free | new folders ok |
+  | epyc9 | 227 GB | 0 | 500 GB free | new folders ok |
+  | epyc10 | 321 GB | 0 | 250 GB free | new folders ok |
+  | epyc13 | 284 GB | 0 | 627 GB free | new folders ok |
+  | epyc14 | 88 GB | 0 | 377 GB free | new folders ok |
+  | intel3 | 227 GB | 0 | 420 GB free | new folders ok |
