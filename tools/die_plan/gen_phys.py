@@ -4489,6 +4489,19 @@ PG_ROW_GUIDES_LINES = ["# PG-ROW-GUIDES-1: move M6 guides off the PG pair rows b
                        "export PRE_DETAIL_ROUTE_TCL = /work/pg_row_guides.tcl"]
 
 
+def m1v1_route_install(kd):
+    """M1/V1 at source: the tech LEF gives the router 18 nm, so its via pads made M1.S.2 / M1.S.6 / V1.S.4 markers that route DRC
+    never reports.  m1v1_route_rules.tcl raises the rules on the database; sourced first in grt_post.tcl they are stored in
+    5_1_grt.odb, which detail route loads (no PRE_DETAIL_ROUTE_TCL chaining, whatever hook the kit sets there)."""
+    kd = Path(kd)
+    shutil.copyfile(Path(__file__).with_name("m1v1_route_rules.tcl"), kd / "m1v1_route_rules.tcl")
+    post = kd / "grt_post.tcl"
+    line = "source /work/m1v1_route_rules.tcl\n"
+    text = post.read_text()
+    if line not in text:
+        post.write_text(line + text)
+
+
 def pg_row_guides_lines(cfg):
     """The PRE_DETAIL_ROUTE hook lines, unless the kit config already has a PRE_DETAIL_ROUTE_TCL (its own hook is kept)."""
     if any(re.match(r"(override\s+)?export\s+PRE_DETAIL_ROUTE_TCL\b", c) for c in cfg):
@@ -11291,6 +11304,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 reset_prefix += "set rt_consumer_taps_um {" + " ".join(
                     f"{{{i} {x:.5f} {y:.5f}}}" for i, (_, x, y) in enumerate(RT.consumer_taps(P, tn))) + "}\n"
             hook.write_text(reset_prefix + hook.read_text())
+    m1v1_route_install(kd)    # M1/V1 at source (COORD 26 Dec): the router gets ASAP7's M1 25 / V1 27 nm spacing before detail route
     ff_tap_reserve_install(kd)    # KV-PV 12-26 (OT_FF_TAP_RESERVE=1 only): the FIRM register placers go round the well-tap cells
     import bridge_cts as _BC; _BC.install(kd, tn, os.environ.get("OT_GEN_BRIDGE_CTS"))   # SVC-LO-C 12-25, opt-in: extra clock-tree steps of the five phy_bridge kits
     pgcap_install(kd)          # DRT0255 C3b (OT_PGCAP=1 only): pg_pair_cap.tcl + hook line at the end of grt_pre.tcl
