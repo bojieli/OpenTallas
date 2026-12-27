@@ -314,6 +314,18 @@ def live_idents(body, macros=()):
     return set(re.findall(r"[A-Za-z_]\w*", preproc(COMMENT.sub(" ", body), macro_names(macros) | TOOL_MACROS)))
 
 
+_BODYCACHE = {}
+
+
+def _body_scan(body, macros):
+    """(bound_instances, live_idents) of one module body, once: a kit has hundreds of thousands of keys under the same few modules"""
+    key = (body, str(sorted(macros)))
+    got = _BODYCACHE.get(key)
+    if got is None:
+        got = _BODYCACHE[key] = (bound_instances(body, macros), live_idents(body, macros))
+    return got
+
+
 def child_ok(mod, rest, modules, depth=0, macros=()):
     """BRANCH when the name exists only in a branch the kit does not elaborate.  True when path `rest` (registers / instances / generate labels, '.' or '/' separated) exists inside defined module `mod`; None when it can not be
     shown (undefined module = hard macro or black box, a name not found, depth).  Never False: an unresolved key stays UNKNOWN, which fails."""
@@ -323,7 +335,7 @@ def child_ok(mod, rest, modules, depth=0, macros=()):
     parts = re.split(r"[./]", rest, maxsplit=1)
     c = re.sub(r"\[[^\]]*\]", "", parts[0])
     nxt = parts[1] if len(parts) > 1 else ""
-    inst = bound_instances(body, macros)
+    inst, live = _body_scan(body, macros)
     if c in inst:
         m2, par = inst[c]
         if not nxt:
@@ -333,7 +345,6 @@ def child_ok(mod, rest, modules, depth=0, macros=()):
         if m2 in PRIM:
             return True if reg_ok(m2, par, nxt.replace("/", "."), macros) else None
         return child_ok(m2, nxt, modules, depth + 1, macros)
-    live = live_idents(body, macros)
     if c in live:
         return True if not nxt else child_ok(mod, nxt, modules, depth + 1, macros)
     if re.fullmatch(r"genblk\d+", c) and re.search(r"\b(generate|begin)\b", body):      # C-SEATMATCH-GENBLK: an unnamed generate block is genblk<N>
@@ -392,6 +403,13 @@ def judge(relay_sites, text, ist_buses=None, modules=None, clones=None, macros=(
     text is the kit's own RTL, which has them); macros = the defines the kit elaborates with (SEATMATCH-DEFINES-1129)"""
     inst = bound_instances(text, macros)
     ident = set(re.findall(r"[A-Za-z_]\w*", text))
+    # a kit whose top wraps the bound module keys its seats u_bound.<path>, while `text` is the bound module itself: judge <path>
+    if "u_bound" not in inst and "u_bound" not in ident and any(BOUND_PREFIX.match(k) for k in relay_sites):
+        bare = {k: BOUND_PREFIX.sub("", k) for k in relay_sites}
+        if len(set(bare.values())) == len(bare):
+            got = judge({bare[k]: v for k, v in relay_sites.items()}, text, ist_buses, modules,
+                        clones={BOUND_PREFIX.sub("", c) for c in clones} if clones else clones, macros=macros)
+            return {k: got[bare[k]] for k in relay_sites}
     has_y = any(i.startswith("u_y_") for i in ident)
     twin = {}
     for k in relay_sites:
