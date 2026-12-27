@@ -972,3 +972,26 @@ def test_offsets_only_with_the_define_and_the_output_says_which(tmp_path, capsys
     assert rep["start_offsets"] and not bad(rep) and "start offsets COUNTED: OT_SVC_GDX in" in out and "the boot frame must load: 00=" in out
     res = C.bind_check(d, TREE, "1" * 64)
     assert res["start_offsets_used"]["used"] is True and res["start_offsets"] and res["stop"] == []
+
+
+def test_a_street_between_svc_units_stops_on_their_torn_word_only(tmp_path, monkeypatch):
+    """12-26: street_stn__svc_14__svc_15 has no u_rsv cell; it must not stop on every word, and a real torn word of its units still stops"""
+    monkeypatch.delenv(C.OVERRIDE_ENV, raising=False)
+    monkeypatch.delenv(C.TRIAL_ENV, raising=False)
+    d = _torn_dir(tmp_path)                                    # one planted torn svc word
+    a, b = sorted(C.word_slices(C.bind_decision(d, TREE, "1" * 64)["summary"]["stop"][0].split()[1]))
+    u, v = [s for s in range(16) if s not in (a, b)][:2]
+    for units, stops in (((a, b), True), ((u, v), False)):
+        t = "street_stn__svc_%d__svc_%d" % units
+        slices = C.bound_slices({"u_street.u_stn_0": {t}}, [t])
+        assert slices == set(units)
+        assert bool(C.bind_decision(d, TREE, "1" * 64, scoped=True, slices=slices)["stop"]) is stops, units
+
+
+def test_a_street_does_not_hide_an_svc_type_whose_cells_are_not_recognised():
+    street, svc = "street_stn__svc_14__svc_15", "svc_lo_x"
+    paths = {"u_street.u_stn_0": {street}, "u_renamed_03": {svc}}
+    assert C.bound_slices(paths, [street, svc]) is None
+    assert C.bound_slices(dict(paths, **{"u_rsv_03.u_x": {svc}}), [street, svc]) == {3, 14, 15}
+    assert C.bound_slices({}, ["street_stn__svc__x"]) is None          # svc in the name but no unit number: every word stops, as before
+    assert C.bound_slices({}, ["street_stn__s_7S_x10__s_7S_x11"]) == set()
