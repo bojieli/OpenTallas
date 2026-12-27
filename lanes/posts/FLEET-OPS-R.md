@@ -10283,3 +10283,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 87 / 1007 | 744 | 60.57 / 112 | ? / ? | MEM<100GB
   intel2 | 265 / 1007 | 691 | 123.81 / 112 | ? / ? | -
 - 2026-12-27 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 02:11 PST HOST-REPORT 2026-12-27 02:05 | tolera L115.57/112 units0 free692G | loved- L53.31/96 units18 free624G | outgoi L113.32/96 units20 free668G | renewe L39.38/96 units11 free894G | civil- L48.21/96 units14 free581G | mighty L124.21/96 units26 free828G | client_loop: send disconnect: Broken pipe | helped L72.15/112 units22 free742G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
