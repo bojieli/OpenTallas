@@ -40,6 +40,13 @@ class SpanGuard(unittest.TestCase):
                                  max_move_auto=800.0, span_margin=margin)
         return moves.get("u.x$_DFF_P_", (0.0, 0.0))
 
+    def test_off_by_default(self):
+        self.assertEqual(self.run_blocked(None), self.run_blocked(1e9))
+        self.assertEqual(sb.solve.rejected["span"], 0)
+        tcl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stage_balance.tcl")).read()
+        self.assertIn('sb_env OT_STAGEBAL_SPAN_UM ""', tcl)
+        self.assertIn("{*}$spanarg", tcl)
+
     def test_solver_refuses_an_escape_beyond_the_span(self):
         x, y = self.run_blocked(1e9)        # control: without the guard the register ends past its load
         self.assertTrue(x > 450 or abs(y) > 50, (x, y))

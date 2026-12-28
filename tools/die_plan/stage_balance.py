@@ -265,7 +265,7 @@ def _bin(x, y, bs):
 
 def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, min_gain=2.0, link_um=50.0, rst=(),
           with_reset=False, guard=0.0, hf=16, max_move_auto=400.0, util=None, bin_um=20.0, max_util=0.7, t0=760.0,
-          wide=0, wide_frac=0.5, span_margin=50.0):
+          wide=0, wide_frac=0.5, span_margin=None):
     groups = make_groups(insts, link_um)
     pos = {n: (r["x"], r["y"]) for n, r in insts.items()}
     base = dict(pos)
@@ -349,7 +349,7 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
                     rejected["blockage"] += 1
                     cands.extend(escape_shifts(ns, base, pos, ddx, ddy, blks, core))
             best = None
-            span = leg_span(ns, pos, legs, gsets[g])
+            span = None if span_margin is None else leg_span(ns, pos, legs, gsets[g])
             for ddx, ddy in cands:
                 if abs(ox + ddx) + abs(oy + ddy) > mm + 1e-6:
                     rejected["max_move"] += 1; continue
@@ -472,8 +472,9 @@ def main(argv=None):
     ap.add_argument("--target", type=float, default=30.0, help="ps: groups at or above it do not move")
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--max-move", type=float, default=800.0, help="um, cumulative group centroid move (stations / relays)")
-    ap.add_argument("--span-margin", type=float, default=50.0,
-                    help="um a register may end farther outside the bbox of its sources and loads than it started")
+    ap.add_argument("--span-margin", type=float, default=None,
+                    help="SPAN-GUARD (off by default): um a register may end farther outside the bbox of its sources and loads "
+                         "than it started.  50 um lost timing on kv3_pv_v1n; 100 um did not")
     ap.add_argument("--max-move-auto", type=float, default=400.0, help="um, cumulative move of an AUTO / EXTRA logic register")
     ap.add_argument("--guard", type=float, default=0.0, help="ps: no leg may end below min(its current slack, guard)")
     ap.add_argument("--hf", type=int, default=16, help="loads: legs on bigger nets with negative s0 only get a floor")
