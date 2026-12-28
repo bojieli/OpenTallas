@@ -87534,3 +87534,4 @@ intel3: ok
   | epyc14 | 131 GB | 1 (220 GB, oldest 0.0 h) | 60 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 214 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 05:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 05:30 PST FLEET epyc8 disk 05:30 PST: 99% used, 124 GB free (posted on change only: bucket or >=15 GB step; last 98 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
