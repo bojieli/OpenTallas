@@ -12836,3 +12836,4 @@
 - 2026-12-28 15:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 15:50 PST FLEET PIN STOPPED 15:50 PST on intel3 (N=10): ft-pin-ra0aece8d.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-28 15:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:50
+- 2026-12-28 15:52 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.8 h old (> 12 h); no counted database is released;
