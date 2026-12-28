@@ -1403,7 +1403,7 @@ def sot_booking_for(job, s):
     cyc = {t: svc_cycles.so_path(getattr(job, 'cycles', None), sd) for sd, (t, _, _) in depth.items()}
     for g in range(H):
         r0 = at[f'SMJ_OP{g}'] + 1
-        stride = 2 if getattr(job, 'hs', 16) == 8 else 1
+        stride = max(2 if getattr(job, 'hs', 16) == 8 else 1, SVC_DN_N)     # operand rows leave the host N apart
         w_lat = SOT_W_LAT + cyc[g]['write']
         wr[g] = (r0 - pw1 + w_lat - SOT_SLACK, r0 + 31 * stride - pw1 + w_lat + SOT_SLACK)
     # Optional source-owned lifetime fence for externally generated q frames.
