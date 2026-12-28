@@ -12231,3 +12231,4 @@
 - 2026-12-27 20:40 PST FLEET epyc14 MemAvailable 116 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-27 20:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 56.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 56.6 h old (> 12 h); no counted database is released;
 - 2026-12-27 20:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 56.5 h old (> 12 h); no counted database is released;
+- 2026-12-27 20:45 PST FLEET watch: epyc10 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 114 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-2369524 paused=false oth-ubuntu-2367019-1798429178;82 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;73 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3834010 paused=false oth-ubuntu-3832369-1798423331; No action by me.
