@@ -351,7 +351,7 @@ QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	5584bfb1055c	FITS	0	0	0
 QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	33db64b4f940	FITS	0	0	0	
 QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	da839e1fce69	FITS	0	0	0	
 QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	79cc5d69d4cb	FITS	0	0	0	
-QC	qfd_dv_s8_tap_bounded	yes	yes	790e3201db00	FITS	0	0	0	
+QC	qfd_dv_s8_tap_bounded	yes	yes	f175dbb19ff0	FITS	0	0	0	top-pin shapes identical to the replaced database 790e3201db00 (COUNT 12-28)
 QC	qfd_dv_s8x_btab	yes	yes	f2c8b17e1677	FITS	0	0	0	
 QC	qfd_dv_s8x_prog	yes	yes	66fba7457844	FITS	0	0	0	
 QC	qfd_dv_s8x_vmr	yes	yes	4c6148c307af	FITS	0	0	0	
