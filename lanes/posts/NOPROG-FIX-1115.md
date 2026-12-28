@@ -6402,3 +6402,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 svc_hi_dsdv_svc_pvso_entry__t1 s2close.queue stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0e8b2fa1e5f2/tools/die_plan/signoff.py run 
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 159.3 h: no stage log, cpu idle 0.0 cores, job 159.3 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 159.3 h: no stage log, cpu idle 0.0 cores, job 159.3 h (hung)
+- 2026-12-28 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 10:52 PST: 166 running jobs, PROGRESSING 158, PLATEAU 0, SLOW 3, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 52.8 h job 52.8 h: no new meaningful log line for 52.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 31.0 h job 31.1 h: drt_violations best 3912 last 13238 rows 18 window-gain 2.0%; stagnant 7.5 h; last event 1.3 h ago, log write 1.4 h ago (1726 lines)
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 160.3 h: no stage log, cpu idle 0.0 cores, job 160.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 159.6 h: no stage log, cpu idle 0.01 cores, job 159.6 h (hung)
+  NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 160.3 h: no stage log, cpu idle 0.0 cores, job 160.3 h (hung)
