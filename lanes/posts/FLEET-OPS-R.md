@@ -11066,3 +11066,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 13:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 64 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 14:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4673 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 14:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 63 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 14:05 PST FLEET HOSTS TABLE 2026-12-28 14:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 740 / 1007 | 105 | 30.52 / 96 | ? / ? | -
+  epyc8 | 355 / 1007 | 163 | 67.78 / 96 | ? / ? | -
+  epyc9 | 428 / 1007 | 136 | 47.78 / 96 | ? / ? | -
+  epyc10 | 369 / 1007 | 127 | 40.82 / 96 | ? / ? | -
+  epyc13 | 251 / 1007 | 190 | 97.06 / 96 | ? / ? | -
+  epyc14 | 211 / 1007 | 166 | 78.12 / 96 | ? / ? | -
+  intel3 | 159 / 1007 | 46 | 42.69 / 112 | ? / ? | -
+  intel2 | 567 / 1007 | 63 | 20.95 / 112 | ? / ? | -

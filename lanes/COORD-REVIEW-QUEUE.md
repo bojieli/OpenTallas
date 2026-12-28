@@ -89877,3 +89877,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:04 PST trend: epyc10 scratch2 131494 MB (floor 50 GB), epyc14 scratch2 170476 MB (floor 150 GB).
 - 2026-12-28 14:04 PST DIED [DRC-FIX] ot-run oth-ubuntu-468928-1798495454 on mighty-parakeet: rc=1 after 46 s, ended 22:04:55, log /srv/opentallas-scratch2/claude/DRC-FIX/chain/w/xrt1fix1/rr.otrun.log, cmd: --mem 32 --threads 24 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/chain --disk 3 -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=Error: fix1.tcl, 20 invalid command name "_d05cdf1efa590000_p_std__optionalT_odb__Rect_t" | evidence=./w/xrt1fix1/rr.otrun.log: ot-run: io pressure full avg60: epyc13 17.8 % (> 10: ordered last) ./w/xrt1fix1/rr.otrun.log: ot-run: -> epyc13 ./w/xrt1fix1/rr.otrun.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/ee734c8b794d (current; TOOLSTALE reference fo
 - 2026-12-28 14:04 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-482713 on mighty-parakeet: rc=78 after 5 s, ended 22:04:57, log /srv/opentallas-scratch2/claude/DRC-FIX/chain/w/xrt1rr5/sta.log, cmd: --mem 24 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/chain --disk 3 -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-FIX/chain/w/xrt1rr5/sta
+- 2026-12-28 14:05 PST FLEET HOSTS TABLE 2026-12-28 14:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 740 / 1007 | 105 | 30.52 / 96 | ? / ? | -
+  epyc8 | 355 / 1007 | 163 | 67.78 / 96 | ? / ? | -
+  epyc9 | 428 / 1007 | 136 | 47.78 / 96 | ? / ? | -
+  epyc10 | 369 / 1007 | 127 | 40.82 / 96 | ? / ? | -
+  epyc13 | 251 / 1007 | 190 | 97.06 / 96 | ? / ? | -
+  epyc14 | 211 / 1007 | 166 | 78.12 / 96 | ? / ? | -
+  intel3 | 159 / 1007 | 46 | 42.69 / 112 | ? / ? | -
+  intel2 | 567 / 1007 | 63 | 20.95 / 112 | ? / ? | -
