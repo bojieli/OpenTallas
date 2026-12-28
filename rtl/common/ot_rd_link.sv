@@ -213,6 +213,7 @@ module ot_rd_des #(
 endmodule
 
 // R register stages on a sliced link (and on the credit wire going back).
+// Wires without OT_RD_SLICE, so the default-off path never gains a cycle.
 module ot_rd_relay #(
     parameter int LW = 32,
     parameter int R = 1
@@ -228,10 +229,15 @@ module ot_rd_relay #(
     input  wire          i_crd,
     output wire          o_crd
 );
-    wire [R:0] v, s, c;
-    wire [LW-1:0] d [0:R];
+`ifdef OT_RD_SLICE
+    localparam int RE = R;
+`else
+    localparam int RE = 0;
+`endif
+    wire [RE:0] v, s, c;
+    wire [LW-1:0] d [0:RE];
     assign v[0] = i_valid;  assign s[0] = i_sof;  assign d[0] = i_data;  assign c[0] = i_crd;
-    for (genvar k = 0; k < R; k++) begin : g_r
+    for (genvar k = 0; k < RE; k++) begin : g_r
         reg          v_q, s_q, c_q;
         reg [LW-1:0] d_q;
         always @(posedge clk) begin
@@ -242,6 +248,6 @@ module ot_rd_relay #(
         end
         assign v[k+1] = v_q;  assign s[k+1] = s_q;  assign d[k+1] = d_q;  assign c[k+1] = c_q;
     end
-    assign o_valid = v[R];  assign o_sof = s[R];  assign o_data = d[R];  assign o_crd = c[R];
+    assign o_valid = v[RE];  assign o_sof = s[RE];  assign o_data = d[RE];  assign o_crd = c[RE];
 endmodule
 `endif

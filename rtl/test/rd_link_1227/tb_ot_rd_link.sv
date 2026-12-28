@@ -14,6 +14,11 @@ module tb_ot_rd_link #(
 );
     localparam int LW = `OT_RD_LW(W,N);
     localparam int NE = `OT_RD_NE(N);
+`ifdef OT_RD_SLICE
+    localparam int RELAY_ON = 1;
+`else
+    localparam int RELAY_ON = 0;                // define off: relays must be wires
+`endif
     reg clk = 0;  always #0.5 clk = ~clk;
     reg rst = 1;
     reg            in_valid = 0;
@@ -43,7 +48,7 @@ module tb_ot_rd_link #(
 
     ot_rd_ser #(.W(W), .N(N), .CRD(CRD)) u_tx (.clk, .rst, .in_valid, .in_ready, .in_data,
         .tx_valid(tv), .tx_sof(ts), .tx_data(td), .crd_ret(c_tx), .fault(txf));
-    ot_rd_relay #(.LW(LW), .R(NE == 1 ? 0 : R)) u_rl (.clk, .rst, .i_valid(tv), .i_sof(ts), .i_data(td),
+    ot_rd_relay #(.LW(LW), .R(R)) u_rl (.clk, .rst, .i_valid(tv), .i_sof(ts), .i_data(td),
         .o_valid(lv), .o_sof(ls), .o_data(ldat), .i_crd(crd_wire), .o_crd(c_tx));
     ot_rd_des #(.W(W), .N(N), .CRD(CRD), .SOF(SOF)) u_rx (.clk, .rst, .rx_valid(rv), .rx_sof(rs), .rx_data(rd),
         .crd_ret(c_rx), .out_valid(ov), .out_ready(out_ready), .out_data(od), .fault(rxf));
@@ -96,7 +101,7 @@ module tb_ot_rd_link #(
         repeat (4) @(posedge clk);
         @(negedge clk) rst = 0;
         repeat (WORDS * (NE + 4) * 3 + 200) @(posedge clk);
-        want_lat = (NE == 1) ? 0 : NE + 2 + R + (CRD > 0 ? 1 : 0);
+        want_lat = (NE == 1) ? RELAY_ON * R : NE + 2 + R + (CRD > 0 ? 1 : 0);
         gap = b2b_end - first_acc;              // cycles for B2B-1 word gaps
         full = (NE == 1) || (CRD == 0) || (CRD * NE >= NE + 2*R + 5);
         det = (bad != 0) | txf | rxf | (got != sent) | (sent != WORDS)
