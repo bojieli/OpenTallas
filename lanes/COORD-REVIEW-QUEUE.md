@@ -89191,3 +89191,4 @@ intel3: ok
 - OPS-LANE 11:13 PST trend: intel3 scratch2 67623 MB.
 - 2026-12-28 11:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 11:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4508 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 11:15 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:15Z
