@@ -88271,3 +88271,5 @@ intel3: ok
 - 08:40 DIE-QC epyc14 scratch2 free 342 GB, falling 29 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 08:41 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 16:41Z
 - 2026-12-28 08:42 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 124 GB, falling 62 GB/h, floor 50 GB in 1.2 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; REVIEW-IQLK 8 GB/h units oth-ubuntu-640867-1798416309; PVSO 8 GB/h units oth-ubuntu-3888996-1798379238; COL-REBUILD 7 GB/h units oth-ubuntu-3337223-1798473992; COUNT 4 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
+- OPS-LANE 08:42 PST trend: epyc10 scratch2 110397 MB (floor 50 GB), epyc14 scratch2 347677 MB (floor 150 GB).
+- OPS-LANE 08:43 PST trend: intel3 scratch2 154707 MB.
