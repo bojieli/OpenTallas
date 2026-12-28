@@ -18,6 +18,15 @@ if {[llength [info commands ord::get_db_block]] && ![catch {[ord::get_db_block] 
   set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]
   return
 }
+# TOOLFIX 12-28: the pass can run for hours without a line (svc_lo rs__t2: 12.5 h, 80 GB, inside the first tb_measure).  OT_TAP_SKIP=1 (opt-in, for a
+# stage-1 route-evidence run; refused outside one: RUN_KIT passes OT_S1 into the container, not OT_STAGE) leaves every tap as CTS built it.
+if {[info exists ::env(OT_TAP_SKIP)] && $::env(OT_TAP_SKIP) eq "1"} {
+  if {!([info exists ::env(OT_S1)] && $::env(OT_S1) ne "")} { error "OT_TAP_SKIP=1 is for stage 1 only (OT_S1 is not set)" }
+  puts "OT_TAP_BALANCE skipped: OT_TAP_SKIP=1 (taps NOT balanced; clock arrivals are not the plan's)"
+  set ::tb_added 0
+  set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]
+  return
+}
 if {![llength [info commands ot_cf_wire_transition]]} {
   set tb_helper [file join [file dirname [info script]] clock_family.tcl]
   if {![file exists $tb_helper]} {
@@ -210,9 +219,14 @@ proc tb_measure {{est 1}} {
   global tb_blk tb_clat tb_cores tb_port_re tb_port tb_clock tb_grt tb_coreonly
   set tb_cores {}
   set tb_coreonly {}
+  set t0 [clock seconds]
+  puts "OT_TAP_STEP measure: start"; flush stdout
   set_propagated_clock [all_clocks]
   if {$est} { if {$tb_grt} { estimate_parasitics -global_routing } else { estimate_parasitics -placement } }
+  puts "OT_TAP_STEP parasitics done at [expr {[clock seconds] - $t0}] s"; flush stdout
   ot_cf_refresh
+  puts "OT_TAP_STEP clock refresh done at [expr {[clock seconds] - $t0}] s"; flush stdout
+  set seen 0
   set res {}; set available {}; set matched {}; set connected {}
   foreach bt [$tb_blk getBTerms] {
     set n [$bt getName]
@@ -225,6 +239,7 @@ proc tb_measure {{est 1}} {
     set s 0.0; set k 0; set mx 0.0; set mn 1e9
     set cs 0.0; set ck 0; set cmx 0.0; set cmn 1e9
     foreach p [tb_sinks $net] {
+      if {[incr seen] % 20000 == 0} { puts "OT_TAP_STEP $seen sinks measured at [expr {[clock seconds] - $t0}] s (port $n)"; flush stdout }
       set pin [get_pins -quiet $p]
       if {$pin eq ""} continue
       set a [tb_rise $pin]
