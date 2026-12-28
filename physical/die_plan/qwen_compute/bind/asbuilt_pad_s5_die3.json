@@ -377,7 +377,8 @@
   "physical/die_plan/qwen_compute/bind/landing_1225/zz_extra_s29q103S4Q9N46V0EBQ_0.json",
   "physical/die_plan/qwen_compute/bind/landing_1225/zz_extra_s29q103S4Q9N46V0EBQ_1.json",
   "physical/die_plan/qwen_compute/bind/landing_1225/zz_extra_qcpipe_w5s_links.json",
-  "physical/die_plan/qwen_compute/bind/landing_1225/r8x_Z_die3.json"
+  "physical/die_plan/qwen_compute/bind/landing_1225/r8x_Z_die3.json",
+  "physical/die_plan/qwen_compute/bind/landing_1227/zz_extra_lane_align_r10b.json"
  ],
  "clock_landing_table": "physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
  "land_r8": "physical/die_plan/qwen_compute/bind/landing_1225/zz_r8_refreshed_e39b1f269ef7.json",
