@@ -196,3 +196,19 @@ def test_existing_sites_of_a_skipped_rank_are_not_overlapped(owner):
     rows, fail = S.do_type("T", t)
     assert not fail and not hits(t, old)
 
+
+
+def test_depths_writes_one_bank_per_bound_stage():
+    ist = dict(conn="bus:o_x", regs_um=[[500.0, 100.0], [500.0, 200.0]], from_um=[500.0, 0.0], to_um=[500.0, 460.0], bits=64)
+    t = dict(outline_um=[1000.0, 500.0], buses=[dict(name="o_x", width=64, dir="out")], internal_stations=[ist])
+    plain = copy.deepcopy(t)
+    S.do_type("T", plain)
+    rows, fail = S.do_type("T", t, depths={"o_x": 3})
+    e = t["internal_stations"][0]
+    assert not fail and e["regs_um"] == ist["regs_um"]
+    assert len(e["bit_sites_um"]) == 2 and len(e["bit_sites_deep_um"]) == 3
+    # the extra bank sits on the longest hop (200 -> 460) and the planned banks are two of the three
+    assert all(b in e["bit_sites_deep_um"] for b in e["bit_sites_um"])
+    extra = [b for b in e["bit_sites_deep_um"] if b not in e["bit_sites_um"]][0]
+    assert 300 < sum(p[1] for p in extra) / len(extra) < 360
+    assert "bit_sites_deep_um" not in plain["internal_stations"][0]

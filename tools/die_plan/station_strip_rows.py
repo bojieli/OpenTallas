@@ -206,9 +206,25 @@ def reserve_existing(room, t, ranked):
             room.rects.setdefault(k, []).append((x0 - pad, y0, x1 + pad, y1))
 
 
-def ranks_of(t, widths=None):
+def deepen(regs, start, end, depth):
+    """`depth` points for a delay bound deeper than the plan: the planned points kept, each extra one at the midpoint of
+    the longest remaining hop of start -> points -> end.  -> [(point, planned index or None)]"""
+    pts = [(tuple(p), k) for k, p in enumerate(regs)]
+    head = [(tuple(start), None)] if start else []
+    tail = [(tuple(end), None)] if end else []
+    while len(pts) < depth:
+        line = head + pts + tail
+        if len(line) < 2:
+            line = line * 2
+        i = max(range(len(line) - 1), key=lambda j: abs(line[j + 1][0][0] - line[j][0][0]) + abs(line[j + 1][0][1] - line[j][0][1]))
+        mid = tuple(round((line[i][0][d] + line[i + 1][0][d]) / 2, 3) for d in (0, 1))
+        pts.insert(min(max(i + 1 - len(head), 0), len(pts)), (mid, None))
+    return pts
+
+
+def ranks_of(t, widths=None, depths=None):
     """-> (list of rank dicts, list of skipped (name, why, bits, point, existing sites or None))"""
-    widths = widths or {}
+    widths, depths = widths or {}, depths or {}
     buses = {b["name"]: b for b in t.get("buses", [])}
     out, skip = [], []
 
@@ -244,9 +260,17 @@ def ranks_of(t, widths=None):
                 skip.append((conn or "ist", why, n, tuple(p), have[k] if k < len(have) else None))
             continue
         have = e.get("bit_sites_um")
-        for k in range(len(regs)):
-            add(e, k, n + 1 if not have else len(have[k]), regs, k, regs[k - 1] if k else e.get("from_um"),
-                regs[k + 1] if k + 1 < len(regs) else e.get("to_um"), conn, have[k] if have else None)
+        depth = int(depths.get(conn[4:]) or 0)
+        if depth > len(regs):
+            line = deepen(regs, e.get("from_um"), e.get("to_um"), depth)
+        else:
+            line = [(tuple(p), k) for k, p in enumerate(regs)]
+        pts = [p for p, _ in line]
+        for j, (_, k) in enumerate(line):
+            old = have[k] if have and k is not None else None
+            add(e, j, len(have[0]) if have else n + 1, pts, j, pts[j - 1] if j else e.get("from_um"),
+                pts[j + 1] if j + 1 < len(pts) else e.get("to_um"), conn, old)
+            out[-1]["planned"] = k
     return out, skip
 
 
@@ -293,7 +317,7 @@ def macros(t):
     return [h for h in out if "origin_um" in h and "outline_um" in h]
 
 
-def do_type(tn, t, widths=None, avoid=()):
+def do_type(tn, t, widths=None, avoid=(), depths=None):
     W, H = t["outline_um"][:2]
     cores = [(h["origin_um"][0] - HALO, h["origin_um"][1] - HALO, h["origin_um"][0] + h["outline_um"][0] + HALO,
               h["origin_um"][1] + h["outline_um"][1] + HALO)
@@ -301,7 +325,7 @@ def do_type(tn, t, widths=None, avoid=()):
     cores += [(a - HALO, b - HALO, c + HALO, d + HALO) for a, b, c, d in avoid]
     room = Room(W, H, cores, kit_core_area(t))
     undo = merge_bus_entries(t)
-    ranks, skip = ranks_of(t, widths)
+    ranks, skip = ranks_of(t, widths, depths)
     reserve_existing(room, t, {id(r["have"]) for r in ranks if r["have"]})
     rows, todo = [], []
     for name, why, n, p, have in skip:       # keep their room: at their exact sites, else they sit (or float) round p
@@ -358,7 +382,10 @@ def do_type(tn, t, widths=None, avoid=()):
         if not all("pts" in r for r in rs):
             continue
         rs.sort(key=lambda r: r["idx"])
-        e["bit_sites_um"] = [[list(p) for p in r["pts"]] for r in rs]
+        banks = [[list(p) for p in r["pts"]] for r in rs]
+        e["bit_sites_um"] = [b for b, r in zip(banks, rs) if r.get("planned", 0) is not None]
+        if len(e["bit_sites_um"]) < len(banks):
+            e["bit_sites_deep_um"] = banks
         e["bit_site_cell_um"] = list(CELL)
         if "width" not in e:                 # bus row: the bound bus may be narrower than the plan bus
             e["bit_sites_trim"] = True
@@ -376,11 +403,14 @@ def main(argv):
                                      "than the plan bus (the kit places bound width + 1 sites)")
     ap.add_argument("--avoid", help="JSON {type: [[x0, y0, x1, y1], ...]} of macros the plan does not carry, e.g. the pad "
                                     "RAMs the kit places for a pad_ram type (take them from the kit's macro placement)")
+    ap.add_argument("--depths", help="JSON {type: {bus: bound delay depth}} where synthesis bound the packed delay deeper "
+                                     "than the plan's regs_um: also writes one bank per bound stage (bit_sites_deep_um)")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
     types = a.types.split(",") if a.types else sorted(plan["partition_types"])
     widths = json.load(open(a.widths)) if a.widths else {}
     avoid = json.load(open(a.avoid)) if a.avoid else {}
+    depths = json.load(open(a.depths)) if a.depths else {}
     allrows, bad = [], []
     for tn in types:
         t = plan["partition_types"][tn]
@@ -388,7 +418,7 @@ def main(argv):
             continue
         if t.get("pad_ram") and tn not in avoid:
             print(f"STRIP_ROWS WARN {tn}: pad_ram macros are not in the plan; strips may land on them (give --avoid)", flush=True)
-        rows, fail = do_type(tn, t, widths.get(tn), avoid.get(tn) or ())
+        rows, fail = do_type(tn, t, widths.get(tn), avoid.get(tn) or (), depths.get(tn))
         allrows += rows
         if fail:
             bad.append(tn)

@@ -7407,6 +7407,20 @@
         "bit_sites_trim": {
          "type": "boolean"
         },
+        "bit_sites_deep_um": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 2,
+           "maxItems": 2
+          }
+         }
+        },
         "face_bit_sites_um": {
          "type": "array",
          "items": {
