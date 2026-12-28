@@ -1184,7 +1184,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n"
             "TOOLS (written by): %s\n") % (
-                run, stamp, scanned, three, "superseded by THREE NUMBERS above; old definition, kept for tools" if three else "use this one", _headline_goal(act), sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
+                run, stamp, scanned, three, "superseded by THREE NUMBERS above; old definition, kept for tools" if three and not three.startswith("THREE NUMBERS: NOT COMPUTED") else "use this one", _headline_goal(act), sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),

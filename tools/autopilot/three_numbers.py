@@ -8,7 +8,10 @@ Inputs, all in lanes/ (writer COUNT):
   M1V1-RESULTS.tsv   db_sha12, dirty|clean, detail      clean = the four rules 0 with deck b418059d58de and a planted control
   PARENT-CORES.tsv   die, unit, core_sha12[,core_sha12] a parent with a hard core is clean only if every core is
   TIMING-HOLD.tsv    die, unit, reason                  unsigned for DRC but its record does not show timing pass
-  TIMING-PASS.tsv    die, unit, db_sha12, evidence  unsigned block whose setup TT and hold FF pass on that db, no logic or other exclusion
+  TIMING-PASS.tsv    die, unit, db_sha12, evidence[, rebuilt_sha12]
+                     unsigned block whose setup TT and hold FF pass; db_sha12 = the counted database.  A hold or a non-DRC exclusion still wins,
+                     except that with rebuilt_sha12 (timing measured on a rebuild) the exclusions that name the old database db_sha12 do not apply
+All five inputs (the two exclusion lists included) must exist: a missing one gives no numbers at all.
 """
 import re
 
@@ -18,21 +21,22 @@ DRC_TEXT = re.compile(r"record DRC rule FAIL|merged deck FAIL|DRC FAILS|M1/V1 (D
 
 
 def _rows(path):
-    try:
-        return [ln.split("\t") for ln in path.read_text().split("\n") if ln.strip() and not ln.startswith("#")]
-    except OSError:
-        return []
+    """the rows of one input; a missing file raises (an absent list must never raise a count)"""
+    return [ln.split("\t") for ln in path.read_text().split("\n") if ln.strip() and not ln.startswith("#")]
 
 
 def drc_only(reason):
-    """an exclusion row whose only ground is M1/V1 DRC markers"""
-    return reason.startswith("KNOWN DEFECT 12-2") and "M1/V1" in reason and not NOT_DRC.search(reason)
+    """an exclusion row whose only ground is DRC: M1/V1 markers, M1/V1 not judged, or merged DRC not run"""
+    if NOT_DRC.search(reason):
+        return False
+    return (reason.startswith("KNOWN DEFECT 12-2") and "M1/V1" in reason or reason.startswith("M1/V1 NOT JUDGED")
+            or reason.startswith("HOLD ") and "merged_gds_drc not run" in reason)
 
 
 def inputs(lanes):
     res = {f[0]: (f[1], f[2] if len(f) > 2 else "") for f in _rows(lanes / "M1V1-RESULTS.tsv")}
     if not res:
-        raise ValueError("lanes/M1V1-RESULTS.tsv is missing or empty")
+        raise ValueError("lanes/M1V1-RESULTS.tsv is empty")
     excl = {}
     for f in _rows(lanes / "SIGNED-EXCLUDE.tsv"):
         if len(f) > 2:
@@ -40,11 +44,11 @@ def inputs(lanes):
     ack = {f[2] for f in _rows(lanes / "COUNT-DROP-ACK.tsv") if len(f) > 3 and f[1].startswith("signed")}
     cores = {(f[0], f[1]): f[2].split(",") for f in _rows(lanes / "PARENT-CORES.tsv") if len(f) > 2}
     hold = {(f[0], f[1]) for f in _rows(lanes / "TIMING-HOLD.tsv") if len(f) > 1}
-    passed = {(f[0], f[1], f[2]) for f in _rows(lanes / "TIMING-PASS.tsv") if len(f) > 3}
+    passed = {(f[0], f[1], f[2]): f[4] if len(f) > 4 else "" for f in _rows(lanes / "TIMING-PASS.tsv") if len(f) > 3}
     return res, excl, ack, cores, hold, passed
 
 
-def classify(row, res, excl, ack, cores, hold, passed=frozenset()):
+def classify(row, res, excl, ack, cores, hold, passed=None):
     """-> (router, timing, drc) for one routed tally row"""
     key, sha = (row["die"], row["unit"]), row["odb_sha256"][:12]
     try:
@@ -54,9 +58,15 @@ def classify(row, res, excl, ack, cores, hold, passed=frozenset()):
     if "router DRC" in (row.get("router_drc") or ""):
         router = "errors"
     why = excl.get(key, [])
-    if row["signed"] == "yes" or key + (sha,) in passed:
+    rebuilt = (passed or {}).get(key + (sha,))
+    blocking = [w for w in why if not drc_only(w) and not (rebuilt and sha in w)]
+    if row["signed"] == "yes":
         timing = "pass"
-    elif why and all(map(drc_only, why)) and row["unit"] in ack and key not in hold:
+    elif key in hold or blocking:
+        timing = "not-shown"
+    elif rebuilt is not None:
+        timing = "pass"
+    elif why and row["unit"] in ack and all(sha in w for w in why):
         timing = "pass"
     else:
         timing = "not-shown"

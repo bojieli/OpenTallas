@@ -2,7 +2,7 @@ import pytest
 
 import three_numbers as tn
 
-DRC = "KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers"
+DRC = "KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers; database " + "a" * 64
 
 
 def row(unit="u", die="QC", signed="yes", sha="a" * 64, **kw):
@@ -14,7 +14,7 @@ def row(unit="u", die="QC", signed="yes", sha="a" * 64, **kw):
 
 def lanes(tmp_path, results="a" * 12 + "\tclean\t\n", excl="", ack="", cores="", hold=""):
     for name, body in (("M1V1-RESULTS", results), ("SIGNED-EXCLUDE", excl), ("COUNT-DROP-ACK", ack),
-                       ("PARENT-CORES", cores), ("TIMING-HOLD", hold)):
+                       ("PARENT-CORES", cores), ("TIMING-HOLD", hold), ("TIMING-PASS", "")):
         (tmp_path / (name + ".tsv")).write_text("# x\n" + body)
     return tmp_path
 
@@ -82,5 +82,45 @@ def test_three_block_missing_input_does_not_stop_the_count(tmp_path):
 def test_verified_timing_pass_counts_only_on_its_database():
     row = dict(die="QC", unit="u", odb_sha256="a" * 64, signed="no", drc_router="0")
     data = ({}, {}, set(), {}, set())
-    assert tn.classify(row, *data, {("QC", "u", "a" * 12)})[1] == "pass"
-    assert tn.classify(row, *data, {("QC", "u", "b" * 12)})[1] == "not-shown"
+    assert tn.classify(row, *data, {("QC", "u", "a" * 12): ""})[1] == "pass"
+    assert tn.classify(row, *data, {("QC", "u", "b" * 12): ""})[1] == "not-shown"
+
+
+ROW = dict(die="QC", unit="u", odb_sha256="a" * 64, signed="no", drc_router="0")
+LOGIC = {("QC", "u"): ["FAULT PROVEN x; database " + "a" * 64]}
+
+
+def test_hold_or_non_drc_exclusion_beats_timing_pass():
+    ok = {("QC", "u", "a" * 12): ""}
+    assert tn.classify(ROW, {}, LOGIC, set(), {}, set(), ok)[1] == "not-shown"
+    assert tn.classify(ROW, {}, {}, set(), {}, {("QC", "u")}, ok)[1] == "not-shown"
+
+
+def test_rebuilt_database_lifts_only_the_old_database_exclusion():
+    ok = {("QC", "u", "a" * 12): "c" * 12}
+    assert tn.classify(ROW, {}, LOGIC, set(), {}, set(), ok)[1] == "pass"
+    other = {("QC", "u"): LOGIC[("QC", "u")] + ["KNOWN DEFECT: supply voltage drop"]}
+    assert tn.classify(ROW, {}, other, set(), {}, set(), ok)[1] == "not-shown"
+
+
+def test_drc_removal_is_bound_to_its_database():
+    why = "KNOWN DEFECT 12-27: M1/V1 DRC markers; database "
+    args = lambda sha: ({}, {("QC", "u"): [why + sha * 64]}, {"u"}, {}, set())
+    assert tn.classify(ROW, *args("a"))[1] == "pass"
+    assert tn.classify(ROW, *args("b"))[1] == "not-shown"
+
+
+@pytest.mark.parametrize("gone", ["M1V1-RESULTS", "SIGNED-EXCLUDE", "COUNT-DROP-ACK", "PARENT-CORES", "TIMING-HOLD", "TIMING-PASS"])
+def test_any_missing_input_gives_no_numbers(tmp_path, gone):
+    for n in ["M1V1-RESULTS", "SIGNED-EXCLUDE", "COUNT-DROP-ACK", "PARENT-CORES", "TIMING-HOLD", "TIMING-PASS"]:
+        if n != gone:
+            (tmp_path / (n + ".tsv")).write_text("a\tdirty\tx\n")
+    with pytest.raises(OSError):
+        tn.inputs(tmp_path)
+
+
+def test_not_computed_keeps_the_old_headline_label():
+    import stage1_tally as S
+    rows = [dict(die="QC", stage1="yes", signed="no")]
+    txt = S.published_text(rows, "t", "r", {}, "s", three="THREE NUMBERS: NOT COMPUTED this run (x)\n")
+    assert "HEADLINE (use this one)" in txt
