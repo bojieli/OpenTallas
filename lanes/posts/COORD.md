@@ -12350,3 +12350,4 @@
 - 2026-12-28 00:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 00:51 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 00:51 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 00:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-28 00:22:15 post-checkout flag=0 prev=ad0771c12ce6 new=ad0771c12ce6 user=ubuntu cwd=/home/ubuntu/coord cmd:[1401190 git checkout -q -- lanes/NOPROG.tsv ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
