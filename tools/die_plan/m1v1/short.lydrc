@@ -120,12 +120,16 @@ s6.output("M1.S.6", "M1.S.6 : Min. corner-to-corner spacing between two M1 : 20n
 # V1 corner-to-corner (DRM asap7 table 3.13.1, fig. 3.13.1): 23 nm if both vias have a 5 nm M2 end-cap (S.2), 30 nm if neither has
 # (S.3), 27 nm if one has (S.4). A via has the end-cap when M2 reaches at least 5 nm beyond it on BOTH ends of one axis; exactly
 # 5 nm counts. Cuts are squares, so pairs are taken from their boxes; only diagonal pairs (aligned ones are S.1's).
-uncapped = v1.interacting(v1.sized(5.nm, 0) - m2).interacting(v1.sized(0, 5.nm) - m2)
+# the uncovered piece of a partly covering end-cap does not touch the cut: grow it back before selecting
+uncapped = v1.interacting((v1.sized(5.nm, 0) - m2).sized(5.nm, 0)).interacting((v1.sized(0, 5.nm) - m2).sized(0, 5.nm))
 v1_lim = [23, 27, 30].map { |n| (n.nm / 1.dbu).round }   # by number of uncapped vias in the pair
-v1_cell = v1_lim.max + (18.nm / 1.dbu).round
 v1_box = []
 v1_un = {}
 uncapped.data.each_merged { |p| b = p.bbox; v1_un[[b.left, b.bottom]] = true }
+# a grid cell must hold the limit plus the longest cut (V1 may be longer than 18 nm along M2)
+v1_widest = (18.nm / 1.dbu).round
+v1.data.each_merged { |p| b = p.bbox; v1_widest = [v1_widest, b.width, b.height].max }
+v1_cell = v1_lim.max + v1_widest
 v1_grid = Hash.new { |h, k| h[k] = [] }
 v1.data.each_merged do |p|
   b = p.bbox

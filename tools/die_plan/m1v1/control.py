@@ -46,6 +46,13 @@ place("S.4 min cap/flush 24.8", "V1.S.4", vias(17, MIN, (0, 5), 18))
 place("S.4 long/flush 24.8", "V1.S.4", vias(17, LONG, (0, 40), 18))
 place("S.3 both flush 27.7", "V1.S.3", vias(21, (5, 0), (0, 5), 18))
 place("legal capped/flush 27.7", None, vias(21, MIN, NONE, 18))
+# a cap longer than 0 and shorter than 5 nm is no end-cap (PR-REVIEW #1913)
+place("S.3 both 3 nm 27.7", "V1.S.3", vias(21, (3, 3), (3, 3), 18))
+place("S.4 capped/3 nm 24.8", "V1.S.4", vias(17, MIN, (3, 3), 18))
+place("S.4 long/4.75 nm 24.8", "V1.S.4", vias(17, LONG, (4.75, 4.75), 18))
+# a 72 nm long cut: its neighbour's origin is 89 nm away, two grid cells if the grid assumed 18 nm cuts
+place("legal long cut 24.8", None, [(V1, 47, 0, 119, 18), (M2, 42, 0, 124, 18), (V1, 136, 36, 154, 54), (M2, 131, 36, 159, 54)])
+place("S.4 long cut/flush 24.8", "V1.S.4", [(V1, 47, 0, 119, 18), (M2, 42, 0, 124, 18), (V1, 136, 36, 154, 54), (M2, 136, 36, 154, 54)])
 
 os.makedirs(work, exist_ok=True)
 gds, rep = os.path.join(work, "ctl.gds"), os.path.join(work, "ctl.lyrdb")
