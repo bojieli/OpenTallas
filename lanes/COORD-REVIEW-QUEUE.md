@@ -98625,3 +98625,8 @@ intel3: ok
 - OPS-LANE 02:51 PST trend: intel3 scratch2 128067 MB.
 - 2026-12-28 02:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current b60fb4a8905c != hub d2a414159791. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-28 02:52 PST DIED [SVC-RTL] ot-run otrun-ubuntu-1531501 on ubuntu: rc=78 after 0 s, ended 02:52:45, log none, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc7 --strict-host --no-spill --dir /dev/shm/SVC-RTL/hrowchk/rs_t2 -- bash /dev/shm/SVC-RTL/hrowchk/r | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/SVC-RTL/hrowchk/rs_t2 is under /dev/shm, a RAM filesystem (its records spend memory and
+- 2026-12-28 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 02:52 PST: 147 running jobs, PROGRESSING 135, PLATEAU 1, SLOW 7, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 44.8 h job 44.8 h: no new meaningful log line for 44.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 152.3 h: no stage log, cpu idle 0.0 cores, job 152.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 151.6 h: no stage log, cpu idle 0.0 cores, job 151.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 152.3 h: no stage log, cpu idle 0.0 cores, job 152.3 h (hung)
