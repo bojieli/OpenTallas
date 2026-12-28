@@ -90088,3 +90088,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:55 PST trend: intel3 scratch2 36516 MB.
 - 2026-12-28 14:55 PST DIED [SF-QC-SLWE2] ot-run otrun-mighty-parakeet-1822432 on mighty-parakeet: rc=78 after 4 s, ended 22:55:21, log /srv/opentallas-scratch2/claude/SF-QC-SLWE2/rr_c69d4268f0d7.out, cmd: --mem 44 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE2/w/c69d4268f0d7 -- bash /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (134 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 14:55 PST trend: epyc10 scratch2 119473 MB (floor 50 GB), epyc14 scratch2 133925 MB (floor 150 GB).
+- 2026-12-28 14:56 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 35 GB, load 66.14 (hw threads 112), job threads ?/?. Redirect the next launches.
