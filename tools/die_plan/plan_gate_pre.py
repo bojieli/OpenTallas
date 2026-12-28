@@ -3900,7 +3900,8 @@ def pending_covered_findings(plan):
 
 def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False):
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False,
+                     region_netlists=()):
     findings = []
     _pt = PreTimer()
     _pt.mark("REMAPBASE")
@@ -4144,6 +4145,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import adv_fence_geom as FG
         findings += FG.pre_findings(_load(plan) or {})
+    _pt.mark("REGIONMATCH")
+    if "REGIONMATCH" not in skip:                        # svc_hi t319: empty / macro-only place regions
+        findings += check_regionmatch(plan, region_netlists, _SCOPE)
     _pt.mark("DEPTH")
     if "DEPTH" not in skip:                              # DEPTH-PRE-1123: generated constructor netlists within the logic-depth budget
         findings += check_depth(tree, plan, asbuilt)
@@ -4375,9 +4379,42 @@ def promote_crashes(lines, env=None):
     return out
 
 
+def check_regionmatch(plan, netlists=(), types=None):
+    """REGIONMATCH (svc_hi t319, 12-27): a place region that matches no netlist instance stops global placement, one holding
+    only hard-core macros places nothing.  netlists: "TYPE=FILE" (synthesis netlist of the type, repeatable).  A type with
+    regions and no netlist is listed (the netlist only exists after synthesis); a named netlist that cannot be read FAILs."""
+    import place_region_match as PRM
+    rows = (_load(plan) or {}).get("partition_types") or {}
+    given = {}
+    for spec in netlists or ():
+        tn, _, path = spec.partition("=")
+        given.setdefault(tn, []).append(path)
+    out = [f"FAIL REGIONMATCH type {tn}: netlist given, but the plan has no place region for it" for tn in sorted(given)
+           if not (rows.get(tn) or {}).get("place_regions")]
+    bare = []
+    for tn, t in sorted(rows.items()):
+        if not t.get("place_regions") or (types is not None and tn not in types):
+            continue
+        if tn not in given:
+            bare.append(tn)
+            continue
+        try:
+            _, n_names, empty, macro_only = PRM.judge(t, given[tn])
+        except (OSError, re.error) as e:
+            out.append(f"FAIL REGIONMATCH type {tn}: {type(e).__name__}: {str(e)[:160]}")
+            continue
+        if empty or macro_only or not n_names:
+            out.append(f"FAIL REGIONMATCH type {tn}: {len(empty)} region(s) match no instance, {len(macro_only)} hold only macros, "
+                       f"{n_names} instance(s) read; first {(empty + macro_only)[:4]}")
+    if bare:
+        out.append(f"LIST REGIONMATCH-NONETLIST {len(bare)} type(s) with place regions, no --region-netlist (place_region_match.py "
+                   f"after synthesis): {', '.join(bare[:4])}")
+    return out
+
+
 def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all"):
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all", region_netlists=()):
     """gate_policy (OWNER 11-29): FAIL lines of report-only classes are WARN REPORT-ONLY for every caller; tier "block" does not
     run the report-only classes at all.  Then _check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
     (reset-tree prewarm, TAPOFF), every finding line naming only other types is dropped; whole-plan classes (SCHEMA, INPUT, TREEPRE,
@@ -4387,13 +4424,13 @@ def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=No
         skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
         return stop_fails(GP.demote(_check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
-                                                    require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)))
+                                                    require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry, region_netlists)))
     names = set((json.loads(Path(plan).read_text()).get("partition_types") or {}))
     scope = parse_types(types, names)
     _SCOPE = scope
     try:
         f = _check_unscoped(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, want_list,
-                            require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry)
+                            require_asbuilt, strict_cores, halo, elab_dir, ref_tools, toolstale_level, abspath_level, remap, gendry, region_netlists)
     finally:
         _SCOPE = None
     return stop_fails(GP.demote(scope_lines(f, scope, names) + offscope_outline_lines(f, scope, names))) + [f"LIST PRE-SCOPE {len(scope)} of {len(names)} types"]
@@ -5119,6 +5156,7 @@ def main(argv=None):
     c.add_argument("--strict-cores", action="store_true", help="GEOM: also refuse sites over the planned head/pvg cores")
     c.add_argument("--site-halo-um", type=float, default=0.0, help="GEOM: grow every core box by this margin")
     c.add_argument("--elab-dir", help="bind OUT dir holding the elab's asbuilt.json (enables ROWSINK / the elab half of MODULES)")
+    c.add_argument("--region-netlist", action="append", default=[], metavar="TYPE=FILE", help="synthesis netlist of a type: REGIONMATCH judges its place regions")
     c.add_argument("--ref-tools", help="live reference tree for TOOLSTALE; \"auto\" = $OT_RT_CURRENT or <scratch>/claude/rt/current (default: not run)")
     c.add_argument("--list", action="store_true", help="print the resolved input paths (cleanup keep set)")
     c.add_argument("--json")
@@ -5216,7 +5254,7 @@ def run_check(a):
     try:
         f = check(a.tree, a.plan, a.sidecar, a.asbuilt, a.compose_tree, a.baseline_plan, a.rows_proof, a.rows, a.skip,
                   a.list, a.require_asbuilt, a.strict_cores, a.site_halo_um, a.elab_dir, a.ref_tools, remap=a.remap_base,
-                  gendry=os.environ.get("OT_PRE_GENDRY", "1") != "0", types=a.types)
+                  gendry=os.environ.get("OT_PRE_GENDRY", "1") != "0", types=a.types, region_netlists=a.region_netlist)
     except (OSError, ValueError) as e:
         print(f"plan_gate_pre: cannot read input: {e}", file=sys.stderr)
         return 2

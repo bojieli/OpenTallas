@@ -13,17 +13,31 @@ import json
 import re
 import sys
 
-_INST = re.compile(r"\s*(?:\\\S+|[A-Za-z_][\w$]*)\s+(\\\S+|[A-Za-z_]\S*)\s*\(")
+_INST = re.compile(r"\s*(\\\S+|[A-Za-z_][\w$]*)\s+(\\\S+|[A-Za-z_]\S*)\s*\(")
 
 
 def instances(lines):
-    """instance names of a gate or hierarchical netlist (`CELL name (`), escape backslash removed"""
-    return {m.group(1).lstrip("\\") for m in map(_INST.match, lines) if m}
+    """{instance name: cell or module name} of a gate or hierarchical netlist (`CELL name (`), escape backslash removed"""
+    return {m.group(2).lstrip("\\"): m.group(1).lstrip("\\") for m in map(_INST.match, lines) if m}
 
 
-def counts(regions, names):
-    """-> [(region name, matched instances)] in plan order"""
-    return [(r["name"], sum(1 for x in names if rx.search(x))) for r in regions for rx in [re.compile(r["inst_re"])]]
+def judge(type_row, netlists):
+    """-> (regions, instances, empty region names, names of regions whose every match is a hard-core macro)"""
+    regions = (type_row or {}).get("place_regions") or []
+    names = {}
+    for p in netlists:
+        with open(p) as f:
+            names.update(instances(f))
+    macros = {c.get("module") for c in (type_row or {}).get("hard_cores") or []}
+    empty, macro_only = [], []
+    for r in regions:
+        rx = re.compile(r["inst_re"])
+        cells = [cell for name, cell in names.items() if rx.search(name)]
+        if not cells:
+            empty.append(r["name"])
+        elif all(c in macros for c in cells):
+            macro_only.append(r["name"])
+    return len(regions), len(names), empty, macro_only
 
 
 def main(argv=None):
@@ -34,20 +48,16 @@ def main(argv=None):
     a = ap.parse_args(argv)
     with open(a.plan) as f:
         t = json.load(f)["partition_types"].get(a.type)
-    regions = (t or {}).get("place_regions") or []
-    names = set()
-    for p in a.netlist:
-        with open(p) as f:
-            names |= instances(f)
-    if not regions or not names:
-        print(f"ERROR {a.type}: {len(regions)} region(s), {len(names)} instance(s)")
+    n_regions, n_names, empty, macro_only = judge(t, a.netlist)
+    if not n_regions or not n_names:
+        print(f"ERROR {a.type}: {n_regions} region(s), {n_names} instance(s)")
         return 2
-    res = counts(regions, names)
-    empty = [n for n, c in res if not c]
     for n in empty:
         print(f"NOMATCH {n}")
-    print(f"{a.type}: regions {len(res)} nomatch {len(empty)} instances {len(names)}")
-    return 4 if empty else 0
+    for n in macro_only:
+        print(f"MACROONLY {n}")
+    print(f"{a.type}: regions {n_regions} nomatch {len(empty)} macro-only {len(macro_only)} instances {n_names}")
+    return 4 if empty or macro_only else 0
 
 
 if __name__ == "__main__":
