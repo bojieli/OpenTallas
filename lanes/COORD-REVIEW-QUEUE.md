@@ -89119,3 +89119,4 @@ intel3: ok
 - 2026-12-28 10:53 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:53Z
 - OPS-LANE 10:53 PST trend: intel3 scratch2 82216 MB.
 - OPS-LANE 10:54 PST trend: epyc10 scratch2 233020 MB (floor 50 GB), epyc14 scratch2 172147 MB (floor 150 GB).
+- 2026-12-28 10:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DRC-FIX on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
