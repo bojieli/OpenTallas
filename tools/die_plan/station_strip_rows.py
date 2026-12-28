@@ -187,6 +187,9 @@ def reserve_existing(room, t, ranked):
             for bank in e.get("bit_sites_um") or []:
                 if id(bank) not in ranked:
                     reserve_bank(room, bank, e.get("bit_site_cell_um") or CELL)
+            for bank in e.get("bit_sites_deep_um") or []:  # the extra stages of a deeper delay are FIRM sites too
+                if id(bank) not in ranked and bank not in (e.get("bit_sites_um") or []):
+                    reserve_bank(room, bank, e.get("bit_site_cell_um") or CELL)
             if e.get("face_bit_sites_um"):          # flat list of points
                 reserve_bank(room, e["face_bit_sites_um"], e.get("bit_site_cell_um") or CELL)
     for e in (t.get("soft_reg_banks") or []) + ((t.get("clock") or {}).get("soft_reg_banks") or []):
@@ -204,6 +207,15 @@ def reserve_existing(room, t, ranked):
     for (x0, y0, x1, y1), pad in rects:
         for k in room._keys((x0 - pad, y0, x1 + pad, y1)):
             room.rects.setdefault(k, []).append((x0 - pad, y0, x1 + pad, y1))
+
+
+def drop_stale_deep(t):
+    """bit_sites_deep_um holds only while every planned bank is still one of its banks: a tool that moves bit_sites_um
+    does not know the key, so a set that no longer matches is removed (it is rebuilt by --depths)"""
+    for e in t.get("internal_stations") or []:
+        deep, have = e.get("bit_sites_deep_um"), e.get("bit_sites_um") or []
+        if deep is not None and not (have and len(deep) > len(have) and all(b in deep for b in have)):
+            del e["bit_sites_deep_um"]
 
 
 def deepen(regs, start, end, depth):
@@ -260,14 +272,15 @@ def ranks_of(t, widths=None, depths=None):
                 skip.append((conn or "ist", why, n, tuple(p), have[k] if k < len(have) else None))
             continue
         have = e.get("bit_sites_um")
-        depth = int(depths.get(conn[4:]) or 0)
+        deep = e.get("bit_sites_deep_um") or []
+        depth = int(depths.get(conn[4:]) or len(deep))      # a re-run keeps an existing deep set as this entry's banks
         if depth > len(regs):
             line = deepen(regs, e.get("from_um"), e.get("to_um"), depth)
         else:
             line = [(tuple(p), k) for k, p in enumerate(regs)]
         pts = [p for p, _ in line]
         for j, (_, k) in enumerate(line):
-            old = have[k] if have and k is not None else None
+            old = (have[k] if have else None) if k is not None else (deep[j] if len(deep) == len(line) else None)
             add(e, j, len(have[0]) if have else n + 1, pts, j, pts[j - 1] if j else e.get("from_um"),
                 pts[j + 1] if j + 1 < len(pts) else e.get("to_um"), conn, old)
             out[-1]["planned"] = k
@@ -324,6 +337,7 @@ def do_type(tn, t, widths=None, avoid=(), depths=None):
              for h in macros(t)]
     cores += [(a - HALO, b - HALO, c + HALO, d + HALO) for a, b, c, d in avoid]
     room = Room(W, H, cores, kit_core_area(t))
+    drop_stale_deep(t)
     undo = merge_bus_entries(t)
     ranks, skip = ranks_of(t, widths, depths)
     reserve_existing(room, t, {id(r["have"]) for r in ranks if r["have"]})
@@ -384,6 +398,7 @@ def do_type(tn, t, widths=None, avoid=(), depths=None):
         rs.sort(key=lambda r: r["idx"])
         banks = [[list(p) for p in r["pts"]] for r in rs]
         e["bit_sites_um"] = [b for b, r in zip(banks, rs) if r.get("planned", 0) is not None]
+        e.pop("bit_sites_deep_um", None)
         if len(e["bit_sites_um"]) < len(banks):
             e["bit_sites_deep_um"] = banks
         e["bit_site_cell_um"] = list(CELL)

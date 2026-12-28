@@ -212,3 +212,33 @@ def test_depths_writes_one_bank_per_bound_stage():
     extra = [b for b in e["bit_sites_deep_um"] if b not in e["bit_sites_um"]][0]
     assert 300 < sum(p[1] for p in extra) / len(extra) < 360
     assert "bit_sites_deep_um" not in plain["internal_stations"][0]
+
+
+@pytest.mark.parametrize("second_depths", [{"o_x": 3}, None])
+def test_deep_banks_are_reserved_on_a_rerun(second_depths):
+    ist = dict(conn="bus:o_x", regs_um=[[500.0, 100.0], [500.0, 200.0]], from_um=[500.0, 0.0], to_um=[500.0, 460.0], bits=64)
+    t = dict(outline_um=[1000.0, 500.0], buses=[dict(name="o_x", width=64, dir="out")], internal_stations=[ist])
+    S.do_type("T", t, depths={"o_x": 3})
+    first = copy.deepcopy(t["internal_stations"][0])
+    extra = [b for b in first["bit_sites_deep_um"] if b not in first["bit_sites_um"]][0]
+    at = [round(sum(p[i] for p in extra) / len(extra), 3) for i in (0, 1)]
+    t["buses"].append(dict(name="o_y", width=64, dir="out"))
+    t["internal_stations"].append(dict(conn="bus:o_y", regs_um=[at], from_um=[at[0], 0.0], to_um=[at[0], 460.0], bits=64))
+    rows, fail = S.do_type("T", t, depths=second_depths)
+    assert not fail
+    e, other = t["internal_stations"]
+    assert e["bit_sites_deep_um"] == first["bit_sites_deep_um"] and e["bit_sites_um"] == first["bit_sites_um"]
+    w, h = S.CELL
+    hit = [(a, b) for bank in other["bit_sites_um"] for a in bank for d in e["bit_sites_deep_um"] for b in d
+           if abs(a[0] - b[0]) < w - 1e-6 and abs(a[1] - b[1]) < h - 1e-6]
+    assert not hit
+
+
+def test_stale_deep_banks_are_removed():
+    ist = dict(conn="bus:o_x", regs_um=[[500.0, 100.0], [500.0, 200.0]], from_um=[500.0, 0.0], to_um=[500.0, 460.0], bits=64)
+    t = dict(outline_um=[1000.0, 500.0], buses=[dict(name="o_x", width=64, dir="out")], internal_stations=[ist])
+    S.do_type("T", t, depths={"o_x": 3})
+    e = t["internal_stations"][0]
+    e["bit_sites_um"] = [[[x - 100.0, y] for x, y in bank] for bank in e["bit_sites_um"]]      # moved by another tool
+    S.do_type("T", t)
+    assert "bit_sites_deep_um" not in t["internal_stations"][0]
