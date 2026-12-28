@@ -97018,3 +97018,14 @@ intel3: ok
 - 2026-12-27 20:14 PST DIED [C3X-LEPE] ot-run oth-ubuntu-3175123-1798431081 on civil-redfish: rc=2 after 179 s, ended 04:14:11, log /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_lepe_mu/bind.log, cmd: --mem 76 --threads 16 --hosts civil-redfish --strict-host --no-spill --die --dir /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_lepe_mu -- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not l | evidence=./bind.log: bind: TREE-PRECHECK LIST SCHEMA-KEYS gate tree schema.py b3a89d7c5945: 98 unknown key(s); launch rt = gate tree schema.py b3a89d7c5945: 98 ./bind.log: bind: TREE-PRECHECK LIST TREE-SOURCES 806 path(s) + 2 *_sources folder(s) checked, 0 missing ./bind.log: bind: TREE-PRECHECK LIST TREE-FR
 - 2026-12-27 20:14 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-3179126-1798431086 on civil-redfish: rc=2 after 182 s, ended 04:14:17, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/elab_t320b/elab.log, cmd: --mem 70 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/elab_t320b -- sg ubuntu -c env OT_REPO | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./elab.log: bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not l | evidence=./elab.log: bind: TREE-PRECHECK LIST SCHEMA-KEYS gate tree schema.py b3a89d7c5945: 98 unknown key(s); launch rt = gate tree schema.py b3a89d7c5945: 98 ./elab.log: bind: TREE-PRECHECK LIST TREE-SOURCES 806 path(s) + 2 *_sources folder(s) checked, 0 missing ./elab.log: bind: TREE-PRECHECK LIST TREE-FR
 - 2026-12-27 20:14 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 20:14 PST FLEET-FIX HOST TABLE 04:14Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 7 (572 GB, oldest 0.0 h) | 207 GB free | new folders ok |
+  | epyc7 | 30 GB | 1 (48 GB, oldest 0.0 h) | 205 GB free | new folders ok |
+  | epyc8 | 228 GB | 0 | 112 GB free | new folders ok |
+  | epyc9 | 96 GB | 0 | 314 GB free | new folders ok |
+  | epyc10 | 144 GB | 1 (128 GB, oldest 0.1 h) | 151 GB free | new folders ok |
+  | epyc13 | 50 GB | 0 | 325 GB free | new folders ok |
+  | epyc14 | 50 GB | 6 (240 GB, oldest 0.1 h) | 189 GB free | new folders ok |
+  | intel3 | 147 GB | 0 | 273 GB free | new folders ok |
