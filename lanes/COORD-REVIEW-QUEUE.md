@@ -89252,3 +89252,4 @@ intel3: ok
 - 2026-12-28 11:21 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 43 GB, load 79.05 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 11:22 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 75 GB of 1007, scratch2 free 64 GB, load 133.59 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-28 11:22 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 11:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 40 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
