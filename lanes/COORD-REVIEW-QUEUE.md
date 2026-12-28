@@ -89418,3 +89418,14 @@ intel3: ok
 - 2026-12-28 12:08 PST DIED [COUNT] ot-run oth-ubuntu-1366989-1798478101 on loved-redfish: rc=1 after 11635 s, ended 20:08:21, log /srv/opentallas-scratch2/claude/COUNT-s6c/120559d9505b/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 64 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./120559d9505b/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./120559d9505b/run.log: ot-run: io pressure full avg60: epyc7 1.2 % ./120559d9505b/run.log: ot-run: -> epyc7 ./120559d9505b/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ee734c8b794d (current; TOOLSTALE reference for the whole run) ./120559d9505b/run.lo
 - OPS-LANE 12:08 PST trend: epyc10 scratch2 153525 MB (floor 50 GB), epyc14 scratch2 78409 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 12:08 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-1651589-1798488178 on loved-redfish: rc=1 after 345 s, ended 20:08:38, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1rep4/logs/chain2_qkd_astk_ex_s.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/m1rep4 --mem 46 --threads 8 -- bash /srv/opentallas-scratch2/cla | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./logs/chain2_qkd_astk_ex_s.log: CHAIN qkd_astk_ex_s p1 NO_RR [ERROR DRT-1231] Pin _132670_/A  | evidence=./logs/chain2_qkd_astk_ex_s.log: ot-run: io pressure full avg60: epyc7 0.4 % ./logs/chain2_qkd_astk_ex_s.log: ot-run: -> epyc7 ./logs/chain2_qkd_astk_ex_s.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ee734c8b794d (current; TOOLSTALE reference for the whole
+- 2026-12-28 12:08 PST FLEET-FIX HOST TABLE 20:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 34 GB free < floor 150 GB  |
+  | epyc7 | 240 GB | 0 | 141 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 35 GB free < floor 50 GB  |
+  | epyc9 | 32 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 46 GB | 2 (178 GB, oldest 2.1 h) | 149 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 104 GB | 0 | 305 GB free | new folders ok |
+  | epyc14 | 101 GB | 2 (243 GB, oldest 0.0 h) | 76 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 60 GB | 1 (64 GB, oldest 0.1 h) | 57 GB free | new job folders REFUSED (DRAINING) |
