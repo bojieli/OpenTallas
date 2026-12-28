@@ -88148,3 +88148,5 @@ intel3: ok
 - OPS-LANE 08:06 PST trend: epyc10 scratch2 112787 MB (floor 50 GB), epyc14 scratch2 366599 MB (floor 150 GB).
 - 2026-12-28 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-28 08:07 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:07Z
+- OPS-LANE 08:07 PST trend: intel3 scratch2 209276 MB.
+- 2026-12-28 08:07 PST FLEET ALERT epyc8 scratch2 free 105 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
