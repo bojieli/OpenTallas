@@ -97151,3 +97151,13 @@ intel3: ok
 - 2026-12-27 21:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11081 min, rt/current 8c2f1ba415c9: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-27 21:00 PST DIED [COUNT] ot-run oth-ubuntu-2114220-1798424457 on loved-redfish: rc=1 after 9580 s, ended 05:00:31, log /srv/opentallas-scratch2/claude/COUNT-s6c/566345b0a030/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./566345b0a030/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./566345b0a030/run.log: ot-run: -> epyc7 (will queue: admits 0 GB < 32 GB) ./566345b0a030/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/24567d6f45ee (current; TOOLSTALE reference for the whole run) ./566345b0a030/run.log: ot-heavy: waiting for memory on
 - 2026-12-27 21:00 PST SMELL [SMELL-WATCH -> REVIEW-C1X; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t5 3_3_place_gp [PLACE] intel3: timing-driven repair looping: 26 timing-driven passes (> 8); render intel3:/srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t5s/kit_t5/gen/dsdv_slice_c1x_C__t5/smell_review/3_3_place_gp-1227-2100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 21:01 PST FLEET HOSTS TABLE 2026-12-27 21:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 262 / 1007 | 178 | 88.63 / 96 | ? / ? | -
+  epyc8 | 435 / 1007 | 172 | 133.34 / 96 | ? / ? | -
+  epyc9 | 252 / 1007 | 296 | 89.53 / 96 | ? / ? | -
+  epyc10 | 191 / 1007 | 124 | 103.89 / 96 | ? / ? | -
+  epyc13 | 226 / 1007 | 278 | 84.85 / 96 | ? / ? | -
+  epyc14 | 251 / 1007 | 166 | 33.67 / 96 | ? / ? | -
+  intel3 | 210 / 1007 | 237 | 58.62 / 112 | ? / ? | -
+  intel2 | 182 / 1007 | 196 | 100.39 / 112 | ? / ? | -
