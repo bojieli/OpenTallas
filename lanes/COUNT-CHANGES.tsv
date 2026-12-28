@@ -3207,3 +3207,13 @@
 2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_su_sml_fold2	stage1 yes signed no	stage1 yes signed yes	new record / database 1e2432bb3bb3
 2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_su_smr	stage1 yes signed no	stage1 yes signed yes	new record / database 63f1439498de
 2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_svc_merge_h4	stage1 yes signed no	stage1 yes signed yes	new record / database f3deb30def98
+2026-12-28 10:01 run 1228100112-389490bb	QC	qc_cland_w517_s_d4_bci00_codex	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 10:01 run 1228100112-389490bb	QC	qc_cland_w517_s_d4_bci10_codex	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 10:01 run 1228100112-389490bb	QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 10:01 run 1228100112-389490bb	QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 10:01 run 1228100112-389490bb	QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w515_s_200	stage1 yes signed no	stage1 yes signed yes	new record / database 126a46e1d05f
+2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w517_s_301	stage1 yes signed no	stage1 yes signed yes	new record / database 6e361ee5933c
+2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w765_e_200	stage1 yes signed no	stage1 yes signed yes	new record / database 269fa4ef1b9f
+2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w767_e_200	stage1 yes signed no	stage1 yes signed yes	new record / database 28ab282b75dd
+2026-12-28 10:01 run 1228100112-389490bb	QC	sta_region_nb0_h15_n9_s11_bt3	stage1 yes signed no	stage1 yes signed yes	new record / database cc4bb4ef46a3
