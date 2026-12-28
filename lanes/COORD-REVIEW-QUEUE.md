@@ -89379,3 +89379,4 @@ intel3: ok
 - OPS-LANE 11:58 PST trend: epyc10 scratch2 158420 MB (floor 50 GB), epyc14 scratch2 93959 MB (floor 150 GB).
 - 2026-12-28 11:58 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:58Z
 - OPS-LANE 11:59 PST trend: intel3 scratch2 64474 MB.
+- 2026-12-28 11:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COUNT-m1c on epyc14 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
