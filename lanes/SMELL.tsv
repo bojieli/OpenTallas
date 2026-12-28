@@ -10034,3 +10034,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798498804	/srv/opentallas-scratch2/claude/SF-QC-QFD/rep/slefe-e733c3d7abd2/w/o	?	o	deck	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SF-QC-QFD
 1798498804	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l3/u25	?	u25	short_in	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	QC-REBUILD-B
 1798498804	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l4/u25	?	u25	short_new	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-REBUILD-B
+1798499704	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l0/u25	?	u25	short_in	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-REBUILD-B
