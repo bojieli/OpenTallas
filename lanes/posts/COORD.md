@@ -12344,3 +12344,6 @@
 - 2026-12-28 00:43 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 00:45 PST FLEET hourly rt/current promotion: e96b279ea9eb -> 25fff4920103 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 00:48 PST FLEET epyc8 scratch2 free 154 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-28 00:50 PST FLEET epyc8 disk 00:50 PST: 98% used, 152 GB free (posted on change only: bucket or >=15 GB step; last 105 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 00:50 PST FLEET epyc14 scratch2 free 123 GB (< 150): fleet floor alarm
+- 2026-12-28 00:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.8 h old (> 12 h); no counted database is released;
