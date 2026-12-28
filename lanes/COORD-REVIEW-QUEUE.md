@@ -89189,3 +89189,4 @@ intel3: ok
 - 2026-12-28 11:13 PST HOST-UP epyc14 after 5 min
 - 2026-12-28 11:13 PST DIED [COUNT] ot-run oth-ubuntu-1651478-1798475200 on mighty-parakeet: rc=1 after 10006 s, ended 19:13:21, log /srv/opentallas-scratch2/claude/COUNT-s6c/df759cbb5707/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=/w/unit16.sh: line 11: 22 Killed klayout -b -r /w/short.lydrc -rd in_gds=$D/p.gds -rd report_file=$D/short.lyr
 - OPS-LANE 11:13 PST trend: intel3 scratch2 67623 MB.
+- 2026-12-28 11:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
