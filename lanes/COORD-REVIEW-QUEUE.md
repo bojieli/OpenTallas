@@ -88626,3 +88626,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:37 PST FLEET load table: 2026-12-28T17:37:09Z | intel2 18.64/112 552GB MemAvailable, disk 98% used | epyc7 65.21/96 525GB MemAvailable, disk 100% used | epyc8 47.41/96 252GB MemAvailable, disk 100% used | epyc9 101.85/96 186GB MemAvailable, disk 98% used | epyc10 31.81/96 415GB MemAvailable, disk 95% used | epyc13 85.32/96 322GB MemAvailable, disk 98% used | epyc14 75.66/96 192GB MemAvailable, disk 97% used | intel3 70.97/112 147GB MemAvailable, disk 97% used
 - OPS-LANE 09:38 PST trend: epyc10 scratch2 425059 MB (floor 50 GB), epyc14 scratch2 250511 MB (floor 150 GB).
 - OPS-LANE 09:38 PST trend: intel3 scratch2 121568 MB.
+- 2026-12-28 09:39 PST FLEET ALERT epyc8 scratch2 free 64 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
