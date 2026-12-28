@@ -1,0 +1,2 @@
+# die item text: die-level obligations with no unit row (not read by the counter); unit rows stay in DIE-OBLIGATION.tsv
+S81	token_calendar_order_check	OWED, NOT PASSED: calendar_order_check.py has not run on the S81 ft-station lanes (DIE-S81 draft, +1..+3 cycles, and s_3N +1) because no token calendar (opentallas.s81.calendar_order.v1) exists; its ring/window/tree/query/replay/landed rules (R1-R10) are unchecked. Accepted substitute for these lanes is the dv_cut_replay bench with a failing control, not yet run (COORD 12-28).
