@@ -1884,6 +1884,76 @@
    ],
    "params": {},
    "source": "built with module defaults: kit config.mk sets no VERILOG_TOP_PARAMS, epyc9:/srv/opentallas-scratch2/claude/S81-CAPC5R/ot_s81sl_capc5r_x5/config.mk (db sha in records); signed core 39fea1b7ec3d / record d783f66b31bb is a later route repair of the same module"
+  },
+  {
+   "module": "ot_s81_sstn_base566_d3",
+   "die": "s81",
+   "records": [
+    "5db66ebbbd0b51244c6ed5bb14afdb86a2b7e2b1371b0dc4ec24bcf3f96ac94a",
+    "0e5d2ea3c2d69f069de87e78890e226ebe8d6ba10326c7dead74f1cff41ad90a"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): signed kit config.mk (sha 1525c9e07fe69773, /srv/opentallas-scratch2/claude/LOGICFIX-COL/m1/re/sstn_h_base566_d3/kit on outgoing-giraffe) has no VERILOG_TOP_PARAMS, so built with module defaults; the module declares no parameter list"
+  },
+  {
+   "module": "ot_s81_sstn_payload536_d2m3",
+   "die": "s81",
+   "records": [
+    "028e5707048ff847d6d34fd316d80c9e128c35a5453d4f9a2e98582833a6b324",
+    "2185fa0782bcbd0cf5ad0559f7097561be4d404e1c1d0b78b91240cd3b5fd5f0"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): signed kit config.mk (sha 40ae04f21286f7f0, /srv/opentallas-scratch2/claude/LOGICFIX-COL/m1/re/sstn_h_payload536_d2m3/kit on outgoing-giraffe) has no VERILOG_TOP_PARAMS, so built with module defaults; the module declares no parameter list"
+  },
+  {
+   "module": "ot_s81_sstn_payload536_d3",
+   "die": "s81",
+   "records": [
+    "d894769ffa1776b88a14d95bd3ffb066a7eca621b961a5405c4acc2e7d54c607",
+    "afde4c1930ee207459878c429efa9be8cb3a6333dd271ea87cb85a87bdd4c6cb"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): signed kit config.mk (sha d2b009803f60b403, /srv/opentallas-scratch2/claude/LOGICFIX-COL/m1/re/sstn_h_payload536_d3/kit on outgoing-giraffe) has no VERILOG_TOP_PARAMS, so built with module defaults; the module declares no parameter list"
+  },
+  {
+   "module": "ot_s81_sstn_base566_x2c3",
+   "die": "s81",
+   "records": [
+    "66a4546c33a89637c7c57ee5787c744ec5fd44599e1a82e7589e55e5e3ab3076",
+    "58a5402c8a8b3faaa604a7e11482c4cc2d60809cb930471c70fa5a13451e7c1d"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): signed kit config.mk (sha 43370bcc29673977, /srv/opentallas-scratch2/claude/S81-STREET/sstn_h_base566_x2c3/kit on mighty-parakeet) has no VERILOG_TOP_PARAMS, so built with module defaults; the module declares no parameter list"
+  },
+  {
+   "module": "ot_s81_sstn_payload536_d4",
+   "die": "s81",
+   "records": [
+    "5f314e0bd44893fff97ef5994dc2b4dd59f55571376f2378cbdb326e20c75c72",
+    "9a18a217a51e79783d6b493acbee81b310b105c9f8c80146b538949a3945b4a0"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): signed kit config.mk (sha 012568a6d4e84698, /srv/opentallas-scratch2/claude/S81-STREET/sstn_h_payload536_d4/kit on mighty-parakeet) has no VERILOG_TOP_PARAMS, so built with module defaults; the module declares no parameter list"
+  },
+  {
+   "module": "dsfd_su_t_rxsb",
+   "die": "s81",
+   "records": [
+    "852aa0ff81a4c756149b08024a6601c948c7cc4ac508259da71a709761927953",
+    "c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD ruling: derive, no kit config.mk left, intel1 gone). The hardened top 'module dsfd_su_t_rxsb (' declares no parameter list and every parent instantiates it without parameters; its only child fixes PCUT=1 in source. Counted record's tt lib c6e6fe0081d3 (signed-export-1114) pins equal that declaration (i_u/i_u2/o_r 31 b, i_mx 32 b); control: the 32-bit unwrapped ot_s81_su_rxsb form does not match."
+  },
+  {
+   "module": "dsfd_qbank_N",
+   "die": "s81",
+   "records": [
+    "476c78c9210d8aeeab1a4e61adf34fd37fad1fe9635ebb00678e9101b3f33581",
+    "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede"
+   ],
+   "params": {},
+   "source": "DIE-S81 12-28 (COORD): the module (rtl/dsrom_sys/s81_fill2/gen19b/dsfd_qbank_N.sv) declares no parameter list, so the signed core can only have been built with it; signed record and ODB sha256 from tools/die_plan/column_cut_receipts/dsfd_qbank_N.json (view fccc8da5995b). The kit config.mk itself was not re-read."
   }
  ]
 }
