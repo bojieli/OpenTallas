@@ -12651,3 +12651,4 @@
 - 2026-12-28 09:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 09:50
 - 2026-12-28 09:51 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 09:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-28 09:49:35	lanes/handoff/COORD-SNAPSHOT.md(80701->28287)	coord snapshot 2026-12-28 09:45 PST	1563512	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
+- 2026-12-28 09:57 PST FLEET PIN STOPPED 09:57 PST on epyc14 (N=21): ft-pin-d2-377c1a40.service ft-pin-d2-45a967ba.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
