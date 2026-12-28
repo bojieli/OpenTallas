@@ -88692,3 +88692,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - OPS-LANE 09:48 PST trend: intel3 scratch2 117628 MB.
 - 2026-12-28 09:49 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): svcidx_new dk [SILENT] intel2: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 09:49 PST HOST-DOWN epyc14 since 12-28 17:44 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 09:49 PST SMELL [SMELL-WATCH -> SF-QC-QFD; cc COORD] 1 kit-class(es): o deck [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
