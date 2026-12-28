@@ -96386,3 +96386,13 @@ intel3: ok
 - 2026-12-27 17:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.03; load 16.81
 - OPS-LANE 17:20 PST trend: epyc10 scratch2 191741 MB (floor 50 GB), epyc14 scratch2 313423 MB (floor 150 GB).
 - OPS-LANE 17:23 PST trend: intel3 scratch2 389049 MB.
+- 2026-12-27 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 383G; epyc14 96% 307G; epyc9 95% 361G; epyc10 98% 187G; epyc7 96% 329G; intel3 89% 380G;
+# UNIT-FAIL 2026-12-27 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
