@@ -445,3 +445,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-27 19:57 PST DONE [KV-PV] ot-run oth-ubuntu-1585952-1798427453 on civil-redfish: rc=0 after 2828 s, ended 03:57:56 env=wave+19, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/kit9/floorplan.log, cmd: --mem 35 --threads 16 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/kit9 -- env OT_STAGE=2 bash /srv/open
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-27 22:38 PST DIED [KV-PV] ot-run oth-ubuntu-2422976-1798439903 on tolerant-swine: rc=1 after 15 s, ended 22:38:34, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit1/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit1/kit --hosts localhost -- bash -c [ -f /srv/open | class=SETUP cause=gen phys: ERROR OT_TAP_OFFSET_FILE refused by clock_table_release: can't be checked: FileNotFoundError: [Errno
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
