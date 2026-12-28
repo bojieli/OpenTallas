@@ -89125,3 +89125,5 @@ intel3: ok
 - OPS-LANE 10:58 PST trend: intel3 scratch2 76311 MB.
 - OPS-LANE 10:59 PST trend: epyc10 scratch2 233388 MB (floor 50 GB), epyc14 scratch2 171503 MB (floor 150 GB).
 - 2026-12-28 10:59 PST FLEET watch: intel3 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 88 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;68 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;64 GB /otc-1011723-31477 paused=false oth-ubuntu-998501-1798479111; No action by me.
+- 2026-12-28 11:00 PST FLEET epyc8 disk 11:00 PST: 100% used, 46 GB free (posted on change only: bucket or >=15 GB step; last 61 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4493 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
