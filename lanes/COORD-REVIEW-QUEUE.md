@@ -87932,3 +87932,5 @@ intel3: ok
   | epyc14 | 136 GB | 5 (380 GB, oldest 0.1 h) | 159 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 93 GB free < floor 100 GB  |
 - 2026-12-28 07:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.9 h old (> 12 h); no counted database is released;
+- 2026-12-28 07:00 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 07:00 PST [PLACE-S81-LEAF watch] LIVE
