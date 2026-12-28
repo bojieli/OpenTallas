@@ -7,7 +7,21 @@
 // inputs are compile-time dead in SIX_FIVE mode, not functionalchannels.
 // All acceptancefaults aggregate without changing the fixed schedule.
 module qfd_collective_static_io_production #(
- parameter integer PU=20,PS=339,LU=53,LS=376,RU=5,RS0=0,RS1=0,RS2=5,
+ // OT_UCIE_RELAY: the share's 2 sender + 1 receiver stages add 3 cycles to the UCIe link, so the built calendar is PU 23 / LU 56
+ // (the parent's $error check and the coll_core calendar follow these).  Same values as before with the define off.
+ parameter integer PU=
+`ifdef OT_UCIE_RELAY
+  23,
+`else
+  20,
+`endif
+ parameter integer PS=339,LU=
+`ifdef OT_UCIE_RELAY
+  56,
+`else
+  53,
+`endif
+ parameter integer LS=376,RU=5,RS0=0,RS1=0,RS2=5,
  parameter integer SAFE=0,PLAND=0,PLD=2,PLK=1,UP_SYNC=0,
  parameter integer TOK_REG=0,LX0=0,LX1=0,LX2=0   // TOKEN-XDIE-QTP8 opt-in pass-through (see qfd_collective_static_io)
 )(
