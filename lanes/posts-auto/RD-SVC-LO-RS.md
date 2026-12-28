@@ -1,0 +1,1 @@
+- 2026-12-27 18:07 PST DONE [RD-SVC-LO-RS] ot-run oth-ubuntu-1174652-1798423029 on loved-redfish: rc=0 after 610 s, ended 02:07:14, log none, cmd: --mem 24 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-LO-RS -- bash lint.sh
