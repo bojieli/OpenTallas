@@ -1,0 +1,1 @@
+- 2026-12-27 19:18 PST DONE [STATION-APPLY-S81DIE] ot-run oth-ubuntu-1746116-1798427783 on civil-redfish: rc=0 after 139 s, ended 03:18:39, log none, cmd: --mem 30 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/STATION-APPLY-S81DIE -- sh -c python3 assess.py /srv/opentallas-sc
