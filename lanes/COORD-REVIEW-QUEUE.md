@@ -89554,3 +89554,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:37 PST DIED [hub-coord] ot-run oth-ubuntu-3940381-1798490015 on tolerant-swine: rc=6 after 234 s, ended 12:37:22, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/rr6_pv8995e794.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts intel3 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF- | class=NO-PATTERN cause=OP 20:36:52 pv8995e794 STOP repair rc 6
 - OPS-LANE 12:38 PST trend: epyc10 scratch2 138960 MB (floor 50 GB), epyc14 scratch2 125660 MB (floor 150 GB).
 - 2026-12-28 12:39 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:38Z: MemAvailable 162 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 12:39 PST FLEET-FIX HOST TABLE 20:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 38 GB free < floor 150 GB  |
+  | epyc7 | 171 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 151 GB | 0 | 177 GB free | new folders ok |
+  | epyc9 | 34 GB | 0 | 137 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 65 GB | 2 (260 GB, oldest 2.6 h) | 135 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 0 GB | 13 (812 GB, oldest 0.3 h) | 290 GB free | new folders ok |
+  | epyc14 | 35 GB | 2 (243 GB, oldest 0.2 h) | 122 GB free | new folders ok |
+  | intel3 | 86 GB | 2 (220 GB, oldest 0.1 h) | 60 GB free | new job folders REFUSED (DRAINING) |
