@@ -90374,3 +90374,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 22 GB free < floor 50 GB  |
 - 2026-12-28 15:45 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 15:45 PST FLEET load table: 2026-12-28T23:45:39Z | intel2 7.12/112 495GB MemAvailable, disk 98% used | epyc7 35.11/96 509GB MemAvailable, disk 99% used | epyc8 107.40/96 164GB MemAvailable, disk 100% used | epyc9 44.62/96 420GB MemAvailable, disk 99% used | epyc10 37.09/96 159GB MemAvailable, disk 99% used | epyc13 116.55/96 222GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 51.71/112 264GB MemAvailable, disk 99% used
