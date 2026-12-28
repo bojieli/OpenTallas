@@ -196,6 +196,31 @@ SVC_SWITCHES = {
     'OT_SVC_PVQ_HEAD': ('1',), 'OT_SVC_WQ_NE': ('1',),
 }
 SVC_STAGES = 0
+# RD-SVC-LO-RS (rtl OT_RD_SLICE + OT_SVC_DN_SL = N of the dn q / hw streams, OT_SVC_RO_SL = K of the P.V return tree; 1 =
+# as built).  q words leave the host endpoint >= N apart; P beats are paced 2 N apart (2 K when only the return tree is
+# sliced), so the fold root's PV frame words are further apart; P.V drain words are exactly K apart.  The added P-frame
+# dates are computed from the RTL pacing, not yet calibrated by a 16-slice bench run.
+SVC_DN_N = SVC_RO_N = 1
+def set_link_slicing(dn=1, ro=1):
+    global SVC_DN_N, SVC_RO_N
+    dn, ro = int(dn or 1), int(ro or 1)
+    if not (1 <= dn <= 8 and 1 <= ro <= 8):
+        raise ValueError(f'link slicing N = {dn} / {ro}: 1 (as built) .. 8')
+    if dn > 1 and ro > dn:
+        raise ValueError(f'return tree N {ro} > dn N {dn}: the P path paces at 2 x dn N (SVC_PPER), too fast for the return link')
+    SVC_DN_N, SVC_RO_N = dn, ro
+set_link_slicing(os.environ.get('OT_SVC_DN_SL'), os.environ.get('OT_SVC_RO_SL'))
+def p_link_extra(nwords, hs):
+    """edges added to PIO -> PO: the last PV-frame word arrives this much later (H8 one word a P beat, H16 two), and each
+    sliced tree adds N + 2 edges end to end"""
+    n = SVC_DN_N if SVC_DN_N > 1 else SVC_RO_N
+    if n == 1:
+        return 0
+    gap, base = (2 * n, 2) if hs == 8 else (n, 1)
+    return (gap - base) * (nwords - 1) + (SVC_DN_N + 2 if SVC_DN_N > 1 else 0) + (SVC_RO_N + 2 if SVC_RO_N > 1 else 0)
+def pv_span(npv):
+    """edges from the first to the last P.V word of a drain"""
+    return (npv - 1) * SVC_RO_N
 def stage_extra(on):
     """-> added edges per date of set `on` against set 1"""
     if on != 2:
@@ -645,7 +670,7 @@ def sliding_window_residency(job):
 
 
 def _half_windows(first, npv):
-    return dict(pv_first_half=dict(first), pv_last_half={h: c + npv - 1 for h, c in first.items()})
+    return dict(pv_first_half=dict(first), pv_last_half={h: c + pv_span(npv) for h, c in first.items()})
 
 
 def entry_pv_first(rec, entry):
@@ -993,7 +1018,7 @@ class Job:
 
     def _pv_first(self, nominal):
         """{half: cycle of the first P.V word at that half's entry}"""
-        return svc_cycles.half_first(self.cycles, nominal)
+        return svc_cycles.half_first(self.cycles, nominal + (SVC_RO_N + 2 if SVC_RO_N > 1 else 0))
 
     def schedule(self, t_q0, t_q, t_exp, j_age_w, j_age_e):
         """t_q0: the CFG word's cycle (own row ready), t_q: q_rope done, t_exp: P (exp) ready -- all at the q pins.
@@ -1020,7 +1045,7 @@ class Job:
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
                     pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
                     pvs = pio
-                    po = pio + P_ARR + self._cyc('P_ARR') + -(-n // 2) + P_PO_M
+                    po = pio + P_ARR + self._cyc('P_ARR') + -(-n // 2) + P_PO_M + p_link_extra(n + 1, 16)
                     if self.mutant == 'pio_early':
                         pio -= PIO_EARLY
                 else:
@@ -1035,22 +1060,21 @@ class Job:
             if name == 'PV':
                 t = self.go + self.pvs + (40 if self.mutant == 'late' else 0)   # MUTANT 'late': PV frame 40 edges late
             if name == 'SMJ_SO':                       # after the last P.V word (both entries) + SO_GAP
-                t = max(t, max(self._pv_first(self.go + self.pvo + PV_LAT).values()) + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
+                t = max(t, max(self._pv_first(self.go + self.pvo + PV_LAT).values()) + pv_span(2 * NPVQ if self.allq else NPVQ) + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k.startswith('SMJ_OP') for k in at):   # first operand frame:
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':
                 t = max(t, self.t_ik)
             at[name] = t
-            fw[name] = [(t + k, w) for k, w in enumerate(ws)]
-            for k, w in enumerate(ws):
-                words.append((t + k, w))
+            fw[name] = [(t + k * SVC_DN_N, w) for k, w in enumerate(ws)]
+            words.extend(fw[name])
             if name == 'WIN_LOAD':
                 go_min = t + (W_SLACK if self.w_slack is None else self.w_slack)
             if name == 'SEL_IDS':
                 go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
-                go_min = max(go_min, t + len(ws) + ROWS_SLACK)
-            t += len(ws)
+                go_min = max(go_min, t + 1 + (len(ws) - 1) * SVC_DN_N + ROWS_SLACK)
+            t += 1 + (len(ws) - 1) * SVC_DN_N + SVC_DN_N - 1
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
         first = self._pv_first(self.go + self.pvo + PV_LAT)
@@ -1058,8 +1082,8 @@ class Job:
         half = _half_windows(first, npv) if self.cycles else {}
         pv_first, last_first = min(first.values()), max(first.values())
         return dict(at=at, words=words, frame_words=fw, s_j=s_j, j_w=s_j + j_age_w, j_e=s_j + j_age_e, go=self.go, pvs=self.pvs,
-                    po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=last_first + npv - 1, npv=npv, allq=self.allq,
-                    done=last_first + npv - 1 + JD_LAT, done_nopv=pv_first + JD_NOPV, nframes=len(self.frames), **half)
+                    po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=last_first + pv_span(npv), npv=npv, allq=self.allq,
+                    done=last_first + pv_span(npv) + JD_LAT, done_nopv=pv_first + JD_NOPV, nframes=len(self.frames), **half)
 
     def pass_go(self, k, go):
         """GO word + derived cycles of pass k (H8).  P: PIO as H16 (PLACEHOLDER until the H8 bench); the fold root PV
@@ -1072,7 +1096,7 @@ class Job:
         pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
         pvs = pio
         lag = h8_p_feed_lag(npw)
-        po = check_loopx_po(pio + P_ARR + self._cyc('P_ARR') + lag + P_PO_M)
+        po = check_loopx_po(pio + P_ARR + self._cyc('P_ARR') + lag + P_PO_M + p_link_extra(npw + 1, 8))
         if self.mutant == 'pio_early':
             pio -= PIO_EARLY
         pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
@@ -1082,7 +1106,7 @@ class Job:
         npv = 2 * NPVQ if self.allq else NPVQ
         first = self._pv_first(go + pvo + PV_LAT)
         rec = dict(k=k, go=go, pio=pio, pvs=pvs, po=po, pvo=pvo, npw=npw, more=more, pv_first=min(first.values()),
-                   pv_last=max(first.values()) + npv - 1, npv=npv, feed_interval=H8_FEED_INTERVAL)
+                   pv_last=max(first.values()) + pv_span(npv), npv=npv, feed_interval=H8_FEED_INTERVAL)
         if self.cycles:
             rec.update(_half_windows(first, npv))
         if getattr(self, 'native_rt2_prospective', False):
@@ -1126,8 +1150,8 @@ class Job:
             at[name] = t
             # The folded SM accepts one SO operand row every two cycles.
             # Header stays at t; payload row r is at t+1+2*r (valid bubbles).
-            stride = 2 if name.startswith('SMJ_OP') else 1
-            edges = [t] + [t + 1 + stride * (i - 1) for i in range(1, len(ws))]
+            stride = max(2 if name.startswith('SMJ_OP') else 1, SVC_DN_N)
+            edges = [t] + [t + SVC_DN_N + stride * (i - 1) for i in range(1, len(ws))]
             fw[name] = list(zip(edges, ws))
             words.extend(fw[name])
             if name == 'WIN_LOAD':
@@ -1135,8 +1159,8 @@ class Job:
             if name == 'SEL_IDS':
                 go_min = max(go_min, t + SEL_SCAN, self._scan_go(at, len(ws)))
             if name in ('SEL_IDS', 'ROWS'):
-                go_min = max(go_min, t + len(ws) + ROWS_SLACK)
-            t += 1 + stride * (len(ws) - 1)
+                go_min = max(go_min, t + 1 + (len(ws) - 1) * SVC_DN_N + ROWS_SLACK)
+            t += 1 + stride * (len(ws) - 1) + SVC_DN_N - 1
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
         p0, pl = self.passes[0], self.passes[-1]
@@ -1208,8 +1232,10 @@ def pv_words(job, s, entry=None, pass_k=None):
             for h in range(H):
                 d |= int(vals[h, 32 * t + 8 * (wi - 1) + b]) << (32 * h)
             m = dm
-        out.append([e0 + w, f'{(d << 1) | 1:x}', f'{m:x}'])
-    out.append([e0 + n, '0', '1'])                                  # valid low after the last word
+        out.append([e0 + w * SVC_RO_N, f'{(d << 1) | 1:x}', f'{m:x}'])
+        if SVC_RO_N > 1 and w < n - 1:
+            out.append([e0 + w * SVC_RO_N + 1, '0', '1'])
+    out.append([e0 + pv_span(n) + 1, '0', '1'])                     # valid low after the last word
     return out
 
 
@@ -1237,8 +1263,10 @@ def _pv_words_pass(job, s, entry, k, vals):
             for h, g in enumerate(hs):
                 d |= int(vals[g, dim]) << (32 * h)
             m = dm
-        out.append([e0 + w, f'{(d << 1) | 1:x}', f'{m:x}'])
-    out.append([e0 + n, '0', '1'])
+        out.append([e0 + w * SVC_RO_N, f'{(d << 1) | 1:x}', f'{m:x}'])
+        if SVC_RO_N > 1 and w < n - 1:
+            out.append([e0 + w * SVC_RO_N + 1, '0', '1'])
+    out.append([e0 + pv_span(n) + 1, '0', '1'])
     return out
 
 
@@ -1486,10 +1514,10 @@ def finish(job, s, ag):
         i = [k for k, (n_, _) in enumerate(job.frames) if n_ == 'SOT'][0]
         job.frames[i] = ('SOT', list(rec['words']))
         c0 = s['at']['SOT']
-        s['frame_words']['SOT'] = [(c0 + k, w) for k, w in enumerate(rec['words'])]
+        s['frame_words']['SOT'] = [(c0 + k * SVC_DN_N, w) for k, w in enumerate(rec['words'])]
         pos = {c: k for k, (c, _) in enumerate(s['words'])}
         for k, w in enumerate(rec['words']):
-            s['words'][pos[c0 + k]] = (c0 + k, w)
+            s['words'][pos[c0 + k * SVC_DN_N]] = (c0 + k * SVC_DN_N, w)
         s['sot'] = rec
         dw, de = rec['done']['W'], rec['done']['E']    # the halves' done wait for their booked retires (so_pend)
         assert min(dw, de) > s['words'][-1][0] + 1, 'an entry done would precede the job\'s last q frame (job gate fault)'

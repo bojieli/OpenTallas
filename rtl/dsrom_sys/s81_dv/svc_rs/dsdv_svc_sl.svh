@@ -4,6 +4,12 @@
 `ifdef OT_RD_SLICE
 `ifdef OT_SVC_DN_SL
 `define SVC_DNSL
+`ifndef OT_SVC_DN_QD
+`define OT_SVC_DN_QD 2
+`endif
+`ifndef OT_SVC_DN_HD
+`define OT_SVC_DN_HD 8       // the host's 8-credit contract per half
+`endif
 `endif
 `ifdef OT_SVC_RO_SL
 `define SVC_ROSL

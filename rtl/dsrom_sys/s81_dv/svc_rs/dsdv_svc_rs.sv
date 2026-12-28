@@ -320,7 +320,8 @@ module dsdv_svc_rs_c #(
 `else
     // RD-SVC-LO-RS: the node is its own tile, links sliced (dsdv_svc_rs_sl.sv); cs = the reassembled centre word
     wire [DW-1:0] cs; wire dstray;
-    dsdv_svc_rs_dnsl #(.N(`OT_SVC_DN_SL), .FM_DI(FM_DI), .FM_DO(FM_DO)) u_dnsl (.ck(ck), .rn(rn), .par(par), .chm(chm),
+    dsdv_svc_rs_dnsl #(.N(`OT_SVC_DN_SL), .FM_DI(FM_DI), .FM_DO(FM_DO), .QD(`OT_SVC_DN_QD),
+                       .HD(ENTRY ? `OT_SVC_DN_HD : 2)) u_dnsl (.ck(ck), .rn(rn), .par(par), .chm(chm),
         .src(pinj ? {hst[DW-1:513], rm_d[511:0], 1'b1} : hst), .dn_i(dn_i), .dn_o(dn_o), .cs_w(cs), .fault(dstray));
 `endif
 
