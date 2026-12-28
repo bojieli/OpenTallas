@@ -96406,3 +96406,4 @@ intel3: ok
 - 2026-12-27 17:30 PST NOTICE [NOPROG-WATCHDOG -> KV-HUB-HGI] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8e/m1v1 (epyc9 None gds, job 12.3 h): no new non-iteration log line for 12.1 h; last meaningful line 12.1 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
 - OPS-LANE 17:31 PST trend: epyc10 scratch2 191740 MB (floor 50 GB), epyc14 scratch2 313423 MB (floor 150 GB).
 - OPS-LANE 17:33 PST trend: intel3 scratch2 389049 MB.
+- OPS-LANE 17:36 PST trend: epyc10 scratch2 191735 MB (floor 50 GB), epyc14 scratch2 312486 MB (floor 150 GB).
