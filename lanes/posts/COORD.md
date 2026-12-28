@@ -12195,3 +12195,4 @@
   L=pathlib.Path(os.path.expanduser(\"~/coord/lanes\"))
   rows=list(csv.DictReader([x for x in open(L/\"STAGE1-TALLY.tsv\") if x[0]!=\"#\"],delimiter=\"\t\"))
   print(tn.text(rows,L))
+- 2026-12-27 19:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 54.9 h old (> 12 h); no counted database is released;
