@@ -87867,3 +87867,5 @@ intel3: ok
 - 2026-12-28 06:39 PST DIED [QC-REBUILD-B] ot-run otrun-outgoing-giraffe-1325992 on outgoing-giraffe: rc=78 after 3 s, ended 14:39:34, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/fullin/ctl_l1.out, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/fullin -- bash -c bash /srv/opentallas-s | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB (the root 
 - 2026-12-28 06:40 PST FLEET epyc8 disk 06:40 PST: 100% used, 44 GB free (posted on change only: bucket or >=15 GB step; last 65 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 06:40 PST FLEET hourly rt/current promotion: 3337f04401e5 -> 3baef4f44bc5 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 06:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-28 06:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.6 h old (> 12 h); no counted database is released;
