@@ -10,6 +10,10 @@
 #   old_e0           RED CONTROL: qfd_dv_lane_h_su_mem9 with its fixed wait of 9 must give wrong words
 # Slice files are generated from the bound part; the wide adder is the readable qfd_dv_s5_red, stations / stream / SFU tiles are stubs.
 set -u; here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../.." && pwd); out=${1:-$(mktemp -d)}; V=${VERILATOR:-verilator}; J=${JOBS:-12}; bad=0; mkdir -p "$out"; cd "$root" || exit 2
+# Verilator 5.050 only: with the same sources 5.032 reports a su fault at the first boot load and every program missing (27 Dec, merge
+# e5ed4ede: 5.050 ALL PASS, 5.032 NOT ALL PASS; cause of the difference not determined; other versions not tried).
+ver=$($V --version 2>/dev/null | awk '{print $2; exit}')
+[ "$ver" = 5.050 ] || { echo "FAIL Verilator 5.050 required (set VERILATOR=...): $V is version '${ver:-not found}'. Under 5.032 this bench fails at the first boot load on sources that pass with 5.050, so another version gives no verdict."; exit 2; }
 build(){ # NAME SLICE TB
   $V --binary --timing -O1 --output-split 8000 --output-groups 24 --top-module tb -j 16 -CFLAGS -O0 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD \
    -Wno-WIDTHCONCAT -Wno-MULTIDRIVEN --x-assign unique --x-initial unique +define+OT_STATION_REGIONAL +define+OT_S5_HARD +define+OT_S6_SIM +define+OT_S8_SIM \
