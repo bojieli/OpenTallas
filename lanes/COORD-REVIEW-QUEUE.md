@@ -98009,3 +98009,13 @@ intel3: ok
 - 2026-12-28 00:24 PST FLEET load table: 2026-12-28T08:24:14Z | intel2 121.41/112 150GB MemAvailable, disk 96% used | epyc7 130.57/96 268GB MemAvailable, disk 99% used | epyc8 102.30/96 264GB MemAvailable, disk 99% used | epyc9 79.88/96 230GB MemAvailable, disk 99% used | epyc10 64.24/96 210GB MemAvailable, disk 98% used | epyc13 49.06/96 149GB MemAvailable, disk 99% used | epyc14 83.52/96 342GB MemAvailable, disk 98% used | intel3 61.71/112 90GB MemAvailable, disk 95% used
 - 2026-12-28 00:24 PST DIED [TIMEALL-col3] ot-run oth-ubuntu-2694807-1798444336 on mighty-parakeet: rc=1 after 1945 s, ended 08:24:35, log /srv/opentallas-scratch2/claude/TIMEALL-col3/logs/col_h9_r1__t1__cl49d7a23e__pv49636389.log, cmd: --mem 30 --threads 8 --disk 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_075757.log: - hold_ff: FAIL WNS -109.62 ps < 0 | evidence=./so_075757.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so_075757.log: SIGNOFF WARN route: route binding not established (
 - 2026-12-28 00:24 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=33.50 avg60=32.95; load 48.45
+- 2026-12-28 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 122G; epyc14 98% 143G; epyc9 99% 138G; epyc10 98% 174G; epyc7 99% 111G; intel3 95% 191G;
+# UNIT-FAIL 2026-12-28 00:25:00 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
