@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """RD-SVC-LO-RS link slicing dates in lower_svc (OT_SVC_DN_SL / OT_SVC_RO_SL).  The job is a frame-shape stand-in (no
 fixtures): the schedule reads only the frame lengths.  N = 1 is pinned to the dates of the unsliced schedule."""
+import collections
 import os
 import sys
 from pathlib import Path
@@ -84,6 +85,28 @@ def test_sot_booking_pw1():
             L.set_link_slicing(1, 1)
 
 
+def test_dated_reference_not_stretched_twice():
+    """a lane table that moves nothing: the reference dated_schedule checks against must equal the programme (with
+    OT_SVC_RO_SL it sat RO + 2 later, so every dated sliced programme was refused)"""
+    seen = {}
+    real = L.svc_cycles.check_schedule
+    L.svc_cycles.check_schedule = lambda table, ref, got: seen.update(ref=ref, got=got)
+    stages = L.SVC_STAGES
+    L.set_stage_dates(2)
+    try:
+        for dn, ro in ((1, 1), (4, 1), (4, 4)):
+            L.set_link_slicing(dn, ro)
+            j = job()
+            j.cycles = dict(adds=collections.defaultdict(int))
+            j.cycles_table = None
+            L.dated_schedule(j, 1000, 1000, 1000, 40, 40)
+            assert [p['pv'] for p in seen['ref']] == [p['pv'] for p in seen['got']], (dn, ro)
+    finally:
+        L.svc_cycles.check_schedule = real
+        L.set_stage_dates(stages)
+        L.set_link_slicing(1, 1)
+
+
 def test_bad_values():
     for dn, ro in ((9, 1), (2, 4)):
         try:
@@ -105,4 +128,4 @@ def table():
 
 
 if __name__ == '__main__':
-    test_off_and_on(); test_sot_booking_pw1(); test_bad_values(); table(); print('PASS')
+    test_off_and_on(); test_sot_booking_pw1(); test_dated_reference_not_stretched_twice(); test_bad_values(); table(); print('PASS')
