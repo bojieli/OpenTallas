@@ -487,3 +487,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 02:30 PST DIED [KV-PV] ot-run otrun-outgoing-giraffe-2414014 on outgoing-giraffe: rc=78 after 4 s, ended 10:30:42, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/pc.out, cmd: --mem 20 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/pc -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (75 of 90 GB scratch free); a draining host takes no 
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 05:14 PST DONE [KV-PV] ot-run oth-ubuntu-3731429-1798456444 on loved-redfish: rc=0 after 7237 s, ended 13:14:38, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/DNC_kit9strip/place.log, cmd: --mem 59 --threads 16 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/DNC_kit9strip/job_place -- bash /srv/o
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
