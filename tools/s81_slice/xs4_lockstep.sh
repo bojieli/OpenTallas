@@ -14,13 +14,17 @@ case "$FORM" in
   default) D="";; rdq) D="+define+OT_S81SL_XS4_RDQ";; narrow) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT2";;
   banks) D="+define+OT_S81SL_XS4_BANKS";; banks_rdq) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS4_RDQ";;
   banks_kit) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS_XBPIPE6 +define+OT_S81SL_XS_RDHOP5";;
+  # kit_narrow (C1X 12-28): OLD = the c1x kit form (XBPIPE6 RDHOP5, latency 14), NEW = NARROW + XOUT3 (11 + 3 = 14); kit_narrow_x2 = control (13)
+  kit_narrow) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT3 +define+OT_XSOLD_XS_XBPIPE6 +define+OT_XSOLD_XS_RDHOP5";;
+  kit_narrow_x2) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT2 +define+OT_XSOLD_XS_XBPIPE6 +define+OT_XSOLD_XS_RDHOP5";;
   *) echo "unknown form $FORM"; echo "XS4_LOCKSTEP FAIL"; exit 2;;
 esac
 S=rtl/dsrom_sys/s81_dv/slice
 CAT=results/rtl/dsrom_recovery_20261004/immutable_fullcatalog
 MAC="physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1/ot_sram_1r1w2c_128x64_m1.v"
+OLDREN=""; case "$FORM" in kit_narrow*) OLDREN="-e s/OT_S81SL_/OT_XSOLD_/g";; esac
 # old side: every module of the old file renamed, its mutant defines renamed away
-sed -e 's/ot_s81sl_xs4/ot_s81sl_xs4old/g' -e 's/OT_S81SL_XS4_MUT_/OT_S81SL_XS4_OLDNOMUT_/g' $OLD > $O/xs4old.sv
+sed -e 's/ot_s81sl_xs4/ot_s81sl_xs4old/g' -e 's/OT_S81SL_XS4_MUT_/OT_S81SL_XS4_OLDNOMUT_/g' $OLDREN $OLD > $O/xs4old.sv
 grep -q '^module ot_s81sl_xs4old ' $O/xs4old.sv || { echo "old rename failed"; echo "XS4_LOCKSTEP FAIL"; exit 3; }
 python3 - $S/test/tb_s81sl_xs4_equiv.sv $O/tb.sv <<'PY' || { echo "XS4_LOCKSTEP FAIL"; exit 3; }
 import re, sys
@@ -97,7 +101,7 @@ run L0_frst     L0n5  +inj=1 +injt=443 +rstat=520
 for r in 37 61 333 701 1201; do run L0_reset_$r L0r8 +rstat=$r +seed=$r; done
 # dense random lookups: the controller of BOTH sides replaced by one stand-in (stream heads are a hash of the edges since reset: q and
 # BF heads on most edges over the FULL beat / unit range, both parities), gather beats random over the full beat range
-python3 - $O <<'PY' || { echo "XS4_LOCKSTEP FAIL"; exit 3; }
+python3 - $O $FORM <<'PY' || { echo "XS4_LOCKSTEP FAIL"; exit 3; }
 import re, sys
 O = sys.argv[1]
 def stub(src, name, out):
@@ -126,6 +130,9 @@ def stub(src, name, out):
         end
     assign hq_o = hq_r; assign qc_o = qc_r; assign hb_o = hb_r; assign hbk_o = hb_r[42:7]; assign bc_o = bc_r; assign bc_hr_o = br; assign bv_o = bv_r;
 '''
+    if sys.argv[2].startswith("kit_narrow"):  # q and BF heads exclusive, as in the controller
+        x = "qc_r <= {5{r[1:0] != 0}}; bc_r <= r[3:2] != 0;"; assert body.count(x) == 1
+        body = body.replace(x, "qc_r <= {5{r[1:0] != 0 && r[6]}}; bc_r <= r[3:2] != 0 && !r[6];")
     open(out, "w").write(s[:m.end()] + body + s[e:])
 stub(O + "/xs4old.sv", "ot_s81sl_xs4old_ctl", O + "/xs4old_dense.sv")
 stub("rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv", "ot_s81sl_xs4_ctl", O + "/xs4new_dense.sv")
