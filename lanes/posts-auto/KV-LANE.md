@@ -477,3 +477,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 00:14 PST DIED [KV-PV] ot-run oth-ubuntu-378070-1798445652 on civil-redfish: rc=1 after 50 s, ended 08:14:57, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/spec/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/kit --hosts epyc10 -- bash -c [ -f /srv/open | class=TOOL-TRACEBACK cause=ValueError: kv3_pv_v1.i_slg_W_N_rsp_p: exact packed banks require every actual stage (D5)
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 00:51 PST DONE [KV-PV] ot-run oth-ubuntu-2575605-1798444302 on outgoing-giraffe: rc=0 after 3582 s, ended 08:51:12 env=wave+18, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/floorplan.log, cmd: --mem 35 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5 -- env OT_STAGE=2 
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
