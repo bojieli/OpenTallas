@@ -670,8 +670,46 @@ def _ast_tree(dump):
     return root
 
 
-def _ast_lhs(assign):
-    """[(name, (lo, hi) or None, names used in the index, first index expression)] written by an AST_ASSIGN_LE; None = whole signal or an index that is not a literal"""
+def _ast_name(node):
+    m = re.search(r"str='\\?([^']*)'", node[3])
+    return m.group(1) if m else None
+
+
+_AST_OPS = {'AST_ADD': lambda a, b: a + b, 'AST_SUB': lambda a, b: a - b, 'AST_MUL': lambda a, b: a * b,
+            'AST_DIV': lambda a, b: a // b if b else None, 'AST_MOD': lambda a, b: a % b if b else None,
+            'AST_SHIFT_LEFT': lambda a, b: a << b if 0 <= b < 32 else None, 'AST_SHIFT_RIGHT': lambda a, b: a >> b if 0 <= b < 32 else None,
+            'AST_LT': lambda a, b: int(a < b), 'AST_LE': lambda a, b: int(a <= b), 'AST_GT': lambda a, b: int(a > b),
+            'AST_GE': lambda a, b: int(a >= b), 'AST_NE': lambda a, b: int(a != b)}
+
+
+def _ast_value(node, env):
+    """integer value of an expression of literals, parameters (at their declared defaults) and loop variables, else None"""
+    kind, kids = node[0], node[4]
+    if kind == 'AST_CONSTANT':
+        m = re.search(r"bits='([01]+)'", node[3])
+        if not m:
+            return None
+        v = int(m.group(1), 2)
+        return v - (1 << len(m.group(1))) if ' signed' in node[3] and len(m.group(1)) > 1 and m.group(1)[0] == '1' else v
+    if kind == 'AST_IDENTIFIER':
+        return env.get(_ast_name(node)) if not kids else None
+    if kind in ('AST_SELFSZ', 'AST_TO_SIGNED', 'AST_TO_UNSIGNED') and len(kids) == 1:
+        return _ast_value(kids[0], env)
+    if kind == 'AST_FCALL' and _ast_name(node) == '$clog2' and len(kids) == 1:
+        v = _ast_value(kids[0], env)
+        return None if v is None or v < 0 else max(v - 1, 0).bit_length()
+    if kind == 'AST_NEG' and len(kids) == 1:
+        v = _ast_value(kids[0], env)
+        return None if v is None else -v
+    if kind in _AST_OPS and len(kids) == 2:
+        a, b = _ast_value(kids[0], env), _ast_value(kids[1], env)
+        return None if a is None or b is None else _AST_OPS[kind](a, b)
+    return None
+
+
+def _ast_lhs(assign, env, iteration, signals=frozenset()):
+    """[(name, dimensions)] written by an AST_ASSIGN_LE; a dimension is the set of indexes it covers, or for an index that cannot be
+    evaluated its (expression, loop iteration)"""
     target = next((c for c in assign[4] if c[0] in ('AST_IDENTIFIER', 'AST_CONCAT')), None)
     out, todo = [], [target] if target else []
     while todo:
@@ -679,21 +717,24 @@ def _ast_lhs(assign):
         if n[0] == 'AST_CONCAT':
             todo.extend(n[4])
             continue
-        name = re.search(r"str='\\?([^']*)'", n[3])
-        if not name:
+        name = _ast_name(n)
+        if name is None:
             continue
-        bits = None
-        if len(n[4]) == 1 and n[4][0][0] == 'AST_RANGE':
-            vals = [re.search(r"bits='([01]+)'", c[3]) for c in n[4][0][4] if c[0] == 'AST_CONSTANT']
-            if vals and len(vals) == len(n[4][0][4]) and all(vals):
-                v = [int(x.group(1), 2) for x in vals]
-                bits = (min(v), max(v))
-        first = n[4][0] if n[4] and n[4][0][0] in ('AST_RANGE', 'AST_MULTIRANGE') else None
-        if first and first[0] == 'AST_MULTIRANGE' and first[4]:
-            first = first[4][0]
-        used = frozenset(re.findall(r"str='\\\\?([^']*)'", ' '.join(x[3] for x in _ast_nodes(first)))) if first else frozenset()
-        key = ';'.join(x[0] + ''.join(re.findall(r"(?:str|bits)='[^']*'", x[3])) for x in _ast_nodes(first)) if first else ''
-        out.append((name.group(1), bits, used, key))
+        ranges = []
+        for c in n[4]:
+            if c[0] == 'AST_RANGE':
+                ranges.append(c)
+            elif c[0] == 'AST_MULTIRANGE':
+                ranges += c[4]
+        dims = []
+        for r in ranges:
+            v = [_ast_value(x, env) for x in r[4]]
+            if v and None not in v and max(v) - min(v) < 65536:
+                dims.append(frozenset(range(min(v), max(v) + 1)))
+            else:
+                dims.append((';'.join(x[0] + ''.join(re.findall(r"(?:str|bits)='[^']*'", x[3])) for x in _ast_nodes(r)), iteration,
+                             any(x[0] == 'AST_IDENTIFIER' and _ast_name(x) in signals for x in _ast_nodes(r))))
+        out.append((name, tuple(dims)))
     return out
 
 
@@ -706,64 +747,127 @@ def _ast_nodes(node):
 
 
 def _ast_overlap(a, b):
-    """may the direct write a hit bits of the earlier conditional write b?  (name, bits, index vars, index key[, loops, carried])"""
+    """may the writes a and b hit a common bit?  A dimension one of them does not index covers all of it.  Two unevaluated indexes of the
+    same expression in different loop iterations are taken to be different words; anything else unevaluated overlaps."""
     if a[0] != b[0]:
         return a[0].startswith(b[0] + '.') or b[0].startswith(a[0] + '.')
-    if a[1] is not None and b[1] is not None:
-        return a[1][0] <= b[1][1] and b[1][0] <= a[1][1]
-    # Unrolled, an index that follows the variable of a loop both writes are in is known to differ only here: in one iteration two
-    # expressions that differ (v[i] / v[i + 1]), across iterations the same one (rh[b]).  Anything else is taken to overlap.
-    if a[3] and b[3] and a[4] & b[4] and not re.search(r'AST_(DIV|MOD|SHIFT|SHIFT_RIGHT|BIT_AND|REDUCE)', a[3] + b[3]):
-        return (a[3] != b[3]) if b[5] else (a[3] == b[3])
+    for x, y in zip(a[1], b[1]):
+        if isinstance(x, frozenset) and isinstance(y, frozenset):
+            if not x & y:
+                return False
+        elif isinstance(x, tuple) and isinstance(y, tuple) and x[0] == y[0] and x[1] != y[1]:
+            return False
     return True
 
 
-def _ast_writes(node):
-    out, todo = [], [node]
-    while todo:
-        n = todo.pop()
-        if n[0] == 'AST_ASSIGN_LE':
-            out += _ast_lhs(n)
-        todo.extend(n[4])
-    return out
+class _Earlier:
+    """the conditional writes of a branch, indexed by signal so that a large branch stays linear"""
+
+    def __init__(self):
+        self.by = {}                                     # signal (to the first '.') -> [{name: indexes covered by one-dimension writes}, {other writes}]
+
+    def add(self, writes):
+        for name, dims in writes:
+            one, other = self.by.setdefault(name.split('.')[0], [{}, {}])
+            if len(dims) == 1 and isinstance(dims[0], frozenset):
+                one.setdefault(name, set()).update(dims[0])
+            else:
+                other[(name, dims)] = None
+
+    def hit(self, target):
+        entry = self.by.get(target[0].split('.')[0])
+        if entry is None:
+            return False
+        name, dims = target
+        covered = entry[0].get(name)
+        if covered is not None:
+            if not dims or not isinstance(dims[0], frozenset) or not covered.isdisjoint(dims[0]):
+                return True
+        if any(_ast_overlap(target, (n, (frozenset(v),))) for n, v in entry[0].items() if n != name):
+            return True
+        return any(_ast_overlap(target, w) for w in entry[1])
+
+
+def _ast_iterations(loop, env):
+    """(loop variable, [its value in each iteration]).  At most 256; 64 where only the bound is unknown; two iterations of unknown value
+    (None) where the start or the step is."""
+    kids = loop[4]
+    if loop[0] != 'AST_FOR' or len(kids) != 4:
+        return None, [None, None]
+    var = _ast_name(kids[0][4][0]) if kids[0][4] else None
+    value = _ast_value(kids[0][4][1], env) if len(kids[0][4]) == 2 else None
+    values = []
+    while var is not None and value is not None and len(values) < 256:
+        inner = {**env, var: value}
+        cond = _ast_value(kids[1], inner)
+        if cond is None and len(values) >= 64:           # bound unknown: enough iterations to meet the literal indexes beside the loop
+            return var, values
+        if cond == 0:
+            return var, values
+        values.append(value)
+        value = _ast_value(kids[2][4][1], inner) if len(kids[2][4]) == 2 else None
+    return var, values if len(values) == 256 else [None, None]
 
 
 def nba_order_hits(dump):
-    """sorted [(file, line, signal)]: a direct nonblocking assignment in a branch after a nested conditional of the branch wrote the same bits"""
+    """sorted [(file, line, signal)]: a direct nonblocking assignment in a branch after a nested conditional of the branch wrote the same bits.
+    Loops are unrolled (at most 256 times each, 4096 for a nest); parameters stand at their declared defaults."""
+    hits, assigns = set(), {}
     tree = _ast_tree(dump)
-    hits, todo = set(), [_ast_tree(dump)]
+    loop_names = {_ast_name(n[4][0][4][0]) for n in _ast_nodes(tree) if n[0] == 'AST_FOR' and n[4] and n[4][0][4]}
+    signals = frozenset(_ast_name(n) for n in _ast_nodes(tree) if n[0] in ('AST_WIRE', 'AST_AUTOWIRE')) - loop_names
 
-    def tag(w, loops):                                   # loops: {variable: the loop it belongs to, here}
-        return (*w, frozenset(loops[v] for v in w[2] if v in loops), False)
+    def has_le(node):                                    # a loop without a nonblocking assignment (combinational arithmetic) is not unrolled
+        if id(node) not in assigns:
+            assigns[id(node)] = node[0] == 'AST_ASSIGN_LE' or any([has_le(c) for c in node[4]])
+        return assigns[id(node)]
 
-    def sequence(block, earlier, loops):
-        for child in block[4]:
-            if child[0] == 'AST_BLOCK':
-                sequence(child, earlier, loops)
-            elif child[0] == 'AST_CASE':
-                earlier += [tag(w, loops) for w in _ast_writes(child)]
-            elif child[0] in ('AST_FOR', 'AST_WHILE', 'AST_REPEAT'):
-                var = {w[0] for w in (_ast_lhs(child[4][0]) if child[0] == 'AST_FOR' and child[4] else [])}
-                inner = dict(loops, **{v: id(child) for v in var})
-                start = len(earlier)
-                for again in (False, True):              # a later iteration follows an earlier one
-                    if again:
-                        earlier[start:] = [(*w[:5], w[5] or id(child) in w[4]) for w in earlier[start:]]
-                    for body in child[4]:
-                        if body[0] == 'AST_BLOCK':
-                            sequence(body, earlier, inner)
-            elif child[0] == 'AST_ASSIGN_LE':
-                for target in (tag(w, loops) for w in _ast_lhs(child)):
-                    if any(_ast_overlap(target, w) for w in earlier):
-                        hits.add((child[1], child[2], target[0]))
+    def walk(node, env, iteration, earlier, size=1):
+        """earlier: the conditional writes before this point in the current branch, None outside a branch"""
+        kind = node[0]
+        if kind in ('AST_FOR', 'AST_WHILE', 'AST_REPEAT'):
+            if not has_le(node):
+                return []
+            var, values = _ast_iterations(node, env)
+            values = values[:max(2, 4096 // size)]
+            wrote = []
+            for n, value in enumerate(values):
+                inner = {k: v for k, v in env.items() if k != var}
+                if value is not None:
+                    inner[var] = value
+                for body in node[4]:
+                    if body[0] == 'AST_BLOCK':
+                        got = walk(body, inner, (*iteration, (id(node), n)), earlier, size * len(values))
+                        wrote += got
+            return wrote
+        if kind == 'AST_ASSIGN_LE':
+            writes = _ast_lhs(node, env, iteration, signals)
+            for target in writes:
+                # yosys keeps the order where the direct write's index reads a signal, whatever the conditional one wrote
+                if earlier is not None and not any(isinstance(d, tuple) and d[2] for d in target[1]) and earlier.hit(target):
+                    hits.add((node[1], node[2], target[0]))
+            return writes
+        if kind in ('AST_MODULE', 'AST_GENBLOCK'):
+            env = dict(env)
+        wrote = []
+        for child in node[4]:
+            if child[0] in ('AST_PARAMETER', 'AST_LOCALPARAM'):
+                value = _ast_value(child[4][0], env) if child[4] else None
+                if value is not None:
+                    env[_ast_name(child)] = value
+                continue
+            if child[0] in ('AST_COND', 'AST_CONDX', 'AST_CONDZ'):
+                for part in child[4]:
+                    if part[0] == 'AST_BLOCK':
+                        wrote += walk(part, env, iteration, _Earlier(), size)    # a branch: its own order
+                continue
+            got = walk(child, env, iteration, earlier if kind != 'AST_CASE' else None, size)
+            wrote += got
+            if child[0] == 'AST_CASE' and earlier is not None:
+                earlier.add(got)
+        return wrote
 
-    while todo:
-        node = todo.pop()
-        if node[0] in ('AST_COND', 'AST_CONDX', 'AST_CONDZ'):
-            for child in node[4]:
-                if child[0] == 'AST_BLOCK':
-                    sequence(child, [], {})
-        todo.extend(node[4])
+    walk(tree, {}, (), None)
     return sorted(hits)
 
 

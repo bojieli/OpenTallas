@@ -21,7 +21,7 @@ endmodule
 
 
 def module(body):
-    return ("module m(input wire ck, input wire en, input wire w, input wire pa, output reg q, output reg [1:0] v);\n integer i;\n"
+    return ("module m(input wire ck, input wire en, input wire w, input wire pa, output reg q, output reg [3:0] v);\n localparam N=4, P=2;\n integer i;\n"
             " always @(posedge ck) begin\n " + body + "\n end\nendmodule\n")
 
 
@@ -31,9 +31,20 @@ BAD = ["if(en) begin if(w) q<=0; q<=pa; end", "if(en) q<=1; else begin if(w) q<=
        # PR-REVIEW-2 on #1977: a loop index against a constant or another loop's index
        "if(en) begin if(w) v[1]<=0; for(i=0;i<2;i=i+1) v[i]<=pa; end", "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; v[1]<=pa; end",
        "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; for(i=0;i<1;i=i+1) v[i+1]<=pa; end",
-       "if(en) begin for(i=0;i<2;i=i+1) begin if(w) v[i+1]<=0; v[i]<=pa; end end"]
+       "if(en) begin for(i=0;i<2;i=i+1) begin if(w) v[i+1]<=0; v[i]<=pa; end end",
+       "if(en) begin if(w) v[2]<=0; for(i=1;i<N;i=i+1) v[i]<=pa; end"]
 GOOD = ["if(w) q<=0; q<=pa;", "if(en) begin q<=pa; if(w) q<=0; end", "if(en) begin if(w) q<=0; if(pa) q<=1; end",
         "if(en) begin if(w) v[0]<=0; v[1]<=pa; end", "if(en) begin if(w) q<=0; v<=0; end",
+        # PR-REVIEW-2 on #1981: disjoint bits (shift registers, parameter bounds and indexes) must pass
+        "if(en) begin if(w) v[0]<=pa; else v[0]<=0; for(i=1;i<4;i=i+1) v[i]<=v[i-1]; end",
+        "if(en) begin if(w) v[0]<=pa; for(i=1;i<N;i=i+1) v[i]<=v[i-1]; end",
+        "if(en) begin if(w) v[3]<=pa; for(i=2;i>=0;i=i-1) v[i]<=v[i+1]; end",
+        "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; for(i=0;i<2;i=i+1) v[2+i]<=pa; end",
+        "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; v[3]<=pa; end",
+        "if(en) begin if(w) v[0]<=0; v[P]<=pa; end",
+        "if(en) begin if(w) v<=0; v[pa]<=w; end", "if(en) begin if(w) v[1]<=0; v[pa]<=w; end",
+        "if(en) begin for(i=0;i<2;i=i+1) begin v[i*2 +: 2]<={2{pa}}; if(w) v[i*2 +: 2]<=0; end end",
+        "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; for(i=0;i<$clog2(N);i=i+1) v[2+i]<=pa; end",
         "if(en) begin for(i=0;i<2;i=i+1) begin v[i]<=0; if(w) v[i]<=pa; end end"]
 
 
