@@ -113,7 +113,12 @@ def gen(hb: int) -> str:
             lo, hi = fu[n]
             cs.append(f"{n}({sel(f'up_l{k}', lo, hi)})")
         w(f"    ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT)) u_lf{k} (" + ", ".join("." + c for c in cs) + ");")
+        w("`ifdef OT_RD_SLICE")   # RD-C1X-BUS: leaf-down link (ot_s81sl_dnsl)
+        w(f"    wire f_dn{k};")
+        w(f"    ot_s81sl_dnsl #(.D(DLK{k})) u_dn{k} (.clk(clk), .rst_n(rst_n), .d(dn_x{k}), .q(dn_l{k}), .fault(f_dn{k}));")
+        w("`else")
         w(f"    ot_s81sl_rly #(.W({WDN}), .D(DLK{k})) u_dn{k} (.clk(clk), .d(dn_x{k}), .q(dn_l{k}));")
+        w("`endif")
         w(f"    ot_s81sl_rly #(.W({WUP - 1}), .D(DLK{k})) u_up{k} (.clk(clk), .d(up_l{k}[{WUP - 1}:1]), .q(up_x{k}));")
         w(f"    ot_s81sl_rly #(.W(1), .D(DLF{k})) u_ft{k} (.clk(clk), .d(up_l{k}[0]), .q(f_l{k}));")
     # centre
@@ -156,7 +161,11 @@ def gen(hb: int) -> str:
     for c in range(4):
         w(f"    ot_s81sl_rly #(.W(1104), .D(DX)) u_x{c} (.clk(clk), .d(xw4), .q(xc[{1104 * c + 1103}:{1104 * c}]));")
     w("    ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));")
+    w("`ifdef OT_RD_SLICE")
+    w("    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr | f_dn0 | f_dn1 | f_dn2 | f_dn3 | f_dn4, f_cap, f_xf, f_eg}), .q(fault));")
+    w("`else")
     w("    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));")
+    w("`endif")
     w("endmodule")
     return "\n".join(L) + "\n"
 

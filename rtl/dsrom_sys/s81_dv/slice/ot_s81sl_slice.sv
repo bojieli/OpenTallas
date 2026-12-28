@@ -336,6 +336,9 @@ module ot_s81sl_slice #(
     wire [4:0] xfv_l, xfv_x, xfs_l, xfs_x; wire [5*276-1:0] xf_l, xf_x;
     wire [4:0] f_lf;
     wire [4:0] ev_l, ev_x, gv_l; wire [9:0] ec_l, ec_x, gc_l; wire [479:0] ed_l, ed_x; wire [159:0] gd_l;
+`ifdef OT_RD_SLICE
+    wire [4:0] f_dn;
+`endif
     genvar k;
     generate for (k = 0; k < 5; k = k + 1) begin : lf
         ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .KV_ENABLE(KV_ENABLE && k==0), .KV_CNIK(KV_CNIK), .KV_CP(KV_CP), .KV_HARD_RQ(KV_HARD_RQ), .KV_XD(KV_XD), .KV_KST(KV_KST), .KV_XMRG(KV_XMRG), .KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_SEAM(KV_SEAM), .KV_CPQ(KV_CPQ),
@@ -351,6 +354,19 @@ module ot_s81sl_slice #(
             .e_v(ev_l[k]), .e_c(ec_l[2 * k +: 2]), .e_d(ed_l[96 * k +: 96]),
             .g_v(gv_l[k]), .g_c(gc_l[2 * k +: 2]), .g_d(gd_l[32 * k +: 32]), .fault(f_lf[k]));
         // leaf <-> centre glue: equal depth for every leaf
+`ifdef OT_RD_SLICE
+        ot_s81sl_dnsl #(.D(DL)) u_dn (.clk(clk), .rst_n(rst_n), .fault(f_dn[k]),
+            .d({c_v_x[k], c_d_x, sw_v_x[k], sw_a_x[10 * k +: 10], sw_m_x[8 * k +: 8], sw_d_x[256 * k +: 256],
+`ifdef OT_S81SL_RBWAIT
+                cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_w[k], rb_d_w,
+`else
+                cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_x, rb_d_x,
+`endif
+                gv_x, gc_x, gd_x}),
+            .q({c_v_l[k], c_d_l[160 * k +: 160], sw_v_l[k], sw_a_l[10 * k +: 10], sw_m_l[8 * k +: 8], sw_d_l[256 * k +: 256],
+                cw_v_l[2 * k +: 2], cw_a_l[24 * k +: 24], cw_d_l[64 * k +: 64], rb_v_l[k], rb_d_l[32 * k +: 32],
+                gv_l[k], gc_l[2 * k +: 2], gd_l[32 * k +: 32]}));
+`else
         ot_s81sl_rly #(.W(1 + 160 + 1 + 10 + 8 + 256 + 2 + 24 + 64 + 1 + 32 + 1 + 2 + 32), .D(DL)) u_dn (.clk(clk),
             .d({c_v_x[k], c_d_x, sw_v_x[k], sw_a_x[10 * k +: 10], sw_m_x[8 * k +: 8], sw_d_x[256 * k +: 256],
 `ifdef OT_S81SL_RBWAIT
@@ -362,6 +378,7 @@ module ot_s81sl_slice #(
             .q({c_v_l[k], c_d_l[160 * k +: 160], sw_v_l[k], sw_a_l[10 * k +: 10], sw_m_l[8 * k +: 8], sw_d_l[256 * k +: 256],
                 cw_v_l[2 * k +: 2], cw_a_l[24 * k +: 24], cw_d_l[64 * k +: 64], rb_v_l[k], rb_d_l[32 * k +: 32],
                 gv_l[k], gc_l[2 * k +: 2], gd_l[32 * k +: 32]}));
+`endif
         ot_s81sl_rly #(.W(1 + 256 + 1 + 32 + 2 + 276 + 1 + 2 + 96), .D(DL)) u_up (.clk(clk),
             .d({lo_v_l[k], lo_d_l[256 * k +: 256], p_v_l[k], p_d_l[32 * k +: 32], xfv_l[k], xfs_l[k], xf_l[276 * k +: 276],
                 ev_l[k], ec_l[2 * k +: 2], ed_l[96 * k +: 96]}),
@@ -460,11 +477,16 @@ module ot_s81sl_slice #(
         ot_s81sl_rly #(.W(1104), .D(DX)) u_x (.clk(clk), .d(xw4), .q(xc[1104 * c +: 1104]));
     end endgenerate
     // slice fault (sticky in every sub-leaf), registered
+`ifdef OT_RD_SLICE
+    wire f_leafs = (|f_lf) | (|f_dn);
+`else
+    wire f_leafs = |f_lf;
+`endif
     reg flt;
 `ifdef OT_S81SL_RBWAIT
-    always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg | f_rbw;
+    always @(posedge clk) flt <= f_leafs | f_xg | f_xr | f_cap | f_xf | f_eg | f_rbw;
 `else
-    always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg;
+    always @(posedge clk) flt <= f_leafs | f_xg | f_xr | f_cap | f_xf | f_eg;
 `endif
     assign fault = flt;
 endmodule
