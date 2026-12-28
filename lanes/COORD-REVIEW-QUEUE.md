@@ -87330,3 +87330,4 @@ intel3: ok
 - OPS-LANE 04:44 PST trend: epyc10 scratch2 83504 MB (floor 50 GB), epyc14 scratch2 62645 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 04:44 PST FLEET PIN STOPPED 04:44 PST on epyc14 (N=21): ft-pin-d2-377c1a40.service ft-pin-d2-45a967ba.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-28 04:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4118 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 04:45 PST [PLACE-S81-LEAF watch] LIVE
