@@ -4421,6 +4421,10 @@
        "tap_reset_split_launch": {
         "type": "boolean"
        },
+       "tap_reset_split_sync_keep": {
+        "type": "integer",
+        "minimum": 2
+       },
        "tap_reset_split_rounds": {
         "type": "integer",
         "minimum": 1
