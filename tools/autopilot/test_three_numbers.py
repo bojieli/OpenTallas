@@ -77,3 +77,10 @@ def test_published_text_marks_old_headline_superseded():
 def test_three_block_missing_input_does_not_stop_the_count(tmp_path):
     import stage1_tally as S
     assert S.three_block([], tmp_path).startswith("THREE NUMBERS: NOT COMPUTED")
+
+
+def test_verified_timing_pass_counts_only_on_its_database():
+    row = dict(die="QC", unit="u", odb_sha256="a" * 64, signed="no", drc_router="0")
+    data = ({}, {}, set(), {}, set())
+    assert tn.classify(row, *data, {("QC", "u", "a" * 12)})[1] == "pass"
+    assert tn.classify(row, *data, {("QC", "u", "b" * 12)})[1] == "not-shown"

@@ -8,6 +8,7 @@ Inputs, all in lanes/ (writer COUNT):
   M1V1-RESULTS.tsv   db_sha12, dirty|clean, detail      clean = the four rules 0 with deck b418059d58de and a planted control
   PARENT-CORES.tsv   die, unit, core_sha12[,core_sha12] a parent with a hard core is clean only if every core is
   TIMING-HOLD.tsv    die, unit, reason                  unsigned for DRC but its record does not show timing pass
+  TIMING-PASS.tsv    die, unit, db_sha12, evidence  unsigned block whose setup TT and hold FF pass on that db, no logic or other exclusion
 """
 import re
 
@@ -39,10 +40,11 @@ def inputs(lanes):
     ack = {f[2] for f in _rows(lanes / "COUNT-DROP-ACK.tsv") if len(f) > 3 and f[1].startswith("signed")}
     cores = {(f[0], f[1]): f[2].split(",") for f in _rows(lanes / "PARENT-CORES.tsv") if len(f) > 2}
     hold = {(f[0], f[1]) for f in _rows(lanes / "TIMING-HOLD.tsv") if len(f) > 1}
-    return res, excl, ack, cores, hold
+    passed = {(f[0], f[1], f[2]) for f in _rows(lanes / "TIMING-PASS.tsv") if len(f) > 3}
+    return res, excl, ack, cores, hold, passed
 
 
-def classify(row, res, excl, ack, cores, hold):
+def classify(row, res, excl, ack, cores, hold, passed=frozenset()):
     """-> (router, timing, drc) for one routed tally row"""
     key, sha = (row["die"], row["unit"]), row["odb_sha256"][:12]
     try:
@@ -52,7 +54,7 @@ def classify(row, res, excl, ack, cores, hold):
     if "router DRC" in (row.get("router_drc") or ""):
         router = "errors"
     why = excl.get(key, [])
-    if row["signed"] == "yes":
+    if row["signed"] == "yes" or key + (sha,) in passed:
         timing = "pass"
     elif why and all(map(drc_only, why)) and row["unit"] in ack and key not in hold:
         timing = "pass"
