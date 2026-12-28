@@ -87442,3 +87442,4 @@ intel3: ok
 - 2026-12-28 05:14 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2370154-1798463627 on renewed-glider: rc=1 after 79 s, ended 13:14:52, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5/kit/gen/svc_lo_dsdv_svc_rs__t5/hrowobs/grtcheck.log, cmd: --mem 60 --threads 2 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5/spec -- docker run --rm --networ | class=DESIGN-FAIL cause=HROWOBS FAIL box already present (3 of 3)
 - OPS-LANE 05:14 PST trend: epyc10 scratch2 76587 MB (floor 50 GB), epyc14 scratch2 64520 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 05:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 05:15 PST [PLACE-S81-LEAF watch] LIVE
