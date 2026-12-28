@@ -1,7 +1,7 @@
 die	class	units	fix_route
 HEAD	keepout	26	ECO
 HEAD	die-obligation	24	ECO
-HEAD	archive-pending	1	check-only
+HEAD	archive-pending	2	check-only
 HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
@@ -26,7 +26,7 @@ S81	merged-deck-fail-spacing	51	ECO
 S81	record-DRC-NOT-MEASURED	42	check-only
 S81	PRL	37	re-route
 S81	repair-controls-unproven	37	check-only
-S81	archive-pending	26	check-only
+S81	archive-pending	29	check-only
 S81	router-DRC>0	25	ECO
 S81	keepout	23	ECO
 S81	slot-fit	17	re-route
