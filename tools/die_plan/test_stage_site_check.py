@@ -184,3 +184,14 @@ def test_plan_check_takes_per_bit_sites_over_the_waypoints():
     t = dict(outline_um=[700, 200])
     assert gen_phys.ft_stage_plan_long(t | dict(ft_slots=[slot]))
     assert gen_phys.ft_stage_plan_long(t | dict(ft_slots=[dict(slot, bit_sites_um=[[[350, 98], [350, 100], [350, 102]]])])) == []
+
+
+@pytest.mark.parametrize("tn,refuses", [("dsdv_slice_c1x_C__t6", True), ("street_stn__a__b", True), ("slice_station__t14", False), ("col_h10_r0_p1__t1", False),
+                                        ("ot_s81sl_leaf__t3", False)])
+def test_plan_check_refuses_only_the_verified_families(tmp_path, capsys, tn, refuses):
+    import gen_phys
+    (tmp_path / "ft_stage_plan_long.txt").write_text("stale\n")
+    gen_phys.ft_stage_plan_gate(tmp_path, tn, ["ft0\tpin>st1 594.0 um"])
+    assert (tmp_path / "ft_stage_plan_long.txt").is_file() == refuses
+    out = capsys.readouterr().out
+    assert tn in out and "ft0 pin>st1 594.0 um" in out and ("refused" in out) == refuses

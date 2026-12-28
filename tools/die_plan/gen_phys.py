@@ -5865,6 +5865,23 @@ def ft_stage_plan_long(t, extra=lambda name: 0, limit=405.0, stage0_max=50.0):
     return out
 
 
+# COORD 12-28: only where the check was held against built legs (dsdv_slice c1x t1 / t6) or a second count (street_stn) does it refuse
+FT_STAGE_PLAN_REFUSE = ("dsdv_slice", "street_stn")
+
+
+def ft_stage_plan_gate(kd, tn, lines):
+    """write kd/ft_stage_plan_long.txt (run_kit.sh then refuses detailed routing) for the verified families; every other type is only warned"""
+    path = Path(kd) / "ft_stage_plan_long.txt"
+    path.unlink(missing_ok=True)
+    if not lines:
+        return
+    refuse = tn.startswith(FT_STAGE_PLAN_REFUSE)
+    if refuse:
+        path.write_text("\n".join(lines) + "\n")
+    print(f"WARNING FT-STAGE-PLAN {tn}: {len(lines)} ft slots with a long planned leg ({'detailed routing will be refused' if refuse else 'warning only'}): "
+          + "; ".join(x.replace("\t", " ") for x in lines))
+
+
 def ft_stage0_exports(t):
     """Default-off explicit stage0 placement for selected unlanded FT slots."""
     slots = []
@@ -11843,11 +11860,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         ft.append(f"{s_['name']} {int(s_.get('stations', 1)) + S.built_station_extra(P.raw, tn, s_['name'])} {s_.get('in_face', 'W')} {s_.get('out_face', 'E')} "
                   f"{regs}".rstrip())
     (kd / "ft_stations.txt").write_text("\n".join(ft) + "\n")
-    plan_long = ft_stage_plan_long(t, lambda name: S.built_station_extra(P.raw, tn, name))
-    (kd / "ft_stage_plan_long.txt").unlink(missing_ok=True)
-    if plan_long:     # run_kit.sh refuses detailed routing while it exists (placement and trials go on)
-        (kd / "ft_stage_plan_long.txt").write_text("\n".join(plan_long) + "\n")
-        print(f"WARNING FT-STAGE-PLAN {tn}: {len(plan_long)} ft slots with a long planned leg, detailed routing will be refused: " + "; ".join(plan_long[:4]))
+    ft_stage_plan_gate(kd, tn, ft_stage_plan_long(t, lambda name: S.built_station_extra(P.raw, tn, name)))
     from ft_bit_sites import table as ft_bit_sites_table
     # TYPE-SAFE-2 11-06 (OWNER 18:5x, COORD 19:2x (4a)): gen-time ft station spread (ft_spread.py docstring): a slot
     # with station points but no per-bit sites gets a bit column across its bundle at each planned station instead of
