@@ -90070,3 +90070,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 14:48 PST FLEET watch: intel3 MemAvailable 4.6% (line 10%, level 2). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;78 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;74 GB /dpkit-svc_lo_dsdv_svc_rs__t2-3709534 paused=false oth-ubuntu-3700833-1798474707; No action by me.
 - OPS-LANE 14:50 PST trend: intel3 scratch2 36823 MB.
 - 2026-12-28 14:50 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
+- 2026-12-28 14:50 PST DIED [KV-PV] ot-run oth-ubuntu-2948771-1798473827 on outgoing-giraffe: rc=137 after 24408 s, ended 22:50:30, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/grt.log, cmd: --mem 80 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/job_grt -- bash /srv/opentallas-scr | class=OOM cause=SIGKILL (rc 137), memory limit
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)

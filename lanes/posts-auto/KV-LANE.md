@@ -497,3 +497,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 12:16 PST DIED [KV-PV] ot-run oth-ubuntu-2948808-1798473827 on outgoing-giraffe: rc=137 after 15162 s, ended 20:16:24, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms_ctl/grt.log, cmd: --mem 80 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms_ctl/job_grt -- bash /srv/opentallas | class=OOM cause=SIGKILL (rc 137), memory limit
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 14:50 PST DIED [KV-PV] ot-run oth-ubuntu-2948771-1798473827 on outgoing-giraffe: rc=137 after 24408 s, ended 22:50:30, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/grt.log, cmd: --mem 80 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/job_grt -- bash /srv/opentallas-scr | class=OOM cause=SIGKILL (rc 137), memory limit
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
