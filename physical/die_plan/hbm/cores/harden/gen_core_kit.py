@@ -348,6 +348,8 @@ def main():
                                   text=True).stdout.strip()
     except Exception:
         tool_rev = "?"
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.hbm.core_freeze.v1", type=a.type, module=c["module"], top=rec.get("top", c["module"]),
               outline_um=[w, h], plan_commit=a.plan_commit, plan_sha256=sha(a.plan),
               pins_file=c["pins_file"], pins_sha256=sha(plandir / c["pins_file"]), pins=len(pins),

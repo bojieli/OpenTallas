@@ -594,7 +594,7 @@ def main(argv=None):
             raise raised
         rec.update(mgd={k: v.get(k) for k in ("verdict", "problems", "new_hardcore", "gating_categories", "new_parent", "new_unchecked",
                                               "parent_def_sha256", "core_sha256", "core_db_sha256", "tool_sha256", "deck_sha256", "hard_cores",
-                                              "nested_logic_checked", "nested_logic_empty")})
+                                              "nested_logic_checked", "nested_logic_empty", "pin_cut_places")})
         if v["verdict"] in ("PASS", "FAIL"):
             Path(pdef).unlink(missing_ok=True)
             shutil.rmtree(out / "coredef", ignore_errors=True)

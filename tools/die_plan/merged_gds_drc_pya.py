@@ -219,6 +219,23 @@ elif mode == "parent":
         ne = sorted({n.split("$")[0] for n in nested_empty_cells(ly.cell(m))})
         if ne:
             below[m] = ne
+    holders = {}                     # PIN-CUT-PLACES 12-26: {core name: [the filled cores it sits in directly]} of every filled or empty cell inside a filled core
+    plain = lambda c: c.name.split("$")[0]
+    watch = set(filled) | {n for v in below.values() for n in v}
+    for c in ly.each_cell():
+        if plain(c) not in watch:
+            continue
+        todo, seen = list(c.each_parent_cell()), set()       # caller_cells() would name the indirect ones too
+        while todo:
+            i = todo.pop()
+            if i in seen:
+                continue
+            seen.add(i)
+            if plain(ly.cell(i)) in filled:
+                holders.setdefault(plain(c), set()).add(plain(ly.cell(i)))
+            else:
+                todo += list(ly.cell(i).each_parent_cell())
+    holders = {k: sorted(v) for k, v in holders.items()}
     pins_to_drawing(ly)              # parent BTerms + core pins (also core GDS written before this fix); idempotent overlap
     pg = insert_pg(ly, top, out_dir, g["pg_sha"]) if g.get("pg_sha") else []
     # instances of the hard cores and of empty cells
@@ -239,7 +256,7 @@ elif mode == "parent":
                 missing.add(nm)
     for m, ne in nested.items():
         missing.update("%s>%s" % (m, n) for n in ne)
-    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, nested_cells_empty=below, dbu=ly.dbu, **({"pg_overlays": pg} if pg else {})),
+    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, nested_cells_empty=below, holders=holders, dbu=ly.dbu, **({"pg_overlays": pg} if pg else {})),
               open(out_dir + "/parent_cells.json", "w"), indent=1)  # noqa: F821
     if missing:
         raise RuntimeError("cells with neither GDS nor allow_empty: %s" % sorted(missing))

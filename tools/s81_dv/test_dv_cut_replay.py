@@ -15,6 +15,8 @@
   6 entry lowering (TOKj 10-23): line CTL rows derive the column-4 V rung beat; KS job start forwarded to u_eng.f_ks;
     S81-P10 10-24: f_ks producer model (start pulse + held payload, bundle launch)
 """
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -315,6 +317,7 @@ def events(tmp):
 def seqhost_reset(tmp):
     """5 (TOK-S81-GAPS/CTL): u_seqhost live = idle t_host alive landed cycle - lane age - 1; --host-boot before it is refused"""
     class D:
+        inst = {}
         links = {'ht_7N': dict(age=59, out_net='w_ht_7N_lnd', src_bits=[('w_ht_7N_src', i) for i in range(131)])}
         def port_bits(self, inst, port):
             return [('w_ht_7N_src', i) for i in range(77)]
@@ -325,6 +328,18 @@ def seqhost_reset(tmp):
     (tmp / 'prog/host_boot.memh').write_text('23\n')
     lv = R.seqhost_live(D(), C(), tmp)
     ok(lv['live'] == 80 and lv['alive_landed'] == 140, 'seqhost_live: alive landed 140 on age 59 -> live 80')
+    # OT_S81_INBAND_HOST: t_host is constant 0 on ht_7N, the alive bit is on r_host and leaves on hbc_reverse_l0
+    class I:
+        inst = {'u_seqhost': dict(conns={'t_host': 'w_ht_7N_src[76:0]', 'r_host': 'w_hbc_reverse_l0_src[76:0]'})}
+        links = dict(D.links, hbc_reverse_l0=dict(age=22, out_net='w_rev_lnd', src_bits=[('w_hbc_reverse_l0_src', i) for i in range(77)]))
+        def port_bits(self, inst, port):
+            return [({'t_host': 'w_ht_7N_src', 'r_host': 'w_hbc_reverse_l0_src'}[port], i) for i in range(77)]
+    class CI:
+        out_by_net = dict(C.out_by_net, w_rev_lnd=dict(index=211, port='o__w_rev_lnd', lo=0))
+    (tmp / 'inband').mkdir()
+    (tmp / 'inband/trace.txt').write_text('12 17 0\n121 211 %x\n' % (1 << 76))
+    lv = R.seqhost_live(I(), CI(), tmp / 'inband')
+    ok(lv['lane'] == 'hbc_reverse_l0' and lv['live'] == 98, 'seqhost_live: with the host on the ring the alive bit is read from r_host')
     class A:
         idle_run = str(tmp); host_boot = 64; ks = None; ks_word = '1'; t0 = 0
     try:
@@ -332,6 +347,11 @@ def seqhost_reset(tmp):
         ok(False, '--host-boot 64 before live 80 must be refused')
     except SystemExit as e:
         ok('lands before u_seqhost leaves reset' in str(e), '--host-boot 64 before live 80 is refused')
+    try:
+        R.host_boot_words(A(), I(), tmp, {}, [], CI())
+        ok(False, '--host-boot with the host on the ring must be refused')
+    except SystemExit as e:
+        ok('takes its host words from the ring' in str(e), '--host-boot with the host on the ring is refused')
     # TOKd-S81 10-23: the forward host landing goes live after the t_host alive edge lands (c14: words landing < ~139 dropped)
     A.host_boot = 120
     try:
@@ -374,7 +394,11 @@ def entry_lowering(tmp):
        and sum(v << b for (n, b), v in w[0]['bits'].items()) == 0x1000082e4fffff,
        'KS job start forwarded whole to u_eng.f_ks at landed -5 + eks age 11 = 6')
     E.inst = dict(E.inst, u_seqhost=dict(master='dsdv_hostb_seqhost_mux', params='.HOSTB_ENABLE(1)'))
-    ok(R.ks_engram_words(E(), 1, -5) == [], 'hostb-enabled seqhost: no KS forward encoded')
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        none = R.ks_engram_words(E(), 1, -5)
+    ok(none == [], 'hostb-enabled seqhost: no KS forward encoded')
+    ok('NOT CHECKED' in err.getvalue() and 'u_eng.f_ks' in err.getvalue(), 'hostb-enabled seqhost: says that u_eng.f_ks is not checked')
     # (c) S81-P10 10-24: f_ks producer = start pulse + HELD payload, both launched with the whole bundle (lanes 38 / 39)
     class F:
         links = {'hf_l1': dict(age=38, out_net='w_hf_l1_lnd'), 'hf_l2': dict(age=39, out_net='w_hf_l2_lnd')}

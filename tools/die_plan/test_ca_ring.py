@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import die_sta_related as R  # noqa: E402
 
@@ -85,3 +87,68 @@ def test_planner_cli_passes_the_spec(tmp_path, monkeypatch):
     except SystemExit:
         pass
     assert seen.get("ca_ring") == "ring.json"
+
+
+def test_wire_per_crossing_replaces_the_common_value_and_a_missing_one_is_reported():
+    a, b = _taps()["a0"], _taps()["b0"]
+    ring = R.ca_ring_fn(dict(SPEC, fwd_wires={"A->B": {"TT": [20.0, 30.0]}}), PLAN, "TT")
+    assert ring(a, b) == (500.0 - (200.0 + 30.0 + 210.0), 540.0 - (190.0 + 20.0 + 180.0)) and not ring.fwd_wire_missing
+    L = [("a0", "b0", "A->B")]
+    for wires in ({}, {"A->B": {"FF": [1.0, 2.0]}}, {"B->A": {"TT": [1.0, 2.0]}}):
+        ring = R.ca_ring_fn(dict(SPEC, fwd_wires=wires), PLAN, "TT")
+        r = R.count_align_landed(L, _taps(), _bind(), T, REG, ocv=_ocv, ocv_label="table", ring=ring)
+        assert r["rows"][0]["ring"] == "declared" and r["ring"]["fwd_wire_missing"] == ["A->B"]
+
+
+def test_a_spec_without_any_wire_value_says_so():
+    s = {k: v for k, v in SPEC.items() if k != "fwd_wire_ps"}
+    r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), _bind(), T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(s, PLAN, "TT"))
+    assert r["ring"]["fwd_wire"].startswith("NOT GIVEN")
+    assert R.ca_ring_fn(SPEC, PLAN, "TT").fwd_wire_source == "one value"
+
+
+def test_each_port_of_a_pair_gets_its_own_wire():
+    bind = _bind()
+    bind["ports"]["y"] = dict(bind["ports"]["x"])
+    L = [("a0", "b0", "A->B")]
+    pair = {"A->B": {"TT": [20.0, 90.0]}}
+    spec = dict(SPEC, fwd_wires=pair, fwd_wire_ports={"x": {"TT": [20.0, 20.0]}, "y": {"TT": [90.0, 90.0]}})
+    iv = R.count_align_port_intervals(bind["ports"], L, _taps(), ring=R.ca_ring_fn(spec, PLAN, "TT"))[0]
+    assert iv == {"x": (200.0 + 500 - 430, 240.0 + 540 - 390), "y": (200.0 + 500 - 500, 240.0 + 540 - 460)}
+    both = R.count_align_port_intervals(bind["ports"], L, _taps(), ring=R.ca_ring_fn(dict(SPEC, fwd_wires=pair), PLAN, "TT"))[0]
+    assert both["x"] == both["y"] == (iv["y"][0], iv["x"][1])            # the pair's range is wider than either port
+    r = R.count_align_landed(L, _taps(), bind, T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(spec, PLAN, "TT"))
+    assert {q["port"]: q["ring_shift_ps"] for q in r["rows"]} == {"x": [70.0, 150.0], "y": [0.0, 80.0]} and r["ring"]["fwd_wire"] == "per port"
+
+
+def test_a_port_without_a_wire_is_missing_even_if_its_pair_has_one():
+    bind = _bind()
+    bind["ports"]["y"] = dict(bind["ports"]["x"])
+    spec = dict(SPEC, fwd_wires={"A->B": {"TT": [1.0, 1.0]}}, fwd_wire_ports={"x": {"TT": [1.0, 1.0]}})
+    r = R.count_align_landed([("a0", "b0", "A->B")], _taps(), bind, T, REG, ocv=_ocv, ocv_label="table", ring=R.ca_ring_fn(spec, PLAN, "TT"))
+    assert {q["port"]: q["ring"] for q in r["rows"]} == {"x": "built", "y": "declared"} and r["ring"]["fwd_wire_missing"] == ["y"]
+
+
+NAN, INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("bad", [[90.0, 20.0], [-1.0, 20.0], [NAN, NAN], [20.0, NAN], [20.0, INF], [20.0], None, "x"])
+@pytest.mark.parametrize("where", ["fwd_wire_ps", "fwd_wires", "fwd_wire_ports"])
+def test_a_bad_wire_pair_in_the_spec_is_refused(where, bad):
+    if bad is None and where != "fwd_wire_ps":
+        ring = R.ca_ring_fn(dict(SPEC, **{where: {"A->B": {"TT": bad}}}), PLAN, "TT")           # no value: missing, never 0
+        assert ring(_taps()["a0"], _taps()["b0"], "A->B") is None and ring.fwd_wire_missing == {"A->B"}
+        return
+    v = {"TT": bad} if where == "fwd_wire_ps" else {"A->B": {"TT": [20.0, 90.0]}, "B->A": {"TT": bad}}
+    with pytest.raises(ValueError, match=where):
+        R.ca_ring_fn(dict(SPEC, **{where: v}), PLAN, "TT")
+    if where != "fwd_wire_ps":
+        assert R.ca_ring_fn(dict(SPEC, **{where: {"A->B": {"TT": [0.0, 90.0]}, "B->A": {"FF": [1.0, 1.0]}}}), PLAN, "TT")(_taps()["a0"], _taps()["b0"], "A->B")
+
+
+@pytest.mark.parametrize("key", ["fwd_out_ps", "fclk_in_ps", "reader_ps"])
+def test_a_reversed_or_non_finite_block_value_is_refused(key):
+    for bad in ([210.0, 180.0], [NAN, 180.0], [180.0, INF]):
+        s = {"types": {"tile": {"TT": dict(SPEC["types"]["tile"]["TT"], **{key: bad})}}}
+        with pytest.raises(ValueError, match=key):
+            R.ca_ring_fn(s, PLAN, "TT")

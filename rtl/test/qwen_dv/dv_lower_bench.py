@@ -61,7 +61,7 @@ def build(work):
     obj = work / 'obj_n12'
     exe = obj / 'Vtb'
     if not exe.exists():
-        cmd = ['verilator', '--cc', '--exe', '--build', '-O2', '-j', '16', '-Wno-fatal', '-Wno-lint', '-Wno-style',
+        cmd = ['verilator', '--cc', '--exe', '--build', '-O2', '-j', '16', '-Wno-fatal', '-Wno-lint', '-Wno-style', '+define+OT_SIM_LEAD_CHECK',
                '-Wno-TIMESCALEMOD', '--x-assign', '0', '--x-initial', '0', '--top-module', 'tb_qfd_dv2', '--prefix', 'Vtb',
                '-GMUT=0', f'-GN={N}', '-Mdir', str(obj), str(HERE / 'main2.cpp')] + [str(ROOT / s) for s in B2.SRCS2]
         # TOKSIM-QW/STG 10-19: DV_LOWER_VFLAGS (e.g. '-GMU_NU=4 -GSU_LT=1', the release slice kit parameters) adds
@@ -70,6 +70,18 @@ def build(work):
         xv = os.environ.get('DV_LOWER_VFLAGS', '').split()
         if xv:
             cmd += xv + ([str(ROOT / s) for s in B2.XSRCS] if '-GSU_LT=1' in xv else [])
+        if os.environ.get('DV2_BOUND_SLICES'):
+            cmd.append(str(ROOT / 'rtl/qwen_dv/s5/qfd_dv_s5_red2p1_leaf.sv'))
+        if lane_boot():
+            cmd.append(str(ROOT / 'rtl/physical/qfd_dv_lane_h_su_waitp.sv'))
+        blocks = []
+        if '--hierarchical' in cmd:             # translate (two blocks at a time), then compile every block with all jobs: --build gives a block one job
+            cmd.remove('--build')
+            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            opt = ['make', '-j', os.environ.get('DV_MAKE_JOBS', '16'), 'OPT_FAST=-O1', 'OPT_SLOW=-O0', 'OPT_GLOBAL=-O1']
+            blocks = sorted(p for p in obj.glob('Vqfd_hb_*') if p.is_dir())
+            cmd = ['sh', '-ec', ' && '.join([' '.join([*opt, '-C', str(p), '-f', f'{p.name}.mk', f'VM_PREFIX={p.name}']) for p in blocks]
+                                            + [' '.join([*opt, '-C', str(obj), '-f', 'Vtb_hier.mk', 'hier_build'])])]
         r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         (work / 'build.log').write_text(r.stdout)
         if r.returncode:
@@ -81,7 +93,13 @@ def run(work, name, ev, ncyc):
     exe = build(work)
     evf, lgf = work / f'{name}.ev', work / f'{name}.log'
     ev.write(evf)
-    subprocess.run([str(exe), f'+EV={evf}', f'+LOG={lgf}', f'+NCYC={ncyc}'], check=True, stdout=subprocess.DEVNULL)
+    p = subprocess.run([str(exe), f'+EV={evf}', f'+LOG={lgf}', f'+NCYC={ncyc}'], check=True, stdout=subprocess.PIPE, text=True, errors='replace')
+    # station words waiting for the neighbour (mode 2): 9 or more = wrong sums without a slice fault, so the bench stops here
+    lead = [ln for ln in p.stdout.split('\n') if ln.startswith('LEAD_')]
+    print('\n'.join(ln for ln in lead if ln.startswith('LEAD_MAX')))
+    over = [ln for ln in lead if ln.startswith('LEAD_OVERRUN')]
+    if over:
+        raise SystemExit(f'FAIL neighbour word too late at a station ({len(over)} overruns), first: {over[0]}')
     out = {}
     for line in lgf.read_text().split('\n'):
         if line.strip():
@@ -90,27 +108,57 @@ def run(work, name, ev, ncyc):
     return out
 
 
+def lane_boot():
+    """per lane start values of the bound table, None = lane heads with a built-in wait"""
+    import os
+    p = os.environ.get('DV_BOUND_TABLE')
+    return json.loads(Path(p).read_text()).get('lane_boot') if p else None
+
+
+def su_boot(ev, t, rows, settle):
+    """markers into CROM / WROM, the five start words of qc_lane_boot_check.start_program into PROG 64..68, then run them one by one"""
+    sys.path.insert(0, str(ROOT / 'tools' / 'die_plan'))
+    import qc_lane_boot_check as BC
+    lo, hi = 0x3FA50000, 0xC05A0000
+    crom = sum((v | (v << 32)) << (64 * j) for j, v in enumerate([lo] * 8 + [hi] * 8))
+    g, off = divmod(BC.MARK['wrom'], 64)                            # one table word = 4 rows = 64 values
+    wrom = sum((v >> 16) << (16 * (off + j)) for j, v in enumerate([lo] * 8 + [hi] * 8))
+    words = [int(w, 16) if isinstance(w, str) else w for w in BC.start_program(rows)]
+    for kind, ea, pay in [(1, BC.MARK['crom'] // 16, crom), (2, 4 * g, wrom)] + [(3, 32 + e, p) for e, p in D.prog_words(words)]:
+        ev.at(t, P_SWI, D.stream_table_word(kind, 15, ea, pay))
+        t += 2
+    t += settle + 2 * N + 8
+    for i in range(len(words)):
+        ev.cmd(t, D.cmd_su(64 + i, 15))
+        t += 1500
+    return t
+
+
 def load_prog_and_x(ev, lw, x, t):
     """PROG words (kind 3) for every slice on W5.st_wi, then x of every slice's owned blocks into its X region."""
+    # DV_BOUND_TABLE: the load only has to be slow enough for the longest chain and the paths inside a slice
+    settle = (D.BOUND.run('hop_st_up', 0, N - 1) + D.BOUND.run('hop_ret', 0, N - 1) + 200) if D.BOUND else 0
     ev.cmd(t, D.cmd_setid(0))                       # ids first: table words and commands are taken by dst = id
-    t += 2 * N + 6
+    t += 2 * N + 6 + settle
     for s in range(N):
         for w in lw['prog_stream'][s]:
             ev.at(t, P_SWI, D.stream_table_word(3, s, w['eaddr'], int(w['payload'], 16)))
             t += 1
-    t += 2 * N + 8
+    t += 2 * N + 8 + settle
+    if lane_boot():
+        t = su_boot(ev, t, lane_boot(), settle)
     blocks = lw['ownership']['residual']['blocks_per_slice']
     xb = lw['vm']['X']['base']
     for s in range(N):
         ev.cmd(t, D.cmd_ports(s, ar_base=xb, ar_en=1))
-        t += 2 * s + 6
+        t += 2 * s + 6 + settle
         vals = np.concatenate([x[D.BLOCK * b:D.BLOCK * (b + 1)] for b in blocks[s]])
         for w in range(0, len(vals), 16):
             ev.at(t, P_ARET, B.ar_word(vals[w:w + 16]))
             t += 1
-        t += s + 6
+        t += s + 6 + settle
         ev.cmd(t, D.cmd_ports(s, ar_base=xb, ar_en=0))
-        t += 2 * s + 8
+        t += 2 * s + 8 + settle
     return t
 
 
@@ -183,7 +231,7 @@ def main_run(work, seed, mutant):
     base = t + 8
     for c in lw['commands']:
         ev.cmd(base + c['edge'], int(c['cmd'], 16))
-    end = base + max(c['edge'] for c in lw['commands']) + 900
+    end = base + max(c['edge'] for c in lw['commands']) + 900 + (2000 if D.BOUND else 0)
     log = run(work, f'run_{mutant or "m0"}', ev, end)
     errs = B2.status_ok2(log)
     # (1) r at every slice
@@ -214,6 +262,11 @@ def main_run(work, seed, mutant):
     verdict = 'PASS' if ok == N + 1 and not errs else 'FAIL'
     print(f'DV_LOWER {verdict} {ok}/{N + 1} mutant={mutant or 0} r={exp:#010x} psums={len(want)} '
           f'commands={len(lw["commands"])}')
+    ssq0 = base + min(e for e in lw['ssq_entry'].values()) if isinstance(lw['ssq_entry'], dict) else base + min(lw['ssq_entry'])
+    root = [c for c, w in log.get('S0SU', []) if (w >> 44) & 7 == 2]
+    far = [c for c, w in log.get(f'S{N - 1}SU', []) if (w >> 44) & 7 == 2]
+    print(f'MEASURED from the first SSQ command at the W5 pin: last sum word due at the root {lw["expected"]["last_psum_leaves_root_dn"] - (ssq0 - base)}, '
+          f'r leaves the root {[c - ssq0 for c in root]}, r leaves the last slice {[c - ssq0 for c in far]}')
     for e in errs[:8]:
         print('   ', e)
     return 0 if verdict == 'PASS' else 1

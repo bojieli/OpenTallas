@@ -2207,7 +2207,7 @@ def cons_base_coverage(values, allowed):
 def _native_reset_stamp(L):
     return (int(os.environ.get("OT_LEC_RESET_CYCLES", "4")),
             os.environ.get("OT_LEC_RESET_PORTS", ""),
-            os.environ.get("OT_LEC_RESET_POLARITY", "struct"),
+            os.environ.get("OT_LEC_RESET_POLARITY", "struct") + " " + os.environ.get("OT_LEC_RESET_LEVEL", ""),
             tuple(sorted(getattr(L, "kit_reset_ports", ()) or ())),
             # Raw AIGs are immutable inside Lec; detect replacement, and the
             # mutable PI projections that determine reset polarity/bindings.
@@ -5168,9 +5168,8 @@ def reset_vars(d, pis, asserted=None, levels=None, declared=None):
     says otherwise (LEC-FPREG-7 10-27, S81 dsdv_bksel_c: port 'rst' is the ACTIVE-LOW async reset of every register,
     'always @(posedge ck or negedge rst[0])'; the name rule asserted rst = 1 = released, so the 'reset state' reset
     nothing and 6,382 points differed).  The asserted level of a reset is by definition the level that forces the
-    registers: from an all-unknown state, one edge with the port at each level (the other reset ports at their
-    level); when the opposite level of the name rule forces more than twice as many registers that the name level does
-    not force, it is the asserted level (registers constant at both levels do not count: S81 RXsf gold has ~2,070).  OT_LEC_RESET_POLARITY=name keeps the name rule only.  asserted: {pi key: logical asserted value} decided
+    registers: from an all-unknown state, as many edges with the port at each level as it takes (reset_level; the other
+    reset ports at their level) (registers constant at both levels do not count: S81 RXsf gold has ~2,070).  OT_LEC_RESET_POLARITY=name keeps the name rule only.  asserted: {pi key: logical asserted value} decided
     on the gold side, applied unchanged to the gate (one port, one polarity); levels: dict filled with {pi key: asserted
     value} -> R = {var: asserted literal value}.  declared: the kit's declared reset ports (kit_reset_ports), reset
     ports in addition to the name pattern, so a declared reset needs no name rule (KV hrst_n)."""
@@ -5188,19 +5187,80 @@ def reset_vars(d, pis, asserted=None, levels=None, declared=None):
         lv[k] = asserted[k] if asserted and k in asserted else (0 if low else 1)
         R[lit >> 1] = lv[k] ^ (lit & 1)
         key_of[lit >> 1] = k
+    given, want = {}, declared_levels() if asserted is None else {}
+    for v, k in key_of.items():
+        base = re.sub(r"\[\d+\]$", "", k[3:]).split(".")[-1]
+        if base in want:
+            given[v] = want[base] ^ lv[k] ^ R[v]                  # literal value: the pi literal may be inverted
+            lv[k], R[v] = want[base], given[v]
+    if want and set(want) - {re.sub(r"\[\d+\]$", "", k[3:]).split(".")[-1] for k in key_of.values()}:
+        raise LecError("OT_LEC_RESET_LEVEL names a port that is no reset port of the design: " + ", ".join(sorted(want)))
     if asserted is None and R and "I" in d and os.environ.get("OT_LEC_RESET_POLARITY", "struct") != "name":
-        for v in sorted(R):
-            S = {b: set(reset_state(d, {**R, v: b}, 1)[0]) for b in (0, 1)}
-            n = {b: len(S[b] - S[1 - b]) for b in (0, 1)}      # forced ONLY at that level: constant registers excluded
-            if n[1 - R[v]] > 2 * max(1, n[R[v]]):
+        for _ in range(len(R) + 1):                             # a level found later can show the level of an earlier port
+            flip = [v for v in sorted(R) if reset_level(d, R, v, key_of[v], given.get(v)) != R[v]]
+            for v in flip:
                 R[v] = 1 - R[v]
                 lv[key_of[v]] ^= 1
+            if not flip:
+                break
+        else:
+            raise LecError("reset level cannot be decided: the levels of " + ", ".join(sorted(key_of.values())) + " depend on each other")
     if levels is not None:
         levels.update(lv)
     return R
 
 
-def reset_state(d, R, cycles):
+RESET_LEVEL_EDGES = (16, 64)
+
+
+def declared_levels():
+    """OT_LEC_RESET_LEVEL=rst=0,clr=1 -> {port: asserted level}, taken from the source by the caller; anything else is an error"""
+    out = {}
+    for e in os.environ.get("OT_LEC_RESET_LEVEL", "").replace(",", " ").split():
+        m = re.fullmatch(r"([^=\s]+)=([01])", e)
+        if not m or out.get(m[1], m[2]) != m[2]:
+            raise LecError(f"OT_LEC_RESET_LEVEL: {e!r} is not port=0 or port=1, or names a port twice")
+        out[m[1]] = m[2]
+    return {k: int(v) for k, v in out.items()}
+
+
+def reset_level(d, R, v, name, given=None):
+    """the asserted level of reset port v, the other ports at R.  12-26 (TIMING): registers in front of the reset hide the level at the first edge (they
+    take the port's value at either level), and an EQUIVALENT from the released state proves less.  Edges are added until nothing changes any more, or
+    for RESET_LEVEL_EDGES[0] edges, [1] at most while the answer is open.  Counted per level: registers forced only at that level AND no longer that
+    constant (unknown, or a counter that runs) within as many edges at the other one with the other reset ports unknown (a second domain kept in reset holds the first: mu72 landing).  The second half is what makes it a reset: a constant that only runs in while the design is released stays forced
+    when the port goes back (test_lec_release_edges).  The asserted level counts more than twice as many as the other.  Everything else is an LecError,
+    never a guess, except: no register depends on the level, or the name itself says low (R[v] 0) and no register counts.
+    given (OT_LEC_RESET_LEVEL): that level; it wins unless the structure says clearly otherwise (LecError)."""
+    st = {0: {}, 1: {}}
+    for edge in range(1, RESET_LEVEL_EDGES[1] + 1):
+        new = {b: reset_state(d, {**R, v: b}, 1, st[b])[0] for b in (0, 1)}
+        only = {b: new[b].keys() - new[1 - b].keys() for b in (0, 1)}        # constant registers excluded
+        done, st = new == st, new
+        if done or (edge >= RESET_LEVEL_EDGES[0] and any(len(only[b]) > 2 * len(only[1 - b]) for b in (0, 1))):
+            break
+    n = {}
+    for b in (0, 1):
+        left, cur = set(only[b]), st[b]                                      # left: still the constant of level b
+        for _ in range(edge if left else 0):
+            new = reset_state(d, {v: 1 - b}, 1, cur)[0]
+            left = {q for q in left if new.get(q) == st[b][q]}
+            if new == cur or not left:
+                break
+            cur = new
+        n[b] = len(only[b]) - len(left)
+    got = next((b for b in (0, 1) if n[b] > 2 * n[1 - b]), None)
+    what = f"{n[0]} register(s) reset only at 0, {n[1]} only at 1"
+    if given is not None:
+        if got is not None and got != given:
+            raise LecError(f"reset level of {name}: OT_LEC_RESET_LEVEL says {given}, the source design says {got} ({what})")
+        return given
+    if got is None and (n[0] or n[1] or not done or (R[v] and (only[0] or only[1]))):
+        raise LecError(f"reset level of {name} cannot be decided: {what}; give it from the source with OT_LEC_RESET_LEVEL=port=0 or 1")
+    return R[v] if got is None else got
+
+
+def reset_state(d, R, cycles, start=None):
     """Ternary constant propagation of one side's AIG with every reset port asserted for `cycles` clock edges from
     an all-unknown power-up state -> {latch var: 0 / 1} for the registers whose value is then a proved constant (a
     register with a reset, a reset synchroniser, a register reloaded every cycle from those), plus {latch var: the
@@ -5208,7 +5268,7 @@ def reset_state(d, R, cycles):
     unknown value, so a register that only holds itself until a load stays unknown."""
     I, Lc, a = d["I"], d["L"], d["ands"]
     base = I + Lc + 1
-    st, first = {}, {}
+    st, first = dict(start or {}), {}
     for cyc in range(1, cycles + 1):
         val = [None] * (base + d["A"])
         val[0] = 0
@@ -5922,7 +5982,9 @@ def noreset_report(L):
     dropped = [dict(register=k, side=sd, value=c) for (sd, k), c in sorted(getattr(L, "noreset_dropped", {}).items())
                if (sd, k) not in L.hyp]
     L.noreset_kept_all, L.noreset_dropped_all = kept, dropped      # uncapped: noreset_listing
-    return dict(enabled=True, reset_ports=L.rst_ports, reset_asserted=getattr(L, "rst_asserted", {}), reset_cycles=int(os.environ.get("OT_LEC_RESET_CYCLES", "4")),
+    return dict(enabled=True, reset_ports=L.rst_ports, reset_asserted=getattr(L, "rst_asserted", {}),
+                reset_level_given=declared_levels(),                    # levels the caller gave (OT_LEC_RESET_LEVEL): not found by the structure alone
+                reset_level_rule=os.environ.get("OT_LEC_RESET_POLARITY", "struct"), reset_cycles=int(os.environ.get("OT_LEC_RESET_CYCLES", "4")),
                 release_edges=int(os.environ.get("OT_LEC_RELEASE_EDGES", "8")),
                 n_release=sum(1 for e in kept if e["basis"] == "release"),
                 release=[e for e in kept if e["basis"] == "release"][:500],
@@ -10642,7 +10704,7 @@ def via_docker(args, image, mem):
     for k in ("OT_LEC_GUIDANCE", "OT_LEC_GUIDANCE_STRICT"):     # TOOL-LECGUIDE switches
         if os.environ.get(k):
             cmd += ["-e", f"{k}={os.environ[k]}"]
-    for k in ("OT_LEC_LATCH", "OT_LEC_RESET_CYCLES", "OT_LEC_TAP_TIE"):   # model switches (reset contract: KIT/reset_contract.json)
+    for k in ("OT_LEC_LATCH", "OT_LEC_RESET_CYCLES", "OT_LEC_TAP_TIE", "OT_LEC_RESET_LEVEL", "OT_LEC_RESET_POLARITY"):   # model switches (reset contract: KIT/reset_contract.json)
         if os.environ.get(k):
             cmd += ["-e", f"{k}={os.environ[k]}"]
     sol = os.environ.get("OT_LEC_SOLVER", "")

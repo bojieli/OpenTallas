@@ -21,6 +21,9 @@
 // re-ripple the carries inside a parent block (W13: the plain form closed standalone and failed in context).
 // LAT 3 has the cuts of ot_hdc_fp32_add_fast (after A, after B, after C).
 // ---------------------------------------------------------------------------
+`ifndef OT_HDC_ADD_SENTB1
+ `define OT_HDC_ADD_SENTB1 0
+`endif
 module ot_hdc_fp32_add_lat #(
     parameter integer LAT = 3,
     // CUTS >= 0 picks the extra cuts explicitly, bits {D, C, B, A} (LAT must be 3 + their count); -1: by LAT.
@@ -35,7 +38,11 @@ module ot_hdc_fp32_add_lat #(
     //   E  inside A2: swap-select the smaller operand + one jam shifter | sticky OR, d >= 28 pick
     //   F  inside B2a: carry pick, sentinel OR | LZC
     //   G  inside C2: round carry, exponent, encode, overflow | zero check, output select
-    parameter integer XCUTS = 0
+    parameter integer XCUTS = 0,
+    // SENTB1 = 1: the exponent-floor sentinel (a function of the exponent only) is decoded in B1, beside the 28-bit
+    // prefix adds, and registered in the B cut instead of being decoded behind it.  Same clocks, same values; 27 more
+    // register bits.  Needs CUT_B (LAT >= 4); without that cut it changes nothing.
+    parameter integer SENTB1 = `OT_HDC_ADD_SENTB1
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -172,6 +179,22 @@ module ot_hdc_fp32_add_lat #(
     ot_hdc_ksadd_k #(.W(28)) u_sum (.a(big28), .b(s1_small), .cin(1'b0), .s(sum_w), .cout(sum_c));
     ot_hdc_ksadd_k #(.W(28)) u_dif (.a(big28), .b(XC_E ? xe_smalln : ~s1_small), .cin(1'b1), .s(dif_w), .cout(dif_c));
     localparam integer WB = 1 + 1 + 1 + 1 + 2 + 32 + 8 + 28 + 28;
+    wire [26:0] sent_q;                                // SENTB1: sentinel of t_exp, registered with u_cb
+    generate if (SENTB1 != 0) begin : g_sentb1
+        wire [7:0]  s1_room = s1_exp - 8'd1;
+        wire [26:0] s1_sent = (s1_room <= 8'd26) ? (27'd1 << (5'd26 - s1_room[4:0])) : 27'd0;
+        if (CUT_B == 0) begin : g_w
+            assign sent_q = s1_sent;
+        end else if (DRST != 0) begin : g_r            // reset value 0 = the sentinel of the reset exponent 0
+            ot_hdc_w11_cut #(.W(27), .CUT(1), .VB(-1)) u_cbs (.clk(clk), .rst_n(rst_n), .d(s1_sent), .q(sent_q));
+        end else begin : g_n                           // plain flops, like the exponent they belong to
+            reg [26:0] sent_r;
+            always @(posedge clk) sent_r <= s1_sent;
+            assign sent_q = sent_r;
+        end
+    end else begin : g_sentb2
+        assign sent_q = 27'd0;
+    end endgenerate
     wire [WB-1:0] b2_in;
     ot_hdc_w11_cut #(.W(WB), .CUT(CUT_B), .VB(DRST ? -1 : WB - 1)) u_cb (.clk(clk), .rst_n(rst_n),
         .d({s1_v, s1_byp, s1_sub, s1_sign, s1_err, s1_code, s1_exp, sum_w, dif_w}), .q(b2_in));
@@ -185,7 +208,7 @@ module ot_hdc_fp32_add_lat #(
     wire carry = sum[27];
     wire [26:0] add_val = carry ? {sum[27:2], sum[1] | sum[0]} : sum[26:0];
     wire [7:0]  room = t_exp - 8'd1;
-    wire [26:0] sentinel = (room <= 8'd26) ? (27'd1 << (5'd26 - room[4:0])) : 27'd0;
+    wire [26:0] sentinel = (SENTB1 != 0) ? sent_q : (room <= 8'd26) ? (27'd1 << (5'd26 - room[4:0])) : 27'd0;
     wire [5:0]  lz_w;
     ot_hdc_lzc32 u_lzc (.x({dif[26:0] | sentinel, 5'b11111}), .n(lz_w));
     // B2a -> B2b boundary (LAT >= 7)

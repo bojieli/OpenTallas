@@ -694,8 +694,11 @@ def rank_line_cfg(budgets, tn):
     if not hit:
         return None
     row = per[max(hit, key=lambda k: (len(k), k))] or {}
-    return dict(min_bits=int(row.get("min_bits", RANK_LINE_MIN_BITS)), span_um=float(row.get("span_um", RANK_LINE_SPAN_UM)),
-                min_um=float(row.get("min_um", RANK_LINE_MIN_UM)))
+    cfg = dict(min_bits=int(row.get("min_bits", RANK_LINE_MIN_BITS)), span_um=float(row.get("span_um", RANK_LINE_SPAN_UM)),
+               min_um=float(row.get("min_um", RANK_LINE_MIN_UM)))
+    if row.get("inserted"):     # REVIEW-KV3-SYS 12-26: inserted u_ist_ stations on lines too (inserted_rank_lines); absent = unchanged
+        cfg["inserted"] = True
+    return cfg
 
 
 def rank_line_blocks(t, halo=RANK_LINE_CLEAR_UM):
@@ -782,6 +785,56 @@ def auto_rank_line(t, p, prev, nxt, bus, cfg):
         if ln >= cfg["min_um"]:
             return tuple(round(v, 3) for v in seg), order
     return None
+
+
+def inserted_rank_lines(t, e, bus, width, regs, names, cfg, reversed_=False):
+    """REVIEW-KV3-SYS 12-26 (RANK-SEAT for inserted stations, opt-in rank_line_types row key inserted: true): the plain is_place
+    of an inserted station u_ist_<bus>_<j> packs all its bits round one point (station grid spiral: a ~100 x 15 um blob for 550
+    bits), so every hop of a wide bus runs as a ribbon a few um high with more nets than all M2+M4 tracks (kv3_sys_c w7s
+    pack_check 722 hot bins, detail route 113k markers on M2-M4).  Same auto line as the packed pad ranks (auto_rank_line):
+    the station's q rank across the travel direction, centred on the planned point, bit order kept.  -> [(rs_rank_line call,
+    kit_rank_lines row)]; [] when the row key is absent, the bus is narrower than min_bits, or no line fits (point block kept).
+    regs/names in emission order; reversed_ = regs were reversed from the plan order (out bus launched at the face)."""
+    if not cfg or not cfg.get("inserted") or width < cfg["min_bits"]:
+        return []
+    ends = (e.get("from_um"), e.get("to_um"))
+    if reversed_:
+        ends = ends[::-1]
+    own = t.get("relay_rank_sites") or {}
+    out = []
+    for k, (p, nm) in enumerate(zip(regs, names)):
+        if not nm.startswith("u_ist_") or f"{nm}.q" in own:
+            continue
+        prev = regs[k - 1] if k else ends[0]
+        nxt = regs[k + 1] if k + 1 < len(regs) else ends[1]
+        rl = auto_rank_line(t, p, prev, nxt, bus, cfg)
+        if rl:
+            out.append((rank_line_call([f"{nm}.q"], rl[0], rl[1]),
+                        dict(rank=f"{nm}.q", line_um=[list(rl[0][:2]), list(rl[0][2:])], order=rl[1])))
+    return out
+
+
+def packed_rank_lines(t, e, bus, width, regs, sites, packed, cfg, floating=False):
+    """RANK-SEAT auto lines of a packed receiver delay u_lpad_<bus> (ot_dp_dly / _cnt): register stage j at its packed site
+    regs[k] (sites = packed_sites), on a line across the hop prev site -> next site (chain ends from_um / to_um).  The last
+    stage of an ot_dp_dly is named q[b], so it is an alternative name.  floating = the chain is sites=float (no is_place):
+    lines only when the rank_line_types row says inserted: true (REVIEW-SVC-LO 12-26, svc_lo float landing pads), so a
+    float kit without that key is unchanged.  -> [(rs_rank_line call, kit_rank_lines row)]."""
+    if not cfg or width < cfg["min_bits"] or (floating and not cfg.get("inserted")):
+        return []
+    own = t.get("relay_rank_sites") or {}
+    out = []
+    for sj, (j, k) in enumerate(sites):
+        names = [packed["instance"] + f".r[{j}]"] + ([packed["instance"] + ".q"]
+                                                    if j == packed["depth"] - 1 and packed["master"] == "ot_dp_dly" else [])
+        if any(nm in own for nm in names):
+            continue
+        rl = auto_rank_line(t, regs[k], regs[sites[sj - 1][1]] if sj else e.get("from_um"),
+                            regs[sites[sj + 1][1]] if sj + 1 < len(sites) else e.get("to_um"), bus, cfg)
+        if rl:
+            out.append((rank_line_call(names, rl[0], rl[1]),
+                        dict(rank=names[-1], line_um=[list(rl[0][:2]), list(rl[0][2:])], order=rl[1])))
+    return out
 
 
 def _genbug_gate(text):
@@ -2893,18 +2946,20 @@ def main(argv):
                     tcl.append(PACKED_EXACT_BANK_TCL)
                 tcl.append(call)
             sites=packed_sites(regs,packed['depth'])
+            if floating and not channel and exact_meta is None:
+                # REVIEW-SVC-LO 12-26: a FLOAT packed pad chain gets its rank lines only with the row key inserted: true
+                for call,row_ in packed_rank_lines(t,e,b,W,regs,sites,packed,rl_cfg,floating=True):
+                    rl_calls.append(call)
+                    rl_rows.append(row_)
             for sj,(j,k) in enumerate(sites):
                 if floating or channel or exact_meta is not None:
                     break
                 x,y=regs[k]
                 # RANK-SEAT auto (budgets.rank_line_types): the packed pad rank of a wide bus on a line instead of a block
-                rl_names=[packed['instance']+f'.r[{j}]']+([packed['instance']+'.q'] if j == packed['depth']-1 and packed["master"] == "ot_dp_dly" else [])
-                if rl_cfg and W >= rl_cfg['min_bits'] and not any(nm in (t.get('relay_rank_sites') or {}) for nm in rl_names):
-                    rl=auto_rank_line(t,regs[k],regs[sites[sj-1][1]] if sj else e.get('from_um'),
-                                      regs[sites[sj+1][1]] if sj+1 < len(sites) else e.get('to_um'),b,rl_cfg)
-                    if rl:
-                        rl_calls.append(rank_line_call(rl_names,rl[0],rl[1]))
-                        rl_rows.append(dict(rank=rl_names[-1],line_um=[list(rl[0][:2]),list(rl[0][2:])],order=rl[1]))
+                if sj == 0:
+                    for call,row_ in packed_rank_lines(t,e,b,W,regs,sites,packed,rl_cfg):
+                        rl_calls.append(call)
+                        rl_rows.append(row_)
                 pattern='*'+packed['instance']+f'[./]r\\[{j}\\]\\[*'
                 anyg='*'+packed['instance']+'[./]*'
                 if j == packed['depth'] - 1:
@@ -3065,9 +3120,17 @@ def main(argv):
                   f"{max(g['hop_um'] for g in bgrp['groups'].values())} um, {bgrp['unresolved_bits']} bits keep the merged site)")
         elif floating:
             print(f"kit_istations: {tn} {bus}: sites=float, {len(names)} stages left to placement")
+            # REVIEW-SVC-LO 12-26: float stations of a wide bus still get rank lines when the row says inserted: true
+            # (no is_place: GPL would pile every bit round one point at the bus crossing; svc_lo t5/t7 PACKED-SEVERE)
+            for call, row_ in inserted_rank_lines(t, e, b, W, regs, names, rl_cfg, regs is not e["regs_um"]):
+                rl_calls.append(call)
+                rl_rows.append(row_)
         else:
             for (x, y), nm in zip(regs, names):
                 tcl.extend(ordered_station_row(nm, W, x, y, bus, b.get("face"), t.get("outline_um")))
+            for call, row_ in inserted_rank_lines(t, e, b, W, regs, names, rl_cfg, regs is not e["regs_um"]):
+                rl_calls.append(call)
+                rl_rows.append(row_)
         og_rows = []
         if e.get("or_groups") and b["dir"] != "out":
             raise SystemExit(f"kit_istations: {tn} {bus}: or_groups is an OUT bus form")
@@ -3099,7 +3162,7 @@ def main(argv):
     if rl_calls:
         tcl.extend([RANK_TCL] + rl_calls)
         man["kit_rank_lines"] = rl_rows
-        print(f"kit_istations: {tn}: RANK-SEAT {len(rl_calls)} packed pad ranks on lines (budgets.rank_line_types)")
+        print(f"kit_istations: {tn}: RANK-SEAT {len(rl_calls)} station ranks on lines (budgets.rank_line_types)")
     # existing RTL stage flops at plan relay sites (0 cycles; DIE-KV-59 10-31)
     rs = relay_sites_lines(tn, t)
     if rs:

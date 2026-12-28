@@ -134,35 +134,51 @@ def check(texts, landing_sha=None, landed=None, table=None, program=None):
 
 # abstracts of the eight counted cores with the fixed wait of 9 (qcviews_1111).  The bind sees a lane core only as its view, never as RTL,
 # so every other view of these modules counts as a new core that needs proof.
-OLD_LEF_SHA256 = {
-    "983bf5f4fca32fdd5c82f6cbeaa92eae315ac716edeea42ec710e221315d5419",  # l0
-    "a5e35584e4fe41326b0ba55cb2581e2f774fe11920e71c4c735e783173bb89da",  # l1
-    "11adcb1a40b4b118be0667dd1a76e8ceca0b7fef436ee9419049dd8ecb97c7d6",  # l2
-    "2402a79edcc3eb1efeaaf9f4762a842502d4a9d3f1d2d7956259663a462927cd",  # l3
-    "854ae13110d8ef70eebe7e90c56243f706bf821ecb7db69d1ccd6764b9b91d56",  # l4
-    "a0af9bcaa01fedbee89c8b5481a8c956ad8582ebfdf7b55b073136240270f58c",  # l5
-    "67ac2927be6e67c54bb090d29d564f37e68aabb124667d29c9db3dba0a09dce7",  # l6
-    "2f8e5a1a0f30fb061e8b01c1ce7e7066eadfbb24e905d4561de7652afcfa9ea3",  # l7
-}
+# Which database a lane-core view was made from.  The abstract (LEF) alone does not tell: new cores can have a LEF
+# byte-identical to the old one (same outline, pins and blockage), so LEF, TT lib and FF lib are matched together.
+VIEWS = Path(__file__).with_name("qc_lane_core_views.json")
+
+
+def identify(module, lef, lib):
+    """-> (generation, db_sha256) of the view, or (None, why).  lef / lib = the plan entry's files; the FF lib lies
+    beside the TT lib.  Anything missing or unmatched is unknown; the caller stops."""
+    if lef is None or lib is None or not lib.name.endswith("_tt.lib"):
+        return None, "plan entry does not name lef and <core>_tt.lib"
+    ff = lib.with_name(lib.name[:-len("_tt.lib")] + "_ff.lib")
+    got = {}
+    for k, f in (("lef_sha256", lef), ("tt_lib_sha256", lib), ("ff_lib_sha256", ff)):
+        if not f.is_file():
+            return None, f"view file {f} is missing"
+        got[k] = hashlib.sha256(f.read_bytes()).hexdigest()
+    rows = [r for r in json.loads(VIEWS.read_text())["views"]
+            if r["module"] == module and all(r[k] == v for k, v in got.items())]
+    if len({(r["generation"], r["db_sha256"]) for r in rows}) != 1 or rows[0]["generation"] not in ("old", "new"):
+        return None, f"view {lef} matches no single database in {VIEWS.name}"
+    return rows[0]["generation"], rows[0]["db_sha256"]
+
+
 KEYS = {"landed", "table", "program", "rtl"}
 
 
 def bind_gate(files, asbuilt, base, landing, hard_cores=(), trial=False):
     """The bind's call -> (errors, record or None).  None = no lane core with the new head in this bind: nothing is said or changed.
-    files = the sources of the elaboration and of bind.f; hard_cores = the plan's hard core entries, whose LEF tells old from new;
+    files = the sources of the elaboration and of bind.f; hard_cores = the plan's hard core entries; their view files tell the database, old or new (identify);
     asbuilt.lane_boot = {"landed", "table", "program": files, "rtl": [the sources the new cores were built from]}."""
     def path(p):
         return Path(p) if Path(p).is_absolute() else Path(base) / p
     key = (asbuilt or {}).get("lane_boot")
-    new, old, bad = set(), set(), []
+    new, old, bad, dbs = set(), set(), [], {}
     for h in hard_cores or ():
         if not re.fullmatch(r"qfd_qc_su_lane_w_l\d", str(h.get("module"))):
             continue
-        f = path(h.get("lef") or "?")
-        if not f.is_file():
-            bad.append(f"QC_LANE_BOOT {h['module']}: view {f} is missing, old or new core unknown")
+        m = str(h["module"])
+        f = [path(h[k]) if isinstance(h.get(k), str) else None for k in ("lef", "lib")]
+        kind, what = identify(m, *f)
+        if kind is None:
+            bad.append(f"QC_LANE_BOOT {m}: {what}; old or new core unknown")
             continue
-        (old if hashlib.sha256(f.read_bytes()).hexdigest() in OLD_LEF_SHA256 else new).add(h["module"])
+        (old if kind == "old" else new).add(m)
+        dbs[m] = what
     texts = []
     for f in dict.fromkeys(map(str, files)):
         p = Path(f)
@@ -175,7 +191,9 @@ def bind_gate(files, asbuilt, base, landing, hard_cores=(), trial=False):
     if new and old:
         bad.append(f"QC_LANE_BOOT old and new lane cores mixed: old {sorted(old)}, new {sorted(new)}")
     if not isinstance(key, dict) or set(key) - KEYS:
-        return bad + ["QC_LANE_BOOT new su lane cores in this bind, but asbuilt.lane_boot does not name landed / table / program / rtl"], dict(verdict="FAIL")
+        if new or any(h == NEW for v in by.values() for h, _ in v) or any(NEW in x for x in stray) or key:
+            bad = bad + ["QC_LANE_BOOT new su lane cores in this bind, but asbuilt.lane_boot does not name landed / table / program / rtl"]
+        return bad, dict(verdict="FAIL", problems=bad)
     shas = {}
 
     def read(k, f):
@@ -196,7 +214,7 @@ def bind_gate(files, asbuilt, base, landing, hard_cores=(), trial=False):
         v = "TRIAL" if trial else "FAIL"
     if bad or more:
         v = "FAIL"
-    rec = dict(verdict=v, problems=bad + more, open=todo, landing_sha256=sha, files_sha256=shas, new_views=sorted(new))
+    rec = dict(verdict=v, problems=bad + more, open=todo, landing_sha256=sha, files_sha256=shas, new_views=sorted(new), view_dbs=dbs)
     if v == "TRIAL":
         rec["DO_NOT_COUNT"] = "start program not proven"
     return bad + [f"QC_LANE_BOOT {x}" for x in more + (todo if v == "FAIL" else [])], rec

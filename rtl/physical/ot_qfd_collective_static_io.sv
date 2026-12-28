@@ -62,6 +62,8 @@ module qfd_collective_static_io #(
  output wire shared_tx_valid,output wire[1042:0]shared_tx,output wire shared_fault,
  output wire[39:0]transport_fault_cause
 );
+// OT_UCIE_RELAY stage counts of the UCIe share (sender, receiver): the share is built with them and the PHY check below adds them.
+ localparam integer UCIE_RELAY_TX=2,UCIE_RELAY_RX=1;
  wire  up_valid;
  wire [545:0] up_rec;
  wire  dp_valid;
@@ -169,7 +171,7 @@ module qfd_collective_static_io #(
  assign gb_core_fault=0;assign gb_fdi_fault=0;
  end
  assign shared_fault=mux_fault|gb_core_fault|gb_fdi_fault;
- qfd_ucie_static_share #(.RXW(SIX_FIVE?597:1043)) u_shared(.clk(face_ck[6]),.rst_n(rst_n),
+ qfd_ucie_static_share #(.RXW(SIX_FIVE?597:1043),.RELAY_TX(UCIE_RELAY_TX),.RELAY_RX(UCIE_RELAY_RX)) u_shared(.clk(face_ck[6]),.rst_n(rst_n),
  .tx_slot(expected_tx[1:0]),.tx_valid(phy_tx_valid[1:0]),
  .p_frame(phy_tx[0+:597]),.r_frame(phy_tx[597+:565]),
  .rx_slot(expected_rx[1:0]),.phy_rx_valid(mux_rxv),.phy_rx(mux_rx[(SIX_FIVE?597:1043)-1:0]),
@@ -222,7 +224,15 @@ module qfd_collective_static_io #(
  .epoch_abort(transport_abort[f]),.fault_cause(transport_fault_cause[f*8+:8]));
  end endgenerate
  // The fixed die-name collective LU/LS defines and this parent must agree.
- initial if(SIX_FIVE && (PU!=20 || !SHARED_UCIE))$error("six_five (r10 200MHz block stage) requires the actual 20-core-edge registered-pin PHY calendar and the single 1043 boundary");
+ // OT_UCIE_RELAY: the share's RELAY_TX sender and RELAY_RX receiver stages add that many core edges to the UCIe link, so the
+ // calendar's PHY follows the built numbers (the share gets the same two parameters)
+ localparam integer SIX_FIVE_PU=20+
+`ifdef OT_UCIE_RELAY
+  UCIE_RELAY_TX+UCIE_RELAY_RX;
+`else
+  0;
+`endif
+ initial if(SIX_FIVE && (PU!=SIX_FIVE_PU || !SHARED_UCIE))$error("six_five (r10 200MHz block stage) requires the actual registered-pin PHY calendar (PU 20, plus the relay stages with OT_UCIE_RELAY) and the single 1043 boundary");
  // Q-COLLCAL3 10-18: the die-name collective takes LU / LS from this parent (one calendar profile by construction;
  // was a compare against the OT_QFDS_* defines, which a GEN-compiled LS in die.v.params.json could not satisfy).
 endmodule

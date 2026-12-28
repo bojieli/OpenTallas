@@ -23,14 +23,19 @@ module tb_head_exit #(parameter integer ND=4,LINK=9,EXIT=1,IDR=2);
    if(tr==0&&(r[76:0]!==77'h1a5a5+77'(r[138:131])||r[130:77]!=={1'b1,21'd16754,32'(r[138:131]*7)}||r[140:139]!=0||r[141]!=0))bad<=bad+1;end
   else if(r[142:0]!=0)bad<=bad+1;end
  always@(posedge ck)if(rn&&quiet>4000&&ro[0]&&ro[3:1]==6)left<=left+1;
+ // the holds of the host lane as host_exit follows them against the lane itself
+ integer slip=0;generate if(EXIT!=0)begin:g_slip always@(negedge ck)if(rn&&t>400&&{h.u_logic.g_hx.u_hx.rp,h.u_logic.g_hx.u_hx.sp,h.u_logic.g_hx.u_hx.wt}!=={h.rp,h.sp,h.cooldown})slip=slip+1;end endgenerate
+ integer rg=0,rph=0;
+ // +RG=g +RP=p: a token result to the host every g clocks for 240 clocks, from before the RETURN frames on
+ always@(negedge ck)if(rg!=0)begin if(quiet>5990&&quiet<6230)force h.u_logic.htv0_q=(quiet%rg==rph);else if(quiet==6230)release h.u_logic.htv0_q;end
  integer eg=0,ef=0,el=0,es=0,eh=0,el2=0,miss=0;
  initial begin void'($value$plusargs("F=%s",f));$readmemh(f,fr);for(n=0;n<256&&fr[n]!==~528'd0;n++);for(k=0;k<=ND;k++)for(j=0;j<LINK;j++)ln[k][j]=0;for(k=0;k<256;k++)got[k]=0;
-  void'($value$plusargs("TRAIN=%d",train));void'($value$plusargs("TG=%d",tg));void'($value$plusargs("GOT=%d",eg));void'($value$plusargs("SF=%b",ef));void'($value$plusargs("LOST=%d",el));void'($value$plusargs("STRAY=%d",es));void'($value$plusargs("LEFT=%d",el2));end
+  void'($value$plusargs("RG=%d",rg));void'($value$plusargs("RP=%d",rph));void'($value$plusargs("TRAIN=%d",train));void'($value$plusargs("TG=%d",tg));void'($value$plusargs("GOT=%d",eg));void'($value$plusargs("SF=%b",ef));void'($value$plusargs("LOST=%d",el));void'($value$plusargs("STRAY=%d",es));void'($value$plusargs("LEFT=%d",el2));end
  always@(negedge ck)begin t=t+1;if(t==300)rn=1;hv=0;inj=0;
   if(t>=700&&i<n)begin wt=wt+1;if(wt>=fr[i][527:512])begin hv=1;hd={1'b1,24'd0,fr[i][511:0],8'd0,2'd0,2'd0,4'd7};i=i+1;wt=0;end end
   if(i==n)quiet=quiet+1;
   if(quiet>6000&&tr<train&&quiet%tg==0)begin inj[0]=1;inj[3:1]=6;inj[21+:32]=32'h31454248;inj[53+:4]=2;inj[57+:4]=3;inj[61+:8]=8'(tr+200);inj[87+:10]=131;tr=tr+1;end
   if(quiet==9000)begin for(k=0;k<ND;k++)if(got[k]!=1)miss=miss+1;
    $display("%s records %0d (stages without exactly one: %0d) STATUS %0d lost %b stray %b wrong %0d, host frames still sent round %0d, stage faults %b, head fault %b fv %h",
-    (ngot==eg&&flt===ND'(ef)&&lost==el[0]&&stray==es[0]&&bad==0&&(left!=0)==el2[0]&&cf===(el[0]|es[0])&&!rf&&(train!=0||eg!=ND||miss==0))?"PASS":"FAIL",ngot,miss,stats,lost,stray,bad,left,flt,cf,fv);$finish;end end
+    (slip==0&&ngot==eg&&flt===ND'(ef)&&lost==el[0]&&stray==es[0]&&bad==0&&(left!=0)==el2[0]&&cf===(el[0]|es[0])&&!rf&&(train!=0||eg!=ND||miss==0))?"PASS":"FAIL",ngot,miss,stats,lost,stray,bad,left,flt,cf,fv);$finish;end end
 endmodule

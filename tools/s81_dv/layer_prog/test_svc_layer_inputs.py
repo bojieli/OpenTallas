@@ -1,5 +1,6 @@
 """The layer compiler hands --svc-cycles / --svc-arrival to lower_svc.bound_inputs and refuses them where they cannot apply."""
 import inspect
+import json
 import os
 import subprocess
 import sys
@@ -207,6 +208,8 @@ def test_a_layer_with_the_stage_set_on_the_placed_die(tmp_path, monkeypatch, pro
                 own = {k: self.__dict__[k] for k in ('timing_profile', 'timing', 'hs', 'npass', 'pio_extra', 'so_input_profile')}
                 self.__dict__.update(H8.synth(8, mod=m).__dict__, **own)
                 self.fx, self.anchor, self.sc, self.sink = tmp_path, {}, self.pv[:, :0], self.sinkw
+                self.tag = kw.get('tag', 0)                               # the number the compiler gave the job, not the one of synth,
+                self.frames = self._frames()                              # in the headers too
                 made.append((m.SVC_STAGES, self.timing_profile))
         monkeypatch.setattr(m.Job, '__init__', init)
         monkeypatch.setattr(m, 'SVC_H', 8)                                # read from the environment when the module is loaded
@@ -232,6 +235,8 @@ def test_a_layer_with_the_stage_set_on_the_placed_die(tmp_path, monkeypatch, pro
     real, progs = DC.vq_mode_check, []
     monkeypatch.setattr(DC, 'vq_mode_check', lambda die, prog, *a: progs.append(prog) or real(die, prog, *a))
     r = DC.compile_layer('L0', tmp_path / 'out', DC.ROOT, smoke=False, fixtures=tmp_path, svc_timing_profile=prof)
+    svc, = json.loads((tmp_path / 'out/prog/calendar.json').read_text())['svc_rows']
+    assert svc['headers'] == [svc['row']] and svc['end'] > svc['issue']
     prog = progs[-1]                                                      # lowered again after a clash on the control lines
     assert set(made) == {(1, prof)} and [r for r in prog.rows if r['eng'] == DC.ENG['SVC']]
     assert L.SVC_STAGES == 0

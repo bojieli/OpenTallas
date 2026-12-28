@@ -41,6 +41,7 @@ import json
 import math
 import re
 import sys
+import time
 from functools import cached_property
 from pathlib import Path
 
@@ -2107,11 +2108,14 @@ def edge_obstruction_hooks(kd):
 
 CHECKS = ("corner_modes", "ff_binding", "clock_pin_geometry", "rc_calibration", "duplicate_modules", "keep_hook",
           "pins_canonical", "mesh_vias", "macro_channels", "clock_entry_clear", "island_macro_clear", "macro_pin_grid",
-          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks", "plan_fidelity", "plan_frame")
+          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks", "plan_fidelity", "plan_frame",
+          "m1v1_route_hook")
 # OWNER 11-03 07:0x (KW-FIX-4): the only contract checks that block a kit (kit_preflight) are certain tool failures:
 # duplicate_modules = Yosys "Re-definition of module"; macro_instances = place_macro / MACRO_PLACEMENT_TCL on an instance
 # the netlist does not have (OpenROAD error).  Every other check is a design target, reported as contract_advisory.
-TOOL_FAIL_CHECKS = ("duplicate_modules", "macro_instances")
+# m1v1_route_hook (COORD 26 Dec) reports no error before M1V1_REFUSE_AT, so it only blocks from then on.
+TOOL_FAIL_CHECKS = ("duplicate_modules", "macro_instances", "m1v1_route_hook")
+M1V1_REFUSE_AT = 1798389900    # 2026-12-27 08:45 -0800
 MACRO_GEOMETRY_CHECKS = ("macro_channels", "clock_entry_clear", "macro_pin_grid", "reserved_macro_pin_access")
 
 
@@ -2129,6 +2133,45 @@ def is_core_kit(kd):
     except (OSError, ValueError):
         pass
     return (kd / "core.json").is_file() or (kd / "core_infra_plan.json").is_file()
+
+
+def m1v1_route_hook(kd, now=None):
+    """A kit that still has to detail route must source m1v1_route_rules.tcl (after global route or before detail route)."""
+    kd = Path(kd)
+    mk = kd / "config.mk"
+    if not mk.is_file() or list(kd.glob("run/results/asap7/*/*/5_2_route.odb")):
+        return [], dict(applies=False)
+    cfg = mk.read_text()
+    loaded = False
+    # a resume from an existing 5_1_grt.odb does not rerun the POST_GLOBAL_ROUTE hook: it counts only if that global route ran it
+    variables = ["POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"]
+    if list(kd.glob("run/results/asap7/*/*/5_1_grt.odb")) and not any(
+            "M1V1-RULES V1" in log.read_text(errors="replace") for log in kd.glob("run/logs/asap7/*/*/5_1_grt.log")):
+        variables = ["PRE_DETAIL_ROUTE_TCL"]
+    for var in variables:
+        found = re.findall(r"^(?:override\s+)?export\s+%s\s*[:?]?=\s*/work/(\S+)\s*$" % var, cfg, re.M)
+        if not found:
+            continue
+        name = found[-1]
+        hook = kd / name
+        if name == "m1v1_route_rules.tcl" or (hook.is_file() and re.search(
+                r"^\s*source\s+/work/m1v1_route_rules\.tcl\b", hook.read_text(), re.M)):
+            loaded = True
+    rules = kd / "m1v1_route_rules.tcl"
+    if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
+        record = kd / "m1v1_fallback.json"
+        if not record.is_file():
+            return [], dict(applies=True)
+        warning = "DRT-1231 fallback in force (m1v1_fallback.json): label the row; no signature without a clean M1/V1 check"
+        print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+        return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
+    msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
+           "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts); "
+           "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")
+    if (time.time() if now is None else now) < M1V1_REFUSE_AT:
+        print(f"WARNING m1v1_route_hook {msg} (refused from 2026-12-27 08:45)", file=sys.stderr)
+        return [], dict(applies=True, warning=msg)
+    return [msg], dict(applies=True)
 
 
 def run_all(kd, plan_dir=None, *, plan=None):

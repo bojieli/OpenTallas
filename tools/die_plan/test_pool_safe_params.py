@@ -3,7 +3,7 @@ pool_safe_<main|alternate>.sv; pool_regional_source.py --safe -> pool_regional_s
   * every committed variant and manifest equals generator output byte for byte (a hand edit goes red);
   * every parameter ot_s81sl_kv_leaf overrides on ot_s81sl_cmp_pool is declared by every pool definition (yosys
     "Can't find object for defparam X" at kit gen_lint, ot_s81sl_kv_leaf__t2: HARD 11-23, TQB 11-24);
-  * with kv_leaf's own defaults (no explicit TQB / HARD, HARD_RQ 0) the safe pool elaborates; TQB != 3 is rejected;
+  * with kv_leaf's own defaults (no explicit TQB / HARD, HARD_RQ 0) the safe pool elaborates; TQB is 3, on the ALTERNATE pool 3 or 4 (KVLEAF 12-26), everything else is rejected;
   * HARD 1 (KVLEAF 12-25) exists on the ALTERNATE pool only, with lanes in the block dsfd_sl_t_cplsa (LM 7 / LA 6); it
     is the same function as HARD 0, proven here with planted errors that must be found."""
 import hashlib
@@ -136,7 +136,7 @@ def rtlil_name():
 @YOSYS
 @pytest.mark.parametrize('pool,wrong', [
     ('pool_safe_main.sv', ('.TQB(4)', '.HARD(1)')),
-    ('pool_safe_alternate.sv', ('.TQB(4)', '.HARD(2)', '.HARD(1), .LM(5), .LA(4)', '.HARD(1), .MUT(3)'))])
+    ('pool_safe_alternate.sv', ('.TQB(2)', '.TQB(5)', '.HARD(2)', '.HARD(1), .LM(5), .LA(4)', '.HARD(1), .MUT(3)'))])
 def test_yosys_kv_leaf_defaults_elaborate_and_wrong_values_fail(tmp_path, pool, wrong):
     """No explicit TQB / HARD = the kv_leaf default instantiation (KV_CPQ 3, HARD_RQ 0 -> HARD 0) must elaborate; the
     values the pool does not have must fail.  yosys prints the guard as "Can't resolve task name `$error'" at the
@@ -205,3 +205,39 @@ def test_hard_lanes_equal_soft_lanes_and_planted_errors_are_found(tmp_path):
                                    ('bad_role', bad_role, 1, False), ('bad_y', bad_y, 1, False)):
         pool_netlist(tmp_path, name, text, hard)
         assert proven(tmp_path, name) is want, name
+
+
+QTB = """module dsfd_sl_t_cplsa(input wire ck,rst,i_v,input wire [1:0] i_role,input wire [31:0] i_d,output wire o_v,output wire [31:0] o_y,o_y32,output wire fault);
+ reg [4:0] s; always @(posedge ck or negedge rst) if (!rst) s <= 0; else s <= {s[3:0], i_v && i_role == 3};
+ assign o_v = s[4]; assign o_y = 0; assign o_y32 = 0; assign fault = 0;
+endmodule
+module tb; parameter TQB = 3, LOOP = 7; reg clk = 0, rst_n = 0, start = 0; always #1 clk = ~clk;
+ wire rv, bz, dn, fl; reg [31:0] p = 0; always @(posedge clk) p <= {p[30:0], rv};
+ reg [1:0] want [0:1023]; integer a = 0, b = 0, bad = 0; reg popped = 0;
+ ot_s81sl_cmp_pool #(.TQB(TQB), .HARD(1)) d(.clk(clk), .rst_n(rst_n), .start(start), .b0(10'd0), .b1(10'd256), .ob(10'd512), .busy(bz),
+  .done(dn), .fault(fl), .x_rv(rv), .x_ra(), .x_qv(p[LOOP-1]), .x_qd(256'd0), .x_wv(), .x_wa(), .x_wm(), .x_wd(), .dbg_y32(), .dbg_age());
+ always @(posedge clk) begin popped <= p[LOOP-1]; if (d.push) begin want[a] <= {d.kv_slot, d.ij[0]}; a <= a + 1; end end
+ always @(negedge clk) if (popped) begin if (d.l_role !== {8{want[b]}}) bad = bad + 1; b = b + 1; end
+ initial begin repeat (20) @(negedge clk); rst_n = 1; repeat (20) @(negedge clk); start = 1; @(negedge clk) start = 0; repeat (800) @(negedge clk);
+  $display("QUEUE bad=%0d reads=%0d fault=%0d", bad, b, fl); $finish; end
+endmodule
+"""
+
+
+@pytest.mark.skipif(shutil.which('iverilog') is None, reason='no iverilog')
+@pytest.mark.parametrize('tqb,loop,ok', [(3, 7, True), (3, 8, False), (4, 7, True), (4, 8, True), (4, 15, True), (4, 16, False)])
+def test_alternate_tag_queue_depth(tmp_path, tqb, loop, ok):
+    """loop = POUT + PIN + VM latency (reads open: loop + 1).  t2 is 7 at VM latency 4 and 8 with registered leaf-store pins: TQB 3
+    overflows there.  Every answer must get the role of its own read, and an overflow must raise the fault."""
+    text = (SL / 'pool_safe_alternate.sv').read_text()
+    text = '\n'.join(re.search(r'(?:\(\*[^\n]*\*\)\s*)?\nmodule ' + m + r'\b.*?\nendmodule', text, re.S).group(0)
+                     for m in ('ot_psf_rtree', 'ot_psf_go', 'ot_s81sl_cmp_pool'))              # the lanes are not under test here
+    src = tmp_path / 'q.sv'
+    src.write_text(text + '\n' + QTB)
+    out = tmp_path / 'q'
+    r = subprocess.run(['iverilog', '-g2012', '-DSYNTHESIS', '-s', 'tb', f'-Ptb.TQB={tqb}', f'-Ptb.LOOP={loop}', '-o', str(out), str(src)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-1500:]
+    m = re.search(r'QUEUE bad=(\d+) reads=(\d+) fault=(\S+)', subprocess.run([str(out)], capture_output=True, text=True).stdout)
+    assert m and m.group(2) == '256'
+    assert (m.group(1) == '0' and m.group(3) == '0') is ok and (ok or m.group(3) == '1')

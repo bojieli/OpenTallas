@@ -289,6 +289,24 @@ ALWAYS = (("kit", "stage_odb_cap.py", "tools/die_plan/stage_odb_cap.py"),
           ("kit+", "tt_corr.py", "tools/die_plan/tt_corr.py"))
 
 
+# VCLK-SET 12-27 (S81-LINK: serdes__t12 FAIL_POSTCTS "invalid command name ot_vclk_tt_bind"): tt_setup_repair.tcl (ALWAYS) calls procs of vclk_measured_hold.tcl, which runs vclk_ref.py; a kit that
+# holds a helper too old for it (no ot_vclk_tt_bind, or a vclk_ref.py without --tt) takes the whole set from the same rt as the script.  Any other kit is left to the blob pass: an edited helper
+# that fits the script is never touched, and a kit without vclk_measured_hold.tcl gets none (the script marks "NOT MEASURED").
+VCLK_SET = (("kit", "vclk_measured_hold.tcl", "tools/die_plan/vclk_measured_hold.tcl"),
+            ("kit+", "vclk_ref.py", "tools/die_plan/vclk_ref.py"),
+            ("kit+", "hold_sdc_guard.tcl", "tools/die_plan/hold_sdc_guard.tcl"),
+            ("kit+", "clock_family.tcl", "physical/common_flow/clock_family.tcl"))
+
+
+def vclk_set_stale(kit):
+    def has(name, mark):
+        p = os.path.join(kit, name)
+        return os.path.isfile(p) and mark in _cur(p)
+
+    return (os.path.isfile(os.path.join(kit, "tt_setup_repair.tcl")) and os.path.isfile(os.path.join(kit, "vclk_measured_hold.tcl"))
+            and not (has("vclk_measured_hold.tcl", b"proc ot_vclk_tt_bind") and has("vclk_ref.py", b"--tt")))
+
+
 def src_file(rtr, rel, roots=None):
     """FLOW-FIX-2045: path of an rt file by its repo-relative path.  In a stage job the refresher runs from an admission BUNDLE (die_plan/ + __flow__/), not from an rt tree: roots {rel dir: directory
     holding its current files} (the --src arguments) say where each repo dir lives, rt/<rel> otherwise"""
@@ -630,7 +648,8 @@ def patch_obs_hook(kit, rec, dry=False):
 def always_pass(kit, rtr, rec, dry=False, roots=None):
     """replace the ALWAYS files present in the kit by rt's copy when they differ.  -> list of replaced names (also appended to rec['replaced'] with from='always')"""
     out = []
-    for where, name, srcrel in ALWAYS:
+    vclk = VCLK_SET if vclk_set_stale(kit) else ()
+    for where, name, srcrel in ALWAYS + vclk:
         p = os.path.join(kit, name) if where in ("kit", "kit+") else os.path.join(os.path.dirname(kit.rstrip("/")), name)
         if os.path.islink(p) or (not os.path.isfile(p) and where != "kit+"):
             continue

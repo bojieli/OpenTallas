@@ -3,6 +3,7 @@
 #  exit   head control and four stage receivers in a ring, host lane in, STATUS frames out: every RETURN frame reaches the host once and none is
 #         sent round again; frames nobody took are reported; two RETURN frames in consecutive clocks are held, five lose one and say so.
 #         Six forms must fail.
+#         Token results every 3 to 7 clocks in every phase must not cost a STATUS frame.
 #  equal  HOST_EXIT 0 and 1 side by side on 44,000 random ring words other than host frames: all outputs the same in every clock
 set -u; D=$(cd "$(dirname "$0")" && pwd); O=$1; V=${VERILATOR:-verilator}; mkdir -p "$O"
 H=rtl/dsrom_sys/s81_head; R=rtl/dsrom_sys/s81_dv/hostb; M=rtl/dsrom_sys/mtp
@@ -19,7 +20,7 @@ W="--binary --timing -O1 -Wno-fatal -Wno-lint -Wno-style -Wno-MULTIDRIVEN -Wno-T
 python3 "$D/gen_exit.py" "$O/vec" tools/s81_dv/hostctx_1021/gen_vectors.py >/dev/null || exit 1
 L=$H/ot_s81hd_ctl_hsf0_static.sv; K=$H/ot_s81hd_ctl_core.sv; rc=0
 mut(){ sed "$2" $L > "$O/$1.sv"; cmp -s $L "$O/$1.sv" && { echo "mutant $1 changes nothing"; rc=1; }; }
-mut nogap 's/{2{cool != 3.d0}}/2'"'"'b00/'
+mut nogap 's/{2{sp}}/2'"'"'b00/'
 mut nolost 's/if (put \&\& n == 2.d2) lost <= 1.b1;//; s/bad <= (put \&\& n == 2.d2) ||/bad <=/'
 mut nostray 's/if (v1 \&\& !isret) stray <= 1.b1;//; s/ || (v1 \&\& !isret);/;/'
 mut nobody 's/ \&\& !(|p\[511:414\]) \&\& !body;/ \&\& !(|p[511:414]);/'

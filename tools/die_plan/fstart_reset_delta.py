@@ -141,6 +141,14 @@ def type_delta(tn, t, sv, A, src, span=200.0, reach=405.0, prefix="fstart"):
         y = round(min(max(cy, EDGE_IN_UM), h - EDGE_IN_UM), 3)
         raw = min(sorted(same), key=lambda q: man(same[q]["xy"], (x, y)))
         hop_in = man(same[raw]["xy"], (x, y))
+        if hop_in > reach + 1e-6:
+            # the leaf need not sit on its consumers: move it toward its source relay until the input hop is legal
+            # (the output hop is judged again below; a span over 2 x reach still fails closed)
+            rx, ry = same[raw]["xy"]
+            k = (reach - 0.01) / hop_in
+            x = round(min(max(rx + (x - rx) * k, EDGE_IN_UM), w - EDGE_IN_UM), 3)
+            y = round(min(max(ry + (y - ry) * k, EDGE_IN_UM), h - EDGE_IN_UM), 3)
+            hop_in = man(same[raw]["xy"], (x, y))
         hop_out = max(man((x, y), c[1]) for c in g)
         if hop_in > reach + 1e-6 or hop_out > reach + 1e-6:
             raise DeltaError(f"{tn}: leaf at ({x}, {y}): nearest depth-{depth} relay {raw} {hop_in:.1f} um, consumers "

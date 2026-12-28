@@ -30,6 +30,7 @@ import math
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -342,6 +343,37 @@ ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE
 # An explicit OT_KIT_ORFS_IMAGE / knob in the gen env still wins whole (an arm is never mixed with the default).
 ORPATCH_ROUTER_DEFAULT = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 ORPATCH_REVERT_NAMES = ("off", "stock")
+# ROUTER-BY-BUILD 12-26 (SVC-LO-A, COORD): the knob belongs to the router program, not to who named the image.  Images that hold patch 80, as they are
+# named on the fleet: by tag number, or by the id in an alias tag.  The first five ids are the ot6 builds of the hosts (one openroad binary, 578970804b7b), the last is ot7.
+ORPATCH_TOP_WRONGWAY_IDS = ("28f20266", "ba2281ec", "bb6f6068", "564af5a3", "0ccf995a", "460ff826")
+
+
+def router_has_top_wrongway(image):
+    """True / False = this image's detailed router knows OT_DRT_TOP_WRONGWAY (patch 80) or not; None = an image nobody has told this file about and docker does not know here"""
+    image = (image or "").strip()
+    m = re.search(r"asap7lock-ot(\d+)", image)
+    if m:
+        return int(m[1]) >= 6
+    if any(i in image for i in ORPATCH_TOP_WRONGWAY_IDS):
+        return True
+    if re.fullmatch(r"(?:(?:openroad|opentallas)/orfs:)?(?:latest|asap7lock(?:-grt\w+)?)", image):
+        return False
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", '{{index .Config.Labels "org.opentallas.openroad"}}', image], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return "80-drt-top-wrongway" in r.stdout if r.returncode == 0 else None
+
+
+def _router_knob(env):
+    """an explicit image keeps its own knobs; the router fix follows the image (switch it off with OT_ORPATCH_ROUTER=stock or OT_ORPATCH_PROFILE=stock)"""
+    image = (env.get("OT_KIT_ORFS_IMAGE", "") or "").strip()
+    if not image or (env.get("OT_DRT_TOP_WRONGWAY", "") or "").strip():
+        return env
+    has = router_has_top_wrongway(image)
+    if has is None:
+        print(f"ROUTER WARN image {image}: not known here whether its router has patch 80; OT_DRT_TOP_WRONGWAY is not set, set it yourself if it has", file=sys.stderr, flush=True)
+    return {**env, "OT_DRT_TOP_WRONGWAY": "1"} if has else env
 
 
 def orpatch_env(env=None):
@@ -354,11 +386,11 @@ def orpatch_env(env=None):
     own = {"OT_KIT_ORFS_IMAGE", "OT_GRT_NET_LAYERS", "OT_GPL_TD_OVERFLOW", *(k for k, _, _ in ORPATCH_FLAG_KNOBS)}
     explicit = any((env.get(k, "") or "").strip() for k in own)
     if not name:
-        return env if (explicit or router_stock) else {**env, **ORPATCH_ROUTER_DEFAULT}
+        return env if router_stock else _router_knob(env) if explicit else {**env, **ORPATCH_ROUTER_DEFAULT}
     if name not in ORPATCH_PROFILES:
         raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off / stock")
     if explicit:
-        return env
+        return env if router_stock else _router_knob(env)
     out = {**env, **ORPATCH_PROFILES[name]}
     if not router_stock:
         out.update(ORPATCH_ROUTER_DEFAULT)
@@ -738,6 +770,20 @@ def _relay_mid_re(budgets, tn, die=None):
                 return per[k]
     # FABLE-FIX-QC-COLL 11-21: per-die default below the plan keys (RELAY_MID_RE_DIE; a die without an entry keeps RELAY_MID_RE)
     return budgets.get("relay_mid_re", RELAY_MID_RE_DIE.get(die, RELAY_MID_RE))
+
+
+PG_CORE_LINKS_DIES = {"qwen_kvsys"}
+
+
+def pg_core_links_on(P, tn, pdn, macros):
+    """TOOLFIX 12-26: default on for KV parents with hard macros under an M5 + M6 + M7 tile grid.  The step (pg_core_links.tcl)
+    adds the supply links over cores that pdngen left out and stops the floorplan when a core strap is still not fed.
+    OT_PG_CORE_LINKS=0 off, =1 on for any die."""
+    env = os.environ.get("OT_PG_CORE_LINKS", "").strip()
+    if env == "0" or not macros or "-layer {M7}" not in pdn or "-layers {M5 M6}" not in pdn:
+        return False
+    die = P.die.get("name") if isinstance(getattr(P, "die", None), dict) else None
+    return env == "1" or die in PG_CORE_LINKS_DIES
 
 
 def _stage_seat_on(P, tn):
@@ -3384,6 +3430,14 @@ def pad_bumps(P, tn, kit_rtl_filelist=None, root=None):
     return out
 
 
+def macro_pin_net_rows(bump_ports, pads, macros):
+    """Every die port that lies on a hard-macro pin: the macro_pin pads plus the declared bumps (bump_ports, which also
+    repeats the pads).  A declared bump's master is the PLACED view's (physical_inst forms rename it)."""
+    views = {m[0]: m[1] for m in macros}
+    names = {p["port"] for p in pads}
+    return pads + [dict(b, module=views[b["inst"]]) for b in bump_ports or [] if b["port"] not in names]
+
+
 def pad_abut_wire_config(mk, kd):
     """config.mk text with POST_DETAIL_ROUTE_TCL = pad_abut_wire.tcl.  An existing POST_DETAIL_ROUTE_TCL line is kept working:
     it is replaced by a chain file that sources pad_abut_wire.tcl and then the kit's own hook."""
@@ -4433,6 +4487,13 @@ def pg_drt0255_cfg():
 
 PG_ROW_GUIDES_LINES = ["# PG-ROW-GUIDES-1: move M6 guides off the PG pair rows before detail route (DRT-0255 class A, pg_row_guides.tcl)",
                        "export PRE_DETAIL_ROUTE_TCL = /work/pg_row_guides.tcl"]
+
+
+def m1v1_route_install(kd):
+    """M1/V1 at source: the tech LEF gives the router 18 nm, so its via pads made M1.S.2 / M1.S.6 / V1.S.4 markers that route DRC
+    never reports.  m1v1_wire.py makes the kit load m1v1_route_rules.tcl before detail route."""
+    import m1v1_wire
+    m1v1_wire.install(kd)
 
 
 def pg_row_guides_lines(cfg):
@@ -7528,6 +7589,23 @@ def macro_pg_pin_rects(lef, pin, layer):
     return out
 
 
+def pg_rails_in_core(pdn, core_area):
+    """PG-NARROW: [message] for every M5 / M6 / M7 stripe line of the grid {top} that leaves VDD or VSS without one whole
+    strap inside the core (pdngen puts the CENTRE of the first strap of the pair at core origin + offset, the other net's
+    one width + spacing later, repeating every pitch).  A
+    layer with only one net there leaves that net's rails unfed; with neither, pdngen stops (PDN-0185)."""
+    out = []
+    for m in re.finditer(r"^add_pdn_stripe -grid \{top\} -layer \{(M[567])\} -width \{([\d.]+)\} -spacing \{([\d.]+)\} "
+                         r"-pitch \{([\d.]+)\} -offset \{([\d.]+)\}", pdn, re.M):
+        layer = m.group(1)
+        wd, sp, pitch, off = (float(v) for v in m.groups()[1:])
+        lo, hi = (core_area[1], core_area[3]) if layer == "M6" else (core_area[0], core_area[2])
+        for net, at in (("VDD", off), ("VSS", off + wd + sp)):
+            if lo + at + wd / 2 > hi + 1e-6:          # no backward wrap: pdngen starts at the offset
+                out.append(f"{layer}: no whole {net} strap inside the core {lo:g}..{hi:g} um (offset {off:g}, pitch {pitch:g})")
+    return out
+
+
 def pg_top_stripes(pdn):
     """{layer: (width, spacing, pitch, offset)} of the tile (top) grid straps of a pdn.tcl text."""
     return {m[1]: tuple(map(float, m.groups()[1:])) for m in re.finditer(
@@ -8641,6 +8719,11 @@ def replica_keep_wires(rtl_dir, extra=None, stations=None, relay=()):
         # FLOW-OPS-1300 item 6 / FABLE-CLOSURE-1320 lever 2: relay / station / landing / reset-sync registers never merge
         if os.environ.get("OT_CLASS_KEEP", "1").strip() != "0":
             names.extend(_RK.class_regs(rtl_dir))
+        # KEEP-LIST 12-26 (leaf t5_r2: lanes 6 and 7 kept 3 of 771 flops each): relay stages, entry registers and equal copies that the binder
+        # wrote into the bound module without keep, and that nothing above names.  Unread registers stay free to go.  OT_BOUND_KEEP=0 omits them.
+        if os.environ.get("OT_BOUND_KEEP", "1").strip() != "0":
+            import bound_reg_keep as _BRK
+            names.extend(_BRK.keep_names(rtl_dir, names + (extra or "").replace(",", " ").split()))
     names.extend((extra or "").replace(",", " ").split())
     return list(dict.fromkeys(names))
 
@@ -10334,6 +10417,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
         import core_view_db as _CVD        # CORE-CUTS 12-25: the views without cut blockages let a parent via land beside a core cut; last step on macros/*.lef
         _CVD.stage_kit(kd, sources={Path(_CR.resolve(lf, base)).name: _CR.resolve(lf, base) for _i, _m, lf, *_r in macros if lf})
+        import core_build_match as _CBM    # COORD 12-26: view, database and libraries of one core build?  Prints only, never stops
+        _CBM.warn_only(kd)
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -10512,6 +10597,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
     if pg_die_phase_on(t):
         pdn = pdn_die_phase(pdn, kit_core_area(t))
+    if t.get("outline_um") and (bad := pg_rails_in_core(pdn, kit_core_area(t))):
+        raise gen_rtl.GenError(f"{tn}: unfed supply rails: " + "; ".join(bad))
     # PG-CORECONN-4R: the final tile straps against every placed macro's supply pins, core_pg_connect: false included
     # (PHY-domain macros: their region grid; published M7 views: the die M8 grid).  Report-only; sign-off
     # pg_connectivity judges the routed DB.
@@ -10574,6 +10661,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         shutil.copyfile(Path(__file__).with_name("pg_phy_vss_bridge.tcl"), kd / "pg_phy_vss_bridge.tcl")
         (kd / "pg_phy_vss_bridge_hook.tcl").write_text(phy_vss_bridge_hook_tcl(vss_rects))
         post_pdn.append("/work/pg_phy_vss_bridge_hook.tcl")
+    if pg_core_links_on(P, tn, pdn, macros):     # pg_core_links: pdngen silently drops M6 / M7 over cores with own M6 / M7 wiring
+        for name in ("pg_core_links.tcl", "pg_core_links.py"):
+            shutil.copyfile(Path(__file__).with_name(name), kd / name)
+        post_pdn.append("/work/pg_core_links.tcl")
     if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
         shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
         post_pdn.append("/work/pg_short_v56.tcl")
@@ -11207,6 +11298,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 reset_prefix += "set rt_consumer_taps_um {" + " ".join(
                     f"{{{i} {x:.5f} {y:.5f}}}" for i, (_, x, y) in enumerate(RT.consumer_taps(P, tn))) + "}\n"
             hook.write_text(reset_prefix + hook.read_text())
+    m1v1_route_install(kd)    # M1/V1 at source (COORD 26 Dec): the router gets ASAP7's M1 25 / V1 27 nm spacing before detail route
     ff_tap_reserve_install(kd)    # KV-PV 12-26 (OT_FF_TAP_RESERVE=1 only): the FIRM register placers go round the well-tap cells
     import bridge_cts as _BC; _BC.install(kd, tn, os.environ.get("OT_GEN_BRIDGE_CTS"))   # SVC-LO-C 12-25, opt-in: extra clock-tree steps of the five phy_bridge kits
     pgcap_install(kd)          # DRT0255 C3b (OT_PGCAP=1 only): pg_pair_cap.tcl + hook line at the end of grt_pre.tcl
@@ -11380,7 +11472,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         hook.write_text(hook.read_text() + "\nuplevel #0 {source /work/serdes_lanes_release.tcl}\n")
     if rck_early_exports(P, tn):
         shutil.copyfile(Path(__file__).with_name("rck_early_report.tcl"), kd / "rck_early_report.tcl")
-    bump_out = pad_bumps(P, tn, root=root)       # PAD-IN-DIRECT-1 11-17: output AND input macro_pin pads
+    # PAD-IN-DIRECT-1 11-17: output AND input macro_pin pads.  PORT-ON-PIN 12-26 (kv3_sys_c: 1168 M5 shorts at detail
+    # route, one per UCIe PHY bit): declared hard-IP line-side bumps (bump_ports) lie on their macro pins too and need
+    # the same direct net; before this only the pads were marked, so buffer_ports put a BUF between port and pin.
+    bump_out = macro_pin_net_rows(bump_ports, pad_bumps(P, tn, root=root), macros)
     if bump_out:
         # S81-PMATX-DT 11-09 (DIE-S81-85, serdes__t14 a11 G2 u_ptx -> io_pma_tx -249 ps): a macro_pin output pad's die pin
         # IS the macro pin (0 um), but ORFS buffer_ports put its port buffer outside the PMA stack (~270 um down + back,
@@ -11775,7 +11870,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # No edge clock: no key (byte-identical budget.json).
     _ec = edge_clock_pins(P, tn)
     if _ec:
-        bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m) for n, x, y, m in _ec]
+        # CLKPIN-MOVES 12-26: the plan's place next to the placed one; warning > 0.5 um, no kit > 10 um (the neighbour's clock wire ends at the planned place)
+        import clock_input_pins as _CIP
+        _mv = {r["port"]: r for r in _CIP.gate(P, tn)}
+        bud["clock"]["edge_clocks"] = [dict(name=n, xy=[x, y], period_mult=m, planned_xy=_mv[n]["planned"], move_um=_mv[n]["move_um"]) for n, x, y, m in _ec]
     import hard_clock_source as _HCS
     _hc = _HCS.sources(P, tn)
     if _hc:      # only a type with a clock from a hard-macro output (legacy_gate.declared_periods reads it); every other budget.json unchanged
@@ -11900,7 +11998,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     shutil.copyfile(Path(__file__).with_name("lec_async.sh"), kd / "lec_async.sh")
     shutil.copyfile(Path(__file__).with_name("stage_odb_cap.py"), kd / "stage_odb_cap.py")   # STAGE-CAP 11-17
     shutil.copyfile(Path(__file__).with_name("kit_reports.py"), kd / "kit_reports.py")
-    for _ka in ("kit_advisory.py", "kit_m9_cap_check.py", "tap_group_sinks_check.py"):   # GRT-TOOLING: pre-launch G0 advisory (report-only)
+    for _ka in ("kit_advisory.py", "kit_m9_cap_check.py", "tap_group_sinks_check.py", "bound_reg_keep.py"):   # GRT-TOOLING: pre-launch G0 advisory (report-only)
         shutil.copyfile(Path(__file__).with_name(_ka), kd / _ka)
     shutil.copyfile(Path(__file__).resolve().parents[1] / "fleet" / "seal_gate.py", kd / "seal_gate.py")           # FLEET-OPS 11-25 F-06: run_kit.sh seal gate
     shutil.copyfile(Path(__file__).resolve().parents[1] / "autopilot" / "kit_resume.py", kd / "kit_resume.py")           # FLOW-FIX-2045: run_kit.sh writes its own resume file for an in-place restart       # FLOW-FIX-2045: run_kit.sh quarantines reports that are not this kit's own
@@ -14321,7 +14419,7 @@ def bound_parent_id_plan(raw, kit_rtl):
         # actual kit input are still checked exactly below; no table = unchanged behaviour.
         import bound_r8_straps as _BRS          # FLOW-PROC-A 11-21: kit copy of the as-built leaf tables first (fp7: as-built on one host only)
         sub_core_leaf = _BRS.asbuilt_leaf(kj, kr).get("sub_core_leaf") or {}
-        t = with_sub_core_id_leaves(t, sub_core_leaf)
+        t = with_sub_core_id_leaves(t, sub_core_leaf, tn)
         declarations = type_parent_id_straps(t)
         import bound_r8_straps as _BRS          # FLOW-PROC-A 11-21: kit copy first, then bind_out; a miss names the paths + host
         rows = _BRS.read_bind_json(kj, kr, "bind_parent_id_straps.json").get("types", {}).get(kr.get("bound_type", tn), {})
@@ -14422,6 +14520,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         kit_istations.set_plan_sha(plan_path)
         for _p, _s in kit_istations.relay_sites_file_specs():
             print(f"RELAY-SITES-FILE {_s[:12]} {_p}", flush=True)
+    if os.environ.get("OT_SEAM_LEAD_FIX"):                    # DIE-S81 12-26: one released correction of clock.seam_sum.pin_lead_ps for all kits of a plan (seam_sum.cfg)
+        import kit_istations
+        kit_istations.set_plan_sha(plan_path)
+    if os.environ.get("OT_SEAM_IN_BITS"):                     # S81-LEAF 12-26: late bits of a finished sender with their own input limit (seam_sum._in_bits)
+        print("SEAM-IN-BITS " + os.environ["OT_SEAM_IN_BITS"], flush=True)
     plan_scope = S.plan_scope_mode(None, trial, types)        # PLAN-SCOPE 12-24: a wrong value / no --trial / no --types refuses before anything is read
     # KIT-OVERLAY-1 (opt-in, gen phys --type-overlay FILE): a positions-only intra-type overlay (type_overlay.py) on the
     # die's last strict-bound plan.  Exactly one --types type, validated for that type only (type-scoped schema + G0
@@ -14447,6 +14550,11 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             raise ValueError("private clock request requires exact single TYPE and explicit --trial/--types")
         if not kit_rtl or set(private_clock_mesh) - set(kit_rtl):
             raise ValueError("private clock request requires the actual bound --kit-rtl readset")
+    import tap_offset_file as _TOF                 # OT_TAP_OFFSET_FILE (opt-in): the one type's tap offset row from a released table; unset = raw itself
+    try:
+        raw, _tof_rec = _TOF.apply(raw, types, plan_path)
+    except _TOF.TapOffsetError as exc:
+        raise gen_rtl.GenError(str(exc)) from exc
     if not master_slice and not trial and MS.required(raw):     # 12.7c: refuse before writing anything
         raise SystemExit(MS.REFUSE)
     # OPUS-FIX-S81-SLICEC 11-20 (class B, tap density from the placed sink count): plan clock.tap_density types get the taps
@@ -14688,6 +14796,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit
         netpipe_kit.install_generated(out, kits, env=netpipe_kit.auto_env(os.environ, _np_die))
+    if _tof_rec:                                   # every kit file carries the table's offsets, none an old one; writes tap_offset_file.json
+        for k in kits:
+            try:
+                _TOF.verify_kit(k, tap_offset_table(P, _tof_rec["type"]), _tof_rec, lambda ps: f"{t_lib(ps) + 0.0:.4f}")
+            except _TOF.TapOffsetError as exc:
+                raise gen_rtl.GenError(str(exc)) from exc
     if os.environ.get("OT_RELAY_SITES_FILE"):                 # every released place is in the finished kit, or no kit
         for k in kits:
             n = kit_istations.verify_sites_in_kit(k, Path(k).name, raw["partition_types"][Path(k).name])
