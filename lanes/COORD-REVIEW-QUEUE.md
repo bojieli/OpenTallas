@@ -88193,3 +88193,4 @@ intel3: ok
 - 2026-12-28 08:29 PST FLEET watch: epyc8 MemAvailable 5.9% (line 10%, level 1). Top 3 by memory: 110 GB /otc-1847282-16547 paused=false oth-ubuntu-1846407-1798462037;92 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-1917737 paused=false oth-ubuntu-1801433-1798452172;82 GB /otc-2578587-20164 paused=false oth-ubuntu-2539000-1798472520; No action by me.
 - 2026-12-28 08:29 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:29Z
 - 2026-12-28 08:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4343 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 08:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.4 h old (> 12 h); no counted database is released;
