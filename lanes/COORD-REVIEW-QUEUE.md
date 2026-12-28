@@ -98630,3 +98630,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 152.3 h: no stage log, cpu idle 0.0 cores, job 152.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 151.6 h: no stage log, cpu idle 0.0 cores, job 151.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 152.3 h: no stage log, cpu idle 0.0 cores, job 152.3 h (hung)
+- 2026-12-28 02:53 PST DIED [SVC-RTL] ot-run otrun-ubuntu-1532493 on ubuntu: rc=78 after 8 s, ended 02:53:03, log none, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/hrowchk/rs_t2 -- bash /sr | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (140 of 150 GB scratch free); a draining host takes n
