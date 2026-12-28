@@ -89319,3 +89319,4 @@ intel3: ok
 - OPS-LANE 11:39 PST trend: intel3 scratch2 61483 MB.
 - 2026-12-28 11:39 PST FLEET watch: intel3 MemAvailable 9.0% (line 10%, level 1). Top 3 by memory: 88 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;70 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;63 GB /otc-1581111-7582 paused=false oth-ubuntu-1498408-1798480941; No action by me.
 - 2026-12-28 11:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.6 h old (> 12 h); no counted database is released;
+- 2026-12-28 11:40 PST FLEET ALERT epyc8 scratch2 free 40 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
