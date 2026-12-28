@@ -10,7 +10,10 @@ Placed-db rules (FAIL):
          in one direction (M2/M3, M6/M7, M8/M9 derated);
   FFAREA more than FF_FRAC of the occupied bins with >= FF_BIN flops.
 WIRE / FFAREA limits sit above every routed block of the calibration set (12-27), so they catch gross cases only.
+A plan file listed by sha256 in station_gate_released.txt (rows released before the gate existed) is WARN only: the gate stops
+new plan rows, never queued or running work of a released row.
 A type listed in station_gate_routed.txt (next to this file; routed with 0 violations) passes with verdict WARN."""
+import hashlib
 import os
 from pathlib import Path
 
@@ -33,6 +36,15 @@ def strip_size(bits):
 def routed_types(path=None):
     p = Path(path or Path(__file__).resolve().parent / "station_gate_routed.txt")
     return {l.split()[0] for l in p.read_text().splitlines() if l.strip() and not l.startswith("#")} if p.is_file() else set()
+
+
+def released(plan_path, listing=None):
+    """True when the plan file is one of the released rows (station_gate_released.txt, sha256 first on each line)"""
+    f = Path(listing or Path(__file__).resolve().parent / "station_gate_released.txt")
+    if not (plan_path and Path(plan_path).is_file() and f.is_file()):
+        return False
+    have = hashlib.sha256(Path(plan_path).read_bytes()).hexdigest()
+    return any(len(w) >= 12 and have.startswith(w) for w in (l.split()[0] for l in f.read_text().splitlines() if l.strip() and l[0] != "#"))
 
 
 def rank_rows(ranks):
@@ -79,9 +91,10 @@ def report(r):
         print(f"  {f['rule']} x{f['n']}: " + "; ".join(f["worst"][:3]))
 
 
-def db_hook(tn):
+def db_hook(tn, warn=False):
     """pre_cts.tcl: blocking placed-db station gate on 3_place.odb (station_gate_db.py); fails closed; OT_STATION_GATE=warn goes on"""
-    return ("\n# STATION-GATE: placed-db station gate (blocking; before CTS)\n"
+    note = "set ::env(OT_STATION_GATE) warn ;# released plan row: report only\n" if warn else ""
+    return ("\n# STATION-GATE: placed-db station gate (blocking; before CTS)\n" + note +
             "if {[file exists /work/station_gate_db.py]} {\n"
             "  set ot_sg_or [expr {[info exists ::env(OPENROAD_EXE)] ? $::env(OPENROAD_EXE) : [info nameofexecutable]}]\n"
             "  set ::env(OT_SG_DB) $::env(RESULTS_DIR)/3_place.odb\n"

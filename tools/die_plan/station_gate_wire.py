@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import station_gate_rules as R  # noqa: E402
 
-FILES = ("station_gate_db.py", "station_gate_rules.py", "station_gate_routed.txt")
+FILES = ("station_gate_db.py", "station_gate_rules.py", "station_gate_routed.txt", "station_gate_released.txt")
 
 
 def wire(kit, tn):

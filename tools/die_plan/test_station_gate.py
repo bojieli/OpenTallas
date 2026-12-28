@@ -74,3 +74,13 @@ def test_wire_prepends_blocking_hook_once(tmp_path):
     assert text.index("error \"STATION_DB_GATE stops") < text.index("puts x") and (tmp_path / "station_gate_db.py").is_file()
     with pytest.raises(SystemExit):
         W.wire(tmp_path, "t")
+
+
+def test_released_plan_warns_new_row_stops(tmp_path):
+    import hashlib
+    p = tmp_path / "plan.json"; p.write_text("row1")
+    lst = tmp_path / "rel.txt"; lst.write_text(hashlib.sha256(b"row1").hexdigest() + " s81 t291\n")
+    assert R.released(p, lst)
+    p.write_text("row2")
+    assert not R.released(p, lst)
+    assert 'OT_STATION_GATE) warn' in R.db_hook("t", warn=True) and 'OT_STATION_GATE) warn' not in R.db_hook("t")
