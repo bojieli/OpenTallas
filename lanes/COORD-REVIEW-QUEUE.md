@@ -88261,3 +88261,4 @@ intel3: ok
 - 2026-12-28 08:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11779 min, rt/current ee734c8b794d: exit 4 (see /home/ubuntu/merge-queue/log)
 - OPS-LANE 08:38 PST trend: intel3 scratch2 157366 MB.
 - 2026-12-28 08:38 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 08:38 PST DIED [COUNT] ot-run otrun-tolerant-swine-4107042 on tolerant-swine: rc=78 after 1 s, ended 08:38:28, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (118 of 140 GB scratch free); a draining host tak
