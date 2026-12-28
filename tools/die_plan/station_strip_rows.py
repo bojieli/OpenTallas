@@ -12,7 +12,7 @@ the outline, off hard cores, not overlapping another strip; where no straight st
 5.7 um apart (bits interleaved).  Existing sites that already meet the rules are kept unchanged.
 Not handled (reported): core: chains, floating, join and or_groups rows.
 Never seated on: any exact bank of the plan (ft, internal, face, soft CS banks), relay_sites, die_clock_tree / ring bank
-reserved rects, die islands.  channel_keepout rects are avoided too, except for a rank with no other room
+reserved rects, die islands, tap windows (clock.tap_reserved_um, band_keepout_um).  channel_keepout rects are avoided too, except for a rank with no other room
 (report note in_channel_keepout).
 Bus rows are written at the plan bus width and marked bit_sites_trim: kit_istations keeps the first bound-width+1
 sites when synthesis bound a narrower bus.
@@ -198,6 +198,8 @@ def reserve_existing(room, t, ranked):
     room.soft += [tuple(r["rect_um"]) for r in reserved if r.get("kind") == "channel_keepout"]
     rects = [(r["rect_um"], 2 * SX) for r in reserved if r.get("kind") != "channel_keepout"]
     rects += [(r, 0.0) for r in (t.get("die_islands_um") or []) + (ck.get("die_islands_um") or [])]
+    # tap windows: the landing-band planners keep flop banks off them so that a clock tap has a legal site
+    rects += [(r, 0.0) for r in (ck.get("tap_reserved_um") or []) + (ck.get("band_keepout_um") or [])]
     for (x0, y0, x1, y1), pad in rects:
         for k in room._keys((x0 - pad, y0, x1 + pad, y1)):
             room.rects.setdefault(k, []).append((x0 - pad, y0, x1 + pad, y1))
