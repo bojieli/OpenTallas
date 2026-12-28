@@ -43,6 +43,10 @@ proc cft_dslack {inst} {
 }
 proc cft_run {path} {
   global tb_added
+  if {[info exists ::env(OT_TAP_SKIP)] && $::env(OT_TAP_SKIP) eq "1" && ![llength [info procs tb_begin]]} {
+    puts "OT_CLAND_FCLK skipped: OT_TAP_SKIP=1 (the tap balance procs are not loaded; forwarded-clock targets NOT applied)"
+    return 0
+  }
   set rows [cft_rows $path]
   if {![llength $rows]} { return 0 }
   set blk [ord::get_db_block]

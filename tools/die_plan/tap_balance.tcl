@@ -19,9 +19,9 @@ if {[llength [info commands ord::get_db_block]] && ![catch {[ord::get_db_block] 
   return
 }
 # TOOLFIX 12-28: the pass can run for hours without a line (svc_lo rs__t2: 12.5 h, 80 GB, inside the first tb_measure).  OT_TAP_SKIP=1 (opt-in, for a
-# stage-1 route-evidence run; refused at OT_STAGE=2) leaves every tap as CTS built it.
+# stage-1 route-evidence run; refused outside one: RUN_KIT passes OT_S1 into the container, not OT_STAGE) leaves every tap as CTS built it.
 if {[info exists ::env(OT_TAP_SKIP)] && $::env(OT_TAP_SKIP) eq "1"} {
-  if {[info exists ::env(OT_STAGE)] && $::env(OT_STAGE) eq "2"} { error "OT_TAP_SKIP=1 is for stage 1 only" }
+  if {!([info exists ::env(OT_S1)] && $::env(OT_S1) ne "")} { error "OT_TAP_SKIP=1 is for stage 1 only (OT_S1 is not set)" }
   puts "OT_TAP_BALANCE skipped: OT_TAP_SKIP=1 (taps NOT balanced; clock arrivals are not the plan's)"
   set ::tb_added 0
   set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]

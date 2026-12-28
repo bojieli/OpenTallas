@@ -12,13 +12,19 @@ class TapSkip(unittest.TestCase):
         return subprocess.run(["tclsh"], input=body, capture_output=True, text=True).stdout
 
     def test_skip_returns_before_any_database_command(self):
-        out = self.run_tcl({"OT_TAP_SKIP": "1"})
+        out = self.run_tcl({"OT_TAP_SKIP": "1", "OT_S1": "1"})
         self.assertIn("taps NOT balanced", out)
         self.assertIn("ADDED:0", out)
 
-    def test_skip_is_refused_at_stage_2(self):
-        out = self.run_tcl({"OT_TAP_SKIP": "1", "OT_STAGE": "2"})
+    def test_skip_is_refused_outside_a_stage_1_build(self):
+        out = self.run_tcl({"OT_TAP_SKIP": "1"})          # OT_STAGE never reaches the container: the absence of OT_S1 is stage 2
         self.assertIn("ERR:OT_TAP_SKIP=1 is for stage 1 only", out)
+
+    def test_the_forwarded_clock_pass_does_not_call_unloaded_procs(self):
+        body = "set ::env(OT_TAP_SKIP) 1\ncatch {source {%s}}\nputs RC:[cft_run /nonexistent]\n" % SCRIPT.with_name("cland_fclk_target.tcl")
+        out = subprocess.run(["tclsh"], input=body, capture_output=True, text=True).stdout
+        self.assertIn("OT_CLAND_FCLK skipped", out)
+        self.assertIn("RC:0", out)
 
     def test_without_the_variable_the_pass_goes_on(self):
         out = self.run_tcl({"OT_TAP_SKIP": "0"})
