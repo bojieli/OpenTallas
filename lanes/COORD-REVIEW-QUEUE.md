@@ -96167,3 +96167,4 @@ intel3: ok
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-28T00:05Z | 25 | 25 | 0 | 0 | 118 | 117 | 0 | 1 | 142 | -45 |
 - 2026-12-27 16:05 PST HOST-REPORT 2026-12-27 16:05 | tolera L36.30/112 units0 free409G | loved- L1.15/96 units0 free329G | outgoi L2.18/96 units3 free384G | renewe L37.84/96 units8 free369G | civil- L4.46/96 units3 free188G | mighty L19.54/96 units6 free513G | exact- L14.96/96 units5 free308G | helped L12.07/112 units7 free386G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-27 16:05 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:05Z: MemAvailable 721 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
