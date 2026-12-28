@@ -171,6 +171,11 @@ def apply_asbuilt_dates(path):
 #            arrival the lane table has, so no date moves, but the lanes must be built one stage shorter (plan check).
 STAGE_SET = dict(SRX=16, XSX=12, PVX=13, SRL=16, WTX=12, TGX=10, LSX=15, SETAP_D=18, PTAP_D=14, SELX=15, PBX=15, MWX=13, EIX=24)
 STAGE_T291 = {'PVQ_WR': 4, 'MERGE_PR': 2, 'LANDX': 3, 'LANDX_BANK': 1, 'SOX_10': 18, 'SOX_12': 1033}
+# The two SOX switches move no date (stage_extra has no term for them): one more register on the n low scatter bits that slice 10
+# sends east / slice 12 sends west, for a plan whose lanes are one stage shorter on exactly those bits, so the word keeps its
+# arrival (comment in dsdv_svc_sx.sv; the plan's lanes are checked by tools/die_plan/svc_arrival_check.py, not here).  A die may
+# therefore be built with them and no stage set (release t291e, asbuilt_t291e.json).
+DATE_NEUTRAL = ('OT_SVC_SOX_10', 'OT_SVC_SOX_12')
 # Every other service switch that may stand next to a stage set, with the values that have dates.  None of them moves a date:
 # 'as built' = in the RTL the unmoved dates were measured on; the rest were run in lockstep against the same unit without them:
 # #1407 (load copies, own stage lines), #1465 (WQ_NE, with LANDX), #1466 (PBRA / PBWA), #1544 (PVQ_HEAD, with PVQ_WR), hub evidence
@@ -276,7 +281,12 @@ def stages_of_defines(defines):
     scan = sorted(k for k in svc if k.startswith('OT_SVC_SCANX'))
     if scan:
         raise ValueError('svc stages: no dates for the select-scan stages: ' + ', '.join(scan))
-    if not svc.keys() & (names.keys() - old | extra.keys()):
+    if not svc.keys() & (names.keys() - old | extra.keys() - set(DATE_NEUTRAL)):
+        # the date-neutral pair may stand without any stage set, but only both and only with the values that were run
+        if svc.keys() & set(DATE_NEUTRAL):
+            bad = [f'{k}={svc.get(k, "missing")} (set: {extra[k]})' for k in DATE_NEUTRAL if svc.get(k) != extra[k]]
+            if bad:
+                raise ValueError('svc stages: not the T29.1 stages: ' + ', '.join(bad))
         return 0
     bad = [f'{k}={svc.get(k, "missing")} (set: {v})' for k, v in names.items() if svc.get(k) != v]
     if bad:

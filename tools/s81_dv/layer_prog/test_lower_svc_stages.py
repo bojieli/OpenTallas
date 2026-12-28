@@ -99,8 +99,23 @@ def test_t291_stages_all_or_nothing(name):
         with pytest.raises(ValueError, match='not the T29.1 stages: ' + name + '='):
             L.stages_of_defines(bad)
     alone = next(d for d in T291 if d.partition('=')[0] == name)
+    if name in L.DATE_NEUTRAL:
+        return                                       # test_sox_pair_without_a_set
     with pytest.raises(ValueError, match='not the frozen common set'):    # without the set it has no dates either
         L.stages_of_defines(['OT_SVC_ALLQ', alone])
+
+
+def test_sox_pair_without_a_set():
+    released = ['OT_SVC_ALLQ', 'OT_SVC_ENG_XS', 'OT_SVC_SRX=7', 'OT_SVC_SOX_10=18', 'OT_SVC_SOX_12=1033']
+    assert L.stages_of_defines(released) == 0
+    for bad in (released[:-1], released[:-2] + released[-1:], released[:-1] + ['OT_SVC_SOX_12=7']):
+        with pytest.raises(ValueError, match='not the T29.1 stages: OT_SVC_SOX_1'):
+            L.stages_of_defines(bad)
+    # a partial set stays refused with the pair next to it
+    for part in ('OT_SVC_XSX=12', 'OT_SVC_SRX=16 OT_SVC_EIX=24', 'OT_SVC_PVQ_WR=4', 'OT_SVC_LANDX=3'):
+        with pytest.raises(ValueError, match='not the frozen common set'):
+            L.stages_of_defines(released + part.split() if 'SRX=16' not in part else
+                                [d for d in released if d != 'OT_SVC_SRX=7'] + part.split())
 
 
 @pytest.mark.parametrize('extra', ['OT_SVC_NEW_STAGE', 'OT_SVC_ATT_LOOPX', 'OT_SVC_ATT_K=1', 'OT_S81C_TILE_NEW'])
