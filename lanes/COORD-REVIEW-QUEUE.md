@@ -97029,3 +97029,4 @@ intel3: ok
   | epyc13 | 50 GB | 0 | 325 GB free | new folders ok |
   | epyc14 | 50 GB | 6 (240 GB, oldest 0.1 h) | 189 GB free | new folders ok |
   | intel3 | 147 GB | 0 | 273 GB free | new folders ok |
+- 2026-12-27 20:15 PST SMELL [SMELL-WATCH -> QC-REBUILD-A; cc COORD] 1 kit-class(es): fin m1v1 [SILENT] epyc7: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
