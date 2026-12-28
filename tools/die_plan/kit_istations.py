@@ -157,8 +157,11 @@ def packed_input_delay(tn,bus,txt,width,stages):
 def deep_banks(entry, depth):
     """bit_sites_deep_um: one exact bank per BOUND stage, for a packed delay deeper than the plan's regs_um (the extra
     stages are the lane's cycles; regs_um and the latency contract stay as planned).  None unless it matches exactly."""
-    deep = entry.get('bit_sites_deep_um')
-    return deep if deep and len(deep) == depth > len(entry.get('regs_um') or []) else None
+    deep, have = entry.get('bit_sites_deep_um'), entry.get('bit_sites_um') or []
+    if not (deep and len(deep) == depth > len(entry.get('regs_um') or [])):
+        return None
+    # stale when another tool moved the planned banks: it does not know this key
+    return deep if have and all(b in deep for b in have) else None
 
 
 def packed_exact_geometry(tn, bus, txt, entry, packed, width, exact):

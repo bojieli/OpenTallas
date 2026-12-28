@@ -554,9 +554,11 @@ def test_packed_delay_deeper_than_plan_seats_deep_banks():
     exact = (entry["bit_sites_um"], (1.404, 0.27), None)
     call, rec = K.packed_exact_geometry("T", "a", txt, entry, packed, 8, exact)
     assert " 8 3 {" in call and "{0 2.7}" in call and rec["actual_stage_count"] == 3
-    for bad in (dict(entry, bit_sites_deep_um=entry["bit_sites_um"]), {k: v for k, v in entry.items() if k != "bit_sites_deep_um"}):
+    moved = [bank(1.08), bank(8.1)]                          # planned banks moved by another tool: the deep set is stale
+    assert K.deep_banks(entry, 3) and K.deep_banks(dict(entry, bit_sites_um=moved), 3) is None
+    for bad in (dict(entry, bit_sites_um=moved), dict(entry, bit_sites_deep_um=entry["bit_sites_um"]), {k: v for k, v in entry.items() if k != "bit_sites_deep_um"}):
         try:
-            K.packed_exact_geometry("T", "a", txt, bad, packed, 8, exact)
+            K.packed_exact_geometry("T", "a", txt, bad, packed, 8, (bad["bit_sites_um"], exact[1], None))
         except ValueError:
             continue
         raise AssertionError("expected ValueError")
