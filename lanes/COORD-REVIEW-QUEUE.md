@@ -88940,3 +88940,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.3 h old (> 12 h); no counted database is released;
 - 2026-12-28 10:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 10:20 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:20Z
+- 2026-12-28 10:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.2 h old (> 12 h); no counted database is released;
