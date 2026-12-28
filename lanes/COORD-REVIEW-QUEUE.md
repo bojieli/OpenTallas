@@ -97736,3 +97736,5 @@ intel3: ok
 - 2026-12-27 23:29 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 23:30 PST trend: intel3 scratch2 171473 MB.
 - 2026-12-27 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3803 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 23:30 PST trend: epyc10 scratch2 173112 MB (floor 50 GB), epyc14 scratch2 177007 MB (floor 150 GB).
+- 2026-12-27 23:30 PST NOTICE [NOPROG-WATCHDOG -> C1X-A] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/C1X-A/k/kit_t10/gen/dsdv_slice_c1x_C__t10 (intel2 oth-ubuntu-2573454-1798345425 5_2_route, job 27.1 h): drt_violations best 2109 vs 989 before window: < 2 % in 6 h; drt_violations best 989 last 2109 rows 19 | before-window best 989, window best 2109. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2573454-1798345425 <why>.
