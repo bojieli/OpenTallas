@@ -15,6 +15,7 @@ Rules (FAIL):
   OVERLAP = DENSE where the bin holds two or more ranks (named apart in the report).
   WIRE    (warning only) more than WIRE_BINS bins whose plan-leg wire demand (all legs, both directions, every chain) exceeds WIRE_RATIO of
           the tracks of all signal layers M2..M9 (upper layers derated for the PG grid).
+A "core:" chain the kit does not place itself (unmapped in core_stations) is judged as a point blob: an assumption.
 The plan sees station buses only (no logic nets): the placed-db gate station_gate_db is the second, finer check.
 Thresholds: OT_SG_PILE_BITS / OT_SG_FLOPS_BIN / OT_SG_WIRE_RATIO / OT_SG_WIRE_BINS; OT_SG_WIRE=0 skips the wire warning (slow on large types)."""
 import json
@@ -43,12 +44,19 @@ def _along(seg, n):
     return [(x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n) for i in range(n)]
 
 
+class _Point(list):
+    """blob of a point seat; .p = its plan point (the blob itself lies round it, so its centroid can fall just outside an edge)"""
+    p = None
+
+
 def _blob(p, prev, nxt, n):
     """the kit's point seat: a 100 x 15 um blob (smaller for few bits), long side along x"""
     w = min(100.0, max(FLOP_UM[0], n * FLOP_UM[0] * FLOP_UM[1] / 0.6 / 15.0))
     cols = max(1, int(w / FLOP_UM[0]))
     rows = (n + cols - 1) // cols
-    return [(p[0] - w / 2 + (i % cols) * FLOP_UM[0], p[1] - rows * FLOP_UM[1] / 2 + (i // cols) * FLOP_UM[1]) for i in range(n)]
+    out = _Point([(p[0] - w / 2 + (i % cols) * FLOP_UM[0], p[1] - rows * FLOP_UM[1] / 2 + (i // cols) * FLOP_UM[1]) for i in range(n)])
+    out.p = (p[0], p[1])
+    return out
 
 
 def chains(t, cfg):
@@ -133,8 +141,7 @@ def check_type(plan, tn, baseline=None):
             if kind == "point" and n >= lim["pile_bits"]:
                 point.append((n, f"{name}[{k}]"))
             bad = 0
-            cx, cy = sum(q[0] for q in seat) / len(seat), sum(q[1] for q in seat) / len(seat)
-            if kind == "point" and (not (0 <= cx <= W and 0 <= cy <= H)):
+            if kind == "point" and not (0 <= seat.p[0] <= W and 0 <= seat.p[1] <= H):
                 outside.append(f"{name}[{k}] station point outside the outline")
             for x, y in (seat if kind != "face" else ()):
                 if kind == "point":

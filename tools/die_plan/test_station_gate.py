@@ -107,3 +107,12 @@ def test_db_ratchet_planted_pile_stops():
     assert r["verdict"] == "FAIL"
     r = R.decide(R.rank_rows(pile), {}, {}, 1000, "t", "s81", baseline={"db": {"s81/t": {"pile": 1}}})
     assert r["verdict"] == "WARN"
+
+
+def test_point_on_the_edge_is_inside_and_outside_is_red():
+    edge = plan(bits=4, regs=((0.0, 0.0), (600.0, 600.0)))
+    del edge["budgets"]["rank_line_types"]
+    assert "FIT" not in rules(S.check_type(edge, "t"))
+    out = plan(bits=4, regs=((100.0, 100.0), (610.0, 100.0)))
+    del out["budgets"]["rank_line_types"]
+    assert "FIT" in rules(S.check_type(out, "t"))
