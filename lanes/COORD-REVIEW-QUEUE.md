@@ -87236,3 +87236,5 @@ intel3: ok
 - 2026-12-28 04:22 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.2 h old (> 12 h); no counted database is released;
 - 2026-12-28 04:23 PST FLEET-FIX ALARM workstation / free 16 GB at/below the 30 GB line.
 - 2026-12-28 04:23 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 14 GB < 20 GB
+- OPS-LANE 04:24 PST trend: epyc10 scratch2 84880 MB (floor 50 GB), epyc14 scratch2 66031 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 04:24 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-1044287 on mighty-parakeet: rc=78 after 3 s, ended 12:24:23, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e.log, cmd: --mem 40 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e --disk 5 -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (127 of 150 GB scratch free); a draining host takes 
