@@ -87281,3 +87281,5 @@ intel3: ok
 - 2026-12-28 04:30 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 165 GB, load 112.67 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 04:30 PST SMELL [SMELL-WATCH -> RD-APPLY; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs_w__t1 4_1_cts [CTS] epyc8: CTS stage 2.1 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 65 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 04:30 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
+- 2026-12-28 04:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.4 h old (> 12 h); no counted database is released;
+- 2026-12-28 04:30 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
