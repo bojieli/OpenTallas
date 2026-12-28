@@ -89358,3 +89358,4 @@ intel3: ok
 - 2026-12-28 11:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 11:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 32 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 11:51 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 11:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 28 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
