@@ -5353,6 +5353,13 @@ class Binder:
         if rtree is not None:
             for target in rtree.get("core_resets", []):
                 pin = target["pin"]
+                # RESET-PIN0-LEAF 12-27 (DIE-KV): the pin table / LEF name a one-bit vector reset `rst_n[0]`, the netlist
+                # master declares the port `rst_n`. Only bit 0, only when every member carrying the port has width 1.
+                if pin.endswith("[0]") and not any(pin in F.cells[ci].ports for ci in self.members[p]):
+                    widths = {len(F.cells[ci].ports[pin[:-3]]) for ci in self.members[p] if pin[:-3] in F.cells[ci].ports}
+                    if widths == {1}:
+                        pin = pin[:-3]
+                        target = dict(target, pin=pin)
                 hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"] and h.get("bound_group")), None)
                 if hc is not None:
                     import bound_groups
@@ -5467,6 +5474,28 @@ class Binder:
                 if not candidates:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and F.cells[ci].module in modules]
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-CORE 12-27 (DIE-KV): the plan core is a hard macro inside one bound leaf (KV hg
+                    # qkd_ectlk_q0..q3 in u_ectl). The leaf port takes the first target's tap, so the macro pins hang on
+                    # an equal-depth relay copy and reset_tree.tcl can move each to its own tap. All taps of one leaf
+                    # must share release depth and START role. If the emitted leaf port is wired to an RTL reset net
+                    # (KV hg u_ectl: reset spine), that net wins, the macro pins keep the RTL reset
+                    # (OT_RESET_CORE_KEPT) and bind_reset_core_class.json reports the mismatch.
+                    inner = target["physical_inst"][len("u_bound."):]
+                    nest = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
+                            inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(nest) == 1:
+                        depth = {r["q"]: r["depth"] for r in rtree["relays"]}
+                        roles = rtree.get("tap_roles", {})
+                        tap = target["tap"]
+                        old = core_reset.setdefault((nest[0], pin), f"rst_n_t{tap}")
+                        core_reset_rows.setdefault((nest[0], pin), []).append(target["inst"])
+                        first = int(old[len("rst_n_t"):])
+                        if depth.get(old) != depth.get(f"rst_n_t{tap}") or \
+                                roles.get(first, "mission") != roles.get(tap, "mission"):
+                            self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: nested in "
+                                      f"{self.rel_of(nest[0])}: taps {first} and {tap} differ in release depth or START role")
+                        continue
                 if len(candidates) != 1:
                     self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: expected one bound leaf, found {len(candidates)} "
                               f"(partition {p} root {getattr(self, 'root', {}).get(p)}; e.g. " + ", ".join(
