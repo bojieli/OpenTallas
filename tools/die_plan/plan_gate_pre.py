@@ -352,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT")
+CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2352,6 +2352,34 @@ def startsettle_sidecar(tree, sidecar=None, asbuilt=None):
     return sc if sc and Path(sc).is_file() else None
 
 
+# RESET-HOLD (IQ-LEPW-KV512 12-28): reset-less lanes feed sticky stops (ot_s81_frs: s <= s | f, no valid bit) and payload
+# valids, so a die reset must stay asserted longer than the deepest such lane (S81: flt 45 + 6 pad) with clocks running.
+# The die guarantees it by construction with the root stable counter (reset.source.hold, or a PLL lock qualifier).
+RESETHOLD_LEVEL = "FAIL"
+RESET_MIN_CYCLES = {"s81": 128}      # per die floor; a plan may only raise it (reset.reset_min_cycles)
+
+
+def check_resethold(plan, raw=None):
+    """FAIL RESETHOLD when the die's guaranteed reset length is below its floor / the plan's reset.reset_min_cycles."""
+    raw = raw if isinstance(raw, dict) else (_load(plan) if Path(plan).is_file() else None)
+    if not isinstance(raw, dict):
+        return []
+    rs = raw.get("reset") or {}
+    die = raw.get("die") if isinstance(raw.get("die"), dict) else {}
+    name = str(die.get("name") or "").lower()
+    floor = next((v for k, v in RESET_MIN_CYCLES.items() if name == k or name.startswith(k + "_")), 0)
+    need = max(floor, rs.get("reset_min_cycles") or 0)
+    if not need or (rs.get("release") != "wavefront" and not rs.get("reset_min_cycles")):
+        return []
+    src = rs.get("source") or {}
+    q = src.get("hold") or src.get("lock") or {}
+    have = (q.get("stable_cycles") or 0) + 3 if q else 0      # reset_tree.LOCKQ_EXTRA
+    if have < need:
+        return [f"{RESETHOLD_LEVEL} RESETHOLD die {name}: reset held for {have} running clocks by construction "
+                f"(reset.source.hold / lock), need >= {need} (deepest reset-less lane + margin)"]
+    return [f"PASS RESETHOLD die {name}: root counter holds reset {have} >= {need} clocks"]
+
+
 def startsettle_types(raw):
     """the types reset_tree.wf_plan solves for START-SETTLE (wavefront plans): the type of every partition of a non-hard type"""
     if ((raw or {}).get("reset") or {}).get("release") != "wavefront":
@@ -4026,6 +4054,8 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     if "MONLEG" in skip:                                 # FP-CONVERGE-S81 11-25 (FABLE-RC-S81): MONLEG-REACH runs in EVERY PRE, not skippable (WARN only)
         findings.append("WARN MONLEG --skip ignored: MONLEG-REACH is not skippable (report only, seconds)")
     findings += check_monleg(plan)
+    if "RESETHOLD" not in skip:                          # RESET-HOLD 12-28: reset-less lanes need a long reset
+        findings += check_resethold(plan)
     _pt.mark("STARTSETTLE")
     if "STARTSETTLE" not in skip:                        # START-SETTLE-1124: root settle >= collector ready bound
         findings += check_startsettle(tree, plan, sidecar, _ss_asbuilt)
