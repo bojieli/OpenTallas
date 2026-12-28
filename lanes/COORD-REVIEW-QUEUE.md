@@ -96197,3 +96197,7 @@ intel3: ok
   | intel3 | 433 GB | 0 | 385 GB free | new folders ok |
 - OPS-LANE 16:12 PST trend: intel3 scratch2 394417 MB.
 - 2026-12-27 16:13 PST FLEET load table: 2026-12-28T00:13:42Z | intel2 36.97/112 489GB MemAvailable, disk 88% used | epyc7 1.31/96 890GB MemAvailable, disk 96% used | epyc8 2.57/96 839GB MemAvailable, disk 95% used | epyc9 22.94/96 603GB MemAvailable, disk 95% used | epyc10 4.60/96 721GB MemAvailable, disk 98% used | epyc13 18.32/96 407GB MemAvailable, disk 94% used | epyc14 12.14/96 593GB MemAvailable, disk 96% used | intel3 11.03/112 571GB MemAvailable, disk 89% used
+- OPS-LANE 16:15 PST trend: epyc10 scratch2 191576 MB (floor 50 GB), epyc14 scratch2 315090 MB (floor 150 GB).
+- 2026-12-27 16:14 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 16:15 PST RENDER [SMELL-WATCH -> S81-INT-R3, REVIEW-IQ-LEPW-KV512, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: dsdv_slice_kv512_C__t1 GRT on intel2: intel2:/srv/opentallas-scratch2/claude/REVIEW-IQLK/arm_kv512/work/gen/dsdv_slice_kv512_C__t1/vis_review/grt-1227-1615PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
