@@ -88103,3 +88103,5 @@ intel3: ok
 - 2026-12-28 07:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current 3337f04401e5 != hub 3baef4f44bc5
 - OPS-LANE 07:52 PST trend: intel3 scratch2 222831 MB.
 - 2026-12-28 07:53 PST DIED [COUNT] ot-run oth-ubuntu-2621198-1798465331 on mighty-parakeet: rc=1 after 7912 s, ended 15:53:58, log /srv/opentallas-scratch2/claude/COUNT-s6c/85583f4ccb19/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=OT-RUN-EVIDENCE ./85583f4ccb19/run.log: /w/unit16.sh: line 11: 30 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./85583f4ccb19/run.log: ot-run: io pressure full avg60: epyc13 0.1 % ./85583f4ccb19/run.log: ot-run: -> epyc13 ./85583f4ccb19/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/3337f04401e5 (current; TOOLSTALE reference for the whole run) ./85583f4ccb19
+- OPS-LANE 07:56 PST trend: epyc10 scratch2 113056 MB (floor 50 GB), epyc14 scratch2 306836 MB (floor 150 GB).
+- 2026-12-28 07:56 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 15:56Z
