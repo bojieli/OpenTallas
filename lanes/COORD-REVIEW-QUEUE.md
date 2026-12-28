@@ -96944,3 +96944,4 @@ intel3: ok
 - OPS-LANE 19:47 PST trend: epyc10 scratch2 174495 MB (floor 50 GB), epyc14 scratch2 202508 MB (floor 150 GB).
 - 2026-12-27 19:48 PST FLEET load table: 2026-12-28T03:48:03Z | intel2 96.50/112 152GB MemAvailable, disk 95% used | epyc7 79.03/96 151GB MemAvailable, disk 99% used | epyc8 126.77/96 344GB MemAvailable, disk 99% used | epyc9 70.72/96 168GB MemAvailable, disk 96% used | epyc10 66.08/96 407GB MemAvailable, disk 98% used | epyc13 42.14/96 335GB MemAvailable, disk 96% used | epyc14 95.53/96 150GB MemAvailable, disk 98% used | intel3 65.87/112 157GB MemAvailable, disk 92% used
 - OPS-LANE 19:48 PST trend: intel3 scratch2 297498 MB.
+- 2026-12-27 19:50 PST FLEET epyc8 disk 19:50 PST: 99% used, 136 GB free (posted on change only: bucket or >=15 GB step; last 152 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
