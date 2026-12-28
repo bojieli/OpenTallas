@@ -1,0 +1,1 @@
+- 2026-12-28 05:07 PST DONE [SF-COL3R] ot-run oth-ubuntu-1537626-1798461397 on tolerant-swine: rc=0 after 1846 s, ended 05:07:11, log /srv/opentallas-scratch2/claude/SF-COL3R/job/rep1.log, cmd: --mem 90 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/SF-COL3R/job --hosts epyc7 -- env OT_LANE=SF-COL3 bash /srv/opentallas-
