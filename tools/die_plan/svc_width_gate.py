@@ -65,7 +65,14 @@ def _lines(text):
     return re.sub(r"\\[ \t]*\n", " ", t).split("\n")
 
 
-def _scan(text, path, mac, out, incdirs=(), depth=0):
+def _flush(out, mac, done):
+    """expand the lines read since the last macro change with the state they were read in (a use may span lines)"""
+    if len(out) > done[0]:
+        out[done[0]:] = [_expand("\n".join(out[done[0]:]), mac)]
+    done[0] = len(out)
+
+
+def _scan(text, path, mac, out, done, incdirs=(), depth=0):
     """one file in source order: `ifdef/`ifndef/`elsif/`else/`endif see the macros defined so far, `define / `undef update
     them, `include is inlined (the including file's folder, then the source folders as the elaboration's -I; not found ->
     skipped, its macros stay unresolved)."""
@@ -94,15 +101,17 @@ def _scan(text, path, mac, out, incdirs=(), depth=0):
             continue
         d, u, i = _DEF.match(ln), _UNDEF.match(ln), _INC.match(ln)
         if d:
+            _flush(out, mac, done)
             args = None if d.group(2) is None else [x.strip() for x in d.group(3).split(",") if x.strip()]
             mac[d.group(1)] = (args, d.group(4).strip())
         elif u:
+            _flush(out, mac, done)
             mac.pop(u.group(1), None)
         elif i:
             dirs = ([path.parent] if path else []) + list(incdirs)
             f = next((x / i.group(1) for x in dirs if (x / i.group(1)).is_file()), None)
             if f is not None and depth < 8:
-                _scan(f.read_text(errors="replace"), f, mac, out, incdirs, depth + 1)
+                _scan(f.read_text(errors="replace"), f, mac, out, done, incdirs, depth + 1)
         elif not re.match(r"^[ \t]*`(timescale|default_nettype)\b", ln):
             out.append(ln)
     if stack:
@@ -155,9 +164,10 @@ def prep(text, defines, path=None, incdirs=()):
     mac = {k: (None, v) for k, v in macros(defines).items()}
     for d in tuple(defines) + ("SYNTHESIS",):
         mac.setdefault(d.split("=", 1)[0], (None, d.split("=", 1)[1] if "=" in d else ""))
-    out = []
-    _scan(text, path, mac, out, incdirs)
-    return _expand("\n".join(out), mac)
+    out, done = [], [0]
+    _scan(text, path, mac, out, done, incdirs)
+    _flush(out, mac, done)
+    return "\n".join(out)
 
 
 def header(text_after_name):
