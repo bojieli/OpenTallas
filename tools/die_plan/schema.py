@@ -1665,6 +1665,8 @@ SCHEMA = {
                                                   "note": {"type": "string"}}}}}}},
         "reset": {"type": "object", "additionalProperties": False, "properties": {
             "source": _reset_source, "sync_stages": {"type": "integer", "minimum": 2},
+            # RESET-HOLD 12-28: shortest die reset the plan needs; plan_gate_pre check_resethold compares reset.source.hold/lock
+            "reset_min_cycles": {"type": "integer", "minimum": 1},
             "data_reset": {"const": False}, "epoch_bit": {"const": True},
             # OWNER RESET RULE 2026-10-24 (BRIEFING decision 2; tools/die_plan/reset_tree.py): "pipelined" = ONE root
             # synchroniser per die region, then synchronous relay flops every <= relay_um (405) with equal depth to every
