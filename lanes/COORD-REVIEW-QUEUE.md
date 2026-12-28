@@ -89521,3 +89521,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:26 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 20:26Z
 - 2026-12-28 12:27 PST DIED [hub-coord] ot-run otrun-tolerant-swine-1219425 on tolerant-swine: rc=78 after 11 s, ended 12:27:52, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/st2_pvd11cc58b.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvd11cc58b --hosts epyc13 -- env OT_LANE=SF-COL3 b | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvd11cc58b exists on none of the ca
 - OPS-LANE 12:28 PST trend: epyc10 scratch2 144309 MB (floor 50 GB), epyc14 scratch2 118989 MB (floor 150 GB).
+- OPS-LANE 12:29 PST trend: intel3 scratch2 48140 MB.
