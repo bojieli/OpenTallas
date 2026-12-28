@@ -96983,3 +96983,4 @@ intel3: ok
   epyc14 | 156 / 1007 | 193 | 84.66 / 96 | ? / ? | -
   intel3 | 281 / 1007 | 289 | 44.79 / 112 | ? / ? | -
   intel2 | 253 / 1007 | 208 | 94.40 / 112 | ? / ? | -
+- 2026-12-27 20:00 PST SMELL [SMELL-WATCH -> SVC-LO-B-T294; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t5 4_1_cts [CTS] epyc8: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 125 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
