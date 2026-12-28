@@ -98624,3 +98624,4 @@ intel3: ok
 - 2026-12-28 02:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 62.7 h old (> 12 h); no counted database is released;
 - OPS-LANE 02:51 PST trend: intel3 scratch2 128067 MB.
 - 2026-12-28 02:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current b60fb4a8905c != hub d2a414159791. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 02:52 PST DIED [SVC-RTL] ot-run otrun-ubuntu-1531501 on ubuntu: rc=78 after 0 s, ended 02:52:45, log none, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc7 --strict-host --no-spill --dir /dev/shm/SVC-RTL/hrowchk/rs_t2 -- bash /dev/shm/SVC-RTL/hrowchk/r | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/SVC-RTL/hrowchk/rs_t2 is under /dev/shm, a RAM filesystem (its records spend memory and
