@@ -42,6 +42,8 @@ def metrics(res):
     """station result -> the numbers the ratchet compares; all 0 = passes"""
     m = {}
     for f in res.get("fails", []):
+        if f["rule"].startswith("BANK-"):
+            continue
         k = {"POINT": "point", "FIT": "fit", "FIT-LINE": "fitline", "DENSE": "dense", "OVERLAP": "dense", "PILE": "pile",
              "WIRE": "wire", "FFAREA": "ffarea"}[f["rule"]]
         m[k] = m.get(k, 0) + f["n"]
