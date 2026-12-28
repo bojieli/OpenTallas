@@ -1,0 +1,145 @@
+{
+ "members": [
+  {
+   "id": "c16_W5_0.u_fab.u_x_0_0.b_d[0:515]<-c16_W5_1.u_fab.u_x_0_3.a_d@6",
+   "sink": "c16_W5_0.u_fab.u_x_0_0",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bn_01",
+   "sink_port": "b_d",
+   "sink_bits": [
+    [
+     0,
+     515
+    ]
+   ],
+   "source": "c16_W5_1.u_fab.u_x_0_3.a_d",
+   "asbuilt": 6,
+   "bound": 10,
+   "pad": 0,
+   "landed": 10,
+   "lane": "c_W5_bn_01__bcf0",
+   "why": "QCRB3 seam row 12-25"
+  },
+  {
+   "id": "c16_W5_0.u_fab.u_x_1_0.b_d[0:515]<-c16_W5_1.u_fab.u_x_1_3.a_d@6",
+   "sink": "c16_W5_0.u_fab.u_x_1_0",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bn_01",
+   "sink_port": "b_d",
+   "sink_bits": [
+    [
+     0,
+     515
+    ]
+   ],
+   "source": "c16_W5_1.u_fab.u_x_1_3.a_d",
+   "asbuilt": 6,
+   "bound": 10,
+   "pad": 0,
+   "landed": 10,
+   "lane": "c_W5_bn_01__bcf1",
+   "why": "QCRB3 seam row 12-25"
+  },
+  {
+   "id": "c16_W5_0.u_t_0_0.n_b[0:513]<-c16_W5_0.u_t_1_2.n_y@19",
+   "sink": "c16_W5_0.u_t_0_0",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bf_01",
+   "sink_port": "n_b",
+   "sink_bits": [
+    [
+     0,
+     513
+    ]
+   ],
+   "source": "c16_W5_0.u_t_1_2.n_y",
+   "asbuilt": 19,
+   "bound": 15,
+   "pad": 0,
+   "landed": 15,
+   "lane": "c_W5_bf_01__b00",
+   "why": "QCRB3 seam row 12-25"
+  },
+  {
+   "id": "c16_W5_0.u_t_1_2.n_b[0:513]<-c16_W5_0.u_t_2_3.n_y@16",
+   "sink": "c16_W5_0.u_t_1_2",
+   "sink_part": "c_W5_bf_01",
+   "src_part": "c_W5_bf_11",
+   "sink_port": "n_b",
+   "sink_bits": [
+    [
+     0,
+     513
+    ]
+   ],
+   "source": "c16_W5_0.u_t_2_3.n_y",
+   "asbuilt": 16,
+   "bound": 11,
+   "pad": 7,
+   "landed": 11,
+   "lane": "c_W5_bf_11__b12",
+   "tree_align": 8,
+   "why": "QCRB3 seam row 12-25"
+  },
+  {
+   "id": "INNER:c_W5_bf_00:c16_W5_0.u_fab.u_x_0_1.b_d<-c16_W5_0.u_fab.u_x_0_0@6",
+   "sink": "c16_W5_0.u_fab.u_x_0_1",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bf_00",
+   "sink_port": "b_d",
+   "sink_bits": [],
+   "source": "c16_W5_0.u_fab.u_x_0_0",
+   "asbuilt": 6,
+   "bound": 6,
+   "landed": 4,
+   "pad": -2,
+   "lane": null,
+   "why": "QCRB3 seam row 12-25: as-built line shortened"
+  },
+  {
+   "id": "INNER:c_W5_bf_00:c16_W5_0.u_fab.u_x_1_1.b_d<-c16_W5_0.u_fab.u_x_1_0@6",
+   "sink": "c16_W5_0.u_fab.u_x_1_1",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bf_00",
+   "sink_port": "b_d",
+   "sink_bits": [],
+   "source": "c16_W5_0.u_fab.u_x_1_0",
+   "asbuilt": 6,
+   "bound": 6,
+   "landed": 4,
+   "pad": -2,
+   "lane": null,
+   "why": "QCRB3 seam row 12-25: as-built line shortened"
+  },
+  {
+   "id": "INNER:c_W5_bf_00:c16_W5_0.u_t_1_1.n_a<-c16_W5_0.u_t_1_0@10",
+   "sink": "c16_W5_0.u_t_1_1",
+   "sink_part": "c_W5_bf_00",
+   "src_part": "c_W5_bf_00",
+   "sink_port": "n_a",
+   "sink_bits": [],
+   "source": "c16_W5_0.u_t_1_0",
+   "asbuilt": 10,
+   "bound": 10,
+   "landed": 8,
+   "pad": -2,
+   "lane": null,
+   "why": "QCRB3 seam row 12-25: as-built line shortened"
+  },
+  {
+   "id": "INNER:c_W5_bf_01:c16_W5_0.u_t_1_2.n_a<-c16_W5_0.u_t_1_3@16",
+   "sink": "c16_W5_0.u_t_1_2",
+   "sink_part": "c_W5_bf_01",
+   "src_part": "c_W5_bf_01",
+   "sink_port": "n_a",
+   "sink_bits": [],
+   "source": "c16_W5_0.u_t_1_3",
+   "asbuilt": 16,
+   "bound": 16,
+   "landed": 14,
+   "pad": -2,
+   "lane": null,
+   "why": "QCRB3 seam row 12-25: as-built line shortened"
+  }
+ ]
+}

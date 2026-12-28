@@ -1,0 +1,18 @@
+{
+  "schema": "opentallas.qc-cseq-image-rom.v1",
+  "recipe": "physical/die_plan/qwen_compute/plan_of_record/glue_rom_image/rec.cseqrom.json",
+  "source_recipe": "trial/rec.json",
+  "source_image_sha256": "b729f1029437a3b7367fd7c03c4b9ac24d0b5311227251f816f203de1b0aef04",
+  "token_period": 590080,
+  "macro": "ot_rom_64x64_m2",
+  "macro_instance": "u_cseq.u_image",
+  "macro_size_um": [
+    12.312,
+    9.192
+  ],
+  "content": "physical/die_plan/qwen_compute/plan_of_record/glue_rom_image/content/qc_dcal_single.personalisation.json",
+  "viamap_sha256": "9c95d35e80dd3f950ef9de393e53eed942243766cc2138204f7f464b26d54174",
+  "face_rom_sha256": "432b05662d58d1b3860aa9372123bb743e17a8820bcd537d62db2b165853dc04",
+  "simulation": "+OT_ROM_DIR=physical/die_plan/qwen_compute/plan_of_record/glue_rom_image/content with ot_rom_64x64_m2.v instead of the black box",
+  "face_t_gap_bits": 17
+}
