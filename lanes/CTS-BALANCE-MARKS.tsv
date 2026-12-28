@@ -1,0 +1,113 @@
+# 2026-12-28 COUNT, COORD ruling. die	unit	db_sha12	signed	timing	mark	evidence
+HEAD	hd_ctl	2504eecda99a	-	timing	CTS log not found	-
+HEAD	hd_mesh_e	19b42862ae4e	-	timing	CTS log not found	-
+HEAD	hd_serdes	7853e16df296	-	timing	CTS log not found	-
+HEAD	hd_spn	be95616542fa	signed	timing	CTS log not found	-
+HEAD	hd_spn_eshim_rx	cce5171cc52d	-	timing	clock balancing skipped, under check	epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_eshim_rx_r/hd_spn_eshim_rx/run/logs/asap7/dp_hd_spn_eshim_rx/base/4_1_cts.log
+HEAD	hd_st_m	3a540500bed0	-	timing	CTS log not found	-
+HEAD	hd_turn_a	4a981d6631ad	-	timing	clock balancing skipped, under check	epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r2/hd_turn_a/run/logs/asap7/dp_hd_turn_a/base/4_1_cts.log
+HEAD	hd_turn_b	5aa3c8cabf9c	-	timing	clock balancing skipped, under check	epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b/run/logs/asap7/dp_hd_turn_b/base/4_1_cts.log
+HEAD	ot_s81hd_he_epc	1d9d8d2b865e	signed	timing	CTS log not found	-
+KV	kv3_head_eighth_e0	32a775dc20c7	-	timing	CTS log not found	-
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c	-	timing	CTS log not found	-
+KV	kv3_head_eighth_e5	587a872c5db8	-	timing	CTS log not found	-
+KV	kv3_head_eighth_e6	a1d45d7cb3e9	-	timing	CTS log not found	-
+KV	kv3_io_cor	7eb9bcf07cd2	signed	timing	CTS log not found	-
+KV	kv3_io_ft	7e9e4e8583f5	signed	timing	CTS log not found	-
+KV	kv3_io_ft_v1	2d6ac1eb336c	signed	timing	CTS log not found	-
+KV	kv3_pv_pair	6ea2d1561e33	-	timing	CTS log not found	-
+KV	kv_cland_w1057_ns_94a44	b2e56b46b5ad	-	timing	CTS log not found	-
+KV	kv_cland_w1063_ew_dbe00	7c40b74270e1	signed	-	CTS log not found	-
+KV	kv_cland_w1560_ew_0433f	0afb01c400a9	signed	-	CTS log not found	-
+KV	kv_cland_w523_ew_23deb	d9d98a0f417f	signed	timing	CTS log not found	-
+KV	kv_cland_w523_ns_23deb	3587c36ec3c2	signed	timing	CTS log not found	-
+KV	kv_cland_w524_ns_52911	640afcd339d8	-	timing	CTS log not found	-
+KV	kv_cland_w525_ns_4e51a	9bcd23e17a40	-	timing	CTS log not found	-
+KV	kv_cland_w544_ns_695d2	38a5c12a15e3	signed	timing	CTS log not found	-
+KV	kv_cland_w549_ns_ebde9	403c7adccf17	signed	timing	CTS log not found	-
+KV	kv_cland_w550_ns_45e4b	6a4bc6ec1573	signed	timing	CTS log not found	-
+KV	kv_cland_w553_ns_b2e63	3913e827c5b1	signed	timing	CTS log not found	-
+KV	kv_cland_w573_ns_a0a9f	1e5707924c63	signed	timing	CTS log not found	-
+KV	kv_cland_w652_ns_2a350	09de8060064c	signed	timing	CTS log not found	-
+KV	kv_cland_w653_ns_304c2	33122f38e90e	signed	timing	CTS log not found	-
+KV	kv_cland_w672_ns_3ae78	089d7f0226c9	signed	timing	CTS log not found	-
+KV	kv_cland_w800_ns_d4b51	435377f75495	signed	-	CTS log not found	-
+KV	kv_cland_w909_ns_e56d0	8039d73066a3	signed	-	CTS log not found	-
+KV	qkd_hr_cdc_ci	7412ad1a9036	-	timing	CTS log not found	-
+KV	qkd_hr_core_guard	26b9c1f683a4	-	timing	CTS log not found	-
+KV	qkd_hr_core_order	28051af9d158	-	timing	CTS log not found	-
+KV	qkd_hr_ingest_eng	17e2f6026a05	signed	timing	CTS log not found	-
+KV	qkd_hr_phy_pad	550451afc2a1	-	timing	CTS log not found	-
+KV	qkd_pv_fin_s8_pin	91bf0827f206	signed	timing	CTS log not found	-
+QC	cbn_q00__cl622f65d2	818f38c5869d	-	timing	CTS log not found	-
+QC	coll_ft__cl78c7b300	31f31d5c3f20	signed	timing	CTS log not found	-
+QC	coll_ftc	7cd23c372935	signed	timing	CTS log not found	-
+QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c66	-	timing	CTS log not found	-
+QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83	signed	timing	CTS log not found	-
+QC	qfd_dv_s8_crh_rp1	a6f9421e0a6d	-	timing	CTS log not found	-
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932	-	timing	CTS log not found	-
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503	-	timing	CTS log not found	-
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7	-	timing	CTS log not found	-
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d8	-	timing	CTS log not found	-
+QC	qfd_dv_s8x_btab	4bc4f616620d	signed	timing	CTS log not found	-
+QC	qfd_tile_nk_a0c	caae5fdb6e10	-	timing	CTS log not found	-
+QC	sle_cland_w2104_s_s34	346edbc718db	-	timing	CTS log not found	-
+QC	sle_cland_w457_e_s9	dbc8f86a87b7	-	timing	CTS log not found	-
+QC	sle_cland_w515_s_201	98a58c711347	-	timing	CTS log not found	-
+QC	sle_cland_w517_n_200	ee80414b943d	-	timing	CTS log not found	-
+QC	sle_cland_w517_n_s10_2	fc082a9674e9	-	timing	CTS log not found	-
+QC	sle_cland_w537_s_s10	6d023b78b1ab	-	timing	CTS log not found	-
+QC	sle_cland_w537_w_s10	ce8245d4bec2	-	timing	CTS log not found	-
+QC	sle_fw_v1__cl9d029624	8fd6a4528ae9	signed	timing	CTS log not found	-
+QC	sle_fw_v2__cl6740750e	e1ddaace1785	signed	timing	CTS log not found	-
+QC	sle_fw_v2__cl69f5e854	41e7c7c216ae	signed	timing	CTS log not found	-
+QC	sle_fw_v3	ee006cb4943b	signed	timing	CTS log not found	-
+QC	sle_sc_v1__cl7479a5ec	120559d9505b	signed	timing	clock balancing skipped, under check	intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v1__cl7479a5ec_1208173442/gen/sle_sc_v1__cl7479a5ec/run/logs/asap7/dp_sle_sc_v1__cl7479a5ec/base/4_1_cts.log
+QC	sle_sc_v2	85583f4ccb19	signed	timing	clock balancing skipped, under check	intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v2_1208070033/gen/sle_sc_v2/run/logs/asap7/dp_sle_sc_v2/base/4_1_cts.log
+QC	sle_sc_v3	1d09c5f62d59	signed	timing	clock balancing skipped, under check	intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v3_1208195014/gen/sle_sc_v3/run/logs/asap7/dp_sle_sc_v3/base/4_1_cts.log
+QC	sle_st_a_v1__cl989804f6__cl18eece69	7bf7521a79f1	-	timing	CTS log not found	-
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287	-	timing	CTS log not found	-
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	-	timing	CTS log not found	-
+QC	sle_stm_v1__cl27746664	aed3309975c8	signed	timing	CTS log not found	-
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a	signed	timing	CTS log not found	-
+QC	sle_stm_v2__cl55be2264	5b4f03799372	signed	timing	CTS log not found	-
+QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0	signed	timing	CTS log not found	-
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	7896ec9040ce	signed	timing	CTS log not found	-
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7	signed	timing	clock balancing skipped, under check	epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v1__cl63e5a7a2_1208173442/gen/slw_sc_v1__cl63e5a7a2/run/logs/asap7/dp_slw_sc_v1__cl63e5a7a2/base/4_1_cts.log
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	signed	timing	CTS log not found	-
+QC	slw_sc_v2	0770787d88ac	signed	timing	clock balancing skipped, under check	intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v2_1208195215/gen/slw_sc_v2/run/logs/asap7/dp_slw_sc_v2/base/4_1_cts.log
+QC	slw_sc_v3	f41b0d20bec3	signed	timing	clock balancing skipped, under check	epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v3_1208173444/gen/slw_sc_v3/run/logs/asap7/dp_slw_sc_v3/base/4_1_cts.log
+QC	slw_st_a_v2__cl9f076a5c	895e932fdef8	-	timing	CTS log not found	-
+QC	slw_st_a_v2__clf4365a62	6fafb946a33f	-	timing	CTS log not found	-
+QC	sta_cland_w1081_e_s18	a2bfe39e0b88	signed	timing	CTS log not found	-
+QC	sta_cland_w1574_e_s26	52a0754a42de	-	timing	CTS log not found	-
+QC	sta_cland_w259_s_s6	8f56ce7d8309	signed	timing	CTS log not found	-
+QC	sta_cland_w515_s_s10_1	13fda6080166	-	timing	CTS log not found	-
+QC	sta_cland_w515_s_s10_2	6905f47b9a62	-	timing	CTS log not found	-
+QC	sta_cland_w515_s_s10_3	c03c1d51fe7d	signed	timing	CTS log not found	-
+QC	sta_cland_w537_s_s10	2ca65d19cafa	-	timing	CTS log not found	-
+QC	sta_cland_w632_e_s11	a75ee6f4d0cd	signed	timing	CTS log not found	-
+S81	dsdv_eng_rr_h1	016f78086baf	-	timing	CTS log not found	-
+S81	dsdv_gunit_l0	308142268c92	-	timing	CTS log not found	-
+S81	dsdv_gunit_l1	8ba6362b976e	-	timing	CTS log not found	-
+S81	dsdv_gunit_l1f_ba0	97866b7d4f8e	-	timing	CTS log not found	-
+S81	dsdv_gunit_l1f_bf	5a662c50270a	-	timing	CTS log not found	-
+S81	dsdv_gunit_l2	aa3bd1980806	-	timing	CTS log not found	-
+S81	dsdv_gunit_l4	cb96bc35ba6e	-	timing	CTS log not found	-
+S81	dsfd_coll_lane_e_safe8_ntf	966ac2f5b6d1	-	timing	CTS log not found	-
+S81	dsfd_coll_lane_w_safe8_ntf	5dce6a8b42ab	-	timing	CTS log not found	-
+S81	dsfd_node_NNfu	6a9459a0a974	signed	timing	CTS log not found	-
+S81	dsfd_su_t_rxsb	b2a569ff51bb	-	timing	CTS log not found	-
+S81	ot_s81_sstn_base566	99ff370c0b5e	signed	timing	CTS log not found	-
+S81	ot_s81c_attn_hcore	414ad3fffad2	-	timing	CTS log not found	-
+S81	ot_s81dv_eng_finish	62632dbdb708	-	timing	CTS log not found	-
+S81	ot_s81dv_norm_finish	7e45396df30a	-	timing	CTS log not found	-
+S81	ot_s81sl_egg	cb96efd3c1f1	-	timing	CTS log not found	-
+S81	ot_s81sl_egn	ad92659a7456	-	timing	CTS log not found	-
+S81	ot_s81sl_ve_m	945637bf89a9	-	timing	CTS log not found	-
+S81	ot_s81sl_ve_s	580992877762	-	timing	CTS log not found	-
+S81	ot_s81sl_vn_b	6f5aa3e40382	-	timing	CTS log not found	-
+S81	ot_s81sl_vq	4690c41caa93	-	timing	CTS log not found	-
+S81	ot_s81sl_vs	e9eef03d5cc3	-	timing	CTS log not found	-
+S81	ot_s81sl_vsw	4706c42b7f6b	-	timing	CTS log not found	-
+S81	ot_s81sl_xrt3	622ffe3b922e	-	timing	CTS log not found	-
