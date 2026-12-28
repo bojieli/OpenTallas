@@ -88160,3 +88160,4 @@ intel3: ok
 - OPS-LANE 08:12 PST trend: intel3 scratch2 199730 MB.
 - 2026-12-28 08:13 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:13Z
 - 2026-12-28 08:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 08:15 PST SMELL [SMELL-WATCH -> RD-APPLY; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs_w__t1 5_1_grt [SILENT] epyc8: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 104 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
