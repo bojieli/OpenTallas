@@ -418,8 +418,10 @@ TOP=$(sed -n 's/^export DESIGN_NAME = //p' "$K/config.mk")
 SKIP=$(cat "$K/face_guard_skip.txt")
 echo "image $IMAGE $($DOCKER image inspect --format '{{.Id}}' $IMAGE) host $(hostname) start $(date -Is)" > "$K/image.txt"
 @LECA_START@
+# ROUTER-BY-BUILD 12-26: a router with patch 80 needs its top wrong-way fix switched on; the image label says whether it has it.  A value in config.mk stays.
+WWE=; if ! grep -q OT_DRT_TOP_WRONGWAY "$K/config.mk" && $DOCKER image inspect --format '{{index .Config.Labels "org.opentallas.openroad"}}' "$IMAGE" 2>/dev/null | grep -q 80-drt-top-wrongway; then WWE="-e OT_DRT_TOP_WRONGWAY=${OT_DRT_TOP_WRONGWAY:-1} "; fi
 $DOCKER run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work \
-  -e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  ${WWE}-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; if [ '${OT_GRT183_RESUME:-1}' != 0 ] && [ -f /work/grt183_make.sh ]; then M=\"bash /work/grt183_make.sh \$M\"; fi; rc=0; \
   @LINT_STEP@\
   if [ \$rc = 0 ]; then python3 -I /work/sdc_lint.py /work --liberty \$(ls /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_*RVT_*.lib* 2>/dev/null | grep -v FAKE) > /work/sdc_lint.log 2>&1; rc=\$?; tail -3 /work/sdc_lint.log; fi; \
@@ -547,7 +549,7 @@ def run_kit(modern, lint_checkpoint=False, pg_internal_bridge=False):
         # after make's own config.mk export, which is why plain OT_ROUTECUT cannot do this.  Unset stays unset.  Modern only:
         # a --legacy-flow kit carries no grt183_make.sh / routecut.tcl (core_flow.stage_grt183 runs under core_flow.apply).
         # It goes BEFORE -e HUID so stage1_resume.py's CORE_EDITS anchor (that -e pair plus -w ...) still matches verbatim.
-        t = t.replace('-v "$K":/work \\\n  -e HUID=', '-v "$K":/work \\\n  -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
+        t = t.replace('-v "$K":/work \\\n  ${WWE}-e HUID=', '-v "$K":/work \\\n  ${WWE}-e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
         assert "OT_ROUTECUT_FORCE" in t, "RUN_KIT docker-run -e anchor changed"
     if modern and lint_checkpoint:
         lint = "python3 -I /work/rtl_lint.py /work"
@@ -1989,6 +1991,7 @@ def main():
         spec, hcb = prepare_hard_children(spec, rec["hard_children"], REPO,
                                          hc["outline_um"], rec.get("core_margin", CORE_MARGIN_UM))
     hard_masters = {c["master"] for c in hcb}
+    children_unsigned = list({c["master"]: c["unsigned"] for c in hcb if c.get("unsigned")}.values())    # routed, not signed yet: blocks the sign-off, not the route
     mr = multi_root_contract(mod, spec, rec)   # None (single root) or the declared multi-root contract; refuses else
     # S81-CORE-LAT-R21 (COORD R20 ruling (e)): a multi-root core takes a master slice only in the multi-root form
     # (clock_entries[], one entry per root pin, master_slice.py); kit_apply refuses the single-entry form and any
@@ -2061,7 +2064,7 @@ def main():
             if not (md / f"{master}{ext}").is_file():
                 raise SystemExit(f"{master}: no {ext} in {m['view']} (native TT/FF models required)")
             shutil.copyfile(md / f"{master}{ext}", kd / "macros" / f"{master}{ext}")
-        if master in hard_masters:
+        if master in hard_masters and master not in {r["master"] for r in children_unsigned}:
             from signed_child_evidence import stage_signed_child_evidence
             stage_signed_child_evidence(md, master, kd / "macros")
         if f"/work/macros/{master}.lef" not in lefs:
@@ -2105,7 +2108,8 @@ def main():
                                 rec["hard_children"].get("parameter_contracts", []),
                                 receipt=kd / "kit_assembly.json",
                                 parent_profile=dict(top=mod, parameters=dict(spec.get("params", {}) or {},
-                                                                            **rec.get("params", {}))))
+                                                                            **rec.get("params", {}))),
+                                defines=["SYNTHESIS"] + list(spec.get("defines", []) or []) + rec.get("defines", []))   # = VERILOG_DEFINES of config.mk
 
     # pins: exact plan centres + plan shapes, on the kit tracks
     rf1_m9 = rec.get("rf1_access_m9") is True
@@ -2382,7 +2386,10 @@ def main():
         measured_in="KIT/signoff/signoff.json core_latency; views <module>.core.json")
     (kd / "core.json").write_text(json.dumps(dict(
         module=mod, plan_type=ptype, boundary_role=roles,
-        clock_contract=clock_contract), indent=1) + "\n")
+        clock_contract=clock_contract, **({"children_unsigned": children_unsigned} if children_unsigned else {})), indent=1) + "\n")
+    if children_unsigned:
+        import unsigned_children
+        unsigned_children.write(kd, children_unsigned)
     (kd / "boundary_guard_context.json").write_text(json.dumps(dict(
         schema="opentallas.core_boundary_guard_context.v1", source_core_json="core.json", clock_ports=list(rootb),
         unused_clock_ports=[], reset_ports=rsb, data_pin_exemptions=[]), indent=1) + "\n")
@@ -2647,9 +2654,13 @@ def main():
     if rec.get("clock_top") is not None:
         from core_clock_overpass import stage_clock_overpass
         clock_overpass = stage_clock_overpass(kd, rec["clock_top"], hc.get("obs_max"), rec.get("pg_top"), hcb)
+    from grt_top_over_macro import stage as stage_top_over_macro
+    top_over_macro = stage_top_over_macro(kd, rec, modern, (kd / "config.mk").read_text())
     reset_contract = stage_reset_contract(kd, mod)
     rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True,
                          text=True).stdout.strip() or "?"
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.s81.core_freeze.v1", kit=f"{mod}_{suffix}", module=mod, plan_type=ptype,
               outline_um=[w, h], ref_tile=rec.get("ref_tile"), spec=spec_src or f"{rec['ref_tile']}/spec.json",
               spec_sha256=hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest(),
@@ -2679,6 +2690,8 @@ def main():
         fz["master_plan"] = ms
     if reset_contract is not None:
         fz["reset_contract"] = reset_contract
+    if top_over_macro:
+        fz["grt_top_over_macro"] = top_over_macro
     if ff_pose:
         fz["native_ff_pose"] = ff_pose
     if tm:

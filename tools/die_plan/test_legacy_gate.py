@@ -148,7 +148,7 @@ def test_modern_runner_order_and_legacy_bytes():
     spec=importlib.util.spec_from_file_location('legacy_gen_under_test',source)
     gen=importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
     old=gen.run_kit(False)
-    assert hashlib.sha256(old.encode()).hexdigest()=='743bb94824dd6a92c67d9d4328932fc437fc8ead880d70904c083a65c9570d4b'  # re-pinned 11-14: b37cdcd815 (audit failure propagation) + fb4da29df6 (RESYNTH-GUARD), both intentional runner guards
+    assert hashlib.sha256(old.encode()).hexdigest()=='10f859f7905259acb8c0cc83da89728a4fe06d658a23d2ace0dae2b83de432ea'  # re-pinned 12-26: OT_DRT_TOP_WRONGWAY line (#1762); 11-14: b37cdcd815 (audit failure propagation) + fb4da29df6 (RESYNTH-GUARD), both intentional runner guards
     modern=gen.run_kit(True)
     assert modern.index('/work/legacy_gate.py /work lec') < modern.index('/work/reg_fanout_gate.py')
     assert modern.index('OT_VCLK_CORNER=ff') < modern.index('/work/legacy_gate.py /work grt') < modern.index('then \\$M $GOAL;')

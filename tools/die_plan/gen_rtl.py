@@ -313,6 +313,11 @@ def uses_relay_lockup(raw, form=None):
     return bool(cfg) and (form is None or (cfg.get("form") if isinstance(cfg, dict) else None) == form)
 
 
+def uses_die_relay_fall(raw):
+    """a die reset relay chain asks for a falling-edge last stage (reset.die_relays <part>.output_fall)."""
+    return any(d.get("output_fall") for d in ((raw.get("reset") or {}).get("die_relays") or {}).values())
+
+
 
 class GenError(Exception):
     pass
@@ -1006,7 +1011,7 @@ def write_rtl(raw, out, rtl_root=None, types=None, plan_path=None, landing=None,
                                         + (PEP.CELL_RTL if PEP.uses(P.raw) else "")
                                         + (PEP.CELL_RTL_HB if PEP.uses_hb(P.raw) else "")
                                         + (ENTRY_FALL_CELLS if uses_entry_fall(P.raw) else "")
-                                        + (LOCKUP_CELLS if uses_relay_lockup(P.raw, "negedge") else "")
+                                        + (LOCKUP_CELLS if uses_relay_lockup(P.raw, "negedge") or uses_die_relay_fall(P.raw) else "")
                                         + (HOLD_CELLS if uses_hold_hb4(P.raw) else ""))
     files = [out / "ot_dp_cells.sv"]
     if prewarm_reset:

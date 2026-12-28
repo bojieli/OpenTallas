@@ -27,7 +27,8 @@ def test_budget_exports_edge_clocks_only_when_planned(tmp_path):
     b, k = _budget(P, tn, tmp_path / "e")
     assert KC.clock_pin_geometry(k)[0] == []       # the kit's own edge clock pin is a plan clock pin
     (n, x, y, m), = G.edge_clock_pins(P, tn)
-    assert b["clock"]["edge_clocks"] == [dict(name="fclk_in_i", xy=[x, y], period_mult=m)]
+    assert b["clock"]["edge_clocks"] == [dict(name="fclk_in_i", xy=[x, y], period_mult=m, planned_xy=raw["partition_types"][tn]["clock"]["edge_clocks"][0]["tap_um"],
+                                              move_um=b["clock"]["edge_clocks"][0]["move_um"])]
     P0 = S.Plan(TINY)
     b0, _k0 = _budget(P0, tn, tmp_path / "p")
     assert "edge_clocks" not in b0["clock"]

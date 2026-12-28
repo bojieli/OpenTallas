@@ -249,6 +249,9 @@ def compile_pipeline(calendar, bookings, root, out):
     gaps.extend(head_gaps)
     from layer_prog import vq_layer_change
     vq_jobs = []
+    # The host's first event must come after the last block has left reset.  That date is a result of the bind (bind_reset.json:
+    # max_release and parts.*.release, plus the reset stages inside the blocks), never a constant, and nothing compares it yet.
+    gaps.append(dict(cause='host_first_event_after_the_last_block_left_reset_not_checked'))
     reset_contract = None
     reset_ref = bookings.get('reset_boot_contract')
     if reset_ref:

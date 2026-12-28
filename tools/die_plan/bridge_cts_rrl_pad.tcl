@@ -16,3 +16,24 @@ proc rp_run {} {
   puts "OT_RP relays padded $r cells $c relays without relay driver $skip"
 }
 rp_run
+# Input-pin delay cells (SVC-LO-C 12-26, COORD: no earliest arrival is proven for these pins, so the delay is built in, not assumed):
+# 4 HB4xp67 on arst_n (die reset relay) and 2 on every ft0_i bit (phy_hbm lane flags), between the pin and all of its loads.
+proc ip_run {} {
+  set blk [ord::get_db_block]; set ms [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]; if {$ms eq "NULL"} {error "OT_IP no HB4"}
+  set c 0; set pins 0
+  foreach bt [$blk getBTerms] {
+    set n [string map {\\ {}} [$bt getName]]
+    if {$n eq "arst_n"} { set k 4 } elseif {[regexp {^ft0_i\[[0-9]+\]$} $n]} { set k 2 } else continue
+    set net [$bt getNet]; set loads {}
+    foreach t [$net getITerms] { if {[$t isInputSignal]} {lappend loads $t} }
+    if {![llength $loads]} {error "OT_IP pin $n has no load"}
+    lassign [[[lindex $loads 0] getInst] getLocation] x y
+    set cur $net
+    for {set i 0} {$i<$k} {incr i} {
+      set b [odb::dbInst_create $blk $ms "ot_inpad_$c"]; set nn [odb::dbNet_create $blk "ot_inpad_n_$c"]; $nn setSigType SIGNAL
+      [$b findITerm A] connect $cur; [$b findITerm Y] connect $nn; $b setLocation $x $y; $b setPlacementStatus PLACED; set cur $nn; incr c }
+    foreach t $loads { $t disconnect; $t connect $cur }
+    incr pins }
+  puts "OT_IP input pins padded $pins cells $c"
+}
+ip_run

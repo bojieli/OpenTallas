@@ -54,7 +54,7 @@ class CandidateMeasurement(unittest.TestCase):
 
     def test_return_topology_reads_selected_snapshot_not_compiler_checkout(self):
         self.schedule.write_text(json.dumps(dict(source_sha256=self.rec['asbuilt_source_qualification']['source_sha256'],
-                                                topology=dict(master='col_h9',nodes=[]))))
+                                                topology=dict(master='col_h9',nodes=[]),bf_inputs=dict(e4=dict(edges={},faults=[])))))
         with patch.object(B,'ROOT',self.root/'different_compiler_checkout'):
             self.assertEqual(B.frame_topology('col_h9','asb_x'),dict(master='col_h9',nodes=[]))
 

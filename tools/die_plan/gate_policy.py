@@ -28,6 +28,7 @@ REPORT_ONLY = {
     "STALETABLE": "derived-table age lint",
     "STNINV": "station chain order lint (zig-zag routes)",
     "INOUTLINE": "coordinate lint; SITE-OFF-OUTLINE (blocking) covers sites, pins and taps",
+    "PINEDGE": "landing pins inside the block edge; the exceptions are not known yet",
     "STNXREF": "station cross-reference records, report only",
     "HALOCORNER": "halo corner estimator",
     "FTSITE": "feed-through site lint",

@@ -221,7 +221,7 @@ class Exact:
         sys.path.insert(0, self.dir)          # taps.py imports gen_phys / ft_full_stage / reset_tree lazily
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                return self.T.sink_sites(self.P, tn)
+                return getattr(self.T, "load_sites", self.T.sink_sites)(self.P, tn)      # a plan's own older tree has only sink_sites
         finally:
             if sys.path and sys.path[0] == self.dir:
                 sys.path.pop(0)

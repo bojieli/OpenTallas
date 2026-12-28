@@ -44,6 +44,7 @@ for _p in (HERE.parent / "explorer" / "tools", HERE.parent / "fleet"):
     sys.path.insert(0, str(_p))
 import record_meta  # noqa: E402  (stdlib only; the explorer reads the same extractor)
 import archive_pending  # noqa: E402  (COORD 12-24: host-held archive marker; tools/fleet)
+import host_held_stage1  # noqa: E402  (COORD 12-26: finished stage-1 routes held on two hosts; tools/fleet)
 import hub_coord  # noqa: E402  (PUBLISH-PATH-TRUTH 12-16: one absolute hub path for ledgers and outputs)
 
 SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "NOT-ROUTED"
@@ -804,9 +805,19 @@ def deck_markers(note):
     return int(found[0][0]), d
 
 
+# PIN-CUT-PLACES 12-26: the queue's note on the accepted pin cuts (merged_drc_queue.pin_cut_mark).  Exactly ONE well-formed note that says the places are clean, or that the table
+# lists none for these cores, is dropped before the grammar; every other form (MARKER, NOT LOOKED AT, no table sha, a second note) stays in the text and so blocks (fail closed).
+_PIN_CUT_NOTE = re.compile(r"(?:^|(?<=\s))PIN-CUTS (?:none listed for these cores|[1-9][0-9]* places clean)(?:: (?P<cores>[A-Za-z0-9_$]+ [0-9]+(?:, [A-Za-z0-9_$]+ [0-9]+)*))?"
+                           r"(?:; in the direct parent: [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12}(?:, [A-Za-z0-9_$]+ in [A-Za-z0-9_$]+@[0-9a-f]{12})*)? \[table [0-9a-f]{12}\](?=\s|$)")
+
+
+def _drop_pin_cut_note(note):
+    return _PIN_CUT_NOTE.sub(" ", note) if note.count("PIN-CUTS") == 1 else note
+
+
 def deck_mark_text(note):
     """-> the mark text when one COLUMN-DECK FAIL note is spacing / width / enclosure only with a clean landing stated in it, else ''"""
-    note = str(note or "")
+    note = _drop_pin_cut_note(str(note or ""))
     got = deck_markers(note)
     if not got:
         return ""
@@ -1098,6 +1109,38 @@ def record_bodies(listing, cache_dir=None):
     return out
 
 
+def index_record_rows(path, rows, bodies):
+    """lanes/INDEX-RECORD.tsv  die <tab> element <tab> database sha256 <tab> record sha256 <tab> record body path [<tab> why]
+    An archive INDEX row written with an EMPTY record column carries no sign-off record id, so its (archived) record is never read and the unit has no
+    routed evidence of its own.  A row here names it: applied only to a record-less INDEX row of exactly that die, element and database, only when the
+    body file hashes to the named record id and the record names no other database.  It adds no sign-off: classify_record judges the body as usual."""
+    want = {}
+    try:
+        lines = Path(path).read_text().split("\n")
+    except OSError:
+        return 0
+    for ln in lines:
+        f = ln.split("\t")
+        if ln.startswith("#") or len(f) < 5 or not (HEX64.match(f[2]) and HEX64.match(f[3])):
+            continue
+        try:
+            body = verified_body(Path(f[4]).read_bytes(), f[3])
+        except OSError:
+            body = None
+        named = ((body or {}).get("inputs") or {}).get("odb_sha256")
+        if body is None or named not in (None, "", f[2]):
+            print("INDEX-RECORD refused %s/%s: %s" % (f[0], f[1], "body unreadable or not the named record" if body is None else "record names another database"), file=sys.stderr)
+            continue
+        want[(f[0], f[1], f[2])] = (f[3], body)
+    n = 0
+    for r in rows:
+        hit = want.get((r.get("die"), r.get("element"), r.get("sha256")))
+        if hit and not r.get("record"):
+            r["record"], bodies[hit[0]] = hit
+            n += 1
+    return n
+
+
 def with_bodies(listing, rows, bodies):
     """a copy of the listing whose by-meta record map holds the verified bodies, for the sign-off judge (which looks up by meta path).
     A meta path named by rows of different records gets none: the judge must not read another record's body."""
@@ -1160,6 +1203,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
     bodies = record_bodies(a, record_cache)
+    index_record_rows(hub_coord.lanes(coord) / "INDEX-RECORD.tsv", rows, bodies)
     with tempfile.TemporaryDirectory() as tmpd:
         judged = Path(tmpd) / "index.json"
         judged.write_text(json.dumps(with_bodies(a, rows, bodies)))
@@ -1181,6 +1225,17 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     names = {}
     if cache_path and Path(cache_path).exists():
         names = current_plan_names(json.loads(Path(cache_path).read_text()))
+
+    def gates(c, rec):
+        """the checks a row passes before it may be cited, the same for an INDEX row and a host-held one"""
+        drop_path_held(c, paths)
+        drop_unswept(c, rec, swept)
+        drop_pc_unchecked(c, pc_ok, aliases)
+        drop_wrong_outline(c, rec, outlines, aliases)
+        drop_unproven_repair(c, rec, repaired_ok)
+        drop_deck_failed(c, deck_bad, deck_marked)
+        drop_diebay_unread(c, bay_gates, bay_pass)
+
     out, seen = [], set()
     for r in rows:
         rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
@@ -1192,13 +1247,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         c["src"] = r.get("src") or ""
-        drop_path_held(c, paths)
-        drop_unswept(c, rec, swept)
-        drop_pc_unchecked(c, pc_ok, aliases)
-        drop_wrong_outline(c, rec, outlines, aliases)
-        drop_unproven_repair(c, rec, repaired_ok)
-        drop_deck_failed(c, deck_bad, deck_marked)
-        drop_diebay_unread(c, bay_gates, bay_pass)
+        gates(c, rec)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
@@ -1208,7 +1257,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
                 ledger[u["record"]] = u
     except (OSError, ValueError):
         pass
-    markers = archive_pending.read_rows(Path(coord) / "lanes" / "ARCHIVE-PENDING.tsv")
+    markers = archive_pending.read_rows(hub_coord.lanes(coord) / "ARCHIVE-PENDING.tsv")
     for p in sorted((Path(coord) / "signed-store" / "records").glob("*/*.json.gz")):
         rid = p.name[:-8]
         if rid in seen:
@@ -1241,7 +1290,34 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         nest(c)
         c["plan"] = "any"
         c["source"] = "STORE"
+        if marker and c.get("archive_pending"):
+            # 26 Dec 2026: archive_pending.py says a host-held record counts like an INDEX row; so it passes the same gates and stage1_tally cites it (host_held)
+            c["plan"] = "current" if in_current_plan(die, row["element"], names) else "any"
+            gates(c, sig)
         out.append(c)
+    # 26 Dec 2026: a finished stage-1 route held on two hosts (lanes/HOST-HELD-STAGE1.tsv, every file read by host_held_stage1) counts ROUTED, never signed
+    held_rows = host_held_stage1.read_rows(lanes / "HOST-HELD-STAGE1.tsv")
+    if held_rows:
+        held1, refused = host_held_stage1.verify(held_rows)
+        for (die, unit), why in sorted(refused.items()):
+            print("HOST-HELD-STAGE1 refused %s/%s: %s" % (die, unit, why), file=sys.stderr)
+        known = {x.get("record") for x in out if x.get("source") == "INDEX" or x.get("archive_pending")}
+        archived = {r["sha256"] for r in rows}
+        for (die, unit), h in sorted(held1.items()):
+            if h["record"] in known or h["db"] in archived:      # an INDEX row (or the record's own store row) takes precedence
+                continue
+            row = dict(die=die, element=unit, record=h["record"], sha256=h["db"], status="ARCHIVE-PENDING", db="hosts:%s+%s" % h["hosts"])
+            c = classify_record(h["rec"], row, scans=scans, pwr=pwr, record_db=recdb)
+            drop_known_short(c, held, scans)
+            nest(c)
+            c["source"] = "STORE"
+            c["plan"] = "current" if in_current_plan(die, unit, names) else "any"
+            if c.get("routed"):                                  # only a ROUTED row is citable by the tally
+                c["archive_pending"] = host_held_stage1.LABEL % h["hosts"]
+            else:
+                print("HOST-HELD-STAGE1 not routed %s/%s: %s" % (die, unit, c.get("reason")), file=sys.stderr)
+            gates(c, h["rec"])
+            out.append(c)
     return superseded_views(out)
 
 

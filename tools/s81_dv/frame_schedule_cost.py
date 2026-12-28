@@ -20,9 +20,7 @@ def price(paths, baseline_price):
         flat = R.load_topology(s['topology']['master'])
         added = {}
         for leaf, st in s['station_inputs'].items():
-            assert st['all_x_inputs_equal_added_edges']
-            x, = st['added_edges']
-            assert all(c['added_edges'] == x for c in st['control'].values())
+            x = R.station_x_edges(s, leaf)
             for row in (0,1):
                 name = f'{leaf}.r{row}'
                 delta = x + R.leaf_path(s['topology'],name)[0]-R.leaf_path(flat,name)[0]

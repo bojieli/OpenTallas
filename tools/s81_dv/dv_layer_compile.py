@@ -552,7 +552,7 @@ def layer_schedule(tree, layer, workload='ar', xfin_delivery_cycles=0, xfin_eng_
     crit = sum(o['cycles'] for o in ops if o['critical'])
     return dict(layer=layer, workload=workload, span=round(span, 1), crit=round(crit, 1),
                 capture_extra_edges=cap5_extra, vsw_lr_extra_edges=VSW_LR_CYCLES,
-                prefetch_lead=round(prefetch_lead, 1), ops=ops, deps=deps,
+                prefetch_lead=round(prefetch_lead, 1), token_edge=math.floor(t0), ops=ops, deps=deps,
                 price_source='tools/s81_dv/dv_layer_price.py facts + dv_price.dv_deltas dv_base + accepted_cost.solve')
 
 
@@ -727,6 +727,8 @@ class Prog:
         self.retire_fences = []      # static END minima; never change real per-command ACK edges
         self.retire_not_before = 0
         self.eng_totals = []         # layer_prog/xfin_go.py: date of the last total of every Engram go
+        self.hbm_readers = []        # layer_prog/eng_window.py: who is on the memory channels, and when
+        self.engram_starts = []      # layer_prog/eng_window.py: token starts (f_ks) that open an Engram window
 
     def template(self, name, payload):
         if payload in self.templates:
@@ -765,6 +767,8 @@ class Prog:
             self.rows.append(row)
         self.gunit_rows += [tuple(x) for x in r.get('gunit_rows', [])]
         self.svc += r.get('svc_jobs', [])
+        self.hbm_readers += r.get('hbm_readers', [])
+        self.engram_starts += r.get('engram_starts', [])
         self.port_valid += [d for d in r.get('port_valid', []) if d not in self.port_valid]
         # family events name the family's own template index ('template N'): re-point them into the shared table
         # (LB2-S81/EVENTS: was copied unmapped -- right only while the family's templates came first)
@@ -1484,10 +1488,12 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         # S81-PLAN-1 11-10: Engram lookup RETURN_AGE from the bind's own RTL (main 1536, candidate 640), never main's
         from layer_prog import lower_eng as LENG
         ra, found = LENG.bound_return_age(Path(B['bound']) / 'rtl')
-        ctx['bound_eng'] = dict(return_age=ra, instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
+        ctx['bound_eng'] = dict(return_age=ra, bind=str(B['bound']), plan=str(xmid_plan), instances=[f'{f}:{i}' for f, i, _ in found], latency=LENG.latency(ra))
         (out / 'bound_eng.json').write_text(json.dumps(dict(
             schema='opentallas.s81_dv.bound_eng.v1', bind_dir=str(B['bound']), **ctx['bound_eng']), indent=1,
             sort_keys=True) + '\n')
+        from layer_prog.eng_window import check_bound as engram_wait_check
+        engram_wait_check(sched['ops'], LENG, xmid_plan)
         # TOK-VERIFY-1 11-10: record the control-lane depths this programme was compiled from (all 30 lanes, also the
         # ones no op of this layer reads), so a programme can be checked against a bind without recompiling
         (out / 'bound_ctl_lanes.json').write_text(json.dumps(dict(
@@ -1607,6 +1613,11 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     # a finish-core go that would cut off the Engram totals before it stops here (the core itself raises no fault)
     from layer_prog.xfin_go import check as xfin_go_check
     eng_go_limits = xfin_go_check(prog)
+    # another read on a channel of an open Engram window stops here (late row = fault bit of the lookup, the job aborts)
+    from layer_prog import eng_window
+    eng_window.check(prog.engram_starts, prog.hbm_readers)
+    (out / eng_window.FILE).write_text(json.dumps(eng_window.layer_record(
+        layer, prog.engram_starts, prog.hbm_readers, sched.get('token_edge'), wl, eng_window.unlisted(sched['ops'], prog.hbm_readers)), indent=1) + '\n')
     files = {}
     for rel, text in prog.files.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1646,6 +1657,9 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                                  svc_tag=need.pop(), mu_ctx=mu_ctx, svc_owner_epoch=svc_owner_epoch, dense_stage=dense_stage, line_avoid=line_avoid,
                                  entry_norm=entry_norm, entry_engram_inputs=entry_engram_inputs, svc_timing_profile=svc_timing_profile, bound_data=bound_data, leaf_routes=leaf_routes,
                                  svc_cycles=svc_cycles, svc_arrival=svc_arrival)
+        # two pending service jobs with equal numbers stop here (the number is the low 7 bits of the row)
+        from layer_prog import svc_job_numbers
+        svc_rows = svc_job_numbers.of_layer(jobs, prog.events, ENG['SVC'])
         cal = []
         for k, (t0, jp, (rows, hs, endage)) in enumerate(jobs):
             jd = '' if len(jobs) == 1 else f'job{k}/'
@@ -1664,7 +1678,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             sealed_programme_held=any(not f['lifetime_qualified'] for f in prog.retire_fences),
             note='one ot_dsdv_fixed_issue job holds NOPS = 128 rows incl. KIT / END; more rows = consecutive jobs, '
                  'each re-booted over the host lane after the previous END (reload_edges = host words x HOST_SLOT)',
-            nops=cal[0]['nops'], end_age=cal[0]['end_age'], rows=cal[0]['rows'], job=cal), indent=1) + '\n')
+            nops=cal[0]['nops'], end_age=cal[0]['end_age'], rows=cal[0]['rows'], job=cal, svc_rows=svc_rows), indent=1) + '\n')
     (out / 'prog/ctl_templates.json').write_text(json.dumps(dict(
         schema='opentallas.s81_dv.ctl_templates.v1', n=len(prog.templates),
         templates=[dict(i=i, name=n, payload186=f'{p:047x}', beat=f'{ctl_line_beat(p):053x}')
@@ -1719,8 +1733,10 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
                    verdict=bound_rec['verdict'], bind_dir=bound_rec['bind_dir'], bind_sha256=bound_rec['bind_sha256'],
                    bind_clean=bound_rec['bind_clean'], bind_errors=bound_rec['bind_errors'], counts=bound_rec['counts'],
                    scope=bound_rec['scope']))
-    from layer_prog.svc_window_wait import programme_limits
+    from layer_prog.svc_window_wait import programme_limits, programme_rows
     man.update(programme_limits(prog.svc))
+    man.update(programme_rows(prog.svc))
+    man.update(eng_window.add_limit(man, prog.engram_starts))
     for p in sorted(out.rglob('*')):
         if p.is_file() and p.name != 'manifest.json':
             man['files'][str(p.relative_to(out))] = sha256(p)

@@ -33,7 +33,7 @@ DL = "rtl/hdc/ot_hdc_delay.sv"          # the delay line of the KV bank: the sam
 KIT = ["SYNTHESIS", "OT_S81SL_VP_SRAMREG", "OT_S81SL_VP_CFX", "OT_S81SL_VP_XSWPRE", "OT_S81SL_VP_XRB", "OT_S81SL_KV_TRANSPORT"]   # leaf kits
 WR, CR = "OT_S81SL_VP_WRITEPORT", "OT_S81SL_CRR"
 # parameters of ot_s81sl_kv_leaf the as-built slice does not write out, at the defaults that module declares
-KV = {"KV_XD": 0, "KV_KST": 0, "KV_XMRG": 0, "KV_YBASE": 0, "KV_XST": 0, "KV_CPQ": 3}
+KV = {"KV_XD": 0, "KV_KST": 0, "KV_XMRG": 0, "KV_YBASE": 0, "KV_XST": 0, "KV_SEAM": 0, "KV_CPQ": 3}
 
 
 def netlist(tmp, tag, tree, files, top, defs=(), par=()):

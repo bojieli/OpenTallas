@@ -44,7 +44,7 @@ arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis
 
 Start offsets (OT_SVC_GDX, from #1445 b8e31edf123, 1bb48636b45, d5df7995c1c).  Every slice has a start offset (0..511 cycles, loaded by the
 boot CFG frame).  The check derives the smallest offsets that make all nodes meet (start_offsets) and judges the nodes with them; the
-frame must load exactly these values, which this check cannot see.  While the E - W GO offset is not given, they hold inside each half
+frame must load exactly these values, which this check cannot see: the record names them as a condition (BOOT_START_OFFSETS).  While the E - W GO offset is not given, they hold inside each half
 only.  start_offsets_used says whether they were counted.  P.V pads and SO dates with offsets: #1445, not here.
 
 Output register of two scatter words (OT_SVC_SOX_10 / OT_SVC_SOX_12, dsdv_svc_sx.sv, SVC-RTL 12-25): the valid and the n low bits of the
@@ -77,6 +77,7 @@ from pathlib import Path
 INTERNAL_HOP, FX = 5, 5
 START_MAX = 511                                          # 9 bits a slice in the boot CFG frame
 ROOT = "ROOT_GO_UNPROVEN"
+BOOT = "BOOT_START_OFFSETS"                               # condition: the boot CFG frame loads the start offsets the nodes were judged with
 FACES = "nesw"
 KIND_W = {805: "dn", 16: "up", 514: "pr"}
 
@@ -812,9 +813,10 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     nominal = roles["hop"] - INTERNAL_HOP
     m0 = Model(roles, lambda k, a, b: nominal, zero, zero, zero, 0)
     verdict = "FAIL" if errors else "UNDETERMINED" if undet else "PASS"
+    boot = [f"{BOOT} " + " ".join(f"{s:02d}={v}" for s, v in sorted(offs.items()))] if offs and any(offs.values()) else []
     # no authenticated producer receipt for the E/W GO offset exists: a given offset is a model, never a proof
     return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict=verdict, baseline=baseline, bind=str(bind),
-                adoption_ok=not errors and baseline == "bound", conditions=[ROOT], functional_signoff_ok=False,
+                adoption_ok=not errors and baseline == "bound", conditions=[ROOT] + boot, functional_signoff_ok=False,
                 rom_sha256=roles["sha256"],
                 tree=str(tree), rom_hop=roles["hop"], rom_files=roles["files"],
                 e_minus_w=e_off, e_minus_w_source=src_off,
@@ -997,7 +999,12 @@ def bound_slices(path_types, emitted):
     None (= every torn word stops) when an svc type is emitted and no slice is recognised: a renamed cell must not disarm the stop"""
     emitted = set(emitted)
     got = {int(n) for path, tys in path_types.items() if emitted & set(tys) for n in re.findall(r"\bu_rsv_(\d\d)\b", str(path))}
-    return got if got or not any(is_svc(t) for t in emitted) else None
+    # STREET-SLICES 12-26 (COORD): a street station type named after svc units (street_stn__svc_14__svc_15) owns no slice cell.  It answers
+    # for the words of the units its name gives; it is not an svc type whose cells were lost (that stopped its bind on EVERY torn word).
+    named = {t: {int(n) for n in re.findall(r"(?<![A-Za-z0-9])svc_(\d+)", str(t))} for t in emitted if str(t).startswith("street_")}
+    if not got and any(is_svc(t) and not named.get(t) for t in emitted):
+        return None
+    return got.union(*named.values())
 
 
 def owns_slices(slices):

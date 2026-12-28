@@ -1226,3 +1226,65 @@ def test_demand_is_115_percent_of_the_measured_peaks_not_the_old_150_percent():
     assert d(1348) >= 1.15 * 35.0 and d(1800) >= 1.15 * 45.0 and d(1000) >= 1.15 * 29.0 and d(2100) >= 1.15 * 43.6
     assert d(1800) <= 1.15 * 45.0 + 1 and d(1348) <= 1.15 * 36.5 + 1                                   # and not more than that (the old 54 / 64 would fail here)
     assert d(2100) > d(2000) and RB.need_gb("iter0", 3_600_000_000) == 94
+
+
+def twin(tmp_path, drc=0, final="", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", tech=True, **kw):
+    """a base with no router report at all: the signed database beside its routed twin and the twin's router receipt.  The signed
+    database differs from the twin in its technology (a spacing value), as after the QC lane cores' spacing restore (12-27)."""
+    import route_bind as RB
+    k = Kit(tmp_path)
+    (k.logs / "5_2_route.json").unlink()
+    (k.reports / "5_route_drc.rpt").unlink()
+    seed = odb(k.base / "5_2_route.odb.routed", **kw)
+    text = "".join(MARK % i for i in range(1, drc + 1))
+    (tmp_path / "r.rpt").write_text(text)
+    (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = %d\n" % drc)
+    RB.router_receipt(seed, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0)
+    p = odb(k.base / "6_final.odb", drc=final, **kw)
+    if tech:
+        d = json.loads(p.read_text())
+        d["tech"] = d["tech"].replace("SPACING 0.018", "SPACING 0.025", 1)
+        p.write_text(json.dumps(d))
+    return k
+
+
+NO_ITER0 = dict(OT_ROUTE_BIND_ITER0="0")
+
+
+def test_without_a_report_the_seed_receipt_count_is_the_base_of_the_recheck(tmp_path):
+    k = twin(tmp_path)
+    rec, c = k.signoff(env=NO_ITER0)
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED added=0") and drc_clear(rec), c
+    assert rec["route"]["binding"]["report_source"] == "seed receipt" and c["seed"]["sha256"] != c["odb_sha256"]
+
+
+def test_the_seed_receipt_count_is_counted_and_not_read_as_zero(tmp_path):
+    rec, c = twin(tmp_path, drc=2).signoff(env=NO_ITER0)
+    assert (c["verdict"], c["count"]) == ("FAIL", 2) and blocked(rec), c
+
+
+def test_seed_receipt_red_controls_added_marker_and_open_net(tmp_path):
+    rec, c = twin(tmp_path / "marker", final=MARK % 1).signoff(env=NO_ITER0)
+    assert (c["verdict"], c["count"], c["added"]) == ("FAIL", 1, 1) and blocked(rec), c
+    k = twin(tmp_path / "open")
+    odb(k.base / "6_final.odb", wire_a="+ ROUTED M2 ( 54 135 ) VIA12\n  NEW M2 ( 54 135 ) ( 150 * )\n  NEW M2 ( 270 135 ) VIA12")
+    rec, c = k.signoff(env=NO_ITER0)
+    assert (c["verdict"], c["count"], c["open_nets"]) == ("FAIL", 1, 1) and blocked(rec), c
+
+
+@pytest.mark.parametrize("what", ["report", "count", "field", "other_db"])
+def test_seed_receipt_refused_stays_not_run(tmp_path, what):
+    k = twin(tmp_path)
+    f = k.base / "route_binding.json"
+    d = json.loads(f.read_text())
+    if what == "report":                                    # the report is no longer the one the receipt names
+        next(k.base.glob("route_binding.*.drc.rpt")).write_text(MARK % 1)
+    elif what == "count":
+        d["entries"][0]["drc"] = 1
+    elif what == "field":
+        del d["entries"][0]["obstructions"]
+    else:                                                   # the twin on disk is not the database the receipt describes
+        odb(k.base / "5_2_route.odb.routed", master="INV_L")
+    f.write_text(json.dumps(d))
+    rec, c = k.signoff(env=NO_ITER0)
+    assert c["verdict"] == "NOT RUN" and c["count"] is None and blocked(rec), c

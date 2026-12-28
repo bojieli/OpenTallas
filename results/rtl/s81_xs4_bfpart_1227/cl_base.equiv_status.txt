@@ -1,0 +1,6 @@
+
+46. Executing EQUIV_STATUS pass.
+Found 200790 $equiv cells in eq:
+  Of those cells 200789 are proven and 1 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$313543: \u_ctl.p1_gobf_gold \u_ctl.p1_gobf_gate
+Found a total of 1 unproven $equiv cells.

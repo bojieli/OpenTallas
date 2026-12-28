@@ -3,7 +3,7 @@
 
 set_receiver.py <die_j6_h8_gp1076.v> <new file>
 
-The netlist of the counted units stays as it is: only an input with the known checksum is taken, the output must be a new file.
+The as-built netlist stays as it is (since 26 December with the service reset repaired, svc_rs/apply_service_reset.py): only an input with the known checksum is taken, the output must be a new file.
 One instance changes: .HBC_ENABLE(0) -> .HBC_ENABLE(1), .HBC_ID_RECORD(1) on u_s_0N.  u_seqhost (HOSTB_ENABLE) is not touched.
 """
 import hashlib
@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-INPUT_SHA = "26efcbda541d50d1fe530cf70158fb64f23279d1367f0348807eb2e4093bfebb"
+INPUT_SHA = "b58a7d8471c5ad3d66c19449fc6bfdf2145582fb806913b5ad6ed2057f46ae79"
 MODULE = "ot_s81sl_slice_lepw_mab_hbc_prod_mu_72"
 OLD, NEW = ".HBC_ENABLE(0)", ".HBC_ENABLE(1), .HBC_ID_RECORD(1)"
 

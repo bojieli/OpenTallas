@@ -134,4 +134,21 @@ if len(sys.argv)>3:      # lane cycles of the released PLAN against what was bou
     print('rsv__svc_0__svc_1',[q[1:] for q in d if q[0]=='rsv__svc_0__svc_1'])
     if x or not d: bad.append('LANES %d'%len(x))
     if r.get('plan_sha256')!=sh: bad.append('PLAN sha')
+def columns():
+    """XGO-FRAME 12-26 (COORD): a column whose frame takes parts of one x word on different edges.  It stops the bind made for that column (one-type bind); in a
+    whole-die bind it is a warning, the column itself meets the stop at bind.py kit-rtl.  Plan as in the call, else the bind's own (relative = in TREE)."""
+    whole=sc is None
+    em=[t for t in ((r.get('probe_only') or {}).get('emitted') or []) if not whole] or (list(r.get('types') or []) if whole else [])
+    em=[t for t in em if str(t).startswith('col_h')]
+    if not em: return []
+    try:
+        pl=sys.argv[3] if len(sys.argv)>3 else json.load(open(B+'/provenance_bind.json'))['provenance']['plan']
+        P=json.load(open(pl if len(sys.argv)>3 or os.path.isabs(pl) else T+'/'+pl))
+        sys.path.insert(0,os.path.dirname(os.path.realpath(__file__))); import xgo_frame_check as X
+        e=X.build_gate(P,T,[t for t in P['partition_types'] if any(t==x or x.startswith(t+'__') for x in em)] or em)
+    except Exception as x: e=['XGO-FRAME columns not judged: %s %s'%(type(x).__name__,str(x)[:160])]
+    if whole and e:
+        print('BIND_FRESH WARN %d column finding(s), no stop for other types: %s'%(len(e),e[:4])); return []
+    return e
+bad+=columns()
 print('BIND_FRESH OK' if not bad else 'BIND_FRESH FAIL %d: %s'%(len(bad),bad[:12])); sys.exit(bool(bad))

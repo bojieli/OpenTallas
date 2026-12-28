@@ -49,6 +49,7 @@ landed-parent wrapper (*_lp) or OT_XS_BF_FRAME=lp (the die of record still binds
 """
 from __future__ import annotations
 
+import itertools
 import argparse
 import json
 import re
@@ -218,6 +219,20 @@ def frame_variant(die_master):
     return None if v == 'l4' else v
 
 
+def refuse_torn_bf_word(schedule, frame, frame_instance=None):
+    """a BF phase needs every part of the x word (data and meta) at the BF front in one edge; an as-built schedule carries
+    the traced edges (frame_schedule_asb.py bf_inputs).  A schedule without them proves nothing: refused as well."""
+    if frame not in ('asb_x', 'asb_nx'):
+        return
+    bf = schedule.get('bf_inputs')
+    if not bf:
+        raise ValueError(f'as-built frame schedule carries no traced BF inputs: {frame_instance or frame} (regenerate it)')
+    bad = {e: v['faults'] for e, v in bf.items() if v['faults']}
+    if bad:
+        raise ValueError(f'BF x word torn at {frame_instance or frame}: ' + '; '.join(
+            f'{e}: {" / ".join(v)}' for e, v in sorted(bad.items())))
+
+
 def frame_topology(master, frame=None, frame_instance=None):
     """the return topology the BF partials are composed on: the recorded _l4 frame topology, or (frame 'lp') the LP
     frame's source-pinned landed schedule topology (link edges include its landed crossings; sources hash-checked).
@@ -236,6 +251,7 @@ def frame_topology(master, frame=None, frame_instance=None):
     for f, sha in sch['source_sha256'].items():
         assert hashlib.sha256((selected_root / f).read_bytes()).hexdigest() == sha, f'stale landed schedule: {f}'
     assert sch['topology']['master'] == master
+    refuse_torn_bf_word(sch, frame, frame_instance)
     return sch['topology']
 
 
@@ -342,6 +358,14 @@ def place_bf(assign_slots, s, n):
     return place
 
 
+BF_SHIFT_MAX = 7        # edges one BF column may start later than its command to keep the return tree free
+
+
+def bf_start_shifts(n):
+    """start shifts per BF column, smallest total delay first"""
+    return sorted(itertools.product(range(BF_SHIFT_MAX + 1), repeat=n), key=lambda v: (sum(v), max(v), v))[1:]
+
+
 def bf_plan(master, bf_pairs, rows_vals, s, n, meas=None, base=None, frame=None, frame_instance=None):
     """placement (super row R -> BF pair R), programme descriptors (the shape's measured descriptor with this phase's
     ROM base) and return calendar of a BF phase: segment s of n of every row (no in-frame merge: one segment per row)"""
@@ -370,10 +394,26 @@ def bf_plan(master, bf_pairs, rows_vals, s, n, meas=None, base=None, frame=None,
                 lv.setdefault(leaf(p, j), []).append((meas['pv'][leaf(p, j)][0] + corr.get(leaf(p, j), 0) + fshift, C._mk((P.OPTAG << 14) | r, s, 0, n),
                                                       rows_vals[r][s], 0))
     rep, ret = P.compose(topo, lv)
+    shift = [0] * nsr
+    if frame in ('asb_x', 'asb_nx') and P.nfaults(rep):
+        faults = P.nfaults(rep)
+        for shift in bf_start_shifts(nsr):
+            late = {leaf(bf_pairs[R], j): shift[R] for R in range(nsr) for j in range(2)}
+            rep, ret = P.compose(topo, {k: [(w[0] + late[k],) + tuple(w[1:]) for w in v] for k, v in lv.items()})
+            if not P.nfaults(rep):
+                lv = {k: [(w[0] + late[k],) + tuple(w[1:]) for w in v] for k, v in lv.items()}
+                break
+        else:
+            raise ValueError(f'return tree collision at {frame_instance or frame}: BF phase has {faults} faults, and no start '
+                             f'shift of 0..{BF_SHIFT_MAX} edges per column removes them; no programme')
     desc = {}
     for R in range(nsr):
         d = dict(meas['fits'][str(bf_pairs[R])]['descriptor'], base=base[R])
+        if shift[R]:
+            d['off'] += shift[R]        # later start of this column alone; its partials move by the same edges
         desc[str(bf_pairs[R])] = d
+    if any(shift):
+        rec['start_shift'] = {str(bf_pairs[R]): shift[R] for R in range(nsr)}
     rec.update(calendar=meas.get('calendar', 'measured_shape'), bf_col_form=BFF.form(), bf_form_shift=fshift, desc=desc, nodes=rep, faults=P.nfaults(rep), ret=[list(w) for w in ret],
                ret_words=len(ret), emission=dict(rule='E(pair column) = measured partial edge of the shape (BF_LEGACY '
                                                       'trace); every BF phase of a master / lane latency has the same '

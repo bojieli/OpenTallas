@@ -11,7 +11,9 @@ non-hex record, or no gate text is malformed: never a permission.  Rows written 
 Writer (guarded; DRY RUN unless --write):
   python3 swap_allowed.py add --die KV --unit kv3_pv_v3n --record <64hex> --gate "<text, >= 20 chars, citing a gate / evidence path>" [--coord DIR] [--index F] [--write]
   * the coord tree resolves through hub_coord like every other writer (the hub unless COUNT_COORD / --coord names another tree on a non-hub host);
-  * the unit and the candidate record must be in the archive index (die + element, record id);
+  * the unit and the candidate record must be in the archive index (die + element, record id).  OWNER 12-06: the archive never blocks; so when AGIdock has no space,
+    the newest lanes/ARCHIVE-PENDING.tsv row of exactly this die, unit and record takes the place of the record's index row, by the rule of archive_pending.row_state
+    (two different hosts named, both full read-back shas = the database, older read-back < 72 h); it is named in the row.  The unit itself must still be indexed;
   * one row per (die, unit, record); a torn last row is refused; flock on a lock file, the old file is kept as SWAP-ALLOWED.tsv.bak-<UTC>, the new file is
     written beside it and renamed over it (atomic).
 A lane running under the same uid can still append a row by hand: this is a detective control (git history of the ledger + the hourly COORD audit), not a
@@ -26,6 +28,9 @@ import shutil
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fleet"))
+import archive_pending  # noqa: E402  (tools/fleet: the host-held archive marker, stdlib only)
 
 # the die names the tally, the reader and this ledger use -> the die names of the archive index (stage1_tally.DIES)
 TALLY_TO_ARCHIVE = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV": "qwen_kvsys", "HBM": "hbm"}
@@ -112,8 +117,18 @@ def evidence_file(coord, gate):
     return cited_file(coord, gate, "gate text")
 
 
-def check(die, unit, record, gate, index):
-    """-> the cleaned (die, unit, record, gate); ValueError says why a row is refused"""
+def host_held(rows, die, unit, record, now=None):
+    """the ARCHIVE-PENDING marker of exactly this die, unit and record -> (basis text, "") or (None, why).  The newest row of the record decides: a bad or expired
+    refresh never falls back to an older good row"""
+    mine = [r for r in rows or () if (r.get("die"), r.get("unit"), r.get("record_sha256")) == (die, unit, record)]
+    if not mine:
+        return None, "no ARCHIVE-PENDING row for it"
+    basis, why = archive_pending.for_record(mine, record, mine[-1].get("db_sha256"), time.time() if now is None else now)
+    return (basis, "") if basis else (None, "ARCHIVE-PENDING " + (why or "row not usable"))
+
+
+def check(die, unit, record, gate, index, pending=None, now=None):
+    """-> the cleaned (die, unit, record, gate); ValueError says why a row is refused.  pending = rows of ARCHIVE-PENDING.tsv (archive_pending.read_rows)"""
     die, unit, record, gate = die.strip(), unit.strip(), record.strip(), " ".join(gate.split())
     if not (die and unit) or "\t" in die + unit:
         raise ValueError("die and unit are required")
@@ -130,14 +145,17 @@ def check(die, unit, record, gate, index):
         if (adie, unit) not in names:
             raise ValueError("%s %s is not a unit of the archive index (die %s)" % (die, unit, adie))
         if (adie, unit, record) not in recs:
-            raise ValueError("record %s is not in the archive index for %s %s (die %s)" % (record[:12], die, unit, adie))
+            basis, why = host_held(pending, die, unit, record, now)
+            if not basis:
+                raise ValueError("record %s is not in the archive index for %s %s (die %s), and %s" % (record[:12], die, unit, adie, why))
+            gate += " [not in the archive index; %s]" % basis
     return die, unit, record, gate
 
 
 def append(lanes, die, unit, record, gate, index=None, author=None, write=True, now=None, coord=None):
     """-> (the row, the .bak path or None).  Guarded: validates, takes the lock, refuses a duplicate or a torn last row; with write=False nothing is touched"""
-    die, unit, record, gate = check(die, unit, record, gate, index)
     lanes = Path(lanes)
+    die, unit, record, gate = check(die, unit, record, gate, index, pending=archive_pending.read_rows(lanes / "ARCHIVE-PENDING.tsv"), now=now)
     epath, esha = evidence_file(coord or lanes.parent, gate)
     row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha, epath))
     p = lanes / NAME

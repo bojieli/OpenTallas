@@ -2823,6 +2823,8 @@ def main(recipe_overrides=None, source_overrides=None, source_profile=None):
     write_boundary_context(kd, clks, rsts, a.hard_core_latency)   # before kit_hash: typed clock/reset declaration (COORD 10-30 15:27)
     if a.hard_core_latency:
         flow["timing_modes"]["measured_hold_dropped"] = drop_measured_hold(kd)   # bound-ff kit (see drop_measured_hold)
+    import m1v1_wire
+    m1v1_wire.install(kd)    # M1/V1 at source: the route loads ASAP7's M1 / V1 spacing
     fz = dict(schema="opentallas.hbm_arch.core_freeze.v1", view=a.view, module=module, design=design, rtl_top=top,
               recipe_key=rk, recipe_sha256=hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest(),
               canonical_type=v.get("canonical_type"), wrapper=wrap_rep, outline_um=[w, h],

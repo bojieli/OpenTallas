@@ -11,6 +11,7 @@ KNOB_CONSUMERS = {
     "OT_KV_HEAD_KST": "bind-time: the KV binder reads it from the environment (tools/autopilot/publish_apply.py:345, ot_build_hub.py:70)",
     "OT_GEN_M8_GRANT": "gen-time switch: tools/die_plan/m8_grant.py:382 GRANT_ENV maps OT_GEN_M8_GRANT / OT_GEN_M9_GRANT; kit_wave.py passes it on the gen command line",
     "OT_PLAN_VALIDATE_SCOPE": "gen-time: tools/die_plan/schema.py plan_scope_mode() reads it from the gen env through the constant PLAN_SCOPE_ENV",
+    "OT_SEAM_SUM_WARN": "gen-time: tools/die_plan/seam_sum.py warn_ports() reads it from the gen env through the constant WARN_ENV; the kit SDC names every seam it opens",
     "OT_GPL_PLAIN_OPTIN": "gen-time: tools/die_plan/gen_phys.py gpl_plain_optin_on() reads it from the gen env through the constant GPL_PLAIN_OPTIN_FLAG; the kit gets plain global placement",
     "OT_GPL_SVC_LO_RECIPE": "gen-time: tools/die_plan/gen_phys.py gpl_svc_lo_recipe_on() reads it from the gen env through the constant SVC_LO_RECIPE_FLAG; it acts on the s81 svc_lo types only (GPL_SVC_LO_RE) and names itself in config.mk as OT_GPL_RECIPE",
     "OT_POROUS_VIEWS": "gen-time: tools/die_plan/porous_views.py:54 ENV = OT_POROUS_VIEWS, read from the gen env (env.get(ENV))",

@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -564,6 +565,15 @@ def source_frame_schedule(master, frame_instance=None):
 
 
 # ------------------------------------------------------------------------------------------------ one frame programme
+def refuse_faulty_return_plan(master, frame_instance, what, plan, iters=1):
+    """an as-built die frame: a phase whose partial sums meet in a return node has no programme (a word would be lost or
+    added to another row).  E.g. u_f_0R01 without its return registers: full row pairs on e6 / e7.  iters 0 = placed only,
+    nothing was searched and no calendar is claimed."""
+    if iters and is_asbuilt(master) and plan['faults']:
+        raise ValueError(f"return tree collision at {frame_instance or master}: {what} has {plan['faults']} faults in the best "
+                         'placement found; no programme')
+
+
 def frame_programme(master, lk, mats, x, seed=SEED, iters=ITERS, pairs=None, rank_rows=None, cap_cfg=None, frame_instance=None):
     """legalise + place one a_proj phase on one frame (field phase 0); returns (field, ph, plan, pairs)"""
     import frame_bench as B
@@ -596,7 +606,10 @@ def frame_programme(master, lk, mats, x, seed=SEED, iters=ITERS, pairs=None, ran
                 cache[key] = len(finish['faults']) + abs(len(rank_rows) - count)
             return cache[key]
     best = None
-    for cand in ([pairs] if pairs else [q[:NPAIRS], q[len(q) - NPAIRS:], q[1:1 + NPAIRS]]):
+    cands = [pairs] if pairs else [q[:NPAIRS], q[len(q) - NPAIRS:], q[1:1 + NPAIRS]]
+    if pairs is None and is_asbuilt(master):    # the relays of a die frame can make all three collide: any other ten of its elements
+        cands += [c for c in map(list, itertools.combinations(q, NPAIRS)) if c not in cands]
+    for cand in cands:
         plan = P.plan_phase(base_master(master), cand, mats[0], x, NSEG, seed=seed, iters=iters,
                             land_e=land_e(lk), frame_schedule=frame_schedule, ret_score=ret_score, frame_cohort=frame_cohort(frame_instance))
         finish_faults = ret_score(plan['ret']) if ret_score is not None else 0
@@ -606,6 +619,7 @@ def frame_programme(master, lk, mats, x, seed=SEED, iters=ITERS, pairs=None, ran
         if plan['faults'] == 0 and finish_faults == 0 and pairs is None:
             break
     _, qa, plan = best
+    refuse_faulty_return_plan(master, frame_instance, 'attn.a_proj', plan, iters)
     if ret_score is not None:
         plan['single_frame_cap_score'] = ret_score(plan['ret'])
         plan['single_frame_cap_scope'] = 'logical FIN only; simultaneous frames and physical ages unadmitted'

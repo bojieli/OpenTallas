@@ -44,6 +44,8 @@ INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTL
   never blocks on it) <type> when a planned coordinate (station regs / bit-site footprints, ft slots, relay sites,
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
   With --base only NEW or CHANGED lines block (PRE-DIFF).  Replaces the WARN ADV-IN-OUTLINE / ADV-FT-OUTSIDE lines in this gate.
+PINEDGE (DIE-S81 12-26): WARN only.  One line per type and edge whose landing-contract pins lie more than 5 um INSIDE the outline: the
+  outline grew and the pins stayed (S81 leaf t1: 26 clock pins 71 um from the east edge).
 
 BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): WARN BANDREACH <type>/<band> when a soft clock-landing ring band's far hop to
   its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
@@ -350,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -908,6 +910,26 @@ def type_sites(t):
         yield f"reset.local_taps_um[{j}]", p
     if rs.get("tap_um"):
         yield "reset.tap_um", rs["tap_um"]
+    ck = t.get("clock") or {}
+    for sec in ("landing_reader_start", "landing_writer_start"):        # START relay flops: the held leaf t1 row of S81 (12-26) had 20 of them inside cores, unseen
+        c = ck.get(sec) or {}
+        br = c.get("branches") or {}
+        for name, b in [("trunk", c)] + list(br.items() if isinstance(br, dict) else ((b.get("name", i) if isinstance(b, dict) else i, b) for i, b in enumerate(br))):
+            for j, st in enumerate((b.get("stages") if isinstance(b, dict) else b) or []):
+                if isinstance(st, dict) and st.get("xy_um"):
+                    yield f"clock.{sec}.{name}.stages[{j}]", st["xy_um"]
+
+
+def listed_sites(t):
+    """(name, (x, y)) of the generated places that are listed when they lie inside a hard core, not refused: counted plans of all four dies have some, and the
+    placer may have moved the cell or the pin may be meant to sit on the core's edge"""
+    ck = t.get("clock") or {}
+    lc = ck.get("landing_contract") or {}
+    for cls, rows, nk, pk in (("landing_local_resets", ck.get("landing_local_resets"), "name", "xy_um"), ("landing_contract.pins", lc.get("pins"), "name", "xy_um"),
+                              ("collector_tree.relays", (lc.get("collector_tree") or {}).get("relays"), "q", "xy")):
+        for j, r in enumerate(rows or []):
+            if isinstance(r, dict) and r.get(pk):
+                yield f"{cls}[{r.get(nk, j)}]", r[pk]
 
 
 def core_boxes(t):
@@ -922,7 +944,7 @@ def core_boxes(t):
     return out
 
 
-def geom_overlaps(raw, halo=0.0):
+def geom_overlaps(raw, halo=0.0, sites=type_sites):
     """[(type, site name, (x, y), core inst, box)] for every site strictly inside (halo-grown) a hard-core box of ITS OWN type."""
     out = []
     for tn, t in (raw.get("partition_types") or {}).items():
@@ -931,7 +953,7 @@ def geom_overlaps(raw, halo=0.0):
         boxes = core_boxes(t)
         if not boxes:
             continue
-        for name, p in type_sites(t):
+        for name, p in sites(t):
             try:
                 x, y = float(p[0]), float(p[1])
             except (TypeError, ValueError, IndexError):
@@ -996,8 +1018,45 @@ def geom_exceptions(t):
     return out, bad
 
 
+START_BUILT = "start_in_core_built.json"           # next to this file: [{"type", "row_sha" (_canon_sha of the type row), "registers", "note"}], blocks built before the START check
+START_SITE = re.compile(r"^clock\.landing_(?:reader|writer)_start\.")
+
+
+def start_built(types, hits, path=None, scope=None):
+    """COORD 12-26: a type that was built with START registers inside its cores passes as long as its row is byte-for-byte the built one and has exactly the
+    counted number of them -> ({type: note}, [lines]).  hits = {type: START sites inside cores}.  A changed row, another count or a broken entry gives no
+    exception (WARN says why), so a new row is refused like any other.  A broken entry refuses only the type it names (scope as in check_geom); one that
+    names no type of this plan, or a list that cannot be read, is a WARN: it exempts nothing, so the types it was meant for are refused by their own lines."""
+    f = Path(path) if path else Path(__file__).resolve().parent / START_BUILT
+    ok, out, why, rows = {}, [], {}, []
+    try:
+        rows = list(json.loads(f.read_text())["entries"]) if f.is_file() else []
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        out.append(f"WARN GEOM-START-BUILT {f.name} cannot be read ({type(err).__name__}: {str(err)[:80]}): no exception for any type")
+    for i, e in enumerate(rows):
+        if not (isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip() for k in ("type", "row_sha", "note"))
+                and type(e.get("registers")) is int and e["registers"] > 0):
+            t = e.get("type") if isinstance(e, dict) else None
+            if isinstance(t, str) and t in types:
+                out.append(f"{'FAIL' if scope is None or t in scope else 'WARN'} GEOM-START-BUILT type {t}: entry {i} of {f.name} is broken and gives no exception, "
+                           "it needs row_sha, registers and note")
+            else:
+                out.append(f"WARN GEOM-START-BUILT {f.name} entry {i} is broken and names no type of this plan: it gives no exception, it needs type, row_sha, "
+                           "registers and note")
+        elif hits.get(e["type"]):
+            t, n, sha = e["type"], hits[e["type"]], _canon_sha(types[e["type"]])
+            if (sha, n) == (e["row_sha"], e["registers"]):
+                ok[t] = e["note"].strip()
+            else:
+                why.setdefault(t, []).append(f"row {e['row_sha']} with {e['registers']}")
+    out += [f"WARN GEOM-START-BUILT type {t}: no exception, this row is {_canon_sha(types[t])} with {hits[t]} START registers inside cores, listed as built: "
+            + ", ".join(v) for t, v in sorted(why.items()) if t not in ok]
+    out += [f"WARN GEOM-START-BUILT type {t}: {hits[t]} START registers inside hard cores allowed, the row is the built one ({n})" for t, n in sorted(ok.items())]
+    return ok, out
+
+
 def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, scope=None):
-    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop site inside ANY hard core's box of its own type is refused by default,
+    """GEOM-STATION-IN-CORE (12-24 COORD, DIE-QC2): a registered station / relay / flop / START stage site inside ANY hard core's box of its own type is refused by default,
     for every core name (it was ^cl_ only, so the same plan passed or failed by a flag).  Not refused: a site the --baseline-plan already has with the same type,
     name, position and core (inherited, one WARN line counts them), and a site named in the type row's `station_in_core_exceptions` with a reason (one WARN
     line each: printed and recorded).  --strict-cores refuses the inherited ones too.  One LIST GEOM-MODE line says which mode ran.  `refuse` is ignored."""
@@ -1013,7 +1072,16 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         excs[tn] = e
         out += [f"FAIL GEOM-EXCEPTION type {tn}: {x}" for x in bad]
     n_inh, n_exc, n_off = 0, 0, 0
-    for tn, name, (x, y), inst, b in geom_overlaps(raw, halo):
+    over = geom_overlaps(raw, halo)
+    hits = {}
+    for tn, name, xy, *_ in over:
+        if START_SITE.match(name):
+            hits.setdefault(tn, set()).add((name, tuple(xy)))
+    built, lines = start_built(types, {tn: len(v) for tn, v in hits.items()}, scope=scope)
+    out += lines
+    for tn, name, (x, y), inst, b in over:
+        if tn in built and START_SITE.match(name):
+            continue
         ex = excs.get(tn, {}).get((name, inst))
         if ex is not None and (ex[1] is None or tuple(float(v) for v in ex[1]) == (float(x), float(y))):      # an entry that names xy is bound to that position
             why = ex[0]
@@ -1037,6 +1105,11 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         for (name, inst), (why, _xy, _sha) in sorted(e.items()):
             if (tn, name, inst) not in used:
                 out.append(f"WARN GEOM-EXCEPTION-UNUSED type {tn}: {name} in {inst} names no site inside that core (stale entry; reason: {why})")
+    seen = {}
+    for tn, name, (x, y), inst, _b in geom_overlaps(raw, halo, listed_sites):
+        seen.setdefault((tn, name.split("[")[0]), []).append(f"{name} at ({x:g}, {y:g}) in {inst}")
+    out += [f"WARN GEOM-LISTED-IN-CORE type {tn}: {len(v)} {cls} inside hard cores (listed, not refused): {'; '.join(v[:3])}{' ...' if len(v) > 3 else ''}"
+            for (tn, cls), v in sorted(seen.items())]
     if out:                                             # a plan with no site over a core says nothing (every clean plan's PRE output stays as it was)
         out.insert(0, f"LIST GEOM-MODE refuse=every-core strict={'yes' if strict_cores else 'no'} baseline={baseline or 'none'} exceptions={n_exc} inherited={n_inh} scope={'all' if scope is None else len(scope)} offscope_warned={n_off}")
     return out
@@ -4103,6 +4176,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("INOUTLINE")
     if "INOUTLINE" not in skip:                          # FP-CONVERGE-S81 11-25 (COORD 06:2x): a coordinate outside the outline is a FAIL
         findings += inoutline_findings(plan)
+    _pt.mark("PINEDGE")
+    if "PINEDGE" not in skip:                            # DIE-S81 12-26: landing pins the grown outline left behind, report only
+        findings += pinedge_findings(plan)
     _pt.mark("SITE-OFF-OUTLINE")
     if "SITE-OFF-OUTLINE" not in skip:                   # COORD K10 11-25: a site / port pin / clock tap off the outline is a FAIL, never a WARN
         findings += site_off_outline_findings(plan)
@@ -4668,6 +4744,41 @@ def inoutline_findings(plan, block=None):
     if n:
         out.append(f"LIST INOUTLINE-SUMMARY {n} type(s) with coordinates outside the outline"
                    + ("" if block else " (report only; $OT_PRE_INOUTLINE_BLOCK=1 makes them FAIL, set for the c11 cut)"))
+    return out
+
+
+PINEDGE_TOL_UM = 5.0
+
+
+def pinedge_findings(plan):
+    """PINEDGE (DIE-S81 12-26), report only: a landing-contract pin sits at the block edge.  One WARN line per type and nearest edge for the
+    pins more than PINEDGE_TOL_UM inside the outline; a pin outside it is INOUTLINE's.  A pin without a readable place is counted, never passed."""
+    try:
+        types = (_load(plan) or {}).get("partition_types") or {}
+    except Exception as e:  # noqa: BLE001
+        return [f"WARN PINEDGE-UNCHECKED {type(e).__name__}: {str(e)[:120]}"]
+    out = []
+    for tn, t in sorted(types.items()):
+        o = t.get("outline_um") if isinstance(t, dict) else None
+        pins = (((t.get("clock") or {}).get("landing_contract") or {}).get("pins") or []) if o else []
+        by, blind = {}, 0
+        for p in pins:
+            xy = p.get("xy_um") if isinstance(p, dict) else None
+            try:
+                x, y = float(xy[0]), float(xy[1])
+            except (TypeError, ValueError, IndexError, KeyError):
+                blind += 1
+                continue
+            d, edge = min((x, "west"), (o[0] - x, "east"), (y, "south"), (o[1] - y, "north"))
+            if d > PINEDGE_TOL_UM + 1e-6:
+                by.setdefault(edge, []).append((round(d, 2), str(p.get("port") or p.get("name") or "?"), x, y))
+        for edge, L in sorted(by.items()):
+            d, name, x, y = max(L)
+            lo = min(L)[0]
+            out.append(f"WARN PINEDGE {tn} {edge}: {len(L)} landing pin(s) {f'{lo:g}..{d:g}' if lo < d else f'{d:g}'} um inside the {o[0]:g}x{o[1]:g} "
+                       f"outline, e.g. {name} at ({x:g}, {y:g}) (limit {PINEDGE_TOL_UM:g} um; did the outline grow and the pins stay?)")
+        if blind:
+            out.append(f"WARN PINEDGE-UNCHECKED {tn}: {blind} landing pin(s) without a readable xy_um")
     return out
 
 

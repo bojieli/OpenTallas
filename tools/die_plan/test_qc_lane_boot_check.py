@@ -1,5 +1,6 @@
 """qc_lane_boot_check: the counts are those of slice E0 of bind 8, the table is the one the slice bench runs with."""
 import copy
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -163,15 +164,21 @@ def test_gate_stops_new_cores_without_the_plan_key(tmp_path):
 
 
 def _views(tmp_path, monkeypatch, new):
-    """eight hard core entries; view files of the lanes in `new` are unknown, the others are the known old ones"""
-    out = []
+    """eight hard core entries with their three view files, registered as databases: lanes in `new` as new, others old.
+    The LEF is the same for old and new, as for the real re-routed cores."""
+    out, rows = [], []
     for k in range(8):
-        f = tmp_path / f"l{k}.lef"
-        f.write_text(f"MACRO old{k}")
-        monkeypatch.setattr(C, "OLD_LEF_SHA256", set(C.OLD_LEF_SHA256) | {hashlib.sha256(f.read_bytes()).hexdigest()})
-        if k in new:
-            f.write_text(f"MACRO new{k}")
-        out.append({"module": f"qfd_qc_su_lane_w_l{k}", "inst": f"u_lane{k}", "lef": f.name})
+        m, gen = f"qfd_qc_su_lane_w_l{k}", "new" if k in new else "old"
+        row = dict(module=m, db_sha256=f"{gen}{k}", generation=gen)
+        for key, name, text in (("lef_sha256", f"{m}.lef", f"MACRO {m}"), ("tt_lib_sha256", f"{m}_tt.lib", f"{gen} tt {k}"),
+                                ("ff_lib_sha256", f"{m}_ff.lib", f"{gen} ff {k}")):
+            (tmp_path / name).write_text(text)
+            row[key] = hashlib.sha256(text.encode()).hexdigest()
+        rows.append(row)
+        out.append({"module": m, "inst": f"u_lane{k}", "lef": f"{m}.lef", "lib": f"{m}_tt.lib"})
+    reg = tmp_path / "views.json"
+    reg.write_text(json.dumps({"views": rows}))
+    monkeypatch.setattr(C, "VIEWS", reg)
     return out
 
 
@@ -185,15 +192,60 @@ def test_gate_tells_old_from_new_by_the_core_view(tmp_path, monkeypatch):
     errs, rec = C.bind_gate([], ab, base, land, _views(tmp_path, monkeypatch, [2]))
     assert rec["verdict"] == "FAIL" and "mixed" in errs[0]
     v = _views(tmp_path, monkeypatch, range(8))
-    (tmp_path / "l4.lef").unlink()
+    (tmp_path / "qfd_qc_su_lane_w_l4.lef").unlink()
     assert "old or new core unknown" in C.bind_gate([], ab, base, land, v)[0][0]
 
 
-def test_the_known_views_are_the_ones_in_the_tree():
-    d = Path(C.HERE).parents[1] / "physical/die_plan/qwen_compute/qcviews_1111/views"
-    if not d.is_dir():
-        pytest.skip("views not in this checkout")
-    assert {hashlib.sha256((d / f"qfd_qc_su_lane_w_l{k}/qfd_qc_su_lane_w_l{k}.lef").read_bytes()).hexdigest() for k in range(8)} == C.OLD_LEF_SHA256
+TREE = Path(C.HERE).parents[1] / "physical/die_plan/qwen_compute/qcviews_1111/views"
+RE = Path(C.HERE) / "testdata/qc_lane_newview"
+
+
+def _entry(tmp_path, k, libs=None):
+    """the tree's counted view of lane k; libs = a folder of .lib.gz that replace the two timing libraries"""
+    m = f"qfd_qc_su_lane_w_l{k}"
+    for n in (f"{m}.lef", f"{m}_tt.lib", f"{m}_ff.lib"):
+        swap = libs and n.endswith(".lib")
+        (tmp_path / n).write_bytes(gzip.decompress((libs / f"{n}.gz").read_bytes()) if swap else (TREE / m / n).read_bytes())
+    return {"module": m, "inst": f"u_lane{k}", "lef": f"{m}.lef", "lib": f"{m}_tt.lib"}
+
+
+needs_tree = pytest.mark.skipif(not TREE.is_dir(), reason="views not in this checkout")
+
+
+@needs_tree
+def test_every_tree_view_is_a_registered_old_database(tmp_path):
+    got = [C.identify(h["module"], tmp_path / h["lef"], tmp_path / h["lib"]) for h in (_entry(tmp_path, k) for k in range(8))]
+    assert [g for g, _ in got] == ["old"] * 8 and len({d for _, d in got}) == 8
+    assert C.bind_gate([], {}, tmp_path, tmp_path / "none", [_entry(tmp_path, k) for k in range(8)]) == ([], None)
+
+
+@needs_tree
+@pytest.mark.parametrize("k", [2, 4])
+def test_rerouted_view_without_lane_boot_stops(tmp_path, k):
+    """the real re-routed l2 / l4 views: LEF byte-identical to the counted one, only the libraries differ"""
+    h = _entry(tmp_path, k, RE / f"l{k}")
+    assert (tmp_path / h["lef"]).read_bytes() == (TREE / h["module"] / h["lef"]).read_bytes()
+    errs, rec = C.bind_gate([], {}, tmp_path, tmp_path / "none", [h])
+    assert rec and rec["verdict"] == "FAIL" and "does not name" in errs[-1]
+    assert C.identify(h["module"], tmp_path / h["lef"], tmp_path / h["lib"])[0] == "new"
+
+
+@needs_tree
+@pytest.mark.parametrize("break_", ["tt", "ff", "ff_gone", "no_lib", "other_lane"])
+def test_unidentified_view_stops(tmp_path, break_):
+    h = _entry(tmp_path, 4)
+    ff = tmp_path / "qfd_qc_su_lane_w_l4_ff.lib"
+    if break_ in ("tt", "ff"):
+        f = tmp_path / h["lib"] if break_ == "tt" else ff
+        f.write_bytes(f.read_bytes() + b"\n")
+    elif break_ == "ff_gone":
+        ff.unlink()
+    elif break_ == "no_lib":
+        del h["lib"]
+    else:
+        h["module"] = "qfd_qc_su_lane_w_l5"
+    errs, rec = C.bind_gate([], {}, tmp_path, tmp_path / "none", [h])
+    assert rec["verdict"] == "FAIL" and "old or new core unknown" in errs[0]
 
 
 def test_gate_missing_program_and_missing_file(tmp_path):

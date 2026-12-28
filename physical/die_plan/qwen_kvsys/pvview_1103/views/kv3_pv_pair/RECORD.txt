@@ -1,1 +1,8 @@
-intel2:/srv/opentallas-scratch2/claude/die-kv-49/pv/pv_bkv_eA/signoff/signoff.json (b-kv re-sign of die-kv-49/pv/kit fMX 6_final.odb sha 5361273f; libs from kit/views; LEF = kit/views/kv3_pv_pair.lef sha f1a3980c with M6/M7 OBS detailed by abstract_detail.py, no re-route)
+View of kv3_pv_pair for the counted database 6ea2d1561e339291f52c6f273ad9dbe7256b737c7d6ccefff208c5ecb3e3dd45 (KV-SIGN, 2026-12-26).
+record: signoff.json = signoff.py run of that database (rt d9331416cd1d, SIGNED, TT setup +71.74 ps, FF hold +9.91 ps, internal FF hold 0, router DRC 0, short scan 0, sdc_lint PASS); hub lanes/evidence/KV-SIGN/kv3_pv_pair/6ea2d156_s1clk/
+clock: s1__clk only. s0__clk[0] has no sink in this database (0 instance pins on its net; s1__clk[0] drives 4 buffers), so the sign-off SDC and kit sdc_lint.json declare s1__clk alone.
+libraries: extracted by that run from this database; byte-identical to the s1-clock-only pair KV-PV-S2 derived for database 5361273f (hub lanes/evidence/KV-PV-S2/pair_s1clk_1226).
+  2732356ad28db96238f2c2059998f5acfdf668d01260ac2dabfcc499ec4a89e2  kv3_pv_pair_tt.lib
+  f9e5dc45abc2d398d97ab1e54f4c6493cb35beae477f439875a6e7245683053b  kv3_pv_pair_ff.lib
+LEF: 3e2eb21fd59ce685191b39b36761cc37183d1622ee7bb1c844cbc91c50490e00, the proven view of this database in tools/die_plan/lef_overrides/core_cuts.tsv (6 narrow M5 pins, V3-V6 cuts). Outline and all 1668 plan pin centres unchanged.
+kv3_pv_pair.abstract_detail.json describes the earlier LEF 25ada09fdd3b, not this one.

@@ -112,3 +112,27 @@ def test_two_mode_legalization_preserves_residual_retry(tmp_path):
     with pytest.raises(SystemExit, match="unrecognized residual-site retry"):
         patch(scripts)
     assert target.read_text() == altered
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+@pytest.mark.parametrize("cfg", ["", FULL_CFG])
+def test_stage_call_and_retry_are_both_inside_the_diamond_limit_markers(tmp_path, cfg):
+    """DPL-LIMIT-SCOPE 12-27: the wrapper times the legalizer between OT_DPL_LEGALIZE markers; the retry call needs them too."""
+    w, s = tmp_path / "work", tmp_path / "scripts"
+    w.mkdir()
+    s.mkdir()
+    (w / "config.mk").write_text(cfg)
+    (w / "grt183_resume.tcl").write_text("")
+    (s / "global_route.tcl").write_text("source_step_tcl PRE GLOBAL_ROUTE\n")
+    (s / "detail_place.tcl").write_text(DP.replace("  log_cmd optimize_mirroring\n", "  log_cmd detailed_placement {*}$dpl_args\n  log_cmd optimize_mirroring\n"))
+    e = dict(os.environ, OT_GRT183_WORK=str(w), OT_GRT183_SCRIPTS=str(s))
+    for _ in range(2):
+        subprocess.run(["bash", str(WRAP), "true"], env=e, check=True, capture_output=True)
+    t = tmp_path / "t.tcl"
+    t.write_text("set ::n 0\nnamespace eval utl { proc info {args} {} }\n"
+                 "proc check_placement {args} { if {![llength $args]} { error DPL-0033 } }\n"
+                 "proc log_cmd {c args} { if {$c eq \"detailed_placement\"} { puts CALL } }\n"
+                 + (s / "detail_place.tcl").read_text() + "do_dpl\n")
+    out = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.splitlines()
+    got = [x for x in out if x == "CALL" or x.startswith("OT_DPL_LEGALIZE")]
+    assert got == ["OT_DPL_LEGALIZE begin", "CALL", "OT_DPL_LEGALIZE end"] * 2

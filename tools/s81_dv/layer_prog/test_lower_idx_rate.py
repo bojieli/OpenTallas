@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import eng_window  # noqa: E402
 import lower_idx as LI  # noqa: E402
 from layer_prog.test_bound_ctl_lanes import rate_record  # noqa: E402
 
@@ -59,3 +60,12 @@ def test_job_and_length_have_no_default_rate():
         LI.idx_job('x')
     with pytest.raises(TypeError):
         LI.scan_cycles(16)
+
+
+def test_the_scan_is_a_reader_of_all_channels_for_its_whole_length(scan, tmp_path):
+    """eng_window.py keeps it out of an Engram window; its open reads are not known, so it counts with the reader's limit"""
+    r = scan(idx_reader_rate=rate_record(tmp_path, P=11, T0=1300))
+    (x,), j = r['hbm_readers'], r['idx_job']
+    assert (x['first'], x['last'], x['done'], x['open'], x['limit']) == (j['t_hdr'], j['t_hdr'] + j['cycles_model'], x['last'], None, 24) and 'channels' not in x
+    with pytest.raises(ValueError, match='ENGRAM_OPEN_WORDS: 24 .*index scan'):
+        eng_window.check([j['t_hdr']], [x])

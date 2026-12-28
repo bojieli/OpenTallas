@@ -53,6 +53,17 @@
 // ---------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------- L3 / L4: registered rung hop (both directions)
+// S81 T30 REPEAT COMMAND, define OT_S81_SH_REPEAT (off by default): 256 calendar rows and repeat rows (ot_dsdv_walk_issue,
+// RPT 1).  Host word 0x10 then takes the row number in d[103:96], word 0x11 the length in d[40:32], the header row
+// the ninth length bit in its bit 17.  dsdv_sh_vc adds the command's k to the template field its arg[23:22] names.
+`ifdef OT_S81_SH_REPEAT
+ `define S81_RPT 1
+ `define S81_AW 8
+`else
+ `define S81_RPT 0
+ `define S81_AW 7
+`endif
+
 module dsdv_sh_ft #(parameter integer V = 276) (
     input  wire         ck,
     input  wire [V-1:0] ni, output reg [V-1:0] no,     // northbound in (S face) / out (N face)
@@ -81,8 +92,8 @@ module dsdv_sh_lk #(parameter integer V = 276, parameter integer MUT = 0, parame
     input  wire [V-1:0]  vi_s, output reg [V-1:0] vo_s,      // rung S face (bk_sel)
     // N face (L1)
     output reg  [V-1:0]  rn_o, input wire [V-1:0] rs_i,      // rung hop
-    output reg  [35:0]   pw_o,            // {v, a 7, d 28}
-    output reg  [8:0]    pl_o,            // {v, len 8}
+    output reg  [28+`S81_AW:0] pw_o,      // {v, a, d 28}
+    output reg  [1+`S81_AW:0] pl_o,       // {v, len}
     output reg  [193:0]  tw_o,            // {v, idx 7, payload 186}
     output reg  [266:0]  cf_o,            // {v, a 10, d 256} gunit config row
     output reg  [52:0]   ks_o,
@@ -169,8 +180,8 @@ module dsdv_sh_lk #(parameter integer V = 276, parameter integer MUT = 0, parame
     localparam integer NK = 19;
     (* keep *) reg [NK*11-1:0] fic;
     always @(posedge ck) fic <= {NK{f_host[514:513], f_host[8:1], rn & f_host[0]}};
-    wire [35:0]  pw_d = {1'b1, hd[102:96], hd[59:32]};
-    wire [8:0]   pl_d = {1'b1, hd[39:32]};
+    wire [28+`S81_AW:0] pw_d = {1'b1, hd[96 +: `S81_AW], hd[59:32]};
+    wire [1+`S81_AW:0]  pl_d = {1'b1, hd[32 +: `S81_AW+1]};
     wire [193:0] tw_d = {1'b1, hd[14:8], hd[16 +: 186]};
     wire [266:0] cf_d = {1'b1, hd[17:8], hd[32 +: 256]};
     function automatic dec(input [10:0] c, input [7:0] a);   // c = {hcl 2, hd[7:0], hv}
@@ -181,9 +192,10 @@ module dsdv_sh_lk #(parameter integer V = 276, parameter integer MUT = 0, parame
         wire [10:0] c = fic[11*ks +: 11];
         if (ks < 2) begin : g_pw
             localparam integer LO = 18 * ks;
-            always @(posedge ck) pw_o[LO +: 18] <= (rn && dec(c, 8'h10)) ? pw_d[LO +: 18] : 18'd0;
+            localparam integer NB = (ks == 0) ? 18 : 11 + `S81_AW;
+            always @(posedge ck) pw_o[LO +: NB] <= (rn && dec(c, 8'h10)) ? pw_d[LO +: NB] : {NB{1'b0}};
         end else if (ks == 2) begin : g_pl
-            always @(posedge ck) pl_o <= (rn && dec(c, 8'h11)) ? pl_d : 9'd0;
+            always @(posedge ck) pl_o <= (rn && dec(c, 8'h11)) ? pl_d : {(2+`S81_AW){1'b0}};
         end else if (ks < 10) begin : g_tw
             localparam integer LO = 28 * (ks - 3), NB = (ks == 9) ? 194 - 28 * 6 : 28;
             always @(posedge ck) tw_o[LO +: NB] <= (rn && dec(c, 8'h13)) ? tw_d[LO +: NB] : {NB{1'b0}};
@@ -197,8 +209,8 @@ module dsdv_sh_lk #(parameter integer V = 276, parameter integer MUT = 0, parame
 `endif
 `else
     always @(posedge ck) begin
-        pw_o <= (rn && csr_p) ? {1'b1, hd[102:96], hd[59:32]} : 36'd0;
-        pl_o <= (rn && csr_l) ? {1'b1, hd[39:32]} : 9'd0;
+        pw_o <= (rn && csr_p) ? {1'b1, hd[96 +: `S81_AW], hd[59:32]} : {(29+`S81_AW){1'b0}};
+        pl_o <= (rn && csr_l) ? {1'b1, hd[32 +: `S81_AW+1]} : {(2+`S81_AW){1'b0}};
         tw_o <= (rn && csr_t) ? {1'b1, hd[14:8], hd[16 +: 186]} : 194'd0;
         cf_o <= (rn && csr_g) ? {1'b1, hd[17:8], hd[32 +: 256]} : 267'd0;
     end
@@ -305,8 +317,8 @@ module dsdv_sh_sq #(parameter integer V = 276, parameter integer STAGE = 0, para
     input  wire          rst_n,
     // S face (L0)
     input  wire [V-1:0]  rn_i, output reg [V-1:0] rs_o,
-    input  wire [35:0]   pw_i,
-    input  wire [8:0]    pl_i,
+    input  wire [28+`S81_AW:0] pw_i,
+    input  wire [1+`S81_AW:0]  pl_i,
     input  wire [193:0]  tw_i,
     input  wire [266:0]  cf_i,
     input  wire [52:0]   ks_i,
@@ -328,14 +340,14 @@ module dsdv_sh_sq #(parameter integer V = 276, parameter integer STAGE = 0, para
     wire [0:0] rr; ot_rst_relay #(.REGIONS(1)) u_rr (.clk(ck), .rst_n_in(rst_n), .rst_n(rr)); wire rn = rr[0];
     always @(posedge ck) begin rn_o <= rn_i; rs_o <= rs_i; end
     // ---- pin flops
-    reg [35:0] pw_q; reg [8:0] pl_q; reg [193:0] tw_q; reg [52:0] ks_q; reg [1:0] jd_q; reg [26:0] dn_q; reg vf_q; reg [266:0] cf_q;
+    reg [28+`S81_AW:0] pw_q; reg [1+`S81_AW:0] pl_q; reg [193:0] tw_q; reg [52:0] ks_q; reg [1:0] jd_q; reg [26:0] dn_q; reg vf_q; reg [266:0] cf_q;
     always @(posedge ck) begin
-        pw_q <= {rn & pw_i[35], pw_i[34:0]}; pl_q <= {rn & pl_i[8], pl_i[7:0]}; tw_q <= {rn & tw_i[193], tw_i[192:0]};
+        pw_q <= {rn & pw_i[28+`S81_AW], pw_i[27+`S81_AW:0]}; pl_q <= {rn & pl_i[1+`S81_AW], pl_i[`S81_AW:0]}; tw_q <= {rn & tw_i[193], tw_i[192:0]};
         ks_q <= {rn & ks_i[52], ks_i[51:0]}; jd_q <= {2{rn}} & jd_i; vf_q <= vf_i; cf_q <= {rn & cf_i[266], cf_i[265:0]};
         dn_q <= {rn & dn_i[26], dn_i[25:18], rn & dn_i[17], dn_i[16:9], rn & dn_i[8], dn_i[7:0]};
     end
-    reg [7:0] plen;
-    always @(posedge ck or negedge rn) if (!rn) plen <= 8'd0; else if (pl_q[8]) plen <= pl_q[7:0];
+    reg [`S81_AW:0] plen;
+    always @(posedge ck or negedge rn) if (!rn) plen <= {(`S81_AW+1){1'b0}}; else if (pl_q[1+`S81_AW]) plen <= pl_q[`S81_AW:0];
     // ---- the calendar issuer (unchanged)
     localparam integer NE = 5;
     wire [NE-1:0] cv; wire [NE*84-1:0] cd; wire done, kdone, dslot, busy, fault; wire [3:0] code; wire [20:0] ktok;
@@ -349,8 +361,8 @@ module dsdv_sh_sq #(parameter integer V = 276, parameter integer STAGE = 0, para
     ot_sram_1r1w_128x256_m1_r2c2 u_cal1 (.clk(ck), .r_ce_in(1'b1), .r_addr_in(cal_ra1), .rd_out(cal_rd1),
         .w_ce_in(cal_wce), .w_addr_in(cal_wa), .wd_in({104'd0, cal_wd}), .w_mask_in({104'd0, cal_wm}),
         .rr_en(2'b0), .rr_addr(14'b0), .cr_en(2'b0), .cr_sel(16'b0));
-    ot_dsdv_walk_issue #(.NOPS(128), .NENG(NE), .STAGE(STAGE), .ENG_PRESENT(5'b10111)) u_iss (.clk(ck), .rst_n(rn),
-        .pw_v(pw_q[35]), .pw_a(pw_q[34:28]), .pw_d(pw_q[27:0]), .prog_len(plen),
+    ot_dsdv_walk_issue #(.NOPS(`S81_RPT ? 256 : 128), .NENG(NE), .STAGE(STAGE), .ENG_PRESENT(5'b10111), .RPT(`S81_RPT)) u_iss (.clk(ck), .rst_n(rn),
+        .pw_v(pw_q[28+`S81_AW]), .pw_a(pw_q[28 +: `S81_AW]), .pw_d(pw_q[27:0]), .prog_len(plen),
         .job_v(ks_q[52]), .job_user(ks_q[51:42]), .job_pos(ks_q[20:0]), .job_tok(ks_q[41:21]), .job_rdy(), .busy(busy),
         .job_done(done), .job_kdone(kdone), .done_slot(dslot), .kit_tok(ktok),
         .cmd_v(cv), .cmd_d(cd), .engine_available({NE{1'b1}}), .dn_v(dv), .dn_tag(dt),
@@ -383,7 +395,7 @@ module dsdv_sh_sq #(parameter integer V = 276, parameter integer STAGE = 0, para
     // ---- unit faults: tag queue over / underflow, template / calendar write while a job is held
     always @(posedge ck or negedge rn)
         if (!rn) l1f <= 1'b0;
-        else if ((jd_q[0] && tn == 4'd0) || (cv[4] && tn == 4'd8) || (tw_q[193] && busy) || (pl_q[8] && busy) ||
+        else if ((jd_q[0] && tn == 4'd0) || (cv[4] && tn == 4'd8) || (tw_q[193] && busy) || (pl_q[1+`S81_AW] && busy) ||
                  (cf_q[266] && (busy || cf_q[265]))) l1f <= 1'b1;
     // ---- outputs
     always @(posedge ck) begin
@@ -438,8 +450,23 @@ module dsdv_sh_vc #(parameter integer V = 276, parameter integer MUT = 0) (
     // ---- per direction: read stage, beat register
     // cmd 84 = {slot, user 10, pos 21, tok 21, arg 24, op 7}
     wire [41:0] rg_t = rd_g[41:0]; reg kg, vlg, bag; reg [7:0] tgg; reg [266:0] cf_d;
-    wire [185:0] rn_t = rd_n[185:0], rs_t = rd_s[185:0];
     reg [51:0] cxn, cxs; reg [1:0] mdn, mds; reg vln, vls, ban, bas; reg [7:0] tgn, tgs;
+    wire [185:0] rn_t, rs_t;
+`ifdef OT_S81_SH_REPEAT
+    // command k of a repeat row: k is added to the 16-bit template field at payload bit 33 (step 1) or 60 (step 2); a carry
+    // out of the field is a fault (vf_o, with the argument faults)
+    reg [6:0] kn, ks_k; reg [1:0] sn, ss;
+    always @(posedge ck) begin kn <= cn_q[22:16]; ks_k <= cs_q[22:16]; sn <= cn_q[30:29]; ss <= cs_q[30:29]; end
+    wire [16:0] an1 = {1'b0, rd_n[33 +: 16]} + {10'd0, kn}, an2 = {1'b0, rd_n[60 +: 16]} + {10'd0, kn};
+    wire [16:0] as1 = {1'b0, rd_s[33 +: 16]} + {10'd0, ks_k}, as2 = {1'b0, rd_s[60 +: 16]} + {10'd0, ks_k};
+    assign rn_t = sn == 2'd1 ? {rd_n[185:49], an1[15:0], rd_n[32:0]} : sn == 2'd2 ? {rd_n[185:76], an2[15:0], rd_n[59:0]} : rd_n[185:0];
+    assign rs_t = ss == 2'd1 ? {rd_s[185:49], as1[15:0], rd_s[32:0]} : ss == 2'd2 ? {rd_s[185:76], as2[15:0], rd_s[59:0]} : rd_s[185:0];
+    wire step_ovf = (vln && ((sn == 2'd1 && an1[16]) || (sn == 2'd2 && an2[16]))) ||
+                    (vls && ((ss == 2'd1 && as1[16]) || (ss == 2'd2 && as2[16])));
+`else
+    assign rn_t = rd_n[185:0]; assign rs_t = rd_s[185:0];
+    wire step_ovf = 1'b0;
+`endif
     always @(posedge ck) begin
         kg <= cg_q[14]; tgg <= {cg_q[83], cg_q[6:0]};
         cf_d <= cf_q;
@@ -452,8 +479,14 @@ module dsdv_sh_vc #(parameter integer V = 276, parameter integer MUT = 0) (
         else begin
             vln <= cn_q[84]; vls <= cs_q[84]; vlg <= cg_q[84];
             bag <= cg_q[84] && cg_q[30:15] != 16'd0;
+`ifdef OT_S81_SH_REPEAT
+            // arg[21:16] (period) never leaves the issuer; arg[23:22] = 3 is no step
+            ban <= cn_q[84] && (cn_q[28:23] != 6'd0 || cn_q[30:29] == 2'd3 || cn_q[15:14] == 2'd3);
+            bas <= cs_q[84] && (cs_q[28:23] != 6'd0 || cs_q[30:29] == 2'd3 || cs_q[15:14] == 2'd3);
+`else
             ban <= cn_q[84] && (cn_q[30:16] != 15'd0 || cn_q[15:14] == 2'd3);
             bas <= cs_q[84] && (cs_q[30:16] != 15'd0 || cs_q[15:14] == 2'd3);
+`endif
         end
     function automatic [V-1:0] beat(input [185:0] t, input [51:0] cx, input [1:0] md);
         reg [185:0] p;
@@ -488,7 +521,7 @@ module dsdv_sh_vc #(parameter integer V = 276, parameter integer MUT = 0) (
         .vi_n(vi_n), .vo_s(vo_s), .dl_nv(), .dl_n(), .dl_sv(), .dl_s(), .in_nv(bnv), .in_n(bn), .in_sv(bsv), .in_s(bs),
         .ra_s(), .ra_n(), .dk_n(), .dk_s(), .bk_uid(8'd0), .fault(vsf));   // ra_* / dk_* = gunit tap observation ports: seqhost taps nothing; bk_uid tied 0: read only when BK_DRAIN_SINK != 0 (default 0 here), COORD 11-23 synth-driver gate
     reg arg_f;
-    always @(posedge ck or negedge rn) if (!rn) arg_f <= 1'b0; else if (ban || bas || bag || cwc) arg_f <= 1'b1;
+    always @(posedge ck or negedge rn) if (!rn) arg_f <= 1'b0; else if (ban || bas || bag || cwc || step_ovf) arg_f <= 1'b1;
     always @(posedge ck) vf_o <= vsf | arg_f;
 endmodule
 
@@ -508,7 +541,7 @@ module dsdv_seq_host #(parameter integer V = 276, parameter integer STAGE = 0, p
     output wire          cw_v, output wire [9:0] cw_a, output wire [255:0] cw_d   // gunit cw port
 );
     wire [V-1:0] n01, s10, n12, s21, n23, s32, n34, s43;
-    wire [35:0] pw01; wire [8:0] pl01; wire [193:0] tw01, tw12; wire [52:0] ks01; wire [53:0] kd10; wire [32:0] j10;
+    wire [28+`S81_AW:0] pw01; wire [1+`S81_AW:0] pl01; wire [193:0] tw01, tw12; wire [52:0] ks01; wire [53:0] kd10; wire [32:0] j10;
     wire [1:0] jd01; wire [5:0] sq10; wire vf10, vf21; wire [84:0] cn12, cs12, cg12; wire [26:0] dn21; wire [266:0] cf01, cf12;
     dsdv_sh_lk #(.V(V), .MUT(MUT), .RL(RL), .SELR(SELR)) u_l0 (.ck(ck), .rst_n(rst_n), .f_host(f_host), .t_host(t_host), .f_lf(f_lf), .f_ks(f_ks), .t_kd(t_kd),
         .s_j(s_j), .s_jd_w(s_jd_w), .s_jd_e(s_jd_e), .s_hw_w(s_hw_w), .s_hw_e(s_hw_e), .s_hc_w(s_hc_w),

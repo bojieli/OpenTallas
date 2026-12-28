@@ -1148,8 +1148,38 @@ module dsdv_bk_selids #(
     wire [15:0] gt = 16'd0;                                                 // not read: beat() compares with sc
 `endif
     always @(posedge ck) if (eg_l) lo <= vr[275:20];
+`ifdef OT_BKSEL_ROWALL
+    // S81-BKSEL-ROWALL 12-26 (opt-in, 0 cycles, no pin): layout "every reading die holds every compressed row".  The service slices read only
+    // rows whose owner bits g[7:4] equal their die and stack position, at block g[20:9] of channel g[8].  A job with CTL bit cp[73] = 1 gets
+    // its row number g sent as {g[16:5], g[4], 4'd0, g[3:0]}: with position 0 in CFG on every die each slice then takes all rows, 16-row
+    // group g[19:4] on channel g[4] at block g[19:4] / 2.  The block has 12 bits: g must be below 131,072; a sent rank past that sets fault three
+    // edges after its word.  cp[73] = 0: as without the define.  Ids 0..7 are renumbered on their way into lo8, ids 8..15 into b1.
+    function automatic [20:0] rnum(input [19:0] g, input a);
+        rnum = a ? {g[16:5], g[4], 4'd0, g[3:0]} : {1'b0, g};
+    endfunction
+    (* keep = "true" *) reg [7:0] ra;                                       // the job's switch, one copy per two ids
+    reg [167:0] lo8; reg [15:0] big, big_q; reg wv_q, over; integer ir;
+    always @(posedge ck) begin
+        if (jctl) ra <= {8{cp[73]}};
+        if (eg_l) for (ir = 0; ir < 8; ir = ir + 1) lo8[21 * ir +: 21] <= rnum(vr[20 + 20 * ir +: 20], ra[ir / 2]);
+        if (eg_l) for (ir = 0; ir < 8; ir = ir + 1) big[ir] <= vr[20 + 20 * ir + 17 +: 3] != 3'd0;
+        if (eg_l) for (ir = 8; ir < 12; ir = ir + 1) big[ir] <= vr[20 + 20 * ir + 17 +: 3] != 3'd0;
+        for (ir = 0; ir < 16; ir = ir + 1) big_q[ir] <= ra[4] && (ir < 12 ? big[ir] : w[20 * ir + 17 +: 3] != 3'd0) && (16'(cnt) > 16'(ir));
+    end
+    always @(posedge ck or negedge rst) if (!rst) begin wv_q <= 1'b0; over <= 1'b0; end
+        else begin wv_q <= wv; over <= wv_q && big_q != 16'd0; end
+`endif
     reg w1v; reg [V-1:0] b1;
-    function automatic [V-1:0] beat(input [511:0] ww, input h, input [9:0] sf, input [4:0] sc, input [3:0] m, input [15:0] g);
+`ifdef OT_BKSEL_ROWALL
+`define ROWALL_ARG , lo8, ra
+`else
+`define ROWALL_ARG
+`endif
+    function automatic [V-1:0] beat(input [511:0] ww, input h, input [9:0] sf, input [4:0] sc, input [3:0] m, input [15:0] g
+`ifdef OT_BKSEL_ROWALL
+        , input [167:0] low, input [7:0] a
+`endif
+        );
         reg [V-1:0] b; integer e, l;
         b = '0; b[0] = 1'b1; b[12:9] = 4'hB; b[20:13] = 8'hA5;
         for (e = 0; e < 8; e = e + 1) begin
@@ -1159,7 +1189,11 @@ module dsdv_bk_selids #(
 `else
             if (8 * h + e < sc)
 `endif
+`ifdef OT_BKSEL_ROWALL
+                b[21 + 21 * e +: 21] = (l > 15) ? 21'd0 : (l < 8) ? low[21 * l +: 21] : rnum(ww[20 * l +: 20], a[4 + (l - 8) / 2]);
+`else
                 b[21 + 21 * e +: 21] = (l < 16) ? {1'b0, ww[20 * l +: 20]} : 21'd0;
+`endif
         end
         b[189] = h; b[199:190] = sf; b[204:200] = sc; b[208:205] = m;
         beat = b;
@@ -1176,6 +1210,9 @@ module dsdv_bk_selids #(
                 rk <= (MUT == 1) ? rk : rk + 10'(cnt);
                 if (10'(cnt) >= remaining) armed <= 1'b0;
             end
+`ifdef OT_BKSEL_ROWALL
+            if (over) fault <= 1'b1;
+`endif
             o[0] <= (wv && nz) | w1v; w1v <= wv && nz;   // an empty word (lv 0) sends nothing
         end
     // DIE-S81-59 11-05: b1 has a reset, 0 cycles.  A held register whose constant bits (b[18], b[189]) never load before the
@@ -1189,7 +1226,7 @@ module dsdv_bk_selids #(
     // rst, set by a jctl at least one edge after release), so o / fault are unchanged (inductive proof w/bksel_ids/inv_S).
     localparam integer GB1 = 56, NB1 = (V + GB1 - 1) / GB1;
     wire [NB1-1:0] rb1;
-    wire [V-1:0] b1_d = beat(w, 1'b1, rk, cnt, msk, gt);
+    wire [V-1:0] b1_d = beat(w, 1'b1, rk, cnt, msk, gt `ROWALL_ARG);
     genvar gb;
     for (gb = 0; gb < NB1; gb = gb + 1) begin : g_b1
         localparam integer LO = gb * GB1, HI = (gb * GB1 + GB1 > V) ? V : gb * GB1 + GB1;
@@ -1201,14 +1238,15 @@ module dsdv_bk_selids #(
 `else
     always @(posedge ck or negedge rst)
         if (!rst) b1 <= {V{1'b0}};
-        else if (wv) b1 <= beat(w, 1'b1, rk, cnt, msk, gt);
+        else if (wv) b1 <= beat(w, 1'b1, rk, cnt, msk, gt `ROWALL_ARG);
 `endif
     always @(posedge ck) begin
         // S81-BKSEL-R7 11-22 (Codex remaining-count): while armed, remaining + rk == the job size cp[40:31]; 0 cycles.
         if (jctl) begin remaining <= cp[40:31]; ot <= cp[68:61]; msk <= cp[72:69]; end
         else if (wv && MUT != 1) remaining <= remaining - 10'(cnt);
-        o[V-1:1] <= (wv && nz) ? beat(w, 1'b0, rk, cnt, msk, gt) >> 1 : w1v ? b1 >> 1 : {(V-1){1'b0}};
+        o[V-1:1] <= (wv && nz) ? beat(w, 1'b0, rk, cnt, msk, gt `ROWALL_ARG) >> 1 : w1v ? b1 >> 1 : {(V-1){1'b0}};
     end
+`undef ROWALL_ARG
 endmodule
 
 // ===================================================================================================================

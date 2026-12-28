@@ -863,6 +863,48 @@ def core_reset_hierarchy_candidates(cells, members, target, modules):
             (cells[ci].path == target["inst"] or cells[ci].path.endswith(suffix))]
 
 
+def core_reset_mapped_candidates(cells, dissolved, members, parts, p, dis, inst, pin, modules):
+    """Plan core named by the partition's canonical source instance.
+
+    TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical name (u_lf, as in
+    u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2 (and the partition root may be its
+    parent u_s_0N.u_sl).  Replace ONLY that leading token by the partition's own map key(s) and require the exact full
+    source path (replica tokens kept).  A map.parts value is a partition or [partition, local instance name]
+    (Rules._lookup): a split partition has the list form, so compare its partition, not the list.
+    """
+    rest = inst.split(".", 1)[1]
+    keys = [k for k, v in parts.items() if (v[0] if isinstance(v, list) else v) == p]
+    want = {k + "." + rest for k in keys}
+    found = [ci for ci in members if pin in cells[ci].ports and
+             cells[ci].module in modules and cells[ci].path in want]
+    if found:
+        return found
+
+    # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED pass-through wrappers
+    # between the map key and the core (u_rsv_05.u.u.u_att... = dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c ->
+    # dsdv_svc_att).  Accept a path key.<w..>.rest only when every inserted level is an elaborated instance of a module
+    # the manifest dissolves; replica tokens and the full rest stay exact, and the caller requires one candidate.
+    def _via_dissolved(path):
+        for k in keys:
+            if not (path.startswith(k + ".") and path.endswith("." + rest)):
+                continue
+            mid = path[len(k) + 1:len(path) - len(rest) - 1]
+            if not mid:
+                continue
+            pre, ok = k, True
+            for tok in mid.split("."):
+                pre = pre + "." + tok
+                if dissolved.get(pre) not in dis:
+                    ok = False
+                    break
+            if ok:
+                return True
+        return False
+
+    return [ci for ci in members if pin in cells[ci].ports and
+            cells[ci].module in modules and _via_dissolved(cells[ci].path)]
+
+
 def ft_hop_lockup(plan, tn):
     """gen_rtl.ft_hop_lockup on the bind plan (one rule for bind- and gen-emitted stations, see its docstring)."""
     import gen_rtl
@@ -1261,7 +1303,8 @@ def optional_gen_cells(raw, cells):
                             (__import__("spine_relays").uses(raw), "ot_dp_rrelay_aa", __import__("spine_relays").CELL_RTL),
                             (PEP.uses(raw), "ot_dp_rrelay_ph", PEP.CELL_RTL),
                             (PEP.uses_hb(raw), "ot_dp_rrelay_ph_hb", PEP.CELL_RTL_HB),
-                            (gen_rtl.uses_relay_lockup(raw, "negedge"), "ot_dp_rrelay_nl", gen_rtl.LOCKUP_CELLS)):
+                            (gen_rtl.uses_relay_lockup(raw, "negedge") or gen_rtl.uses_die_relay_fall(raw), "ot_dp_rrelay_nl",
+                             gen_rtl.LOCKUP_CELLS)):
         if used and not re.search(r"^\s*module\s+" + re.escape(mod) + r"\b", cells, re.M):
             cells += "\n" + text
     return cells
@@ -1410,12 +1453,12 @@ class Binder:
             port = f"{self.F.cells[ci].path}.{pn}"
             rec[f"{port}[{i}]"] = rec.get(f"{port}[{i}]", rec.get(port, 0)) + D
 
-    def sub_core_leaf_of(self, hc):
+    def sub_core_leaf_of(self, hc, type_name=None):
         """The bound leaf holding plan sub-core hc, or None (not a sub-core, or not in asbuilt.sub_core_leaf)."""
         # DIE-QC-75 11-05: a hard core nested in a leaf at a path without u_fcore names its parent exactly.
         # DIE-HBM-90-TSTRAP 11-07: one shared rule (parent_id_straps.sub_core_bound_leaf) so gen_phys resolves the same leaf.
         from parent_id_straps import sub_core_bound_leaf
-        return sub_core_bound_leaf(hc, self.sub_core_leaf)
+        return sub_core_bound_leaf(hc, self.sub_core_leaf, type_name)
 
     def __init__(self, plan, yjs, plan_dir, base=None):
         self.plan = plan
@@ -1427,9 +1470,9 @@ class Binder:
         # wires-only glue around its subs).  Exact table, no name guessing.
         self.sub_core_leaf = dict(self.ab.get("sub_core_leaf") or {})
         if self.sub_core_leaf:
-            for t in plan.get("partition_types", {}).values():
+            for tn, t in plan.get("partition_types", {}).items():
                 for h in t.get("hard_cores", []) or []:
-                    leaf = self.sub_core_leaf_of(h)
+                    leaf = self.sub_core_leaf_of(h, tn)
                     if leaf and h.get("parent_id_straps") and "parent_id_leaf" not in h:
                         h["parent_id_leaf"] = leaf
         self.errors, self.warns = AdvisoryErrors(), []
@@ -5508,7 +5551,7 @@ class Binder:
                     core_reset_rows.setdefault((candidates[0], mpin), []).append(target["inst"])
                     continue
                 sub_hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"]), None)
-                sub_leaf = self.sub_core_leaf_of(sub_hc) if sub_hc and getattr(self, "sub_core_leaf", None) else None
+                sub_leaf = self.sub_core_leaf_of(sub_hc, t.get("split_of", tn)) if sub_hc and getattr(self, "sub_core_leaf", None) else None
                 if sub_leaf:
                     # One leaf reset port feeds all subs of the parent through its glue: one tap, same release edge.
                     # DIE-QC-76 11-05: hard core field sub_core_leaf_pin = the leaf's own port for this sub (absent: the sub's
@@ -5539,42 +5582,10 @@ class Binder:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = core_reset_hierarchy_candidates(F.cells, self.members[p], target, modules)
                 if not candidates and "." in target["inst"]:
-                    # TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical
-                    # name (u_lf, as in u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2
-                    # (and the partition root may be its parent u_s_0N.u_sl). Replace ONLY that leading token by the
-                    # partition's own map key(s) and require the exact full source path (replica tokens kept).
-                    rest = target["inst"].split(".", 1)[1]
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
-                    want = {k + "." + rest for k, v in self.R.parts.items() if v == p}
-                    candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                  F.cells[ci].module in modules and F.cells[ci].path in want]
-                    if not candidates:
-                        # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED
-                        # pass-through wrappers between the map key and the core (u_rsv_05.u.u.u_att... =
-                        # dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c -> dsdv_svc_att). Accept a path key.<w..>.rest only
-                        # when every inserted level is an elaborated instance of a module the manifest dissolves;
-                        # replica tokens and the full rest stay exact, and the unique-candidate check below holds.
-                        dis = set(self.ab.get("dissolve", []))
-                        keys = [k for k, v in self.R.parts.items() if v == p]
-
-                        def _via_dissolved(path):
-                            for k in keys:
-                                if not (path.startswith(k + ".") and path.endswith("." + rest)):
-                                    continue
-                                mid = path[len(k) + 1:len(path) - len(rest) - 1]
-                                if not mid:
-                                    continue
-                                pre, ok = k, True
-                                for tok in mid.split("."):
-                                    pre = pre + "." + tok
-                                    if F.dissolved.get(pre) not in dis:
-                                        ok = False
-                                        break
-                                if ok:
-                                    return True
-                            return False
-                        candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                      F.cells[ci].module in modules and _via_dissolved(F.cells[ci].path)]
+                    candidates = core_reset_mapped_candidates(F.cells, F.dissolved, self.members[p], self.R.parts, p,
+                                                              set(self.ab.get("dissolve", [])), target["inst"], pin,
+                                                              modules)
                 if not candidates:
                     # Plan-local matrix names commonly compact coordinate
                     # separators (u_t00 versus RTL u_t_0_0). Accept only a unique
@@ -6917,6 +6928,14 @@ class Binder:
                 text = pair_cdc.bind_text(text, t, self.ab, self.base)
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
+        import pair_cdc
+        try:          # KV die: the link's one epoch strobe must wait for the ROM die's reset
+            _w = pair_cdc.require_hold(self.plan["die"]["name"], tn, text)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc {exc}") from exc
+        if _w:
+            self.warns.append(_w)
+            print(f"bind: WARNING {_w}", flush=True)
         return text, pnames
 
     def default_domain(self, p):
@@ -8145,7 +8164,23 @@ def _qc_lane_boot(B, rep, files, out):
         _fresh_write_text(mark, json.dumps(rec, indent=1) + "\n")
 
 
+def _xgo_frame_stop(raw, base, types, out):
+    """XGO-FRAME 12-26 (COORD, S81-LINT): a column type whose frame takes parts of one x word on different clock edges is not built.  bind: the types named by
+    --types, before the long read; kit-rtl: the kit's own type.  A whole-die bind goes on, its columns meet the stop at kit-rtl."""
+    import bind_release
+    import xgo_frame_check
+    stop = xgo_frame_check.build_gate(raw, base, types, out, trial=bind_release.is_trial())
+    if stop:
+        raise BindError(f"XGO-FRAME {len(stop)} finding(s): " + "; ".join(stop[:12]))
+
+
 def cmd_bind(a):
+    want = [s.strip().removeprefix("^").removesuffix("$") for s in os.environ.get("OT_BIND_ONLY_TYPES", "").split(",") if s.strip()]
+    if any("*" in s or "?" in s or "[" in s or s.startswith("col_h") for s in want):
+        import ft_leg_gate as _FL
+        _raw = load_plan(a.plan)
+        _xgo_frame_stop(_raw, plan_base(a.plan, _raw), _FL.resolve_targets(_raw.get("partition_types") or {}, want), Path(a.out))
+        del _raw
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
         return 4
@@ -8164,6 +8199,9 @@ def cmd_bind(a):
         return 4
     except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
         print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
+        return 4
+    import capture_pin_gate      # QC su_c 12-26: capture registers of the built type(s) over 200 um from their pins: warns; OT_CAPTURE_PIN_STOP=1 refuses
+    if capture_pin_gate.bind_check(raw, os.environ.get("OT_BIND_ONLY_TYPES"), path=a.plan):
         return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
@@ -8515,6 +8553,10 @@ def cmd_bind(a):
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
+    if files:                                    # RING-WRITER-STOP 12-26: write stages of the bound rings == what strap K counts (a LITE ring raises no fault)
+        import start_reg_rows
+        _bound = (getattr(B, "probe_only", None) or {}).get("emitted")
+        B.errors.extend(start_reg_rows.bind_stops(raw, {t: B.types[t] for t in (B.by_type if _bound is None else _bound)}, out / "rtl"))
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
@@ -9529,15 +9571,18 @@ def kit_dedupe(tn, fl):
 
 
 
-def _type_strict_report(out, kd, key, tn, rep, stream_rep):
+def _type_strict_report(out, kd, key, tn, rep, stream_rep, instances=(), partitions=()):
     """BIND-STREAM-SNAP-2 11-24 (COORD, S81 c8s svc_hi_*_rs: 'whole-unbound input proof' read OUT/bind_report.json): the strict
     mapping report the whole-unbound proof hashes.  A clean global bind: its bind_report.json (unchanged).  A running bind (final
     stream record = the type emitted with no gap of its own) or an ended bind whose partial receipt keeps this type clean: a
     per-type report KIT/bind_report_type.json (0 errors / unbound / tied / undriven for THIS type, with its basis); the global
     bind_report stays the gate of record and a type the bind end withdraws or refuses voids the kit at its next check."""
-    if stream_rep is None and not rep.get("n_errors"):
+    probe_ties = bool(stream_rep is None and not rep.get("n_errors") and rep.get("probe_only") and (rep.get("proof") or {}).get("tied"))
+    if stream_rep is None and not rep.get("n_errors") and not probe_ties:
         return out / "bind_report.json"
-    if stream_rep is not None:
+    if probe_ties:
+        basis = _probe_ties_elsewhere(Path(out), key, tn, rep, instances, partitions)
+    elif stream_rep is not None:
         basis = dict(kind="bind_stream_record", records=stream_rep.get("stream_records"))
     else:
         import kit_topology as _KT
@@ -9551,6 +9596,36 @@ def _type_strict_report(out, kd, key, tn, rep, stream_rep):
     p = Path(kd) / "bind_report_type.json"
     p.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return p
+
+
+def _probe_ties_elsewhere(out, key, tn, rep, instances, partitions):
+    """PROBE-TIES 12-26 (COORD, PVSO t1: 6720 ties, all on other types' instances): a probe-scope bind drops the findings of the types it did not
+    emit but keeps the die-wide proof.tied.  Per-type basis only when every tied bit is attributed to an instance of ANOTHER plan type; the type's
+    own instances, an unattributed path, an incomplete bind_tied.json or any other open proof count still refuses."""
+    proof = rep.get("proof") or {}
+    if rep.get("errors") != [] or rep.get("unmapped") != 0 or any(proof.get(k) != 0 for k in ("unbound", "undriven", "multiply_bound")):
+        raise ValueError("no per-type strict basis: the probe bind has open errors / unmapped / unbound / undriven counts")
+    data = (out / "bind_tied.json").read_bytes()
+    rows = json.loads(data)
+    ptype = {p["name"]: p["type"] for p in partitions}
+    own = set(instances) | {n for n, t in ptype.items() if t in (tn, key)}
+    if not own:
+        raise ValueError(f"no per-type strict basis: no instance of {key} known")
+    bits = sum(len(r["bits"]) for r in rows)
+    if bits != proof["tied"]:
+        raise ValueError(f"no per-type strict basis: bind_tied.json lists {bits} bits, proof.tied is {proof['tied']}")
+    names = (out / "bind_names.json").read_bytes()
+    owners = {}
+    for short, path in json.loads(names).items():      # "<partition>.<cell>" -> as-built cell path: the bind's own ownership
+        owners.setdefault(path, set()).add(short.split(".", 1)[0])
+    for r in rows:
+        on = owners.get(r["path"], set())
+        if not on or not on <= set(ptype) or on & own:
+            raise ValueError(f"no per-type strict basis: tied input {r['path']}.{r['port']} is on "
+                             + (f"an instance of {tn}" if on & own else "no plan partition instance"))
+    return dict(kind="probe_ties_other_types", tied_bits_elsewhere=bits, own_instances=sorted(own),
+                bind_tied_sha256=hashlib.sha256(data).hexdigest(), bind_names_sha256=hashlib.sha256(names).hexdigest(),
+                bind_report_sha256=hashlib.sha256((out / "bind_report.json").read_bytes()).hexdigest())
 
 
 def kit_native_station_geometry(out, bound_type, bound_text, kit):
@@ -9811,6 +9886,7 @@ def cmd_kit_rtl(a):
     if key not in rep["types"]:
         raise BindError(f"kit-rtl: bound type {key} not in {out}/bind_report.json (variants: {variants})")
     bmod = rep["types"][key]["module"]
+    _xgo_frame_stop(raw, a.src_tree or plan_base(a.plan, raw), [tn], Path(a.kit) if a.kit else out / "kit_rtl" / tn)
     abi_reference = getattr(a, "svc_lane_abi", None)
     if abi_reference:
         import svc_lane_abi
@@ -10095,7 +10171,7 @@ def cmd_kit_rtl(a):
             receipt['unbound_input_buses']=unbound_inputs
             try:
                 receipt['unbound_source_proof']=KDI.unbound_receipt(unbound_inputs,missing,
-                    _type_strict_report(out, kd, key, tn, rep, stream_rep),native_bound_source,native_bound_module)
+                    _type_strict_report(out, kd, key, tn, rep, stream_rep, sorted(pinst), raw['partitions']),native_bound_source,native_bound_module)
                 dead_doc['proof']['method'] += '; complete unbound ports re-proved as literal unread declarations'
                 KDI.refresh(dict(dead_inputs=dead_doc,narrow_buses=narrow,unbound_input_buses=unbound_inputs,
                                  plan_buses_unbound=missing),kd/f'{mod}.sv')

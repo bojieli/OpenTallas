@@ -728,7 +728,7 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     reg [FW-1:0] htd0_q, htd1_q; reg htv1_q, spend;
     wire s_send, hx_v, hx_bad; wire [1:0] hx_busy; wire [144:0] hx_d;
     generate if (HOST_EXIT != 0) begin : g_hx
-        ot_s81hd_host_exit u_hx (.ck(ck), .rn(rr[19]), .v(p1_host), .p(ri_p1[532:21]), .sent(s_send), .pend(hx_v), .busy(hx_busy),
+        ot_s81hd_host_exit u_hx (.ck(ck), .rn(rr[19]), .v(p1_host), .p(ri_p1[532:21]), .sent(s_send), .out({htv1_q, htv0_q}), .pend(hx_v), .busy(hx_busy),
                                  .rec(hx_d), .bad(hx_bad));
     end else begin : g_nohx
         assign hx_v = 1'b0; assign hx_busy = 2'b00; assign hx_bad = 1'b0; assign hx_d = 145'd0;
@@ -807,9 +807,9 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     assign ctl_f = ctlf_q;
 endmodule
 
-// HOST_EXIT: host frames that arrive from the last stage.  Two RETURN records are held; one leaves with each STATUS frame.  No
-// STATUS frame within 8 clocks after one with a record, and no record alone within 8 clocks after any: the host lane behind takes one frame
-// in three clocks and results go first.  Without RETURN frames every STATUS frame leaves in the same clock as with HOST_EXIT 0.
+// HOST_EXIT: host frames that arrive from the last stage.  Two RETURN records are held; one leaves with each STATUS frame.  A STATUS
+// frame with a record is sent only when no STATUS frame waits for the host lane, and none is sent while one with a record waits: the lane
+// takes one frame in three clocks and results go first (rp, sp and wt follow its two holds in ot_s81hd_ctl_core clock by clock).  Without RETURN frames every STATUS frame leaves in the same clock as with HOST_EXIT 0.
 // rec: [76:0] t_host  [130:77] t_kd  [138:131] stage  [140:139] rank  [141] copy  [142] record valid
 //      [143] a record was lost (sticky)  [144] a frame other than a RETURN came round (sticky).  Both are also head faults (bit 16).
 module ot_s81hd_host_exit (
@@ -818,14 +818,16 @@ module ot_s81hd_host_exit (
     input  wire         v,
     input  wire [511:0] p,
     input  wire         sent,
+    input  wire [1:0]   out,            // the frames this block gives to the host lane: [0] token result  [1] STATUS
     output wire         pend,
-    output wire [1:0]   busy,           // [0] a STATUS frame left less than 8 clocks ago  [1] and it carried a record
+    output wire [1:0]   busy,           // [0] a STATUS frame waits  [1] and it carries a record
     output wire [144:0] rec,
     output reg          bad
 );
     reg v1, body, isret;                                               // body: this frame is the body of the header before it
     reg [141:0] d1, q0, q1;
-    reg q0v, q1v, lost, stray, cr; reg [2:0] cool;
+    reg q0v, q1v, lost, stray, cr, rp, sp; reg [1:0] wt;
+    wire go = wt == 2'd0 && (rp || sp);
     wire hbe = p[31:0] == 32'h31454248 && p[35:32] == 4'd2, hbc = p[31:0] == 32'h31434248;
     always @(posedge ck) begin
         d1 <= {p[413], p[49:48], p[47:40], p[404:351], p[350:274]};
@@ -836,7 +838,7 @@ module ot_s81hd_host_exit (
     wire put = v1 && isret;
     wire [1:0] n = {1'b0, q0v && !sent} + {1'b0, q1v};                 // records left after this clock
     always @(posedge ck or negedge rn)
-        if (!rn) begin v1 <= 1'b0; body <= 1'b0; q0v <= 1'b0; q1v <= 1'b0; lost <= 1'b0; stray <= 1'b0; bad <= 1'b0; cool <= 3'd0; cr <= 1'b0; end
+        if (!rn) begin v1 <= 1'b0; body <= 1'b0; q0v <= 1'b0; q1v <= 1'b0; lost <= 1'b0; stray <= 1'b0; bad <= 1'b0; cr <= 1'b0; rp <= 1'b0; sp <= 1'b0; wt <= 2'd0; end
         else begin
             v1 <= v;
             if (v) body <= (hbe || hbc) && p[39:36] == 4'd0 && !body;
@@ -846,9 +848,10 @@ module ot_s81hd_host_exit (
             if (v1 && !isret) stray <= 1'b1;
             bad <= (put && n == 2'd2) || (v1 && !isret);
             if (sent) cr <= q0v;
-            cool <= sent ? 3'd7 : cool - {2'd0, cool != 3'd0};
+            wt <= go ? 2'd2 : wt - {1'b0, wt != 2'd0};
+            rp <= out[0] || (rp && !go); sp <= out[1] || (sp && !(go && !rp));
         end
-    assign pend = q0v; assign busy = {cr, 1'b1} & {2{cool != 3'd0}};
+    assign pend = q0v; assign busy = {cr, 1'b1} & {2{sp}};
     assign rec = {stray, lost, q0v, q0 & {142{q0v}}};
 endmodule
 

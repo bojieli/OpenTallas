@@ -35,6 +35,19 @@ if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -e
   } ot_pk_error]} {
     puts "OT_PREHOOK pad keepout removal failed, the save goes on: $ot_pk_error"
   }
+  # DRC-FIX 12-27: m1v1_route_rules.tcl raises the M1 / V1 spacing for the router only; a database saved with it gives other supply
+  # via arrays later.  Put the PDK's 18 nm back before any save (a kit that loaded the rules at global route carries them here).
+  if {[info commands ::ord::get_db_tech] ne "" && [catch {
+    set ot_t [ord::get_db_tech]; set ot_d [expr {round(18 * [$ot_t getDbUnitsPerMicron] / 1000.0)}]
+    foreach ot_n {M1 V1} {
+      set ot_l [$ot_t findLayer $ot_n]; set ot_c 0
+      if {[$ot_l getSpacing] > $ot_d} { $ot_l setSpacing $ot_d; incr ot_c }
+      foreach ot_r [$ot_l getV54SpacingRules] { if {[$ot_r getSpacing] > $ot_d} { $ot_r setSpacing $ot_d; incr ot_c } }
+      if {$ot_c} { puts "OT_PREHOOK $ot_n spacing put back to 18 nm ($ot_c rule(s))" }
+    }
+  } ot_m1v1_error]} {
+    puts "OT_PREHOOK M1/V1 spacing restore failed, the save goes on: $ot_m1v1_error"
+  }
   if {[catch {
     write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
     puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"

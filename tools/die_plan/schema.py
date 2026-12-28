@@ -623,7 +623,9 @@ SCHEMA = {
                     # UNIFY-TOOLS ROLE-STRAP: origin and relay copies of one type, strap_ca_relay (count_align_bind)
                     "landing_role_strap": {"type": "boolean"},
                     # RELAY-TX-STAGES (FABLE-FIX-QC 11-19): extra start-relay stages before the tx flop of an origin type
-                    "landing_relay_tx_stages": {"type": "integer", "minimum": 0, "maximum": 8},
+                    "landing_relay_tx_stages": {"type": "integer", "minimum": 0, "maximum": 16},
+                    # KV-TX300 12-26: opt-in tighter reach of the start-relay raw-reset copies (u_cland_rst_tx*) of this type
+                    "landing_tx_raw_reach_um": {"type": "number", "minimum": 150, "maximum": 405},
                     # RELAY-RX-STAGES (FABLE-FIX-HEAD-LEP0N 11-22): extra start-relay stages before the rx flop of a relay type
                     "landing_relay_rx_stages": {"type": "integer", "minimum": 0, "maximum": 8},
                     "landing_relay_rx_pin_plain": {"type": "boolean"},   # RX-PIN-PLAIN: rx pin stage p0 is a bare flop
@@ -1169,6 +1171,8 @@ SCHEMA = {
                                        "note": {"type": "string"}}}},
                     "reset": {"type": "object", "additionalProperties": False, "properties": {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
+                        # QC-PHY-GEN form B (bind): the out epoch bit of a registered-pin hard partition is one clk flop
+                        "epoch_station": {"type": "boolean"},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
                         # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
@@ -1669,6 +1673,12 @@ SCHEMA = {
             "release": {"enum": ["counted", "pipelined", "wavefront"]}, "relay_um": _pos, "hop_um": _pos,
             # RESET-SLEW: "slew_safe" = die relay reach default reset_tree.SLEW_SAFE_RELAY_UM (measured slew-safe hop)
             "relay_rule": {"enum": ["slew_safe"]},
+            # RELAYPLACE (relay_place_check.py): relays inside a block count only if its database holds them
+            "relay_place_rule": {"enum": ["fail", "off"]},
+            "relay_place_proof": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["db", "sites_um"], "properties": {
+                    "db": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "sites_um": {"type": "array", "items": _xy}, "note": {"type": "string"}}}},
             "in_sites": {"type": "object", "additionalProperties": _xy}, "root_part": _name,
             "attach_order": {"enum": ["alphabetical", "nearest"]},
             # GROWTH-FARPIN-1222: a part whose [parent, site] pin fell out of hop (growth strip) keeps exactly that edge;
@@ -1703,7 +1713,9 @@ SCHEMA = {
             "die_relays": {"type": "object", "additionalProperties": {
                 "type": "object", "additionalProperties": False, "required": ["parent", "site", "sites_um"],
                 "properties": {"parent": _name, "site": {"type": "integer", "minimum": 0},
-                               "sites_um": {"type": "array", "minItems": 1, "items": _xy}}}},
+                               "sites_um": {"type": "array", "minItems": 1, "items": _xy},
+                               # the LAST stage of the chain drives on the falling edge (hold lockup, no added cycle)
+                               "output_fall": {"type": "boolean"}}}},
             # OWNER DECISION 13c: "broadcast" = explicit START broadcast riding the wavefront (start_i / start_o_<k>
             # beside arst_n / rst_o_<k>; control state released by reset AND run; reset_tree.start_broadcast)
             "start": {"enum": ["none", "broadcast"]},
@@ -2730,7 +2742,8 @@ _B["grt_cong_iters_types"] = {"type": "object", "additionalProperties": {"type":
 # at least min_bits (512) sit on a line of span_um (180) across the bus travel direction (45 degrees at a turn); min_um (40) of
 # free line or the rank keeps its point block.  Absent = byte-identical kits.
 _B["rank_line_types"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
-    "min_bits": {"type": "integer", "minimum": 1}, "span_um": {"type": "number", "exclusiveMinimum": 0}, "min_um": {"type": "number", "exclusiveMinimum": 0}}}}
+    "min_bits": {"type": "integer", "minimum": 1}, "span_um": {"type": "number", "exclusiveMinimum": 0}, "min_um": {"type": "number", "exclusiveMinimum": 0},
+    "inserted": {"type": "boolean"}}}}   # REVIEW-KV3-SYS 12-26: inserted u_ist_ stations on lines too (kit_istations inserted_rank_lines)
 _B["r_dly_lockup"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": False, "properties": {
     "seg": {"type": "integer", "minimum": 1}, "tail_groups": {"type": "integer", "minimum": 0}, "pad_min_stations": {"type": "integer", "minimum": 0},
     "inst_seg": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
