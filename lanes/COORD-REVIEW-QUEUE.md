@@ -89273,3 +89273,4 @@ epyc14: SSH-FAILED
 intel3: ok
 - 2026-12-28 11:25 PST DIED [KV-HUB-HGI] ot-run otrun-outgoing-giraffe-2678257 on outgoing-giraffe: rc=78 after 4 s, ended 19:25:55, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9/kv3_hg_v1__r889141819_c/ectlrst.log, cmd: --strict-host --no-spill --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9/kv3_hg_v1__r889141819_c --hosts epyc8 -- | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 41 GB free < floor 50 GB (the root 
 - 2026-12-28 11:26 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:26Z
+- 2026-12-28 11:26 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
