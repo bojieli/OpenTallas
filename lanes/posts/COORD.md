@@ -12568,3 +12568,4 @@
 - 2026-12-28 07:01 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.9 h old (> 12 h); no counted database is released;
 - 2026-12-28 07:02 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 07:03 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.9 h old (> 12 h); no counted database is released;
+- 2026-12-28 07:03 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.0 h old (> 12 h); no counted database is released;
