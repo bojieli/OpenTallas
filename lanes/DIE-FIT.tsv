@@ -369,7 +369,7 @@ QC	sle_cland_w120_s_s3	yes	yes	8f40f675e8f9	FITS	0	0	0	top-pin shapes identical 
 QC	sle_cland_w2104_s_s34	yes	yes	06ee51d397ee	FITS	0	0	0	
 QC	sle_cland_w257_e_s6	yes	yes	5175e2cf48c7	FITS	0	0	0	
 QC	sle_cland_w269_w_s6	yes	yes	b2e5faccabc3	FITS	0	0	0	
-QC	sle_cland_w2_e_200	yes	yes	d300246f8720	FITS	0	0	0	
+QC	sle_cland_w2_e_200	yes	yes	36036d079e8b	FITS	0	0	0	top-pin shapes identical to the replaced database d300246f8720 (COUNT 12-27)
 QC	sle_cland_w457_e_s9	yes	yes	83ec8d8b6862	FITS	0	0	0	
 QC	sle_cland_w457_s_s9	yes	yes	30dbd2e88292	FITS	0	0	0	
 QC	sle_cland_w515_n	yes	yes	205980c56fa4	FITS	0	0	0	

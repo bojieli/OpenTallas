@@ -737,7 +737,7 @@ KV	kv_cland_w292_ew_81b3f	DRC FAILS (12-26, COORD): real M1/V1 markers, signatur
 KV	kv_cland_w294_ew_a7ae4	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 KV	kv_cland_w300_ew_ba263	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 KV	qkd_hr_phy_adp	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-QC	sle_cland_w2_e_200	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+QC	sle_cland_w2_e_200
 QC	sle_cland_w515_n	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w515_n_300	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w515_n_301	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
@@ -823,3 +823,4 @@ QC	slw_sc_v1__cl64543eaf__cl4590432d	seam timing unproven (COORD 12-28): inserti
 HEAD	ot_s81hd_lep_pair	seam timing unproven (COORD 12-28): insertion outside plan band, DIE-HEAD-QC holds acceptance until die STA gives numbers; stays counted
 QC	qfd_dv_s5_sc2_leaf	accept caveat (DIE-HEAD-QC 12-28): parents consumed libs 274dfad26446/a1522137be93, not the bytes of the record libs
 QC	qfd_dv_s5_sc2_leaf_up0	accept caveat (DIE-HEAD-QC 12-28): parent FF lib 87c529cf9c33 differs from the record BC lib 2d5317d06569
+QC	sle_cland_w2_e_200	NOW counted db 36036d079e8b (COUNT 12-28): insertion outside plan band, accepted by DIE-HEAD-QC, plan target owed; M1/V1 repaired and re-signed (record f64c68275e1f); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold 22.79 ps left to the parent (io_hold_parent NOT RUN)
