@@ -1033,7 +1033,7 @@ CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\
 # obstruction set) is applied to that run unchanged, and the receipt names the size and the pin (work_box).  The log names the
 # size again beside OT_CHECK_DONE so fault() can hold the receipt to it.
 BOX_SIZE0 = 7
-BOX_SIZES = (9, 11)
+BOX_SIZES = (9, 11, 15)     # 15: QC su lanes l0 / l6, 12-28 (a pin without access point at 7, 9 and 11)
 BOX_STEP = "%d 0 3 8 0 8 0.95 3 1"
 BOX_TAG = "OT_CHECK_BOX_SIZE"
 _ROUTE_LINE = "detailed_route -droute_end_iter 0 -output_drc /w/check.drc.rpt -verbose 1\n"
