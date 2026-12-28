@@ -87522,3 +87522,14 @@ intel3: ok
 - 2026-12-28 05:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 74 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 05:27 PST trend: intel3 scratch2 119806 MB.
 - 2026-12-28 05:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.17 avg60=0.38; load 29.20
+- 2026-12-28 05:27 PST FLEET-FIX HOST TABLE 13:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 73 GB free < floor 100 GB  |
+  | epyc7 | 0 GB | 17 (818 GB, oldest 0.2 h) | 185 GB free | new folders ok |
+  | epyc8 | 211 GB | 0 | 120 GB free | new folders ok |
+  | epyc9 | 165 GB | 0 | 100 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 228 GB | 0 | 66 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 246 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 131 GB | 1 (220 GB, oldest 0.0 h) | 60 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 214 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
