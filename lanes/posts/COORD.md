@@ -12801,3 +12801,4 @@
 - 2026-12-28 14:38 PST FLEET watch: intel3 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;78 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;74 GB /dpkit-svc_lo_dsdv_svc_rs__t2-3709534 paused=false oth-ubuntu-3700833-1798474707; No action by me.
 - 2026-12-28 14:40 PST FLEET epyc8 disk 14:40 PST: 99% used, 139 GB free (posted on change only: bucket or >=15 GB step; last 150 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 14:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
+- 2026-12-28 14:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> e2c581e107b8 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
