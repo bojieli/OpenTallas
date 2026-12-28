@@ -87535,3 +87535,6 @@ intel3: ok
   | intel3 | 214 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 05:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 05:30 PST FLEET epyc8 disk 05:30 PST: 99% used, 124 GB free (posted on change only: bucket or >=15 GB step; last 98 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 05:30 PST trend: epyc10 scratch2 66477 MB (floor 50 GB), epyc14 scratch2 60759 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 05:30 PST FLEET epyc14 scratch2 free 60 GB (< 150): fleet floor alarm
+- 2026-12-28 05:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.5 h old (> 12 h); no counted database is released;
