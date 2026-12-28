@@ -87974,3 +87974,4 @@ intel3: ok
 - 2026-12-28 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-28 07:07 PST FLEET ALERT epyc8 scratch2 free 47 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 07:07 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:07Z
+- OPS-LANE 07:07 PST trend: intel3 scratch2 106339 MB.
