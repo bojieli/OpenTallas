@@ -97801,3 +97801,12 @@ intel3: ok
 - OPS-LANE 23:50 PST trend: intel3 scratch2 169937 MB.
 - OPS-LANE 23:50 PST trend: epyc10 scratch2 144251 MB (floor 50 GB), epyc14 scratch2 157790 MB (floor 150 GB).
 - 2026-12-27 23:51 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:51Z: MemAvailable 205 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-27 23:52 PST: 206 running jobs, PROGRESSING 193, PLATEAU 1, SLOW 4, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 41.8 h job 41.8 h: no new meaningful log line for 41.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc14 svc_lo_dsdv_svc_rs__t7 4_1_cts stage 28.1 h job 28.2 h: no new meaningful log line for 8.4 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS intel3 svc_lo_dsdv_svc_rs__t2 4_1_cts stage 16.5 h job 16.7 h: no new meaningful log line for 10.2 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 s2close.queue stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/5208caf8bf71/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 s2close.queue stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/5208caf8bf71/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 149.3 h: no stage log, cpu idle 0.0 cores, job 149.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 148.6 h: no stage log, cpu idle 0.0 cores, job 148.6 h (hung)
+  NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 149.3 h: no stage log, cpu idle 0.0 cores, job 149.3 h (hung)
