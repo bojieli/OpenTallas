@@ -96769,3 +96769,4 @@ intel3: ok
   rows=list(csv.DictReader([x for x in open(L/\"STAGE1-TALLY.tsv\") if x[0]!=\"#\"],delimiter=\"\t\"))
   print(tn.text(rows,L))
 - 2026-12-27 18:55 PST DIED [hub-coord] ot-run oth-ubuntu-1710926-1798426018 on tolerant-swine: rc=6 after 2985 s, ended 18:55:20, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/h2_pv37074264.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc9 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=C3 02:55:02 pv37074264 hold ends left, new core libraries: 170 -14.83
+- OPS-LANE 18:57 PST trend: epyc10 scratch2 231413 MB (floor 50 GB), epyc14 scratch2 231325 MB (floor 150 GB).
