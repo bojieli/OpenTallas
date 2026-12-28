@@ -89848,3 +89848,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:54 PST trend: intel3 scratch2 50861 MB.
 - OPS-LANE 13:54 PST trend: epyc10 scratch2 135168 MB (floor 50 GB), epyc14 scratch2 188353 MB (floor 150 GB).
 - 2026-12-28 13:56 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 65 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 13:58 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 21:58Z
