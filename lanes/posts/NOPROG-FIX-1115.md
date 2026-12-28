@@ -6414,3 +6414,10 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 161.3 h: no stage log, cpu idle 0.0 cores, job 161.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 160.6 h: no stage log, cpu idle 0.0 cores, job 160.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 161.3 h: no stage log, cpu idle 0.0 cores, job 161.3 h (hung)
+- 2026-12-28 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 12:52 PST: 162 running jobs, PROGRESSING 150, PLATEAU 1, SLOW 5, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 54.8 h job 54.8 h: no new meaningful log line for 54.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 33.0 h job 33.1 h: drt_violations best 3912 last 13238 rows 18 window-gain 2.0%; stagnant 9.5 h; last event 3.3 h ago, log write 3.4 h ago (1726 lines)
+  NO-PROGRESS epyc10 pilot deck_wbq stage 11.8 h job 11.8 h: no new meaningful log line for 6.5 h; last: DECK short new {'  ': 311, 'M1.S.6': 3297}
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 162.3 h: no stage log, cpu idle 0.0 cores, job 162.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 161.6 h: no stage log, cpu idle 0.0 cores, job 161.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 162.3 h: no stage log, cpu idle 0.0 cores, job 162.3 h (hung)
