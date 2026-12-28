@@ -110,6 +110,43 @@ def test_a_rejected_bank_does_not_block_its_own_replacement():
     rows, fail = S.do_type("T", t)
     assert not fail and t["ft_slots"][0]["bit_sites_um"] == [s1, s2]
 
+@pytest.mark.parametrize("kind", ["clock_soft_bank", "soft_bank", "face_bank", "relay", "reserved_rect", "channel_keepout", "die_island"])
+def test_other_firm_sites_are_not_overlapped(kind):
+    """S81 t316: strips landed on clock.soft_reg_banks sites (2500 cell pairs in 21 leaf types)"""
+    w, h = S.CELL
+    p = plan()
+    free = p["partition_types"]["T"]
+    S.do_type("T", free)
+    old = [free["ft_slots"][0]["bit_sites_um"][0][i] for i in (0, 500, 1055)]   # where a strip goes if nothing is there
+    q = plan()
+    t = q["partition_types"]["T"]
+    bank = dict(id="cs", bit_sites_um=copy.deepcopy(old), bit_site_cell_um=[w, h])
+    if kind == "clock_soft_bank":
+        t["clock"] = dict(soft_reg_banks=[bank])
+    elif kind == "soft_bank":
+        t["soft_reg_banks"] = [bank]
+    elif kind == "face_bank":
+        t["buses"].append(dict(name="o_y", width=2, dir="out"))           # narrow: its point blob does not push strips off
+        t["internal_stations"].append(dict(conn="bus:o_y", bits=2, regs_um=[[200.0, 200.0]], face_bit_sites_um=old))
+    elif kind == "relay":
+        t["relay_sites"] = {f"u{i}/q": xy for i, xy in enumerate(old)}
+    elif kind in ("reserved_rect", "channel_keepout"):
+        k = "die_clock_tree" if kind == "reserved_rect" else kind
+        t["clock"] = dict(reserved_sites_um=[dict(rect_um=[x, y, x + w, y + h], kind=k) for x, y in old])
+    else:
+        t["clock"] = dict(die_islands_um=[[x, y, x + w, y + h] for x, y in old])
+    rows, fail = S.do_type("T", t)
+    new = [c for e in t["ft_slots"] + t["internal_stations"] for b in e.get("bit_sites_um") or [] for c in b]
+    assert not fail and not [(a, b) for a in old for b in new if abs(a[0] - b[0]) < w - 1e-6 and abs(a[1] - b[1]) < h - 1e-6]
+
+def test_channel_keepout_is_used_only_when_there_is_no_other_room():
+    """KV pc_v1 clones: the station point sits between a channel keepout and a core, within the hop limit"""
+    p = plan()
+    t = p["partition_types"]["T"]
+    t["clock"] = dict(reserved_sites_um=[dict(rect_um=[0.0, 0.0, 1000.0, 500.0], kind="channel_keepout")])
+    rows, fail = S.do_type("T", t)
+    assert not fail and all("in_channel_keepout" in r[6] for r in rows if r[3] == "SEAT")
+
 @pytest.mark.parametrize("owner", ["ft_small", "bus_small"])
 def test_existing_sites_of_a_skipped_rank_are_not_overlapped(owner):
     """KV n30w8r3: a width-2 ft slot with exact sites was skipped as small, and the next strip was seated on top"""
