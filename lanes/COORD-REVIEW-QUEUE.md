@@ -87724,3 +87724,4 @@ intel3: ok
 - 2026-12-28 06:06 PST DONE 06:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-28 06:06 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:06Z
 - 2026-12-28 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 06:07 PST trend: intel3 scratch2 133107 MB.
