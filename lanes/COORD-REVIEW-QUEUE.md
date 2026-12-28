@@ -97055,3 +97055,14 @@ intel3: ok
 - 2026-12-27 20:23 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165158-1798424030 on outgoing-giraffe: rc=1 after 7785 s, ended 04:23:32, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_A.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./out/pnr_A/grt.log: [ERROR ORD-0013] Command units uninitialized. Use the read_liberty or set
 - 2026-12-27 20:23 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-618772-1798426307 on tolerant-swine: rc=1 after 6125 s, ended 20:23:42, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/logs/hd_lep0N.log, cmd: --mem 48 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/hd_lep0N -- bash /srv/opentall | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_185234.log: - hold_ff: FAIL WNS -84.71 ps < 0 | evidence=./so_185234.log: SIGNOFF ADVISORY children: 4 of 4 macro masters without a proven child ODB sha256 (Liberty and LEF sha256 recorded) ./so_185234.log: SIGNOFF hd_lep0N: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 1209.24 ps] [NOT IN THE VERDICT: failed: drv, short_scan; not run: a
 - 2026-12-27 20:23 PST DIED [SVC-LO-A] ot-run oth-ubuntu-2206322-1798431820 on outgoing-giraffe: rc=3 after 17 s, ended 04:23:54 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/g296/kit_t4/padcheck_2_3_floorplan_tapcell.odb.log, cmd: --mem 24 --threads 1 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/g296/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --hosts epyc8 --strict-h | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./stage_odb_cap.log: 2026-12-28 04:22:59 STAGE-CAP parent 2674897 gone: watcher ends without d; job log tail: ./stage_odb_cap.log: 2026-12-28 02:21:11 STAGE-CAP parent 1462727 gone: watcher ends without deleting (the job's publish walks the tree) ./stage_odb_cap.log: 2026-12-28 04:22:59 STAGE-CAP parent 2674897 gone: watcher ends without deleting (
+- OPS-LANE 20:24 PST trend: intel3 scratch2 265457 MB.
+- 2026-12-27 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 110G; epyc14 98% 181G; epyc9 96% 307G; epyc10 99% 143G; epyc7 98% 196G; intel3 93% 259G;
+# UNIT-FAIL 2026-12-27 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-3812046-1798427831.scope,oth-ubuntu-3812642-1798427831.scope,oth-ubuntu-3812772-1798427831.scope,oth-ubuntu-3813138-1798427831.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
