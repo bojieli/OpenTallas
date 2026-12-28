@@ -97913,3 +97913,5 @@ intel3: ok
 - 2026-12-28 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3848 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 00:15 PST trend: intel3 scratch2 208283 MB.
 - 2026-12-28 00:15 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 203 GB, load 67.65 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 00:16 PST trend: epyc10 scratch2 181086 MB (floor 50 GB), epyc14 scratch2 158352 MB (floor 150 GB).
+- 2026-12-28 00:16 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): after4 deck [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
