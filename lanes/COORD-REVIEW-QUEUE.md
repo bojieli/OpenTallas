@@ -98678,3 +98678,4 @@ intel3: ok
 - 2026-12-28 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-28 03:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current b60fb4a8905c != hub d2a414159791
 - 2026-12-28 03:08 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 21.934112554 s (samples 21.934112554,30.848370919,18.446825543, io PSI avg10/avg60 5.35 5.01) at 11:07Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 03:08 PST trend: epyc10 scratch2 80830 MB (floor 50 GB), epyc14 scratch2 86504 MB (floor 150 GB). ALARM epyc14 below 90 GB;
