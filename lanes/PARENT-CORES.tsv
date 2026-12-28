@@ -1,0 +1,23 @@
+# 2026-12-27 18:26 COUNT. die	unit	core_sha12 list
+HEAD	hd_tile	8b179951550a,ec8e457d9732
+KV	kv3_phy	none
+KV	kv3_phy_v1	none
+KV	kv3_sys_SD	none
+KV	kv3_sys_SD_v1	none
+QC	cbn_q01__clab6e67f2	none
+QC	cbn_q01__cld9ff4c40	none
+QC	cbn_q01__cldd6ea846	none
+QC	cbn_q11__cl49ae4555	none
+QC	cbn_q11__cl5cc92dfe	none
+QC	sle_sc_v1__cl115da35f	09dbfae5cdcd
+QC	sle_sc_v1__cl7479a5ec	09dbfae5cdcd
+QC	sle_sc_v2	09dbfae5cdcd
+QC	sle_sc_v3	637aa27a7f9f
+QC	sle_su_l0__cl086d85ba	none,none,none,none
+QC	sle_su_l1__clc6d66f5b	none,none,none,none
+QC	slw_sc_v1__cl63e5a7a2	09dbfae5cdcd
+QC	slw_sc_v1__cl64543eaf__cl4590432d	09dbfae5cdcd
+QC	slw_sc_v2	09dbfae5cdcd
+QC	slw_sc_v3	974b11c41536
+QC	slw_su_l0__cl1e5219ea	none,none,none,none
+QC	slw_su_l0__cl76fb247e	none,none,none,none
