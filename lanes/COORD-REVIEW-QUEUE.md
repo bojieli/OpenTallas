@@ -90230,3 +90230,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:25 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-3629785 on outgoing-giraffe: rc=78 after 4 s, ended 23:25:08, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/be95616542fa/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/be95616542fa --mem 40 --threads 8 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (84 of 90 GB scratch free); a draining host takes no 
 - OPS-LANE 15:25 PST trend: intel3 scratch2 24526 MB.
 - 2026-12-28 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 85G; epyc14 ?; epyc9 99% 128G; epyc10 99% 108G; epyc7 99% 101G; intel3100% 24G;
+- 2026-12-28 15:25 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-3638327 on outgoing-giraffe: rc=78 after 3 s, ended 23:25:23, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/63d828927ae0/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/63d828927ae0 --mem 10 --threads 8 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (84 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 15:25 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-3638326 on outgoing-giraffe: rc=78 after 3 s, ended 23:25:23, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/f3deb30def98/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/f3deb30def98 --mem 10 --threads 8 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (84 of 90 GB scratch free); a draining host takes no 
+# UNIT-FAIL 2026-12-28 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ot-disk-autoprune.service
