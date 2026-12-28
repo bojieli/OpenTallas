@@ -87233,3 +87233,4 @@ intel3: ok
 - 2026-12-28 04:21 PST DIED [hub-coord] ot-run oth-ubuntu-3461026-1798455865 on tolerant-swine: rc=5 after 4649 s, ended 04:21:44, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/prep_pv67036687.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/jobs/prep_pv67036687 --hosts epyc13 -- env OT_LANE=LOGICFI | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'scipy'
 - OPS-LANE 04:21 PST trend: intel3 scratch2 142472 MB.
 - 2026-12-28 04:21 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.2 h old (> 12 h); no counted database is released;
+- 2026-12-28 04:22 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.2 h old (> 12 h); no counted database is released;
