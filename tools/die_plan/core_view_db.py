@@ -825,6 +825,15 @@ def table(path=None):
     return out
 
 
+RECORD_ONLY = "RECORD-ONLY"
+
+
+def strict(rows):
+    """the rows that make their LEF NAME a listed core (any other view of that name then stops).  A row whose note starts with RECORD-ONLY only names the
+    database of exactly its own view (core_build_match, the receipt, KIT odb.sha): other views of the core go on as before."""
+    return {k: r for k, r in rows.items() if not str(r.get("note", "")).startswith(RECORD_ONLY)}
+
+
 def wrong_views(path=None):
     """{(LEF name, sha256): dict(db_sha256, reason)}: views drawn from another version of the core than the one in use.  No setting accepts them.  Row: name, sha256, db_sha256, reason"""
     out = {}
@@ -903,16 +912,16 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None, so
     rows = table() if rows is None else rows
     store = Path(store or lef_override.store_dir())
     wrong = wrong_views() if wrong is None else wrong
-    names = {n for n, _s in rows} | {n for n, _s in wrong}
+    names = {n for n, _s in strict(rows)} | {n for n, _s in wrong}
     accept = {x.strip() for x in (os.environ.get(ACCEPT, "") if accept is None else accept).split(",") if x.strip()}
     bad = sorted(x for x in accept if not re.fullmatch(r"[^:\s]+\.lef:[0-9a-f]{12,64}", x))
     if bad:
         raise ValueError(f"{ACCEPT}: {bad[0]!r} is not <name>.lef:<at least 12 digits of its sha256>")
     out, stop, todo = [], [], []
     for lef in sorted((Path(kit) / "macros").glob("*.lef")):
-        if lef.name not in names:
-            continue
         have = _sha(lef.read_bytes())
+        if lef.name not in names and (lef.name, have) not in rows:
+            continue
         row = rows.get((lef.name, have))
         side, db = named_db(lef)
         w = wrong.get((lef.name, have))
@@ -936,6 +945,9 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None, so
                 stop.append(f"{lef.name} {have[:12]}: a view of this core that was never compared with its database; it may hide its metal and via cuts")
             continue
         if db and db != row["db_sha256"]:
+            if (lef.name, have) not in strict(rows):
+                log(f"OT_CORE_CUTS WARNING {lef.name} {have[:12]}: the kit names core database {db[:12]}, the record row {row['db_sha256'][:12]}")
+                continue
             stop.append(f"{lef.name} {have[:12]}: the kit names core database {db[:12]}, the proven view was compared with {row['db_sha256'][:12]}")
             continue
         if row.get("note"):
