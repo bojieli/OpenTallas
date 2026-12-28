@@ -89636,3 +89636,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 13:03 PST DIED [SF-COL3] ot-run otrun-mighty-parakeet-3259492 on mighty-parakeet: rc=78 after 12 s, ended 21:03:55, log /srv/opentallas-scratch3/claude/SF-COL3/coreswap/run.log, cmd: --mem 8 --threads 4 --disk 2 --dir /srv/opentallas-scratch3/claude/SF-COL3/coreswap -- env OT_LANE=SF-COL3 bash /srv/opentallas-scratch3/cla | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch3/claude/SF-COL3/coreswap exists on none of the candidate hosts (e
 - OPS-LANE 13:04 PST trend: epyc10 scratch2 126204 MB (floor 50 GB), epyc14 scratch2 205225 MB (floor 150 GB).
 - 2026-12-28 13:04 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 21:04Z
+- OPS-LANE 13:04 PST trend: intel3 scratch2 57247 MB.
+- 2026-12-28 13:04 PST FLEET HOSTS TABLE 2026-12-28 13:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 333 / 1007 | 114 | 45.63 / 96 | ? / ? | -
+  epyc8 | 201 / 1007 | 210 | 71.27 / 96 | ? / ? | -
+  epyc9 | 328 / 1007 | 128 | 76.23 / 96 | ? / ? | -
+  epyc10 | 274 / 1007 | 123 | 71.31 / 96 | ? / ? | -
+  epyc13 | 119 / 1007 | 268 | 148.50 / 96 | ? / ? | -
+  epyc14 | 268 / 1007 | 202 | 60.44 / 96 | ? / ? | -
+  intel3 | 250 / 1007 | 55 | 43.62 / 112 | ? / ? | -
+  intel2 | 405 / 1007 | 34 | 12.32 / 112 | ? / ? | -
+2026-12-28 13:04:36 KV-HUBHG ALERT hub scratch2 free 35 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
