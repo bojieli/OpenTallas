@@ -1,0 +1,1 @@
+- 2026-12-28 04:07 PST DONE [SF-COL3H] ot-run oth-ubuntu-2151394-1798459369 on tolerant-swine: rc=0 after 309 s, ended 04:07:54, log /srv/opentallas-scratch2/claude/SF-COL3H/go_a2.log, cmd: --mem 60 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/SF-COL3H --hosts intel2 -- env OT_LANE=SF-COL3 bash /srv/opentallas-scra
