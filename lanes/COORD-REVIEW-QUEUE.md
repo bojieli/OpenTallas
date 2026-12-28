@@ -88510,3 +88510,4 @@ intel3: ok
 - OPS-LANE 09:17 PST trend: epyc10 scratch2 447316 MB (floor 50 GB), epyc14 scratch2 295244 MB (floor 150 GB).
 - OPS-LANE 09:18 PST trend: intel3 scratch2 137498 MB.
 - 2026-12-28 09:19 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 144.173488904 s (samples 190.671933141,143.213585945,144.173488904, io PSI avg10/avg60 25.68 23.36) at 17:11Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 09:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.3 h old (> 12 h); no counted database is released;
