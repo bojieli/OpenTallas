@@ -12647,3 +12647,4 @@
 - 2026-12-28 09:41 PST FLEET watch: epyc14 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 210 GB /dpkit-svc_lo_dsdv_svc_rs__t4-3285037 paused=false oth-ubuntu-3280255-1798452510;91 GB /dpkit-kv3_pv_v1n-169522 paused=false oth-ubuntu-69302-1798477965;85 GB /ap-render-dpkit-svc_lo_dsdv_svc_rs__t4-3285037-364977 paused=false oth-ubuntu-364156-1798479051; No action by me.
 - 2026-12-28 09:47 PST FLEET ALERT hub scratch2 free 36 GB (under 40 GB).
 - 2026-12-28 09:48 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 76 GB of 1007, scratch2 free 240 GB, load 115.57 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 09:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.7 h old (> 12 h); no counted database is released;
