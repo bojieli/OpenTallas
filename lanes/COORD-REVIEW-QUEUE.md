@@ -97729,3 +97729,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 23:25 PST trend: epyc10 scratch2 175150 MB (floor 50 GB), epyc14 scratch2 192505 MB (floor 150 GB).
+- 2026-12-27 23:25 PST DIED [COUNT] ot-run oth-ubuntu-2097483-1798432465 on mighty-parakeet: rc=1 after 10268 s, ended 07:25:27, log /srv/opentallas-scratch2/claude/COUNT-s6c/162aa24a3d18/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 64 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=OT-RUN-EVIDENCE ./162aa24a3d18/run.log: /w/unit16.sh: line 11: 31 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./162aa24a3d18/run.log: ot-run: io pressure full avg60: epyc13 0.3 % ./162aa24a3d18/run.log: ot-run: -> epyc13 ./162aa24a3d18/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/59a2d60b3fe2 (current; TOOLSTALE reference for the whole run) ./162aa24a3d18
