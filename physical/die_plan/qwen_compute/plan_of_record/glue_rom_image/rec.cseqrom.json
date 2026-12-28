@@ -1,0 +1,13 @@
+{
+  "base": "../../../../..",
+  "files": [
+    "physical/die_plan/qwen_compute/plan_of_record/glue_rom_image/qfd_sysface_cseq_single.sv",
+    "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv",
+    "physical/asap7_memory_macros_v2/ot_rom_64x64_m2/ot_rom_64x64_m2_bb.v"
+  ],
+  "prefer": [
+    "physical/die_plan/qwen_compute/plan_of_record/glue_rom_image/qfd_sysface_cseq_single.sv",
+    "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv",
+    "physical/asap7_memory_macros_v2/ot_rom_64x64_m2/ot_rom_64x64_m2_bb.v"
+  ]
+}

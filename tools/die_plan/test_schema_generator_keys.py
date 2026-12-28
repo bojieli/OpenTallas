@@ -69,6 +69,11 @@ NOT_PLAN = {
     ("class_merge.py", "lanes.*.spine"): "probe of a lane flag no die plan sets; lanes are closed in the schema so a plan with it already fails PRE",
     ("strip_body.py", "grid_um"): "legacy top-level probe; the plan key is die.grid_um (registered)",
     ("routed_reach.py", "layer_budget"): "fallback after die.layer_budget (registered); top-level spelling is not a plan key",
+    ("bind_gate_scope.py", "reset.die_relays.*.part"): "reads die_relays also in the list form of rows; in a plan it is the object keyed by child",
+    ("collector_row.py", "partition_types.*.split_of"): "set in memory by the binder on a split type (T__vN), never plan input",
+    ("id_strap_values.py", "partition_types.*.name"): "reads partition_types also as a list of {name: ...} records (legacy shape)",
+    ("s81_selector_relay.py", "relay_sites"): "`plan` there is one partition type handed to relay_sites_lines, not the die plan",
+    ("xgo_frame_check.py", "partitions.*.id"): "fallback `p.get('name') or p.get('id')`: the plan key is partitions[].name",
 }
 
 

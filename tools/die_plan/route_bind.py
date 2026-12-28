@@ -1033,7 +1033,7 @@ CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\
 # obstruction set) is applied to that run unchanged, and the receipt names the size and the pin (work_box).  The log names the
 # size again beside OT_CHECK_DONE so fault() can hold the receipt to it.
 BOX_SIZE0 = 7
-BOX_SIZES = (9, 11)
+BOX_SIZES = (9, 11, 15)     # 15: QC su lanes l0 / l6, 12-28 (a pin without access point at 7, 9 and 11)
 BOX_STEP = "%d 0 3 8 0 8 0.95 3 1"
 BOX_TAG = "OT_CHECK_BOX_SIZE"
 _ROUTE_LINE = "detailed_route -droute_end_iter 0 -output_drc /w/check.drc.rpt -verbose 1\n"
@@ -1434,6 +1434,10 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         if seed:
             b["seed"] = {k: seed[k] for k in ("path", "sha256", "anchor")}
         seed_count = None if report_drc is None else max(report_drc, (seed or {}).get("receipt_drc") or 0)
+        # A base without any router report (a copied database signed beside its routed twin): the count the router measured on the
+        # seed is in the seed's receipt, which find_seed takes only after fault() verified it and its sha256 is the seed file's.
+        if report_drc is None and drc_rpt is None and seed and type(seed.get("receipt_drc")) is int:
+            seed_count, b["report_source"] = seed["receipt_drc"], "seed receipt"
         if seed and seed["sha256"] == b["odb_sha256"]:
             _evidence(b, out, base, seed_count, drc_rpt, "", seed["log"])
             return done("BOUND-IDENTICAL", seed_count, "signed DB is byte-identical to the router DB (%s)" % seed["anchor"])

@@ -5523,6 +5523,13 @@ class Binder:
         if rtree is not None:
             for target in rtree.get("core_resets", []):
                 pin = target["pin"]
+                # RESET-PIN0-LEAF 12-27 (DIE-KV): the pin table / LEF name a one-bit vector reset `rst_n[0]`, the netlist
+                # master declares the port `rst_n`. Only bit 0, only when every member carrying the port has width 1.
+                if pin.endswith("[0]") and not any(pin in F.cells[ci].ports for ci in self.members[p]):
+                    widths = {len(F.cells[ci].ports[pin[:-3]]) for ci in self.members[p] if pin[:-3] in F.cells[ci].ports}
+                    if widths == {1}:
+                        pin = pin[:-3]
+                        target = dict(target, pin=pin)
                 hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"] and h.get("bound_group")), None)
                 if hc is not None:
                     import bound_groups
@@ -5605,6 +5612,28 @@ class Binder:
                 if not candidates:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and F.cells[ci].module in modules]
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-CORE 12-27 (DIE-KV): the plan core is a hard macro inside one bound leaf (KV hg
+                    # qkd_ectlk_q0..q3 in u_ectl). The leaf port takes the first target's tap, so the macro pins hang on
+                    # an equal-depth relay copy and reset_tree.tcl can move each to its own tap. All taps of one leaf
+                    # must share release depth and START role. If the emitted leaf port is wired to an RTL reset net
+                    # (KV hg u_ectl: reset spine), that net wins, the macro pins keep the RTL reset
+                    # (OT_RESET_CORE_KEPT) and bind_reset_core_class.json reports the mismatch.
+                    inner = target["physical_inst"][len("u_bound."):]
+                    nest = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
+                            inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(nest) == 1:
+                        depth = {r["q"]: r["depth"] for r in rtree["relays"]}
+                        roles = rtree.get("tap_roles", {})
+                        tap = target["tap"]
+                        old = core_reset.setdefault((nest[0], pin), f"rst_n_t{tap}")
+                        core_reset_rows.setdefault((nest[0], pin), []).append(target["inst"])
+                        first = int(old[len("rst_n_t"):])
+                        if depth.get(old) != depth.get(f"rst_n_t{tap}") or \
+                                roles.get(first, "mission") != roles.get(tap, "mission"):
+                            self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: nested in "
+                                      f"{self.rel_of(nest[0])}: taps {first} and {tap} differ in release depth or START role")
+                        continue
                 if len(candidates) != 1:
                     self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: expected one bound leaf, found {len(candidates)} "
                               f"(partition {p} root {getattr(self, 'root', {}).get(p)}; e.g. " + ", ".join(
@@ -8228,6 +8257,8 @@ def cmd_bind(a):
         B.errors.extend(bind_leaf_ties.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
+    import kv_boot_loader_check as KBL          # image lengths: the host's boot loader against the KV boot dispatcher
+    B.errors.extend(KBL.errors(B, out))
     import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)
     B.errors.extend(kv_base_check.port_errors(B))
     try:
@@ -8459,6 +8490,12 @@ def cmd_bind(a):
         _fresh_write_text(out / "bind_vport_limits.json", json.dumps(_vp_rec, indent=1) + "\n")
         rep["vport_limits"] = {k: _vp_rec[k] for k in ("errors", "trial", "findings", "complete", "FIRST_INPUT_AGE")}
         B.errors.extend(_vp_errs)
+    # REDUCER-ALIGN 12-27: the slice reducer samples all 8 lanes in one edge (full strict binds stop; trial / scoped report)
+    if not omit_sinks:
+        import reducer_align
+        import svc_arrival_check as _SAC
+        reducer_align.bind_gate(B.plan, sinks, rep, B.errors, True if getattr(a, "trial", False) else _SAC.trial_from_env(),
+                                only_types_select(B.by_type, B.types) is not None)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,
@@ -9813,6 +9850,30 @@ def kit_leaf_modules(btxt, bound_primitives):
                    {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}) | pair_cdc.kit_leaves(btxt))
 
 
+OPEN_CONTENT_MARKER = "ROM_CONTENT_PENDING_DO_NOT_SIGN.txt"
+
+
+def open_content_findings(sources):
+    """OPEN-ROM 12-27 (COORD, #1935): a source whose folder holds OPEN_CONTENT_MARKER (a ROM filled with a trial or bench
+    programme) -> one finding per folder.  A kit that reads it is marked DO_NOT_COUNT (kit_rtl.json do_not_count, which
+    gen_phys carries into the kit): it is never signed."""
+    out = {}
+    for f in sources:
+        d = Path(f).parent
+        if (d / OPEN_CONTENT_MARKER).is_file():
+            out[str(d)] = f"ROM_CONTENT_OPEN {d.name}: {' '.join((d / OPEN_CONTENT_MARKER).read_text().split())[:300]}"
+    return [out[k] for k in sorted(out)]
+
+
+def add_open_content_mark(man, sources):
+    """put open_content_findings(sources) into man["do_not_count"], keeping what is there; -> the findings"""
+    found = open_content_findings(sources)
+    if found:
+        d = man.get("do_not_count") or {}
+        man["do_not_count"] = dict(d, flag=d.get("flag") or "ROM_CONTENT_OPEN", findings=list(d.get("findings") or []) + found)
+    return found
+
+
 def cmd_kit_rtl(a):
     """bind.py kit-rtl PLAN --out BIND_OUT --type T [--variant V] [--kit DIR]  (COORD 18:04 G3 KIT RTL OWNERSHIP)
     The G3 kit RTL of plan partition type T = the BOUND partition module (bind.py output: as-built leaves, boundary
@@ -10369,6 +10430,8 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    for _oc in add_open_content_mark(man, files):
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT {_oc}", flush=True)
     import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; without a mark gen_phys marks the kit as not signable
     try:
         _ppm = pair_programme_pending.kit_mark(out, key, btxt)

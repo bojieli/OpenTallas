@@ -35,7 +35,7 @@ def test_stb_inverted_sink_is_measured_on_the_same_source_edge():
 
 
 def test_harness_files_exist():
-    for f in ("stb_known.tcl", "stb_known.v", "ps_known.tcl", "ps_known.v", "ct_known.tcl", "ct_known.v", "vm_known.tcl", "vm_known.v", "run_openroad.sh"):
+    for f in ("stb_known.tcl", "stb_known.v", "ps_known.tcl", "ps_known.v", "ct_known.tcl", "ct_known.v", "vm_known.tcl", "vm_known.v", "tc_known.tcl", "tc_known.v", "run_openroad.sh"):
         assert (HERE / f).is_file()
     assert "source /tools/subtree_balance.tcl" in (HERE / "stb_known.tcl").read_text()
 
@@ -77,3 +77,15 @@ def test_vclk_measured_hold_pinreg_mean_is_the_mean_of_the_boundary_register_arr
     mean, n, bad, ncl = float(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
     assert (n, bad, ncl) == (2, 0, 1)
     assert abs(mean - float(a.group(3))) <= 0.5 and float(a.group(2)) - float(a.group(1)) > 15
+
+
+@needs_or
+def test_path_clocks_match_the_clock_property_on_every_pin():
+    """TAPBAL-CLOCKS: tap_balance / leaf_affinity read a pin's clocks from its paths (clock_family.tcl ot_cf_path_clocks) instead of
+    `get_property $pin clocks`, which re-seeds every clock source per call.  Same answer: buffered, inverted, second port, two clocks, generated, none."""
+    out = run("tc_known.tcl")
+    rows = dict(re.findall(r"TC (\S+) want (\{[^}]*\} got \{[^}]*\} \S+)", out))
+    assert "TC_DONE" in out and rows, out[-800:]
+    assert not [p for p, r in rows.items() if not r.endswith("SAME")], rows
+    assert rows["fm/CLK"].startswith("{clk other}") and rows["fg/CLK"].startswith("{half}") and rows["fb/CLK"].startswith("{clk}"), rows
+    assert rows["fn/CLK"].startswith("{}"), rows

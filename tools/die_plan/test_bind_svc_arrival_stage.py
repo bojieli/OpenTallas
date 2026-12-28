@@ -48,7 +48,8 @@ class StubB:
         self.instance_path_params, self.type_splits, self.findings, self.sinks, self.cpart = {}, {}, [], {}, {}
         self.parts = {}
         self.F = Any()
-        self.plan = {}
+        # what the QC lane boot step of cmd_bind reads (it runs for real here: no lane core in the stub bind, so it says nothing)
+        self.plan, self.plan_dir = {"die": {"name": "s81"}}, tmp
         self._stream = None
     def __getattr__(self, name):
         return Any()

@@ -16,7 +16,7 @@ add_pdn_stripe -grid {top} -layer {M7} -width {0.64} -spacing {0.32} -pitch {40.
 add_pdn_stripe -grid {top} -layer {M8} -width {0.64} -spacing {0.32} -pitch {5.4} -offset {1.0}
 add_pdn_stripe -grid {top} -layer {M9} -width {0.64} -spacing {0.32} -pitch {40.0} -offset {5.0}
 add_pdn_connect -grid {top} -layers {M1 M2}
-add_pdn_connect -grid {top} -layers {M2 M5}
+add_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}
 add_pdn_connect -grid {top} -layers {M5 M6}
 add_pdn_connect -grid {top} -layers {M6 M7}
 add_pdn_connect -grid {top} -layers {M7 M8}

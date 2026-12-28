@@ -16,7 +16,7 @@ add_pdn_stripe -grid {top} -layer {M7} -width {0.544} -spacing {0.096} -pitch {2
 add_pdn_stripe -grid {top} -layer {M8} -width {0.544} -spacing {0.096} -pitch {21.6} -offset {3.0} \
   -extend_to_core_ring
 add_pdn_connect -grid {top} -layers {M1 M2}
-add_pdn_connect -grid {top} -layers {M2 M7}
+add_pdn_connect -grid {top} -layers {M2 M7} -ongrid {M4}
 add_pdn_connect -grid {top} -layers {M7 M8}
 
 source $::env(SCRIPTS_DIR)/util.tcl

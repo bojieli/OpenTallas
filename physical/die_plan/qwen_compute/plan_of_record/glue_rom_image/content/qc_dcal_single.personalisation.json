@@ -1,0 +1,27 @@
+{
+  "content_signature": "5f42a20b",
+  "data_bits": 64,
+  "ecc": "none",
+  "face_rom_viamap_sha256": "432b05662d58d1b3860aa9372123bb743e17a8820bcd537d62db2b165853dc04",
+  "face_t_gap_bits": 17,
+  "image": "qc_dcal_single.hex",
+  "image_sha256": "4d05599298fa45c6d143c729fe95deabbd391ae09912dfb1e7b454cad72d0220",
+  "instances": [
+    {
+      "instance": "qc_dcal_single_r0_c0",
+      "macro": "ot_rom_64x64_m2",
+      "signature_crc32": "916cfbc4",
+      "signature_definition": "tools/mem_compiler/ecc.py: CRC-32 0x04C11DB7, init 0xFFFFFFFF, every word of the macro in address order, LSB first",
+      "via_density": 0.135009765625,
+      "viamap": "qc_dcal_single_r0_c0.viamap.hex",
+      "viamap_sha256": "9c95d35e80dd3f950ef9de393e53eed942243766cc2138204f7f464b26d54174",
+      "vias_present": 553,
+      "words_programmed": 64
+    }
+  ],
+  "macro": "ot_rom_64x64_m2",
+  "schema": "opentallas.rom-personalisation.v1",
+  "source_image_sha256": "b729f1029437a3b7367fd7c03c4b9ac24d0b5311227251f816f203de1b0aef04",
+  "tile_data_bits": 64,
+  "viamap_set_sha256": "f0d1e2ca082d2ba58bfda38c5f5c47d977d2a52a2473818bdd19385db5ebaf63"
+}

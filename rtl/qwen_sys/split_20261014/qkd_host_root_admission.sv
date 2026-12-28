@@ -5,7 +5,7 @@ module qkd_host_rank_services_admission #(
  parameter ENABLE_SERVICE=0,ENABLE_NATIVE=0,ENABLE_TOKEN=0,
  parameter PHY_MUT=0,QM_MUT=0,ORDER_MUT=0,BRIDGE_MUT=0,HC_MUT=0,PROMPT_MUT=0,
  parameter NL=6
-)(
+,parameter integer LOADER_MU=0,parameter integer LOADER_AGES=0)(
  output wire[5:0]host_upstream_quiet,
  input wire static_setup_ready,
  output wire[142:0]boot_pr,output wire[3:0]boot_image_target,
@@ -91,7 +91,7 @@ module qkd_host_rank_services_admission #(
   end
  end
  assign program_ready=static_setup_ready&&replay_target==0&&program_installed_valid&&replay_done&&committed&&!program_fault&&!ingress_fault&&!commit_fault&&!begin_image;
- qkd_host_program_loader_target u_program(.ck(ck_program_loader),.rst_n(host_rst_n),.begin_image(begin_image),.image_epoch(image_epoch),.pw_count(pw_count),.dw_count(dw_count),
+ qkd_host_program_loader_target #(.MU(LOADER_MU),.AGES(LOADER_AGES)) u_program(.ck(ck_program_loader),.rst_n(host_rst_n),.begin_image(begin_image),.image_epoch(image_epoch),.pw_count(pw_count),.dw_count(dw_count),
  .word_v(word_v),.word_desc(word_desc),.word_addr(word_addr),.word_data(word_data),.seal(seal),.auth_v(auth_v),.auth_epoch(auth_epoch),.auth_digest(auth_digest),
  .image_target(image_target),.auth_target(auth_target),.replay_target(replay_target),.execution_active(execution_active),.pr(raw_pr),.program_ready(replay_done),.fault(program_fault),.digest(program_digest),.program_epoch(program_epoch),.authorized_footer_valid(program_authorized_footer_v),.authorized_footer(program_authorized_footer64));
  wire[7:0]observed_physical_faults=physical_fault|((8'((|boot_fault_pc)||(|ctrl_completion_fault)||ingress_fault||program_fault||commit_fault||host_observer_fault||peer_link_fault))<<die_id);
@@ -192,7 +192,7 @@ module qkd_host_root_admission #(
  parameter ENABLE_SERVICE=0,ENABLE_NATIVE=0,ENABLE_TOKEN=0,
  parameter PHY_MUT=0,QM_MUT=0,ORDER_MUT=0,BRIDGE_MUT=0,HC_MUT=0,PROMPT_MUT=0,
  parameter NL=6
-)(
+,parameter integer LOADER_MU=0,parameter integer LOADER_AGES=0)(
  output wire[5:0]host_upstream_quiet,
  input wire static_setup_ready,
  output wire[142:0]boot_pr,output wire[3:0]boot_image_target,
@@ -443,7 +443,7 @@ module qkd_host_root_admission #(
  wire host_observer_fault;
  wire peer_retrain_request,request_aborted;
  wire codec_allocated_valid,codec_allocated_delivered;wire[15:0]codec_allocated_epoch;wire[17:0]codec_allocated_token,codec_allocated_position;wire[1:0]codec_allocated_gen;
- qkd_host_rank_services_admission #(.NL(NL),.T_LINK(T_LINK),.T_HBM(T_HBM),.WDOG(WDOG),.ENABLE_SERVICE(ENABLE_SERVICE),.ENABLE_NATIVE(ENABLE_NATIVE),.ENABLE_TOKEN(ENABLE_TOKEN),.PHY_MUT(PHY_MUT),.QM_MUT(QM_MUT),.ORDER_MUT(ORDER_MUT),.BRIDGE_MUT(BRIDGE_MUT),.HC_MUT(HC_MUT),.PROMPT_MUT(PROMPT_MUT))u_rank(
+ qkd_host_rank_services_admission #(.NL(NL),.T_LINK(T_LINK),.T_HBM(T_HBM),.WDOG(WDOG),.ENABLE_SERVICE(ENABLE_SERVICE),.ENABLE_NATIVE(ENABLE_NATIVE),.ENABLE_TOKEN(ENABLE_TOKEN),.PHY_MUT(PHY_MUT),.QM_MUT(QM_MUT),.ORDER_MUT(ORDER_MUT),.BRIDGE_MUT(BRIDGE_MUT),.HC_MUT(HC_MUT),.PROMPT_MUT(PROMPT_MUT),.LOADER_MU(LOADER_MU),.LOADER_AGES(LOADER_AGES))u_rank(
  .static_setup_ready(static_setup_ready),.boot_pr(boot_pr),.boot_image_target(boot_image_target),.boot_image_ready(boot_image_ready),.boot_image_fault(boot_image_fault),.boot_image_epoch(boot_image_epoch),.boot_image_digest(boot_image_digest),
  .host_upstream_quiet(host_upstream_quiet),
  .native_reserved(native_reserved),.ownership_valid(ownership_valid),.host_admission_open(host_admission_open),.host_launch_quiet(host_launch_quiet),.host_deferred(host_deferred),

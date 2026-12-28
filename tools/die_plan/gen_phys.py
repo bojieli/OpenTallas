@@ -3651,7 +3651,7 @@ add_pdn_stripe -grid {top} -layer {M5} -width {0.12} -spacing {0.072} -pitch {4.
 add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {4.32} -offset {1.968}
 add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {0.096} -pitch {8.64} -offset {4.128}
 add_pdn_connect -grid {top} -layers {M1 M2}
-add_pdn_connect -grid {top} -layers {M2 M5}
+add_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}
 add_pdn_connect -grid {top} -layers {M5 M6}
 add_pdn_connect -grid {top} -layers {M6 M7}
 """
@@ -6449,6 +6449,18 @@ def clock_port_names(P, tn):
     names |= {p["name"] for p in P.types[tn].get("clock", {}).get("landing_contract", {}).get("pins", []) if p.get("kind") == "clock"}
     import pad_clock as PC
     return frozenset(names | {p["name"] for p in PC.pins(P, tn)})
+
+
+def station_plan_gate_kit(P, tn, kd):
+    """STATION-GATE 12-27: size every station of type tn from its bit count (station_plan_gate.py); FAIL stops kit generation.
+    OT_STATION_GATE=warn writes the result and goes on (trial kit, not countable)."""
+    import station_plan_gate as SPG
+    r = SPG.check_type(dict(partition_types=P.types, budgets=P.raw.get("budgets"), die=P.die), tn)
+    (kd / "station_plan_gate.json").write_text(json.dumps(r, indent=1) + "\n")
+    print(f"STATION_PLAN_GATE {r['verdict']} {tn}")
+    if r["verdict"] == "FAIL" and os.environ.get("OT_STATION_GATE") != "warn":
+        raise SystemExit(f"STATION_PLAN_GATE FAIL {tn}: " + "; ".join(f"{f['rule']} x{f['n']} ({f['worst'][0]})" for f in r["fails"])
+                         + " -- seat the stations as rank lines / strips (station_plan_gate.py --help); OT_STATION_GATE=warn = trial kit, DO_NOT_COUNT")
 
 
 def kit_bit0_ports(kd, t):
@@ -10773,6 +10785,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                  "if {[file exists /work/pack_check.tcl]} { if {[catch {uplevel #0 {source /work/pack_check.tcl}} ot_pc_err]} { puts \"OT_PACK_CHECK skipped: $ot_pc_err\" } else { ot_pack_check_guarded place } } "
                  "else { puts \"OT_PACK_CHECK WARN stage=place: pack_check.tcl is not in the kit, no packed-cluster check\" }\n")
     lh_hook = reset_last_hop_hook(tn, kd)       # RESET-LAST-HOP 12-25: last in pre_cts.tcl, after the kit's own reset steps
+    # STATION-GATE 12-27 (owner order "fix pipeline stations that pile up"): plan sizing gate at generation (ratchet: FAIL only on a regression), placed-db gate before CTS
+    station_plan_gate_kit(P, tn, kd)
+    import station_gate_rules
+    pack_hook += station_gate_rules.db_hook(tn, P.die.get("name", ""))
     hc_hook = pack_hook + hc_hook   # pack check first; the write_text line below stays `hc_hook + rd_hook + clock_phase_tcl` (test_regdup_hook)
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook + lh_hook)
@@ -11222,6 +11238,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         reset_split_rounds = t["clock"].get("tap_reset_split_rounds")
         if reset_split_rounds is not None:
             cfg.append(f"export OT_TAP_RESET_SPLIT_ROUNDS = {reset_split_rounds}")
+    sync_keep = t.get("clock", {}).get("tap_reset_split_sync_keep")
+    if t.get("clock", {}).get("tap_reset_split") is True and sync_keep is not None:   # QC-COLL SYNC-KEEP, opt-in: stages near a constant D are never copied
+        cfg.append(f"export OT_TAP_RESET_SPLIT_SYNC_KEEP = {sync_keep}")
     if t.get("clock", {}).get("tap_reset_split") is True and t["clock"].get("tap_reset_split_depth") is not None:   # KV-C3PC-R4 RSPLIT-DEEP, opt-in
         cfg.append(f"export OT_TAP_RESET_SPLIT_DEPTH = {t['clock']['tap_reset_split_depth']}")
     reset_split_max_taps = t.get("clock", {}).get("tap_reset_split_max_taps")
@@ -11286,7 +11305,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     for f in hook_closure(("face_flops.tcl", "face_flops_release.tcl", "face_keep.tcl", "face_keep_release.tcl", "ft_polarity_local.tcl",
               "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "clock_input_check.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "reset_chain_hold.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_link_final.tcl", "link_delay.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "tt_path_dump.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
               "grt_post.tcl", "cts_post.tcl", "cts_post_report.tcl", "tap_insertion.tcl", "fwdclk_balance.tcl", "leaf_affinity.tcl", "cts_tap_centroid.tcl", "tapbal_grt.tcl", "subtree_balance.tcl", "rck_balance.tcl", "sstn_m5_block.tcl", "pinreg_pad.tcl",
-              "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pack_check.tcl", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
+              "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pack_check.tcl", "station_gate_db.py", "station_gate_rules.py", "station_gate_baseline.json", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
         shutil.copyfile(Path(__file__).with_name(f), kd / f)
         if f == "reset_taps.tcl" and (RT.pipelined(P) or RT.wavefront(P)):
             hook = kd / f
@@ -13646,6 +13665,21 @@ fi
 tail -5 "$K/run_$GOAL.log"
 # PROBE-THROUGH-1122 (COORD 18:5x): a probe kit (OT_PROBE_THROUGH=1 at gen) ran past the triage stops; PROBE.json lists every class found.
 if [ -f "$K/probe_through.on" ] && [ -f "$K/probe_report.py" ]; then python3 -I "$K/probe_report.py" "$K" --goal "$GOAL" --rc "$rc" 2>&1 | tail -1; fi
+# M1V1-CHECK (COORD 12-27): a detail route of this run must have run with ASAP7's M1 / V1 spacing (25 / 27 nm, or the kit's DRT-1231
+# fallback values).  The routed database itself is saved with 18 nm again (m1v1_route_rules.tcl restores), so the route log is the record.
+m1v1_check() {  # m1v1_check KIT RUNLOG
+  grep -q '^Running detail_route\.tcl' "$2" 2>/dev/null || return 0
+  local m1=25 v1=27 first log
+  first=$(head -1 "$1/m1v1_route_rules.tcl" 2>/dev/null)
+  if [[ $first =~ ^set\ ::m1v1_nm\ \{M1\ ([0-9]+)\ V1\ ([0-9]+)\} ]]; then
+    m1=${BASH_REMATCH[1]}; v1=${BASH_REMATCH[2]}; [ "$m1" != 0 ] || m1=18; [ "$v1" != 0 ] || v1=18
+  fi
+  log=$(ls -t "$1"/run/logs/asap7/*/*/5_2_route.log 2>/dev/null | head -1)
+  grep -q "^M1V1-RULES M1 spacing $m1 " "$log" 2>/dev/null && grep -q "^M1V1-RULES V1 spacing $v1 " "$log" && return 0
+  echo "FAIL_route M1V1-CHECK: detail route did not run with M1 $m1 / V1 $v1 nm (no M1V1-RULES lines in 5_2_route.log): run m1v1_wire.py on the kit and route again" | tee -a "$1/FAIL_route"
+  return 1
+}
+if [ $rc = 0 ]; then m1v1_check "$K" "$K/run_$GOAL.log" || rc=1; fi
 # FABLE-FIX-HEAD-MESH 11-18: detail route that dies on [ERROR DRT-0255] / 'make do-5_2_route Error 1' left no FAIL_* marker (a silent stop: only the make error in run_route.log).  Any non-zero make exit
 # with no FAIL_* marker of this run writes FAIL_route carrying the first DRT error line (or the make exit), so the autopilot / wave classify it (DRT-0255 -> class DRT-NOPATH with the net name).
 if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
@@ -14802,6 +14836,10 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                 _TOF.verify_kit(k, tap_offset_table(P, _tof_rec["type"]), _tof_rec, lambda ps: f"{t_lib(ps) + 0.0:.4f}")
             except _TOF.TapOffsetError as exc:
                 raise gen_rtl.GenError(str(exc)) from exc
+    if os.environ.get("OT_RELAY_SITES_FILE"):                 # every released place is in the finished kit, or no kit
+        for k in kits:
+            n = kit_istations.verify_sites_in_kit(k, Path(k).name, raw["partition_types"][Path(k).name])
+            print(f"RELAY-SITES-FILE {Path(k).name}: {n} places in the kit", flush=True)
     _bound_cap_scope.close()
     return kits
 

@@ -53,6 +53,7 @@ set la_blk [ord::get_db_block]
 set la_dbu [[ord::get_db_tech] getDbUnitsPerMicron]
 
 set la_moved 0
+unset -nocomplain la_synced
 try {
   # registers: inst name -> CK iterm; data iterms
   set la_ck [dict create]
@@ -69,9 +70,19 @@ try {
     if {[[[$it getInst] getMaster] isBlock]} continue
     set name [[$it getInst] getName]
     dict set la_ck $name $it
-    set clocks [get_property $p clocks]
+    # TAPBAL-CLOCKS 12-28: one get_property brings the arrivals up to date (no edit in this loop), then the paths (ot_cf_path_clocks,
+    # clock_family.tcl).  Without the helper, or for a pin with no readable clock path, the old query.
+    if {![llength [info commands ot_cf_path_clocks]] && [file exists [file join [file dirname [info script]] clock_family.tcl]]} {
+      source [file join [file dirname [info script]] clock_family.tcl]
+    }
+    set clocks {}
+    if {[llength [info commands ot_cf_path_clocks]]} {
+      if {![info exists la_synced]} { get_property $p clocks; set la_synced 1 }
+      if {[catch {ot_cf_path_clocks $p} clocks]} { set clocks {} }
+    }
+    if {![llength $clocks]} { set clocks [lmap c [get_property $p clocks] {get_full_name $c}] }
     set clock_name ""
-    if {[llength $clocks] == 1} { set clock_name [get_full_name [lindex $clocks 0]] }
+    if {[llength $clocks] == 1} { set clock_name [lindex $clocks 0] }
     dict set la_clock $name $clock_name
   }
   set la_d [dict create]

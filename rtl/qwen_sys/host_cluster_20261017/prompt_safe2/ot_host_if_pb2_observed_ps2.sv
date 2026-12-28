@@ -741,7 +741,8 @@ module ot_host_if_pb2_observed_ps2 #(
    cq_commit_v<=ev_pop&&m_bresp==0;host_observer_fault<=sticky_dma||sticky_fault||ev_ovf;cq_client_tag<=eh_tag;cq_slot<=eh_slot8;cq_pos<=18'(eh_pos);cq_token<=18'(eh_tok);cq_kind<=eh_kind;cq_status<=eh_st;
    step_retire_v<=step_done&&(MU_OUT!=0||i_st==I_RUN);step_retire_cq<=d_gen||eng_fault;step_retire_client_tag<=sl_tag[d_slot];step_retire_slot<=8'(d_slot);step_retire_pos<=18'(d_pos);step_retire_token<=eng_next_token;
    step_issue_v<=eng_start;step_client_tag<=sl_tag[eng_slot];step_slot<=8'(eng_slot);step_pos<=18'(eng_pos);
-   host_idle<=!inflight&&i_st==I_IDLE&&d_st==D_IDLE&&ev_n==0&&!m_arvalid&&!m_rready&&!m_awvalid&&!m_wvalid&&!m_bready&&sq_head==sq_tail;
+   // Nothing of a finished step is still to be written.  No !inflight: the guard asks for this while its step is still open.
+   host_idle<=d_st==D_IDLE&&ev_n==0&&sq_head==sq_tail;
   end
  end
 endmodule

@@ -56,7 +56,15 @@
 `else
 `define OT_S81SL_XR_FOREG_DEF 0
 `endif
+`ifndef OT_S81SL_SWPACE_DEF
+`ifdef OT_RD_SLICE
+`define OT_S81SL_SWPACE_DEF 2   // leaf-down link: sw_v never in two consecutive cycles
+`else
+`define OT_S81SL_SWPACE_DEF 1
+`endif
+`endif
 module ot_s81sl_xr #(
+    parameter integer SWPACE = `OT_S81SL_SWPACE_DEF, // RD unpacker: one row pair every SWPACE (1 or 2) cycles
     parameter integer HB = 0,
     parameter integer FOREG = 0,          // XR6 fallback: dedicated fault output flop (+1 more fault-visibility cycle)
     parameter integer W  = 1104,
@@ -368,6 +376,12 @@ module ot_s81sl_xr #(
     // ---------------------------------------------------------------- RD receive: per-leaf unpackers
     reg [4:0] ub; reg [1:0] un [0:4]; reg [1:0] ul [0:4]; reg [9:0] ur [0:4]; reg [1023:0] ud [0:4];
     reg ucol;
+    reg [4:0] uph;                                       // SWPACE = 2: emit phase of a busy unpacker
+`ifdef OT_S81SL_XR_MUT_NOPACE
+    wire [4:0] ue = ub;                                   // mutant: the pacing is dropped
+`else
+    wire [4:0] ue = (SWPACE == 1) ? ub : (ub & uph);
+`endif
     // XR5: un_c[32 k + 2 g +: 2] = un[k] per 16-bit half-word g of leaf k's sw_d read (the 4:1 row-pair select drove ~512
     // mux loads per bit; now <= 32); KEPT copies registered from un's next state.
     // XR7: one copy per 8 bits (was 16: 70 pins), reset-free (un_nx is a function of reset state).
@@ -375,24 +389,25 @@ module ot_s81sl_xr #(
     always @(*)
         for (k = 0; k < 5; k = k + 1) begin
             un_nx[k] = un[k];
-            if (ub[k]) un_nx[k] = un[k] + 2'd1;
+            if (ue[k]) un_nx[k] = un[k] + 2'd1;
             if (rwe[k]) un_nx[k] = 2'd0;
         end
     always @(posedge clk) for (k = 0; k < 160; k = k + 1) un_c[2 * k +: 2] <= un_nx[k / 32];
     always @(posedge clk or negedge rs_r)
-        if (!rs_r) begin ub <= 5'd0; sw_v <= 5'd0; ucol <= 1'b0; for (k = 0; k < 5; k = k + 1) un[k] <= 2'd0; end
+        if (!rs_r) begin ub <= 5'd0; uph <= 5'd0; sw_v <= 5'd0; ucol <= 1'b0; for (k = 0; k < 5; k = k + 1) un[k] <= 2'd0; end
         else begin
             ucol <= 1'b0;
             for (k = 0; k < 5; k = k + 1) begin
                 sw_v[k] <= 1'b0;
                 un[k] <= un_nx[k];
-                if (ub[k]) begin
+                uph[k] <= rwe[k] ? !ue[k] : !uph[k];
+                if (ue[k]) begin
                     sw_v[k] <= 1'b1;
                     if (un[k] == ul[k]) ub[k] <= 1'b0;
                 end
                 if (rwe[k]) begin
 `ifndef OT_S81SL_XR_MUT_NOCOL
-                    if (ub[k] && un[k] != ul[k]) ucol <= 1'b1;
+                    if (ub[k] && !(ue[k] && un[k] == ul[k])) ucol <= 1'b1;
 `endif
                     ub[k] <= 1'b1;
                 end

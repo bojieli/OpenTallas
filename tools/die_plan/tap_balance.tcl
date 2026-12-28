@@ -18,6 +18,15 @@ if {[llength [info commands ord::get_db_block]] && ![catch {[ord::get_db_block] 
   set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]
   return
 }
+# TOOLFIX 12-28: the pass can run for hours without a line (svc_lo rs__t2: 12.5 h, 80 GB, inside the first tb_measure).  OT_TAP_SKIP=1 (opt-in, for a
+# stage-1 route-evidence run; refused outside one: RUN_KIT passes OT_S1 into the container, not OT_STAGE) leaves every tap as CTS built it.
+if {[info exists ::env(OT_TAP_SKIP)] && $::env(OT_TAP_SKIP) eq "1"} {
+  if {!([info exists ::env(OT_S1)] && $::env(OT_S1) ne "")} { error "OT_TAP_SKIP=1 is for stage 1 only (OT_S1 is not set)" }
+  puts "OT_TAP_BALANCE skipped: OT_TAP_SKIP=1 (taps NOT balanced; clock arrivals are not the plan's)"
+  set ::tb_added 0
+  set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]
+  return
+}
 if {![llength [info commands ot_cf_wire_transition]]} {
   set tb_helper [file join [file dirname [info script]] clock_family.tcl]
   if {![file exists $tb_helper]} {
@@ -199,8 +208,17 @@ proc tb_sinks {net} {
   }
   return $out
 }
+# TAPBAL-CLOCKS 12-28: tb_sync before a batch of tb_rise (no netlist edit inside a batch): the first tb_rise of the batch updates
+# the clock arrivals with one get_property, the rest read the pin's paths (ot_cf_path_clocks).
+proc tb_sync {} { set ::tb_synced 0 }
 proc tb_rise {pin {buffer_output 0}} {
-  set clocks [get_property $pin clocks]
+  set clocks {}
+  if {[llength [info commands ot_cf_path_clocks]]} {
+    if {![info exists ::tb_synced] || !$::tb_synced} { get_property $pin clocks; set ::tb_synced 1 }
+    foreach cn [ot_cf_path_clocks $pin] { lappend clocks {*}[get_clocks -quiet $cn] }
+  }
+  # a clock_family.tcl without the helper, or no / several clocks on the paths: the old query (and its errors)
+  if {[llength $clocks] != 1} { set clocks [get_property $pin clocks] }
   if {[llength $clocks] != 1} {error "OT_TAP: missing unique clock at [get_full_name $pin]"}
   set clock [lindex $clocks 0]
   if {$buffer_output} {return [ot_cf_wire_transition $pin $clock rise]}
@@ -210,9 +228,18 @@ proc tb_measure {{est 1}} {
   global tb_blk tb_clat tb_cores tb_port_re tb_port tb_clock tb_grt tb_coreonly
   set tb_cores {}
   set tb_coreonly {}
+  set t0 [clock seconds]
+  puts "OT_TAP_STEP measure: start"; flush stdout
   set_propagated_clock [all_clocks]
   if {$est} { if {$tb_grt} { estimate_parasitics -global_routing } else { estimate_parasitics -placement } }
+  puts "OT_TAP_STEP parasitics done at [expr {[clock seconds] - $t0}] s"; flush stdout
   ot_cf_refresh
+  puts "OT_TAP_STEP clock refresh done at [expr {[clock seconds] - $t0}] s"; flush stdout
+  tb_sync
+  # bounded and logged: a measure that runs past OT_TAP_MEASURE_MAX_S stops the stage with a line, not hours of silence
+  set tl [clock seconds]; set ntap 0; set nsink 0
+  set tmax [expr {[info exists ::env(OT_TAP_MEASURE_MAX_S)] ? $::env(OT_TAP_MEASURE_MAX_S) : 7200}]
+  puts "OT_TAP_MEASURE start"; flush stdout
   set res {}; set available {}; set matched {}; set connected {}
   foreach bt [$tb_blk getBTerms] {
     set n [$bt getName]
@@ -224,7 +251,14 @@ proc tb_measure {{est 1}} {
     lappend connected $n
     set s 0.0; set k 0; set mx 0.0; set mn 1e9
     set cs 0.0; set ck 0; set cmx 0.0; set cmn 1e9
+    incr ntap
     foreach p [tb_sinks $net] {
+      if {[incr nsink] % 1000 == 0 || $nsink == 1} {
+        set now [clock seconds]
+        if {$now - $t0 > $tmax} { error "OT_TAP_TIMEOUT: measure over OT_TAP_MEASURE_MAX_S=$tmax s at tap $n (tap $ntap, sink $nsink)" }
+        if {$now - $tl >= 60} { puts "OT_TAP_MEASURE tap $ntap $n, sink $nsink, [expr {$now - $t0}] s"; flush stdout; set tl $now }
+      }
+      if {$nsink % 20000 == 0} { puts "OT_TAP_STEP $nsink sinks measured at [expr {[clock seconds] - $t0}] s (port $n)"; flush stdout }
       set pin [get_pins -quiet $p]
       if {$pin eq ""} continue
       set a [tb_rise $pin]
@@ -248,6 +282,7 @@ proc tb_measure {{est 1}} {
       dict set tb_coreonly $n 1
     }
   }
+  puts "OT_TAP_MEASURE done: $ntap taps, $nsink sinks, [expr {[clock seconds] - $t0}] s"; flush stdout
   if {![dict size $res]} {
     error "OT_TAP_CHECK FAIL: no active measured taps for port family $tb_port (SDC clock $tb_clock); matched ports {$matched}, connected ports {$connected}, available clock ports {[lrange $available 0 15]}. Set OT_TAP_PORT/OT_TAP_CLOCK to the real interface; an empty measurement is not a clock verdict."
   }
@@ -343,6 +378,7 @@ proc tb_tree_bufs {net} {
 # (its arrival = the earliest first-level buffer input on the port net).  [list net arrival x y kind]
 proc tb_core_sources {mode} {
   global tb_blk tb_port_re
+  tb_sync
   set out {}
   foreach bt [$tb_blk getBTerms] {
     if {![regexp $tb_port_re [$bt getName]]} continue
@@ -882,6 +918,7 @@ if {[dict size $tb_clat]} {
         # ETAP off (default): branch off the tap's own CTS tree: the tree buffer nearest the core pin whose output
         # arrives early enough (out + ~20 ps of wire <= need); the chain sits at the pin.  The tap port itself is the
         # last resort (a long unbuffered wire from an ideal port: CP2 probe 10-23, 505 ps slew at the chain head).
+        tb_sync
         lassign [tb_outside $it] px py
         set best ""; set bd 0
         foreach b [tb_tree_bufs [$bt getNet]] {

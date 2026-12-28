@@ -40,3 +40,18 @@ def test_kit_line_rewritten(tmp_path):
     assert R.kit_rewrite(tmp_path, t) == 4
     want = soft_cs_placement.emit(t["clock"]["soft_reg_banks"])[1]
     assert want in (tmp_path / "istations.tcl").read_text()
+
+
+def test_cap_counts_the_other_flops_of_a_gate_bin():
+    import leaf_softcs_row as S
+    t = lambda: dict(outline_um=[100.0, 100.0], clock=dict(soft_reg_banks=[
+        dict(id="b", bit_site_cell_um=[1.404, 0.27], bit_sites_um=[[50.0, 50.0]] * 60)]))
+    others = [(52.0 + 0.01 * i, 52.0) for i in range(45)]          # 45 rank flops in gate bin (9, 9)
+
+    def worst(cap):
+        a = t()
+        S.reseat(a, others=others, cap=cap)
+        pts = a["clock"]["soft_reg_banks"][0]["bit_sites_um"]
+        return 45 + sum((int(x // 5.7), int(y // 5.7)) == (9, 9) for x, y in pts)
+    assert worst(48) <= 48
+    assert worst(0) > 48                                            # control: without the cap the comb fills the bin
