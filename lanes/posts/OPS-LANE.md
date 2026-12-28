@@ -13059,3 +13059,6 @@ LESSON (for the hold text and for every lane): our own 66 GB tree copies raise t
 - OPS-LANE 00:56 PST trend: epyc10 scratch2 142178 MB (floor 50 GB), epyc14 scratch2 120647 MB (floor 150 GB).
 - OPS-LANE 01:00 PST trend: intel3 scratch2 158636 MB.
 - OPS-LANE 01:01 PST trend: epyc10 scratch2 137897 MB (floor 50 GB), epyc14 scratch2 118848 MB (floor 150 GB).
+- OPS-LANE 01:05 PST trend: intel3 scratch2 150480 MB.
+- OPS-LANE 01:06 PST trend: epyc10 scratch2 133837 MB (floor 50 GB), epyc14 scratch2 111831 MB (floor 150 GB).
+- OPS-LANE 01:10 PST trend: intel3 scratch2 146352 MB.
