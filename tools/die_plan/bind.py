@@ -5634,6 +5634,15 @@ class Binder:
                             self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: nested in "
                                       f"{self.rel_of(nest[0])}: taps {first} and {tap} differ in release depth or START role")
                         continue
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-RTL 12-28 (DIE-KV): the macro sits in one bound leaf that has NO such reset port (KV hub_Wi
+                    # host cores in u_host: their rst_n is an RTL flop of the leaf, host reset).  The die has no leaf port to
+                    # drive; the block's reset_tree.tcl keeps that RTL reset (OT_RESET_CORE_KEPT).
+                    inner = target["physical_inst"][len("u_bound."):]
+                    encl = [ci for ci in self.members[p] if inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(encl) == 1 and pin not in F.cells[encl[0]].ports:
+                        print(f"bind: RESET-NESTED-RTL {tn}/{target['inst']}.{pin}: reset inside leaf {self.rel_of(encl[0])}, not driven by a die tap")
+                        continue
                 if len(candidates) != 1:
                     self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: expected one bound leaf, found {len(candidates)} "
                               f"(partition {p} root {getattr(self, 'root', {}).get(p)}; e.g. " + ", ".join(
