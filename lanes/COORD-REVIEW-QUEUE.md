@@ -89063,3 +89063,5 @@ intel3: ok
 - OPS-LANE 10:43 PST trend: intel3 scratch2 81895 MB.
 - 2026-12-28 10:43 PST FLEET watch: epyc8 MemAvailable 8.9% (line 10%, level 1). Top 3 by memory: 141 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-1917737 paused=false oth-ubuntu-1801433-1798452172;140 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-4082429 paused=false oth-ubuntu-4081191-1798457806;73 GB /otc-17246-16861 paused=false oth-ubuntu-4182058-1798477543; No action by me.
 - OPS-LANE 10:43 PST trend: epyc10 scratch2 245381 MB (floor 50 GB), epyc14 scratch2 184167 MB (floor 150 GB).
+2026-12-28 10:44:36 KV-HUBHG ALERT hub scratch2 free 44 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-28 10:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4478 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
