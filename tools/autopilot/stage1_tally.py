@@ -1202,6 +1202,14 @@ def three_block(rows, lanes):
         return "THREE NUMBERS: NOT COMPUTED this run (%s: %s)\n" % (type(e).__name__, " ".join(str(e).split())[:200])
 
 
+def three_first(three, body):
+    """PUBLISHED-COUNT leads with the three numbers and the old strict table says it is superseded; unchanged when the numbers were not computed"""
+    if not three or three.startswith("THREE NUMBERS: NOT COMPUTED"):
+        return body
+    old = "THREE-NUMBER TABLE (strict"
+    return three + body.replace(three, "").replace(old, "SUPERSEDED by THREE NUMBERS at the top (old definition, kept for tools): " + old)
+
+
 def held_note(lanes):
     """COORD 12-09: the holds tagged PIN-SHORT are two classes: real M7 pin-to-pin shorts, and the open CFG7 macro clock (CFG7-CLOCK-OPEN:
     the clock never reaches the macro clk and ends on a VDD strap; an open, not a short).  Held counts by class and die."""
@@ -1493,9 +1501,11 @@ def _write_locked(items, cache_path, coord, stamp=None):
          + "".join("\t".join(w) + "\n" for w in unread))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
-    _put(lanes / "PUBLISHED-COUNT.txt", tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
+    three = three_block(rows, lanes)
+    body = (tally_marks.skipped_lines() + published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift, total_notes(lanes, rows), three_block(rows, lanes)) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift, total_notes(lanes, rows), three) + tally_marks.provisional_waiver_line(lanes) + tally_marks.edge_waiver_line(rows) + mdrc_waived_line(rows, lanes) + tally_marks.pin_gap_line(rows) + warn_block + mdrc_deck_only_line(rows, lanes) + mdrc_hard_unproved_line(rows, lanes) + per_day_lines(lanes))
+    _put(lanes / "PUBLISHED-COUNT.txt", three_first(three, body))
     _put(lanes / "COUNT-MDRC-WARN.tsv", warn_tsv)
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
