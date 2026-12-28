@@ -88599,3 +88599,16 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:32 PST DIED [COUNT] ot-run otrun-tolerant-swine-1225743 on tolerant-swine: rc=78 after 3 s, ended 09:32:32, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
 - 2026-12-28 09:32 PST DIED [COUNT] ot-run otrun-tolerant-swine-1229068 on tolerant-swine: rc=78 after 2 s, ended 09:32:36, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
 - 2026-12-28 09:32 PST DIED [COUNT] ot-run otrun-tolerant-swine-1231349 on tolerant-swine: rc=78 after 3 s, ended 09:32:43, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
+- 2026-12-28 09:32 PST DIED [COUNT] ot-run otrun-tolerant-swine-1233932 on tolerant-swine: rc=78 after 3 s, ended 09:32:49, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
+- 2026-12-28 09:32 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3325424 on renewed-glider: rc=78 after 3 s, ended 17:32:49 env=wave+0, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/00c6f465f52b/run.log, cmd: --mem 24 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/00c6f465f52b --disk 3 -- bash /srv/open | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (144 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 09:32 PST FLEET-FIX HOST TABLE 17:32Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB  |
+  | epyc7 | 306 GB | 0 | 66 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 81 GB | 1 (90 GB, oldest 0.1 h) | 68 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 34 GB | 2 (190 GB, oldest 0.1 h) | 144 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 287 GB | 0 | 423 GB free | new folders ok |
+  | epyc13 | 103 GB | 0 | 174 GB free | new folders ok |
+  | epyc14 | 51 GB | 5 (449 GB, oldest 0.1 h) | 251 GB free | new folders ok |
+  | intel3 | 16 GB | 8 (392 GB, oldest 0.4 h) | 123 GB free | new job folders REFUSED (DRAINING) |
