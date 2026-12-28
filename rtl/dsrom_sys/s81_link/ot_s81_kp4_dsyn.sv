@@ -81,17 +81,26 @@ module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, p
     reg        am_ok, pv;
 `ifdef OT_S81_KP4_AM_FACE3
     wire [3:0] am_distance = {1'b0, am_face3[2:0]} + {1'b0, am_face3[5:3]} + {1'b0, am_face3[8:6]};
-    wire       am_now = p_v && (am_distance <= 4'd2);
+    wire       am_cmp = (am_distance <= 4'd2);
 `else
-    wire       am_now = p_v && (pop12(amx) <= 2);
+    wire       am_cmp = (pop12(amx) <= 2);
 `endif
+    wire       am_now = p_v && am_cmp;                        // AMPIPE = 0 path
     wire         am_in, pv_in, am_s0, pv_s0;
     wire [543:0] pd_in, pd_s0;
     generate if (AMPIPE != 0) begin : g_ampipe
+        // AMQ (S81-LINK 12-28): am_a holds the compare WITHOUT p_v.  am_ok is only read under pv / pv_f (the same delayed
+        // p_v), so the qualification is not needed here, and the p_v term pulled the final gate of am_now away from the
+        // port-face counts (serdes t16 GRT TT -167: face -> gate 750 um away -> back to am_a).
         (* keep *) reg am_a;
         reg pv_a;
         reg [543:0] pd_a;
-        always @(posedge clk) begin am_a <= am_now; pv_a <= p_v; pd_a <= p_d; end
+`ifdef AMQ_MUT_LATE
+        reg am_late;                                              // bench mutant: the AM flag is one stage behind its word
+        always @(posedge clk) begin am_late <= am_cmp; am_a <= am_late; pv_a <= p_v; pd_a <= p_d; end
+`else
+        always @(posedge clk) begin am_a <= am_cmp; pv_a <= p_v; pd_a <= p_d; end
+`endif
         assign am_s0 = am_a; assign pv_s0 = pv_a; assign pd_s0 = pd_a;
     end else begin : g_amdirect
         assign am_s0 = am_now; assign pv_s0 = p_v; assign pd_s0 = p_d;
