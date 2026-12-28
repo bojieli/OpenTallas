@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-21 04:16:04	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
-2026-12-21 04:17:06	outgoing-giraffe	CODEX-SVCLO-1220	kit	/srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/work/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1812	yes	-
 2026-12-21 04:46:04	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
 2026-12-21 04:47:13	outgoing-giraffe	CODEX-SVCLO-1220	kit	/srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/work/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1807	yes	-
 2026-12-21 04:54:05	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	1	480	no	-
