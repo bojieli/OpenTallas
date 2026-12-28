@@ -90072,3 +90072,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 14:50 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
 - 2026-12-28 14:50 PST DIED [KV-PV] ot-run oth-ubuntu-2948771-1798473827 on outgoing-giraffe: rc=137 after 24408 s, ended 22:50:30, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/grt.log, cmd: --mem 80 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/ms/job_grt -- bash /srv/opentallas-scr | class=OOM cause=SIGKILL (rc 137), memory limit
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- OPS-LANE 14:50 PST trend: epyc10 scratch2 121900 MB (floor 50 GB), epyc14 scratch2 136669 MB (floor 150 GB).
+- 2026-12-28 14:50 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
