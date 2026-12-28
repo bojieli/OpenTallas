@@ -87239,3 +87239,13 @@ intel3: ok
 - OPS-LANE 04:24 PST trend: epyc10 scratch2 84880 MB (floor 50 GB), epyc14 scratch2 66031 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 04:24 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-1044287 on mighty-parakeet: rc=78 after 3 s, ended 12:24:23, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e.log, cmd: --mem 40 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e --disk 5 -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (127 of 150 GB scratch free); a draining host takes 
 - 2026-12-28 04:24 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 152 GB, falling 22 GB/h, floor 50 GB in 4.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): RTL-XS4SPLIT 5 GB/h; QC-REBUILD 4 GB/h units oth-ubuntu-964756-1798460088; SF-KV-PV 3 GB/h units oth-ubuntu-3731429-1798456444; COUNT-s6c 2 GB/h units oth-ubuntu-3874075-1798456828,oth-ubuntu-4025027-1798457290,oth-ubuntu-426321-1798458822; SVC-HI 2 GB/h (cron disk_rate.py; read-only)
+- 2026-12-28 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 67G; epyc14100% 65G; epyc9 98% 161G; epyc10 99% 83G; epyc7 98% 159G; intel3 96% 141G;
+# UNIT-FAIL 2026-12-28 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
