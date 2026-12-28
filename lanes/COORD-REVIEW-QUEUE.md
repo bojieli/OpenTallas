@@ -96310,3 +96310,13 @@ intel3: ok
 - 2026-12-27 17:05 PST DONE 17:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 17:06 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 0 GB, top writers 4 h: REVIEW-IQLK 10 GB, COL-REBUILD 4 GB, SF-COL-DRC 3 GB, moved 2 GB, SF-S81-CSLICE 0 GB | epyc7 freed 0 GB, top writers 4 h: ARCHIVE-SPACE-PINGAP 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B 0 GB | epyc8 freed 0 GB, top writers 4 h: REVIEW-IQLK 46 GB, SVC-LO-B-T294 11 GB, SVC-LO-A-T291 9 GB, explorer-2-work 2 GB, ARCHIVE-SPACE-HOLD 0 GB | epyc9 freed 0 GB, top writers 4 h: IQ-LEPW-KV512 93 GB, C3X-O 34 GB, EPYC13-MEM 0 GB, ARCHIVE-SPACE-HG 0 GB, AUTO-CLOSE 0 GB | epyc10 freed 0 GB, top writers 4 h: SVC-LO-C 15 GB, C3X-O 0 GB, ARMD-PUBLISH 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB | epyc13 freed 0 GB, top writers 4 h: PVSO 77 GB, C3X-O 34 GB, C1X-A 34 GB, SVC-LO-B-T294 11 GB, QC-REBUILD-B 4 GB | epyc14 freed 0 GB, top writers 4 h: SF-S81-GUNIT 9 GB, SF-COL-DRC 4 GB, QC-REBUILD-B 2 GB, REVIEW-KV3-SYS 1 GB, ADOPT-LANE 0 GB | intel3 freed 0 GB, top writers 4 h: SVC-LO-A-T291 13 GB, REVIEW-SVC-LO 5 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C3X-O 0 GB | FAILED UNITS: none
 - 2026-12-27 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 17:07 PST FLEET HOSTS TABLE 2026-12-27 17:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 890 / 1007 | 328 | 1.92 / 96 | ? / ? | -
+  epyc8 | 824 / 1007 | 382 | 2.27 / 96 | ? / ? | -
+  epyc9 | 499 / 1007 | 360 | 35.84 / 96 | ? / ? | -
+  epyc10 | 718 / 1007 | 187 | 7.18 / 96 | ? / ? | -
+  epyc13 | 480 / 1007 | 451 | 15.99 / 96 | ? / ? | -
+  epyc14 | 609 / 1007 | 306 | 10.18 / 96 | ? / ? | -
+  intel3 | 630 / 1007 | 379 | 10.80 / 112 | ? / ? | -
+  intel2 | 379 / 1007 | 415 | 61.36 / 112 | ? / ? | -
