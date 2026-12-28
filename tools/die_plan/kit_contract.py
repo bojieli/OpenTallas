@@ -2136,19 +2136,17 @@ def is_core_kit(kd):
 
 
 def m1v1_route_hook(kd, now=None):
-    """A kit that still has to detail route must source m1v1_route_rules.tcl (after global route or before detail route)."""
+    """A kit that still has to detail route must source m1v1_route_rules.tcl before detail route (PRE_DETAIL_ROUTE_TCL).
+
+    The global-route hook alone does not count: a later step can put back a 5_1_grt.odb saved without the rules while the log
+    of the run that loaded them stays (gunit t295 12-27: hold_after_tt RESTORE, detail route ran at 18 nm)."""
     kd = Path(kd)
     mk = kd / "config.mk"
     if not mk.is_file() or list(kd.glob("run/results/asap7/*/*/5_2_route.odb")):
         return [], dict(applies=False)
     cfg = mk.read_text()
     loaded = False
-    # a resume from an existing 5_1_grt.odb does not rerun the POST_GLOBAL_ROUTE hook: it counts only if that global route ran it
-    variables = ["POST_GLOBAL_ROUTE_TCL", "PRE_DETAIL_ROUTE_TCL"]
-    if list(kd.glob("run/results/asap7/*/*/5_1_grt.odb")) and not any(
-            "M1V1-RULES V1" in log.read_text(errors="replace") for log in kd.glob("run/logs/asap7/*/*/5_1_grt.log")):
-        variables = ["PRE_DETAIL_ROUTE_TCL"]
-    for var in variables:
+    for var in ["PRE_DETAIL_ROUTE_TCL"]:
         found = re.findall(r"^(?:override\s+)?export\s+%s\s*[:?]?=\s*/work/(\S+)\s*$" % var, cfg, re.M)
         if not found:
             continue
@@ -2166,7 +2164,7 @@ def m1v1_route_hook(kd, now=None):
         print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
         return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
     msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
-           "run tools/die_plan/m1v1_wire.py on the kit (from an existing 5_1_grt.odb only the PRE_DETAIL_ROUTE_TCL form counts); "
+           "run tools/die_plan/m1v1_wire.py on the kit (only the PRE_DETAIL_ROUTE_TCL form counts, not the global-route hook alone); "
            "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")
     if (time.time() if now is None else now) < M1V1_REFUSE_AT:
         print(f"WARNING m1v1_route_hook {msg} (refused from 2026-12-27 08:45)", file=sys.stderr)
