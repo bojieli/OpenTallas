@@ -12246,3 +12246,4 @@
 - 2026-12-27 21:20 PST FLEET load table: 2026-12-28T05:20:12Z | intel2 76.11/112 239GB MemAvailable, disk 95% used | epyc7 111.63/96 379GB MemAvailable, disk 98% used | epyc8 170.44/96 418GB MemAvailable, disk 98% used | epyc9 78.74/96 124GB MemAvailable, disk 96% used | epyc10 80.56/96 343GB MemAvailable, disk 99% used | epyc13 78.99/96 211GB MemAvailable, disk 97% used | epyc14 44.86/96 374GB MemAvailable, disk 98% used | intel3 67.15/112 51GB MemAvailable, disk 94% used
 - 2026-12-27 21:22 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 52 GB of 1007, scratch2 free 232 GB, load 62.85 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 21:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.06 avg60=1.98; load 79.10
+- 2026-12-27 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 154G; epyc14 98% 149G; epyc9 96% 284G; epyc10 99% 112G; epyc7 98% 158G; intel3 94% 233G;
