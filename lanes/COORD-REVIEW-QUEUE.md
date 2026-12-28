@@ -89522,3 +89522,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:27 PST DIED [hub-coord] ot-run otrun-tolerant-swine-1219425 on tolerant-swine: rc=78 after 11 s, ended 12:27:52, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/st2_pvd11cc58b.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvd11cc58b --hosts epyc13 -- env OT_LANE=SF-COL3 b | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvd11cc58b exists on none of the ca
 - OPS-LANE 12:28 PST trend: epyc10 scratch2 144309 MB (floor 50 GB), epyc14 scratch2 118989 MB (floor 150 GB).
 - OPS-LANE 12:29 PST trend: intel3 scratch2 48140 MB.
+- 2026-12-28 12:30 PST FLEET epyc8 disk 12:30 PST: 98% used, 180 GB free (posted on change only: bucket or >=15 GB step; last 46 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4583 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
