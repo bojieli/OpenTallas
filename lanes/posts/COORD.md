@@ -12833,3 +12833,5 @@
 - 2026-12-28 15:41 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 15:45 PST FLEET load table: 2026-12-28T23:45:39Z | intel2 7.12/112 495GB MemAvailable, disk 98% used | epyc7 35.11/96 509GB MemAvailable, disk 99% used | epyc8 107.40/96 164GB MemAvailable, disk 100% used | epyc9 44.62/96 420GB MemAvailable, disk 99% used | epyc10 37.09/96 159GB MemAvailable, disk 99% used | epyc13 116.55/96 222GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 51.71/112 264GB MemAvailable, disk 99% used
 - 2026-12-28 15:49 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 121 GB, load 93.11 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 15:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.7 h old (> 12 h); no counted database is released;
+- 2026-12-28 15:50 PST FLEET PIN STOPPED 15:50 PST on intel3 (N=10): ft-pin-ra0aece8d.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).

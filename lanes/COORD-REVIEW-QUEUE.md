@@ -90382,3 +90382,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:48 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:48Z
 - 2026-12-28 15:48 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-4116239 on outgoing-giraffe: rc=78 after 139 s, ended 23:48:18, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/4508bc7cafa2 --mem 6 --threads 1 --max-wait 120 -- bash /srv | class=NOT-RUN cause=NOT-RUN on epyc8: ot-heavy exit 75 (ot-run status 75)
 - 2026-12-28 15:49 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 121 GB, load 93.11 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 15:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.7 h old (> 12 h); no counted database is released;
