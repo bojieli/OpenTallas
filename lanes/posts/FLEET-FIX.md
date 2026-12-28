@@ -7658,3 +7658,5 @@
   | epyc13 | 83 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 136 GB | 5 (380 GB, oldest 0.1 h) | 159 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 93 GB free < floor 100 GB  |
+- 2026-12-28 07:01 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:01Z
+- 2026-12-28 07:01 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 15:01Z: MemAvailable 397 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
