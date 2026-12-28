@@ -1,0 +1,9 @@
+# COUNT 12-28 (COORD order): folders of SF-COL3 whose stage2_kit.tar.gz keep_dbs could not check. Every tar member read, nested .gz unpacked, against KEEP-DBS-1225 (913 counted); other files checked by keep_dbs.refusal. Holds NO counted database. host:folder TAB tarball sha256 TAB members TAB time
+intel2:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv22267ca0.sibkit-try1	c271349525c2c61ceda2f6700c22fe31838190996f5100ad901b95d3bf993a70	files=416	2026-12-28T08:23:30Z
+intel3:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv81a5dbf4	7d2415f2b62fe068e34ea9375cf61ba8d4caa6688eaa780598c74f3963657b97	files=427	2026-12-28T08:23:30Z
+intel3:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pvc6132d1e	8cc23547a7c9b4ff817653cb195aa3ef68088abc1d41aaabcd73a4b22ccb9c38	files=416	2026-12-28T08:23:30Z
+intel3:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pvc6132d1e.sibkit-try1	8cc23547a7c9b4ff817653cb195aa3ef68088abc1d41aaabcd73a4b22ccb9c38	files=416	2026-12-28T08:23:30Z
+epyc8:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pvee6f8140	171ddc4942d2631b64f8ce5a73ffb44a473cad70f8f50cfa58fc0bf1ee5ae65d	files=433	2026-12-28T08:23:30Z
+epyc8:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pvf1445dce	f01c518e62e1024ccc21233cbacce9847d9baab62da8e89287e110e5794a17d9	files=419	2026-12-28T08:23:30Z
+epyc14:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pvf1445dce	f01c518e62e1024ccc21233cbacce9847d9baab62da8e89287e110e5794a17d9	files=419	2026-12-28T08:23:30Z
+epyc14:/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv8995e794	00dc3c4d33d5cc0f6e094d117903f62d2e98020866fbf1c05e2644edf872af14	files=431	2026-12-28T08:23:30Z
