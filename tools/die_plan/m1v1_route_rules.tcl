@@ -1,5 +1,7 @@
 # Pre-detail-route: the router does not know ASAP7's M1 / V1 spacing rules (tech LEF says 18 nm); raise them on the loaded
 # database so via pads keep M1.S.2/S.6 and V1.S.4 from cell pins and each other. Source before detailed_route. lane DRC-FIX
+# M1: only the V54 rules are raised, the default spacing stays 18 (raising it gives DRT-1231 on flop CLK pins in full
+# re-routes and does nothing for M1.S.2/S.6; S81-LINK 12-27).  V1: default spacing and V54.
 # The raised values are for the router only.  Left in the saved database they change later steps (a regenerated supply grid picks
 # other via arrays), so detailed_route is wrapped: raised for each call, put back to the PDK's 18 nm when it returns.
 proc m1v1_raise {} {
@@ -8,10 +10,14 @@ proc m1v1_raise {} {
   foreach {name nm} [expr {$exact ? $::m1v1_nm : {M1 25 V1 27}}] {
     if {$nm == 0} { set nm 18 }
     set l [$t findLayer $name]; set d [expr {round($nm * $u / 1000.0)}]; set n 0
-    if {[$l getSpacing] > 0 && ([$l getSpacing] < $d || ($exact && [$l getSpacing] != $d))} { $l setSpacing $d; incr n }
+    if {$name eq "M1" && $exact && [$l getSpacing] > 18 * $u / 1000} { $l setSpacing [expr {round(18 * $u / 1000.0)}]; incr n }
+    if {$name ne "M1" && [$l getSpacing] > 0 && ([$l getSpacing] < $d || ($exact && [$l getSpacing] != $d))} { $l setSpacing $d; incr n }
     foreach r [$l getV54SpacingRules] { if {[$r getSpacing] < $d || ($exact && [$r getSpacing] != $d)} { $r setSpacing $d; incr n } }
-    if {$n == 0 && [$l getSpacing] < $d} { error "M1V1-RULES: no spacing rule of $name was raised to $nm nm" }
-    puts "M1V1-RULES $name spacing [$l getSpacing] ($n rule(s) changed[expr {$exact ? ", fallback" : ""}]) v54 [llength [$l getV54SpacingRules]]"
+    # the value the router now obeys: the smallest V54 rule of M1, the default spacing of V1
+    set got [$l getSpacing]
+    if {$name eq "M1"} { set got [lindex [lsort -integer [lmap r [$l getV54SpacingRules] {$r getSpacing}]] 0] }
+    if {$got eq "" || $got < $d} { error "M1V1-RULES: no spacing rule of $name was raised to $nm nm" }
+    puts "M1V1-RULES $name spacing $got ($n rule(s) changed[expr {$exact ? ", fallback" : ""}]) v54 [llength [$l getV54SpacingRules]] default [$l getSpacing]"
   }
 }
 proc m1v1_restore {} {
