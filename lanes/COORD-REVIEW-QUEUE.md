@@ -88629,3 +88629,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:39 PST FLEET ALERT epyc8 scratch2 free 64 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 09:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 188.329184512 s (samples 207.318807325,188.329184512,181.675489576, io PSI avg10/avg60 26.78 26.79) at 17:30Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 09:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 70 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 09:40 PST FLEET epyc14 MemAvailable 83 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 09:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> acd962076970 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
