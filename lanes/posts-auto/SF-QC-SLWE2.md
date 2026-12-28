@@ -1,0 +1,1 @@
+- 2026-12-28 00:46 PST DONE [SF-QC-SLWE2] ot-run oth-ubuntu-378074-1798445652 on civil-redfish: rc=0 after 1975 s, ended 08:46:59, log /srv/opentallas-scratch2/claude/SF-QC-SLWE2/seq1.out, cmd: --mem 20 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE2 -- bash /srv/opentallas-scratch2/claude/
