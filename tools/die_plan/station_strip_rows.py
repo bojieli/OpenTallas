@@ -19,6 +19,10 @@ import argparse
 import json
 import math
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit_fit import kit_core_area   # noqa: E402  rows exist only inside the kit CORE_AREA
 
 BIN = 5.7
 CAP = 48            # flops per bin, station_gate_rules
@@ -26,9 +30,9 @@ PITCH = 0.135       # um of strip per bit
 CELL = (1.404, 0.27)
 SX, RY = 0.054, 0.27
 XSTEP = 1.458       # 27 sites: two cells side by side
+FOLD_X, FOLD_Y = 106 * SX, 22 * RY     # folded column step: >= one bin and on the site / row grid
 MIN_BITS = 8        # smaller ranks stay with the kit's point seat
 HALO = 1.08
-EDGE = 2.16
 HOP_UM = 405.0
 SLACK = 15.0        # an already long hop may grow this much
 REACH = 420.0       # farthest a strip centre may move from its plan point
@@ -43,18 +47,19 @@ def strip(n, across_x, k):
         col, j = i % k, i // k
         if across_x:
             x = round(j * PITCH / SX) * SX
-            y = (j % rows) * RY + col * BIN
+            y = (j % rows) * RY + col * FOLD_Y
         else:
             per = int(round(RY / PITCH))     # 2 cells per row step
-            x = (j % per) * XSTEP + col * BIN
+            x = (j % per) * XSTEP + col * FOLD_X
             y = (j // per) * RY
         pts.append((round(x, 3), round(y, 3)))
     return pts
 
 
 class Room:
-    def __init__(self, W, H, cores):
+    def __init__(self, W, H, cores, core=None):
         self.W, self.H, self.cores = W, H, cores
+        self.core = core or (0.0, 0.0, W, H)     # kit CORE_AREA: an exact site outside it has no row
         self.rects, self.bins = {}, {}       # rects: coarse hash -> [rect]
         self.count = {}
 
@@ -63,8 +68,8 @@ class Room:
             for j in range(int(r[1] // 50), int(r[3] // 50) + 1):
                 yield i, j
 
-    def rect_free(self, r, edge=EDGE):
-        if r[0] < edge or r[1] < edge or r[2] > self.W - edge or r[3] > self.H - edge:
+    def rect_free(self, r):
+        if r[0] < self.core[0] or r[1] < self.core[1] or r[2] > self.core[2] or r[3] > self.core[3]:
             return False
         if any(r[0] < c[2] and c[0] < r[2] and r[1] < c[3] and c[1] < r[3] for c in self.cores):
             return False
@@ -130,13 +135,13 @@ def seat(room, n, anchor, across_x, r):
             rel = strip(n, ax, k)
             bx0, by0, bx1, by1 = bbox(rel)
             w, h = bx1 - bx0, by1 - by0
-            if w > room.W - 2 * EDGE or h > room.H - 2 * EDGE:
+            if w > room.core[2] - room.core[0] or h > room.core[3] - room.core[1]:
                 continue
             penalty = 20.0 * (k - 1) + 40.0 * turn
             if best and penalty >= best[0]:
                 continue
-            cx = min(max(anchor[0] - w / 2, EDGE), room.W - EDGE - w)
-            cy = min(max(anchor[1] - h / 2, EDGE), room.H - EDGE - h)
+            cx = min(max(anchor[0] - w / 2, room.core[0]), room.core[2] - w)
+            cy = min(max(anchor[1] - h / 2, room.core[1]), room.core[3] - h)
             clamp = abs(cx + w / 2 - anchor[0]) + abs(cy + h / 2 - anchor[1])
             for dx, dy in OFFS:
                 d = abs(dx) + abs(dy)
@@ -209,7 +214,8 @@ def merge_bus_entries(t):
     undo = {}
     for es in by.values():
         if len(es) > 1 and all(e.get("regs_um") == es[0].get("regs_um") for e in es):
-            m = dict(es[0], bits=sum(int(e.get("bits", 1)) for e in es), merged_entries=len(es), per_core_rows=es)
+            # no merged_entries / per_core_rows: the plan schema has no such keys and exact sites do not need them
+            m = dict(es[0], bits=sum(int(e.get("bits", 1)) for e in es))
             L = t["internal_stations"]
             at = next(i for i, e in enumerate(L) if e is es[0])
             L[at] = m
@@ -232,7 +238,7 @@ def do_type(tn, t, widths=None):
     cores = [(h["origin_um"][0] - HALO, h["origin_um"][1] - HALO, h["origin_um"][0] + h["outline_um"][0] + HALO,
               h["origin_um"][1] + h["outline_um"][1] + HALO)
              for h in t.get("hard_cores") or [] if "origin_um" in h and "outline_um" in h]
-    room = Room(W, H, cores)
+    room = Room(W, H, cores, kit_core_area(t))
     undo = merge_bus_entries(t)
     ranks, skip = ranks_of(t, widths)
     rows, todo = [], []
@@ -244,7 +250,7 @@ def do_type(tn, t, widths=None):
         pts = [tuple(q) for q in r["have"]]
         rect = bbox(pts)
         raw = [(c[0] + HALO, c[1] + HALO, c[2] - HALO, c[3] - HALO) for c in cores]
-        ok = (rect[0] >= 0 and rect[1] >= 0 and rect[2] <= W and rect[3] <= H
+        ok = (rect[0] >= room.core[0] and rect[1] >= room.core[1] and rect[2] <= room.core[2] and rect[3] <= room.core[3]
               and not any(c[0] < x < c[2] and c[1] < y < c[3] for x, y in pts for c in raw)
               and all(room.count.get(b, 0) + v <= CAP for b, v in room.bins_of(pts).items()))
         if ok:
