@@ -226,3 +226,5 @@ intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qkd_hr_cdc_pc_2776_x1227/so
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qkd_hr_core_queue_368b_x1227/so/signoff.json	0f221a25d361 368b6a083ba9
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qkd_hr_core_rx_63d8_x1227/so/signoff.json	ec3e31f2ebae 63d828927ae0
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w517_n_200_7bcf_x1227/so/signoff.json	7ae29492dd3a 7bcfd3410963
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_dsrom_su_hcpost_lane_pr_5e96_x1227/so/signoff.json	52a1a531f2e4 5e96e3418367
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/dsfd_su_t_rxsf_d52b_x1227/so/signoff.json	69fad6ac4f16 d52b1c549e7e

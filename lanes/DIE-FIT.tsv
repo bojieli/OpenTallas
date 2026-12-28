@@ -123,10 +123,10 @@ S81	dsfd_qbank_N	yes	yes	7aed6bb4203d	FITS	0	0	0
 S81	dsfd_qbank_S	yes	yes	9449f1c8154a	FITS	0	0	0	
 S81	dsfd_rstg	yes	yes	4491a8aa8e79	FITS	0	0	0	
 S81	dsfd_su_t_rxsb	yes	yes	c0261b8e5891	FITS	0	0	0	
-S81	dsfd_su_t_rxsf	yes	yes	fd8a6e2aea5e	FITS	0	0	0	
+S81	dsfd_su_t_rxsf	yes	yes	d52b1c549e7e	FITS	0	0	0	top-pin shapes identical to the replaced database fd8a6e2aea5e (COUNT 12-28)
 S81	eng__t1	yes	no	07b2d4f71974	FITS	0	0	0	
 S81	iqf__t1	yes	yes	36c61bad9f9c	FITS	0	0	0	
-S81	ot_dsrom_su_hcpost_lane_pr	yes	yes	ae9461d88bbb	FITS	0	0	0	
+S81	ot_dsrom_su_hcpost_lane_pr	yes	yes	5e96e3418367	FITS	0	0	0	top-pin shapes identical to the replaced database ae9461d88bbb (COUNT 12-28)
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	yes	yes	4889224bfc96	FITS	0	0	0	
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	yes	yes	363b6f50f8e3	FITS	0	0	0	
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	yes	yes	95a37e0cd906	FITS	0	0	0	
