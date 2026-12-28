@@ -87873,3 +87873,5 @@ intel3: ok
 - 06:40 DIE-QC epyc14 scratch2 free 39 GB, falling 9 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 06:40 PST trend: epyc10 scratch2 56366 MB (floor 50 GB), epyc14 scratch2 39172 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 06:40 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.6 h old (> 12 h); no counted database is released;
+- OPS-LANE 06:42 PST trend: intel3 scratch2 109290 MB.
+- 2026-12-28 06:43 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
