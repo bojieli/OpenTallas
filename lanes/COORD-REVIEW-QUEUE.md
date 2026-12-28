@@ -89406,3 +89406,4 @@ intel3: ok
   intel3 | 136 / 1007 | 60 | 81.32 / 112 | ? / ? | -
   intel2 | 436 / 1007 | 35 | 11.32 / 112 | ? / ? | -
 - 2026-12-28 12:04 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 20:04Z
+- OPS-LANE 12:04 PST trend: intel3 scratch2 61485 MB.
