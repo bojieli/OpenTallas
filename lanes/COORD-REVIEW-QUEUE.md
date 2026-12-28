@@ -88044,3 +88044,4 @@ intel3: ok
   | epyc14 | 83 GB | 12 (790 GB, oldest 0.2 h) | 137 GB free | new folders ok |
   | intel3 | 196 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 07:30 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 147 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 07:30 PST FLEET hub scratch2 free is back above 100 GB (115 GB).
