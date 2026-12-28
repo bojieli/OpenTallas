@@ -88990,3 +88990,5 @@ intel3: ok
 - 2026-12-28 10:29 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=3.54 avg60=5.12; load 73.22
 - 2026-12-28 10:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 10:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4463 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 10:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.5 h old (> 12 h); no counted database is released;
+- 2026-12-28 10:30 PST [PLACE-S81-LEAF watch] LIVE
