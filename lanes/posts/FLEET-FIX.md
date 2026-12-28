@@ -7809,3 +7809,4 @@
   | intel3 | 45 GB | 1 (64 GB, oldest 0.1 h) | 68 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 11:09 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:09Z
 - 2026-12-28 11:15 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:15Z
+- 2026-12-28 11:20 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:20Z
