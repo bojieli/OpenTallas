@@ -88111,3 +88111,14 @@ intel3: ok
 - 2026-12-28 08:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 08:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): m1v1kit short [SILENT] epyc14: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 08:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.0 h old (> 12 h); no counted database is released;
+- 2026-12-28 08:00 PST FLEET-FIX HOST TABLE 16:00Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 284 GB | 0 | 166 GB free | new folders ok |
+  | epyc7 | 104 GB | 0 | 204 GB free | new folders ok |
+  | epyc8 | 194 GB | 0 | 108 GB free | new folders ok |
+  | epyc9 | 63 GB | 2 (152 GB, oldest 0.0 h) | 189 GB free | new folders ok |
+  | epyc10 | 463 GB | 0 | 110 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 162 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 100 GB | 14 (1133 GB, oldest 0.2 h) | 330 GB free | new folders ok |
+  | intel3 | 234 GB | 0 | 215 GB free | new folders ok |
