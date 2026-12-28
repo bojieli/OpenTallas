@@ -98755,3 +98755,14 @@ intel3: ok
 - OPS-LANE 03:23 PST trend: epyc10 scratch2 77165 MB (floor 50 GB), epyc14 scratch2 80371 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 03:23 PST DIED [hub-coord] ot-run oth-ubuntu-2045394-1798439155 on tolerant-swine: rc=6 after 26446 s, ended 03:23:29, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/op_pvf9acce4c.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvf9acce4c --hosts intel2 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=ot-run: BLOCKED 143 min: --disk 40 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load /
 - 2026-12-28 03:24 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-1229454-1798450649 on outgoing-giraffe: rc=1 after 8845 s, ended 11:24:14, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/r2/logs/serdes__t2.log, cmd: --mem 80 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/r2/serdes__t2 -- bash /srv/opentallas | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_095624.log: - hold_ff: NOT RUN (FF unclocked register/latch pins: 793.0, incomplete timin | evidence=./so_095624.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only)) ./so_095624.log: SIGNOFF ADVISORY children: 5 
+- 2026-12-28 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 99% 79G; epyc9 98% 146G; epyc10 99% 76G; epyc7 98% 162G; intel3 96% 166G;
+- 2026-12-28 03:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 102.786914370 s (samples 168.235180148,102.786914370,64.318903482, io PSI avg10/avg60 12.01 18.38) at 11:19Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+# UNIT-FAIL 2026-12-28 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: oth-ubuntu-1232582-1798452366.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
