@@ -1,0 +1,241 @@
+{
+ "report_markers": 15,
+ "class_a": 7,
+ "class_b": 0,
+ "class_c": 3,
+ "class_d": 1,
+ "class_e": 1,
+ "class_l": 3,
+ "load_box": {
+  "rule": "dismiss only a row that grid 1 alone reports (grids 2 and 3 do not) within 45 nm of a load-box line of grid 1; a row two or more grids report is real",
+  "basis": "three-grid/1",
+  "mtsafedist_nm": 2000,
+  "tol_nm": 60,
+  "dismiss_nm": 45,
+  "grids": 3,
+  "never_dismissed": [
+   "min-cut rules",
+   "markers without a box or layer",
+   "marker boxes longer than 1000 nm"
+  ],
+  "passes": [
+   {
+    "origin": [
+     0,
+     0
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 15,
+    "shape_layers": 21,
+    "shapes": 967777
+   },
+   {
+    "origin": [
+     1995,
+     1995
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 191
+   },
+   {
+    "origin": [
+     997,
+     997
+    ],
+    "step": [
+     570,
+     570
+    ],
+    "lines": "origin + 7k*step - 2000 and + 2000",
+    "markers": 41
+   }
+  ],
+  "shifted_only_undecided": 0,
+  "real_before": 3,
+  "dismissed": 3,
+  "undecided_kept_real": 0,
+  "real_after": 0,
+  "dismissed_markers": [
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     65835,
+     19604,
+     65844,
+     19623
+    ],
+    "nets": [
+     "u_ring/u_ring.dch\\[7\\].u_dsel/g_srep.sr\\[2\\].u_sel/_20_"
+    ],
+    "nm_to_lines": [
+     0,
+     322,
+     647
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     65835,
+     20614,
+     65844,
+     20626
+    ],
+    "nets": [
+     "u_ring/u_ring.dch\\[7\\].u_dsel/g_srep.sr\\[2\\].u_sel/_16_"
+    ],
+    "nm_to_lines": [
+     0,
+     659,
+     983
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     77796,
+     42568,
+     77814,
+     42590
+    ],
+    "nets": [
+     "u_ring/_04561_"
+    ],
+    "nm_to_lines": [
+     0,
+     1295,
+     297
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "rows": [
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     65835,
+     19604,
+     65844,
+     19623
+    ],
+    "nets": [
+     "u_ring/u_ring.dch\\[7\\].u_dsel/g_srep.sr\\[2\\].u_sel/_20_"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     0,
+     322,
+     647
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     65835,
+     20614,
+     65844,
+     20626
+    ],
+    "nets": [
+     "u_ring/u_ring.dch\\[7\\].u_dsel/g_srep.sr\\[2\\].u_sel/_16_"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     0,
+     659,
+     983
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "rule": "Metal Spacing",
+    "layer": "M1",
+    "box": [
+     77796,
+     42568,
+     77814,
+     42590
+    ],
+    "nets": [
+     "u_ring/_04561_"
+    ],
+    "verdict": "ARTEFACT",
+    "nm_to_lines": [
+     0,
+     1295,
+     297
+    ],
+    "reported": [
+     true,
+     false,
+     false
+    ]
+   }
+  ],
+  "image": "openroad/orfs:asap7lock-ot6",
+  "image_id": "sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d",
+  "pass_odb_sha256": [
+   "6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85",
+   "d956bf9581af02ee78453f31edf1add0ce08c78f69109683eca311573937b520",
+   "8219cb68f2709d44f10c0ef0e0da8145120feec1a6fa254ee8c9c6e18212c1b5"
+  ]
+ },
+ "real_candidates": 0,
+ "eol_m4_m7_confirmed": 0,
+ "eol_m4_m7_unjudged": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M3": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 1,
+  "ARTIFACT-A Metal Spacing M1": 2,
+  "ARTIFACT-A Metal Spacing M3": 1,
+  "ARTIFACT-C Corner Spacing M2": 2,
+  "ARTIFACT-C Corner Spacing M3": 1,
+  "ARTIFACT-D Min Width M3": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 1,
+  "ARTIFACT-L Metal Spacing M1": 3
+ },
+ "real_rule_layer_examples": [],
+ "real_rule_layers_omitted": 0,
+ "real_first": [],
+ "real_all": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85",
+ "tool_sha256": "e103b4c57ed10ce8ea1e369a5bd698f6ca27c133e93d729245706dec0200eca5",
+ "geo_sha256": "66967a45501c1fa912957de8733bf285c52494534169dca4642c4a019776e79e"
+}

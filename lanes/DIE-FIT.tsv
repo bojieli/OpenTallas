@@ -553,18 +553,18 @@ KV	kv_cland_w33_ew_95a44	yes	yes	400006491b72	FITS	0	0	0
 KV	kv_cland_w397_ns_ba458	yes	yes	ac02c6e23808	FITS	0	0	0	
 KV	kv_cland_w416_ns_b8e9d	yes	yes	19365b2c74f6	FITS	0	0	0	
 KV	kv_cland_w44_ew_aca8a	yes	yes	4f2d939a29ec	FITS	0	0	0	
-KV	kv_cland_w523_ew_05742	yes	yes	42b0eef99c4d	FITS	0	0	0	
-KV	kv_cland_w523_ew_23deb	yes	yes	1e2a838a32f5	FITS	0	0	0	
+KV	kv_cland_w523_ew_05742	yes	yes	ba2aff067462	FITS	0	0	0	top-pin shapes identical to the replaced database 42b0eef99c4d (COUNT 12-27)
+KV	kv_cland_w523_ew_23deb	yes	yes	d9d98a0f417f	FITS	0	0	0	top-pin shapes identical to the replaced database 1e2a838a32f5 (COUNT 12-27)
 KV	kv_cland_w523_ns_23deb	yes	yes	3587c36ec3c2	FITS	0	0	0	top-pin shapes identical to the replaced database e4c20515d46a (COUNT 12-27)
 KV	kv_cland_w524_ns_52911	yes	yes	640afcd339d8	FITS	0	0	0	
 KV	kv_cland_w525_ns_4e51a	yes	yes	9bcd23e17a40	FITS	0	0	0	
 KV	kv_cland_w544_ns_695d2	yes	yes	38a5c12a15e3	FITS	0	0	0	top-pin shapes identical to the replaced database 9a1e0a5f6695 (COUNT 12-27)
-KV	kv_cland_w549_ew_bf94f	yes	yes	46e111a26d0c	FITS	0	0	0	
-KV	kv_cland_w549_ns_ebde9	yes	yes	6765fee14f68	FITS	0	0	0	
-KV	kv_cland_w550_ns_45e4b	yes	yes	ea5671d1f19f	FITS	0	0	0	
-KV	kv_cland_w553_ns_b2e63	yes	yes	cc7e1752fbbe	FITS	0	0	0	
-KV	kv_cland_w573_ns_a0a9f	yes	yes	9ca7304cdbb5	FITS	0	0	0	
-KV	kv_cland_w652_ns_2a350	yes	yes	0136c2c909ec	FITS	0	0	0	
+KV	kv_cland_w549_ew_bf94f	yes	yes	156159ac90b8	FITS	0	0	0	top-pin shapes identical to the replaced database 46e111a26d0c (COUNT 12-27)
+KV	kv_cland_w549_ns_ebde9	yes	yes	403c7adccf17	FITS	0	0	0	top-pin shapes identical to the replaced database 6765fee14f68 (COUNT 12-27)
+KV	kv_cland_w550_ns_45e4b	yes	yes	6a4bc6ec1573	FITS	0	0	0	top-pin shapes identical to the replaced database ea5671d1f19f (COUNT 12-27)
+KV	kv_cland_w553_ns_b2e63	yes	yes	3913e827c5b1	FITS	0	0	0	top-pin shapes identical to the replaced database cc7e1752fbbe (COUNT 12-27)
+KV	kv_cland_w573_ns_a0a9f	yes	yes	1e5707924c63	FITS	0	0	0	top-pin shapes identical to the replaced database 9ca7304cdbb5 (COUNT 12-27)
+KV	kv_cland_w652_ns_2a350	yes	yes	09de8060064c	FITS	0	0	0	top-pin shapes identical to the replaced database 0136c2c909ec (COUNT 12-27)
 KV	kv_cland_w653_ns_304c2	yes	yes	33122f38e90e	FITS	0	0	0	top-pin shapes identical to the replaced database 3bec4ea2e7ba (COUNT 12-27)
 KV	kv_cland_w65_ew_43b80	yes	yes	3f1fb265340d	FITS	0	0	0	
 KV	kv_cland_w672_ns_3ae78	yes	yes	089d7f0226c9	FITS	0	0	0	top-pin shapes identical to the replaced database a6595addd9e9 (COUNT 12-27)

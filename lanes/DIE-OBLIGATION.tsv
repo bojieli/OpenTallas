@@ -745,11 +745,11 @@ QC	sle_cland_w517_s_300	DRC FAILS (12-26, COORD): real M1/V1 markers, signature 
 KV	kv_cland_w268_ns_87877	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 KV	kv_cland_w524_ns_52911	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 HBM	ot_hbm_svc_vmdel_lane_n	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-KV	kv_cland_w523_ew_05742	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-KV	kv_cland_w523_ew_23deb	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-KV	kv_cland_w549_ew_bf94f	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-KV	kv_cland_w550_ns_45e4b	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-KV	kv_cland_w652_ns_2a350	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+KV	kv_cland_w523_ew_05742; NOW counted db ba2aff067462 (COUNT 12-27): M1/V1 repaired and re-signed (record dd70015ffa6e); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w523_ew_23deb; NOW counted db d9d98a0f417f (COUNT 12-27): M1/V1 repaired and re-signed (record 3c22584affed); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w549_ew_bf94f; NOW counted db 156159ac90b8 (COUNT 12-27): M1/V1 repaired and re-signed (record ba03b3a7fb1c); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w550_ns_45e4b; NOW counted db 6a4bc6ec1573 (COUNT 12-27): M1/V1 repaired and re-signed (record 734310070fd8); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w652_ns_2a350; NOW counted db 09de8060064c (COUNT 12-27): M1/V1 repaired and re-signed (record 86ae6938525d); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
 QC	qc_cland_w517_s_d4_bci00_codex	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	qc_cland_w517_s_d4_bci10_codex	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 QC	sle_cland_w515_s_200	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
@@ -772,3 +772,6 @@ KV	kv3_hg_v1p4	COUNT 12-27 (COORD): routed, core open: a kv3 hg parent built on 
 KV	kv3_hg_v1p5	COUNT 12-27 (COORD): routed, core open: a kv3 hg parent built on unsigned qkd_ectlk core views is NOT countable as signed until those cores are signed (the KV hold table does not enforce this)
 KV	kv3_hg_v1p6	COUNT 12-27 (COORD): routed, core open: a kv3 hg parent built on unsigned qkd_ectlk core views is NOT countable as signed until those cores are signed (the KV hold table does not enforce this)
 KV	kv3_hg_v3	COUNT 12-27 (COORD): routed, core open: a kv3 hg parent built on unsigned qkd_ectlk core views is NOT countable as signed until those cores are signed (the KV hold table does not enforce this)
+KV	kv_cland_w549_ns_ebde9	NOW counted db 403c7adccf17 (COUNT 12-27): M1/V1 repaired and re-signed (record 93d87fd8b8f5); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w553_ns_b2e63	NOW counted db 3913e827c5b1 (COUNT 12-27): M1/V1 repaired and re-signed (record b9fbf7836e21); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv_cland_w573_ns_a0a9f	NOW counted db 1e5707924c63 (COUNT 12-27): M1/V1 repaired and re-signed (record 4e458efef9ed); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
