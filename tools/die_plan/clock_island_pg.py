@@ -78,7 +78,7 @@ def pdn_tcl(name, r):
     t += [f"add_pdn_stripe -grid g_{name} -layer {L} -width 0.018 -pitch 0.54 -offset 0 -followpins" for L in ("M1", "M2")]
     for L, R, o, p in (("M5", M5, x0, M5_PITCH), ("M6", M6, y0, m["M6"][1][0] - m["M6"][0][0]), ("M7", M7, x0, M7_PITCH)):
         t.append(f"add_pdn_stripe -grid g_{name} -layer {L} -width {R['w']/U:.3f} -spacing {R['sp']/U:.3f} -pitch {p/U:.3f} -offset {(m[L][0][0]-o)/U:.3f} -number_of_straps {len(m[L])}")
-    t += [f"add_pdn_connect -grid g_{name} -layers {{{c}}}" + (" -cut_pitch 0.08" if c == "M6 M7" else "") for c in ("M1 M2", "M2 M5", "M5 M6", "M6 M7")]     # V6 cuts 45 nm apart (V6.S.1)
+    t += [f"add_pdn_connect -grid g_{name} -layers {{{c}}}" + (" -cut_pitch 0.08" if c == "M6 M7" else "") + (" -ongrid {M4}" if c == "M2 M5" else "") for c in ("M1 M2", "M2 M5", "M5 M6", "M6 M7")]     # V6 cuts 45 nm apart (V6.S.1)
     return "\n".join(t) + "\n"
 
 
