@@ -1,0 +1,33 @@
+# COUNT 27 Dec 21:4x: units still counted signed whose M1/V1 count is non-zero (mostly census results that came after X17). NOT removed; COORD decides.
+# die	unit	db_sha12	where	counts
+HEAD	hd_ctl	2504eecda99a	own	M1.S.2=588 S.4-5=0 S.6=11505 V1.S.4=408
+HEAD	hd_tile	f64f1cffa6db	own	M1.S.2=110 S.4-5=0 S.6=1563 V1.S.4=87
+HEAD	hd_turn_a	4a981d6631ad	own	M1.S.2=60 S.4-5=0 S.6=956 V1.S.4=78
+KV	kv3_head_eighth_e1	040dfb6e50c6	own	M1.S.2=1234 S.4-5=11 S.6=10465 V1.S.4=227
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7b	own	M1.S.2=1100 S.4-5=5 S.6=11215 V1.S.4=288
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c	own	M1.S.2=1195 S.4-5=5 S.6=11157 V1.S.4=267
+KV	kv3_head_eighth_e5	587a872c5db8	own	M1.S.2=1289 S.4-5=9 S.6=10239 V1.S.4=249
+KV	kv3_head_eighth_e6	a1d45d7cb3e9	own	M1.S.2=1122 S.4-5=2 S.6=11261 V1.S.4=271
+KV	kv3_pv_pair	6ea2d1561e33	own	M1.S.2=1018 S.4-5=1 S.6=12352 V1.S.4=294
+KV	kv_cland_w1057_ns_94a44	b2e56b46b5ad	own	M1.S.2=55 S.4-5=0 S.6=2724 V1.S.4=590
+KV	kv_cland_w1119_ew_86ca8	d18b3a9b1090	own	M1.S.2=71 S.4-5=0 S.6=2894 V1.S.4=665
+KV	kv_cland_w129_ew_7738e	3645574e3b52	own	M1.S.2=7 S.4-5=0 S.6=347 V1.S.4=96
+KV	kv_cland_w144_ew_5f45d	2f9c1be1ba5e	own	M1.S.2=8 S.4-5=0 S.6=370 V1.S.4=97
+KV	kv_cland_w145_ew_8341d	8fd713cde81f	own	M1.S.2=8 S.4-5=0 S.6=368 V1.S.4=91
+KV	kv_cland_w175_ew_50ae4	57b821157794	own	M1.S.2=17 S.4-5=0 S.6=481 V1.S.4=115
+KV	kv_cland_w257_ew_aee53	b35b378e6c1d	own	M1.S.2=22 S.4-5=0 S.6=669 V1.S.4=131
+KV	kv_cland_w268_ns_6081a	e8cc35624ae6	own	M1.S.2=17 S.4-5=0 S.6=741 V1.S.4=150
+KV	kv_cland_w292_ns_abd47	2b49add5e282	own	M1.S.2=24 S.4-5=0 S.6=833 V1.S.4=176
+KV	kv_cland_w300_ew_ebc75	e98d754e326a	own	M1.S.2=16 S.4-5=0 S.6=770 V1.S.4=185
+KV	kv_cland_w32_ns_58467	c31d0a812127	own	M1.S.2=9 S.4-5=0 S.6=108 V1.S.4=28
+KV	kv_cland_w33_ew_95a44	400006491b72	own	M1.S.2=9 S.4-5=0 S.6=107 V1.S.4=35
+KV	kv_cland_w44_ew_aca8a	4f2d939a29ec	own	M1.S.2=14 S.4-5=0 S.6=118 V1.S.4=22
+KV	kv_cland_w65_ew_43b80	3f1fb265340d	own	M1.S.2=6 S.4-5=0 S.6=190 V1.S.4=48
+KV	kv_cland_w83_ew_4b021	ad0600703407	own	M1.S.2=7 S.4-5=0 S.6=228 V1.S.4=57
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	0b1241897b41	own	M1.S.2=508 S.4-5=0 S.6=6284 V1.S.4=163
+KV	qkd_hr_cdc_ch	295c7f931492	own	M1.S.2=626 S.4-5=0 S.6=3486 V1.S.4=91
+KV	qkd_hr_cdc_pc	c8af405d209b	own	M1.S.2=1011 S.4-5=0 S.6=5917 V1.S.4=370
+KV	qkd_hr_core_guard	26b9c1f683a4	own	M1.S.2=268 S.4-5=1 S.6=1810 V1.S.4=154
+KV	qkd_hr_core_order	28051af9d158	own	M1.S.2=1581 S.4-5=0 S.6=10069 V1.S.4=394
+KV	qkd_hr_core_rx	b37e8472aecb	own	M1.S.2=1824 S.4-5=0 S.6=4401 V1.S.4=221
+KV	qkd_hr_phy_pad	550451afc2a1	own	M1.S.2=41 S.4-5=0 S.6=1213 V1.S.4=78

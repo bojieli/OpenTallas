@@ -1,4 +1,4 @@
-# 2026-12-27 18:52 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
+# 2026-12-27 21:23 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
 HEAD	hd_ctl	none
 HEAD	hd_ctl_e	none
 HEAD	hd_ctl_n	none
@@ -107,12 +107,10 @@ KV	kv3_sys_SD_v1	none
 KV	kv_cland_w1045_ns_ddbeb	none
 KV	kv_cland_w1057_ew_94a44	none
 KV	kv_cland_w1057_ns_94a44	none
-KV	kv_cland_w1063_ew_dbe00	none
 KV	kv_cland_w1119_ew_86ca8	none
 KV	kv_cland_w129_ew_7738e	none
 KV	kv_cland_w144_ew_5f45d	none
 KV	kv_cland_w145_ew_8341d	none
-KV	kv_cland_w1560_ew_0433f	none
 KV	kv_cland_w175_ew_50ae4	none
 KV	kv_cland_w257_ew_69586	none
 KV	kv_cland_w257_ew_aee53	none
@@ -133,20 +131,10 @@ KV	kv_cland_w33_ew_95a44	none
 KV	kv_cland_w397_ns_ba458	none
 KV	kv_cland_w416_ns_b8e9d	none
 KV	kv_cland_w44_ew_aca8a	none
-KV	kv_cland_w523_ew_05742	none
-KV	kv_cland_w523_ew_23deb	none
 KV	kv_cland_w524_ns_52911	none
 KV	kv_cland_w525_ns_4e51a	none
-KV	kv_cland_w549_ew_bf94f	none
-KV	kv_cland_w549_ns_ebde9	none
-KV	kv_cland_w550_ns_45e4b	none
-KV	kv_cland_w553_ns_b2e63	none
-KV	kv_cland_w573_ns_a0a9f	none
-KV	kv_cland_w652_ns_2a350	none
 KV	kv_cland_w65_ew_43b80	none
-KV	kv_cland_w800_ns_d4b51	none
 KV	kv_cland_w83_ew_4b021	none
-KV	kv_cland_w909_ns_e56d0	none
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	none
 KV	qkd_ahub	none
 KV	qkd_astk_ex_s	none
@@ -216,7 +204,6 @@ QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	none
 QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	none
 QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	none
 QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	none
-QC	qfd_dv_s8_tap_bounded	none
 QC	qfd_dv_s8x_btab	none
 QC	qfd_dv_s8x_prog	none
 QC	qfd_dv_s8x_vmr	none
