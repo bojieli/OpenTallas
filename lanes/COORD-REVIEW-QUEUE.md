@@ -97320,3 +97320,4 @@ intel3: ok
 - OPS-LANE 21:44 PST trend: intel3 scratch2 228463 MB.
 - 2026-12-27 21:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 21:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3698 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 21:45 PST DIED [SF-KV-HUB] ot-run oth-ubuntu-2928699-1798425906 on loved-redfish: rc=1 after 10844 s, ended 05:45:43, log /srv/opentallas-scratch2/claude/SF-KV-HUB/s6fix/kv3_hroot/log.txt, cmd: --strict-host --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SF-KV-HUB/s6fix/kv3_hroot -- env MEM=60 bash /srv/ope | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./o/plan1.log: ERROR: RuntimeError: Stream has unknown format: /o/c.gds in Layout.read
