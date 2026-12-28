@@ -97109,3 +97109,14 @@ intel3: ok
 - 2026-12-27 20:44 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 20:45 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-552064-1798429785 on loved-redfish: rc=137 after 3342 s, ended 04:45:19, log /srv/opentallas-scratch2/claude/RD-SVC-HI/rsb_sl.log, cmd: --mem 60 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI -- bash rsb_sl.sh | class=OOM cause=bash: line 2: 552064 Killed BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh O | evidence=./vl/slb2b/build.log: ccache g++ -I. -MMD -I/home/ubuntu/.local/opentallas-tools/verilator-5.050/share/verilator/include -I/home/ubuntu/.local/opentallas-tools/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRAC
 - 2026-12-27 20:45 PST FLEET watch: epyc10 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 114 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-2369524 paused=false oth-ubuntu-2367019-1798429178;82 GB /dpkit-dsdv_slice_c1x_C__t7-445879 paused=false oth-ubuntu-251885-1798364858;73 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3834010 paused=false oth-ubuntu-3832369-1798423331; No action by me.
+- 2026-12-27 20:45 PST FLEET-FIX HOST TABLE 04:45Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 8 (632 GB, oldest 0.2 h) | 202 GB free | new folders ok |
+  | epyc7 | 69 GB | 0 | 182 GB free | new folders ok |
+  | epyc8 | 102 GB | 4 (220 GB, oldest 0.1 h) | 181 GB free | new folders ok |
+  | epyc9 | 68 GB | 0 | 297 GB free | new folders ok |
+  | epyc10 | 14 GB | 1 (64 GB, oldest 0.1 h) | 129 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 37 GB | 2 (329 GB, oldest 0.3 h) | 295 GB free | new folders ok |
+  | epyc14 | 16 GB | 2 (138 GB, oldest 0.1 h) | 172 GB free | new folders ok |
+  | intel3 | 145 GB | 0 | 245 GB free | new folders ok |
