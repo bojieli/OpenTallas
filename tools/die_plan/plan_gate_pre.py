@@ -2367,7 +2367,7 @@ def check_resethold(plan, raw=None):
     rs = raw.get("reset") or {}
     die = raw.get("die") if isinstance(raw.get("die"), dict) else {}
     name = str(die.get("name") or "").lower()
-    floor = next((v for k, v in RESET_MIN_CYCLES.items() if name == k or name.startswith(k + "_")), 0)
+    floor = RESET_MIN_CYCLES.get(name, 0)      # exact die name: s81_head has its own reset scheme and no floor here
     need = max(floor, rs.get("reset_min_cycles") or 0)
     if not need or (rs.get("release") != "wavefront" and not rs.get("reset_min_cycles")):
         return []
