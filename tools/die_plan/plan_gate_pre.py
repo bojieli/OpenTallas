@@ -2213,7 +2213,8 @@ def own_asbuilt(plan, raw, asbuilt=None):
 def check_slicelat(plan, max_list=8):
     """SLICELAT-1227: a hub that sends lane k down (dn_<hub>_L<k>) and collects lane k back (up_<hub>_L<k>) aligns the
     returns by arrival, so dn + up cycles (stations, fixed, R8 pad) must be equal over its k.  Unequal is a functional
-    fault (S81 slice simulation).  Fix: lanes[up_..].min_cycles.  --skip SLICELAT."""
+    fault (S81 slice simulation).  Fix: lanes[up_..].min_cycles.  Each FAIL line names the types at the lanes' ends, so
+    --types (scope_lines) keeps only the hubs of the judged types.  --skip SLICELAT."""
     raw = _load(plan)
     pairs = {}
     for ln in raw.get("lanes", []):
@@ -2225,15 +2226,30 @@ def check_slicelat(plan, max_list=8):
         return []
     import schema as _S
     P = _S.Plan(raw)
+
+    def types_of(v):
+        out = set()
+        for d in v.values():
+            for lid in d.values():
+                ports = P.lanes[lid]["ports"]
+                for part in (P.ports[ports[0]]["src"]["part"], P.ports[ports[-1]]["dst"]["part"]):
+                    if part in P.parts:
+                        out.add(P.parts[part]["type"])
+        return out
+
     bad = []
     for hub, v in sorted(pairs.items()):
         lone = sorted(k for k, d in v.items() if len(d) != 2)
         rt = {k: sum(P.lane_latency(d[x])["cycles"] for x in ("dn", "up")) for k, d in sorted(v.items()) if len(d) == 2}
         if lone or len(set(rt.values())) > 1:
-            bad.append(f"FAIL SLICELAT {hub}: dn+up per lane {rt}" + (f", lanes without a dn/up partner {lone}" if lone else ""))
-    out = bad[:max_list]
-    if len(bad) > max_list:
-        out.append(f"FAIL SLICELAT {len(bad) - max_list} more hubs unequal")
+            msg = f"dn+up per lane {rt}" + (f", lanes without a dn/up partner {lone}" if lone else "")
+            bad.append((hub, msg, types_of(v)))
+    out = [f"FAIL SLICELAT {hub}: {msg}; types {' '.join(sorted(t))}" for hub, msg, t in bad[:max_list]]
+    # one line per type set, so that --types never loses a hub behind the listing cap
+    more = {}
+    for hub, _, t in bad[max_list:]:
+        more.setdefault(" ".join(sorted(t)), []).append(hub)
+    out += [f"FAIL SLICELAT {len(h)} more unequal hubs ({h[0]} ..); types {t}" for t, h in more.items()]
     out.append(f"LIST SLICELAT hubs {len(pairs)} unequal {len(bad)}")
     return out
 
