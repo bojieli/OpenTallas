@@ -97424,3 +97424,4 @@ intel3: ok
 - OPS-LANE 22:14 PST trend: intel3 scratch2 198847 MB.
 - 2026-12-27 22:14 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 22:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3728 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 22:15 PST SMELL [SMELL-WATCH -> S81-SLICE; cc COORD] 1 kit-class(es): kit 4_1_cts [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/S81-SLICE/rstbench/iq/kit/smell_review/4_1_cts-1227-2215PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
