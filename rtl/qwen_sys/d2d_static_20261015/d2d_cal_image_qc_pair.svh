@@ -19,4 +19,7 @@ localparam integer D2D_ADM_LEN = 1281;    // admission run length (all calendars
 localparam integer D2D_FIRST_TOKEN = 1357;  // first token cal_start, edges after the epoch strobe
 localparam integer D2D_TOKEN_PERIOD = 293439;  // compiled token period (the pair's ONE token period = frame T; unpadded token path 293256, link idle 183 edges)
 localparam [31:0] D2D_TXDP_C = 32'h15011213;   // compute TXDP ports 0..3 = [19, 18, 1, 21]; die stages {'CS_TXS': 7, 'CS_RXV': 7, 'CS_RXP': 7, 'CS_X3S': 8, 'SC_TX': 8, 'SC_X3': 8, 'KS_RXV': 95, 'KS_RXP': 95, 'KS_TXS': 93, 'KS_TXK': 93, 'KS_TXB': 93, 'SK_TXV': 77, 'SK_TXP': 77}
-localparam [31:0] D2D_TXDP_K = 32'h039ba2ae;   // KV TXDP ports 0..3 = [174, 162, 155, 3]
+// D2D_TXDP_K set by hand on 2026-12-27 to the transport values of bind/kvbind1025/pair_image_txdp.json (n30 lanes; HOST_REC_RT 181, EMB_RT 175,
+// KST 106,106,104,104,104,82,82), as the bound KV link master carries it.  The calendars, D2D_TXDP_C and the token period above were NOT regenerated:
+// this is not the final pair image.  Regenerate the whole file with tools/qwen_split/d2d_cal_seq_image.py before any programme use.
+localparam [31:0] D2D_TXDP_K = 32'h03b2b9be;   // KV TXDP ports 0..3 = [190, 185, 178, 3]: KS_TXS 104 + codec 2 + SK_TXP 82 + 2; 2 + 181 + 2; 1 + 175 + 2; port 3 not built
