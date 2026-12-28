@@ -87164,3 +87164,5 @@ intel3: ok
 - 04:10 DIE-QC epyc14 scratch2 free 70 GB, falling 3 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 04:11 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 04:11 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 83.458572468 s (samples 91.641244462,83.458572468,64.267590714, io PSI avg10/avg60 20.94 19.57) at 12:07Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 04:11 PST trend: intel3 scratch2 144440 MB.
+- 2026-12-28 04:11 PST DIED [SF-QC-SLWE2] ot-run otrun-loved-redfish-886792 on loved-redfish: rc=78 after 3 s, ended 12:11:34, log /srv/opentallas-scratch2/claude/SF-QC-SLWE2/seq_q3.out, cmd: --mem 34 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE2 -- bash /srv/opentallas-scratch2/claude/S | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (145 of 150 GB scratch free); a draining host takes n
