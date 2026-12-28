@@ -9,6 +9,9 @@
 //   MACRO 0: ot_sram_1r1w_32x128_m1_r0c0 (DEPTH <= 32), 1: ot_sram_1r1w_160x256_m1_r0c0 (DEPTH <= 160); W split into
 //   ceil(W / macro width) macros side by side, full-word writes.
 //   MUT (bench negative controls): 1 = no write bypass, 2 = macro read at the current pointer (one cycle late).
+//   FLOP 1 (SVC-LO-WQF 12-27, SYNC = 0 only): no macro; a flop array with the combinational read rd = mem[ra_q], i.e.
+//             the original flop form the SYNC = 0 macro form was made equal to (same ports, same cycles).  The bench
+//             negative control MUT = 2 reads mem at the pointer of the cycle before (one cycle late), as for the macro.
 module dsdv_svc_mem_ar #(
     parameter integer W = 512,
     parameter integer DEPTH = 32,
@@ -16,6 +19,7 @@ module dsdv_svc_mem_ar #(
     parameter integer MACRO = 0,
     parameter integer SYNC = 0,
     parameter integer MUT = 0,
+    parameter integer FLOP = 0,
     // A writer can address fewer rows while preserving invalid-read encoding.
     parameter integer WAW = AW
 )(
@@ -42,7 +46,10 @@ module dsdv_svc_mem_ar #(
         if (DEPTH > MD || AW > MAW || WAW < 1 || WAW > MAW) begin : g_bad
             $error("dsdv_svc_mem_ar: invalid depth or address width for the macro");
         end
-        for (g = 0; g < N; g = g + 1) begin : g_m
+        if (FLOP != 0 && SYNC != 0) begin : g_bad_flop
+            $error("dsdv_svc_mem_ar: FLOP needs SYNC = 0");
+        end
+        for (g = 0; g < ((FLOP != 0) ? 0 : N); g = g + 1) begin : g_m  // no macro in the FLOP form
             if (MACRO == 1) begin : g_160
                 ot_sram_1r1w_160x256_m1_r0c0 u_mem (
                     .clk(clk), .r_ce_in(1'b1), .r_addr_in(MAW'(ra_m)), .rd_out(rdp[g*MW +: MW]),
@@ -53,7 +60,17 @@ module dsdv_svc_mem_ar #(
                     .w_ce_in(w_ok), .w_addr_in(MAW'(wa)), .wd_in(wdp[g*MW +: MW]), .w_mask_in({MW{1'b1}}));
             end
         end
-        if (SYNC != 0) begin : g_sync
+        if (FLOP != 0) begin : g_flop
+            reg [W-1:0] fa [0:DEPTH-1];
+            reg [AW-1:0] ra_p;
+            always @(posedge clk) begin
+                ra_q <= ra_n;
+                ra_p <= ra_q;
+                if (w_ok) fa[WAW'(wa)] <= wd;
+            end
+            wire [AW-1:0] ra_f = (MUT == 2) ? ra_p : ra_q;
+            assign rd = (32'(ra_f) >= DEPTH) ? {W{1'b0}} : fa[ra_f];
+        end else if (SYNC != 0) begin : g_sync
             always @(posedge clk) ra_q <= ra_n;
             assign rd = (32'(ra_q) >= DEPTH) ? {W{1'b0}} : rdp[W-1:0];
         end else begin : g_ar

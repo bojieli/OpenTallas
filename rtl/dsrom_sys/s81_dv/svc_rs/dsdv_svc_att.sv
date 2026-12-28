@@ -365,6 +365,9 @@ module dsdv_svc_att #(
 `endif
 
 `ifndef OT_SVC_ATT_MEM_MACRO
+`ifdef OT_SVC_ATT_WQ_FLOP
+    initial $fatal(1, "OT_SVC_ATT_WQ_FLOP requires OT_SVC_ATT_MEM_MACRO (without it the wq FIFOs are flops already)");
+`endif
 `ifdef OT_S81_SVC_WQ_RDREG
     initial $fatal(1, "OT_S81_SVC_WQ_RDREG requires OT_SVC_ATT_MEM_MACRO");
 `endif
@@ -1307,11 +1310,26 @@ module dsdv_svc_att #(
     dsdv_svc_mem_la #(.W(512), .AW(5), .MUT(MEM_MUT)) u_sw_mem (
         .clk(clk), .rp(sw_r[4:0]), .we(sel_pay), .wa(sw_w[4:0]), .wd(sel_d), .rd(swd));
 `endif
+    // SVC-LO-WQF (12-27, -DOT_SVC_ATT_WQ_FLOP, undefined = as built): the 6 write FIFOs (3 classes x 2 PCs, 341 b x 8)
+    // stay flop arrays inside u_wq_mem (dsdv_svc_mem_ar FLOP = 1: rd = mem[ra_q], the original flop form, 0 cycle delta)
+    // while sw / qmem stay macros; removes the 18 ot_sram_1r1w_32x128 wq macros and their pin walls.  Combine with
+    // OT_S81_SVC_WQ_RDREG so each PC captures its heads beside its FIFO group.  OT_SVC_ATT_WQ_FLOP_MUT: bench negative
+    // control, the wq flop read one cycle late (wq only).
+`ifdef OT_SVC_ATT_WQ_FLOP
+    localparam integer WQ_FLOP = 1;
+`else
+    localparam integer WQ_FLOP = 0;
+`endif
+`ifdef OT_SVC_ATT_WQ_FLOP_MUT
+    localparam integer WQ_MUT = 2;
+`else
+    localparam integer WQ_MUT = MEM_MUT;
+`endif
     genvar gwc, gwp;
     for (gwc = 0; gwc < 3; gwc = gwc + 1) begin : g_wqm
         for (gwp = 0; gwp < 2; gwp = gwp + 1) begin : g_pc
             wire [2:0] ra_n = (nv[gwp] && npop[gwp] == 3'(gwc)) ? wq_r[gwc][gwp][2:0] + 3'd1 : wq_r[gwc][gwp][2:0];
-            dsdv_svc_mem_ar #(.W(341), .DEPTH(8), .AW(3), .MUT(MEM_MUT)) u_wq_mem (
+            dsdv_svc_mem_ar #(.W(341), .DEPTH(8), .AW(3), .MUT(WQ_MUT), .FLOP(WQ_FLOP)) u_wq_mem (
                 .clk(clk), .ra_n(ra_n), .we(wpush[gwc] && wpush_pc[gwc] == 1'(gwp)), .wa(wq_w[gwc][gwp][2:0]),
                 .wd(wpush_d[gwc]), .rd(wq_hd[gwc][gwp]));
         end
