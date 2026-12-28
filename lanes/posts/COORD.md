@@ -12334,3 +12334,6 @@
 - 2026-12-28 00:24 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=33.50 avg60=32.95; load 48.45
 - 2026-12-28 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 122G; epyc14 98% 143G; epyc9 99% 138G; epyc10 98% 174G; epyc7 99% 111G; intel3 95% 191G;
 - 2026-12-28 00:26 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 190 GB, load 65.08 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-28 00:30 PST FLEET epyc8 disk 00:30 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 131 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 00:30 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
+- 2026-12-28 00:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.4 h old (> 12 h); no counted database is released;

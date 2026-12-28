@@ -98033,3 +98033,5 @@ intel3: ok
 - 2026-12-28 00:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 00:30 PST FLEET epyc8 disk 00:30 PST: 99% used, 105 GB free (posted on change only: bucket or >=15 GB step; last 131 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 00:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3863 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 00:30 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
+- 2026-12-28 00:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.4 h old (> 12 h); no counted database is released;
