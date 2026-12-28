@@ -96450,3 +96450,5 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 142.6 h: no stage log, cpu idle 0.01 cores, job 142.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 143.3 h: no stage log, cpu idle 0.0 cores, job 143.3 h (hung)
 - 2026-12-27 17:52 PST DIED [RD-APPLY-KVLEAF] ot-run oth-ubuntu-3545716-1798422767 on civil-redfish: rc=1 after 12 s, ended 01:52:56, log none, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/RD-APPLY-KVLEAF --mem 14 --threads 1 -- python3 -I /srv/opentallas-scratch2/claude/RD-A | class=NO-LOG cause=rc 1 after 12 s: no log at none (the job named no log; stdout/stderr were not files)
+- OPS-LANE 17:53 PST trend: intel3 scratch2 365362 MB.
+- 2026-12-27 17:53 PST DIED [DRC-FIX] ot-run otrun-loved-redfish-1063144 on loved-redfish: rc=78 after 3 s, ended 01:53:19, log /srv/opentallas-scratch2/claude/DRC-FIX/rep/ve_s-580992877762/job.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/rep/ve_s-580992877762 --mem 80 --threads 8 --disk 30 -- env ALLOW= | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-FIX/rep/ve_s-580992877762/w
