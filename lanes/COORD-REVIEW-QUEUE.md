@@ -96885,3 +96885,13 @@ intel3: ok
 - 2026-12-27 19:23 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-989690-1798423243 on renewed-glider: rc=1 after 4966 s, ended 03:23:25, log /srv/opentallas-scratch2/claude/QC-SIGN-A/scm1/route.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/scm1 --mem 64 --threads 16 -- docker run --rm --network none --m | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./route.log: [ERROR DRT-1231] Pin u_bound.u_cland_x_ctl_su_c_i/u_ring.dch\[6\].sd_c\[101\]$_DF | evidence=./route.log: Completing 50% with 3896 violations. ./route.log: elapsed time = 00:20:55, memory = 43504.13 (MB). ./route.log: [ERROR DRT-1231] Pin u_bound.u_cland_x_ctl_su_c_i/u_ring.dch\[6\].sd_c\[101\]$_DFFE_NP_/D does not have access point ./route.log: Completing 60% with 3896 violations. ./route.
 - 2026-12-27 19:23 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-1931496-1798424174 on loved-redfish: rc=2 after 4050 s, ended 03:23:39, log /srv/opentallas-scratch2/claude/RD-SVC-HI/trial_sl.log, cmd: --mem 20 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI/trial/sl -- /srv/opentallas-scratch2/claude/RD-SVC-HI/tr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: Error: cts.tcl, 83 child killed: illegal instruction | evidence=./run.log: [INFO RSZ-0506] Runtime: 130.85s ./run.log: Took 151 seconds: repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 0 -verbose ./run.log: Error: cts.tcl, 83 child killed: illegal instruction ./run.log: Elapsed time: 4:08.56[h:]min:sec. CPU time: user 272.16 sys 25.00 (119%). Peak memor
 - OPS-LANE 19:23 PST trend: intel3 scratch2 300881 MB.
+- 2026-12-27 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 179G; epyc14 97% 212G; epyc9 96% 336G; epyc10 98% 194G; epyc7 98% 153G; intel3 92% 294G;
+# UNIT-FAIL 2026-12-27 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-3812046-1798427831.scope,oth-ubuntu-3812642-1798427831.scope,oth-ubuntu-3812772-1798427831.scope,oth-ubuntu-3813138-1798427831.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
