@@ -1811,7 +1811,6 @@
     "kv3_hroot": "keeps its present block, no new bind on this plan: no new build ordered by this release; the row equals that of t10. (hold of n30w7d)",
     "kv3_hub_C": "the pads of the join_go registers are cured (#1636). Still missing: only with the hub boot as-built file; at the first bind kv_join_go_check.py must pass, with a red control on 2. value file for this plan from KV-HG (FLAG_D, RH_PAD, D_RL_ADD from the tables), lane reference for the hub boot list and KV-HG's bench are missing. The signed qkd_kvs_ctl (38d497c78203) has dcfg__age_pv with 18 and o_attn with 110 bits, the source here connects 16 and 109; the first pair input age of 360 needs the wide form, so source, pin table and receivers must be wide first (KV-SIGN). (hold of n30w7d)",
     "kv3_hub_Ei": "landing areas ft76 and ft77. (hold of n30w7d)",
-    "kv3_hub_Wi": "11 strict-bind errors (core reset of host__qkd_hr_*: no bound leaf); not released on this plan.",
     "kv3_io_cor": "keeps its present block, no new bind on this plan: no new build ordered by this release; the row equals that of t10. (hold of n30w7d)",
     "kv3_io_cor_v1": "waits for owner (width 1,494.72 um); clock of ft0 to ft2 travels about 690 um further than data: hold. (hold of n30w7d)",
     "kv3_phy": "keeps its present block, no new bind on this plan: no new build ordered by this release; the row equals that of t10. (hold of n30w7d)",
