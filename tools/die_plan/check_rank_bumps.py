@@ -27,7 +27,7 @@ def check(text, rank=RANK):
         if got[0] == "qfd_sigbump":
             continue
         pad = re.search(r"\.pad_i\s*\(\s*(\w+)\s*\)", got[1])
-        if pad is None or not re.search(rf"\binput\s+(?:wire\s+)?{re.escape(pad.group(1))}\b", text):
+        if pad is None or not re.search(rf"\binput\s+(?:wire\s+)?(?:\[\s*0\s*:\s*0\s*\]\s*)?{re.escape(pad.group(1))}\b", text):
             bad.append(f"u_{r}: pad_i is not connected to an input of the module")
     return bad
 

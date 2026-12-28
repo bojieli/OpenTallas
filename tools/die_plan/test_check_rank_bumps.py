@@ -77,6 +77,13 @@ class RankBumps(unittest.TestCase):
         self.assertEqual(len(C.check(good.replace(".pad_i(bump_bump_pkg_s1_pad_i)", ".pad_i(1'b0)"))), 1)
         self.assertEqual(len(C.check(good.replace("    input wire bump_bump_pkg_s1_pad_i,\n", "", 1))), 1)
 
+    def test_one_bit_range_on_the_input_passes(self):
+        """the emitted form is `input  wire [0:0] bump_..._pad_i,`; a wider port is not a rank strap"""
+        ranged = with_inputs(OLD.read_text()).replace("    input wire bump_bump_", "    input  wire [0:0] bump_bump_")
+        self.assertIn("[0:0] bump_bump_die_ps_pad_i", ranged)
+        self.assertEqual(C.check(ranged), [])
+        self.assertEqual(len(C.check(ranged.replace("[0:0] bump_bump_pkg_s1", "[3:0] bump_bump_pkg_s1"))), 1)
+
     def test_missing_bump_is_refused(self):
         self.assertEqual(len(C.check(with_inputs(OLD.read_text()).replace("u_bump_pkg_s0 (", "u_other ("))), 1)
 
