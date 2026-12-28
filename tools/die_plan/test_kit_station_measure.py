@@ -439,3 +439,44 @@ def test_the_clocked_reset_block_of_the_fe_core_does_not_hide_its_pass_throughs(
 endmodule
 """)
     assert V.comb_assigns([tmp_path / "a.sv"]) == {"fup": {"hr_o": "hr_c", "ch_up_o": "chr_c"}}
+
+
+def _pad(legb="x_i[0]", extra="", legc="p", sel="strap_r8pad_s"):
+    """x_i[0] through a count-strap pad (leg A one pad flop deep, leg B direct) into the face station of x_o[0]"""
+    pad = "u_bound.u_r8b_strap_r8pad_s"
+    text = ("module blk(clk, x_i, z_i, strap_r8pad_s, x_o);\n  input clk;\n  input [1:0] x_i;\n  input z_i;\n"
+            "  input strap_r8pad_s;\n  output [0:0] x_o;\n  wire [0:0] x_o;\n  wire a; wire p; wire m;\n"
+            + extra + flop(pad + "_1_f", "x_i[0]", "p")
+            + f"  AO22x1_ASAP7_75t_R \\{pad}/_1_  (.A1({legc}), .A2({sel}), .B1({legb}), .B2({sel}), .Y(m));\n"
+            + flop("u_bound.u_bout_x_o", "m", "x_o[0]") + "endmodule\n")
+    return K.measure(K.Netlist(text, PINS, "blk"))["x_o"][0]
+
+
+def test_a_strap_pad_whose_every_leg_comes_from_one_input_bit_names_that_bit():
+    assert _pad() == [1, ["gate", "u_bound.u_r8b_strap_r8pad_s/_1_", "x_i[0]"]]
+
+
+@pytest.mark.parametrize("fault", [
+    dict(legb="x_i[1]"),                                    # miswired leg: another bit
+    dict(legc="x_i[1]"),                                    # the other leg miswired
+    dict(legb="z_i"),                                       # a second source
+    dict(sel="z_i"),                                        # select not a strap: a second input
+    dict(legb="s", extra="  leafm \\u_bound.u_u_red  (.c_o(s));\n"),                        # a leg from a macro
+    dict(legb="o", extra=flop("u_bound.u_u_red.state", "x_i[0]", "o")),                      # a core register
+    dict(legb="o", extra="  INVx1_ASAP7_75t_R g0 (.A(x_i[0]), .Y(q));\n"
+                         "  AND2x2_ASAP7_75t_R g1 (.A(q), .B(x_i[0]), .Y(o));\n"),          # logic outside the pad
+    dict(legb="open_net"),
+    dict(legb="1'h0", legc="1'h0"),                         # no data at all
+])
+def test_a_strap_pad_with_any_other_leg_names_nothing(fault):
+    assert _pad(**fault) == [1, ["gate", "u_bound.u_r8b_strap_r8pad_s/_1_"]]
+
+
+def test_strap_pad_bits_are_unverified_only_when_the_bit_is_the_feeding_one():
+    stop = ["gate", "u_bound.u_r8b_strap_r8pad_s/_1_"]
+    for ends, want in ((("x_fw_i[0]", "x_fw_i[1]"), (2, 0)), (("x_fw_i[1]", "x_fw_i[0]"), (0, 2)), ((None, None), (0, 2))):
+        F, G = _fe_die()
+        kit = [[18, stop + [e] if e else list(stop)] for e in ends]
+        _, rec = V.measured_face_credit(F, G, {2: ("p", "cmd_wo")}, {"p": {"cmd_wo": kit}}, {"p": {"u_core"}},
+                                        assigns={"fup": {"ch_up_o": "chr_c"}})
+        assert (rec["bits_unverified_comb_core"], rec["bits_not_matched"]) == want, ends

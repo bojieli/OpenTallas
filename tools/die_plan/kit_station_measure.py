@@ -256,9 +256,62 @@ def measure_inputs(netlist):
     return {p: [netlist.walk_in(b) for b in netlist.port_bits(p)] for p in netlist.inputs}
 
 
+STRAP_PAD = re.compile(r"(?:^|\.)u_r8b_strap_r8pad_\w+")          # a count-strap landing pad's own cells
+STRAP_PORT = re.compile(r"strap_r8pad_\w+")                          # its select straps
+
+
+def strap_data_bit(netlist, bit, limit=4096):
+    """the one block input bit every data branch of a strap pad's mux comes from, else None.  The whole backward cone of
+    `bit` is followed (every gate input, flop D only, never a clock).  Only the pad's own cells, stations and buffers may
+    be passed; its ends must be constants, strap_r8pad_* input bits (the select) and exactly one other input port bit.
+    A leg wired to any other bit, a second source, a macro, a logic cell outside the pad or an open net gives None."""
+    data, seen, todo = set(), set(), [bit]
+    while todo:
+        b = todo.pop()
+        if b.startswith("const:") or b in seen:
+            continue
+        seen.add(b)
+        if len(seen) > limit or b in netlist.multi:
+            return None
+        d = netlist.drv.get(b)
+        if d is None:
+            base = b.split("[")[0]
+            if base not in netlist.inputs:
+                return None
+            if not STRAP_PORT.fullmatch(base):
+                data.add(b)
+            continue
+        if d[0] == "assign":
+            todo.append(d[1])
+            continue
+        _, inst, pin, _, _ = d
+        typ, conn = netlist.cells[inst]
+        if WIRE_CELL.fullmatch(typ):
+            todo.append(conn["A"][0])
+        elif FLOP.fullmatch(typ) and (STRAP_PAD.search(inst.split("/")[0]) or is_station(inst)):
+            todo.append(conn["D"][0])
+        elif STD.fullmatch(typ) and not FLOP.fullmatch(typ) and STRAP_PAD.search(inst.split("/")[0]):
+            todo += [x for p, bits in conn.items() if not netlist._is_out(typ, p) for x in bits]
+        else:
+            return None
+    return data.pop() if len(data) == 1 else None
+
+
 def measure(netlist):
-    """-> {output port: [[stages, stop] per bit, LSB first]}"""
-    return {p: [list(netlist.walk(b)) for b in netlist.port_bits(p)] for p in netlist.outputs}
+    """-> {output port: [[stages, stop] per bit, LSB first]}.  A walk that ends on a strap pad gate whose whole cone comes
+    from one block input bit gets that bit as the stop's third item (["gate", inst, bit]); the stages stay the stations
+    in front of the pad."""
+    out = {}
+    for p in netlist.outputs:
+        out[p] = []
+        for b in netlist.port_bits(p):
+            stages, stop = netlist.walk(b)
+            if stop[0] == "gate" and STRAP_PAD.search(stop[1].split("/")[0]):
+                src = strap_data_bit(netlist, b)
+                if src is not None:
+                    stop = stop + [src]
+            out[p].append([stages, stop])
+    return out
 
 
 def main(argv=None):

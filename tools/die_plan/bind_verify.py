@@ -772,10 +772,12 @@ def comb_feed(F, G, assigns, ci, pin, bit, part):
 
 def through_comb_core(F, G, assigns, part, s, stop):
     """True when the kit walk left a flattened combinational leaf output through exactly the block input bit that feeds
-    that leaf's assigned input on the die.  The wiring is shown, the stations are not countable."""
-    if stop[0] != "port" or s[0] != "pin":
+    that leaf's assigned input on the die, directly or through a strap pad whose every data branch comes from that bit
+    (kit_station_measure.strap_data_bit).  The wiring is shown, the stations are not countable."""
+    end = stop[1] if stop[0] == "port" else stop[2] if stop[0] == "gate" and len(stop) == 3 else None
+    if end is None or s[0] != "pin":
         return False
-    m = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", stop[1])
+    m = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", end)
     feed = comb_feed(F, G, assigns, s[1], s[2], s[3], part)
     return bool(feed) and (".".join((sv_id(part), sv_id("u_bin_" + m[1]))), int(m[2] or 0)) in feed
 
