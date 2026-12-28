@@ -1,0 +1,1 @@
+- 2026-12-28 00:14 PST DONE [TIMEALL-col1] ot-run oth-ubuntu-2359023-1798443772 on tolerant-swine: rc=0 after 1927 s, ended 00:14:44, log /srv/opentallas-scratch2/claude/TIMEALL-col1/logs/col_h9_r1__t1__cl49d7a23e__pv534ef85e.log, cmd: --mem 44 --threads 8 --disk 156 --hosts epyc7,epyc8,epyc9,epyc13,intel2 --dir /srv/opentallas-scratch2/claude/TIMEALL-col1/k/col_h9_r1__t1__
