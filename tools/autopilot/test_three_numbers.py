@@ -124,3 +124,13 @@ def test_not_computed_keeps_the_old_headline_label():
     rows = [dict(die="QC", stage1="yes", signed="no")]
     txt = S.published_text(rows, "t", "r", {}, "s", three="THREE NUMBERS: NOT COMPUTED this run (x)\n")
     assert "HEADLINE (use this one)" in txt
+
+
+def test_published_file_leads_with_three_numbers_and_labels_old_table():
+    import stage1_tally as S
+    three = "THREE NUMBERS (x)\n  1 ROUTED\n"
+    body = "skipped\nrun 1\n" + three + "HEADLINE\nTHREE-NUMBER TABLE (strict, per die)\nnumber\n"
+    out = S.three_first(three, body)
+    assert out.startswith(three) and out.count("THREE NUMBERS (x)") == 1
+    assert "SUPERSEDED by THREE NUMBERS at the top (old definition, kept for tools): THREE-NUMBER TABLE" in out
+    assert S.three_first("THREE NUMBERS: NOT COMPUTED this run (x)\n", body) == body
