@@ -96664,3 +96664,4 @@ intel3: ok
 - OPS-LANE 18:38 PST trend: intel3 scratch2 322537 MB.
 - 2026-12-27 18:38 PST DIED [SF-HEAD] ot-run oth-ubuntu-2291997-1798424282 on outgoing-giraffe: rc=1 after 1244 s, ended 02:38:42, log /srv/opentallas-scratch2/claude/SF-HEAD/log/dt_lepc.log, cmd: --mem 75 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/dt_lepc -- env OT_DRC_TRUTH_LOAD_BOX=1 py | class=DESIGN-FAIL cause=DRC_TRUTH markers 490 class_a 401 class_b 0 class_l 9 real 8 odb ac9ac5526b78
 - 2026-12-27 18:40 PST FLEET epyc8 disk 18:40 PST: 97% used, 243 GB free (posted on change only: bucket or >=15 GB step; last 257 GB)
+- 2026-12-27 18:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 54.5 h old (> 12 h); no counted database is released;
