@@ -89260,3 +89260,4 @@ intel3: ok
 - 2026-12-28 11:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l1__clc6d66f5b signed but not counted for 198.9 h: missing gate merged-GDS DRC (retired record sle_su_l1__clc6d66f5b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-28 11:25 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 11:25
 - 2026-12-28 11:25 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 43G; epyc14 ?; epyc9 98% 152G; epyc10 98% 190G; epyc7 98% 172G; intel3 99% 65G;
