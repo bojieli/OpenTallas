@@ -12441,3 +12441,4 @@
 - 2026-12-28 03:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 03:41 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 03:50 PST FLEET epyc14 scratch2 free 72 GB (< 150): fleet floor alarm
+- 2026-12-28 03:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-28 03:05:24 post-checkout flag=0 prev=a6b8480d6c05 new=a6b8480d6c05 user=ubuntu cwd=/home/ubuntu/coord cmd:[914363 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh DRC-FIX: DONE post lanes/posts-auto/DRC-FIX.md ]
