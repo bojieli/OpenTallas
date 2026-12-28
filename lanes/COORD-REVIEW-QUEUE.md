@@ -97706,3 +97706,5 @@ intel3: ok
   | epyc13 | 282 GB | 0 | 226 GB free | new folders ok |
   | epyc14 | 225 GB | 3 (160 GB, oldest 0.0 h) | 198 GB free | new folders ok |
   | intel3 | 58 GB | 0 | 171 GB free | new folders ok |
+- OPS-LANE 23:20 PST trend: intel3 scratch2 175343 MB.
+- 2026-12-27 23:20 PST FLEET epyc8 disk 23:20 PST: 98% used, 192 GB free (posted on change only: bucket or >=15 GB step; last 201 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
