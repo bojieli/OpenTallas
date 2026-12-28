@@ -97067,3 +97067,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-27 20:27 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165167-1798424030 on outgoing-giraffe: rc=1 after 7994 s, ended 04:27:01, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_D.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./out/pnr_D/grt.log: [ERROR ORD-0013] Command units uninitialized. Use the read_liberty or set
+- 2026-12-27 20:27 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:27Z: MemAvailable 149 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
