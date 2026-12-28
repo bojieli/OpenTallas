@@ -1,5 +1,5 @@
 """WORKBOX-1222 (COORD; hd_spn 1bd3fd857837, "[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point"): the check-only router
-iteration is repeated with another work-box size (9, then 11 cells, offset 0) ONLY when it stopped with DRT-1231 (a pin straddling
+iteration is repeated with another work-box size (9, 11, then 15 cells, offset 0) ONLY when it stopped with DRT-1231 (a pin straddling
 a box border with every access point on the other side).  That run keeps every limit of check_only (report count, open nets,
 geometry equal, obstruction set), and the receipt and its saved log both name the size and the pin."""
 import json
@@ -86,11 +86,19 @@ def test_a_second_pin_at_size_9_moves_on_to_size_11(tmp_path, digest_equal):
     assert RB.fault(p.parent, e) is None
 
 
+def test_a_third_pin_at_size_11_moves_on_to_size_15(tmp_path, digest_equal):
+    p, seen = db(tmp_path), []
+    RB.check_only(p, "img", runner=router(fail={7: "PIN/a", 9: "PIN/b", 11: "PIN/c"}, seen=seen), mem=8)
+    e = RB.receipts(p.parent)[0]
+    assert [x["size"] for x in seen] == [7, 9, 11, 15] and e["work_box"]["size"] == 15
+    assert e["work_box"]["step"] == "15 0 3 8 0 8 0.95 3 1" and RB.fault(p.parent, e) is None
+
+
 def test_drt_1231_at_every_size_leaves_no_receipt(tmp_path, digest_equal):
     p, seen = db(tmp_path), []
     with pytest.raises(RuntimeError, match="DRT-1231 at every work-box size"):
-        RB.check_only(p, "img", runner=router(fail={7: "PIN/a", 9: "PIN/b", 11: "PIN/c"}, seen=seen), mem=8)
-    assert [x["size"] for x in seen] == [7, 9, 11] and RB.receipts(p.parent) == []
+        RB.check_only(p, "img", runner=router(fail={7: "PIN/a", 9: "PIN/b", 11: "PIN/c", 15: "PIN/d"}, seen=seen), mem=8)
+    assert [x["size"] for x in seen] == [7, 9, 11, 15] and RB.receipts(p.parent) == []
 
 
 @pytest.mark.parametrize("text", ["[ERROR DRT-0255] Maze Route cannot find path of net a in worker of routeBox (0 0) (1 1).\n",
@@ -161,8 +169,8 @@ def test_a_plain_receipt_cannot_claim_a_shift_its_log_does_not_show(tmp_path, di
     assert RB.fault(p.parent, e)[0] == "work_box"
 
 
-def test_only_sizes_9_and_11_have_a_script():
-    assert RB.BOX_SIZES == (9, 11)
+def test_only_sizes_9_11_and_15_have_a_script():
+    assert RB.BOX_SIZES == (9, 11, 15)
     for off in (0, 7, 8, 10, -2):
         with pytest.raises(ValueError):
             RB.check_tcl(off)
