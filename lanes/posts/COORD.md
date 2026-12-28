@@ -12247,3 +12247,4 @@
 - 2026-12-27 21:22 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 52 GB of 1007, scratch2 free 232 GB, load 62.85 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-27 21:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.06 avg60=1.98; load 79.10
 - 2026-12-27 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 154G; epyc14 98% 149G; epyc9 96% 284G; epyc10 99% 112G; epyc7 98% 158G; intel3 94% 233G;
+- 2026-12-27 21:27 PST FLEET watch: intel3 MemAvailable 3.6% (line 10%, level 2). Top 3 by memory: 100 GB /dpkit-svc_lo_dsdv_svc_rs__t5-3836009 paused=false oth-ubuntu-3830129-1798431523;96 GB /dpkit-svc_hi_dsdv_svc_rs__t5-3960650 paused=false oth-ubuntu-3876890-1798431703;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582; No action by me.

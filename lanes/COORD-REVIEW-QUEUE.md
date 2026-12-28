@@ -97278,3 +97278,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-27 21:27 PST FLEET watch: intel3 MemAvailable 3.6% (line 10%, level 2). Top 3 by memory: 100 GB /dpkit-svc_lo_dsdv_svc_rs__t5-3836009 paused=false oth-ubuntu-3830129-1798431523;96 GB /dpkit-svc_hi_dsdv_svc_rs__t5-3960650 paused=false oth-ubuntu-3876890-1798431703;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582; No action by me.
