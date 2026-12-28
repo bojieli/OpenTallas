@@ -87497,3 +87497,5 @@ intel3: ok
 - OPS-LANE 05:19 PST trend: epyc10 scratch2 71853 MB (floor 50 GB), epyc14 scratch2 64138 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 05:20 PST FLEET epyc8 disk 05:20 PST: 99% used, 98 GB free (posted on change only: bucket or >=15 GB step; last 75 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 05:20 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- 2026-12-28 05:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 05:20 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.3 h old (> 12 h); no counted database is released;
