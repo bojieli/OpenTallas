@@ -96550,3 +96550,4 @@ intel3: ok
   | epyc13 | 100 GB | 0 | 433 GB free | new folders ok |
   | epyc14 | 446 GB | 13 (560 GB, oldest 0.1 h) | 284 GB free | new folders ok |
   | intel3 | 204 GB | 0 | 359 GB free | new folders ok |
+- 2026-12-27 18:12 PST DIED [hub-coord] ot-run oth-ubuntu-3529660-1798423839 on tolerant-swine: rc=6 after 134 s, ended 18:12:50, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/h2_pv22267ca0.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts intel2 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF- | class=DESIGN-FAIL cause=RESULT 4 REFUSED by limits: worst_internal_ff_hold -24.28 ps < -15
