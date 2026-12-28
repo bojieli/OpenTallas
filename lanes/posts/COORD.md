@@ -12483,3 +12483,5 @@
 - 2026-12-28 04:44 PST FLEET PIN STOPPED 04:44 PST on epyc14 (N=21): ft-pin-d2-377c1a40.service ft-pin-d2-45a967ba.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-28 04:50 PST FLEET epyc14 scratch2 free 59 GB (< 150): fleet floor alarm
 - 2026-12-28 04:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.7 h old (> 12 h); no counted database is released;
+- 2026-12-28 05:00 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
+- 2026-12-28 05:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.9 h old (> 12 h); no counted database is released;
