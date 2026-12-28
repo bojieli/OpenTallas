@@ -90387,3 +90387,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:50 PST FLEET PIN STOPPED 15:50 PST on intel3 (N=10): ft-pin-ra0aece8d.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-28 15:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:50
 - 2026-12-28 15:52 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 15:52 PST: 136 running jobs, PROGRESSING 118, PLATEAU 0, SLOW 10, NO-PROGRESS 5, PAUSED 3 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc14']
+  NO-PROGRESS epyc13 recip2bf drc stage 57.8 h job 57.8 h: no new meaningful log line for 57.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
