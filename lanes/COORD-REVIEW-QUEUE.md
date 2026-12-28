@@ -88173,3 +88173,13 @@ intel3: ok
 - OPS-LANE 08:22 PST trend: intel3 scratch2 169828 MB.
 - 2026-12-28 08:23 PST FLEET watch: epyc7 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 74 GB /so_1698232_tt_33267 paused=false oth-ubuntu-1655651-1798469989;61 GB /so_1698232_ff_33267 paused=false oth-ubuntu-1655651-1798469989;39 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2943762 paused=false oth-ubuntu-2942851-1798472947; No action by me.
 - 2026-12-28 08:24 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:24Z
+- 2026-12-28 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 98G; epyc14 95% 352G; epyc9 98% 183G; epyc10 99% 110G; epyc7 98% 195G; intel3 96% 161G;
+# UNIT-FAIL 2026-12-28 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
