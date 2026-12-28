@@ -14802,6 +14802,10 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                 _TOF.verify_kit(k, tap_offset_table(P, _tof_rec["type"]), _tof_rec, lambda ps: f"{t_lib(ps) + 0.0:.4f}")
             except _TOF.TapOffsetError as exc:
                 raise gen_rtl.GenError(str(exc)) from exc
+    if os.environ.get("OT_RELAY_SITES_FILE"):                 # every released place is in the finished kit, or no kit
+        for k in kits:
+            n = kit_istations.verify_sites_in_kit(k, Path(k).name, raw["partition_types"][Path(k).name])
+            print(f"RELAY-SITES-FILE {Path(k).name}: {n} places in the kit", flush=True)
     _bound_cap_scope.close()
     return kits
 
