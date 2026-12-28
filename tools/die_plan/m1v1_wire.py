@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 RULES = "m1v1_route_rules.tcl"
+PG_V6 = "pg_v6_spacing.tcl"
 LINE = "source /work/%s\n" % RULES
 RECORD = "m1v1_fallback.json"
 SELECT = "m1v1_select.json"
@@ -51,6 +52,7 @@ def install(kd):
     if stage_file(kd, "5_2_route.odb"):
         return "left alone: already routed"
     shutil.copyfile(Path(__file__).with_name(RULES), kd / RULES)
+    shutil.copyfile(Path(__file__).with_name(PG_V6), kd / PG_V6)    # sourced by RULES
     (kd / RECORD).unlink(missing_ok=True)    # the normal rules again: an older fallback record no longer describes the kit
     done = []
     if (kd / SELECT).is_file():
