@@ -68,6 +68,15 @@
 //   Data wires between macro nodes and the rest: write 6,144 -> 3,072 (bus entering node 0), read 6,144 -> 1,024.
 //   Mutants (negative controls): OT_S81SL_XS4_MUT_NSEL (node 5 read selects one edge early),
 //   OT_S81SL_XS4_MUT_NWR (node 3 write controls one node early against its data).
+// BANKS (lane RD-C1X-STREAMER 12-27; c1x global route: one stage-3 AND-OR collected 24 x 256 read bits in one spot).
+//   Opt-in OT_S81SL_XS4_BANKS, default off = the forms above unchanged.  Three keep_hierarchy children
+//   ot_s81sl_xs4_bank, one per gather source / buffer bank: its gather capture, 9 of the 21 control copies, 8 write
+//   leaves, 8 data + 2 exponent SRAMs, pin pipelines, its slice of the read-mux line chains and its own stage-3 AND-OR
+//   into registered partials; the top ORs the three partials into the frame word.  CYCLE IDENTICAL to the same form
+//   without BANKS (no flop stage added; works with default, RDQ, XBPIPE<A>, RDHOP<H>; excludes NARROW and WREG).
+//   Controller, arrival tables (they are per beat, written by all sources), issuer, ROMs and calendar stay in the top.
+//   Mutants: OT_S81SL_XS4_MUT_BLATE=<s> (bank s gets its read-mux lines one edge late), OT_S81SL_XS4_MUT_BDROP (bank 2
+//   BF partial left out of the merge).
 // Mutants (negative controls; DUT only): OT_S81SL_XS_MUT_BANK / _OFF / _QSWAP (as main), OT_S81SL_XS4_MUT_WCOPY (one
 // rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_BFPART / _QPART (one table group left out of the
 // BF / q lookup valid OR, XS4-POR), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
@@ -772,6 +781,220 @@ module ot_s81sl_xs4_ctl (
     end
 endmodule
 
+`ifdef OT_S81SL_XS4_BANKS
+`ifdef OT_S81SL_XS4_NARROW
+`define OT_S81SL_XS4_BANKS_BAD
+`endif
+`ifdef OT_S81SL_XS4_WREG
+`define OT_S81SL_XS4_BANKS_BAD
+`endif
+// ===================================================================================================================== bank
+// One gather source / x-buffer bank (BANKS).  Every flop is a flop of the undivided form, moved here.
+(* keep_hierarchy *)
+module ot_s81sl_xs4_bank #(parameter integer BANK = 0) (
+    input  wire          clk,
+    input  wire          rst_e,      // early reset of this source's capture valids
+    input  wire [1:0]    rst_w,      // rst_l[29:28]: write-leaf parity replicas
+    input  wire          rst_x,      // rst_l[30]: exponent write parity
+    input  wire          g_v,
+    input  wire          g_fam,
+    input  wire [6:0]    g_idx,
+    input  wire [1023:0] g_d,
+    input  wire [7:0]    o_gw, o_gwf, o_gwp,      // window-open copies from the issuer
+    input  wire [7:0]    mr_e,                    // read command, common to the three banks
+    input  wire [55:0]   mr_a,
+    input  wire          er0ce, er1ce,
+    input  wire [6:0]    er0a, er1a,
+    input  wire [31:0]   ql0, ql1,                // this bank's read-mux lines: [4 j + b]
+    input  wire [1:0]    es0, es1,                // [h]
+    input  wire [255:0]  bln,                     // [64 k + 8 j + m]
+    output reg  [255:0]  hq0, hq1,                // stage-3 partials (0 where this bank is not the source)
+    output reg  [9:0]    he0, he1,
+    output reg  [1023:0] bt_d
+);
+`ifdef OT_S81SL_XS4_BANKS_BAD
+    OT_S81SL_XS4_BANKS_excludes_NARROW_and_WREG u_bad_define ();
+`endif
+    localparam integer NG = 8;
+`ifdef OT_S81SL_XS4_RDQ
+    localparam integer PHOP = `OT_S81SL_XS4_PHOP, RHOP = `OT_S81SL_XS4_RHOP;
+`else
+    localparam integer PHOP = 0, RHOP = 0;
+`endif
+`ifdef OT_S81SL_XS4_MUT_PHOP
+    localparam integer PHOP_R = PHOP - 1;
+`else
+    localparam integer PHOP_R = PHOP;
+`endif
+    genvar gm, gj, gb, gc;
+    // ---- capture: copies 0-7 = write leaf of macro c, copy 8 = exponent write leaf
+    wire ga_v [0:8]; wire ga_f [0:8]; wire [6:0] ga_g [0:8];
+    generate for (gc = 0; gc < 9; gc = gc + 1) begin : g_cc
+        (* keep = "true" *) reg v;
+        (* keep = "true" *) reg f;
+        (* keep = "true" *) reg [6:0] g;
+        always @(posedge clk or negedge rst_e) if (!rst_e) v <= 1'b0; else v <= g_v;
+        always @(posedge clk) begin f <= g_fam; g <= g_idx; end
+        assign ga_v[gc] = v; assign ga_f[gc] = f; assign ga_g[gc] = g;
+    end endgenerate
+    reg [1023:0] gd_a, gd_b;
+    always @(posedge clk) begin gd_a <= g_d; gd_b <= gd_a; end
+    wire [1023:0] d = gd_b;
+    // ---- write leaves and data macros
+    wire [255:0] mrd [0:7];
+    generate for (gm = 0; gm < 8; gm = gm + 1) begin : g_mac
+        localparam [2:0] M = gm;
+        wire v = ga_v[gm], f = ga_f[gm]; wire [6:0] g = ga_g[gm];
+        wire gwx = o_gw[(3*BANK + gm) % NG], gwf = o_gwf[(3*BANK + gm) % NG], gwp = o_gwp[(3*BANK + gm) % NG];
+        (* keep = "true" *) reg wq, wb;
+        wire wq_nx = (gwx && !gwf) ? gwp : wq, wb_nx = (gwx && gwf) ? gwp : wb;
+        always @(posedge clk or negedge rst_w[(8 * BANK + gm) / 12])
+            if (!rst_w[(8 * BANK + gm) / 12]) begin wq <= 1'b0; wb <= 1'b0; end else begin wq <= wq_nx; wb <= wb_nx; end
+        reg we; reg [6:0] wa;
+        always @(posedge clk) begin
+            we <= v && (f || (g[2] == M[2] && g[0] == M[0]));
+            wa <= f ? {wb_nx, g[6:1]} : {wq_nx, 6'd40 + {1'b0, g[6:3], g[1]}};
+        end
+        (* keep = "true" *) reg [3:0] mlo, mhi;
+        (* keep = "true" *) reg [7:0] qm;
+        always @(posedge clk) begin mlo <= {4{!f || !g[0]}}; mhi <= {4{!f || g[0]}}; qm <= {8{!f}}; end
+        wire [7:0] rsel [0:7];
+        for (gb = 0; gb < 8; gb = gb + 1) begin : g_r
+            (* keep = "true" *) reg [7:0] r;
+`ifdef OT_S81SL_XS4_MUT_WCOPY
+            wire [2:0] bx = (BANK == 1 && gm == 3) ? 3'(M - g[3:1] + 3'd1) : 3'(M - g[3:1]);
+            always @(posedge clk) begin r <= {8{f && 3'(M - g[3:1]) == 3'(gb)}}; r[5] <= f && bx == 3'(gb); end
+`else
+            always @(posedge clk) r <= {8{f && 3'(M - g[3:1]) == 3'(gb)}};
+`endif
+            assign rsel[gb] = r;
+        end
+        reg [255:0] wd;
+        integer k, b;
+        always @* begin
+            for (k = 0; k < 256; k = k + 16) begin
+                wd[k +: 16] = {16{qm[k / 32]}} & (M[1] ? d[266 + k +: 16] : d[k +: 16]);
+                for (b = 0; b < 8; b = b + 1)
+                    wd[k +: 16] = wd[k +: 16] | ({16{rsel[b][k / 32]}} & d[16 * (8 * ((k % 128) / 16) + b) +: 16]);
+            end
+        end
+        wire [255:0] wm;
+        for (gj = 0; gj < 8; gj = gj + 1) begin : g_mk
+            assign wm[32*gj +: 32] = {32{gj < 4 ? mlo[gj] : mhi[gj - 4]}};
+        end
+        wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [255:0] p_wd, p_wm;
+        ot_s81sl_xs4_hop #(.W(8), .N(PHOP_R)) u_hr (.clk(clk), .d({mr_e[gm], mr_a[7*gm +: 7]}), .q({p_re, p_ra}));
+`ifdef OT_S81SL_XS_XBPIPE
+        wire [7:0] h_m, p_m;
+        for (gj = 0; gj < 8; gj = gj + 1) begin : g_hm
+            assign h_m[gj] = wm[32*gj]; assign p_wm[32*gj +: 32] = {32{p_m[gj]}};
+        end
+        ot_s81sl_xs4_hop #(.W(272), .N(PHOP)) u_hw (.clk(clk), .d({we, wa, wd, h_m}), .q({p_we, p_wa, p_wd, p_m}));
+`else
+        ot_s81sl_xs4_hop #(.W(520), .N(PHOP)) u_hw (.clk(clk), .d({we, wa, wd, wm}), .q({p_we, p_wa, p_wd, p_wm}));
+`endif
+        wire [255:0] rd;
+        ot_sram_1r1w_128x256_m1_r2c2 u_mem (
+            .clk(clk), .r_ce_in(p_re), .r_addr_in(p_ra), .rd_out(rd),
+            .w_ce_in(p_we), .w_addr_in(p_wa), .wd_in(p_wd), .w_mask_in(p_wm),
+            .rr_en(2'b0), .rr_addr(14'b0), .cr_en(2'b0), .cr_sel(16'b0));
+`ifdef OT_S81SL_XS4_RDQ
+        (* keep = "true" *) reg [255:0] l;
+        (* keep = "true" *) reg [255:0] h;
+        always @(posedge clk) begin l <= rd; h <= l; end
+        ot_s81sl_xs4_hop #(.W(256), .N(RHOP)) u_rh (.clk(clk), .d(h), .q(mrd[gm]));
+`else
+        assign mrd[gm] = rd;
+`endif
+    end endgenerate
+    // ---- exponent write leaf (copy 8) and exponent macros
+    wire ev = ga_v[8], ef = ga_f[8]; wire [6:0] eg = ga_g[8];
+    wire egwx = o_gw[(5 + BANK) % NG], egwf = o_gwf[(5 + BANK) % NG], egwp = o_gwp[(5 + BANK) % NG];
+    (* keep = "true" *) reg ewq;
+    wire ewq_nx = (egwx && !egwf) ? egwp : ewq;
+    always @(posedge clk or negedge rst_x) if (!rst_x) ewq <= 1'b0; else ewq <= ewq_nx;
+    reg [1:0] ew; reg [6:0] ea;
+    always @(posedge clk) begin
+        ew <= {ev && !ef && eg < 7'd96 && eg[2], ev && !ef && eg < 7'd96 && !eg[2]};
+        ea <= {ewq_nx, eg[6:3], eg[1:0]};
+    end
+    wire [19:0] erd [0:1];
+    generate for (gc = 0; gc < 2; gc = gc + 1) begin : g_ex
+        wire [19:0] ed_w = {gd_b[522 +: 10], gd_b[256 +: 10]};
+        wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [19:0] p_wd;
+        ot_s81sl_xs4_hop #(.W(8), .N(PHOP_R)) u_hr (.clk(clk),
+            .d({gc == 0 ? er0ce : er1ce, gc == 0 ? er0a : er1a}), .q({p_re, p_ra}));
+        ot_s81sl_xs4_hop #(.W(28), .N(PHOP)) u_hw (.clk(clk), .d({ew[gc], ea, ed_w}), .q({p_we, p_wa, p_wd}));
+        wire [63:0] rd;
+        ot_sram_1r1w2c_128x64_m1 u_em (
+            .wclk(clk), .rclk(clk), .r_ce_in(p_re), .r_addr_in(p_ra),
+            .rd_out(rd), .w_ce_in(p_we), .w_addr_in(p_wa),
+            .wd_in({44'd0, p_wd}),
+            .w_mask_in({44'd0, 20'hfffff}));
+`ifdef OT_S81SL_XS4_RDQ
+        (* keep = "true" *) reg [19:0] l;
+        (* keep = "true" *) reg [19:0] h;
+        always @(posedge clk) begin l <= rd[19:0]; h <= l; end
+        ot_s81sl_xs4_hop #(.W(20), .N(RHOP)) u_rh (.clk(clk), .d(h), .q(erd[gc]));
+`else
+        assign erd[gc] = rd[19:0];
+`endif
+    end endgenerate
+    // ---- this bank's read-mux lines, delayed with the macro data
+`ifdef OT_S81SL_XS4_MUT_BLATE
+    localparam integer LATE = (`OT_S81SL_XS4_MUT_BLATE == BANK) ? 1 : 0;
+`else
+    localparam integer LATE = 0;
+`endif
+    wire [31:0] ql0_i, ql1_i; wire [255:0] bln_i;
+    ot_s81sl_xs4_hop #(.W(320), .N(LATE)) u_late (.clk(clk), .d({ql0, ql1, bln}), .q({ql0_i, ql1_i, bln_i}));
+    wire [31:0] ql0_t, ql1_t; wire [1:0] es0_t, es1_t; wire [255:0] bln_t;
+`ifdef OT_S81SL_XS4_RDQ
+    (* keep = "true" *) reg [31:0]  ql0_p, ql1_p, ql0_s, ql1_s;
+    (* keep = "true" *) reg [1:0]   es0_p, es1_p, es0_s, es1_s;
+    (* keep = "true" *) reg [255:0] bln_p, bln_s;
+    always @(posedge clk) begin
+        ql0_p <= ql0_i; ql1_p <= ql1_i; es0_p <= es0; es1_p <= es1; bln_p <= bln_i;
+`ifdef OT_S81SL_XS4_MUT_RDQ
+        ql0_s <= ql0_i; ql1_s <= ql1_i; es0_s <= es0; es1_s <= es1; bln_s <= bln_i;
+`else
+        ql0_s <= ql0_p; ql1_s <= ql1_p; es0_s <= es0_p; es1_s <= es1_p; bln_s <= bln_p;
+`endif
+    end
+    localparam integer XCT = RHOP + PHOP;
+    ot_s81sl_xs4_hop #(.W(64), .N(XCT)) u_cq (.clk(clk), .d({ql0_s, ql1_s}), .q({ql0_t, ql1_t}));
+    ot_s81sl_xs4_hop #(.W(4), .N(XCT)) u_ce (.clk(clk), .d({es0_s, es1_s}), .q({es0_t, es1_t}));
+    ot_s81sl_xs4_hop #(.W(256), .N(XCT)) u_cb (.clk(clk), .d(bln_s), .q(bln_t));
+`else
+    assign ql0_t = ql0_i; assign ql1_t = ql1_i; assign es0_t = es0; assign es1_t = es1; assign bln_t = bln_i;
+`endif
+    // ---- stage 3: this bank's partial registers
+    integer j3, i3, b3, k3; reg acc0, acc1;
+    always @(posedge clk) begin
+        for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
+            acc0 = 1'b0; acc1 = 1'b0;
+            for (b3 = 0; b3 < 4; b3 = b3 + 1) begin
+                acc0 = acc0 | (ql0_t[4 * j3 + b3] & mrd[b3][32 * j3 + i3]);
+                acc1 = acc1 | (ql1_t[4 * j3 + b3] & mrd[4 + b3][32 * j3 + i3]);
+            end
+            hq0[32 * j3 + i3] <= acc0; hq1[32 * j3 + i3] <= acc1;
+        end
+        for (i3 = 0; i3 < 10; i3 = i3 + 1) begin
+            acc0 = 1'b0; acc1 = 1'b0;
+            for (b3 = 0; b3 < 2; b3 = b3 + 1) begin
+                acc0 = acc0 | (es0_t[b3] & erd[0][10 * b3 + i3]);
+                acc1 = acc1 | (es1_t[b3] & erd[1][10 * b3 + i3]);
+            end
+            he0[i3] <= acc0; he1[i3] <= acc1;
+        end
+        for (k3 = 0; k3 < 4; k3 = k3 + 1) for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
+            acc0 = 1'b0;
+            for (b3 = 0; b3 < 8; b3 = b3 + 1) acc0 = acc0 | (bln_t[64 * k3 + 8 * j3 + b3] & mrd[b3][32 * j3 + i3]);
+            bt_d[256 * k3 + 32 * j3 + i3] <= acc0;
+        end
+    end
+endmodule
+`endif
 // ===================================================================================================================== top
 // INSTANCE selects simulation images only; empty preserves the historical ROM names.
 // XOUT (lane S81-DSDV-OUTLINE 12-17; structural fix "register relays" for the x out leg): XOUT plain flops on xw_v / xw_d
@@ -844,7 +1067,12 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     wire [6:0] ga_g [0:2][0:NA-1];
     genvar gs, gc, gm, gj, ga, gb;
     generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_cs
+`ifdef OT_S81SL_XS4_BANKS
+        // copies 0-7 (write leaves) and 19 (exponent leaf) live in the bank
+        for (gc = 8; gc < NA; gc = gc + (gc == 18 ? 2 : 1)) begin : g_cc
+`else
         for (gc = 0; gc < NA; gc = gc + 1) begin : g_cc
+`endif
             (* keep = "true" *) reg v;
             (* keep = "true" *) reg f;
             (* keep = "true" *) reg [6:0] g;
@@ -853,8 +1081,10 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             assign ga_v[gs][gc] = v; assign ga_f[gs][gc] = f; assign ga_g[gs][gc] = g;
         end
     end endgenerate
+`ifndef OT_S81SL_XS4_BANKS
     reg [3071:0] gd_a, gd_b;
     always @(posedge clk) begin gd_a <= g_d; gd_b <= gd_a; end
+`endif
     (* keep = "true" *) reg [1:0] isv_a;
     always @(posedge clk or negedge rst_e[3]) if (!rst_e[3]) isv_a <= 2'd0; else isv_a <= {2{is_v_p}};
     reg [44:0] ip_a; reg ow_a; reg [7:0] of_a; reg [27:0] rv_a;
@@ -987,6 +1217,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     // gather source s, beat g, family f: level-B decodes from capture copy c of source s:
     //   c 0-7 write leaf of macro c, c 8-13 q set one-hots (16 beats each), c 14-18 BF set one-hots, c 19 exponent
     //   write leaf, c 20 range / duplicate faults.
+`ifndef OT_S81SL_XS4_BANKS
     wire [255:0] mw_d [0:2][0:7], mw_m [0:2][0:7];
     wire [6:0]   mw_a [0:2][0:7];
     wire         mw_e [0:2][0:7];
@@ -1105,6 +1336,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
 `endif
         end
     end endgenerate
+`endif
     // arrival-table set one-hots (no parity; the table groups apply theirs): q beats 0-95, BF beats 0-79
     wire [95:0] ohq [0:2]; wire [79:0] ohb [0:2];
     generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_oh
@@ -1183,6 +1415,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             assign hitq[G] = hit;
         end
     end endgenerate
+`ifndef OT_S81SL_XS4_BANKS
     // exponent write leaf (copy 19): per source two SRAMs (beat bit 2), row {wpar_q, beat[6:3], beat[1:0]},
     // word {block 2 beat + 1, block 2 beat} exponents
     wire [1:0] ew [0:2]; wire [6:0] ea [0:2];
@@ -1205,6 +1438,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         assign ew[gs] = e; assign ea[gs] = a;
 `endif
     end endgenerate
+`endif
     // range / duplicate write faults (copy 20 of every source)
     reg [2:0] wrng; reg wdup;
     always @(posedge clk) begin
@@ -1354,6 +1588,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         OT_S81SL_XS_RDHOP_must_be_1_to_6_and_equal_RHOP_and_needs_XBPIPE_RDQ_or_NARROW u_bad_define ();
     end endgenerate
 `endif
+`ifndef OT_S81SL_XS4_BANKS
     wire [255:0] mrd [0:2][0:7];
     wire [63:0]  erd [0:2][0:1];
     generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_bank
@@ -1396,6 +1631,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
                 .w_mask_in({44'd0, 20'hfffff}));
         end
     end endgenerate
+`endif
     // ---- stage 2: table lookups (one-hot index lines) -> registered one-hot read-mux lines
     // q lookups L: v, s.  XS4-POR: the same split by table group as BF below (g_tg[g], g = 0..11: beats 8 g .. 8 g + 7 = lines
     // 96 p + 8 g + i); u_p takes the group's own table bits and each copy's 16 line bits of that group, and returns 3 bits a copy.
@@ -1505,6 +1741,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     end
 `ifdef OT_S81SL_XS4_RDQ
+`ifndef OT_S81SL_XS4_BANKS
     // ---- RDQ: macro read landing pair (l = at the pin, only load of the pin; h = hop, feeds stage 3)
     wire [255:0] mrd_s [0:2][0:7];
     wire [19:0]  erd_s [0:2][0:1];
@@ -1522,7 +1759,19 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             ot_s81sl_xs4_hop #(.W(20), .N(RHOP)) u_rh (.clk(clk), .d(h), .q(erd_s[gs][gc]));
         end
     end endgenerate
+`endif
     // the registered read-mux lines and the controller frame bits wait the same 2 edges
+`ifdef OT_S81SL_XS4_BANKS
+    (* keep = "true" *) reg [77:0]  bcx_p, bcx_s;     // {bc_hr[609:578], bc_hr[45:0]}
+    (* keep = "true" *) reg [68:0]  bvc_p, bvc_s;
+    always @(posedge clk) begin
+        bcx_p <= {bc_hr[609:578], bc_hr[45:0]}; bvc_p <= bvc;
+        bcx_s <= bcx_p; bvc_s <= bvc_p;
+    end
+    localparam integer XCT = RHOP + PHOP;
+    wire [77:0] bcx_t; wire [68:0] bvc_t;
+    ot_s81sl_xs4_hop #(.W(147), .N(XCT)) u_cf (.clk(clk), .d({bcx_s, bvc_s}), .q({bcx_t, bvc_t}));
+`else
     (* keep = "true" *) reg [95:0]  ql0_p, ql1_p, ql0_s, ql1_s;
     (* keep = "true" *) reg [5:0]   es0_p, es1_p, es0_s, es1_s;
     (* keep = "true" *) reg [767:0] bln_p, bln_s;
@@ -1544,6 +1793,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     ot_s81sl_xs4_hop #(.W(12), .N(XCT)) u_ce (.clk(clk), .d({es0_s, es1_s}), .q({es0_t, es1_t}));
     ot_s81sl_xs4_hop #(.W(768), .N(XCT)) u_cb (.clk(clk), .d(bln_s), .q(bln_t));
     ot_s81sl_xs4_hop #(.W(147), .N(XCT)) u_cf (.clk(clk), .d({bcx_s, bvc_s}), .q({bcx_t, bvc_t}));
+`endif
 `define OT_XS4_MRD(a, b) mrd_s[a][b]
 `define OT_XS4_ERD(a, c, i) erd_s[a][c][i]
 `define OT_XS4_QL0 ql0_t
@@ -1666,6 +1916,39 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     end
     ot_s81sl_xs4_hop #(.W(20), .N(8)) u_nhe (.clk(clk), .d({he0_e, he1_e}), .q({he0, he1}));
 `else
+`ifdef OT_S81SL_XS4_BANKS
+    // ---- BANKS: the three bank blocks; stage 3 lives in them, the partials are ORed here
+    wire [55:0] mr_a_v; wire [7:0] mr_e_v;
+    generate for (gm = 0; gm < 8; gm = gm + 1) begin : g_mrv
+        assign mr_a_v[7*gm +: 7] = mr_a[gm]; assign mr_e_v[gm] = mr_e[gm];
+    end endgenerate
+    wire [255:0] bhq0 [0:2], bhq1 [0:2]; wire [9:0] bhe0 [0:2], bhe1 [0:2]; wire [1023:0] bbt [0:2];
+    generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_bank
+        wire [31:0] q0b, q1b; wire [255:0] blnb;
+        for (gm = 0; gm < 32; gm = gm + 1) begin : g_lq
+            assign q0b[gm] = ql0[12 * (gm / 4) + 4 * gs + (gm % 4)];
+            assign q1b[gm] = ql1[12 * (gm / 4) + 4 * gs + (gm % 4)];
+        end
+        for (gm = 0; gm < 256; gm = gm + 1) begin : g_lb
+            assign blnb[gm] = bln[192 * (gm / 64) + 24 * ((gm / 8) % 8) + 8 * gs + (gm % 8)];
+        end
+        ot_s81sl_xs4_bank #(.BANK(gs)) u_b (.clk(clk), .rst_e(rst_e[gs]), .rst_w(rst_l[29:28]), .rst_x(rst_l[30]),
+            .g_v(g_v[gs]), .g_fam(g_fam[gs]), .g_idx(g_idx[7*gs +: 7]), .g_d(g_d[1024*gs +: 1024]),
+            .o_gw(o_gw), .o_gwf(o_gwf), .o_gwp(o_gwp), .mr_e(mr_e_v), .mr_a(mr_a_v),
+            .er0ce(er0ce), .er1ce(er1ce), .er0a(er0a), .er1a(er1a),
+            .ql0(q0b), .ql1(q1b), .es0(es0[2*gs +: 2]), .es1(es1[2*gs +: 2]), .bln(blnb),
+            .hq0(bhq0[gs]), .hq1(bhq1[gs]), .he0(bhe0[gs]), .he1(bhe1[gs]), .bt_d(bbt[gs]));
+    end endgenerate
+    wire [255:0] hq0 = bhq0[0] | bhq0[1] | bhq0[2];
+`ifdef OT_S81SL_XS4_MUT_BDROP
+    // negative control: bank 2 left out of the BF word only (its macros stay in use, so the pin-level miter keeps its ports)
+    wire [1023:0] bt_d = bbt[0] | bbt[1];
+`else
+    wire [1023:0] bt_d = bbt[0] | bbt[1] | bbt[2];
+`endif
+    wire [255:0] hq1 = bhq1[0] | bhq1[1] | bhq1[2];
+    wire [9:0] he0 = bhe0[0] | bhe0[1] | bhe0[2], he1 = bhe1[0] | bhe1[1] | bhe1[2];
+`else
     // ---- stage 3: output registers (AND-OR of the registered lines)
     reg [255:0] hq0, hq1; reg [9:0] he0, he1; reg [1023:0] bt_d;
     integer j3, i3, a3, b3, k3; reg acc0, acc1;
@@ -1693,6 +1976,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             bt_d[256 * k3 + 32 * j3 + i3] <= acc0;
         end
     end
+`endif
 `endif
 
     // ================================================================== frame word: f_bus -> lane (dsfd_pq_lx STATIC_X2)
