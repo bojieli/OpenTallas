@@ -87253,3 +87253,14 @@ intel3: ok
 - 2026-12-28 04:26 PST DIED [PVSO] ot-run otrun-tolerant-swine-2702217 on tolerant-swine: rc=78 after 1 s, ended 04:26:02 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/span/kit_t2/cts.log, cmd: --mem 80 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/span/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2 --stage /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (110 of 140 GB scratch free); a draining host tak
 - 2026-12-28 04:26 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-28 04:26 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-1087947 on mighty-parakeet: rc=78 after 3 s, ended 12:26:21, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/4508bc7cafa2.log, cmd: --mem 40 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/4508bc7cafa2 --disk 5 -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (124 of 150 GB scratch free); a draining host takes 
+- 2026-12-28 04:26 PST FLEET-FIX HOST TABLE 12:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 261 GB | 0 | 110 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 771 GB | 0 | 158 GB free | new folders ok |
+  | epyc8 | 95 GB | 0 | 66 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 0 GB | 14 (963 GB, oldest 0.1 h) | 161 GB free | new folders ok |
+  | epyc10 | 230 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 15 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 139 GB | 1 (220 GB, oldest 0.1 h) | 64 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 186 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
