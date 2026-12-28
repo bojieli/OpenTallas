@@ -2210,6 +2210,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_branch"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "copies"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "optional": {"type": "boolean"}, "note": {"type": "string"},
+                       # LANDING-DEST-1: the row names direct readers of a lane pad (relay_branch.apply)
+                       "direct": {"type": "boolean"},
                        "copies": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False,
                            "required": ["name", "sinks"], "properties": {
                                "name": {"type": "string", "minLength": 1},
