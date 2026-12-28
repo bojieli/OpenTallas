@@ -89566,3 +89566,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | 35 GB | 2 (243 GB, oldest 0.2 h) | 122 GB free | new folders ok |
   | intel3 | 86 GB | 2 (220 GB, oldest 0.1 h) | 60 GB free | new job folders REFUSED (DRAINING) |
 - OPS-LANE 12:39 PST trend: intel3 scratch2 62102 MB.
+- 2026-12-28 12:40 PST FLEET epyc14 scratch2 free 124 GB (< 150): fleet floor alarm
