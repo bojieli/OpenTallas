@@ -683,7 +683,6 @@ def _ast_lhs(assign):
         if not name:
             continue
         bits = None
-        used = frozenset(re.findall(r"str='\\\\?([^']*)'", ' '.join(x[3] for c in n[4] if c[0] in ('AST_RANGE', 'AST_MULTIRANGE') for x in _ast_nodes(c))))
         if len(n[4]) == 1 and n[4][0][0] == 'AST_RANGE':
             vals = [re.search(r"bits='([01]+)'", c[3]) for c in n[4][0][4] if c[0] == 'AST_CONSTANT']
             if vals and len(vals) == len(n[4][0][4]) and all(vals):
@@ -692,6 +691,7 @@ def _ast_lhs(assign):
         first = n[4][0] if n[4] and n[4][0][0] in ('AST_RANGE', 'AST_MULTIRANGE') else None
         if first and first[0] == 'AST_MULTIRANGE' and first[4]:
             first = first[4][0]
+        used = frozenset(re.findall(r"str='\\\\?([^']*)'", ' '.join(x[3] for x in _ast_nodes(first)))) if first else frozenset()
         key = ';'.join(x[0] + ''.join(re.findall(r"(?:str|bits)='[^']*'", x[3])) for x in _ast_nodes(first)) if first else ''
         out.append((name.group(1), bits, used, key))
     return out
@@ -705,13 +705,16 @@ def _ast_nodes(node):
         todo.extend(n[4])
 
 
-def _ast_overlap(a, b, loop_vars=frozenset()):
+def _ast_overlap(a, b):
+    """may the direct write a hit bits of the earlier conditional write b?  (name, bits, index vars, index key[, loops, carried])"""
     if a[0] != b[0]:
         return a[0].startswith(b[0] + '.') or b[0].startswith(a[0] + '.')
     if a[1] is not None and b[1] is not None:
         return a[1][0] <= b[1][1] and b[1][0] <= a[1][1]
-    if a[3] and b[3] and (a[2] | b[2]) & loop_vars:     # unrolled: rh[b] and rh[8 + r] are other words
-        return a[3] == b[3]
+    # Unrolled, an index that follows the variable of a loop both writes are in is known to differ only here: in one iteration two
+    # expressions that differ (v[i] / v[i + 1]), across iterations the same one (rh[b]).  Anything else is taken to overlap.
+    if a[3] and b[3] and a[4] & b[4] and not re.search(r'AST_(DIV|MOD|SHIFT|SHIFT_RIGHT|BIT_AND|REDUCE)', a[3] + b[3]):
+        return (a[3] != b[3]) if b[5] else (a[3] == b[3])
     return True
 
 
@@ -728,27 +731,30 @@ def _ast_writes(node):
 def nba_order_hits(dump):
     """sorted [(file, line, signal)]: a direct nonblocking assignment in a branch after a nested conditional of the branch wrote the same bits"""
     tree = _ast_tree(dump)
-    loop_vars = frozenset(w[0] for n in _ast_nodes(tree) if n[0] == 'AST_FOR' and n[4] for w in _ast_lhs(n[4][0]))
-    hits, todo = set(), [tree]
+    hits, todo = set(), [_ast_tree(dump)]
 
-    def sequence(block, earlier):
+    def tag(w, loops):                                   # loops: {variable: the loop it belongs to, here}
+        return (*w, frozenset(loops[v] for v in w[2] if v in loops), False)
+
+    def sequence(block, earlier, loops):
         for child in block[4]:
             if child[0] == 'AST_BLOCK':
-                sequence(child, earlier)
+                sequence(child, earlier, loops)
             elif child[0] == 'AST_CASE':
-                earlier += _ast_writes(child)
+                earlier += [tag(w, loops) for w in _ast_writes(child)]
             elif child[0] in ('AST_FOR', 'AST_WHILE', 'AST_REPEAT'):
                 var = {w[0] for w in (_ast_lhs(child[4][0]) if child[0] == 'AST_FOR' and child[4] else [])}
+                inner = dict(loops, **{v: id(child) for v in var})
                 start = len(earlier)
                 for again in (False, True):              # a later iteration follows an earlier one
-                    if again:                            # which wrote other bits where the index follows the loop variable
-                        earlier[start:] = [w for w in earlier[start:] if not (w[2] & var)]
+                    if again:
+                        earlier[start:] = [(*w[:5], w[5] or id(child) in w[4]) for w in earlier[start:]]
                     for body in child[4]:
                         if body[0] == 'AST_BLOCK':
-                            sequence(body, earlier)
+                            sequence(body, earlier, inner)
             elif child[0] == 'AST_ASSIGN_LE':
-                for target in _ast_lhs(child):
-                    if any(_ast_overlap(target, w, loop_vars) for w in earlier):
+                for target in (tag(w, loops) for w in _ast_lhs(child)):
+                    if any(_ast_overlap(target, w) for w in earlier):
                         hits.add((child[1], child[2], target[0]))
 
     while todo:
@@ -756,7 +762,7 @@ def nba_order_hits(dump):
         if node[0] in ('AST_COND', 'AST_CONDX', 'AST_CONDZ'):
             for child in node[4]:
                 if child[0] == 'AST_BLOCK':
-                    sequence(child, [])
+                    sequence(child, [], {})
         todo.extend(node[4])
     return sorted(hits)
 

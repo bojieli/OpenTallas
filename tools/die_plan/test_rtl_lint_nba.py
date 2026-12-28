@@ -27,10 +27,13 @@ def module(body):
 
 BAD = ["if(en) begin if(w) q<=0; q<=pa; end", "if(en) q<=1; else begin if(w) q<=0; q<=pa; end",
        "case(en) 1'b1: begin if(w) q<=0; q<=pa; end default: ; endcase", "if(en) begin if(w) v<=0; for(i=0;i<2;i=i+1) v[i]<=pa; end",
-       "if(en) begin for(i=0;i<2;i=i+1) begin if(w) v[i]<=0; v[i]<=pa; end end"]
+       "if(en) begin for(i=0;i<2;i=i+1) begin if(w) v[i]<=0; v[i]<=pa; end end",
+       # PR-REVIEW-2 on #1977: a loop index against a constant or another loop's index
+       "if(en) begin if(w) v[1]<=0; for(i=0;i<2;i=i+1) v[i]<=pa; end", "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; v[1]<=pa; end",
+       "if(en) begin for(i=0;i<2;i=i+1) if(w) v[i]<=0; for(i=0;i<1;i=i+1) v[i+1]<=pa; end",
+       "if(en) begin for(i=0;i<2;i=i+1) begin if(w) v[i+1]<=0; v[i]<=pa; end end"]
 GOOD = ["if(w) q<=0; q<=pa;", "if(en) begin q<=pa; if(w) q<=0; end", "if(en) begin if(w) q<=0; if(pa) q<=1; end",
         "if(en) begin if(w) v[0]<=0; v[1]<=pa; end", "if(en) begin if(w) q<=0; v<=0; end",
-        "if(en) begin for(i=0;i<1;i=i+1) if(w) v[i]<=0; for(i=0;i<1;i=i+1) v[i+1]<=pa; end",
         "if(en) begin for(i=0;i<2;i=i+1) begin v[i]<=0; if(w) v[i]<=pa; end end"]
 
 
