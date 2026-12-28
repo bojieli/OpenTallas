@@ -3,8 +3,10 @@ from pathlib import Path
 
 import pytest
 
+import bind as BD
 import r8 as R8
 import reducer_align as A
+from test_bind_svc_arrival_stage import run_bind, torn_check  # noqa: F401  (cmd_bind with its heavy stages stubbed)
 
 SUB = "dvs_W0.u_core.u_sub"
 RED = SUB + ".u_red"
@@ -36,7 +38,7 @@ def test_one_short_bit_fails():
     assert A.check(s, ["W0"])[1]
 
 
-@pytest.mark.parametrize("bit", ["l_ov[5]", "l_out[131]"])
+@pytest.mark.parametrize("bit", ["l_ov[0]", "l_ov[5]", "l_ov[7]", "l_out[0]", "l_out[131]", "l_out[255]"])
 def test_a_missing_or_tied_bit_fails(bit):
     assert A.check(sinks(drop=(f"{RED}.{bit}",)), ["W0"])[1]
     s = sinks()
@@ -79,6 +81,30 @@ def test_the_qc_release_asbuilt_lists_the_pad_table():
     assert name in asbuilt["land_r8_extra"]
     members = json.loads((root / name).read_text())["members"]
     assert len(members) == 108 and all(m["sink"].endswith("u_sub.u_red") and m["sink_port"] in A.BITS for m in members)
+
+
+def _no_stop(out, tree, sha, allow, scoped):
+    return dict(torn_check(out, tree, sha, allow, scoped), stop=[], open_die_obligation=None)
+
+
+@pytest.mark.parametrize("mode", ["strict", "trial", "scoped"])
+def test_cmd_bind_runs_the_gate_and_only_a_full_strict_bind_stops(run_bind, monkeypatch, capsys, tmp_path, mode):  # noqa: F811
+    monkeypatch.delenv("OT_BIND_TRIAL", raising=False)
+    monkeypatch.setattr(BD, "only_types_select", lambda *a, **k: True if mode == "scoped" else None)
+
+    class Plan(dict):
+        pass
+    plan = Plan(die=dict(name="qwen_compute"), partitions=[dict(name="sl_W0_su_c")])
+    monkeypatch.setattr(BD, "_bind_through_landings",
+                        (lambda f: lambda a: (lambda r: (r[0], r[1], setattr(r[2], "plan", plan) or setattr(r[2], "plan_dir", tmp_path) or r[2], r[3], r[4]))(f(a)))(
+                            BD._bind_through_landings))
+    rc, B, rep = run_bind(_no_stop, trial=mode == "trial")
+    mine = [e for e in B.errors if e.startswith("REDUCER_LANE_SKEW")]
+    printed = "bind: DO_NOT_COUNT REDUCER_LANE_SKEW slice W0" in capsys.readouterr().out
+    assert rep["reducer_align"]["errors"]
+    assert (bool(mine), printed) == ((True, False) if mode == "strict" else (False, True))
+    # the report is what the release gate reads (rc is 1 only with --strict; the stub binds without it)
+    assert any(e.startswith("REDUCER_LANE_SKEW") for e in rep["errors"]) == (mode == "strict")
 
 
 def _bus_groups():

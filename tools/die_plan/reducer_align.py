@@ -61,6 +61,21 @@ def check(sinks, slices):
     return rec, errs
 
 
+def bind_gate(plan, sinks, rep, errors, trial, scoped):
+    """cmd_bind's gate on its own sink record.  A full strict bind puts every finding into `errors`; a --trial or
+    only-types bind prints DO_NOT_COUNT instead.  The record and the findings go into rep["reducer_align"]."""
+    slices, errs = expected_slices((plan.get("die") or {}).get("name"), [p["name"] for p in plan.get("partitions", [])])
+    rec, more = check(sinks, slices)
+    errs += more
+    if rec or errs:
+        rep["reducer_align"] = dict(reducers=rec, errors=errs)
+    if trial or scoped:
+        for e in errs:
+            print(f"bind: DO_NOT_COUNT {e}", flush=True)
+    else:
+        errors.extend(errs)
+
+
 if __name__ == "__main__":
     import sys
     rec, errs = check(json.load(open(sys.argv[1])), QC_SLICES)

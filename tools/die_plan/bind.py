@@ -8463,18 +8463,8 @@ def cmd_bind(a):
     if not omit_sinks:
         import reducer_align
         import svc_arrival_check as _SAC
-        _ra_slices, _ra_errs = reducer_align.expected_slices(B.plan["die"]["name"],
-                                                             [p["name"] for p in B.plan["partitions"]])
-        _ra_rec, _ra_more = reducer_align.check(sinks, _ra_slices)
-        _ra_errs += _ra_more
-        if _ra_rec:
-            rep["reducer_align"] = dict(reducers=_ra_rec, errors=_ra_errs)
-        _ra_trial = True if getattr(a, "trial", False) else _SAC.trial_from_env()
-        if _ra_errs and (_ra_trial or only_types_select(B.by_type, B.types) is not None):
-            for e in _ra_errs:
-                print(f"bind: DO_NOT_COUNT {e}", flush=True)
-        else:
-            B.errors.extend(_ra_errs)
+        reducer_align.bind_gate(B.plan, sinks, rep, B.errors, True if getattr(a, "trial", False) else _SAC.trial_from_env(),
+                                only_types_select(B.by_type, B.types) is not None)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,
