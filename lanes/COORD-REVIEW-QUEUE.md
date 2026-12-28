@@ -90153,3 +90153,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:15 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 23:15Z
 - 2026-12-28 15:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4748 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 15:15 PST trend: intel3 scratch2 30524 MB.
+- 2026-12-28 15:15 PST FLEET watch: intel3 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;79 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;76 GB /dpkit-svc_lo_dsdv_svc_rs__t2-3709534 paused=false oth-ubuntu-3700833-1798474707; No action by me.
+- 2026-12-28 15:15 PST [PLACE-S81-LEAF watch] LIVE
