@@ -529,7 +529,7 @@ def pg_v4_bar(pdn):
         return pdn
     # M5 is vertical. A 120 nm bar spanning its width satisfies V4.M5.AUX.2.
     # Limit the fixed via to the stock top stack and M4 macro connections.
-    stock = (r"(?m)^(add_pdn_connect -grid \{top\} -layers \{M2 M5\}|"
+    stock = (r"(?m)^(add_pdn_connect -grid \{top\} -layers \{M2 M5\}(?: -ongrid \{M4\})?|"
              r"add_pdn_connect -grid \{(?:core_pg_M4|core_macros|macro)\} -layers \{M4 M5\})$")
     return re.sub(stock, lambda m: f"{m[0]} -fixed_vias {{{PG_V4_BAR}}}", pdn)
 

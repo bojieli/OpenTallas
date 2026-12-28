@@ -201,7 +201,7 @@ def build_tcl(info, cells, pins):
           # otherwise sit 33 nm from a wire tip next to a face pin: M4.S.3/4)
           "add_pdn_stripe -grid top -layer M5 -width 0.12 -spacing 0.072 -pitch %.3f -offset %.3f" % (core_w, info["clk_column_x_um"] + 1.0 - x0),
           "add_pdn_connect -grid top -layers {M1 M2}",
-          "add_pdn_connect -grid top -layers {M2 M5}",
+          "add_pdn_connect -grid top -layers {M2 M5} -ongrid {M4}",
           "pdngen",
           "source $P/setRC.tcl",
           "set_routing_layers -signal M2-M5 -clock M2-M5",
