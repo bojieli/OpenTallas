@@ -87509,3 +87509,13 @@ intel3: ok
 - 2026-12-28 05:24 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - OPS-LANE 05:25 PST trend: epyc10 scratch2 71257 MB (floor 50 GB), epyc14 scratch2 63528 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 123G; epyc14100% 63G; epyc9 99% 102G; epyc10100% 70G; epyc7 98% 190G; intel3 97% 117G;
+- 2026-12-28 05:25 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 8 GB free (step 10 GB: at 0 every lane stops) at 2026-12-28T13:25:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +59MB; /tmp/claude-1000 +3727MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=182631MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
+# UNIT-FAIL 2026-12-28 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
