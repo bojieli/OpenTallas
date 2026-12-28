@@ -89623,3 +89623,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:59 PST trend: intel3 scratch2 49976 MB.
 - 2026-12-28 13:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4613 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 13:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.0 h old (> 12 h); no counted database is released;
+- 2026-12-28 13:00 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 13:00 PST SMELL [SMELL-WATCH -> KV-SIGN; cc COORD] 1 kit-class(es): qkd_hr_core_tx_q5 run [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
