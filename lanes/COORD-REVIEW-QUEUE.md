@@ -89533,3 +89533,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:30 PST PLATEAU-REPAIR [SMELL-WATCH -> C1X-A, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_c1x_C__t4 epyc13 oth-ubuntu-4043922-1798447122: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-28 12:31 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.4 h old (> 12 h); no counted database is released;
+- 2026-12-28 12:31 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=5.29 avg60=5.83; load 193.56
+- 2026-12-28 12:31 PST FLEET epyc8 scratch2 free 179 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
