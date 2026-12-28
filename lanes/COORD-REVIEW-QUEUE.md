@@ -88024,3 +88024,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 07:26 PST trend: epyc10 scratch2 120118 MB (floor 50 GB), epyc14 scratch2 142463 MB (floor 150 GB).
+- 2026-12-28 07:27 PST DIED [COUNT] ot-run oth-ubuntu-421805-1798458837 on outgoing-giraffe: rc=1 after 12809 s, ended 15:27:19, log /srv/opentallas-scratch2/claude/COUNT-s6c/ffbce93a28fe/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 64 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./ffbce93a28fe/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./ffbce93a28fe/run.log: ot-run: io pressure full avg60: epyc8 0.6 % ./ffbce93a28fe/run.log: ot-run: -> epyc8 ./ffbce93a28fe/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5ed5797e5531 (current; TOOLSTALE reference for the whole run) ./ffbce93a28fe/run.lo
