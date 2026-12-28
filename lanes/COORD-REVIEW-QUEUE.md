@@ -88708,3 +88708,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 159.3 h: no stage log, cpu idle 0.0 cores, job 159.3 h (hung)
 - 2026-12-28 09:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: no rt/current ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-28 09:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
+- OPS-LANE 09:53 PST trend: epyc10 scratch2 410794 MB (floor 50 GB), epyc14 scratch2 246032 MB (floor 150 GB).
+- 2026-12-28 09:53 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 17:53Z
