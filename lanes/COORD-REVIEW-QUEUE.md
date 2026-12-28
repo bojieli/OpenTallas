@@ -97498,3 +97498,13 @@ intel3: ok
 - OPS-LANE 22:24 PST trend: epyc10 scratch2 172010 MB (floor 50 GB), epyc14 scratch2 170348 MB (floor 150 GB).
 - OPS-LANE 22:24 PST trend: intel3 scratch2 196446 MB.
 - 2026-12-27 22:24 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 267 GB, falling 40 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-LINK 4 GB/h; COL-REBUILD 3 GB/h; SVC-RTL 2 GB/h; DRC-FIX 2 GB/h; QC-SIGN-A 1 GB/h (cron disk_rate.py; read-only)
+- 2026-12-27 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 166G; epyc14 98% 167G; epyc9 97% 247G; epyc10 98% 168G; epyc7 98% 151G; intel3 95% 192G;
+# UNIT-FAIL 2026-12-27 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: oth-ubuntu-3262658-1798436084.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
