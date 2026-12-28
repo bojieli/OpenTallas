@@ -96791,3 +96791,13 @@ intel3: ok
 - 2026-12-27 19:08 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 27 GB of 1007, scratch2 free 295 GB, load 90.98 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 19:08 PST trend: intel3 scratch2 302733 MB.
 - 2026-12-27 19:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-27 19:09 PST FLEET HOSTS TABLE 2026-12-27 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 196 / 1007 | 159 | 113.75 / 96 | ? / ? | -
+  epyc8 | 207 / 1007 | 205 | 403.77 / 96 | ? / ? | -
+  epyc9 | 137 / 1007 | 335 | 80.14 / 96 | ? / ? | -
+  epyc10 | 415 / 1007 | 204 | 50.13 / 96 | ? / ? | -
+  epyc13 | 188 / 1007 | 384 | 73.53 / 96 | ? / ? | -
+  epyc14 | 299 / 1007 | 218 | 61.00 / 96 | ? / ? | -
+  intel3 | 27 / 1007 | 295 | 90.98 / 112 | ? / ? | MEM<100GB
+  intel2 | 181 / 1007 | 219 | 104.61 / 112 | ? / ? | -
