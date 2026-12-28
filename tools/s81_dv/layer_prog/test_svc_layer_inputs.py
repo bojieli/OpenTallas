@@ -144,7 +144,9 @@ def test_the_lowering_of_a_layer_has_the_stage_dates(tmp_path, monkeypatch):
 def test_bound_inputs_reach_the_lowering_context(tmp_path, monkeypatch, given):
     """what lower_svc.bound_inputs returns for this bind is ctx['svc_cycles'] of the service lowering"""
     from layer_prog import bound_data as BD
-    die = SimpleNamespace(die_source={}, timing_contract={}, links={}, xfin=None)
+    from layer_prog import capture_delay                                 # not the subject here: the stand-in die has no slices
+    monkeypatch.setattr(capture_delay, 'for_compile', lambda *a, **k: (0, {}))
+    die = SimpleNamespace(die_source={}, timing_contract={}, links={}, xfin=None, slices=dict)
     bind = dict(netlist_sha256='n', bound=str(tmp_path / 'bind'), provenance=dict(plan='p.json', plan_sha256='sha of the plan'), image_selectors={})
     calls = []
     monkeypatch.setattr(DC, 'LAYERS', ())                                 # the profile check is not the subject here

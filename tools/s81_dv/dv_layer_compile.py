@@ -487,7 +487,7 @@ def memh(words, width):
 
 
 # ================================================================================================= op-level schedule
-def layer_schedule(tree, layer, workload='ar', xfin_delivery_cycles=0, xfin_eng_cycles=0):
+def layer_schedule(tree, layer, workload='ar', xfin_delivery_cycles=0, xfin_eng_cycles=0, capture_extra=None):
     """the priced p4l static schedule of one layer (dv_layer_price.py: dv_price dv_base deltas + p4l land plan,
     half-cycle), node start / end rebased to the layer's first start"""
     import dv_layer_price as lp
@@ -502,7 +502,8 @@ def layer_schedule(tree, layer, workload='ar', xfin_delivery_cycles=0, xfin_eng_
     # CAPC5k with explicit C->CAP and CAP->C landings: six child edges plus
     # three edges in each direction. Keep dependent issues behind capture.
     # Opt-in must match ot_s81sl_slice_c1x_k8_cap5_lp; old parents unchanged.
-    cap5_extra = 12 if os.environ.get('OT_S81_CAP5_C', '0') == '1' else 0
+    # a bound die: the number read from its netlist (capture_delay.py); unbound programmes keep the opt-in env
+    cap5_extra = capture_extra if capture_extra is not None else 12 if os.environ.get('OT_S81_CAP5_C', '0') == '1' else 0
     if cap5_extra:
         from layer_prog.lower_xs import OPS as capture_ops
         for node in doc['nodes']:
@@ -1417,6 +1418,7 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
     (out / 'prog' / 'frame_cfg7').mkdir(parents=True, exist_ok=True)
     bound_rec = None
     bound_frame_plan(None)
+    capture_extra = None
     if bound_data is None:
         die = Die(tree)
     else:
@@ -1433,6 +1435,10 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         die.die_source.update(rstop_xmid=sorted(die.rstop_xmid), rstop_xmid_plan=str(xmid_plan))
         if not bound_data.get('diagnostic', False):
             bound_frame_plan(xmid_plan)
+        from layer_prog import capture_delay
+        capture_extra, die.die_source['capture'] = capture_delay.for_compile(
+            list(die.slices()), Path(B['bound']) / 'rtl' if B.get('netlist_path') else None,
+            os.environ.get('OT_S81_CAP5_C'), bound_data.get('diagnostic', False))
         bound_rec['die_source'] = die.die_source
         # S81-PLAN-1 11-10: as-built frame schedules bind the bind's OWN manifest (its romq / gb_split frame sources);
         # an explicit OT_S81_FRAME_ASBUILT_MANIFEST must be that manifest (same file bytes), else refuse
@@ -1456,7 +1462,8 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
         bound_rtl = Path(B['bound']) / 'rtl' if bound_data is not None else None
         die.timing_contract['xfin'] = xfin_delivery_contract(selected_root, selected_manifest, bound_rtl)
     xfin_norm, xfin_eng = xfin_added(die.timing_contract)
-    sched = layer_schedule(tree, layer, wl, xfin_delivery_cycles=xfin_norm, xfin_eng_cycles=xfin_eng)
+    sched = layer_schedule(tree, layer, wl, xfin_delivery_cycles=xfin_norm, xfin_eng_cycles=xfin_eng,
+                           capture_extra=capture_extra)
     if dense_stage is not None:
         required = dict(OT_XS_DENSE_SPLIT2=dense_stage, OT_XS_APROJ_TOPO='1',
                         OT_XS_APROJ_ALIGN4='1', OT_XS_APROJ_RANK_TAGS='1', OT_XS_APROJ_CAP_PLAN='1')
