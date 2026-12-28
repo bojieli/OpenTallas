@@ -98748,3 +98748,4 @@ intel3: ok
 - 2026-12-28 03:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
 - 2026-12-28 03:20 PST FLEET epyc8 disk 03:20 PST: 99% used, 94 GB free (posted on change only: bucket or >=15 GB step; last 109 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 03:20 PST FLEET epyc14 scratch2 free 79 GB (< 150): fleet floor alarm
+- 2026-12-28 03:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.2 h old (> 12 h); no counted database is released;
