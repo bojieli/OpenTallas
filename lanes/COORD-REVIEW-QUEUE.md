@@ -97584,3 +97584,6 @@ intel3: ok
 - 2026-12-27 22:55 PST DIED [KV-PV] ot-run oth-ubuntu-2904960-1798440897 on tolerant-swine: rc=1 after 15 s, ended 22:55:09, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit3/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit3/kit --hosts localhost -- bash -c [ -f /srv/open | class=NO-PATTERN cause=ot-run: io pressure full avg60: localhost 0.0 %
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-27 22:56 PST FLEET epyc8 scratch2 free 155 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 22:59 PST trend: intel3 scratch2 180387 MB.
+- 2026-12-27 22:59 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 23:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3773 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
