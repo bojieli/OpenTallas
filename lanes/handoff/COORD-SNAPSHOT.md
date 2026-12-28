@@ -1,4 +1,4 @@
-# COORD snapshot 2026-12-27 20:15 PST
+# COORD snapshot 2026-12-27 20:30 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -10,14 +10,23 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## Lane handoff files (age) and last queue post
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 256; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 36 live
+- LANE-STATUS rows 256; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 40 live
+- DRC-FIX agent ? last post 2026-12-27 20:29 DIED
+- COUNT agent ? last post 2026-12-27 20:28 DIED
+- FLEET-FIX agent ? last post 2026-12-27 20:27 FLEET-FIX
+- RD-C1X-STREAMER agent ? last post 2026-12-27 20:27 DIED
+- SVC-LO-A agent ? last post 2026-12-27 20:23 DIED
+- TIMING-RUN-KVQC agent ? last post 2026-12-27 20:23 DIED
+- SMELL-WATCH agent ? last post 2026-12-27 20:21 SMELL
+- IQ-LEPW-KV512 agent ? last post 2026-12-27 20:21 DIED
+- VIEW-CANARY agent ? last post 2026-12-27 20:19 ALERT
+- hub-coord agent ? last post 2026-12-27 20:18 DIED
+- DIE-HEAD-QC agent ? last post 2026-12-27 20:18 DIED
+- CBC-RULES-1119 agent ? last post 2026-12-27 20:17 HOURLY
+- NOPROG-WATCHDOG agent ? last post 2026-12-27 20:15 STATE
 - REVIEW-C1X agent ? last post 2026-12-27 20:14 DIED
 - C3X-LEPE agent ? last post 2026-12-27 20:14 DIED
-- RD-C1X-STREAMER agent ? last post 2026-12-27 20:08 DIED
-- FLEET-FIX agent ? last post 2026-12-27 20:07 KEEP-SWEEP
 - SVC-LO-B agent ? last post 2026-12-27 20:07 DIED
-- COUNT agent ? last post 2026-12-27 20:07 DIED
-- SMELL-WATCH agent ? last post 2026-12-27 20:02 RENDER
 - OT-TOOLS-SYNC agent ? last post 2026-12-27 19:59 ALERT
 - RD-STRIP agent ? last post 2026-12-27 19:58 DIED
 - S81-LINK agent ? last post 2026-12-27 19:56 DIED
@@ -32,16 +41,11 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - QC-SIGN-A agent ? last post 2026-12-27 19:23 DIED
 - RD-SVC-HI agent ? last post 2026-12-27 19:23 DIED
 - TIMING-RUN-S81 agent ? last post 2026-12-27 19:20 DIED
-- CBC-RULES-1119 agent ? last post 2026-12-27 19:17 HOURLY
-- TIMING-RUN-KVQC agent ? last post 2026-12-27 19:01 DIED
-- NOPROG-WATCHDOG agent ? last post 2026-12-27 19:00 STATE
-- hub-coord agent ? last post 2026-12-27 18:55 DIED
 - RD-GATE agent ? last post 2026-12-27 18:51 DIED
 - RD-SVC-LO-MEM agent ? last post 2026-12-27 18:36 DIED
 - FLEET-OPS-R agent ? last post 2026-12-27 18:27 ALERT
 - UNCOUNTED-SIGNED agent ? last post 2026-12-27 18:25 NEEDS-ACTION
 - RD-KV-PV agent ? last post 2026-12-27 18:16 DIED
-- DRC-FIX agent ? last post 2026-12-27 18:11 DIED
 - RD-CONTRACT agent ? last post 2026-12-27 18:11 DIED
 - RD-C1X-BUS agent ? last post 2026-12-27 18:06 DIED
 - AUTO-CLOSE agent ? last post 2026-12-27 18:05 RESULT
@@ -52,7 +56,7 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-27 20:15 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-27 20:30 PST)
 count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | deferred re-sign 21 (kv 4, qc 12, s81 5) | retired-plan 135 (head 1, kv 24, qc 77, s81 33)
 - [ ] FAIL.S81.CORES 4/72 signed · open: no kit-wave row 52 (dsdv_bk_g, dsdv_eng_rr_h0, dsdv_eng_rr_h1, +46) · signed off, not counted 7 (dsdv_bksel_c, dsdv_gunit_l5, dsdv_gunit_l5f, +4) · running, no result 5 (dsdv_bksel_q, dsfd_coll_lane_e_safe8_ntf, dsfd_coll_lane_w_safe8_ntf, +2) · flow/tool err
 - [ ] FAIL.S81.TYPES 44/402 signed · kit rows: running (lint advisory) 148 (col_h10_r1__t1__cl95b37463__pv0713a75a, +147) · held by die owner (plan event pending) 146 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +145) · other flow error 23 (bk_sel__t2, +22) · signed record held from the count (C-USER
@@ -64,8 +68,8 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
 - [ ] FAIL.KV.TYPES 7/93 signed · kit rows: held by die owner (plan event pending) 68 (kv3_hgi, +67) · signed record held from the count (C-USER-1225) 14 (kv3_hg, +13) · other flow error 1 (kv3_io_cor_v1) · signed record held from the count (C-CONNECTION) 1 (kv3_sys_c)
 - [ ] FAIL.HBM.CORES 87/119 signed · open: no kit-wave row 14 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +11) · running, no result 10 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +7) · cancelled (superseded) 7 (hnx_vms_bank_q0_faces__vecd4ae, idx_query_
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 452 current-event (+16 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
-- [ ] STALE.S81 262 (cores 50, types 212) · by owner: S81-INT-R3 221, UNCOUNTED-SIGNED 30, S81-CORES 11
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 452 current-event (+17 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
+- [ ] STALE.S81 263 (cores 50, types 213) · by owner: S81-INT-R3 222, UNCOUNTED-SIGNED 31, S81-CORES 10
   - core dsdv_bk_g · no kit-wave row · owner UNCOUNTED-SIGNED
   - core dsdv_bksel_c · no kit-wave row · owner UNCOUNTED-SIGNED
   - core dsdv_bksel_q · no kit-wave row · owner S81-INT-R3
@@ -99,7 +103,7 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - core dsfd_su_t_rxsb · no kit-wave row · owner S81-INT-R3
   - core dsfd_su_t_rxsf · no kit-wave row · owner UNCOUNTED-SIGNED
   - core ot_s81_cfg7_seq · no kit-wave row · owner UNCOUNTED-SIGNED
-  - core ot_s81_kp4_dchn · no kit-wave row · owner S81-CORES
+  - core ot_s81_cfg7_seq_bfp · no kit-wave row · owner UNCOUNTED-SIGNED
   - core ot_s81_mu72_lnland · no kit-wave row · owner UNCOUNTED-SIGNED
   - core ot_s81_mu72_lnland_nst · no kit-wave row · owner UNCOUNTED-SIGNED
   - core ot_s81c_attn_hcore · no kit-wave row · owner UNCOUNTED-SIGNED
@@ -124,223 +128,223 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - type svc_hi_dsdv_svc_rs__t4_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t5_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t6_rs · no kit-wave row · owner S81-INT-R3
-  - type seqhost__t1 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner S81-INT-R3
-  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner S81-INT-R3
-  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner S81-INT-R3
-  - type slice_station__t43 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner S81-INT-R3
-  - type bk_sel__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r0_p4__t1__pvcc166a6d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pv1a6ec9c2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pv74ebbc00 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pv799da6f8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pv86f5e3b9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pva3a8bfd1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r1__t1__cl95b37463__pvce76611c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl1f5d6c2a__pvcd889288 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl99efd374__pv1619ecc6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl99efd374__pv4c1f67ff · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl99efd374__pv7a8a5452 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h10_r2__t1__cl99efd374__pv9ae398c2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p2__t1__cl0045af7b__pv622a6f97 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p2__t1__cl0045af7b__pva2793873 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p4__t1__cl8ef405e8__pv70731479 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p5__t1__pv5c8f2166 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p5__t1__pvc1b82625 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p5__t1__pvc6e5797f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p5__t1__pvc93af856 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv6398a5b7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv7808008f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv8241ebb8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv87853a7e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv8d617470 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pv9da72aa7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pvb38a9d6c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pvbdbd69f2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pvde240d6d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r0_p6__t1__pvea45abf3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv047ea3b3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv0a45e191 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv0bab1162 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv11c696bc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv11dcdcd2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv152ea348 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv15cef3f7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv1c15776f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv2cabd9a9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv2f96c04f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv3a0a8b60 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv461b5256 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv47efee8f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv49636389 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv49f0ba38 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv4bd36c74 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv4ef1b59c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv534ef85e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv5bdf9f51 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv62bca836 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv70f04488 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv7466df46 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv87d52780 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv8aaf8508 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv8ea75ee5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv9a5bd576 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pv9c5966b7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pva2370bfd · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pva7e46565 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvac06e607 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvadb6c679 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvafa6f454 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvb2dac3cf · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvbb600efe · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvc22584f3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvc25aad1b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvc382fb14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pve273b259 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pve3f8a86c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r1__t1__cl49d7a23e__pvfed9fee6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clb8d86cd5__pv6a2b031b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clb8d86cd5__pvf0595d0f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clc9ad8f7e__pv45d0c698 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clc9ad8f7e__pvfef7c177 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv06a1adf6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv09b9967e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv31e47bd5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv37074264 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv467913cc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv6827937d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv7a260fc0 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv8b5a5980 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pv9e92407b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvb11188eb · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvb3258867 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvb7e88dd2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvd2454d1a · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvd60e699f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pve0bffaf8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type col_h9_r2__t1__clce45cab5__pvf390b1f5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_c1x_C__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_c1x_C__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_lepe_mu_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_lepe_nh_mus_C__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_lepe_nh_mus_LP__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_lepw_mu_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type dsdv_slice_lepw_mus_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type eng__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_kv_leaf__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_kv_leaf__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_kv_leaf__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_kv_leaf__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t10 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t11 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t12 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t13 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t15 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t16 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t17 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t21 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t22 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t23 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t24__cl2456157b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t24__cl81374cd8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t26 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t27 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t28 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t29 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t30 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t31 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t32 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t33 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t34 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t35 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t37 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t38 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t39 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t40__cl86ea32b3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) row ot_s81sl_leaf__t40__cl86ea32b3__sid5S · owner S81-INT-R3
-  - type ot_s81sl_leaf__t40__cl86ea32b3__sid5S · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t40__clf8bbdae1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t41 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t42 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t43 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t44__clf4ea6d4b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t44__clf6cf8492 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t45 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t46 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t47 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t50 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t51 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t52 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t53__cl958451dd · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t53__clb66fa5cb · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t54__cl501e5681 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t54__cl706d9749 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t55 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t56 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t57 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t58 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t60 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t61 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t62 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t65 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t66 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t67 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t68 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t69 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t70 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t71 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t72 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t73 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t74 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t75 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type ot_s81sl_leaf__t9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t13 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t15__cla2127225 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t15__cla3d02796 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type serdes__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_lo_dsdv_svc_rs__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_lo_dsdv_svc_rs__t6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-  - type svc_lo_dsdv_svc_rs__t7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner S81-INT-R3
-- [ ] STALE.HEAD 12 (cores 3, types 9) · by owner: unowned 8, S81-HEAD 2, UNCOUNTED-SIGNED 1, HEAD-FIX 1
-  - core ot_s81_kp4_dchn · no kit-wave row · owner unowned
+  - type seqhost__t1 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner S81-INT-R3
+  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner S81-INT-R3
+  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner S81-INT-R3
+  - type bk_sel__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r0_p4__t1__pvcc166a6d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pv1a6ec9c2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pv74ebbc00 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pv799da6f8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pv86f5e3b9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pva3a8bfd1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r1__t1__cl95b37463__pvce76611c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl1f5d6c2a__pvcd889288 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl99efd374__pv1619ecc6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl99efd374__pv4c1f67ff · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl99efd374__pv7a8a5452 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h10_r2__t1__cl99efd374__pv9ae398c2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p2__t1__cl0045af7b__pv622a6f97 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p2__t1__cl0045af7b__pva2793873 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p4__t1__cl8ef405e8__pv70731479 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p5__t1__pv5c8f2166 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p5__t1__pvc1b82625 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p5__t1__pvc6e5797f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p5__t1__pvc93af856 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv6398a5b7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv7808008f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv8241ebb8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv87853a7e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv8d617470 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pv9da72aa7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pvb38a9d6c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pvbdbd69f2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pvde240d6d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r0_p6__t1__pvea45abf3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv047ea3b3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv0a45e191 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv0bab1162 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv11c696bc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv11dcdcd2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv152ea348 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv15cef3f7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv1c15776f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv2cabd9a9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv2f96c04f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv3a0a8b60 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv461b5256 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv47efee8f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv49636389 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv49f0ba38 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv4bd36c74 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv4ef1b59c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv534ef85e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv5bdf9f51 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv62bca836 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv70f04488 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv7466df46 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv87d52780 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv8aaf8508 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv8ea75ee5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv9a5bd576 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pv9c5966b7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pva2370bfd · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pva7e46565 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvac06e607 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvadb6c679 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvafa6f454 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvb2dac3cf · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvbb600efe · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvc22584f3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvc25aad1b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvc382fb14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pve273b259 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pve3f8a86c · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r1__t1__cl49d7a23e__pvfed9fee6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clb8d86cd5__pv6a2b031b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clb8d86cd5__pvf0595d0f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clc9ad8f7e__pv45d0c698 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clc9ad8f7e__pvfef7c177 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv06a1adf6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv09b9967e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv31e47bd5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv37074264 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv467913cc · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv6827937d · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv7a260fc0 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv8b5a5980 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pv9e92407b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvb11188eb · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvb3258867 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvb7e88dd2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvd2454d1a · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvd60e699f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pve0bffaf8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type col_h9_r2__t1__clce45cab5__pvf390b1f5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_c1x_C__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_c1x_C__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_lepe_mu_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_lepe_nh_mus_C__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_lepe_nh_mus_LP__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_lepw_mu_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type dsdv_slice_lepw_mus_LP__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type eng__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_kv_leaf__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_kv_leaf__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_kv_leaf__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_kv_leaf__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t10 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t11 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t12 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t13 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t15 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t16 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t17 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t21 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t22 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t23 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t24__cl2456157b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t24__cl81374cd8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t26 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t27 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t28 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t29 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t30 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t31 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t32 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t33 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t34 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t35 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t37 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t38 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t39 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t40__cl86ea32b3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) row ot_s81sl_leaf__t40__cl86ea32b3__sid5S · owner S81-INT-R3
+  - type ot_s81sl_leaf__t40__cl86ea32b3__sid5S · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t40__clf8bbdae1 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t41 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t42 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t43 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t44__clf4ea6d4b · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t44__clf6cf8492 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t45 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t46 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t47 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t50 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t51 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t52 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t53__cl958451dd · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t53__clb66fa5cb · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t54__cl501e5681 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t54__cl706d9749 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t55 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t56 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t57 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t58 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t60 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t61 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t62 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t65 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t66 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t67 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t68 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t69 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t70 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t71 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t72 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t73 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t74 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t75 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t8 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type ot_s81sl_leaf__t9 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t13 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t14 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t15__cla2127225 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t15__cla3d02796 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type serdes__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_lo_dsdv_svc_rs__t4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_lo_dsdv_svc_rs__t5 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_lo_dsdv_svc_rs__t6 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+  - type svc_lo_dsdv_svc_rs__t7 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner S81-INT-R3
+- [ ] STALE.HEAD 11 (cores 2, types 9) · by owner: unowned 7, S81-HEAD 2, UNCOUNTED-SIGNED 1, HEAD-FIX 1
   - core ot_s81hd_he_epc · no kit-wave row · owner unowned
   - core ot_s81hd_lep_pair · no kit-wave row · owner S81-HEAD
-  - type hd_ctl_e · CANCELLED kit_rtl SUPERSEDED @ 2026-11-09 09:10 (1163.1h) · owner unowned
-  - type hd_spn_eshim_tx · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner unowned
-  - type hd_turn_b · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner S81-HEAD
-  - type hd_mesh_e · SIGNED route COUNTED @ 2026-12-10 22:53 (405.4h) · owner HEAD-FIX
-  - type hd_spn_eshim_rx · FAIL route FLOW @ 2026-12-10 23:18 (405h) · owner unowned
-  - type hd_host_e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type hd_host_w · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type hd_lep0N_w · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type hd_serdes · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner UNCOUNTED-SIGNED
+  - type hd_ctl_e · CANCELLED kit_rtl SUPERSEDED @ 2026-11-09 09:10 (1163.3h) · owner unowned
+  - type hd_spn_eshim_tx · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner unowned
+  - type hd_turn_b · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner S81-HEAD
+  - type hd_mesh_e · SIGNED route COUNTED @ 2026-12-10 22:53 (405.6h) · owner HEAD-FIX
+  - type hd_spn_eshim_rx · FAIL route FLOW @ 2026-12-10 23:18 (405.2h) · owner unowned
+  - type hd_host_e · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type hd_host_w · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type hd_lep0N_w · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type hd_serdes · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner UNCOUNTED-SIGNED
 - [ ] STALE.QC 86 (cores 58, types 28) · by owner: unowned 57, QC-PUB 16, UNCOUNTED-SIGNED 4, QC-PLAN 3, QC-R3-SCCLK 2, QC-R3-SUL1ST 2, QC-STAGE 1, THREE-NUMBERS 1
   - core ot_coll_fold_slice · no kit-wave row · owner unowned
   - core qc_cland_w515_n_d8_local32_codex · no kit-wave row · owner unowned
@@ -365,6 +369,7 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - core qfd_qc_su_lane_w_l7 · no kit-wave row · owner unowned
   - core qfd_tile_nk_a0c · no kit-wave row · owner QC-PLAN
   - core qfd_tile_nl_a0c · no kit-wave row · owner QC-PLAN
+  - core sle_cland_w120_s_s3 · no kit-wave row · owner unowned
   - core sle_cland_w2104_s_s34 · no kit-wave row · owner unowned
   - core sle_cland_w257_e_s6 · no kit-wave row · owner unowned
   - core sle_cland_w269_w_s6 · no kit-wave row · owner unowned
@@ -393,7 +398,6 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - core sta_cland_w1574_e_s26 · no kit-wave row · owner unowned
   - core sta_cland_w259_s_s6 · no kit-wave row · owner unowned
   - core sta_cland_w515_s_s10 · no kit-wave row · owner unowned
-  - core sta_cland_w515_s_s10_1 · no kit-wave row · owner unowned
   - core sta_cland_w515_s_s10_2 · no kit-wave row · owner unowned
   - core sta_cland_w515_s_s10_3 · no kit-wave row · owner unowned
   - core sta_cland_w537_s_s10 · no kit-wave row · owner unowned
@@ -401,36 +405,38 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - core sta_cland_w632_e_s11 · no kit-wave row · owner unowned
   - core sta_region_nb0_h15_n9_s11_bt3 · no kit-wave row · owner unowned
   - core sta_region_nb0_h17_n7_s8_bt3 · no kit-wave row · owner unowned
-  - type slw_sc_v1__cl64543eaf__cl5e017c6f · ROUTED stage2 @ 2026-12-22 12:29 (127.8h) · owner QC-R3-SCCLK
-  - type cbf_q00__cl1b5a6458 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbf_q00__cl870de686 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbf_q00_s2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbf_q01 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbf_q01_s2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbf_q11 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbn_q01__clab6e67f2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbn_q01__cld9ff4c40 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbn_q01__cldd6ea846 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbn_q11__cl49ae4555 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbn_q11__cl5cc92dfe · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbx_q10__cl89936551 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbx_q10__cl89936551_h · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type cbx_q10__cl94a12200_h · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type coll_core · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-R3-SCCLK
-  - type glue · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type sle_st_a_v2__pv30dda31f__pv88773f93 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type sle_st_a_v2__pv30dda31f__pvd2ec7769 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type sle_su_l1__cl5ea486db · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner UNCOUNTED-SIGNED
-  - type slw_st_a_v1__clb036e152 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-PUB
-  - type slw_st_a_v1__clfc5867a6__pvdf8e5ca4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type slw_st_a_v1__clfc5867a6__pvf82a6c28 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner unowned
-  - type slw_stm_v1__cle34a73c3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner THREE-NUMBERS
-  - type slw_su_c__cl19bb38ef · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-R3-SUL1ST
-  - type slw_su_c__cl92142dac · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner QC-R3-SUL1ST
-  - type slw_su_l0__cl1a1c1f8f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (55.8h) · owner UNCOUNTED-SIGNED
-- [ ] STALE.KV 108 (cores 39, types 69) · by owner: unowned 31, OPUS-FIX-KV-HGI-R6 23, OPUS-FIX-KV-PV-R7 21, KV-WAITBIND-R1 15, UNCOUNTED-SIGNED 6, KV-CORES 4, OPUS-FIX-KV-HUB-R6 4, KV-ALLFIX 2, KIT-WAVE-1 1, FAM-KV-HUBC-SYSC-R2 1
+  - type slw_sc_v1__cl64543eaf__cl5e017c6f · ROUTED stage2 @ 2026-12-22 12:29 (128h) · owner QC-R3-SCCLK
+  - type cbf_q00__cl1b5a6458 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbf_q00__cl870de686 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbf_q00_s2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbf_q01 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbf_q01_s2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbf_q11 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbn_q01__clab6e67f2 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbn_q01__cld9ff4c40 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbn_q01__cldd6ea846 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbn_q11__cl49ae4555 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbn_q11__cl5cc92dfe · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbx_q10__cl89936551 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbx_q10__cl89936551_h · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type cbx_q10__cl94a12200_h · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type coll_core · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-R3-SCCLK
+  - type glue · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type sle_st_a_v2__pv30dda31f__pv88773f93 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type sle_st_a_v2__pv30dda31f__pvd2ec7769 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type sle_su_l1__cl5ea486db · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner UNCOUNTED-SIGNED
+  - type slw_st_a_v1__clb036e152 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-PUB
+  - type slw_st_a_v1__clfc5867a6__pvdf8e5ca4 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type slw_st_a_v1__clfc5867a6__pvf82a6c28 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner unowned
+  - type slw_stm_v1__cle34a73c3 · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner THREE-NUMBERS
+  - type slw_su_c__cl19bb38ef · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-R3-SUL1ST
+  - type slw_su_c__cl92142dac · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner QC-R3-SUL1ST
+  - type slw_su_l0__cl1a1c1f8f · LINT-ADVISORY prelint LINT @ 2026-12-25 12:30 (56h) · owner UNCOUNTED-SIGNED
+- [ ] STALE.KV 109 (cores 42, types 67) · by owner: unowned 33, OPUS-FIX-KV-HGI-R6 23, OPUS-FIX-KV-PV-R7 21, KV-WAITBIND-R1 15, UNCOUNTED-SIGNED 7, KV-CORES 4, KV-ALLFIX 2, OPUS-FIX-KV-HUB-R6 2, KIT-WAVE-1 1, FAM-KV-HUBC-SYSC-R2 1
   - core kv3_head_eighth_e0 · no kit-wave row · owner UNCOUNTED-SIGNED
   - core kv_cland_w1045_ns_ddbeb · no kit-wave row · owner unowned
+  - core kv_cland_w1057_ew_94a44 · no kit-wave row · owner unowned
+  - core kv_cland_w1063_ew_dbe00 · no kit-wave row · owner unowned
   - core kv_cland_w257_ew_69586 · no kit-wave row · owner unowned
   - core kv_cland_w257_ns_69586 · no kit-wave row · owner unowned
   - core kv_cland_w259_ns_a43af · no kit-wave row · owner unowned
@@ -453,155 +459,129 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
   - core kv_cland_w553_ns_b2e63 · no kit-wave row · owner unowned
   - core kv_cland_w573_ns_a0a9f · no kit-wave row · owner unowned
   - core kv_cland_w652_ns_2a350 · no kit-wave row · owner unowned
-  - core kv_cland_w909_ns_e56d0 · no kit-wave row · owner unowned
+  - core kv_cland_w800_ns_d4b51 · no kit-wave row · owner unowned
   - core qkd_ectlk_q0 · no kit-wave row · owner UNCOUNTED-SIGNED
   - core qkd_ectlk_q3 · no kit-wave row · owner UNCOUNTED-SIGNED
   - core qkd_kvs_pcc · no kit-wave row · owner unowned
   - core qkd_kvs_pcc_h_head_p · no kit-wave row · owner unowned
   - core qkd_kvs_pcf · no kit-wave row · owner unowned
   - core qkd_kvs_pcf_h_head_p · no kit-wave row · owner unowned
-  - core qkd_hr_core_peer · CANCELLED gen SUPERSEDED @ 2026-11-01 19:25 (1344.8h) · owner KV-CORES
-  - core kv3_astk · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner KV-CORES
-  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner OPUS-FIX-KV-HUB-R6
-  - core qkd_ahub · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner KIT-WAVE-1
-  - core qkd_hr_cdc_ci · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner UNCOUNTED-SIGNED
-  - core qkd_hr_cdc_hi · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner KV-CORES
-  - core qkd_hr_core_prompt · CANCELLED gen SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner KV-CORES
-  - core qkd_hr_core_queue · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner UNCOUNTED-SIGNED
-  - core qkd_hr_phy_adp · CANCELLED gen SUPERSEDED @ 2026-12-10 21:52 (406.4h) · owner UNCOUNTED-SIGNED
-  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (337.1h) · owner FAM-KV-HUBC-SYSC-R2
-  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r889141819 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hub_C · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-ALLFIX
-  - type kv3_hub_Eo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_hub_Wi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_hub_Wo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_pc__cl254f2e73__r872e39b5a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner unowned
-  - type kv3_pc__cl254f2e73__r8b421e514 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner unowned
-  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner unowned
-  - type kv3_pc_v1__cl4ea58a5c__r84d0332e1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r884969661 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8afe1e027 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8422a4b86 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8d9b5d53e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8e08b358d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-WAITBIND-R1
-  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v1n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v3ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pve · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.2h) · owner KV-ALLFIX
+  - core qkd_hr_core_peer · CANCELLED gen SUPERSEDED @ 2026-11-01 19:25 (1345.1h) · owner KV-CORES
+  - core kv3_astk · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner KV-CORES
+  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner OPUS-FIX-KV-HUB-R6
+  - core ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) row ot_qwen_tp8_pv_join_t__vde688492fadf · owner UNCOUNTED-SIGNED
+  - core qkd_ahub · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner KIT-WAVE-1
+  - core qkd_hr_cdc_ci · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner UNCOUNTED-SIGNED
+  - core qkd_hr_cdc_hi · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner KV-CORES
+  - core qkd_hr_core_prompt · CANCELLED gen SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner KV-CORES
+  - core qkd_hr_core_queue · CANCELLED place SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner UNCOUNTED-SIGNED
+  - core qkd_hr_phy_adp · CANCELLED gen SUPERSEDED @ 2026-12-10 21:52 (406.6h) · owner UNCOUNTED-SIGNED
+  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (337.4h) · owner FAM-KV-HUBC-SYSC-R2
+  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r889141819 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hub_C · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-ALLFIX
+  - type kv3_hub_Wi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_pc__cl254f2e73__r872e39b5a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner unowned
+  - type kv3_pc__cl254f2e73__r8b421e514 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner unowned
+  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner unowned
+  - type kv3_pc_v1__cl4ea58a5c__r84d0332e1 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r884969661 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8afe1e027 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8422a4b86 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8d9b5d53e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8e08b358d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-WAITBIND-R1
+  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v1n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v3ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pve · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (266.4h) · owner KV-ALLFIX
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 5 commits / missing none
-- TOOLS-LAG qwen_kvsys 5 commits / missing none
-- TOOLS-LAG s81 5 commits / missing none
-- TOOLS-LAG s81_head 5 commits / missing none
+- TOOLS-LAG qwen_compute 0 commits / missing none
+- TOOLS-LAG qwen_kvsys 0 commits / missing none
+- TOOLS-LAG s81 0 commits / missing none
+- TOOLS-LAG s81_head 0 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION s81: 6105 taps in 70 types, 8 over 1650 sinks; insertion max 675 ps (p50 458, p90 468), skew max 232 ps; oversized taps: ins max 466 ps, skew max 65 ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-12-27 20:05 | tolera L93.14/112 units0 free209G | loved- L67.00/96 units43 free209G | outgoi L130.66/96 units27 free125G | renewe L66.88/96 units15 free326G | civil- L101.34/96 units24 free161G | mighty L55.12/96 units22 free339G | exact- L78.62/96 units28 free192G | helped L46.26/112 units20 free288G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  354G   91G  80% /
-    20:15:22 up 64 days, 15:55, 219 users,  load average: 123.43, 119.70, 109.16
+    20:30:21 up 64 days, 16:10, 214 users,  load average: 112.69, 114.93, 112.71
 
 ## ot-run status
-    ot-run status: localhost admits 0 GB (avail 182, reserve 0, fresh 0, peak 325.1) load 123/112 waiters 7:572 GB oldest 0.1 h run 17 threads 412/112 root 80% scra
-    epyc7 admits 27 GB (avail 324, reserve 208.4, fresh 0, peak 40.4) load 83/96 waiters 1:48 GB oldest 0.0 h run 40 threads 530/96 root 68% scratch 205 GB
-    epyc8 admits 224 GB (avail 419, reserve 0, fresh 0, peak 86.2) load 165/96 run 27 threads 565/96 root 66% scratch 112 GB
-    epyc9 admits 84 GB (avail 204, reserve 0, fresh 0, peak 303.7) load 71/96 run 15 threads 671/96 root 73% scratch 312 GB
-    epyc10 admits 141 GB (avail 292, reserve 0, fresh 0, peak 156) load 79/96 waiters 1:128 GB oldest 0.2 h run 25 threads 477/96 root 84% scratch 151 GB
-    epyc13 admits 107 GB (avail 386, reserve 158.9, fresh 0, peak 71.4) load 78/96 run 32 threads 569/96 root 65% scratch 324 GB
-    epyc14 admits 99 GB (avail 223, reserve 0, fresh 0, peak 392.7) load 54/96 waiters 4:197 GB oldest 0.1 h run 27 threads 503/96 root 48% scratch 185 GB
-    intel3 admits 138 GB (avail 287, reserve 0, fresh 0, peak 79.3) load 58/112 run 20 threads 288/112 root 28% scratch 265 GB
+    ot-run status: localhost admits 0 GB (avail 132, reserve 0, fresh 0, peak 277.6) load 113/112 waiters 8:632 GB oldest 0.1 h run 16 threads 404/112 root 80% scra
+    epyc7 admits 154 GB (avail 381, reserve 70, fresh 0, peak 109) load 74/96 run 41 threads 534/96 root 68% scratch 195 GB
+    epyc8 admits 207 GB (avail 394, reserve 0, fresh 0, peak 117.3) load 98/96 run 28 threads 569/96 root 66% scratch 189 GB
+    epyc9 admits 108 GB (avail 241, reserve 0, fresh 0, peak 257.7) load 76/96 run 15 threads 671/96 root 73% scratch 306 GB
+    epyc10 admits 22 GB (avail 108, reserve 0, fresh 0, peak 29.1) load 76/96 run 23 threads 451/96 root 84% scratch 139 GB DRAINING (139 of 150 GB, new job dirs re
+    epyc13 admits 73 GB (avail 336, reserve 149.5, fresh 0, peak 65.3) load 77/96 waiters 1:233 GB oldest 0.1 h run 32 threads 569/96 root 65% scratch 306 GB
+    epyc14 admits 85 GB (avail 266, reserve 0, fresh 0, peak 435.9) load 65/96 waiters 2:138 GB oldest 0.2 h run 28 threads 537/96 root 48% scratch 178 GB
+    intel3 admits 199 GB (avail 381, reserve 0, fresh 0, peak 79.1) load 67/112 run 22 threads 316/112 root 28% scratch 254 GB
     next 16-thread 32 GB job -> intel3
-    ot-run status: BLOCKED 94 min TIMING-RUN-KVQC /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/kv3_pv_v1e: 20:14 --disk 20 GB (default); no refusal on the 
-    ot-run status: BLOCKED 44 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/mdrc/he4: 20:12 --disk 20 GB (default); no refusal on the ot-run side: the host qu
-    ot-run status: BLOCKED 43 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/cure/he4b/so: 20:13 --disk 20 GB (default); no refusal on the ot-run side: the hos
-    ot-run status: BLOCKED 13 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/cure/lw2: 20:13 --disk 20 GB (default); no refusal on the ot-run side: the host qu
-    ot-run status: BLOCKED 13 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvf9acce4c: 20:12 --disk 40 GB; no refusal on the ot-run side: the
-    ot-run status: BLOCKED 13 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv291547b4: 20:12 --disk 40 GB; no refusal on the ot-run side: the
-    ot-run status: BLOCKED 13 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv110cabb8: 20:13 --disk 40 GB; no refusal on the ot-run side: the
+    ot-run status: BLOCKED 109 min TIMING-RUN-KVQC /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/kv3_pv_v1e: 20:24 --disk 20 GB (default); no refusal on the
+    ot-run status: BLOCKED 59 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/mdrc/he4: 20:22 --disk 20 GB (default); no refusal on the ot-run side: the host qu
+    ot-run status: BLOCKED 58 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/cure/he4b/so: 20:23 --disk 20 GB (default); no refusal on the ot-run side: the hos
+    ot-run status: BLOCKED 28 min SF-HEAD /srv/opentallas-scratch2/claude/SF-HEAD/cure/lw2: 20:23 --disk 20 GB (default); no refusal on the ot-run side: the host qu
+    ot-run status: BLOCKED 28 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pvf9acce4c: 20:23 --disk 40 GB; no refusal on the ot-run side: the
+    ot-run status: BLOCKED 28 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv291547b4: 20:23 --disk 40 GB; no refusal on the ot-run side: the
+    ot-run status: BLOCKED 28 min COL-REBUILD /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv110cabb8: 20:23 --disk 40 GB; no refusal on the ot-run side: the
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-27 20:13:37 PST AUTOPILOT: KIT-WAVE SRC-INCOMPLETE epyc8 s81_head: package /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130: import bind_elab; import bind_position_bank
-    2026-12-27 20:13:54 PST AUTOPILOT: KIT-WAVE BIND-PROBE detached epyc10 31 type(s): unit kw-bprobe-670e96a450-31234 started
-    2026-12-27 20:13:54 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 5711 (every 3, rt tools:f7e12b): last measurement reused
-    2026-12-27 20:14:07 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 8.3s (after 0 launch(es))
-    2026-12-27 20:14:09 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-12-27 20:14:23 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 406.4 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 406.4 h, FLAGGED
+    2026-12-27 20:29:04 PST AUTOPILOT: KIT-WAVE BIND-PROBE RESULT epyc10 670e96a4501da576: ERROR FileNotFoundError: bind package missing on probe host: /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bin
+    2026-12-27 20:29:04 PST AUTOPILOT: KIT-WAVE bind preflight qwen_kvsys UNKNOWN (fail closed, rows not launched): FileNotFoundError: bind package missing on probe host: /srv/opentallas-scratch2/claude/R
+    2026-12-27 20:29:04 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 5714 (every 3, rt tools:5f0aad): last measurement reused
+    2026-12-27 20:29:17 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 6.5s (after 0 launch(es))
+    2026-12-27 20:29:18 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
+    2026-12-27 20:29:31 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 406.6 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 406.6 h, FLAGGED
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-27 19:16 PST RENDER [SMELL-WATCH -> RD-SVC-HI; cc COORD] 1 checkpoint render(s) started: 1935534 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/RD-SVC-HI/trial/sl/vis_review/place-gp-1227-1915PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes
-- 2026-12-27 19:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 5 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC cbn_q01: 3 unsigned (cbn_q01__clab6e67f2,cbn_q01__cld9ff4c40,cbn_q01__cldd6ea846), events efdb36e864/282ca18e,
-- 2026-12-27 19:18 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-3812772-1798427831 on loved-redfish: rc=143 after 73 s, ended 03:18:16, log /srv/opentallas-scratch2/claude/RD-SVC-HI/vl_sl.log, cmd: --mem 6 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI -- /srv/opentallas-scratch2/claude/RD-SVC-HI/vlsx.sh sl | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./vl_sl.log: o
-- 2026-12-27 19:18 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-3813138-1798427831 on loved-redfish: rc=143 after 75 s, ended 03:18:18, log /srv/opentallas-scratch2/claude/RD-SVC-HI/vl_slnoskew.log, cmd: --mem 6 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI -- /srv/opentallas-scratch2/claude/RD-SVC-HI/vlsx.sh slnos | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./vl_
-- 2026-12-27 19:18 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-3812046-1798427831 on loved-redfish: rc=143 after 89 s, ended 03:18:32, log /srv/opentallas-scratch2/claude/RD-SVC-HI/vl_slb2b.log, cmd: --mem 6 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI -- /srv/opentallas-scratch2/claude/RD-SVC-HI/vlsx.sh slb2b | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./vl_slb
-- 2026-12-27 19:18 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:18Z: MemAvailable 465 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
-- 2026-12-27 19:18 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-3812642-1798427831 on loved-redfish: rc=143 after 105 s, ended 03:18:48, log /srv/opentallas-scratch2/claude/RD-SVC-HI/vl_slswap.log, cmd: --mem 6 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI -- /srv/opentallas-scratch2/claude/RD-SVC-HI/vlsx.sh slswa | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./tria
-- 2026-12-27 19:19 PST DIED [TIMING-RUN-S81] ot-run oth-ubuntu-2701400-1798425101 on outgoing-giraffe: rc=1 after 2861 s, ended 03:19:18, log /srv/opentallas-scratch2/claude/TIMING-RUN-S81/log/dsdv_slice_lepe_mu_LP__t2.log, cmd: --mem 80 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/TIMING-RUN-S81 --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/T | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./log/ds
-- 2026-12-27 19:20 PST DIED [TIMING-RUN-S81] ot-run oth-ubuntu-2701403-1798425101 on outgoing-giraffe: rc=1 after 2924 s, ended 03:20:21, log /srv/opentallas-scratch2/claude/TIMING-RUN-S81/log/dsdv_slice_lepw_mu_LP__t2.log, cmd: --mem 80 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/TIMING-RUN-S81 --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/T | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./log/ds
-- 2026-12-27 19:22 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-1602946-1798425602 on renewed-glider: rc=1 after 2544 s, ended 03:22:22, log /srv/opentallas-scratch2/claude/QC-SIGN-A/cv2/coll.out, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/cv2 --mem 64 --threads 8 -- env MEM=40 bash /srv/opentallas-scra | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./w/o/deck.log: /t/tdeck.py:20; job log ta
-- 2026-12-27 19:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current cb97bb67f180 != hub e013ced096a3 ; intel3: rt/current cb97bb67f180 != hub e013ced096a3. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
-- 2026-12-27 19:23 PST DIED [QC-SIGN-A] ot-run oth-ubuntu-989690-1798423243 on renewed-glider: rc=1 after 4966 s, ended 03:23:25, log /srv/opentallas-scratch2/claude/QC-SIGN-A/scm1/route.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/scm1 --mem 64 --threads 16 -- docker run --rm --network none --m | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./route.log: [ERROR DRT-1231] Pin u_b
-- 2026-12-27 19:23 PST DIED [RD-SVC-HI] ot-run oth-ubuntu-1931496-1798424174 on loved-redfish: rc=2 after 4050 s, ended 03:23:39, log /srv/opentallas-scratch2/claude/RD-SVC-HI/trial_sl.log, cmd: --mem 20 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RD-SVC-HI/trial/sl -- /srv/opentallas-scratch2/claude/RD-SVC-HI/tr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: Error: cts.tcl, 83 child killed
-- 2026-12-27 19:29 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-24T03:00:59-08:00; HEAD: to-run 27, done 29, real 0 23, real>0 4 ['ot_s81hd_elemA_cv', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_serdes'], failed 2; QC: to-run 164, done 170, real 0 59, real>0 94 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0
-- 2026-12-27 19:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): o deck [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
-- 2026-12-27 19:31 PST SMELL [SMELL-WATCH -> RD-APPLY-KVLEAF; cc COORD] 2 kit-class(es): base_kit 3_3_place_gp [SILENT] epyc13: log silent 1.2 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/RD-APPLY-KVLEAF/t4/base_kit/smell_review/3_3_place_gp-1227-1930PST (rendering) | strip_kit 3_3_place_gp [SILENT] epyc13: log silent 1.2 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/RD-APPLY-KVLEAF/t4/strip_ki
-- 2026-12-27 19:31 PST DIED [SF-HEAD] ot-run otrun-tolerant-swine-1711970 on tolerant-swine: rc=78 after 6 s, ended 19:31:16, log /srv/opentallas-scratch2/claude/SF-HEAD/cure/he4/rb.log, cmd: --mem 40 --threads 4 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/cure/he4/sobase -- python3 -I /srv/opentalla | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratc
-- 2026-12-27 19:31 PST SMELL [SMELL-WATCH -> S81-STREET; cc COORD] 1 kit-class(es): m1v1_b418 m1v1 [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
-- 2026-12-27 19:32 PST RENDER [SMELL-WATCH -> S81-STREET; cc COORD] 1 checkpoint render(s) started: street_stn__s_7S_x10__s_7S_x11 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/S81-STREET/w119/kit_m1v1/street_stn__s_7S_x10__s_7S_x11/work/gen/street_stn__s_7S_x10__s_7S_x11/vis_review/place-gp-1227-1930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; re
-- 2026-12-27 19:33 PST DIED [S81-LINK] ot-run oth-ubuntu-1155721-1798428516 on outgoing-giraffe: rc=1 after 327 s, ended 03:33:59, log /srv/opentallas-scratch2/claude/S81-LINK/rep2/run4_cfg7.log, cmd: --mem 48 --threads 8 --disk 30 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-LINK/rep2/.. -- env ALLOW=ot_sram_.* MEM=40 bash  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rep2/run4_cfg7.log: ot_s81_cfg7_se
-- 2026-12-27 19:36 PST KEEP-SWEEP [FLEET-FIX for COORD, 30 min sweep] ALL KEEP-LISTED IDS SO FAR (1204): oth-ubuntu-1002427-1798265543 oth-ubuntu-100413-1798289073 oth-ubuntu-1006782-1798368360 oth-ubuntu-1007534-1798265550 oth-ubuntu-1012060-1798271244 oth-ubuntu-1012432-1798292663 oth-ubuntu-1013331-1798292663 oth-ubuntu-1014884-1798265563 oth-ubuntu-1021208-1798364652 oth-ubuntu-1021413-1798302715 oth-ubuntu-10214
-- 2026-12-27 19:36 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-1852635-1798428990 on tolerant-swine: rc=9 after 9 s, ended 19:36:33, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8r_hub/elab.run.log, cmd: --strict-host --no-spill --mem 14 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8r_hub --hosts intel2 -- bash /srv/open | class=SETUP cause=OT-RUN-EVIDENCE ./elab.run.log: sha256sum: /srv/ope
-- 2026-12-27 19:36 PST DIED [S81-STREET] ot-run oth-ubuntu-2444587-1798428944 on renewed-glider: rc=1 after 53 s, ended 03:36:35, log /srv/opentallas-scratch2/claude/S81-STREET/w119/eco3_s7S/eco3.log, cmd: --max-wait 900 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/eco3_s7S --mem 25 --threads 8 -- | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./eco3.log: [ERROR DRT-0155]
-- 2026-12-27 19:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 6c665bc7a9cf != hub 3409cdaec2e0. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
-- 2026-12-27 19:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current cb97bb67f180 != hub e013ced096a3 ; intel3: rt/current cb97bb67f180 != hub e013ced096a3
 - 2026-12-27 19:38 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-3577266-1798427325 on loved-redfish: rc=1 after 1807 s, ended 03:38:45, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/logs/chain_qkd_ectlk_q3.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./logs/chain_qkd_ect
 - 2026-12-27 19:41 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-3518156-1798427206 on loved-redfish: rc=1 after 2076 s, ended 03:41:14, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/logs/chain_qkd_hr_cdc_ci.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./logs/chain_qkd_hr
 - 2026-12-27 19:42 PST DIED [RD-STRIP] ot-run oth-ubuntu-2619080-1798425325 on loved-redfish: rc=137 after 4056 s, ended 03:42:54, log /srv/opentallas-scratch2/claude/RD-STRIP/out/parent_kvleaf_ft/flow.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-STRIP --hosts epyc7 -- bash /srv/opentallas-scratch2/claude/RD-STRIP/repo/too | class=OOM cause=SIGKILL (rc 137), memory limit
@@ -637,4 +617,29 @@ count_hourly (row 2026-12-25 01:06): signed any plan 659 | current plan 503 | de
 - 2026-12-27 20:13 PST DIED [C3X-LEPE] ot-run oth-ubuntu-3174958-1798431081 on civil-redfish: rc=2 after 153 s, ended 04:13:45, log /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_c3x/bind.log, cmd: --mem 76 --threads 16 --hosts civil-redfish --strict-host --no-spill --die --dir /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_c3x -- env | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: REFUSED by the rele
 - 2026-12-27 20:14 PST DIED [C3X-LEPE] ot-run oth-ubuntu-3175123-1798431081 on civil-redfish: rc=2 after 179 s, ended 04:14:11, log /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_lepe_mu/bind.log, cmd: --mem 76 --threads 16 --hosts civil-redfish --strict-host --no-spill --die --dir /srv/opentallas-scratch2/claude/C3X-O/b320b/bind_lepe_mu -- | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: REFUSED by the 
 - 2026-12-27 20:14 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-3179126-1798431086 on civil-redfish: rc=2 after 182 s, ended 04:14:17, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/elab_t320b/elab.log, cmd: --mem 70 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/elab_t320b -- sg ubuntu -c env OT_REPO | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./elab.log: bind: REFUSED by th
+- 2026-12-27 20:15 PST SMELL [SMELL-WATCH -> QC-REBUILD-A; cc COORD] 1 kit-class(es): fin m1v1 [SILENT] epyc7: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 20:16 PST SMELL [SMELL-WATCH -> RD-APPLY-C1X; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t10 3_3_place_gp [PLACE] epyc7: timing-driven repair looping: 29 timing-driven passes (> 8); render epyc7:/srv/opentallas-scratch2/claude/RD-APPLY-C1X/t10s333/kit_t10/gen/dsdv_slice_c1x_C__t10/smell_review/3_3_place_gp-1227-2015PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural
+- 2026-12-27 20:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE, QC-PUB] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s5_sc2_leaf_dn0
+- 2026-12-27 20:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 5 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC cbn_q01: 3 unsigned (cbn_q01__clab6e67f2,cbn_q01__cld9ff4c40,cbn_q01__cldd6ea846), events efdb36e864/282ca18e,
+- 2026-12-27 20:17 PST SMELL [SMELL-WATCH -> REVIEW-C1X; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t9 5_2_route [SILENT] epyc14: log silent 1.1 h (> 1 h); render epyc14:/srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t9/kit_t9_b1v/work/gen/dsdv_slice_c1x_C__t9/smell_review/5_2_route-1227-2015PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep ru
+- 2026-12-27 20:18 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-27 20:18 PST DIED [hub-coord] ot-run oth-ubuntu-3067164-1798423848 on tolerant-swine: rc=6 after 7656 s, ended 20:18:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/h2_pvc6132d1e.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc13 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF- | class=DESIGN-FAIL cause=C3 02:11:43 pvc6132d1e hold e
+- 2026-12-27 20:18 PST SMELL [SMELL-WATCH -> S81-COL-WAVE; cc COORD] 1 kit-class(es): qfd_dv_s5_sc2_leaf__09dbfae5cdcd deck [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-27 20:18 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1309674-1798430500 on mighty-parakeet: rc=1 after 1035 s, ended 04:18:51, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/waitb/at1510/run.log, cmd: --mem 24 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/waitb/at1510 -- bash go.sh | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: FAIL random_sweep_w0 0 of 24 one clock errors found with 
+- 2026-12-27 20:18 PST SMELL [SMELL-WATCH -> SVC-LO-A; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t6 4_1_cts [CTS] intel3: CTS stage 2.2 h (> 2 h); render intel3:/srv/opentallas-scratch2/claude/SVC-LO-A-T291/g296/kit_t6/kit/gen/svc_lo_dsdv_svc_rs__t6/smell_review/4_1_cts-1227-2015PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and 
+- 2026-12-27 20:19 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+- 2026-12-27 20:19 PST SMELL [SMELL-WATCH -> SVC-LO-C; cc COORD] 2 kit-class(es): svc_lo_dsdv_svc_rs__t1 4_1_cts [CTS] epyc10: CTS stage 2.1 h (> 2 h); render epyc10:/srv/opentallas-scratch2/claude/SVC-LO-C/t296jk/kit_rs__t1/kit/gen/svc_lo_dsdv_svc_rs__t1/smell_review/4_1_cts-1227-2015PST (rendering) | svc_lo_dsdv_svc_rs_w__t1 4_1_cts [CTS] epyc8: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 h
+- 2026-12-27 20:20 PST RENDER [SMELL-WATCH -> S81-STREET; cc COORD] 1 checkpoint render(s) started: so_2962755_short_0763320ec4 GRT on epyc9: epyc9:/srv/opentallas-scratch2/claude/S81-STREET/w119/kit/street_stn__s_7S_x10__s_7S_x11/work/gen/street_stn__s_7S_x10__s_7S_x11/vis_review/grt-1227-2015PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Lau
+- 2026-12-27 20:21 PST DIED [IQ-LEPW-KV512] ot-run oth-ubuntu-3077635-1798431616 on renewed-glider: rc=7 after 58 s, ended 04:21:11, log /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/b320b/job_dsdv_slice_iq_C__t1/run.log, cmd: --mem 80 --threads 8 --disk 3 --die --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/IQ-LEPW-KV512/b320b/job_dsd | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run.log: 
+- 2026-12-27 20:21 PST SMELL [SMELL-WATCH -> RD-SVC-HI; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: sl PLACE-GP: WNS -183.6 ps, TNS -96669, 58 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/RD-SVC-HI/trial/sl/vis_review/place-gp-1227-1915PST. Early trigger: start the structural fix now; the kit keeps running.
+- 2026-12-27 20:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 184 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 2, 'YOUNG': 147, 'NO-DATA': 21, 'KEEP': 4, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 dsdv_slice_c1x_C__t7 5_2_route [NO-PROGRESS: drt_violations best 2047 vs 750 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc13 235702 drc [NO-PROGRESS: no n
+- 2026-12-27 20:23 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165158-1798424030 on outgoing-giraffe: rc=1 after 7785 s, ended 04:23:32, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_A.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./out/pnr_A/grt.log: 
+- 2026-12-27 20:23 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-618772-1798426307 on tolerant-swine: rc=1 after 6125 s, ended 20:23:42, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/logs/hd_lep0N.log, cmd: --mem 48 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/hd_lep0N -- bash /srv/opentall | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_185234.log: - hold_f
+- 2026-12-27 20:23 PST DIED [SVC-LO-A] ot-run oth-ubuntu-2206322-1798431820 on outgoing-giraffe: rc=3 after 17 s, ended 04:23:54 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/g296/kit_t4/padcheck_2_3_floorplan_tapcell.odb.log, cmd: --mem 24 --threads 1 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/g296/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --hosts epyc8 --strict-h | class=NO-PATTERN cause=OT-RU
+- 2026-12-27 20:27 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165167-1798424030 on outgoing-giraffe: rc=1 after 7994 s, ended 04:27:01, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_D.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./out/pnr_D/grt.log: 
+- 2026-12-27 20:27 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:27Z: MemAvailable 149 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-27 20:28 PST DIED [COUNT] ot-run oth-ubuntu-278691-1798427440 on mighty-parakeet: rc=1 after 4656 s, ended 04:28:10, log /srv/opentallas-scratch2/claude/COUNT-s6c/60610883b0be/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=OT-RUN-EVIDENCE ./60610883b0be/run.log: /w/unit16.sh: line 11
+- 2026-12-27 20:28 PST DIED [DRC-FIX] ot-run oth-ubuntu-1541814-1798432124 on loved-redfish: rc=1 after 11 s, ended 04:28:47, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/rep/kv_cland_w1057_ew_94a44-3b7aecc7f260 --mem 40 --threads 4 --di | class=DESIGN-FAIL cause=./w2/r4/rb.log: /srv/opentallas-scratch2/claude/DRC-FIX/rep/kv_cland_w1057_ew_94a44-3b7aecc7f260/w2/r4/rb/rout |
+- 2026-12-27 20:28 PST DIED [DRC-FIX] ot-run oth-ubuntu-1979866-1798432133 on mighty-parakeet: rc=1 after 9 s, ended 04:28:57, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/rep/kv_cland_w1063_ew_dbe00-370f0c63cb9f --mem 40 --threads 4 --d | class=SETUP cause=died after 9 s with no log: the command failed at start (rc 1)
+- 2026-12-27 20:29 PST DIED [DRC-FIX] ot-run oth-ubuntu-1984221-1798432143 on mighty-parakeet: rc=1 after 7 s, ended 04:29:05, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/rep/kv_cland_w1560_ew_0433f-963f7cb71c56 --mem 40 --threads 4 --d | class=SETUP cause=died after 7 s with no log: the command failed at start (rc 1) | evidence=./w2/r4/deck.log: Polygons (raw): 1567215 (
 
