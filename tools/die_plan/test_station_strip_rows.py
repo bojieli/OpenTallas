@@ -95,3 +95,43 @@ def test_transformed_station_rows_pass_the_plan_schema():
     tiny["partition_types"][name]["internal_stations"] = t["internal_stations"]
     new = [e for e in SCH.validate(tiny) if e not in before and "internal_stations" in e]
     assert not [e for e in new if "bit_sites_trim" in e or "merged_entries" in e or "per_core_rows" in e], new
+
+
+def test_a_rejected_bank_does_not_block_its_own_replacement():
+    """KV hgi_v4 / hgi_v7: reserving a bank that is about to be replaced left its rank with no room"""
+    p = plan()
+    free = p["partition_types"]["T"]
+    S.do_type("T", free)
+    s1, s2 = free["ft_slots"][0]["bit_sites_um"]
+    q = plan()
+    t = q["partition_types"]["T"]
+    dense = [list(s1[i // 3]) for i in range(len(s1))]          # over CAP per bin: rejected and seated again
+    t["ft_slots"][0].update(bit_sites_um=[dense, copy.deepcopy(s2)], bit_site_cell_um=list(S.CELL))
+    rows, fail = S.do_type("T", t)
+    assert not fail and t["ft_slots"][0]["bit_sites_um"] == [s1, s2]
+
+@pytest.mark.parametrize("owner", ["ft_small", "bus_small"])
+def test_existing_sites_of_a_skipped_rank_are_not_overlapped(owner):
+    """KV n30w8r3: a width-2 ft slot with exact sites was skipped as small, and the next strip was seated on top"""
+    w, h = S.CELL
+
+    def hits(t, old):
+        new = [q for e in t["ft_slots"] + t["internal_stations"] if e.get("width") != 2 and e.get("conn") != "bus:o_y"
+               for b in e["bit_sites_um"] for q in b]
+        return [(a, b) for a in old for b in new if abs(a[0] - b[0]) < w - 1e-6 and abs(a[1] - b[1]) < h - 1e-6]
+
+    p = plan()
+    free = p["partition_types"]["T"]
+    S.do_type("T", free)
+    old = [free["ft_slots"][0]["bit_sites_um"][0][i] for i in (0, 500, 1055)]   # where a strip goes if nothing is there
+    q = plan()
+    t = q["partition_types"]["T"]
+    e = dict(regs_um=[[200.0, 0.0], [200.0, 200.0]], bit_sites_um=[copy.deepcopy(old)], bit_site_cell_um=[w, h])
+    if owner == "ft_small":
+        t["ft_slots"].append(dict(e, name="s", width=2, stations=2, in_face="S", out_face="N"))
+    else:
+        t["buses"].append(dict(name="o_y", width=2, dir="out"))
+        t["internal_stations"].append(dict(e, conn="bus:o_y", bits=2, regs_um=e["regs_um"][1:]))
+    rows, fail = S.do_type("T", t)
+    assert not fail and not hits(t, old)
+

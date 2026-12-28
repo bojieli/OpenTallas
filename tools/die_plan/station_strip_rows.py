@@ -160,8 +160,30 @@ def seat(room, n, anchor, across_x, r):
     return best[1:] if best else None
 
 
+def reserve_bank(room, bank, cell):
+    cells = {}
+    for x, y in bank:            # per bin, not one box: a bank may be a long diagonal
+        cells.setdefault((int(x // BIN), int(y // BIN)), []).append((x, y))
+    for c in cells.values():
+        xs, ys = [q[0] for q in c], [q[1] for q in c]
+        rect = (min(xs), min(ys), max(xs) + cell[0], max(ys) + cell[1])
+        for k in room._keys(rect):
+            room.rects.setdefault(k, []).append(rect)
+
+
+def reserve_existing(room, t, ranked):
+    """Every exact bank already in the plan keeps its place, whether or not its rank is handled here: a skipped
+    (small, core, join ...) rank's sites stay FIRM and a new strip must not land on them.  Banks of handled ranks
+    (ids in `ranked`) are reserved only when kept: a rejected one is replaced.  Counts are not added here."""
+    for key in ("ft_slots", "internal_stations"):
+        for e in t.get(key) or []:
+            for bank in e.get("bit_sites_um") or []:
+                if id(bank) not in ranked:
+                    reserve_bank(room, bank, e.get("bit_site_cell_um") or CELL)
+
+
 def ranks_of(t, widths=None):
-    """-> (list of rank dicts, list of skipped (name, why, bits, point))"""
+    """-> (list of rank dicts, list of skipped (name, why, bits, point, existing sites or None))"""
     widths = widths or {}
     buses = {b["name"]: b for b in t.get("buses", [])}
     out, skip = [], []
@@ -176,7 +198,8 @@ def ranks_of(t, widths=None):
         if W < MIN_BITS or K < 2 or len(regs) < K:
             for k in range(1, len(regs)):
                 if W:
-                    skip.append(("ft:" + s["name"], "small", W, tuple(regs[k])))
+                    have, i = s.get("bit_sites_um") or [], k - (0 if s.get("explicit_stage0") else 1)
+                    skip.append(("ft:" + s["name"], "small", W, tuple(regs[k]), have[i] if 0 <= i < len(have) else None))
             continue
         have = s.get("bit_sites_um")
         first = 0 if s.get("explicit_stage0") else 1
@@ -192,8 +215,9 @@ def ranks_of(t, widths=None):
         why = ("small" if n < MIN_BITS else "core chain" if not conn.startswith("bus:") else "no bus" if not bus else
                next((key for key in ("sites", "join", "or_groups", "bit_route", "face_bit_sites_um", "core") if e.get(key)), None))
         if why:
-            for p in regs:
-                skip.append((conn or "ist", why, n, tuple(p)))
+            have = e.get("bit_sites_um") or []
+            for k, p in enumerate(regs):
+                skip.append((conn or "ist", why, n, tuple(p), have[k] if k < len(have) else None))
             continue
         have = e.get("bit_sites_um")
         for k in range(len(regs)):
@@ -241,9 +265,10 @@ def do_type(tn, t, widths=None):
     room = Room(W, H, cores, kit_core_area(t))
     undo = merge_bus_entries(t)
     ranks, skip = ranks_of(t, widths)
+    reserve_existing(room, t, {id(r["have"]) for r in ranks if r["have"]})
     rows, todo = [], []
-    for name, why, n, p in skip:             # keep their room: they sit (or float) round p
-        room.take(blob(p, n))
+    for name, why, n, p, have in skip:       # keep their room: at their exact sites, else they sit (or float) round p
+        room.take([tuple(q) for q in have] if have else blob(p, n))
         if why != "small":
             rows.append((tn, name, n, "SKIP:" + why, 0, 0, ""))
     for r in sorted((r for r in ranks if r["have"]), key=lambda r: -r["n"]):
@@ -255,13 +280,7 @@ def do_type(tn, t, widths=None):
               and all(room.count.get(b, 0) + v <= CAP for b, v in room.bins_of(pts).items()))
         if ok:
             room.take(pts)
-            cells = {}
-            for q in pts:
-                cells.setdefault((int(q[0] // BIN), int(q[1] // BIN)), []).append(q)
-            for c in cells.values():             # per bin, not one box: a kept bank may be a long diagonal
-                b = bbox(c)
-                for key in room._keys(b):
-                    room.rects.setdefault(key, []).append(b)
+            reserve_bank(room, pts, r["owner"].get("bit_site_cell_um") or CELL)
             r["pts"] = pts
             rows.append((tn, r["name"], r["n"], "KEEP", 0, 1, ""))
         else:
@@ -272,6 +291,8 @@ def do_type(tn, t, widths=None):
         got = seat(room, r["n"], r["anchor"], r["across_x"], r)
         if not got:
             fail += 1
+            if r["have"]:                    # its old sites stay in the plan
+                reserve_bank(room, r["have"], r["owner"].get("bit_site_cell_um") or CELL)
             rows.append((tn, r["name"], r["n"], "NO_ROOM", 0, 0, ""))
             continue
         pts, rect, move, k, ax = got
