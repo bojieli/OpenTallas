@@ -96514,3 +96514,4 @@ intel3: ok
 - OPS-LANE 18:06 PST trend: epyc10 scratch2 191373 MB (floor 50 GB), epyc14 scratch2 291913 MB (floor 150 GB).
 - 2026-12-27 18:06 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 18:06 PST DIED [S81-LINK] ot-run oth-ubuntu-3152622-1798423143 on tolerant-swine: rc=2 after 476 s, ended 18:06:56, log none, cmd: --mem 16 --threads 2 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-LINK -- bash cv/run.sh | class=RUNTIME-INPUT-MISSING cause=./cv/compare.log: CANNOT COMPARE: [Errno 2] No such file or directory: 'cv/ot_s81_kp4_dchn.lef'
+- 2026-12-27 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
