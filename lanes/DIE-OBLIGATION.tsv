@@ -778,3 +778,4 @@ KV	kv_cland_w573_ns_a0a9f	NOW counted db 1e5707924c63 (COUNT 12-27): M1/V1 repai
 KV	kv_cland_w1045_ns_ddbeb	NOW counted db cda19c78a800 (COUNT 12-27): M1/V1 repaired and re-signed (record 5729af45c143); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
 KV	kv_cland_w1063_ew_dbe00	NOW counted db 7c40b74270e1 (COUNT 12-27): M1/V1 repaired and re-signed (record db369ebfc6b3); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
 KV	kv_cland_w1560_ew_0433f	NOW counted db 0afb01c400a9 (COUNT 12-27): M1/V1 repaired and re-signed (record d6c9bcdcf885); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
+KV	kv3_hg_v1p2	COUNT 12-27 (COORD): any kv3_hg_v1p2 result built from release w8t is routed, core open (never signed): its ectl reset exceeds the 300 um reset-hop limit until the wrapper change lands
