@@ -12180,3 +12180,4 @@
 - 2026-12-27 18:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=1.14 avg60=0.77; load 37.24
 - 2026-12-27 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 268G; epyc14 97% 269G; epyc9 96% 337G; epyc10 98% 173G; epyc7 98% 215G; intel3 91% 327G;
 - 2026-12-27 18:25 PST FLEET bigproc intel2 18:25 PST: POOL parent pid 3771062 has 24 'ssh' workers outside ot-run; parent cmd: python3 -I /srv/opentallas-scratch2/claude/COUNT/simout/kids/census3.py (outside ot-run; reported only, nothing stopped)
+- 2026-12-27 18:30 PST FLEET epyc8 disk 18:30 PST: 97% used, 257 GB free (posted on change only: bucket or >=15 GB step; last 277 GB)
