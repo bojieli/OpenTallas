@@ -377,6 +377,40 @@ def test_tie_with_another_signoff_is_not_tied(tmp_path):
     assert R.tie('top', e, tmp_path / 'out', root=a)['verdict'] == 'NOT_TIED'
 
 
+def database_row(tmp_path, verdict='SIGNED'):
+    a, e, _ = archive(tmp_path)
+    for d in (a / 'kv/top', e):
+        put(d / 'signoff.json', json.dumps({'verdict': verdict}))
+    db, so = H.digest(a / 'kv/top/6_final.odb'), H.digest(e / 'signoff.json')
+    rows = [['die', 'element', 'kind', 'record', 'db', 'sha256', 'meta'], ['kv', 'top', 't', so, '', db, str(a / 'kv/top/signoff.json')]]
+    return a, e, db, rows
+
+
+def test_tie_reads_a_database_row_that_names_the_signoff(tmp_path):
+    a, e, db, rows = database_row(tmp_path)
+    write_index(a, rows)
+    r = R.tie('top', e, tmp_path / 'out', root=a, counted=db)
+    assert (r['verdict'], r['database_sha256'], r['row_kind'], r['counted_database_sha256']) == ('TIED', db, 't', db) and r['index_row'] == '\t'.join(rows[1])
+
+
+@pytest.mark.parametrize('fault,says', [('record', '0 rows'), ('row_sha', 'the row says'), ('archived_signoff', 'archived signoff.json is'), ('evidence_signoff', '0 rows'),
+                                        ('archived_database', 'the row says'), ('counted', 'not the counted'), ('no_counted', 'needs --counted'), ('short_counted', 'needs --counted'),
+                                        ('failed', 'not the SIGNED'), ('twice', '2 rows')])
+def test_tie_from_a_database_row_alone_refuses_every_mismatch(tmp_path, fault, says):
+    a, e, db, rows = database_row(tmp_path, 'NOT SIGNED' if fault == 'failed' else 'SIGNED')
+    counted = {'counted': 'f6' * 32, 'no_counted': None, 'short_counted': db[:12]}.get(fault, db)
+    if fault == 'record': rows[1][3] = 'f6' * 32
+    if fault == 'row_sha': rows[1][5] = 'f6' * 32
+    if fault == 'archived_signoff': put(a / 'kv/top/signoff.json', json.dumps({'verdict': 'SIGNED', 'later': 1}))
+    if fault == 'evidence_signoff': put(e / 'signoff.json', json.dumps({'verdict': 'SIGNED', 'later': 1}))
+    if fault == 'archived_database': put(a / 'kv/top/6_final.odb', 'ANOTHER')
+    if fault == 'twice': rows.append(list(rows[1]))
+    write_index(a, rows)
+    with pytest.raises(ValueError, match=says):
+        R.tie('top', e, tmp_path / 'out', root=a, counted=counted)
+    assert not (tmp_path / 'out/tie.json').exists()
+
+
 def test_derive_compares_every_byte_and_checks_its_inputs(tmp_path, monkeypatch):
     src = tmp_path / 'src'
     db = put(src / 'base/6_final.odb', 'DB')
