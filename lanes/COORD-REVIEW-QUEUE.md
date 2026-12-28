@@ -87875,3 +87875,4 @@ intel3: ok
 - 2026-12-28 06:40 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.6 h old (> 12 h); no counted database is released;
 - OPS-LANE 06:42 PST trend: intel3 scratch2 109290 MB.
 - 2026-12-28 06:43 PST FLEET-FIX ALARM intel3 scratch2 free 104 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-28 06:44 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:44Z
