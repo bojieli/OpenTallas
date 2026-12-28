@@ -44,6 +44,38 @@ class Strip(unittest.TestCase):
             mutate(n)
             self.assertNotEqual(check.connectivity(info, n), [])
 
+    def test_axis_v(self):
+        for bits, pitch, rev, reset in ((70, 0.096, False, ()), (512, 0.096, True, range(0, 512, 5))):
+            info, cells, pins = G.plan(bits, pitch, "V", reset, rev)
+            p = {n: (l, x, y) for n, _, l, x, y in pins}
+            for i in range(bits):
+                self.assertEqual(p["d[%d]" % i][:2], p["q[%d]" % i][:2])
+                self.assertEqual((p["d[%d]" % i][2], p["q[%d]" % i][2]), (0.0, info["height_um"]))
+            self.assertAlmostEqual(p["d[1]"][1] - p["d[0]"][1], -pitch if rev else pitch)
+            self.assertEqual(check.connectivity(info, netlist(info, cells)), [])
+            rows = {}
+            for inst, typ, _, x, r in cells:
+                self.assertTrue(0 <= r < info["rows"], inst)
+                rows.setdefault(r, []).append((x, x + G.WIDTH[typ], inst))
+            for r in rows.values():
+                r.sort()
+                for a, b in zip(r, r[1:]):
+                    self.assertLessEqual(a[1], b[0] + 1e-6, (a, b))
+
+    def test_parent_connectivity_and_mutant(self):
+        import tempfile
+        import parent_trial as P
+        text = P.verilog()
+        with tempfile.TemporaryDirectory() as d:
+            def run(v):
+                path = os.path.join(d, "v.v")
+                with open(path, "w") as fh:
+                    fh.write(v)
+                return P.connectivity(path)
+            self.assertEqual(run(text), [])
+            self.assertNotEqual(run(text.replace(".q(ft5_b)", ".q(ft6_b)")), [])
+            self.assertNotEqual(run(text.replace(".d(ft7_a)", ".d(d_ft7)")), [])
+
     def test_drc_excuse_is_narrow(self):
         self.assertTrue(check.excused("V1.S.4", "DFFHQNx1_ASAP7_75t_R"))
         self.assertTrue(check.excused("V4.M5.AUX.2", "VIA_VIA45_1_2_58_58"))
@@ -52,7 +84,7 @@ class Strip(unittest.TestCase):
 
     def test_bad_requests_refused(self):
         for kw in (dict(bits=513, pitch=0.096), dict(bits=8, pitch=0.048), dict(bits=8, pitch=0.1),
-                   dict(bits=8, pitch=0.096, axis="V"), dict(bits=8, pitch=0.096, reset_bits=[8])):
+                   dict(bits=8, pitch=0.096, axis="D"), dict(bits=8, pitch=0.096, reset_bits=[8])):
             with self.assertRaises(ValueError):
                 G.plan(**kw)
 
