@@ -87434,3 +87434,4 @@ intel3: ok
 - OPS-LANE 05:12 PST trend: intel3 scratch2 126809 MB.
 - 2026-12-28 05:12 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 05:12 PST FLEET ALERT hub scratch2 free 38 GB (under 40 GB).
+- 2026-12-28 05:13 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 31 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
