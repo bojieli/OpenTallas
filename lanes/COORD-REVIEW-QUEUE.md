@@ -96624,3 +96624,15 @@ intel3: ok
 - 2026-12-27 18:24 PST DIED [RD-SVC-LO-MEM] ot-run oth-ubuntu-2492162-1798424621 on outgoing-giraffe: rc=1 after 27 s, ended 02:24:04, log /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/b1.log, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/repo2 --hosts epyc8 -- env BASE_REF=HEAD SEEDS=1 bash rtl/test/rd_s | class=DESIGN-FAIL cause=RDWQ_GATE FAIL
 - 2026-12-27 18:24 PST DIED [RD-SVC-LO-MEM] ot-run oth-ubuntu-2511749-1798424660 on outgoing-giraffe: rc=1 after 28 s, ended 02:24:44, log /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/b1.log, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/repo2 --hosts epyc8 -- env BASE_REF=HEAD SEEDS=1 bash rtl/test/rd_s | class=DESIGN-FAIL cause=RDWQ_GATE FAIL
 - 2026-12-27 18:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbn_q01__cldd6ea846 signed but not counted for 420.8 h: missing gate merged-GDS DRC (retired record cbn_q01__cldd6ea846: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-27 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 268G; epyc14 97% 269G; epyc9 96% 337G; epyc10 98% 173G; epyc7 98% 215G; intel3 91% 327G;
+- 2026-12-27 18:25 PST FLEET bigproc intel2 18:25 PST: POOL parent pid 3771062 has 24 'ssh' workers outside ot-run; parent cmd: python3 -I /srv/opentallas-scratch2/claude/COUNT/simout/kids/census3.py (outside ot-run; reported only, nothing stopped)
+- 2026-12-27 18:25 PST DIED [RD-SVC-LO-MEM] ot-run oth-ubuntu-2526361-1798424695 on outgoing-giraffe: rc=1 after 13 s, ended 02:25:05, log /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/b1.log, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/repo2 --hosts epyc8 -- env BASE_REF=HEAD SEEDS=1 bash rtl/test/rd_s | class=DESIGN-FAIL cause=RDWQ_GATE FAIL
+# UNIT-FAIL 2026-12-27 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
