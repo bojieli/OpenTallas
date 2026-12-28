@@ -89740,3 +89740,5 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168104 552 h lane CODEX-AC (last post 516 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 552 h lane CODEX-AC (last post 516 h ago): bash watch_sta.sh epyc9
 - 2026-12-28 13:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 96.504061346 s (samples 116.369716036,96.504061346,91.465847207, io PSI avg10/avg60 18.01 18.02) at 21:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 13:19 PST trend: epyc10 scratch2 121959 MB (floor 50 GB), epyc14 scratch2 213650 MB (floor 150 GB).
+- OPS-LANE 13:19 PST trend: intel3 scratch2 60645 MB.
