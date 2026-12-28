@@ -30,6 +30,11 @@ proc m1v1_restore {} {
   }
 }
 m1v1_raise
+# supply vias with V6 cuts 34 nm apart (the tech LEF's value; 45 nm by the manual) are re-spaced before routing, so no new
+# database carries them: pg_v6_spacing.tcl beside this file (m1v1_wire.py copies both)
+set ::ot_pg_v6 [file join [file dirname [file normalize [info script]]] pg_v6_spacing.tcl]
+if {![file exists $::ot_pg_v6]} { puts "OT_PG_V6 MISSING $::ot_pg_v6: supply vias not re-spaced"
+} elseif {[info commands ::ord::get_db_block] ne ""} { source $::ot_pg_v6 }
 if {[info commands ::detailed_route] ne "" && [info commands ::m1v1_detailed_route] eq ""} {
   rename ::detailed_route ::m1v1_detailed_route
   proc ::detailed_route {args} {
