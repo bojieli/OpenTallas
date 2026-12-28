@@ -98226,3 +98226,4 @@ intel3: ok
 - 2026-12-28 01:14 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 01:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3908 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 01:15 PST DIED [TIMEALL-col1] ot-run oth-ubuntu-597952-1798449218 on tolerant-swine: rc=9 after 363 s, ended 01:15:20, log /srv/opentallas-scratch2/claude/TIMEALL-col1/logs/col_h9_r1__t1__cl49d7a23e__pv047ea3b3.log, cmd: --mem 46 --threads 8 --disk 8 --hosts epyc8,epyc13 --dir /srv/opentallas-scratch2/claude/TIMEALL-col1/k/col_h9_r1__t1__cl49d7a23e__pv047ea3b | class=NO-PATTERN cause=TA 2026-12-28T09:15:19Z col_h9_r1__t1__cl49d7a23e__pv047ea3b3 STOP disk 122G under floor margin
+- OPS-LANE 01:15 PST trend: intel3 scratch2 142653 MB.
