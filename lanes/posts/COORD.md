@@ -12635,3 +12635,4 @@
 - 2026-12-28 09:16 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 162 GB, load 91.94 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 09:17 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 134 GB, load 66.27 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-28 09:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 09:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.2 h old (> 12 h); no counted database is released;
