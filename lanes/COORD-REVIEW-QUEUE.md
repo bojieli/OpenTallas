@@ -87076,3 +87076,4 @@ intel3: ok
 - OPS-LANE 03:43 PST trend: epyc10 scratch2 94745 MB (floor 50 GB), epyc14 scratch2 74110 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 03:44 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:44Z: MemAvailable 344 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-28 03:44 PST DIED [RD-APPLY-LEP] ot-run oth-ubuntu-3104188-1798457848 on renewed-glider: rc=2 after 437 s, ended 11:44:41, log /srv/opentallas-scratch2/claude/RD-APPLY-LEP/fix_lepe/lepw/kit/dsdv_slice_lepw_mu_C__t1/rd_final.out, cmd: --mem 64 --threads 16 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/RD-APPLY-LEP/fix_lepe -- docker run --rm  | class=TOOL-TRACEBACK cause=Error: final_report.tcl, 10 STA-0340
+- 2026-12-28 03:45 PST [PLACE-S81-LEAF watch] LIVE
