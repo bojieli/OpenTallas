@@ -89242,3 +89242,4 @@ intel3: ok
   - epyc9 pid 1849711 550 h lane CODEX-AC (last post 514 h ago): bash watch_sta.sh epyc9
 - 2026-12-28 11:18 PST DIED [COUNT] ot-run otrun-mighty-parakeet-936071 on mighty-parakeet: rc=1 after 296 s, ended 19:18:36, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-rc --mem 24 --threads 4 -- docker run --rm --network none -u 1000:1 | class=NO-LOG cause=rc 1 after 296 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-28 11:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 73.895548719 s (samples 73.895548719,78.821698625,69.942738506, io PSI avg10/avg60 9.17 9.07) at 19:14Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 11:18 PST trend: intel3 scratch2 67384 MB.
