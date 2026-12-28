@@ -89621,3 +89621,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:58 PST DIED [SF-QC-SLWE2] ot-run otrun-civil-redfish-2848025 on civil-redfish: rc=78 after 2 s, ended 20:58:55, log /srv/opentallas-scratch2/claude/SF-QC-SLWE2/rbck_0135ad654407.out, cmd: --mem 116 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE2/w/0135ad654407 -- bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (124 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 12:59 PST trend: epyc10 scratch2 127109 MB (floor 50 GB), epyc14 scratch2 193609 MB (floor 150 GB).
 - OPS-LANE 12:59 PST trend: intel3 scratch2 49976 MB.
+- 2026-12-28 13:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4613 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
