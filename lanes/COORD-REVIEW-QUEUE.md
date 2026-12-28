@@ -88957,3 +88957,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-28 10:26 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:26Z
+- 2026-12-28 10:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
