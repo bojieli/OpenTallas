@@ -198,6 +198,8 @@ def main(argv=None):
             bad += 1
             continue
         seen += len(got)
+        import core_view_db
+        core_view_db.warn_withdrawn(k)                  # a warning; the verdicts and the exit code stay as they are
         rest = sorted({f.stem for f in (Path(k) / "macros").glob("*.lef")} - {g[0][:-4] for g in got})
         nocover = [n for n in rest if not MEMORY.match(n)]
         open_ += len(nocover)

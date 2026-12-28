@@ -840,6 +840,31 @@ def wrong_views(path=None):
     return out
 
 
+WITHDRAWN = TABLE.with_name("withdrawn_views.tsv")
+
+
+def warn_withdrawn(kit, log=print, path=None):
+    """TOOLFIX 12-28: a view that core_cuts.tsv once proved and was later withdrawn still reads as proven there.  One WARNING per kit macros/*.lef whose
+    bytes are listed in withdrawn_views.tsv (name, sha256, what to use); it stops nothing.  -> the lines"""
+    f = Path(path or WITHDRAWN)
+    if not f.is_file():
+        return []
+    rows = {}
+    for ln in f.read_text().splitlines():
+        if ln.strip() and not ln.startswith("#"):
+            t = ln.split("\t")
+            if len(t) != 3 or not re.fullmatch(r"[0-9a-f]{64}", t[1]) or not t[2].strip():
+                raise ValueError(f"{f}: bad row {ln[:80]!r}")
+            rows[(t[0], t[1])] = t[2].strip()
+    out = []
+    for lef in sorted((Path(kit) / "macros").glob("*.lef")):
+        have = _sha(lef.read_bytes())
+        if (lef.name, have) in rows:
+            out.append(f"OT_CORE_CUTS WARNING WITHDRAWN VIEW {lef.name} {have[:12]} in {kit}: {rows[(lef.name, have)]}")
+            log(out[-1])
+    return out
+
+
 def _sha(b):
     import hashlib
     return hashlib.sha256(b).hexdigest()
@@ -937,6 +962,7 @@ def stage_kit(kit, rows=None, store=None, log=print, accept=None, wrong=None, so
             tmp.write_bytes(b)
             os.replace(tmp, lef)
         side.write_text(f"{row['db_sha256']} {row['sha256']}\n")
+    warn_withdrawn(kit, log)
     if out:
         (Path(kit) / RECEIPT).write_text(json.dumps(dict(schema="opentallas.core_cuts.v1", rows=out), indent=1) + "\n")
         n = {}
