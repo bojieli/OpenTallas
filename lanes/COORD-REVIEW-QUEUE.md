@@ -89324,3 +89324,7 @@ intel3: ok
 - 2026-12-28 11:41 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-2931629 on outgoing-giraffe: rc=78 after 5 s, ended 19:41:35, log /srv/opentallas-scratch2/claude/COUNT-s6c/bb62c184d31f/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none  | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 39 GB free < floor 50 GB (the root 
 - 2026-12-28 11:42 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:42Z
 - 2026-12-28 11:42 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 44 GB of 1007, scratch2 free 59 GB, load 72.28 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 11:43 DIE-QC epyc14 scratch2 free 113 GB, falling 67 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 11:43 PST trend: epyc10 scratch2 153043 MB (floor 50 GB), epyc14 scratch2 115642 MB (floor 150 GB).
+- 2026-12-28 11:43 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
+- 2026-12-28 11:43 PST FLEET hourly rt/current promotion: ee734c8b794d -> 91aaca5b8db1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB

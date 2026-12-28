@@ -12707,3 +12707,5 @@
 - 2026-12-28 11:40 PST FLEET ALERT epyc8 scratch2 free 40 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 11:40 PST FLEET load table: 2026-12-28T19:39:53Z | intel2 12.52/112 433GB MemAvailable, disk 99% used | epyc7 41.82/96 367GB MemAvailable, disk 98% used | epyc8 83.09/96 119GB MemAvailable, disk 100% used | epyc9 73.96/96 263GB MemAvailable, disk 98% used | epyc10 111.39/96 291GB MemAvailable, disk 98% used | epyc13 146.85/96 213GB MemAvailable, disk 96% used | epyc14 no ssh answer | intel3 99.34/112 77GB MemAvailable, disk 99% used
 - 2026-12-28 11:42 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 44 GB of 1007, scratch2 free 59 GB, load 72.28 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-28 11:43 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
+- 2026-12-28 11:43 PST FLEET hourly rt/current promotion: ee734c8b794d -> 91aaca5b8db1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
