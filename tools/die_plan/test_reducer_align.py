@@ -1,43 +1,84 @@
+import json
+from pathlib import Path
+
 import pytest
 
 import r8 as R8
 import reducer_align as A
 
-RED = "dvs_W0.u_core.u_sub.u_red"
+SUB = "dvs_W0.u_core.u_sub"
+RED = SUB + ".u_red"
 
 
 def sinks(st=lambda lane: 28, drop=()):
     s = {}
     for lane in range(8):
-        s[f"{RED}.l_ov[{lane}]"] = ["pin", f"x.u_lrly{lane}.l_ov[0]", st(lane), False]
+        s[f"{RED}.l_ov[{lane}]"] = ["pin", f"{SUB}.u_lrly{lane}.l_ov[0]", st(lane), False]
         for b in range(32):
-            s[f"{RED}.l_out[{32 * lane + b}]"] = ["pin", f"x.u_lrly{lane}.l_out[{b}]", st(lane), False]
+            s[f"{RED}.l_out[{32 * lane + b}]"] = ["pin", f"{SUB}.u_lrly{lane}.l_out[{b}]", st(lane), False]
     return {k: v for k, v in s.items() if k not in drop}
 
 
 def test_equal_depths_pass():
-    rec, errs = A.check(sinks())
+    rec, errs = A.check(sinks(), ["W0"])
     assert not errs and rec[RED] == {28: list(range(8))}
 
 
 @pytest.mark.parametrize("short", [1, 12])
 def test_a_short_lane_group_fails(short):
-    _, errs = A.check(sinks(lambda lane: 28 - short if lane >= 4 else 28))
+    _, errs = A.check(sinks(lambda lane: 28 - short if lane >= 4 else 28), ["W0"])
     assert len(errs) == 1 and "lanes [4, 5, 6, 7]" in errs[0]
 
 
 def test_one_short_bit_fails():
     s = sinks()
     s[f"{RED}.l_out[200]"][2] = 27
-    assert A.check(s)[1]
+    assert A.check(s, ["W0"])[1]
 
 
 @pytest.mark.parametrize("bit", ["l_ov[5]", "l_out[131]"])
 def test_a_missing_or_tied_bit_fails(bit):
-    assert A.check(sinks(drop=(f"{RED}.{bit}",)))[1]
+    assert A.check(sinks(drop=(f"{RED}.{bit}",)), ["W0"])[1]
     s = sinks()
     s[f"{RED}.{bit}"] = ["strap", "0"]
-    assert A.check(s)[1]
+    assert A.check(s, ["W0"])[1]
+
+
+def test_an_empty_record_or_a_missing_or_renamed_reducer_fails():
+    renamed = {k.replace(".u_red.", ".u_red2."): v for k, v in sinks().items()}
+    for record in ({}, renamed):
+        errs = A.check(record, ["W0"])[1]
+        assert len(errs) == 1 and "slice W0: no reducer" in errs[0]
+    assert "slice E1" in A.check(sinks(), ["E1", "W0"])[1][0]
+
+
+def test_the_expected_slices_come_from_the_su_partitions_and_the_qc_die_must_have_some():
+    assert A.expected_slices("qwen_compute", ["sl_W0_su_c", "sl_E1_su_l1", "sl_W0_su_l0", "sl_W0_ctl"]) == (["E1", "W0"], [])
+    assert A.expected_slices("qwen_compute", ["renamed"])[1]
+    assert A.expected_slices("qwen_kv", ["renamed"]) == ([], [])
+
+
+@pytest.mark.parametrize("bit,source", [
+    ("l_out[128]", "x.u_other.q[0]"),                               # another leaf
+    ("l_out[128]", "dvs_W1.u_core.u_sub.u_lrly4.l_out[0]"),         # another slice's lane 4
+    ("l_out[128]", "dvs_W0.u_core.u_sub.u_lrly5.l_out[0]"),         # another lane
+    ("l_out[128]", "dvs_W0.u_core.u_sub.u_lrly4.l_out[1]"),         # another bit
+    ("l_ov[4]", "dvs_W0.u_core.u_sub.u_lrly5.l_ov[0]"),             # swapped valids
+])
+def test_a_bit_from_the_wrong_lane_or_leaf_fails(bit, source):
+    s = sinks()
+    s[f"{RED}.{bit}"][1] = source
+    errs = A.check(s, ["W0"])[1]
+    assert len(errs) == 1 and "own lane bit" in errs[0]
+
+
+def test_the_qc_release_asbuilt_lists_the_pad_table():
+    root = Path(__file__).resolve().parents[2]
+    name = "physical/die_plan/qwen_compute/bind/landing_1227/zz_extra_reducer_align_r10b.json"
+    asbuilt = json.loads((root / "physical/die_plan/qwen_compute/bind/asbuilt_pad_s5_die3.json").read_text())
+    assert name in asbuilt["land_r8_extra"]
+    members = json.loads((root / name).read_text())["members"]
+    assert len(members) == 108 and all(m["sink"].endswith("u_sub.u_red") and m["sink_port"] in A.BITS for m in members)
 
 
 def _bus_groups():

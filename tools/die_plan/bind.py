@@ -8463,7 +8463,10 @@ def cmd_bind(a):
     if not omit_sinks:
         import reducer_align
         import svc_arrival_check as _SAC
-        _ra_rec, _ra_errs = reducer_align.check(sinks)
+        _ra_slices, _ra_errs = reducer_align.expected_slices(B.plan["die"]["name"],
+                                                             [p["name"] for p in B.plan["partitions"]])
+        _ra_rec, _ra_more = reducer_align.check(sinks, _ra_slices)
+        _ra_errs += _ra_more
         if _ra_rec:
             rep["reducer_align"] = dict(reducers=_ra_rec, errors=_ra_errs)
         _ra_trial = True if getattr(a, "trial", False) else _SAC.trial_from_env()
