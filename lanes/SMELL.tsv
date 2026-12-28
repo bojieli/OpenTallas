@@ -9987,3 +9987,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798481704	/srv/opentallas-scratch2/claude/S81-LEAF/m1fix/t60/obs1/d	?	d	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LEAF
 1798481704	/srv/opentallas-scratch2/claude/S81-LINK/fd4/in/svcidx_new.odb	?	svcidx_new.odb	deck	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	S81-LINK
 1798481704	/srv/opentallas-scratch2/claude/RD-APPLY/t_rsw_ctl/kit/gen/svc_lo_dsdv_svc_rs_w__t1	?	svc_lo_dsdv_svc_rs_w__t1	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/RD-APPLY/t_rsw_ctl/kit/gen/svc_lo_dsdv_svc_rs_w__t1/vis_review/place-gp-1228-1015PST	STATION-APPLY
+1798482604	/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_lepe_mu_C__t1/work/gen__s2r1/dsdv_slice_lepe_mu_C__t1	?	dsdv_slice_lepe_mu_C__t1	s2close.queue	SILENT	log silent 1.2 h (> 1 h)	epyc10:/srv/opentallas-scratch2/claude/C3X-O/kit_t291/dsdv_slice_lepe_mu_C__t1/work/gen__s2r1/dsdv_slice_lepe_mu_C__t1/smell_review/s2close.queue-1228-1030PST (rendering)	C3X-O
+1798482604	/srv/opentallas-scratch2/claude/REVIEW-SVC-LO/fix_rs/kit/gen/svc_lo_dsdv_svc_rs__t1	?	svc_lo_dsdv_svc_rs__t1	4_1_cts	CTS	CTS stage 2.0 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 149 GB free (< 150 GB scratch floor: draining)	REVIEW-SVC-LO
+1798482604	/srv/opentallas-scratch2/claude/COUNT-m1c	?	COUNT-m1c	short	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	COORD
+1798482604	/srv/opentallas-scratch2/claude/DRC-FIX/roll/4a7cfd4f3e83	?	4a7cfd4f3e83	sta_new	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
