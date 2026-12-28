@@ -420,3 +420,5 @@ qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	s
 qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	2026-12-28	COORD decision 2026-12-28: drop further proven census hits (M1/V1 markers); db 018c9f4950ac
 s81_head/source_plan_por_24ed59fea755.json	signed_designs	hd_ctl_n	2026-12-28	COORD decision 2026-12-28: measured M1/V1 errors (M1.S.2=52 M1.S.6=2142, control PASS); db 00c6f465f52b
 s81_head/source_plan_por_24ed59fea755.json	signed_designs	hd_st_n3_transit	2026-12-28	COORD decision 2026-12-28: measured M1/V1 errors (M1.S.2=105 M1.S.6=1907, control PASS); db 1835e54c14a4
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	qkd_kvs_ctl	2026-12-28	COORD 12-28: real M1.S.6 and M4.S.3/S.4 deck markers; db 38d497c78203
+hbm/plan_of_record/d44v_gqi_cp1109_q3vm_smk_n4x/die_plan.json	signed_designs	ot_hgi_sfu_opsa_rest	2026-12-28	COORD 12-28: real M4.S.3/S.4 deck markers; db 76eb665c3378
