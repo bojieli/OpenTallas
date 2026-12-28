@@ -77,6 +77,16 @@
 //   for bench observation only (wrappers expose them under RS_OBS); SMT = 0 builds the pre-SMWIRE slice.
 // Entry only: j 33 in, jd 2 out, q 515 in, hw 292 in, hc 9 out, fault out, P.V pv_v + pv_d 513 out.
 // ---------------------------------------------------------------------------------------------------------------------
+// RD-SVC-HI (CONTRACT.md OT_RD_SLICE, default off): score-exchange face widths per beat phit
+`ifndef OT_RS_XG
+`ifdef OT_RD_SLICE
+`define OT_RS_XG(h) ((h)*66+10)
+`define OT_RS_XS 538
+`else
+`define OT_RS_XG(h) ((h)*132+20)
+`define OT_RS_XS 1076
+`endif
+`endif
 module dsdv_svc_rs_c #(
     parameter bit ENTRY = 0,
     parameter integer MUT = 0,
@@ -115,13 +125,13 @@ module dsdv_svc_rs_c #(
     output wire [4*514-1:0]  ro,
     // score lanes
     input  wire [3:0]        gi_v,
-    input  wire [4*(H*132+20)-1:0] gi_d,
+    input  wire [4*`OT_RS_XG(H)-1:0] gi_d,
     output wire [3:0]        go_v,
-    output wire [4*(H*132+20)-1:0] go_d,
+    output wire [4*`OT_RS_XG(H)-1:0] go_d,
     input  wire [3:0]        si_v,
-    input  wire [4*1076-1:0] si_d,
+    input  wire [4*`OT_RS_XS-1:0] si_d,
     output wire [3:0]        so_v,
-    output wire [4*1076-1:0] so_d,
+    output wire [4*`OT_RS_XS-1:0] so_d,
     // HBM faces (2 PCs)
     output wire [2*341-1:0]  rq,
     input  wire [1:0]        rk, wd, rv,
@@ -450,7 +460,12 @@ module dsdv_svc_rs_c #(
         assign lx_v = l_v || pl_v; assign lx_d = pl_v ? pl_d : l_d;
         assign lx_vh = 8'd0; assign lx_th = 40'd0;
     end endgenerate
-    dsdv_svc_sx #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst), .sid(sid), .l_v(lx_v), .l_d(lx_d),
+`ifdef OT_RD_SLICE
+    dsdv_svc_sx_sl
+`else
+    dsdv_svc_sx
+`endif
+        #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst), .sid(sid), .l_v(lx_v), .l_d(lx_d),
 `ifdef OT_SVC_LSX
         .l_vh(lx_vh), .l_th(lx_th),
 `endif
@@ -977,8 +992,8 @@ module dsdv_svc_rs_entry #(parameter integer MUT = 0, parameter integer DIE_ID =
     output wire fault, output wire [1:0] st_rg,
     input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
     input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs,
     output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x
@@ -1010,8 +1025,8 @@ module dsdv_svc_rs #(parameter integer MUT = 0, parameter integer DIE_ID = 0, pa
     input  wire ck, rst, input wire [3:0] sid,
     input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
     input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs
 `ifdef RS_OBS
