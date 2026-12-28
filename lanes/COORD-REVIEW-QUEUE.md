@@ -89394,3 +89394,4 @@ intel3: ok
 - 2026-12-28 12:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 12:03 PST trend: epyc10 scratch2 154729 MB (floor 50 GB), epyc14 scratch2 87449 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 12:03 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 37 GB, load 94.20 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 12:03 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:03Z: MemAvailable 229 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
