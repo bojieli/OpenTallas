@@ -87998,3 +87998,4 @@ intel3: ok
 - 2026-12-28 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4268 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 07:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 74 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 07:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 07:15 PST SMELL [SMELL-WATCH -> QC-REBUILD; cc COORD] 1 kit-class(es): md md2 [SILENT] epyc7: log silent 3.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
