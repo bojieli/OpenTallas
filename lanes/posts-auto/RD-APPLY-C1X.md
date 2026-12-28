@@ -1,0 +1,1 @@
+- 2026-12-27 21:16 PST DONE [RD-APPLY-C1X] ot-run oth-ubuntu-1754191-1798423880 on loved-redfish: rc=0 after 11138 s, ended 05:16:53 env=wave+11, log /srv/opentallas-scratch2/claude/RD-APPLY-C1X/place_t10s333.out, cmd: --mem 88 --threads 16 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/RD-APPLY-C1X/t10s333/kit_t10/gen/dsdv_sli
