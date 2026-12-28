@@ -3188,3 +3188,9 @@
 2026-12-28 05:57 run 1228055703-a9d84af2	KV	kv_cland_w257_ew_69586	stage1 yes signed no	stage1 yes signed yes	new record / database 99ac91e3c74d
 2026-12-28 05:57 run 1228055703-a9d84af2	KV	kv_cland_w268_ns_87877	stage1 yes signed no	stage1 yes signed yes	new record / database ee42f517e7d7
 2026-12-28 05:57 run 1228055703-a9d84af2	KV	kv_cland_w524_ns_52911	stage1 yes signed no	stage1 yes signed yes	new record / database 9de048809477
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_cdc_ch	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_cdc_ci	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_cdc_hi	stage1 yes signed no	stage1 yes signed yes	new record / database 6143373b5404
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_cdc_pc	stage1 yes signed no	stage1 yes signed yes	new record / database 2776632644bb
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_core_queue	stage1 yes signed no	stage1 yes signed yes	new record / database 368b6a083ba9
+2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_core_rx	stage1 yes signed no	stage1 yes signed yes	new record / database 63d828927ae0
