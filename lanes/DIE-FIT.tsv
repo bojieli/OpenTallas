@@ -383,10 +383,10 @@ QC	sle_cland_w517_n_s10_1	yes	yes	d252a0b34577	FITS	0	0	0
 QC	sle_cland_w517_n_s10_2	yes	yes	97b8d14d347f	FITS	0	0	0	
 QC	sle_cland_w517_s_300	yes	yes	367a8fa384c3	FITS	0	0	0	
 QC	sle_cland_w517_s_301	yes	yes	6b8b334b2fcb	FITS	0	0	0	
-QC	sle_cland_w537_e_s10	yes	yes	46a425d7916a	FITS	0	0	0	
+QC	sle_cland_w537_e_s10	yes	yes	97ac9aae6587	FITS	0	0	0	top-pin shapes identical to the replaced database 46a425d7916a (COUNT 12-27)
 QC	sle_cland_w537_s_s10	yes	yes	a7d3e7e20cb6	FITS	0	0	0	
 QC	sle_cland_w537_w_s10	yes	yes	feae27d245b4	FITS	0	0	0	
-QC	sle_cland_w653_w_s12	yes	yes	607df2b4b8d9	FITS	0	0	0	
+QC	sle_cland_w653_w_s12	yes	yes	e1d3c7c09b59	FITS	0	0	0	top-pin shapes identical to the replaced database 607df2b4b8d9 (COUNT 12-27)
 QC	sle_cland_w765_e_200	yes	yes	ea34fa385307	FITS	0	0	0	
 QC	sle_cland_w767_e_200	yes	yes	0da2c80b2048	FITS	0	0	0	
 QC	sle_cland_w94_s_s3	yes	yes	ec9cb20bdffa	FITS	0	0	0	
@@ -683,7 +683,7 @@ QC	slw_sc_v2	yes	yes	0770787d88ac	FITS	0	0	0	plan ports vs pin dump (die_fit_row
 QC	slw_sc_v3	yes	yes	f41b0d20bec3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 37a7d64df9b9 (CAND-RUNNER pindump-1221)
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	dc021ef13ce5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d4adf238c736 (CAND-RUNNER pindump-1221)
 QC	slw_st_a_v2__cl9f076a5c	yes	yes	d6d9fadcdb4a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 541eaa423115 (CAND-RUNNER pindump-1221) ; 48 dump pins not in the plan list (unchecked)
-QC	sta_cland_w1574_e_s26	yes	yes	bdfecbb5b0de	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9b227d9aa86b (CAND-RUNNER pindump-1221)
+QC	sta_cland_w1574_e_s26	yes	yes	df4b522fcb78	FITS	0	0	0	top-pin shapes identical to the replaced database bdfecbb5b0de (COUNT 12-27)
 QC	sta_cland_w259_s_s6	yes	yes	d70f5d246d9f	FITS	0	0	0	top-pin shapes identical to the replaced database 8f56ce7d8309 (COUNT 12-27)
 HEAD	hd_ctl	yes	yes	2504eecda99a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump bb86c2f68273 (CAND-RUNNER pindump-1221)
 HEAD	hd_serdes	yes	yes	7853e16df296	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3f18fa02e1c6 (CAND-RUNNER pindump-1221) ; 1091 dump pins not in the plan list (unchecked)
