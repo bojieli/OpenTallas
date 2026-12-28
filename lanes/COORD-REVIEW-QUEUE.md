@@ -97566,3 +97566,4 @@ intel3: ok
   | intel3 | 61 GB | 1 (110 GB, oldest 0.2 h) | 178 GB free | new folders ok |
 - OPS-LANE 22:49 PST trend: intel3 scratch2 181647 MB.
 - OPS-LANE 22:50 PST trend: epyc10 scratch2 167172 MB (floor 50 GB), epyc14 scratch2 160721 MB (floor 150 GB).
+- 2026-12-27 22:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.7 h old (> 12 h); no counted database is released;
