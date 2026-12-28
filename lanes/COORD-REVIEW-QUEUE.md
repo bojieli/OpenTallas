@@ -97798,3 +97798,4 @@ intel3: ok
   | epyc13 | 0 GB | 23 (1185 GB, oldest 0.2 h) | 188 GB free | new folders ok |
   | epyc14 | 196 GB | 15 (1379 GB, oldest 0.2 h) | 153 GB free | new folders ok |
   | intel3 | 43 GB | 2 (96 GB, oldest 0.1 h) | 165 GB free | new folders ok |
+- OPS-LANE 23:50 PST trend: intel3 scratch2 169937 MB.
