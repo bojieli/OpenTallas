@@ -89380,3 +89380,4 @@ intel3: ok
 - 2026-12-28 11:58 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:58Z
 - OPS-LANE 11:59 PST trend: intel3 scratch2 64474 MB.
 - 2026-12-28 11:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COUNT-m1c on epyc14 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-28 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
