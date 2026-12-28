@@ -98071,3 +98071,4 @@ intel3: ok
 - 2026-12-28 00:40 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 00:40 DIE-QC epyc14 scratch2 free 127 GB, falling 81 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 00:40 PST DIED [TIMEALL-col1] ot-run otrun-tolerant-swine-1903756 on tolerant-swine: rc=78 after 0 s, ended 00:40:30, log /srv/opentallas-scratch2/claude/TIMEALL-col1/logs/col_h9_r1__t1__cl49d7a23e__pv2cabd9a9.log, cmd: --mem 52 --threads 8 --disk 8 --hosts epyc7,epyc8,epyc9,epyc13 --dir /dev/shm/TIMEALL-col1/k/col_h9_r1__t1__cl49d7a23e__pv2cabd9a9 -- bash / | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/TIMEALL-col1/k/col_h9_r1__t1__cl49d7a23e__pv2cabd9a9 is under /dev/shm, a RAM filesyste
+- OPS-LANE 00:40 PST trend: intel3 scratch2 190435 MB.
