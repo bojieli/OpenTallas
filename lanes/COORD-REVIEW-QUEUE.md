@@ -87807,3 +87807,4 @@ intel3: ok
 - 2026-12-28 06:21 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 69 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 06:21 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 65 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 06:22 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3384212 on mighty-parakeet: rc=78 after 3 s, ended 14:22:10, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/4a7cfd4f3e83.log, cmd: --mem 80 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/4a7cfd4f3e83 --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (116 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 06:22 PST trend: intel3 scratch2 124643 MB.
