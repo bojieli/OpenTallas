@@ -39,3 +39,6 @@ Tests without tools: `python3 -m unittest test_regstrip` in this folder.
 `parent_flow.sh STRIPROOT DIR` binds h70_p240 and v70_p192r (nine instances) as macros on the kv_leaf t1 ft5/6/7 hop
 (window of the outline, W face to N face), routes, times at TT/FF, merges the GDS for DRC and checks connectivity and a
 bench with a crossed-bus mutant.  Parent PDN: macro grid connects M5 (strip pins) to M6; M6 pitch 5.4 um.
+`control_flow.sh STRIPROOT PARENTDIR CTLDIR` builds the same parent without strips and compares both M1/V1 and BEOL
+deck markers of the two full layouts, tile by tile (tile_drc.py).  Run of 27-28 Dec (short deck 01ad9c714235): M1/V1 0 in
+both; the strips add M4.S.5 +66 and M5.S.5 +14 (deck-only) and V5.M6.AUX.2 +431 (supply vias); no other category.

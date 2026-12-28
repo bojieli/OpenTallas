@@ -57,6 +57,31 @@ def behav():
     return "\n".join(out + ["endmodule", ""])
 
 
+def control_tcl(tcl):
+    """The same parent without strips: their gates are linked flat and placed by the tool (same pins, supply, route)."""
+    out = []
+    for line in tcl.split("\n"):
+        if "read_lef /s/" in line or "read_liberty /s/" in line or line.startswith("set i [$blk findInst"):
+            continue
+        if line.startswith(("define_pdn_grid -name strips", "add_pdn_connect -grid strips")):
+            continue
+        if line.startswith("read_verilog"):
+            out.append("read_verilog /w/control.v")
+            continue
+        out.append(line)
+        if line == "set_dont_use {*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*}":
+            out += ["set_wire_rc -signal -layer M4", "global_placement -density 0.6", "detailed_placement"]
+    return "\n".join(out)
+
+
+def control_verilog(root):
+    mods = []
+    for s in (HN, VN):
+        text = open(os.path.join(root, s, s + "_gate.v")).read()
+        mods.append(re.sub(r"(?m)^\s*TAPCELL_\w+ \w+ \(\);\n", "", text))
+    return verilog() + "".join(mods)
+
+
 def build_tcl(insts, pins):
     t = ["set P /OpenROAD-flow-scripts/flow/platforms/asap7", "set ::env(PLATFORM_DIR) $P",
          "read_lef $P/lef/asap7_tech_1x_201209.lef", "read_lef $P/lef/asap7sc7p5t_28_R_1x_220121a.lef",
@@ -134,7 +159,7 @@ def model_tcl(corner):
         "exit"]) + "\n"
 
 
-def gen(root, d):
+def gen(root, d, control=False):
     _, _, insts, pins = layout(root)
     os.makedirs(os.path.join(d, "out", "cells"), exist_ok=True)
 
@@ -142,7 +167,9 @@ def gen(root, d):
         open(os.path.join(d, f), "w").write(text)
 
     put("parent.v", verilog())
-    put("build.tcl", build_tcl(insts, pins))
+    put("build.tcl", control_tcl(build_tcl(insts, pins)) if control else build_tcl(insts, pins))
+    if control:
+        put("control.v", control_verilog(root))
     put("out/ref.v", behav())
     for c in ("TT", "FF"):
         put("libs_%s.tcl" % c, open(os.path.join(root, HN, "libs_%s.tcl" % c)).read())
@@ -232,12 +259,20 @@ def bench(root, d, netlist, tag):
     return next((l for l in r.splitlines() if l.startswith("BENCH")), "NO VERDICT")
 
 
+def mutate(text):
+    """Planted fault: two bits of one inter-stage bus crossed (routed netlists write the bus as a concatenation)."""
+    mut, n = re.subn(r"(\.d\(\{\s*)(ft5_a\[\d+\])(\s*,\s*)(ft5_a\[\d+\])", r"\1\4\3\2", text, count=1)
+    if n:
+        return mut
+    return text.replace(".d(ft5_a)", ".d({ft5_a[68], ft5_a[69], ft5_a[67:0]})", 1)
+
+
 def run_check(root, d):
     out = os.path.join(d, "out")
     final = os.path.join(out, "parent_final.v")
     res = {"connectivity_errors": connectivity(final)[:12], "bench": bench(root, d, final, "good")}
     text = open(final).read()
-    mut = text.replace("(ft5_a)", "(__X)", 1).replace("(ft6_a)", "(ft5_a)", 1).replace("(__X)", "(ft6_a)")   # crossed buses
+    mut = mutate(text)
     if mut == text:
         res["mutant"] = "NOT APPLIED"
     else:
@@ -246,11 +281,13 @@ def run_check(root, d):
         res["mutant"] = dict(bench=bench(root, d, p, "mutant"), connectivity_errors=len(connectivity(p)))
     rpt = os.path.join(out, "route_drc.rpt")
     res["route_drc"] = open(rpt).read().count("violation type") if os.path.exists(rpt) else None
-    for k in ("asap7", "m1v1"):
-        res["klayout_%s_own" % k], res["klayout_%s_excused" % k] = check.drc_split(os.path.join(out, "drc_%s.lyrdb" % k))
+    v = os.path.join(d, "mdrc", "verdict.json")
+    v = json.load(open(v)) if os.path.exists(v) else {}
+    res["merged_drc"] = {k: v.get(k) for k in ("verdict", "gating_categories", "new_parent")}
+    res["klayout_m1v1_own"], res["klayout_m1v1_excused"] = check.drc_split(os.path.join(out, "drc_m1v1.lyrdb"))
     res["PASS"] = (not res["connectivity_errors"] and res["bench"].startswith("BENCH PASS") and isinstance(res["mutant"], dict)
                    and res["mutant"]["bench"].startswith("BENCH FAIL") and res["mutant"]["connectivity_errors"] > 0
-                   and res["route_drc"] == 0 and res["klayout_asap7_own"] == {} and res["klayout_m1v1_own"] == {})
+                   and res["route_drc"] == 0 and res["merged_drc"]["verdict"] == "PASS" and res["klayout_m1v1_own"] == {})
     json.dump(res, open(os.path.join(out, "check.json"), "w"), indent=1)
     print(json.dumps(res))
     return 0 if res["PASS"] else 1
@@ -258,6 +295,6 @@ def run_check(root, d):
 
 if __name__ == "__main__":
     if sys.argv[1] == "gen":
-        gen(sys.argv[2], sys.argv[3])
+        gen(sys.argv[2], sys.argv[3], "--control" in sys.argv[4:])
     else:
         sys.exit(run_check(sys.argv[2], sys.argv[3]))

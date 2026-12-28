@@ -75,6 +75,10 @@ class Strip(unittest.TestCase):
             self.assertEqual(run(text), [])
             self.assertNotEqual(run(text.replace(".q(ft5_b)", ".q(ft6_b)")), [])
             self.assertNotEqual(run(text.replace(".d(ft7_a)", ".d(d_ft7)")), [])
+            routed = text.replace(".d(ft5_a)", ".d({%s})" % ",\n    ".join("ft5_a[%d]" % i for i in range(69, -1, -1)))
+            self.assertEqual(run(routed), [])
+            self.assertNotEqual(P.mutate(routed), routed)
+            self.assertNotEqual(run(P.mutate(routed)), [])
 
     def test_drc_excuse_is_narrow(self):
         self.assertTrue(check.excused("V1.S.4", "DFFHQNx1_ASAP7_75t_R"))
