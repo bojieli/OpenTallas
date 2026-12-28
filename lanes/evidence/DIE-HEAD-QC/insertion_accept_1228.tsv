@@ -8,3 +8,4 @@ sle_stm_v1__clbe630b9c	2190f022aeb6	NOT ACCEPTED (hold)	125.1/104.2	250/202.5	no
 sle_stm_v2__cl55be2264	86c7fbf0f700	NOT ACCEPTED (hold)	126.8/106.0	250/202.5	none: same. Skew TT -123.2 FF -96.5	-
 slw_sc_v1__cl64543eaf__cl4590432d	027c82a10976	NOT ACCEPTED (hold)	136.3/113.2	250/202.5	none: same. Skew TT -113.7 FF -89.3	-
 ot_s81hd_lep_pair (HEAD)	7d9113da26b5	NOT ACCEPTED (hold)	559.6/452.8	450/364.5	none: die-level seams, no die STA. Skew TT +109.6 FF +88.3	-
+sle_cland_w517_n_200 (db 7bcfd3410963)	not yet counted	ACCEPT: plan target 93.45/74.98	93.45/74.98	250/202.5	slw_su_l1__clcc9d0155 c96318b68557 consumed libs tt f59e9a5cdfd2 ff 2040fea66b39, identical to this db so2 libs: setup -26.23 (limit -42), hold 0 violators; child clock path TT 86.0-142.4 FF 67.4-112.7	parent signature currently off for other reasons; its rebuild must pass again with these libs
