@@ -87086,3 +87086,4 @@ intel3: ok
 - 2026-12-28 03:47 PST DIED [C1X-A] ot-run otrun-loved-redfish-292855 on loved-redfish: rc=78 after 9 s, ended 11:47:53, log /srv/opentallas-scratch2/claude/C1X-A/t8cure/otrun2.log, cmd: --direct --mem 24 --threads 1 --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/t8cure -- bash /srv/opentallas-scratch2/claude/C1X-A/t8 | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/C1X-A/t8cure exists on none of the candidate hosts (epyc1
 - OPS-LANE 03:48 PST trend: epyc10 scratch2 82581 MB (floor 50 GB), epyc14 scratch2 73887 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 03:50 PST FLEET epyc14 scratch2 free 72 GB (< 150): fleet floor alarm
+- 2026-12-28 03:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 136 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
