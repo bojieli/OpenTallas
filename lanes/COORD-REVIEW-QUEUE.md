@@ -90035,3 +90035,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 14:40 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 14:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> e2c581e107b8 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 14:40 PST DIED [KV-HUB-HGI] ot-run otrun-mighty-parakeet-1465134 on mighty-parakeet: rc=78 after 4 s, ended 22:40:44, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w9i_hg/elab.run.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w9i_hg --hosts epyc13 -- bash /srv/opent | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (147 of 150 GB scratch free); a draining host takes 
+- 2026-12-28 14:41 PST DIED [C1X-A] ot-run otrun-mighty-parakeet-1496923 on mighty-parakeet: rc=78 after 3 s, ended 22:41:41, log none, cmd: --mem 16 --threads 1 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t4_t353b -- bash /srv/open | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (148 of 150 GB scratch free); a draining host takes 
+- 2026-12-28 14:41 PST FLEET-FIX HOST TABLE 22:41Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 76 GB free < floor 150 GB  |
+  | epyc7 | 407 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 118 GB | 1 (200 GB, oldest 0.1 h) | 138 GB free | new folders ok |
+  | epyc9 | 237 GB | 0 | 131 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 194 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 17 GB | 1 (110 GB, oldest 2.3 h) | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 82 GB | 2 (243 GB, oldest 0.0 h) | 146 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
