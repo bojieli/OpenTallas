@@ -10528,3 +10528,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 630 / 1007 | 379 | 10.80 / 112 | ? / ? | -
   intel2 | 379 / 1007 | 415 | 61.36 / 112 | ? / ? | -
 - 2026-12-27 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3443 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 17:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10893 min, rt/current 4bc31e315cf1: exit 4 (see /home/ubuntu/merge-queue/log)
