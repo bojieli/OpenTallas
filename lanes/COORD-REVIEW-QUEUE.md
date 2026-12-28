@@ -96757,3 +96757,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 144.3 h: no stage log, cpu idle 0.0 cores, job 144.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 143.6 h: no stage log, cpu idle 0.0 cores, job 143.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 144.3 h: no stage log, cpu idle 0.0 cores, job 144.3 h (hung)
+- OPS-LANE 18:53 PST trend: intel3 scratch2 305051 MB.
+- 2026-12-27 18:53 PST DIED [hub-coord] ot-run oth-ubuntu-1709801-1798426014 on tolerant-swine: rc=6 after 2889 s, ended 18:53:41, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/h2_pvfb42a1ad.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc9 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=C3 02:52:46 pvfb42a1ad hold ends left, new core libraries: 24 -7.95
