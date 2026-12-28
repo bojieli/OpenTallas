@@ -88847,3 +88847,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 10:11 DIE-QC epyc14 scratch2 free 222 GB, falling 43 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 10:12 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-28 10:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 65.969546826 s (samples 79.090116351,51.113068181,65.969546826, io PSI avg10/avg60 15.17 14.69) at 18:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 10:13 PST trend: epyc10 scratch2 285458 MB (floor 50 GB), epyc14 scratch2 218619 MB (floor 150 GB). ALARM epyc10 fell 144 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-28.tsv;
+- OPS-LANE 10:13 PST trend: intel3 scratch2 107487 MB.
