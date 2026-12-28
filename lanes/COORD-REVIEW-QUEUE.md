@@ -87068,3 +87068,5 @@ intel3: ok
 - 03:40 DIE-QC epyc14 scratch2 free 72 GB, falling 25 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 03:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 03:40 PST DIED [RTL-XS4SPLIT] ot-run otrun-ubuntu-1703590 on ubuntu: rc=78 after 12 s, ended 03:40:54, log /tmp/claude-1000/s/119614727096/scratchpad/xs4split/split.run, cmd: --mem 32 --threads 8 --disk 5 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/RTL-XS4SPLIT/t1/tree -- bash -c BANKS=1 J=8 /usr/bin/time  | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/RTL-XS4SPLIT/t1/out/split
+- OPS-LANE 03:41 PST trend: intel3 scratch2 164875 MB.
+- 2026-12-28 03:41 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.6 h old (> 12 h); no counted database is released;
