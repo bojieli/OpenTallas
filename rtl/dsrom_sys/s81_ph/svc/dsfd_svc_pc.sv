@@ -16,8 +16,13 @@
 module dsfd_svc_pc (
     input  wire [0:0]   ck,
     input  wire [0:0]   rst,          // async die reset (active low), synchronised here
+`ifdef OT_RDMEM_WQ
+    input  wire [87:0]  qrq,          // from the quadrant (N): sliced request link {sof, valid, data 86}
+    output wire [340:0] rq,           // to the ctrl PC tile (S), rebuilt here
+`else
     input  wire [340:0] qrq,          // from the quadrant (N)
     output reg  [340:0] rq,           // to the ctrl PC tile (S)
+`endif
     input  wire [0:0]   rk,           // credit pulse from the ctrl (S)
     output reg  [0:0]   qrk,          // to the quadrant (N)
     input  wire [0:0]   wd,
@@ -44,6 +49,17 @@ module dsfd_svc_pc (
     always @(posedge ck[0] or negedge rst[0]) if (!rst[0]) rst_s <= 2'b00; else rst_s <= {rst_s[0], 1'b1};
     wire rn = rst_s[1];
 `endif
+`ifdef OT_RDMEM_WQ
+`ifdef OT_SVC_PCPIPE
+    initial $fatal(1, "OT_RDMEM_WQ is not combined with OT_SVC_PCPIPE");
+`endif
+    wire rq_fault;                    // sticky framing fault of the link (no port on this block yet)
+    ot_rdmem_rqdes u_rqdes (.clk(ck[0]), .rst_n(rn), .rx(qrq), .rq(rq), .fault(rq_fault));
+    always @(posedge ck[0] or negedge rn)
+        if (!rn) begin qrk <= 1'b0; qwd <= 1'b0; qrv <= 1'b0; end
+        else begin qrk <= rk; qwd <= wd; qrv <= rv; end
+    always @(posedge ck[0]) begin qr_data <= r_data; qr_tag <= r_tag; qr_beat <= r_beat; end
+`else
 `ifdef OT_SVC_PCPIPE
     wire [340:0] qin;                               // the request after the wire pipeline
     wire [340:0] qst [0:`OT_SVC_PCPIPE];
@@ -73,4 +89,5 @@ module dsfd_svc_pc (
         rq[340:1] <= qin[340:1];
         qr_data <= r_data; qr_tag <= r_tag; qr_beat <= r_beat;
     end
+`endif
 endmodule
