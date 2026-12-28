@@ -96269,3 +96269,4 @@ intel3: ok
 - OPS-LANE 16:35 PST trend: epyc10 scratch2 191755 MB (floor 50 GB), epyc14 scratch2 314396 MB (floor 150 GB).
 - 2026-12-27 16:36 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:36Z: MemAvailable 718 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 16:37 PST trend: intel3 scratch2 394918 MB.
+- 2026-12-27 16:39 PST ALERT [FLEET-OPS-R -> COORD] lane quota: C3X-O on epyc9 wrote 34 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
