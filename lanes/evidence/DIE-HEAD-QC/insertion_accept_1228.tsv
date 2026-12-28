@@ -1,0 +1,10 @@
+unit	record	decision	pin-flop TT/FF ps	plan TT/FF ps	seam evidence (parent STA; setup=TT std_wns_max, hold=FF internal violators)	limits of the evidence
+sle_cland_w2_e_200 (db 36036d079e8b)	not yet counted	ACCEPT: plan target 57.0/42.6	57.0/42.6	250/202.5	slw_su_l1__clcc9d0155 c96318b68557 consumed exactly this db's libs (tt 4c1c1b00bcf4 ff ebd14b218266): setup -26.23 (limit -42), hold 0 violators; child clock path TT 52.65-61.98 FF 39.42-44.89	parent signature currently off for other reasons; its rebuild must pass again with these libs
+qfd_dv_s5_sc2_leaf	5a101fddc5a8	ACCEPT: plan target 406.4/332.5	406.4/332.5	335.3/287.3	parents 027c82a10976 4aac68e547b8 4e10df2b1a91: setup +104.31/+86.18/+101.18, hold 0 violators; consumed child clock path TT 371.8-452.3 FF 301.3-363.6	consumed libs tt 274dfad26446 ff a1522137be93 are not the lib bytes listed in record 5a101 (tc 7cb79da6e79a BC 39d4aa6f5957)
+qfd_dv_s5_sc2_leaf_up0	1844d6d629ea	ACCEPT: plan target 406.0/332.0	406.0/332.0	335.3/287.3	parent slw_sc_v3 047d6a4e73c5: setup +100.73, hold 0 violators; TT lib 90c1e4ac2689 = record's	consumed FF lib 87c529cf9c33 differs from record BC 2d5317d06569
+qfd_dv_s5_sc2_leaf_dn0	33a779fd4281	NOT ACCEPTED (hold)	406.1/332.3	335.3/287.3	no parent sign-off found that consumes a dn0 lib	-
+coll_ft__cl78c7b300	477ac1a439f3	NOT ACCEPTED (hold)	132.4/110.3	250/202.5	none: die-level seams, no die STA. Skew to a nominal neighbour TT -117.6 FF -92.2 (plan neighbour_skew 80)	-
+sle_stm_v1__clbe630b9c	2190f022aeb6	NOT ACCEPTED (hold)	125.1/104.2	250/202.5	none: same. Skew TT -124.9 FF -98.3	-
+sle_stm_v2__cl55be2264	86c7fbf0f700	NOT ACCEPTED (hold)	126.8/106.0	250/202.5	none: same. Skew TT -123.2 FF -96.5	-
+slw_sc_v1__cl64543eaf__cl4590432d	027c82a10976	NOT ACCEPTED (hold)	136.3/113.2	250/202.5	none: same. Skew TT -113.7 FF -89.3	-
+ot_s81hd_lep_pair (HEAD)	7d9113da26b5	NOT ACCEPTED (hold)	559.6/452.8	450/364.5	none: die-level seams, no die STA. Skew TT +109.6 FF +88.3	-
