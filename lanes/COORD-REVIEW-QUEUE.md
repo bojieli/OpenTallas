@@ -90048,3 +90048,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | 82 GB | 2 (243 GB, oldest 0.0 h) | 146 GB free | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
 - 2026-12-28 14:41 PST DIED [C1X-A] ot-run otrun-loved-redfish-1281344 on loved-redfish: rc=78 after 5 s, ended 22:41:43, log none, cmd: --mem 16 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t4_t353b -- bash /srv/opent | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t4_t353b/strip
+- 2026-12-28 14:42 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 22:42Z
