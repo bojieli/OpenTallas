@@ -117,7 +117,44 @@ m1.space(20.nm, euclidian, projection_limits(0, 1.dbu), whole_edges).data.each d
 end
 s6_seen.keys.sort.each { |b| s6.data.insert(RBA::Box::new(*b)) }
 s6.output("M1.S.6", "M1.S.6 : Min. corner-to-corner spacing between two M1 : 20nm")
-m2ovlp5v1 = (m2 &amp; v1.sized(5.nm + 2.dbu) - v1).sized(-2.5.nm).sized(2.5.nm)
-v1.edges.and(m2ovlp5v1).separation(v1.edges.not_interacting(m2ovlp5v1), 27.nm, euclidian).output("V1.S.4", "V1.S.4 : Min. corner-to-corner spacing between two V1 instances—one with and another without, a 5 nm M2 end-cap : 27nm")
+# V1 corner-to-corner (DRM asap7 table 3.13.1, fig. 3.13.1): 23 nm if both vias have a 5 nm M2 end-cap (S.2), 30 nm if neither has
+# (S.3), 27 nm if one has (S.4). A via has the end-cap when M2 reaches at least 5 nm beyond it on BOTH ends of one axis; exactly
+# 5 nm counts. Cuts are squares, so pairs are taken from their boxes; only diagonal pairs (aligned ones are S.1's).
+# the uncovered piece of a partly covering end-cap does not touch the cut: grow it back before selecting
+uncapped = v1.interacting((v1.sized(5.nm, 0) - m2).sized(5.nm, 0)).interacting((v1.sized(0, 5.nm) - m2).sized(0, 5.nm))
+v1_lim = [23, 27, 30].map { |n| (n.nm / 1.dbu).round }   # by number of uncapped vias in the pair
+v1_box = []
+v1_un = {}
+uncapped.data.each_merged { |p| b = p.bbox; v1_un[[b.left, b.bottom]] = true }
+# a grid cell must hold the limit plus the longest cut (V1 may be longer than 18 nm along M2)
+v1_widest = (18.nm / 1.dbu).round
+v1.data.each_merged { |p| b = p.bbox; v1_widest = [v1_widest, b.width, b.height].max }
+v1_cell = v1_lim.max + v1_widest
+v1_grid = Hash.new { |h, k| h[k] = [] }
+v1.data.each_merged do |p|
+  b = p.bbox
+  v1_grid[[b.left / v1_cell, b.bottom / v1_cell]] &lt;&lt; [b.left, b.bottom, b.right, b.top, v1_un[[b.left, b.bottom]] ? 1 : 0]
+end
+v1_out = [polygon_layer, polygon_layer, polygon_layer]
+v1_grid.each do |(gx, gy), here|
+  near = []
+  (-1..1).each { |i| (-1..1).each { |j| v1_grid.key?([gx + i, gy + j]) &amp;&amp; near.concat(v1_grid[[gx + i, gy + j]]) } }
+  here.each do |a|
+    near.each do |c|
+      next unless ([a[0], a[1]] &lt;=&gt; [c[0], c[1]]) &lt; 0
+      dx = [c[0] - a[2], a[0] - c[2]].max
+      dy = [c[1] - a[3], a[1] - c[3]].max
+      next unless dx &gt; 0 &amp;&amp; dy &gt; 0
+      n = a[4] + c[4]
+      next if dx * dx + dy * dy &gt;= v1_lim[n] * v1_lim[n]
+      x0, x1 = [[a[2], c[2]].min, [a[0], c[0]].max].minmax
+      y0, y1 = [[a[3], c[3]].min, [a[1], c[1]].max].minmax
+      v1_out[[0, 2, 1][n]].data.insert(RBA::Box::new(x0, y0, x1, y1))
+    end
+  end
+end
+v1_out[0].output("V1.S.2", "V1.S.2 : Min. corner-to-corner spacing between two V1 instances—both with a 5 nm M2 end-cap : 23nm")
+v1_out[1].output("V1.S.3", "V1.S.3 : Min. corner-to-corner spacing between two V1 instances—both without a 5 nm M2 end-cap : 30nm")
+v1_out[2].output("V1.S.4", "V1.S.4 : Min. corner-to-corner spacing between two V1 instances—one with and another without, a 5 nm M2 end-cap : 27nm")
 </text>
 </klayout-macro>
