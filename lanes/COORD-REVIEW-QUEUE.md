@@ -90146,3 +90146,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 11 GB | 1 (110 GB, oldest 2.9 h) | 123 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 29 GB free < floor 50 GB  |
+- 15:14 DIE-QC epyc14 scratch2 free  GB, falling 274 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
