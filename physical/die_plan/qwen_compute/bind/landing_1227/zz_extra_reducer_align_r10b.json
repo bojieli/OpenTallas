@@ -1,0 +1,2170 @@
+{
+"schema": "opentallas.die_plan.r8_landing.v1",
+"die": "qwen_compute",
+"note": "r8.py JOINED_SINKS: u_red l_ov/l_out from su_l1",
+"members": [
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_out[128:159]<-dvs_E0.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_out[160:191]<-dvs_E0.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_out[192:218]<-dvs_E0.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_out[219:223]<-dvs_E0.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_out[224:255]<-dvs_E0.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E0.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E0.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E0.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E0.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E0.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E0.u_core.u_sub.u_red",
+"sink_part": "sl_E0_su_c",
+"src_part": "sl_E0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E0.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_E0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_out[128:159]<-dvs_E1.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_out[160:191]<-dvs_E1.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_out[192:218]<-dvs_E1.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_out[219:223]<-dvs_E1.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_out[224:255]<-dvs_E1.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E1.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E1.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E1.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E1.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E1.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E1.u_core.u_sub.u_red",
+"sink_part": "sl_E1_su_c",
+"src_part": "sl_E1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E1.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_out[128:159]<-dvs_E2.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_out[160:191]<-dvs_E2.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_out[192:218]<-dvs_E2.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_out[219:223]<-dvs_E2.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_out[224:255]<-dvs_E2.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E2.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E2.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E2.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E2.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E2.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E2.u_core.u_sub.u_red",
+"sink_part": "sl_E2_su_c",
+"src_part": "sl_E2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E2.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_out[128:159]<-dvs_E3.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_out[160:191]<-dvs_E3.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_out[192:218]<-dvs_E3.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_out[219:223]<-dvs_E3.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_out[224:255]<-dvs_E3.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E3.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E3.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E3.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E3.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E3.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E3.u_core.u_sub.u_red",
+"sink_part": "sl_E3_su_c",
+"src_part": "sl_E3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E3.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_out[128:159]<-dvs_E4.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_out[160:191]<-dvs_E4.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_out[192:218]<-dvs_E4.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_out[219:223]<-dvs_E4.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_out[224:255]<-dvs_E4.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E4.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E4.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E4.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E4.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E4.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E4.u_core.u_sub.u_red",
+"sink_part": "sl_E4_su_c",
+"src_part": "sl_E4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E4.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_out[128:159]<-dvs_E5.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_out[160:191]<-dvs_E5.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_out[192:218]<-dvs_E5.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_out[219:223]<-dvs_E5.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_out[224:255]<-dvs_E5.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_ov[4:4]<-dvs_E5.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_ov[5:5]<-dvs_E5.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 15,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_ov[6:6]<-dvs_E5.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_E5.u_core.u_sub.u_red.l_ov[7:7]<-dvs_E5.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_E5.u_core.u_sub.u_red",
+"sink_part": "sl_E5_su_c",
+"src_part": "sl_E5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_E5.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 13,
+"landed": 29,
+"lane": "sl_E5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_out[128:159]<-dvs_W0.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_out[160:191]<-dvs_W0.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_out[192:218]<-dvs_W0.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_out[219:223]<-dvs_W0.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_out[224:255]<-dvs_W0.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W0.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W0.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W0.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W0.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W0.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W0.u_core.u_sub.u_red",
+"sink_part": "sl_W0_su_c",
+"src_part": "sl_W0_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W0.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W0_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_out[128:159]<-dvs_W1.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_out[160:191]<-dvs_W1.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_out[192:218]<-dvs_W1.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_out[219:223]<-dvs_W1.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_out[224:255]<-dvs_W1.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W1.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W1.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W1.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W1.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W1.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W1.u_core.u_sub.u_red",
+"sink_part": "sl_W1_su_c",
+"src_part": "sl_W1_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W1.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W1_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_out[128:159]<-dvs_W2.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_out[160:191]<-dvs_W2.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_out[192:218]<-dvs_W2.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_out[219:223]<-dvs_W2.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_out[224:255]<-dvs_W2.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W2.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W2.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W2.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W2.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W2.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W2.u_core.u_sub.u_red",
+"sink_part": "sl_W2_su_c",
+"src_part": "sl_W2_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W2.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W2_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_out[128:159]<-dvs_W3.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_out[160:191]<-dvs_W3.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_out[192:218]<-dvs_W3.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_out[219:223]<-dvs_W3.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_out[224:255]<-dvs_W3.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W3.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W3.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W3.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W3.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W3.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W3.u_core.u_sub.u_red",
+"sink_part": "sl_W3_su_c",
+"src_part": "sl_W3_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W3.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W3_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_out[128:159]<-dvs_W4.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_out[160:191]<-dvs_W4.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_out[192:218]<-dvs_W4.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_out[219:223]<-dvs_W4.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_out[224:255]<-dvs_W4.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W4.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W4.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 14,
+"pad": 14,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W4.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W4.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W4.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W4.u_core.u_sub.u_red",
+"sink_part": "sl_W4_su_c",
+"src_part": "sl_W4_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W4.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 16,
+"pad": 12,
+"landed": 28,
+"lane": "sl_W4_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_out[128:159]<-dvs_W5.u_core.u_sub.u_lrly4.l_out@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+128,
+159
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly4.l_out",
+"asbuilt": 0,
+"bound": 15,
+"pad": 14,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_out[160:191]<-dvs_W5.u_core.u_sub.u_lrly5.l_out@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+160,
+191
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly5.l_out",
+"asbuilt": 0,
+"bound": 15,
+"pad": 14,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_out[192:218]<-dvs_W5.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+192,
+218
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 15,
+"pad": 14,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_out[219:223]<-dvs_W5.u_core.u_sub.u_lrly6.l_out@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+219,
+223
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly6.l_out",
+"asbuilt": 0,
+"bound": 17,
+"pad": 12,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_out[224:255]<-dvs_W5.u_core.u_sub.u_lrly7.l_out@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_out",
+"sink_bits": [
+[
+224,
+255
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly7.l_out",
+"asbuilt": 0,
+"bound": 17,
+"pad": 12,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_ov[4:4]<-dvs_W5.u_core.u_sub.u_lrly4.l_ov@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+4,
+4
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly4.l_ov",
+"asbuilt": 0,
+"bound": 15,
+"pad": 14,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_ov[5:5]<-dvs_W5.u_core.u_sub.u_lrly5.l_ov@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+5,
+5
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly5.l_ov",
+"asbuilt": 0,
+"bound": 15,
+"pad": 14,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_ov[6:6]<-dvs_W5.u_core.u_sub.u_lrly6.l_ov@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+6,
+6
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly6.l_ov",
+"asbuilt": 0,
+"bound": 17,
+"pad": 12,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+},
+{
+"id": "dvs_W5.u_core.u_sub.u_red.l_ov[7:7]<-dvs_W5.u_core.u_sub.u_lrly7.l_ov@0",
+"sink": "dvs_W5.u_core.u_sub.u_red",
+"sink_part": "sl_W5_su_c",
+"src_part": "sl_W5_su_l1",
+"sink_port": "l_ov",
+"sink_bits": [
+[
+7,
+7
+]
+],
+"source": "dvs_W5.u_core.u_sub.u_lrly7.l_ov",
+"asbuilt": 0,
+"bound": 17,
+"pad": 12,
+"landed": 29,
+"lane": "sl_W5_su_l1__x_su_l1_su_c_p1",
+"why": "REDUCER-ALIGN: su_l1 results land with su_l0 at the slice reducer"
+}
+],
+"plan_binding": {
+"plan_sha256": "5b4f62550f9298d2f691d7f70d48cae7b03f28a86cf6ad039750e90d7c667c78"
+}
+}
