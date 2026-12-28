@@ -89903,3 +89903,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 14:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 74.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 14:10 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - 2026-12-28 14:11 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 74.0 h old (> 12 h); no counted database is released;
+- 2026-12-28 14:11 PST FLEET-FIX HOST TABLE 22:11Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 66 GB free < floor 150 GB  |
+  | epyc7 | 537 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 181 GB | 0 | 158 GB free | new folders ok |
+  | epyc9 | 250 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 173 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 9 GB | 2 (163 GB, oldest 1.8 h) | 179 GB free | new folders ok |
+  | epyc14 | 23 GB | 3 (303 GB, oldest 0.2 h) | 160 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
