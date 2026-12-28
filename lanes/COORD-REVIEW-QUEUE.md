@@ -96285,3 +96285,6 @@ intel3: ok
   | intel3 | 432 GB | 0 | 385 GB free | new folders ok |
 - OPS-LANE 16:42 PST trend: intel3 scratch2 394917 MB.
 - 2026-12-27 16:44 PST FLEET load table: 2026-12-28T00:44:10Z | intel2 40.25/112 427GB MemAvailable, disk 88% used | epyc7 5.75/96 890GB MemAvailable, disk 96% used | epyc8 1.97/96 837GB MemAvailable, disk 95% used | epyc9 35.69/96 486GB MemAvailable, disk 95% used | epyc10 5.12/96 717GB MemAvailable, disk 98% used | epyc13 19.65/96 491GB MemAvailable, disk 94% used | epyc14 10.80/96 607GB MemAvailable, disk 96% used | intel3 10.50/112 546GB MemAvailable, disk 89% used
+- OPS-LANE 16:45 PST trend: epyc10 scratch2 191749 MB (floor 50 GB), epyc14 scratch2 313423 MB (floor 150 GB).
+- 2026-12-27 16:44 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 16:45 PST SMELL [SMELL-WATCH -> PVSO; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_pvso_entry__t1 kit_views [SILENT] epyc13: log silent 1.2 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t1/kit/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
