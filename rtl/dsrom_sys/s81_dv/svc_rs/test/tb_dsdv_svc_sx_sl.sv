@@ -165,10 +165,10 @@ module tb_dsdv_svc_sx_sl;
         for (f = 0; f < 4; f = f + 1) begin : g_f
             localparam integer NBS = nb(s, f), OF = (f + 2) % 4;
             if (NBS >= 0) begin : g_c
-                assign bgi_v[s][f] = bgo_v[NBS][OF]; assign bgi_d[s][W*f +: 2132] = bgo_d[NBS][W*OF +: 2132];
+                assign bgi_v[s][f] = bgo_v[NBS][OF]; assign bgi_d[s][W*f +: W] = bgo_d[NBS][W*OF +: W];
                 assign bsi_v[s][f] = bso_v[NBS][OF]; assign bsi_d[s][1076*f +: 1076] = bso_d[NBS][1076*OF +: 1076];
             end else begin : g_e
-                assign bgi_v[s][f] = 1'b0; assign bgi_d[s][W*f +: 2132] = '0;
+                assign bgi_v[s][f] = 1'b0; assign bgi_d[s][W*f +: W] = '0;
                 assign bsi_v[s][f] = 1'b0; assign bsi_d[s][1076*f +: 1076] = '0;
             end
         end
