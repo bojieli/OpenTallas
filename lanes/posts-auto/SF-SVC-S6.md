@@ -1,0 +1,1 @@
+- 2026-12-27 20:44 PST DONE [SF-SVC-S6] ot-run oth-ubuntu-2500279-1798432684 on outgoing-giraffe: rc=0 after 380 s, ended 04:44:13, log /srv/opentallas-scratch2/claude/SF-SVC-S6/86c785c92ff7.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-SVC-S6 --mem 44 --threads 8 --disk 4 -- env MEM=40 bash /srv/opentallas
