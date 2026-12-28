@@ -98021,3 +98021,7 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 00:25 PST trend: intel3 scratch2 195290 MB.
 - 2026-12-28 00:25 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-3596302-1798446315 on outgoing-giraffe: rc=1 after 14 s, ended 08:25:21, log none, cmd: --max-wait 900 --mem 24 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/m1 -- docker run --rm --network none -u | class=TOOL-TRACEBACK cause=./chk/payload536_d3/w.log: [ERROR ORD-0007] /m/payload536_d3/in.odb does not exist. | evidence=./chk/payload536_d3/w.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./chk/payload536_d3/w.log: Features included (+) or not (-): +GPU +GUI +Python ./chk/payload536_d3/w.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./chk/payload536_d3/w.log: Components of this progra
+- OPS-LANE 00:26 PST trend: epyc10 scratch2 175857 MB (floor 50 GB), epyc14 scratch2 144045 MB (floor 150 GB).
+- 2026-12-28 00:26 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 190 GB, load 65.08 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-28 00:26 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 44.319927692 s (samples 75.878496795,44.319927692,32.223244091, io PSI avg10/avg60 23.53 28.08) at 08:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 00:26 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 141 GB < 145. Writers: ;
