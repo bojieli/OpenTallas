@@ -97543,3 +97543,5 @@ intel3: ok
 - 2026-12-27 22:44 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 06:44Z: MemAvailable 149 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 22:44 PST trend: intel3 scratch2 187013 MB.
 - 2026-12-27 22:44 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 22:44 PST trend: epyc10 scratch2 167867 MB (floor 50 GB), epyc14 scratch2 160746 MB (floor 150 GB).
+- 2026-12-27 22:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3758 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
