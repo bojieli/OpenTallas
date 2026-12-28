@@ -88946,3 +88946,13 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - OPS-LANE 10:23 PST trend: epyc10 scratch2 269820 MB (floor 50 GB), epyc14 scratch2 211454 MB (floor 150 GB). ALARM epyc10 fell 137 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-28.tsv;
 - 2026-12-28 10:23 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-47371 on renewed-glider: rc=78 after 2 s, ended 18:23:46, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/b995800a32fc.log, cmd: --mem 180 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/b995800a32fc --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (120 of 150 GB scratch free); a draining host takes n
 - 2026-12-28 10:24 PST DIED [SF-QC-SLWE2] ot-run oth-ubuntu-2601958-1798463235 on loved-redfish: rc=2 after 19647 s, ended 18:24:20, log /srv/opentallas-scratch2/claude/SF-QC-SLWE2/cont_c69d4268f0d7.out, cmd: --mem 44 --threads 8 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-SLWE2/job/c_c69d4268f0d7 -- bash /srv/opentalla | class=DESIGN-FAIL cause=NOTCLEAN qfd_dv_s8_station_tail1_h17_n7_s8_bt3 /srv/opentallas-scratch2/claude/SF-QC-SLWE2/w/c69d4268f0d7/c2/r
+- 2026-12-28 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 98% 207G; epyc9 99% 121G; epyc10 97% 255G; epyc7 99% 127G; intel3 98% 94G;
+# UNIT-FAIL 2026-12-28 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
