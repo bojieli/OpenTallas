@@ -89810,3 +89810,6 @@ intel3: ot-disk-autoprune.service
 - 13:43 DIE-QC epyc14 scratch2 free 182 GB, falling 61 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 13:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 47 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 13:43 PST FLEET load table: 2026-12-28T21:43:20Z | intel2 11.27/112 572GB MemAvailable, disk 99% used | epyc7 33.92/96 391GB MemAvailable, disk 99% used | epyc8 88.73/96 348GB MemAvailable, disk 98% used | epyc9 64.36/96 360GB MemAvailable, disk 99% used | epyc10 46.53/96 255GB MemAvailable, disk 99% used | epyc13 108.85/96 102GB MemAvailable, disk 98% used | epyc14 85.14/96 226GB MemAvailable, disk 98% used | intel3 78.68/112 235GB MemAvailable, disk 99% used
+- OPS-LANE 13:44 PST trend: intel3 scratch2 56789 MB.
+- OPS-LANE 13:44 PST trend: epyc10 scratch2 138027 MB (floor 50 GB), epyc14 scratch2 186613 MB (floor 150 GB).
+- 2026-12-28 13:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4658 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
