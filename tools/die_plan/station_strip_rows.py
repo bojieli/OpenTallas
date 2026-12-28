@@ -11,6 +11,9 @@ Strip: bit order ascending along the axis across travel, PITCH um per bit (5.7 u
 the outline, off hard cores, not overlapping another strip; where no straight strip fits it is folded into K columns
 5.7 um apart (bits interleaved).  Existing sites that already meet the rules are kept unchanged.
 Not handled (reported): core: chains, floating, join and or_groups rows.
+Never seated on: any exact bank of the plan (ft, internal, face, soft CS banks), relay_sites, die_clock_tree / ring bank
+reserved rects, die islands.  channel_keepout rects are avoided too, except for a rank with no other room
+(report note in_channel_keepout).
 Bus rows are written at the plan bus width and marked bit_sites_trim: kit_istations keeps the first bound-width+1
 sites when synthesis bound a narrower bus.
 Latency is unchanged (no station added); hops that grow past HOP_UM are reported.
@@ -62,6 +65,7 @@ class Room:
         self.core = core or (0.0, 0.0, W, H)     # kit CORE_AREA: an exact site outside it has no row
         self.rects, self.bins = {}, {}       # rects: coarse hash -> [rect]
         self.count = {}
+        self.soft, self.use_soft = [], False    # channel keepouts: avoided unless a rank has no other room
 
     def _keys(self, r):
         for i in range(int(r[0] // 50), int(r[2] // 50) + 1):
@@ -72,6 +76,8 @@ class Room:
         if r[0] < self.core[0] or r[1] < self.core[1] or r[2] > self.core[2] or r[3] > self.core[3]:
             return False
         if any(r[0] < c[2] and c[0] < r[2] and r[1] < c[3] and c[1] < r[3] for c in self.cores):
+            return False
+        if not self.use_soft and any(r[0] < c[2] and c[0] < r[2] and r[1] < c[3] and c[1] < r[3] for c in self.soft):
             return False
         for key in self._keys(r):
             for o in self.rects.get(key, ()):
@@ -162,7 +168,7 @@ def seat(room, n, anchor, across_x, r):
 
 def reserve_bank(room, bank, cell):
     cells = {}
-    for x, y in bank:            # per bin, not one box: a bank may be a long diagonal
+    for x, y in (q[:2] for q in bank):            # per bin, not one box: a bank may be a long diagonal
         cells.setdefault((int(x // BIN), int(y // BIN)), []).append((x, y))
     for c in cells.values():
         xs, ys = [q[0] for q in c], [q[1] for q in c]
@@ -180,6 +186,21 @@ def reserve_existing(room, t, ranked):
             for bank in e.get("bit_sites_um") or []:
                 if id(bank) not in ranked:
                     reserve_bank(room, bank, e.get("bit_site_cell_um") or CELL)
+            if e.get("face_bit_sites_um"):          # flat list of points
+                reserve_bank(room, e["face_bit_sites_um"], e.get("bit_site_cell_um") or CELL)
+    for e in (t.get("soft_reg_banks") or []) + ((t.get("clock") or {}).get("soft_reg_banks") or []):
+        if e.get("bit_sites_um"):                   # landing CS banks, FIRM too
+            reserve_bank(room, e["bit_sites_um"], e.get("bit_site_cell_um") or CELL)
+    reserve_bank(room, [v[:2] for v in (t.get("relay_sites") or {}).values()], CELL)
+    # reserved rects (die clock tree sites with their 2-site edge pad, ring banks, channel keepouts) and die islands
+    ck = t.get("clock") or {}
+    reserved = (t.get("reserved_sites_um") or []) + (ck.get("reserved_sites_um") or [])
+    room.soft += [tuple(r["rect_um"]) for r in reserved if r.get("kind") == "channel_keepout"]
+    rects = [(r["rect_um"], 2 * SX) for r in reserved if r.get("kind") != "channel_keepout"]
+    rects += [(r, 0.0) for r in (t.get("die_islands_um") or []) + (ck.get("die_islands_um") or [])]
+    for (x0, y0, x1, y1), pad in rects:
+        for k in room._keys((x0 - pad, y0, x1 + pad, y1)):
+            room.rects.setdefault(k, []).append((x0 - pad, y0, x1 + pad, y1))
 
 
 def ranks_of(t, widths=None):
@@ -288,7 +309,11 @@ def do_type(tn, t, widths=None):
     todo += [r for r in ranks if not r["have"]]
     fail = 0
     for r in sorted(todo, key=lambda r: -r["n"]):
-        got = seat(room, r["n"], r["anchor"], r["across_x"], r)
+        got, in_channel = seat(room, r["n"], r["anchor"], r["across_x"], r), False
+        if not got and room.soft:            # GPL-only blockage, released before DPL: legal, but reported
+            room.use_soft = True
+            got = seat(room, r["n"], r["anchor"], r["across_x"], r)
+            room.use_soft, in_channel = False, bool(got)
         if not got:
             fail += 1
             if r["have"]:                    # its old sites stay in the plan
@@ -304,6 +329,7 @@ def do_type(tn, t, widths=None):
                 hops.append((abs(r["ctr"][0] - q[0]) + abs(r["ctr"][1] - q[1]),
                              abs(r["anchor"][0] - q[0]) + abs(r["anchor"][1] - q[1])))
         flag = ";".join(f"hop {a:.0f}(was {b:.0f})" for a, b in hops if a > HOP_UM and a > b + 1)
+        flag = ";".join(x for x in (flag, "in_channel_keepout" if in_channel else "") if x)
         rows.append((tn, r["name"], r["n"], "SEAT", round(move, 1), k, ax + (" " + flag if flag else "")))
     # write back: only owners whose every rank has sites
     owners = {}
@@ -348,7 +374,8 @@ def main(argv):
         seated = [r for r in rows if r[3] == "SEAT"]
         print(f"STRIP_ROWS {tn} seated={len(seated)} kept={sum(r[3] == 'KEEP' for r in rows)} no_room={fail} "
               f"skipped={sum(r[3].startswith('SKIP') for r in rows)} max_move_um={max((r[4] for r in seated), default=0)} "
-              f"long_hops={sum('hop ' in r[6] for r in seated)}", flush=True)
+              f"long_hops={sum('hop ' in r[6] for r in seated)} "
+              f"in_channel_keepout={sum('in_channel_keepout' in r[6] for r in seated)}", flush=True)
     json.dump(plan, open(a.out, "w"))
     if a.report:
         with open(a.report, "w") as f:
