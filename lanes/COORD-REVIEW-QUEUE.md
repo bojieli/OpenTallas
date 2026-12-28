@@ -88258,3 +88258,4 @@ intel3: ok
 - 2026-12-28 08:37 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:37Z: MemAvailable 749 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 08:37 PST trend: epyc10 scratch2 108506 MB (floor 50 GB), epyc14 scratch2 353633 MB (floor 150 GB).
 - 2026-12-28 08:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (3 new): epyc10: rt/current ee734c8b794d != hub dd0396b52380 ; epyc8: rt/current ee734c8b794d != hub dd0396b52380 ; intel3: rt/current ee734c8b794d != hub dd0396b52380. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 08:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11779 min, rt/current ee734c8b794d: exit 4 (see /home/ubuntu/merge-queue/log)
