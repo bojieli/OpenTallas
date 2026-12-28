@@ -96539,3 +96539,14 @@ intel3: ok
 - 2026-12-27 18:11 PST DIED [DRC-FIX] ot-run oth-ubuntu-2602314-1798423295 on tolerant-swine: rc=1 after 586 s, ended 18:11:11, log /srv/opentallas-scratch2/claude/DRC-FIX/rep/vn_b-189cf45e83c6.job2.log, cmd: --hosts epyc14 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/rep/vn_b-189cf45e83c6 --mem 80 --threads 8 --disk 30 -- env ALLOW | class=SETUP cause=usage: merged_gds_drc.py [-h] {run,core-gds,kit,selftest,verdict,pin-cuts} ... | evidence=./w/o/plan1.log: ERROR: RuntimeError: Unable to open file: /o//c.gds (errno=2) in Layout.read ./w/o/plan1.log: /t/plan3.py:5
 - OPS-LANE 18:11 PST trend: epyc10 scratch2 184877 MB (floor 50 GB), epyc14 scratch2 291226 MB (floor 150 GB).
 - 2026-12-27 18:11 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2043992-1798423781 on outgoing-giraffe: rc=1 after 115 s, ended 02:11:34, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/eq2.log, cmd: --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER --hosts epyc8 -- bash -c cd /srv/opentallas-scratch2/claude/RD-C1 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./eq2.log: XS4_BANKS_EQ FAIL | evidence=./eq2.log: ot-run: io pressure full avg60: epyc8 2.2 % ./eq2.log: ot-run: -> epyc8 ./eq2.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/3cd1d67457aa (current; TOOLSTALE reference for the whole run) ./eq2.log: ot-heavy: admitted on outgoing-giraffe as oth-ubu
+- 2026-12-27 18:12 PST FLEET-FIX HOST TABLE 02:12Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 164 GB | 1 (60 GB, oldest 0.0 h) | 378 GB free | new folders ok |
+  | epyc7 | 64 GB | 4 (368 GB, oldest 0.1 h) | 216 GB free | new folders ok |
+  | epyc8 | 346 GB | 2 (192 GB, oldest 0.0 h) | 290 GB free | new folders ok |
+  | epyc9 | 9 GB | 6 (416 GB, oldest 0.1 h) | 336 GB free | new folders ok |
+  | epyc10 | 338 GB | 1 (33 GB, oldest 0.1 h) | 181 GB free | new folders ok |
+  | epyc13 | 100 GB | 0 | 433 GB free | new folders ok |
+  | epyc14 | 446 GB | 13 (560 GB, oldest 0.1 h) | 284 GB free | new folders ok |
+  | intel3 | 204 GB | 0 | 359 GB free | new folders ok |
