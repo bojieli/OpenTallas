@@ -97120,3 +97120,4 @@ intel3: ok
   | epyc13 | 37 GB | 2 (329 GB, oldest 0.3 h) | 295 GB free | new folders ok |
   | epyc14 | 16 GB | 2 (138 GB, oldest 0.1 h) | 172 GB free | new folders ok |
   | intel3 | 145 GB | 0 | 245 GB free | new folders ok |
+- 2026-12-27 20:45 PST SMELL [SMELL-WATCH -> REVIEW-C1X; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t10 5_2_route [SILENT] intel3: log silent 1.2 h (> 1 h); render intel3:/srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t10/kit_t10/gen/dsdv_slice_c1x_C__t10/smell_review/5_2_route-1227-2045PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
