@@ -90396,3 +90396,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:53 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:53Z
 - OPS-LANE 15:54 PST trend: epyc10 scratch2 104891 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 15:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-28 15:04:35	lanes/handoff/COORD-SNAPSHOT.md(90235->26201)	coord snapshot 2026-12-28 15:00 PST	929421	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
+- OPS-LANE 15:55 PST trend: intel3 scratch2 75898 MB.
