@@ -12197,3 +12197,4 @@
   print(tn.text(rows,L))
 - 2026-12-27 19:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 54.9 h old (> 12 h); no counted database is released;
 - 2026-12-27 19:01 PST FLEET watch: intel3 MemAvailable 7.9% (line 10%, level 1). Top 3 by memory: 145 GB /dpkit-svc_lo_dsdv_svc_rs__t4-1344778 paused=false oth-ubuntu-1344468-1798421744;115 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1366344 paused=false oth-ubuntu-1366065-1798421840;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582; No action by me.
+- 2026-12-27 19:06 PST FLEET watch: intel3 MemAvailable 4.4% (line 10%, level 2). Top 3 by memory: 145 GB /dpkit-svc_lo_dsdv_svc_rs__t4-1344778 paused=false oth-ubuntu-1344468-1798421744;115 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1366344 paused=false oth-ubuntu-1366065-1798421840;87 GB /otc-1925186-25011 paused=false oth-ubuntu-1924807-1798424005; No action by me.
