@@ -87403,3 +87403,4 @@ intel3: ok
   epyc14 | 298 / 1007 | 53 | 60.60 / 96 | ? / ? | -
   intel3 | 276 / 1007 | 130 | 30.07 / 112 | ? / ? | -
   intel2 | 489 / 1007 | 86 | 25.83 / 112 | ? / ? | -
+- 2026-12-28 05:01 PST SMELL [SMELL-WATCH -> AUTO-CLOSE; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: slw_st_a_fix PLACE-GP: WNS -751.5 ps, TNS -68714, 183 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_fix/vis_review/place-gp-1228-0500PST. Early trigger: start the structural fix now; the kit keeps running.
