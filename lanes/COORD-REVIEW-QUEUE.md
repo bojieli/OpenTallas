@@ -89259,3 +89259,4 @@ intel3: ok
 2026-12-28 11:24:36 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-28 11:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l1__clc6d66f5b signed but not counted for 198.9 h: missing gate merged-GDS DRC (retired record sle_su_l1__clc6d66f5b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-28 11:25 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 11:25
+- 2026-12-28 11:25 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
