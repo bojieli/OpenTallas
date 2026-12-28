@@ -88212,3 +88212,6 @@ intel3: ok
   | epyc13 | 156 GB | 0 | 153 GB free | new folders ok |
   | epyc14 | 125 GB | 14 (836 GB, oldest 0.1 h) | 346 GB free | new folders ok |
   | intel3 | 195 GB | 1 (200 GB, oldest 0.1 h) | 146 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 08:32 PST trend: epyc10 scratch2 110689 MB (floor 50 GB), epyc14 scratch2 353990 MB (floor 150 GB).
+- 2026-12-28 08:32 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.4 h old (> 12 h); no counted database is released;
+- 2026-12-28 08:32 PST RENDER [SMELL-WATCH -> RD-KV-PV; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1n PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/RD-KV-PV/trial/kit/gen/kv3_pv_v1n/vis_review/place-gp-1228-0830PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
