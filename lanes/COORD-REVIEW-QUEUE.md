@@ -88461,3 +88461,5 @@ intel3: ok
 - OPS-LANE 09:13 PST trend: intel3 scratch2 139803 MB.
 - 2026-12-28 09:14 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 17:14Z
 - 2026-12-28 09:14 PST DIED [hub-coord] ot-run oth-ubuntu-1837004-1798474223 on tolerant-swine: rc=6 after 3882 s, ended 09:14:58, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/fix2_pvf1445dce.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc9 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=C3 16:12:33 pvf1445dce no hold end left: reroute only
+- 2026-12-28 09:15 PST FLEET watch: intel3 MemAvailable 4.9% (line 10%, level 2). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;62 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;60 GB /dpkit-serdes__t15__cla3d02796-2899535 paused=false ; No action by me.
+- 2026-12-28 09:15 PST [PLACE-S81-LEAF watch] LIVE
