@@ -98414,3 +98414,12 @@ intel3: ok
 - 2026-12-28 01:51 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.7 h old (> 12 h); no counted database is released;
 - OPS-LANE 01:52 PST trend: epyc10 scratch2 96354 MB (floor 50 GB), epyc14 scratch2 92800 MB (floor 150 GB).
 - 2026-12-28 01:52 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 74.726821035 s (samples 74.726821035,78.343204037,74.726275755, io PSI avg10/avg60 26.12 25.58) at 09:48Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 01:52 PST: 150 running jobs, PROGRESSING 135, PLATEAU 1, SLOW 6, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 43.8 h job 43.8 h: no new meaningful log line for 43.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc14 svc_lo_dsdv_svc_rs__t7 4_1_cts stage 30.1 h job 30.2 h: no new meaningful log line for 10.4 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS intel3 svc_lo_dsdv_svc_rs__t2 4_1_cts stage 18.5 h job 18.7 h: no new meaningful log line for 12.2 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 s2close.queue stage 8.3 h job 8.3 h: no new meaningful log line for 8.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/5208caf8bf71/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 s2close.queue stage 8.3 h job 8.3 h: no new meaningful log line for 8.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/5208caf8bf71/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 151.3 h: no stage log, cpu idle 0.0 cores, job 151.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 150.6 h: no stage log, cpu idle 0.01 cores, job 150.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 151.3 h: no stage log, cpu idle 0.0 cores, job 151.3 h (hung)
