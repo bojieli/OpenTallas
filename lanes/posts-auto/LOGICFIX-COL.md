@@ -1,0 +1,1 @@
+- 2026-12-27 23:38 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-2163754-1798443400 on renewed-glider: rc=1 after 126 s, ended 07:38:39, log none, cmd: --mem 24 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/rows -- bash go.sh | class=NO-LOG cause=rc 1 after 126 s: no log at none (the job named no log; stdout/stderr were not files)
