@@ -88122,3 +88122,4 @@ intel3: ok
   | epyc13 | 162 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 100 GB | 14 (1133 GB, oldest 0.2 h) | 330 GB free | new folders ok |
   | intel3 | 234 GB | 0 | 215 GB free | new folders ok |
+- 2026-12-28 08:01 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): serdes__t1__clfe1f0815 merged_gds_drc [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t1__clfe1f0815_p40b/serdes__t1__clfe1f0815/smell_review/merged_gds_drc-1228-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
