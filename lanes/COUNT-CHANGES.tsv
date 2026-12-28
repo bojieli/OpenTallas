@@ -3154,3 +3154,7 @@
 2026-12-27 22:32 run 1227223258-8973f783	KV	qkd_hr_core_order	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), M1 rules of deck b418059d58de (unchanged in 01ad9c714235), planted control PASS: M1.S.2=1581 M1.S.4-5=0 M1.S.6=10069 V1.S.4=394; lanes/M1V1-RESULTS.tsv (census_b418, 
 2026-12-27 22:32 run 1227223258-8973f783	KV	qkd_hr_core_rx	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), M1 rules of deck b418059d58de (unchanged in 01ad9c714235), planted control PASS: M1.S.2=1824 M1.S.4-5=0 M1.S.6=4401 V1.S.4=221; lanes/M1V1-RESULTS.tsv (census_b418, M
 2026-12-27 22:32 run 1227223258-8973f783	KV	qkd_hr_phy_pad	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), M1 rules of deck b418059d58de (unchanged in 01ad9c714235), planted control PASS: M1.S.2=41 M1.S.4-5=0 M1.S.6=1213 V1.S.4=78; lanes/M1V1-RESULTS.tsv (census_b418, M1 r
+2026-12-27 23:30 run 1227233026-1fa93b07	S81	dsfd_node_LLd	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-27 23:30 run 1227233026-1fa93b07	S81	dsfd_node_NNfd	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-27 23:30 run 1227233026-1fa93b07	S81	svc_hi_dsdv_svc_pvso_entry__t1	stage1 no signed no	stage1 yes signed no	new record / database 74737cfa653f
+2026-12-27 23:30 run 1227233026-1fa93b07	HEAD	ot_s81hd_he_epc	stage1 yes signed no	stage1 yes signed yes	new record / database 92a02da34f2f
