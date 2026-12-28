@@ -7647,3 +7647,14 @@
 - 2026-12-28 06:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 2 GB free (step 5 GB: at 0 every lane stops) at 2026-12-28T14:45:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +50MB; /tmp/release-tree-plan.2308543.2hmemyy9 +4140MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=183877MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
 - 2026-12-28 06:50 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:50Z
 - 2026-12-28 06:56 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:56Z
+- 2026-12-28 06:59 PST FLEET-FIX HOST TABLE 14:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 85 GB free < floor 100 GB  |
+  | epyc7 | 133 GB | 1 (74 GB, oldest 0.2 h) | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 162 GB | 0 | 50 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 287 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 321 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 83 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 136 GB | 5 (380 GB, oldest 0.1 h) | 159 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 93 GB free < floor 100 GB  |

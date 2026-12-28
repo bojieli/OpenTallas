@@ -87920,3 +87920,14 @@ intel3: ok
 - 2026-12-28 06:56 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:56Z
 - OPS-LANE 06:57 PST trend: intel3 scratch2 92892 MB.
 - 2026-12-28 06:59 PST DIED [C3X-LEPE] ot-run otrun-loved-redfish-1629290 on loved-redfish: rc=78 after 7 s, ended 14:59:05 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/jobs/synth.out, cmd: --mem 12 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/gen/dsdv_slice_lepw_mu_C__t1 --stage /sr | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (89 of 150 GB scratch free); a draining host takes no
+- 2026-12-28 06:59 PST FLEET-FIX HOST TABLE 14:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 85 GB free < floor 100 GB  |
+  | epyc7 | 133 GB | 1 (74 GB, oldest 0.2 h) | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 162 GB | 0 | 50 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 287 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 321 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 83 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 136 GB | 5 (380 GB, oldest 0.1 h) | 159 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 93 GB free < floor 100 GB  |
