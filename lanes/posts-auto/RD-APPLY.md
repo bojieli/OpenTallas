@@ -1,0 +1,1 @@
+- 2026-12-27 18:28 PST DONE [RD-APPLY] ot-run oth-ubuntu-2340509-1798424371 on outgoing-giraffe: rc=0 after 564 s, ended 02:28:51, log /srv/opentallas-scratch2/claude/RD-APPLY/rsw/test.log, cmd: --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/RD-APPLY/rsw --stage /srv/opentallas-scratch2/claude/RD-APPLY/t_rsw_strip/kit/gen
