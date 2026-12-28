@@ -87919,3 +87919,4 @@ intel3: ok
 - OPS-LANE 06:56 PST trend: epyc10 scratch2 124118 MB (floor 50 GB), epyc14 scratch2 161085 MB (floor 150 GB).
 - 2026-12-28 06:56 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:56Z
 - OPS-LANE 06:57 PST trend: intel3 scratch2 92892 MB.
+- 2026-12-28 06:59 PST DIED [C3X-LEPE] ot-run otrun-loved-redfish-1629290 on loved-redfish: rc=78 after 7 s, ended 14:59:05 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/jobs/synth.out, cmd: --mem 12 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/gen/dsdv_slice_lepw_mu_C__t1 --stage /sr | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (89 of 150 GB scratch free); a draining host takes no
