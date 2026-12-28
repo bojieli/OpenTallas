@@ -1,8 +1,8 @@
 #!/bin/bash
-# run.sh NAME SHA64 DB WORKDIR : M1 via-move repair of one core database (plan3 + apply of SF-S81-GUNIT's unit3.sh, M1.S.6 exemption
+# run.sh NAME SHA64 DB WORKDIR MASTER : M1 via-move repair of one core database (plan3 + apply of SF-S81-GUNIT's unit3.sh, M1.S.6 exemption
 # removed; recount with the M1/V1 short deck). Each round: move from the ORIGINAL db, recount with the deck, route_bind check (router DRC, open nets,
 # rewired nets) against the original; moves named by either are blacklisted and replanned. lane DRC-FIX
-set -e; name=$1; sha=$2; DB=$(readlink -f $3); W=$4; B=$(dirname $(readlink -f $0)); IMG=openroad/orfs:asap7lock
+set -e; name=$1; sha=$2; DB=$(readlink -f $3); W=$(readlink -m $4); B=$(dirname $(readlink -f $0)); IMG=openroad/orfs:asap7lock
 RT=$B/../..; [ -f $RT/merged_gds_drc.py ] || RT=$(readlink -f /srv/opentallas-scratch2/claude/rt/current)/tools/die_plan; mkdir -p $W/o
 DECK=$B/short.lydrc; [ -f $DECK ] || DECK=$B/../short.lydrc   # in the repo the deck sits one directory up
 [ "$(sha256sum $DB | cut -c1-64)" = $sha ] || { echo "$name STOP sha"; exit 1; }
@@ -25,4 +25,5 @@ for R in 1 2 3 4 5 6; do
   if [ "$RD" = NOCHECK ]; then X=$(python3 -I $B/black_rewired.py $W/o $N); echo "$X"; case "$X" in "REWIRED nets"*) echo "$X" | grep -q 'blacklisted 0$' && break; continue;; *) break;; esac; fi
   X=$(python3 -I $B/black.py $W/o $(ls $N/rb/*.drc.rpt | head -1)); echo "$X"; echo "$X" | grep -q 'blacklisted 0$' && break
 done
-echo "REPEND $name $N/new.odb $(sha256sum $N/new.odb | cut -c1-64) route_drc=$RD $D"
+# last line: REPEND (exit 0) only when clean, else NOTCLEAN (exit 2)
+python3 -I $B/verdict.py $name $N/new.odb $(sha256sum $N/new.odb | cut -c1-64) "$RD" "$D"
