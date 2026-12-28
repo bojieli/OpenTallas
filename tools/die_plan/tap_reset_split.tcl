@@ -91,6 +91,18 @@ namespace eval ::ot_tap_rsplit {
   }
   return 0
  }
+ # SYNC-KEEP (coll_core trial 3, opt-in OT_TAP_RESET_SPLIT_SYNC_KEEP=N, unset/0 = unchanged): a register within N register hops of a
+ # constant D (N 2 = both synchroniser stages, 3 = plus the first ordinary stage after them) is never copied, neither as a source nor as a
+ # launcher; rst_tree.tcl clusters the ordinary stages.  Every copy of a reset then loads from the one second stage.
+ proc sync_keep {inst n} {
+  for {set k 1} {$k <= $n} {incr k} {
+   if {[const_d $inst]} {return $k}
+   set d [$inst findITerm D]; if {$d eq "NULL" || [$d getNet] eq "NULL"} {return 0}
+   set r [back [$d getNet] 0]; if {$r eq {}} {return 0}
+   set inst [lindex $r 0]
+  }
+  return 0
+ }
  proc nloads {net} {
   set n 0
   foreach it [$net getITerms] {if {[$it isInputSignal]} {incr n}}
@@ -106,6 +118,7 @@ namespace eval ::ot_tap_rsplit {
   set lck [clkterm $l]
   if {$lck eq {} || [$lck getNet] eq "NULL"} return
   if {[[$lck getNet] getName] eq $t} return
+  variable skeep; if {$skeep > 0 && [sync_keep $l $skeep]} {dict incr lstat unresolved; return}
   set key "[$l getName]|$t"
   if {[dict exists $lmemo $key]} {$dit disconnect; $dit connect [dict get $lmemo $key]; dict incr lstat reuse; return}
   # LEP-RSPLIT-CAP-1 (HEAD-R18 11-23, opt-in OT_TAP_RESET_SPLIT_MAX_TAPS from clock.tap_reset_split_max_taps; unset/0 = no
@@ -194,6 +207,7 @@ namespace eval ::ot_tap_rsplit {
   variable lmemo {}; variable lstat {}; set nlsrc 0
   variable maxt [expr {[info exists ::env(OT_TAP_RESET_SPLIT_MAX_TAPS)] ? $::env(OT_TAP_RESET_SPLIT_MAX_TAPS) : 0}]
   variable ltaps {}; set ncapped 0
+  variable skeep [expr {[info exists ::env(OT_TAP_RESET_SPLIT_SYNC_KEEP)] ? $::env(OT_TAP_RESET_SPLIT_SYNC_KEEP) : 0}]; set nkept 0
   set tapnets {}
   foreach tp $ct_taps {dict set tapnets [[lindex $tp 1] getName] 1}
   # RST-LAUNCH rounds (COORD 11-23 04:xx: pkit_core5a launch=0 31 split sources, launch=1 32): a launch copy / moved launcher is a
@@ -222,6 +236,7 @@ namespace eval ::ot_tap_rsplit {
     if {[$it isOutputSignal] && [$it getNet] ne "NULL"} {lassign [fwd [$it getNet] 0 {}] a b; set out [concat $out $a]; incr other $b}
    }
    if {[llength $out] < 2 || [llength $out] < $other} continue
+   if {$skeep > 0 && [sync_keep $inst $skeep]} {if {$round == 1} {incr nkept}; continue}
    # group sinks by their tap
    set by {}
    foreach s $out {
@@ -294,6 +309,7 @@ namespace eval ::ot_tap_rsplit {
   if {$k1 == $k0 && $ncopy == $copies_at_start} {set converged 1; break}
   }
   puts "OT_TAP_RESET_SPLIT sources $nsrc copies $ncopy chain_cells $nchain sinks_repointed $nsink min_sinks $minn[expr {$maxt > 0 ? " max_taps $maxt capped_sources $ncapped" : ""}]"
+  if {$skeep > 0} {puts "OT_TAP_RESET_SPLIT_SYNC_KEEP stages $skeep sources_kept $nkept"}
   puts "OT_TAP_RESET_SPLIT_UNIQ seats_uniquified [uniq_seats $blk]"
   if {$ldo} {
    set g {}; foreach k [expr {$maxt > 0 ? {moved copies chain reuse unresolved capped} : {moved copies chain reuse unresolved}}] {lappend g $k [expr {[dict exists $lstat $k] ? [dict get $lstat $k] : 0}]}

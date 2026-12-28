@@ -11238,6 +11238,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         reset_split_rounds = t["clock"].get("tap_reset_split_rounds")
         if reset_split_rounds is not None:
             cfg.append(f"export OT_TAP_RESET_SPLIT_ROUNDS = {reset_split_rounds}")
+    sync_keep = t.get("clock", {}).get("tap_reset_split_sync_keep")
+    if t.get("clock", {}).get("tap_reset_split") is True and sync_keep is not None:   # QC-COLL SYNC-KEEP, opt-in: stages near a constant D are never copied
+        cfg.append(f"export OT_TAP_RESET_SPLIT_SYNC_KEEP = {sync_keep}")
     if t.get("clock", {}).get("tap_reset_split") is True and t["clock"].get("tap_reset_split_depth") is not None:   # KV-C3PC-R4 RSPLIT-DEEP, opt-in
         cfg.append(f"export OT_TAP_RESET_SPLIT_DEPTH = {t['clock']['tap_reset_split_depth']}")
     reset_split_max_taps = t.get("clock", {}).get("tap_reset_split_max_taps")

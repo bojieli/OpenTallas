@@ -165,3 +165,43 @@ def test_reset_split_depth_is_opt_in_and_default_unchanged():
     assert "export OT_TAP_RESET_SPLIT_DEPTH" in (HERE / "gen_phys.py").read_text()
     t = (HERE / "tap_reset_split.tcl").read_text()
     assert "$::env(OT_TAP_RESET_SPLIT_DEPTH) : 4}" in t and "$depth < 4 &&" not in t and t.count("$depth < [maxdepth] &&") == 2
+
+
+def test_sync_keep_schema_and_export():
+    # SYNC-KEEP: the plan carries the knob, so a kit gets it from its generator instead of a hand edit of config.mk
+    p = schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]
+    disk = json.loads((HERE / "die_plan.schema.json").read_text())
+    q = disk["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]
+    assert p["tap_reset_split_sync_keep"] == q["tap_reset_split_sync_keep"] == {"type": "integer", "minimum": 2}
+    g = (HERE / "gen_phys.py").read_text()
+    assert "export OT_TAP_RESET_SPLIT_SYNC_KEEP = {sync_keep}" in g
+
+
+def test_sync_keep_is_off_by_default_and_guards_sources_and_launchers():
+    t = (HERE / "tap_reset_split.tcl").read_text()
+    assert re.search(r"info exists ::env\(OT_TAP_RESET_SPLIT_SYNC_KEEP\).*: 0\}\]", t)
+    assert "if {$skeep > 0 && [sync_keep $l $skeep]} {dict incr lstat unresolved; return}" in t
+    assert "if {$skeep > 0 && [sync_keep $inst $skeep]} {if {$round == 1} {incr nkept}; continue}" in t
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh not installed")
+def test_sync_keep_counts_register_hops_from_the_constant(tmp_path):
+    # chain const -> s1 -> s2 -> o1 -> o2; with N=3 the two synchroniser stages and the first ordinary stage are kept
+    t = (HERE / "tap_reset_split.tcl").read_text()
+    proc = re.search(r"^ proc sync_keep \{inst n\} \{\n.*?^ \}\n", t, re.M | re.S).group(0)
+    mock = """
+proc const_d {i} {expr {$i eq "s1"}}
+proc back {net d} {return [list [string range $net 2 end] 0 {}]}
+proc pin {from op args} {return n_$from}
+foreach {i from} {s2 s1 o1 s2 o2 o1} {
+  interp alias {} $i {} apply {{from op name} {return d_$from}} $from
+  interp alias {} d_$from {} pin $from
+}
+"""
+    run = "foreach n {2 3} {foreach i {s1 s2 o1 o2} {puts \"$n $i [expr {[sync_keep $i $n] > 0}]\"}}\n"
+    f = tmp_path / "sk.tcl"
+    f.write_text(mock + proc + run)
+    out = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, check=True).stdout.split("\n")
+    kept = {(int(n), i): int(v) for n, i, v in (x.split() for x in out if x)}
+    assert [kept[2, i] for i in ("s1", "s2", "o1", "o2")] == [1, 1, 0, 0]
+    assert [kept[3, i] for i in ("s1", "s2", "o1", "o2")] == [1, 1, 1, 0]
