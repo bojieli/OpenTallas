@@ -97862,3 +97862,14 @@ intel3: ok
 - 2026-12-28 00:04 PST FLEET fleet-watch ALERT epyc13: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 151 GB, load 56.77 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 00:05 PST trend: intel3 scratch2 208319 MB.
 - 2026-12-28 00:05 PST HOST-REPORT 2026-12-28 00:05 | tolera L116.62/112 units0 free138G | loved- L93.69/96 units34 free147G | outgoi L109.39/96 units43 free159G | renewe L87.00/96 units41 free147G | civil- L71.09/96 units16 free150G | mighty L56.77/96 units25 free152G | exact- L67.56/96 units31 free181G | helped L58.05/112 units21 free204G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-28 00:05 PST FLEET HOSTS TABLE 2026-12-28 00:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 214 / 1007 | 145 | 92.88 / 96 | ? / ? | -
+  epyc8 | 265 / 1007 | 159 | 108.98 / 96 | ? / ? | -
+  epyc9 | 240 / 1007 | 146 | 87.18 / 96 | ? / ? | -
+  epyc10 | 193 / 1007 | 149 | 70.75 / 96 | ? / ? | -
+  epyc13 | 99 / 1007 | 151 | 56.77 / 96 | ? / ? | MEM<100GB
+  epyc14 | 349 / 1007 | 179 | 69.12 / 96 | ? / ? | -
+  intel3 | 152 / 1007 | 203 | 58.81 / 112 | ? / ? | -
+  intel2 | 160 / 1007 | 137 | 122.67 / 112 | ? / ? | -
+- 2026-12-28 00:05 PST DIED [TIMEALL-col3] ot-run oth-ubuntu-2303083-1798443694 on renewed-glider: rc=1 after 1445 s, ended 08:05:34, log /srv/opentallas-scratch2/claude/TIMEALL-col3/logs/col_h9_r1__t1__cl49d7a23e__pv2f96c04f.log, cmd: --mem 30 --threads 8 --disk 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23e | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_074154.log: - hold_ff: FAIL WNS -89.56 ps < 0 | evidence=./so_074154.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so_074154.log: SIGNOFF WARN route: route binding not established (
