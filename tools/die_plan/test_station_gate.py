@@ -121,4 +121,7 @@ def test_core_row_seated_by_soft_banks_is_not_a_point_pile():
     assert "POINT" in rules(plan([]))                                                    # control: no bank
     assert "POINT" in rules(plan([dict(bank, id=bank["id"].replace("g_ln_2", "g_ln_3"))]))  # control: another lane's bank
     piled = dict(bank, bit_sites_um=[[20.0, 20.0]] * 257)
-    assert "DENSE" in rules(plan([piled]))                                               # bank sites are judged
+    assert "BANK-DENSE" in rules(plan([piled]))                                          # bank sites are judged
+    clean = {"plan": {"/x": {}}}                                                          # a type that passed at release
+    assert G.check_type(plan([piled]), "x", clean)["verdict"] == "WARN"                  # listed, never a ratchet stop
+    assert G.check_type(plan([]), "x", clean)["verdict"] == "FAIL"                       # control: a row pile still stops
