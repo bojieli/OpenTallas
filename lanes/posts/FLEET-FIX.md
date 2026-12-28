@@ -7334,3 +7334,4 @@
   | epyc13 | 37 GB | 2 (329 GB, oldest 0.3 h) | 295 GB free | new folders ok |
   | epyc14 | 16 GB | 2 (138 GB, oldest 0.1 h) | 172 GB free | new folders ok |
   | intel3 | 145 GB | 0 | 245 GB free | new folders ok |
+- 2026-12-27 21:02 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:02Z: MemAvailable 186 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
