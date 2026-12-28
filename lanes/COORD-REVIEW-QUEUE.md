@@ -96605,3 +96605,4 @@ intel3: ok
 - OPS-LANE 18:18 PST trend: intel3 scratch2 349077 MB.
 - 2026-12-27 18:19 PST DIED [RD-SVC-LO-MEM] ot-run otrun-outgoing-giraffe-2323823 on outgoing-giraffe: rc=78 after 3 s, ended 02:19:09, log /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/b1.log, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/repo2 --hosts epyc8 -- env BASE_REF=HEAD bash rtl/test/rd_svc_lo_me | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/RD-SVC-LO-MEM/b1
 - 2026-12-27 18:20 PST FLEET epyc8 disk 18:20 PST: 97% used, 277 GB free (posted on change only: bucket or >=15 GB step; last 303 GB)
+- 2026-12-27 18:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 54.2 h old (> 12 h); no counted database is released;
