@@ -87824,3 +87824,4 @@ intel3: ok
 - OPS-LANE 06:27 PST trend: intel3 scratch2 113413 MB.
 - 2026-12-28 06:28 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 58.27
 - 2026-12-28 06:28 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:28Z
+- 2026-12-28 06:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 63 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
