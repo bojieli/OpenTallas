@@ -90,3 +90,11 @@ def test_kv_die_warns_s81_new_row_stops(tmp_path):
     p = tmp_path / "plan.json"; p.write_text("new")
     lst = tmp_path / "rel.txt"; lst.write_text("")
     assert R.released(p, lst, die="qwen_kvsys") and not R.released(p, lst, die="s81")
+
+
+def test_ft_exact_sites_are_stages_1_up():
+    sites = [[[200.0, 10.0 + 0.27 * i] for i in range(256)], [[400.0, 10.0 + 0.27 * i] for i in range(256)]]
+    t = dict(outline_um=[600.0, 600.0], ft_slots=[dict(name="f", width=256, stations=3, regs_um=[[10.0, 40.0], [200.0, 40.0], [400.0, 40.0]],
+                                                        bit_sites_um=sites, in_face="W", in_window_um=[0.0, 80.0])])
+    r = S.check_type(dict(partition_types={"t": t}), "t")
+    assert "POINT" not in rules(r) and r["verdict"] == "PASS"

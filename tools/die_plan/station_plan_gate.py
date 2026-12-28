@@ -99,8 +99,12 @@ def chains(t, cfg):
         for k, p in enumerate(regs):
             prev = regs[k - 1] if k else ends[0]
             nxt = regs[k + 1] if k + 1 < len(regs) else ends[1]
-            if exact and k < len(exact):
-                seats.append([tuple(q) for q in exact[k]]); kinds.append("exact")
+            # bit_sites_um of an ft slot are stages 1..stations-1 (kit): stage 0 is the face register at the pins
+            off = 1 if exact and not s.get("explicit_stage0") else 0
+            if exact and k >= off and k - off < len(exact):
+                seats.append([tuple(q) for q in exact[k - off]]); kinds.append("exact")
+            elif exact and k < off:
+                seats.append([tuple(p)]); kinds.append("face")
             else:
                 seats.append(_blob(p, prev, nxt, n)); kinds.append("point")
         out.append(("ft:" + s["name"], n, [ends[0]] + seats + [ends[1]], kinds, []))
@@ -131,7 +135,7 @@ def check_type(plan, tn):
             cx, cy = sum(q[0] for q in seat) / len(seat), sum(q[1] for q in seat) / len(seat)
             if kind == "point" and (not (0 <= cx <= W and 0 <= cy <= H)):
                 outside.append(f"{name}[{k}] station point outside the outline")
-            for x, y in seat:
+            for x, y in (seat if kind != "face" else ()):
                 if kind == "point":
                     pass
                 elif not (-0.01 <= x <= W and -0.01 <= y <= H):
