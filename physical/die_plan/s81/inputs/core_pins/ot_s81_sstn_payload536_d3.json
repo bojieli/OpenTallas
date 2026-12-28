@@ -1,7 +1,7 @@
 {
 "module": "ot_s81_sstn_payload536_d3",
-"lef": "physical/die_plan/s81/d2_1227/views/ot_s81_sstn_payload536_d3/f586abde0560/ot_s81_sstn_payload536_d3.lef",
-"source": "S81-P9-HC 10-23 from LEF physical/die_plan/s81/d2_1227/views/ot_s81_sstn_payload536_d3/f586abde0560/ot_s81_sstn_payload536_d3.lef (largest non-M1 rect centre, CORE-KS rule)",
+"lef": "physical/die_plan/s81/d2_1227/views/ot_s81_sstn_payload536_d3/100b8c236675/ot_s81_sstn_payload536_d3.lef",
+"source": "S81-P9-HC 10-23 from LEF physical/die_plan/s81/d2_1227/views/ot_s81_sstn_payload536_d3/100b8c236675/ot_s81_sstn_payload536_d3.lef (largest non-M1 rect centre, CORE-KS rule)",
 "pinhash": "84f5f4787f69",
 "pins": [
 {

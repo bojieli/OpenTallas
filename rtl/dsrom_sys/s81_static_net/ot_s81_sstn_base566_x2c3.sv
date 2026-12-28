@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// TRIAL, DO NOT COUNT. ot_s81_sstn_base566_x2c3: xa / xb 2 registers per bit, cc 3 (production 2 / 2); status path so unchanged (2).
+// S81 D2 station core (frozen plan D2): ot_s81_sstn_base566_x2c3: xa / xb 2 registers per bit, cc 3 (production 2 / 2); status path so unchanged (2).
 module ot_s81_sstn_base566_x2c3 (
     input wire ck, rs, input wire [14:0] cci, input wire [282:0] xai, input wire [265:0] xbi,
     input wire [1:0] e0, e1, c0, c1, si, input wire nf,
