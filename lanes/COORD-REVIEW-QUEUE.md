@@ -89809,3 +89809,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 13:41 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 21:41Z
 - 13:43 DIE-QC epyc14 scratch2 free 182 GB, falling 61 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 13:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 47 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 13:43 PST FLEET load table: 2026-12-28T21:43:20Z | intel2 11.27/112 572GB MemAvailable, disk 99% used | epyc7 33.92/96 391GB MemAvailable, disk 99% used | epyc8 88.73/96 348GB MemAvailable, disk 98% used | epyc9 64.36/96 360GB MemAvailable, disk 99% used | epyc10 46.53/96 255GB MemAvailable, disk 99% used | epyc13 108.85/96 102GB MemAvailable, disk 98% used | epyc14 85.14/96 226GB MemAvailable, disk 98% used | intel3 78.68/112 235GB MemAvailable, disk 99% used
