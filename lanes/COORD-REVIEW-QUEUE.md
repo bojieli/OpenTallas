@@ -89304,3 +89304,14 @@ intel3: ok
 - 2026-12-28 11:35 PST DIED [SF-SVC-S6] ot-run otrun-outgoing-giraffe-2844089 on outgoing-giraffe: rc=78 after 5 s, ended 19:35:32, log /srv/opentallas-scratch2/claude/SF-SVC-S6/w/99764a095f38/rule.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-SVC-S6 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/claude/SF- | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB (the root 
 - 2026-12-28 11:37 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:37Z
 - OPS-LANE 11:37 PST trend: epyc10 scratch2 138732 MB (floor 50 GB), epyc14 scratch2 118929 MB (floor 150 GB).
+- 2026-12-28 11:38 PST FLEET-FIX HOST TABLE 19:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 39 GB free < floor 150 GB  |
+  | epyc7 | 244 GB | 0 | 162 GB free | new folders ok |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+  | epyc9 | 102 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 145 GB | 3 (310 GB, oldest 1.5 h) | 135 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 108 GB | 0 | 299 GB free | new folders ok |
+  | epyc14 | 0 GB | 3 (404 GB, oldest 0.2 h) | 116 GB free | new folders ok |
+  | intel3 | 9 GB | 2 (104 GB, oldest 0.2 h) | 61 GB free | new job folders REFUSED (DRAINING) |
