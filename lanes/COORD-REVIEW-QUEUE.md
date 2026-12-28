@@ -98361,3 +98361,5 @@ intel3: ok
 - 2026-12-28 01:40 PST FLEET epyc8 disk 01:40 PST: 99% used, 80 GB free (posted on change only: bucket or >=15 GB step; last 101 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 01:40 PST FLEET epyc14 scratch2 free 94 GB (< 150): fleet floor alarm
 - 2026-12-28 01:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.6 h old (> 12 h); no counted database is released;
+- 2026-12-28 01:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.5 h old (> 12 h); no counted database is released;
+- 2026-12-28 01:40 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 85 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
