@@ -4,6 +4,15 @@ import os,sys,time
 S='/srv/opentallas-scratch2/claude/COUNT/simout/';L=os.path.expanduser('~/coord/lanes/')
 g={'__name__':'gen'};src=open(S+'three.py').read().split('rows=[]\nfor t in T:')[0]
 sys.argv=['x','/dev/null'];exec(src,g)
+import glob,json,re
+for f in glob.glob(L+'evidence/*/s6-b418*/*.txt'):   # other lanes' recounts: S6B <unit> <sha12> {json}
+    for l in open(f):
+        m=re.match(r'S6B \S+ ([0-9a-f]{12}) (\{.*\})',l)
+        if not m: continue
+        j=json.loads(m.group(2))
+        if not (j.get('control_red') and j.get('deck_sha','').startswith('b418059d58de')): continue
+        if j['block_own_total']: g['dirty'][m.group(1)]=' '.join('%s=%s'%x for x in j['block_own'].items())+' (lane recount b418)'
+        else: g['clean'].add(m.group(1))
 now=time.strftime('%Y-%m-%d %H:%M')
 def put(n,head,rows):
     p=L+n;open(p+'.tmp','w').write('# %s COUNT. %s\n'%(now,head)+''.join('\t'.join(r)+'\n' for r in rows));os.replace(p+'.tmp',p);print(n,len(rows))
