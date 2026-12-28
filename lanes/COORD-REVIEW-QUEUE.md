@@ -90360,3 +90360,17 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:41 PST trend: epyc10 scratch2 106291 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 15:42 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:42Z
 - 2026-12-28 15:44 PST DIED [DRC-FIX] ot-run oth-ubuntu-2190107-1798499587 on mighty-parakeet: rc=1 after 1873 s, ended 23:44:10, log /srv/opentallas-scratch2/claude/DRC-FIX/chain/w/xrt1fix2/rr.otrun.log, cmd: --mem 32 --threads 24 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/chain --disk 3 -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=Error: fix2.tcl, 10 can't use non-numeric string as operand of "/" | evidence=./w/xrt1fix2/rr.otrun.log: ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 86 - 48 headroom - 30 expected growth of 34 running [stage peaks 156 GB over 31 build procs] (x0) - 0 unstarted = 8 GB vs expected peak 32 GB of class 'xrt#fix#/run.sh' (p90 of its completed runs, e
+- 15:45 DIE-QC epyc14 scratch2 free  GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 15:45 PST trend: intel3 scratch2 23637 MB.
+- 2026-12-28 15:45 PST FLEET-FIX HOST TABLE 23:45Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 77 GB free < floor 150 GB  |
+  | epyc7 | 331 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 58 GB | 3 (278 GB, oldest 0.1 h) | 55 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 249 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 59 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 47 GB | 5 (246 GB, oldest 3.4 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 22 GB free < floor 50 GB  |
+- 2026-12-28 15:45 PST [PLACE-S81-LEAF watch] LIVE

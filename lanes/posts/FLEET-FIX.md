@@ -7956,3 +7956,14 @@
 - 2026-12-28 15:31 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:31Z
 - 2026-12-28 15:37 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:37Z
 - 2026-12-28 15:42 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:42Z
+- 2026-12-28 15:45 PST FLEET-FIX HOST TABLE 23:45Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 77 GB free < floor 150 GB  |
+  | epyc7 | 331 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 58 GB | 3 (278 GB, oldest 0.1 h) | 55 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 249 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 59 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 47 GB | 5 (246 GB, oldest 3.4 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 22 GB free < floor 50 GB  |
