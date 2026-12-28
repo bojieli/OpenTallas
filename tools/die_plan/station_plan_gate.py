@@ -59,6 +59,20 @@ def _blob(p, prev, nxt, n):
     return out
 
 
+def banked(t, e):
+    """a core<->core row whose every stage the kit seats bit by bit from clock.soft_reg_banks (no point seat for it)"""
+    if not str(e.get("conn", "")).startswith("core:"):
+        return False
+    ids = [str(b.get("id", "")) for b in (t.get("clock") or {}).get("soft_reg_banks") or []]
+    if not ids:
+        return False
+    c, _, lane = K.core_class(e)
+    if c is None:
+        return False
+    stem = f"_u_cst_{c}_gd_s_" if lane is None else f"_u_vp_g_ln_{lane}_u_cst_{c}_gd_s_"
+    return all(any(i.endswith(f"{stem}{j}_u") for i in ids) for j in range(len(e.get("regs_um") or [])))
+
+
 def chains(t, cfg):
     """-> [(name, width, [end or None, seat.., end or None], [kind per seat])]; seat = list of bit points"""
     buses = {b["name"]: b for b in t.get("buses", [])}
@@ -79,12 +93,15 @@ def chains(t, cfg):
             continue
         exact = e.get("bit_sites_um")
         seats, kinds, errs = [], [], []
+        soft = banked(t, e)
         ends = [e.get("from_um"), e.get("to_um")]
         for k, p in enumerate(regs):
             prev = regs[k - 1] if k else ends[0]
             nxt = regs[k + 1] if k + 1 < len(regs) else ends[1]
             if exact and k < len(exact):
                 seats.append([tuple(q) for q in exact[k]]); kinds.append("exact"); continue
+            if soft:                     # wire from the row's point; the flops are counted at the bank sites below
+                seats.append(_blob(p, prev, nxt, n)); kinds.append("banked"); continue
             line = None
             if cfg and n >= cfg["min_bits"] and bus and cfg.get("inserted"):
                 line = K.auto_rank_line(t, tuple(p), prev, nxt, bus, cfg)
@@ -117,6 +134,10 @@ def chains(t, cfg):
             else:
                 seats.append(_blob(p, prev, nxt, n)); kinds.append("point")
         out.append(("ft:" + s["name"], n, [ends[0]] + seats + [ends[1]], kinds, []))
+    for b in (t.get("clock") or {}).get("soft_reg_banks") or []:
+        sites = [tuple(q) for q in b.get("bit_sites_um") or []]
+        if sites:
+            out.append(("soft:" + str(b.get("id")), len(sites), [None, sites, None], ["exact"], []))
     return out
 
 
@@ -132,6 +153,7 @@ def check_type(plan, tn, baseline=None):
     ch = chains(t, cfg)
     fails, warns, bins, dh, dv = [], [], {}, {}, {}
     point, nofit, outside = [], [], []
+    bank_bins, bank_outside = {}, []        # soft bank sites: reported as BANK-*, outside the ratchet
     ranks = 0
     for name, n, nodes, kinds, errs in ch:
         ranks += len(kinds)
@@ -143,17 +165,18 @@ def check_type(plan, tn, baseline=None):
             bad = 0
             if kind == "point" and not (0 <= seat.p[0] <= W and 0 <= seat.p[1] <= H):
                 outside.append(f"{name}[{k}] station point outside the outline")
-            for x, y in (seat if kind != "face" else ()):
+            for x, y in (seat if kind not in ("face", "banked") else ()):
                 if kind == "point":
                     pass
                 elif not (-0.01 <= x <= W and -0.01 <= y <= H):
                     bad += 1
                 elif any(c[0] < x < c[2] and c[1] < y < c[3] for c in cores):
                     bad += 1
-                bins.setdefault((int(x // BIN), int(y // BIN)), {}).setdefault(f"{name}[{k}]", 0)
-                bins[(int(x // BIN), int(y // BIN))][f"{name}[{k}]"] += 1
+                into = bank_bins if name.startswith("soft:") else bins
+                into.setdefault((int(x // BIN), int(y // BIN)), {}).setdefault(f"{name}[{k}]", 0)
+                into[(int(x // BIN), int(y // BIN))][f"{name}[{k}]"] += 1
             if bad:
-                outside.append(f"{name}[{k}] {bad}/{n} bits outside the outline or in a hard core")
+                (bank_outside if name.startswith("soft:") else outside).append(f"{name}[{k}] {bad}/{n} bits outside the outline or in a hard core")
         # wire: one ribbon per leg, box over both end seats
         for a, b in (zip(nodes[:-1], nodes[1:]) if os.environ.get("OT_SG_WIRE") != "0" else ()):
             if a is None or b is None:
@@ -191,6 +214,19 @@ def check_type(plan, tn, baseline=None):
         if sel:
             top = sorted(sel.items(), key=lambda kv: -sum(kv[1].values()))[:3]
             fails.append(dict(rule=rule, n=len(sel), worst=[f"({k[0] * BIN:.0f},{k[1] * BIN:.0f}) {sum(v.values())} flops {sorted(v)[:3]}" for k, v in top]))
+    # BANK-*: what the bank sites add on top of the ranks.  Listed (WARN at most); the released baseline was made without bank
+    # sites, so these counts stay out of the ratchet (station_gate_rules.metrics does not read them).
+    both = {}
+    for part in (bins, bank_bins):
+        for key, v in part.items():
+            both.setdefault(key, {}).update(v)
+    over = {k: v for k, v in both.items() if k not in dense and sum(v.values()) > lim["flops_bin"]}
+    if over:
+        top = sorted(over.items(), key=lambda kv: -sum(kv[1].values()))[:3]
+        fails.append(dict(rule="BANK-DENSE", n=len(over), max_flops_bin=max(sum(v.values()) for v in over.values()),
+                          worst=[f"({k[0] * BIN:.0f},{k[1] * BIN:.0f}) {sum(v.values())} flops {sorted(v)[:3]}" for k, v in top]))
+    if bank_outside:
+        fails.append(dict(rule="BANK-FIT", n=len(bank_outside), worst=bank_outside[:5]))
     worst_h = max(dh.values(), default=0) / (BIN * BIN * CAP_H)
     worst_v = max(dv.values(), default=0) / (BIN * BIN * CAP_V)
     hot = [(dem[k] / (BIN * BIN * cap), k, d) for dem, cap, d in ((dh, CAP_H, "h"), (dv, CAP_V, "v")) for k in dem

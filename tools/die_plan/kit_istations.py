@@ -159,6 +159,11 @@ def packed_exact_geometry(tn, bus, txt, entry, packed, width, exact):
     banks, cell, face = exact
     if face is not None:
         raise ValueError(f'{tn}.{bus}: packed exact banks do not also move face registers')
+    if entry.get('bit_sites_trim') and packed['depth'] < len(banks) == len(entry['regs_um']):
+        # STATION-STRIP-ROWS: a shallower bound delay takes the strips of the planned sites the point form would use
+        use = [k for _, k in packed_sites(entry['regs_um'], packed['depth'])]
+        banks = [banks[k] for k in use]
+        entry = dict(entry, regs_um=[entry['regs_um'][k] for k in use])
     if packed['depth'] != len(banks) or packed['depth'] != len(entry['regs_um']):
         raise ValueError(f'{tn}.{bus}: exact packed banks require every actual stage (D{packed["depth"]})')
     # An absent epoch is allowed only when the actual bound output has no reader or exposed port.
@@ -310,6 +315,9 @@ def exact_banks(entry, width):
     banks = entry.get('bit_sites_um')
     if banks is None:
         raise ValueError('exact face bank requires exact internal bit_sites_um')
+    if entry.get('bit_sites_trim') and banks and len(banks[0]) > width + 1:
+        # STATION-STRIP-ROWS: an ordered strip sized for the plan bus; a narrower bound bus takes its first width+1 sites
+        banks = [bank[:width + 1] for bank in banks]
     validate_slot(dict(width=width, stations=len(entry['regs_um'])+1,
                        bit_sites_um=banks, bit_site_cell_um=cell))
     face = entry.get('face_bit_sites_um')
@@ -2940,7 +2948,9 @@ def main(argv):
                 tcl.append(f"is_chan_packed_bits {packed['instance']} {n} {b['face']} {W} {lx} {ly} "
                            f"{packed['depth']} ist:{bus} {lo:.4f} {hi:.4f}")
             exact_meta = None
-            if exact is not None:
+            if exact is not None and e.get('bit_sites_trim') and packed['depth'] > len(regs):
+                print(f"kit_istations: {tn} {bus}: bound delay D{packed['depth']} > {len(regs)} planned stages: strip sites unused, point sites")
+            elif exact is not None:
                 call, exact_meta = packed_exact_geometry(tn, bus, txt, e, packed, W, exact)
                 if PACKED_EXACT_BANK_TCL not in tcl:
                     tcl.append(PACKED_EXACT_BANK_TCL)
