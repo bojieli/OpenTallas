@@ -12540,3 +12540,6 @@
 - 2026-12-28 06:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 06:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 06:13 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 144 GB, load 145.72 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 06:20 PST FLEET epyc8 disk 06:20 PST: 100% used, 65 GB free (posted on change only: bucket or >=15 GB step; last 84 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 06:20 PST FLEET epyc14 scratch2 free 40 GB (< 150): fleet floor alarm
+- 2026-12-28 06:20 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.3 h old (> 12 h); no counted database is released;
