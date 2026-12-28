@@ -1,0 +1,1 @@
+- 2026-12-27 21:21 PST DONE [RD-APPLY-LEP] ot-run oth-ubuntu-1718142-1798423039 on outgoing-giraffe: rc=0 after 12244 s, ended 05:21:19 env=wave+12, log /srv/opentallas-scratch2/claude/RD-APPLY-LEP/trial_lepe/place.out, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-APPLY-LEP/trial_lepe/work/gen/dsdv_slice_lepe_mu_C__t1 --stage /srv/opentallas
