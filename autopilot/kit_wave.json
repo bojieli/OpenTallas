@@ -7135,7 +7135,7 @@
    "route_mem_cap_gb": 128
   },
   "s81": {
-   "enabled": true,
+   "enabled": false,
    "event": "33aebeb712",
    "gate": {
     "g0c": "PASS",
@@ -44871,7 +44871,8 @@
     "epyc9",
     "intel2",
     "epyc13"
-   ]
+   ],
+   "disabled_note": "12-28 DIE-S81 on COORD order: formG2g plan has no reset hold and is refused by the RESETHOLD gate (#1974); re-enable only with a plan that declares reset.source.hold"
   },
   "s81_head": {
    "enabled": true,
