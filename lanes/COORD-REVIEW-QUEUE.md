@@ -90393,3 +90393,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
+- 2026-12-28 15:53 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:53Z
