@@ -89279,3 +89279,5 @@ intel3: ok
 - 2026-12-28 11:27 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - 2026-12-28 11:27 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:27Z: MemAvailable 305 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-28 11:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 39 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 11:29 PST trend: intel3 scratch2 64524 MB.
+- 2026-12-28 11:29 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
