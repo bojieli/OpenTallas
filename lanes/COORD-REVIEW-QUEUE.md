@@ -96939,3 +96939,4 @@ intel3: ok
   | intel3 | 42 GB | 0 | 290 GB free | new folders ok |
 - 2026-12-27 19:44 PST FLEET hourly rt/current promotion: 3409cdaec2e0 -> 3590d49bb466 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-27 19:44 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 19:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3578 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
