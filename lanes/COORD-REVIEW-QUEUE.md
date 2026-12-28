@@ -87988,3 +87988,4 @@ intel3: ok
 - OPS-LANE 07:11 PST trend: epyc10 scratch2 120161 MB (floor 50 GB), epyc14 scratch2 148762 MB (floor 150 GB).
 - 2026-12-28 07:11 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 07:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 80 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 07:11 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.1 h old (> 12 h); no counted database is released;
