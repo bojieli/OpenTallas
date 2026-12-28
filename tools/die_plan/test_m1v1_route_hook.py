@@ -179,9 +179,9 @@ def run_rules(tmp_path, start, prefix=""):
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
 def test_rules_raise_and_fallback_lowers_a_raised_database(tmp_path):
-    assert run_rules(tmp_path, 18) == ["25", "25", "27", "27"]
+    assert run_rules(tmp_path, 18) == ["18", "25", "27", "27"]
     assert run_rules(tmp_path, 30) == ["30", "30", "30", "30"]      # the normal form never lowers
-    assert run_rules(tmp_path, 25, "set ::m1v1_nm {M1 20 V1 0}\n") == ["20", "20", "18", "18"]
+    assert run_rules(tmp_path, 25, "set ::m1v1_nm {M1 20 V1 0}\n") == ["18", "20", "18", "18"]
     assert run_rules(tmp_path, 27, "set ::m1v1_nm {M1 0 V1 27}\n") == ["18", "18", "27", "27"]
 
 
@@ -193,7 +193,7 @@ def test_detail_route_sees_raised_values_and_leaves_the_pdk_values(tmp_path):
                                     % ((Path(__file__).with_name("m1v1_route_rules.tcl"),) * 2))
     out = subprocess.run(["tclsh", str(tmp_path / "t.tcl")], capture_output=True, text=True, check=True).stdout
     assert [l for l in out.split("\n") if l.startswith(("IN", "OUT", "ERR"))] == [
-        "IN 25 25 27 27 a", "OUT 18 18 18 18", "IN 25 25 27 27 b", "IN 25 25 27 27 bad", "ERR 1 boom 18 18"]
+        "IN 18 25 27 27 a", "OUT 18 18 18 18", "IN 18 25 27 27 b", "IN 18 25 27 27 bad", "ERR 1 boom 18 18"]
 
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
@@ -204,3 +204,25 @@ def test_post_route_wrapper_restores_a_database_raised_at_global_route(tmp_path)
     (tmp_path / "s.tcl").write_text(stub)
     out = subprocess.run(["tclsh", str(tmp_path / "s.tcl")], capture_output=True, text=True, check=True).stdout
     assert "SAVE 18 18 18 18" in out
+
+
+M1V1_MOCK = """
+namespace eval ord {}; proc ord::get_db_tech {} { return tech }
+proc tech {op args} { switch $op { getDbUnitsPerMicron { return 1000 } findLayer { return L[lindex $args 0] } } }
+foreach {n v} {M1 V54M1 V1 V54V1} { set ::sp($n) 18; set ::sp($v) 18; set ::rules($n) $v
+  proc L$n {op args} [string map [list @N $n] {switch $op { getSpacing { return $::sp(@N) } setSpacing { set ::sp(@N) [lindex $args 0] } getV54SpacingRules { return $::rules(@N) } }}]
+  proc $v {op args} [string map [list @V $v] {switch $op { getSpacing { return $::sp(@V) } setSpacing { set ::sp(@V) [lindex $args 0] } }}]
+}
+"""
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+def test_m1_raises_only_the_v54_rules():
+    rules = (Path(__file__).with_name("m1v1_route_rules.tcl")).read_text()
+    run = lambda pre: subprocess.run(["tclsh"], input=M1V1_MOCK + pre + rules + '\nputs "STATE $::sp(M1) $::sp(V54M1) $::sp(V1) $::sp(V54V1)"\n',
+                                     text=True, capture_output=True)
+    out = run("").stdout
+    assert "STATE 18 25 27 27" in out
+    assert "M1V1-RULES M1 spacing 25 " in out and "M1V1-RULES V1 spacing 27 " in out      # run_kit.sh greps these
+    bad = run("set ::rules(M1) {}\n")                                                     # control: no M1 V54 rule
+    assert "no spacing rule of M1" in bad.stderr
