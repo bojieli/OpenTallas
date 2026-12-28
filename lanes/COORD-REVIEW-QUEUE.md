@@ -96772,3 +96772,5 @@ intel3: ok
 - OPS-LANE 18:57 PST trend: epyc10 scratch2 231413 MB (floor 50 GB), epyc14 scratch2 231325 MB (floor 150 GB).
 - OPS-LANE 18:58 PST trend: intel3 scratch2 302997 MB.
 - 2026-12-27 18:58 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 22.395497659 s (samples 22.395497659,25.444186525,5.469176755, io PSI avg10/avg60 4.80 3.11) at 02:57Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+- 2026-12-27 18:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 10960 min, rt/current 6955b93cff22: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-27 18:59 PST [PLACE-S81-LEAF watch] LIVE
