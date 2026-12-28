@@ -89192,3 +89192,6 @@ intel3: ok
 - 2026-12-28 11:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 11:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4508 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 11:15 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:15Z
+- OPS-LANE 11:15 PST trend: epyc10 scratch2 217043 MB (floor 50 GB), epyc14 scratch2 142639 MB (floor 150 GB).
+- 2026-12-28 11:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 11:15 PST RENDER [SMELL-WATCH -> C1X-A; cc COORD] 1 checkpoint render(s) started: 89662 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t1_t353b/work/gen/dsdv_slice_c1x_C__t1/vis_review/place-gp-1228-1115PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
