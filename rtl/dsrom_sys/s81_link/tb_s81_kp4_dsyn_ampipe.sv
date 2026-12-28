@@ -3,7 +3,7 @@
 // register) equals AMPIPE=0 delayed by exactly one clock on every output (x_q, k_v, k_lo, k_L, k_any, lock, n_relock),
 // on an encoded KP4 stream with AM corruptions (misses, drops, relocks) and p_v gaps.  MUT_B=1 (a mutant that does NOT
 // delay the word: x0 <= p_d) must FAIL.  With OT_S81_KP4_AM_FACE3 the AM counts come from ot_s81_kp4_am_face3 on a
-// face register, as in the kit.  PASS line: TB_S81_KP4_DSYN_AMPIPE PASS.
+// face register, as in the kit.  Define AMQ_MUT_LATE (am_a one stage late) must FAIL.  PASS line: TB_S81_KP4_DSYN_AMPIPE PASS.
 module tb_s81_kp4_dsyn_ampipe;
     parameter integer NB = 6000, MUT_B = 0;
     reg clk = 0, rst_n = 0;
@@ -22,10 +22,14 @@ module tb_s81_kp4_dsyn_ampipe;
     wire [543:0] f_d = c_d; wire f_v = c_v;
     `define AMF
 `endif
+    // PVGAP (S81-LINK 12-28): drop p_v on random words while the data (and its AM) stays valid
+    reg gap = 0; integer gaps = 0;
+    always @(negedge clk) begin gap <= ($urandom % 211) == 0; if (gap) gaps = gaps + 1; end
+    wire g_v = f_v & ~gap;
     wire [543:0] xa, xb; wire [3:0] kva, kvb; wire [309:0] kla, klb; wire [4:0] kLa, kLb; wire kya, kyb, la, lb; wire [31:0] na, nb;
-    ot_s81_kp4_dsyn #(.AMPIPE(0)) u_a (.clk(clk), .rst_n(rst_n), .p_v(f_v), .p_d(f_d), .x_q(xa), .k_v(kva), .k_lo(kla), .k_L(kLa),
+    ot_s81_kp4_dsyn #(.AMPIPE(0)) u_a (.clk(clk), .rst_n(rst_n), .p_v(g_v), .p_d(f_d), .x_q(xa), .k_v(kva), .k_lo(kla), .k_L(kLa),
         .k_any(kya), .lock(la), .n_relock(na) `AMF);
-    ot_s81_kp4_dsyn #(.AMPIPE(MUT_B ? 0 : 1)) u_b (.clk(clk), .rst_n(rst_n), .p_v(f_v), .p_d(f_d), .x_q(xb), .k_v(kvb), .k_lo(klb), .k_L(kLb),
+    ot_s81_kp4_dsyn #(.AMPIPE(MUT_B ? 0 : 1)) u_b (.clk(clk), .rst_n(rst_n), .p_v(g_v), .p_d(f_d), .x_q(xb), .k_v(kvb), .k_lo(klb), .k_L(kLb),
         .k_any(kyb), .lock(lb), .n_relock(nb) `AMF);
     reg [930:0] a_dl;
     integer cyc = 0, bad = 0, locks = 0, lost = 0, kv = 0; reg la_q = 0;
@@ -57,7 +61,7 @@ module tb_s81_kp4_dsyn_ampipe;
         end
         @(negedge clk); tx_v = 0; flip = 0;
         repeat (60) @(posedge clk);
-        $display("TB_S81_KP4_DSYN_AMPIPE cycles %0d mismatches %0d locks %0d losses %0d k_valid %0d", cyc, bad, locks, lost, kv);
+        $display("TB_S81_KP4_DSYN_AMPIPE cycles %0d mismatches %0d locks %0d losses %0d k_valid %0d pv_gaps %0d", cyc, bad, locks, lost, kv, gaps);
         if (bad == 0 && locks >= 2 && lost >= 1 && kv > 20) $display("TB_S81_KP4_DSYN_AMPIPE PASS");
         else $display("TB_S81_KP4_DSYN_AMPIPE FAIL");
         $finish;
