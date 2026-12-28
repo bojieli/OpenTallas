@@ -45,6 +45,18 @@ PASS = [(re.compile(r'^dsfd_rly_|^ot_s81_rly|^dsfd_rstg$|^ot_s81_sstn_payload'),
         (re.compile(r'^ot_s81_sstn_base'), {'xa': 'xai', 'xb': 'xbi', 'cc': 'cci'}),
         (re.compile(r'^dsfd_qbank_S'), {'o_x0': 'i_x0', 'o_x1': 'i_x1', 'o_go': 'i_go', 'o_cfg': 'i_cfg'}),
         (re.compile(r'^ot_s81_cfg7_seq'), {'go_e': 'lc', 'cfg': 'lc', 'go_tag': 'lc'})]
+# D2 station modules: registers on an input above the base module's (measured: tools/s81_dv/d2_core_depth_bench.py)
+DEEPER = {'ot_s81_sstn_base566_d3': {'xai': (1, None), 'xbi': (1, None), 'cci': (1, None)},
+          'ot_s81_sstn_base566_x2c3': {'cci': (1, None)},
+          'ot_s81_sstn_payload536_d3': {'i': (1, None)}, 'ot_s81_sstn_payload536_d4': {'i': (2, None)},
+          'ot_s81_sstn_payload536_d2m3': {'i': (1, (0, 43))}}
+
+
+def deeper(mm, port, bit):
+    d, bits = DEEPER.get(mm, {}).get(port, (0, None))
+    return d if bits is None or bits[0] <= bit <= bits[1] else 0
+
+
 ELEM = re.compile(r'^(ot_v41_rom_elem_\w+|dsfd_bf_front_\w+)$')
 XP = re.compile(r'^(xs_\w+|x0|x1|xb_data|xb_meta)$')
 GP = re.compile(r'^(go|cfg|cfg_v|cfg_a|cfg_d)$')
@@ -131,7 +143,7 @@ class Frame:
             else:
                 p = next(x for q, x in PASS if q.match(mm))[o]
                 r = s.pin(k, i, p, 0 if p == 'lc' else b); st = 0 if mm.startswith('ot_s81_cfg7') else 1
-                r = (r[0] + s.row(k, i, o, b), r[1] + st, r[2])
+                r = (r[0] + s.row(k, i, o, b) + deeper(mm, p, b), r[1] + st, r[2])
         elif net in M.alias: r = s.back(k, M.alias[net])
         else:
             m = re.match(r'^(\w+)\[(\d+)\]$', net); j = seams(None).get((k, m[1])) if m else None

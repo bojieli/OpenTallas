@@ -2,7 +2,9 @@
 """d2_rows.py -- frozen plan D2 (S81 column SPLIT INPUT WORD fix) as plan relay_depth rows.
 
   d2_rows.py gen   PLAN_IN ROOT IN_DIR ROWS_OUT   work out the rows (needs the netlists under ROOT for the payload meta bits)
-  d2_rows.py apply PLAN_IN ROWS PLAN_OUT          add them to any plan whose column rows equal those of the base plan
+  d2_rows.py apply PLAN_IN ROWS PLAN_OUT [d2_exchanges.tsv]
+                                                  add them to any plan whose column rows equal those of the base plan; with the
+                                                  exchange table (plan repointed to the *_d2 column modules) without the core rows
 
 Same rows as XS4-RTL's mergeD.py on CURE-PLAN-D-NAMED, REPAIR-NETS-D2 and D1-0R01; payload meta bits as in S81-LINT's cure.py.
 IN_DIR holds the three frozen tables and xgo_frame_check.py.  (LOGICFIX-COL)
@@ -111,9 +113,30 @@ def gen(plan_in, root, ind, out):
     print('types', len(touched), 'exchanges', len(seen), 'rows', len(adds), 'sha256', sha(out))
 
 
-def apply(plan_in, rows, out):
+def drop_core_rows(doc, exchanges):
+    """remove the rows that stand for a deeper station module (d2_exchanges.tsv column 5): the RTL names the module"""
+    n = 0
+    for line in Path(exchanges).read_text().split('\n')[1:]:
+        if not line:
+            continue
+        t, inst, _, _, stand = line.split('\t')
+        add = doc['types'][t]['add']
+        for item in stand.split(';'):
+            port, d, sel = re.match(r'^(\w+)\+(\d+)(?:\[(.*)\])?$', item).groups()
+            want = [None] if sel is None else [[z, z] for z in range(44)] if sel == 'meta bits' else [[int(x) for x in sel.split(':')]]
+            for bits in want:
+                hit = [r for r in add if (r['inst'], r['port'], r['D'], r.get('bits')) == (inst, port, int(d), bits)]
+                assert len(hit) == 1, (t, inst, port, d, bits, len(hit))
+                add.remove(hit[0])
+                n += 1
+    return n
+
+
+def apply(plan_in, rows, out, cores_in_rtl=None):
     doc = json.loads(Path(rows).read_text())
     assert doc['schema'] == SCHEMA
+    if cores_in_rtl:
+        print('D2_ROWS core rows dropped', drop_core_rows(doc, cores_in_rtl))
     plan = json.loads(Path(plan_in).read_text())
     types = plan['partition_types']
     wrong = [t for t, v in doc['types'].items() if t not in types or typehash(types[t].get('relay_depth')) != v['base_rows']]
