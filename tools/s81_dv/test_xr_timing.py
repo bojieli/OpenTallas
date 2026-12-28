@@ -87,5 +87,7 @@ class MainXrtTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'was not measured with OT_S81SL_LI_NORM_JOIN'): self.contract(**kw)
     def test_rd_slice_refused(self):
         with self.assertRaisesRegex(ValueError, 'was not measured with OT_RD_SLICE'): self.contract(die_wide='OT_RD_SLICE')
+    def test_swpace_refused(self):
+        with self.assertRaisesRegex(ValueError, 'was not measured with OT_S81SL_SWPACE_DEF'): self.contract(row=['OT_S81SL_SWPACE_DEF=2'])
 
 if __name__ == "__main__": unittest.main()
