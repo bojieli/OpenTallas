@@ -8257,6 +8257,8 @@ def cmd_bind(a):
         B.errors.extend(bind_leaf_ties.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
+    import kv_boot_loader_check as KBL          # image lengths: the host's boot loader against the KV boot dispatcher
+    B.errors.extend(KBL.errors(B, out))
     import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)
     B.errors.extend(kv_base_check.port_errors(B))
     try:
