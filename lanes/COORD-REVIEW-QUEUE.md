@@ -88013,3 +88013,13 @@ intel3: ok
 - 2026-12-28 07:21 PST DIED [COUNT] ot-run oth-ubuntu-4025027-1798457290 on loved-redfish: rc=1 after 14007 s, ended 15:21:32, log /srv/opentallas-scratch2/claude/COUNT-s6c/d4e0e2620c13/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 64 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./d4e0e2620c13/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./d4e0e2620c13/run.log: ot-run: io pressure full avg60: epyc7 0.7 % ./d4e0e2620c13/run.log: ot-run: -> epyc7 ./d4e0e2620c13/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5ed5797e5531 (current; TOOLSTALE reference for the whole run) ./d4e0e2620c13/run.lo
 - OPS-LANE 07:22 PST trend: intel3 scratch2 104337 MB.
 - 2026-12-28 07:23 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 15:23Z
+- 2026-12-28 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 43G; epyc14 99% 139G; epyc9 99% 103G; epyc10 99% 118G; epyc7 99% 115G; intel3 98% 100G;
+# UNIT-FAIL 2026-12-28 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: oth-ubuntu-14323-1798466296.scope,oth-ubuntu-14325-1798466296.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
