@@ -87318,3 +87318,4 @@ intel3: ok
 - 2026-12-28 04:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.6 h old (> 12 h); no counted database is released;
 - 04:40 DIE-QC epyc14 scratch2 free 55 GB, falling 29 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 04:40 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.6 h old (> 12 h); no counted database is released;
+- 2026-12-28 04:40 PST FLEET hourly rt/current promotion: d595340617c0 -> 3337f04401e5 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
