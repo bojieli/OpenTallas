@@ -97635,3 +97635,5 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-27 23:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 59.0 h old (> 12 h); no counted database is released;
 - OPS-LANE 23:10 PST trend: epyc10 scratch2 189264 MB (floor 50 GB), epyc14 scratch2 247032 MB (floor 150 GB).
+- 23:10 DIE-QC epyc14 scratch2 free 241 GB, falling -163 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-27 23:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 59.0 h old (> 12 h); no counted database is released;
