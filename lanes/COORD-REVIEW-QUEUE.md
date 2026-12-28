@@ -89900,3 +89900,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:09 PST trend: intel3 scratch2 47844 MB.
 - OPS-LANE 14:10 PST trend: epyc10 scratch2 131413 MB (floor 50 GB), epyc14 scratch2 164488 MB (floor 150 GB).
 - 2026-12-28 14:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 74.1 h old (> 12 h); no counted database is released;
+- 2026-12-28 14:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 74.1 h old (> 12 h); no counted database is released;
