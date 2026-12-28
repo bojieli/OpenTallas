@@ -524,15 +524,15 @@ KV	kv3_pv_pair	yes	yes	5361273f29fd	FITS	0	0	0
 KV	kv3_sys_SD	yes	yes	19eca0f83f6f	FITS	0	0	0	
 KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	FITS	0	0	0	
 KV	kv3_sys_c	yes	no	f948c5ee8853	FITS	0	0	0	
-KV	kv_cland_w1045_ns_ddbeb	yes	yes	cf978a33ed95	FITS	0	0	0	
+KV	kv_cland_w1045_ns_ddbeb	yes	yes	cda19c78a800	FITS	0	0	0	top-pin shapes identical to the replaced database cf978a33ed95 (COUNT 12-27)
 KV	kv_cland_w1057_ew_94a44	yes	yes	3b7aecc7f260	FITS	0	0	0	
 KV	kv_cland_w1057_ns_94a44	yes	yes	64dfd0abb53e	FITS	0	0	0	
-KV	kv_cland_w1063_ew_dbe00	yes	yes	370f0c63cb9f	FITS	0	0	0	
+KV	kv_cland_w1063_ew_dbe00	yes	yes	7c40b74270e1	FITS	0	0	0	top-pin shapes identical to the replaced database 370f0c63cb9f (COUNT 12-27)
 KV	kv_cland_w1119_ew_86ca8	yes	yes	d18b3a9b1090	FITS	0	0	0	
 KV	kv_cland_w129_ew_7738e	yes	yes	3645574e3b52	FITS	0	0	0	
 KV	kv_cland_w144_ew_5f45d	yes	yes	2f9c1be1ba5e	FITS	0	0	0	
 KV	kv_cland_w145_ew_8341d	yes	yes	8fd713cde81f	FITS	0	0	0	
-KV	kv_cland_w1560_ew_0433f	yes	yes	963f7cb71c56	FITS	0	0	0	
+KV	kv_cland_w1560_ew_0433f	yes	yes	0afb01c400a9	FITS	0	0	0	top-pin shapes identical to the replaced database 963f7cb71c56 (COUNT 12-27)
 KV	kv_cland_w175_ew_50ae4	yes	yes	57b821157794	FITS	0	0	0	
 KV	kv_cland_w257_ew_69586	yes	yes	e75a0aaa0397	FITS	0	0	0	
 KV	kv_cland_w257_ew_aee53	yes	yes	b35b378e6c1d	FITS	0	0	0	
@@ -569,9 +569,9 @@ KV	kv_cland_w653_ns_304c2	yes	yes	33122f38e90e	FITS	0	0	0	top-pin shapes identic
 KV	kv_cland_w65_ew_43b80	yes	yes	3f1fb265340d	FITS	0	0	0	
 KV	kv_cland_w672_ns_3ae78	yes	yes	089d7f0226c9	FITS	0	0	0	top-pin shapes identical to the replaced database a6595addd9e9 (COUNT 12-27)
 KV	kv_cland_w781_ns_9f2d9	yes	yes	d1954d1bfdce	FITS	0	0	0	top-pin shapes identical to the replaced database d3fa5c917a8d (COUNT 12-27)
-KV	kv_cland_w800_ns_d4b51	yes	yes	9f324c9700cc	FITS	0	0	0	
+KV	kv_cland_w800_ns_d4b51	yes	yes	435377f75495	FITS	0	0	0	top-pin shapes identical to the replaced database 9f324c9700cc (COUNT 12-27)
 KV	kv_cland_w83_ew_4b021	yes	yes	ad0600703407	FITS	0	0	0	
-KV	kv_cland_w909_ns_e56d0	yes	yes	48ab4a56b79c	FITS	0	0	0	
+KV	kv_cland_w909_ns_e56d0	yes	yes	8039d73066a3	FITS	0	0	0	top-pin shapes identical to the replaced database 48ab4a56b79c (COUNT 12-27)
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	ceda73b2ce30	FITS	0	0	0	
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	yes	ceda73b2ce30	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1]
 KV	qkd_ahub	yes	yes	3b7ea319e6bd	FITS	0	0	0	
