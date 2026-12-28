@@ -89261,3 +89261,13 @@ intel3: ok
 - 2026-12-28 11:25 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 11:25
 - 2026-12-28 11:25 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 43G; epyc14 ?; epyc9 98% 152G; epyc10 98% 190G; epyc7 98% 172G; intel3 99% 65G;
+- OPS-LANE 11:25 PST trend: epyc10 scratch2 208249 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+# UNIT-FAIL 2026-12-28 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
