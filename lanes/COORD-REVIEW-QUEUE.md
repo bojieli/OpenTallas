@@ -97638,3 +97638,4 @@ intel3: ok
 - 23:10 DIE-QC epyc14 scratch2 free 241 GB, falling -163 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-27 23:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 59.0 h old (> 12 h); no counted database is released;
 - 2026-12-27 23:11 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 59.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 59.1 h old (> 12 h); no counted database is released;
+- 2026-12-27 23:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11212 min, rt/current d2ba9e49c824: exit 4 (see /home/ubuntu/merge-queue/log)

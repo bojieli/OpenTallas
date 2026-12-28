@@ -10630,3 +10630,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 233 / 1007 | 196 | 82.16 / 112 | ? / ? | -
 - 2026-12-27 23:05 PST HOST-REPORT 2026-12-27 23:05 | tolera L115.79/112 units0 free196G | loved- L135.95/96 units36 free206G | outgoi L137.75/96 units33 free207G | renewe L76.41/96 units17 free231G | civil- L65.49/96 units17 free187G | mighty L57.57/96 units22 free231G | exact- L39.42/96 units16 free213G | helped L76.29/112 units23 free175G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-27 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 23:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11212 min, rt/current d2ba9e49c824: exit 4 (see /home/ubuntu/merge-queue/log)
