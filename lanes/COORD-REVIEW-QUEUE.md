@@ -87365,3 +87365,14 @@ intel3: ok
 - 2026-12-28 04:54 PST DIED [SF-QC-QFD] ot-run oth-ubuntu-1962932-1798462240 on loved-redfish: rc=1 after 257 s, ended 12:54:53, log /srv/opentallas-scratch2/claude/SF-QC-QFD/w517/so.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-QFD/w517 --mem 32 --threads 4 -- env OT_AUTO_EXPORT=0 python3 /srv/o | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: SIGNOFF sle_cland_w517_n_200: NOT SIGNED [minimal profile, legacy NOT SIGNED, achiev | evidence=./so.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/3337f04401e5 (current; TOOLSTALE reference for the whole run) ./so.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1962932-1798462240 after 1 s ./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT
 - 2026-12-28 04:54 PST DIED [SVC-LO-B] ot-run oth-ubuntu-1442551-1798462152 on renewed-glider: rc=1 after 351 s, ended 12:54:55, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5/kit/gen/svc_lo_dsdv_svc_rs__t5/hrowobs/grtcheck.log, cmd: --mem 60 --threads 2 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5/spec -- docker run --rm --networ | class=DESIGN-FAIL cause=HROWOBS FAIL box already present (3 of 3)
 - OPS-LANE 04:56 PST trend: intel3 scratch2 133922 MB.
+- 2026-12-28 04:57 PST FLEET-FIX HOST TABLE 12:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 94 GB free < floor 100 GB  |
+  | epyc7 | 0 GB | 2 (28 GB, oldest 0.0 h) | 290 GB free | new folders ok |
+  | epyc8 | 147 GB | 0 | 71 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 119 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 209 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 138 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 144 GB | 7 (438 GB, oldest 0.1 h) | 54 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 148 GB | 0 | 130 GB free | new job folders REFUSED (DRAINING) |
