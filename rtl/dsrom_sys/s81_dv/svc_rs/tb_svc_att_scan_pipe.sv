@@ -285,7 +285,11 @@ module tb_svc_att_scan_pipe;
             if (32'(u_p.x_n) > xn_max) xn_max = 32'(u_p.x_n);
             for (int k = 0; k < 2; k++) begin
 `ifdef OTP_SVC_ATT_SCPIPE
-                if (32'(u_p.fqc[k]) != 32'(5'(u_p.fq_w[k] - u_p.fq_r[k])) + 32'(u_p.sp_v && u_p.sp_own && u_p.sp_bank == 1'(k))) occ_err = occ_err + 1;
+                if (32'(u_p.fqc[k]) != 32'(5'(u_p.fq_w[k] - u_p.fq_r[k])) + 32'(u_p.sp_v && u_p.sp_own && u_p.sp_bank == 1'(k))
+`ifdef OTP_SVC_ATT_SCFAN
+                        + 32'(u_p.sf_v[k])
+`endif
+                    ) occ_err = occ_err + 1;
 `endif
                 if (32'(5'(u_p.fq_w[k] - u_p.fq_r[k])) > occ_max) occ_max = 32'(5'(u_p.fq_w[k] - u_p.fq_r[k]));
             end

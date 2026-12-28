@@ -259,7 +259,28 @@ module dsdv_svc_att #(
     // regional relays (ot_hdc_v41x_kreg: async assert from rst_n, release +1 edge; never merged, LEC maps each) reset
     // the share's own logic (rn_a) and the engine (rn_e); each is placed by its loads.  Every stream into the share is
     // idle (valid bits reset) in the first cycle after release, so no frame and no output moves.
-`ifdef OT_SVC_BCAST
+`ifdef OT_SVC_ATT_RSTPIPE
+    // PVSO-ATT-RST (12-28, -DOT_SVC_ATT_RSTPIPE, requires OT_SVC_BCAST; undefined = as before): the share and engine resets
+    // are released through a two-stage synchroniser and a kept output register with 16 identical copies (ot_reset_sync,
+    // reset_regions__ot_rlv), which the synthesis copy pass (OT_RST_COPIES_MAX=256, physical/common_flow/ot_rst_copies.tcl)
+    // spreads the reset loads over, so each copy is placed by its own loads.  Assert stays asynchronous.  All copies of both
+    // resets release on the same edge, the third after rst_n (u_rn_a / u_rn_e as built: the first): two edges later, an EVEN
+    // number, so the free-running load-calendar phase keeps its parity.  Ordering: every stream into the share is idle from
+    // reset until two edges after the as-built release (compiler / boot sequence obligation).
+`ifndef OT_SVC_BCAST
+    initial $fatal(1, "OT_SVC_ATT_RSTPIPE requires OT_SVC_BCAST");
+`endif
+    wire rn_a, rn_e;
+`ifdef OT_SVC_ATT_RSTPIPE_MUT
+    localparam integer RSTA = 64;                     // negative control: the share leaves reset after its first traffic
+`elsif OT_SVC_ATT_RSTPIPE_MUT2
+    localparam integer RSTA = 2;                      // negative control: share released one edge earlier than the engine
+`else
+    localparam integer RSTA = 3;
+`endif
+    ot_reset_sync #(.ASYNC_STAGES(RSTA), .OUTPUT_COPIES(16)) u_rn_a (.clk(clk), .async_rst_n(rst_n), .sync_rst_n(rn_a));
+    ot_reset_sync #(.ASYNC_STAGES(3), .OUTPUT_COPIES(16)) u_rn_e (.clk(clk), .async_rst_n(rst_n), .sync_rst_n(rn_e));
+`elsif OT_SVC_BCAST
     wire rn_a, rn_e;
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_a (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_a));
     ot_hdc_v41x_kreg #(.W(1), .R(1)) u_rn_e (.clk(clk), .rst_n(rst_n), .d(1'b1), .q(rn_e));
@@ -615,6 +636,46 @@ module dsdv_svc_att #(
     wire sc_ok = sw_step && sw_i < sw_nc, sc_own = g_own, sc_held = sid_g[7:6] == st_r, sc_bank = sid_g[8];
     wire [9:0] sc_rank = s_rank;
     wire [25:0] sc_e = {sid_g[3:0], s_rank, sid_g[20:9]};
+`endif
+`ifdef OT_SVC_ATT_SCFAN
+    // PVSO-ATT-FAN (12-28, -DOT_SVC_ATT_SCFAN, requires OT_SVC_ATT_SCPIPE, not OT_SVC_SEL_PENDING; undefined = as before):
+    // one more kept stage per load group between the scanner stage and its wide writes: sel_held / x_own in SG groups of
+    // 512 / SG ranks, the fetch FIFO word / pointer / head register per PC bank.  ot_hdc_v41x_kreg is keep_hierarchy, so the
+    // copies stay separate and each is placed by its own loads.  x_n / x_rk / x_ovf stay at the scanner stage.
+    // Ordering: the groups are disjoint and each passes one entry a cycle in scan order, so no write passes another; fqc
+    // counts at the decision, so the FIFO cannot overflow; sel_held / x_own are read by the engine run and the export, which
+    // the compiler starts after the SEL scan -- its scan allowance (SEL_SCAN) grows by 2 (SCPIPE + SCFAN).  No runtime
+    // interlock checks that allowance (as before this change).
+`ifndef OT_SVC_ATT_SCPIPE
+    initial $fatal(1, "OT_SVC_ATT_SCFAN requires OT_SVC_ATT_SCPIPE");
+`endif
+`ifdef OT_SVC_SEL_PENDING
+    initial $fatal(1, "OT_SVC_ATT_SCFAN is not built with OT_SVC_SEL_PENDING");
+`endif
+    localparam integer SG = 4;
+    wire [SG-1:0] sg_v;
+    wire [9*SG-1:0] sg_d;                             // per group {own, held, rank[6:0]}
+    for (genvar g = 0; g < SG; g = g + 1) begin : g_sg
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rn_a),
+            .d(sp_v && !sp_e[21] && sp_e[20:19] == 2'(g)), .q(sg_v[g]));
+`ifdef OT_SVC_ATT_SCFAN_MUT
+        // negative control: the group's data taken one stage early (the valid is not)
+        ot_hdc_v41x_kreg #(.W(9)) u_d (.clk(clk), .rst_n(1'b1), .d({g_own, sid_g[7:6] == st_r, s_rank[6:0]}), .q(sg_d[9*g +: 9]));
+`else
+        ot_hdc_v41x_kreg #(.W(9)) u_d (.clk(clk), .rst_n(1'b1), .d({sp_own, sp_held, sp_e[18:12]}), .q(sg_d[9*g +: 9]));
+`endif
+    end
+    wire [1:0] sf_v;
+    wire [51:0] sf_e;
+    for (genvar b = 0; b < 2; b = b + 1) begin : g_sf
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(clk), .rst_n(rn_a), .d(sp_v && sp_own && sp_bank == 1'(b)), .q(sf_v[b]));
+`ifdef OT_SVC_ATT_SCFAN_MUT2
+        // negative control: the bank's entry word taken one stage early
+        ot_hdc_v41x_kreg #(.W(26)) u_e (.clk(clk), .rst_n(1'b1), .d({sid_g[3:0], s_rank, sid_g[20:9]}), .q(sf_e[26*b +: 26]));
+`else
+        ot_hdc_v41x_kreg #(.W(26)) u_e (.clk(clk), .rst_n(1'b1), .d(sp_e), .q(sf_e[26*b +: 26]));
+`endif
+    end
 `endif
 `ifdef OT_SVC_SEL_PENDING
     dsdv_svc_sel_mask u_sel_mask (
@@ -1614,16 +1675,25 @@ module dsdv_svc_att #(
         // S81-ROWX held list: every row this die / stack holds, in the scanner's rank order
         if (RX && sc_ok && sc_own && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= sc_rank;
         // fetch FIFO push
+`ifdef OT_SVC_ATT_SCFAN
+        for (k = 0; k < 2; k = k + 1) if (sf_v[k]) fq[k][fq_w[k][3:0]] <= sf_e[26*k +: 26];
+`else
         if (sc_ok && sc_own)
             fq[sc_bank][fq_w[sc_bank][3:0]] <= sc_e;
+`endif
 `ifdef OT_SVC_ATT_RDPIPE
         for (k = 0; k < 2; k = k + 1) begin
 `ifdef OT_SVC_ATT_RDPIPE_MUT2
             if (1'b0)                                // negative control: the push into an empty head is not captured
+`elsif OT_SVC_ATT_SCFAN
+            if (sf_v[k] && fq_w[k] == fq_r[k] + 5'(nf[k]))
+                fhd[k] <= sf_e[26*k +: 26];
 `else
             if (fq_push && sc_bank == 1'(k) && fq_w[k] == fq_r[k] + 5'(nf[k]))
 `endif
+`ifndef OT_SVC_ATT_SCFAN
                 fhd[k] <= sc_e;
+`endif
             else if (nf[k])
                 fhd[k] <= fq[k][4'(fq_r[k][3:0] + 4'd1)];
         end
@@ -1736,12 +1806,21 @@ module dsdv_svc_att #(
                 if (sw_i == 5'd15 || sw_i + 1'b1 >= sw_nc) begin sw_i <= 0; sw_r <= sw_r + 1'b1; end
                 else sw_i <= sw_i + 1'b1;
             end
+`ifdef OT_SVC_ATT_SCFAN
+            for (k = 0; k < 2; k = k + 1) if (sf_v[k]) fq_w[k] <= fq_w[k] + 1'b1;
+            for (k = 0; k < SG; k = k + 1) if (sg_v[k]) begin
+                sel_held[{2'(k), sg_d[9*k +: 7]}] <= sg_d[9*k+7];
+                if (RX) x_own[{2'(k), sg_d[9*k +: 7]}] <= sg_d[9*k+8];
+            end
+`endif
             if (sc_ok) begin
+`ifndef OT_SVC_ATT_SCFAN
 `ifndef OT_SVC_SEL_PENDING
                 sel_held[sc_rank] <= sc_held;
 `endif
                 if (sc_own) fq_w[sc_bank] <= fq_w[sc_bank] + 1'b1;
                 if (RX) x_own[sc_rank] <= sc_own;                                   // RO held mask
+`endif
                 if (RX && sc_own) begin
                     if (32'(x_n) < XN) x_n <= x_n + 1'b1; else x_ovf <= 1'b1;        // held list overflow
                 end
