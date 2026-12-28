@@ -37,12 +37,18 @@ XRT_MODEL = {'cfc3feb9b99bf96dada241b4f6323c116e888eddd25d0ad504f5cde0ba170b64':
              # S81-RTL-MAIN 12-25: main since 1259fd8b5aa = d2a543e4 plus the option OT_S81SL_LI_NORM_JOIN, off by default.  Same bench,
              # same reference 844ead2a8b, RL 2 / FL 2 / OL 1, PDC 0, HB 0+1, seeds 1+2, 20,000 cycles: every output equal in every cycle;
              # rfj_rpos / rfj_fpos / olat_pos FAIL for both HB.  Only RING_LAND 2 and only without the option (XRT_OFF).
-             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': 7}
+             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': 7,
+             # XS4-COMPILE 12-28: main since c4d59058ed3 = 7f104a20 plus the option OT_RD_SLICE (SWPACE), off by default.  Same bench,
+             # same reference 844ead2a8b, RL 2 / FL 2 / OL 1, PDC 0, HB 0+1, seeds 1+2, 20,000 cycles: every output equal in every cycle;
+             # rfj_rpos / rfj_fpos / olat_pos FAIL for both HB.  Only RING_LAND 2 and neither option (XRT_OFF).
+             '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': 7}
 # sha -> the RING_LAND forms its XRT_MODEL age was measured for (absent = form-independent, the pre-RF-B sources)
 XRT_FORMS = {'d2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9': {2},
-             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {2}}
+             '7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {2},
+             '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': {2}}
 # sha -> options of that source the age was NOT measured with (LI_NORM_JOIN moves the norm partials by one edge: outputs differ in the bench)
-XRT_OFF = {'7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {'OT_S81SL_LI_NORM_JOIN'}}
+XRT_OFF = {'7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {'OT_S81SL_LI_NORM_JOIN'},
+           '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': {'OT_S81SL_LI_NORM_JOIN', 'OT_RD_SLICE'}}
 
 
 def set_options(name, root):
