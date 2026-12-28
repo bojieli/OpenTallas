@@ -592,7 +592,7 @@ KV	qkd_hr_core_queue	yes	yes	368b6a083ba9	FITS	0	0	0	top pins as in replaced dat
 KV	qkd_hr_core_rx	yes	yes	63d828927ae0	FITS	0	0	0	top pins as in replaced database b37e8472aecb except ck[0] M5 rect 48 -> 24 nm same centre (COUNT 12-28)
 KV	qkd_hr_core_tx	yes	yes	530beb43933b	FITS	0	0	0	
 KV	qkd_hr_ingest_eng	yes	yes	97898d9e017f	FITS	0	0	0	
-KV	qkd_hr_phy_adp	yes	yes	0225e7973106	FITS	0	0	0	
+KV	qkd_hr_phy_adp	yes	yes	d4e8ba3cfa65	FITS	0	0	0	top-pin shapes identical to the replaced database 0225e7973106 (COUNT 12-28)
 KV	qkd_hr_phy_pad	yes	yes	d9c39b1f586f	FITS	0	0	0	top pins identical except ck[0] M5 width 48 to 24 nm, inside the old shape, against the replaced database c4e0930fa7b7 (COUNT 12-28)
 KV	qkd_kvs_ctl	yes	yes	a210638ca761	FITS	0	0	0	
 KV	qkd_kvs_pcc	yes	yes	c303603e63ad	FITS	0	0	0	
