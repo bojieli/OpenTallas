@@ -107,6 +107,8 @@ def test_compile_layer_switches_the_check(kind, tmp_path, monkeypatch):
 
     import dv_layer_compile as D
     from layer_prog import bound_data as BD
+    from layer_prog import capture_delay                                 # not the subject here: the stand-in die has no slices
+    monkeypatch.setattr(capture_delay, 'for_compile', lambda *a, **k: (0, {}))
     plan, manifest = tmp_path / 'plan.json', tmp_path / 'manifest.json'
     plan.write_text('{}')
     manifest.write_text('{}')
@@ -116,7 +118,7 @@ def test_compile_layer_switches_the_check(kind, tmp_path, monkeypatch):
             monkeypatch.delenv(v)
     monkeypatch.setattr(BD, 'load_bind', lambda *a, **k: dict(bound=str(tmp_path), provenance=dict(plan=str(plan)), netlist_sha256='n'))
     monkeypatch.setattr(BD, 'rebind_links', lambda *a, **k: {})
-    monkeypatch.setattr(D, 'Die', lambda *a, **k: types.SimpleNamespace(die_source={}, timing_contract={}))
+    monkeypatch.setattr(D, 'Die', lambda *a, **k: types.SimpleNamespace(die_source={}, timing_contract={}, slices=dict))
     monkeypatch.setattr(D, 'bound_rstop_xmid', lambda *a: (set(), plan))
 
     def stop(*a):
