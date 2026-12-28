@@ -88853,3 +88853,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4448 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 10:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 47 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 10:15 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:15Z
+- 2026-12-28 10:15 PST [PLACE-S81-LEAF watch] LIVE
