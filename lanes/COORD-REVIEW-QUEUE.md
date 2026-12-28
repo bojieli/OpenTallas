@@ -87567,3 +87567,4 @@ intel3: ok
 - 05:40 DIE-QC epyc14 scratch2 free 48 GB, falling 33 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 05:40 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 05:41 PST DIED [SF-QC-QFD] ot-run otrun-renewed-glider-3567236 on renewed-glider: rc=78 after 2 s, ended 13:41:01, log /srv/opentallas-scratch2/claude/SF-QC-QFD/tap_r/so.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-QFD/tap_r --mem 32 --threads 4 -- env OT_AUTO_EXPORT=0 python3 /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (97 of 150 GB scratch free); a draining host takes no
+- 2026-12-28 05:41 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 160 GB, load 188.29 (hw threads 96), job threads ?/?. Redirect the next launches.
