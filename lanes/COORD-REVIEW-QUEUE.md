@@ -88549,3 +88549,13 @@ intel3: ok
 - 2026-12-28 09:23 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3155646 on renewed-glider: rc=78 after 1 s, ended 17:23:29, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/290b70f4259f.log, cmd: --mem 80 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/290b70f4259f --disk 20 -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (147 of 150 GB scratch free); a draining host takes n
 - 2026-12-28 09:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 85 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 09:24 PST DIED [COUNT] ot-run oth-ubuntu-2743089-1798473161 on outgoing-giraffe: rc=1 after 5490 s, ended 17:24:07, log /srv/opentallas-scratch2/claude/COUNT-s6c/290b70f4259f/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./290b70f4259f/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./290b70f4259f/run.log: ot-run: io pressure full avg60: epyc8 0.2 % ./290b70f4259f/run.log: ot-run: -> epyc8 ./290b70f4259f/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/c8c24cf8adf4 (current; TOOLSTALE reference for the whole run) ./290b70f4259f/run.lo
+- 2026-12-28 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 73G; epyc14 97% 280G; epyc9 98% 146G; epyc10 95% 440G; epyc7 99% 79G; intel3 97% 130G;
+# UNIT-FAIL 2026-12-28 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-747546-1798478206.scope
