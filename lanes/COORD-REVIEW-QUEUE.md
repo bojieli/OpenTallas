@@ -96802,3 +96802,4 @@ intel3: ok
   intel3 | 27 / 1007 | 295 | 90.98 / 112 | ? / ? | MEM<100GB
   intel2 | 181 / 1007 | 219 | 104.61 / 112 | ? / ? | -
 - 2026-12-27 19:10 PST FLEET epyc8 disk 19:10 PST: 98% used, 206 GB free (posted on change only: bucket or >=15 GB step; last 227 GB)
+- 19:10 DIE-QC epyc14 scratch2 free 219 GB, falling 29 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
