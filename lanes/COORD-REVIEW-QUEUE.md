@@ -88631,3 +88631,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 70 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 09:40 PST FLEET epyc14 MemAvailable 83 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 09:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> acd962076970 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 09:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.6 h old (> 12 h); no counted database is released;
