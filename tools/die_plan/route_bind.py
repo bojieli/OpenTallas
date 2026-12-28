@@ -1434,6 +1434,10 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         if seed:
             b["seed"] = {k: seed[k] for k in ("path", "sha256", "anchor")}
         seed_count = None if report_drc is None else max(report_drc, (seed or {}).get("receipt_drc") or 0)
+        # A base without any router report (a copied database signed beside its routed twin): the count the router measured on the
+        # seed is in the seed's receipt, which find_seed takes only after fault() verified it and its sha256 is the seed file's.
+        if report_drc is None and drc_rpt is None and seed and type(seed.get("receipt_drc")) is int:
+            seed_count, b["report_source"] = seed["receipt_drc"], "seed receipt"
         if seed and seed["sha256"] == b["odb_sha256"]:
             _evidence(b, out, base, seed_count, drc_rpt, "", seed["log"])
             return done("BOUND-IDENTICAL", seed_count, "signed DB is byte-identical to the router DB (%s)" % seed["anchor"])
