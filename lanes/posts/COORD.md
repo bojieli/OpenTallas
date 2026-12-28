@@ -12280,3 +12280,4 @@
 - 2026-12-27 22:30 PST FLEET epyc8 disk 22:30 PST: 98% used, 166 GB free (posted on change only: bucket or >=15 GB step; last 148 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-27 22:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.3 h old (> 12 h); no counted database is released;
 - 2026-12-27 22:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.3 h old (> 12 h); no counted database is released;
+- 2026-12-27 22:48 PST FLEET hourly rt/current promotion: 6599b225945a -> 6eb4d61d9c12 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
