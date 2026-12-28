@@ -109,6 +109,15 @@ def test_db_ratchet_planted_pile_stops():
     assert r["verdict"] == "WARN"
 
 
+def test_point_on_the_edge_is_inside_and_outside_is_red():
+    edge = plan(bits=4, regs=((0.0, 0.0), (600.0, 600.0)))
+    del edge["budgets"]["rank_line_types"]
+    assert "FIT" not in rules(S.check_type(edge, "t"))
+    out = plan(bits=4, regs=((100.0, 100.0), (610.0, 100.0)))
+    del out["budgets"]["rank_line_types"]
+    assert "FIT" in rules(S.check_type(out, "t"))
+
+
 def test_core_row_seated_by_soft_banks_is_not_a_point_pile():
     import station_plan_gate as G
     row = dict(conn="core:u_lf.u_vn.u_a.hw_d|core:u_lf.u_vp.g_ln[2].u_l", bits=256, regs_um=[[50.0, 50.0]])
