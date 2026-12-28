@@ -96926,3 +96926,14 @@ intel3: ok
 - 2026-12-27 19:43 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-3630841-1798427446 on loved-redfish: rc=1 after 1953 s, ended 03:43:11, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/logs/chain_qkd_ectlk_q0.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./logs/chain_qkd_ectlk_q0.log: UNIT3END qkd_ectlk_q0 43278a594fdc /srv/opentallas-scratch2/cla | evidence=./logs/chain_qkd_ectlk_q0.log: qkd_ectlk_q0 43278a594fdc route1 drc 57 ./logs/chain_qkd_ectlk_q0.log: MARKERS 64 moves blacklisted 0 ./logs/chain_qkd_ectlk_q0.log: UNIT3END qkd_ectlk_q0 43278a594fdc /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/w3/43278a594fdc/r1/new.odb 43278a594fdca117912ad426b
 - 2026-12-27 19:43 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165159-1798424030 on outgoing-giraffe: rc=1 after 5389 s, ended 03:43:36, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_B.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./pnr_D.log: Iteration | Overflow | HPWL (um) | HPWL(%) | Penalty | Group | evidence=./pnr_D.log: [INFO GPL-0087] Routability end iteration: increase inflation and revert back to snapshot. ./pnr_D.log: Iteration | Overflow | HPWL (um) | HPWL(%) | Penalty | Group ./pnr_D.log: --------------------------------------------------------------- ./pnr_D.log: 720 | 0.5889 | 5.386232e+06 | +0
 - OPS-LANE 19:43 PST trend: intel3 scratch2 297971 MB.
+- 2026-12-27 19:44 PST FLEET-FIX HOST TABLE 03:44Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 9 (541 GB, oldest 0.1 h) | 207 GB free | new folders ok |
+  | epyc7 | 28 GB | 4 (276 GB, oldest 0.1 h) | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 119 GB | 0 | 145 GB free | new folders ok |
+  | epyc9 | 87 GB | 0 | 328 GB free | new folders ok |
+  | epyc10 | 271 GB | 0 | 172 GB free | new folders ok |
+  | epyc13 | 226 GB | 0 | 361 GB free | new folders ok |
+  | epyc14 | 65 GB | 1 (45 GB, oldest 0.1 h) | 199 GB free | new folders ok |
+  | intel3 | 42 GB | 0 | 290 GB free | new folders ok |
