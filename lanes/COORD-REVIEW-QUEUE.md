@@ -90131,3 +90131,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:09 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 23:09Z
 - OPS-LANE 15:10 PST trend: intel3 scratch2 31006 MB.
 - 2026-12-28 15:10 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-534800 on renewed-glider: rc=78 after 2 s, ended 23:10:19, log /srv/opentallas-scratch2/claude/DRC-FIX/irp/base.log, cmd: --mem 60 --threads 12 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/irp --disk 10 -- docker run --rm --network n | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (128 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 15:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:10
