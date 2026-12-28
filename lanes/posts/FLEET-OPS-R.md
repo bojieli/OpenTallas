@@ -10740,3 +10740,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 03:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 64.522911806 s (samples 89.740263740,64.522911806,45.481708083, io PSI avg10/avg60 8.85 10.26) at 11:36Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 03:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4058 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 03:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 136 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 03:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 86 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
