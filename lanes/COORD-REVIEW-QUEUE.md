@@ -88844,3 +88844,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:09 PST FLEET ALERT epyc8 scratch2 free 58 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 10:09 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:09Z
 - 2026-12-28 10:10 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 10:11 DIE-QC epyc14 scratch2 free 222 GB, falling 43 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
