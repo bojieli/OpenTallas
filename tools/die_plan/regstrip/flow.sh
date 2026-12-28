@@ -6,7 +6,7 @@ IMG=${OT_ORFS_IMAGE:-openroad/orfs:asap7lock-ot6}
 P=/OpenROAD-flow-scripts/flow/platforms/asap7
 NAME=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["name"])' "$W/strip.json")
 mkdir -p "$W/out/cells"
-cp "$T/m1v1_route_rules.tcl" "$T/m1v1/short.lydrc" "$W/"
+cp "$T/m1v1_route_rules.tcl" "$T/pg_v6_spacing.tcl" "$T/m1v1/short.lydrc" "$W/"
 in_img() { docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$W:/w" "$IMG" bash -c "$1"; }
 OR=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
 in_img "$OR -exit /w/build.tcl" > "$W/out/build.log" 2>&1
