@@ -88706,3 +88706,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
   NO-PROGRESS epyc13 svc_hi_dsdv_svc_pvso_entry__t1 s2close.queue stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0e8b2fa1e5f2/tools/die_plan/signoff.py run 
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 159.3 h: no stage log, cpu idle 0.0 cores, job 159.3 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 159.3 h: no stage log, cpu idle 0.0 cores, job 159.3 h (hung)
+- 2026-12-28 09:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: no rt/current ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 09:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
