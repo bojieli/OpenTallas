@@ -88842,3 +88842,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
   intel3 | 159 / 1007 | 105 | 91.00 / 112 | ? / ? | -
   intel2 | 567 / 1007 | 47 | 17.45 / 112 | ? / ? | -
 - 2026-12-28 10:09 PST FLEET ALERT epyc8 scratch2 free 58 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 10:09 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:09Z
