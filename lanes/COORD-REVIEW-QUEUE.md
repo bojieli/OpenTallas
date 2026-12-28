@@ -97718,3 +97718,14 @@ intel3: ok
 - 2026-12-27 23:24 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-3215891-1798426534 on loved-redfish: rc=1 after 16111 s, ended 07:24:00, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/logs/kv3_pv_v7e.log, cmd: --mem 69 --threads 8 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/kv3_pv_v7e -- bash /srv/opental | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_025712.log: - hold_ff: FAIL WNS -241.69 ps < 0 | evidence=./so_025712.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only)) ./so_025712.log: SIGNOFF ADVISORY children: 6 
 - 2026-12-27 23:24 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.18 avg60=0.31; load 33.28
 - 2026-12-27 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_tile signed but not counted for 586.3 h: missing gate merged-GDS DRC (retired record hd_tile: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 23:25 PST trend: intel3 scratch2 171905 MB.
+- 2026-12-27 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 191G; epyc14 98% 189G; epyc9 97% 221G; epyc10 98% 172G; epyc7 98% 191G; intel3 95% 168G;
+# UNIT-FAIL 2026-12-27 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
