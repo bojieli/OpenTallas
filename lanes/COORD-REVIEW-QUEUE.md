@@ -98592,3 +98592,5 @@ intel3: ok
 - 2026-12-28 02:30 PST FLEET watch: intel3 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 103 GB /dpkit-svc_hi_dsdv_svc_rs__t5-3960650 paused=false oth-ubuntu-3876890-1798431703;94 GB /dpkit-dsdv_slice_c1x_C__t5-2205436 paused=false oth-ubuntu-2073887-1798440561;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582; No action by me.
 - OPS-LANE 02:31 PST trend: intel3 scratch2 133387 MB.
 - 2026-12-28 02:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 26.772893091 s (samples 65.845726000,26.772893091,23.381650537, io PSI avg10/avg60 8.26 8.83) at 10:30Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 02:32 PST trend: epyc10 scratch2 90530 MB (floor 50 GB), epyc14 scratch2 69708 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 02:33 PST FLEET ALERT epyc8 scratch2 free 75 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
