@@ -97161,3 +97161,4 @@ intel3: ok
   epyc14 | 251 / 1007 | 166 | 33.67 / 96 | ? / ? | -
   intel3 | 210 / 1007 | 237 | 58.62 / 112 | ? / ? | -
   intel2 | 182 / 1007 | 196 | 100.39 / 112 | ? / ? | -
+- 2026-12-27 21:01 PST RENDER [SMELL-WATCH -> COORD; cc COORD] 1 checkpoint render(s) started: dsdv_slice_lepe_mu_C__t1 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/RD-APPLY-LEP/trial_lepe/work/gen/dsdv_slice_lepe_mu_C__t1/vis_review/place-gp-1227-2100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
