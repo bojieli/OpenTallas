@@ -87266,3 +87266,4 @@ intel3: ok
   | intel3 | 186 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 04:26 PST DIED [QC-SIGN-A] ot-run otrun-renewed-glider-800921 on renewed-glider: rc=1 after 210 s, ended 12:26:39, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/chk/sle_cland_w515_s_200/run_vorig --mem 12 --threads 4 -- | class=NO-LOG cause=rc 1 after 210 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 04:26 PST trend: intel3 scratch2 143343 MB.
+- 2026-12-28 04:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=8.37 avg60=9.07; load 66.42
