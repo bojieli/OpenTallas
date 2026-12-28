@@ -3200,3 +3200,10 @@
 2026-12-28 08:04 run 1228080409-c7853bbc	QC	qfd_dv_s8_tap_bounded	stage1 no signed no	stage1 yes signed yes	new record / database f175dbb19ff0
 2026-12-28 08:41 run 1228084147-82eda66a	KV	qkd_hr_ingest_eng	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-28 (COORD): real M1/V1 DRC markers (own), deck 01ad9c714235, planted control PASS: M1.S.2=1036 M1.S.4-5=0 M1.S.6=9197 V1.S.4=0; COUNT count x48 (epyc14 COUNT-s6d/out_x48.txt); database 17e2f6026a05; signature
 2026-12-28 09:11 run 1228091139-e4d658c2	HEAD	ot_s81hd_lep_pair	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-28 (COORD): the M1/V1 repair wire on M6 (net u_lane.u.ftv) shorts VDD when the core is composed in parent hd_lep0N_w (merged DRC SHORT.M6 1, M6.AUX.3 2; SF-HEAD mdrc/lw/v6); database 093d7d1ded74; signature o
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 4889224bfc96
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 363b6f50f8e3
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 95a37e0cd906
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 535da5d19c53
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_su_sml_fold2	stage1 yes signed no	stage1 yes signed yes	new record / database 1e2432bb3bb3
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_su_smr	stage1 yes signed no	stage1 yes signed yes	new record / database 63f1439498de
+2026-12-28 09:27 run 1228092710-9c167464	S81	ot_s81_svc_merge_h4	stage1 yes signed no	stage1 yes signed yes	new record / database f3deb30def98
