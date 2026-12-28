@@ -338,8 +338,8 @@ QC	ot_coll_fold_slice	yes	yes	182b8bf904a9	FITS	0	0	0
 QC	qc_cland_w515_n_d8_local32_codex	yes	yes	68f35d566ff0	FITS	0	0	0	
 QC	qc_cland_w515_n_d8_nb_codex	yes	yes	de26bc1017ae	FITS	0	0	0	
 QC	qc_cland_w515_n_d8_rsf_codex	yes	yes	214a7e3e12bd	FITS	0	0	0	
-QC	qc_cland_w517_s_d4_bci00_codex	yes	yes	490eda320d4e	FITS	0	0	0	
-QC	qc_cland_w517_s_d4_bci10_codex	yes	yes	adefc742cfcd	FITS	0	0	0	
+QC	qc_cland_w517_s_d4_bci00_codex	yes	yes	92f63df087f5	FITS	0	0	0	top-pin shapes identical to the replaced database 490eda320d4e (COUNT 12-28)
+QC	qc_cland_w517_s_d4_bci10_codex	yes	yes	b4a3b8a03efb	FITS	0	0	0	top-pin shapes identical to the replaced database adefc742cfcd (COUNT 12-28)
 QC	qfd_dv_s5_ctl_repair4_leaf	yes	no	fe429fda1699	FITS	0	0	0	pin dump 12-10 (P10)
 QC	qfd_dv_s5_red2_leaf	yes	yes	468d77ec169e	FITS	0	0	0	
 QC	qfd_dv_s5_sc2_leaf	yes	yes	09dbfae5cdcd	FITS	0	0	0	
@@ -375,20 +375,20 @@ QC	sle_cland_w457_s_s9	yes	yes	30dbd2e88292	FITS	0	0	0
 QC	sle_cland_w515_n	yes	yes	205980c56fa4	FITS	0	0	0	
 QC	sle_cland_w515_n_300	yes	yes	2e19de443f80	FITS	0	0	0	
 QC	sle_cland_w515_n_301	yes	yes	2a8cf1b9ce6c	FITS	0	0	0	
-QC	sle_cland_w515_s_200	yes	yes	c2ab3f6d9990	FITS	0	0	0	
+QC	sle_cland_w515_s_200	yes	yes	126a46e1d05f	FITS	0	0	0	top-pin shapes identical to the replaced database c2ab3f6d9990 (COUNT 12-28)
 QC	sle_cland_w515_s_201	yes	yes	17363fd0d649	FITS	0	0	0	
 # COUNT-AUDIT 12-20 superseded by the row for db ee80414b943d (counted since the 12-20 swap): QC sle_cland_w517_n_200 yes yes cec1348818e9 FITS 0 0 0
 QC	sle_cland_w517_n_s10	yes	yes	dfa901519e28	FITS	0	0	0	
 QC	sle_cland_w517_n_s10_1	yes	yes	d252a0b34577	FITS	0	0	0	
 QC	sle_cland_w517_n_s10_2	yes	yes	97b8d14d347f	FITS	0	0	0	
 QC	sle_cland_w517_s_300	yes	yes	367a8fa384c3	FITS	0	0	0	
-QC	sle_cland_w517_s_301	yes	yes	6b8b334b2fcb	FITS	0	0	0	
+QC	sle_cland_w517_s_301	yes	yes	6e361ee5933c	FITS	0	0	0	top-pin shapes identical to the replaced database 6b8b334b2fcb (COUNT 12-28)
 QC	sle_cland_w537_e_s10	yes	yes	97ac9aae6587	FITS	0	0	0	top-pin shapes identical to the replaced database 46a425d7916a (COUNT 12-27)
 QC	sle_cland_w537_s_s10	yes	yes	a7d3e7e20cb6	FITS	0	0	0	
 QC	sle_cland_w537_w_s10	yes	yes	feae27d245b4	FITS	0	0	0	
 QC	sle_cland_w653_w_s12	yes	yes	e1d3c7c09b59	FITS	0	0	0	top-pin shapes identical to the replaced database 607df2b4b8d9 (COUNT 12-27)
-QC	sle_cland_w765_e_200	yes	yes	ea34fa385307	FITS	0	0	0	
-QC	sle_cland_w767_e_200	yes	yes	0da2c80b2048	FITS	0	0	0	
+QC	sle_cland_w765_e_200	yes	yes	269fa4ef1b9f	FITS	0	0	0	top-pin shapes identical to the replaced database ea34fa385307 (COUNT 12-28)
+QC	sle_cland_w767_e_200	yes	yes	28ab282b75dd	FITS	0	0	0	top-pin shapes identical to the replaced database 0da2c80b2048 (COUNT 12-28)
 QC	sle_cland_w94_s_s3	yes	yes	ec9cb20bdffa	FITS	0	0	0	
 QC	sle_fe_v1__cl1cbb7497	yes	yes	cbc1bc130d33	FITS	0	0	0	
 QC	sle_fe_v2	yes	no	d5ff5524eae1	FITS	0	0	0	
@@ -488,7 +488,7 @@ QC	sta_cland_w515_s_s10_3	yes	yes	25c712d98759	FITS	0	0	0	top-pin shapes identic
 QC	sta_cland_w537_s_s10	yes	yes	1de831059cfe	FITS	0	0	0	top-pin shapes identical to the replaced database 491148c81e96 (COUNT 12-27)
 QC	sta_cland_w537_s_s10_1	yes	yes	eca5c760d88d	FITS	0	0	0	top-pin shapes identical to the replaced database 444e1bae166d (COUNT 12-27)
 QC	sta_cland_w632_e_s11	yes	yes	484da1ceebb7	FITS	0	0	0	top-pin shapes identical to the replaced database 4a6e0c9c7169 (COUNT 12-27)
-QC	sta_region_nb0_h15_n9_s11_bt3	yes	yes	084734b4b147	FITS	0	0	0	
+QC	sta_region_nb0_h15_n9_s11_bt3	yes	yes	cc4bb4ef46a3	FITS	0	0	0	top-pin shapes identical to the replaced database 084734b4b147 (COUNT 12-28)
 QC	sta_region_nb0_h17_n7_s8_bt3	yes	yes	59466e53427f	FITS	0	0	0	
 QC	sta_region_nb0_h18_n7_s8_bt3	yes	yes	55d011c83e63	FITS	0	0	0	
 QC	tt_ctlm	yes	yes	5f74eea2716f	FITS	0	0	0	
@@ -643,10 +643,10 @@ QC	cbx_q10__cl89936551_h	yes	yes	e30c31447553	FITS	0	0	0	plan ports vs pin dump 
 QC	coll_ft__cl78c7b300	yes	yes	31f31d5c3f20	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 5c73ef5f98ac (CAND-RUNNER pindump-1221)
 QC	qc_cland_w515_n_d8_local32_codex	yes	yes	395b61bb6c66	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 09792f71e6df (CAND-RUNNER pindump-1221)
 QC	qfd_dv_s5_ctl_repair4_leaf	yes	yes	4a7cfd4f3e83	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 584913366ab1 (CAND-RUNNER pindump-1221)
-QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	2e448249c932	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9f7b6f9a4d08 (CAND-RUNNER pindump-1221)
-QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	efc7816ca503	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c8ec2a594b04 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	6b0a843a8c1a	FITS	0	0	0	top-pin shapes identical to the replaced database 2e448249c932 (COUNT 12-28)
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	d37ee9ddf710	FITS	0	0	0	top-pin shapes identical to the replaced database efc7816ca503 (COUNT 12-28)
 QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	c69d4268f0d7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9f89bbd96cb2 (CAND-RUNNER pindump-1221)
-QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	c6f80412a2d8	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3b744bd1e786 (CAND-RUNNER pindump-1221)
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	c8f5a94b5d39	FITS	0	0	0	top-pin shapes identical to the replaced database c6f80412a2d8 (COUNT 12-28)
 QC	qfd_qc_su_lane_w_l0	yes	yes	e8bdca2ee03a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump c60e924a1974 (CAND-RUNNER pindump-1221)
 QC	qfd_qc_su_lane_w_l1	yes	yes	a2b1791919d3	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d3dd8dc4ba18 (CAND-RUNNER pindump-1221)
 QC	qfd_qc_su_lane_w_l2	yes	yes	88ed5c607e68	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 0a42af01c613 (CAND-RUNNER pindump-1221)
