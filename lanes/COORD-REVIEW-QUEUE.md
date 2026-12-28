@@ -88194,3 +88194,6 @@ intel3: ok
 - 2026-12-28 08:29 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:29Z
 - 2026-12-28 08:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4343 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 08:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.4 h old (> 12 h); no counted database is released;
+- 2026-12-28 08:30 PST FLEET die-memwatch: epyc7 MemAvailable 7% (71 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2956663-1798472961;ot-heavy-exit oth-ubuntu-2957743-1798472961;ot-heavy-exit oth-ubuntu-2957751-1798472961;ot-heavy-exit oth-ubuntu-2957752-1798472961;]; largest resident containers: otc-3291-29341 444.4MiB;so_1698232_tt_33267 108.8GiB;so_1698232_ff_33267 107.6GiB;otc-7260-2268 226.5MiB;otc-7660-18705 63.5MiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-28 08:30 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 08:30 PST [PLACE-S81-LEAF watch] LIVE
