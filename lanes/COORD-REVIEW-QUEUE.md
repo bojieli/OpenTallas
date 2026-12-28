@@ -98777,3 +98777,5 @@ intel3: ok
   | epyc13 | 138 GB | 0 | 179 GB free | new folders ok |
   | epyc14 | 89 GB | 7 (460 GB, oldest 0.2 h) | 78 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 23 GB | 1 (110 GB, oldest 0.0 h) | 165 GB free | new folders ok |
+- OPS-LANE 03:26 PST trend: intel3 scratch2 168990 MB.
+- 2026-12-28 03:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=19.64 avg60=20.31; load 67.78
