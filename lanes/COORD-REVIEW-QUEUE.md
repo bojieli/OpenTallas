@@ -89742,3 +89742,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 13:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 96.504061346 s (samples 116.369716036,96.504061346,91.465847207, io PSI avg10/avg60 18.01 18.02) at 21:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 13:19 PST trend: epyc10 scratch2 121959 MB (floor 50 GB), epyc14 scratch2 213650 MB (floor 150 GB).
 - OPS-LANE 13:19 PST trend: intel3 scratch2 60645 MB.
+- 2026-12-28 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 182 GB free (posted on change only: bucket or >=15 GB step; last 198 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 13:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.3 h old (> 12 h); no counted database is released;
