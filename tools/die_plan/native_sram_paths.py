@@ -1,4 +1,5 @@
-"""Project planned SRAM instance names through the exact Yosys elaboration."""
+"""Project planned macro instance names (SRAMs and hard cores) through the exact Yosys elaboration: a planned name
+may differ from the elaborated one only by auto-generate scopes (genblkN), and only one instance of the planned master may match."""
 
 from collections import defaultdict
 import json
@@ -63,7 +64,7 @@ def resolve(design, top, declarations):
                 raise ValueError(f"{inst} has native master {group[inst][0]}, expected {master}")
             selected[inst] = inst
             continue
-        if not master.startswith("ot_sram_") or tuple(inst.split(".")) != key:
+        if tuple(inst.split(".")) != key:          # the plan name itself holds a genblk: only an exact path will do
             raise ValueError(f"{inst} ({master}) has no exact native path")
         matches = [p for p, actual in group.items() if master in actual]
         if len(matches) != 1:
@@ -116,6 +117,11 @@ def _write(path, text):
     partial.replace(path)
 
 
+def _code(text):
+    """text without its comment lines: a name in a comment (the SDC core-tap notes) binds nothing"""
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#")).replace("\\", "")
+
+
 def apply(kit, design, top):
     declarations = json.loads((kit / EXPECTED).read_text())
     selected = resolve(design, top, declarations)
@@ -130,7 +136,7 @@ def apply(kit, design, top):
         supported = set(SCRIPTS) | {n.removesuffix(".tcl") + "_native.tcl" for n in SCRIPTS}
         for path in kit.iterdir():
             if path.name not in supported and path.suffix in {".tcl", ".sdc"}:
-                if path.is_file() and any(a in path.read_text().replace("\\", "") for a in aliases):
+                if path.is_file() and any(a in _code(path.read_text()) for a in aliases):
                     raise ValueError(f"unsupported native macro consumer {path.name}")
     scripts = project(*body, selected)
     report = {"top": top, "expected": len(declarations), "matched": len(selected), "aliases": aliases}

@@ -50,8 +50,18 @@ def test_refuse_ambiguous_or_wrong_master_paths():
     extra = {OLD.removeprefix("u_bound."): {"type": "another_macro"}}
     with pytest.raises(ValueError, match="has native master another_macro"):
         NSP.resolve(_design(extra), "top", DECLARED)
-    with pytest.raises(ValueError, match="no exact native path"):
+    with pytest.raises(ValueError, match="found 0"):
         NSP.resolve(_design(), "top", [{"inst": OLD, "master": "another_core"}])
+    with pytest.raises(ValueError, match="no exact native path"):
+        NSP.resolve(_design(), "top", [{"inst": "u_bound.genblk7.u_core", "master": "my_core"}])
+
+
+def test_hard_core_under_an_unnamed_generate_block_is_projected():
+    """S81 kv_leaf t2 (28 Dec): 56 planned engine cores sat under genblk1 in the netlist and macro_place stopped with MPL-0020."""
+    old, actual = "u_bound.g_kve[0].g_npc.u_kve", "u_bound.g_kve[0].genblk1.g_npc.u_kve"
+    design = {"modules": {"top": {"cells": {"u_bound": {"type": "bound"}}},
+                          "bound": {"cells": {actual.removeprefix("u_bound."): {"type": "dsfd_su_t_kvec"}}}}}
+    assert NSP.resolve(design, "top", [{"inst": old, "master": "dsfd_su_t_kvec"}]) == {old: actual}
 
 
 def test_stage_pair_and_refuse_unknown_consumers(tmp_path):
@@ -119,3 +129,8 @@ def test_native_lint_projects_both_scripts_before_synth(tmp_path, monkeypatch):
     assert (tmp_path / NSP.RECEIPT).is_file()
     assert (tmp_path / "macro_place_native.tcl").is_file()
     assert (tmp_path / "pdn_native.tcl").is_file()
+
+
+def test_a_comment_is_not_a_consumer():
+    assert OLD not in NSP._code(f"# CP2 tap ({OLD}/ck)\nset_clock_latency 0 [get_ports clk_c10]\n")
+    assert OLD in NSP._code(f"set_false_path -to [get_pins {{{OLD}/ck}}]\n")
