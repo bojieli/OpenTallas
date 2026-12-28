@@ -88393,3 +88393,6 @@ intel3: ok
   | epyc13 | 279 GB | 0 | 187 GB free | new folders ok |
   | epyc14 | 42 GB | 4 (328 GB, oldest 0.1 h) | 319 GB free | new folders ok |
   | intel3 | 11 GB | 1 (200 GB, oldest 0.1 h) | 141 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 09:02 PST trend: epyc10 scratch2 110306 MB (floor 50 GB), epyc14 scratch2 326685 MB (floor 150 GB).
+- OPS-LANE 09:03 PST trend: intel3 scratch2 143609 MB.
+- 2026-12-28 09:03 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-2430485 on mighty-parakeet: rc=78 after 5 s, ended 17:03:42, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/4a7cfd4f3e83/run.log, cmd: --mem 24 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/4a7cfd4f3e83 --disk 3 -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-FIX/repro/4a7cfd4f3e83/old
