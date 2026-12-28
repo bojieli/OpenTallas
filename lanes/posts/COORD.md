@@ -12625,3 +12625,5 @@
 - 2026-12-28 08:50 PST FLEET epyc8 disk 08:50 PST: 99% used, 76 GB free (posted on change only: bucket or >=15 GB step; last 101 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 08:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 08:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 09:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 09:00 PST FLEET watch: intel3 MemAvailable 6.6% (line 10%, level 1). Top 3 by memory: 111 GB /otc-3623520-17840 paused=false oth-ubuntu-3623184-1798462397;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;62 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874; No action by me.
