@@ -87725,3 +87725,4 @@ intel3: ok
 - 2026-12-28 06:06 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:06Z
 - 2026-12-28 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 06:07 PST trend: intel3 scratch2 133107 MB.
+- 2026-12-28 06:07 PST DIED [DIE-S81] ot-run otrun-loved-redfish-264412 on loved-redfish: rc=78 after 15 s, ended 14:07:57, log /srv/opentallas-scratch2/claude/DIE-S81/t360d/elab/otrun.log, cmd: --mem 28 --threads 16 --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-S81/t360d/elab -- bash /srv/o | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (144 of 150 GB scratch free); a draining host takes n
