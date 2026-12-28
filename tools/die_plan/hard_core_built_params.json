@@ -1875,6 +1875,15 @@
    ],
    "params": {},
    "source": "signed kit epyc14:/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/hard/pnr/qnh: config.mk sets no VERILOG_TOP_PARAMS (module defaults), no chparam in synthesis logs; signoff24/signoff.json a823c4ab89e8 SIGNED on routed db in records (DIE-S81 26 Dec)"
+  },
+  {
+   "module": "ot_s81sl_capc5r",
+   "die": "s81",
+   "records": [
+    "4c782f0e02edd4270363c96b7c90272bdef93da74b08499d9be0052a5a7f6fab"
+   ],
+   "params": {},
+   "source": "built with module defaults: kit config.mk sets no VERILOG_TOP_PARAMS, epyc9:/srv/opentallas-scratch2/claude/S81-CAPC5R/ot_s81sl_capc5r_x5/config.mk (db sha in records); signed core 39fea1b7ec3d / record d783f66b31bb is a later route repair of the same module"
   }
  ]
 }
