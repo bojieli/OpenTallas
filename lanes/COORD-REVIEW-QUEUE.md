@@ -89440,3 +89440,5 @@ intel3: ok
 - 2026-12-28 12:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 12:11 PST FLEET load table: 2026-12-28T20:11:20Z | intel2 15.22/112 420GB MemAvailable, disk 99% used | epyc7 34.39/96 381GB MemAvailable, disk 99% used | epyc8 84.05/96 234GB MemAvailable, disk 100% used | epyc9 92.10/96 181GB MemAvailable, disk 98% used | epyc10 86.53/96 157GB MemAvailable, disk 98% used | epyc13 162.81/96 163GB MemAvailable, disk 96% used | epyc14 66.19/96 304GB MemAvailable, disk 99% used | intel3 74.19/112 164GB MemAvailable, disk 99% used
 - 2026-12-28 12:13 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 34 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 12:13 DIE-QC epyc14 scratch2 free 113 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 12:13 PST trend: epyc10 scratch2 155491 MB (floor 50 GB), epyc14 scratch2 114920 MB (floor 150 GB).
