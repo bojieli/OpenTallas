@@ -226,3 +226,36 @@ def test_m1_raises_only_the_v54_rules():
     assert "M1V1-RULES M1 spacing 25 " in out and "M1V1-RULES V1 spacing 27 " in out      # run_kit.sh greps these
     bad = run("set ::rules(M1) {}\n")                                                     # control: no M1 V54 rule
     assert "no spacing rule of M1" in bad.stderr
+
+
+def test_selected_rule_set_is_per_kit_kept_and_dropped_only_on_request(tmp_path):
+    kd = kit(tmp_path, CFG)
+    rules = kd / "m1v1_route_rules.tcl"
+    first = lambda: rules.read_text().split("\n")[0]
+    m1v1_wire.install(kd)
+    assert not first().startswith("set ") and not (kd / "m1v1_select.json").exists()      # the default is unchanged
+    with pytest.raises(SystemExit):
+        m1v1_wire.select(kd, "v1-only", "  ")
+    with pytest.raises(SystemExit):
+        m1v1_wire.select(kd, "none", "x")
+    m1v1_wire.select(kd, "v1-only", "DRT-1231 with M1 V54")
+    m1v1_wire.install(kd)                                                                 # the generator runs on the folder again
+    assert first() == "set ::m1v1_nm {M1 0 V1 27}" and rules.read_text().count("set ::m1v1_nm {") == 1
+    errors, info = KC.m1v1_route_hook(kd, now=AFTER)
+    assert errors == [] and info["selected"]["rules"] == "v1-only" and "v1-only" in info["warning"]
+    ran = "Running detail_route.tcl, stage 5_2_route\n"
+    good = "M1V1-RULES M1 spacing 18 (0 rule(s) changed, fallback)\nM1V1-RULES V1 spacing 27 (2 rule(s) changed, fallback)\n"
+    assert run_check(tmp_path, ran, good) == 0
+    assert run_check(tmp_path, ran, good.replace("spacing 18", "spacing 25")) == 1         # control: routed with the other set
+    m1v1_wire.select(kd, "default", "clean with V54")
+    assert not first().startswith("set ") and KC.m1v1_route_hook(kd, now=AFTER) == ([], dict(applies=True))
+
+
+def test_routed_kit_takes_no_selection(tmp_path):
+    kd = kit(tmp_path, CFG)
+    done = kd / "run/results/asap7/x/base"
+    done.mkdir(parents=True)
+    (done / "5_2_route.odb").write_bytes(b"")
+    with pytest.raises(SystemExit):
+        m1v1_wire.select(kd, "v1-only", "x")
+    assert not (kd / "m1v1_select.json").exists()

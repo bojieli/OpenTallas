@@ -2159,7 +2159,15 @@ def m1v1_route_hook(kd, now=None):
     if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
         record = kd / "m1v1_fallback.json"
         if not record.is_file():
-            return [], dict(applies=True)
+            chosen = kd / "m1v1_select.json"
+            if not chosen.is_file():
+                return [], dict(applies=True)
+            sel = json.loads(chosen.read_text())
+            if not rules.read_text().startswith("set ::m1v1_nm {M1 %d V1 %d}" % (sel["m1_nm"], sel["v1_nm"])):
+                return [], dict(applies=True)    # the kit's rules are not the recorded set any more
+            warning = f"M1/V1 rule set {sel['rules']} selected (m1v1_select.json): no signature without a clean M1/V1 check"
+            print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+            return [], dict(applies=True, warning=warning, selected=sel)
         warning = "DRT-1231 fallback in force (m1v1_fallback.json): label the row; no signature without a clean M1/V1 check"
         print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
         return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
