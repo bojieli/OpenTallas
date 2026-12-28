@@ -12187,3 +12187,11 @@
 - 2026-12-27 18:46 PST FLEET load table: 2026-12-28T02:46:32Z | intel2 95.13/112 301GB MemAvailable, disk 90% used | epyc7 105.59/96 382GB MemAvailable, disk 98% used | epyc8 342.31/96 444GB MemAvailable, disk 97% used | epyc9 85.98/96 179GB MemAvailable, disk 96% used | epyc10 46.60/96 376GB MemAvailable, disk 98% used | epyc13 68.83/96 245GB MemAvailable, disk 95% used | epyc14 76.42/96 323GB MemAvailable, disk 97% used | intel3 105.57/112 245GB MemAvailable, disk 92% used
 - 2026-12-27 18:50 PST FLEET epyc8 disk 18:50 PST: 97% used, 227 GB free (posted on change only: bucket or >=15 GB step; last 243 GB)
 - 2026-12-27 18:50 PST FLEET epyc8 scratch2 free 225 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-27 18:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 18 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-27 18:13:38 ref=refs/heads/coord/state old=f3d8142c6e85 new=71c1d1811bb7 user=ubuntu cwd=/home/ubuntu/coord chain: <- [3649406 /usr/bin/git commit -q -m COUNT: three numbers per die (router clean / timing pass / DRC clean), owner order 27 Dec -- lanes/THREE-NUMBERS.tsv lanes/THREE-NUMBERS.md lanes/evidence/COUNT-AUDIT/three_n] <- [3649275 /bin/bash bin/coord-commit.sh COUNT: three numbers per die (router clea
+  2026-12-27 18:51:39 ref=refs/heads/coord/state old=1806f894671a new=f9dc6161e3d6 user=ubuntu cwd=/home/ubuntu/coord chain: <- [614374 /usr/bin/git commit -q -m COUNT: DRC clean needs a db-verified core-less unit or checked cores (LEAF-DBS) -- lanes/LEAF-DBS.tsv lanes/PARENT-CORES.tsv lanes/M1V1-RESULTS.tsv lanes/TIMING-HOLD.tsv lane] <- [614151 /bin/bash bin/coord-commit.sh COUNT: DRC clean needs a db-verified core-l
+  import csv,pathlib,os,collections
+  csv.field_size_limit(10**8)
+  import three_numbers as tn
+  L=pathlib.Path(os.path.expanduser(\"~/coord/lanes\"))
+  rows=list(csv.DictReader([x for x in open(L/\"STAGE1-TALLY.tsv\") if x[0]!=\"#\"],delimiter=\"\t\"))
+  print(tn.text(rows,L))
