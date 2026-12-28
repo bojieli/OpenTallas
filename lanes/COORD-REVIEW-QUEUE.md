@@ -87226,3 +87226,4 @@ intel3: ok
 - 2026-12-28 04:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.2 h old (> 12 h); no counted database is released;
 - 2026-12-28 04:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 71 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 04:20 PST DIED [SF-HEAD] ot-run oth-ubuntu-1356978-1798451001 on outgoing-giraffe: rc=1 after 10655 s, ended 12:20:32, log /srv/opentallas-scratch2/claude/SF-HEAD/log/lncchk.log, cmd: --mem 70 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/lnchkjob -- bash /srv/opentallas-scratch2 | class=DESIGN-FAIL cause=DRC_TRUTH markers 1710 class_a 1352 class_b 0 class_l 37 real 9 odb 9261317fd74d
+- 2026-12-28 04:21 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.3 h old (> 12 h); no counted database is released;
