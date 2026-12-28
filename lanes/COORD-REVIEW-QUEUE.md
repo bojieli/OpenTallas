@@ -88640,3 +88640,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:41 PST FLEET watch: epyc14 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 210 GB /dpkit-svc_lo_dsdv_svc_rs__t4-3285037 paused=false oth-ubuntu-3280255-1798452510;91 GB /dpkit-kv3_pv_v1n-169522 paused=false oth-ubuntu-69302-1798477965;85 GB /ap-render-dpkit-svc_lo_dsdv_svc_rs__t4-3285037-364977 paused=false oth-ubuntu-364156-1798479051; No action by me.
 - 2026-12-28 09:41 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 69 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 09:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 64 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 09:42 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 17:42Z
