@@ -10998,3 +10998,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 11:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COUNT-m1c on epyc14 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-28 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 12:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 12:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
