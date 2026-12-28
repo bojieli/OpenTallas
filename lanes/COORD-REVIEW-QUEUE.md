@@ -96972,3 +96972,4 @@ intel3: ok
 - OPS-LANE 19:59 PST trend: intel3 scratch2 297241 MB.
 - 2026-12-27 19:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11021 min, rt/current 946bb95ab9f7: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-27 19:59 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 20:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 55.9 h old (> 12 h); no counted database is released;
