@@ -13662,6 +13662,21 @@ fi
 tail -5 "$K/run_$GOAL.log"
 # PROBE-THROUGH-1122 (COORD 18:5x): a probe kit (OT_PROBE_THROUGH=1 at gen) ran past the triage stops; PROBE.json lists every class found.
 if [ -f "$K/probe_through.on" ] && [ -f "$K/probe_report.py" ]; then python3 -I "$K/probe_report.py" "$K" --goal "$GOAL" --rc "$rc" 2>&1 | tail -1; fi
+# M1V1-CHECK (COORD 12-27): a detail route of this run must have run with ASAP7's M1 / V1 spacing (25 / 27 nm, or the kit's DRT-1231
+# fallback values).  The routed database itself is saved with 18 nm again (m1v1_route_rules.tcl restores), so the route log is the record.
+m1v1_check() {  # m1v1_check KIT RUNLOG
+  grep -q '^Running detail_route\.tcl' "$2" 2>/dev/null || return 0
+  local m1=25 v1=27 first log
+  first=$(head -1 "$1/m1v1_route_rules.tcl" 2>/dev/null)
+  if [[ $first =~ ^set\ ::m1v1_nm\ \{M1\ ([0-9]+)\ V1\ ([0-9]+)\} ]]; then
+    m1=${BASH_REMATCH[1]}; v1=${BASH_REMATCH[2]}; [ "$m1" != 0 ] || m1=18; [ "$v1" != 0 ] || v1=18
+  fi
+  log=$(ls -t "$1"/run/logs/asap7/*/*/5_2_route.log 2>/dev/null | head -1)
+  grep -q "^M1V1-RULES M1 spacing $m1 " "$log" 2>/dev/null && grep -q "^M1V1-RULES V1 spacing $v1 " "$log" && return 0
+  echo "FAIL_route M1V1-CHECK: detail route did not run with M1 $m1 / V1 $v1 nm (no M1V1-RULES lines in 5_2_route.log): run m1v1_wire.py on the kit and route again" | tee -a "$1/FAIL_route"
+  return 1
+}
+if [ $rc = 0 ]; then m1v1_check "$K" "$K/run_$GOAL.log" || rc=1; fi
 # FABLE-FIX-HEAD-MESH 11-18: detail route that dies on [ERROR DRT-0255] / 'make do-5_2_route Error 1' left no FAIL_* marker (a silent stop: only the make error in run_route.log).  Any non-zero make exit
 # with no FAIL_* marker of this run writes FAIL_route carrying the first DRT error line (or the make exit), so the autopilot / wave classify it (DRT-0255 -> class DRT-NOPATH with the net name).
 if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
