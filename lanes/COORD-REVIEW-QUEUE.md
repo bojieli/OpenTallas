@@ -89581,3 +89581,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:44 PST trend: intel3 scratch2 55726 MB.
 2026-12-28 12:44:36 KV-HUBHG ALERT hub scratch2 free 39 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-28 12:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4598 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 12:45 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 12:45 PST SMELL [SMELL-WATCH -> KV-HUB-HGI; cc COORD] 1 kit-class(es): kv3_hub_Wo_i 3_3_place_gp [PLACE] epyc14: timing-driven repair looping: 14 timing-driven passes (> 8); render host-unfit: /srv/opentallas-scratch2 has 146 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
