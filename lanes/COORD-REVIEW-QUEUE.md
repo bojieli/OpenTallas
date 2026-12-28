@@ -89384,3 +89384,6 @@ intel3: ok
 - 2026-12-28 12:00 PST FLEET epyc14 scratch2 free 91 GB (< 150): fleet floor alarm
 - 2026-12-28 12:00 PST FLEET watch: epyc8 MemAvailable 8.0% (line 10%, level 1). Top 3 by memory: 141 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-4082429 paused=false oth-ubuntu-4081191-1798457806;141 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-1917737 paused=false oth-ubuntu-1801433-1798452172;82 GB /otc-17246-16861 paused=false oth-ubuntu-4182058-1798477543; No action by me.
 - 2026-12-28 12:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.9 h old (> 12 h); no counted database is released;
+- 2026-12-28 12:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.0 h old (> 12 h); no counted database is released;
+- 2026-12-28 12:00 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 12:00 PST [PLACE-S81-LEAF watch] LIVE
