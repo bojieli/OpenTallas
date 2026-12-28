@@ -87694,3 +87694,4 @@ intel3: ok
   intel3  samples 143 min   32 GB P5   83 P50  332 | <100 GB: 11 samples  <80 GB:  5 samples (28 05:20, 28 08:00, 28 08:20, 28 10:00...)
 - OPS-LANE 06:00 PST trend: epyc10 scratch2 63864 MB (floor 50 GB), epyc14 scratch2 48040 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 06:00 PST DIED [SVC-RTL] ot-run otrun-outgoing-giraffe-415116 on outgoing-giraffe: rc=78 after 4 s, ended 14:00:36, log /srv/opentallas-scratch2/claude/SVC-RTL/deadin_t360/run.log, cmd: --hosts epyc8 --mem 16 --threads 4 --dir /srv/opentallas-scratch2/claude/SVC-RTL/deadin_t360 -- python3 -B /srv/opentallas-scratch2/claude/S | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input physical/die_plan/s81/bind/asbuilt/t360b_svc_hi_dsdv_svc_rs__t4_asbuilt_dn4.json (under /srv/opentallas-scratch2/claude/SVC-RTL/deadin_t360)
+- 2026-12-28 06:00 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:00Z

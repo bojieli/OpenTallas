@@ -7621,3 +7621,4 @@
   epyc14  samples 143 min  120 GB P5  185 P50  320 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel2  samples  95 min  127 GB P5  144 P50  251 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min   32 GB P5   83 P50  332 | <100 GB: 11 samples  <80 GB:  5 samples (28 05:20, 28 08:00, 28 08:20, 28 10:00...)
+- 2026-12-28 06:00 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:00Z
