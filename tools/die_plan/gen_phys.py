@@ -5827,7 +5827,9 @@ def ft_stage_plan_long(t, extra=lambda name: 0, limit=405.0, stage0_max=50.0):
     """FT-STAGE-PLAN 12-28 (S81-SLICE, c1x t6 ft0): without explicit_stage0 face_flops.tcl does not use regs_um[0] (the first register sits at the in
     pin, or station i takes regs_um[i+1] on a landed slot), so a plan with regs_um[0] well inside the block leaves a first leg of regs_um[1] from the
     pin.  -> one line per slot with a planned leg over limit, for slots with regs_um and no explicit_stage0; the line also names regs_um[0] when it
-    is over stage0_max inside its face.  Distances to a face are lower bounds of distances to its pin, so a line is never a false alarm on length."""
+    is over stage0_max inside its face.  A leg at a pin is depth plus the sideways offset from the centre of the slot's in / out window (the lane
+    placement moves each bit's station with its pin, so this is the leg of every bit); no window = depth alone.  A stage with per-bit sites
+    (bit_sites_um) is placed there, not at regs_um: its median site stands for it."""
     if "outline_um" not in t:
         return []
     w, h = t["outline_um"]
@@ -5836,13 +5838,24 @@ def ft_stage_plan_long(t, extra=lambda name: 0, limit=405.0, stage0_max=50.0):
     for s in t.get("ft_slots", []):
         regs, fin, fout = s.get("regs_um", []), s.get("in_face", "W"), s.get("out_face", "E")
         k = int(s.get("stations", 1)) + extra(s["name"])
+
+        def side(f, key, x, y):
+            win = s.get(key)
+            return abs((y if f in "WE" else x) - (win[0] + win[1]) / 2) if win else 0.0
+
         if s.get("explicit_stage0") or not regs or len(regs) < k or fin not in face or fout not in face:
             continue
+        sites = s.get("bit_sites_um") or []
+        first = 0 if len(sites) == int(s.get("stations", 1)) else 1
+        regs = list(regs)
+        for j, stage in enumerate(sites, first):
+            if 0 < j < len(regs) and stage:
+                regs[j] = [sorted(xy[a] for xy in stage)[len(stage) // 2] for a in (0, 1)]
         legs = []
         if k > 1:
-            legs.append(("pin>st1", face[fin](*regs[1])))
+            legs.append(("pin>st1", face[fin](*regs[1]) + side(fin, "in_window_um", *regs[1])))
             legs += [(f"st{j}>st{j + 1}", abs(regs[j + 1][0] - regs[j][0]) + abs(regs[j + 1][1] - regs[j][1])) for j in range(1, k - 1)]
-            legs.append((f"st{k - 1}>out", face[fout](*regs[k - 1])))
+            legs.append((f"st{k - 1}>out", face[fout](*regs[k - 1]) + side(fout, "out_window_um", *regs[k - 1])))
         bad = [f"{n} {d:.1f} um" for n, d in legs if d > limit]
         d0 = face[fin](*regs[0])
         if bad and d0 > stage0_max:

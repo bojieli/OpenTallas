@@ -166,3 +166,21 @@ def test_plan_check_on_the_c1x_t6_ft0_row():
     assert len(got) == 1 and "regs_um[0] 300.2 um inside face E, pin>st1 594.0 um" in got[0], got
     fixed = dict(slot, stations=10, regs_um=[[2462.4, 544.21]] + regs)
     assert gen_phys.ft_stage_plan_long(dict(t, ft_slots=[fixed])) == []
+
+
+def test_plan_check_counts_the_sideways_part_of_a_pin_leg():
+    """depth 300 um is within reach; with the in window 200 um to the side of the station the leg is 500 um"""
+    import gen_phys
+    slot = dict(name="ft1", stations=2, in_face="W", out_face="E", regs_um=[[300, 400], [300, 400]])
+    assert gen_phys.ft_stage_plan_long(dict(outline_um=[600, 800], ft_slots=[slot])) == []
+    got = gen_phys.ft_stage_plan_long(dict(outline_um=[600, 800], ft_slots=[dict(slot, in_window_um=[190, 210])]))
+    assert len(got) == 1 and "pin>st1 500.0 um" in got[0]
+
+
+def test_plan_check_takes_per_bit_sites_over_the_waypoints():
+    """a stage with bit_sites_um is placed on its sites: they decide the leg, whatever regs_um says"""
+    import gen_phys
+    slot = dict(name="ft0", stations=2, width=2, in_face="W", out_face="E", regs_um=[[0, 100], [500, 100]])
+    t = dict(outline_um=[700, 200])
+    assert gen_phys.ft_stage_plan_long(t | dict(ft_slots=[slot]))
+    assert gen_phys.ft_stage_plan_long(t | dict(ft_slots=[dict(slot, bit_sites_um=[[[350, 98], [350, 100], [350, 102]]])])) == []
