@@ -107,3 +107,33 @@
 ## 27 Dec 06:28 PST
 - Repair rounds converging: pvc6132d1e 267 -> 3 shorts after round 1 (0 macro overlaps). pvee6f8140 (120 shorts, 1 overlap, now released), pvf1445dce (131), pv81a5dbf4 (23): round 1 running. No DRT-1231 in any route step since the M1/V1 rules were removed.
 - First passes running: pv8995e794, pv22267ca0, pvfb42a1ad, pv37074264. pvf1445dce stayed on epyc7 (FLEET plan change); an unused kit copy sits on epyc14.
+
+## 27 Dec 18:3x PST
+- Results: pv81a5dbf4 sign-off SIGNED (sha b262bab811ce, hold 0 violators, DRC receipt 0, antenna 0); strict DRC STOPPED (load-box pass mismatch, 4 M4 markers), rerun + merged DRC owed, M1/V1 owed. Not counted.
+- NOT SIGNED on hold FF: pvee6f8140 -10.49 ps/28, pvf1445dce -5.15/5, pv22267ca0 -24.28/83, pv37074264 -14.83/170, pvc6132d1e -11.77/26, pvfb42a1ad -7.95/24. Needs a second hold repair round.
+- Strict DRC "real" 397-553 on six columns, 358-499 of them M5 Metal Spacing: one net each against the merged OBS slab of one station core (base566_d3 u_u_t7; pvee6f8140 a second location) in the abstract view. NOT dismissed; needs merged DRC with the real d3/x2c3 core dbs (those are not booked).
+- pv8995e794 round 1 stopped on a CTS net name with plain brackets; private col4pg.sh no longer escapes clknet* names (.pre-clknet); resumed on intel3.
+- Deleted with ot-delete (COORD confirmed): prep/pvee6f8140.old-epyc7, prep/pvf1445dce.old-epyc7 (19 GB).
+- Not launched: pv291547b4, pv110cabb8, pvf9acce4c.
+
+## HANDOVER 27 Dec (COL-REBUILD ends; S81 column family now lane a605c295557e780a5)
+Running:
+- pv8995e794 only: intel3, hub client `oproute.sh intel3 col_h9_r0_p5__t1__pv8995e794` (submitted 18:10, resume of repair rounds; log run/op_pv8995e794.log, result line in run/PROGRESS "pv8995e794 OP rc").
+Paths:
+- hub ~/coord/lanes/evidence/COL-REBUILD/run/ : crprep.sh (D2 prep), crst2.sh (pre-route), obsnets.sh + addobs.sh, extra.sh/extra_small.py (o/release_extra.txt; keep < ~3000 nets, docker arg limit), risk_sfcoldrc.py, patch_op_extra.py, fix_private_flow.py, fix_clknet.py, patch_route_m1v1.py (DO NOT apply: rules give DRT-1231), go3.sh/mv8.sh/oproute.sh, PROGRESS.
+- build hosts /srv/opentallas-scratch2/claude/COL-REBUILD/ : prep/<k>/w, op/ (route workspace, private scripts patched), cores/, jobs/.
+- final dbs: prep/<k>/w/kit/s2/c3_adopt/so_run/results/asap7/dp_<U>/base/6_final.odb ; strict DRC op/sdrc/<k>_op/drc.json ; hosts: pvee6f8140 epyc7, pvf1445dce epyc7, pv81a5dbf4 epyc8, pvc6132d1e epyc13, pv22267ca0 intel2, pvfb42a1ad epyc9, pv37074264 epyc9, pv8995e794 intel3.
+Open (label per stage: routed / timing / DRC):
+1. pv81a5dbf4: routed; timing signed (b262bab811ce, hold 0); DRC: router receipt 0, antenna 0, strict STOPPED (load-box mismatch, rerun), merged + M1/V1 owed.
+2. pvee6f8140, pvf1445dce, pv22267ca0, pv37074264, pvc6132d1e, pvfb42a1ad: routed; timing FAIL hold FF (-10.49/28 ends, -5.15/5, -24.28/83, -14.83/170, -11.77/26, -7.95/24) = stage 2 repair needed; DRC: strict markers 397-553 real candidates, mostly M5 spacing against base566_d3 (u_u_t7; pvee6f8140 another place) merged OBS; not settled.
+3. COORD instruction (27 Dec, NOT started): no special booking. Run merged DRC on the six with the real routed core dbs (base566_d3/x2c3, payload536_d2m3/d3), each named by full sha (newest router-clean one the parent was built against), record shas in evidence. Separately check those cores (router DRC, M1/V1, merged DRC, timing) and send COUNT packets for those that pass. HF failures are stage 2.
+   Core dbs found on epyc7 cores/<d>/6_final.odb (router-clean status NOT checked by me):
+     base566_d3 31f27b21c59a682774a60f0875ab44e26157d2252e2dead6b3daeefb7e5f42a5
+     base566_x2c3 58a5402c8a8b3faaa604a7e11482c4cc2d60809cb930471c70fa5a13451e7c1d
+     payload536_d2m3 cb4f0ea91e95b44c497767d9675681b03c44e1c2e0797aa0a6eb73a2f57fc358
+     payload536_d3 9ad8f40b8a9d666304210130fbdcf2e26c8226dbc8ab9eeea331704774a34a9d
+     payload536_d4 9a18a217a51e79783d6b493acbee81b310b105c9f8c80146b538949a3945b4a0
+   S81-COL's merged DRC example: epyc14 /dev/shm/S81-COL/ck/md_pvcb813ee7_13ae/out/ ; counted core set ck/counted_13ae_99ff_cf7f.
+4. Ready, never launched (pictures OK, lists built): pv291547b4 (intel2, copy epyc7), pv110cabb8, pvf9acce4c (intel2). Before route: release_extra present.
+5. Other D2 carriers not yet prepared: rest of the ~139 (fp216.tsv).
+6. Also owed: CKSDC OK line per db to COUNT before any count; route_bind base-sha ruling on swapped bases.
