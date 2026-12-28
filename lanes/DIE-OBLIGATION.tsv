@@ -821,3 +821,5 @@ QC	sle_stm_v1__clbe630b9c	seam timing unproven (COORD 12-28): insertion outside 
 QC	sle_stm_v2__cl55be2264	seam timing unproven (COORD 12-28): insertion outside plan band, DIE-HEAD-QC holds acceptance until die STA gives numbers; stays counted
 QC	slw_sc_v1__cl64543eaf__cl4590432d	seam timing unproven (COORD 12-28): insertion outside plan band, DIE-HEAD-QC holds acceptance until die STA gives numbers; stays counted
 HEAD	ot_s81hd_lep_pair	seam timing unproven (COORD 12-28): insertion outside plan band, DIE-HEAD-QC holds acceptance until die STA gives numbers; stays counted
+QC	qfd_dv_s5_sc2_leaf	accept caveat (DIE-HEAD-QC 12-28): parents consumed libs 274dfad26446/a1522137be93, not the bytes of the record libs
+QC	qfd_dv_s5_sc2_leaf_up0	accept caveat (DIE-HEAD-QC 12-28): parent FF lib 87c529cf9c33 differs from the record BC lib 2d5317d06569
