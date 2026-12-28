@@ -88331,3 +88331,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 158.3 h: no stage log, cpu idle 0.0 cores, job 158.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 157.6 h: no stage log, cpu idle 0.0 cores, job 157.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 158.3 h: no stage log, cpu idle 0.0 cores, job 158.3 h (hung)
+- 2026-12-28 08:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current ee734c8b794d != hub dd0396b52380 ; epyc8: rt/current ee734c8b794d != hub dd0396b52380 ; intel3: rt/current ee734c8b794d != hub dd0396b52380
