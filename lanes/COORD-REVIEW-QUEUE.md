@@ -87792,3 +87792,7 @@ intel3: ok
   - epyc7 pid 2168093 545 h lane CODEX-AC (last post 509 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 545 h lane CODEX-AC (last post 509 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 545 h lane CODEX-AC (last post 509 h ago): bash watch_sta.sh epyc9
+- 2026-12-28 06:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 119 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 2, 'YOUNG': 96, 'NO-DATA': 12, 'KEEP': 2, 'PROGRESS': 6}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 24.0 h] REPORT-ONLY: lane-own kit (D; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 3990 vs 4030 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R
+- 2026-12-28 06:15 PST NOTICE [NOPROG-WATCHDOG -> REVIEW-C1X] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/REVIEW-C1X/arm_t10/kit_t10/gen/dsdv_slice_c1x_C__t10 (intel3 oth-ubuntu-2653010-1798371582 5_2_route, job 26.4 h): drt_violations best 3990 vs 4030 before window: < 2 % in 6 h; drt_violations best 3990 last 3990 rows 16 | before-window best 4030, window best 3990. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2653010-1798371582 <why>.
+- OPS-LANE 06:17 PST trend: intel3 scratch2 132822 MB.
+- 2026-12-28 06:17 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:17Z
