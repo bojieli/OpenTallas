@@ -87891,3 +87891,4 @@ intel3: ok
 - 2026-12-28 06:48 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - 2026-12-28 06:49 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 06:49 PST DIED [QC-REBUILD-B] ot-run otrun-outgoing-giraffe-1499457 on outgoing-giraffe: rc=78 after 4 s, ended 14:49:38, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/fullin/ctl_l1.out, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/fullin -- bash -c bash /srv/opentallas-s | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB (the root 
+- 2026-12-28 06:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
