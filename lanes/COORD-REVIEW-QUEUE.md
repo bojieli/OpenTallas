@@ -87126,3 +87126,14 @@ intel3: ok
 - 2026-12-28 04:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4073 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 04:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 04:00 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 04:00 PST FLEET HOSTS TABLE 2026-12-28 04:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 829 / 1007 | 150 | 33.54 / 96 | ? / ? | -
+  epyc8 | 344 / 1007 | 74 | 77.62 / 96 | ? / ? | -
+  epyc9 | 318 / 1007 | 200 | 57.80 / 96 | ? / ? | -
+  epyc10 | 359 / 1007 | 68 | 52.19 / 96 | ? / ? | -
+  epyc13 | 196 / 1007 | 144 | 74.61 / 96 | ? / ? | -
+  epyc14 | 268 / 1007 | 71 | 81.13 / 96 | ? / ? | -
+  intel3 | 243 / 1007 | 145 | 53.66 / 112 | ? / ? | -
+  intel2 | 365 / 1007 | 125 | 49.56 / 112 | ? / ? | -
+- 2026-12-28 04:00 PST SMELL [SMELL-WATCH -> SF-S81-LEAF; cc COORD] 1 kit-class(es): n deck [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
