@@ -145,6 +145,14 @@ def test_header_and_argument_macros_resolve_and_still_fail_closed(tmp_path):
     assert run([])["verdict"] == "FAIL"
 
 
+def test_macro_is_expanded_with_the_state_at_its_use():
+    """define / use / undef / redefine: the use keeps the earlier value (an end-of-file expansion passed a mismatch)"""
+    src = "`define W 4\nlogic [`W-1:0] a;\n`undef W\nlogic [`W-1:0] b;\n`define W 8\nlogic [`W-1:0] c;\n"
+    assert G.prep(src, []).split("\n") == ["logic [4-1:0] a;", "logic [`W-1:0] b;", "logic [8-1:0] c;", ""]
+    call = "`define F(x, y) x+y\nz = `F(1,\n2);\n`define F(x, y) x-y\nv = `F(3, 4);"
+    assert G.prep(call, []) == "z = 1+2;\nv = 3-4;"
+
+
 def test_portfix_overlays_are_fresh():
     """FRESH: the bind178 PORTFIX svc overlays are exactly what svc_rs_faces.py --portfix writes (no hand copy)."""
     import subprocess
