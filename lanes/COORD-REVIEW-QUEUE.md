@@ -98308,3 +98308,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-28 01:25 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=35.72 avg60=35.02; load 67.81
