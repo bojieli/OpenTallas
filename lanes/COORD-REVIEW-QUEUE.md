@@ -97910,3 +97910,4 @@ intel3: ok
 - 2026-12-28 00:14 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 00:14 PST DIED [KV-PV] ot-run oth-ubuntu-378070-1798445652 on civil-redfish: rc=1 after 50 s, ended 08:14:57, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/spec/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/kit --hosts epyc10 -- bash -c [ -f /srv/open | class=TOOL-TRACEBACK cause=ValueError: kv3_pv_v1.i_slg_W_N_rsp_p: exact packed banks require every actual stage (D5)
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3848 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
