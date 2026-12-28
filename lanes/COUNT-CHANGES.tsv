@@ -3194,3 +3194,4 @@
 2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_cdc_pc	stage1 yes signed no	stage1 yes signed yes	new record / database 2776632644bb
 2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_core_queue	stage1 yes signed no	stage1 yes signed yes	new record / database 368b6a083ba9
 2026-12-28 06:28 run 1228062838-6becd268	KV	qkd_hr_core_rx	stage1 yes signed no	stage1 yes signed yes	new record / database 63d828927ae0
+2026-12-28 07:00 run 1228070052-1b3bcc94	QC	sle_cland_w517_n_200	stage1 yes signed no	stage1 yes signed yes	no sign-off record
