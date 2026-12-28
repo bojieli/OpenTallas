@@ -87896,3 +87896,4 @@ intel3: ok
 - 2026-12-28 06:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 06:50 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 06:50 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:50Z
+- 2026-12-28 06:50 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 91 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
