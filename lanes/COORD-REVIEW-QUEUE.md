@@ -90074,3 +90074,4 @@ intel3: ot-disk-autoprune.service
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - OPS-LANE 14:50 PST trend: epyc10 scratch2 121900 MB (floor 50 GB), epyc14 scratch2 136669 MB (floor 150 GB).
 - 2026-12-28 14:50 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 14:51 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
