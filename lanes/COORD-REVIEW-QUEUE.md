@@ -97066,3 +97066,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-27 20:27 PST DIED [RD-C1X-STREAMER] ot-run oth-ubuntu-2165167-1798424030 on outgoing-giraffe: rc=1 after 7994 s, ended 04:27:01, log /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial/pnr_D.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-C1X-STREAMER/trial --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/RD-C | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./out/pnr_D/grt.log: [ERROR ORD-0013] Command units uninitialized. Use the read_liberty or set
