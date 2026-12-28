@@ -98683,3 +98683,5 @@ intel3: ok
 - 2026-12-28 03:10 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
 - 2026-12-28 03:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 03:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.0 h old (> 12 h); no counted database is released;
+- 03:10 DIE-QC epyc14 scratch2 free 85 GB, falling -39 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-28 03:11 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 63.0 h old (> 12 h); no counted database is released;
