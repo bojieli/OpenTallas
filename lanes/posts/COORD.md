@@ -12262,3 +12262,6 @@
   o="# COUNT 27 Dec 21:4x: units still counted signed whose M1/V1 count is non-zero (mostly census results that came after X17). NOT removed; COORD decides.\n# die\tunit\tdb_sha12\twhere\tcounts\n"
   for l in open("lanes/THREE-NUMBERS.tsv"):
 - 2026-12-27 21:55 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-27 22:00 PST FLEET epyc8 disk 22:00 PST: 99% used, 148 GB free (posted on change only: bucket or >=15 GB step; last 156 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-27 22:00 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
+- 2026-12-27 22:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 57.8 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 57.9 h old (> 12 h); no counted database is released;
