@@ -8459,6 +8459,19 @@ def cmd_bind(a):
         _fresh_write_text(out / "bind_vport_limits.json", json.dumps(_vp_rec, indent=1) + "\n")
         rep["vport_limits"] = {k: _vp_rec[k] for k in ("errors", "trial", "findings", "complete", "FIRST_INPUT_AGE")}
         B.errors.extend(_vp_errs)
+    # REDUCER-ALIGN 12-27: the slice reducer samples all 8 lanes in one edge (full strict binds stop; trial / scoped report)
+    if not omit_sinks:
+        import reducer_align
+        import svc_arrival_check as _SAC
+        _ra_rec, _ra_errs = reducer_align.check(sinks)
+        if _ra_rec:
+            rep["reducer_align"] = dict(reducers=_ra_rec, errors=_ra_errs)
+        _ra_trial = True if getattr(a, "trial", False) else _SAC.trial_from_env()
+        if _ra_errs and (_ra_trial or only_types_select(B.by_type, B.types) is not None):
+            for e in _ra_errs:
+                print(f"bind: DO_NOT_COUNT {e}", flush=True)
+        else:
+            B.errors.extend(_ra_errs)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,
