@@ -88382,3 +88382,14 @@ intel3: ok
 - 2026-12-28 09:00 PST RENDER [SMELL-WATCH -> DIE-KV; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1n PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/B2/kit/gen/kv3_pv_v1n/vis_review/place-gp-1228-0900PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-28 09:01 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 106.808932192 s (samples 124.349293804,91.778719269,106.808932192, io PSI avg10/avg60 14.62 16.35) at 16:55Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 09:01 PST SMELL [SMELL-WATCH -> DIE-KV; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v1n PLACE-GP: WNS -2141.4 ps, TNS -566004, 457 endpoints < -150; epyc14:/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/B2/kit/gen/kv3_pv_v1n/vis_review/place-gp-1228-0900PST. Early trigger: start the structural fix now; the kit keeps running.
+- 2026-12-28 09:02 PST FLEET-FIX HOST TABLE 17:02Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 92 GB free < floor 100 GB  |
+  | epyc7 | 0 GB | 6 (298 GB, oldest 0.2 h) | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 71 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 0 GB | 3 (246 GB, oldest 0.1 h) | 170 GB free | new folders ok |
+  | epyc10 | 510 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 279 GB | 0 | 187 GB free | new folders ok |
+  | epyc14 | 42 GB | 4 (328 GB, oldest 0.1 h) | 319 GB free | new folders ok |
+  | intel3 | 11 GB | 1 (200 GB, oldest 0.1 h) | 141 GB free | new job folders REFUSED (DRAINING) |
