@@ -229,3 +229,10 @@ intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w517_n_200_7bcf_x
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_dsrom_su_hcpost_lane_pr_5e96_x1227/so/signoff.json	52a1a531f2e4 5e96e3418367
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/dsfd_su_t_rxsf_d52b_x1227/so/signoff.json	69fad6ac4f16 d52b1c549e7e
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qfd_dv_s8_tap_bounded_f175_x1227/so/signoff.json	5ab51b1053da f175dbb19ff0
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_hdc_v41x_attn_tr_x#60.48x259.2_d823c1b1a6d103cd_4d88_x1227/so/signoff.json	eca51c434879 4d880c3afcd9
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_s81_su_smr_63f1_x1227/so/signoff.json	a86d1fc95e47 63f1439498de
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_hdc_v41x_attn_tr_x#60.48x259.2_68272e2badc5bb26_56d6_x1227/so/signoff.json	7de603048506 56d698340d7f
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_hdc_v41x_attn_tr_x#60.48x259.2_b90986717a7052f0_13b8_x1227/so/signoff.json	7deb660d0daf 13b815c11288
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_s81_svc_merge_h4_f3de_x1227/so/signoff.json	d88df63cd13a f3deb30def98
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_s81_su_sml_fold2_1e24_x1227/so/signoff.json	8635fd13620d 1e2432bb3bb3
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_hdc_v41x_attn_tr_x#60.48x259.2_8ef509b60c09476d_16b3_x1227/so/signoff.json	b1901d501ae5 16b3909ff806
