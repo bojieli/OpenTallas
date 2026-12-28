@@ -88846,3 +88846,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:10 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 137 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 10:11 DIE-QC epyc14 scratch2 free 222 GB, falling 43 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 10:12 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
+- 2026-12-28 10:12 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 65.969546826 s (samples 79.090116351,51.113068181,65.969546826, io PSI avg10/avg60 15.17 14.69) at 18:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
