@@ -87843,3 +87843,4 @@ intel3: ok
 - 2026-12-28 06:30 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: /srv/opentallas-scratch2 63 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
 - 2026-12-28 06:30 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.4 h old (> 12 h); no counted database is released;
 - 2026-12-28 06:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 06:30 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3547011 on mighty-parakeet: rc=78 after 4 s, ended 14:30:29, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/4a7c/run.log, cmd: --mem 24 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/4a7c --disk 3 -- bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (117 of 150 GB scratch free); a draining host takes 
