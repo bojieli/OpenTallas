@@ -87732,3 +87732,4 @@ intel3: ok
 - 2026-12-28 06:10 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-28 06:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 66.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 06:10 PST DIED [hub-coord] ot-run oth-ubuntu-1619645-1798461529 on tolerant-swine: rc=6 after 5523 s, ended 06:10:25, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/fix2_pvf1445dce.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc7 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=C3 12:40:09 pvf1445dce no hold end left: reroute only
+- 2026-12-28 06:10 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 89 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
