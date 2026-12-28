@@ -7734,3 +7734,4 @@
   | intel3 | 11 GB | 1 (200 GB, oldest 0.1 h) | 141 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 09:03 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 17:03Z
 - 2026-12-28 09:05 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 4 GB free (step 5 GB: at 0 every lane stops) at 2026-12-28T17:05:01Z. Grew most since the last run: /tmp/academic-clock-path-1203 +2682MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=183981MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
+- 2026-12-28 09:09 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 17:09Z
