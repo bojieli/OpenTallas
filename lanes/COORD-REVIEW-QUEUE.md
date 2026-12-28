@@ -87825,3 +87825,4 @@ intel3: ok
 - 2026-12-28 06:28 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 58.27
 - 2026-12-28 06:28 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:28Z
 - 2026-12-28 06:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 63 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 06:28 PST DIED [DRC-FIX] ot-run otrun-tolerant-swine-1144235 on tolerant-swine: rc=78 after 1 s, ended 06:28:30, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/4508/run.log, cmd: --mem 24 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/4508 --disk 3 -- bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (63 of 140 GB scratch free); a draining host take
