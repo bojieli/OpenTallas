@@ -12799,3 +12799,5 @@
 - 2026-12-28 14:32 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=27.61 avg60=25.60; load 85.29
 - 2026-12-28 14:34 PST FLEET ALERT epyc8 scratch2 free 144 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 14:38 PST FLEET watch: intel3 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;78 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;74 GB /dpkit-svc_lo_dsdv_svc_rs__t2-3709534 paused=false oth-ubuntu-3700833-1798474707; No action by me.
+- 2026-12-28 14:40 PST FLEET epyc8 disk 14:40 PST: 99% used, 139 GB free (posted on change only: bucket or >=15 GB step; last 150 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 14:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
