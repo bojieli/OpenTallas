@@ -98580,3 +98580,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 02:26 PST trend: intel3 scratch2 136619 MB.
+- 2026-12-28 02:26 PST FLEET epyc13 hourly: dockerd D-state 2 of 220 threads; io PSI avg10=14.41 avg60=16.30; load 79.57
