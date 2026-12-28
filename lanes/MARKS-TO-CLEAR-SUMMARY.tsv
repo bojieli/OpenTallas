@@ -26,7 +26,7 @@ S81	merged-deck-fail-spacing	51	ECO
 S81	record-DRC-NOT-MEASURED	42	check-only
 S81	PRL	37	re-route
 S81	repair-controls-unproven	37	check-only
-S81	archive-pending	29	check-only
+S81	archive-pending	30	check-only
 S81	router-DRC>0	25	ECO
 S81	keepout	23	ECO
 S81	slot-fit	17	re-route
@@ -37,7 +37,7 @@ S81	slot-not-checked	1	check-only
 KV	die-obligation	125	ECO
 KV	layout-to-replace	67	re-route
 KV	router-DRC>0	30	ECO
-KV	archive-pending	23	check-only
+KV	archive-pending	26	check-only
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	slot-fit	5	re-route
