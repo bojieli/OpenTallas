@@ -61,20 +61,23 @@ def lef_pins(path):
 
 
 def alignment(info, pins):
-    bad = []
-    prev = None
+    """d and q of a bit opposite each other on the two faces, on the pin layer, in bit order at the pitch."""
+    bad, prev = [], None
+    h = info["axis"] == "H"
+    layer, along, across, extent = ("M4", 1, 0, info["width_um"]) if h else ("M5", 0, 1, info["height_um"])
     for i in range(info["bits"]):
         d, q = pins.get("d[%d]" % i), pins.get("q[%d]" % i)
         if not d or not q:
             bad.append("bit %d pin missing in LEF" % i)
             continue
-        yd, yq = (d[1][1] + d[1][3]) / 2, (q[1][1] + q[1][3]) / 2
-        if d[0] != "M4" or q[0] != "M4" or abs(yd - yq) > 1e-4 or d[1][0] > 1e-4 or abs(q[1][2] - info["width_um"]) > 1e-4:
+        vd, vq = ((p[1][along] + p[1][along + 2]) / 2 for p in (d, q))
+        if d[0] != layer or q[0] != layer or abs(vd - vq) > 1e-4 or d[1][across] > 1e-4 \
+                or abs(q[1][across + 2] - extent) > 1e-4:
             bad.append("bit %d pins not opposite: %s %s" % (i, d, q))
         step = -info["pitch_um"] if info["reverse"] else info["pitch_um"]
-        if prev is not None and abs(yd - prev - step) > 1e-4:
+        if prev is not None and abs(vd - prev - step) > 1e-4:
             bad.append("bit %d out of order/pitch" % i)
-        prev = yd
+        prev = vd
     return bad
 
 
