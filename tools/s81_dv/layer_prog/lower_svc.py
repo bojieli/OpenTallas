@@ -1402,7 +1402,7 @@ def sot_booking_for(job, s):
     # a placed die's added lane cycles per head (svc_cycles.so_path; all 0 without a table)
     cyc = {t: svc_cycles.so_path(getattr(job, 'cycles', None), sd) for sd, (t, _, _) in depth.items()}
     for g in range(H):
-        r0 = at[f'SMJ_OP{g}'] + 1
+        r0 = at[f'SMJ_OP{g}'] + max(1, SVC_DN_N)          # first operand row: one link word after the header
         stride = max(2 if getattr(job, 'hs', 16) == 8 else 1, SVC_DN_N)     # operand rows leave the host N apart
         w_lat = SOT_W_LAT + cyc[g]['write']
         wr[g] = (r0 - pw1 + w_lat - SOT_SLACK, r0 + 31 * stride - pw1 + w_lat + SOT_SLACK)

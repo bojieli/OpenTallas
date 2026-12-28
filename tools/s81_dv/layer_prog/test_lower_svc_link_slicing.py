@@ -9,7 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 for _k in ('OT_SVC_DN_SL', 'OT_SVC_RO_SL'):
     os.environ.pop(_k, None)
 import lower_svc as L  # noqa: E402
-L.set_stage_dates(2)
 
 
 def job(T=128):
@@ -32,8 +31,15 @@ def job(T=128):
 
 
 def run(dn, ro):
-    L.set_link_slicing(dn, ro)
-    return job().schedule(1000, 1000, 1000, 40, 40)
+    """the 8-head stage-set calendar; the module's stage dates and link slicing are put back (other tests share it)"""
+    stages = L.SVC_STAGES
+    L.set_stage_dates(2)
+    try:
+        L.set_link_slicing(dn, ro)
+        return job().schedule(1000, 1000, 1000, 40, 40)
+    finally:
+        L.set_stage_dates(stages)
+        L.set_link_slicing(1, 1)
 
 
 def check(s, dn, ro):
@@ -54,7 +60,10 @@ def test_off_and_on():
         check(s, dn, ro)
         assert s['done'] > base['done']
         a, b = s['passes'][0], base['passes'][0]
-        assert (a['po'] - a['pio']) - (b['po'] - b['pio']) == L.p_link_extra(33, 8) > 0
+        L.set_link_slicing(dn, ro)
+        extra = L.p_link_extra(33, 8)
+        L.set_link_slicing(1, 1)
+        assert (a['po'] - a['pio']) - (b['po'] - b['pio']) == extra > 0
     L.set_link_slicing(1, 1)
 
 
