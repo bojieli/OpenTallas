@@ -89004,3 +89004,14 @@ intel3: ok
 - 2026-12-28 10:33 PST RENDER [SMELL-WATCH -> LOGICFIX-KV; cc COORD] 1 checkpoint render(s) started: 1181451 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/LOGICFIX-KV/kits/qkd_kvs_pcc_h_head_p__293.76x267.84/vis_review/place-gp-1228-1030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 10:33 PST trend: intel3 scratch2 86672 MB.
 - OPS-LANE 10:33 PST trend: epyc10 scratch2 256164 MB (floor 50 GB), epyc14 scratch2 193649 MB (floor 150 GB).
+- 2026-12-28 10:34 PST FLEET-FIX HOST TABLE 18:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 44 GB free < floor 150 GB  |
+  | epyc7 | 461 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 25 GB | 0 | 52 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 167 GB | 0 | 113 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 91 GB | 6 (505 GB, oldest 0.5 h) | 250 GB free | new folders ok |
+  | epyc13 | 223 GB | 0 | 189 GB free | new folders ok |
+  | epyc14 | 59 GB | 2 (291 GB, oldest 0.1 h) | 188 GB free | new folders ok |
+  | intel3 | 106 GB | 2 (128 GB, oldest 0.1 h) | 84 GB free | new job folders REFUSED (DRAINING) |
