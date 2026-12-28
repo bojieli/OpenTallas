@@ -17,6 +17,7 @@
 # TOOL-RESET / T2), OT_STAGEBAL_FREEZE_RE (names never moved; default reset-ish), OT_STAGEBAL_PS_PER_UM (1.0),
 # OT_STAGEBAL_TARGET_PS (30), OT_STAGEBAL_MAX_MOVE_UM (800, cumulative), OT_STAGEBAL_AUTO_MAX_MOVE_UM (400),
 # OT_STAGEBAL_MAX_UTIL (0.7 per 20 um bin), OT_STAGEBAL_T0_PS (760, one relay segment), OT_STAGEBAL_HALO_UM (2),
+# OT_STAGEBAL_SPAN_UM (unset = off: bound on how far a move may leave the source / load bbox, stage_balance.py SPAN-GUARD),
 # OT_STAGEBAL_DEPTH (64 buffers), OT_STAGEBAL_FANOUT_CAP (4096 loads, more = frozen), OT_STAGEBAL_OUT (default RESULTS_DIR).
 # Guards (FABLE review 11-29): no leg ends below min(its slack, 0); chained neighbours are not pushed into failure; rigid
 # group moves only (no per-bit snap); destination density cap; moved cells become PLACED; failure -> STAGEBAL_FAILED.
@@ -451,9 +452,11 @@ proc stage_balance_run {} {
     puts "STAGEBAL drivers (C-PV-SOFTSEAT): $dp cut-port bits, $dr soft launch registers seeded as drv, $dl ports end at logic (left to GPL)"
   }
   puts "STAGEBAL extract: [dict size $::sb_grp] stage flops ($gone seed names not found), $nleg legs ($nos without slack), $nrst reset-driving flops left to TOOL-RESET, $nfrz frozen, $nblk blockages, [expr {[clock seconds] - $t0}] s"
+  set span [sb_env OT_STAGEBAL_SPAN_UM ""]
+  set spanarg [expr {$span eq "" ? {} : [list --span-margin $span]}]
   if {[catch {exec python3 -I $py $xf --moves $mv --report $rp --k $k --target [sb_env OT_STAGEBAL_TARGET_PS 30] \
                  --max-move [sb_env OT_STAGEBAL_MAX_MOVE_UM 800] --max-move-auto [sb_env OT_STAGEBAL_AUTO_MAX_MOVE_UM 400] \
-                 --max-util [sb_env OT_STAGEBAL_MAX_UTIL 0.7] --t0 [sb_env OT_STAGEBAL_T0_PS 760]} out]} {
+                 --max-util [sb_env OT_STAGEBAL_MAX_UTIL 0.7] --t0 [sb_env OT_STAGEBAL_T0_PS 760] {*}$spanarg} out]} {
     puts "STAGEBAL solver failed, DB unchanged: $out"
     catch { set mf [open [file join $odir STAGEBAL_FAILED] w]; puts $mf $out; close $mf }
     return
