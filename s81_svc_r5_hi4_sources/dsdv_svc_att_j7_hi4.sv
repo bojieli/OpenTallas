@@ -567,7 +567,19 @@ module dsdv_svc_att_j7_hi4 #(
         if (!rn_a) dp_r <= 2'(DIE_ID);
         else if (DPX && hdr_mine && h_type == 4'd12 && q_d[57]) dp_r <= q_d[56:55];
     wire g_own = sid_g[5:4] == (DPX ? dp_r : 2'(DIE_ID)) && sid_g[7:6] == st_r;
-`ifdef OT_SVC_ATT_RDPIPE
+`ifdef OT_SVC_ATT_SCPIPE
+    // PVSO-ATT-SCAN (12-28, -DOT_SVC_ATT_SCPIPE, requires OT_SVC_ATT_RDPIPE; undefined = as before): the scanner's result
+    // {bank, own, held, entry word} is registered once, and every write it causes (fetch FIFO word and pointer, head
+    // register, sel_held, x_own, x_rk, x_n) starts at these flops.  The scan decision keeps the path
+    // H -> sid select -> own test -> full flag (a flop) -> advance.  The FIFO occupancy is counted at the decision (fqc,
+    // = fq_w - fq_r of the unpipelined form including the entry in the stage), so a full FIFO stops the scanner at
+    // the same entry.  Cost: a fetch entry reaches its FIFO one edge later (not cycle-exact).
+`ifndef OT_SVC_ATT_RDPIPE
+    initial $fatal(1, "OT_SVC_ATT_SCPIPE requires OT_SVC_ATT_RDPIPE");
+`endif
+    reg [4:0] fqc [0:1];                             // entries accepted and not yet popped, 0..16
+    wire f_full = sid_g[8] ? fqc[1][4] : fqc[0][4];
+`elsif OT_SVC_ATT_RDPIPE
     // both PCs' full flags from the pointer flops, then the sid select (was the select in front of the subtract)
     wire [1:0] f_full2 = {(fq_w[1] - fq_r[1]) >= 5'd16, (fq_w[0] - fq_r[0]) >= 5'd16};
     wire f_full = f_full2[sid_g[8]];
@@ -575,10 +587,37 @@ module dsdv_svc_att_j7_hi4 #(
     wire f_full = (fq_w[sid_g[8]] - fq_r[sid_g[8]]) >= 5'd16;
 `endif
     wire sw_step = sw_have && !(g_own && f_full);    // the fetch side waits on the elastic HBM boundary only
+    // the scanner's write side: the decision itself, or (OT_SVC_ATT_SCPIPE) the stage behind it
+`ifdef OT_SVC_ATT_SCPIPE
+    reg sp_v, sp_own, sp_held, sp_bank;
+    reg [25:0] sp_e;                                 // {k[3:0], rank[9:0], block[11:0]}
+    wire sc_v_ok = sw_step && sw_i < sw_nc;
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) sp_v <= 1'b0; else sp_v <= sc_v_ok;
+    always @(posedge clk) begin
+        sp_own <= g_own; sp_held <= sid_g[7:6] == st_r;
+`ifndef OT_SVC_ATT_SCPIPE_MUT2
+        sp_bank <= sid_g[8];
+`endif
+        sp_e <= {sid_g[3:0], s_rank, sid_g[20:9]};
+    end
+`ifdef OT_SVC_ATT_SCPIPE_MUT2
+    wire sc_bank = sid_g[8];                          // negative control: the FIFO bank from the unregistered word
+`else
+    wire sc_bank = sp_bank;
+`endif
+    wire sc_ok = sp_v, sc_own = sp_own, sc_held = sp_held;
+    wire [9:0] sc_rank = sp_e[21:12];
+    wire [25:0] sc_e = sp_e;
+`else
+    wire sc_ok = sw_step && sw_i < sw_nc, sc_own = g_own, sc_held = sid_g[7:6] == st_r, sc_bank = sid_g[8];
+    wire [9:0] sc_rank = s_rank;
+    wire [25:0] sc_e = {sid_g[3:0], s_rank, sid_g[20:9]};
+`endif
 `ifdef OT_SVC_SEL_PENDING
     dsdv_svc_sel_mask u_sel_mask (
-        .clk(clk), .rst_n(rn_a), .accept(sw_step && sw_i < sw_nc),
-        .rank(s_rank), .owned(sid_g[7:6] == st_r), .visible(sel_held));
+        .clk(clk), .rst_n(rn_a), .accept(sc_ok),
+        .rank(sc_rank), .owned(sc_held), .visible(sel_held));
 `endif
 `ifdef OT_SVC_ATT_RDPIPE
     // DIE-S81-85 read-data retime (11-09): a head register per PC holds the head entry fq[p][fq_r[p]] (raw
@@ -586,7 +625,7 @@ module dsdv_svc_att_j7_hi4 #(
     // TT pre-route -179 ps).  The arithmetic stays at the issue (at the push it put the 16:1 sid mux of the sw word in
     // front of it, TT -200 ps).  Cycle-exact: the head is fq[p][fq_r[p]] whenever the FIFO is non-empty.
     reg [25:0] fhd [0:1];                            // {k[3:0], rank[9:0], block[11:0]}
-    wire fq_push = sw_step && sw_i < sw_nc && g_own;
+    wire fq_push = sc_ok && sc_own;
 `endif
     wire [9:0] sw_pay_b0 = 10'(s_first) + 10'(f_idx[5:0]) * 10'd16;
     wire [4:0] sw_pay_n0 = (32'(s_cnt) - 32'(f_idx) * 16 >= 16) ? 5'd16 : 5'(32'(s_cnt) - 32'(f_idx) * 16);
@@ -1551,18 +1590,18 @@ module dsdv_svc_att_j7_hi4 #(
         if (m_rwv) land[m_rws] <= {112'd0, m_rwb};
 `endif
         // S81-ROWX held list: every row this die / stack holds, in the scanner's rank order
-        if (RX && sw_step && sw_i < sw_nc && g_own && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= s_rank;
+        if (RX && sc_ok && sc_own && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= sc_rank;
         // fetch FIFO push
-        if (sw_step && sw_i < sw_nc && g_own)
-            fq[sid_g[8]][fq_w[sid_g[8]][3:0]] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+        if (sc_ok && sc_own)
+            fq[sc_bank][fq_w[sc_bank][3:0]] <= sc_e;
 `ifdef OT_SVC_ATT_RDPIPE
         for (k = 0; k < 2; k = k + 1) begin
 `ifdef OT_SVC_ATT_RDPIPE_MUT2
             if (1'b0)                                // negative control: the push into an empty head is not captured
 `else
-            if (fq_push && sid_g[8] == 1'(k) && fq_w[k] == fq_r[k] + 5'(nf[k]))
+            if (fq_push && sc_bank == 1'(k) && fq_w[k] == fq_r[k] + 5'(nf[k]))
 `endif
-                fhd[k] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+                fhd[k] <= sc_e;
             else if (nf[k])
                 fhd[k] <= fq[k][4'(fq_r[k][3:0] + 4'd1)];
         end
@@ -1594,6 +1633,9 @@ module dsdv_svc_att_j7_hi4 #(
             for (k = 0; k < 2; k = k + 1) begin
                 cr[k] <= 4'(DQ); wk_w[k] <= 0; wk_r[k] <= 0; wr_on[k] <= 0; wr_r[k] <= 0; sc_n[k] <= 0;
                 fq_w[k] <= 0; fq_r[k] <= 0;
+`ifdef OT_SVC_ATT_SCPIPE
+                fqc[k] <= 0;
+`endif
             end
             sw_w <= 0; sw_r <= 0; sw_i <= 0;
 `ifdef OT_RDMEM_WQ
@@ -1669,19 +1711,28 @@ module dsdv_svc_att_j7_hi4 #(
             // ---- SEL words / scanner
             if (sel_pay) begin sw_w <= sw_w + 1'b1; if (sw_w - sw_r >= 6'd32) fc[5] <= 1'b1; end
             if (sw_step) begin
-                if (sw_i < sw_nc) begin
-`ifndef OT_SVC_SEL_PENDING
-                    sel_held[s_rank] <= sid_g[7:6] == st_r;
-`endif
-                    if (g_own) fq_w[sid_g[8]] <= fq_w[sid_g[8]] + 1'b1;
-                    if (RX) x_own[s_rank] <= g_own;                                   // RO held mask
-                    if (RX && g_own) begin
-                        if (32'(x_n) < XN) x_n <= x_n + 1'b1; else x_ovf <= 1'b1;        // held list overflow
-                    end
-                end
                 if (sw_i == 5'd15 || sw_i + 1'b1 >= sw_nc) begin sw_i <= 0; sw_r <= sw_r + 1'b1; end
                 else sw_i <= sw_i + 1'b1;
             end
+            if (sc_ok) begin
+`ifndef OT_SVC_SEL_PENDING
+                sel_held[sc_rank] <= sc_held;
+`endif
+                if (sc_own) fq_w[sc_bank] <= fq_w[sc_bank] + 1'b1;
+                if (RX) x_own[sc_rank] <= sc_own;                                   // RO held mask
+                if (RX && sc_own) begin
+                    if (32'(x_n) < XN) x_n <= x_n + 1'b1; else x_ovf <= 1'b1;        // held list overflow
+                end
+            end
+`ifdef OT_SVC_ATT_SCPIPE
+            for (k = 0; k < 2; k = k + 1)
+`ifdef OT_SVC_ATT_SCPIPE_MUT
+                // negative control: occupancy counted at the FIFO write, without the entry in the stage (overflows)
+                fqc[k] <= fqc[k] + 5'(sp_v && sp_own && sp_bank == 1'(k)) - 5'(nf[k]);
+`else
+                fqc[k] <= fqc[k] + 5'(sc_v_ok && g_own && sid_g[8] == 1'(k)) - 5'(nf[k]);
+`endif
+`endif
             // ---- job start (WIN_LOAD)
             if (start) begin
                 if (job_open) fc[6] <= 1'b1;                                  // a job while one is open
