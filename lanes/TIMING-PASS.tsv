@@ -1,7 +1,8 @@
-# 2026-12-27 18:36 COUNT. die	unit	db_sha12	evidence
+# 2026-12-27 18:47 COUNT. die	unit	db_sha12	evidence
 QC	cbn_q01__clab6e67f2	bedb9975fedc	record reason only merged_gds_drc NOT RUN; census TT -10.83, internal hold 0
 QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	record reason only merged_gds_drc NOT RUN; census TT -32.97, internal hold 0
 QC	cbn_q11__cl49ae4555	9d13c03eed0d	record reason only merged_gds_drc NOT RUN; timing_passes true on record 22a6e088994a
 QC	cbf_q00__cl870de686	a0a3c821089e	hold row is for merged_gds_drc NOT RUN only; census TT 20.73, internal hold 0
 QC	cbn_q00__cl622f65d2	818f38c5869d	record SIGNED; excluded only because M1/V1 not judged
-QC	qfd_qc_su_lane_w_l4	b679baa414c5	REBUILT database e16861e91f62 (not the counted one named in col 3, which has the logic fault): record 7cc807eb8e51 epyc14 QC-REBUILD-B/lwr31/g18_l4, TT 39.49, internal FF 0, port hold -26.91 to parent, router DRC 0 (route_bind on the M1 25/V1 27 twin, same DEF); antenna, full merged DRC, io_hold_parent not run; view not exported
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	REBUILT database e16861e91f62 (not the counted one named in col 3, which has the logic fault): record 7cc807eb8e51 epyc14 QC-REBUILD-B/lwr31/g18_l4, TT 39.49, internal FF 0, port hold -26.91 to parent, router DRC 0 (route_bind on the M1 25/V1 27 twin, same DEF); antenna, full merged DRC, io_hold_parent not run; view not exported	e16861e91f62
+QC	qfd_tile_nk_a0c	caae5fdb6e10	exclusion is M1/V1 markers in the child cores only (names no database); record SIGNED, internal FF core_n 0

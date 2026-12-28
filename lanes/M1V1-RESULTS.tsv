@@ -1,19 +1,20 @@
-# 2026-12-27 18:29 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
+# 2026-12-27 18:45 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
 0136c2c909ec	dirty	b19f census M1.S.2=32 M1.S.6=1 V1.S.4=340
 016f78086baf	dirty	b19f census M1.S.2=1508 M1.S.6=138
 0225e7973106	dirty	b19f census M1.S.2=62 M1.S.6=120 V1.S.4=28
-0525acf1e3e3	dirty	b19f census M1.S.2=203 M1.S.6=161 V1.S.4=138
-0831b8de6b6e	dirty	b19f census M1.S.2=361 M1.S.4-5=2 M1.S.6=130 V1.S.4=145
+0525acf1e3e3	dirty	M1.S.2=203 S.4-5=0 S.6=6192 V1.S.4=138
+0831b8de6b6e	dirty	M1.S.2=361 S.4-5=2 S.6=4683 V1.S.4=145
 084734b4b147	dirty	b19f census M1.S.2=337 M1.S.6=115 V1.S.4=124
 0da2c80b2048	dirty	b19f census M1.S.2=9 M1.S.6=1 V1.S.4=325
 11f32154a370	dirty	b19f census M1.S.2=151 M1.S.6=241
 13aefbfc5d46	dirty	M1.S.6=64 (lane recount b418)
-13bf032b0279	dirty	b19f census M1.S.2=50 M1.S.6=216 V1.S.4=409
+13bf032b0279	dirty	M1.S.2=50 S.4-5=0 S.6=6172 V1.S.4=409
 13fda6080166	dirty	M1.S.2=0 S.4-5=0 S.6=1334 V1.S.4=0
 182b8bf904a9	dirty	M1.S.2=325 S.4-5=0 S.6=3858 V1.S.4=61
 1858dd7bf97d	dirty	b19f census M1.S.2=21 V1.S.4=138
 189cf45e83c6	dirty	M1.S.6 own markers (SF-S81-CSLICE, deck 0ebd6f97eb95)
 19365b2c74f6	dirty	b19f census M1.S.2=33 M1.S.6=1 V1.S.4=203
+19b42862ae4e	dirty	M1.S.2=12 S.4-5=0 S.6=156 V1.S.4=8
 19b7c1b150d2	dirty	b19f census M1.S.2=944 M1.S.6=388 V1.S.4=161
 1d90495c546d	dirty	b19f census M1.S.2=565 M1.S.6=181
 1dd595852586	dirty	b19f census M1.S.2=143 M1.S.6=188
@@ -36,7 +37,7 @@
 30dbd2e88292	dirty	b19f census M1.S.2=27 M1.S.6=1 V1.S.4=208
 31eac4678512	dirty	b19f census M1.S.2=670 M1.S.6=278
 345525730b06	dirty	b19f census M1.S.2=174 M1.S.6=116 V1.S.4=71
-346edbc718db	dirty	b19f census M1.S.2=100 M1.S.6=1 V1.S.4=987
+346edbc718db	dirty	M1.S.2=100 S.4-5=0 S.6=5340 V1.S.4=987
 35db240def0b	dirty	b19f census M1.S.2=273 M1.S.6=330 V1.S.4=436
 363b6f50f8e3	dirty	b19f census M1.S.2=4 M1.S.6=27
 367a8fa384c3	dirty	b19f census M1.S.2=9 M1.S.6=3 V1.S.4=274
@@ -69,7 +70,7 @@
 4c6148c307af	dirty	M1.S.2=25 S.4-5=0 S.6=173 V1.S.4=3
 5175e2cf48c7	dirty	b19f census M1.S.2=16 M1.S.6=1 V1.S.4=90
 52a0754a42de	dirty	M1.S.2=0 S.4-5=0 S.6=3582 V1.S.4=0
-530beb43933b	dirty	b19f census M1.S.2=177 M1.S.4-5=2 M1.S.6=488 V1.S.4=176
+530beb43933b	dirty	M1.S.2=177 S.4-5=2 S.6=3528 V1.S.4=176
 535da5d19c53	dirty	b19f census M1.S.2=11 M1.S.6=37
 5385ccbde304	dirty	b19f census M1.S.2=163 M1.S.6=162
 54e2db96092a	dirty	b19f census M1.S.2=26 V1.S.4=109
@@ -93,7 +94,7 @@
 6f5aa3e40382	dirty	b19f census M1.S.2=1264 M1.S.4-5=3 M1.S.6=566
 70f70eedf89d	dirty	b19f census M1.S.2=1496 M1.S.4-5=2 M1.S.6=349
 722301994465	dirty	b19f census M1.S.2=23 M1.S.6=3 V1.S.4=5
-7412ad1a9036	dirty	b19f census M1.S.2=7 M1.S.6=84 V1.S.4=237
+7412ad1a9036	dirty	M1.S.2=7 S.4-5=0 S.6=5921 V1.S.4=237
 78b18bc6b81d	dirty	b19f census M1.S.2=143 M1.S.6=188
 790e3201db00	dirty	M1.S.2=10 S.4-5=0 S.6=465 V1.S.4=1
 7e45396df30a	dirty	b19f census M1.S.2=1204 M1.S.6=507
@@ -114,7 +115,7 @@
 945637bf89a9	dirty	b19f census M1.S.2=952 M1.S.6=186
 95a37e0cd906	dirty	b19f census M1.S.2=13 M1.S.6=34
 9601dd59ebf8	dirty	b19f census M1.S.2=532 M1.S.4-5=3 M1.S.6=157
-963f7cb71c56	dirty	b19f census M1.S.2=86 V1.S.4=817
+963f7cb71c56	dirty	M1.S.2=86 S.4-5=0 S.6=3869 V1.S.4=817
 966ac2f5b6d1	dirty	b19f census M1.S.2=143 M1.S.6=188 V1.S.4=172
 97866b7d4f8e	dirty	b19f census M1.S.2=385 M1.S.6=179
 97c40f22c795	dirty	b19f census M1.S.2=19 V1.S.4=115
@@ -124,7 +125,7 @@
 9bcd23e17a40	dirty	b19f census M1.S.2=26 V1.S.4=273
 9de8cd8147e5	dirty	b19f census M1.S.2=6 M1.S.6=11
 9e4df6ba54ba	dirty	b19f census M1.S.2=387 M1.S.6=303
-9f324c9700cc	dirty	b19f census M1.S.2=54 V1.S.4=372
+9f324c9700cc	dirty	M1.S.2=54 S.4-5=0 S.6=2026 V1.S.4=372
 a2b33d536cea	dirty	b19f census M1.S.2=344 M1.S.4-5=2 M1.S.6=302 V1.S.4=253
 a2bfe39e0b88	dirty	M1.S.2=0 S.4-5=0 S.6=2409 V1.S.4=0
 a5b1e197a4d5	dirty	b19f census M1.S.2=912 M1.S.6=35 V1.S.4=246
@@ -163,8 +164,9 @@ c6f80412a2d8	dirty	M1.S.2=371 S.4-5=2 S.6=4755 V1.S.4=142
 cb96bc35ba6e	dirty	b19f census M1.S.2=583 M1.S.4-5=1 M1.S.6=279
 cb96efd3c1f1	dirty	b19f census M1.S.2=1027 M1.S.6=247
 ccb472cfa210	dirty	b19f census M1.S.2=269 M1.S.6=137 V1.S.4=95
+cce5171cc52d	dirty	M1.S.2=46 S.4-5=0 S.6=1029 V1.S.4=78
 ce8245d4bec2	dirty	b19f census M1.S.2=27 M1.S.6=1 V1.S.4=309
-ceda73b2ce30	dirty	b19f census M1.S.2=613 M1.S.4-5=1 M1.S.6=326 V1.S.4=211
+ceda73b2ce30	dirty	M1.S.2=613 S.4-5=1 S.6=5573 V1.S.4=211
 cf4bae456ed1	dirty	b19f census M1.S.2=346 M1.S.6=400
 cf7f0c05ea6b	dirty	b19f census M1.S.2=578 M1.S.6=418
 cf978a33ed95	dirty	M1.S.2=62 S.4-5=0 S.6=2640 V1.S.4=556
@@ -176,6 +178,7 @@ db095894cb86	dirty	b19f census M1.S.2=37 M1.S.4-5=2 M1.S.6=56
 db3f2140b672	dirty	M1.S.2=136 S.4-5=0 S.6=2306 V1.S.4=70
 dbc8f86a87b7	dirty	b19f census M1.S.2=23 M1.S.6=2 V1.S.4=181
 de26bc1017ae	dirty	M1.S.2=13 S.4-5=0 S.6=2699 V1.S.4=547
+e430faed255b	dirty	M1.S.2=0 S.4-5=0 S.6=3 V1.S.4=0
 e4c20515d46a	dirty	b19f census M1.S.2=25 V1.S.4=267
 e75a0aaa0397	dirty	b19f census M1.S.2=20 M1.S.6=1 V1.S.4=122
 e9eef03d5cc3	dirty	M1.S.2=0 S.4-5=0 S.6=8631 V1.S.4=0

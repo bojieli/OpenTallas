@@ -447,12 +447,12 @@ HEAD	hd_host_w	babf48a7ce59	clean	not-shown	unknown
 HEAD	hd_lep0N	566976b27306	errors	not-shown	unknown
 HEAD	hd_lep0N_w	3f2844b7b7be	clean	not-shown	unknown
 HEAD	hd_mesh	b995800a32fc	clean	pass	unknown
-HEAD	hd_mesh_e	19b42862ae4e	clean	pass	unknown
+HEAD	hd_mesh_e	19b42862ae4e	clean	pass	errors
 HEAD	hd_serdes	7853e16df296	clean	pass	errors
 HEAD	hd_spn	be95616542fa	clean	pass	unknown
 HEAD	hd_spn_end	566345b0a030	clean	pass	unknown
-HEAD	hd_spn_eshim_rx	cce5171cc52d	clean	pass	unknown
-HEAD	hd_spn_eshim_tx	e430faed255b	clean	pass	unknown
+HEAD	hd_spn_eshim_rx	cce5171cc52d	clean	pass	errors
+HEAD	hd_spn_eshim_tx	e430faed255b	clean	pass	errors
 HEAD	hd_spn_wshim_rx	2876fb6bb389	clean	pass	unknown
 HEAD	hd_spn_wshim_tx	6123686adf0f	clean	pass	unknown
 HEAD	hd_st_k5	db22e890b443	clean	pass	unknown
