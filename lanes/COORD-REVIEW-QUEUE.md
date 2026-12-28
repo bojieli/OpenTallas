@@ -96526,3 +96526,4 @@ intel3: ok
   intel3 | 396 / 1007 | 360 | 28.58 / 112 | ? / ? | -
   intel2 | 364 / 1007 | 375 | 83.18 / 112 | ? / ? | -
 - OPS-LANE 18:08 PST trend: intel3 scratch2 368980 MB.
+- 2026-12-27 18:09 PST DIED [SF-HEAD] ot-run oth-ubuntu-3345726-1798423467 on tolerant-swine: rc=1 after 277 s, ended 18:09:01, log /srv/opentallas-scratch2/claude/SF-HEAD/cure/epc2/so.log, cmd: --mem 60 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/cure/epc2/so -- env OT_LANE=SF-HEAD SIGNOFF_ | class=DESIGN-FAIL cause=- drc: NOT RUN | evidence=./short_scan/scan.log: Features included (+) or not (-): +GPU +GUI +Python ./short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must be honore
