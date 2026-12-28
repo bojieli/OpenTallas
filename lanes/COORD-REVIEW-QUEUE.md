@@ -89529,3 +89529,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.4 h old (> 12 h); no counted database is released;
 - 2026-12-28 12:30 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 12:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 12:30 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 1 GB free (step 2 GB: at 0 every lane stops) at 2026-12-28T20:30:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +107MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=184518MB /tmp/claude-1000/-home-ubuntu/f204cd04-b1e1-485a-941a-2dd4dcf77f76=8699MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d4c6ed1a-1073-4cec-8e4a-8d308402dd87=4376MB /tmp/claude-1000/hr_work/pr2=1290MB 
