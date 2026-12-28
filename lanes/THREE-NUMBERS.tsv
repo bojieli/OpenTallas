@@ -522,7 +522,7 @@ QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a	clean	not-shown	unknown
 QC	qfd_qc_su_lane_w_l1	a2b1791919d3	clean	not-shown	unknown
 QC	qfd_qc_su_lane_w_l2	88ed5c607e68	clean	not-shown	unknown
 QC	qfd_qc_su_lane_w_l3	71b7774d9cdb	clean	not-shown	unknown
-QC	qfd_qc_su_lane_w_l4	b679baa414c5	clean	not-shown	unknown
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	clean	pass	unknown
 QC	qfd_qc_su_lane_w_l5	a9b3f61a406d	clean	not-shown	unknown
 QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea	clean	not-shown	unknown
 QC	qfd_qc_su_lane_w_l7	e779126ba032	clean	not-shown	unknown
