@@ -88126,3 +88126,4 @@ intel3: ok
 - 2026-12-28 08:01 PST RENDER [SMELL-WATCH -> LOGICFIX-KV; cc COORD] 1 checkpoint render(s) started: 2938391 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch/claude/LOGICFIX-KV/kits/qkd_kvs_pcc_h_head_p__293.76x267.84/vis_review/place-gp-1228-0800PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 08:01 PST trend: epyc10 scratch2 112786 MB (floor 50 GB), epyc14 scratch2 338053 MB (floor 150 GB).
 - 2026-12-28 08:02 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:02Z
+- OPS-LANE 08:02 PST trend: intel3 scratch2 219857 MB.
