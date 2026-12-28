@@ -89129,3 +89129,17 @@ intel3: ok
 - 2026-12-28 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4493 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 11:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.9 h old (> 12 h); no counted database is released;
 - 2026-12-28 11:00 PST DIED [S81-STREET] ot-run oth-ubuntu-1340438-1798478034 on civil-redfish: rc=8 after 6386 s, ended 19:00:15, log /srv/opentallas-scratch2/claude/S81-STREET/w119/e3/bind_g206.out, cmd: --max-wait 7200 --hosts epyc10 --strict-host --no-spill --mem 75 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-STREET/w119 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind_g206.log: BINDVERDICT FAIL bind rc 1; bind_errors_all FAIL, 2 error(s) on 0 type(s) | evidence=./bind_g206.log: 17:14Z g206 release check rc 0 RELCHECK PASS ./bind_g206.log: 17:14Z g206 all 9 stations: street_stn__svc_14__svc_15,street_stn__svc_2__svc_4,street_stn__iqf__svc_0,street_stn__svc_6__svc_8,street_stn__s_7S_x13__svc_15_rs,street_stn__svc_0__svc_1,street_stn__svc_10__svc_8,street_stn
+- 2026-12-28 11:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.8 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.0 h old (> 12 h); no counted database is released;
+- 2026-12-28 11:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 41 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 11:00 PST FLEET HOSTS TABLE 2026-12-28 11:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 640 / 1007 | 145 | 23.09 / 96 | ? / ? | -
+  epyc8 | 110 / 1007 | 46 | 74.82 / 96 | ? / ? | -
+  epyc9 | 449 / 1007 | 164 | 68.04 / 96 | ? / ? | -
+  epyc10 | 283 / 1007 | 226 | 154.58 / 96 | ? / ? | -
+  epyc13 | 116 / 1007 | 238 | 89.89 / 96 | ? / ? | -
+  epyc14 | 183 / 1007 | 164 | 68.60 / 96 | ? / ? | -
+  intel3 | 119 / 1007 | 73 | 139.13 / 112 | ? / ? | -
+  intel2 | 492 / 1007 | 41 | 22.28 / 112 | ? / ? | -
+- 2026-12-28 11:00 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 11:00 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): r1 deck [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
