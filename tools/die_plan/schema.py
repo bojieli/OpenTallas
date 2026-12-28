@@ -1335,6 +1335,8 @@ SCHEMA = {
                                        # STATION-STRIP-ROWS: banks sized for the plan bus; kit_istations may keep the
                                        # first bound-width+1 sites when synthesis bound a narrower bus
                                        "bit_sites_trim": {"type": "boolean"},
+                                       # one bank per BOUND stage, used only when the packed delay is deeper than regs_um
+                                       "bit_sites_deep_um": {"type": "array", "items": {"type": "array", "items": _xy}},
                                        "face_bit_sites_um": {"type": "array", "items": _xy},
                                        # WIDE-FLOAT-1 (kit_istations.chain_floats): "float" on EVERY entry of one bus
                                        # chain keeps its stage count (the lane cycles) but gives its stages no FIRM

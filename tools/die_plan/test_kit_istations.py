@@ -544,6 +544,26 @@ def test_packed_delay_deeper_than_plan_pins_first_sites_only():
     assert K.packed_input_delay("T", bus, _packed_txt(8, 7), 8, 7)["depth"] == 7
 
 
+def test_packed_delay_deeper_than_plan_seats_deep_banks():
+    import kit_istations as K
+    txt = _packed_txt(8, 3)
+    packed = K.packed_input_delay("T", dict(name="a", dir="in", width=8), txt, 8, 2)
+    bank = lambda y: [[round(0.054 * 30 * b, 3), y] for b in range(9)]
+    entry = dict(regs_um=[[0, 0], [1, 1]], bit_sites_um=[bank(1.08), bank(5.4)],
+                 bit_sites_deep_um=[bank(1.08), bank(2.7), bank(5.4)])
+    exact = (entry["bit_sites_um"], (1.404, 0.27), None)
+    call, rec = K.packed_exact_geometry("T", "a", txt, entry, packed, 8, exact)
+    assert " 8 3 {" in call and "{0 2.7}" in call and rec["actual_stage_count"] == 3
+    moved = [bank(1.08), bank(8.1)]                          # planned banks moved by another tool: the deep set is stale
+    assert K.deep_banks(entry, 3) and K.deep_banks(dict(entry, bit_sites_um=moved), 3) is None
+    for bad in (dict(entry, bit_sites_um=moved), dict(entry, bit_sites_deep_um=entry["bit_sites_um"]), {k: v for k, v in entry.items() if k != "bit_sites_deep_um"}):
+        try:
+            K.packed_exact_geometry("T", "a", txt, bad, packed, 8, (bad["bit_sites_um"], exact[1], None))
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError")
+
+
 def test_packed_delay_wrong_width_still_fails():
     import kit_istations as K
     bus = dict(name="a", dir="in", width=8)

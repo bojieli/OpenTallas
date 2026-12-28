@@ -154,11 +154,27 @@ def packed_input_delay(tn,bus,txt,width,stages):
     return result
 
 
+def deep_banks(entry, depth):
+    """bit_sites_deep_um: one exact bank per BOUND stage, for a packed delay deeper than the plan's regs_um (the extra
+    stages are the lane's cycles; regs_um and the latency contract stay as planned).  None unless it matches exactly."""
+    deep, have = entry.get('bit_sites_deep_um'), entry.get('bit_sites_um') or []
+    if not (deep and len(deep) == depth > len(entry.get('regs_um') or [])):
+        return None
+    # stale when another tool moved the planned banks: it does not know this key
+    return deep if have and all(b in deep for b in have) else None
+
+
 def packed_exact_geometry(tn, bus, txt, entry, packed, width, exact):
     """Complete per-bit sites for the existing packed data+epoch delay; never insert/change registers."""
     banks, cell, face = exact
     if face is not None:
         raise ValueError(f'{tn}.{bus}: packed exact banks do not also move face registers')
+    deep = deep_banks(entry, packed['depth'])
+    if deep:
+        from ft_bit_sites import validate_slot
+        banks = [bank[:width + 1] for bank in deep] if entry.get('bit_sites_trim') else deep
+        validate_slot(dict(width=width, stations=len(banks) + 1, bit_sites_um=banks, bit_site_cell_um=cell))
+        entry = dict(entry, regs_um=[None] * len(banks))
     if entry.get('bit_sites_trim') and packed['depth'] < len(banks) == len(entry['regs_um']):
         # STATION-STRIP-ROWS: a shallower bound delay takes the strips of the planned sites the point form would use
         use = [k for _, k in packed_sites(entry['regs_um'], packed['depth'])]
@@ -2948,7 +2964,7 @@ def main(argv):
                 tcl.append(f"is_chan_packed_bits {packed['instance']} {n} {b['face']} {W} {lx} {ly} "
                            f"{packed['depth']} ist:{bus} {lo:.4f} {hi:.4f}")
             exact_meta = None
-            if exact is not None and e.get('bit_sites_trim') and packed['depth'] > len(regs):
+            if exact is not None and e.get('bit_sites_trim') and packed['depth'] > len(regs) and not deep_banks(e, packed['depth']):
                 print(f"kit_istations: {tn} {bus}: bound delay D{packed['depth']} > {len(regs)} planned stages: strip sites unused, point sites")
             elif exact is not None:
                 call, exact_meta = packed_exact_geometry(tn, bus, txt, e, packed, W, exact)
