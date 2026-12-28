@@ -87216,3 +87216,4 @@ intel3: ok
   - epyc7 pid 2168093 543 h lane CODEX-AC (last post 507 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 543 h lane CODEX-AC (last post 507 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 543 h lane CODEX-AC (last post 507 h ago): bash watch_sta.sh epyc9
+- 2026-12-28 04:17 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:17Z: MemAvailable 397 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
