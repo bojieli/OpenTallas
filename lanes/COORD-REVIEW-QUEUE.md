@@ -90200,3 +90200,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 554 h lane CODEX-AC (last post 518 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 554 h lane CODEX-AC (last post 518 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 554 h lane CODEX-AC (last post 518 h ago): bash watch_sta.sh epyc9
+- 2026-12-28 15:17 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 29 GB, load 82.25 (hw threads 112), job threads ?/?. Redirect the next launches.
