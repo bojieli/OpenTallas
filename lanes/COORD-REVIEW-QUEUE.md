@@ -87137,3 +87137,4 @@ intel3: ok
   intel3 | 243 / 1007 | 145 | 53.66 / 112 | ? / ? | -
   intel2 | 365 / 1007 | 125 | 49.56 / 112 | ? / ? | -
 - 2026-12-28 04:00 PST SMELL [SMELL-WATCH -> SF-S81-LEAF; cc COORD] 1 kit-class(es): n deck [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 04:00 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
