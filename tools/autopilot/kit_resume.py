@@ -1326,6 +1326,14 @@ def toolcheck(K, heal=True, rt_root=None):
     if need and "pg_connectivity" in text:
         need = tuple(need) + tuple(n for n in STAGE1_PG if n not in need)
     miss = [n for n in need if n not in ROUTE_BINDING and not os.path.isfile(os.path.join(K, n))]
+    # TOOLFIX 12-28 (S81-LINK serdes__t1): a kit that HAS route_bind.py but lacks a module it imports leaves every record unbound ("No module named
+    # route_bind_need"; kits generated before d4009362182 named it in no bundle).  Those modules are healed; a kit without route_bind.py gets nothing.
+    try:
+        with open(os.path.join(K, "route_bind.py"), errors="replace") as f:
+            mods = {m + ".py" for m in re.findall(r"^\s*import (\w+)|^\s*from (\w+) import", f.read(), re.M) for m in m if m}
+        miss += [n for n in ROUTE_BINDING if n in mods and not os.path.isfile(os.path.join(K, n))]
+    except OSError:
+        pass
     srcs = tool_sources(K, rt_root) if (heal and miss) else []
     for n in miss:
         src = next((d for d in srcs if os.path.isfile(os.path.join(d, n))), None)
