@@ -88547,3 +88547,4 @@ intel3: ok
 - OPS-LANE 09:22 PST trend: epyc10 scratch2 444183 MB (floor 50 GB), epyc14 scratch2 291826 MB (floor 150 GB).
 - OPS-LANE 09:23 PST trend: intel3 scratch2 135980 MB.
 - 2026-12-28 09:23 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3155646 on renewed-glider: rc=78 after 1 s, ended 17:23:29, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/290b70f4259f.log, cmd: --mem 80 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/290b70f4259f --disk 20 -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (147 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 09:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 85 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
