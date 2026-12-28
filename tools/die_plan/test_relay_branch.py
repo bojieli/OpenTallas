@@ -1,5 +1,7 @@
 """S81-RLYBR-1 11-19: relay branch copies (bind post-pass), station chain joins (kit_istations), generator rows."""
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -390,3 +392,77 @@ def test_merge_branch_rows_keeps_earlier_copies():
     assert [c["name"] for c in out["u_y_xa_4_0"]["copies"]] == ["u_y_xa_4_bs6_0", "u_y_xa_4_bs5_0"]
     assert out["u_y_xa_4_0"]["note"] == "kept ['u_t4']"
     assert set(out) == {"u_y_xa_4_0", "u_y_xa_9_0", "u_y_cc_4_0"}
+
+
+# LANDING-DEST-1 (DIE-KV 12-27): a lane pad drives {epoch, data}; "direct" rows copy the chain per destination cluster
+PAD = """module t (input wire clk, input wire [7:0] a_b, input wire a_eb, output wire [7:0] x, output wire [7:0] y);
+    wire [7:0] a_q;
+    wire a_eq;
+    ot_dp_dly #(.W(9), .D(3)) u_lpad_a (.clk(clk), .d({a_eb, a_b}), .q({a_eq, a_q}));  // lane pad
+    ot_dp_dly #(.W(8), .D(1)) u_ist_o_x_0 (.clk(clk), .d(a_q[7:0]), .q(x));
+    ot_dp_dly #(.W(8), .D(1)) u_ist_o_y__z_0 (.clk(clk), .d({a_q[3:0], a_q[7:4]}), .q(y));
+endmodule
+"""
+PAD_ROWS = [dict(inst="lpad_a", direct=True, copies=[dict(name="lpad_a__dst0", sinks=["ist_o_y__z_0"], D=0)])]
+
+
+def test_direct_rows_copy_a_concat_lane_pad_and_keep_both_banks():
+    out, rep = RB.apply(PAD, PAD_ROWS)
+    assert rep[0]["sinks"] == ["u_ist_o_y__z_0"] and rep[0]["kept"]                       # "__" of bound names kept
+    assert "ot_dp_dly_keep #(.W(9), .D(3)) u_lpad_a__dst0 (.clk(clk), .d({a_eb, a_b}), .q({w_lpad_a__dst0_a_eq, w_lpad_a__dst0_a_q}));" in out
+    assert "ot_dp_dly_keep #(.W(9), .D(3)) u_lpad_a (" in out
+    assert ".d({w_lpad_a__dst0_a_q[3:0], w_lpad_a__dst0_a_q[7:4]})" in out
+    assert "u_ist_o_x_0 (.clk(clk), .d(a_q[7:0])" in out
+    assert RB.copies_distinct(out, rep) == []
+    with pytest.raises(RB.BranchError):
+        RB.apply(PAD, [dict(PAD_ROWS[0], copies=[dict(name="lpad_a__dst0", sinks=["ist_o_w_0"])])])
+
+
+def test_check_branch_finds_direct_copies_under_their_own_names():
+    import re as _re
+    import kit_relay_depth as KRD
+    out, _ = RB.apply(PAD, PAD_ROWS)
+    collapse = lambda i: "u_" + _re.sub(r"_+", "_", i)            # what bind.py / kit_wave pass in (sv_id collapses "__")
+    assert KRD.check_branch(out, "t", PAD_ROWS, collapse) == 1
+    with pytest.raises(ValueError):
+        KRD.check_branch(PAD, "t", PAD_ROWS, collapse)
+
+
+PADMODS = """
+module ot_dp_dly #(parameter W=1, parameter D=1) (input wire clk, input wire [W-1:0] d, output wire [W-1:0] q);
+  reg [W-1:0] s [0:D-1]; integer i;
+  always @(posedge clk) begin s[0] <= d; for (i = 1; i < D; i = i + 1) s[i] <= s[i-1]; end
+  assign q = s[D-1];
+endmodule
+"""
+TB = """
+module tb;
+  reg clk = 0; reg [7:0] d = 0; reg eb = 0; wire [7:0] x0, y0, x1, y1; integer n, bad = 0;
+  pre_t a (.clk(clk), .a_b(d), .a_eb(eb), .x(x0), .y(y0));
+  post_t b (.clk(clk), .a_b(d), .a_eb(eb), .x(x1), .y(y1));
+  initial begin
+    for (n = 0; n < 2000; n = n + 1) begin
+      d = $random; eb = $random; #1 clk = 1; #1 clk = 0;
+      if (n > 8 && (x0 !== x1 || y0 !== y1)) bad = bad + 1;
+    end
+    if (bad) $display("DIFF %0d", bad); else $display("SAME");
+    $finish;
+  end
+endmodule
+"""
+
+
+@pytest.mark.skipif(not shutil.which("iverilog"), reason="iverilog not installed")
+@pytest.mark.parametrize("brk,want", [(None, "SAME"), ((".D(3)) u_lpad_a__dst0", ".D(2)) u_lpad_a__dst0"), "DIFF"),
+                                      (("{w_lpad_a__dst0_a_q[3:0], w_lpad_a__dst0_a_q[7:4]}", "w_lpad_a__dst0_a_q"), "DIFF")])
+def test_direct_copies_simulate_like_the_source(tmp_path, brk, want):
+    out, _ = RB.apply(PAD, PAD_ROWS)
+    if brk:
+        assert brk[0] in out
+        out = out.replace(*brk)
+    keep = PADMODS.replace("module ot_dp_dly ", "module ot_dp_dly_keep ")
+    src = tmp_path / "m.sv"
+    src.write_text(PADMODS + keep + PAD.replace("module t ", "module pre_t ") + out.replace("module t ", "module post_t ") + TB)
+    subprocess.run(["iverilog", "-g2012", "-o", str(tmp_path / "m.vvp"), str(src)], check=True)
+    got = subprocess.run(["vvp", str(tmp_path / "m.vvp")], check=True, capture_output=True, text=True).stdout
+    assert want in got
