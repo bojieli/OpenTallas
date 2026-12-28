@@ -95,7 +95,10 @@ m1.space(31.nm).polygons(1.dbu).not_interacting(m1.edges.with_length(24.nm..100.
 # project onto each other; kept: nearest points are two corners, diagonal, each lying in the other's outward quadrant.
 s6 = polygon_layer
 s6_seen = {}   # one marker per corner pair (two edge pairs meet at each corner)
-m1.space(20.nm, euclidian, projection_limits(0, 1.dbu)).data.each do |ep|
+# whole_edges: clipped segments shrink to nothing near the limit and lost corners at 19.94..19.995 nm (PR-REVIEW #1889);
+# the distance guard then drops pairs at or above 20 nm.
+s6_lim = (20.nm / 1.dbu).round
+m1.space(20.nm, euclidian, projection_limits(0, 1.dbu), whole_edges).data.each do |ep|
   best = nil
   [ep.first.p1, ep.first.p2].each do |p|
     [ep.second.p1, ep.second.p2].each do |q|
@@ -104,7 +107,7 @@ m1.space(20.nm, euclidian, projection_limits(0, 1.dbu)).data.each do |ep|
     end
   end
   d, c, q = best
-  next if c.x == q.x || c.y == q.y
+  next if c.x == q.x || c.y == q.y || d &gt;= s6_lim * s6_lim
   facing = [[ep.first, c, q], [ep.second, q, c]].all? do |e, v, w|
     ex, ey = e.p2.x - e.p1.x, e.p2.y - e.p1.y
     o = (v.x == e.p1.x &amp;&amp; v.y == e.p1.y) ? e.p2 : e.p1
