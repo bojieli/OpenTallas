@@ -1,0 +1,3 @@
+# name	sha256	reason / what to use
+ot_s81sl_xrt1.lef	b51f572f8bc321e35595ddc3614922c73b8f327bf310e96dbf4efdebc1c492ef	withdrawn 12-28: clk pin 48 nm, 60 nm to dl_w[835], DRC in the parent; bind f989d546c435 (db 3a8638e5aae1) or the trimmed 6272f64ac663
+ot_s81sl_xrt1.lef	aaece3e8b30176a778267fcf4166403bd58e6dd6d5bc49eb91a08fcf00cfb8de	withdrawn 12-28: DRT violation; core_cuts turns it into b51f572f8bc3, also withdrawn; bind f989d546c435 (db 3a8638e5aae1) or the trimmed 6272f64ac663
