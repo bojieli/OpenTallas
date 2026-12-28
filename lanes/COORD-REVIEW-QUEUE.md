@@ -96515,3 +96515,13 @@ intel3: ok
 - 2026-12-27 18:06 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 18:06 PST DIED [S81-LINK] ot-run oth-ubuntu-3152622-1798423143 on tolerant-swine: rc=2 after 476 s, ended 18:06:56, log none, cmd: --mem 16 --threads 2 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-LINK -- bash cv/run.sh | class=RUNTIME-INPUT-MISSING cause=./cv/compare.log: CANNOT COMPARE: [Errno 2] No such file or directory: 'cv/ot_s81_kp4_dchn.lef'
 - 2026-12-27 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-27 18:08 PST FLEET HOSTS TABLE 2026-12-27 18:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 687 / 1007 | 215 | 51.07 / 96 | ? / ? | -
+  epyc8 | 637 / 1007 | 325 | 48.48 / 96 | ? / ? | -
+  epyc9 | 144 / 1007 | 337 | 78.96 / 96 | ? / ? | -
+  epyc10 | 550 / 1007 | 184 | 38.06 / 96 | ? / ? | -
+  epyc13 | 387 / 1007 | 436 | 40.99 / 96 | ? / ? | -
+  epyc14 | 481 / 1007 | 285 | 45.84 / 96 | ? / ? | -
+  intel3 | 396 / 1007 | 360 | 28.58 / 112 | ? / ? | -
+  intel2 | 364 / 1007 | 375 | 83.18 / 112 | ? / ? | -
