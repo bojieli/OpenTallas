@@ -9891,3 +9891,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798440305	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t3/kit/gen/svc_lo_dsdv_svc_rs__t3	?	svc_lo_dsdv_svc_rs__t3	5_1_grt	SILENT	log silent 1.0 h (> 1 h)	render-skipped: MemAvailable 113 GB < 150 GB	SVC-LO-B
 1798440305	/srv/opentallas-scratch2/claude/SF-COL3/m1v1/pva2370bfd	?	pva2370bfd	short	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	COORD
 1798440305	/srv/opentallas-scratch2/claude/SF-S81-LEAF/t74vm/c2	?	c2	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	COORD
+1798441205	/srv/opentallas-scratch2/claude/RD-APPLY-C1X/t8s333/kit_t8/gen/dsdv_slice_c1x_C__t8	?	dsdv_slice_c1x_C__t8	5_1_grt	GRT	overflow 15546 at iteration 10 (> 1000 at iteration >= 10)	epyc7:/srv/opentallas-scratch2/claude/RD-APPLY-C1X/t8s333/kit_t8/gen/dsdv_slice_c1x_C__t8/smell_review/5_1_grt-1227-2300PST (rendering)	RD-APPLY-C1X
+1798441205	/srv/opentallas-scratch2/claude/S81-LINK/fd/hcpost_new	?	hcpost_new	dk	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-LINK
