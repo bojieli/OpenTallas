@@ -96337,3 +96337,5 @@ intel3: ok
   | epyc14 | 543 GB | 0 | 306 GB free | new folders ok |
   | intel3 | 494 GB | 0 | 379 GB free | new folders ok |
 - OPS-LANE 17:13 PST trend: intel3 scratch2 389049 MB.
+- 2026-12-27 17:14 PST FLEET load table: 2026-12-28T01:14:38Z | intel2 62.97/112 391GB MemAvailable, disk 88% used | epyc7 3.25/96 888GB MemAvailable, disk 96% used | epyc8 4.08/96 824GB MemAvailable, disk 95% used | epyc9 32.84/96 460GB MemAvailable, disk 95% used | epyc10 5.76/96 718GB MemAvailable, disk 98% used | epyc13 18.96/96 447GB MemAvailable, disk 94% used | epyc14 10.59/96 607GB MemAvailable, disk 96% used | intel3 9.08/112 638GB MemAvailable, disk 89% used
+- 2026-12-27 17:14 PST [PLACE-S81-LEAF watch] LIVE
