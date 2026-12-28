@@ -88559,3 +88559,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-747546-1798478206.scope
+- 2026-12-28 09:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
