@@ -89505,3 +89505,15 @@ intel3: ok
 - 2026-12-28 12:21 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 47.196081460 s (samples 55.675671253,34.088247805,47.196081460, io PSI avg10/avg60 11.53 9.33) at 20:18Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 12:21 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.3 h old (> 12 h); no counted database is released;
 - OPS-LANE 12:23 PST trend: epyc10 scratch2 148295 MB (floor 50 GB), epyc14 scratch2 118709 MB (floor 150 GB).
+- OPS-LANE 12:24 PST trend: intel3 scratch2 52642 MB.
+2026-12-28 12:24:36 KV-HUBHG ALERT hub scratch2 free 34 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-28 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 80G; epyc14 99% 117G; epyc9 98% 141G; epyc10 99% 145G; epyc7 99% 129G; intel3 99% 51G;
+# UNIT-FAIL 2026-12-28 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
