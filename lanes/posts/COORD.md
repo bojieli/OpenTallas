@@ -12207,3 +12207,5 @@
 - 2026-12-27 19:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.06; load 147.07
 - 2026-12-27 19:22 PST FLEET watch: intel3 MemAvailable 4.7% (line 10%, level 2). Top 3 by memory: 116 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1366344 paused=false oth-ubuntu-1366065-1798421840;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;81 GB /dpkit-dsdv_slice_c3x_C__t1-2221769 paused=false oth-ubuntu-2108036-1798424762; No action by me.
 - 2026-12-27 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 179G; epyc14 97% 212G; epyc9 96% 336G; epyc10 98% 194G; epyc7 98% 153G; intel3 92% 294G;
+- 2026-12-27 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 152 GB free (posted on change only: bucket or >=15 GB step; last 184 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-27 19:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 55.5 h old (> 12 h); no counted database is released;
