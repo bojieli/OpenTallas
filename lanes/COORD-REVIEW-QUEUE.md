@@ -89442,3 +89442,4 @@ intel3: ok
 - 2026-12-28 12:13 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 34 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 12:13 DIE-QC epyc14 scratch2 free 113 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:13 PST trend: epyc10 scratch2 155491 MB (floor 50 GB), epyc14 scratch2 114920 MB (floor 150 GB).
+- OPS-LANE 12:14 PST trend: intel3 scratch2 59434 MB.
