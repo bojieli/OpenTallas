@@ -9848,6 +9848,30 @@ def kit_leaf_modules(btxt, bound_primitives):
                    {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}) | pair_cdc.kit_leaves(btxt))
 
 
+OPEN_CONTENT_MARKER = "ROM_CONTENT_PENDING_DO_NOT_SIGN.txt"
+
+
+def open_content_findings(sources):
+    """OPEN-ROM 12-27 (COORD, #1935): a source whose folder holds OPEN_CONTENT_MARKER (a ROM filled with a trial or bench
+    programme) -> one finding per folder.  A kit that reads it is marked DO_NOT_COUNT (kit_rtl.json do_not_count, which
+    gen_phys carries into the kit): it is never signed."""
+    out = {}
+    for f in sources:
+        d = Path(f).parent
+        if (d / OPEN_CONTENT_MARKER).is_file():
+            out[str(d)] = f"ROM_CONTENT_OPEN {d.name}: {' '.join((d / OPEN_CONTENT_MARKER).read_text().split())[:300]}"
+    return [out[k] for k in sorted(out)]
+
+
+def add_open_content_mark(man, sources):
+    """put open_content_findings(sources) into man["do_not_count"], keeping what is there; -> the findings"""
+    found = open_content_findings(sources)
+    if found:
+        d = man.get("do_not_count") or {}
+        man["do_not_count"] = dict(d, flag=d.get("flag") or "ROM_CONTENT_OPEN", findings=list(d.get("findings") or []) + found)
+    return found
+
+
 def cmd_kit_rtl(a):
     """bind.py kit-rtl PLAN --out BIND_OUT --type T [--variant V] [--kit DIR]  (COORD 18:04 G3 KIT RTL OWNERSHIP)
     The G3 kit RTL of plan partition type T = the BOUND partition module (bind.py output: as-built leaves, boundary
@@ -10404,6 +10428,8 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    for _oc in add_open_content_mark(man, files):
+        print(f"bind: kit-rtl {tn}: DO_NOT_COUNT {_oc}", flush=True)
     import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; without a mark gen_phys marks the kit as not signable
     try:
         _ppm = pair_programme_pending.kit_mark(out, key, btxt)

@@ -398,7 +398,7 @@
   "physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_extra_s29q103S4Q9N46V0EBQ_1.json",
   "physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_extra_red_plus2_c4.json",
   "physical/die_plan/qwen_compute/plan_of_record/zz_extra_qcpipe_w5s_links.json",
-  "physical/die_plan/qwen_compute/bind/landing_1227/956642eb_r8x_Z_die2.json",
+  "physical/die_plan/qwen_compute/bind/landing_1225/r8x_Z_die3.json",
   "physical/die_plan/qwen_compute/bind/landing_1227/f3c33405_zz_extra_qcrb3_seam.json",
   "physical/die_plan/qwen_compute/bind/landing_1227/zz_extra_lane_align_r10b.json"
  ],
@@ -584,7 +584,7 @@
   "physical/die_plan/qwen_compute/qc_start_1106/runtime/dead_inputs_tt_ctlm_f16_obs.json",
   "physical/die_plan/qwen_compute/qc_start_1106/runtime/deadin_qc_c1g_proof.json"
  ],
- "land_r8_pad_note": "QC-PIPE-RTL 12-23 (COORD release): land_r8 = refreshed base e39b1f269ef7 (bc01 member bound 8); extra qcpipe_w5s_links c0b898a719e9 appended last (pads u_t_0_0.n_a 14, u_t_1_2.n_b 10, u_x_1_2.b_d 2)",
+ "land_r8_pad_note": "DIE-HEAD-QC 12-27 (die plan r10b): land_r8 = landing_1227/48ffacc8_zz_r8_colls_pads.json (refreshed e39b1f269ef7 is stale on r10b at io_serdes_2); zz_extra_red_plus2_c4 returns (dropped 12-25) because the reducer leaf selected by substitute_inst is now qfd_dv_s5_red2p1_st3_leaf, which needs 2 more stages in sle_su_c; r8x_Z_die3 (26 cb pads at die-top stations) stays as decided 12-25; extra qcrb3_seam and zz_extra_lane_align_r10b (su lanes in step).",
  "land_pad_at_die": true,
  "leaf_ties": [
   {
@@ -612,5 +612,5 @@
    "part": "physical/die_plan/qwen_compute/bind/landing_1227/7be8836a_kv3_sys_c_part.sv"
   }
  },
- "repo_note": "DIE-HEAD-QC 12-27: the QC release configuration that binds die plan r10b (sha256 5b4f62550f92) with 0 errors. The plan itself is not in the repository. kit_station_netlists (bind.py verify only; netlists on the build host) is not listed."
+ "repo_note": "DIE-HEAD-QC 12-27: the QC release configuration that binds die plan r10b (sha256 5b4f62550f92). The plan itself is not in the repository. kit_station_netlists (bind.py verify only; netlists on the build host) is not listed. NOT FINAL LINK IMAGE: txdp_pair names a TRIAL pair image (d2d_cal_image_trial_k03b2b9be.svh, token period 293439, TXDP_K taken from the KV part) and the face ROM in plan_of_record/glue_rom_image/content is a TRIAL bench programme from another trial image (b729f1029437, token period 590080). Neither is final; both must come from one final image. While ROM_CONTENT_PENDING_DO_NOT_SIGN.txt stands there, kit-rtl marks every kit that reads that folder DO_NOT_COUNT. WHICH TXDP_K IS RIGHT: 32'h03b2b9be (190/185/178/3) for this release: it is what the peer KV part 7be8836a_kv3_sys_c_part.sv is built with and what the landed-lane formula in tools/die_plan/pair_programme_pending.py gives. The 32'h039ba2ae (174/162/155/3) of rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh is older, and so is the 32'h0396a0aa of the KV record kvbind1025/pair_image_txdp.json. The QC netlist takes only TXDP_C (32'h15011213), the same in both images."
 }
