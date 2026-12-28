@@ -12809,3 +12809,4 @@
 - 2026-12-28 14:56 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 35 GB, load 66.14 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-28 15:00 PST FLEET epyc8 disk 15:00 PST: 99% used, 118 GB free (posted on change only: bucket or >=15 GB step; last 139 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 15:00 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- 2026-12-28 15:04 PST FLEET ALERT epyc8 scratch2 free 112 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
