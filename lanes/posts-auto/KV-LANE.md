@@ -473,3 +473,7 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 00:14 PST DONE [KV-PV] ot-run oth-ubuntu-322783-1798445527 on civil-redfish: rc=0 after 121 s, ended 08:14:01, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/spec/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/kit --hosts epyc10 -- bash -c [ -f /srv/open
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 00:14 PST DONE [KV-PV] ot-run oth-ubuntu-257702-1798445387 on civil-redfish: rc=0 after 316 s, ended 08:14:57, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/strip_kit4.out, cmd: --mem 16 --threads 16 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip -- bash /srv/opentallas-scratch
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 00:14 PST DIED [KV-PV] ot-run oth-ubuntu-378070-1798445652 on civil-redfish: rc=1 after 50 s, ended 08:14:57, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/spec/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/strip/DO_NOT_COUNT_kit4/kit --hosts epyc10 -- bash -c [ -f /srv/open | class=TOOL-TRACEBACK cause=ValueError: kv3_pv_v1.i_slg_W_N_rsp_p: exact packed banks require every actual stage (D5)
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
