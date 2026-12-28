@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // ---------------------------------------------------------------------------------------------------------------------
 // RD-SVC-HI (2026-12-27): dsdv_svc_sx_sl, the score exchange of dsdv_svc_sx with its face lanes SLICED BY ROW PAIR.
-// Selected by -DOT_SVC_SC_SL2 (default off: dsdv_svc_sx is unchanged and remains the only form otherwise).
+// Selected by -DOT_SVC_SX_SL (default off: dsdv_svc_sx is unchanged and remains the only form otherwise).
 // Rows never mix in the exchange, so rows 2 / 3 run ONE CYCLE BEHIND rows 0 / 1 through the whole tree and row q and
 // row q + 2 share one physical lane on alternate cycles:
 //   gather face 2132 -> 1066 b = {tag q=1, tag q=0, y 2 x 16 x 32, flags 2 x 16}; scatter face 1076 -> 538 b.
@@ -12,6 +12,8 @@
 // Sticky faults added: two beats back to back, a missing second phit, both rows of a lane valid in one cycle.
 // MUT_SL (bench negative controls): 1 = the two rows of a lane swapped at the receiver; 2 = no skew of rows 2 / 3.
 // ---------------------------------------------------------------------------------------------------------------------
+// The whole file is empty without the define, so file lists may always carry it (run_att_pv_pad.sh builds with OT_SVC_LSX).
+`ifdef OT_SVC_SX_SL
 `ifdef OT_SVC_LSX
 `error "dsdv_svc_sx_sl does not carry the OT_SVC_LSX per-half-row valid / tag ports"
 `endif
@@ -247,3 +249,4 @@ module dsdv_svc_sx_sl #(
     assign t_v = &rt_vv;
     assign fault = (|rflt) | lf;
 endmodule
+`endif // OT_SVC_SX_SL

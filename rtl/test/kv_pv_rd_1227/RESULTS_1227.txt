@@ -1,0 +1,29 @@
+CTL_EQ II=1 runs=200 take_cycles=17521 column_outputs=226 diff_cycles=0   SAME
+CTL_EQ II=2 runs=200 take_cycles=17521 column_outputs=226 diff_cycles=500000 DIFFER
+CTL_EQ II=1 runs=200 take_cycles=17521 column_outputs=226 diff_cycles=0   SAME
+CTL_EQ II=2 runs=200 take_cycles=17521 column_outputs=226 diff_cycles=500000 DIFFER
+off_p0 T=1  PV_PAIR_RD PASS T=1 pair=0 mode=steady words=512 errors=0 fault=0 out_age=169 got_age=169 rows=1
+off_p0 T=300  PV_PAIR_RD PASS T=300 pair=0 mode=steady words=512 errors=0 fault=0 out_age=185 got_age=185 rows=172
+off_p0 T=1000  PV_PAIR_RD PASS T=1000 pair=0 mode=steady words=512 errors=0 fault=0 out_age=217 got_age=217 rows=512
+off_p0 T=2049  PV_PAIR_RD PASS T=2049 pair=0 mode=steady words=512 errors=0 fault=0 out_age=297 got_age=297 rows=1025
+on_p0 T=1  PV_PAIR_RD PASS T=1 pair=0 mode=steady words=512 errors=0 fault=0 out_age=207 got_age=207 rows=1
+on_p0 T=129  PV_PAIR_RD PASS T=129 pair=0 mode=steady words=512 errors=0 fault=0 out_age=207 got_age=207 rows=128
+on_p0 T=300  PV_PAIR_RD PASS T=300 pair=0 mode=steady words=512 errors=0 fault=0 out_age=239 got_age=239 rows=172
+on_p0 T=1000  PV_PAIR_RD PASS T=1000 pair=0 mode=steady words=512 errors=0 fault=0 out_age=303 got_age=303 rows=512
+on_p0 T=2049  PV_PAIR_RD PASS T=2049 pair=0 mode=steady words=512 errors=0 fault=0 out_age=463 got_age=463 rows=1025
+on_p0 T=4097  PV_PAIR_RD PASS T=4097 pair=0 mode=steady words=512 errors=0 fault=0 out_age=719 got_age=719 rows=2049
+off_p1 T=1  PV_PAIR_RD PASS T=1 pair=1 mode=steady words=512 errors=0 fault=0 out_age=169 got_age=169 rows=0
+off_p1 T=300  PV_PAIR_RD PASS T=300 pair=1 mode=steady words=512 errors=0 fault=0 out_age=185 got_age=185 rows=128
+off_p1 T=1000  PV_PAIR_RD PASS T=1000 pair=1 mode=steady words=512 errors=0 fault=0 out_age=217 got_age=217 rows=488
+off_p1 T=2049  PV_PAIR_RD PASS T=2049 pair=1 mode=steady words=512 errors=0 fault=0 out_age=297 got_age=297 rows=1024
+on_p1 T=1  PV_PAIR_RD PASS T=1 pair=1 mode=steady words=512 errors=0 fault=0 out_age=207 got_age=207 rows=0
+on_p1 T=129  PV_PAIR_RD PASS T=129 pair=1 mode=steady words=512 errors=0 fault=0 out_age=207 got_age=207 rows=1
+on_p1 T=300  PV_PAIR_RD PASS T=300 pair=1 mode=steady words=512 errors=0 fault=0 out_age=239 got_age=239 rows=128
+on_p1 T=1000  PV_PAIR_RD PASS T=1000 pair=1 mode=steady words=512 errors=0 fault=0 out_age=303 got_age=303 rows=488
+on_p1 T=2049  PV_PAIR_RD PASS T=2049 pair=1 mode=steady words=512 errors=0 fault=0 out_age=463 got_age=463 rows=1024
+on_p1 T=4097  PV_PAIR_RD PASS T=4097 pair=1 mode=steady words=512 errors=0 fault=0 out_age=719 got_age=719 rows=2048
+on_p0 T=1000 +NOFIA PV_PAIR_RD FAIL T=1000 pair=0 mode=steady words=0 errors=0 fault=1 out_age=296 got_age=-9 rows=512
+mut1 T=1000  PV_PAIR_RD FAIL T=1000 pair=0 mode=steady words=512 errors=8 fault=0 out_age=303 got_age=303 rows=512
+mut2 T=1000  PV_PAIR_RD FAIL T=1000 pair=0 mode=steady words=0 errors=0 fault=1 out_age=303 got_age=-9 rows=512
+mut3 T=1000  PV_PAIR_RD FAIL T=1000 pair=0 mode=steady words=0 errors=0 fault=1 out_age=303 got_age=-9 rows=512
+RD_PV exit 0

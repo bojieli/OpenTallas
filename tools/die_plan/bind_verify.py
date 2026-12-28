@@ -16,6 +16,7 @@ Exit 1 = FAIL; 2 = refused, nothing verified; 3 = PASS_PREDICTED_CREDIT (matches
 the plan).
 Verilator lint of the bound top runs when a Verilator is found ($OT_BIND_VERILATOR or the opentallas 5.050 install).
 """
+import hashlib
 import json
 import re
 import os
@@ -575,7 +576,11 @@ class KitSourceCredit:
                 self.cells[ci], self.lane_of[ci] = want[k]
                 found.add(k)
         self.unmatched = sorted(set(want) - found)   # a priced source face the bound netlist does not have
-        self._memo = {}
+        self.measured, self.declared, self._memo, self._pred = {}, {}, {}, {}
+
+    def rests_on_prediction(self, net):
+        """True when the credit on net includes a face whose stations no kit netlist measured"""
+        return self._pred.get(net, False)
 
     def credit(self, net):
         """-> (stations, [lanes]) credited on the transport chain driving net"""
@@ -603,13 +608,17 @@ class KitSourceCredit:
             ib = G.F.cells[ci].ports[ip]
             if sp.get("replicate") and ib:
                 bit = bit % len(ib)
-            walk.append((net, ci))
+            walk.append((net, ci, bit))
             net = ib[bit] if bit < len(ib) else "z"
         n, lanes = base
-        for nt, ci in reversed(walk):
+        pred = self._pred.get(net, False) if not isinstance(net, str) else False
+        for nt, ci, b in reversed(walk):
             if ci in self.cells:
-                n, lanes = n + self.cells[ci], tuple(lanes) + (self.lane_of[ci],)
+                m = self.measured.get(ci, {}).get(b)
+                n, lanes = n + (self.cells[ci] if m is None else m), tuple(lanes) + (self.lane_of[ci],)
+                pred = pred or m is None or b in self.declared.get(ci, ())
             self._memo[nt] = (n, lanes)
+            self._pred[nt] = pred
         return n, lanes
 
     def adjust(self, s, got, net):
@@ -622,12 +631,38 @@ class KitSourceCredit:
         return got[:2] + [got[2] + kc] + got[3:], kc, got, lanes
 
 
-def root_lock_reset(F, G, s, lock_of, die_port):
-    """QC-VERIFY-LOCKQ: True when graph source s is bit 0 of the die reset root qualifier u_rst_lockq.q with 0 stages,
+RESET_RELAYS = ("ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_lk")
+
+
+def _reset_relays_only(F, G, net, lockq, stages):
+    """walking back from net, only reset relay cells are passed before lockq's q"""
+    for _ in range(stages + 16):
+        ds = G.drv.get(net, [])
+        if len(ds) != 1:
+            return False
+        ci, port, bit = ds[0]
+        if ci == lockq:
+            return True
+        c = F.cells[ci]
+        if G.kind[ci] != "transport" or c.module not in RESET_RELAYS:
+            return False
+        ip = _tmap(G.spec[ci], port)
+        ib = c.ports.get(ip, []) if ip else []
+        if bit >= len(ib):
+            return False
+        net = ib[bit]
+    return False
+
+
+def root_lock_reset(F, G, s, lock_of, die_port, net=None):
+    """QC-VERIFY-LOCKQ: True when graph source s is bit 0 of the die reset root qualifier u_rst_lockq.q -- at the sink
+    directly, or through reset relay cells only (RESET-RELAY-1: the die reset tree hangs off the qualifier) --
     proven structurally: d is this partition's u_rst_root synchroniser of the die reset port, both flops run on one die
     clock port, and locked is the tie (reset.source.hold) or bit 0 of exactly the declared lock leaf pin of this
     partition, direct.  lock_of(partition) -> the reset tree's 'lock' dict or None."""
-    if s[0] != "pin" or tuple(s[2:5]) != ("q", 0, 0):
+    if s[0] != "pin" or tuple(s[2:4]) != ("q", 0):
+        return False
+    if s[4] and (net is None or not _reset_relays_only(F, G, net, s[1], s[4])):
         return False
     c = F.cells[s[1]]
     if c.module != "ot_dp_lockq" or not c.path.endswith(".u_rst_lockq"):
@@ -659,14 +694,302 @@ def root_lock_reset(F, G, s, lock_of, die_port):
     return F.cells[ls[1]].path in (prefix + inst, prefix + "u_" + inst)
 
 
+def base_module(name):
+    """yosys module name without its parameter mangling: $paramod$<hash>\\foo or $paramod\\foo\\P=.. -> foo"""
+    return re.sub(r"^\$paramod(\$[0-9a-f]+)?\\", "", name).split("\\")[0]
+
+
+def comb_assigns(files):
+    """{module: {output port: input port}} of the outputs a module drives by one unconditional whole-vector
+    `assign out = in;`.  Strict: the output name appears in the module twice (port declaration and that assign), the
+    assign stands outside any begin/end block and after a finished statement (not after if / else / case / for), and the
+    module has no module-level if / case / for, `ifdef or generate.  Two definitions of a module give nothing."""
+    out, seen = {}, set()
+    for f in files:
+        if not Path(f).is_file():                 # no source = no pass-through shown
+            continue
+        text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", Path(f).read_text(errors="replace"), flags=re.S)
+        for m in re.finditer(r"\bmodule\s+(\w+)\b(.*?)\bendmodule\b", text, re.S):
+            name, body = m[1], m[2]
+            if name in seen:                      # two definitions: which one was built is not known
+                out.pop(name, None)
+                continue
+            seen.add(name)
+            if re.search(r"`ifn?def\b|\bgenerate\b", body):
+                continue
+            # module-level if / case / for = outside every always / function block; those are taken out first
+            flat, depth, kept = re.split(r"(\bbegin\b|\bend\b)", body), 0, []
+            for piece in flat:
+                depth += {"begin": 1, "end": -1}.get(piece, 0)
+                if depth == 0:
+                    kept.append(piece)
+            paren = r"\((?:[^()]|\([^()]*\))*\)"     # one level of nesting
+            top = re.sub(rf"\balways\w*\s*(@\s*(\*|{paren}))?\s*(if\s*{paren}(\s*end\b)?(\s*else\b(\s*end\b)?)?)?",
+                         " ", " ".join(kept))
+            if re.search(r"\b(if|case[zx]?|for)\s*\(", top):
+                continue
+            inputs = set(re.findall(r"\binput\s+(?:wire\s+|reg\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
+            outputs = set(re.findall(r"\boutput\s+(?:wire\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
+            got = {}
+            for a in re.finditer(r"\bassign\s+(\w+)\s*=\s*(\w+)\s*;", body):
+                o, i, before = a[1], a[2], body[:a.start()].rstrip()
+                if o in outputs and i in inputs and len(re.findall(rf"\b{o}\b", body)) == 2 \
+                        and re.search(r"(;|\bend|\bendcase|\bendfunction)$", before) \
+                        and len(re.findall(r"\bbegin\b", before)) == len(re.findall(r"\bend\b", before)):
+                    got[o] = i
+            if got:
+                out[name] = got
+    return out
+
+
+def comb_feed(F, G, assigns, ci, pin, bit, part):
+    """die side of a combinational leaf output: the FIRST u_bin_* output bit of partition `part` met on the way back
+    from the input that `assign pin = input;` names, same bit -> {("part.u_bin_x", bit)}; empty / None otherwise"""
+    src = assigns.get(base_module(F.cells[ci].module), {}).get(pin)
+    nets = F.cells[ci].ports.get(src) if src else None
+    if not nets or bit >= len(nets):
+        return None
+    net = nets[bit]
+    for _ in range(100000):
+        ds = G.drv.get(net, [])
+        if len(ds) != 1:
+            break
+        j, port, b = ds[0]
+        if G.kind[j] != "transport":
+            break
+        names = [sv_id(x) for x in F.cells[j].path.split(".")[-2:]]
+        if len(names) == 2 and names[0] == sv_id(part) and names[1].startswith("u_bin_"):
+            return {(".".join(names), b)}             # the block input next to the leaf; nothing behind it counts
+        ip = _tmap(G.spec[j], port)
+        ib = F.cells[j].ports.get(ip, []) if ip else []
+        if G.spec[j].get("replicate") and ib:
+            b %= len(ib)
+        if b >= len(ib):
+            break
+        net = ib[b]
+    return set()
+
+
+def through_comb_core(F, G, assigns, part, s, stop):
+    """True when the kit walk left a flattened combinational leaf output through exactly the block input bit that feeds
+    that leaf's assigned input on the die, directly or through a strap pad whose every data branch comes from that bit
+    (kit_station_measure.strap_data_bit).  The wiring is shown, the stations are not countable."""
+    end = stop[1] if stop[0] == "port" else stop[2] if stop[0] == "gate" and len(stop) == 3 else None
+    if end is None or s[0] != "pin":
+        return False
+    m = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", end)
+    feed = comb_feed(F, G, assigns, s[1], s[2], s[3], part)
+    return bool(feed) and (".".join((sv_id(part), sv_id("u_bin_" + m[1]))), int(m[2] or 0)) in feed
+
+
 def final_verdict(ok, kstat):
     """-> (verdict, exit code).  COORD 27 Dec: a pass that rests on kit stations predicted from the plan (no measured
     netlist evidence) is not PASS: PASS_PREDICTED_CREDIT, non-zero exit."""
     if not ok:
         return "FAIL", 1
-    if kstat.get("raw_mismatched_credited_match", 0):
+    if kstat.get("sinks_resting_on_predicted", 0):
         return "PASS_PREDICTED_CREDIT", 3
+    if kstat.get("unverified_comb_core_bits", 0):
+        return "PASS_UNVERIFIED_COMB_CORE", 3
     return "PASS", 0
+
+
+def kit_netlists(raw, base):
+    """asbuilt kit_station_netlists: manifest {"types": {type: {"netlist", "sha256", "lefs": [..]}}} -> the types dict"""
+    name = raw["asbuilt"].get("kit_station_netlists")
+    return json.loads((Path(base) / name).read_text())["types"] if name else {}
+
+
+def measure_kit(entry, base, module):
+    import kit_station_measure as KM
+    data = (Path(base) / entry["netlist"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(f"kit_station_netlists: {entry['netlist']} is not the file of the recorded sha256")
+    n = KM.Netlist(data.decode(errors="replace"), KM.lef_pins([Path(base) / f for f in entry.get("lefs", [])]), module)
+    return dict(out=KM.measure(n), in_=KM.measure_inputs(n))
+
+
+def _leaf_key(x):
+    """u_u_t_1_2 (bound die) and u_t12 (a kit's tile instance) -> t12; used only where one leaf of the partition has it"""
+    return re.sub(r"^(u_)+", "", x).replace("_", "")
+
+
+def kit_relates(stop, rel, leaves, pin):
+    """how a kit walk stop relates to the bound leaf input / output at rel (path inside the partition), pin=(port, bit):
+    'exact' = a macro stop on that very instance, pin and bit (an instance name differing only in u_ / _ is taken when
+    exactly one leaf matches it) -- the only case that counts as measured; 'instance' = it stops inside that named leaf
+    (flip-flop, gate, deeper macro): the instance is shown, the bit is not; 'no' = anything else."""
+    if stop[0] not in ("macro", "flop", "gate"):
+        return "no"
+    name = re.sub(r"^u_bound\.", "", stop[1]).split("/")[0]
+    head = rel.split(".")[0]
+    fit = [x for x in leaves if name == x or name.startswith(x + ".")]     # u_u_red_b is not inside u_u_red
+    same = name == rel or (not fit and [x for x in leaves if _leaf_key(x) == _leaf_key(name)] == [rel])
+    if stop[0] == "macro" and same:
+        return "exact" if (stop[2], stop[3]) == tuple(pin) else "no"
+    if name == rel or name.startswith(rel + ".") or (fit and max(fit, key=len) == head):
+        return "instance"
+    return "no"
+
+
+def kit_cannot_relate(path, stop):
+    """True when one side has no name the other can be matched with: the bound leaf is an anonymous Yosys cell, or the
+    kit walk ends on an anonymous gate of its flattened logic or in a clock landing (its storage stages cannot be
+    counted, and a flattened leaf may pass a landed bit straight out).  Such a bit stays PREDICTED (never a plain PASS)."""
+    if stop[0] in ("macro", "flop", "gate") and re.sub(r"^u_bound\.", "", stop[1]).startswith("u_cland_"):
+        return True
+    return "$" in path or (stop[0] == "gate" and bool(re.fullmatch(r"_\d+_", stop[1])))
+
+
+def _unrelated(rec, key, n_kit, n_bound, planned, example):
+    """count a bit left predicted; a kit count below the planned one is reported (it is a known count up to the stop)"""
+    rec["bits_unrelated"] += 1
+    if planned is not None and n_kit - n_bound < planned:
+        rec["bits_unrelated_below_plan"] += 1
+        if len(rec["unrelated_examples"]) < 20 and not any(e[:2] == key for e in rec["unrelated_examples"]):
+            rec["unrelated_examples"].append(key + [n_kit - n_bound, planned, example])
+
+
+def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=None, assigns=None):
+    """QC-KIT-MEASURE.  faces: {u_bout cell index: (partition, bus)}; measures: {partition: measure() of its type's kit};
+    leaves: {partition: leaf instance names}; planned: {cell index: stations the plan predicts}.  Credit of one port bit =
+    register stages the kit netlist holds behind that bit - stages the bound die holds behind it, only where kit_relates
+    says 'exact'.  A bit absent from a face's row is not measured (the planned count is used, verdict PREDICTED); 0 =
+    measured and not found.  core_out: {(partition, bus): declared cycles inside a hard core / soft block} -- added where
+    measured; a declaration is no measurement, such bits are listed in rec["declared"].  A kit port may be wider than
+    the face (its own extra top bits); the face's bits are its low bits.  -> ({ci: {bit: n}}, record)"""
+    out = {}
+    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0,
+               bits_extra_in_kit=0, declared={}, examples=[], unrelated_examples=[],
+               bits_unverified_comb_core=0, bits_unverified_below_plan=0, unverified_faces={}, unverified_examples=[])
+    for ci, (part, bus) in faces.items():
+        if part not in measures:
+            continue
+        kit = measures[part].get(bus, [])
+        q = F.cells[ci].ports.get("q", [])
+        rec["faces"] += 1
+        row = out[ci] = {}
+        rec["bits_extra_in_kit"] += max(0, len(kit) - len(q))
+        for k, net in enumerate(q):
+            rec["bits"] += 1
+            s = G.source(net)
+            path, pin = (F.cells[s[1]].path, (s[2], s[3])) if s[0] == "pin" else ("", None)
+            how = "no"
+            if k < len(kit) and len(kit) >= len(q) and path:
+                if kit_cannot_relate(path, kit[k][1]):
+                    how = "instance"
+                elif path.startswith(part + "."):
+                    how = kit_relates(kit[k][1], path[len(part) + 1:], leaves.get(part, ()), pin)
+            if how == "no" and assigns and k < len(kit) and len(kit) >= len(q) and path.startswith(part + ".") \
+                    and through_comb_core(F, G, assigns, part, s, kit[k][1]):
+                rec["bits_unverified_comb_core"] += 1        # not measured: absent from the row, so predicted
+                face = f"{part}.{bus} <- {path[len(part) + 1:]}.{pin[0]}"
+                rec["unverified_faces"][face] = rec["unverified_faces"].get(face, 0) + 1
+                # the kit count spans both sides of the core, so a count below plan proves missing stations
+                n_plan = (planned or {}).get(ci)
+                if n_plan is not None and kit[k][0] - s[4] < n_plan:
+                    rec["bits_unverified_below_plan"] += 1
+                    if not any(e[0] == face for e in rec["unverified_examples"]) and len(rec["unverified_examples"]) < 20:
+                        rec["unverified_examples"].append([face, kit[k][0] - s[4], n_plan, kit[k][1]])
+                continue
+            if how == "instance":
+                _unrelated(rec, [part, bus], kit[k][0], s[4], (planned or {}).get(ci), kit[k][1])
+                continue
+            ok = how == "exact" and kit[k][0] >= s[4]
+            row[k] = kit[k][0] - s[4] if ok else 0
+            extra = (core_out or {}).get((part, bus), 0)
+            if ok and extra:
+                row[k] += extra
+                rec["declared"].setdefault(ci, set()).add(k)
+            if not ok:
+                rec["bits_not_matched"] += 1
+                if len(rec["examples"]) < 20:
+                    rec["examples"].append([part, bus, k, kit[k] if k < len(kit) else None, path, s[4] if path else None])
+    return out, rec
+
+
+def bound_ends(F, G, net, limit=4096):
+    """forward in the bound die from net -> {(leaf input net, cell path, (pin, bit))} of every leaf input it reaches through
+    transports; None when anything else reads it"""
+    ends, todo, seen = set(), [net], set()
+    while todo:
+        x = todo.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if len(seen) > limit:
+            return None
+        for ci, port, bit in G.loads.get(x, ()):
+            if G.kind[ci] == "leaf":
+                ends.add((x, F.cells[ci].path, (port, bit)))
+            elif G.kind[ci] == "transport":
+                sp, c = G.spec[ci], F.cells[ci]
+                if port in sp.get("drop_in", ()):
+                    return None
+                hit = False
+                for op in c.ports:
+                    ip = _tmap(sp, op)
+                    if ip != port:
+                        continue
+                    for j, o in enumerate(c.ports[op]):
+                        if (j % len(c.ports[ip]) if sp.get("replicate") else j) == bit:
+                            hit = True
+                            todo.append(o)
+                if not hit:
+                    return None
+            else:
+                return None
+    return ends
+
+
+def measured_dest_credit(F, G, faces, measures, leaves, planned=None):
+    """the receiver side of measured_face_credit.  faces: {u_bin cell index: (partition, bus)}.  Credit of one bit = the
+    one depth at which the kit netlist delivers the port bit - the one depth at which the bound die delivers it, only
+    where every kit end is 'exact' on a bound sink and every bound sink is reached.  -> ({ci: {bit: n}}, record)"""
+    out = {}
+    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0, examples=[],
+               unrelated_examples=[])
+    for ci, (part, bus) in faces.items():
+        if part not in measures:
+            continue
+        kit = measures[part].get(bus, [])
+        d = F.cells[ci].ports.get("d", [])
+        rec["faces"] += 1
+        row = out[ci] = {}
+        for k, net in enumerate(d):
+            rec["bits"] += 1
+            up, ends = G.source(net), bound_ends(F, G, net)
+            got = kit[k] if k < len(kit) and len(kit) >= len(d) else None
+            bound = set()
+            if ends and up[0] == "pin":
+                for x, _, _ in ends:
+                    s = G.source(x)
+                    bound.add(s[4] - up[4] if s[:4] == up[:4] else None)
+            one = len(bound) == 1 and None not in bound and all(p.startswith(part + ".") for _, p, _ in ends)
+            sinks = {(p[len(part) + 1:], pin) for _, p, pin in ends or ()}
+            hit, loose, wrong = set(), 0, 0
+            for _, s in got or ():
+                exact = {(r, pin) for r, pin in sinks if kit_relates(s, r, leaves.get(part, ()), pin) == "exact"}
+                if exact:
+                    hit |= exact
+                elif len(s) > 1 and (any(kit_cannot_relate(r, s) for r, _ in sinks or {("", None)})
+                                     or any(kit_relates(s, r, leaves.get(part, ()), pin) == "instance" for r, pin in sinks)):
+                    loose += 1
+                else:
+                    wrong += 1
+            if got and loose and not wrong:
+                _unrelated(rec, [part, bus], min(n for n, _ in got), min((n for n in bound if n is not None), default=0),
+                           (planned or {}).get(ci), got[0][1])
+                continue
+            ok = one and bool(got) and not wrong and hit == sinks and len({n for n, _ in got}) == 1 \
+                and got[0][0] >= next(iter(bound))
+            row[k] = got[0][0] - next(iter(bound)) if ok else 0
+            if not ok:
+                rec["bits_not_matched"] += 1
+                if len(rec["examples"]) < 20:
+                    rec["examples"].append([part, bus, k, got[:4] if got else got, sorted(bound, key=repr),
+                                            sorted(p for _, p, _ in ends or ())[:4]])
+    return out, rec
 
 
 def kit_source_cuts(out, raw, predicted=None):
@@ -936,6 +1259,7 @@ def cmd_verify(a):
     _pf = out / "bind_core_input_pipe.json"
     core_pipe = json.loads(_pf.read_text()) if _pf.is_file() else {}
     cnt_pipe = 0
+    n_pred = 0
     # BIN-COPY (N4.1, asbuilt.land_pad_tail_split.wire_leaves): sinks the bind re-pointed from a pure-wiring leaf output
     # to a kept copy of the in-boundary flop feeding that leaf (bind_bin_copies.json).  Accepted only when (1) the
     # as-built driver of the sink IS the recorded leaf output with 0 stages, (2) the leaf module is pure wiring and maps
@@ -983,6 +1307,44 @@ def cmd_verify(a):
     kcuts = kit_source_cuts(out, raw, predicted)
     dcuts = kit_dest_cuts(out)
     kit = KitSourceCredit(G, kcuts, dcuts)
+    netlists = kit_netlists(raw, _b.plan_base(a.plan, raw))
+    measured_rec = None
+    if netlists:
+        ptype = {sv_id(p["name"]): p["type"] for p in raw.get("partitions", [])}
+        base_ = _b.plan_base(a.plan, raw)
+        by_type, faces, leaves = {}, {}, {}
+        src_keys = {f"{sv_id(p)}.u_bout_{sv_id(b)}": (sv_id(p), b) for p, b in kcuts}
+        dst_keys, dfaces = {f"{sv_id(p)}.u_bin_{sv_id(b)}": (sv_id(p), b) for p, b in dcuts}, {}
+        for ci, c in enumerate(F.cells):
+            k = ".".join(sv_id(x) for x in c.path.split(".")[-2:])
+            if ci in kit.cells and k in src_keys:
+                faces[ci] = src_keys[k]
+            elif ci in kit.cells and k in dst_keys:
+                dfaces[ci] = dst_keys[k]
+            if G.kind[ci] == "leaf":
+                part, _, rest = c.path.partition(".")
+                leaves.setdefault(part, set()).add(rest.split(".")[0])
+        both = list(faces.values()) + list(dfaces.values())
+        for part, _bus in both:
+            t = ptype.get(part)
+            if t in netlists and t not in by_type:
+                by_type[t] = measure_kit(netlists[t], base_, raw["partition_types"][t].get("module", t))
+        have = {p: by_type[ptype[p]] for p, _ in both if ptype.get(p) in by_type}
+        import core_latency as CORE
+        core_out = {(p, b): CORE.out_cycles(raw["partition_types"].get(ptype[p]), b) for p, b in faces.values() if p in ptype}
+        kit.measured, measured_rec = measured_face_credit(F, G, faces, {p: m["out"] for p, m in have.items()}, leaves,
+                                                          core_out, kit.cells, comb_assigns(lib))
+        kit.declared = measured_rec.pop("declared")
+        measured_rec["bits_resting_on_declared_core_cycles"] = sum(map(len, kit.declared.values()))
+        dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves,
+                                                         kit.cells)
+        kit.measured.update(dmeas)
+        # KIT-NETLIST-BINDING: nothing ties a manifest netlist to the database that was built, so a measured count is
+        # not sign-off evidence: it can fail a sink, but every bit it credits stays predicted (never a plain PASS)
+        for ci, row in kit.measured.items():
+            kit.declared[ci] = set(kit.declared.get(ci, ())) | set(row)
+        measured_rec["netlist_bound_to_built_db"] = False
+        measured_rec["netlists"] = {t: netlists[t]["sha256"] for t in by_type}
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
                  stations_priced=sum(n for n, _ in kcuts.values()), faces_unmatched=kit.unmatched[:50],
                  n_faces_unmatched=len(kit.unmatched), sinks=0, raw_mismatched_credited_match=0,
@@ -1067,7 +1429,8 @@ def cmd_verify(a):
                     # registered-pin hard partition (bind.py reg_hard): no synchroniser of ours inside the bare
                     # macro, its leaf reset is the delivered die reset (arst_n) as in a wavefront hard partition
                     got = want
-                if want == ["rst", "low"] and got[0] == "pin" and root_lock_reset(F, G, s, lock_of, die_port):
+                if want == ["rst", "low"] and got[0] == "pin" and root_lock_reset(F, G, s, lock_of, die_port,
+                                                                        original if original is not None else b):
                     got = want          # the die reset, held by the proven root qualifier u_rst_lockq
                 if want == ["start"] and got == ["rst", "low"]:
                     # local START tap start_t<k> = ot_dp_rgate(raw reset, run): its reset leg traces to the die reset
@@ -1084,6 +1447,8 @@ def cmd_verify(a):
                     kstat["raw_mismatched_credited_match" if ok and not raw_ok else
                           "raw_matched_credited_mismatch" if raw_ok and not ok else
                           "matched_both" if ok else "mismatched_both"] += 1
+                if kc and ok and not raw_ok and kit.rests_on_prediction(original if original is not None else b):
+                    n_pred += 1
                 if ok:
                     cnt["matched"] += 1
                 else:
@@ -1091,8 +1456,17 @@ def cmd_verify(a):
                     if len(mism) < 200:
                         mism.append((key, want, got) + ((dict(kit_source_credit=kc, raw=raw_got),) if kc else ()))
     predicted["receiver_core_stations"] = sum(n for n, _ in dcuts.values())
-    predicted["sinks_resting_on_predicted"] = kstat["raw_mismatched_credited_match"]
+    predicted["sinks_resting_on_predicted"] = kstat["sinks_resting_on_predicted"] = n_pred
+    if measured_rec is not None:
+        predicted["unrelated_bits_below_plan"] = dict(source=measured_rec["bits_unrelated_below_plan"],
+                                                      receiver=measured_rec["receiver"]["bits_unrelated_below_plan"])
+        # COORD 27 Dec: listed on its own, never counted as matched, and no clean PASS while one exists
+        kstat["unverified_comb_core_bits"] = measured_rec["bits_unverified_comb_core"]
+        kstat["unverified_comb_core_label"] = "unverified (combinational FE core)"
+        predicted["unverified_bits_below_plan"] = measured_rec["bits_unverified_below_plan"]
     kstat["predicted"] = predicted
+    if measured_rec is not None:
+        kstat["measured"] = measured_rec
     cnt["pipe_declared"] = cnt_pipe   # sinks compared with a declared +D core-input pipe (bind_core_input_pipe.json)
     if bin_copies:
         cnt["bin_copy"] = len(bin_want)   # sinks compared as their pure-wiring leaf's input bit (bind_bin_copies.json)

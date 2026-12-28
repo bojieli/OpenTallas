@@ -4,13 +4,16 @@
 # ot_s81sl_xs4old*, and the tree's file get the SAME inputs on the same edge; xw_v / xw_d / fault are compared on EVERY edge (during
 # reset and after a fault too).  Stimulus = xs4_equiv.sh's (tb_s81sl_xs4_equiv.sv patched): production L0 / L2 programs, late-beat
 # offsets, fault injections, in-flight resets, plus dense random lookups (+dense=1 with a controller stand-in, several seeds).
-# form = default | narrow (NARROW + XOUT2, the dsdv C kit form) | rdq; MUT=<name> (env) adds +define+OT_S81SL_XS4_MUT_<name> to the
+# form = default | narrow (NARROW + XOUT2, the dsdv C kit form) | rdq | banks | banks_rdq | banks_kit (BANKS on the new side only;
+# the old file has no BANKS code, the other defines of a form apply to both); MUT=<name> (env) adds +define+OT_S81SL_XS4_MUT_<name> to the
 # NEW side only: the run must then FAIL.  Final line XS4_LOCKSTEP PASS|FAIL.
 set -u; O=$(realpath -m $1); OLD=$(realpath $2); FORM=${3:-default}; mkdir -p $O
 V=verilator; [ -x ~/.local/opentallas-tools/verilator-5.050/bin/verilator ] && V=~/.local/opentallas-tools/verilator-5.050/bin/verilator
 $V --version > $O/verilator_version.log
 case "$FORM" in
   default) D="";; rdq) D="+define+OT_S81SL_XS4_RDQ";; narrow) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT2";;
+  banks) D="+define+OT_S81SL_XS4_BANKS";; banks_rdq) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS4_RDQ";;
+  banks_kit) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS_XBPIPE6 +define+OT_S81SL_XS_RDHOP5";;
   *) echo "unknown form $FORM"; echo "XS4_LOCKSTEP FAIL"; exit 2;;
 esac
 S=rtl/dsrom_sys/s81_dv/slice

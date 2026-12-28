@@ -1171,6 +1171,8 @@ SCHEMA = {
                                        "note": {"type": "string"}}}},
                     "reset": {"type": "object", "additionalProperties": False, "properties": {
                         "tap_um": _xy, "sync_stages": {"type": "integer", "minimum": 2},
+                        # QC-PHY-GEN form B (bind): the out epoch bit of a registered-pin hard partition is one clk flop
+                        "epoch_station": {"type": "boolean"},
                         # per-type reset relay reach (reset_tree.relay_um): only tightens the die reset.relay_um
                         "relay_um": {"type": "number", "exclusiveMinimum": 25, "maximum": 405},
                         # RESET-RELAY-SITES 12-25 (opt-in): seat of one reset relay {relay net: [x, y]}, reset_tree.for_type
@@ -1330,6 +1332,9 @@ SCHEMA = {
                                        # Exact lower-left FF banks, payload then epoch; one bank per regs_um.
                                        "bit_sites_um": {"type": "array", "items": {"type": "array", "items": _xy}},
                                        "bit_site_cell_um": _xy,
+                                       # STATION-STRIP-ROWS: banks sized for the plan bus; kit_istations may keep the
+                                       # first bound-width+1 sites when synthesis bound a narrower bus
+                                       "bit_sites_trim": {"type": "boolean"},
                                        "face_bit_sites_um": {"type": "array", "items": _xy},
                                        # WIDE-FLOAT-1 (kit_istations.chain_floats): "float" on EVERY entry of one bus
                                        # chain keeps its stage count (the lane cycles) but gives its stages no FIRM
@@ -1671,6 +1676,12 @@ SCHEMA = {
             "release": {"enum": ["counted", "pipelined", "wavefront"]}, "relay_um": _pos, "hop_um": _pos,
             # RESET-SLEW: "slew_safe" = die relay reach default reset_tree.SLEW_SAFE_RELAY_UM (measured slew-safe hop)
             "relay_rule": {"enum": ["slew_safe"]},
+            # RELAYPLACE (relay_place_check.py): relays inside a block count only if its database holds them
+            "relay_place_rule": {"enum": ["fail", "off"]},
+            "relay_place_proof": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["db", "sites_um"], "properties": {
+                    "db": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "sites_um": {"type": "array", "items": _xy}, "note": {"type": "string"}}}},
             "in_sites": {"type": "object", "additionalProperties": _xy}, "root_part": _name,
             "attach_order": {"enum": ["alphabetical", "nearest"]},
             # GROWTH-FARPIN-1222: a part whose [parent, site] pin fell out of hop (growth strip) keeps exactly that edge;

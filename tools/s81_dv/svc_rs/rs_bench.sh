@@ -13,7 +13,7 @@ SEEDS=${SEEDS:-"1 2"}; DIE=${DIE:-0}; ST=${ST:-0}; ENGDEF=${ENGDEF-SVCQ_ENG_FG3}
 source tools/s81_dv/svc_rs/rs_files.sh
 DEF=()
 case "$V" in
-  base) ;; sl) DEF=(-DOT_RD_SLICE);; mut1) DEF=(-DMUT=1);; mut2) DEF=(-DMUT=2);; mut3) DEF=(-DMUT=3);; mutgd) DEF=(-DRS_MUT_GD);; mutro) DEF=(-DRS_MUT_RO);; mutst) DEF=(-DRS_MUT_ST);;
+  base) ;; sl) DEF=(-DOT_SVC_SX_SL);; mut1) DEF=(-DMUT=1);; mut2) DEF=(-DMUT=2);; mut3) DEF=(-DMUT=3);; mutgd) DEF=(-DRS_MUT_GD);; mutro) DEF=(-DRS_MUT_RO);; mutst) DEF=(-DRS_MUT_ST);;
   *) echo "variant?" >&2; exit 2;;
 esac
 B=$O/${V}_d${DIE}s${ST}

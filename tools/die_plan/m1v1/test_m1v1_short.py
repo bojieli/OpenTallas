@@ -10,7 +10,8 @@ HERE = Path(__file__).resolve().parent
 def test_no_bare_polygons_before_selection():
     deck = (HERE / "short.lydrc").read_text()
     assert not re.search(r"\.polygons\.(not_)?interacting\([^\n]*\.output", deck.replace("m1long = ", "#"))
-    assert deck.count(".polygons(1.dbu).not_interacting(") == 3
+    assert deck.count(".polygons(1.dbu).not_interacting(") == 2
+    assert "projection_limits(0, 1.dbu)" in deck and ".not_interacting(m1long)" not in deck
 
 
 def test_planted_control(tmp_path):

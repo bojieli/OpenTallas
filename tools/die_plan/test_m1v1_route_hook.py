@@ -75,10 +75,55 @@ def test_resume_from_grt_needs_the_pre_detail_form(tmp_path):
     assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
 
 
-def test_grt_that_ran_the_hook_counts(tmp_path):
+def test_global_route_hook_alone_does_not_count(tmp_path):
+    kd = kit(tmp_path, CFG, "source /work/m1v1_route_rules.tcl\n")
+    (kd / "m1v1_route_rules.tcl").write_text("# M1V1-RULES\n")
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0]                        # before global route
+    resumed(kd, "M1V1-RULES V1 spacing 27\n")                         # the log says loaded; the db may be an older one (t295)
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0]
+
+
+def test_edge_obs_override_keeps_the_rules_at_detail_route(tmp_path, monkeypatch):
+    import types
+    import macro_edge_rules as ME
     kd = kit(tmp_path, CFG)
     gen_phys.m1v1_route_install(kd)
-    resumed(kd, "M1V1-RULES V1 spacing 27\n")
+    monkeypatch.setattr(ME, "macro_geometry", lambda *a: [])
+    ME.cmd_edge_obs(types.SimpleNamespace(def_="x", lef=[], depth_um=1, gap_um=1, add=str(kd / "add.tcl"), del_=str(kd / "del.tcl"),
+                                          config_mk=str(kd / "config.mk"), kit_add="/work/add.tcl", kit_del="/work/del.tcl"))
+    assert "export PRE_DETAIL_ROUTE_TCL = /work/add.tcl" in (kd / "config.mk").read_text()
+    assert (kd / "add.tcl").read_text().startswith("source /work/m1v1_route_rules.tcl\n")
+    assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
+
+
+def run_check(kd, run_log, route_log):
+    d = kd / "run/logs/asap7/x/base"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "5_2_route.log").write_text(route_log)
+    (kd / "run_route.log").write_text(run_log)
+    (kd / "FAIL_route").unlink(missing_ok=True)
+    text = gen_phys.RUN_KIT
+    fn = text[text.index("m1v1_check() {"):text.index('if [ $rc = 0 ]; then m1v1_check')]
+    return subprocess.run(["bash", "-c", fn + 'm1v1_check "$1" "$1/run_route.log"', "x", str(kd)], capture_output=True, text=True).returncode
+
+
+def test_run_fails_when_detail_route_ran_without_the_spacing(tmp_path):
+    ran = "Running detail_route.tcl, stage 5_2_route\n"
+    good = "M1V1-RULES M1 spacing 25 (3 rule(s) changed) v54 2\nM1V1-RULES V1 spacing 27 (2 rule(s) changed) v54 1\n"
+    assert run_check(tmp_path, ran, good) == 0 and not (tmp_path / "FAIL_route").exists()
+    assert run_check(tmp_path, ran, "[INFO DRT-0194] Start detail routing.\n") == 1          # control: the t295 log
+    assert "M1V1-CHECK" in (tmp_path / "FAIL_route").read_text()
+    assert run_check(tmp_path, ran, good.replace("spacing 27", "spacing 18")) == 1
+    assert run_check(tmp_path, "no route here\n", "") == 0                                     # this run did not route
+    (tmp_path / "m1v1_route_rules.tcl").write_text("set ::m1v1_nm {M1 0 V1 27}\n")
+    assert run_check(tmp_path, ran, good.replace("spacing 25", "spacing 18")) == 0
+    assert run_check(tmp_path, ran, good) == 1
+
+
+def test_grt_form_of_a_kit_wired_by_m1v1_wire_passes(tmp_path):
+    kd = kit(tmp_path, CFG)
+    gen_phys.m1v1_route_install(kd)
+    resumed(kd)
     assert KC.m1v1_route_hook(kd, now=AFTER)[0] == []
 
 

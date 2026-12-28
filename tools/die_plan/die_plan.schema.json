@@ -6158,6 +6158,9 @@
         "type": "integer",
         "minimum": 2
        },
+       "epoch_station": {
+        "type": "boolean"
+       },
        "relay_um": {
         "type": "number",
         "exclusiveMinimum": 25,
@@ -7396,6 +7399,9 @@
          },
          "minItems": 2,
          "maxItems": 2
+        },
+        "bit_sites_trim": {
+         "type": "boolean"
         },
         "face_bit_sites_um": {
          "type": "array",
@@ -12584,6 +12590,43 @@
      "enum": [
       "slew_safe"
      ]
+    },
+    "relay_place_rule": {
+     "enum": [
+      "fail",
+      "off"
+     ]
+    },
+    "relay_place_proof": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "db",
+       "sites_um"
+      ],
+      "properties": {
+       "db": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "sites_um": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
     },
     "in_sites": {
      "type": "object",

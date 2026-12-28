@@ -111,9 +111,9 @@ def test_lock_pin_must_be_bit_0_direct_from_the_declared_instance_of_this_partit
 
 
 def test_a_pass_on_predicted_stations_is_not_a_pass():
-    assert V.final_verdict(True, dict(raw_mismatched_credited_match=0)) == ("PASS", 0)
-    assert V.final_verdict(True, dict(raw_mismatched_credited_match=1)) == ("PASS_PREDICTED_CREDIT", 3)
-    assert V.final_verdict(False, dict(raw_mismatched_credited_match=1)) == ("FAIL", 1)
+    assert V.final_verdict(True, dict(sinks_resting_on_predicted=0)) == ("PASS", 0)
+    assert V.final_verdict(True, dict(sinks_resting_on_predicted=1)) == ("PASS_PREDICTED_CREDIT", 3)
+    assert V.final_verdict(False, dict(sinks_resting_on_predicted=1)) == ("FAIL", 1)
 
 
 def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, capsys):
@@ -127,7 +127,7 @@ def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, c
     assert "nothing was verified" in capsys.readouterr().out
 
 
-def _run_verify(tmp_path, monkeypatch, cuts, want_stages):
+def _run_verify(tmp_path, monkeypatch, cuts, want_stages, dcuts=None, raw_extra=None, core_ports=None):
     """cmd_verify itself on the small die p.u_leaf -> p.u_bout_o -> q.u_bin_i -> q.u_sink (2 stages bound); yosys, lint
     and the plan loaders are stubbed, everything after the netlist is the real code."""
     import json
@@ -141,7 +141,8 @@ def _run_verify(tmp_path, monkeypatch, cuts, want_stages):
     (tmp_path / "bind_names.json").write_text(json.dumps({"p.u_leaf": "src", "q.u_sink": "dst"}))
     (tmp_path / "bind_sinks.json").write_text(json.dumps({"dst.a[0]": ["pin", "src.y[0]", want_stages, False]}))
     monkeypatch.setattr(SS, "required_sink_sidecar", lambda out: out / "bind_sinks.json")
-    monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt={}, die=dict(name="x"), partition_types={}, partitions=[]))
+    monkeypatch.setattr(V, "load_plan",
+                        lambda p: dict(dict(asbuilt={}, die=dict(name="x"), partition_types={}, partitions=[]), **(raw_extra or {})))
     monkeypatch.setattr(V, "require_declared", lambda *a: None)
     monkeypatch.setattr(bind, "plan_base", lambda *a: str(tmp_path))
     for f in ("other_bind_files", "pair_cell_sources", "core_split_stubs", "tech_cell_stubs"):
@@ -166,7 +167,7 @@ def _run_verify(tmp_path, monkeypatch, cuts, want_stages):
             predicted.update(source_bus_chain_stations=sum(n for n, _ in cuts.values()), source_core_chain_stations=0)
         return dict(cuts)
     monkeypatch.setattr(V, "kit_source_cuts", source_cuts)
-    monkeypatch.setattr(V, "kit_dest_cuts", lambda out: {})
+    monkeypatch.setattr(V, "kit_dest_cuts", lambda out: dict(dcuts or {}))
     code = V.cmd_verify(N(plan=str(tmp_path / "p.json"), out=str(tmp_path), mem=4, asbuilt=None))
     return code, json.loads((tmp_path / "verify_report.json").read_text())
 
@@ -192,3 +193,72 @@ def test_a_refused_verify_leaves_no_earlier_pass_standing(tmp_path, monkeypatch)
     monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt=dict(kit_station_evidence="")))
     assert V.cmd_verify(N(plan="p.json", out=str(tmp_path), mem=4, asbuilt=None)) == 2
     assert not (tmp_path / "verify_report.json").exists() and (tmp_path / "verify_report.prev.json").exists()
+
+
+def _through(modules, **f):
+    """the qualifier's q reaches the sink net through `modules` (RESET-RELAY-1: the die reset tree hangs off it)"""
+    cells = [N(path="s.u_rst_lockq", module="ot_dp_lockq", ports={"d": [1], "locked": [2], "q": [10], "clk": [5]}),
+             N(path="s.u_rst_root", module="ot_dp_rsync_s2", ports={"async_rst_n": [4], "sync_rst_n": [1], "clk": [6]})]
+    drv = {1: [(1, "sync_rst_n", 0)], 10: [(0, "q", 0)]}
+    for i, m in enumerate(modules):
+        cells.append(N(path=f"t.u_rrl_{i}", module=m, ports={"d": [10 + i], "q": [11 + i]}))
+        drv[11 + i] = [(len(cells) - 1, "q", 0)]
+    G = _G(drv, {4: ("top", "rst_n", 0, 0), 2: ("const", "1", "literal"),
+                 5: ("top", "clk_region_s", 0, 0), 6: ("top", "clk_region_s", 0, 0)})
+    G.kind, G.spec = ["transport"] * len(cells), [dict(map={"q": "d"})] * len(cells)
+    s = ("pin", f.get("cell", 0), "q", 0, len(modules))
+    return V.root_lock_reset(N(cells=cells), G, s, lambda part: dict(tied=True), "rst_n",
+                             None if f.get("nonet") else 10 + len(modules))
+
+
+def test_root_lockq_reaches_a_sink_through_reset_relay_cells_only():
+    assert _through(("ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_lk", "ot_dp_rgate") * 18) is True
+    for bad in (("ot_dp_rrelay", "ot_dp_st"), ("ot_dp_dly",), ("ot_dp_st", "ot_dp_rrelay")):
+        assert _through(bad) is False, bad
+    assert _through(("ot_dp_rrelay",), nonet=True) is False
+    assert _through(("ot_dp_rrelay",), cell=1) is False
+
+
+def test_cmd_verify_applies_the_measured_receiver_credit(tmp_path, monkeypatch):
+    """the kit holds 2 stages to u_sink, the bound die 1 behind u_bin: measured credit 1 (plan predicts 2).  The netlist
+    is not tied to a built database, so the match is never a plain PASS"""
+    kit = dict(out={}, in_={"i": [[[2, ["macro", "u_bound.u_sink", "a", 0]]]]})
+    monkeypatch.setattr(V, "kit_netlists", lambda raw, base: {"Q": dict(sha256="x")})
+    monkeypatch.setattr(V, "measure_kit", lambda entry, base, module: kit)
+    raw = dict(partitions=[dict(name="q", type="Q")], partition_types={"Q": {}})
+    code, r = _run_verify(tmp_path, monkeypatch, {}, 3, {("q", "i"): (2, "L0")}, raw)
+    assert (code, r["verdict"], r["counts"]["mismatched"]) == (3, "PASS_PREDICTED_CREDIT", 0), r["kit_source_credit"]
+    m = r["kit_source_credit"]["measured"]
+    assert m["receiver"]["bits"] == 1 and m["netlist_bound_to_built_db"] is False
+
+
+def test_reset_relay_walk_ends_at_the_traced_qualifier_and_at_one_driver():
+    F, spec = N(cells=[N(module="ot_dp_lockq", ports=dict(q=[10])), N(module="ot_dp_rrelay", ports=dict(d=[10], q=[11])),
+                       N(module="ot_dp_lockq", ports=dict(q=[20]))]), [dict(map=dict(q="d"))] * 3
+    G = _G({11: [(1, "q", 0)], 10: [(2, "q", 0)]}, {})           # the chain ends at ANOTHER qualifier
+    G.kind, G.spec = ["transport"] * 3, spec
+    assert V._reset_relays_only(F, G, 11, 0, 1) is False
+    G.drv[10] = [(0, "q", 0), (2, "q", 0)]                       # two drivers
+    assert V._reset_relays_only(F, G, 11, 0, 1) is False
+    G.drv[10] = [(0, "q", 0)]
+    assert V._reset_relays_only(F, G, 11, 0, 1) is True
+
+
+def test_cmd_verify_never_gives_a_clean_pass_with_unverified_bits(tmp_path, monkeypatch):
+    """end to end: the measure is run with the assigns of the listed RTL and reports unverified bits -> exit 3"""
+    got = {}
+
+    def face_credit(F, G, faces, measures, leaves, core_out=None, planned=None, assigns=None):
+        got["assigns"] = assigns
+        return {}, dict(bits_unverified_comb_core=1, bits_unverified_below_plan=1, bits_unrelated_below_plan=0,
+                        declared={})
+    monkeypatch.setattr(V, "measured_face_credit", face_credit)
+    monkeypatch.setattr(V, "comb_assigns", lambda files: {"m": {"o": "i"}})
+    monkeypatch.setattr(V, "kit_netlists", lambda raw, base: {"Q": dict(sha256="x")})
+    monkeypatch.setattr(V, "measure_kit", lambda entry, base, module: dict(out={}, in_={}))
+    raw = dict(partitions=[dict(name="q", type="Q")], partition_types={"Q": {}})
+    code, r = _run_verify(tmp_path, monkeypatch, {}, 2, {("q", "i"): (0, "L0")}, raw)
+    assert got["assigns"] == {"m": {"o": "i"}}
+    assert (code, r["verdict"]) == (3, "PASS_UNVERIFIED_COMB_CORE"), r["kit_source_credit"]
+    k = r["kit_source_credit"]
+    assert k["unverified_comb_core_bits"] == 1 and k["predicted"]["unverified_bits_below_plan"] == 1

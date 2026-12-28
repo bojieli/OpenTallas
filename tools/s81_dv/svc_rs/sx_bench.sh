@@ -35,7 +35,7 @@ case "$V" in
 esac
 mkdir -p "$O/$V"
 TB=tb_dsdv_svc_sx; SLF=()
-[[ "$V" == sl* && "$V" != selmut ]] && { TB=tb_dsdv_svc_sx_sl; SLF=($D/dsdv_svc_sx_sl.sv); }
+[[ "$V" == sl* && "$V" != selmut ]] && { TB=tb_dsdv_svc_sx_sl; SLF=($D/dsdv_svc_sx_sl.sv); DEF+=(-DOT_SVC_SX_SL); }
 "$VL" --binary --top-module $TB -Mdir "$O/$V/obj" -j "${JOBS:-16}" --output-split 20000 --output-split-cfuncs 2000 -fno-inline --unroll-count 16 --unroll-limit 131072 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD \
   -CFLAGS "${SX_CXX_OPT:--Os}" "${XINC[@]}" -I$D "${HEAD_DEF[@]}" "${XDEF[@]}" "${DEF[@]}" rtl/hdc/v41x/ot_hdc_v41x_attn_tile_s.sv rtl/hdc/v41x/ot_hdc_v41x_attn_tile.sv rtl/hdc/ot_hdc_fp32_f12.sv \
   rtl/hdc/ot_hdc_fastfp.sv rtl/hdc/ot_hdc_fp32_add_lat.sv rtl/hdc/ot_hdc_prefix.sv rtl/hdc/v41x/ot_dsrom_su_add6.sv \

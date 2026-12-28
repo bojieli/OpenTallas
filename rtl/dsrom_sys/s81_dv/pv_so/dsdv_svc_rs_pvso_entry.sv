@@ -16,9 +16,9 @@
 `define OT_RS_PVSO_JOIN_T dsdv_pv_half_join
 `define OT_RS_PVSO_INGRESS_T dsdv_pv_so_ingress
 `endif
-// RD-SVC-HI (CONTRACT.md OT_RD_SLICE, default off): score-exchange face widths per beat phit
+// RD-SVC-HI (-DOT_SVC_SX_SL, default off): score-exchange face widths per beat phit
 `ifndef OT_RS_XG
-`ifdef OT_RD_SLICE
+`ifdef OT_SVC_SX_SL
 `define OT_RS_XG(h) ((h)*66+10)
 `define OT_RS_XS 538
 `else

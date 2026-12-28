@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 SITE_X, ROW_Y, CORE_MARGIN = 0.054, 0.27, 4.32
+GATE_BIN = 5.7              # station_plan_gate's flop bin
 STATION_LIMIT = 36.0        # FAIR-COMB: a bank is re-weighted when its station drift is over this (leaf_resite.DRIFT is 40)
 
 
@@ -68,6 +69,21 @@ class Slots:
                 for i in range(i0, i1 + 1):
                     self.used[j * self.nx + i] = 1
 
+    def cap_bins(self, others, cap):
+        """--cap: block slots so that no gate bin holds more than `cap` flops, counting the other seated flops of the type"""
+        other, mine = {}, {}
+        for x, y in others:
+            k = (int(x // GATE_BIN), int(y // GATE_BIN))
+            other[k] = other.get(k, 0) + 1
+        for j in range(self.ny):
+            for i in range(self.nx):
+                x, y = self.xy(i, j)
+                k = (int(x // GATE_BIN), int(y // GATE_BIN))
+                if k in other and not self.used[j * self.nx + i]:
+                    mine[k] = mine.get(k, 0) + 1
+                    if other[k] + mine[k] > cap:
+                        self.used[j * self.nx + i] = 1
+
     def xy(self, i, j):
         return (round(CORE_MARGIN + i * self.px, 3), round(CORE_MARGIN + j * self.py, 3))
 
@@ -113,7 +129,17 @@ def densest(points, bin_um=5.0):
     return max(c.values(), default=0)
 
 
-def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
+def other_flops(plan, tn):
+    """the seats the station gate counts for this type besides the soft banks (bus ranks, ft slots)"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import station_plan_gate as G
+    t = plan["partition_types"][tn]
+    return [q for name, _, nodes, kinds, _ in G.chains(t, G.K.rank_line_cfg(plan.get("budgets"), tn))
+            for seat, kind in zip(nodes[1:-1], kinds)
+            if kind not in ("face", "banked") and not name.startswith("soft:") for q in seat]
+
+
+def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False, others=(), cap=0):
     """re-seat the type's soft banks in place -> report dict (or None when the type has none)"""
     banks = (t.get("clock") or {}).get("soft_reg_banks") or []
     if not banks:
@@ -127,6 +153,8 @@ def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
     old = [p for b in banks for p in b["bit_sites_um"]]
     boxes = obstacles(t, halo)
     slots = Slots(t["outline_um"], boxes, cell, px, py)
+    if cap:
+        slots.cap_bins(others, cap)
     far = total = 0.0
     if fair:
         # FAIR-COMB (PLACE-S81-LEAF 12-10): the greedy pass gives the first bank the whole nearest ring, so later banks of a pile are
@@ -261,10 +289,12 @@ def main(argv=None):
         p.add_argument("--y-pitch", type=float, default=1.08)
         p.add_argument("--halo", type=float, default=10.0)
         p.add_argument("--fair", type=int, default=0, nargs="?", const=1, help="round-robin comb (every bank grows evenly around its own centre); N > 1 = up to N passes, banks over the station limit get more slots per round")
+        p.add_argument("--cap", type=int, default=0, help="most flops per 5.7 um station-gate bin, counting bus ranks and ft slots (0 = off)")
     a = ap.parse_args(argv)
     if a.cmd == "kit":
-        t = json.loads(Path(a.plan).read_text())["partition_types"][a.type]
-        rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair)
+        plan = json.loads(Path(a.plan).read_text())
+        t = plan["partition_types"][a.type]
+        rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair, other_flops(plan, a.type) if a.cap else (), a.cap)
         if rep is None:
             print("softcs", a.type, "no soft banks")
             return 0
@@ -275,7 +305,7 @@ def main(argv=None):
     out = {}
     for name, t in plan["partition_types"].items():
         if re.search(a.types, name):
-            rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair)
+            rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair, other_flops(plan, name) if a.cap else (), a.cap)
             if rep:
                 out[name] = rep
     if not out:
