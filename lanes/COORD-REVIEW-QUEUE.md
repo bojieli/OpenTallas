@@ -87913,3 +87913,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 155.6 h: no stage log, cpu idle 0.0 cores, job 155.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 156.3 h: no stage log, cpu idle 0.0 cores, job 156.3 h (hung)
 - 2026-12-28 06:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 85 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 06:54 PST DIED [S81-SLICE] ot-run otrun-loved-redfish-1514906 on loved-redfish: rc=78 after 6 s, ended 14:54:43, log /srv/opentallas-scratch2/claude/S81-SLICE/t353b/dsdv_slice_lepw_mus_C__t1/bind.log, cmd: --mem 90 --threads 8 --disk 8 --die --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-SLICE/t353b/dsd | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (96 of 150 GB scratch free); a draining host takes no
