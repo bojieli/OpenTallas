@@ -97010,3 +97010,4 @@ intel3: ok
 - 2026-12-27 20:10 PST FLEET epyc8 disk 20:10 PST: 99% used, 113 GB free (posted on change only: bucket or >=15 GB step; last 136 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-27 20:10 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-27 20:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 56.1 h old (> 12 h); no counted database is released;
+- 20:10 DIE-QC epyc14 scratch2 free 193 GB, falling 15 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
