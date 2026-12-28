@@ -104,6 +104,47 @@ def test_shared_blackbox_fails_at_every_h():
     assert 'if r["verdict"] != "PASS":' in hook
 
 
+HDR = """`ifndef SVC_DNW
+`ifdef SVC_DNSL
+`define SVC_DNW (((512 + `OT_SVC_DN_SL - 1) / `OT_SVC_DN_SL) + 1)
+`else
+`define SVC_DNW 513
+`endif
+`endif
+"""
+SLICED = """`ifdef OT_SVC_DN_SL
+`define SVC_DNSL
+`endif
+`include "h.svh"
+`define XG(h) ((h)*132+20)
+module dsdv_svc_rs_c #(parameter integer H = 8) (input wire [4*`SVC_DNW-1:0] dn_i, input wire [`XG(H)-1:0] gi_d);
+endmodule
+"""
+WRAP = """`include "h.svh"
+`define XG(h) ((h)*132+20)
+module dsdv_svc_rs_fv_0001 (input wire [4*`SVC_DNW-1:0] dn_i, input wire [`XG(8)-1:0] gi_d);
+    dsdv_svc_rs_c #(.H(8)) u (.dn_i(dn_i), .gi_d(gi_d));
+endmodule
+"""
+
+
+def test_header_and_argument_macros_resolve_and_still_fail_closed(tmp_path):
+    """RD-SVC-LO-RS: SVC_DNW is defined in an included header, OT_RS_XG takes an argument (60 false UNRESOLVED)"""
+    (tmp_path / "h.svh").write_text(HDR)
+    (tmp_path / "core.sv").write_text(SLICED)
+    pre = "`ifdef OT_SVC_DN_SL\n`define SVC_DNSL\n`endif\n"
+    (tmp_path / "fv.sv").write_text(pre + WRAP)
+    run = lambda d: G.run(tmp_path, d, ["core.sv", "fv.sv"], [r"dsdv_svc_rs_fv_\w+"])
+    for d in ([], ["OT_SVC_DN_SL=4"]):
+        r = run(d)
+        assert r["verdict"] == "PASS" and r["ok_ports"] == 2, (d, r)
+    (tmp_path / "fv.sv").write_text(WRAP)          # the wrapper keeps 4 x 513 while the core is sliced
+    r = run(["OT_SVC_DN_SL=4"])
+    assert r["verdict"] == "FAIL" and r["width_mismatch"] == 1 and r["unresolved"] == 0, r
+    (tmp_path / "h.svh").unlink()                  # a header that cannot be read stays a refusal
+    assert run([])["verdict"] == "FAIL"
+
+
 def test_portfix_overlays_are_fresh():
     """FRESH: the bind178 PORTFIX svc overlays are exactly what svc_rs_faces.py --portfix writes (no hand copy)."""
     import subprocess
@@ -134,3 +175,18 @@ def test_manifest_preserves_define_starting_with_d(tmp_path):
             "files": ["svc_rs_core.sv", "svc_rs_fv.sv"],
         }))
         assert G.main(["--root", str(tmp_path), "--asbuilt", str(manifest)]) == 0
+
+
+def test_dn_netlist_lane_narrows_and_refuses_partial():
+    import pytest
+    import svc_dn_netlist as D
+    t = """  wire [804:0] w_dn_01_00_src, w_dn_01_00_dst;
+  wire [804:0] w_dn_01_00_lnd;
+  dsdv_svc_rs_fv_1 u_rsv_00 (.dn_i_n(w_dn_01_00_lnd[804:0]));
+  dsdv_svc_rs_fv_2 u_rsv_01 (.dn_o_s(w_dn_01_00_src[804:0]));
+  dsdv_svc_busland_805 ld_dn_01_00 (.i(w_dn_01_00_src), .o(w_dn_01_00_lnd));
+"""
+    out, rep = D.transform(t, 4, 1)
+    assert rep["to_bits"] == 203 and "dsdv_svc_busland_203 ld_dn_01_00" in out and "804" not in out
+    with pytest.raises(SystemExit):
+        D.transform(t.replace("(w_dn_01_00_src[804:0])", "(w_dn_01_00_src[804:1])"), 4, 1)
