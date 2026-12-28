@@ -98019,3 +98019,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 00:25 PST trend: intel3 scratch2 195290 MB.
+- 2026-12-28 00:25 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-3596302-1798446315 on outgoing-giraffe: rc=1 after 14 s, ended 08:25:21, log none, cmd: --max-wait 900 --mem 24 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/m1 -- docker run --rm --network none -u | class=TOOL-TRACEBACK cause=./chk/payload536_d3/w.log: [ERROR ORD-0007] /m/payload536_d3/in.odb does not exist. | evidence=./chk/payload536_d3/w.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./chk/payload536_d3/w.log: Features included (+) or not (-): +GPU +GUI +Python ./chk/payload536_d3/w.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./chk/payload536_d3/w.log: Components of this progra
