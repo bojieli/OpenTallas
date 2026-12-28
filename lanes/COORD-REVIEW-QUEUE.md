@@ -87598,3 +87598,11 @@ intel3: ok
 - 2026-12-28 05:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 05:51 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 70 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 05:52 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3752413 on renewed-glider: rc=78 after 1 s, ended 13:52:08, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/76eb665c3378.log, cmd: --mem 24 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/76eb665c3378 --disk 5 -- docker run --rm | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (94 of 150 GB scratch free); a draining host takes no
+- OPS-LANE 05:52 PST trend: intel3 scratch2 130511 MB.
+- 2026-12-28 05:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 05:52 PST: 143 running jobs, PROGRESSING 134, PLATEAU 1, SLOW 2, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 47.8 h job 47.8 h: no new meaningful log line for 47.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 before deck stage 9.7 h job 9.7 h: no new meaningful log line for 7.7 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc13 svc_hi_dsdv_svc_pvso_entry__t1 s2close.queue stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0e8b2fa1e5f2/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 155.3 h: no stage log, cpu idle 0.0 cores, job 155.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 154.6 h: no stage log, cpu idle 0.0 cores, job 154.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 155.3 h: no stage log, cpu idle 0.0 cores, job 155.3 h (hung)
