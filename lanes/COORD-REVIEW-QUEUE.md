@@ -89182,3 +89182,4 @@ intel3: ok
 - 2026-12-28 11:10 PST FLEET ALERT hub scratch2 free 36 GB (under 40 GB).
 - 11:11 DIE-QC epyc14 scratch2 free 149 GB, falling 71 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 11:11 PST DIED [COUNT] ot-run otrun-tolerant-swine-3539420 on tolerant-swine: rc=78 after 1 s, ended 11:11:04, log none, cmd: --hosts intel2 --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/COUNT-rc -- docker run --rm --network none -u 1000:1000 -v /srv/op | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (36 of 90 GB scratch free); a draining host takes
+- 2026-12-28 11:11 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 54 GB of 1007, scratch2 free 44 GB, load 81.05 (hw threads 96), job threads ?/?. Redirect the next launches.
