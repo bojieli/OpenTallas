@@ -41,4 +41,7 @@ Tests without tools: `python3 -m unittest test_regstrip` in this folder.
 bench with a crossed-bus mutant.  Parent PDN: macro grid connects M5 (strip pins) to M6; M6 pitch 5.4 um.
 `control_flow.sh STRIPROOT PARENTDIR CTLDIR` builds the same parent without strips and compares both M1/V1 and BEOL
 deck markers of the two full layouts, tile by tile (tile_drc.py).  Run of 27-28 Dec (short deck 01ad9c714235): M1/V1 0 in
-both; the strips add M4.S.5 +66 and M5.S.5 +14 (deck-only) and V5.M6.AUX.2 +431 (supply vias); no other category.
+both; the strips add M4.S.5 +66 and M5.S.5 +14 (deck-only) and V5.M6.AUX.2 +431 net; no other category.
+Of the +431, 184 are supply vias (SPECIALNETS via5_6) and 247 are router signal VIA56 (PR-REVIEW, matched against both
+DEFs).  Every signal VIA56 draws one such marker, control included (26 of 26, strips 273 of 273); the supply-via
+deck-only ruling does not cover these, and no ruling on them exists yet.
