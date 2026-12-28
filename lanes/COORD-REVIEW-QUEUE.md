@@ -97787,3 +97787,14 @@ intel3: ok
 - 2026-12-27 23:49 PST DIED [KV-HUB-HGI] ot-run otrun-tolerant-swine-474753 on tolerant-swine: rc=78 after 6 s, ended 23:49:16, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8v_hg/elab.run.log, cmd: --strict-host --no-spill --mem 14 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8v_hg --hosts intel2 -- bash /srv/opent | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8v_hg/bind8t.sh
 - 2026-12-27 23:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 198 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 1, 'GRT-LABEL': 1, 'YOUNG': 125, 'NO-DATA': 19, 'KEEP': 37, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 23.1 h] REPORT-ONLY: lane-own kit (D; intel2 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 2109 vs 989 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc7 dsdv_slice_c1x_C__t8 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 15546 at round 10 > 1000] 
 - 2026-12-27 23:50 PST FLEET epyc8 disk 23:50 PST: 98% used, 188 GB free (posted on change only: bucket or >=15 GB step; last 204 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-27 23:50 PST FLEET-FIX HOST TABLE 07:50Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 35 GB | 6 (333 GB, oldest 0.1 h) | 148 GB free | new folders ok |
+  | epyc7 | 38 GB | 8 (354 GB, oldest 0.1 h) | 154 GB free | new folders ok |
+  | epyc8 | 50 GB | 11 (507 GB, oldest 0.1 h) | 188 GB free | new folders ok |
+  | epyc9 | 148 GB | 44 (2224 GB, oldest 0.1 h) | 155 GB free | new folders ok |
+  | epyc10 | 108 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 0 GB | 23 (1185 GB, oldest 0.2 h) | 188 GB free | new folders ok |
+  | epyc14 | 196 GB | 15 (1379 GB, oldest 0.2 h) | 153 GB free | new folders ok |
+  | intel3 | 43 GB | 2 (96 GB, oldest 0.1 h) | 165 GB free | new folders ok |
