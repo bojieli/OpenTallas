@@ -89503,3 +89503,4 @@ intel3: ok
 - 2026-12-28 12:20 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 20:20Z
 - 2026-12-28 12:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 12:21 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 47.196081460 s (samples 55.675671253,34.088247805,47.196081460, io PSI avg10/avg60 11.53 9.33) at 20:18Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 12:21 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.3 h old (> 12 h); no counted database is released;
