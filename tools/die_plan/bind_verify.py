@@ -622,12 +622,38 @@ class KitSourceCredit:
         return got[:2] + [got[2] + kc] + got[3:], kc, got, lanes
 
 
-def root_lock_reset(F, G, s, lock_of, die_port):
-    """QC-VERIFY-LOCKQ: True when graph source s is bit 0 of the die reset root qualifier u_rst_lockq.q with 0 stages,
+RESET_RELAYS = ("ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_lk")
+
+
+def _reset_relays_only(F, G, net, lockq, stages):
+    """walking back from net, only reset relay cells are passed before lockq's q"""
+    for _ in range(stages + 16):
+        ds = G.drv.get(net, [])
+        if len(ds) != 1:
+            return False
+        ci, port, bit = ds[0]
+        if ci == lockq:
+            return True
+        c = F.cells[ci]
+        if G.kind[ci] != "transport" or c.module not in RESET_RELAYS:
+            return False
+        ip = _tmap(G.spec[ci], port)
+        ib = c.ports.get(ip, []) if ip else []
+        if bit >= len(ib):
+            return False
+        net = ib[bit]
+    return False
+
+
+def root_lock_reset(F, G, s, lock_of, die_port, net=None):
+    """QC-VERIFY-LOCKQ: True when graph source s is bit 0 of the die reset root qualifier u_rst_lockq.q -- at the sink
+    directly, or through reset relay cells only (RESET-RELAY-1: the die reset tree hangs off the qualifier) --
     proven structurally: d is this partition's u_rst_root synchroniser of the die reset port, both flops run on one die
     clock port, and locked is the tie (reset.source.hold) or bit 0 of exactly the declared lock leaf pin of this
     partition, direct.  lock_of(partition) -> the reset tree's 'lock' dict or None."""
-    if s[0] != "pin" or tuple(s[2:5]) != ("q", 0, 0):
+    if s[0] != "pin" or tuple(s[2:4]) != ("q", 0):
+        return False
+    if s[4] and (net is None or not _reset_relays_only(F, G, net, s[1], s[4])):
         return False
     c = F.cells[s[1]]
     if c.module != "ot_dp_lockq" or not c.path.endswith(".u_rst_lockq"):
@@ -1067,7 +1093,8 @@ def cmd_verify(a):
                     # registered-pin hard partition (bind.py reg_hard): no synchroniser of ours inside the bare
                     # macro, its leaf reset is the delivered die reset (arst_n) as in a wavefront hard partition
                     got = want
-                if want == ["rst", "low"] and got[0] == "pin" and root_lock_reset(F, G, s, lock_of, die_port):
+                if want == ["rst", "low"] and got[0] == "pin" and root_lock_reset(F, G, s, lock_of, die_port,
+                                                                        original if original is not None else b):
                     got = want          # the die reset, held by the proven root qualifier u_rst_lockq
                 if want == ["start"] and got == ["rst", "low"]:
                     # local START tap start_t<k> = ot_dp_rgate(raw reset, run): its reset leg traces to the die reset
