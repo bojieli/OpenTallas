@@ -829,3 +829,7 @@ KV	kv_cland_w268_ns_87877	NOW counted db ee42f517e7d7 (COUNT 12-28): M1/V1 repai
 KV	kv_cland_w524_ns_52911	NOW counted db 9de048809477 (COUNT 12-28): M1/V1 repaired and re-signed (record 68e6d9a20d1c); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold 0.34 ps left to the parent (io_hold_parent NOT RUN)
 S81	ot_s81_su_smd_fold2	NOW counted db df9740a971d8 (COUNT 12-28): M1/V1 repaired and re-signed (record 44da4ee2d710); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold -32.64 ps left to the parent (io_hold_parent NOT RUN)
 S81	ot_s81_su_smd_fold2	PARENT IO-HOLD: db df9740a971d8; parent must make up FF hold at input ports worst -32.64 ps (235 endpoints, ports cfg_p,i_csd,i_csi,i_csv,i_den,i_dv,i_pa,i_pv,rst_in) and at output ports worst 0.00 ps (0 endpoints, ports ); paths in so/ff/ep_ff.tsv sha256 218b6459c760; die-plan virtual-clock SDC (833 ps, insertion 250, IO 0.2)
+KV	kv3_io_cor	seam timing unproven (die clock +4 delay cells owed); COORD ruling 12-28, DIE-KV estimate, lanes/DIE-KV.md INSERTION; stays counted
+KV	kv3_io_ft	seam timing unproven (die clock +4 delay cells owed); COORD ruling 12-28, DIE-KV estimate, lanes/DIE-KV.md INSERTION; stays counted
+KV	kv3_io_ft_v1	seam timing unproven (die clock +4 delay cells owed); COORD ruling 12-28, DIE-KV estimate, lanes/DIE-KV.md INSERTION; stays counted
+KV	qkd_hr_ingest_eng	seam timing unproven, late 90 ps TT; held until kv3_hub_Wi STA (DIE-KV/COORD 12-28)
