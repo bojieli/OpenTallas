@@ -88107,3 +88107,4 @@ intel3: ok
 - 2026-12-28 07:56 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 15:56Z
 - OPS-LANE 07:57 PST trend: intel3 scratch2 221758 MB.
 - 2026-12-28 07:57 PST DIED [DRC-FIX] ot-run otrun-outgoing-giraffe-2825943 on outgoing-giraffe: rc=78 after 3 s, ended 15:57:58, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/dce8dc151fbf/run.log, cmd: --mem 24 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/dce8dc151fbf --disk 3 -- bash /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-FIX/repro/dce8dc151fbf/old
+- 2026-12-28 08:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.0 h old (> 12 h); no counted database is released;
