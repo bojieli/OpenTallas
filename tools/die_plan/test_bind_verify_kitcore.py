@@ -192,3 +192,27 @@ def test_a_refused_verify_leaves_no_earlier_pass_standing(tmp_path, monkeypatch)
     monkeypatch.setattr(V, "load_plan", lambda p: dict(asbuilt=dict(kit_station_evidence="")))
     assert V.cmd_verify(N(plan="p.json", out=str(tmp_path), mem=4, asbuilt=None)) == 2
     assert not (tmp_path / "verify_report.json").exists() and (tmp_path / "verify_report.prev.json").exists()
+
+
+def _through(modules, **f):
+    """the qualifier's q reaches the sink net through `modules` (RESET-RELAY-1: the die reset tree hangs off it)"""
+    cells = [N(path="s.u_rst_lockq", module="ot_dp_lockq", ports={"d": [1], "locked": [2], "q": [10], "clk": [5]}),
+             N(path="s.u_rst_root", module="ot_dp_rsync_s2", ports={"async_rst_n": [4], "sync_rst_n": [1], "clk": [6]})]
+    drv = {1: [(1, "sync_rst_n", 0)], 10: [(0, "q", 0)]}
+    for i, m in enumerate(modules):
+        cells.append(N(path=f"t.u_rrl_{i}", module=m, ports={"d": [10 + i], "q": [11 + i]}))
+        drv[11 + i] = [(len(cells) - 1, "q", 0)]
+    G = _G(drv, {4: ("top", "rst_n", 0, 0), 2: ("const", "1", "literal"),
+                 5: ("top", "clk_region_s", 0, 0), 6: ("top", "clk_region_s", 0, 0)})
+    G.kind, G.spec = ["transport"] * len(cells), [dict(map={"q": "d"})] * len(cells)
+    s = ("pin", f.get("cell", 0), "q", 0, len(modules))
+    return V.root_lock_reset(N(cells=cells), G, s, lambda part: dict(tied=True), "rst_n",
+                             None if f.get("nonet") else 10 + len(modules))
+
+
+def test_root_lockq_reaches_a_sink_through_reset_relay_cells_only():
+    assert _through(("ot_dp_rrelay", "ot_dp_rrelay_nl", "ot_dp_lk", "ot_dp_rgate") * 18) is True
+    for bad in (("ot_dp_rrelay", "ot_dp_st"), ("ot_dp_dly",), ("ot_dp_st", "ot_dp_rrelay")):
+        assert _through(bad) is False, bad
+    assert _through(("ot_dp_rrelay",), nonet=True) is False
+    assert _through(("ot_dp_rrelay",), cell=1) is False
