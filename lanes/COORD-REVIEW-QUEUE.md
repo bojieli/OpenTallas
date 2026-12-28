@@ -89143,3 +89143,4 @@ intel3: ok
   intel2 | 492 / 1007 | 41 | 22.28 / 112 | ? / ? | -
 - 2026-12-28 11:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 11:00 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): r1 deck [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 11:01 PST NEEDS-ACTION [FLOW-HEALTH-1 -> COORD] kit_wave.json dies.s81 has key(s) no runtime code reads: disabled_note; the setting does nothing (delete it or add its reader)
