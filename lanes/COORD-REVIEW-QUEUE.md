@@ -87495,3 +87495,5 @@ intel3: ok
 - 2026-12-28 05:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 62 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 05:19 PST FLEET hub scratch2 free is back above 60 GB (62 GB).
 - OPS-LANE 05:19 PST trend: epyc10 scratch2 71853 MB (floor 50 GB), epyc14 scratch2 64138 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 05:20 PST FLEET epyc8 disk 05:20 PST: 99% used, 98 GB free (posted on change only: bucket or >=15 GB step; last 75 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 05:20 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
