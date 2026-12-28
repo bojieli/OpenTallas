@@ -724,42 +724,53 @@ def _leaf_key(x):
     return re.sub(r"^(u_)+", "", x).replace("_", "")
 
 
-def kit_stop_is(stop, leaf, leaves, pin=None):
-    """the kit walk stopped inside bound leaf `leaf`: flat kit names are u_bound.<leaf>[._/]...; the longest leaf name
-    of the partition that fits wins.  A macro stop must also be the same macro pin and bit as pin=(port, bit) of the
-    bound leaf; with that, a kit instance name differing only in u_ / _ is taken when exactly one leaf matches it."""
+def kit_relates(stop, rel, leaves, pin):
+    """how a kit walk stop relates to the bound leaf input / output at rel (path inside the partition), pin=(port, bit):
+    'exact' = a macro stop on that very instance, pin and bit (an instance name differing only in u_ / _ is taken when
+    exactly one leaf matches it) -- the only case that counts as measured; 'instance' = it stops inside that named leaf
+    (flip-flop, gate, deeper macro): the instance is shown, the bit is not; 'no' = anything else."""
     if stop[0] not in ("macro", "flop", "gate"):
-        return False
-    if stop[0] == "macro" and pin is not None and stop[2] == pin[0] and stop[3] != pin[1]:
-        return False                  # the same pin name on the right instance, another bit
+        return "no"
     name = re.sub(r"^u_bound\.", "", stop[1]).split("/")[0]
+    head = rel.split(".")[0]
     fit = [x for x in leaves if name == x or name.startswith((x + ".", x + "_"))]
-    if fit:
-        return max(fit, key=len) == leaf
-    if stop[0] != "macro" or pin is None or (stop[2], stop[3]) != tuple(pin):
-        return False
-    return [x for x in leaves if _leaf_key(x) == _leaf_key(name)] == [leaf]
+    same = name == rel or (not fit and [x for x in leaves if _leaf_key(x) == _leaf_key(name)] == [rel])
+    if stop[0] == "macro" and same:
+        return "exact" if (stop[2], stop[3]) == tuple(pin) else "no"
+    if name == rel or name.startswith((rel + ".", rel + "_")) or (fit and max(fit, key=len) == head):
+        return "instance"
+    return "no"
 
 
 def kit_cannot_relate(path, stop):
-    """True when neither side names what the other can be matched with: the bound source is an anonymous Yosys cell, the
-    kit walk ends on an anonymous gate of its flattened logic, or in a clock landing (its storage stages cannot be
+    """True when one side has no name the other can be matched with: the bound leaf is an anonymous Yosys cell, or the
+    kit walk ends on an anonymous gate of its flattened logic or in a clock landing (its storage stages cannot be
     counted, and a flattened leaf may pass a landed bit straight out).  Such a bit stays PREDICTED (never a plain PASS)."""
     if stop[0] in ("macro", "flop", "gate") and re.sub(r"^u_bound\.", "", stop[1]).startswith("u_cland_"):
         return True
     return "$" in path or (stop[0] == "gate" and bool(re.fullmatch(r"_\d+_", stop[1])))
 
 
-def measured_face_credit(F, G, faces, measures, leaves, core_out=None):
+def _unrelated(rec, key, n_kit, n_bound, planned, example):
+    """count a bit left predicted; a kit count below the planned one is reported (it is a known count up to the stop)"""
+    rec["bits_unrelated"] += 1
+    if planned is not None and n_kit - n_bound < planned:
+        rec["bits_unrelated_below_plan"] += 1
+        if len(rec["unrelated_examples"]) < 20 and not any(e[:2] == key for e in rec["unrelated_examples"]):
+            rec["unrelated_examples"].append(key + [n_kit - n_bound, planned, example])
+
+
+def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=None):
     """QC-KIT-MEASURE.  faces: {u_bout cell index: (partition, bus)}; measures: {partition: measure() of its type's kit};
-    leaves: {partition: leaf instance names}.  Credit of one port bit = register stages the kit netlist holds behind that
-    bit - stages the bound die holds behind it, only where both end at the same leaf.  A bit absent from a face's row is
-    not measured (the planned count is used, verdict PREDICTED); 0 = measured and not found.  core_out: {(partition,
-    bus): declared cycles inside a hard core / soft block} -- added where the walk ends at that leaf's macro pin; a
-    declaration is no measurement, such bits are listed in rec["declared"].  A kit port may be wider than the face
-    (its own extra top bits); the face's bits are its low bits.  -> ({ci: {bit: n}}, record)"""
+    leaves: {partition: leaf instance names}; planned: {cell index: stations the plan predicts}.  Credit of one port bit =
+    register stages the kit netlist holds behind that bit - stages the bound die holds behind it, only where kit_relates
+    says 'exact'.  A bit absent from a face's row is not measured (the planned count is used, verdict PREDICTED); 0 =
+    measured and not found.  core_out: {(partition, bus): declared cycles inside a hard core / soft block} -- added where
+    measured; a declaration is no measurement, such bits are listed in rec["declared"].  A kit port may be wider than
+    the face (its own extra top bits); the face's bits are its low bits.  -> ({ci: {bit: n}}, record)"""
     out = {}
-    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_extra_in_kit=0, declared={}, examples=[])
+    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0,
+               bits_extra_in_kit=0, declared={}, examples=[], unrelated_examples=[])
     for ci, (part, bus) in faces.items():
         if part not in measures:
             continue
@@ -772,14 +783,19 @@ def measured_face_credit(F, G, faces, measures, leaves, core_out=None):
             rec["bits"] += 1
             s = G.source(net)
             path, pin = (F.cells[s[1]].path, (s[2], s[3])) if s[0] == "pin" else ("", None)
-            if k < len(kit) and len(kit) >= len(q) and path and kit_cannot_relate(path, kit[k][1]):
-                rec["bits_unrelated"] += 1
+            how = "no"
+            if k < len(kit) and len(kit) >= len(q) and path:
+                if kit_cannot_relate(path, kit[k][1]):
+                    how = "instance"
+                elif path.startswith(part + "."):
+                    how = kit_relates(kit[k][1], path[len(part) + 1:], leaves.get(part, ()), pin)
+            if how == "instance":
+                _unrelated(rec, [part, bus], kit[k][0], s[4], (planned or {}).get(ci), kit[k][1])
                 continue
-            ok = k < len(kit) and len(kit) >= len(q) and path.startswith(part + ".") \
-                and kit_stop_is(kit[k][1], path[len(part) + 1:].split(".")[0], leaves.get(part, ()), pin) and kit[k][0] >= s[4]
+            ok = how == "exact" and kit[k][0] >= s[4]
             row[k] = kit[k][0] - s[4] if ok else 0
             extra = (core_out or {}).get((part, bus), 0)
-            if ok and extra and kit[k][1][0] == "macro":
+            if ok and extra:
                 row[k] += extra
                 rec["declared"].setdefault(ci, set()).add(k)
             if not ok:
@@ -823,11 +839,13 @@ def bound_ends(F, G, net, limit=4096):
     return ends
 
 
-def measured_dest_credit(F, G, faces, measures, leaves):
+def measured_dest_credit(F, G, faces, measures, leaves, planned=None):
     """the receiver side of measured_face_credit.  faces: {u_bin cell index: (partition, bus)}.  Credit of one bit = the
     one depth at which the kit netlist delivers the port bit - the one depth at which the bound die delivers it, only
-    where both deliver to the same leaf instances.  -> ({ci: {bit: n}}, record)"""
-    out, rec = {}, dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, examples=[])
+    where every kit end is 'exact' on a bound sink and every bound sink is reached.  -> ({ci: {bit: n}}, record)"""
+    out = {}
+    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0, examples=[],
+               unrelated_examples=[])
     for ci, (part, bus) in faces.items():
         if part not in measures:
             continue
@@ -839,20 +857,29 @@ def measured_dest_credit(F, G, faces, measures, leaves):
             rec["bits"] += 1
             up, ends = G.source(net), bound_ends(F, G, net)
             got = kit[k] if k < len(kit) and len(kit) >= len(d) else None
-            if got and all(re.sub(r"^u_bound\.", "", s[1]).startswith("u_cland_") for _, s in got if len(s) > 1):
-                rec["bits_unrelated"] += 1       # the landing holds its own storage; its stages are not countable here
-                continue
             bound = set()
             if ends and up[0] == "pin":
                 for x, _, _ in ends:
                     s = G.source(x)
                     bound.add(s[4] - up[4] if s[:4] == up[:4] else None)
-            ok = len(bound) == 1 and None not in bound and bool(got) and len({n for n, _ in got}) == 1 \
-                and all(p.startswith(part + ".") for _, p, _ in ends)
-            if ok:
-                sinks = {(p[len(part) + 1:].split(".")[0], pin) for _, p, pin in ends}
-                hit = [{(x, pin) for x, pin in sinks if kit_stop_is(s, x, leaves.get(part, ()), pin)} for _, s in got]
-                ok = all(hit) and set().union(*hit) == sinks and got[0][0] >= next(iter(bound))
+            one = len(bound) == 1 and None not in bound and all(p.startswith(part + ".") for _, p, _ in ends)
+            sinks = {(p[len(part) + 1:], pin) for _, p, pin in ends or ()}
+            hit, loose, wrong = set(), 0, 0
+            for _, s in got or ():
+                exact = {(r, pin) for r, pin in sinks if kit_relates(s, r, leaves.get(part, ()), pin) == "exact"}
+                if exact:
+                    hit |= exact
+                elif len(s) > 1 and (any(kit_cannot_relate(r, s) for r, _ in sinks or {("", None)})
+                                     or any(kit_relates(s, r, leaves.get(part, ()), pin) == "instance" for r, pin in sinks)):
+                    loose += 1
+                else:
+                    wrong += 1
+            if got and loose and not wrong:
+                _unrelated(rec, [part, bus], min(n for n, _ in got), min((n for n in bound if n is not None), default=0),
+                           (planned or {}).get(ci), got[0][1])
+                continue
+            ok = one and bool(got) and not wrong and hit == sinks and len({n for n, _ in got}) == 1 \
+                and got[0][0] >= next(iter(bound))
             row[k] = got[0][0] - next(iter(bound)) if ok else 0
             if not ok:
                 rec["bits_not_matched"] += 1
@@ -1203,10 +1230,11 @@ def cmd_verify(a):
         import core_latency as CORE
         core_out = {(p, b): CORE.out_cycles(raw["partition_types"].get(ptype[p]), b) for p, b in faces.values() if p in ptype}
         kit.measured, measured_rec = measured_face_credit(F, G, faces, {p: m["out"] for p, m in have.items()}, leaves,
-                                                          core_out)
+                                                          core_out, kit.cells)
         kit.declared = measured_rec.pop("declared")
         measured_rec["bits_resting_on_declared_core_cycles"] = sum(map(len, kit.declared.values()))
-        dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves)
+        dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves,
+                                                         kit.cells)
         kit.measured.update(dmeas)
         measured_rec["netlists"] = {t: netlists[t]["sha256"] for t in by_type}
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
@@ -1321,6 +1349,9 @@ def cmd_verify(a):
                         mism.append((key, want, got) + ((dict(kit_source_credit=kc, raw=raw_got),) if kc else ()))
     predicted["receiver_core_stations"] = sum(n for n, _ in dcuts.values())
     predicted["sinks_resting_on_predicted"] = kstat["sinks_resting_on_predicted"] = n_pred
+    if measured_rec is not None:
+        predicted["unrelated_bits_below_plan"] = dict(source=measured_rec["bits_unrelated_below_plan"],
+                                                      receiver=measured_rec["receiver"]["bits_unrelated_below_plan"])
     kstat["predicted"] = predicted
     if measured_rec is not None:
         kstat["measured"] = measured_rec

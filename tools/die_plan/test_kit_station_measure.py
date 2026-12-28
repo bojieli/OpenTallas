@@ -155,13 +155,12 @@ def test_receiver_credit_only_at_one_depth_and_the_same_leaves():
 def test_tile_name_forms_match_only_one_leaf_with_the_same_pin_and_bit():
     stop = ["macro", "u_bound.u_t12", "n_y", 5]
     leaves = {"u_u_t_1_2", "u_u_t_2_1"}
-    assert V.kit_stop_is(stop, "u_u_t_1_2", leaves, ("n_y", 5))
-    for leaf, pin in (("u_u_t_2_1", ("n_y", 5)), ("u_u_t_1_2", ("n_y", 6)), ("u_u_t_1_2", ("s_y", 5)),
-                      ("u_u_t_1_2", None)):
-        assert not V.kit_stop_is(stop, leaf, leaves, pin), (leaf, pin)
+    assert V.kit_relates(stop, "u_u_t_1_2", leaves, ("n_y", 5)) == "exact"
+    for leaf, pin in (("u_u_t_2_1", ("n_y", 5)), ("u_u_t_1_2", ("n_y", 6)), ("u_u_t_1_2", ("s_y", 5))):
+        assert V.kit_relates(stop, leaf, leaves, pin) == "no", (leaf, pin)
     twice = {"u_u_t_1_12", "u_u_t_11_2"}          # both read t112: no match
     for leaf in twice:
-        assert not V.kit_stop_is(["macro", "u_bound.u_t112", "n_y", 5], leaf, twice, ("n_y", 5))
+        assert V.kit_relates(["macro", "u_bound.u_t112", "n_y", 5], leaf, twice, ("n_y", 5)) == "no"
 
 
 def test_declared_core_cycle_is_added_but_stays_predicted_and_unrelated_bits_are_not_measured():
@@ -214,3 +213,75 @@ def test_reset_qualifier_reaches_a_sink_through_reset_relays_only():
     assert not V._reset_relays_only(F, G, net, 7, 1)
     assert V.kit_cannot_relate("p.u_u_frs", ["macro", "u_bound.u_cland_rs_s0", "q", 512])
     assert not V.kit_cannot_relate("p.u_u_frs", ["macro", "u_bound.u_u_red", "q", 0])
+
+
+def test_only_the_exact_instance_pin_and_bit_is_measured():
+    for stop in (["macro", "u_bound.u_u_red", "other_o", 0], ["macro", "u_bound.u_u_red", "other_o", 9],
+                 ["macro", "u_bound.u_u_red", "c_o", 4]):
+        out, rec = _credit([3, stop])
+        assert out == {0: {0: 0}} and rec["bits_not_matched"] == 1, stop
+    for stop in (["flop", "u_bound.u_u_red.r[9]$_DFF_P_"], ["gate", "u_bound.u_u_red.g1"],
+                 ["macro", "u_bound.u_u_red.u_sub", "c_o", 0]):
+        out, rec = _credit([3, stop])
+        assert out == {0: {}} and rec["bits_unrelated"] == 1 and rec["bits_not_matched"] == 0, stop
+    out, rec = _dcredit([[1, ["macro", "u_bound.u_u_red", "zz", 0]]])
+    assert out == {0: {0: 0}} and rec["bits_not_matched"] == 1
+    out, rec = _dcredit([[1, ["flop", "u_bound.u_u_red.r$_DFF_P_"]]])
+    assert out == {0: {}} and rec["bits_unrelated"] == 1
+
+
+def test_unrelated_bits_below_plan_are_reported():
+    F = N(cells=[N(path="p.u_bout_x_o", ports={"q": [7]}), N(path="p.u_u_red", ports={})])
+    args = (F, _G(("pin", 1, "c_o", 0, 0)), {0: ("p", "x_o")})
+    for n, below in ((0, 1), (2, 0)):
+        _, rec = V.measured_face_credit(*args, {"p": {"x_o": [[n, ["gate", "_01_"]]]}}, {"p": {"u_u_red"}}, None, {0: 2})
+        assert (rec["bits_unrelated"], rec["bits_unrelated_below_plan"]) == (1, below)
+        assert bool(rec["unrelated_examples"]) is bool(below)
+    F = N(cells=[N(path="q.u_bin_x_i", ports=dict(d=[1], q=[2], clk=[5])), N(path="q.u_u_red", ports={})])
+    _, rec = V.measured_dest_credit(F, _Gd(), {0: ("q", "x_i")}, {"q": {"x_i": [[[0, ["gate", "_6_"]]]]}},
+                                    {"q": {"u_u_red"}}, {0: 4})
+    assert (rec["bits_unrelated"], rec["bits_unrelated_below_plan"]) == (1, 1)
+
+
+class _G2(_Gd):
+    """bound die with two sinks behind u_bin: q.u_u_red.c_i and q.u_other.c_i"""
+    def __init__(self):
+        super().__init__()
+        self.kind = ["transport", "leaf", "leaf"]
+        self.spec += [None]
+        self.loads[2] = [(1, "c_i", 0), (2, "c_i", 0)]
+
+
+def test_receiver_needs_every_sink_and_one_depth():
+    F = N(cells=[N(path="q.u_bin_x_i", ports=dict(d=[1], q=[2], clk=[5])), N(path="q.u_u_red", ports={}),
+                 N(path="q.u_other", ports={})])
+
+    def run(ends):
+        return V.measured_dest_credit(F, _G2(), {0: ("q", "x_i")}, {"q": {"x_i": [ends]}},
+                                      {"q": {"u_u_red", "u_other"}})[0]
+    a, b = ["macro", "u_bound.u_u_red", "c_i", 0], ["macro", "u_bound.u_other", "c_i", 0]
+    assert run([[2, a], [2, b]]) == {0: {0: 1}}
+    assert run([[2, a], [0, b]]) == {0: {0: 0}}
+    assert run([[2, a]]) == {0: {0: 0}}
+
+
+def test_multiply_driven_net_stops_the_walk():
+    body = flop("u_bound.u_bout_x_o", "a", "x_o[0]") + flop("u_bound.u_ist_x_o_0", "s", "a") \
+        + "  assign a = s;\n"
+    assert walk(body)[1] == ["multi"]
+
+
+@pytest.mark.parametrize("pin", ["CON", "SN", "GCLK", "H", "L"])
+def test_complex_cell_outputs_are_outputs(pin):
+    body = f"  FAx1_ASAP7_75t_R g (.A(s), .{pin}(a));\n" + flop("u_bound.u_bout_x_o", "a", "x_o[0]")
+    assert walk(body) == [1, ["gate", "g"]]
+
+
+def test_a_station_flop_reached_on_another_pin_is_not_a_data_path():
+    body = "  DFFASRHNQNx1_ASAP7_75t_R \\u_bound.u_ist_x_i_0/q$_DFF_  (.CLK(clk), .D(c), .RESETN(x_i[0]), .QN(a));\n" \
+        + "  leafm \\u_bound.u_u_red  (.c_i(a));\n"
+    assert _in(body) == [[0, ["gate", "u_bound.u_ist_x_i_0/q$_DFF_"]]]
+
+
+def test_a_flip_flop_named_like_the_leaf_is_not_a_macro_pin():
+    assert V.kit_relates(["flop", "u_bound.u_u_red"], "u_u_red", {"u_u_red"}, ("c_o", 0)) == "instance"
