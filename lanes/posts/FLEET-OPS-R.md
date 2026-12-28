@@ -10866,3 +10866,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 07:30 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 147 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 07:34 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 119 GB, falling 13 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): SVC-LO-B-T294 7 GB/h; LOGICFIX-S81 7 GB/h; LOGICFIX-KV 6 GB/h units oth-ubuntu-1967491-1798470726,oth-ubuntu-1967506-1798470726,oth-ubuntu-3007291-1798463897,oth-ubuntu-3007585-1798463898; SF-KV-QKD 6 GB/h units oth-ubuntu-1246976-1798460808,oth-ubuntu-1248520-1798460808,oth-ubuntu-1248674-1798460808,oth-ubuntu-2187666-1798471222 +5; COUNT-s6c 5 GB/h units oth-ubuntu-1336862-1798469282,oth-ubuntu-2413250-1798471770,oth-ubuntu-2698902-1798463406 (cron disk_rate.py; read-only)
 - 2026-12-28 07:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3baef4f44bc5: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-28 08:04 PST FLEET HOSTS TABLE 2026-12-28 08:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 297 / 1007 | 207 | 144.93 / 96 | ? / ? | -
+  epyc8 | 349 / 1007 | 107 | 67.77 / 96 | ? / ? | -
+  epyc9 | 189 / 1007 | 186 | 68.32 / 96 | ? / ? | -
+  epyc10 | 636 / 1007 | 110 | 26.21 / 96 | ? / ? | -
+  epyc13 | 293 / 1007 | 104 | 50.26 / 96 | ? / ? | -
+  epyc14 | 258 / 1007 | 348 | 80.85 / 96 | ? / ? | -
+  intel3 | 393 / 1007 | 214 | 33.19 / 112 | ? / ? | -
+  intel2 | 477 / 1007 | 165 | 20.26 / 112 | ? / ? | -

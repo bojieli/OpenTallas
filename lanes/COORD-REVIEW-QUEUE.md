@@ -88128,3 +88128,13 @@ intel3: ok
 - 2026-12-28 08:02 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:02Z
 - OPS-LANE 08:02 PST trend: intel3 scratch2 219857 MB.
 - 2026-12-28 08:03 PST DIED [LOGICFIX-S81] ot-run oth-ubuntu-3148932-1798473326 on loved-redfish: rc=2 after 495 s, ended 16:03:33, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/t359/ot_s81sl_leaf__t3/bind.log, cmd: --mem 90 --threads 8 --disk 8 --die --hosts loved-redfish --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/t359/o | class=DESIGN-FAIL cause=bind: LIST COLLECTOR-ROW bound types: {'same': 1, 'differ': 0, 'table_only': 0, 'no_row': 0} | evidence=./bind.log: bind: HEAD compared the elaboration record with this tree and manifest 49.9 s ./bind.log: bind: HEAD loaded netlist and topology 53.2 s ./bind.log: bind: ELAB_FRESH OK: 154 source file(s), checked sources, includes, settings, ports; /srv/opentallas-scratch2/claude/LOGICFIX-S81/t359/ot_s8
+- 2026-12-28 08:04 PST FLEET HOSTS TABLE 2026-12-28 08:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 297 / 1007 | 207 | 144.93 / 96 | ? / ? | -
+  epyc8 | 349 / 1007 | 107 | 67.77 / 96 | ? / ? | -
+  epyc9 | 189 / 1007 | 186 | 68.32 / 96 | ? / ? | -
+  epyc10 | 636 / 1007 | 110 | 26.21 / 96 | ? / ? | -
+  epyc13 | 293 / 1007 | 104 | 50.26 / 96 | ? / ? | -
+  epyc14 | 258 / 1007 | 348 | 80.85 / 96 | ? / ? | -
+  intel3 | 393 / 1007 | 214 | 33.19 / 112 | ? / ? | -
+  intel2 | 477 / 1007 | 165 | 20.26 / 112 | ? / ? | -
