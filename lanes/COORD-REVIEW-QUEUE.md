@@ -89571,3 +89571,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 12:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 12:40 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 12:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> c6db60ad19e6 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 12:41 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.6 h old (> 12 h); no counted database is released;
