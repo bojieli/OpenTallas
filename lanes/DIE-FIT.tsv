@@ -619,7 +619,7 @@ S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	STRAP-OR-TAP-POSITION	0	0	0	clk_c0[0] 
 HEAD	hd_mesh_e	yes	yes	19b42862ae4e	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_spn_eshim_rx	yes	yes	cce5171cc52d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 HEAD	hd_spn_wshim_rx	yes	yes	2876fb6bb389	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
-QC	qfd_dv_s8_crh_rp1	yes	yes	a6f9421e0a6d	FITS	0	0	0	plan ports vs pin dump (die_fit_row); fresh sha-checked dump CAND-RUNNER pindump-1221, 4 extra dump pins not in the plan list (ft_ck_i, ft_ck_o, ft_rst_i, ft_rst_o) unchecked
+QC	qfd_dv_s8_crh_rp1	yes	yes	87e40febf279	FITS	0	0	0	top-pin shapes identical to the replaced database a6f9421e0a6d (COUNT 12-28)
 QC	sle_cland_w517_n_200	yes	yes	7bcfd3410963	FITS	0	0	0	top-pin shapes identical to the replaced database ee80414b943d (COUNT 12-28)
 QC	slw_su_l1__clcc9d0155	yes	yes	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
 QC	sle_su_l1__clc6d66f5b	yes	yes	290b70f4259f	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
@@ -972,7 +972,7 @@ QC	sle_st_b_v1__pv0e7b1dcc	no	no	6085f3c017f9	CLOCK-TAP-ONLY	0	14	0	clk_t127[0],
 QC	qfd_tile_nk_a0c	no	no	caae5fdb6e10	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=30c468d558e9
 QC	cbf_q00__cl1b5a6458	no	no	e9ac42e5dc61	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=99be1c26ad07
 S81	ot_s81sl_xrt3	no	no	622ffe3b922e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4045afa273e1
-S81	ot_s81_cfg7_seq	no	no	13aefbfc5d46	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=530ba5881930
+S81	ot_s81_cfg7_seq	no	no	c0c6a9f86aea	FITS	0	0	0	top-pin shapes identical to the replaced database 13aefbfc5d46 (COUNT 12-28)
 S81	ot_s81_sstn_base566	no	no	99ff370c0b5e	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=4bbc7d433479
 KV	kv3_head_eighth_e0	no	no	32a775dc20c7	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=26a50ce5044c
 QC	coll_ftc	no	no	7cd23c372935	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=e9e5cbd3ef33
