@@ -111,9 +111,9 @@ def test_lock_pin_must_be_bit_0_direct_from_the_declared_instance_of_this_partit
 
 
 def test_a_pass_on_predicted_stations_is_not_a_pass():
-    assert V.final_verdict(True, dict(raw_mismatched_credited_match=0)) == ("PASS", 0)
-    assert V.final_verdict(True, dict(raw_mismatched_credited_match=1)) == ("PASS_PREDICTED_CREDIT", 3)
-    assert V.final_verdict(False, dict(raw_mismatched_credited_match=1)) == ("FAIL", 1)
+    assert V.final_verdict(True, dict(sinks_resting_on_predicted=0)) == ("PASS", 0)
+    assert V.final_verdict(True, dict(sinks_resting_on_predicted=1)) == ("PASS_PREDICTED_CREDIT", 3)
+    assert V.final_verdict(False, dict(sinks_resting_on_predicted=1)) == ("FAIL", 1)
 
 
 def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, capsys):

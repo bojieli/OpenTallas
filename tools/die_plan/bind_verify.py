@@ -16,6 +16,7 @@ Exit 1 = FAIL; 2 = refused, nothing verified; 3 = PASS_PREDICTED_CREDIT (matches
 the plan).
 Verilator lint of the bound top runs when a Verilator is found ($OT_BIND_VERILATOR or the opentallas 5.050 install).
 """
+import hashlib
 import json
 import re
 import os
@@ -575,7 +576,11 @@ class KitSourceCredit:
                 self.cells[ci], self.lane_of[ci] = want[k]
                 found.add(k)
         self.unmatched = sorted(set(want) - found)   # a priced source face the bound netlist does not have
-        self._memo = {}
+        self.measured, self.declared, self._memo, self._pred = {}, {}, {}, {}
+
+    def rests_on_prediction(self, net):
+        """True when the credit on net includes a face whose stations no kit netlist measured"""
+        return self._pred.get(net, False)
 
     def credit(self, net):
         """-> (stations, [lanes]) credited on the transport chain driving net"""
@@ -603,13 +608,17 @@ class KitSourceCredit:
             ib = G.F.cells[ci].ports[ip]
             if sp.get("replicate") and ib:
                 bit = bit % len(ib)
-            walk.append((net, ci))
+            walk.append((net, ci, bit))
             net = ib[bit] if bit < len(ib) else "z"
         n, lanes = base
-        for nt, ci in reversed(walk):
+        pred = self._pred.get(net, False) if not isinstance(net, str) else False
+        for nt, ci, b in reversed(walk):
             if ci in self.cells:
-                n, lanes = n + self.cells[ci], tuple(lanes) + (self.lane_of[ci],)
+                m = self.measured.get(ci, {}).get(b)
+                n, lanes = n + (self.cells[ci] if m is None else m), tuple(lanes) + (self.lane_of[ci],)
+                pred = pred or m is None or b in self.declared.get(ci, ())
             self._memo[nt] = (n, lanes)
+            self._pred[nt] = pred
         return n, lanes
 
     def adjust(self, s, got, net):
@@ -690,9 +699,167 @@ def final_verdict(ok, kstat):
     netlist evidence) is not PASS: PASS_PREDICTED_CREDIT, non-zero exit."""
     if not ok:
         return "FAIL", 1
-    if kstat.get("raw_mismatched_credited_match", 0):
+    if kstat.get("sinks_resting_on_predicted", 0):
         return "PASS_PREDICTED_CREDIT", 3
     return "PASS", 0
+
+
+def kit_netlists(raw, base):
+    """asbuilt kit_station_netlists: manifest {"types": {type: {"netlist", "sha256", "lefs": [..]}}} -> the types dict"""
+    name = raw["asbuilt"].get("kit_station_netlists")
+    return json.loads((Path(base) / name).read_text())["types"] if name else {}
+
+
+def measure_kit(entry, base, module):
+    import kit_station_measure as KM
+    data = (Path(base) / entry["netlist"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(f"kit_station_netlists: {entry['netlist']} is not the file of the recorded sha256")
+    n = KM.Netlist(data.decode(errors="replace"), KM.lef_pins([Path(base) / f for f in entry.get("lefs", [])]), module)
+    return dict(out=KM.measure(n), in_=KM.measure_inputs(n))
+
+
+def _leaf_key(x):
+    """u_u_t_1_2 (bound die) and u_t12 (a kit's tile instance) -> t12; used only where one leaf of the partition has it"""
+    return re.sub(r"^(u_)+", "", x).replace("_", "")
+
+
+def kit_stop_is(stop, leaf, leaves, pin=None):
+    """the kit walk stopped inside bound leaf `leaf`: flat kit names are u_bound.<leaf>[._/]...; the longest leaf name
+    of the partition that fits wins.  A macro stop must also be the same macro pin and bit as pin=(port, bit) of the
+    bound leaf; with that, a kit instance name differing only in u_ / _ is taken when exactly one leaf matches it."""
+    if stop[0] not in ("macro", "flop", "gate"):
+        return False
+    if stop[0] == "macro" and pin is not None and stop[2] == pin[0] and stop[3] != pin[1]:
+        return False                  # the same pin name on the right instance, another bit
+    name = re.sub(r"^u_bound\.", "", stop[1]).split("/")[0]
+    fit = [x for x in leaves if name == x or name.startswith((x + ".", x + "_"))]
+    if fit:
+        return max(fit, key=len) == leaf
+    if stop[0] != "macro" or pin is None or (stop[2], stop[3]) != tuple(pin):
+        return False
+    return [x for x in leaves if _leaf_key(x) == _leaf_key(name)] == [leaf]
+
+
+def kit_cannot_relate(path, stop):
+    """True when neither side names what the other can be matched with: the bound source is an anonymous Yosys cell, the
+    kit walk ends on an anonymous gate of its flattened logic, or in a clock landing (its storage stages cannot be
+    counted, and a flattened leaf may pass a landed bit straight out).  Such a bit stays PREDICTED (never a plain PASS)."""
+    if stop[0] in ("macro", "flop", "gate") and re.sub(r"^u_bound\.", "", stop[1]).startswith("u_cland_"):
+        return True
+    return "$" in path or (stop[0] == "gate" and bool(re.fullmatch(r"_\d+_", stop[1])))
+
+
+def measured_face_credit(F, G, faces, measures, leaves, core_out=None):
+    """QC-KIT-MEASURE.  faces: {u_bout cell index: (partition, bus)}; measures: {partition: measure() of its type's kit};
+    leaves: {partition: leaf instance names}.  Credit of one port bit = register stages the kit netlist holds behind that
+    bit - stages the bound die holds behind it, only where both end at the same leaf.  A bit absent from a face's row is
+    not measured (the planned count is used, verdict PREDICTED); 0 = measured and not found.  core_out: {(partition,
+    bus): declared cycles inside a hard core / soft block} -- added where the walk ends at that leaf's macro pin; a
+    declaration is no measurement, such bits are listed in rec["declared"].  A kit port may be wider than the face
+    (its own extra top bits); the face's bits are its low bits.  -> ({ci: {bit: n}}, record)"""
+    out = {}
+    rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_extra_in_kit=0, declared={}, examples=[])
+    for ci, (part, bus) in faces.items():
+        if part not in measures:
+            continue
+        kit = measures[part].get(bus, [])
+        q = F.cells[ci].ports.get("q", [])
+        rec["faces"] += 1
+        row = out[ci] = {}
+        rec["bits_extra_in_kit"] += max(0, len(kit) - len(q))
+        for k, net in enumerate(q):
+            rec["bits"] += 1
+            s = G.source(net)
+            path, pin = (F.cells[s[1]].path, (s[2], s[3])) if s[0] == "pin" else ("", None)
+            if k < len(kit) and len(kit) >= len(q) and path and kit_cannot_relate(path, kit[k][1]):
+                rec["bits_unrelated"] += 1
+                continue
+            ok = k < len(kit) and len(kit) >= len(q) and path.startswith(part + ".") \
+                and kit_stop_is(kit[k][1], path[len(part) + 1:].split(".")[0], leaves.get(part, ()), pin) and kit[k][0] >= s[4]
+            row[k] = kit[k][0] - s[4] if ok else 0
+            extra = (core_out or {}).get((part, bus), 0)
+            if ok and extra and kit[k][1][0] == "macro":
+                row[k] += extra
+                rec["declared"].setdefault(ci, set()).add(k)
+            if not ok:
+                rec["bits_not_matched"] += 1
+                if len(rec["examples"]) < 20:
+                    rec["examples"].append([part, bus, k, kit[k] if k < len(kit) else None, path, s[4] if path else None])
+    return out, rec
+
+
+def bound_ends(F, G, net, limit=4096):
+    """forward in the bound die from net -> {(leaf input net, cell path, (pin, bit))} of every leaf input it reaches through
+    transports; None when anything else reads it"""
+    ends, todo, seen = set(), [net], set()
+    while todo:
+        x = todo.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if len(seen) > limit:
+            return None
+        for ci, port, bit in G.loads.get(x, ()):
+            if G.kind[ci] == "leaf":
+                ends.add((x, F.cells[ci].path, (port, bit)))
+            elif G.kind[ci] == "transport":
+                sp, c = G.spec[ci], F.cells[ci]
+                if port in sp.get("drop_in", ()):
+                    return None
+                hit = False
+                for op in c.ports:
+                    ip = _tmap(sp, op)
+                    if ip != port:
+                        continue
+                    for j, o in enumerate(c.ports[op]):
+                        if (j % len(c.ports[ip]) if sp.get("replicate") else j) == bit:
+                            hit = True
+                            todo.append(o)
+                if not hit:
+                    return None
+            else:
+                return None
+    return ends
+
+
+def measured_dest_credit(F, G, faces, measures, leaves):
+    """the receiver side of measured_face_credit.  faces: {u_bin cell index: (partition, bus)}.  Credit of one bit = the
+    one depth at which the kit netlist delivers the port bit - the one depth at which the bound die delivers it, only
+    where both deliver to the same leaf instances.  -> ({ci: {bit: n}}, record)"""
+    out, rec = {}, dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, examples=[])
+    for ci, (part, bus) in faces.items():
+        if part not in measures:
+            continue
+        kit = measures[part].get(bus, [])
+        d = F.cells[ci].ports.get("d", [])
+        rec["faces"] += 1
+        row = out[ci] = {}
+        for k, net in enumerate(d):
+            rec["bits"] += 1
+            up, ends = G.source(net), bound_ends(F, G, net)
+            got = kit[k] if k < len(kit) and len(kit) >= len(d) else None
+            if got and all(re.sub(r"^u_bound\.", "", s[1]).startswith("u_cland_") for _, s in got if len(s) > 1):
+                rec["bits_unrelated"] += 1       # the landing holds its own storage; its stages are not countable here
+                continue
+            bound = set()
+            if ends and up[0] == "pin":
+                for x, _, _ in ends:
+                    s = G.source(x)
+                    bound.add(s[4] - up[4] if s[:4] == up[:4] else None)
+            ok = len(bound) == 1 and None not in bound and bool(got) and len({n for n, _ in got}) == 1 \
+                and all(p.startswith(part + ".") for _, p, _ in ends)
+            if ok:
+                sinks = {(p[len(part) + 1:].split(".")[0], pin) for _, p, pin in ends}
+                hit = [{(x, pin) for x, pin in sinks if kit_stop_is(s, x, leaves.get(part, ()), pin)} for _, s in got]
+                ok = all(hit) and set().union(*hit) == sinks and got[0][0] >= next(iter(bound))
+            row[k] = got[0][0] - next(iter(bound)) if ok else 0
+            if not ok:
+                rec["bits_not_matched"] += 1
+                if len(rec["examples"]) < 20:
+                    rec["examples"].append([part, bus, k, got[:4] if got else got, sorted(bound, key=repr),
+                                            sorted(p for _, p, _ in ends or ())[:4]])
+    return out, rec
 
 
 def kit_source_cuts(out, raw, predicted=None):
@@ -962,6 +1129,7 @@ def cmd_verify(a):
     _pf = out / "bind_core_input_pipe.json"
     core_pipe = json.loads(_pf.read_text()) if _pf.is_file() else {}
     cnt_pipe = 0
+    n_pred = 0
     # BIN-COPY (N4.1, asbuilt.land_pad_tail_split.wire_leaves): sinks the bind re-pointed from a pure-wiring leaf output
     # to a kept copy of the in-boundary flop feeding that leaf (bind_bin_copies.json).  Accepted only when (1) the
     # as-built driver of the sink IS the recorded leaf output with 0 stages, (2) the leaf module is pure wiring and maps
@@ -1009,6 +1177,38 @@ def cmd_verify(a):
     kcuts = kit_source_cuts(out, raw, predicted)
     dcuts = kit_dest_cuts(out)
     kit = KitSourceCredit(G, kcuts, dcuts)
+    netlists = kit_netlists(raw, _b.plan_base(a.plan, raw))
+    measured_rec = None
+    if netlists:
+        ptype = {sv_id(p["name"]): p["type"] for p in raw.get("partitions", [])}
+        base_ = _b.plan_base(a.plan, raw)
+        by_type, faces, leaves = {}, {}, {}
+        src_keys = {f"{sv_id(p)}.u_bout_{sv_id(b)}": (sv_id(p), b) for p, b in kcuts}
+        dst_keys, dfaces = {f"{sv_id(p)}.u_bin_{sv_id(b)}": (sv_id(p), b) for p, b in dcuts}, {}
+        for ci, c in enumerate(F.cells):
+            k = ".".join(sv_id(x) for x in c.path.split(".")[-2:])
+            if ci in kit.cells and k in src_keys:
+                faces[ci] = src_keys[k]
+            elif ci in kit.cells and k in dst_keys:
+                dfaces[ci] = dst_keys[k]
+            if G.kind[ci] == "leaf":
+                part, _, rest = c.path.partition(".")
+                leaves.setdefault(part, set()).add(rest.split(".")[0])
+        both = list(faces.values()) + list(dfaces.values())
+        for part, _bus in both:
+            t = ptype.get(part)
+            if t in netlists and t not in by_type:
+                by_type[t] = measure_kit(netlists[t], base_, raw["partition_types"][t].get("module", t))
+        have = {p: by_type[ptype[p]] for p, _ in both if ptype.get(p) in by_type}
+        import core_latency as CORE
+        core_out = {(p, b): CORE.out_cycles(raw["partition_types"].get(ptype[p]), b) for p, b in faces.values() if p in ptype}
+        kit.measured, measured_rec = measured_face_credit(F, G, faces, {p: m["out"] for p, m in have.items()}, leaves,
+                                                          core_out)
+        kit.declared = measured_rec.pop("declared")
+        measured_rec["bits_resting_on_declared_core_cycles"] = sum(map(len, kit.declared.values()))
+        dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves)
+        kit.measured.update(dmeas)
+        measured_rec["netlists"] = {t: netlists[t]["sha256"] for t in by_type}
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
                  stations_priced=sum(n for n, _ in kcuts.values()), faces_unmatched=kit.unmatched[:50],
                  n_faces_unmatched=len(kit.unmatched), sinks=0, raw_mismatched_credited_match=0,
@@ -1111,6 +1311,8 @@ def cmd_verify(a):
                     kstat["raw_mismatched_credited_match" if ok and not raw_ok else
                           "raw_matched_credited_mismatch" if raw_ok and not ok else
                           "matched_both" if ok else "mismatched_both"] += 1
+                if kc and ok and not raw_ok and kit.rests_on_prediction(original if original is not None else b):
+                    n_pred += 1
                 if ok:
                     cnt["matched"] += 1
                 else:
@@ -1118,8 +1320,10 @@ def cmd_verify(a):
                     if len(mism) < 200:
                         mism.append((key, want, got) + ((dict(kit_source_credit=kc, raw=raw_got),) if kc else ()))
     predicted["receiver_core_stations"] = sum(n for n, _ in dcuts.values())
-    predicted["sinks_resting_on_predicted"] = kstat["raw_mismatched_credited_match"]
+    predicted["sinks_resting_on_predicted"] = kstat["sinks_resting_on_predicted"] = n_pred
     kstat["predicted"] = predicted
+    if measured_rec is not None:
+        kstat["measured"] = measured_rec
     cnt["pipe_declared"] = cnt_pipe   # sinks compared with a declared +D core-input pipe (bind_core_input_pipe.json)
     if bin_copies:
         cnt["bin_copy"] = len(bin_want)   # sinks compared as their pure-wiring leaf's input bit (bind_bin_copies.json)
