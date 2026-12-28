@@ -733,11 +733,11 @@ def kit_relates(stop, rel, leaves, pin):
         return "no"
     name = re.sub(r"^u_bound\.", "", stop[1]).split("/")[0]
     head = rel.split(".")[0]
-    fit = [x for x in leaves if name == x or name.startswith((x + ".", x + "_"))]
+    fit = [x for x in leaves if name == x or name.startswith(x + ".")]     # u_u_red_b is not inside u_u_red
     same = name == rel or (not fit and [x for x in leaves if _leaf_key(x) == _leaf_key(name)] == [rel])
     if stop[0] == "macro" and same:
         return "exact" if (stop[2], stop[3]) == tuple(pin) else "no"
-    if name == rel or name.startswith((rel + ".", rel + "_")) or (fit and max(fit, key=len) == head):
+    if name == rel or name.startswith(rel + ".") or (fit and max(fit, key=len) == head):
         return "instance"
     return "no"
 
@@ -1236,6 +1236,11 @@ def cmd_verify(a):
         dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves,
                                                          kit.cells)
         kit.measured.update(dmeas)
+        # KIT-NETLIST-BINDING: nothing ties a manifest netlist to the database that was built, so a measured count is
+        # not sign-off evidence: it can fail a sink, but every bit it credits stays predicted (never a plain PASS)
+        for ci, row in kit.measured.items():
+            kit.declared[ci] = set(kit.declared.get(ci, ())) | set(row)
+        measured_rec["netlist_bound_to_built_db"] = False
         measured_rec["netlists"] = {t: netlists[t]["sha256"] for t in by_type}
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
                  stations_priced=sum(n for n, _ in kcuts.values()), faces_unmatched=kit.unmatched[:50],

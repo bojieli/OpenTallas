@@ -220,14 +220,16 @@ def test_root_lockq_reaches_a_sink_through_reset_relay_cells_only():
 
 
 def test_cmd_verify_applies_the_measured_receiver_credit(tmp_path, monkeypatch):
-    """the kit holds 2 stages to u_sink, the bound die 1 behind u_bin: measured credit 1 (plan predicts 2)"""
+    """the kit holds 2 stages to u_sink, the bound die 1 behind u_bin: measured credit 1 (plan predicts 2).  The netlist
+    is not tied to a built database, so the match is never a plain PASS"""
     kit = dict(out={}, in_={"i": [[[2, ["macro", "u_bound.u_sink", "a", 0]]]]})
     monkeypatch.setattr(V, "kit_netlists", lambda raw, base: {"Q": dict(sha256="x")})
     monkeypatch.setattr(V, "measure_kit", lambda entry, base, module: kit)
     raw = dict(partitions=[dict(name="q", type="Q")], partition_types={"Q": {}})
     code, r = _run_verify(tmp_path, monkeypatch, {}, 3, {("q", "i"): (2, "L0")}, raw)
-    assert (code, r["verdict"]) == (0, "PASS"), r["kit_source_credit"]
-    assert r["kit_source_credit"]["measured"]["receiver"]["bits"] == 1
+    assert (code, r["verdict"], r["counts"]["mismatched"]) == (3, "PASS_PREDICTED_CREDIT", 0), r["kit_source_credit"]
+    m = r["kit_source_credit"]["measured"]
+    assert m["receiver"]["bits"] == 1 and m["netlist_bound_to_built_db"] is False
 
 
 def test_reset_relay_walk_ends_at_the_traced_qualifier_and_at_one_driver():
