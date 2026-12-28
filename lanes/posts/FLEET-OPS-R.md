@@ -10758,3 +10758,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 04:00 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 04:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11505 min, rt/current c1944bc42a55: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-28 04:05 PST HOST-REPORT 2026-12-28 04:05 | tolera L47.11/112 units0 free125G | loved- L25.75/96 units8 free150G | outgoi L97.30/96 units29 free74G | renewe L60.75/96 units26 free189G | civil- L61.04/96 units15 free63G | mighty L67.32/96 units26 free139G | exact- L83.85/96 units21 free71G | helped L48.77/112 units20 free152G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-28 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
