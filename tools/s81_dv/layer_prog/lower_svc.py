@@ -1492,7 +1492,9 @@ def dated_schedule(job, *a):
     try:
         ref = job.schedule(*a)
         for p in ref.get('passes') or [ref]:
-            p.update(_half_windows(job._pv_first(p['pv_first']), ref['npv']))
+            # p['pv_first'] is already a _pv_first() result (link-slicing stretch included): without a table both halves
+            # start there.  Calling _pv_first again added RO + 2 twice and the check refused every dated RO programme.
+            p.update(_half_windows({h: p['pv_first'] for h in svc_cycles.HALVES}, ref['npv']))
     finally:
         job.cycles = cyc
     s = job.schedule(*a)
