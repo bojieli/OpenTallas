@@ -7,6 +7,7 @@
 // MUTQ (pacing queue absent).  A planted run PASSES this bench's check only if it prints FAIL.
 module tb_dsdv_svc_rs_sl;
     parameter integer N = 4, FLIP = 0, DROP = 0, FAST = 0, MUTQ = 0, WORDS = 600;
+    parameter integer HD = 8, HWB = 8;              // host-write pacer depth; longest hw burst (the 8-credit window)
     localparam integer QL = (512 + N - 1) / N, HL = (291 + N - 1) / N, DW = QL + HL + 2;
     localparam integer LW = (513 + N - 1) / N, RW = LW + 1;
     reg ck = 0; always #1 ck = !ck;
@@ -35,7 +36,7 @@ module tb_dsdv_svc_rs_sl;
         if (DROP && cyc > 1500 && dno[1][QL]) hit_d <= 1'b1;
     end
     generate for (n = 0; n < 3; n++) begin : g_d
-        dsdv_svc_rs_dnsl #(.N(N), .MUT(n == 0 ? MUTQ : 0), .FM_DI(4'h1), .FM_DO(4'h1)) u (.ck(ck), .rn(rn),
+        dsdv_svc_rs_dnsl #(.N(N), .MUT(n == 0 ? MUTQ : 0), .FM_DI(4'h1), .FM_DO(4'h1), .HD(HD)) u (.ck(ck), .rn(rn),
             .par(n == 0 ? 3'd0 : 3'd1), .chm(4'h1), .src(n == 0 ? src : 805'd0), .dn_i(dni[n]), .dn_o(dno[n]),
             .cs_w(cw[n]), .fault(dflt[n]));
     end endgenerate
@@ -110,7 +111,10 @@ module tb_dsdv_svc_rs_sl;
         for (int t = 0; t < 3; t++) begin qi[t] = 0; hi[t] = 0; ad[t] = 0; end
         repeat (4) @(negedge ck); rn = 1; repeat (8) @(negedge ck);
         fork
-            for (int w = 0; w < WORDS; w++) dn_burst(FAST ? 5 : 1 + $urandom % 2, ($urandom % 3) == 0);
+            for (int w = 0; w < WORDS; w++) begin
+                bit h; h = ($urandom % 3) == 0;
+                dn_burst(FAST ? 5 : (h && w % 8 == 0) ? HWB : 1 + $urandom % 2, h);
+            end
             for (int w = 0; w < WORDS/4; w++) ro_burst($urandom % 3, FAST ? 5 : 1 + $urandom % 3);
         join
         repeat (100) @(negedge ck);

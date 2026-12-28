@@ -4,10 +4,13 @@
 // OWN (every edge registered), their links time-sliced with the shared ot_rd_link (static calendar, CRD 0, form B: {valid, data}, counted).  Used by
 // dsdv_svc_rs_c only under OT_RD_SLICE + OT_SVC_DN_SL / OT_SVC_RO_SL; default off.
 // ---------------------------------------------------------------------------------------------------------------------
-// Pacing queue in front of a static serializer: a word may arrive while the last one is still leaving (the SEL_IDS
-// header + payload pair, the P frame header + first word, a 3-word SO gather beat).  Two may wait; a third is a sticky
-// fault.  MUT (bench only): 1 = the queue is absent (the serializer drops the word).
+// Pacing queue (the pacer of a sliced stream) in front of a static serializer: a word may arrive while the last one is
+// still leaving, and words leave at most one every N cycles, in order.  D may wait; one more is a sticky fault.  D = 2
+// covers the SEL_IDS header + payload pair, the P frame header + first word and a 3-word SO gather beat.  The dn host
+// write stream of the entry uses D = 8 = the host's 8-credit contract per half (dsdv_seq_host s_hc), so host writes
+// cannot overrun it however they bunch.  MUT (bench only): 1 = the queue is absent (the serializer drops the word).
 module ot_svc_rd_q #(parameter integer W = 512, parameter integer N = 4, parameter integer MUT = 0,
+                     parameter integer D = 2,
                      parameter integer LW = (W + N - 1) / N) (
     input  wire          ck, rn,
     input  wire          v,
@@ -16,26 +19,28 @@ module ot_svc_rd_q #(parameter integer W = 512, parameter integer N = 4, paramet
     output wire [LW-1:0] tx_d,
     output reg           fault
 );
+    localparam integer PW = $clog2(D), CW = $clog2(D + 1);
     wire rst = !rn;
     wire rdy, sf;
-    reg [1:0] cnt; reg [W-1:0] h0, h1;
-    wire have = cnt != 2'd0;
+    reg [CW-1:0] cnt; reg [PW-1:0] rp, wp; reg [W-1:0] h [0:D-1];
+    wire have = cnt != '0;
     wire iv = rdy && (have || v);
     wire push = v && (have || !rdy) && MUT != 1;
     wire pop = rdy && have;
+    wire full = cnt == CW'(D) && !pop;
     ot_rd_ser #(.W(W), .N(N), .CRD(0)) u_ser (.clk(ck), .rst(rst), .in_valid(MUT == 1 ? v : iv), .in_ready(rdy),
-        .in_data(MUT == 1 ? d : (have ? h0 : d)), .tx_valid(tx_v), .tx_sof(), .tx_data(tx_d), .crd_ret(1'b0),
+        .in_data(MUT == 1 ? d : (have ? h[rp] : d)), .tx_valid(tx_v), .tx_sof(), .tx_data(tx_d), .crd_ret(1'b0),
         .fault(sf));
-    always @(posedge ck) begin
-        if (pop) h0 <= (cnt == 2'd2) ? h1 : d;
-        else if (push && cnt == 2'd0) h0 <= d;
-        if (push && (cnt - {1'b0, pop}) == 2'd1) h1 <= d;
-    end
+    always @(posedge ck) if (push && !full) h[wp] <= d;
     always @(posedge ck)
-        if (rst) begin cnt <= 2'd0; fault <= 1'b0; end
+        if (rst) begin cnt <= '0; rp <= '0; wp <= '0; fault <= 1'b0; end
         else begin
-            if (push && !pop && cnt == 2'd2) fault <= 1'b1;
-            else cnt <= cnt + {1'b0, push} - {1'b0, pop};
+            if (push && full) fault <= 1'b1;
+            else begin
+                cnt <= cnt + CW'(push) - CW'(pop);
+                if (push) wp <= (wp == PW'(D - 1)) ? '0 : wp + 1'b1;
+            end
+            if (pop) rp <= (rp == PW'(D - 1)) ? '0 : rp + 1'b1;
             if (sf) fault <= 1'b1;
         end
 endmodule
@@ -45,6 +50,7 @@ endmodule
 // slice's consumers (data valid only with its valid bit).
 module dsdv_svc_rs_dnsl #(parameter integer N = 4, parameter integer MUT = 0,
                           parameter logic [3:0] FM_DI = 4'hf, FM_DO = 4'hf,
+                          parameter integer QD = 2, HD = 2,     // words that may wait at the root's q / hw pacer
                           parameter integer QL = (512 + N - 1) / N, parameter integer HL = (291 + N - 1) / N,
                           parameter integer DW = QL + HL + 2) (
     input  wire            ck, rn,
@@ -60,9 +66,9 @@ module dsdv_svc_rs_dnsl #(parameter integer N = 4, parameter integer MUT = 0,
     wire root = par == 3'd0;
     wire [DW-1:0] sw;
     wire te_q, te_h, re_q, re_h;
-    ot_svc_rd_q #(.W(512), .N(N), .MUT(MUT)) u_txq (.ck(ck), .rn(rn), .v(src[0] && root), .d(src[512:1]),
+    ot_svc_rd_q #(.W(512), .N(N), .MUT(MUT), .D(QD)) u_txq (.ck(ck), .rn(rn), .v(src[0] && root), .d(src[512:1]),
         .tx_v(sw[QV]), .tx_d(sw[0 +: QL]), .fault(te_q));
-    ot_svc_rd_q #(.W(291), .N(N), .MUT(MUT)) u_txh (.ck(ck), .rn(rn), .v(src[513] && root), .d(src[804:514]),
+    ot_svc_rd_q #(.W(291), .N(N), .MUT(MUT), .D(HD)) u_txh (.ck(ck), .rn(rn), .v(src[513] && root), .d(src[804:514]),
         .tx_v(sw[HV]), .tx_d(sw[HB +: HL]), .fault(te_h));
     wire [DW-1:0] dfi [0:3];
     genvar f;

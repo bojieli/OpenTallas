@@ -14,5 +14,6 @@ run() { # expect name params...
   [ "$got" = "$want" ] || bad=1
 }
 run PASS n2 N=2; run PASS n4 N=4; run PASS n8 N=8
+run PASS n4hw N=4 HWB=8; run FAIL hwover N=4 HWB=14; run FAIL hwshallow N=4 HD=2
 run FAIL flip FLIP=1; run FAIL drop DROP=1; run FAIL fast FAST=1; run FAIL noqueue MUTQ=1
 exit $bad
