@@ -2297,6 +2297,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
     "properties": {"rect_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
                    "max_density_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
                    "until": {"enum": ["global"]}, "note": {"type": "string"}}}}
+# BUS-SPREAD (SVC-HI 12-28; absent = unchanged kit): [from_lo_um, from_hi_um, to_lo_um, to_hi_um] rows; repeaters found in the from
+# column are spread over the to band before detail placement (tools/die_plan/bus_spread.tcl, gen_phys.install_bus_spread).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["bus_repeater_spread"] = {
+    "type": "array", "minItems": 1, "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}}}
 # CLOSED-STRIPS (S81-LEAF 12-25; absent = unchanged kit): gaps that stay empty: hard placement blockage + routing obstructions on the signal layers, supply metal
 # allowed (closed_strips.py / .tcl).  top_layer = closed up to this layer, wires above may cross; always named.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["closed_strips"] = {
