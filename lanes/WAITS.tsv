@@ -1,7 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-20 21:16:01	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
-2026-12-20 21:22:54	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t3_1218101304/gen/svc_lo_dsdv_svc_rs__t3:grt	124	1810	yes	-
-2026-12-20 21:26:55	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t3_1218101304/gen/svc_lo_dsdv_svc_rs__t3:grt	1	241	no	-
 2026-12-20 21:46:02	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
 2026-12-20 22:16:02	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
 2026-12-20 22:46:02	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
