@@ -97394,3 +97394,4 @@ intel3: ok
   intel3 | 226 / 1007 | 212 | 57.14 / 112 | ? / ? | -
   intel2 | 186 / 1007 | 176 | 75.08 / 112 | ? / ? | -
 - 2026-12-27 22:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11144 min, rt/current 1630157228ae: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-27 22:03 PST DIED [SVC-RTL] ot-run otrun-ubuntu-420723 on ubuntu: rc=78 after 9 s, ended 22:03:42, log /tmp/claude-1000/s/119614727096/scratchpad/sc_lo_rsw.log, cmd: --mem 24 --threads 2 --disk 8 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/sc_lo_rsw_1228/job -- bas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (147 of 150 GB scratch free); a draining host takes n
