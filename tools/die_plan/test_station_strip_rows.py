@@ -110,7 +110,7 @@ def test_a_rejected_bank_does_not_block_its_own_replacement():
     rows, fail = S.do_type("T", t)
     assert not fail and t["ft_slots"][0]["bit_sites_um"] == [s1, s2]
 
-@pytest.mark.parametrize("kind", ["clock_soft_bank", "soft_bank", "face_bank", "relay", "reserved_rect", "channel_keepout", "die_island"])
+@pytest.mark.parametrize("kind", ["clock_soft_bank", "soft_bank", "face_bank", "relay", "reserved_rect", "channel_keepout", "die_island", "tap_reserved_um", "band_keepout_um"])
 def test_other_firm_sites_are_not_overlapped(kind):
     """S81 t316: strips landed on clock.soft_reg_banks sites (2500 cell pairs in 21 leaf types)"""
     w, h = S.CELL
@@ -133,6 +133,8 @@ def test_other_firm_sites_are_not_overlapped(kind):
     elif kind in ("reserved_rect", "channel_keepout"):
         k = "die_clock_tree" if kind == "reserved_rect" else kind
         t["clock"] = dict(reserved_sites_um=[dict(rect_um=[x, y, x + w, y + h], kind=k) for x, y in old])
+    elif kind.endswith("_um"):
+        t["clock"] = {kind: [[x, y, x + w, y + h] for x, y in old]}
     else:
         t["clock"] = dict(die_islands_um=[[x, y, x + w, y + h] for x, y in old])
     rows, fail = S.do_type("T", t)
