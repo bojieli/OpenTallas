@@ -98633,3 +98633,14 @@ intel3: ok
 - 2026-12-28 02:53 PST DIED [SVC-RTL] ot-run otrun-ubuntu-1532493 on ubuntu: rc=78 after 8 s, ended 02:53:03, log none, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-RTL/hrowchk/rs_t2 -- bash /sr | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (140 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 02:53 PST trend: epyc10 scratch2 84943 MB (floor 50 GB), epyc14 scratch2 89111 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 02:54 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-1446117-1798451276 on outgoing-giraffe: rc=1 after 7045 s, ended 10:54:14, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/r2/logs/serdes__t13.log, cmd: --mem 80 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/r2/serdes__t13 -- bash /srv/opentalla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_100028.log: - hold_ff: NOT RUN | evidence=./so_100028.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only)) ./so_100028.log: SIGNOFF ADVISORY children: 5 
+- 2026-12-28 02:54 PST FLEET-FIX HOST TABLE 10:54Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 2 (107 GB, oldest 0.1 h) | 138 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 628 GB | 0 | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 104 GB | 0 | 101 GB free | new folders ok |
+  | epyc9 | 156 GB | 0 | 162 GB free | new folders ok |
+  | epyc10 | 322 GB | 0 | 82 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 47 GB | 0 | 215 GB free | new folders ok |
+  | epyc14 | 115 GB | 1 (220 GB, oldest 0.2 h) | 87 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 77 GB | 1 (110 GB, oldest 0.0 h) | 122 GB free | new job folders REFUSED (DRAINING) |
