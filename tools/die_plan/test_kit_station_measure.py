@@ -293,3 +293,65 @@ def test_a_block_whose_name_only_extends_the_leaf_is_another_block():
         assert V.kit_relates(stop, "u_u_red", {"u_u_red"}, ("c_o", 0)) == "no", stop
         out, rec = _credit([3, stop])
         assert rec["bits_not_matched"] == 1, stop
+
+
+FUP = """module fup (input wire [1:0] chr_c, input wire [1:0] hr_c, input wire ck, output wire [1:0] ch_up_o,
+  output wire [1:0] hr_o, output reg q_o);
+  assign ch_up_o = chr_c; assign hr_o = hr_c & chr_c;
+endmodule
+"""
+
+
+def test_only_whole_vector_assigns_are_combinational_pass_throughs(tmp_path):
+    (tmp_path / "a.sv").write_text(FUP)
+    assert V.comb_assigns([tmp_path / "a.sv"]) == {"fup": {"ch_up_o": "chr_c"}}
+    for bad in (FUP.replace("assign ch_up_o = chr_c;", "assign ch_up_o = chr_c; assign ch_up_o = hr_c;"),
+                FUP.replace("assign ch_up_o", "`ifdef X\n assign ch_up_o"), FUP + FUP):
+        (tmp_path / "b.sv").write_text(bad)
+        assert V.comb_assigns([tmp_path / "b.sv"]) == {}, bad
+    assert V.base_module("$paramod$0f3a\\fup") == "fup" and V.base_module("$paramod\\fup\\W=2") == "fup"
+
+
+def _fe_die():
+    """p.u_bin_x_fw_i (net 1,2 -> 3,4) -> p.u_core.chr_c; p.u_core.ch_up_o -> p.u_bout_cmd_wo"""
+    cells = [N(path="p.u_bin_x_fw_i", module="ot_dp_st", ports=dict(d=[1, 2], q=[3, 4])),
+             N(path="p.u_core", module="fup", ports=dict(chr_c=[3, 4], ch_up_o=[5, 6])),
+             N(path="p.u_bout_cmd_wo", module="ot_dp_st", ports=dict(d=[5, 6], q=[7, 8]))]
+    G = N(drv={3: [(0, "q", 0)], 4: [(0, "q", 1)]}, kind=["transport", "leaf", "transport"],
+          spec=[dict(map=dict(q="d")), None, dict(map=dict(q="d"))],
+          source=lambda n: ("pin", 1, "ch_up_o", n - 7, 0))
+    return N(cells=cells), G
+
+
+@pytest.mark.parametrize("stops,unverified,failed", [
+    (("x_fw_i[0]", "x_fw_i[1]"), 2, 0),
+    (("x_fw_i[1]", "x_fw_i[0]"), 0, 2),           # swapped bits: a real miswire still fails
+    (("x_other_i[0]", "x_other_i[1]"), 0, 2),     # the wrong block input still fails
+])
+def test_comb_core_bits_are_unverified_only_on_the_exact_feeding_bit(stops, unverified, failed):
+    F, G = _fe_die()
+    out, rec = V.measured_face_credit(F, G, {2: ("p", "cmd_wo")}, {"p": {"cmd_wo": [[18, ["port", x]] for x in stops]}},
+                                      {"p": {"u_core"}}, assigns={"fup": {"ch_up_o": "chr_c"}})
+    assert (rec["bits_unverified_comb_core"], rec["bits_not_matched"]) == (unverified, failed)
+    assert out == {2: {k: 0 for k in range(failed)}}                # unverified bits are never measured
+
+
+def test_a_registered_leaf_output_is_not_excused():
+    F, G = _fe_die()
+    out, rec = V.measured_face_credit(F, G, {2: ("p", "cmd_wo")}, {"p": {"cmd_wo": [[18, ["port", "x_fw_i[0]"]]] * 2}},
+                                      {"p": {"u_core"}}, assigns={})
+    assert (rec["bits_unverified_comb_core"], rec["bits_not_matched"]) == (0, 2)
+
+
+def test_no_clean_pass_while_an_unverified_bit_exists():
+    assert V.final_verdict(True, dict(unverified_comb_core_bits=1)) == ("PASS_UNVERIFIED_COMB_CORE", 3)
+    assert V.final_verdict(True, dict(unverified_comb_core_bits=0)) == ("PASS", 0)
+    assert V.final_verdict(False, dict(unverified_comb_core_bits=1)) == ("FAIL", 1)
+
+
+def test_only_a_walk_that_ends_on_an_input_port_is_excused():
+    F, G = _fe_die()
+    s = ("pin", 1, "ch_up_o", 0, 0)
+    assigns = {"fup": {"ch_up_o": "chr_c"}}
+    assert V.through_comb_core(F, G, assigns, "p", s, ["port", "x_fw_i[0]"]) is True
+    assert V.through_comb_core(F, G, assigns, "p", s, ["gate", "x_fw_i[0]"]) is False
