@@ -3164,3 +3164,6 @@
 2026-12-28 01:11 run 1228011149-a740bef4	HEAD	ot_s81hd_lep_pair	stage1 yes signed no	stage1 yes signed yes	no sign-off record
 2026-12-28 01:11 run 1228011149-a740bef4	QC	sta_cland_w515_s_s10_3	stage1 yes signed no	stage1 yes signed yes	new record / database 25c712d98759
 2026-12-28 01:11 run 1228011149-a740bef4	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	new record / database 484da1ceebb7
+2026-12-28 02:09 run 1228020928-0e80e47e	QC	sta_cland_w1081_e_s18	stage1 yes signed no	stage1 yes signed yes	new record / database 9f80815233a6
+2026-12-28 02:09 run 1228020928-0e80e47e	QC	sta_cland_w259_s_s6	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-28 02:09 run 1228020928-0e80e47e	KV	kv_cland_w1057_ew_94a44	stage1 yes signed no	stage1 yes signed yes	no sign-off record

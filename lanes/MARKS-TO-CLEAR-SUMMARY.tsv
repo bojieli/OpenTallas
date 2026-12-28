@@ -10,7 +10,7 @@ HEAD	slot-fit	1	re-route
 QC	die-obligation	167	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	42	ECO
-QC	archive-pending	17	check-only
+QC	archive-pending	18	check-only
 QC	mdrc-recheck	11	check-only
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	5	re-route
@@ -37,7 +37,7 @@ S81	slot-not-checked	1	check-only
 KV	die-obligation	124	ECO
 KV	layout-to-replace	67	re-route
 KV	router-DRC>0	30	ECO
-KV	archive-pending	22	check-only
+KV	archive-pending	23	check-only
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	slot-fit	5	re-route
