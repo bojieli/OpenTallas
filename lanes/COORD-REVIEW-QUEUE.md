@@ -88788,3 +88788,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
   | epyc14 | 59 GB | 6 (468 GB, oldest 0.2 h) | 233 GB free | new folders ok |
   | intel3 | 16 GB | 7 (346 GB, oldest 0.1 h) | 112 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 10:04 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3872742 on renewed-glider: rc=78 after 3 s, ended 18:04:12, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/7896ec9040ce/run.log, cmd: --mem 24 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/7896ec9040ce --disk 3 -- bash /srv/open | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (144 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 10:04 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:04Z
