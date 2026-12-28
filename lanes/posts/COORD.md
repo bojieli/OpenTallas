@@ -12251,3 +12251,4 @@
 - 2026-12-27 21:30 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 57.4 h old (> 12 h); no counted database is released;
 - 2026-12-27 21:34 PST FLEET epyc8 scratch2 free 155 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-27 21:50 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
+- 2026-12-27 21:50 PST FLEET load table: 2026-12-28T05:50:28Z | intel2 84.88/112 209GB MemAvailable, disk 95% used | epyc7 138.19/96 333GB MemAvailable, disk 98% used | epyc8 110.10/96 284GB MemAvailable, disk 98% used | epyc9 80.65/96 76GB MemAvailable, disk 97% used | epyc10 68.79/96 362GB MemAvailable, disk 99% used | epyc13 54.45/96 208GB MemAvailable, disk 97% used | epyc14 34.69/96 193GB MemAvailable, disk 98% used | intel3 56.16/112 166GB MemAvailable, disk 94% used
