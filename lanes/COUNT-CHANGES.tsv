@@ -3052,3 +3052,4 @@
 2026-12-27 06:12 run 1227061252-96525495	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	new record / database 2ca65d19cafa
 2026-12-27 07:30 run 1227073039-5042094a	S81	dsdv_slice_iq_C__t1	stage1 no signed no	stage1 yes signed no	new record / database b4a1d88deb80
 2026-12-27 07:30 run 1227073039-5042094a	S81	dsdv_slice_kv512_C__t1	stage1 no signed no	stage1 yes signed no	new record / database 157d95a4102a
+2026-12-27 17:42 run 1227174204-323f6bdd	S81	gunit__t1	stage1 no signed no	stage1 yes signed no	KNOWN-DEFECT[C-CONNECTION]: gunit__t1 db 5f1d221a559b: CONNECTION DEFECT: core dsdv_gunit_l5 has 10 cw_a input and 276 ct_b output pins without a net, 170 register D inputs have no driver (S81-SLICE, repeated by COUNT); not a clean route (C
