@@ -97553,3 +97553,14 @@ intel3: ok
 - 2026-12-27 22:47 PST DIED [COUNT] ot-run oth-ubuntu-2905112-1798434598 on mighty-parakeet: rc=1 after 5868 s, ended 06:47:39, log /srv/opentallas-scratch2/claude/COUNT-s6c/c8760043925c/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=OT-RUN-EVIDENCE ./c8760043925c/run.log: /w/unit16.sh: line 11: 21 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./c8760043925c/run.log: ot-run: -> epyc13 (will queue: admits 22 GB < 32 GB) ./c8760043925c/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/593a06741f9a (current; TOOLSTALE reference for the whole run) ./c8760043925c/run.log: ot-heavy: waiting for me
 - 2026-12-27 22:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 171 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 2, 'GRT-LABEL': 1, 'YOUNG': 136, 'NO-DATA': 13, 'KEEP': 8, 'PROGRESS': 9}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 dsdv_slice_c1x_C__t7 5_2_route [NO-PROGRESS: drt_violations best 1829 vs 750 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 23.0 h] REPORT-ONLY: lane-own kit (D; epyc7 dsdv_slice_c1x_C__t8 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 15546 at round 10 > 1000] 
 - 2026-12-27 22:48 PST FLEET hourly rt/current promotion: 6599b225945a -> 6eb4d61d9c12 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-27 22:48 PST FLEET-FIX HOST TABLE 06:48Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 31 GB | 5 (358 GB, oldest 0.1 h) | 153 GB free | new folders ok |
+  | epyc7 | 264 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 67 GB | 0 | 160 GB free | new folders ok |
+  | epyc9 | 15 GB | 0 | 246 GB free | new folders ok |
+  | epyc10 | 81 GB | 0 | 163 GB free | new folders ok |
+  | epyc13 | 6 GB | 6 (593 GB, oldest 2.4 h) | 235 GB free | new folders ok |
+  | epyc14 | 219 GB | 0 | 157 GB free | new folders ok |
+  | intel3 | 61 GB | 1 (110 GB, oldest 0.2 h) | 178 GB free | new folders ok |
