@@ -88939,3 +88939,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:19 PST DIED [S81-LEAF] ot-run otrun-outgoing-giraffe-1382917 on outgoing-giraffe: rc=78 after 5 s, ended 18:19:27, log /srv/opentallas-scratch2/claude/S81-LEAF/m1fix/t60/via3/run.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF/m1fix/t27/via2 --mem 160 --threads 16 --disk 20 -- bash /srv/open | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 48 GB free < floor 50 GB (the root 
 - 2026-12-28 10:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.3 h old (> 12 h); no counted database is released;
 - 2026-12-28 10:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 10:20 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:20Z
