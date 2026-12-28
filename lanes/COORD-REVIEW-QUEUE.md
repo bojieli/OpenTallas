@@ -89160,3 +89160,4 @@ intel3: ok
   | epyc13 | 11 GB | 1 (160 GB, oldest 0.2 h) | 251 GB free | new folders ok |
   | epyc14 | 3 GB | 4 (416 GB, oldest 0.1 h) | 158 GB free | new folders ok |
   | intel3 | 45 GB | 1 (64 GB, oldest 0.1 h) | 68 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-28 11:06 PST DONE 11:06 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
