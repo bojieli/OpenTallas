@@ -1,0 +1,1 @@
+- 2026-12-27 23:13 PST DONE [SF-S81-LEAF] ot-run oth-ubuntu-1872704-1798423413 on outgoing-giraffe: rc=0 after 18590 s, ended 07:13:20, log /srv/opentallas-scratch2/claude/SF-S81-LEAF/t74vm/run.log, cmd: --hosts epyc8 --strict-host --mem 160 --threads 16 --dir /srv/opentallas-scratch2/claude/SF-S81-LEAF/t74vm -- bash /srv/opentallas-scratch2/
