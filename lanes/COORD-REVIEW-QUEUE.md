@@ -96937,3 +96937,5 @@ intel3: ok
   | epyc13 | 226 GB | 0 | 361 GB free | new folders ok |
   | epyc14 | 65 GB | 1 (45 GB, oldest 0.1 h) | 199 GB free | new folders ok |
   | intel3 | 42 GB | 0 | 290 GB free | new folders ok |
+- 2026-12-27 19:44 PST FLEET hourly rt/current promotion: 3409cdaec2e0 -> 3590d49bb466 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-27 19:44 PST [PLACE-S81-LEAF watch] LIVE
