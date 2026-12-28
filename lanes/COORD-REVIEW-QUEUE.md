@@ -97619,3 +97619,4 @@ intel3: ok
 - 2026-12-27 23:06 PST DONE 23:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-27 23:06 PST DIED [KV-PV] ot-run oth-ubuntu-3138517-1798441437 on tolerant-swine: rc=1 after 163 s, ended 23:06:36, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit4/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit4/kit --hosts localhost -- bash -c [ -f /srv/open | class=TOOL-TRACEBACK cause=ValueError: CORE-VIEW-UNPROVEN kv_cland_w1057_ns_94a44.lef 8db779b5687c: the kit names core database 64dfd0abb
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-27 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
