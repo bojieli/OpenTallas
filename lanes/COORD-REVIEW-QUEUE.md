@@ -98587,3 +98587,5 @@ intel3: ok
 - 2026-12-28 02:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 02:30 PST FLEET epyc14 scratch2 free 68 GB (< 150): fleet floor alarm
 - 2026-12-28 02:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3983 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 02:30 PST DIED [KV-PV] ot-run otrun-outgoing-giraffe-2414014 on outgoing-giraffe: rc=78 after 4 s, ended 10:30:42, log /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/pc.out, cmd: --mem 20 --threads 4 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/pc -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (75 of 90 GB scratch free); a draining host takes no 
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
