@@ -159,6 +159,26 @@ def escape_shifts(names, base, pos, dx, dy, blks, core, depth=2):
     return out
 
 
+def leg_span(names, pos, legs, gset):
+    """bbox (x0, y0, x1, y1) of the far ends of the group's external legs: its sources and loads; None without legs"""
+    pts = [pos[lg["eref"]] if lg["eref"] is not None and lg["eref"] in pos else (lg["ex"], lg["ey"])
+           for n in names for lg in legs.get(n, ()) if lg["eref"] is None or lg["eref"] not in gset]
+    if not pts:
+        return None
+    return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+
+
+def span_ok(names, base, pos, dx, dy, span, margin):
+    """SPAN-GUARD: no member may end more than `margin` um farther outside the source / load bbox than it started"""
+    if span is None:
+        return True
+
+    def out(x, y):
+        return max(span[0] - x, 0.0, x - span[2]) + max(span[1] - y, 0.0, y - span[3])
+
+    return all(out(pos[n][0] + dx, pos[n][1] + dy) <= out(*base[n]) + margin + 1e-6 for n in names)
+
+
 def leg_terms(names, pos, legs, gset, k=None, hf=16):
     """-> [(a, P, Q, counted)] per leg of the group in the rotated frame of its translation: L = max(|p - P|, |q - Q|).
     counted = False for a leg on a net with more than hf loads whose zero-wire s0 is negative: s0 is then dominated by the
@@ -245,7 +265,7 @@ def _bin(x, y, bs):
 
 def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, min_gain=2.0, link_um=50.0, rst=(),
           with_reset=False, guard=0.0, hf=16, max_move_auto=400.0, util=None, bin_um=20.0, max_util=0.7, t0=760.0,
-          wide=0, wide_frac=0.5):
+          wide=0, wide_frac=0.5, span_margin=50.0):
     groups = make_groups(insts, link_um)
     pos = {n: (r["x"], r["y"]) for n, r in insts.items()}
     base = dict(pos)
@@ -299,7 +319,7 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
         return sum(max(abs(P), abs(Q)) for _, P, Q, _ in leg_terms(groups[g], pos, legs, gsets[g], hf=hf))
 
     rounds = 0
-    rejected = {"blockage": 0, "density": 0, "neighbour": 0, "max_move": 0, "wide_wire": 0}
+    rejected = {"blockage": 0, "density": 0, "neighbour": 0, "max_move": 0, "wide_wire": 0, "span": 0}
     for it in range(iters):
         rounds = it + 1
         moved = 0
@@ -329,9 +349,12 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
                     rejected["blockage"] += 1
                     cands.extend(escape_shifts(ns, base, pos, ddx, ddy, blks, core))
             best = None
+            span = leg_span(ns, pos, legs, gsets[g])
             for ddx, ddy in cands:
                 if abs(ox + ddx) + abs(oy + ddy) > mm + 1e-6:
                     rejected["max_move"] += 1; continue
+                if not span_ok(ns, base, pos, ddx, ddy, span, span_margin):
+                    rejected["span"] += 1; continue
                 if not dens_ok(ns, ddx, ddy):
                     rejected["density"] += 1; continue
                 shift(ns, ddx, ddy)
@@ -449,6 +472,8 @@ def main(argv=None):
     ap.add_argument("--target", type=float, default=30.0, help="ps: groups at or above it do not move")
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--max-move", type=float, default=800.0, help="um, cumulative group centroid move (stations / relays)")
+    ap.add_argument("--span-margin", type=float, default=50.0,
+                    help="um a register may end farther outside the bbox of its sources and loads than it started")
     ap.add_argument("--max-move-auto", type=float, default=400.0, help="um, cumulative move of an AUTO / EXTRA logic register")
     ap.add_argument("--guard", type=float, default=0.0, help="ps: no leg may end below min(its current slack, guard)")
     ap.add_argument("--hf", type=int, default=16, help="loads: legs on bigger nets with negative s0 only get a floor")
@@ -475,7 +500,7 @@ def main(argv=None):
         return 0
     rep, moves, rounds = solve(core, blks, insts, legs, k=a.k, target=a.target, iters=a.iters, max_move=a.max_move,
                                min_gain=a.min_gain, link_um=a.link, rst=rst, with_reset=a.with_reset, guard=a.guard, hf=a.hf,
-                               max_move_auto=a.max_move_auto, util=parse.util, bin_um=a.bin, max_util=a.max_util, t0=a.t0,
+                               max_move_auto=a.max_move_auto, span_margin=a.span_margin, util=parse.util, bin_um=a.bin, max_util=a.max_util, t0=a.t0,
                                wide=a.wide, wide_frac=a.wide_frac)
     with open(a.moves, "w") as fh:
         for n in sorted(moves):

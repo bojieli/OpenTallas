@@ -16,6 +16,38 @@ def leg(s0, ex, ey, eref=None, d="in"):
     return {"dir": d, "s0": s0, "ex": ex, "ey": ey, "eref": eref}
 
 
+class SpanGuard(unittest.TestCase):
+    """S81-LINK 12-28: a register is never pushed farther outside the bbox of its sources and loads than it started"""
+
+    def test_span_is_the_far_ends_of_external_legs(self):
+        legs = {"a": [leg(0, 10, 20), leg(0, 300, 5, d="out"), leg(0, 999, 999, eref="b")]}
+        self.assertEqual(sb.leg_span(["a", "b"], {"a": (0, 0), "b": (999, 999)}, legs, {"a", "b"}), (10, 5, 300, 20))
+        self.assertIsNone(sb.leg_span(["b"], {"b": (0, 0)}, {}, {"b"}))
+
+    def test_outside_may_not_grow_beyond_margin(self):
+        base = {"a": (500.0, 0.0)}
+        span = (0.0, 0.0, 400.0, 0.0)
+        self.assertTrue(sb.span_ok(["a"], base, base, 0.0, 0.0, span, 50.0))      # already outside: may stay
+        self.assertTrue(sb.span_ok(["a"], base, base, -200.0, 0.0, span, 50.0))   # or come in
+        self.assertTrue(sb.span_ok(["a"], base, base, 50.0, 0.0, span, 50.0))
+        self.assertFalse(sb.span_ok(["a"], base, base, 51.0, 0.0, span, 50.0))
+
+    def run_blocked(self, margin):
+        # the balance point lies under a tall blockage: the only full-size escape is past the load
+        insts = {"u.x$_DFF_P_": {"kind": "extra", "x": 0.0, "y": 0.0}}
+        legs = {"u.x$_DFF_P_": [leg(1000, 0, 0), leg(200, 400, 0, d="out")]}
+        rep, moves, _ = sb.solve((-1000, -1000, 2000, 1000), [(100, -300, 500, 300)], insts, legs, k=1.0,
+                                 max_move_auto=800.0, span_margin=margin)
+        return moves.get("u.x$_DFF_P_", (0.0, 0.0))
+
+    def test_solver_refuses_an_escape_beyond_the_span(self):
+        x, y = self.run_blocked(1e9)        # control: without the guard the register ends past its load
+        self.assertTrue(x > 450 or abs(y) > 50, (x, y))
+        x, y = self.run_blocked(50.0)
+        self.assertTrue(-50 <= x <= 450 and abs(y) <= 50, (x, y))
+        self.assertGreater(sb.solve.rejected["span"], 0)
+
+
 class Stem(unittest.TestCase):
     def test_bits_and_cell_stripped(self):
         self.assertEqual(sb.stem(r"u_bound.u_ft_ft0_o_1/q\[1000\]$_DFF_P_"), "u_bound.u_ft_ft0_o_1/q")
