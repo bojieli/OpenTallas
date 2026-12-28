@@ -96770,3 +96770,5 @@ intel3: ok
   print(tn.text(rows,L))
 - 2026-12-27 18:55 PST DIED [hub-coord] ot-run oth-ubuntu-1710926-1798426018 on tolerant-swine: rc=6 after 2985 s, ended 18:55:20, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/h2_pv37074264.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc9 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=C3 02:55:02 pv37074264 hold ends left, new core libraries: 170 -14.83
 - OPS-LANE 18:57 PST trend: epyc10 scratch2 231413 MB (floor 50 GB), epyc14 scratch2 231325 MB (floor 150 GB).
+- OPS-LANE 18:58 PST trend: intel3 scratch2 302997 MB.
+- 2026-12-27 18:58 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 22.395497659 s (samples 22.395497659,25.444186525,5.469176755, io PSI avg10/avg60 4.80 3.11) at 02:57Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
