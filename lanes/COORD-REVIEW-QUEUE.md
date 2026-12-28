@@ -88613,3 +88613,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
   | epyc14 | 51 GB | 5 (449 GB, oldest 0.1 h) | 251 GB free | new folders ok |
   | intel3 | 16 GB | 8 (392 GB, oldest 0.4 h) | 123 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 09:32 PST DIED [COUNT] ot-run otrun-tolerant-swine-1236469 on tolerant-swine: rc=78 after 2 s, ended 09:32:54, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
+- OPS-LANE 09:33 PST trend: epyc10 scratch2 433833 MB (floor 50 GB), epyc14 scratch2 258987 MB (floor 150 GB).
+- 2026-12-28 09:33 PST DIED [COUNT] ot-run otrun-tolerant-swine-1238869 on tolerant-swine: rc=78 after 3 s, ended 09:33:01, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 71 GB free < floor 150 GB (the
