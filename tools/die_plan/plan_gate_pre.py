@@ -352,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2210,6 +2210,34 @@ def own_asbuilt(plan, raw, asbuilt=None):
     return ab, how, None
 
 
+def check_slicelat(plan, max_list=8):
+    """SLICELAT-1227: a hub that sends lane k down (dn_<hub>_L<k>) and collects lane k back (up_<hub>_L<k>) aligns the
+    returns by arrival, so dn + up cycles (stations, fixed, R8 pad) must be equal over its k.  Unequal is a functional
+    fault (S81 slice simulation).  Fix: lanes[up_..].min_cycles.  --skip SLICELAT."""
+    raw = _load(plan)
+    pairs = {}
+    for ln in raw.get("lanes", []):
+        m = re.match(r"(dn|up)_(.+)_L(\d+)$", ln.get("id", ""))
+        if m:
+            pairs.setdefault(m.group(2), {}).setdefault(int(m.group(3)), {})[m.group(1)] = ln["id"]
+    pairs = {h: v for h, v in pairs.items() if any(len(d) == 2 for d in v.values())}
+    if not pairs:
+        return []
+    import schema as _S
+    P = _S.Plan(raw)
+    bad = []
+    for hub, v in sorted(pairs.items()):
+        lone = sorted(k for k, d in v.items() if len(d) != 2)
+        rt = {k: sum(P.lane_latency(d[x])["cycles"] for x in ("dn", "up")) for k, d in sorted(v.items()) if len(d) == 2}
+        if lone or len(set(rt.values())) > 1:
+            bad.append(f"FAIL SLICELAT {hub}: dn+up per lane {rt}" + (f", lanes without a dn/up partner {lone}" if lone else ""))
+    out = bad[:max_list]
+    if len(bad) > max_list:
+        out.append(f"FAIL SLICELAT {len(bad) - max_list} more hubs unequal")
+    out.append(f"LIST SLICELAT hubs {len(pairs)} unequal {len(bad)}")
+    return out
+
+
 def check_istprice(tree, plan, asbuilt=None, max_list=10):
     """FAIL ISTPRICE per over-cycle lane (see ISTPRICE in the module doc); the as-built is resolved here when none is given"""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3999,6 +4027,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     except Exception as _e:  # noqa: BLE001
         findings.append(f"LIST STNPRICE not counted: {type(_e).__name__}: {str(_e)[:120]}")
     findings += check_istprice(tree, plan, asbuilt)     # ISTPRICE-1123: every lane's stations vs its priced cycles, seconds, never skipped
+    _pt.mark("SLICELAT")
+    if "SLICELAT" not in skip:                           # SLICELAT-1227: dn + up lane cycles equal per hub, seconds
+        findings += check_slicelat(plan)
     _pt.mark("R8STALE")
     if "R8STALE" not in skip:                            # R8STALE-1122: R8 table not re-derived after a station change
         findings += check_r8stale(tree, plan, rb, asbuilt)
