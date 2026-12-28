@@ -63,6 +63,26 @@ def test_second_reader_refused():
     assert not moves and "second reader" in left["o_x"]
 
 
+def test_second_reader_through_assign_refused():
+    extra = "    assign alias_q = o_x_is0_q;\n    ot_dp_st #(.W(4)) u_tap (.clk(clk), .d(alias_q), .q(t_q));"
+    moves, left = run(plan(), extra=extra)
+    assert not moves and "second reader" in left["o_x"]
+
+
+def test_exact_sites_refused():
+    J = plan()
+    J["partition_types"]["t"]["internal_stations"][0]["bit_sites_um"] = [[[1000, 1000]], [[700, 1000]]]
+    before = json.dumps(J)
+    moves, left = run(J)
+    assert not moves and "bit_sites_um" in left["o_x"] and json.dumps(J) == before
+
+
+def test_rank_count_mismatch_refused():
+    J = plan(regs=((1000, 1000), (800, 1000), (700, 1000)))
+    moves, left = run(J)
+    assert not moves and "ranks, plan 3" in left["o_x"]
+
+
 def test_too_far_refused():
     J = plan()
     J["partition_types"]["t"]["internal_stations"][0]["to_um"] = [0, 0]   # > 3 hops of reach

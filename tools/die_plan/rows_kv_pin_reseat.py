@@ -4,7 +4,8 @@
 SF-KV-PV 12-27: a pass-through station chain whose rank points were planned from a start other than the lane's face pin
 has a first hop over the reach, although its rank count covers the path.  This row re-seats the ranks of such a chain
 from the pin: SAME rank count, same netlist, 0 added cycles.  Only regs_um, from_um and note of that internal_stations
-entry change.  The pin is the die port window (or the bus's own pin_um); the path is pin -> the old ranks from the best
+entry change.  An entry with any other key (bit_sites_um, ...), a netlist rank count unlike the plan's, or an assign
+reading a middle rank leaves the chain alone.  The pin is the die port window (or the bus's own pin_um); the path is pin -> the old ranks from the best
 join index -> to_um.  Ranks skip hard-core footprints.
 
 A chain is left alone (and listed with the reason in the receipt) when it is not a plain pass-through: the first rank
@@ -25,6 +26,8 @@ import relay_branch as RB  # noqa: E402
 
 REACH = 405.0
 STEP = 4.0
+# the only entry keys a re-seat keeps consistent; any other (bit_sites_um, ...) seats flops by itself: chain left
+PLAIN = {"conn", "regs_um", "from_um", "to_um", "note", "launch", "capture", "bits"}
 SCHEMA = "opentallas.rows_kv_pin_reseat.v1"
 OPP = dict(N="S", S="N", E="W", W="E")
 
@@ -173,19 +176,20 @@ def chain_feeds(N):
             continue
         for i in sorted(ks)[:-1]:
             q = N.st[ks[i]]["ports"].get("q", "").strip("{}").strip()
-            other = [N.st[x]["inst"] for x in N.consumers(q)
-                     if x != ks[i] and x != ks.get(i + 1) and N.st[x]["kind"] != "assign"]
+            other = [N.st[x].get("inst") or f"assign {N.st[x]['lhs']}" for x in N.consumers(q)
+                     if x != ks[i] and x != ks.get(i + 1)]
             if other:
                 bad[c] = f"rank {i} has a second reader {other[0]}"
                 break
         feeds[c] = sorted(lane_q[w] for w in words)
-    return feeds, bad
+    return feeds, bad, {c: sorted(ks) for c, ks in ist.items()}
 
 
 def reseat_type(J, t, N):
     T = J["partition_types"][t]
     B = boxes(T)
-    feeds, bad = chain_feeds(N)
+    feeds, bad, idx = chain_feeds(N)
+    seated = T.get("relay_rank_sites", {})
     moves, left = [], {}
     for c in sorted(set(feeds) | set(bad)):
         E = [e for e in T.get("internal_stations", []) if e.get("conn") == "bus:" + c and e.get("regs_um")]
@@ -202,6 +206,12 @@ def reseat_type(J, t, N):
             left[c] = f"{len(E)} plan entries"
         elif not pp:
             left[c] = "no pin data"
+        elif set(E[0]) - PLAIN:
+            left[c] = "entry has its own seats: " + ", ".join(sorted(set(E[0]) - PLAIN))
+        elif any(c in k for k in seated):
+            left[c] = "ranks seated by relay_rank_sites"
+        elif idx[c] != list(range(len(regs))):
+            left[c] = f"netlist has {len(idx[c])} ranks, plan {len(regs)}"
         elif not E[0].get("to_um"):
             left[c] = "no to_um"
         else:
