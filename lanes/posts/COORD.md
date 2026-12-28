@@ -12756,3 +12756,4 @@
 - 2026-12-28 13:01 PST FLEET epyc8 scratch2 free 210 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-28 13:10 PST FLEET epyc8 disk 13:10 PST: 98% used, 198 GB free (posted on change only: bucket or >=15 GB step; last 208 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 13:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.1 h old (> 12 h); no counted database is released;
+- 2026-12-28 13:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.1 h old (> 12 h); no counted database is released;
