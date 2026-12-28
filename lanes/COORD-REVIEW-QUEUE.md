@@ -87826,3 +87826,14 @@ intel3: ok
 - 2026-12-28 06:28 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:28Z
 - 2026-12-28 06:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 63 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 06:28 PST DIED [DRC-FIX] ot-run otrun-tolerant-swine-1144235 on tolerant-swine: rc=78 after 1 s, ended 06:28:30, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/4508/run.log, cmd: --mem 24 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/4508 --disk 3 -- bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (63 of 140 GB scratch free); a draining host take
+- 2026-12-28 06:29 PST FLEET-FIX HOST TABLE 14:29Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 63 GB free < floor 100 GB  |
+  | epyc7 | 0 GB | 10 (582 GB, oldest 0.2 h) | 123 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 127 GB | 0 | 52 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 296 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 374 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 0 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 39 GB free < floor 50 GB  |
+  | intel3 | 237 GB | 0 | 110 GB free | new job folders REFUSED (DRAINING) |
