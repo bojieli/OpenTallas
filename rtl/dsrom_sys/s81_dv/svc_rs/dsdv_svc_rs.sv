@@ -15,6 +15,7 @@
 `endif
 `endif
 `timescale 1ns/1ps
+`include "dsdv_svc_sl.svh"
 `ifndef OT_SVC_HV
 // S81-SVCRS R5 (11-08): heads per svc engine pass; -DOT_SVC_H8 builds the half-width (8-head, two-pass) slice
 `ifdef OT_SVC_H8
@@ -106,13 +107,13 @@ module dsdv_svc_rs_c #(
     output wire              fault,
     output reg  [1:0]        st_rg,        // region status {fault, live} of the half's controllers (ENTRY only)
     // stream tree faces {W, S, E, N} = [3:0]
-    input  wire [4*805-1:0]  dn_i,
-    output wire [4*805-1:0]  dn_o,
+    input  wire [4*`SVC_DNW-1:0]  dn_i,
+    output wire [4*`SVC_DNW-1:0]  dn_o,
     input  wire [4*16-1:0]   up_i,         // {rg fault, rg live, done, fault, cr 6, ack 6} a face
     output wire [4*16-1:0]   up_o,
     // P.V return tree faces {W, S, E, N}: {d 513, v}
-    input  wire [4*514-1:0]  ri,
-    output wire [4*514-1:0]  ro,
+    input  wire [4*`SVC_ROW-1:0]  ri,
+    output wire [4*`SVC_ROW-1:0]  ro,
     // score lanes
     input  wire [3:0]        gi_v,
     input  wire [4*(H*132+20)-1:0] gi_d,
@@ -219,8 +220,13 @@ module dsdv_svc_rs_c #(
     wire pon = pio != 16'd0;                          // the job's P path is compiled (GO [47:32])
     wire pwin = pon && jcs >= pio && jcs < pvo_j;     // P window: tap beats are P beats, return-tree words are P words
     localparam integer RW = 514;
+`ifndef SVC_ROSL
     reg rm_v; reg [RW-2:0] rm_d; reg r_f;
+`else
+    wire rm_v; wire [RW-2:0] rm_d; wire r_f;
+`endif
     wire pinj = ENTRY && rm_v && pwin;                // entry: the return-tree word goes on the dn stream (q part)
+`ifndef SVC_DNSL
     // ------------------------------------------------------------------ dn tree: faces in (pin flop + relay)
     wire [DW-1:0] dfi [0:3];
     generate for (f = 0; f < 4; f = f + 1) begin : g_di
@@ -235,6 +241,7 @@ module dsdv_svc_rs_c #(
         assign dfi[f] = '0;                           // not a parent face of this variant: no pin flops
       end
     end endgenerate
+`endif
     // entry: host pins (pin flop) -> job gate (same cycle) -> relay
     wire [DW-1:0] hst;
     wire [1:0] jdc; wire jf;
@@ -262,6 +269,7 @@ module dsdv_svc_rs_c #(
     end else begin : g_nohost
         assign hst = '0; assign jdc = 2'b00; assign jf = 1'b0;
     end endgenerate
+`ifndef SVC_DNSL
     // centre register
     reg [DW-1:0] cs;
     wire [DW-1:0] cin = (par == 3'd0) ? (pinj ? {hst[DW-1:513], rm_d[511:0], 1'b1} : hst) : dfi[par - 3'd1];
@@ -298,6 +306,13 @@ module dsdv_svc_rs_c #(
     reg dstray;
     always @(posedge ck or negedge rn) if (!rn) dstray <= 1'b0;
         else for (int i = 0; i < 4; i++) if ((dfi[i][0] || dfi[i][513]) && par != 3'(i + 1)) dstray <= 1'b1;
+
+`else
+    // RD-SVC-LO-RS: the node is its own tile, links sliced (dsdv_svc_rs_sl.sv); cs = the reassembled centre word
+    wire [DW-1:0] cs; wire dstray;
+    dsdv_svc_rs_dnsl #(.N(`OT_SVC_DN_SL), .FM_DI(FM_DI), .FM_DO(FM_DO)) u_dnsl (.ck(ck), .rn(rn), .par(par), .chm(chm),
+        .src(pinj ? {hst[DW-1:513], rm_d[511:0], 1'b1} : hst), .dn_i(dn_i), .dn_o(dn_o), .cs_w(cs), .fault(dstray));
+`endif
 
     // ------------------------------------------------------------------ attention share + 2 PC faces
     wire [2*341-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
@@ -624,7 +639,11 @@ module dsdv_svc_rs_c #(
     always @(posedge ck) pl_d <= pl_next;
 `endif
 `else
+`ifdef SVC_PPER
+    wire pfire = pon && hsel && 10'(pk) < nbt && jcs == pio + 16'(pk) * 16'(`SVC_PPER);
+`else
     wire pfire = pon && hsel && 10'(pk) < nbt && jcs == pio + {7'd0, pk, 1'b0};
+`endif
     always @(posedge ck) begin
         pl_d <= '0;
         pl_d[LW-1 -: 16] <= 16'(prow);
@@ -738,6 +757,9 @@ module dsdv_svc_rs_c #(
 `endif
                 if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end         // header
                 else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd1; end
+`ifdef SVC_PPER
+                else if (pph == 2'd0) pph <= 2'd1;                                   // paced beat: the last pair has left
+`endif
                 else p_f <= 1'b1;                                                   // off the 2-cycle cadence
             end else if (pph == 2'd1) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd2; end
             else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd0; end
@@ -846,6 +868,7 @@ module dsdv_svc_rs_c #(
 `endif
 
     // ------------------------------------------------------------------ P.V return tree (child -> parent, compiled windows)
+`ifndef SVC_ROSL
     wire [RW-1:0] rfi [0:3];
     wire [3:0] chr = chm | pf[7:4];                   // return-tree children + the P path's extra in face (rsv_07: E)
     generate for (f = 0; f < 4; f = f + 1) begin : g_ri
@@ -871,6 +894,7 @@ module dsdv_svc_rs_c #(
             if (n > 3'd1) r_f <= 1'b1;                                      // two words in one cycle: a schedule fault
             rm_v <= n != 0;
         end
+`endif
     // PVSO source fence: each tile carries proof of its OWN real SE denominator
     // in otherwise-unused P.V header bits. This is not compiler-asserted proof.
     wire[512:0]a_pv_stamped;
@@ -878,6 +902,7 @@ module dsdv_svc_rs_c #(
       .cfg_v(zt_cfg_v),.cfg_owner(zt_owner),.cfg_se_jid(zt_se),
       .op_st(sm_st),.op_kind(sm_kind),.op_jid(sm_jid),.den(o_den),.result_jid(o_rjid),.error(o_fu||o_fo),
       .pv_d(a_pv_d),.stamped(a_pv_stamped));
+`ifndef SVC_ROSL
     always @(posedge ck) begin
         rm_d <= gw_v ? gw_d : pp_v ? pp_d : a_pv_stamped;
         for (int i = 0; i < 4; i++) if (rfi[i][0] && chr[i]) rm_d <= rfi[i][RW-1:1];
@@ -898,6 +923,12 @@ module dsdv_svc_rs_c #(
         assign ro[RW*f +: RW] = '0;                   // not a return-tree parent / P-out face of this variant
       end
     end endgenerate
+`else
+    // RD-SVC-LO-RS: the return tree node is its own tile, links sliced
+    dsdv_svc_rs_rosl #(.N(`OT_SVC_RO_SL), .ENTRY(ENTRY), .FM_RI(FM_RI), .FM_RO(FM_RO)) u_rosl (.ck(ck), .rn(rn), .par(par),
+        .chr(chm | pf[7:4]), .pf(pf[3:0]), .pwin(pwin), .a_v(a_pv_v), .a_d(a_pv_stamped), .pp_v(pp_v), .pp_d(pp_d),
+        .gw_v(gw_v), .gw_d(gw_d), .ri(ri), .ro(ro), .rm_v(rm_v), .rm_d(rm_d), .fault(r_f));
+`endif
     always @(posedge ck or negedge rn) if (!rn) pv_v <= 1'b0; else pv_v <= ENTRY && rm_v && par == 3'd0 && !pwin;
     always @(posedge ck) pv_d <= rm_d;
     generate if (ENTRY && SMT) begin : g_gx
@@ -975,8 +1006,8 @@ module dsdv_svc_rs_entry #(parameter integer MUT = 0, parameter integer DIE_ID =
     input  wire ck, rst, input wire [3:0] sid,
     input  wire [32:0] j, output wire [1:0] jd, input wire [514:0] q, input wire [291:0] hw, output wire [8:0] hc,
     output wire fault, output wire [1:0] st_rg,
-    input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
-    input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
+    input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
+    input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
     input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
     input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
@@ -1008,8 +1039,8 @@ module dsdv_svc_rs #(parameter integer MUT = 0, parameter integer DIE_ID = 0, pa
                      parameter bit SRAM_MACRO = 0, parameter integer PV_IDENTITY = 0, parameter bit SMT = 1,
     parameter integer H = `OT_SVC_HV) (
     input  wire ck, rst, input wire [3:0] sid,
-    input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
-    input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
+    input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
+    input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
     input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
     input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
@@ -1180,7 +1211,11 @@ module dsdv_svc_p_source #(
 );
     localparam integer LW = H*132 + 20;
     wire [9:0] nbt = (tjob + 10'd3) >> 2;
+`ifdef SVC_PPER
+    assign fire = pon && 10'(pk) < nbt && jcs == pio + 16'(pk) * 16'(`SVC_PPER);
+`else
     assign fire = pon && 10'(pk) < nbt && jcs == pio + {7'd0, pk, 1'b0};
+`endif
     assign missing = fire && hsel && {2'b00, rows_ready} <= {2'b00, pk[7:2]};
 
     wire [255:0] word;
