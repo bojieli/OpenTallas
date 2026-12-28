@@ -89057,3 +89057,4 @@ intel3: ok
 - 10:41 DIE-QC epyc14 scratch2 free 185 GB, falling 73 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 10:41 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 10:41 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.6 h old (> 12 h); no counted database is released;
+- 2026-12-28 10:42 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.6 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 70.7 h old (> 12 h); no counted database is released;
