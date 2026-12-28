@@ -26,7 +26,7 @@ S81	merged-deck-fail-spacing	51	ECO
 S81	record-DRC-NOT-MEASURED	42	check-only
 S81	PRL	37	re-route
 S81	repair-controls-unproven	37	check-only
-S81	archive-pending	30	check-only
+S81	archive-pending	32	check-only
 S81	router-DRC>0	25	ECO
 S81	keepout	23	ECO
 S81	slot-fit	17	re-route
