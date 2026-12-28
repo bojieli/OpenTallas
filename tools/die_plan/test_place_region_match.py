@@ -43,3 +43,8 @@ def test_gate_class_red_then_green(tmp_path):
     assert G.check_regionmatch(plan, [f"t={net}"])[0].startswith("FAIL REGIONMATCH type t: 1 region(s) match no instance")
     net.write_text("  cellx u_a0 (\n")
     assert G.check_regionmatch(plan, [f"t={net}"]) == []
+
+
+def test_gate_class_can_be_skipped():
+    import plan_gate_pre as G
+    assert "REGIONMATCH" in G.CLASSES
