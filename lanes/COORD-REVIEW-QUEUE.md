@@ -90241,3 +90241,5 @@ epyc10: ok
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
+- 2026-12-28 15:25 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-3648286 on outgoing-giraffe: rc=78 after 2 s, ended 23:25:42, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/8f40f675e8f9/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/8f40f675e8f9 --mem 10 --threads 8 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (83 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 15:25 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-3648285 on outgoing-giraffe: rc=78 after 3 s, ended 23:25:43, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/4491a8aa8e79/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS/u/4491a8aa8e79 --mem 10 --threads 8 -- bash /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (83 of 90 GB scratch free); a draining host takes no 
