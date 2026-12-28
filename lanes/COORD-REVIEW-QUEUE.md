@@ -97515,3 +97515,6 @@ intel3: ok
 - OPS-LANE 22:29 PST trend: epyc10 scratch2 172010 MB (floor 50 GB), epyc14 scratch2 164820 MB (floor 150 GB).
 - OPS-LANE 22:29 PST trend: intel3 scratch2 193791 MB.
 - 2026-12-27 22:29 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 22:30 PST FLEET epyc8 disk 22:30 PST: 98% used, 166 GB free (posted on change only: bucket or >=15 GB step; last 148 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-27 22:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.3 h old (> 12 h); no counted database is released;
+- 2026-12-27 22:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3743 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
