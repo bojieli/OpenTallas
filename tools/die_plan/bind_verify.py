@@ -700,8 +700,10 @@ def base_module(name):
 
 
 def comb_assigns(files):
-    """{module: {output port: input port}} of the whole-vector `assign out = in;` statements of each module in the RTL
-    files.  A module holding `ifdef / generate, or a port assigned twice or also written otherwise, gives nothing."""
+    """{module: {output port: input port}} of the outputs a module drives by one unconditional whole-vector
+    `assign out = in;`.  Strict: the output name appears in the module twice (port declaration and that assign), the
+    assign stands outside any begin/end block and after a finished statement (not after if / else / case / for), and the
+    module has no module-level if / case / for, `ifdef or generate.  Two definitions of a module give nothing."""
     out, seen = {}, set()
     for f in files:
         if not Path(f).is_file():                 # no source = no pass-through shown
@@ -715,26 +717,39 @@ def comb_assigns(files):
             seen.add(name)
             if re.search(r"`ifn?def\b|\bgenerate\b", body):
                 continue
+            # module-level if / case / for = outside every always / function block; those are taken out first
+            flat, depth, kept = re.split(r"(\bbegin\b|\bend\b)", body), 0, []
+            for piece in flat:
+                depth += {"begin": 1, "end": -1}.get(piece, 0)
+                if depth == 0:
+                    kept.append(piece)
+            paren = r"\((?:[^()]|\([^()]*\))*\)"     # one level of nesting
+            top = re.sub(rf"\balways\w*\s*(@\s*(\*|{paren}))?\s*(if\s*{paren}(\s*end\b)?(\s*else\b(\s*end\b)?)?)?",
+                         " ", " ".join(kept))
+            if re.search(r"\b(if|case[zx]?|for)\s*\(", top):
+                continue
             inputs = set(re.findall(r"\binput\s+(?:wire\s+|reg\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
             outputs = set(re.findall(r"\boutput\s+(?:wire\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
-            pairs = re.findall(r"\bassign\s+(\w+)\s*=\s*(\w+)\s*;", body)
-            count = {}
-            for o in re.findall(r"\bassign\s+\{?\s*(\w+)", body):
-                count[o] = count.get(o, 0) + 1
-            got = {o: i for o, i in pairs if o in outputs and i in inputs and count.get(o) == 1}
+            got = {}
+            for a in re.finditer(r"\bassign\s+(\w+)\s*=\s*(\w+)\s*;", body):
+                o, i, before = a[1], a[2], body[:a.start()].rstrip()
+                if o in outputs and i in inputs and len(re.findall(rf"\b{o}\b", body)) == 2 \
+                        and re.search(r"(;|\bend|\bendcase|\bendfunction)$", before) \
+                        and len(re.findall(r"\bbegin\b", before)) == len(re.findall(r"\bend\b", before)):
+                    got[o] = i
             if got:
                 out[name] = got
     return out
 
 
-def comb_feed(F, G, assigns, ci, pin, bit):
-    """die side of a combinational leaf output: the transport cell output bits on the way into the input that `assign
-    pin = input;` names, same bit -> {("part.cell" sv names, bit)}; None when the leaf has no such assign"""
+def comb_feed(F, G, assigns, ci, pin, bit, part):
+    """die side of a combinational leaf output: the FIRST u_bin_* output bit of partition `part` met on the way back
+    from the input that `assign pin = input;` names, same bit -> {("part.u_bin_x", bit)}; empty / None otherwise"""
     src = assigns.get(base_module(F.cells[ci].module), {}).get(pin)
     nets = F.cells[ci].ports.get(src) if src else None
     if not nets or bit >= len(nets):
         return None
-    net, seen = nets[bit], set()
+    net = nets[bit]
     for _ in range(100000):
         ds = G.drv.get(net, [])
         if len(ds) != 1:
@@ -742,7 +757,9 @@ def comb_feed(F, G, assigns, ci, pin, bit):
         j, port, b = ds[0]
         if G.kind[j] != "transport":
             break
-        seen.add((".".join(sv_id(x) for x in F.cells[j].path.split(".")[-2:]), b))
+        names = [sv_id(x) for x in F.cells[j].path.split(".")[-2:]]
+        if len(names) == 2 and names[0] == sv_id(part) and names[1].startswith("u_bin_"):
+            return {(".".join(names), b)}             # the block input next to the leaf; nothing behind it counts
         ip = _tmap(G.spec[j], port)
         ib = F.cells[j].ports.get(ip, []) if ip else []
         if G.spec[j].get("replicate") and ib:
@@ -750,7 +767,7 @@ def comb_feed(F, G, assigns, ci, pin, bit):
         if b >= len(ib):
             break
         net = ib[b]
-    return seen
+    return set()
 
 
 def through_comb_core(F, G, assigns, part, s, stop):
@@ -759,7 +776,7 @@ def through_comb_core(F, G, assigns, part, s, stop):
     if stop[0] != "port" or s[0] != "pin":
         return False
     m = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", stop[1])
-    feed = comb_feed(F, G, assigns, s[1], s[2], s[3])
+    feed = comb_feed(F, G, assigns, s[1], s[2], s[3], part)
     return bool(feed) and (".".join((sv_id(part), sv_id("u_bin_" + m[1]))), int(m[2] or 0)) in feed
 
 
@@ -842,7 +859,7 @@ def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=N
     out = {}
     rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0,
                bits_extra_in_kit=0, declared={}, examples=[], unrelated_examples=[],
-               bits_unverified_comb_core=0, unverified_faces={})
+               bits_unverified_comb_core=0, bits_unverified_below_plan=0, unverified_faces={}, unverified_examples=[])
     for ci, (part, bus) in faces.items():
         if part not in measures:
             continue
@@ -866,6 +883,12 @@ def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=N
                 rec["bits_unverified_comb_core"] += 1        # not measured: absent from the row, so predicted
                 face = f"{part}.{bus} <- {path[len(part) + 1:]}.{pin[0]}"
                 rec["unverified_faces"][face] = rec["unverified_faces"].get(face, 0) + 1
+                # the kit count spans both sides of the core, so a count below plan proves missing stations
+                n_plan = (planned or {}).get(ci)
+                if n_plan is not None and kit[k][0] - s[4] < n_plan:
+                    rec["bits_unverified_below_plan"] += 1
+                    if not any(e[0] == face for e in rec["unverified_examples"]) and len(rec["unverified_examples"]) < 20:
+                        rec["unverified_examples"].append([face, kit[k][0] - s[4], n_plan, kit[k][1]])
                 continue
             if how == "instance":
                 _unrelated(rec, [part, bus], kit[k][0], s[4], (planned or {}).get(ci), kit[k][1])
@@ -1438,6 +1461,7 @@ def cmd_verify(a):
         # COORD 27 Dec: listed on its own, never counted as matched, and no clean PASS while one exists
         kstat["unverified_comb_core_bits"] = measured_rec["bits_unverified_comb_core"]
         kstat["unverified_comb_core_label"] = "unverified (combinational FE core)"
+        predicted["unverified_bits_below_plan"] = measured_rec["bits_unverified_below_plan"]
     kstat["predicted"] = predicted
     if measured_rec is not None:
         kstat["measured"] = measured_rec

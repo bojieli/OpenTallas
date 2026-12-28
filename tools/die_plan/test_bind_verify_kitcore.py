@@ -127,7 +127,7 @@ def test_the_retired_evidence_key_stops_even_when_empty(monkeypatch, tmp_path, c
     assert "nothing was verified" in capsys.readouterr().out
 
 
-def _run_verify(tmp_path, monkeypatch, cuts, want_stages, dcuts=None, raw_extra=None):
+def _run_verify(tmp_path, monkeypatch, cuts, want_stages, dcuts=None, raw_extra=None, core_ports=None):
     """cmd_verify itself on the small die p.u_leaf -> p.u_bout_o -> q.u_bin_i -> q.u_sink (2 stages bound); yosys, lint
     and the plan loaders are stubbed, everything after the netlist is the real code."""
     import json
@@ -242,3 +242,23 @@ def test_reset_relay_walk_ends_at_the_traced_qualifier_and_at_one_driver():
     assert V._reset_relays_only(F, G, 11, 0, 1) is False
     G.drv[10] = [(0, "q", 0)]
     assert V._reset_relays_only(F, G, 11, 0, 1) is True
+
+
+def test_cmd_verify_never_gives_a_clean_pass_with_unverified_bits(tmp_path, monkeypatch):
+    """end to end: the measure is run with the assigns of the listed RTL and reports unverified bits -> exit 3"""
+    got = {}
+
+    def face_credit(F, G, faces, measures, leaves, core_out=None, planned=None, assigns=None):
+        got["assigns"] = assigns
+        return {}, dict(bits_unverified_comb_core=1, bits_unverified_below_plan=1, bits_unrelated_below_plan=0,
+                        declared={})
+    monkeypatch.setattr(V, "measured_face_credit", face_credit)
+    monkeypatch.setattr(V, "comb_assigns", lambda files: {"m": {"o": "i"}})
+    monkeypatch.setattr(V, "kit_netlists", lambda raw, base: {"Q": dict(sha256="x")})
+    monkeypatch.setattr(V, "measure_kit", lambda entry, base, module: dict(out={}, in_={}))
+    raw = dict(partitions=[dict(name="q", type="Q")], partition_types={"Q": {}})
+    code, r = _run_verify(tmp_path, monkeypatch, {}, 2, {("q", "i"): (0, "L0")}, raw)
+    assert got["assigns"] == {"m": {"o": "i"}}
+    assert (code, r["verdict"]) == (3, "PASS_UNVERIFIED_COMB_CORE"), r["kit_source_credit"]
+    k = r["kit_source_credit"]
+    assert k["unverified_comb_core_bits"] == 1 and k["predicted"]["unverified_bits_below_plan"] == 1

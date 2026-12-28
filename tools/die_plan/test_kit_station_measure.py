@@ -297,6 +297,7 @@ def test_a_block_whose_name_only_extends_the_leaf_is_another_block():
 
 FUP = """module fup (input wire [1:0] chr_c, input wire [1:0] hr_c, input wire ck, output wire [1:0] ch_up_o,
   output wire [1:0] hr_o, output reg q_o);
+  always @(posedge ck) begin if (hr_c[0]) q_o <= chr_c[0]; end
   assign ch_up_o = chr_c; assign hr_o = hr_c & chr_c;
 endmodule
 """
@@ -355,3 +356,86 @@ def test_only_a_walk_that_ends_on_an_input_port_is_excused():
     assigns = {"fup": {"ch_up_o": "chr_c"}}
     assert V.through_comb_core(F, G, assigns, "p", s, ["port", "x_fw_i[0]"]) is True
     assert V.through_comb_core(F, G, assigns, "p", s, ["gate", "x_fw_i[0]"]) is False
+
+
+@pytest.mark.parametrize("body", [
+    "if (P) begin : g flop u (.d(chr_c), .q(ch_up_o)); end else begin : h assign ch_up_o = chr_c; end",
+    "if (P) flop u (.d(chr_c), .q(x)); else assign ch_up_o = chr_c;",
+    "case (P) 0: assign ch_up_o = chr_c; endcase",
+    "for (i = 0; i < 1; i = i + 1) assign ch_up_o = chr_c;",
+    "generate assign ch_up_o = chr_c; endgenerate",
+    "flop u (.d(chr_c), .q(ch_up_o)); assign ch_up_o = chr_c;",
+    "assign {x, ch_up_o} = chr_c; assign ch_up_o = chr_c;",
+    "assign x = chr_c, ch_up_o = chr_c; assign ch_up_o = chr_c;",
+    "begin assign ch_up_o = chr_c; end",
+])
+def test_a_possibly_registered_or_twice_driven_output_is_not_a_pass_through(tmp_path, body):
+    (tmp_path / "a.sv").write_text("module fup (input wire [1:0] chr_c, output wire [1:0] ch_up_o);\n  " + body
+                                   + "\nendmodule\n")
+    assert V.comb_assigns([tmp_path / "a.sv"]) == {}
+
+
+def test_only_the_block_input_next_to_the_leaf_counts():
+    """p.u_bin_loop_i -> neighbour -> p.u_bin_x_fw_i -> core: the output taken from loop_i bypasses both"""
+    cells = [N(path="p.u_bin_x_fw_i", module="ot_dp_st", ports=dict(d=[1, 2], q=[3, 4])),
+             N(path="p.u_core", module="fup", ports=dict(chr_c=[3, 4], ch_up_o=[5, 6])),
+             N(path="p.u_bout_cmd_wo", module="ot_dp_st", ports=dict(d=[5, 6], q=[7, 8])),
+             N(path="n.u_ft_x_0", module="ot_dp_st", ports=dict(d=[9, 10], q=[1, 2])),
+             N(path="p.u_bin_loop_i", module="ot_dp_st", ports=dict(d=[11, 12], q=[9, 10]))]
+    drv = {3: [(0, "q", 0)], 4: [(0, "q", 1)], 1: [(3, "q", 0)], 2: [(3, "q", 1)], 9: [(4, "q", 0)], 10: [(4, "q", 1)]}
+    G = N(drv=drv, kind=["transport", "leaf", "transport", "transport", "transport"],
+          spec=[dict(map=dict(q="d")), None] + [dict(map=dict(q="d"))] * 3,
+          source=lambda n: ("pin", 1, "ch_up_o", n - 7, 0))
+    for port, want in (("loop_i", (0, 2)), ("x_fw_i", (2, 0))):
+        _, rec = V.measured_face_credit(N(cells=cells), G, {2: ("p", "cmd_wo")},
+                                        {"p": {"cmd_wo": [[3, ["port", f"{port}[{k}]"]] for k in range(2)]}},
+                                        {"p": {"u_core"}}, assigns={"fup": {"ch_up_o": "chr_c"}})
+        assert (rec["bits_unverified_comb_core"], rec["bits_not_matched"]) == want, port
+
+
+def test_multiply_driven_core_input_and_replicated_cells():
+    F, G = _fe_die()
+    s = ("pin", 1, "ch_up_o", 0, 0)
+    G.drv[3] = [(0, "q", 0), (0, "q", 1)]
+    assert V.through_comb_core(F, G, {"fup": {"ch_up_o": "chr_c"}}, "p", s, ["port", "x_fw_i[0]"]) is False
+    F, G = _fe_die()
+    F.cells += [N(path="p.u_fan", module="ot_dp_st", ports=dict(d=[3], q=[20, 21]))]
+    F.cells[1].ports["chr_c"] = [20, 21]
+    G.drv.update({20: [(3, "q", 0)], 21: [(3, "q", 1)]})
+    G.kind.append("transport")
+    G.spec.append(dict(map=dict(q="d"), replicate=True))
+    assert V.through_comb_core(F, G, {"fup": {"ch_up_o": "chr_c"}}, "p", ("pin", 1, "ch_up_o", 1, 0),
+                               ["port", "x_fw_i[0]"]) is True
+
+
+def test_unverified_bits_below_plan_are_reported():
+    F, G = _fe_die()
+    _, rec = V.measured_face_credit(F, G, {2: ("p", "cmd_wo")},
+                                    {"p": {"cmd_wo": [[0, ["port", "x_fw_i[0]"]], [9, ["port", "x_fw_i[1]"]]]}},
+                                    {"p": {"u_core"}}, planned={2: 9}, assigns={"fup": {"ch_up_o": "chr_c"}})
+    assert (rec["bits_unverified_comb_core"], rec["bits_unverified_below_plan"]) == (2, 1)
+    assert rec["unverified_examples"][0][1:3] == [0, 9]
+
+
+@pytest.mark.parametrize("body", ["generate wire w; assign ch_up_o = chr_c; endgenerate",
+                                  "if (P) wire w; assign ch_up_o = chr_c;",
+                                  "for (i = 0; i < 1; i = i + 1) wire w; assign ch_up_o = chr_c;"])
+def test_a_module_with_generate_or_a_module_level_condition_is_refused(tmp_path, body):
+    (tmp_path / "a.sv").write_text(f"module fup (input wire chr_c, output wire ch_up_o);\n  {body}\nendmodule\n")
+    assert V.comb_assigns([tmp_path / "a.sv"]) == {}
+
+
+def test_the_clocked_reset_block_of_the_fe_core_does_not_hide_its_pass_throughs(tmp_path):
+    (tmp_path / "a.sv").write_text("""module fup (input wire ck, input wire [1:0] chr_c, input wire [1:0] hr_c,
+    output wire [1:0] ch_up_o, output wire [1:0] hr_o, output reg [1:0] q);
+    assign hr_o = hr_c; assign ch_up_o = chr_c;
+    wire [3:0] rst;
+    rsync u_rl (.ck(ck), .rst(rst));
+    wire setid = q[0] && q[1] == 1'd1;
+    always @(posedge ck or negedge rst[0])
+        if (!rst[0]) begin q[0] <= 1'b0; end
+        else begin q[0] <= chr_c[0]; end
+    always @(posedge ck) begin q[1] <= chr_c[1]; end
+endmodule
+""")
+    assert V.comb_assigns([tmp_path / "a.sv"]) == {"fup": {"hr_o": "hr_c", "ch_up_o": "chr_c"}}
