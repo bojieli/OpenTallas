@@ -51,6 +51,20 @@ def _blob(p, prev, nxt, n):
     return [(p[0] - w / 2 + (i % cols) * FLOP_UM[0], p[1] - rows * FLOP_UM[1] / 2 + (i // cols) * FLOP_UM[1]) for i in range(n)]
 
 
+def banked(t, e):
+    """a core<->core row whose every stage the kit seats bit by bit from clock.soft_reg_banks (no point seat for it)"""
+    if not str(e.get("conn", "")).startswith("core:"):
+        return False
+    ids = [str(b.get("id", "")) for b in (t.get("clock") or {}).get("soft_reg_banks") or []]
+    if not ids:
+        return False
+    c, _, lane = K.core_class(e)
+    if c is None:
+        return False
+    stem = f"_u_cst_{c}_gd_s_" if lane is None else f"_u_vp_g_ln_{lane}_u_cst_{c}_gd_s_"
+    return all(any(i.endswith(f"{stem}{j}_u") for i in ids) for j in range(len(e.get("regs_um") or [])))
+
+
 def chains(t, cfg):
     """-> [(name, width, [end or None, seat.., end or None], [kind per seat])]; seat = list of bit points"""
     buses = {b["name"]: b for b in t.get("buses", [])}
@@ -71,12 +85,15 @@ def chains(t, cfg):
             continue
         exact = e.get("bit_sites_um")
         seats, kinds, errs = [], [], []
+        soft = banked(t, e)
         ends = [e.get("from_um"), e.get("to_um")]
         for k, p in enumerate(regs):
             prev = regs[k - 1] if k else ends[0]
             nxt = regs[k + 1] if k + 1 < len(regs) else ends[1]
             if exact and k < len(exact):
                 seats.append([tuple(q) for q in exact[k]]); kinds.append("exact"); continue
+            if soft:                     # wire from the row's point; the flops are counted at the bank sites below
+                seats.append(_blob(p, prev, nxt, n)); kinds.append("banked"); continue
             line = None
             if cfg and n >= cfg["min_bits"] and bus and cfg.get("inserted"):
                 line = K.auto_rank_line(t, tuple(p), prev, nxt, bus, cfg)
@@ -109,6 +126,10 @@ def chains(t, cfg):
             else:
                 seats.append(_blob(p, prev, nxt, n)); kinds.append("point")
         out.append(("ft:" + s["name"], n, [ends[0]] + seats + [ends[1]], kinds, []))
+    for b in (t.get("clock") or {}).get("soft_reg_banks") or []:
+        sites = [tuple(q) for q in b.get("bit_sites_um") or []]
+        if sites:
+            out.append(("soft:" + str(b.get("id")), len(sites), [None, sites, None], ["exact"], []))
     return out
 
 
@@ -136,7 +157,7 @@ def check_type(plan, tn, baseline=None):
             cx, cy = sum(q[0] for q in seat) / len(seat), sum(q[1] for q in seat) / len(seat)
             if kind == "point" and (not (0 <= cx <= W and 0 <= cy <= H)):
                 outside.append(f"{name}[{k}] station point outside the outline")
-            for x, y in (seat if kind != "face" else ()):
+            for x, y in (seat if kind not in ("face", "banked") else ()):
                 if kind == "point":
                     pass
                 elif not (-0.01 <= x <= W and -0.01 <= y <= H):

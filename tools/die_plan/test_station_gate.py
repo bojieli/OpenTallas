@@ -107,3 +107,18 @@ def test_db_ratchet_planted_pile_stops():
     assert r["verdict"] == "FAIL"
     r = R.decide(R.rank_rows(pile), {}, {}, 1000, "t", "s81", baseline={"db": {"s81/t": {"pile": 1}}})
     assert r["verdict"] == "WARN"
+
+
+def test_core_row_seated_by_soft_banks_is_not_a_point_pile():
+    import station_plan_gate as G
+    row = dict(conn="core:u_lf.u_vn.u_a.hw_d|core:u_lf.u_vp.g_ln[2].u_l", bits=256, regs_um=[[50.0, 50.0]])
+    sites = [[20.0 + 1.5 * (i % 32), 20.0 + 1.62 * (i // 32)] for i in range(257)]
+    bank = dict(id="g_u_lf4_u_vp_g_ln_2_u_cst_ho_gd_s_0_u", bit_sites_um=sites)
+    plan = lambda banks: dict(partition_types=dict(x=dict(outline_um=[200.0, 200.0], internal_stations=[row],
+                                                           clock=dict(soft_reg_banks=banks))))
+    rules = lambda p: {f["rule"] for f in G.check_type(p, "x")["fails"]}
+    assert not rules(plan([bank]))
+    assert "POINT" in rules(plan([]))                                                    # control: no bank
+    assert "POINT" in rules(plan([dict(bank, id=bank["id"].replace("g_ln_2", "g_ln_3"))]))  # control: another lane's bank
+    piled = dict(bank, bit_sites_um=[[20.0, 20.0]] * 257)
+    assert "DENSE" in rules(plan([piled]))                                               # bank sites are judged
