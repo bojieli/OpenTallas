@@ -96555,3 +96555,4 @@ intel3: ok
 - OPS-LANE 18:13 PST trend: intel3 scratch2 358398 MB.
 - 2026-12-27 18:13 PST DIED [SF-HEAD] ot-run otrun-outgoing-giraffe-2172567 on outgoing-giraffe: rc=78 after 3 s, ended 02:13:57, log /srv/opentallas-scratch2/claude/SF-HEAD/log/lw_o.log, cmd: --mem 64 --threads 16 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/m1/lwjob -- bash -c bash /srv/opentallas-scr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SF-HEAD/m1/lw_o/rr/new.odb
 - 2026-12-27 18:14 PST DIED [RD-STRIP] ot-run oth-ubuntu-1769016-1798423909 on loved-redfish: rc=1 after 146 s, ended 02:14:11, log none, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/RD-STRIP --hosts epyc7 -- bash /srv/opentallas-scratch2/claude/RD-STRIP/repo/tool | class=NO-LOG cause=rc 1 after 146 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-27 18:14 PST [PLACE-S81-LEAF watch] LIVE
