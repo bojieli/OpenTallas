@@ -1361,7 +1361,7 @@ def gen_pdn(s: dict, lc: dict) -> str:
     if s["kind"] == "tile" and pg == "M5":
         note = ("layer cap M5: signals M2-M5 route around the M5 stripes (pins); the parent straps M6, die signals use "
                 "M6/M7 over the tile (coordinator 2026-10-12).")
-        body = "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+        body = "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
     elif s["kind"] == "tile" and pg == "M6":
         note = "signals M2-M6 route around the M6 stripes; the parent straps M7 (recipe pdn_qkvd_tile_m6.tcl)."
         # route.pg_pitch (5.4 or 10.8, both on the strap lattice): short tiles (< ~3 pitches tall) need 5.4 so the M6
@@ -1369,13 +1369,13 @@ def gen_pdn(s: dict, lc: dict) -> str:
         pp = float(s.get("route", {}).get("pg_pitch", 10.8))
         assert pp in (5.4, 10.8), "route.pg_pitch must be 5.4 or 10.8"
         body = (f"add_pdn_stripe -grid {{top}} -layer {{M6}} -width {{0.288}} -spacing {{0.096}} -pitch {{{pp}}} -offset {{2.0}}\n"
-                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
                 "add_pdn_connect -grid {top} -layers {M5 M6}\n")
     elif s["kind"] == "tile":
         note = "signals stop at M6 (RLAYERS M2 M6), M7 = PG stripes only; the parent straps M8 (recipe g8p/pdn_gtile.tcl)."
         body = ("add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {5.4} -offset {0.513}\n"
                 "add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {5.112} -pitch {10.8} -offset {1.0}\n"
-                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
                 "add_pdn_connect -grid {top} -layers {M5 M6}\nadd_pdn_connect -grid {top} -layers {M6 M7}\n")
     elif lc.get("pg_contract") == "m7_passthrough":
         note = ("two-level cluster, FT-PLAN m7_passthrough: M5/M6 stripes + M7 stripes (pins) in the std-cell corridors; "
@@ -1383,7 +1383,7 @@ def gen_pdn(s: dict, lc: dict) -> str:
                 "no M8 in the cluster (die M8/M9 only).")
         body = ("add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {5.4} -offset {0.513}\n"
                 "add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {5.112} -pitch {10.8} -offset {1.0}\n"
-                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
                 "add_pdn_connect -grid {top} -layers {M5 M6}\nadd_pdn_connect -grid {top} -layers {M6 M7}\n")
     elif lc.get("cluster_level") == 2:
         m8 = dict(M8_PG, **{k[6:]: v for k, v in s.get("route", {}).items() if k.startswith("m8_pg_")})
@@ -1393,7 +1393,7 @@ def gen_pdn(s: dict, lc: dict) -> str:
         body = ("add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {5.4} -offset {0.513}\n"
                 "add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {5.112} -pitch {10.8} -offset {1.0}\n"
                 f"add_pdn_stripe -grid {{top}} -layer {{M8}} -width {{{m8['width']}}} -pitch {{{m8['pitch']}}} -offset {{{m8['offset']}}}\n"
-                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
                 "add_pdn_connect -grid {top} -layers {M5 M6}\nadd_pdn_connect -grid {top} -layers {M6 M7}\n"
                 "add_pdn_connect -grid {top} -layers {M7 M8}\n")
     else:
@@ -1401,7 +1401,7 @@ def gen_pdn(s: dict, lc: dict) -> str:
                 "(recipe physical/hgi_idx_hier/pdn_hier.tcl @8d848821f).")
         body = ("add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {5.4} -offset {0.513}\n"
                 "add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {5.112} -pitch {10.8} -offset {1.0}\n"
-                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5}\n"
+                "add_pdn_connect -grid {top} -layers {M1 M2}\nadd_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}\n"
                 "add_pdn_connect -grid {top} -layers {M5 M6}\nadd_pdn_connect -grid {top} -layers {M6 M7}\n")
     # route.m5_pg_pitch (5.4 default, or 2.7: every other stripe still on the 5.4 lattice): a narrow M5-cap tile (< ~3
     # pitches wide) gets only 2 stripes per net at 5.4, so its M5 PG pins span < 50% of the width and the export

@@ -27,3 +27,11 @@ def test_island_and_strip_pdn_keep_m4_on_track():
     for src in ("clock_island_pg.py", "regstrip/ot_regstrip.py"):
         s = (HERE / src).read_text()
         assert "-ongrid {M4}" in s, src
+
+
+def test_no_emitter_connects_across_m4_without_ongrid():
+    tools = HERE.parent
+    files = [*tools.glob("chip_assembly/tcl/*.tcl"), tools / "ref_tile" / "ref_tile.py", tools / "w18" / "elem_grid.py"]
+    files = [f for f in files if f.is_file()]
+    bad = [f.name for f in files if re.search(r"-layers \{M2 (M5|M7)\}(?! -ongrid \{M4\})", f.read_text())]
+    assert files and not bad, bad
