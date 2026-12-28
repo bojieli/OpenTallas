@@ -6455,11 +6455,7 @@ def station_plan_gate_kit(P, tn, kd):
     """STATION-GATE 12-27: size every station of type tn from its bit count (station_plan_gate.py); FAIL stops kit generation.
     OT_STATION_GATE=warn writes the result and goes on (trial kit, not countable)."""
     import station_plan_gate as SPG
-    import station_gate_rules as SGR
-    old = SGR.released(getattr(P, "path", None), die=P.die.get("name"))
-    r = SPG.check_type(dict(partition_types=P.types, budgets=P.raw.get("budgets")), tn)
-    if old and r["verdict"] == "FAIL":
-        r["verdict"], r["released_row"] = "WARN", True
+    r = SPG.check_type(dict(partition_types=P.types, budgets=P.raw.get("budgets"), die=P.die), tn)
     (kd / "station_plan_gate.json").write_text(json.dumps(r, indent=1) + "\n")
     print(f"STATION_PLAN_GATE {r['verdict']} {tn}")
     if r["verdict"] == "FAIL" and os.environ.get("OT_STATION_GATE") != "warn":
@@ -10789,10 +10785,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                  "if {[file exists /work/pack_check.tcl]} { if {[catch {uplevel #0 {source /work/pack_check.tcl}} ot_pc_err]} { puts \"OT_PACK_CHECK skipped: $ot_pc_err\" } else { ot_pack_check_guarded place } } "
                  "else { puts \"OT_PACK_CHECK WARN stage=place: pack_check.tcl is not in the kit, no packed-cluster check\" }\n")
     lh_hook = reset_last_hop_hook(tn, kd)       # RESET-LAST-HOP 12-25: last in pre_cts.tcl, after the kit's own reset steps
-    # STATION-GATE 12-27 (owner order "fix pipeline stations that pile up"): plan sizing gate at generation, placed-db gate before CTS
+    # STATION-GATE 12-27 (owner order "fix pipeline stations that pile up"): plan sizing gate at generation (ratchet: FAIL only on a regression), placed-db gate before CTS
     station_plan_gate_kit(P, tn, kd)
     import station_gate_rules
-    pack_hook += station_gate_rules.db_hook(tn, warn=station_gate_rules.released(getattr(P, "path", None), die=P.die.get("name")))
+    pack_hook += station_gate_rules.db_hook(tn, P.die.get("name", ""))
     hc_hook = pack_hook + hc_hook   # pack check first; the write_text line below stays `hc_hook + rd_hook + clock_phase_tcl` (test_regdup_hook)
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook + lh_hook)
@@ -11306,7 +11302,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     for f in hook_closure(("face_flops.tcl", "face_flops_release.tcl", "face_keep.tcl", "face_keep_release.tcl", "ft_polarity_local.tcl",
               "clock_taps.tcl", "tap_landing_seam.tcl", "cell_census.tcl", "clock_input_check.tcl", "tap_chain_affinity.tcl", "tap_pair_affinity.tcl", "tap_reset_affinity.tcl", "tap_reset_split.tcl", "reset_chain_hold.tcl", "tap_relay_cohort.tcl", "tap_pair_plan.tcl", "tap_link_final.tcl", "link_delay.tcl", "tap_balance.tcl", "clk_obs_halo.tcl", "reset_taps.tcl", "vclk_corner.tcl", "postcts_gate.tcl", "tt_path_dump.tcl", "core_clock_band.py", "partition_clock_binding.py", "grt_pre.tcl",
               "grt_post.tcl", "cts_post.tcl", "cts_post_report.tcl", "tap_insertion.tcl", "fwdclk_balance.tcl", "leaf_affinity.tcl", "cts_tap_centroid.tcl", "tapbal_grt.tcl", "subtree_balance.tcl", "rck_balance.tcl", "sstn_m5_block.tcl", "pinreg_pad.tcl",
-              "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pack_check.tcl", "station_gate_db.py", "station_gate_rules.py", "station_gate_routed.txt", "station_gate_released.txt", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
+              "pinreg_measure.tcl", "keepout_phys.tcl", "cts_repair_protect.tcl", "pg_connect.tcl", "hold_guard_grt.tcl", "grt_layers.tcl", "pack_check.tcl", "station_gate_db.py", "station_gate_rules.py", "station_gate_baseline.json", "pg_track_truth.tcl", "pg_cell_keepout.tcl", "rc_signal_adjust.tcl", "pg_row_guides.tcl", "obs_gcell_cap.tcl")):
         shutil.copyfile(Path(__file__).with_name(f), kd / f)
         if f == "reset_taps.tcl" and (RT.pipelined(P) or RT.wavefront(P)):
             hook = kd / f

@@ -72,7 +72,7 @@ for l in blk.getDataBase().getTech().getLayers():
     if l.getType() == "ROUTING": layers[l.getName()] = [l.getDirection(), l.getPitch() / dbu, l.getPitchX() / dbu, l.getPitchY() / dbu]
 occ = sum(1 for v in nc.values() if v)
 dem = {k: (rh.get(k, 0.0), rv.get(k, 0.0)) for k in rh if k not in mac}
-res = R.decide(R.rank_rows(ranks), dem, ff, occ, os.environ.get("OT_SG_TYPE", ""))
+res = R.decide(R.rank_rows(ranks), dem, ff, occ, os.environ.get("OT_SG_TYPE", ""), os.environ.get("OT_SG_DIE", ""))
 res.update(db=os.environ["OT_SG_DB"], nets=nets, hpwl_um=wl, die_um=[die.dx() / dbu, die.dy() / dbu], planted=plant)
 json.dump(res, open(out + ".meta.json", "w"), indent=1)
 R.report(res)

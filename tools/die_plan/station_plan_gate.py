@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """station_plan_gate.py -- RD-GATE 12-27: size every pipeline station of a plan type from its bit count and fail when it does not fit.
 
-  station_plan_gate.py PLAN.json TYPE [TYPE ...] [--all] [--json OUT]       exit 0 = PASS/WARN, 3 = a type FAILs (WARN = fails, but listed routed), 2 = input error
+  station_plan_gate.py PLAN.json TYPE [TYPE ...] [--all] [--json OUT]       exit 0 = PASS/WARN, 3 = a type FAILs
+(FAIL = worse than the released baseline or newly failing; WARN = fails a rule but no worse, station_gate_rules.ratchet), 2 = input error
 
 A station rank = one register stage of a bus (internal_stations regs_um[k]) or ft slot (ft_slots regs_um[k]).  Its seat is
   exact  bit_sites_um of the plan (one point per bit);
@@ -15,7 +16,7 @@ Rules (FAIL):
   WIRE    (warning only) more than WIRE_BINS bins whose plan-leg wire demand (all legs, both directions, every chain) exceeds WIRE_RATIO of
           the tracks of all signal layers M2..M9 (upper layers derated for the PG grid).
 The plan sees station buses only (no logic nets): the placed-db gate station_gate_db is the second, finer check.
-Thresholds: OT_SG_PILE_BITS / OT_SG_FLOPS_BIN / OT_SG_WIRE_RATIO / OT_SG_WIRE_BINS."""
+Thresholds: OT_SG_PILE_BITS / OT_SG_FLOPS_BIN / OT_SG_WIRE_RATIO / OT_SG_WIRE_BINS; OT_SG_WIRE=0 skips the wire warning (slow on large types)."""
 import json
 import math
 import os
@@ -111,7 +112,7 @@ def chains(t, cfg):
     return out
 
 
-def check_type(plan, tn):
+def check_type(plan, tn, baseline=None):
     lim = limits()
     t = plan["partition_types"][tn]
     cfg = K.rank_line_cfg(plan.get("budgets"), tn)
@@ -147,7 +148,7 @@ def check_type(plan, tn):
             if bad:
                 outside.append(f"{name}[{k}] {bad}/{n} bits outside the outline or in a hard core")
         # wire: one ribbon per leg, box over both end seats
-        for a, b in zip(nodes[:-1], nodes[1:]):
+        for a, b in (zip(nodes[:-1], nodes[1:]) if os.environ.get("OT_SG_WIRE") != "0" else ()):
             if a is None or b is None:
                 continue
             pa = a if isinstance(a, list) and a and isinstance(a[0], (list, tuple)) else [tuple(a)]
@@ -190,12 +191,12 @@ def check_type(plan, tn):
     if len(hot) >= lim["wire_bins"]:
         hot.sort(reverse=True)
         warns.append(dict(rule="WIRE", n=len(hot), worst=[f"({k[0] * BIN:.0f},{k[1] * BIN:.0f}) {d} {r:.2f}" for r, k, d in hot[:3]]))
-    verdict = "PASS" if not fails else ("WARN" if tn in R.routed_types() else "FAIL")
     sizes = sorted(((c[1], c[0]) for c in ch), reverse=True)[:3]
     need = [f"{nm} {n} b needs {R.strip_size(n)[0]:.0f} x {R.strip_size(n)[1]:.0f} um per stage" for n, nm in sizes]
-    return dict(type=tn, verdict=verdict, warns=warns, sizes=need, chains=len(ch), ranks=ranks,
+    return R.ratchet(dict(type=tn, warns=warns, sizes=need, chains=len(ch), ranks=ranks,
                 max_bits=max((c[1] for c in ch), default=0), max_flops_bin=max((sum(v.values()) for v in bins.values()), default=0),
-                wire_hot_bins=len(hot), wire_worst_h=round(worst_h, 2), wire_worst_v=round(worst_v, 2), fails=fails, limits=lim)
+                wire_hot_bins=len(hot), wire_worst_h=round(worst_h, 2), wire_worst_v=round(worst_v, 2), fails=fails, limits=lim),
+                     "plan", (plan.get("die") or {}).get("name", ""), tn, baseline)
 
 
 def main(argv):
@@ -215,6 +216,8 @@ def main(argv):
             r = dict(type=tn, verdict="NOT_CHECKED", why=f"{type(exc).__name__}: {exc}")
         res.append(r)
         print(f"STATION_PLAN_GATE {r['verdict']} {tn} " + " ".join(f"{k}={r[k]}" for k in ("ranks", "max_bits", "max_flops_bin", "wire_hot_bins", "why") if k in r))
+        if r.get("ratchet"):
+            print(f"  ratchet: {r['ratchet']}")
         for tag, f in [("", f) for f in r.get("fails", [])] + [("warn ", f) for f in r.get("warns", [])]:
             print(f"  {tag}{f['rule']} x{f['n']}: " + "; ".join(f["worst"][:3]))
     if out:

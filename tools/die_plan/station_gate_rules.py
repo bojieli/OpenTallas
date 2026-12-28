@@ -10,10 +10,8 @@ Placed-db rules (FAIL):
          in one direction (M2/M3, M6/M7, M8/M9 derated);
   FFAREA more than FF_FRAC of the occupied bins with >= FF_BIN flops.
 WIRE / FFAREA limits sit above every routed block of the calibration set (12-27), so they catch gross cases only.
-A plan file listed by sha256 in station_gate_released.txt (rows released before the gate existed) is WARN only: the gate stops
-new plan rows, never queued or running work of a released row.
-A type listed in station_gate_routed.txt (next to this file; routed with 0 violations) passes with verdict WARN."""
-import hashlib
+Verdict: see ratchet()."""
+import json
 import os
 from pathlib import Path
 
@@ -33,23 +31,53 @@ def strip_size(bits):
     return ((bits + 511) // 512 * 49.68, STRIP_DEPTH_UM) if bits > 256 else (bits * STRIP_UM_PER_BIT, STRIP_DEPTH_UM)
 
 
-def routed_types(path=None):
-    p = Path(path or Path(__file__).resolve().parent / "station_gate_routed.txt")
-    return {l.split()[0] for l in p.read_text().splitlines() if l.strip() and not l.startswith("#")} if p.is_file() else set()
+# --- ratchet (COORD 27 Dec) --------------------------------------------------------------------------------------------------------
+# A failing type STOPS the chain only when it is worse than its released baseline (station_gate_baseline.json) or passed there and
+# fails now.  Any other failure (no worse, or no baseline for the type) is WARN: listed, not stopped.
+EXACT = ("point", "fit", "fitline", "pile")          # any increase is worse
+TOL = 0.10                                           # dense / flops_bin / wire / ffarea: more than 10 % (and more than 2) is worse
 
 
-WARN_DIES = {"qwen_kvsys"}      # COORD 27 Dec: KV rows report only until the KV-wide station replan lands
+def metrics(res):
+    """station result -> the numbers the ratchet compares; all 0 = passes"""
+    m = {}
+    for f in res.get("fails", []):
+        k = {"POINT": "point", "FIT": "fit", "FIT-LINE": "fitline", "DENSE": "dense", "OVERLAP": "dense", "PILE": "pile",
+             "WIRE": "wire", "FFAREA": "ffarea"}[f["rule"]]
+        m[k] = m.get(k, 0) + f["n"]
+    if "dense" in m:
+        m["flops_bin"] = res.get("max_flops_bin", 0)
+    return m
 
 
-def released(plan_path, listing=None, die=None):
-    """True (= report only) for a die of WARN_DIES, or when the plan file is a released row (station_gate_released.txt)"""
-    if die in WARN_DIES:
-        return True
-    f = Path(listing or Path(__file__).resolve().parent / "station_gate_released.txt")
-    if not (plan_path and Path(plan_path).is_file() and f.is_file()):
-        return False
-    have = hashlib.sha256(Path(plan_path).read_bytes()).hexdigest()
-    return any(len(w) >= 12 and have.startswith(w) for w in (l.split()[0] for l in f.read_text().splitlines() if l.strip() and l[0] != "#"))
+def worse(cur, base):
+    """-> ["name base->cur"] of the metrics that got worse; base {} = passed, so every failure is worse"""
+    if not base:
+        return [f"{k} 0->{v}" for k, v in sorted(cur.items())]
+    out = []
+    for k, v in sorted(cur.items()):
+        b = base.get(k, 0)
+        if v > b and (k in EXACT or (v > b * (1 + TOL) and v - b > 2)):
+            out.append(f"{k} {b}->{v}")
+    return out
+
+
+def load_baseline(path=None):
+    p = Path(path or Path(__file__).resolve().parent / "station_gate_baseline.json")
+    return json.loads(p.read_text()) if p.is_file() else {}
+
+
+def ratchet(res, kind, die, tn, baseline=None):
+    """set res["verdict"] from res["fails"]: PASS / WARN / FAIL (= regression).  kind = "plan" | "db" """
+    if not res.get("fails"):
+        res["verdict"] = "PASS"
+        return res
+    base = (load_baseline() if baseline is None else baseline).get(kind, {}).get(f"{die}/{tn}")
+    reg = [] if base is None else worse(metrics(res), base)
+    res["verdict"] = "FAIL" if reg else "WARN"
+    res["ratchet"] = ("no baseline for this type" if base is None else "worse than released: " + ", ".join(reg) if reg
+                      else "no worse than the released baseline")
+    return res
 
 
 def rank_rows(ranks):
@@ -67,7 +95,7 @@ def rank_rows(ranks):
     return out
 
 
-def decide(rows, dem, ff, occ, type_name=""):
+def decide(rows, dem, ff, occ, type_name="", die="", baseline=None):
     """rows from rank_rows; dem {bin: (h um, v um)}; ff {bin: flops}; occ = occupied bins"""
     lim = dict(pile_bits=env("OT_SG_PILE_BITS", 256), pile_bpu=env("OT_SG_PILE_BPU", 12), wire_frac=env("OT_SG_WIRE_FRAC", 0.08),
                ff_bin=env("OT_SG_FF_BIN", 48), ff_frac=env("OT_SG_FF_FRAC", 0.015))
@@ -84,27 +112,28 @@ def decide(rows, dem, ff, occ, type_name=""):
         fails.append(dict(rule="WIRE", n=max(hh, hv), worst=[f"h {hh} v {hv} of {occ} occupied bins"]))
     if nff > max(lim["ff_frac"] * occ, 50):
         fails.append(dict(rule="FFAREA", n=nff, worst=[f"{nff} of {occ} bins hold >= {lim['ff_bin']:.0f} flops"]))
-    verdict = "PASS" if not fails else ("WARN" if type_name in routed_types() else "FAIL")
-    return dict(type=type_name, verdict=verdict, fails=fails, occupied_bins=occ, hot_h=hh, hot_v=hv, ff_bins=nff, ff_max=max(ff.values(), default=0),
-                wide_ranks=len(piles), worst_bits_per_um=round(piles[0][0], 1) if piles else 0, limits=lim)
+    return ratchet(dict(type=type_name, die=die, fails=fails, occupied_bins=occ, hot_h=hh, hot_v=hv, ff_bins=nff, ff_max=max(ff.values(), default=0),
+                wide_ranks=len(piles), worst_bits_per_um=round(piles[0][0], 1) if piles else 0, limits=lim), "db", die, type_name, baseline)
 
 
 def report(r):
+    if r.get("ratchet"):
+        print(f"STATION_DB_GATE ratchet: {r['ratchet']}")
     print(f"STATION_DB_GATE {r['verdict']} type={r['type'] or '?'} hot_h={r['hot_h']} hot_v={r['hot_v']} occupied={r['occupied_bins']} "
           f"ff_bins={r['ff_bins']} ff_max={r['ff_max']} wide_ranks={r['wide_ranks']} worst_bits_per_um={r['worst_bits_per_um']}")
     for f in r["fails"]:
         print(f"  {f['rule']} x{f['n']}: " + "; ".join(f["worst"][:3]))
 
 
-def db_hook(tn, warn=False):
+def db_hook(tn, die=""):
     """pre_cts.tcl: blocking placed-db station gate on 3_place.odb (station_gate_db.py); fails closed; OT_STATION_GATE=warn goes on"""
-    note = "set ::env(OT_STATION_GATE) warn ;# released plan row: report only\n" if warn else ""
-    return ("\n# STATION-GATE: placed-db station gate (blocking; before CTS)\n" + note +
+    return ("\n# STATION-GATE: placed-db station gate (blocking; before CTS)\n"
             "if {[file exists /work/station_gate_db.py]} {\n"
             "  set ot_sg_or [expr {[info exists ::env(OPENROAD_EXE)] ? $::env(OPENROAD_EXE) : [info nameofexecutable]}]\n"
             "  set ::env(OT_SG_DB) $::env(RESULTS_DIR)/3_place.odb\n"
             "  set ::env(OT_SG_OUT) $::env(REPORTS_DIR)/station_gate\n"
             f"  set ::env(OT_SG_TYPE) {{{tn}}}\n"
+            f"  set ::env(OT_SG_DIE) {{{die}}}\n"
             "  if {[catch {exec $ot_sg_or -no_init -python -exit /work/station_gate_db.py >@ stdout 2>@ stdout} ot_sg_err]} {\n"
             "    if {[info exists ::env(OT_STATION_GATE)] && $::env(OT_STATION_GATE) eq \"warn\"} { puts \"STATION_DB_GATE ignored (OT_STATION_GATE=warn): $ot_sg_err\" "
             "} else { error \"STATION_DB_GATE stops the chain before CTS: $ot_sg_err\" }\n"

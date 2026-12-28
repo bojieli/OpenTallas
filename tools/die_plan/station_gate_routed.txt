@@ -1,9 +1,0 @@
-# types that reached 0 violations in detailed route with this station form: the station gates report WARN instead of FAIL.
-# type  evidence (db folder under /srv/opentallas-scratch2/claude, 27 Dec)
-dsdv_slice_iq_C__t1            IQ-LEPW-KV512/k291_iq_C__t1_r2
-dsdv_slice_c3x_C__t1           C3X-O/kit_t291
-svc_hi_dsdv_svc_pvso_entry__t1 PVSO/kit8/kit_t1
-kv3_sys_c                      KV-HUB-HGI/kit8e/kv3_sys_c_e
-sle_su_c                       QC-REBUILD-B/rt_sle_su_c
-gunit__t1                      S81-SLICE-GUNIT/t295
-cbf_q00_s2                     QC-REBUILD-B/k5p_cbf_q00_s2
