@@ -114,6 +114,26 @@ proc ot_cf_active {p} {
   dict set ::ot_cf_active_cache $key $active
   return $active
 }
+# TAPBAL-CLOCKS 12-28: the names of the clocks on a pin, read from its paths (the tags OpenSTA's own clocks query walks).
+# `get_property $pin clocks` re-seeds EVERY clock source on each call (8.8 ms with 2,000 clock ports on 8,000 flops; 12 h silent
+# in tap_balance on svc kits).  The caller brings the clock arrivals up to date first: one get_property after the last edit.
+proc ot_cf_path_clocks {pin} {
+  set names {}
+  foreach vertex [$pin vertices] {
+    if {$vertex eq "NULL"} continue
+    foreach transition {rise fall} {
+      foreach mode {max min} {
+        set paths [$vertex path_iterator $transition $mode]
+        while {[$paths has_next]} {
+          set tag [[$paths next] tag]
+          if {[string first "(clock " $tag] >= 0} { dict set names [lindex $tag 3] 1 }
+        }
+        $paths finish
+      }
+    }
+  }
+  return [dict keys $names]
+}
 proc ot_cf_wire {pin clock {scene {}}} {
   return [ot_cf_wire_transition $pin $clock [ot_cf_active $pin] $scene]
 }
