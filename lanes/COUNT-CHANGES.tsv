@@ -3217,3 +3217,4 @@
 2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w765_e_200	stage1 yes signed no	stage1 yes signed yes	new record / database 269fa4ef1b9f
 2026-12-28 10:01 run 1228100112-389490bb	QC	sle_cland_w767_e_200	stage1 yes signed no	stage1 yes signed yes	new record / database 28ab282b75dd
 2026-12-28 10:01 run 1228100112-389490bb	QC	sta_region_nb0_h15_n9_s11_bt3	stage1 yes signed no	stage1 yes signed yes	new record / database cc4bb4ef46a3
+2026-12-28 10:11 run 1228101136-6fcd20e8	QC	qfd_dv_s5_sc2_leaf	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-28 (COORD): real M1/V1 markers in own geometry (M1.S.2 1207, M1.S.6 15770; planted control PASS; COUNT-m1c census), database 09dbfae5cdcd; signature off until a repaired database passes, routed stays; delete 
