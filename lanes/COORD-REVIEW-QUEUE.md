@@ -88201,3 +88201,14 @@ intel3: ok
 - 2026-12-28 08:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 2 kit-class(es): m1v1_pvc6132d1e_v2 short [SILENT] epyc14: log silent 1.9 h (> 1 h); render no-odb-yet | lefs short [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 08:31 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.4 h old (> 12 h); no counted database is released;
 - 2026-12-28 08:31 PST SMELL [SMELL-WATCH -> LOGICFIX-KV; cc COORD] 2 kit-class(es): m1v1b gds [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet | m1v1b gds [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 08:31 PST FLEET-FIX HOST TABLE 16:31Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 205 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 28 GB | 1 (46 GB, oldest 0.2 h) | 189 GB free | new folders ok |
+  | epyc8 | 3 GB | 1 (110 GB, oldest 0.0 h) | 92 GB free | new folders ok |
+  | epyc9 | 48 GB | 1 (120 GB, oldest 0.0 h) | 181 GB free | new folders ok |
+  | epyc10 | 569 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 156 GB | 0 | 153 GB free | new folders ok |
+  | epyc14 | 125 GB | 14 (836 GB, oldest 0.1 h) | 346 GB free | new folders ok |
+  | intel3 | 195 GB | 1 (200 GB, oldest 0.1 h) | 146 GB free | new job folders REFUSED (DRAINING) |
