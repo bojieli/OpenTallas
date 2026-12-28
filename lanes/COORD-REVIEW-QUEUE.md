@@ -87100,3 +87100,14 @@ intel3: ok
 - OPS-LANE 03:53 PST trend: epyc10 scratch2 82379 MB (floor 50 GB), epyc14 scratch2 73599 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 03:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-28 03:05:24 post-checkout flag=0 prev=a6b8480d6c05 new=a6b8480d6c05 user=ubuntu cwd=/home/ubuntu/coord cmd:[914363 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh DRC-FIX: DONE post lanes/posts-auto/DRC-FIX.md ]
 - 2026-12-28 03:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 113.489193846 s (samples 113.760985586,102.255724529,113.489193846, io PSI avg10/avg60 15.03 16.00) at 11:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 03:55 PST FLEET-FIX HOST TABLE 11:55Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 165 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 700 GB | 0 | 147 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 116 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 105 GB | 0 | 123 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 229 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 15 GB | 0 | 151 GB free | new folders ok |
+  | epyc14 | 144 GB | 3 (138 GB, oldest 0.0 h) | 71 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 120 GB | 2 (200 GB, oldest 0.0 h) | 150 GB free | new folders ok |
