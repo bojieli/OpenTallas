@@ -1,0 +1,1 @@
+- 2026-12-28 13:33 PST DIED [XS4-COMPILE] ot-run oth-ubuntu-3787561-1798493513 on loved-redfish: rc=1 after 123 s, ended 21:33:53, log none, cmd: --mem 8 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/XS4-COMPILE -- python3 pvchk11.py | class=NO-LOG cause=rc 1 after 123 s: no log at none (the job named no log; stdout/stderr were not files)
