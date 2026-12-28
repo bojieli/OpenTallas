@@ -12710,3 +12710,5 @@
 - 2026-12-28 11:43 PST FLEET epyc14 scratch2 free 113 GB (< 150): fleet floor alarm
 - 2026-12-28 11:43 PST FLEET hourly rt/current promotion: ee734c8b794d -> 91aaca5b8db1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 11:49 PST FLEET watch: intel3 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 88 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;71 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;62 GB /otc-1830764-19080 paused=false oth-ubuntu-1672644-1798481566; No action by me.
+- 2026-12-28 11:50 PST FLEET epyc14 scratch2 free 101 GB (< 150): fleet floor alarm
+- 2026-12-28 11:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.6 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.8 h old (> 12 h); no counted database is released;
