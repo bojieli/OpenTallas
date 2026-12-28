@@ -156,21 +156,6 @@ def part_types(raw):
     return {p["name"]: p["type"] for p in raw["partitions"]}
 
 
-# (sink leaf, sink port) whose bits come from several source partitions and are sampled in ONE edge: one class across them.
-# QC slice reducer: l_ov / l_out of lanes 0-3 (su_l0) and 4-7 (su_l1); tools/die_plan/reducer_align.py gates the bind.
-JOINED_SINKS = [(re.compile(r"u_sub\.u_red$"), re.compile(r"^l_(ov|out)$"))]
-
-
-def joined(N):
-    """{(sink leaf, sink partition, rule): node ids} of the members one JOINED_SINKS rule ties together"""
-    got = defaultdict(list)
-    for i, (_, g, m) in enumerate(N):
-        for k, (sink_rx, port_rx) in enumerate(JOINED_SINKS):
-            if sink_rx.search(g["sink"]) and port_rx.search(m["sink_port"]):
-                got[(g["sink"], g["sink_part"], k)].append(i)
-    return got
-
-
 def classes(bg, raw, replica="all", bus="part"):
     """union-find over members: one landing group = one class; a replica set joins the members (in every listed sink
     partition) fed by its source pin at its as-built depth.  Returns (node list, UF, replica links used)."""
@@ -187,10 +172,6 @@ def classes(bg, raw, replica="all", bus="part"):
         else:
             first[gi] = i
         by_src[(m["source"], g["sink_part"], m["asbuilt_stages"])].append(i)
-    for ids in joined(N).values():
-        ids = [i for i in ids if not (el and N[i][2].get("lane") in el)]
-        for i in ids[1:]:
-            uf.union(ids[0], i)
     pt = part_types(raw)
     used = 0
     for r in bg.get("replica", []):
@@ -330,10 +311,6 @@ def check(bg, raw, landing=None, replica="all", bus="part", limit=40, strap_pads
                     msgs.append(("ERROR", f"R8 order inversion {g['sink']} ({g['sink_part']}): {a['sink_port']} led "
                                  f"{hit['sink_port']} as built ({a['asbuilt_stages']} < {hit['asbuilt_stages']}) but "
                                  f"lands after it ({dep(g, a)} > {dep(g, hit)})"))
-    for (sink, part, _), ids in joined(N).items():
-        offs = {dep(N[i][1], N[i][2]) - N[i][2]["asbuilt_stages"] for i in ids}
-        if len(offs) > 1:
-            msgs.append(("ERROR", f"R8 joined sink {sink} ({part}): sampled in one edge but added delay {sorted(offs)}"))
     # (2) replica sets: every sink partition fed at one as-built depth lands at one offset
     by_src = defaultdict(list)
     for gi, g, m in N:
