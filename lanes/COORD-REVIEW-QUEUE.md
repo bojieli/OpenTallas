@@ -88676,3 +88676,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:44 PST DIED [COUNT] ot-run otrun-tolerant-swine-1480371 on tolerant-swine: rc=78 after 2 s, ended 09:44:24, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 56 GB free < floor 150 GB (the
 - 2026-12-28 09:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 56 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 09:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4418 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 09:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 53 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 09:45 PST [PLACE-S81-LEAF watch] LIVE
