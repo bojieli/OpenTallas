@@ -89275,3 +89275,6 @@ intel3: ok
 - 2026-12-28 11:26 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:26Z
 - 2026-12-28 11:26 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 11:27 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 11:27 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: no rt/current ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 11:27 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
+- 2026-12-28 11:27 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:27Z: MemAvailable 305 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
