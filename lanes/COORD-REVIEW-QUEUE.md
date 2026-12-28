@@ -97366,3 +97366,5 @@ intel3: ok
   P={tuple(f[:2]):f[2].split(",") for f in (l.rstrip("\n").split("\t") for l in open("lanes/PARENT-CORES.tsv") if l[0]!="#")}
   o="# COUNT 27 Dec 21:4x: units still counted signed whose M1/V1 count is non-zero (mostly census results that came after X17). NOT removed; COORD decides.\n# die\tunit\tdb_sha12\twhere\tcounts\n"
   for l in open("lanes/THREE-NUMBERS.tsv"):
+- 2026-12-27 21:55 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-27 21:55 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
