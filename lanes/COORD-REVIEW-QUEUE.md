@@ -87809,3 +87809,13 @@ intel3: ok
 - 2026-12-28 06:22 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3384212 on mighty-parakeet: rc=78 after 3 s, ended 14:22:10, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/4a7cfd4f3e83.log, cmd: --mem 80 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/4a7cfd4f3e83 --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (116 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 06:22 PST trend: intel3 scratch2 124643 MB.
 - 2026-12-28 06:22 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:22Z
+- 2026-12-28 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 57G; epyc14100% 40G; epyc9 99% 82G; epyc10100% 61G; epyc7 99% 128G; intel3 97% 115G;
+# UNIT-FAIL 2026-12-28 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: oth-ubuntu-14323-1798466296.scope,oth-ubuntu-14325-1798466296.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
