@@ -1,0 +1,5 @@
+# COUNT 27 Dec: DRC-error rows whose rule counts are V1.S.4 only (deck b418 V1.S.4 found wrong): recount on the fixed deck
+# die	unit	db_sha12	counts
+S81	ot_s81_mu72_lnland	cdf96f7c0c91	V1.S.4 112
+S81	ot_s81_mu72_lnland_nst	394a4bcc32e7	V1.S.4 118
+S81	ot_s81sl_capc5r	1bd42f9b082c	V1.S.4 125
