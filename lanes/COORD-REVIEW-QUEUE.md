@@ -88458,3 +88458,4 @@ intel3: ok
 - 2026-12-28 09:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 88 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 09:11 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-2937461 on renewed-glider: rc=78 after 4 s, ended 17:11:56 env=wave+0, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/00c6f465f52b/run.log, cmd: --mem 24 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/00c6f465f52b --disk 3 -- bash /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DRC-FIX/repro/00c6f465f52b/old
 - OPS-LANE 09:12 PST trend: epyc10 scratch2 325384 MB (floor 50 GB), epyc14 scratch2 301850 MB (floor 150 GB).
+- OPS-LANE 09:13 PST trend: intel3 scratch2 139803 MB.
