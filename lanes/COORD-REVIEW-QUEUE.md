@@ -87432,3 +87432,4 @@ intel3: ok
 - 2026-12-28 05:11 PST DIED [DRC-FIX] ot-run otrun-outgoing-giraffe-3088601 on outgoing-giraffe: rc=78 after 2 s, ended 13:11:40, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/4ed0fcd3a97a.log, cmd: --mem 24 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/4ed0fcd3a97a --disk 5 -- docker run --rm | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (83 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 05:11 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 05:12 PST trend: intel3 scratch2 126809 MB.
+- 2026-12-28 05:12 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 65.1 h old (> 12 h); no counted database is released;
