@@ -12644,3 +12644,4 @@
 - 2026-12-28 09:40 PST FLEET epyc14 MemAvailable 83 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 09:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> acd962076970 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 09:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 69.6 h old (> 12 h); no counted database is released;
+- 2026-12-28 09:41 PST FLEET watch: epyc14 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 210 GB /dpkit-svc_lo_dsdv_svc_rs__t4-3285037 paused=false oth-ubuntu-3280255-1798452510;91 GB /dpkit-kv3_pv_v1n-169522 paused=false oth-ubuntu-69302-1798477965;85 GB /ap-render-dpkit-svc_lo_dsdv_svc_rs__t4-3285037-364977 paused=false oth-ubuntu-364156-1798479051; No action by me.
