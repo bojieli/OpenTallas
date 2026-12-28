@@ -46,10 +46,14 @@ def test_missing_edges_and_different_clocks_are_gaps():
     assert g['cause'] == 'u_vq_jobs_of_a_die_on_different_clocks' and g['jobs'] == [0, 1]
 
 
-def layer(d, vq, sha=None):
+def layer(d, vq, sha=None, t0=0):
     d.mkdir(exist_ok=True)
+    (d / 'prog').mkdir(exist_ok=True)
+    (d / 'prog/calendar.json').write_text(json.dumps(dict(job=[{} if t0 is None else dict(layer_issue0=t0)])))
     (d / 'schedule.json').write_text(json.dumps({} if vq is None else dict(vq_mode=vq)))
-    (d / 'manifest.json').write_text(json.dumps(dict(files={'schedule.json': sha or hashlib.sha256((d / 'schedule.json').read_bytes()).hexdigest()})))
+    (d / 'manifest.json').write_text(json.dumps(dict(files={
+        'schedule.json': sha or hashlib.sha256((d / 'schedule.json').read_bytes()).hexdigest(),
+        'prog/calendar.json': hashlib.sha256((d / 'prog/calendar.json').read_bytes()).hexdigest()})))
     return d
 
 
@@ -70,6 +74,28 @@ def test_record_reads_the_compiled_layer(tmp_path):
 def test_record_refuses(tmp_path, change, why):
     c = dict(dict(sha=None, count=1), **change)
     edges, text = V.record(layer(tmp_path / 'a', c['vq'], c['sha']), c['count'])
+    assert edges is None and why in text
+
+
+def test_record_shifts_onto_the_rebased_rows(tmp_path):
+    d = layer(tmp_path / 'a', vq({'x': e(-54, 9)}), t0=-64)
+    assert V.record(d, 1) == ({'x': e(10, 73)}, None)
+
+
+@pytest.mark.parametrize('change,why', [('nolist', 'not readable'), ('edit', 'prog/calendar.json differs'), ('gone', 'not readable'),
+                                        ('not0', 'no layer_issue0')])
+def test_record_refuses_without_the_rebase(tmp_path, change, why):
+    d = layer(tmp_path / 'a', vq({'x': e(3, 9)}), t0=None if change == 'not0' else 0)
+    cal = d / 'prog/calendar.json'
+    if change == 'nolist':
+        m = json.loads((d / 'manifest.json').read_text())
+        del m['files']['prog/calendar.json']
+        (d / 'manifest.json').write_text(json.dumps(m))
+    elif change == 'edit':
+        cal.write_text(cal.read_text() + ' ')
+    elif change == 'gone':
+        cal.unlink()
+    edges, text = V.record(d, 1)
     assert edges is None and why in text
 
 
@@ -127,5 +153,10 @@ def test_pipeline_boot_joins_the_jobs(tmp_path, monkeypatch):
     assert status == 'PARTIAL' and g['cause'] == 'u_vq_mode_set_while_the_layer_before_is_sent' and g['first']['job'] == 1
     start = 5000 + 16 * N + 202 + PB.D.SEQ['job_to_age0']
     assert (g['first']['first'], g['first']['free']) == (start + 699, start + 700)
+    layer(tmp_path / 'n0', vq({'x': e(10, 700)}), t0=-64)         # the earlier layer was rebased: it ends 64 edges later
+    status, (g,) = run('rebased', 700)
+    assert status == 'PARTIAL' and (g['first']['first'], g['first']['free']) == (start + 700, start + 764)
+    assert run('rebased_fits', 764)[1] == []
+    layer(tmp_path / 'n0', vq({'x': e(10, 700)}))
     (tmp_path / 'n1/schedule.json').write_text('{}')
     assert [(g['cause'], g['job']) for g in run('unknown', 700)[1]] == [('u_vq_edges_of_a_layer_unknown', 1)]

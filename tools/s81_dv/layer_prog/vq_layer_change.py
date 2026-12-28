@@ -4,7 +4,8 @@
 u_vq of a leaf holds one mode / index register and reads it while it sends a vector.  A command that comes too early is not reported by
 the hardware and gives wrong words.  dv_layer_compile checks the distance inside a layer and writes per leaf, in schedule.json
 vq_mode.edges, the edge of the first command (`first`) and the edge from which the next one may come (`free`, null = not known), both on
-the time line of the native rows.  Here the layers are joined: every job of a booking is placed at its real start, and on each leaf of a
+the time line of the layer BEFORE the rows are rebased to their first issue (prog/calendar.json job layer_issue0, negative when off-path
+rows come before the layer entry).  record() shifts them onto the time line of the native rows.  Here the layers are joined: every job of a booking is placed at its real start, and on each leaf of a
 die the first command of a job has to come at `free` of every earlier job or later.
 
 A date that is missing is a gap, never "no conflict".  Only the booked jobs are compared: a job that is not booked is reported as a
@@ -17,17 +18,30 @@ import json
 from pathlib import Path
 
 
+def _listed(directory, rel, files):
+    """content of an output of the layer, checked against its manifest"""
+    raw = (Path(directory) / rel).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != files[rel]:
+        raise _Differs(rel)
+    return json.loads(raw)
+
+
+class _Differs(Exception):
+    pass
+
+
 def record(directory, native_job_count):
     """(per leaf edges, None) of a compiled layer, or (None, what is missing)"""
-    p = Path(directory) / 'schedule.json'
+    name = 'schedule.json'
     try:
-        raw = p.read_bytes()
-        want = json.loads((Path(directory) / 'manifest.json').read_text())['files']['schedule.json']
-        vq = json.loads(raw).get('vq_mode')
-    except (OSError, KeyError, TypeError, ValueError) as exc:
-        return None, f'schedule.json not readable or not in the manifest ({type(exc).__name__})'
-    if hashlib.sha256(raw).hexdigest() != want:
-        return None, 'schedule.json differs from the manifest'
+        files = json.loads((Path(directory) / 'manifest.json').read_text())['files']
+        vq = _listed(directory, name, files).get('vq_mode')
+        name = 'prog/calendar.json'
+        cal = _listed(directory, name, files)
+    except _Differs as exc:
+        return None, f'{exc} differs from the manifest'
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
+        return None, f'{name} not readable or not in the manifest ({type(exc).__name__})'
     if native_job_count != 1:
         return None, 'the edges belong to the whole layer, not to one job of a split layer'
     if not isinstance(vq, dict) or not isinstance(vq.get('edges'), dict) or vq.get('leaves') != len(vq['edges']):
@@ -37,7 +51,13 @@ def record(directory, native_job_count):
     for leaf, e in vq['edges'].items():
         if not isinstance(e, dict) or type(e.get('first')) is not int or type(e.get('free')) is not int or e['free'] <= e['first']:
             return None, f'{leaf}: first and free edge {e}'
-    return vq['edges'], None
+    try:
+        t0 = cal['job'][0]['layer_issue0']
+    except (KeyError, IndexError, TypeError):
+        t0 = None
+    if type(t0) is not int:
+        return None, 'prog/calendar.json job has no layer_issue0'
+    return {leaf: dict(e, first=e['first'] - t0, free=e['free'] - t0) for leaf, e in vq['edges'].items()}, None
 
 
 def check(jobs):
