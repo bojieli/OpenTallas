@@ -88752,3 +88752,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - OPS-LANE 09:58 PST trend: intel3 scratch2 115885 MB.
 - 2026-12-28 09:58 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 113 GB, load 91.92 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-28 09:58 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:58Z
+- 2026-12-28 09:59 PST HOST-UP epyc14 after 14 min
