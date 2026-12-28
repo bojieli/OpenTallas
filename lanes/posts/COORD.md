@@ -12288,3 +12288,4 @@
 - 2026-12-27 23:00 PST FLEET epyc8 disk 23:00 PST: 98% used, 185 GB free (posted on change only: bucket or >=15 GB step; last 166 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-27 23:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.9 h old (> 12 h); no counted database is released;
 - 2026-12-27 23:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.9 h old (> 12 h); no counted database is released;
+- 2026-12-27 23:01 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 58.9 h old (> 12 h); no counted database is released;
