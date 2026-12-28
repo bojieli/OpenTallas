@@ -1,0 +1,139 @@
+{
+ "top": "kv_cland_w259_ns_fce84",
+ "checked": 520,
+ "ok": 520,
+ "fails": {},
+ "flops": {
+  "fault": "u_ring/u_fault_port/q$_SDFF_PN0_",
+  "ready": "u_ring/ready$_SDFF_PN0_",
+  "d[258]": "u_ring/u_ring.s_d[3][258]$_DFFE_NP_",
+  "d[257]": "u_ring/u_ring.s_d[0][257]$_DFFE_NP_",
+  "d[256]": "u_ring/u_ring.s_d[0][256]$_DFFE_NP_",
+  "d[255]": "u_ring/u_ring.s_d[0][255]$_DFFE_NP_",
+  "d[254]": "u_ring/u_ring.s_d[0][254]$_DFFE_NP_",
+  "d[253]": "u_ring/u_ring.s_d[0][253]$_DFFE_NP_",
+  "d[252]": "u_ring/u_ring.s_d[0][252]$_DFFE_NP_",
+  "d[251]": "u_ring/u_ring.s_d[0][251]$_DFFE_NP_",
+  "d[250]": "u_ring/u_ring.s_d[0][250]$_DFFE_NP_",
+  "d[249]": "u_ring/u_ring.s_d[0][249]$_DFFE_NP_",
+  "d[248]": "u_ring/u_ring.s_d[0][248]$_DFFE_NP_",
+  "d[247]": "u_ring/u_ring.s_d[0][247]$_DFFE_NP_",
+  "d[246]": "u_ring/u_ring.s_d[0][246]$_DFFE_NP_",
+  "d[245]": "u_ring/u_ring.s_d[0][245]$_DFFE_NP_",
+  "d[244]": "u_ring/u_ring.s_d[0][244]$_DFFE_NP_",
+  "d[243]": "u_ring/u_ring.s_d[0][243]$_DFFE_NP_",
+  "d[242]": "u_ring/u_ring.s_d[0][242]$_DFFE_NP_",
+  "d[241]": "u_ring/u_ring.s_d[0][241]$_DFFE_NP_"
+ },
+ "straps_exempt": [
+  "strap_k"
+ ],
+ "dead_declared": [],
+ "bumps_exempt": [],
+ "clock_exports": {},
+ "registered_atmost_one": {
+  "u_ring/u_ring.g_wreg.sl[0].ch[4].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_ring/u_ring.g_wreg.sl[0].ch[4].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[1].ch[4].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[2].ch[4].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[3].ch[4].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_ring/_1131_",
+    "u_ring/_1145_",
+    "u_ring/_1146_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  },
+  "u_ring/u_ring.g_wreg.sl[0].ch[3].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_ring/u_ring.g_wreg.sl[0].ch[3].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[1].ch[3].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[2].ch[3].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[3].ch[3].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_ring/_1131_",
+    "u_ring/_1145_",
+    "u_ring/_1146_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  },
+  "u_ring/u_ring.g_wreg.sl[0].ch[2].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_ring/u_ring.g_wreg.sl[0].ch[2].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[1].ch[2].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[2].ch[2].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[3].ch[2].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_ring/_1131_",
+    "u_ring/_1145_",
+    "u_ring/_1146_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  },
+  "u_ring/u_ring.g_wreg.sl[0].ch[1].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_ring/u_ring.g_wreg.sl[0].ch[1].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[1].ch[1].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[2].ch[1].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[3].ch[1].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_ring/_1131_",
+    "u_ring/_1145_",
+    "u_ring/_1146_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  },
+  "u_ring/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_ring/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[1].ch[0].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[2].ch[0].u_wen/q$_DFF_N_",
+    "u_ring/u_ring.g_wreg.sl[3].ch[0].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_ring/_1131_",
+    "u_ring/_1145_",
+    "u_ring/_1146_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  }
+ },
+ "land_mux_depth": {
+  "1": 1035,
+  "3": 1
+ },
+ "land_slot_bits": 259,
+ "land_mux_bits": 259,
+ "pairs_declared": [],
+ "fail_counts": {},
+ "verdict": "PASS",
+ "planned_bits": 526,
+ "missing_ports": [],
+ "extra_ports": [],
+ "missing_n": 0,
+ "extra_n": 0,
+ "self_loop_only": false,
+ "self_loops": [],
+ "non_self_loop_fails": [],
+ "netlist": "/work/run/results/asap7/kq_kv_cland_w259_ns_fce84_synth0/base/1_synth.v"
+}

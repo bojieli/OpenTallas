@@ -1,12 +1,18 @@
 `timescale 1ns/1ps
 // Actual outer decoder/memories. Consumer below is PROTOCOL ONLY, with real
 // calendar and real H8 expander; no arithmetic or numerical-engine claim.
+`ifdef OT_SVC_RO_SL
+`define TB_PVS 8'd3
+`else
+`define TB_PVS 8'd0
+`endif
 module tb_svc_pv_drain;
+ integer lastw=-1,gaperr=0,first0=-1;
  reg clk=0;always #0.5 clk=~clk;reg rst_n=0,qv=0;reg[511:0]q=0;
  integer phase_case=0,mut=0,errors=0,cycle=0,origin=-1,gphase=-1;
  integer qc=0,kc=0,pc=0,lastq=-1,lastk=-1,lastp=-1,qerr=0,phaseerr=0;
  wire[31:0]fc; wire pvov,done; wire[512:0]pvod; integer dw=0,derr=0,expect_mut=0,total_drain_errors=0;
- dsdv_svc_att #(.H(8)) u(.clk(clk),.rst_n(rst_n),.sid(4'd3),.tile(4'd0),.gd(8'd0),.pvs(8'd0),.root(1'b0),
+ dsdv_svc_att #(.H(8)) u(.clk(clk),.rst_n(rst_n),.sid(4'd3),.tile(4'd0),.gd(8'd0),.pvs(`TB_PVS),.root(1'b0),
   .q_v(qv),.q_d(q),.hw_v(1'b0),.hw_d(291'd0),.qrq(),.qrk(2'd0),.qwd(2'd0),.qrv(2'd0),.qr_data(512'd0),.qr_tag(34'd0),.qr_beat(8'd0),
   .l_v(),.l_d(),.pv_ov(pvov),.pv_od(pvod),.sm_st(),.sm_kind(),.sm_jid(),.sm_rv(),.sm_rp(),.sm_rj(),.sm_rd(),
   .go_o(),.tjob_o(),.done(done),.tagj(),.hcr(),.hack(),.fault(),.fault_code(fc),.pio_o(),.pvo_o(),.jc_o(),.st_o(),.hb_o());
@@ -22,6 +28,12 @@ module tb_svc_pv_drain;
   if(k==0)begin want[512]=1;want[71:64]=8'(b);want[31:0]=expected_flags(phase_case,b);want[32]=1'(phase_case);end
   else for(integer h=0;h<8;h++)want[h*32+:32]=expected_field(phase_case,b,k-1,h);
   if(pvod!==want)begin derr++;$display("DRAIN_MISMATCH case%0d index%0d got%h want%h",phase_case,dw,pvod,want);end
+`ifdef OT_SVC_RO_SL
+  if(dw!=0 && cycle-lastw!=4)gaperr++;
+`else
+  if(dw!=0 && cycle-lastw!=1)gaperr++;
+`endif
+  lastw=cycle; if(dw==0)first0=cycle-origin;
   $display("DRAIN_WORD case%0d index%0d relative%0d data%h",phase_case,dw,cycle-origin,pvod);dw++;
  end
  always @(posedge clk)if(rst_n)begin
@@ -63,9 +75,10 @@ module tb_svc_pv_drain;
    h=hdr(1,128);h[448]=p[0];word(h);for(integer j=0;j<128;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(4096+32*(j/16)+w);word(h);end gap();
    word(hdr(5,8));for(integer j=0;j<8;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(8192+32*j+w);word(h);end gap();
    repeat(p)@(negedge clk);
-   h=hdr(13,0);h[15:0]=64;h[31:16]=1024;word(h);gap();repeat(1100)@(negedge clk);
+   h=hdr(13,0);h[15:0]=64;h[31:16]=1024;word(h);gap();repeat(1300)@(negedge clk);
    seen[p]=gphase;
    total_drain_errors+=derr;
+   $display("DRAIN_PACE case%0d firstWord%0d gapErrors%0d",p,first0,gaperr); if(gaperr!=0)errors++;
    if(dw!=40||!done)errors++;
    $display("DRAIN_SUMMARY case%0d words%0d payloadErrors%0d done%0d",p,dw,derr,done);
    nominal_bad=(qc!=8||kc!=8||pc!=4||qerr!=0||phaseerr!=0||fc!=0||u.u_eng.af!=0||u.u_eng.pouts!=8);

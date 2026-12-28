@@ -43,6 +43,7 @@ price of attn.idx.topk_local assumes (2,177 cycles): the die's 131,072-score qua
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -440,6 +441,9 @@ def job_topk_final(fx, t0=100, tag=0x22, boot_done=False, mut=None, k_dies=1, in
 # higher key ranges, so every appended position is above the parent's own).  No credit / ready: every child's
 # candidates reach the parent's vi_s at a compiled edge (child's last egress beat + LEG), and the parent's lane-3 tail
 # is scheduled at that edge.  The root die's selection is the rank's topk_local (fixture) -- the shard closure.
+# READER_P / READER_T0 are bench values of a memory model that reorders and has no refresh.  The die's controller serves in order; at
+# P 3 the readers get late words there.  They stay the default of the benches below; an emitted scan job never takes them: lower()
+# needs a measured record (reader_rate).
 READER_P, READER_T0 = 3, 511       # dsdv_idx_rg P = 3 (S81-IDXRD sweep_1019: 87,382 keys 16,895 / 43,691 keys 8,702)
 LEG = 729                          # S81 cross-die idx_topk_merge leg (measured, S81-SCAND scand.json legs)
 # S81-PLAN-1 11-09: LEG 729 was measured with the on-die tree lanes at as-built depth 0.  On the bound die the child's
@@ -465,6 +469,60 @@ def tree_legs_from_bind(bind_latency, link_core=LEG):
 def tree_leg_bound(bind_latency, link_core=LEG):
     """one compiled leg for the static tree = the longest bound child leg (a shorter child lands early, inside its grid)"""
     return max(tree_legs_from_bind(bind_latency, link_core).values())
+
+
+RATE_SCHEMA = 'opentallas.s81.idx_reader_rate.v1'
+
+
+class ReaderRateError(ValueError):
+    """no usable measured P / T0 for the index scan job"""
+
+
+def reader_rate(path):
+    """(P, T0) of the index scan job from a measured record, a JSON file:
+      schema RATE_SCHEMA, P (cycles between two words of a reader), T0 (cycles from the end of the query to the first word),
+      late_words 0, conditions {controller_rtl, refresh, reader_load, address_sequence: all true},
+      sources [{file, sha256}, ..]: logs / inputs of the measurement, paths relative to the record, read and compared here.
+    Everything else raises ReaderRateError; there is no default."""
+    if not path:
+        raise ReaderRateError('index scan job not emitted: P and T0 need a measured record (ctx idx_reader_rate or OT_IDX_READER_RATE), none given')
+    path = Path(path)
+    try:
+        r = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise ReaderRateError(f'index scan job not emitted: record {path} not readable: {e}')
+    bad = []
+    if not isinstance(r, dict) or r.get('schema') != RATE_SCHEMA:
+        raise ReaderRateError(f'index scan job not emitted: {path} is no record of schema {RATE_SCHEMA}')
+    p, t0 = r.get('P'), r.get('T0')
+    if type(p) is not int or not 2 <= p <= 15:
+        bad.append(f'P {p!r} is no number in 2..15 (4-bit field, the reader refuses less than 2)')
+    if type(t0) is not int or not 4 <= t0 < 1 << 16:
+        bad.append(f'T0 {t0!r} is no number in 4..65535')
+    if type(r.get('late_words')) is not int or r['late_words'] != 0:
+        bad.append(f'late_words {r.get("late_words")!r}, 0 expected')
+    cond = r.get('conditions') if isinstance(r.get('conditions'), dict) else {}
+    bad += [f'measured without {k}' for k in ('controller_rtl', 'refresh', 'reader_load', 'address_sequence') if cond.get(k) is not True]
+    src = r.get('sources')
+    if not isinstance(src, list) or not src:
+        bad.append('no sources')
+        src = []
+    for s in src:
+        f = path.parent / str(s.get('file') if isinstance(s, dict) else s)
+        want = s.get('sha256') if isinstance(s, dict) else None
+        if not f.is_file():
+            bad.append(f'source {f.name} not found')
+        elif hashlib.sha256(f.read_bytes()).hexdigest() != want:
+            bad.append(f'source {f.name} is not the file the record names')
+    if bad:
+        raise ReaderRateError(f'index scan job not emitted: record {path}: ' + '; '.join(bad))
+    return p, t0
+
+
+def ctx_reader_rate(ctx):
+    """(P, T0, record path) for an emitted scan job: ctx idx_reader_rate, else the environment's OT_IDX_READER_RATE"""
+    f = ctx.get('idx_reader_rate') or _os.environ.get('OT_IDX_READER_RATE')
+    return (*reader_rate(f), str(f))
 
 
 def reader_cycles(n, p=READER_P):
@@ -710,7 +768,7 @@ def drain_for(t_last, n_words_max):
 
 
 def job_rank_tree_rd(fx, rank=0, k_dies=None, layer='L20', t_q=0, tag0=0x30, boot_done=True, leg=LEG, mut=None,
-                     mut_die=None, q_off=None):
+                     mut_die=None, q_off=None, rate=READER_P):
     """the static rank tree on the die RTL (reader + vmux + bk_sel + tx); t_q = the edge the query's reader beats start
     at the root's bk_sel vi_s (E of the root); a die at depth h starts at t_q + h leg (query fan-out over the same
     links, qf pin -> pin = the link's).  q_off(h) (S81-PLAN-1 11-10, bound die): the query offset of a depth-h die from
@@ -744,7 +802,7 @@ def job_rank_tree_rd(fx, rank=0, k_dies=None, layer='L20', t_q=0, tag0=0x30, boo
         for i, c in enumerate(ch[d]):
             om |= 1 << (CHILD_LANES[i] - 1)
         e0 = t_q + (depth[d] * leg if q_off is None else q_off(depth[d]))
-        rb = reader_beats(keys, b0, m, K_MAX, tag, om, e0)
+        rb = reader_beats(keys, b0, m, K_MAX, tag, om, e0, p=rate)
         pos_l = {0: np.arange(b0, b0 + m)}
         key_l = {0: keys}
         t_last = rb[-1][0]
@@ -861,10 +919,10 @@ def write_tree_bench(fx, out, k_dies, t_q=200, leg=LEG, mutant=None, layer='L20'
                 golden=[p['golden_ok'] for p in plans.values()])
 
 
-def idx_tree_frame(plans, tag, user=0, uids=None, kb=0, t0=READER_T0, p=READER_P, ik=4):
+def idx_tree_frame(plans, tag, *, t0, p, user=0, uids=None, kb=0, ik=4):
     """the IDX job source (S81-L20DIE): the type-10 TREE FRAME the root's dsdv_idx_qf receives (header + NS spec words;
     the 64 query words follow, produced by the slice's index-q op) -- every die's reader spec (B, N, k, KB, T0, P, ik,
-    om) keyed by the die's tree uid (uids[d], default d).  Returns the header + spec words (512-b ints)."""
+    om) keyed by the die's tree uid (uids[d], default d); T0 and P have no default (reader_rate).  Returns the header + spec words (512-b ints)."""
     ent = []
     for d in sorted(plans):
         pl = plans[d]
@@ -980,17 +1038,23 @@ def lower(die, op, ctx):
     try:
         if name.endswith('topk_local') and kd > 1 and ctx.get('idx_tree') == 'rd':
             # S81-L20DIE: the die-RTL tree (readers + vmux + bk_sel + tx); plan shaped like plan_select's
+            try:
+                rp, rt0, rec = ctx_reader_rate(ctx)
+            except ReaderRateError as x:
+                res['gap'] = dict(module='lower_bk', port='idx_tree_frame', missing=str(x))
+                return res
+            res['reader_rate'] = dict(P=rp, T0=rt0, record=rec)
             t_q = int(math.floor(ops['attn.idx.score']['start'])) if 'attn.idx.score' in ops else t_issue
             kw = {}
             if bct is not None:
                 # S81-PLAN-1 11-10: bound die -> tree leg and query fan-out from the bind (static schedule, no slack)
                 kw = dict(leg=max(bct['tree_legs'].values()), q_off=lambda h: BCL.query_offset(bct, h))
-            plans, tree = job_rank_tree_rd(fx, k_dies=kd, layer=ctx.get('layer'), t_q=t_q + READER_T0, **kw)
+            plans, tree = job_rank_tree_rd(fx, k_dies=kd, layer=ctx.get('layer'), t_q=t_q + rt0, rate=rp, **kw)
             pr = plans[sd]
             plan = dict(pr, ingress=sorted(pr['reader']), golden=f'golden rule over the subtree of die {sd}',
                         shard=dict(k_dies=kd, die=sd, children=pr['children'], child_arrive=pr['child_arrive']))
             res['rank_tree'] = {k: v for k, v in tree.items() if k not in ('tree', 'par')}
-            res['idx_frame'] = [f'{w:x}' for w in idx_tree_frame(plans, tag=0x30)]
+            res['idx_frame'] = [f'{w:x}' for w in idx_tree_frame(plans, tag=0x30, t0=rt0, p=rp)]
             if 'tx' in pr:
                 res['tx_job'] = {k: v for k, v in pr['tx'].items() if k not in ('words', 'beat')}
             _TREE_DONE[key] = plans[0]['egress'][-1][0]

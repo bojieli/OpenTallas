@@ -18,9 +18,9 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/hostb/dsdv_hostb_stage_hbc.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_hostb_stage_hbc.sv",
-      "sha256": "eb164292fdb837b2f70a626c21f91ba9ae425e192c5ad07d9e8eb63bd66662c7",
+      "sha256": "76362b80f63af9f09407e5387d63b82e4de8f55f6f369de87072732e3e1d8a4a",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "4460aee667 plus ID_RECORD 1 and 2 (S81-RTL-MAIN 12-25/12-26, default 0 = the same logic)"
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_bsplit.sv",

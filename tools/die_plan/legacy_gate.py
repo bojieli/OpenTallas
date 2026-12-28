@@ -227,6 +227,16 @@ def period_errors(periods, declared):
     return bad + [f'{name} missing (plan {want:g})' for name, want in declared.items() if name not in periods]
 
 
+def advise(kit, text):
+    """a value outside its window that stops nothing (user rule 11-03, only sign-off blocks): on the screen and in the kit's postcts_advisory.log"""
+    print(text)
+    try:
+        with open(kit / 'postcts_advisory.log', 'a') as f:
+            f.write(text + '\n')
+    except OSError as error:
+        print(f'OT_LEGACY_GATE the line above is not in postcts_advisory.log: {error}', file=sys.stderr)
+
+
 def policy_record(corners, policy, hold_blocks=False, setup_continue=0.0, declared=None):
     """Apply the existing sign-off setup/standard-hold/pair-skew checks only.  A measured hold_ff FAIL is advisory unless
     hold_blocks; a measured setup_tt FAIL no worse than -setup_continue ps is advisory (KW-FIX-16); NOT RUN (standard
@@ -512,8 +522,8 @@ def run(kit, stage, netlist=None, execute=subprocess.run):
                             clock='NOT RUN (data failure stopped redundant pair census)')
                 timing_receipt.write_text(json.dumps(fail, indent=1) + '\n')
                 if not blocking:
-                    print(f'OT_LEGACY_GATE ADVISORY G2 {key} setup WNS {parsed.get("std_wns_max")} ps at global-route RC, '
-                          'pair census skipped (not a gate, sign-off decides)')
+                    advise(kit, f'OT_LEGACY_GATE ADVISORY G2 {key} setup WNS {parsed.get("std_wns_max")} ps at global-route RC, '
+                                'pair census skipped (not a gate, sign-off decides)')
                     return 0
                 raise ValueError(f'G2 {key} failed before pair census: {fail}')
             parsed['clock_endpoint_coverage'] = so.consumed_clock_model_coverage(
@@ -533,7 +543,7 @@ def run(kit, stage, netlist=None, execute=subprocess.run):
         for k in result['advisory']:
             if (result['checks'][k]['verdict'] == 'FAIL' or
                     (k == 'clock' and unexpanded_child_clock_advisory(result['checks'][k]))):
-                print(f'OT_LEGACY_GATE ADVISORY G2 {k} {so._detail(k, result["checks"][k])} (not a gate, sign-off decides)')
+                advise(kit, f'OT_LEGACY_GATE ADVISORY G2 {k} {so._detail(k, result["checks"][k])} (not a gate, sign-off decides)')
         if result['verdict'] != 'PASS':
             why = '; '.join(f'{k}: {v["verdict"]} {so._detail(k, v)}'
                             for k, v in result['checks'].items()

@@ -848,10 +848,50 @@ module ot_s81dv_xfin #(
 `else
     parameter integer RLV = 0,
 `endif
+    // FLV = 1 .. 8 (XS4-RTL 12-25; default 0 = the previous form): FLV plain registers on the fault line of every finish core
+    // (g_flv.g_f[k].rf_x for u_f, g_flv.g_f[k].cf_x[c] for u_e c, k = 0 at the core), in front of the masked copy rf_r / cf_r, which then sits
+    // at the sticky flt.  Without them go_c clears a register that also has to reach the core: x_go -> go_c -> cf_r <- core
+    // fault is three hops whatever DLV is, up to 2,466 um in the S81 slice rows.  The stages have no clear; the window that hides the
+    // previous job's faults (go_c .. go_f) stays at flt and lasts FLV cycles longer (g_flv.wq), and it is closed out of reset until
+    // the stages are flushed.  Only the finish cores' faults leave FLV cycles later; rb_*, e_*, the ring, xf / eflt / tbad and every clear keep their dates.
+    // A job's last core fault must rise at least FLV + 1 cycles before the next go_c, or the window hides it for good.
+    // Needs FLR = 1.  Bare define OT_S81DV_XF_FLV1 .. 8, same value in all slices.
+`ifdef OT_S81DV_XF_FLV8
+    parameter integer FLV = 8,
+`elsif OT_S81DV_XF_FLV7
+    parameter integer FLV = 7,
+`elsif OT_S81DV_XF_FLV6
+    parameter integer FLV = 6,
+`elsif OT_S81DV_XF_FLV5
+    parameter integer FLV = 5,
+`elsif OT_S81DV_XF_FLV4
+    parameter integer FLV = 4,
+`elsif OT_S81DV_XF_FLV3
+    parameter integer FLV = 3,
+`elsif OT_S81DV_XF_FLV2
+    parameter integer FLV = 2,
+`elsif OT_S81DV_XF_FLV1
+    parameter integer FLV = 1,
+`else
+    parameter integer FLV = 0,
+`endif
     // RSTQ = 1: every finish core (u_f, four u_e) gets its own kept reset-release flop (async assert, released one cycle
     // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
     // many cycles, so no schedule value changes.
-`ifdef OT_S81DV_RSTQ
+    // RSTQ = N (S81-RTL-MAIN 12-25, spec C1X-B; +define+OT_S81DV_RSTQ_N=<N>): N kept flops per core in a row, for cores up to
+    // N x 300 um from rstn.  Stage 0 is cleared by rstn, stage k by stage k-1: assertion runs through without a clock, release goes
+    // one stage a cycle.  Core reset released at R + N (rstn released at R).  Seats: g_crst[<core>].g_q.g_s[<stage>].rq, last stage
+    // beside the core; core 0..3 = u_e copy 0..3, 4 = u_f.  The synchroniser rs is kept as well, so that it is not merged with an
+    // equal one elsewhere in the slice.  No go / valid may reach a core before its reset is released: OT_S81DV_RSTQ_CHECK reports it.
+    // OT_S81DV_RSTQ6 = the same as OT_S81DV_RSTQ_N=6, as a name without a value (the die plan takes only names).
+`ifdef OT_S81DV_RSTQ6
+`ifndef OT_S81DV_RSTQ_N
+`define OT_S81DV_RSTQ_N 6
+`endif
+`endif
+`ifdef OT_S81DV_RSTQ_N
+    parameter integer RSTQ = `OT_S81DV_RSTQ_N,
+`elsif OT_S81DV_RSTQ
     parameter integer RSTQ = 1,
 `else
     parameter integer RSTQ = 0,
@@ -947,8 +987,15 @@ module ot_s81dv_xfin #(
     // MUT (bench negative control): +define+OT_S81DV_MUT_ETAG -- slice 3 swaps the tags of vectors 1 and 5.
     localparam integer HE = NS / 2, HW = NS - 1 - NS / 2;
     localparam integer NE = 12;
+`ifdef OT_S81DV_RSTQ_N
+    (* keep = "true", dont_touch = "true" *) reg [1:0] rs;
+`else
     reg [1:0] rs;
+`endif
     always @(posedge clk or negedge rst_n) if (!rst_n) rs <= 2'b00; else rs <= {rs[0], 1'b1};
+`ifdef OT_S81DV_RSTQ6
+    if (RSTQ != 6) $error("OT_S81DV_RSTQ6 together with another number of reset stages");
+`endif
     wire rstn = rs[1];
     reg go_c; reg mode_c; reg [31:0] eps_c; reg sv_c; reg [7:0] si_c; reg [31:0] s_c;
     wire [7:0] s_i8 = s_i;                         // zero-extended (SIW = 7: s_i[7] = 0)
@@ -1053,6 +1100,22 @@ module ot_s81dv_xfin #(
     wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
     genvar rk;
     generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
+`ifdef OT_S81DV_RSTQ_N
+        if (RSTQ != 0) begin : g_q
+            wire [RSTQ:0] c; assign c[0] = rstn; assign crst_n[rk] = c[RSTQ];
+            for (genvar kq = 0; kq < RSTQ; kq = kq + 1) begin : g_s
+                (* keep = "true", dont_touch = "true" *) reg rq;
+`ifdef OT_S81DV_MUT_RSTQ_M  // bench mutant: core 2 has one stage less, it leaves reset a cycle early
+                if (rk == 2 && kq == RSTQ - 1) begin : g_m always @* rq = c[kq]; end
+                else always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= 1'b1;
+`elsif OT_S81DV_MUT_RSTQ_S  // bench mutant: a stage in the middle is never released
+                always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= kq != RSTQ / 2;
+`else
+                always @(posedge clk or negedge c[kq]) if (!c[kq]) rq <= 1'b0; else rq <= 1'b1;
+`endif
+                assign c[kq + 1] = rq;
+            end
+`else       // two forms, not an `else if`: that would rename g_q.rq
         if (RSTQ != 0) begin : g_q
             (* keep = "true", dont_touch = "true" *) reg rq;
 `ifdef OT_S81DV_MUT_RSTQ    // bench mutant: core reset never released
@@ -1061,6 +1124,7 @@ module ot_s81dv_xfin #(
             always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b1;
 `endif
             assign crst_n[rk] = rq;
+`endif
         end else begin : g_w
             assign crst_n[rk] = rstn;
         end
@@ -1196,7 +1260,60 @@ module ot_s81dv_xfin #(
 `define OT_S81DV_XF_RLV_CHK
 `endif
 `undef OT_S81DV_XF_RLV_CHK
+`ifdef OT_S81DV_XF_FLV8
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv8 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV7
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv7 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV6
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv6 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV5
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv5 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV4
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv4 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV3
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv3 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV2
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv2 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`ifdef OT_S81DV_XF_FLV1
+`ifdef OT_S81DV_XF_FLV_CHK
+    OT_S81DV_XF_FLV_values_are_exclusive u_bad_flv1 ();
+`endif
+`define OT_S81DV_XF_FLV_CHK
+`endif
+`undef OT_S81DV_XF_FLV_CHK
+    wire go_md;                                // a go is in the extra DLV stages (0 with DLV <= 1)
     generate
+        if (DLV <= 1) begin : g_gox0
+            assign go_md = 1'b0;
+        end
         if (DLV > 1) begin : g_gox
             (* keep *) reg [DLV-2:0] go_xr;    // go of the result clear, one bit a stage
             wire go_mid;                       // a go is in one of the extra stages (between go_c / DLQ and go_f)
@@ -1206,6 +1323,7 @@ module ot_s81dv_xfin #(
 `else
             assign go_mid = |go_xr;
 `endif
+            assign go_md = go_mid;
         end
     endgenerate
     generate
@@ -1257,6 +1375,14 @@ module ot_s81dv_xfin #(
     endgenerate
     ot_s81dv_norm_finish #(.NV(NS * NVL), .K(NVL), .P(3), .D(64 * NVL * NS), .LM(LM), .LA(LA)) u_f (.clk(clk),
         .rst_n(crst_n[4]), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
+`ifdef OT_S81DV_RSTQ_CHECK    // simulation only: the five cores must leave reset in the same cycle
+    reg crst_all = 1'b0;
+    always @(posedge clk) if (!rst_n) crst_all <= 1'b0; else begin
+        if (|crst_n && !(&crst_n)) $display("RSTQ_SKEW core resets %b", crst_n);
+        if (&crst_n && !crst_all) begin crst_all <= 1'b1; $display("RSTQ_RELEASED all five"); end end
+    // a go, a valid or a fault at a finish core whose reset is not released yet
+    always @(posedge clk) if (rst_n && !crst_n[4] && (nf_go === 1'b1 || |nf_v === 1'b1 || rf === 1'b1)) $display("RSTQ_EARLY u_f go %b v %b fault %b", nf_go, nf_v, rf);
+`endif
     wire frr_v; wire [31:0] frr;               // u_f's result behind the RLV return stages
     generate
         if (RLV > 0) begin : g_rlv_n
@@ -1332,6 +1458,9 @@ module ot_s81dv_xfin #(
             ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(crst_n[cc]), .go(ef_go),
                 .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(er_v), .r_hh(er_hh), .r_kk(er_kk), .r_dd(er_dd),
                 .fault(cf[cc]));
+`ifdef OT_S81DV_RSTQ_CHECK
+            always @(posedge clk) if (rst_n && !crst_n[cc] && (ef_go === 1'b1 || |ef_v === 1'b1 || cf[cc] === 1'b1)) $display("RSTQ_EARLY u_e%0d go %b v %b fault %b", cc, ef_go, ef_v, cf[cc]);
+`endif
             wire co_v; wire [31:0] co_hh, co_kk, co_dd;                 // behind EOQ, before the RLV return stages
             if (EOQ != 0 || MOVE_ENG != 0) begin : g_eoq
                 (* keep *) reg v_o; (* keep *) reg [31:0] hh_o, kk_o, dd_o;
@@ -1434,13 +1563,43 @@ module ot_s81dv_xfin #(
     (* keep = "true" *) reg flt;                        // sticky state (kept); the fault pin flop loads its next value
     // DLV = 1: the finish faults (rf, cf: sticky until their own, delayed go) still show the previous go in the go_f cycle
     wire fin_f;
+    wire rf_f; wire [3:0] cf_f; wire go_h;     // the core faults behind their FLV stages; go_h = a masked cycle is still in them
     generate
+        if (FLV < 0 || FLV > 8 || (FLV != 0 && FLR == 0)) begin : g_bad_flv
+            OT_S81DV_XF_FLV_must_be_1_to_8_and_needs_FLR u_bad_flv ();
+        end
+        if (FLV > 0) begin : g_flv
+            wire [FLV:0] w_rf; wire [3:0] w_cf [0:FLV];
+            assign w_rf[0] = rf; assign w_cf[0] = cf;
+            for (genvar kf = 0; kf < FLV; kf = kf + 1) begin : g_f
+                (* keep *) reg rf_x; (* keep *) reg [3:0] cf_x;
+                always @(posedge clk) begin rf_x <= w_rf[kf]; cf_x <= w_cf[kf]; end
+                assign w_rf[kf+1] = rf_x; assign w_cf[kf+1] = cf_x;
+            end
+            assign rf_f = w_rf[FLV]; assign cf_f = w_cf[FLV];
+            wire go_w = go_c || go_q2 || go_md || go_f;
+            (* keep *) reg [FLV-1:0] wq;       // the window of the last FLV cycles; all ones out of reset: the stages have no clear
+`ifdef OT_S81DV_MUT_FLVR    // bench mutant: the window is open out of reset
+            always @(posedge clk or negedge rstn) if (!rstn) wq <= {FLV{1'b0}}; else wq <= {wq, go_w};
+`else
+            always @(posedge clk or negedge rstn) if (!rstn) wq <= {FLV{1'b1}}; else wq <= {wq, go_w};
+`endif
+`ifdef OT_S81DV_MUT_FLVW    // bench mutant: the window ends one cycle too early
+            if (FLV > 1) begin : g_mut assign go_h = |wq[FLV-2:0]; end else begin : g_mut1 assign go_h = 1'b0; end
+`elsif OT_S81DV_MUT_FLV0    // bench mutant: the window does not follow the stages
+            assign go_h = 1'b0;
+`else
+            assign go_h = |wq;
+`endif
+        end else begin : g_flv0
+            assign rf_f = rf; assign cf_f = cf; assign go_h = 1'b0;
+        end
         if (DLV > 1 && FLR != 0) begin : g_flrx
             (* keep *) reg rf_r; (* keep *) reg [3:0] cf_r;
             wire go_w = go_c || go_q2 || g_gox.go_mid || go_f;   // the previous go's sticky core faults stay visible until the delayed go arrives
             always @(posedge clk or negedge rstn)
                 if (!rstn) begin rf_r <= 1'b0; cf_r <= 4'd0; end
-                else begin rf_r <= rf && !go_w; cf_r <= cf & {4{!go_w}}; end
+                else begin rf_r <= rf_f && !go_w && !go_h; cf_r <= cf_f & {4{!go_w && !go_h}}; end
             assign fin_f = rf_r || (|cf_r);
         end
         if (DLV > 1 && FLR == 0) begin : g_flrx0
@@ -1450,7 +1609,7 @@ module ot_s81dv_xfin #(
             (* keep *) reg rf_r; (* keep *) reg [3:0] cf_r;
             always @(posedge clk or negedge rstn)
                 if (!rstn) begin rf_r <= 1'b0; cf_r <= 4'd0; end
-                else begin rf_r <= rf && !go_f && !go_c && !go_q2; cf_r <= cf & {4{!go_f && !go_c && !go_q2}}; end
+                else begin rf_r <= rf_f && !go_f && !go_c && !go_q2 && !go_h; cf_r <= cf_f & {4{!go_f && !go_c && !go_q2 && !go_h}}; end
             assign fin_f = rf_r || (|cf_r);
         end
         if (DLV <= 1 && FLR == 0) begin : g_flr0

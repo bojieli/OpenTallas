@@ -15,6 +15,7 @@
 `endif
 `endif
 `timescale 1ns/1ps
+`include "dsdv_svc_sl.svh"
 `ifndef OT_SVC_HV
 // S81-SVCRS R5 (11-08): heads per svc engine pass; -DOT_SVC_H8 builds the half-width (8-head, two-pass) slice
 `ifdef OT_SVC_H8
@@ -77,6 +78,16 @@
 //   for bench observation only (wrappers expose them under RS_OBS); SMT = 0 builds the pre-SMWIRE slice.
 // Entry only: j 33 in, jd 2 out, q 515 in, hw 292 in, hc 9 out, fault out, P.V pv_v + pv_d 513 out.
 // ---------------------------------------------------------------------------------------------------------------------
+// RD-SVC-HI (-DOT_SVC_SX_SL, default off): score-exchange face widths per beat phit
+`ifndef OT_RS_XG
+`ifdef OT_SVC_SX_SL
+`define OT_RS_XG(h) ((h)*66+10)
+`define OT_RS_XS 538
+`else
+`define OT_RS_XG(h) ((h)*132+20)
+`define OT_RS_XS 1076
+`endif
+`endif
 module dsdv_svc_rs_c #(
     parameter bit ENTRY = 0,
     parameter integer MUT = 0,
@@ -106,22 +117,22 @@ module dsdv_svc_rs_c #(
     output wire              fault,
     output reg  [1:0]        st_rg,        // region status {fault, live} of the half's controllers (ENTRY only)
     // stream tree faces {W, S, E, N} = [3:0]
-    input  wire [4*805-1:0]  dn_i,
-    output wire [4*805-1:0]  dn_o,
+    input  wire [4*`SVC_DNW-1:0]  dn_i,
+    output wire [4*`SVC_DNW-1:0]  dn_o,
     input  wire [4*16-1:0]   up_i,         // {rg fault, rg live, done, fault, cr 6, ack 6} a face
     output wire [4*16-1:0]   up_o,
     // P.V return tree faces {W, S, E, N}: {d 513, v}
-    input  wire [4*514-1:0]  ri,
-    output wire [4*514-1:0]  ro,
+    input  wire [4*`SVC_ROW-1:0]  ri,
+    output wire [4*`SVC_ROW-1:0]  ro,
     // score lanes
     input  wire [3:0]        gi_v,
-    input  wire [4*(H*132+20)-1:0] gi_d,
+    input  wire [4*`OT_RS_XG(H)-1:0] gi_d,
     output wire [3:0]        go_v,
-    output wire [4*(H*132+20)-1:0] go_d,
+    output wire [4*`OT_RS_XG(H)-1:0] go_d,
     input  wire [3:0]        si_v,
-    input  wire [4*1076-1:0] si_d,
+    input  wire [4*`OT_RS_XS-1:0] si_d,
     output wire [3:0]        so_v,
-    output wire [4*1076-1:0] so_d,
+    output wire [4*`OT_RS_XS-1:0] so_d,
     // HBM faces (2 PCs)
     output wire [2*341-1:0]  rq,
     input  wire [1:0]        rk, wd, rv,
@@ -219,8 +230,13 @@ module dsdv_svc_rs_c #(
     wire pon = pio != 16'd0;                          // the job's P path is compiled (GO [47:32])
     wire pwin = pon && jcs >= pio && jcs < pvo_j;     // P window: tap beats are P beats, return-tree words are P words
     localparam integer RW = 514;
+`ifndef SVC_ROSL
     reg rm_v; reg [RW-2:0] rm_d; reg r_f;
+`else
+    wire rm_v; wire [RW-2:0] rm_d; wire r_f;
+`endif
     wire pinj = ENTRY && rm_v && pwin;                // entry: the return-tree word goes on the dn stream (q part)
+`ifndef SVC_DNSL
     // ------------------------------------------------------------------ dn tree: faces in (pin flop + relay)
     wire [DW-1:0] dfi [0:3];
     generate for (f = 0; f < 4; f = f + 1) begin : g_di
@@ -235,6 +251,7 @@ module dsdv_svc_rs_c #(
         assign dfi[f] = '0;                           // not a parent face of this variant: no pin flops
       end
     end endgenerate
+`endif
     // entry: host pins (pin flop) -> job gate (same cycle) -> relay
     wire [DW-1:0] hst;
     wire [1:0] jdc; wire jf;
@@ -262,6 +279,7 @@ module dsdv_svc_rs_c #(
     end else begin : g_nohost
         assign hst = '0; assign jdc = 2'b00; assign jf = 1'b0;
     end endgenerate
+`ifndef SVC_DNSL
     // centre register
     reg [DW-1:0] cs;
     wire [DW-1:0] cin = (par == 3'd0) ? (pinj ? {hst[DW-1:513], rm_d[511:0], 1'b1} : hst) : dfi[par - 3'd1];
@@ -271,11 +289,24 @@ module dsdv_svc_rs_c #(
     // faces out (relay + pin flop) to the children
     generate for (f = 0; f < 4; f = f + 1) begin : g_do
       if (FM_DO[f]) begin : g_on
+`ifdef OT_SVC_LSX
+        // stage set: every child face carries the same words, so synthesis folds the faces' registers into one that has to reach all of
+        // them; kept-hierarchy registers per face.  Same depth, 0 cycles.
+        wire [DW-1:0] o0, o1;
+        for (genvar gb = 0; gb < 2; gb = gb + 1) begin : g_k          // q part (valid 0, data 512:1), host-write part (valid 513, data DW-1:514)
+            localparam integer VB = 513 * gb, WB = (gb == 0) ? 512 : DW - 514;
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v0 (.clk(ck), .rst_n(rn), .d(cs[VB] && chm[f]), .q(o0[VB]));
+            ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v1 (.clk(ck), .rst_n(rn), .d(o0[VB]), .q(o1[VB]));
+            ot_hdc_v41x_kreg #(.W(WB)) u_d0 (.clk(ck), .rst_n(1'b1), .d(cs[VB + 1 +: WB]), .q(o0[VB + 1 +: WB]));
+            ot_hdc_v41x_kreg #(.W(WB)) u_d1 (.clk(ck), .rst_n(1'b1), .d(o0[VB + 1 +: WB]), .q(o1[VB + 1 +: WB]));
+        end
+`else
         reg [DW-1:0] o0, o1;
         always @(posedge ck or negedge rn) if (!rn) begin o0[0] <= 1'b0; o0[513] <= 1'b0; o1[0] <= 1'b0; o1[513] <= 1'b0; end
             else begin o0[0] <= cs[0] && chm[f]; o0[513] <= cs[513] && chm[f]; o1[0] <= o0[0]; o1[513] <= o0[513]; end
         always @(posedge ck) begin o0[512:1] <= cs[512:1]; o0[DW-1:514] <= cs[DW-1:514];
                                    o1[512:1] <= o0[512:1]; o1[DW-1:514] <= o0[DW-1:514]; end
+`endif
         assign dn_o[DW*f +: DW] = o1;
       end else begin : g_off
         assign dn_o[DW*f +: DW] = '0;                 // not a child face of this variant (port absent)
@@ -286,10 +317,22 @@ module dsdv_svc_rs_c #(
     always @(posedge ck or negedge rn) if (!rn) dstray <= 1'b0;
         else for (int i = 0; i < 4; i++) if ((dfi[i][0] || dfi[i][513]) && par != 3'(i + 1)) dstray <= 1'b1;
 
+`else
+    // RD-SVC-LO-RS: the node is its own tile, links sliced (dsdv_svc_rs_sl.sv); cs = the reassembled centre word
+    wire [DW-1:0] cs; wire dstray;
+    dsdv_svc_rs_dnsl #(.N(`OT_SVC_DN_SL), .FM_DI(FM_DI), .FM_DO(FM_DO)) u_dnsl (.ck(ck), .rn(rn), .par(par), .chm(chm),
+        .src(pinj ? {hst[DW-1:513], rm_d[511:0], 1'b1} : hst), .dn_i(dn_i), .dn_o(dn_o), .cs_w(cs), .fault(dstray));
+`endif
+
     // ------------------------------------------------------------------ attention share + 2 PC faces
-    wire [2*341-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
+`ifdef OT_RDMEM_WQ
+    localparam integer QRQW = 88;     // RD-SVC-LO-MEM: sliced request link per PC
+`else
+    localparam integer QRQW = 341;
+`endif
+    wire [2*QRQW-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
     generate for (f = 0; f < 2; f = f + 1) begin : g_pc
-        dsfd_svc_pc u_pc (.ck(ck), .rst(rst), .qrq(qrq[341*f +: 341]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
+        dsfd_svc_pc u_pc (.ck(ck), .rst(rst), .qrq(qrq[QRQW*f +: QRQW]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
             .wd(wd[f]), .qwd(qwd[f]), .rv(rv[f]), .r_data(r_data[256*f +: 256]), .r_tag(r_tag[17*f +: 17]),
             .r_beat(r_beat[4*f +: 4]), .qrv(qrv[f]), .qr_data(qr_data[256*f +: 256]), .qr_tag(qr_tag[17*f +: 17]),
             .qr_beat(qr_beat[4*f +: 4]));
@@ -335,7 +378,14 @@ module dsdv_svc_rs_c #(
 `ifdef OT_SVC_ALLQ
     wire ak_a_allq;
     localparam integer AK_CW = 129;                       // control fields (valid, tags, fault, pio / pvo / jc, stack, hb, allq): reset
+`ifdef RS_OBS
     wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, ak_a_fc, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`elsif OT_SVC_GDX
+    // the fault code has no reader outside the bench: do not carry 32 bits over the seam of a split slice (its lanes are full)
+    wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, 32'd0, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`else
+    wire [AK_CW-1:0] ak_cx = {ak_a_allq, ak_l_v, ak_a_pv_v, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go, ak_tjob, ak_done, ak_tagj, ak_hcr, ak_hack, ak_a_f, ak_a_fc, ak_pio, ak_pvo_j, ak_jcs, ak_a_st, ak_a_hb};
+`endif
     wire [AK_CW-1:0] ak_cs_o;
     assign {a_allq, l_v, a_pv_v, sm_st, sm_kind, sm_jid, sm_rv, sm_rp, sm_rj, go, tjob, done, tagj, hcr, hack, a_f, a_fc, pio, pvo_j, jcs, a_st, a_hb} = ak_cs_o;
 `else
@@ -368,7 +418,14 @@ module dsdv_svc_rs_c #(
         end
     endgenerate
     assign ak_cs = ak_ic[AK_K*805 +: 805]; assign ak_cs_o = ak_oc[AK_K*AK_CW +: AK_CW]; assign ak_ds_o = ak_od[AK_K*AK_DW +: AK_DW];
-    dsdv_svc_att #(.MUT(MUT), .DIE_ID(DIE_ID), .ST(ST), .SRAM_MACRO(SRAM_MACRO), .PV_IDENTITY(PV_IDENTITY), .H(H)) u_att (
+    // The split service form (odd slices) registers both directions of the internal attention seam: one more register in and one out.
+    // Its page-cache lanes stay with the attention part.
+`ifdef OT_SVC_ATTCUT
+    dsdv_svc_att_cut
+`else
+    dsdv_svc_att
+`endif
+                 #(.MUT(MUT), .DIE_ID(DIE_ID), .ST(ST), .SRAM_MACRO(SRAM_MACRO), .PV_IDENTITY(PV_IDENTITY), .H(H)) u_att (
         .clk(ck), .rst_n(rn_att), .sid(sid), .tile(tile), .gd(gd), .pvs(pvs), .root(ENTRY),
         .q_v(ak_cs[0]), .q_d(ak_cs[512:1]), .hw_v(ak_cs[513]), .hw_d(ak_cs[804:514]),
         .qrq(qrq), .qrk(qrk), .qwd(qwd), .qrv(qrv), .qr_data(qr_data), .qr_tag(qr_tag), .qr_beat(qr_beat),
@@ -384,7 +441,54 @@ module dsdv_svc_rs_c #(
     // ------------------------------------------------------------------ score exchange
     wire rt_v, t_v, x_f; wire [LW-1:0] rt_d; wire [19:0] t_tag; wire [127:0] t_y; wire [3:0] t_f;
     reg pl_v; reg [LW-1:0] pl_d;                     // P beat (registered), muxed onto the engine's score-beat port
-    dsdv_svc_sx #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst), .sid(sid), .l_v(l_v || pl_v), .l_d(pl_v ? pl_d : l_d),
+    // SVC-LSX (SVC-RTL 12-24, -DOT_SVC_LSX=N, undefined = as built): N kept stages on the merged score / P beat in front of the
+    // score exchange (valid reset, data not).  The collision check pl_v && l_v stays in front.  The beats leave the exchange N
+    // edges later in every slice; pwin / hsel need no RTL shift because their bounds are compiled dates (PIO + N, P_ARR + N).
+`ifdef OT_SVC_LSX
+    localparam integer LSX = `OT_SVC_LSX;
+`else
+    localparam integer LSX = 0;
+`endif
+    wire lx_v; wire [LW-1:0] lx_d;
+    wire [7:0] lx_vh; wire [39:0] lx_th;             // valid and row's tag part, one copy per half row (2 r + b)
+    generate if (LSX > 0) begin : g_lsx
+        wire [LSX:0] cv; wire [(LSX+1)*LW-1:0] cd;
+        assign cv[0] = l_v || pl_v; assign cd[LW-1:0] = pl_v ? pl_d : l_d;
+        for (genvar gl = 1; gl <= LSX; gl = gl + 1) begin : g_s
+            (* keep = "true" *) reg v; (* keep = "true" *) reg [LW-1:0] d;
+            always @(posedge ck or negedge rn) if (!rn) v <= 1'b0; else v <= cv[gl-1];
+            always @(posedge ck) d <= cd[(gl-1)*LW +: LW];
+            assign cv[gl] = v; assign cd[gl*LW +: LW] = d;
+        end
+        // the shared valid would have to reach all 8 half rows from one register, a tag part two: own kept chains
+        wire [8*(LSX+1)-1:0] hv; wire [40*(LSX+1)-1:0] ht;
+        assign hv[7:0] = {8{cv[0]}};
+        for (genvar gr = 0; gr < 8; gr = gr + 1) begin : g_h
+            assign ht[5*gr +: 5] = cd[132*H + 5*(gr/2) +: 5];
+            for (genvar gl = 1; gl <= LSX; gl = gl + 1) begin : g_s
+                ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(ck), .rst_n(rn), .d(hv[8*(gl-1) + gr]), .q(hv[8*gl + gr]));
+                ot_hdc_v41x_kreg #(.W(5)) u_t (.clk(ck), .rst_n(1'b1), .d(ht[40*(gl-1) + 5*gr +: 5]), .q(ht[40*gl + 5*gr +: 5]));
+            end
+        end
+        assign lx_vh = hv[8*LSX +: 8]; assign lx_th = ht[40*LSX +: 40];
+`ifdef OT_SVC_LSX_MUT
+        assign lx_v = cv[LSX]; assign lx_d = cd[(LSX-1)*LW +: LW];    // bench negative control: the beat one stage short
+`else
+        assign lx_v = cv[LSX]; assign lx_d = cd[LSX*LW +: LW];
+`endif
+    end else begin : g_lsx0
+        assign lx_v = l_v || pl_v; assign lx_d = pl_v ? pl_d : l_d;
+        assign lx_vh = 8'd0; assign lx_th = 40'd0;
+    end endgenerate
+`ifdef OT_SVC_SX_SL
+    dsdv_svc_sx_sl
+`else
+    dsdv_svc_sx
+`endif
+        #(.MUT(0), .H(H), .FM_GI(FM_GI), .FM_GO(FM_GO), .FM_SI(FM_SI), .FM_SO(FM_SO)) u_sx (.ck(ck), .rst(rst), .sid(sid), .l_v(lx_v), .l_d(lx_d),
+`ifdef OT_SVC_LSX
+        .l_vh(lx_vh), .l_th(lx_th),
+`endif
         .gi_v(gi_v), .gi_d(gi_d), .go_v(go_v), .go_d(go_d), .si_v(si_v), .si_d(si_d), .so_v(so_v), .so_d(so_d),
         .rt_v(rt_v), .rt_d(rt_d), .t_v(t_v), .t_tag(t_tag), .t_y(t_y), .t_f(t_f), .fault(x_f));
 
@@ -460,7 +564,18 @@ module dsdv_svc_rs_c #(
     // the slice's SM share (S81U-2 ot_s81_su_sms: smq tap + head subtree; -DSU_SMU_T = hardened regional clusters)
 `ifdef OT_SVC_H8
     // R5 closure form: 8 physical lanes, 16 original logical lanes and reduction order.
+`ifdef OT_SVC_SRL
+    // SVC-LO-SRL (SVC-RTL 12-24, opt-in): depth of every relay link inside the SM share, all slices equal (compiler SE / SO dates)
+`ifdef OT_SVC_LDX
+    generate if (1) begin : g_srl_ldx $error("dsdv_svc_rs: OT_SVC_SRL replaces OT_SVC_LDX, give only one of them"); end endgenerate
+`endif
+    ot_s81_su_sms_fold2 #(.SRL(`OT_SVC_SRL)) u_sms (.clk(ck),
+`elsif OT_SVC_LDX
+    // SVC-LO-LDX (SVC-LO-RTL 12-24, opt-in): extra stations on the SM lanes' output link (compiler SE dates)
+    ot_s81_su_sms_fold2 #(.LDX(`OT_SVC_LDX)) u_sms (.clk(ck),
+`else
     ot_s81_su_sms_fold2 u_sms (.clk(ck),
+`endif
 `else
     ot_s81_su_sms u_sms (.clk(ck),
 `endif
@@ -486,9 +601,37 @@ module dsdv_svc_rs_c #(
 `else
     reg sek; reg [5:0] pb_n; reg [255:0] pbuf [0:39]; reg p_f;
 `endif
-    wire pb_w = w_v && sek && pb_n != 6'd40;
+    // SVC-LO-PBX (SVC-LO-RTL 12-24, -DOT_SVC_PBX=N, undefined = as built): the SE e rows wait N stages between the BF16
+    // conversion and pbuf: write enable, row counter and data together, so the macro and its bypass register keep their order.
+    // Every row is readable N edges later (compiler PIO + N; an early P beat raises p_f).
+`ifdef OT_SVC_PBX
+    localparam integer PBX = `OT_SVC_PBX;
+`else
+    localparam integer PBX = 0;
+`endif
+    wire e_v; wire [255:0] e_bf, e_bf0;                // an SE e row at the pbuf write, as BF16
+    genvar gpb;
+    generate for (gpb = 0; gpb < 16; gpb = gpb + 1) begin : g_ebf
+        assign e_bf0[16*gpb +: 16] = bf16(w_d[32*gpb +: 32]);
+    end endgenerate
+    generate if (PBX > 0) begin : g_pbx
+        reg [PBX-1:0] v;
+        always @(posedge ck or negedge rn)
+            if (!rn) v <= {PBX{1'b0}};
+            else v <= PBX'({v, w_v && sek});
+        assign e_v = v[PBX-1];
+`ifdef OT_SVC_PBX_MUT
+        localparam integer PBXD = PBX - 1;             // bench negative control: the data one stage short
+`else
+        localparam integer PBXD = PBX;
+`endif
+        ot_hdc_v41x_dly #(.W(256), .D(PBXD)) u_d (.clk(ck), .d(e_bf0), .q(e_bf));
+    end else begin : g_pbx0
+        assign e_v = w_v && sek; assign e_bf = e_bf0;
+    end endgenerate
+    wire pb_w = e_v && pb_n != 6'd40;
 `ifndef OT_SVC_ATT_MEM_MACRO
-    always @(posedge ck) if (pb_w) for (int i = 0; i < 16; i++) pbuf[pb_n][16*i +: 16] <= bf16(w_d[32*i +: 32]);
+    always @(posedge ck) if (pb_w) pbuf[pb_n] <= e_bf;
 `endif
     // (2) P beats into the score exchange from PIO, one every 2 cycles (aligned like the engine's score beats: gd)
     reg [7:0] pk;
@@ -516,7 +659,11 @@ module dsdv_svc_rs_c #(
     always @(posedge ck) pl_d <= pl_next;
 `endif
 `else
+`ifdef SVC_PPER
+    wire pfire = pon && hsel && 10'(pk) < nbt && jcs == pio + 16'(pk) * 16'(`SVC_PPER);
+`else
     wire pfire = pon && hsel && 10'(pk) < nbt && jcs == pio + {7'd0, pk, 1'b0};
+`endif
     always @(posedge ck) begin
         pl_d <= '0;
         pl_d[LW-1 -: 16] <= 16'(prow);
@@ -533,10 +680,7 @@ module dsdv_svc_rs_c #(
 `else
     localparam integer MEM_MUT = 0;
 `endif
-    wire [255:0] pb_wd;
-    for (genvar gi = 0; gi < 16; gi++) begin : g_pbw
-        assign pb_wd[16*gi +: 16] = bf16(w_d[32*gi +: 32]);
-    end
+    wire [255:0] pb_wd = e_bf;
 `ifdef OT_SVC_PBUF_RAQ
     // REDESIGN-SVC (12-03): the pbuf read address is the pk flop, not its next value.  pk moves only on go / pfire and no
     // pfire follows either on the next edge (P beats are 2 cycles apart, the first at jcs == pio), so in every pfire cycle
@@ -601,7 +745,7 @@ module dsdv_svc_rs_c #(
         else begin
             if (sm_st) begin sek <= sm_kind == 4'd4; if (sm_kind == 4'd4) pb_n <= 6'd0; end
             else if (pb_w) pb_n <= pb_n + 1'b1;
-            if (w_v && sek && pb_n == 6'd40) p_f <= 1'b1;                          // more e rows than pbuf holds
+            if (e_v && pb_n == 6'd40) p_f <= 1'b1;                          // more e rows than pbuf holds
             pl_v <= pfire;
             if (go) pk <= 8'd0; else if (pfire) pk <= pk + 1'b1;
 `ifdef OT_SVC_H8
@@ -633,6 +777,9 @@ module dsdv_svc_rs_c #(
 `endif
                 if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end         // header
                 else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd1; end
+`ifdef SVC_PPER
+                else if (pph == 2'd0) pph <= 2'd1;                                   // paced beat: the last pair has left
+`endif
                 else p_f <= 1'b1;                                                   // off the 2-cycle cadence
             end else if (pph == 2'd1) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd2; end
             else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd0; end
@@ -655,15 +802,72 @@ module dsdv_svc_rs_c #(
     wire zt_gv, zt_ggrp, zt_ret_v, zt_ret_e, zt_f; wire [6:0] zt_gidx; wire [1023:0] zt_gd; wire [19:0] zt_gown, zt_rown;
     wire [11:0] zt_fc; wire gw_v, gw_f; wire [512:0] gw_d;
     reg so_pend;
+    // SVC-WTX (SVC-RTL 12-24, -DOT_SVC_WTX=N, undefined = as built): N kept stages on EVERY input of the SO target (configuration,
+    // operation, softmax rows, status), so the target runs N edges later with unchanged internal timing: gather words and
+    // the retire leave N edges later (compiler GW_ARR + N, SO_RETIRE + N).  The three valids reset, the fields do not.
+`ifdef OT_SVC_WTX
+    localparam integer WTX = `OT_SVC_WTX;
+`else
+    localparam integer WTX = 0;
+`endif
+    localparam integer WTW = 680;
+    wire tx_cfg_v;
+    wire [19:0] tx_cfg_owner;
+    wire [7:0] tx_cfg_se_jid;
+    wire [7:0] tx_cfg_so_jid;
+    wire [13:0] tx_cfg_obase;
+    wire [15:0] tx_cfg_first;
+    wire [15:0] tx_cfg_last;
+    wire [15:0] tx_cfg_read;
+    wire [15:0] tx_cfg_retire;
+    wire tx_op_st;
+    wire [3:0] tx_op_kind;
+    wire [7:0] tx_op_jid;
+    wire tx_w_v;
+    wire [13:0] tx_w_a;
+    wire [15:0] tx_w_m;
+    wire [511:0] tx_w_d;
+    wire [11:0] tx_w_st;
+    generate if (WTX > 0) begin : g_wtx
+        wire [3*(WTX+1)-1:0] cv; wire [(WTX+1)*WTW-1:0] cd;
+        assign cv[2:0] = {zt_cfg_v, sm_st, w_v};
+        assign cd[WTW-1:0] = {zt_owner, zt_se, zt_so, zt_obase, zt_first, zt_last, zt_read, zt_ret, sm_kind, sm_jid, w_a, w_m, w_d, w_st};
+        for (genvar gl = 1; gl <= WTX; gl = gl + 1) begin : g_s
+            if (gl == 1) begin : g_k                 // stage 1 has the same input as registers of the softmax tap: kept, else folded
+                ot_hdc_v41x_kreg #(.W(3), .R(1)) u_v (.clk(ck), .rst_n(rn), .d(cv[2:0]), .q(cv[5:3]));
+                ot_hdc_v41x_kreg #(.W(WTW)) u_d (.clk(ck), .rst_n(1'b1), .d(cd[WTW-1:0]), .q(cd[WTW +: WTW]));
+            end else begin : g_r
+                reg [2:0] v; reg [WTW-1:0] d;
+                always @(posedge ck or negedge rn) if (!rn) v <= 3'd0; else v <= cv[3*(gl-1) +: 3];
+                always @(posedge ck) d <= cd[(gl-1)*WTW +: WTW];
+                assign cv[3*gl +: 3] = v; assign cd[gl*WTW +: WTW] = d;
+            end
+        end
+`ifdef OT_SVC_WTX_MUT
+        assign {tx_cfg_v, tx_op_st, tx_w_v} = {cv[3*WTX+2 -: 2], cv[3*(WTX-1)]};   // bench negative control: the row valid one stage short
+`else
+        assign {tx_cfg_v, tx_op_st, tx_w_v} = cv[3*WTX +: 3];
+`endif
+        assign {tx_cfg_owner, tx_cfg_se_jid, tx_cfg_so_jid, tx_cfg_obase, tx_cfg_first, tx_cfg_last, tx_cfg_read, tx_cfg_retire, tx_op_kind, tx_op_jid, tx_w_a, tx_w_m, tx_w_d, tx_w_st} = cd[WTX*WTW +: WTW];
+    end else begin : g_wtx0
+        assign {tx_cfg_v, tx_op_st, tx_w_v} = {zt_cfg_v, sm_st, w_v};
+        assign {tx_cfg_owner, tx_cfg_se_jid, tx_cfg_so_jid, tx_cfg_obase, tx_cfg_first, tx_cfg_last, tx_cfg_read, tx_cfg_retire, tx_op_kind, tx_op_jid, tx_w_a, tx_w_m, tx_w_d, tx_w_st} = {zt_owner, zt_se, zt_so, zt_obase, zt_first, zt_last, zt_read, zt_ret, sm_kind, sm_jid, w_a, w_m, w_d, w_st};
+    end endgenerate
     generate if (SMT) begin : g_smt
         dsdv_svc_sot u_sot (.clk(ck), .rst_n(rn_z), .tile(tile), .q_v(cs[0]), .q_d(cs[512:1]), .cfg_v(zt_cfg_v),
             .cfg_owner(zt_owner), .cfg_se_jid(zt_se), .cfg_so_jid(zt_so), .cfg_obase(zt_obase), .cfg_first(zt_first),
             .cfg_last(zt_last), .cfg_read(zt_read), .cfg_retire(zt_ret), .route(zt_route), .gw_first(zt_gw0), .gw_last(zt_gw1),
             .fault_code(sot_fc));
-        dsdv_sm_so_target #(.HEAD(-1)) u_tgt (.clk(ck), .rst_n(rst), .head(tile), .cfg_v(zt_cfg_v), .cfg_owner(zt_owner),
-            .cfg_se_jid(zt_se), .cfg_so_jid(zt_so), .cfg_obase(zt_obase), .cfg_first(zt_first), .cfg_last(zt_last),
-            .cfg_read(zt_read), .cfg_retire(zt_ret), .op_st(sm_st), .op_kind(sm_kind), .op_jid(sm_jid),
-            .w_v(w_v), .w_a(w_a), .w_m(w_m), .w_d(w_d), .w_st(w_st), .g_v(zt_gv), .g_idx(zt_gidx), .g_d(zt_gd),
+`ifdef OT_SVC_TGX
+        // SVC-LO-TGX (SVC-LO-RTL 12-24, opt-in): stages behind the target's banks (compiler GW_ARR, SO_RETIRE)
+        dsdv_sm_so_target #(.HEAD(-1), .RDX(`OT_SVC_TGX)) u_tgt (
+`else
+        dsdv_sm_so_target #(.HEAD(-1)) u_tgt (
+`endif
+            .clk(ck), .rst_n(rst), .head(tile), .cfg_v(tx_cfg_v), .cfg_owner(tx_cfg_owner),
+            .cfg_se_jid(tx_cfg_se_jid), .cfg_so_jid(tx_cfg_so_jid), .cfg_obase(tx_cfg_obase), .cfg_first(tx_cfg_first), .cfg_last(tx_cfg_last),
+            .cfg_read(tx_cfg_read), .cfg_retire(tx_cfg_retire), .op_st(tx_op_st), .op_kind(tx_op_kind), .op_jid(tx_op_jid),
+            .w_v(tx_w_v), .w_a(tx_w_a), .w_m(tx_w_m), .w_d(tx_w_d), .w_st(tx_w_st), .g_v(zt_gv), .g_idx(zt_gidx), .g_d(zt_gd),
             .g_owner(zt_gown), .g_group(zt_ggrp), .retired(zt_ret_v), .retire_error(zt_ret_e), .retire_owner(zt_rown),
             .fault(zt_f), .fault_code(zt_fc));
         dsdv_sm_gw u_gw (.clk(ck), .rst_n(rn_z), .head(tile), .g_v(zt_gv), .g_idx(zt_gidx), .g_d(zt_gd), .g_owner(zt_gown),
@@ -684,6 +888,7 @@ module dsdv_svc_rs_c #(
 `endif
 
     // ------------------------------------------------------------------ P.V return tree (child -> parent, compiled windows)
+`ifndef SVC_ROSL
     wire [RW-1:0] rfi [0:3];
     wire [3:0] chr = chm | pf[7:4];                   // return-tree children + the P path's extra in face (rsv_07: E)
     generate for (f = 0; f < 4; f = f + 1) begin : g_ri
@@ -709,6 +914,7 @@ module dsdv_svc_rs_c #(
             if (n > 3'd1) r_f <= 1'b1;                                      // two words in one cycle: a schedule fault
             rm_v <= n != 0;
         end
+`endif
     // PVSO source fence: each tile carries proof of its OWN real SE denominator
     // in otherwise-unused P.V header bits. This is not compiler-asserted proof.
     wire[512:0]a_pv_stamped;
@@ -716,6 +922,7 @@ module dsdv_svc_rs_c #(
       .cfg_v(zt_cfg_v),.cfg_owner(zt_owner),.cfg_se_jid(zt_se),
       .op_st(sm_st),.op_kind(sm_kind),.op_jid(sm_jid),.den(o_den),.result_jid(o_rjid),.error(o_fu||o_fo),
       .pv_d(a_pv_d),.stamped(a_pv_stamped));
+`ifndef SVC_ROSL
     always @(posedge ck) begin
         rm_d <= gw_v ? gw_d : pp_v ? pp_d : a_pv_stamped;
         for (int i = 0; i < 4; i++) if (rfi[i][0] && chr[i]) rm_d <= rfi[i][RW-1:1];
@@ -736,6 +943,12 @@ module dsdv_svc_rs_c #(
         assign ro[RW*f +: RW] = '0;                   // not a return-tree parent / P-out face of this variant
       end
     end endgenerate
+`else
+    // RD-SVC-LO-RS: the return tree node is its own tile, links sliced
+    dsdv_svc_rs_rosl #(.N(`OT_SVC_RO_SL), .ENTRY(ENTRY), .FM_RI(FM_RI), .FM_RO(FM_RO)) u_rosl (.ck(ck), .rn(rn), .par(par),
+        .chr(chm | pf[7:4]), .pf(pf[3:0]), .pwin(pwin), .a_v(a_pv_v), .a_d(a_pv_stamped), .pp_v(pp_v), .pp_d(pp_d),
+        .gw_v(gw_v), .gw_d(gw_d), .ri(ri), .ro(ro), .rm_v(rm_v), .rm_d(rm_d), .fault(r_f));
+`endif
     always @(posedge ck or negedge rn) if (!rn) pv_v <= 1'b0; else pv_v <= ENTRY && rm_v && par == 3'd0 && !pwin;
     always @(posedge ck) pv_d <= rm_d;
     generate if (ENTRY && SMT) begin : g_gx
@@ -813,10 +1026,10 @@ module dsdv_svc_rs_entry #(parameter integer MUT = 0, parameter integer DIE_ID =
     input  wire ck, rst, input wire [3:0] sid,
     input  wire [32:0] j, output wire [1:0] jd, input wire [514:0] q, input wire [291:0] hw, output wire [8:0] hc,
     output wire fault, output wire [1:0] st_rg,
-    input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
-    input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
+    input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs,
     output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x
@@ -846,10 +1059,10 @@ module dsdv_svc_rs #(parameter integer MUT = 0, parameter integer DIE_ID = 0, pa
                      parameter bit SRAM_MACRO = 0, parameter integer PV_IDENTITY = 0, parameter bit SMT = 1,
     parameter integer H = `OT_SVC_HV) (
     input  wire ck, rst, input wire [3:0] sid,
-    input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
-    input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
+    input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs
 `ifdef RS_OBS
@@ -1018,7 +1231,11 @@ module dsdv_svc_p_source #(
 );
     localparam integer LW = H*132 + 20;
     wire [9:0] nbt = (tjob + 10'd3) >> 2;
+`ifdef SVC_PPER
+    assign fire = pon && 10'(pk) < nbt && jcs == pio + 16'(pk) * 16'(`SVC_PPER);
+`else
     assign fire = pon && 10'(pk) < nbt && jcs == pio + {7'd0, pk, 1'b0};
+`endif
     assign missing = fire && hsel && {2'b00, rows_ready} <= {2'b00, pk[7:2]};
 
     wire [255:0] word;

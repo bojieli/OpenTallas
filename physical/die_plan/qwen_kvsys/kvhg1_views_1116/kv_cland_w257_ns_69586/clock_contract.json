@@ -1,0 +1,46 @@
+{
+ "schema": "opentallas.core_clock_contract.v1",
+ "view_lib_sha256": "4f496ad41ee7d3bdfd1181995fd8a254bbc8b652365dc9b39ce34ee210376992",
+ "signed": true,
+ "signoff_verdict": "SIGNED",
+ "signoff_source": "kv_cland_w257_ns_69586/signoff.json sha256 b036ea02aa40b0b67ff3718f805d0d95d21a49ee09d4824e05f75941b008c02f",
+ "definition": "Pin-to-flop clock arrival measured from the core's own clock port with source latency 0 on every clock (set_clock_latency -source 0), propagated clock, extracted SPEF of the signed routed 6_final.odb; the die tool adds the parent arrival at the pin (early core tap = parent arrival - this mean). Boundary-register census per clock port: clk = the signoff pin-register set (flops on the data/ctl input and output cones, == signoff.json corners.<c>.insertion_pinflops, verified n and mean equal); fclk = flops clocked by fclk in the cone of the forwarded ring inputs d / t_rst_n (signoff excludes the forwarded clock and its ring inputs from its own census). Same definition for both pins.",
+ "pins": {
+  "clk": {
+   "tt": {
+    "mean_ps": 243.3764,
+    "n": 419,
+    "min_ps": 234.22,
+    "max_ps": 250.69,
+    "basis": "pin_register_mean",
+    "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 b036ea02aa40b0b6), clock clk, corner tt"
+   },
+   "ff": {
+    "mean_ps": 183.1963,
+    "n": 419,
+    "min_ps": 173.98,
+    "max_ps": 190.66,
+    "basis": "pin_register_mean",
+    "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 b036ea02aa40b0b6), clock clk, corner ff"
+   }
+  },
+  "fclk": {
+   "tt": {
+    "mean_ps": 113.0953,
+    "n": 1049,
+    "min_ps": 109.37,
+    "max_ps": 116.47,
+    "basis": "pin_register_mean",
+    "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 b036ea02aa40b0b6), clock fclk, corner tt"
+   },
+   "ff": {
+    "mean_ps": 84.705,
+    "n": 1049,
+    "min_ps": 80.69,
+    "max_ps": 88.27,
+    "basis": "pin_register_mean",
+    "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 b036ea02aa40b0b6), clock fclk, corner ff"
+   }
+  }
+ }
+}

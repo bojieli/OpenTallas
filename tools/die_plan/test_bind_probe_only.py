@@ -131,3 +131,31 @@ def test_probe_tie_cap_keeps_target_after_two_hundred_outside_bits():
         tied, {"one"}, {"one", "two"}, {"a_out": {"two"}, "z_in": {"one"}})
     assert outside == 201
     assert errors == ["TIED unmapped.k[3] = 0 (constant)", "TIED z_in.j[2] = 1 (constant)"]
+
+
+# ---- UNPLANNED-OWNER 12-26: a crossing without a lane names the types of both partitions
+def _unplanned(sp, dp):
+    b = bind.Binder.__new__(bind.Binder)
+    b.parts = {"a0": {"type": "ta"}, "b0": {"type": "tb"}}
+    return f"UNPLANNED {sp} -> {dp}: 30 as-built crossing bits with no plan lane path (0 b planned on direct lanes)" + b._pair_types(sp, dp)
+
+
+def test_unplanned_crossing_refuses_only_the_types_of_both_ends():
+    known, e = ["ta", "tb", "tc"], _unplanned("a0", "b0")
+    assert bind.probe_scope_split([e], {"emitted": ["tc"]}, known) == ([], ["WARN-OUT-OF-SCOPE " + e])
+    for t in ("ta", "tb"):
+        assert bind.probe_scope_split([e], {"emitted": [t]}, known) == ([e], [])
+    assert bind.probe_scope_split([e], None, known) == ([e], [])
+    assert bind.attribute_errors([e], known, {}) == ({"ta": [e], "tb": [e]}, [])
+
+
+def test_unplanned_crossing_with_an_unknown_partition_blocks_every_type():
+    known, e = ["ta", "tb", "tc"], _unplanned("a0", "nowhere")
+    assert bind.probe_scope_split([e], {"emitted": ["tc"]}, known) == ([e], [])
+    assert bind.attribute_errors([e], known, {}) == ({}, [e])
+
+
+def test_unplanned_crossing_refuses_the_split_variants_too():
+    known, e = ["ta", "ta__v1", "ta__v12", "ta__vb", "tb", "tc"], _unplanned("a0", "b0")
+    assert bind.probe_scope_split([e], {"emitted": ["ta__v1"]}, known) == ([e], [])
+    assert set(bind.attribute_errors([e], known, {})[0]) == {"ta", "ta__v1", "ta__v12", "tb"}

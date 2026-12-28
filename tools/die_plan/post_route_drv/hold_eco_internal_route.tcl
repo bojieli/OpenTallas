@@ -127,6 +127,7 @@ if {[info exists ::env(OT_HEI_FORCE_TOP)] && $::env(OT_HEI_FORCE_TOP) ne ""} {
   set hei_top $::env(OT_HEI_FORCE_TOP)
   puts "OT_HEI_ROUTE ceiling forced to $hei_top (OT_HEI_FORCE_TOP)"
 }
+puts "OT_HEI_ROUTE settings: OT_HEI_MAX_LAYER [expr {[info exists ::env(OT_HEI_MAX_LAYER)] && $::env(OT_HEI_MAX_LAYER) ne "" ? $::env(OT_HEI_MAX_LAYER) : "NOT SET (no ceiling of the kit is applied)"}], OT_DRT_TOP_WRONGWAY [expr {[info exists ::env(OT_DRT_TOP_WRONGWAY)] && $::env(OT_DRT_TOP_WRONGWAY) ne "" ? $::env(OT_DRT_TOP_WRONGWAY) : "NOT SET (off; an asap7lock-ot6 router needs 1)"}]"
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
 set out $::env(OT_HEI_OUT)
@@ -227,7 +228,8 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
 # OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
 # only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
 set hei_blocks {}
-if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
+if {[info exists ::env(OT_HEI_BLOCK_TSV)] && $::env(OT_HEI_BLOCK_TSV) ne ""} {
+  if {![file exists $::env(OT_HEI_BLOCK_TSV)]} { error "OT_HEI_ROUTE OT_HEI_BLOCK_TSV $::env(OT_HEI_BLOCK_TSV) is missing: the rects it names would not be kept free" }
   set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
   set hei_dbu [$blk getDbUnitsPerMicron]
   set fh [open $::env(OT_HEI_BLOCK_TSV) r]

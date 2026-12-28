@@ -84,6 +84,40 @@ def push_eta(host, rate_gb_h, now, run=None):
         pass
 
 
+LOW_FILE = ".local/state/disk_low_since"           # per host: "<disk> <since epoch> <checked epoch>" for each disk below ot-run's limit; drain_work.py reads it
+
+
+def low_rows(h, host, frees, cap_gb, now):
+    """keeps in h["low"] since when each disk of host is below its limit; -> the lines for the host's file"""
+    low, out = h.setdefault("low", {}), []
+    for disk, free in frees.items():
+        k = host + "|" + disk
+        if cap_gb and free < cap_gb * 1e9:
+            out.append("%s %d %d" % (disk, low.setdefault(k, int(now)), int(now)))
+        else:
+            low.pop(k, None)
+    return out
+
+
+def push_low(host, rows, run=None):
+    """best effort; an empty file = no disk below its limit"""
+    try:
+        sh_host(host, "mkdir -p ~/.local/state && printf '%%s\\n' %s > ~/%s.new && mv ~/%s.new ~/%s" % (" ".join(shlex.quote(x) for x in rows) or "''", LOW_FILE, LOW_FILE, LOW_FILE), run, 60)
+    except Exception:
+        pass
+
+
+def admit_caps():
+    """{host: GB}: the limits ot-run uses (host_drain.py)"""
+    try:
+        import host_drain as HD
+        caps = HD.load_caps()
+        return {x: HD.cap_of(caps, x) for x in HOSTS}
+    except Exception as e:
+        print("disk_rate: no disk limits: %s" % e, file=sys.stderr)
+        return {}
+
+
 def top_writer_lane(host, run=None, root=LANE_ROOT):
     """-> (lane, GB written in the last hour) of the biggest writer lane that is not infrastructure, or None"""
     try:
@@ -227,7 +261,7 @@ def warn_low(h, k, host, disk, free, now):
     return "DISK-WARN %s %s: only %.0f GB free (warning steps %s GB, alert floor %.0f GB)" % (host, disk, free / 1e9, "/".join("%.0f" % g for g in WARN_STEPS_GB), FLOOR_GB)
 
 
-def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None):
+def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None, low=None, caps=None):
     now = time.time() if now is None else now
     try:
         h = json.load(open(HIST))
@@ -236,8 +270,12 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
     pending = []
     warns = []
     warned_before = json.loads(json.dumps(h.get("warned", {})))
+    caps = caps if caps is not None else admit_caps() if pusher is None else {}       # a test that replaces the pusher asks no host
     for host in HOSTS:
-        for disk, free in sample(host).items():
+        frees = sample(host)
+        if frees and caps.get(host):                       # no answer or no limit: the host keeps its old file, which goes stale by itself
+            (low or push_low)(host, low_rows(h, host, frees, caps[host], now))
+        for disk, free in frees.items():
             k = host + "|" + disk
             h["pts"].setdefault(k, []).append((now, free)); h["pts"][k] = [(t, f) for t, f in h["pts"][k] if now - t < 3 * 3600]
             pr = project(h["pts"][k], now)

@@ -3,7 +3,7 @@
 //   po[0] row valid, po[3:1] op (0 PRE, 1 ACT, 6 REFpb), po[8:4] bank, po[27:9] row; po[28] column valid, po[29] write, po[34:30] bank, po[39:35] column.
 // Limits in ps from rtl/hdc/kv/ot_hdc_hbm_model.sv (Ramulator 2 HBM3 preset, JESD238 refresh), tRFCpb 200 ns and tRREFD 8 ns from the same file.
 // Not taken from the controller.  Write to read / write to precharge count from the command: CWL + burst + tWTR / tWR.
-// An edge distance n is legal when n * CK_PS >= limit.
+// An edge distance n is legal when n * CK_PS >= limit.  The product is 64 bits wide: in 32 bits it goes negative above 2,578,011 edges (a frame of five long tokens).
 module hbm_cmd_chk #(parameter integer PC=0, CK_PS=833, SHOW=8)(input wire ck, input wire [327:0] po);
  localparam integer CWL=6250,BL=1024, NR=22;
  function automatic integer lim(input integer r); case(r) 0:lim=16250; 1:lim=28125+16250; 2:lim=200000; 3:lim=8000; 4:lim=2500; 5:lim=3125; 6:lim=15000; 7:lim=28125; 8:lim=5625; 9:lim=CWL+BL+20625; 10:lim=16250;
@@ -14,7 +14,7 @@ module hbm_cmd_chk #(parameter integer PC=0, CK_PS=833, SHOW=8)(input wire ck, i
  integer e=0,bad=0,cn[0:NR-1],mn[0:NR-1],nc[0:3]; reg [31:0] open=0;
  integer act[0:31],pre[0:31],rd[0:31],wr[0:31],rf[0:31],ag[0:3],cg[0:3],wg[0:3],fa[0:3],la=LONG,lr=LONG,lw=LONG,lrf=LONG,lc=LONG,i,b;
  initial begin for(i=0;i<32;i=i+1) begin act[i]=LONG;pre[i]=LONG;rd[i]=LONG;wr[i]=LONG;rf[i]=LONG; end for(i=0;i<4;i=i+1) begin ag[i]=LONG;cg[i]=LONG;wg[i]=LONG;fa[i]=LONG;nc[i]=0; end for(i=0;i<NR;i=i+1) begin cn[i]=0; mn[i]=999999; end end
- task v(input integer r,input integer from); begin if(e-from<mn[r]) mn[r]=e-from; if((e-from)*CK_PS<lim(r)) begin bad=bad+1;cn[r]=cn[r]+1; if(bad<=SHOW) $display("HBMCHK pc=%0d edge=%0d bank=%0d %s: %0d edges = %0d ps, needs %0d ps",PC,e,b,nm(r),e-from,(e-from)*CK_PS,lim(r)); end end endtask
+ task v(input integer r,input integer from); begin if(e-from<mn[r]) mn[r]=e-from; if(longint'(e-from)*CK_PS<lim(r)) begin bad=bad+1;cn[r]=cn[r]+1; if(bad<=SHOW) $display("HBMCHK pc=%0d edge=%0d bank=%0d %s: %0d edges = %0d ps, needs %0d ps",PC,e,b,nm(r),e-from,(e-from)*CK_PS,lim(r)); end end endtask
  task s(input string what); begin bad=bad+1;cn[21]=cn[21]+1; if(bad<=SHOW) $display("HBMCHK pc=%0d edge=%0d bank=%0d %s",PC,e,b,what); end endtask
  always @(posedge ck) begin e=e+1;
   if(po[28]) begin b=po[34:30]; if(!open[b]) s("column command on a closed bank"); v(11,lc); v(12,cg[b%4]);   // the column first: a PRE on the same edge closes the bank after it

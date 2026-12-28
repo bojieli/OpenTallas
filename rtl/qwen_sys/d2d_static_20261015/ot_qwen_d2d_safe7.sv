@@ -467,8 +467,12 @@ endmodule
 module ot_qwen_d2d_static_end_s7 #(
     parameter integer FW = 548, CW = 16, PW = FW + 19 + CW,
     parameter [8*4-1:0] TXD = {8'd1, 8'd1, 8'd2, 8'd1},
-    parameter integer SFMUT = 0
+    parameter integer SFMUT = 0,
+    parameter integer TXDP_MAX = 0      // TXDP-SEL: 0 = delay fixed by TXD (as built), else largest selectable delay
 ) (
+`ifdef OT_TXDP_SEL
+    input  wire [31:0]      txdp_sel,     // TXDP-SEL: per-port capture delay (port p = byte p), used when TXDP_MAX > 0
+`endif
     input  wire [4:0]       ck,
     input  wire [25:0]      rst_n,
     input  wire             cfg_tx_we, cfg_rx_we,
@@ -541,6 +545,12 @@ module ot_qwen_d2d_static_end_s7 #(
         localparam integer D = TXD[8*p +: 8];
         wire din = tx_slot[p] & ~halt;
         wire last_d;
+`ifdef OT_TXDP_SEL
+        if (TXDP_MAX > 0) begin : g_sel
+            ot_d2d_txdp_sel #(.MAX(TXDP_MAX > 0 ? TXDP_MAX : 2)) u_sel (.ck(ck[0]), .rst_n(rst_u), .din(din),
+                .sel(txdp_sel[8*p +: 8]), .last_d(last_d));
+        end else
+`endif
         if (D > 1) begin : g_pre
             reg [D-2:0] sr;
             always @(posedge ck[0] or negedge rst_u)

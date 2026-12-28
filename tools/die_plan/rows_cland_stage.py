@@ -16,7 +16,7 @@ count window) is NOT changed: only plan knobs that already exist and that bind /
         clock_landings.ring_wreg_reach gives; checked below against ring_write_reg before / after).  Rings that are not wide soft WREG
         rings (e.g. the 2-bit vid ring) have no such leg and are reported unmapped.
   TX    cland_origin -> u_cland_rstart_tx(_n) one long hop: partition_types.<t>.landing_relay_tx_stages = n (count_align_bind
-        .relay_tx_stages, schema 0..8): n ot_dp_landing_relay stages u_cland_rstart_tx_p0.. between origin and the tx flop.  The relay
+        .relay_tx_stages, schema 0..16): n ot_dp_landing_relay stages u_cland_rstart_tx_p0.. between origin and the tx flop.  The relay
         partitions that this origin starts begin n counts later (a START, not data: 0 data cycles; ca_relay_extra.py must regenerate the
         count_aligned table on the output plan, as for rows_kv_rowd).  n = stages_needed (slack split / wire reach), at least the
         value already in the plan.
@@ -41,7 +41,7 @@ FS = re.compile(r"(?:^|\.)cland_fstart_in_([A-Za-z_]\w*?)(?:\[\d+\])?$")
 RING = re.compile(r"(?:^|\.)u_cland_([A-Za-z_]\w*?)/")
 TXE = re.compile(r"(?:^|\.)u_cland_rstart_tx(?:_\d+)?[/.]")
 ORG = re.compile(r"(?:^|\.)u_cland_origin[/.]")
-MAXTX = 8
+MAXTX = 16   # = count_align_bind.RELAY_TX_MAX (KV-TX300 12-26)
 
 
 def classify(start, end):

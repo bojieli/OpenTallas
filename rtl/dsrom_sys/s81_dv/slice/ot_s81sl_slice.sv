@@ -52,7 +52,7 @@ module ot_s81sl_leaf #(
     parameter integer KV_ENABLE = 0, // one production D512 bank in designated die slice/leaf only
     parameter integer KV_HARD_RQ = 0, // reuse CLOSED D512 reduce and quant views
     // kv_leaf t2 hard-master form (ot_s81sl_kv_bank XD / KST / XMRG / YBASE); all 0 = unchanged
-    parameter [47:0] KV_XD = 48'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, parameter integer KV_YBASE = 0, parameter [63:0] KV_XST = 64'd0, parameter integer KV_CPQ = 3,
+    parameter [47:0] KV_XD = 48'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, parameter integer KV_YBASE = 0, parameter [63:0] KV_XST = 64'd0, parameter [31:0] KV_SEAM = 32'd0, parameter integer KV_CPQ = 3,
     parameter integer KV_CNIK = 0,   // RTLGAP-SUKV: KV_ENABLE leaf also runs CN 12 / IK 13 on its bank (opt-in)
     parameter integer KV_CP = 0,     // RTLGAP-SUKV: KV_ENABLE leaf also has the compressor pool CP 14 (opt-in)
     parameter integer VS_MUT = 0,      // bench negative controls only (ot_s81sl_vs MUT); 0 in every build
@@ -182,7 +182,7 @@ module ot_s81sl_leaf #(
     always @(posedge clk or negedge rst_n)if(!rst_n)kv_conflict<=0;
       else if(kvbusy && (vs_xrv || vs_xwv || (s_v && !kv_cmd)))kv_conflict<=1;
     generate if(KV_ENABLE)begin:g_kv
-      ot_s81sl_kv_leaf #(.CNIK(KV_CNIK),.CP(KV_CP),.HARD_RQ(KV_HARD_RQ),.KV_XD(KV_XD),.KV_KST(KV_KST),.KV_XMRG(KV_XMRG),.KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_CPQ(KV_CPQ)) u_kv(.clk(clk),.rst_n(rst_n),.c_v(s_v),.c_d(s_d),
+      ot_s81sl_kv_leaf #(.CNIK(KV_CNIK),.CP(KV_CP),.HARD_RQ(KV_HARD_RQ),.KV_XD(KV_XD),.KV_KST(KV_KST),.KV_XMRG(KV_XMRG),.KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_SEAM(KV_SEAM), .KV_CPQ(KV_CPQ)) u_kv(.clk(clk),.rst_n(rst_n),.c_v(s_v),.c_d(s_d),
        .busy(kvbusy),.done(kvdone),.fault(kvfault),.x_rv(kv_xrv),.x_ra(kv_xra),
        .x_qv(x_qv && kvbusy),.x_qd(x_qd),.x_wv(kv_xwv),.x_wa(kv_xwa),.x_wm(kv_xwm),.x_wd(kv_xwd));
     end else begin:g_no_kv
@@ -253,7 +253,15 @@ module ot_s81sl_leaf #(
         .u_v(u_v), .u_i(u_i), .u(u), .sid(sid), .k(k), .m_v(m_v), .m_q(m_q), .m_b(m_b), .m_i(m_i),
         .um_v(um_v), .um_q(um_q), .um_b(um_b), .um_i(um_i), .xf_v(xf_v), .xf_s(xf_s), .xf(xf), .fault(f_vq));
     // vsw / RA lane / ve faults are sticky in their leaves and reach vs (sw_fi / ra_fi / ve_fi -> vs fault)
-    assign fault = f_vp | f_vn | f_vq | f_vs | kvfault | kv_conflict;
+    // KVLEAF 12-26: with the seam stages (kv_leaf t2) the sources of the error flag lie up to 800 um apart: one register per source,
+    // the flag comes one clock later.  KV_SEAM 0 is the direct OR as before.
+    generate if (KV_SEAM != 32'd0) begin : g_flt
+        (* keep *) reg [5:0] fq;
+        always @(posedge clk or negedge rst_n) if (!rst_n) fq <= 6'd0; else fq <= {kv_conflict, kvfault, f_vs, f_vq, f_vn, f_vp};
+        assign fault = |fq;
+    end else begin : g_flt0
+        assign fault = f_vp | f_vn | f_vq | f_vs | kvfault | kv_conflict;
+    end endgenerate
 endmodule
 
 module ot_s81sl_slice #(
@@ -265,7 +273,7 @@ module ot_s81sl_slice #(
     parameter integer KV_ENABLE = 0, // opt-in production KV bank on leaf0; no view alias
     parameter integer KV_HARD_RQ = 0, // reuse CLOSED D512 reduce and quant views
     // kv_leaf t2 hard-master form (ot_s81sl_kv_bank XD / KST / XMRG / YBASE); all 0 = unchanged
-    parameter [47:0] KV_XD = 48'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, parameter integer KV_YBASE = 0, parameter [63:0] KV_XST = 64'd0, parameter integer KV_CPQ = 3,
+    parameter [47:0] KV_XD = 48'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, parameter integer KV_YBASE = 0, parameter [63:0] KV_XST = 64'd0, parameter [31:0] KV_SEAM = 32'd0, parameter integer KV_CPQ = 3,
     parameter integer KV_CNIK = 0,   // RTLGAP-SUKV: leaf0 bank also runs CN / IK (needs KV_ENABLE)
     parameter integer KV_CP = 0,     // RTLGAP-SUKV: leaf0 also hosts the compressor pool (needs KV_ENABLE)
     parameter integer VS_MUT = 0,    // bench negative controls only (ot_s81sl_vs MUT through the leaves); 0 in every build
@@ -328,9 +336,12 @@ module ot_s81sl_slice #(
     wire [4:0] xfv_l, xfv_x, xfs_l, xfs_x; wire [5*276-1:0] xf_l, xf_x;
     wire [4:0] f_lf;
     wire [4:0] ev_l, ev_x, gv_l; wire [9:0] ec_l, ec_x, gc_l; wire [479:0] ed_l, ed_x; wire [159:0] gd_l;
+`ifdef OT_RD_SLICE
+    wire [4:0] f_dn;
+`endif
     genvar k;
     generate for (k = 0; k < 5; k = k + 1) begin : lf
-        ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .KV_ENABLE(KV_ENABLE && k==0), .KV_CNIK(KV_CNIK), .KV_CP(KV_CP), .KV_HARD_RQ(KV_HARD_RQ), .KV_XD(KV_XD), .KV_KST(KV_KST), .KV_XMRG(KV_XMRG), .KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_CPQ(KV_CPQ),
+        ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .KV_ENABLE(KV_ENABLE && k==0), .KV_CNIK(KV_CNIK), .KV_CP(KV_CP), .KV_HARD_RQ(KV_HARD_RQ), .KV_XD(KV_XD), .KV_KST(KV_KST), .KV_XMRG(KV_XMRG), .KV_YBASE(KV_YBASE), .KV_XST(KV_XST), .KV_SEAM(KV_SEAM), .KV_CPQ(KV_CPQ),
             // PATH-S81 X2: this leaf's R3 station depths
             .VP_XR(LF_VP_XR[k]), .CS_HI_D(LF_CS_HI_D[4 * k +: 4]), .CS_HI_GS(LF_CS_HI_GS[4 * k +: 4]), .CS_HO_D(LF_CS_HO_D[4 * k +: 4]), .CS_HO_GS(LF_CS_HO_GS[4 * k +: 4]), .CS_H_G(LF_CS_H_G[4 * k +: 4]),
             .VN_XRD(LF_VN_XRD[4 * k +: 4]), .CS_VNI_D(LF_CS_VNI_D[4 * k +: 4]), .CS_VNO_D(LF_CS_VNO_D[4 * k +: 4]), .CS_Y_D(LF_CS_Y_D[4 * k +: 4]), .CS_U_D(LF_CS_U_D[4 * k +: 4]), .CS_SW_D(LF_CS_SW_D[4 * k +: 4]), .CS_SWR_D(LF_CS_SWR_D[4 * k +: 4]),
@@ -343,6 +354,19 @@ module ot_s81sl_slice #(
             .e_v(ev_l[k]), .e_c(ec_l[2 * k +: 2]), .e_d(ed_l[96 * k +: 96]),
             .g_v(gv_l[k]), .g_c(gc_l[2 * k +: 2]), .g_d(gd_l[32 * k +: 32]), .fault(f_lf[k]));
         // leaf <-> centre glue: equal depth for every leaf
+`ifdef OT_RD_SLICE
+        ot_s81sl_dnsl #(.D(DL)) u_dn (.clk(clk), .rst_n(rst_n), .fault(f_dn[k]),
+            .d({c_v_x[k], c_d_x, sw_v_x[k], sw_a_x[10 * k +: 10], sw_m_x[8 * k +: 8], sw_d_x[256 * k +: 256],
+`ifdef OT_S81SL_RBWAIT
+                cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_w[k], rb_d_w,
+`else
+                cw_v_x[2 * k +: 2], cw_a_x[24 * k +: 24], cw_d_x[64 * k +: 64], rb_v_x, rb_d_x,
+`endif
+                gv_x, gc_x, gd_x}),
+            .q({c_v_l[k], c_d_l[160 * k +: 160], sw_v_l[k], sw_a_l[10 * k +: 10], sw_m_l[8 * k +: 8], sw_d_l[256 * k +: 256],
+                cw_v_l[2 * k +: 2], cw_a_l[24 * k +: 24], cw_d_l[64 * k +: 64], rb_v_l[k], rb_d_l[32 * k +: 32],
+                gv_l[k], gc_l[2 * k +: 2], gd_l[32 * k +: 32]}));
+`else
         ot_s81sl_rly #(.W(1 + 160 + 1 + 10 + 8 + 256 + 2 + 24 + 64 + 1 + 32 + 1 + 2 + 32), .D(DL)) u_dn (.clk(clk),
             .d({c_v_x[k], c_d_x, sw_v_x[k], sw_a_x[10 * k +: 10], sw_m_x[8 * k +: 8], sw_d_x[256 * k +: 256],
 `ifdef OT_S81SL_RBWAIT
@@ -354,6 +378,7 @@ module ot_s81sl_slice #(
             .q({c_v_l[k], c_d_l[160 * k +: 160], sw_v_l[k], sw_a_l[10 * k +: 10], sw_m_l[8 * k +: 8], sw_d_l[256 * k +: 256],
                 cw_v_l[2 * k +: 2], cw_a_l[24 * k +: 24], cw_d_l[64 * k +: 64], rb_v_l[k], rb_d_l[32 * k +: 32],
                 gv_l[k], gc_l[2 * k +: 2], gd_l[32 * k +: 32]}));
+`endif
         ot_s81sl_rly #(.W(1 + 256 + 1 + 32 + 2 + 276 + 1 + 2 + 96), .D(DL)) u_up (.clk(clk),
             .d({lo_v_l[k], lo_d_l[256 * k +: 256], p_v_l[k], p_d_l[32 * k +: 32], xfv_l[k], xfs_l[k], xf_l[276 * k +: 276],
                 ev_l[k], ec_l[2 * k +: 2], ed_l[96 * k +: 96]}),
@@ -452,11 +477,16 @@ module ot_s81sl_slice #(
         ot_s81sl_rly #(.W(1104), .D(DX)) u_x (.clk(clk), .d(xw4), .q(xc[1104 * c +: 1104]));
     end endgenerate
     // slice fault (sticky in every sub-leaf), registered
+`ifdef OT_RD_SLICE
+    wire f_leafs = (|f_lf) | (|f_dn);
+`else
+    wire f_leafs = |f_lf;
+`endif
     reg flt;
 `ifdef OT_S81SL_RBWAIT
-    always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg | f_rbw;
+    always @(posedge clk) flt <= f_leafs | f_xg | f_xr | f_cap | f_xf | f_eg | f_rbw;
 `else
-    always @(posedge clk) flt <= (|f_lf) | f_xg | f_xr | f_cap | f_xf | f_eg;
+    always @(posedge clk) flt <= f_leafs | f_xg | f_xr | f_cap | f_xf | f_eg;
 `endif
     assign fault = flt;
 endmodule

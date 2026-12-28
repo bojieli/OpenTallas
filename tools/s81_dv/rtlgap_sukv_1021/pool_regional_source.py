@@ -24,6 +24,9 @@ The tb's hierarchical probe dut.lo_v[0] keeps its name (landed lane valid).
 import hashlib, json, re, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pool_safe_source import soft_only  # noqa: E402
+
 R = Path(__file__).resolve().parents[3]
 LANE_OLD = """    generate for (l = 0; l < 8; l = l + 1) begin : g_lane
         ot_s81sl_cmp_pool_lane_pooln #(.LM(LM), .LA(LA), .MUT(MUT)) u_l (
@@ -136,7 +139,7 @@ def rings_rs(name, width, ck_f, ck, rs_fmt, i, o, f):
 
 def make_safe(variant):
     src = R / f'rtl/dsrom_sys/s81_dv/slice/pool_safe_{variant}.sv'
-    t = src.read_text()
+    t = soft_only(src.read_text())           # the regional pool has soft lanes only (HARD 0)
     assert t.count(LANE_OLD_SAFE) == 1, 'safe lane block'
     # one reset leaf per landing ring (a shared per-lane relay drove all 5 rings' rs: 40 loads)
     new = LANE_NEW_SAFE.replace('@@IN@@', rings_rs('u_li', 35, 'clk', 'ck_l[l]', 'lrs[{}]', 'li_src', 'li', 'lif[l]')) \

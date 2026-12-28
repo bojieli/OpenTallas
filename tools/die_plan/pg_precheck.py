@@ -13,7 +13,7 @@ Per placed macro, in order:
   reach      gen_phys.core_pg_reach at the placement against the tile strap lattice of pdn.tcl: a supply with ZERO pin shapes
              a strap can via is unpowered; the unreached shapes are listed (some shapes only = PARTIAL, reported, not blocking:
              shapes of one LEF PORT are tied inside the macro and sign-off pg_connectivity judges islands).
-Verdict per macro: POWERED | PARTIAL | UNPOWERED | ALLOWED_NO_PINS | UNJUDGED.  Kit verdict: FAIL when any macro is UNPOWERED,
+Verdict per macro: POWERED | PARTIAL | UNPOWERED | ALLOWED_NO_PINS | UNJUDGED | AFTER_FLOORPLAN (master in OT_PG_BRIDGE).  Kit verdict: FAIL when any macro is UNPOWERED,
 PASS otherwise (NA: no hard macro; NOT_RUN: macros cannot be resolved to LEF/placement, reason shown; never blocks).
 ALLOWED_NO_PINS = a master of the allowed-empty families (ot_rom_, ot_sram_, d2d_sram_, ot_qkvd_ucie_, ot_s81_pma_) whose LEF has no
 VDD/VSS pin at all (nothing to power).  The empty-GDS allowance (merged DRC) is about layout content, not power: a family macro WITH
@@ -200,6 +200,16 @@ def has_supply_pins(block):
     return all(re.search(r'\bPIN\s+' + p + r'\b', block) for p in ('VDD', 'VSS'))
 
 
+def bridge_masters(kit):
+    """masters the floorplan feeds by itself (OT_PG_BRIDGE in config.mk + the staged pg_macro_bridge.tcl, S81-GUNIT 12-26): that hook puts M6 bridges on
+    every supply pin and stops the floorplan if one is missing.  Without the staged hook the names say nothing."""
+    kit = Path(kit)
+    if not (kit/'pg_macro_bridge.tcl').is_file() or not (kit/'config.mk').is_file():
+        return set()
+    v = re.findall(r'^\s*export\s+OT_PG_BRIDGE\s*[:?]?=\s*(.*?)\s*$', (kit/'config.mk').read_text(errors='replace'), re.M)
+    return set(v[-1].split()) if v else set()
+
+
 def judge_kit(kit, plan=None):
     kit = Path(kit)
     rec = dict(schema=SCHEMA, kit=str(kit), verdict='NA', macros=[], reason='')
@@ -238,6 +248,7 @@ def judge_kit(kit, plan=None):
         except (ValueError, KeyError):
             pass
     unresolved = []
+    bridged = bridge_masters(kit)
     for inst, x, y, o, _mst in sites:
         m = dict(inst=inst, master=im.get(inst), x=x, y=y, orient=o, verdict='UNJUDGED', pins_missing=[], why=[])
         rec['macros'].append(m)
@@ -260,6 +271,9 @@ def judge_kit(kit, plan=None):
             continue
         if inst in meas:
             m.update(verdict='UNPOWERED', pins_missing=meas[inst], why=['measured OT_PG_MACRO_REACH STOP'])
+            continue
+        if mst in bridged:
+            m.update(verdict='AFTER_FLOORPLAN', why=['judged after floorplan: OT_PG_BRIDGE (pg_macro_bridge.tcl) feeds it there and stops if a pin stays open'])
             continue
         if inst in finds:
             m.update(verdict='UNPOWERED', why=[f"generator finding net={finds[inst]['net']}: {finds[inst]['reason']}"])
@@ -335,6 +349,8 @@ def judge_kit(kit, plan=None):
         rec['verdict'] = 'PASS'
         if unresolved:
             rec['reason'] = f'{len(unresolved)} macro(s) not resolvable (not judged): ' + ' '.join(unresolved[:4])
+        if cnt.get('AFTER_FLOORPLAN'):
+            rec['reason'] = '; '.join(filter(None, [rec['reason'], f"{cnt['AFTER_FLOORPLAN']} macro(s) judged after floorplan (OT_PG_BRIDGE)"]))
     return rec
 
 

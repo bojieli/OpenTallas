@@ -269,6 +269,22 @@ def convert(rec, sites, module, clock_port="clk", outline=None, calibration=Fals
     return sl
 
 
+CLOCK_WIDTH_MULTIPLIERS = (1, 5)        # of 24 nm on M4 / M5, up to the 8 core_infra accepts; same table as ot_ci_clock_widths in core_infra.tcl
+
+
+def parse_ndr(text):
+    """--ndr -> None or (width, spacing) multipliers; a width the router's width table does not have ends the call"""
+    if text == "none":
+        return None
+    try:
+        w, s = (int(v) for v in text.split(","))
+    except ValueError:
+        raise SystemExit(f"--ndr {text!r}: give width,spacing multipliers or none")
+    if w not in CLOCK_WIDTH_MULTIPLIERS:
+        raise SystemExit(f"--ndr {text}: clock wires of {24 * w} nm on M4 / M5 are not in the width table; use width 1 (24 nm) or 5 (120 nm), or none")
+    return w, s
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan", help="plan json (list of records or one record; .gz ok)")
@@ -276,7 +292,8 @@ def main():
     ap.add_argument("--sites", required=True); ap.add_argument("--module", required=True)
     ap.add_argument("--clock-port", default="clk"); ap.add_argument("--calibration", action="store_true")
     ap.add_argument("--die", default="s81"); ap.add_argument("--outline", default=None, help="W,H um (default: rows + symmetric margin)")
-    ap.add_argument("--ndr", default="2,2", help="trunk NDR width,spacing multipliers (default 2,2); \"none\" = standard-width clock nets (no clock_ndr)")
+    ap.add_argument("--ndr", required=True, help="trunk NDR width,spacing multipliers, width 1 or 5 (1,2 = normal width, double spacing); \"none\" = standard-width clock nets "
+                    "(no clock_ndr).  No default since 12-25: the old one, 2,2, drew 48 nm wires, which M4.W.3 / M5.W.3 forbid")
     ap.add_argument("--band", choices=("gate", "info"), default="gate",
                     help="core latency band policy in core_infra (default gate = unchanged); info = 12.3a design target, "
                          "only window <= 20 + slew <= 80 gate (COORD RULING S81-CORE-LAT-R9)")
@@ -291,7 +308,7 @@ def main():
     if rec is None:
         raise SystemExit(f"no record {a.name!r}")
     ol = [float(v) for v in a.outline.split(",")] if a.outline else None
-    ndr = None if a.ndr == "none" else tuple(int(v) for v in a.ndr.split(","))
+    ndr = parse_ndr(a.ndr)
     sl = convert(rec, read_sites(a.sites), a.module, a.clock_port, outline=ol, calibration=a.calibration, die=a.die,
                  ndr=ndr or (2, 2))
     if ndr is None:

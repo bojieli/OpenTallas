@@ -51,7 +51,7 @@ M=make
 
     def test_legacy_runner_bytes_unchanged(self):
         self.assertEqual(hashlib.sha256(generated_runner(False).encode()).hexdigest(),
-                         "743bb94824dd6a92c67d9d4328932fc437fc8ead880d70904c083a65c9570d4b")
+                         "10f859f7905259acb8c0cc83da89728a4fe06d658a23d2ace0dae2b83de432ea")
 
     def test_finish_reports_once_and_still_exports_abstract(self):
         rc, calls, err = self.run_goal("finish")

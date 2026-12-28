@@ -2358,3 +2358,60 @@ def test_write_passes_the_file_to_the_tally(tmp_path, monkeypatch):
     S.write([], cache, tmp_path, "now")
     assert seen["nr"] == {NR_SHA}
     assert "NOTREAL-MASTER.tsv" in S.PUBLISH_INPUTS
+
+
+def test_defect_marks_go_through_the_real_publish_path_and_change_no_count(tmp_path):
+    """COORD 12-25: 24 routed kv3_pc types stay at stage 1 with a visible total; the mark may move no number and stays out of the signed count only through SIGNED-EXCLUDE"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    text = "LOGIC DEFECT, REBUILD REQUIRED (pipeline stages of the four cores differ)"
+    out = {}
+    for name, mark in (("before", ""), ("after", text), ("second", "port-fed hold open | " + text), ("mention", "no LOGIC DEFECT, REBUILD REQUIRED here")):
+        lanes = tmp_path / name / "lanes"
+        lanes.mkdir(parents=True)
+        if mark:
+            (lanes / "DIE-OBLIGATION.tsv").write_text("KV\td\t%s\n" % mark)
+        rows, lanes = _publish(tmp_path / name, [item("mod_d", src=src)])
+        text_out = (lanes / "PUBLISHED-COUNT.txt").read_text()
+        out[name] = ([ln for ln in text_out.splitlines() if ln.startswith(("SIGNED OFF", "ROUTED, stage 1"))], [ln for ln in text_out.splitlines() if ln.startswith("MEASURED DEFECT MARKS")])
+        assert by_unit(rows)["d"]["stage1"] == "yes"
+    assert out["before"][0] and all(v[0] == out["before"][0] for v in out.values())
+    assert out["before"][1] == [] and out["mention"][1] == []
+    lines = next((tmp_path / "after").rglob("PUBLISHED-COUNT.txt")).read_text().splitlines()
+    at = next(i for i, ln in enumerate(lines) if ln.startswith("ROUTED, stage 1"))
+    assert lines[at + 1].startswith("MEASURED DEFECT MARKS")      # directly below the routed number, so nobody reads it as finished
+    for name in ("after", "second"):
+        assert out[name][1] == ["MEASURED DEFECT MARKS (counted at stage 1, report only, no count change): LOGIC DEFECT, REBUILD REQUIRED: 1 counted routed units (KV 1), of them signed 0"]
+
+
+def test_total_note_goes_through_the_real_publish_path_and_changes_no_count(tmp_path):
+    """COORD 12-26: a question about the plan total stands under the routed number; without the file, or with comments only, the text is as before"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    out = {}
+    for name, note in (("absent", None), ("comment", b"# nothing open\n\n"), ("note", b"# why\n166 S81 street stations are not in this total;\tstatus being clarified\n"), ("broken", b"\xff\xfe")):
+        lanes = tmp_path / name / "lanes"
+        lanes.mkdir(parents=True)
+        if note is not None:
+            (lanes / S.TOTAL_NOTES).write_bytes(note)
+        _, lanes = _publish(tmp_path / name, [item("mod_d", src=src)])
+        out[name] = (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines()
+    numbers = {n: [ln for ln in v if ln.startswith(("HEADLINE", "SIGNED OFF", "ROUTED, stage 1", "routing\t", "timing\t"))] for n, v in out.items()}
+    assert len(numbers["absent"]) == 5 and all(v == numbers["absent"] for v in numbers.values())
+    noted = {n: [ln for ln in v if ln.startswith("NOTE ON THE TOTAL")] for n, v in out.items()}
+    assert noted["absent"] == noted["comment"] == []
+    assert noted["note"] == ["NOTE ON THE TOTAL: 166 S81 street stations are not in this total; status being clarified"]
+    assert noted["broken"] == ["NOTE ON THE TOTAL: COUNT-TOTAL-NOTES.txt could not be read (UnicodeDecodeError)"]
+    rows = [dict(die="S81", stage1="yes"), dict(die="QC", stage1="no"), dict(die="HBM", stage1="yes")]
+    (tmp_path / S.TOTAL_NOTES).write_text("incl. 166 stations: {routed} of {units+166}; list {units}; {other}\n")
+    assert S.total_notes(tmp_path, rows) == "NOTE ON THE TOTAL: incl. 166 stations: 1 of 168; list 2; {other}\n"      # HBM is parked: in neither number
+    at = next(i for i, ln in enumerate(out["note"]) if ln.startswith("ROUTED, stage 1"))
+    assert out["note"][at + 1] == noted["note"][0]
+
+
+def test_defect_line_counts_split_word_columns_apart_and_only_routed_ones():
+    mark = "SPLIT INPUT WORD IN T29.1: parts of one x word arrive at different clocks"
+    row = lambda u, s1, m: dict(die="S81", unit=u, stage1=s1, signed="no", die_obligation=m)
+    rows = [row("a", "yes", mark), row("b", "yes", "old text; " + mark), row("c", "no", mark), row("d", "yes", "LOGIC DEFECT, REBUILD REQUIRED (x)"), row("e", "yes", "")]
+    line = S.defect_line(rows)
+    assert "SPLIT INPUT WORD IN T29.1: 2 counted routed units (S81 2), of them signed 0" in line
+    assert "LOGIC DEFECT, REBUILD REQUIRED: 1 counted routed units (S81 1)" in line
+    assert S.defect_line([row("e", "yes", "")]) == ""

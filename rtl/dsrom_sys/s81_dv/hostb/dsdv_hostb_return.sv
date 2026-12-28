@@ -3,7 +3,8 @@
 // require_kit is source-bound only to G8 WALK issuer6c77b4 (valid/token[52:32]);
 // future producer schemas need their own source contract, never infer user/pos.
 // Actual producer bits sampled at a compiled slot, never manufacture KIT/done.
-module dsdv_hostb_return(input wire ck,rst_n,configured,
+// HOP_ALL 1: distance 255 in [412:405] (lowered by every die, never reaches 0 before the head) and the copy bit in [413].
+module dsdv_hostb_return #(parameter integer HOP_ALL=0)(input wire ck,rst_n,configured,copy_id,
  input wire sample_slot,send_slot,require_kit,context_valid,
  input wire [7:0] stage_id,input wire [1:0] rank_id,
  input wire [15:0] tid,input wire [9:0] user_id,
@@ -30,6 +31,7 @@ module dsdv_hostb_return(input wire ck,rst_n,configured,
    held[87:78]=hu;held[108:88]=hp;held[129:109]=hk;
    held[161:130]=he;held[209:162]=hd;held[273:210]=hg;
    held[350:274]=hh;held[404:351]=hkd;
+   if(HOP_ALL!=0)begin held[412:405]=8'd255;held[413]=copy_id;end
  end
  always @(posedge ck)begin
    return_ring[1103:1]<={571'd0,held,8'd0,4'd0,5'd1,3'd6};

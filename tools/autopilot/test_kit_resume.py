@@ -961,7 +961,7 @@ def test_gunit_pg_installation_and_planner_change_invalidate_floorplan(tmp_path)
     fake_image()
     files = dict(KIT_FILES)
     base = Path(__file__).resolve().parents[1]
-    helpers = ['pg_gunit.py', 'pg_gunit.tcl', 'pg_macro_reach.py', 'pg_macro_reach.tcl', 'pg_macro_jog.tcl']
+    helpers = ['pg_gunit.py', 'pg_gunit.tcl', 'pg_macro_reach.py', 'pg_macro_reach.tcl', 'pg_macro_jog.tcl', 'pg_macro_bridge.tcl', 'pg_macro_bridge.py']
     for helper in helpers:
         files[helper] = (base / 'die_plan' / helper).read_text()
     files['grt183_make.sh'] = (base.parent / 'physical/common_flow/grt183_make.sh').read_text()

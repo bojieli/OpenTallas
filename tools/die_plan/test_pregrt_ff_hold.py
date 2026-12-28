@@ -372,7 +372,15 @@ def test_cross_tap_guard_keeps_grid_taps_named_in_the_ff_overlay(tmp_path):
     r = subprocess.run([tclsh, str(drv)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     # grid taps kept (overlay FF early where it has one, the SDC value otherwise); core tap and absent port dropped
-    assert r.stdout.split("\n")[:-1] == ["clk_t47 clk 9.9000", "clk_t6 clk -9.2000", "clk_t7 clk -40.0000", "clk_t90 clk -9.6000"]
+    grid = ["clk_t47 clk 9.9000", "clk_t6 clk -9.2000", "clk_t7 clk -40.0000", "clk_t90 clk -9.6000"]
+    assert r.stdout.split("\n")[:-1] == grid
+    # CORE-LAUNCH 12-25: only the value 1 adds the core tap, with the early value live in mode ff (not the SDC one, not the plain one)
+    import os
+    for val, want in (("", grid), ("0", grid), ("1", ["clk_c0 clk -130.0000"] + grid)):
+        r = subprocess.run([tclsh, str(drv)], capture_output=True, text=True, env=dict(os.environ, OT_PREGRT_HOLD_CORE_LAUNCH=val))
+        assert r.returncode == 0, r.stderr
+        assert [l for l in r.stdout.splitlines() if not l.startswith("OT_PREGRT_FF_HOLD")] == want, val
+        assert ("core launch guard on: 1 core taps" in r.stdout) == (val == "1")
 
 
 def test_rr_pass_chunk_limit_and_setup_guard(tmp_path):
@@ -437,3 +445,21 @@ pg_repair_hold all 5 1000
         "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
         "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
     ]
+
+
+def test_core_launch_key_is_off_by_default_and_reaches_the_step():
+    """CORE-LAUNCH 12-25: absent / false writes no line; true writes it, and run_kit hands it to the hold step."""
+    on = {"pregrt_ff_hold": True}
+    line = "export OT_PREGRT_HOLD_CORE_LAUNCH = 1"
+    assert line not in PG.config_lines({"clock": on}) and line not in PG.config_lines({"clock": dict(on, pregrt_hold_core_launch=False)})
+    assert line in PG.config_lines({"clock": dict(on, pregrt_hold_core_launch=True)})
+    assert PG.config_lines({"clock": {"pregrt_hold_core_launch": True}}) == []     # no build, no line
+    PG.set_die_clock({"pregrt_ff_hold": True, "pregrt_hold_core_launch": True})
+    try:
+        assert line in PG.config_lines({}) and line not in PG.config_lines({"clock": {"pregrt_hold_core_launch": False}})
+    finally:
+        PG.set_die_clock({})
+    step = (HERE / "gen_phys.py").read_text()
+    assert "OT_PREGRT_HOLD_CORE_LAUNCH=\\$(sed -n 's/^export OT_PREGRT_HOLD_CORE_LAUNCH = //p' /work/config.mk)" in step
+    for c in (schema.SCHEMA["properties"]["clock"], schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]):
+        assert c["properties"]["pregrt_hold_core_launch"] == {"type": "boolean"}

@@ -26,6 +26,7 @@
 # A port already in the window, or late (d-f max <= HI), is never touched: this hook only delays.
 # Lines: OT_FWB <port> ... per step, OT_FWB DONE <port> buffers=n d-f max a -> b min c -> d, OT_FWB SUMMARY.
 # Knobs: OT_FWB_HI (60), OT_FWB_LO (-285), OT_FWB_GAIN (2), OT_FWB_MAX (16), OT_FWB_BUFS, OT_FWB_CLOCK (clk),
+#   OT_FWB_SINGLE_START (0): 1 also measures a cland_fstart_out_<x> that is one bit without an index (the form the bind writes),
 #   OT_FWB_WIN_HI (171.6) / OT_FWB_WIN_LO (-385): the stock receiver window; a port left outside it prints OT_FWB WINDOW-FAIL.
 # Safety (Opus reviews 11-29): any error rolls back every buffer and net this run made (ports back on their own nets), so
 # 4_1_cts.odb is either fully balanced and legalized or carries none of its buffers (cells DPL already moved stay legal); names are unique on a re-run; the final DONE / SUMMARY
@@ -57,6 +58,17 @@ proc ot_fwb_bus_of {port} {
   regsub {\[[0-9]+\]$} $port {} p
   if {![regexp {^fclk_out_(.+)$} $p -> x]} { return "" }
   return $x
+}
+proc ot_fwb_data_ports {x single} {
+  # data ports measured against fclk_out_<x>.  The bind writes cland_fstart_out_<x> as ONE bit without an index, which the
+  # indexed pattern never finds; single = 1 (OT_FWB_SINGLE_START) takes it by its exact name.  Only when no indexed port of
+  # that name exists: the exact name of a real bus is the bus itself, not a pin.
+  set out {}
+  foreach p [get_ports -quiet [list "$x\[*\]"]] { lappend out $p }
+  set start [get_ports -quiet [list "cland_fstart_out_$x\[*\]"]]
+  if {![llength $start] && $single} { set start [get_ports -quiet [list "cland_fstart_out_$x"]] }
+  foreach p $start { lappend out $p }
+  return $out
 }
 
 # ---- OpenROAD part --------------------------------------------------------------------------------------------------
@@ -233,6 +245,8 @@ proc ot_fwb_run {} {
   set gain [ot_fwb_knob OT_FWB_GAIN 2]
   set lim [ot_fwb_knob OT_FWB_MAX 16]
   set clock [ot_fwb_knob OT_FWB_CLOCK clk]
+  set single [ot_fwb_knob OT_FWB_SINGLE_START 0]
+  if {$single ni {0 1}} { error "OT_FWB_SINGLE_START must be 0 or 1, not $single" }
   set ladder {}
   foreach nm [ot_fwb_knob OT_FWB_BUFS "BUFx4_ASAP7_75t_R BUFx2_ASAP7_75t_R HB1xp67_ASAP7_75t_R"] {
     set bm [[ord::get_db] findMaster $nm]
@@ -251,9 +265,7 @@ proc ot_fwb_run {} {
     set x [ot_fwb_bus_of $port]
     if {$x eq "" || [$bt getIoType] ne "OUTPUT" || [$bt getNet] eq "NULL"} continue
     set dpins {}
-    foreach pat [list "$x\[*\]" "cland_fstart_out_$x\[*\]"] {
-      foreach p [get_ports -quiet [list $pat]] { lappend dpins [sta::get_port_pin_error pin $p] }
-    }
+    foreach p [ot_fwb_data_ports $x $single] { lappend dpins [sta::get_port_pin_error pin $p] }
     if {![llength $dpins]} { puts "OT_FWB $port skip: no data bus ports $x\[*\]"; continue }
     set fp [get_ports -quiet [list $port]]
     if {[llength $fp] != 1} { puts "OT_FWB $port skip: port not unique in STA"; continue }

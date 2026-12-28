@@ -48,7 +48,7 @@ def run(root):
                 boot_commit_edge=30,clock_reset_id64=0x1021,
                 prev_return_input_capture=end_edge+1000,local_status_sample=end_edge+4,
                 local_return_send=end_edge+6,expected_data_stage=int(stage[1:]),expected_data_rank=meta['rank'])))
-    book=dict(tp_ranks=[0,1,2,3],jobs=jobs,scope='TEST_REAL_NATIVE_IMAGES_ONLY')
+    book=dict(tp_ranks=[0,1,2,3],jobs=jobs,reset_after_fault=dict(host_hold_clocks=64,root_counter_clocks=2047,clock_running=True),scope='TEST_REAL_NATIVE_IMAGES_ONLY')
     (root/'bookings.json').write_text(json.dumps(book,indent=1)+'\n')
     report=P.compile_pipeline(calendar,book,root,root/'emitted')
     assert report['status']=='PARTIAL' and report['emitted']==2

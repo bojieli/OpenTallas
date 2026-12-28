@@ -28,14 +28,19 @@ case "$V" in
   base|xnolx) ;; mut1) DEF=(-DMUT=1);; mut2) DEF=(-DMUT=2);; mutorder) DEF=(-DDSDV_SX_MUT_ORDER);;
   mutskew) DEF=(-DSX_MUT_SKEW);; selmut) DEF=(-DOT_HROW_SEL_MUT);;   # S81-KITS-HROW: one replicated select copy wrong
   fmask) DEF=(-DSX_FMASK);; fmaskmut) DEF=(-DSX_FMASK -DSX_FMASK_MUT);;   # S81-P9-FACE: role-derived face-masked slices
+  # RD-SVC-HI: row-pair sliced exchange (dsdv_svc_sx_sl) against golden + lockstep miter; the sl* mutants must FAIL
+  sl) ;; slswap) DEF=(-DMUT_SL=1);; slnoskew) DEF=(-DMUT_SL=2);; slb2b) DEF=(-DTB_B2B);;
+  slfmask) DEF=(-DSX_FMASK);;
   *) echo "variant?" >&2; exit 2;;
 esac
 mkdir -p "$O/$V"
-"$VL" --binary --top-module tb_dsdv_svc_sx -Mdir "$O/$V/obj" -j "${JOBS:-16}" --output-split 20000 --output-split-cfuncs 2000 -fno-inline --unroll-count 16 --unroll-limit 131072 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD \
+TB=tb_dsdv_svc_sx; SLF=()
+[[ "$V" == sl* && "$V" != selmut ]] && { TB=tb_dsdv_svc_sx_sl; SLF=($D/dsdv_svc_sx_sl.sv); DEF+=(-DOT_SVC_SX_SL); }
+"$VL" --binary --top-module $TB -Mdir "$O/$V/obj" -j "${JOBS:-16}" --output-split 20000 --output-split-cfuncs 2000 -fno-inline --unroll-count 16 --unroll-limit 131072 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD \
   -CFLAGS "${SX_CXX_OPT:--Os}" "${XINC[@]}" -I$D "${HEAD_DEF[@]}" "${XDEF[@]}" "${DEF[@]}" rtl/hdc/v41x/ot_hdc_v41x_attn_tile_s.sv rtl/hdc/v41x/ot_hdc_v41x_attn_tile.sv rtl/hdc/ot_hdc_fp32_f12.sv \
   rtl/hdc/ot_hdc_fastfp.sv rtl/hdc/ot_hdc_fp32_add_lat.sv rtl/hdc/ot_hdc_prefix.sv rtl/hdc/v41x/ot_dsrom_su_add6.sv \
   rtl/dsrom_sys/s81_glue/ot_s81_rly.sv rtl/dsrom_sys/s81_glue/dsfd_rly_masters_dv276.sv \
-  $D/dsdv_svc_sx_hrow.sv $D/dsdv_svc_sx.sv $D/test/tb_dsdv_svc_sx.sv > "$O/$V/build.log" 2>&1 || { tail -30 "$O/$V/build.log"; exit 1; }
-for s in $SEEDS; do "$O/$V/obj/Vtb_dsdv_svc_sx" +seed=$s > "$O/$V/run_s$s.log" 2>&1 || true
-  echo "$V seed $s: $(grep -E 'SX root|SX_BENCH' "$O/$V/run_s$s.log" | tr '\n' ' ')"
-  grep -E '^(SX root|SX_BENCH)' "$O/$V/run_s$s.log" || true; done   # the verdict lines on stdout, at line start (closure-loop regexes)
+  $D/dsdv_svc_sx_hrow.sv $D/dsdv_svc_sx.sv "${SLF[@]}" $D/test/$TB.sv > "$O/$V/build.log" 2>&1 || { tail -30 "$O/$V/build.log"; exit 1; }
+for s in $SEEDS; do "$O/$V/obj/V$TB" +seed=$s > "$O/$V/run_s$s.log" 2>&1 || true
+  echo "$V seed $s: $(grep -E 'SX|MISMATCH' "$O/$V/run_s$s.log" | tr '\n' ' ')"
+  grep -E '^(SX|MISMATCH)' "$O/$V/run_s$s.log" || true; done   # the verdict lines on stdout, at line start (closure-loop regexes)

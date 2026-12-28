@@ -476,6 +476,19 @@ def guard_release(rec):
     return rec
 
 
+def not_in_verdict(rec):
+    """Checks that failed or did not run and that the verdict does not cover, and boundary hold that is left to the parent.  A SIGNED record with a failed clock or
+    pin register check read as clean (S81-LEAF-TIMING 12-25: kvi_h, hold -72.72 ps at its ports, reasons empty).  Report only: no verdict changes.
+    -> dict(failed [names], not_run [names], port_hold_left_to_parent_ps, text)"""
+    ck = rec.get("checks") or {}
+    by = lambda w: sorted(k for k, v in ck.items() if isinstance(v, dict) and k not in MINIMAL_GATES and v.get("verdict") == w)
+    failed, not_run, port = by("FAIL"), by("NOT RUN"), boundary_hold_metric(rec)[0]
+    port = port if port is not None and port < HOLD_MIN_PS else None
+    said = (["failed: " + ", ".join(failed)] if failed else []) + (["not run: " + ", ".join(not_run)] if not_run else []) \
+        + ([f"port hold {port:+.2f} ps left to the parent"] if port is not None else [])
+    return dict(failed=failed, not_run=not_run, port_hold_left_to_parent_ps=port, text="; ".join(said))
+
+
 def apply(rec, value=None):
     """signoff.py hook: under the minimal profile, keep the legacy verdict/reasons as legacy_* and set the record's
     verdict/reasons from judge(); legacy profile: the record is returned unchanged (profile='legacy' stamped)."""
@@ -489,6 +502,7 @@ def apply(rec, value=None):
                setup_within_tolerance=j["setup_within_tolerance"], die_period_ps=j["die_period_ps"],
                **({"signed_period_ps": signed_period_ps(rec)} if signed_period_ps(rec) is not None else {}),
                profile_rule="R-MINIMAL + R-PERIOD (OWNER 2026-11-13)", verdict_governs=VERDICT_GOVERNS)
+    rec["not_in_verdict"] = not_in_verdict(rec)
     return guard_release(short_scan_guard(rec))
 
 

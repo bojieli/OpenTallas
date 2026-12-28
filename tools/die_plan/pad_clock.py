@@ -25,6 +25,10 @@ reset-tree or die-top change; absent "tap_entries" = kit byte-identical.
 import math
 import re
 
+# Pass-through (opt-in): an output pin may name an INPUT pad clock of the same type and period as source_clock_port. The
+# input is then a pure wire/buffer path to the output: sdc() writes a 1:1 generated clock from it, and face_guard refuses any
+# register or macro clocked by it, so no path to another clock of the type can exist and no exception is ever written.
+# Optional "clock_name" (input pins without data / cdc rows) names the SDC clock; default = the port name.
 ENTRY_HOP_UM = 405.0         # METHODOLOGY 12.1e: plan 405 um per hop (repeaters <= 450)
 ENTRY_KEYS = {'name', 'xy_um', 'stations_um', 'cell', 'region_um', 'sink_pins', 'evidence'}
 # PLAN-READERS-1 11-14 (FABLE-PLAN-B6B 6.4): optional entry field min_early_ps (number >= 0): the entry's macro pins are clocked
@@ -39,6 +43,20 @@ PHY_EXPORT_SOURCE_SDC = 'if {[file exists /work/phy_clock_export_source.tcl]} {s
 CDC_VALUES = ('synchronized',)
 CDC_RULE = ('COORD 10-31 ruling (3): synchronized plesiochronous pad clock -> asynchronous crossing, '
             'max delay one pad period (latency ignored), no hold check')
+
+
+THROUGH_EXCLUDES = ('sink_pins', 'data_inputs', 'cdc', 'cdc_evidence', 'entries', 'star')
+
+
+def clock_name(p):
+    """SDC clock name of a pad clock pin."""
+    return p.get('clock_name', p['name'])
+
+
+def through_inputs(ps):
+    """names of the input pad clocks an output pad clock passes through."""
+    ins = {p['name'] for p in ps if p['dir'] == 'in'}
+    return {p['source_clock_port'] for p in ps if p['dir'] == 'out' and p.get('source_clock_port') in ins}
 
 
 def pins(P, tn):
@@ -59,8 +77,11 @@ def pins(P, tn):
     periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.clock_pins(P, tn) + gen_phys.core_tap_pins(P, tn)})
     periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.die_clock_pins(P, tn)})    # arm D feed pin
     periods.update({n: float(P.die['period_ps']) * m for n, _x, _y, m in gen_phys.edge_clock_pins(P, tn)})
+    pad_dirs = {p.get('name'): p for p in c['pins'] if isinstance(p, dict) and isinstance(p.get('name'), str)}
+    taken = set(periods) | {'clk', 'vclk'} | {q['name'] for q in t.get('pads', [])} | {
+        r['name'] for r in t.get('clock', {}).get('hard_clock_sources', [])}
     for p in c['pins']:
-        if not isinstance(p, dict) or required - set(p) or set(p) - required - {'source_clock_port', 'sink_pins', 'cdc', 'cdc_evidence', 'data_inputs', 'data_outputs', 'entries', 'star', 'die_trunk', 'export_insertion_ps'}:
+        if not isinstance(p, dict) or required - set(p) or set(p) - required - {'source_clock_port', 'clock_name', 'sink_pins', 'cdc', 'cdc_evidence', 'data_inputs', 'data_outputs', 'entries', 'star', 'die_trunk', 'export_insertion_ps'}:
             raise ValueError(f'{tn}: pad_clock pin requires name/dir/period_ps/source/layer/xy_um')
         n = p['name']; pad = pads.get(n)
         if not isinstance(n, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', n) or n in seen:
@@ -87,10 +108,25 @@ def pins(P, tn):
             raise ValueError(f'{tn}.{n}: physical pad clock must use the partition top signal layer')
         if p['dir'] == 'out':
             src = p.get('source_clock_port')
-            if src not in periods or abs(per - periods[src]) > 1e-6 or 'sink_pins' in p:
+            through = pad_dirs.get(src) if isinstance(src, str) and src not in periods else None
+            if through is not None:
+                if through.get('dir') != 'in':
+                    raise ValueError(f'{tn}.{n}: source_clock_port {src} is itself an output pad clock')
+                if through.get('period_ps') != per or 'sink_pins' in p:
+                    raise ValueError(f'{tn}.{n}: a passed-through input pad clock {src} must have the same period_ps')
+                if any(k in through for k in THROUGH_EXCLUDES):
+                    raise ValueError(f'{tn}.{n}: passed-through input pad clock {src} may not declare {THROUGH_EXCLUDES}')
+            elif src not in periods or abs(per - periods[src]) > 1e-6 or 'sink_pins' in p:
                 raise ValueError(f'{tn}.{n}: output needs an actual same-period source_clock_port')
         elif 'source_clock_port' in p:
             raise ValueError(f'{tn}.{n}: external input cannot claim an internal source_clock_port')
+        if 'clock_name' in p:
+            cn = p['clock_name']
+            if p['dir'] != 'in' or any(k in p for k in ('data_inputs', 'cdc', 'cdc_evidence')):
+                raise ValueError(f'{tn}.{n}: clock_name is only for an input pad clock without data_inputs / cdc')
+            if not isinstance(cn, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', cn) or cn in taken:
+                raise ValueError(f'{tn}.{n}: clock_name {cn!r} is invalid or already a clock / pad name of the type')
+            taken.add(cn)
         if 'cdc' in p or 'cdc_evidence' in p:
             ev = p.get('cdc_evidence')
             if p.get('cdc') not in CDC_VALUES or p['dir'] != 'in' or not isinstance(ev, str) or not ev.strip():
@@ -528,14 +564,22 @@ def sdc(P, tn, text):
         selectors = ' '.join(LC.data_output_selectors(P, tn))
         text = 'set pad_data_outputs [get_ports {' + selectors + '}]\n' + text.replace('[all_outputs]', '$pad_data_outputs')
     # Define inputs before uncertainty is applied to [all_clocks].
-    clocks = ''.join(f"create_clock -name {p['name']} -period {gen_phys.t_lib(p['period_ps']):.4f} [get_ports {{{p['name']}[0]}}]\n"
+    dup = {clock_name(p) for p in ps if 'clock_name' in p} & set(sdc_clock_names(text))
+    if dup:
+        raise ValueError(f'{tn}: pad clock_name already a clock of the type: {sorted(dup)}')
+    clocks = ''.join(f"create_clock -name {clock_name(p)} -period {gen_phys.t_lib(p['period_ps']):.4f} [get_ports {{{p['name']}[0]}}]\n"
                      for p in ps if p['dir'] == 'in')
     text = clocks + text
     edge_names = {n for n, *_ in gen_phys.edge_clock_pins(P, tn)}
+    wired = through_inputs(ps)
+    through = {p['name']: clock_name(p) for p in ps if p['name'] in wired}
     for p in exports:
-        master = p['source_clock_port'] if p['source_clock_port'] in edge_names else 'clk'
+        src = p['source_clock_port']
+        master, source = (src if src in edge_names else 'clk'), src
+        if src in through:
+            master, source = through[src], src + '[0]'
         text += (f"create_generated_clock -name {p['name']} -master_clock {master} "
-                 f"-source [get_ports {{{p['source_clock_port']}}}] -divide_by 1 [get_ports {{{p['name']}[0]}}]\n")
+                 f"-source [get_ports {{{source}}}] -divide_by 1 [get_ports {{{p['name']}[0]}}]\n")
     data = [(p['name'], row) for p in ps for row in p.get('data_inputs', [])]
     if data:
         # These pads belong to their recovered clock, not the die seam's

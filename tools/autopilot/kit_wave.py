@@ -218,7 +218,7 @@ GATE_KEYS = ("bind", "clock")                 # plan event checks that must be P
 RELAY_BAY_RE = {"s81": r"^slice_station__", "qwen_compute": r"^sl[ew]_(?:stm|fw|fe)_v\d"}
 DEFAULTS = {"tool_skew": True, "max_inflight": 40, "die_max_inflight": 6, "take_states": ["*"],
             "kinds": ["type"], "live_claim_h": 3.0, "place_mem_gb": 64, "place_threads": 8, "geom_mem_gb": 24, "geom_grt_wall_s": 1800,
-            "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
+            "gen_mem_gb": 16, "bind_mem_gb": 24, "lint_mem_gb": 8, "kit_rtl_mem_gb": 8, "kit_topology_mem_gb": 8, "geom_sample": 5, "place_prefer": [], "hosts": ["intel2"],
             "work_root": "/srv/opentallas-scratch2/claude/kit-wave", "infra_attempts": 3, "launch_stagger_s": 6,
             # KW-RESUME-1 (OWNER 11-01 19:5x / COORD 20:0x default-on): a relaunch reuses the previous attempt's ORFS
             # steps up to the first step whose input fingerprint changed (kit_resume.py); die/global false opts out
@@ -2425,6 +2425,23 @@ def flow_files_refresh_cmd(kit, work=None, files=None):
     if len(cmd) > FLOW_REFRESH_CMD_MAX:
         raise RuntimeError(f"flow_files_refresh_cmd: command is {len(cmd)} chars, over {FLOW_REFRESH_CMD_MAX} (one ssh argument holds 131,072 bytes): split FLOW_REFRESH_FILES or send it on stdin")
     return cmd
+
+
+def vclk_set_refresh_cmd(kit):
+    """VCLK-SET 12-27: the refreshed tt_setup_repair.tcl calls procs of vclk_measured_hold.tcl, so a kit whose helper is too old for it takes the whole set (as kit_flow_refresh.vclk_set_stale).  Its own ssh
+    command: with every FLOW_REFRESH_FILES entry it would pass FLOW_REFRESH_CMD_MAX.  Run it after the tt_setup_repair.tcl entry."""
+    import base64, gzip
+    def at(name):
+        return shlex.quote(str(kit) + "/" + name)
+    sets = []
+    for name, src in (("vclk_ref.py", "die_plan/vclk_ref.py"), ("hold_sdc_guard.tcl", "die_plan/hold_sdc_guard.tcl"),
+                      ("clock_family.tcl", "../physical/common_flow/clock_family.tcl"), ("vclk_measured_hold.tcl", "die_plan/vclk_measured_hold.tcl")):
+        c64 = base64.b64encode(gzip.compress(_flow_source_bytes(src), 9, mtime=0)).decode()
+        q = at(name)
+        sets.append(f"echo {c64} | base64 -d | gzip -dc > {q}.new && [ -s {q}.new ] && {{ cmp -s {q}.new {q} || mv -f {q}.new {q}; }}; rm -f {q}.new")
+    h = at("vclk_measured_hold.tcl")
+    return (f"if [ -f {at('tt_setup_repair.tcl')} ] && [ -f {h} ] && ! {{ grep -q 'proc ot_vclk_tt_bind' {h} && grep -qe --tt {at('vclk_ref.py')} 2>/dev/null; }}; then "
+            + "; ".join(sets) + "; fi")
 
 
 def pregrt_refresh_cmd(kit, pad=None):
@@ -6131,8 +6148,31 @@ ENV_KEY_RE, ENV_VAL_RE = re.compile(r"OT_[A-Z0-9_]+"), re.compile(r"[A-Za-z0-9_.
 
 
 def topology_env_prefix(sp):
-    """Forward the one opt-in native-topology selector, never arbitrary gen env."""
+    """Forward the opt-in native-topology selector and the station settings, never arbitrary gen env."""
     env = sp.get("gen_env") or {}
+    return station_env_prefix(env) + native_reset_scope_prefix(env)
+
+
+# KV-PV 12-26: the topology stage runs kit_istations again and writes the istations.tcl the kit keeps, so it needs the settings that change
+# that file.  Without them kv3_pv_v3 stopped there (trees), and the added register places were silently missing from the kit (sites).
+STATION_ENV = {"OT_STATION_TREES_OFF": (r"\w+:\w+(?:,\w+)*", "TYPE:BUS[,BUS ...]"),
+               "OT_RELAY_SITES_FILE": (r"/[^\s,:]+:[0-9a-f]{64}(?:,/[^\s,:]+:[0-9a-f]{64})*", "/PATH:SHA256[,/PATH:SHA256 ...]")}
+
+
+def station_env_prefix(env):
+    """The set STATION_ENV settings for the topology command; "" when the spec sets none.  Other text is refused."""
+    out = ""
+    for key, (form, text) in STATION_ENV.items():
+        value = env.get(key)
+        if value is None or value == "":           # as in kit_istations: empty is unset
+            continue
+        if not isinstance(value, str) or not re.fullmatch(form, value, re.A):
+            raise ValueError(f"{key}={value!r} is not {text}")
+        out += f"{key}={shlex.quote(value)} "
+    return out
+
+
+def native_reset_scope_prefix(env):
     value = env.get("OT_NATIVE_RESET_SCOPE")
     capture = env.get("OT_NATIVE_PRODUCER_CONTEXT")
     if value is None:
@@ -6533,6 +6573,8 @@ def spec_for(cfg, die, item, hub, parent=None, kind="type"):
             "lint_mem_gb": int((d.get("lint_mem_gb_by_item") or {}).get(item, opt(cfg, die, "lint_mem_gb"))),
             # S81 c8s 11-24: 24 kits MEMCG-OOM at the fixed 8 GiB kit_rtl cap (216 MB plan); option kit_rtl_mem_gb (die > global)
             "kit_rtl_mem_gb": int(opt(cfg, die, "kit_rtl_mem_gb") or 8),
+            # KVLEAF 12-27: kv_leaf t2 MEMCG-OOM at the fixed 8 GiB kit_topology cap; kit_topology_mem_gb_by_item (die) > kit_topology_mem_gb (die > global)
+            "kit_topology_mem_gb": int((d.get("kit_topology_mem_gb_by_item") or {}).get(item, opt(cfg, die, "kit_topology_mem_gb") or 8)),
             "geom_advisory": opt(cfg, die, "geom_advisory") is not False,
             "place_spill": bool(opt(cfg, die, "place_spill") if opt(cfg, die, "place_spill") is not None else True),
             **({"place_spill_hosts": opt_get(cfg, die, "place_spill_hosts")}
@@ -8461,7 +8503,7 @@ def counted_now(cfg, st, die, item, block=None):
 # src_base (KW-FIX-44 11-10, COORD): the commit a wave source tree actually started from; src_sha names the commit its
 # switch inputs came from, and the tree was never at it.  A record of provenance, so not an input.
 INPUT_SKIP = {"kit_self_contained", "src_base", "die", "item", "kind", "event", "gen_host", "roam_hosts", "work", "root", "hosts", "hub", "place_prefer", "place_mem_gb",
-              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "bind_mem_gb", "ot_run", "crit",
+              "route_mem_cap_gb", "place_threads", "geom_mem_gb", "geom_grt_wall_s", "gen_mem_gb", "lint_mem_gb", "kit_rtl_mem_gb", "kit_topology_mem_gb", "bind_mem_gb", "ot_run", "crit",
               "start_delay_s", "resume_from", "kit_rtl_reuse", "future_lec", "src", "plan", "queue_src", "region_guide_geom", "leafslew_form",
               "prov_views", "geom_advisory", "place_spill", "hold_items", "route_hold_items", "dedup_group",
               "src_manifest", "src_manifest_hash", "item_disk_gb", "host_fall_gb_h", "tools_rt", "tools_sha", "gen_pins",
@@ -16029,7 +16071,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             context_args += f" --reviewed-station-source {q(reviewed_station['station_receipt']['path'])}"
         prep = (f"cd {q(tsrc)} && {topology_env_prefix(sp)}python3 -I {q(helper)} prepare-stations {q(plan_ov)} {q(T)} {q(W)}/rtl "
                 f"--native-plan {q(source_plan)}{context_args}")
-        rc, txt = run("kit_topology", otrun(8, 2, W, prep, gh, roam=False, action="kit_topology"))
+        rc, txt = run("kit_topology", otrun(int(sp.get("kit_topology_mem_gb") or 8), 2, W, prep, gh, roam=False, action="kit_topology"))
         if rc:
             return fail("kit_topology", txt)
     if not core and kit_rtl_arg and not reuse_applied:
@@ -16159,6 +16201,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     for _i, _ent in enumerate(FLOW_REFRESH_FILES):
         run("flow_files_refresh" + (f"_{_i}" if _i else ""), remote(flow_files_refresh_cmd(K, None if core else W, [_ent])),
             idempotent=True)
+    run("flow_files_refresh_vclk", remote(vclk_set_refresh_cmd(K)), idempotent=True)     # VCLK-SET 12-27: after the loop that refreshed tt_setup_repair.tcl
     # HOLD-PAD-FLOW 11-24: spec pregrt_refresh (die option pregrt_refresh): the kit's pre-GRT hold build from rt/current (planned
     # hold pad) instead of the pinned snapshot's form.  Advisory: a failure leaves the gen-time file; before the inputs are fingerprinted.
     if sp.get("pregrt_refresh") and not core:

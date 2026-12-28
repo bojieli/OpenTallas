@@ -10,6 +10,7 @@ lower_vs.py and entry_norm.py are the as-built case of these terms:
                 body differs per leaf (a1 = global beat), so two leaves on one offset cannot be issued.
 """
 import json
+import re
 
 try:
     from . import lower_vpx as _LV
@@ -44,6 +45,36 @@ def slices(report):
     return out
 
 
+def inner(params):
+    """the leaf's own stations per leaf from the slice's LF_CS_<name>_D parameters (five 4-bit depths, leaf 0 low), absent = 0"""
+    out = {}
+    for n in ('VNI', 'PVS', 'VSP', 'VE', 'VER', 'SW', 'SWR', 'RA', 'RAR'):
+        hit = re.findall(r"\.LF_CS_" + n + r"_D\s*\(\s*(20\s*'h[0-9a-fA-F_]+|0)\s*\)", params or '')
+        if f'.LF_CS_{n}_D' in (params or '') and len(hit) != 1:
+            raise ValueError(f'LF_CS_{n}_D needs one explicit 20-bit hex literal')
+        v = int(hit[0].split('h')[1].replace('_', ''), 16) if hit and hit[0] != '0' else 0
+        out[n] = [v >> 4 * k & 15 for k in range(5)]
+    return out
+
+
+def with_inner(table, params):
+    """add the stations inside the leaves to the slices() table: NORMR passes VNI once; REDUCE passes PVS with the command and with the
+    read data, VSP with the read address, VE and VER around the mix unit (measured on ot_s81sl_leaf, tb_s81sl_leaf_eng)"""
+    for name, s in table.items():
+        i = inner(params[name])
+        s['norm_in'] = i['VNI']
+        s['eng_in'] = [2 * i['PVS'][k] + i['VSP'][k] + i['VE'][k] + i['VER'][k] for k in range(5)]
+    return table
+
+
+def eng_totals(s):
+    return [s['dn'][k] + s['up'][k] + s.get('eng_in', [0] * 5)[k] for k in range(5)]
+
+
+def norm_totals(s):
+    return [s['dn'][k] + s['up'][k] + s['pdsk'][k] + s.get('norm_in', [0] * 5)[k] for k in range(5)]
+
+
 def lo_after_ctl(s, leaf):
     return LO_LOCAL + s['dn'][leaf] + s['up'][leaf]
 
@@ -56,25 +87,109 @@ def _offsets(totals):
 def eng_ctls(s):
     """Engram REDUCE CTLs: [(issue offset, leaf mask)], ascending offset; equal round trips share one CTL"""
     groups = {}
-    for k, off in enumerate(_offsets([s['dn'][k] + s['up'][k] for k in range(5)])):
+    for k, off in enumerate(_offsets(eng_totals(s))):
         groups[off] = groups.get(off, 0) | 1 << k
     return sorted(groups.items())
 
 
+ENG_REDUCE_EDGES = 161   # REDUCE at the leaf boundary -> last partial at the leaf boundary, no stations (tb_s81sl_leaf_eng)
+ENG_SHIFT_MAX = 4        # whole slices may start this much later so that no two CTL beats of a tier share an edge
+
+
+def eng_shifts(tab, tier, avoid=frozenset(), limit=ENG_SHIFT_MAX):
+    """{slice: edges after the REDUCE date for its first beat} for one tier of a summary() table.  Slices are lined up on the arrival of
+    their partials (command line + leaf way, the longest of all slices leaves first), then moved by 0..limit so that every beat of the tier has its own
+    edge and none is in avoid (edges relative to the REDUCE date).  Depth-first in a fixed order, so slices compiled one by one get
+    the same answer.  No answer within the limit = ValueError, never a shared edge."""
+    way = {n: max(eng_totals(s)) + s.get('ctl', 0) for n, s in tab.items()}
+    lead = {n: max(way.values()) - w for n, w in way.items()}
+    names = sorted((n for n in tab if n[-1] == tier), key=lambda n: (-len(tab[n]['eng_ctls']), n))
+    offs = {n: [lead[n] + o for o, _ in tab[n]['eng_ctls']] for n in names}
+    out, budget = {}, [200000]
+
+    def place(i, used):
+        if i == len(names):
+            return True
+        for d in range(limit + 1):
+            budget[0] -= 1
+            at = {d + o for o in offs[names[i]]}
+            if budget[0] > 0 and not at & used and not at & avoid:
+                out[names[i]] = lead[names[i]] + d
+                if place(i + 1, used | at):
+                    return True
+        return False
+    if not place(0, frozenset()):
+        raise ValueError(f'Engram REDUCE: no slice shifts 0..{limit} keep {sum(map(len, offs.values()))} CTL beats of tier {tier} apart')
+    return {n: out[n] for n in sorted(out)}
+
+
+def eng_reduce_plan(tab, t, avoid=None, limit=ENG_SHIFT_MAX):
+    """every REDUCE beat of all slices of a summary() table for one REDUCE date t: [{tier, slice, sid, issue, mask}], checked"""
+    beats = []
+    for tier in 'NS':
+        part = {n: s['eng_ctls'] for n, s in tab.items() if n[-1] == tier}
+        rel = frozenset(e - t for e in (avoid or {}).get(tier, ()))
+        shift = eng_shifts(tab, tier, rel, limit)
+        beats += [dict(tier=tier, slice=n, sid=tab[n]['sid'], issue=t + shift[n] + o, mask=m) for n in sorted(part) for o, m in part[n]]
+    eng_check(tab, beats)
+    return sorted(beats, key=lambda b: (b['issue'], b['tier']))
+
+
+def eng_check(tab, beats):
+    """refuses a REDUCE plan whose five partials of a slice do not reach the finish unit in one cycle, that leaves a leaf out or
+    commands it twice, or that has two beats of a tier on one edge.  Reads issue and mask only, not the offsets they came from."""
+    seen, arrive = {}, {n: {} for n in tab}
+    for b in beats:
+        key = (b['tier'], b['issue'])
+        if key in seen:
+            raise ValueError(f'Engram REDUCE: {seen[key]} and {b["slice"]} share edge {b["issue"]} of tier {b["tier"]}')
+        seen[key] = b['slice']
+        s = tab[b['slice']]
+        for k in range(5):
+            if b['mask'] >> k & 1:
+                if k in arrive[b['slice']]:
+                    raise ValueError(f'Engram REDUCE: {b["slice"]} leaf {k} commanded twice')
+                arrive[b['slice']][k] = b['issue'] + s.get('ctl', 0) + s['dn'][k] + ENG_REDUCE_EDGES + s['eng_in'][k] + s['up'][k]
+    for n, at in arrive.items():
+        if sorted(at) != [0, 1, 2, 3, 4]:
+            raise ValueError(f'Engram REDUCE: {n} commands leaves {sorted(at)}, not all five')
+        if len(set(at.values())) != 1:
+            raise ValueError(f'Engram REDUCE: the partials of {n} miss each other at the finish unit: {at}')
+    return {n: at[0] for n, at in arrive.items()}
+
+
+def eng_join(records):
+    """the REDUCE beats of 16 slices compiled one by one, on their common CTL lines: [lowering.json 'eng_reduce' record] of one op.
+    Each compile reserves only the line edges its own rows collided on, so the shifts of two slices can come from different lists:
+    this check of what was really written decides, not that every slice used the same rule."""
+    tab, beats = {}, []
+    for r in records:
+        if r['slice'] in tab:
+            raise ValueError(f'Engram REDUCE: {r["slice"]} given twice')
+        tab[r['slice']] = r['way']
+        beats += r['beats']
+    if len(tab) != 16:
+        raise ValueError(f'Engram REDUCE: {len(tab)} slices given, the CTL lines are shared by all 16')
+    return eng_check(tab, beats)
+
+
 def norm_issue(s):
     """(NORMR issue offset per leaf, leaf groups that need one edge).  Groups must be empty for a slice to compile."""
-    off = _offsets([s['dn'][k] + s['up'][k] + s['pdsk'][k] for k in range(5)])
+    off = _offsets(norm_totals(s))
     return off, [[k for k in range(5) if off[k] == o] for o in sorted(set(off)) if off.count(o) > 1]
 
 
-def summary(report):
-    """the per-plan table a compile needs, plus the slices whose norm calendar has no legal issue"""
+def summary(report, params=None, ctl=None):
+    """the per-plan table a compile needs, plus the slices whose norm calendar has no legal issue.  params: {slice: its instance
+    parameters}, for the stations inside the leaves; without them the dates hold only for leaves that have none.
+    ctl: {slice: edges from the CTL issue to the slice}, lines the 16 slices up for the Engram REDUCE (eng_shifts)"""
     tab = {}
-    for name, s in sorted(slices(report).items()):
+    table = slices(report)
+    for name, s in sorted((with_inner(table, params) if params is not None else table).items()):
         off, clash = norm_issue(s)
         tab[name] = dict(sid=s['sid'], dn=s['dn'], up=s['up'], pdsk=s['pdsk'],
-                         lo_after_ctl=[lo_after_ctl(s, k) for k in range(5)], eng_ctls=eng_ctls(s),
-                         norm_issue=off, norm_clash=clash)
+                         lo_after_ctl=[lo_after_ctl(s, k) for k in range(5)], eng_ctls=eng_ctls(s), eng_in=s.get('eng_in', [0] * 5),
+                         norm_issue=off, norm_clash=clash, norm_total=norm_totals(s), ctl=(ctl or {}).get(name, 0))
     return tab
 
 

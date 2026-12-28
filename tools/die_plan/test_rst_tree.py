@@ -691,6 +691,132 @@ def test_chain_move_without_gain_is_undone(tmp_path):
     assert rc == 0 and "SAME 1" in out and "chain lpad.q0 undone" in out, out
 
 
+# LOCAL ESTIMATE (12-25): the mock above plus what OpenROAD's estimator and timer keep.  A net is DIRTY after any change of its pins or of a cell on it, until a full estimate
+# or an estimate of exactly that net after the timer was told; a slack read while a net is dirty is a stale one.  After a full estimate the estimator listens to netlist edits and
+# repair_net then stops with EST-0104; repair_net ends the listening and empties the driver cache, without which a single estimate reads old drivers.
+MOCK_EST = r'''
+set ::LISTEN 0; set ::PEND 0; set ::DIRTY {}; set ::TOLD {}; set ::CACHE_OLD 0; set ::STALE 0; set ::SINGLE 0; set ::EST104 0
+proc touch {n pend} {if {$n eq "NULL"} return; dict set ::DIRTY $n 1; if {$pend} {set ::CACHE_OLD 1; if {$::LISTEN} {set ::PEND 1}}}
+array set ::SIZE {_ 0}; lappend ::ECOVARS SIZE
+proc old_net {} {foreach n [dict keys $::DIRTY] {if {[info exists ::NBYN($::NNAME($n))] && [drv_of $n] ne {} && ![string match clk_* $::NNAME($n)]} {return $::NNAME($n)}}; return {}}
+proc estimate_parasitics {args} {incr ::ESTS; if {$::ESTS > 1 && $::ot_rst_tree::local && [old_net] ne {}} {incr ::STALE; puts "LEFT [old_net]"}; set ::DIRTY {}; set ::PEND 0; set ::LISTEN 1; set ::CACHE_OLD 0}
+rename itp itp0
+proc itp {id m args} {
+  if {$m eq "disconnect"} {touch $::ITN($id) 1}
+  if {$m eq "is_driver"} {return [itp0 $id isOutputSignal]}
+  set r [itp0 $id $m {*}$args]
+  if {$m eq "connect"} {touch $::ITN($id) 1}
+  return $r
+}
+rename instp instp0
+proc instp {id m args} {
+  if {$m eq "setLocation"} {foreach t $::II($id) {touch $::ITN($t) 0}}
+  return [instp0 $id $m {*}$args]
+}
+rename netp netp0
+proc netp {id m args} {
+  if {$m eq "getSigType"} {return [expr {[string match clk_* $::NNAME($id)] ? "CLOCK" : "SIGNAL"}]}
+  if {$m eq "connected_pin_iterator"} {set ::PIT $::MEM($id); return pit}
+  return [netp0 $id $m {*}$args]
+}
+proc pit {m} {switch $m {has_next {return [llength $::PIT]} next {set p [lindex $::PIT 0]; set ::PIT [lrange $::PIT 1 end]; return $p} finish {}}}
+proc netstate {} {set d {}; foreach n [array names ::NNAME] {if {[info exists ::NBYN($::NNAME($n))]} {set v {}; foreach t $::MEM($n) {set i $::ITI($t); lappend v $t $::LOC($i) [expr {[info exists ::SIZE($i)] ? $::SIZE($i) : 0}]}; dict set d $n $v}}; return $d}
+rename odb::dbDatabase_undoEco undo0
+proc odb::dbDatabase_undoEco {b} {
+  set a [netstate]; undo0 $b; set c [netstate]
+  dict for {n v} $c {if {![dict exists $a $n] || [dict get $a $n] ne $v} {touch $n 1}}
+  foreach n [dict keys $::DIRTY] {if {![dict exists $c $n]} {dict unset ::DIRTY $n}}
+}
+rename odb::dbNet_destroy ndes0
+proc odb::dbNet_destroy {n} {ndes0 $n; dict unset ::DIRTY $n}
+rename rsz::repair_net_cmd rep0
+proc rsz::repair_net_cmd {n ml sm cm} {
+  if {$::PEND} {incr ::EST104; error "EST-0104"}
+  set ::LISTEN 0; set ::CACHE_OLD 0
+  # a repair may resize the driver; its guard estimates the nets it changed, an undo of it does not
+  if {$::NNAME($n) ne "quiet_n"} {rep0 $n $ml $sm $cm; set d [drv_of $n]; if {$d ne {}} {incr ::SIZE($::ITI($d))}} elseif {[info exists ::QUIETBAD]} {mkinst extra BUFx6f_ASAP7_75t_R 0 0}
+}
+proc sta::set_pi_model_cmd {p rf mm a b c} {
+  if {$rf ni {rise fall} || $mm ne "all"} {error "STA-2151"}
+  dict set ::TOLD $::ITN($p) $rf 1
+}
+namespace eval est {}
+proc est::estimate_parasitic_net {n} {
+  incr ::SINGLE
+  if {$::CACHE_OLD} {error "old driver cache"}
+  if {[dict exists $::TOLD $n rise] && [dict exists $::TOLD $n fall]} {dict unset ::DIRTY $n}
+  dict unset ::TOLD $n
+}
+rename get_property gp0
+proc get_property {p prop} {
+  if {[old_net] ne {}} {incr ::STALE; if {$::STALE < 9} {puts "STALEREAD [old_net]"}}
+  return [gp0 $p $prop]
+}
+if {![info exists ::NOQUIET]} {
+  set q [mkinst quiet_ff DFFHQNx1_ASAP7_75t_R 700000 1300000]; con $q CLK $clk0; con $q D $nt
+  set ql [mkinst quiet_ld NAND2xp33_ASAP7_75t_R 705000 1300000]; con $ql B $nt
+  set qn [mknet quiet_n]; con $q QN $qn; con $ql A $qn
+}
+set ::DIRTY {}; set ::CACHE_OLD 0
+'''
+SCENES = {"kept": "", "undone": "set ::SLACKPEN 100\n", "repair": "set ::SLACKPEN_UNREP 100\n", "chain": "set ::CHAINPEN 1\n"}
+EST_LINE = re.compile(r"OT_RST_TREE_EST mode \w+ steps (\d+) nets (\d+) full (\d+) ")
+
+
+def est_run(tmp_path, mode, scene, hook=None, pre=""):
+    body = (pre + MOCK_EST + f"set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_EST) {mode}\n{SCENES[scene]}"
+            "proc wrap {} {uplevel #0 {source @HOOK@}}\nwrap\n"
+            "puts \"FULLS $::ESTS SINGLES $::SINGLE STALE $::STALE E104 $::EST104 DIRTYEND [dict size $::DIRTY]\"\nputs \"SNAP [snapshot]\"\n")
+    return run_tcl(body, tmp_path, hook or HOOK)
+
+
+def _decisions(out):
+    return [ln for ln in out.splitlines() if ln.startswith(("SNAP", "OT_RST_TREE")) and not ln.startswith("OT_RST_TREE_EST")]
+
+
+def est_ok(tmp_path, hook=None):
+    outs = []
+    for scene in SCENES:
+        rc, ref = est_run(tmp_path, "full", scene, hook)
+        outs.append(ref)
+        m = EST_LINE.search(ref)
+        if rc or not m or m[1] != m[3] or "SINGLES 0 " not in ref or "STALE 0 " not in ref:
+            return False, "\n".join(outs)
+        rc, out = est_run(tmp_path, "local", scene, hook)
+        outs.append(out)
+        m = EST_LINE.search(out)
+        if rc or not m or int(m[1]) < 2 or m[3] != "0" or " STALE 0 E104 0 DIRTYEND 0" not in out or "FULLS 2 " not in out or _decisions(out) != _decisions(ref):
+            return False, "\n".join(outs)
+    return True, ""
+
+
+def test_local_estimate_decides_like_the_full_one_and_never_reads_an_old_slack(tmp_path):
+    ok, out = est_ok(tmp_path)
+    assert ok, out[-6000:]
+
+
+def test_local_is_the_default_and_check_compares_every_judgement(tmp_path):
+    _rc, a = est_run(tmp_path, "local", "undone")
+    rc, b = est_run(tmp_path, "{}", "undone")
+    assert rc == 0 and "mode local" in b and _decisions(a) == _decisions(b), b
+    rc, c = est_run(tmp_path, "check", "undone")
+    assert rc == 0 and re.search(r"OT_RST_TREE_EST_CHECK compared [1-9]\d* largest_difference_ps 0", c) and _decisions(a) == _decisions(c) and " E104 0 " in c, c
+
+
+@pytest.mark.parametrize("pre,what", [("set ::NOQUIET 1\n", "no quiet net"), ("rename sta::find_net fn0\nproc sta::find_net {n} {if {[lindex [info level -1] 0] eq {est}} {return NULL}; return [fn0 $n]}\n", "the timer has no net")])
+def test_anything_unexpected_falls_back_to_full_estimates(tmp_path, pre, what):
+    _rc, ref = est_run(tmp_path, "full", "undone")
+    rc, out = est_run(tmp_path, "local", "undone", pre=pre)
+    m = EST_LINE.search(out)
+    assert rc == 0 and f"full from here on: {what}" in out and "STALE 0 " in out and int(m[3]) >= int(m[1]) - 1 and m[3] != "0", out
+    assert [x for x in _decisions(out) if not x.startswith("SNAP")] == [x for x in _decisions(ref) if not x.startswith("SNAP")]
+
+
+def test_a_quiet_net_that_changes_stops_the_stage(tmp_path):
+    rc, out = est_run(tmp_path, "local", "kept", pre="set ::QUIETBAD 1\n")
+    assert rc != 0 and "repair_net changed the net quiet_n" in out, out
+
+
 # Each mutant breaks one property; the functional check must catch it.
 def tree_ok(body, tmp_path, hook=None):
     rc, out = run_tcl(body, tmp_path, hook=hook) if hook else run_tcl(body, tmp_path)
@@ -1045,11 +1171,20 @@ SPECIAL = {
 
 
 MUTANTS = {
+    "est_untold": ("foreach p $drv {foreach rf {rise fall} {sta::set_pi_model_cmd $p $rf all 0 0 0}}", ""),
+    "est_no_guard_first": ("if {$local && ![quiet_guard]}", "if {0}"),
+    "est_no_guard": ("if {![quiet_guard]} {est_full \"no quiet net\"; return}", ""),
+    "est_undo_run": ("       est $tn\n       puts", "       puts"),
+    "est_undo_chain": ("   est $tn\n   return", "   return"),
+    "est_before": ("set mine [list $S]; set tn [touched $mine]", "set mine [list $S]; set tn {}"),
+    "est_before_chain": ("  set tn [touched $mine]\n  odb::dbDatabase_beginEco $blk", "  set tn {}\n  odb::dbDatabase_beginEco $blk"),
+    "est_new_cells": ("lappend mine [lindex $d 1]}", "}"),
+    "est_no_final": ("if {$nest > $nestfull} {estimate_parasitics -placement}", ""),
     "no_local_repair": ('if {[env OT_RST_TREE_LOCAL_REPAIR 1] eq "1"} {', "if {0} {"),
     "repair_after_eco": ("   if {[catch {rsz::repair_net_cmd $n 0 0 0} e]}", "   if {[catch {expr 0} e]}"),
     "no_keep": (' proc worse {b a eps} { return [expr {$b ne "" && $a ne "" && $a < $b - $eps}] }', ' proc worse {b a eps} { return 0 }'),
     "no_undo": ("       odb::dbDatabase_undoEco $blk\n", ""),
-    "keep_no_new_pins": ("foreach d [lrange $drivers [llength [lindex $st 1]] end] {lappend sn {*}[inst_names [lindex $d 1]]}", ""),
+    "keep_no_new_pins": ("lappend sn {*}[inst_names [lindex $d 1]]; ", ""),
     "parity": ("set p2 [expr {[is_inv $inst] ? 1 - $par : $par}]", "set p2 $par"),
     "no_order": ("if {$ln ne $n && [dict exists $cand $ln] && ![dict exists $done $ln]} {set ready 0; break}", ""),
     "no_seat": ("    seat $drv {*}$m\n    incr ncopy", "    incr ncopy"),
@@ -1096,6 +1231,9 @@ MUTANTS = {
     "no_latch": ("[regexp {^(DHL|DLL)} [mname $u]]", "0"),
     "firm_launch": ("if {[$S getPlacementStatus] in {FIRM LOCKED COVER}} {return \"fixed source ([$S getPlacementStatus])\"}", ""),
 }
+
+
+SPECIAL.update({n: est_ok for n in MUTANTS if n.startswith("est_")})
 
 
 @pytest.mark.parametrize("name", sorted(MUTANTS))

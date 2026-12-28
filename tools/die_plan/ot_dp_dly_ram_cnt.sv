@@ -11,7 +11,7 @@
 //
 // strap_cnt is quasi-static (a TIEHI / TIELO at the parent, in place before the clock starts): it is no runtime selector.
 // W <= 256: one instance = one SRAM macro = one placement site (instance g_b[0].u_m, as in ot_dp_dly_ram).
-(* keep_hierarchy = 1 *)
+// No keep-hierarchy attribute: kit_dly_ram places the SRAM by its flat name <ring>.g_b[0].u_m (kept, it is <ring>/g_b[0].u_m: MPL-0020).
 module ot_dp_dly_ram_cnt #(
     parameter integer W = 1
 ) (

@@ -97,8 +97,80 @@ def _sid(s):
 
 
 WIRE = re.compile(r"^\s*wire\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*([^;]+);", re.M)
-INST = re.compile(r"^    (\S+) (\S+) \(\n(.*?)\n    \);", re.S | re.M)
-CONN = re.compile(r"\.(\w+)\(([^()]*)\)")
+_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/|\(\*(?!\s*\)).*?\*\)", re.S)
+_ID = re.compile(r"\s*(\\\S+|[A-Za-z_][\w$]*)")
+
+
+def _blank(text):
+    """the text with comments and attributes turned into spaces (same length, so positions hold)"""
+    return _COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+
+
+def _close(text, i):
+    """position after the bracket that closes text[i] == '(' ; -1 = never closed"""
+    depth = 0
+    for j in range(i, len(text)):
+        depth += text[j] == "("
+        depth -= text[j] == ")"
+        if not depth:
+            return j + 1
+    return -1
+
+
+def _ws(text, i):
+    while i < len(text) and text[i].isspace():
+        i += 1
+    return i
+
+
+def _conns(text, i, end):
+    """[(port, expression, start of the expression, its end)] of the named connections in text[i:end]; None = a form this tool cannot read"""
+    out = []
+    i = _ws(text, i)
+    while i < end:
+        m = re.compile(r"\.\s*([A-Za-z_][\w$]*)\s*\(").match(text, i)
+        if not m:
+            return None
+        j = _close(text, m.end() - 1)
+        if j < 0 or j > end:
+            return None
+        out.append((m[1], text[m.end():j - 1], m.end(), j - 1))
+        i = _ws(text, j)
+        if i < end:
+            if text[i] != ",":
+                return None
+            i = _ws(text, i + 1)
+    return out
+
+
+def instances(text, mods):
+    """-> ([(module, instance, connections)], [what could not be read]) for every use of the modules `mods`, with or without #(parameters).
+    A use that cannot be read is a problem, never silently left out (the parameterised headers were, 12-26)."""
+    found, unread = [], []
+    if not mods:
+        return found, unread
+    clean = _blank(text)
+    use = re.compile(r"(?<![\w$\\.])(%s)(?![\w$])" % "|".join(map(re.escape, sorted(mods, key=len, reverse=True))))
+    for m in use.finditer(clean):
+        if re.search(r"\bmodule\s+$", clean[max(0, m.start() - 40):m.start()]):
+            continue                                    # the module's own header
+        bad = f"line {text.count(chr(10), 0, m.start()) + 1}: use of {m[1]} cannot be read"
+        i = _ws(clean, m.end())
+        if clean.startswith("#", i):
+            i = _ws(clean, i + 1)
+            i = _close(clean, i) if clean.startswith("(", i) else -1
+            if i < 0:
+                unread.append(bad)
+                continue
+        name = _ID.match(clean, i)
+        i = _ws(clean, name.end()) if name else -1
+        j = _close(clean, i) if name and clean.startswith("(", i) else -1
+        conns = _conns(clean, i + 1, j - 1) if j > 0 and clean.startswith(";", _ws(clean, j)) else None
+        if conns is None:
+            unread.append(bad)
+            continue
+        found.append((m[1], name[1], conns))
+    return found, unread
 
 
 def wire_widths(text):
@@ -179,13 +251,12 @@ def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=No
     widths = wire_widths(text)
     decls, insts, chains, skipped, modules = [], [], [], [], {}
 
-    def repl(m):
-        mod, inst, body = m[1], m[2], m[3]
-        if mod not in contracts or (types and mod not in types):
-            return m[0]
-        new = body
-        for pm in list(CONN.finditer(body)):
-            port, expr = pm[1], pm[2]
+    found, unread = instances(text, {m for m in contracts if not types or m in types})
+    if unread:
+        raise ValueError("; ".join(unread[:5]))
+    edits = []
+    for mod, inst, conns in found:
+        for port, expr, x0, x1 in conns:
             need = contracts[mod].get(port)
             if need is None:
                 continue
@@ -207,7 +278,7 @@ def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=No
                 modules[mname] = chain_module(n, k)
                 decls.append(f"    wire {rng}{base}_o;")
                 insts.append(f"    {mname} {base} (\n        .a({expr.strip()}),\n        .y({base}_o)\n    );")
-                new = new.replace(pm[0], f".{port}({base}_o)", 1)
+                edits.append((x0, x1, f"{base}_o"))
                 chains.append(dict(inst=inst, type=mod, port=port, bits=n, stages=k, need_ps=need, module=mname,
                                    ff_added_ps_model=round(k * cell_ps, 2), tt_cost_ps_model=round(k * CELL_TT_LATE_PS, 2)))
                 continue
@@ -220,12 +291,12 @@ def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=No
                     dst = f"{base}_s{s}" + (f"[{pos}]" if n > 1 else "")
                     insts.append(f"    {CELL} {base}_b{pos}_h{s} (.A({src}), .Y({dst}));")
                     src = dst
-            new = new.replace(pm[0], f".{port}({base}_s{k - 1})", 1)
+            edits.append((x0, x1, f"{base}_s{k - 1}"))
             chains.append(dict(inst=inst, type=mod, port=port, bits=n, stages=k, need_ps=need,
                                ff_added_ps_model=round(k * cell_ps, 2), tt_cost_ps_model=round(k * CELL_TT_LATE_PS, 2)))
-        return m[0].replace(body, new, 1)
-
-    out = INST.sub(repl, text)
+    out = text
+    for x0, x1, new in sorted(edits, reverse=True):
+        out = out[:x0] + new + out[x1:]
     end = out.rfind("endmodule")
     if end < 0:
         raise ValueError("no endmodule in parent netlist")
@@ -239,15 +310,19 @@ def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=No
 
 
 def check(text, contracts, types=None):
-    """[problem]: every connection of a contracted port must be driven from a phb_ chain."""
-    bad = []
-    for m in INST.finditer(text):
-        mod, inst = m[1], m[2]
-        if mod not in contracts or (types and mod not in types):
-            continue
-        for pm in CONN.finditer(m[3]):
-            if pm[1] in contracts[mod] and pm[2].strip() and not pm[2].strip().startswith(HB_PREFIX + "_"):
-                bad.append(f"{inst}.{pm[1]} not buffered")
+    """[problem]: every connection of a contracted port must be driven from a phb_ chain.  A use that cannot be read is a problem, and so is a netlist
+    in which there was nothing to check."""
+    want = {m for m in contracts if not types or m in types}
+    found, bad = instances(text, want)
+    seen = 0
+    for mod, inst, conns in found:
+        for port, expr, _x0, _x1 in conns:
+            if port in contracts[mod] and expr.strip():
+                seen += 1
+                if not expr.strip().startswith(HB_PREFIX + "_"):
+                    bad.append(f"{inst}.{port} not buffered")
+    if want and not seen and not bad:
+        bad.append(f"nothing checked: no connected contracted port of {', '.join(sorted(want))} in this netlist")
     return bad
 
 

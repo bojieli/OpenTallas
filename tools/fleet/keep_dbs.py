@@ -12,7 +12,7 @@ sha at one path; a release for all copies at once does not exist.
 
 On the hub, fleet_live_sync.py (every 2 min) runs build(): KEEP + RELEASES -> one file, pushed to LOCAL on every host.
 usage: keep_dbs.py check PATH...    what the guard would say (exit 1 = refused)"""
-import bz2, calendar, gzip, hashlib, json, lzma, os, pwd, re, stat, subprocess, sys, tarfile, time, zipfile
+import bz2, calendar, gzip, hashlib, io, json, lzma, os, pwd, re, stat, subprocess, sys, tarfile, time, zipfile
 
 HOME = pwd.getpwuid(os.getuid()).pw_dir              # not $HOME: a changed environment must not point the check at another list
 LOCAL = HOME + "/.local/state/ot-delete-guard/keep_dbs.tsv"
@@ -211,52 +211,74 @@ class Joined:
         return b
 
 
+def is_text(head):
+    return all(b in b"\t\n\r" or 32 <= b < 127 for b in head) and not head.startswith(DB)
+
+
 def is_tar(head):
     return head[257:262] == b"ustar"
 
 
-def member_sha(name, size, g, wanted):
-    """sha of a file inside an archive when it may be a database, else None; g: its bytes"""
+NEST_MAX, NEST_DEEP = 1 << 30, 4                       # an archive inside an archive is read into memory: up to this size, and so many levels
+
+
+def member_shas(name, size, g, wanted, deep=1):
+    """[(name, sha)] of a file inside an archive when it may be a database, and of what is packed in it (an .npz is a zip); g: its bytes"""
     head = g.read(512)
-    if PACK_NAME.search(name) or size >= PACKED and (packing(head) is not None or is_tar(head)):
+    kind, out = packing(head), []
+    if not (PACK_NAME.search(name) or size >= PACKED and (kind is not None or is_tar(head))):
+        return [(name, digest(g, head)[0])] if head.startswith(DB) or wanted(name, size) else []
+    if deep >= NEST_DEEP or size > NEST_MAX or not (is_tar(head) or kind in ("zip", "gz", "xz", "bz2")):
         raise ValueError("a packed file inside an archive is not looked into: " + name)
-    return digest(g, head)[0] if head.startswith(DB) or wanted(name, size) else None
+    data = head + g.read()
+    if wanted(name, size):
+        out.append((name, hashlib.sha256(data).hexdigest()))
+    inner = tar_shas(io.BytesIO(data), wanted, deep + 1) if is_tar(head) else packed_shas(io.BytesIO(data), kind, wanted, deep + 1)
+    return out + [(name + "/" + m if m else name, x) for m, x in inner]
 
 
-def tar_shas(f, wanted):
+def tar_shas(f, wanted, deep=1):
     """[(member, sha)] of the members of the tar stream f that may be a database"""
     out = []
     with tarfile.open(fileobj=f, mode="r|") as t:
         for m in t:
             if m.isreg():
-                out.append((m.name, member_sha(m.name, m.size, t.extractfile(m), wanted)))
-    return [x for x in out if x[1]]
+                out += member_shas(m.name, m.size, t.extractfile(m), wanted, deep)
+    return out
 
 
-def zip_shas(p, wanted):
+def zip_shas(p, wanted, deep=1):
     out = []
     with zipfile.ZipFile(p) as z:
         for m in z.infolist():
             if not m.is_dir():
                 with z.open(m) as g:
-                    out.append((m.filename, member_sha(m.filename, m.file_size, g, wanted)))
-    return [x for x in out if x[1]]
+                    out += member_shas(m.filename, m.file_size, g, wanted, deep)
+    return out
 
 
-def packed_shas(p, kind, wanted):
-    """[(member or '', sha)] of a packed file: its content, or the members of the archive"""
+def packed_shas(p, kind, wanted, deep=1):
+    """[(member or '', sha)] of a packed file (a path, or its bytes as a file object): its content, or the members of the archive"""
     if kind == "zip":
-        return zip_shas(p, wanted)
+        return zip_shas(p, wanted, deep)
     if not kind:
         raise ValueError("this packing is not looked into")
     f = unpack(p, kind)
     try:
         head = Joined(b"", f).read(512)
         if is_tar(head):
-            return tar_shas(Joined(head, f), wanted)
-        if packing(head) is not None:
-            raise ValueError("its content is packed again")
-        return [("", digest(f, head)[0])]
+            return tar_shas(Joined(head, f), wanted, deep)
+        if packing(head) is not None:                      # one file packed twice
+            data = head + f.read(NEST_MAX)
+            if deep >= NEST_DEEP or len(data) > NEST_MAX or packing(head) not in ("zip", "gz", "xz", "bz2"):
+                raise ValueError("its content is packed again")
+            return ([("", hashlib.sha256(data).hexdigest())] if wanted("", len(data)) else []) + packed_shas(io.BytesIO(data), packing(head), wanted, deep + 1)
+        try:
+            return [("", digest(f, head)[0])]
+        except EOFError:                                    # cut off (the repository holds one such .jsonl.gz): a database never begins with text
+            if len(head) == 512 and is_text(head):
+                return []
+            raise
     finally:
         f.close()
 

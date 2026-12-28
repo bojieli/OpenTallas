@@ -56,25 +56,35 @@ TCL = r"""
 namespace eval ord { proc get_db_block {} { return blk }; proc get_db_tech {} { return tech } }
 proc blk {m args} { if {$m eq "getInsts"} { return [lrepeat $::n x] }; error "unexpected $m" }
 proc tech {m args} { return 1000 }
-set ::env(OT_STAGEBAL) move
+set ::env(OT_STAGEBAL) [lindex $argv 1]
 set ::env(RESULTS_DIR) /nonexistent
 set ::env(OT_STAGEBAL_CELL_CAP) 100
 {SRC}
 set ::n [lindex $argv 0]
-if {[catch {stage_balance_run} e]} { puts "RAN-PAST-GUARD" }
+if {[catch {stage_balance_run} e]} { puts [expr {[string match "STAGEBAL STOP*" $e] ? "STOPPED" : "RAN-PAST-GUARD"}] }
 """
 
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
-@pytest.mark.parametrize("n,skip", [(99, True), (98, False), (50, False)])
-def test_cell_cap_guard(tmp_path, n, skip):
+@pytest.mark.parametrize("n,mode,want", [(99, "move", "STOPPED"), (99, "report", "STAGEBAL SKIP cell-cap"), (98, "move", "RAN-PAST-GUARD"), (50, "report", "RAN-PAST-GUARD")])
+def test_cell_cap_guard(tmp_path, n, mode, want):
     f = tmp_path / "t.tcl"
     src = (HERE / "stage_balance.tcl").read_text()
     procs = src[src.index("proc sb_env "):src.index("proc sb_is_buf ")] + src[src.index("proc stage_balance_run "):src.index("if {![info exists ::sb_no_run]}")]
     f.write_text(TCL.replace("{SRC}", procs))
-    out = subprocess.run(["tclsh", str(f), str(n)], capture_output=True, text=True, timeout=60).stdout
-    assert ("STAGEBAL SKIP cell-cap" in out) is skip
-    assert ("RAN-PAST-GUARD" in out) is (not skip)
+    out = subprocess.run(["tclsh", str(f), str(n), mode], capture_output=True, text=True, timeout=60).stdout
+    assert [w for w in ("STOPPED", "STAGEBAL SKIP cell-cap", "RAN-PAST-GUARD") if w in out] == [want]
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+@pytest.mark.parametrize("gb,cells,fits", [(80, 2015611, True), (48, 795313, True), (48, 617914, True), (10, 2015611, False)])
+def test_default_cap_takes_the_measured_placements(tmp_path, gb, cells, fits):
+    src = (HERE / "stage_balance.tcl").read_text()
+    procs = src[src.index("proc sb_env "):src.index("proc sb_is_buf ")]
+    f = tmp_path / "m.tcl"
+    f.write_text(procs + "\nproc sb_mem_gb {} { return %s.0 }\nputs CAP=[sb_default_cap]\n" % gb)
+    out = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60).stdout
+    assert (cells <= 0.98 * int(out.split("CAP=")[1].split()[0])) is fits
 
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")

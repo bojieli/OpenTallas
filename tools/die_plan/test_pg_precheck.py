@@ -206,3 +206,31 @@ def test_jog_powers_mirrored_macros_only_with_the_orientation_aware_tool():
             if o != "R0":
                 assert "jog handles R0 only" in rec["macros"][0]["why"][0]
     assert PP.jog_orients(None) == PP.JOG_ORIENTS                       # plan stage judges with the tool in this tree
+
+
+def test_a_bridged_master_is_judged_after_the_floorplan():
+    """OT_PG_BRIDGE (S81-GUNIT 12-26): the floorplan hook feeds the named master; without the staged hook, for another name, or after a measured
+    STOP the finding stays"""
+    def run(line, staged=True, log=None):
+        with tempfile.TemporaryDirectory() as d:
+            k = kit(d, "ot_blk_x", lef("ot_blk_x", obs=dense_rows()), extra={"pg_macro_bridge.tcl": "#\n"} if staged else None)
+            with (k/"config.mk").open("a") as f:
+                f.write(line)
+            if log:
+                (k/"pg_macro_reach.json").write_text(log)
+            return PP.judge_kit(k)
+    rec = run("export OT_PG_BRIDGE = other ot_blk_x\n")
+    assert verdict(rec) == ("PASS", ["AFTER_FLOORPLAN"]) and "1 macro(s) judged after floorplan" in rec["reason"] and not PP.block_lines(rec)
+    static = '{"findings": [{"macro": "u_m", "net": "VDD", "reason": "no strap"}]}'
+    assert verdict(run("export OT_PG_BRIDGE = ot_blk_x\n", log=static)) == ("PASS", ["AFTER_FLOORPLAN"])
+    for line, staged in (("", True), ("export OT_PG_BRIDGE = ot_blk\n", True), ("export OT_PG_BRIDGE = ot_blk_x\n", False)):
+        assert verdict(run(line, staged)) == ("FAIL", ["UNPOWERED"]), line
+
+
+def test_a_measured_stop_beats_the_bridge(monkeypatch):
+    monkeypatch.setattr(PP, "measured", lambda k: {"u_m": ["VDD"]})
+    with tempfile.TemporaryDirectory() as d:
+        k = kit(d, "ot_blk_x", lef("ot_blk_x"), extra={"pg_macro_bridge.tcl": "#\n"})
+        with (k/"config.mk").open("a") as f:
+            f.write("export OT_PG_BRIDGE = ot_blk_x\n")
+        assert verdict(PP.judge_kit(k)) == ("FAIL", ["UNPOWERED"])

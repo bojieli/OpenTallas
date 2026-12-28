@@ -189,6 +189,25 @@ def test_a_trial_goes_on_and_is_marked(tmp_path, monkeypatch):
     assert rc is None and not B.errors and SAC.bind_do_not_count(tmp_path)["do_not_count"] is True and B.pad_table_summary["trial"]
 
 
+GOOD_V = dict(kind="kv_pv_v_landing", pv_rule=dict(version=2, date="2026-12-25", netlist_sha256="c" * 64, extra_stages={"pvw_0.CL0": 2, "pvw_0.CL1": 1, "pvw_1.CL0": 1, "pvw_1.CL1": 0}),
+              own_vport=dict(parts=["pv_N_1"], rows=1), coverage=dict(complete=True), members=[dict(id="INNER:pv_N_1:x.pv2<-vport@3")])
+
+
+@pytest.mark.parametrize("change, says", [
+    (dict(pv_rule=None), "rule version None"), (dict(pv_rule=dict(GOOD_V["pv_rule"], version=1)), "rule version 1"), (dict(pv_rule=dict(GOOD_V["pv_rule"], version="2")), "rule version 2"),
+    (dict(pv_rule=dict(GOOD_V["pv_rule"], netlist_sha256=None)), "netlist sha256"), (dict(pv_rule=dict(GOOD_V["pv_rule"], extra_stages={})), "four repeater counts"),
+    (dict(own_vport=None), "own_vport"), (dict(members=[]), "own_vport"), (dict(own_vport=dict(parts=["pv_N_1"], rows=2)), "own_vport"),
+    (dict(coverage=None), "512 banks"), (dict(coverage=dict(complete=False)), "512 banks")])
+def test_a_pv_v_table_of_the_older_rule_or_with_gaps_is_refused(change, says):
+    assert P.pv_rule_faults(GOOD_V) == [] and P.pv_rule_faults(dict(GOOD_V, kind="other", pv_rule=None)) == []
+    faults = P.pv_rule_faults(dict(GOOD_V, **change))
+    assert any(says in x for x in faults) and len(faults) == (1 if change.get("pv_rule", 1) else 2)
+    t = dict(table="pv_v.json", plan_sha256="d" * 64, padded={}, parts=["pv_N_1", "pv_N_3"], faults=faults)
+    types = {"pv_N_1": "kv3_pv_v7", "pv_N_3": "kv3_pv_v5", "hg": "kv3_hg"}
+    assert any("pv_v.json" in x and says in x for x in P.check([], [t], types, None, "d" * 64)["stop"])
+    assert P.check([], [t], types, {"kv3_pv_v5"}, "d" * 64)["stop"] and not P.check([], [t], types, {"kv3_hg"}, "d" * 64)["stop"]
+
+
 # ---- the real binder --------------------------------------------------------------------------------------------------
 real = pytest.mark.skipif(not TB.HAVE_YOSYS or not hasattr(hashlib, "file_digest"), reason="needs Yosys and python >= 3.11")
 
@@ -244,3 +263,48 @@ def test_real_bind_asks_every_extra_table_for_its_plan(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "NO_PLAN_STOPS", True)
     assert TB.run(plan, out, "bind") == 1
     assert [e for e in TB.report(out)["errors"] if "table r8x.json names no plan" in e and e.startswith("PAD_TABLE_STALE ts:") and f"; {padded} of its entries with pad > 0" in e]
+
+
+@real
+def test_real_bind_refuses_a_pv_v_table_of_the_older_rule(tmp_path):
+    plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", TDP._plan_edit(tmp_path, extra=0))
+    TB.name_plan(plan, tmp_path / "r8.json", tmp_path / "r8x.json")
+    f, out = tmp_path / "r8x.json", tmp_path / "o"
+    x = json.loads(f.read_text())
+    f.write_text(json.dumps(dict(x, kind="kv_pv_v_landing")))
+    assert TB.run(plan, out, "elab", "bind") == 1
+    assert any("table r8x.json: PV V table of rule version None" in e for e in TB.report(out)["errors"])
+    assert BD.main(["bind", str(plan), "--out", str(out), "--mem", "4", "--types", "ta"]) == 0      # none of its lanes lands in ta
+
+
+@real
+def test_real_bind_tells_two_tables_of_one_name_apart(tmp_path):
+    (tmp_path / "x").mkdir()
+    plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", TDP._plan_edit(tmp_path, extra=0))
+    TB.name_plan(plan, tmp_path / "r8.json", tmp_path / "r8x.json")
+    a, b, out = tmp_path / "r8x.json", tmp_path / "x/r8x.json", tmp_path / "o"
+    x = json.loads(a.read_text())
+    b.write_text(json.dumps(dict(x, members=[])))                                  # a second table of the same name, for this plan
+    a.write_text(json.dumps(dict(x, plan_binding=P.plan_binding(OLD))))
+    j = json.loads(plan.read_text())
+    j["asbuilt"]["land_r8_extra"] = [str(a), str(b)]
+    plan.write_text(json.dumps(j))
+    TB.name_plan(plan, tmp_path / "r8.json", b)
+    assert TB.run(plan, out, "elab", "bind") == 1
+    assert any(f"table {a} was made for plan {OLD}" in e for e in TB.report(out)["errors"])
+    assert {t["table"]: t["for_this_plan"] for t in json.loads((out / P.RECORD).read_text())["tables"]} == {"r8.json": True, str(a): False, str(b): True}
+
+
+@real
+def test_real_bind_stops_on_a_table_of_another_plan_with_inner_pads_only(tmp_path):
+    plan = TB.plan_copy(tmp_path, "die_plan_lanes.json", TDP._plan_edit(tmp_path, extra=0))
+    TB.name_plan(plan, tmp_path / "r8.json", tmp_path / "r8x.json")
+    f, out = tmp_path / "r8x.json", tmp_path / "o"
+    x = json.loads(f.read_text())
+    x["members"] = [dict(id="INNER:S:snk.d0<-p0.u_b@0", sink="snk", sink_part="S", sink_port="d0", source="p0.u_b", asbuilt=0, landed=3)]
+    said = lambda: [e for e in TB.report(out)["errors"] if "table r8x.json was made for plan " + OLD in e]      # noqa: E731 - the edge itself is not in this die
+    f.write_text(json.dumps(x))
+    assert TB.run(plan, out, "elab", "bind") == 1 and not said()
+    f.write_text(json.dumps(dict(x, plan_binding=P.plan_binding(OLD))))
+    assert TB.run(plan, out, "bind") == 1
+    assert len(said()) == 1 and "1 of its entries with pad > 0" in said()[0]

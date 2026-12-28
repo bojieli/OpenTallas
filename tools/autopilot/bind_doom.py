@@ -11,7 +11,10 @@ rt/current changed (a new pre-check landed) and at least every RECHECK_S (hourly
 A FAIL posts one `BIND-DOOMED <host>:<pid> <rule>` NEEDS-ACTION to the owning lane (the scratch dir of the bind tree / out) and
 writes the plan into autopilot/DOOMED-PLANS.tsv (sha256 + path + rule) so a lane composing on that plan can see it is known bad.
 TAPNAME-UNCHECKED (the density base could not be solved in the bind's own tree) is logged, never posted as doomed.  Nothing
-is cancelled: the owning lane decides.  Never raises into the tick."""
+is cancelled: the owning lane decides.  Never raises into the tick.
+
+12-26 (COORD): autopilot/bind_doom_skip.tsv on the hub (PATH-PREFIX<TAB>reason, read at every sweep) leaves out the binds whose plan, tree or output
+lies in that folder; the tick names them in its log.  A check starts only while a bind that needs it still runs."""
 import hashlib
 import json
 import os
@@ -28,6 +31,7 @@ CHECK_PAR = 4                 # checks run in parallel per host; binds of the sa
 RUN_STALE_S = 4 * 3600
 STATE = "bind_doom.json"
 RUNFILE = "bind_doom.run"
+SKIPFILE = "bind_doom_skip.tsv"
 DOOMED_TSV = "DOOMED-PLANS.tsv"
 POSTED = "bind_doom_posted.json"   # written by the tick only (a detached sweep never races the posted marks)
 ONLY = ("TAPNAME", "EMITNAME", "RESETPUB")
@@ -87,8 +91,24 @@ for p in os.listdir("/proc"):
     b = {"tree": tree, "pid": int(p), "start": start, "key": f"{p}@{start}", "age_s": round(up - start / hz), "sub": argv[i + 1], "cwd": cwd,
          "plan": plan_abs, "plan_sha": sha, "asbuilt": ab(opt.get("asbuilt")), "out": ab(opt.get("out")), "findings": None}
     out["binds"].append(b)
+def inside(p, root):
+    return bool(p) and any(q == root or q.startswith(root + "/") for q in (os.path.normpath(p), os.path.realpath(p)))
+
+
+def alive(b):
+    try:
+        with open(f"/proc/{b['pid']}/stat") as f:
+            x = f.read().rsplit(")", 1)[1].split()
+        return x[0] not in "ZX" and int(x[19]) == b["start"]
+    except (OSError, ValueError, IndexError):
+        return False
+
+
 jobs = {}
 for b in out["binds"]:
+    b["left_out"] = next((r for r in a.get("skip_paths") or [] if any(inside(b[k], r) for k in ("plan", "tree", "cwd", "out"))), None)
+    if b["left_out"]:
+        continue
     if b["key"] + "|" + b["plan_sha"] + "|" + rt not in a["skip"] and out["has_pgp"]:
         # Equal JSON in different directories may use distinct adjacent remap bases.
         jobs.setdefault((b["plan_sha"], b["tree"], b["asbuilt"], b["plan"]), []).append(b)
@@ -97,7 +117,9 @@ for b in out["binds"]:
 def check(job):
     sha, cwd, asb, plan_abs = job
     b = {"cwd": cwd, "plan": plan_abs, "asbuilt": asb}
-    if True:
+    if not any(alive(x) for x in jobs[job]):
+        b["error"] = "the bind ended before its check"
+    else:
         plan_abs = b["plan"]
         cmd = [sys.executable, "-I", "-B", pgp, "check", "--tree", cwd, "--plan", plan_abs, "--quiet"]
         if b["asbuilt"]:
@@ -154,9 +176,9 @@ def ssh(host, hub):
     return [] if host in ("localhost", hub) else ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", host]
 
 
-def probe_host(host, hub, skip, rt=RT_DEFAULT, timeout=CHECK_TIMEOUT_S, run=subprocess.run):
+def probe_host(host, hub, skip, rt=RT_DEFAULT, timeout=CHECK_TIMEOUT_S, run=subprocess.run, skip_paths=()):
     """one host: -> parsed REMOTE output, or {'error': ...}"""
-    arg = json.dumps({"rt": rt, "classes": list(ONLY), "all_classes": list(ALL_CLASSES), "skip": sorted(skip), "timeout": timeout, "par": CHECK_PAR})
+    arg = json.dumps({"rt": rt, "classes": list(ONLY), "all_classes": list(ALL_CLASSES), "skip": sorted(skip), "timeout": timeout, "par": CHECK_PAR, "skip_paths": list(skip_paths)})
     cmd = ssh(host, hub)
     if cmd:                                       # remote: the code goes as one quoted argument
         import shlex
@@ -183,6 +205,9 @@ def merge(state, host, res, now):
         live.add(k)
         old = binds.get(k) or {}
         b["host"] = host
+        if b.get("left_out"):                     # no finding and no check time: checked at once when the folder leaves the list
+            binds[k] = b
+            continue
         if b.get("findings") is None:             # skipped (already checked on this rt + plan): keep the last result
             for f in ("findings", "verdict", "rc", "checked_t", "rt"):
                 if f in old:
@@ -203,6 +228,25 @@ def skip_set(state, host, now):
     return out
 
 
+def skip_paths(ap_dir):
+    """-> ([folder], [rejected line]) of SKIPFILE.  Only absolute folders at least two levels below /srv or /dev/shm: a short prefix would switch
+    the check off for a whole host"""
+    good, bad = [], []
+    try:
+        lines = Path(ap_dir, SKIPFILE).read_text().splitlines()
+    except FileNotFoundError:
+        return good, bad
+    except (OSError, ValueError) as e:
+        return good, [f"{SKIPFILE} unreadable: {e}"[:200]]
+    for ln in lines:
+        f = ln.split("\t")[0].strip()
+        if not f or f.startswith("#"):
+            continue
+        n = os.path.normpath(f)
+        (good if re.match(r"^(/srv/[^/]+/claude/[^/]+/[^/]+|/dev/shm/[^/]+/[^/]+)", n) and not re.search(r"[*?]", n) else bad).append(n)
+    return good, bad
+
+
 def sweep(ap_dir, hosts, hub, rt=RT_DEFAULT, probe=probe_host, now=None):
     ap_dir = Path(ap_dir)
     p = ap_dir / STATE
@@ -212,8 +256,11 @@ def sweep(ap_dir, hosts, hub, rt=RT_DEFAULT, probe=probe_host, now=None):
         state = {}
     from concurrent.futures import ThreadPoolExecutor
     now = now or time.time()
+    roots, state["skip_bad"] = skip_paths(ap_dir)
+    state["skip_paths"] = roots
+    kw = {"skip_paths": roots} if roots else {}
     with ThreadPoolExecutor(max_workers=max(1, len(hosts))) as ex:
-        res = dict(zip(hosts, ex.map(lambda h: probe(h, hub, skip_set(state, h, now), rt), hosts)))
+        res = dict(zip(hosts, ex.map(lambda h: probe(h, hub, skip_set(state, h, now), rt, **kw), hosts)))
     for h, r in res.items():
         merge(state, h, r, now)
     state["swept_t"] = now
@@ -339,6 +386,10 @@ def step(AP):
         if new:
             tsv = ap_dir / DOOMED_TSV
             tsv.write_text(doomed_rows(state, tsv.read_text() if tsv.exists() else ""))
+        left = sorted(f"{b.get('host')}:{b.get('pid')} ({b['left_out']})" for b in (state.get("binds") or {}).values() if b.get("left_out"))
+        if left or state.get("skip_bad"):
+            AP.log(f"BIND-DOOM left out by {SKIPFILE}: {', '.join(left[:8]) or 'no running bind'}" + (f" +{len(left) - 8}" if len(left) > 8 else "")
+                   + (f"; NOT used: {'; '.join(state['skip_bad'][:4])}" if state.get("skip_bad") else ""))
         n_unc = sum(1 for b in (state.get("binds") or {}).values() if any("UNCHECKED" in x for x in b.get("findings") or []))
         now = time.time()
         rt_now = os.path.realpath(os.environ.get("OT_RT_CURRENT") or RT_DEFAULT)

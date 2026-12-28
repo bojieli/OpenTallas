@@ -44,7 +44,8 @@ proc sb_mem_gb {} {
   return $gb
 }
 proc sb_default_cap {} {
-  set per [sb_env OT_STAGEBAL_CELLS_PER_GB 12000]
+  # 12-25: measured on svc_lo rs t1: 2,015,611 cells, 216,929 registers, about 10 GB for the whole container = 200,000 cells per GB; the default keeps a factor 3.3
+  set per [sb_env OT_STAGEBAL_CELLS_PER_GB 60000]
   set c [expr {int([sb_mem_gb] * $per)}]
   return [expr {$c > 400000 ? $c : 400000}]
 }
@@ -347,11 +348,16 @@ proc stage_balance_run {} {
   # design already at the 400k OpenROAD cell cap (less OT_STAGEBAL_CELL_HEADROOM, default 2 %) skips the step with a log line.
   set ncell [llength [$blk getInsts]]
   # K1b 12-01 (PLACE-CAUSES): the fixed 400000 default silently skipped every kv3_pc_v1 / hub_Wi kit (423k-425k cells).  The default
-  # now scales with the memory the run holds: max(400000, GB x OT_STAGEBAL_CELLS_PER_GB (12000)), GB = cgroup limit else MemAvailable.
+  # now scales with the memory the run holds: max(400000, GB x OT_STAGEBAL_CELLS_PER_GB (60000)), GB = cgroup limit else MemAvailable.
   # An explicit OT_STAGEBAL_CELL_CAP still wins.
   set ccap [sb_env OT_STAGEBAL_CELL_CAP [sb_default_cap]]
   set clim [expr {int($ccap * (1.0 - [sb_env OT_STAGEBAL_CELL_HEADROOM 0.02]))}]
   if {$ncell > $clim} {
+    if {$mode eq "move"} {
+      # 12-25: one log line let whole placements go on unbalanced (rs t1 2.0M cells in 80 GB, svc_hi 0.8M in 48 GB).  Going without is a choice, not an accident.
+      puts "STAGEBAL STOP cell-cap: $ncell cells > $clim (cap $ccap less headroom).  Give the job more memory, set OT_STAGEBAL_CELL_CAP, or go without the balancer with OT_STAGEBAL=0"
+      error "STAGEBAL STOP cell-cap: $ncell cells > $clim"
+    }
     puts "STAGEBAL SKIP cell-cap: $ncell cells > $clim (cap $ccap less headroom); stage balancer not run, DB unchanged"
     return
   }

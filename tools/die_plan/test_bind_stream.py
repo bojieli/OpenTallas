@@ -323,6 +323,46 @@ def test_pre_emit_errors_withhold_records(tmp_path):
     assert calls == ["tb"]
 
 
+@pytest.mark.skipif(not HAVE_YOSYS, reason="no Yosys (OT_BIND_YOSYS) and no docker")
+def test_scoped_bind_keeps_the_text_of_findings_on_other_types(tmp_path, monkeypatch, capsys):
+    """phy_bridge__2 of 12-26: 498 GLUE_SOURCE_AMBIGUOUS warnings filled the report's 500 places, and the text of two findings on other
+    types was lost.  Both must stand in the report (first) and, with the types they withhold, in the log."""
+    import bind
+    plan, out = EX / "die_plan_lanes.json", tmp_path / "o"
+    types = json.loads(plan.read_text())["partition_types"]
+    tn = "bt_ta" if "bt_ta" in types else sorted(types)[0]
+    other = [t for t in sorted(types) if t != tn][0]
+    lost = [f"PLAN_LEAF_PARAMS {other}: finding {i} " + "x" * 700 + " end" for i in (1, 2)]
+    old = bind.Binder.check_types
+
+    def check(self):
+        old(self)
+        self.warns.extend(f"GLUE_SOURCE_AMBIGUOUS p: g{i} (2); original names retained" for i in range(600))
+        self.errors.extend(lost)
+    monkeypatch.setattr(bind.Binder, "check_types", check)
+    assert bind.main(["elab", str(plan), "--out", str(out), "--mem", "4"]) == 0
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", tn)
+    capsys.readouterr()
+    bind.main(["bind", str(plan), "--out", str(out), "--mem", "4"])
+    log = capsys.readouterr().out.splitlines()
+    rep = json.loads((out / "bind_report.json").read_text())
+    oos = ["WARN-OUT-OF-SCOPE " + e for e in lost]
+    assert [w for w in rep["warnings"] if w.startswith("WARN-OUT-OF-SCOPE ")] == rep["warnings"][:len(rep["warnings"]) - 500]
+    assert [w for w in rep["warnings"] if w in oos] == oos and len(rep["warnings"]) == 500 + rep["probe_only"]["out_of_scope_warnings"]
+    assert not [e for e in rep["errors"] if e in lost]
+    for e in lost:
+        assert f"bind: BIND_STREAM pre-emit: {e} [withholds: {other}]" in log
+
+
+def test_pre_emit_lines_name_every_error():
+    import bind
+    errs = ["A ta: x", "B nowhere"]
+    assert bind.pre_emit_lines(errs, {"ta": errs[:1], "tb": errs[:1]}, errs[1:]) == [
+        "bind: BIND_STREAM pre-emit: A ta: x [withholds: ta, tb]", "bind: BIND_STREAM pre-emit: B nowhere [withholds: every type]",
+        "bind: BIND_STREAM withheld types: ta, tb"]
+    assert bind.pre_emit_lines(errs, {}, ["attribution failed: X"])[-1] == "bind: BIND_STREAM attribution failed: X"
+
+
 def _inst_blocks(text):
     return {m.group(2): m.group(0) for m in re.finditer(r"(?ms)^    (\w+)(?: #\([^\n]*\))? (\w+) \(\n.*?\n    \);", text)}
 

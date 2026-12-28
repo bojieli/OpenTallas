@@ -235,7 +235,7 @@ def du_mb(d):
 
 def ot_delete(cmd, d, dry):
     a = [sys.executable, "-I", cmd] + (["--dry"] if dry else []) + [d]
-    r = subprocess.run(a, capture_output=True, text=True, timeout=3600)
+    r = subprocess.run(a, capture_output=True, text=True, timeout=3600, env=dict(os.environ, OT_DELETE_CALLER="ot-wave-retire"))
     return ("SKIP" not in (r.stdout + r.stderr)) and r.returncode == 0
 
 

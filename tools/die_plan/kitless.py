@@ -445,11 +445,23 @@ def split_forwarded_ports(out, sdc_text):
     return moved
 
 
+def scalarize_clock_bits(out):
+    """TOOLFIX 12-26 (KV-SIGN kv3_io_cor, 352 false lint errors): the database lists a one-bit vector clock port as X[0], the plan and the
+    SDC name it X.  In the port lists X[0] becomes X only when the plan names X a landed or forwarded clock port and X[0] is its only bit."""
+    named = set(out.get("landed_clock_inputs") or []) | set(out.get("forwarded_clock_outputs") or [])
+    every = {x for k in ("clock_ports", "inputs", "outputs") for x in (out.get(k) or [])}
+    one = {x + "[0]" for x in named if x + "[0]" in every and not any(y.startswith(x + "[") and y != x + "[0]" for y in every)}
+    for k in ("clock_ports", "inputs", "outputs"):
+        if out.get(k):
+            out[k] = list(dict.fromkeys(x[:-3] if x in one else x for x in out[k]))
+
+
 def finish_plan_context(out, plan, unit, h, sdc_text=None):
     ctx = plan_kit_context(plan, unit)
     if ctx:
         ph = ctx.pop("_plan_hold")
         out.update(ctx)
+        scalarize_clock_bits(out)
         moved = split_forwarded_ports(out, sdc_text)
         if moved:
             out["forwarded_clock_split"] = moved       # record ports that are forwarded clock outputs of the plan (generated clock in the SDC): taken out of the port lists

@@ -343,9 +343,9 @@ STRUCT_ASSETS = Path(__file__).resolve().parent / 's81_svc_hi4_att_fit'
 
 
 def struct_child(name):
-    p, _ = CHILDREN_V2[name]
+    p, _ = CHILDREN_V2.get(name, (None, None))       # a child without a results/ original ships beside the tools only
     tool = STRUCT_ASSETS / name
-    if (ROOT / p).exists():
+    if p and (ROOT / p).exists():
         b = (ROOT / p).read_bytes()
         if tool.exists() and tool.read_bytes() != b: raise ValueError('child %s differs from the shipped copy' % name)
         return b
@@ -399,7 +399,10 @@ def apply_kit(rtl_dir, ref_s=None, closed=None, form='v2', rm=None, typ=None, tr
     s = bound.read_text()
     if (rtl / 'memory_closure.json').exists(): return json.loads((rtl / 'memory_closure.json').read_text())
     kind = closure_kind(s)
-    if kind is None: return dict(status='NOT_APPLICABLE')
+    what = kr.get('bound_type') or kr['bound_module']
+    if kind is None:
+        if typ is not None: CONES.check_macros(s, typ.get('contents') or [], what)
+        return dict(status='NOT_APPLICABLE')
     steps = list(CONES.STEPS)
     if kind == 'struct':
         if form != 'v2': raise ValueError('MEM struct: per-helper steps exist in form v2 only')
@@ -431,14 +434,17 @@ def apply_kit(rtl_dir, ref_s=None, closed=None, form='v2', rm=None, typ=None, tr
         if idx_rep:
             rep['v2_after_sha256'] = rep['after_sha256']; rep['after_sha256'] = sha(closed); rep['idx_fit'] = idx_rep
             drop = idx_rep['dropped']
+    # expected memories from the plan row (without a plan nothing is known to compare with: said in the receipt)
+    rep['macro_check'] = CONES.check_macros(closed, typ.get('contents') or [], what) if typ is not None else 'NOT CHECKED: no plan row given'
     kids = []
     if kind == 'struct':
         for st in steps:
-            name = CONES.STEP_CHILD[st]
+            form_p, inst_p = CONES.closed_pmem(closed) if st == 'pmem' else (None, None)
+            name = form_p + '.sv' if form_p else CONES.STEP_CHILD[st]
             content = struct_child(name)
-            if st == 'pmem' and re.search(r'^\s*' + CONES.PMEM_MASK_TREE + r'\s+', closed, re.M):
-                name = CONES.PMEM_MASK_TREE + '.sv'
-                content = CONES.pmem_mask_tree_child(content.decode()).encode()
+            if inst_p != form_p:
+                name = inst_p + '.sv'
+                content = CONES.pmem_mask_tree_child(content.decode(), form_p).encode()
                 rep['pmem_mask_tree'] = {'banks': 4, 'groups_per_bank': 16, 'bits_per_group': 16}
             (rtl / name).write_bytes(content)
             kids.append(str(rtl / name))

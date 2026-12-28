@@ -899,6 +899,17 @@ def ca_pair_unshared(A, B, node_late):
     return max(la - n, lc - n)
 
 
+def _ca_ring_pair(what, v, least=-math.inf):
+    """[early, late] of a --ca-ring spec as floats; a reversed, non-finite or (wire) negative pair is refused: it reads as extra margin"""
+    try:
+        e, l = (float(x) for x in v)
+    except (TypeError, ValueError):
+        e = l = math.nan
+    if not (-math.inf < e <= l < math.inf and e >= least):
+        raise ValueError(f"--ca-ring spec: {what} = {v!r}: needs two finite values, early <= late" + (", none negative" if least == 0 else ""))
+    return e, l
+
+
 def ca_ring_fn(spec, plan, corner):
     """DIE-HEAD-18 (opt-in --ca-ring SPEC.json; COORD 10-28 NUMBER-CHECK-HEAD-1 finding): the BUILT clocks of a
     count-aligned ring instead of the declared common latency on both sides.  The ring in the capture partition writes
@@ -909,25 +920,50 @@ def ca_ring_fn(spec, plan, corner):
     SPEC = {"types": {TYPE: {CORNER: {"fwd_out_ps": [early, late], "fclk_in_ps": [early, late],
                                       "reader_ps": [early, late]}}},
             "fwd_wire_ps": {CORNER: [early, late]}  (die-level fclk_out_o -> fclk_in_i wire, default [0, 0]),
+            "fwd_wires": {"SRCPART->DSTPART": {CORNER: [early, late]}}  (one die wire per crossing, landing_wire_len.py --spec-out;
+                          it replaces fwd_wire_ps; a pair without a value is never timed with 0: declared + fwd_wire_missing),
+            "fwd_wire_ports": {PORT: {CORNER: [early, late]}}  (the crossing's own wire: used wherever the port is known, so
+                          a pair with several landings isn't timed on their range; a port without a value is missing, too),
             "source": "..."}  (each [early, late] = min early / max late arrival over the routed flops/pins).
     A pair whose launch type has no fwd_out or whose capture type has no fclk_in/reader keeps the declared common
-    latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  Returns the callable
+    latency on both sides (returns None = unchanged) and is counted 'declared' in the record.  A given pair that is reversed or not
+    finite, or a negative wire, raises ValueError when the spec is read (every entry of this corner).  Returns the callable
     (A, B) -> (shift_lo, shift_hi) | None; plan = the die plan (partition name -> type)."""
     spec = spec if isinstance(spec, dict) else json.loads(Path(spec).read_text())
     plan = plan if isinstance(plan, dict) else json.loads(Path(plan).read_text())
     ptype = {p["name"]: p["type"] for p in plan.get("partitions", [])}
     T = spec.get("types", {})
-    w = [float(x) for x in (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0))]
+    w = _ca_ring_pair(f"fwd_wire_ps {corner}", (spec.get("fwd_wire_ps") or {}).get(corner, (0.0, 0.0)), 0)
+    wires, own = spec.get("fwd_wires"), spec.get("fwd_wire_ports")
+    for sec in ("fwd_wires", "fwd_wire_ports"):
+        for k, v in (spec.get(sec) or {}).items():
+            if (v or {}).get(corner) is not None:
+                _ca_ring_pair(f"{sec} {k} {corner}", v[corner], 0)
+    for t, v in T.items():
+        for k in ("fwd_out_ps", "fclk_in_ps", "reader_ps"):
+            if k in ((v or {}).get(corner) or {}):
+                _ca_ring_pair(f"types {t} {corner} {k}", v[corner][k])
+    missing = set()
 
-    def fn(A, B):
+    def fn(A, B, port=None):
         s = T.get(ptype.get(A["part"]), {}).get(corner) or {}
         d = T.get(ptype.get(B["part"]), {}).get(corner) or {}
         if "fwd_out_ps" not in s or "fclk_in_ps" not in d or "reader_ps" not in d:
             return None
-        we = float(s["fwd_out_ps"][0]) + w[0] + float(d["fclk_in_ps"][0])
-        wl = float(s["fwd_out_ps"][1]) + w[1] + float(d["fclk_in_ps"][1])
+        wp = w
+        k, src = (port, own) if port is not None and own is not None else (f"{A['part']}->{B['part']}", wires)
+        if src is not None:
+            wp = (src.get(k) or {}).get(corner)
+            if wp is None:
+                missing.add(k)
+                return None
+        we = float(s["fwd_out_ps"][0]) + float(wp[0]) + float(d["fclk_in_ps"][0])
+        wl = float(s["fwd_out_ps"][1]) + float(wp[1]) + float(d["fclk_in_ps"][1])
         return float(d["reader_ps"][0]) - wl, float(d["reader_ps"][1]) - we
     fn.spec = spec
+    fn.fwd_wire_missing = missing
+    fn.by_port = own is not None
+    fn.fwd_wire_source = "per port" if own is not None else "per partition pair" if wires is not None else "one value" if corner in (spec.get("fwd_wire_ps") or {}) else "NOT GIVEN: counted as 0 ps"
     return fn
 
 
@@ -1003,13 +1039,16 @@ def count_align_port_intervals(ports, landed, taps, cppr_range=None, part_region
         if not owners:
             unbound.add(rt)
             continue
+        bp = getattr(ring, "by_port", False)
         try:
-            lo, hi, os_, oh = (ca_pair_interval(A, B, a, b, cppr_range, ocv, edge) if ring is None else
-                             ca_pair_interval(A, B, a, b, cppr_range, ocv, edge, ring))
+            each = {p: ca_pair_interval(A, B, a, b, cppr_range, ocv, edge, *(
+                        () if ring is None else (lambda x, y, p=p: ring(x, y, p),) if bp else (ring,)))
+                    for p in (owners if bp else (None,))}
         except FallArrivalMissing:
             nofall.update(owners)
             continue
         for pid in owners:
+            lo, hi, os_, oh = each[pid if bp else None]
             o = iv.get(pid)
             iv[pid] = (lo, hi) if o is None else (min(o[0], lo), max(o[1], hi))
             npairs[pid] += 1
@@ -1319,8 +1358,9 @@ def count_align_landed(landed, taps, bind, period, reg=None, need_ps=100.0, star
         rstat, shifts = {}, {}
         for a_, b_, _ in landed:
             owners, _ = own(taps[a_], taps[b_])
-            sh = ring(taps[a_], taps[b_])
+            bp = getattr(ring, "by_port", False)
             for pid in owners or ():
+                sh = ring(taps[a_], taps[b_], pid) if bp else ring(taps[a_], taps[b_])
                 rstat[pid] = rstat.get(pid, True) and sh is not None
                 if sh is not None:
                     o = shifts.get(pid)
@@ -1443,6 +1483,7 @@ def count_align_landed(landed, taps, bind, period, reg=None, need_ps=100.0, star
         dcl = [r for r in rows if r.get("ring") == "declared"]
         ringrec = dict(form="built ring clocks (--ca-ring): writer = fwd_out + fwd_wire + fclk_in, reader = reader",
                        source=(getattr(ring, "spec", None) or {}).get("source"), built_ports=nb,
+                       fwd_wire=getattr(ring, "fwd_wire_source", None), fwd_wire_missing=sorted(getattr(ring, "fwd_wire_missing", ())),
                        declared_ports=len(dcl), declared_examples=[r["port"] for r in dcl[:10]],
                        worst_lo_built=min((r["margin_lo_ps"] for r in rows if r.get("ring") == "built"), default=None),
                        worst_hi_built=min((r["margin_hi_ps"] for r in rows if r.get("ring") == "built"), default=None),

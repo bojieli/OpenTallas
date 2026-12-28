@@ -59,12 +59,14 @@ def play(rows):
     return cal, first, l_base
 
 
-def decode(entries):
-    """entries {idx: word} in index order -> [(pin cycle, class, arg)]"""
+def decode(entries, gap_ext=0):
+    """entries {idx: word} in index order -> [(pin cycle, class, arg)]; gap_ext 3: T calendar of a face with 17-bit gaps, rep[2:0] = high gap bits"""
     ev, prev = [], 0
     for i in sorted(entries):
         e = entries[i]
         dt, port, kind, beat, rep = e >> 18, (e >> 14) & 7, (e >> 10) & 15, (e >> 5) & 31, e & 31
+        if gap_ext:
+            dt, rep = dt | (rep & (1 << gap_ext) - 1) << 14, 0
         c = prev + dt
         for r in range(rep + 1):
             ev.append((c + r + CAL_OUT_EDGES, port, (kind << 5) | (beat + r)))

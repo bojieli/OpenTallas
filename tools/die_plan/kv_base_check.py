@@ -3,11 +3,15 @@
 
 plan_of_record/split_lane_receipts.json of such a tree carries a "base" object (main has none, and nothing here acts then):
     {"receipt": "n30base", "vport_bounds": {"DQ": 104, "RT": 150}}
-In the bind (called by split_source_guard after the RTL receipts pass) each of these is an error:
+In the bind each of these is an error, the first three while the lanes are packed (split_source_guard, after the RTL receipts pass):
   * the split-lane reference is another one than the named receipt (main1225 also stands for main's older astk modules);
   * OT_KV_PV_ELASTIC is defined for the die or a type: it adds ports to the V port, the receipted lanes do not know them;
-  * the V port bounds of the bound netlist, of the environment, of the boot image tool and of the constants tool are not all
-    the declared ones.  Without this a bind that lacks OT_KV_VPORT_DQ passes and the die only faults at boot.
+  * the V port bounds of the environment, of the boot image tool and of the constants tool are not all the declared ones.  Without
+    this a bind that lacks OT_KV_VPORT_DQ passes and the die only faults at boot;
+  * a V port of the bound netlist does not carry the declared bounds (port_errors, called by bind.py after regen_params).  The
+    as-built netlist writes DQ 15 / RT 31 into every port and only the param_regen hook, which needs the packed lanes, raises them:
+    asked while the lanes are packed, this stopped every bind (ad172cf49a16c524e, v1n 12-25).
+vport_limits.py then holds the landed lanes against the same raised values of the ports.
 The command line form is the check before a release: environment, tools and, with --constants, every VPORT_DQ / VPORT_RT value.
 """
 import argparse
@@ -99,11 +103,18 @@ def bind_errors(reference, b):
     errs = receipt_errors(table, base, reference)
     errs += [f"KV_BASE_CHECK {ELASTIC} is set ({u}); the receipted lanes do not know its ports" for u in
              elastic_uses(b.ab, getattr(b, "plan", None) or {})]
+    return errs + static_errors(b.base, base)
+
+
+def port_errors(b):
+    """the V ports with the parameters the bound RTL gets: only right after Binder.regen_params"""
+    base = base_of(b.base)[1]
+    if base is None:
+        return []
     ports = vport_sources(b)
     if not ports:
-        errs.append(f"KV_BASE_CHECK the bound netlist has no {VPORT}")
-    errs += bounds_errors(base["vport_bounds"], ports)
-    return errs + static_errors(b.base, base)
+        return [f"KV_BASE_CHECK the bound netlist has no {VPORT}"]
+    return bounds_errors(base["vport_bounds"], ports)
 
 
 def record(tree):

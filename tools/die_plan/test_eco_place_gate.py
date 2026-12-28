@@ -321,3 +321,55 @@ def test_read_repo_file_no_git_known_path_skips_with_named_reason_unknown_path_f
         finally:
             if old is None: os.environ.pop("GIT_CEILING_DIRECTORIES")
             else: os.environ["GIT_CEILING_DIRECTORIES"] = old
+
+
+# ---- FIXED ROUTE CAP (DRC-FIX 12-25): executed in openroad with a stand-in for the router itself
+WIRE = """
+set blk [ord::get_db_block]; set lay [[ord::get_db_tech] findLayer M2]
+proc wire {net type x} {
+  set w [odb::dbWire_create $net]; set e [odb::dbWireEncoder]; $e begin $w
+  $e newPath $::lay $type; $e addPoint 1000 $x; $e addPoint 2000 $x; $e end
+}
+wire [$blk findNet n1] %s 1008
+proc ot_epg_router {args} { puts "ROUTER $args"; %s; return 7 }
+"""
+
+
+@need_or
+@pytest.mark.parametrize("args,want", [("-output_drc r -droute_end_iter 40 -verbose 1", "ROUTER -droute_end_iter 22 -output_drc r -verbose 1"),
+                                       ("-output_drc r", "ROUTER -droute_end_iter 22 -output_drc r"), ("-droute_end_iter 9", "ROUTER -droute_end_iter 9")])
+def test_fixed_wires_end_the_route_before_iteration_23(args, want):
+    rc, out = run_or(WIRE % ("FIXED", "") + "puts RC_[detailed_route " + args + "]")
+    assert rc == 0 and want + "\n" in out and "RC_7" in out and "FIXED ROUTE CAP: 1 FIXED-wired nets" in out, out
+
+
+@need_or
+def test_without_fixed_wires_the_call_is_unchanged():
+    rc, out = run_or(WIRE % ("ROUTED", "") + "detailed_route -output_drc r -droute_end_iter 40")
+    assert rc == 0 and "ROUTER -output_drc r -droute_end_iter 40\n" in out and "FIXED ROUTE CAP" not in out, out
+
+
+@need_or
+def test_diagnosis_switch_leaves_the_call_unchanged():
+    rc, out = run_or("set ::env(OT_DRT_FIXED_NEARDRC) 1\n" + WIRE % ("FIXED", "") + "detailed_route -droute_end_iter 40")
+    assert rc == 0 and "ROUTER -droute_end_iter 40\n" in out and "FIXED ROUTE CAP" not in out, out
+
+
+@need_or
+@pytest.mark.parametrize("change", ["odb::dbWire_destroy [[$::blk findNet n1] getWire]", "odb::dbWire_destroy [[$::blk findNet n1] getWire]; wire [$::blk findNet n1] FIXED 1044"])
+def test_a_fixed_wire_that_changed_stops(change):
+    rc, out = run_or(WIRE % ("FIXED", change) + "detailed_route -droute_end_iter 40\nputs RAN_ON")
+    assert rc != 0 and "FIXED ROUTE CAP FAIL: 1 FIXED-wired nets changed" in out and "n1" in out and "RAN_ON" not in out, out
+
+
+@need_or
+def test_sourcing_twice_wraps_once():
+    rc, out = run_or("source {%s}\n" % GATE + WIRE % ("FIXED", "") + "detailed_route -droute_end_iter 40")
+    assert rc == 0 and out.count("ROUTER ") == 1, out
+
+
+@need_or
+def test_the_wrapper_keeps_the_real_router_behind_it():
+    """no stand-in here: the original command must still be reachable (an unknown argument reaches its own argument check)"""
+    rc, out = run_or("puts KEPT_[llength [info commands ::ot_epg_router]]\ncatch {detailed_route -no_such_key 1} m\nputs MSG_$m")
+    assert rc == 0 and "KEPT_1" in out and "no_such_key" in out and "invalid command" not in out, out

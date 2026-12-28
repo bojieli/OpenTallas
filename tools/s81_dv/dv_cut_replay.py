@@ -741,13 +741,14 @@ def gen(a):
     loose = {str(e.get('inst', '')).split('.')[0] for e in unenc_here if not e.get('producer_gap')}
     # u_seqhost.t_host (alive / status / host read words toward the host PHY) is the off-die host face: elastic, not on
     # the compiled timeline (dsdv_seq_host header), so its lane is never strict (TOK-S81-GAPS/CTL 10-19)
-    th = {nb for nb in die.port_bits('u_seqhost', 't_host') if nb} if 'u_seqhost' in die.inst else set()
+    # with OT_S81_INBAND_HOST the same words leave on r_host for the return record of s_0N
+    th = {nb for p in ('t_host', 'r_host') for nb in die.port_bits('u_seqhost', p) if nb} if 'u_seqhost' in die.inst else set()
     for b in bnd:
         if b['dir'] == 'output':
             L = die.links[b['lane']]
             b['strict'] = b['lane'] not in gap_lanes and not ({x[0] for x in L['src'] + L['dst']} & loose)
             if th and th & {tuple(x) for x in L['src_bits'] if x}:
-                b['strict'], b['loose_why'] = False, 'host status lane (u_seqhost.t_host): off-die elastic face'
+                b['strict'], b['loose_why'] = False, 'host status lane (u_seqhost.t_host / r_host): off-die elastic face'
     by_kind = defaultdict(lambda: defaultdict(int))
     for r in rec_in:
         by_kind[r['kind']]['in_words'] += 1
@@ -818,6 +819,11 @@ def ks_source_words(die, ksw, ks_land, end):
     return out
 
 
+def in_band_host(die):
+    """a die whose host words come over the ring (OT_S81_INBAND_HOST): u_seqhost has the port r_host, t_host stays 0"""
+    return 'r_host' in die.inst.get('u_seqhost', {}).get('conns', {})
+
+
 def ks_engram_words(die, ksw, ks_land):
     """TOKj-S81 10-23 (fc30 entry, every job: 2 unscheduled words on the strict lane eks_7N at 2307 / 2308): with
     HOSTB_ENABLE 0, dsdv_hostb_seqhost_mux forwards the landed f_ks pins combinationally on engram_f_ks (hostb_landing
@@ -825,9 +831,13 @@ def ks_engram_words(die, ksw, ks_land):
     the f_ks landed edge + the forward bundle's slowest lane age (the port model: a port is whole when its slowest lane
     lands).  Encoded as the u_eng.f_ks pin word, so a cut holding u_seqhost CHECKS it (a torn f_ks bundle -- lanes of
     unequal age -- then fails here instead of passing as two unexpected words).  Any other seqhost master (hostb
-    landing / starter in the path) has its own latency: the forward is then not encoded (returns none)."""
+    landing / starter in the path) has its own latency: the forward is then not encoded (returns none), and a line on stderr
+    says that u_eng.f_ks is not checked."""
     sh = die.inst.get('u_seqhost')
     if not sh or sh['master'] != 'dsdv_hostb_seqhost_mux' or not re.search(r'\.HOSTB_ENABLE\(\s*0\s*\)', sh['params']):
+        if sh:
+            print(f'NOT CHECKED: job start u_seqhost.engram_f_ks -> u_eng.f_ks ({sh["master"]} without HOSTB_ENABLE 0: '
+                  'its latency is not in this tool)', file=sys.stderr)
         return []
     fb = die.port_bits('u_seqhost', 'engram_f_ks')
     lanes = {lane_of_net(die, nb[0]) for nb in fb if nb}
@@ -842,8 +852,10 @@ def seqhost_live(die, cut, idle_run):
     its relayed reset (fi[0] <= rn & f_host[0]) and t_host <= rn ? {alive 1, ...} : 0, so the first edge t_host's alive bit
     (bit 76) leaves the unit = rn release + 1.  Read from an idle run of THIS build (trace.txt of the cut's landed
     t_host lane): live = alive landed cycle - lane age - 1.  A boot word landing before that is silently dropped
-    (10-18 G8 cut_3S_ctl L0: header words at 64/69 dropped, rn up at ~80 -> issuer fault code 4, no job)."""
-    pb = die.port_bits('u_seqhost', 't_host')
+    (10-18 G8 cut_3S_ctl L0: header words at 64/69 dropped, rn up at ~80 -> issuer fault code 4, no job).
+    With OT_S81_INBAND_HOST t_host is constant 0 and r_host carries the same words at the same edges: read there."""
+    out = 'r_host' if in_band_host(die) else 't_host'
+    pb = die.port_bits('u_seqhost', out)
     nb = pb[76] if len(pb) > 76 else None
     # t_host's alive bit fans out to several lanes (c14: ht_7N age 38 and hbc_reverse_l0 age 22) and die.links is built
     # from a set, so next() picked either one run to run (live 99 or 98, alive landed 138 or 121).  Take the host
@@ -856,18 +868,18 @@ def seqhost_live(die, cut, idle_run):
     lk = lks[0] if lks else next(iter(sorted((k for k, L in die.links.items() if nb and nb in L['src_bits']),
                                              key=lambda k: (not k.startswith('ht_'), k))), None)
     if lk is None:
-        raise SystemExit('--idle-run: u_seqhost.t_host alive bit has no lane in this build')
+        raise SystemExit(f'--idle-run: u_seqhost.{out} alive bit has no lane in this build')
     L = die.links[lk]
     port = cut.out_by_net.get(L['out_net'])
     if port is None:
-        raise SystemExit(f'--idle-run: the cut does not observe {L["out_net"]} (t_host lane {lk})')
+        raise SystemExit(f'--idle-run: the cut does not observe {L["out_net"]} ({out} lane {lk})')
     bit = L['src_bits'].index(nb) - port.get('lo', 0)
     tr = Path(idle_run) / 'trace.txt'
     for line in tr.read_text().split('\n'):
         f = line.split()
         if len(f) == 3 and int(f[1]) == port['index'] and (int(f[2], 16) >> bit) & 1:
             return dict(lane=lk, age=L['age'], alive_landed=int(f[0]), live=int(f[0]) - L['age'] - 1, trace=str(tr))
-    raise SystemExit(f'--idle-run: t_host alive never seen on {port["port"]} in {tr}')
+    raise SystemExit(f'--idle-run: {out} alive never seen on {port["port"]} in {tr}')
 
 
 def calendar_start_phase(hs):
@@ -892,6 +904,9 @@ def host_boot_words(a, die, prog, S, words, cut=None):
     at t + issue + 11 = issue + 7 in layer cycles (dsdv_seq_host header, check_seqhost.py).  TOK-S81-GAPS/CTL 10-19,
     measured on G8 cut_3S_ctl (ks 2547): vo_n of row 8 (issue 1141) at 3700 = KS + 12 + issue; SVCJ on jw_E / jw_W one
     edge after a KS + 4 anchor."""
+    if in_band_host(die):
+        raise SystemExit('--host-boot: u_seqhost takes its host words from the ring (hbe_f_host, OT_S81_INBAND_HOST); this tool only '
+                         'drives f_host, where every word is dropped with a fault')
     hs = [int(x, 16) for x in (prog / 'prog/host_boot.memh').read_text().split()]
     live = seqhost_live(die, cut, a.idle_run) if getattr(a, 'idle_run', None) else None
     if live is not None:

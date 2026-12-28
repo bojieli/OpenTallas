@@ -161,6 +161,13 @@ def shares(sid, k):
     return s
 
 
+def own_stations(inner, kind, k):
+    """cycles the plan's stations inside leaf k (LF_CS_*) add to a vs op: command and read data (PVS), read address and write (VSP), and
+    the ways to and from its lane unit"""
+    unit = dict(SW=('SW', 'SWR'), RA=('RA', 'RAR')).get(kind[:2], ())
+    return 2 * inner['PVS'][k] + 2 * inner['VSP'][k] + sum(inner[u][k] for u in unit)
+
+
 def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
     """the slice's whole vs programme for the layer: per op {templates, rows, leaf windows}, leaves serialised"""
     info = die.slices()[sl]
@@ -180,7 +187,15 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
         w_bound = w_vo + gl + (lat - head) + 1 - lat + GUARD
     w_row = (gu.GU_ROWS['router'] + 1) if gu is not None else None
     bias = fx(fixtures, 'weights/gate.bias.bin') if fixtures else None
+    import leaf_wait as LW
+    doc = LW.load()
+    arrivals = None if doc is None else next(v for v in doc['slices'].values() if v['sid'] == sid)
     out = {}
+    try:
+        from layer_prog.leaf_transport import inner as leaf_inner
+    except ImportError:
+        from leaf_transport import inner as leaf_inner
+    inner = leaf_inner(info.get('params', ''))
     free = [0] * 5                                     # per leaf: first edge a new command may arrive
     order = [o for o in ('attn.q_rope', 'attn.z_quant', 'ffn.softplus_sqrt', 'ffn.bias', 'ffn.shared_swiglu',
                          'ffn.swiglu') if o in by]
@@ -250,14 +265,20 @@ def plan(die, sched, sl, fixtures=None, avoid=frozenset()):
             rec['rows'].append(dict(eng=eng, issue=edges[i], arg=len(rec['templates']) - 1,
                                     what=f'vs {name} target-5 {what} leaves {lmk:05b}'))
         cmd_edges = iter(edges[len(pre):])
+        spread = None
+        if arrivals is not None and all(kind[:2] in LW.VS_STREAM for ks in cmds.values() for _, kind, _ in ks):
+            if any(len(ks) != 1 for ks in cmds.values()):
+                raise ValueError(f'{name}: one stream command for several leaves, their beats cannot be kept apart')
+            taken = set(avoid) | set(edges[:len(pre)])
+            spread = LW.vs_offsets(arrivals, taken, t, [ks[0][0] for ks in cmds.values()])
         for c, ks in cmds.items():
-            t = next(cmd_edges)
+            t = next(cmd_edges) if spread is None else spread[ks[0][0]]
             lm = sum(1 << k for k, _, _ in ks)
             rec['templates'].append((f'{name}.{ks[0][1][:2]}.s{sid}m{lm:02x}', ctl_payload(1 << sid, 0, lm, c)))
             rec['rows'].append(dict(eng=eng, issue=t, arg=len(rec['templates']) - 1,
                                     what=f'vs {name} {ks[0][1]} n={ks[0][2]} leaves {lm:05b}'))
             for k, kind, n in ks:
-                dur = VS_DUR['SW'](n, 1) if kind == 'SWR' else VS_DUR[kind](n)
+                dur = (VS_DUR['SW'](n, 1) if kind == 'SWR' else VS_DUR[kind](n)) + own_stations(inner, kind, k)
                 rec['leaves'][k] = dict(cmd=t, op=kind[:2], wr=kind == 'SWR', n=n, dur=dur, end=t + dur, tix=len(rec['templates']) - 1)
                 free[k] = t + dur + GUARD
         if t_cmd0 > t_op:
@@ -341,16 +362,23 @@ def lower_eng(die, op, ctx, sl, sid):
                 (t + ENG_ADD_DUR + ver_profile['hload_added_edges'] + GUARD, 'HLOAD', vp_cmd(3, a0=ENG_HB2))]
     # S81-SVC-9: the REDUCE may split into per-round-trip CTLs (leaf_transport.eng_ctls); every other beat stays mask 11111
     avoid = (ctx.get('line_avoid') or {}).get(sl[-1], frozenset())
-    expanded = []
+    expanded, eng_reduce = [], None
     for c, what, body in cmds:
         if what == 'REDUCE':
             ctls = _eng_reduce_ctls(ctx, sl)
             shift = 0
             if ctx.get('leaf_route_summary') is not None:
-                while any(c + shift + off in avoid for off, _ in ctls):      # keep the relative offsets, free the line slots
-                    shift += 1
-                    if shift > 64:
-                        raise ValueError(f'{name}: no free line slot for the REDUCE split on {sl}')
+                # all slices of the tier together: a slice alone would take edges its neighbours use (leaf_transport.eng_shifts)
+                try:
+                    from layer_prog import leaf_transport as LT
+                except ImportError:
+                    import leaf_transport as LT
+                table = ctx['leaf_route_summary']
+                shift = LT.eng_shifts(table, sl[-1], frozenset(e - c for e in avoid))[sl]
+                beats = [dict(tier=sl[-1], slice=sl, sid=sid, issue=c + shift + off, mask=m) for off, m in ctls]
+                way = {k: table[sl][k] for k in ('sid', 'dn', 'up', 'eng_in', 'ctl', 'eng_ctls') if k in table[sl]}
+                LT.eng_check({sl: way}, beats)
+                eng_reduce = dict(slice=sl, way=way, beats=beats, line_avoid=sorted(avoid))       # for leaf_transport.eng_join
             for k, (off, mask) in enumerate(ctls):
                 expanded.append((c + shift + off, what if len(ctls) == 1 else f'{what}.g{k}', body, mask))
         else:
@@ -367,7 +395,7 @@ def lower_eng(die, op, ctx, sl, sid):
                missing='op 14 words lowered; the xfin ENG go + gate fan-out (eng.gate) and the svc Engram row read '
                        '(eng.hbm_read) that fills A0 are not lowered, and no family bench runs op 14 at compiler cycles '
                        '(tb_s81sl_slice_eng proves the words with waits)')
-    return dict(base, status='PARTIAL', rows=rows, templates=tpl, events=ev, gap=gap)
+    return dict(base, status='PARTIAL', rows=rows, templates=tpl, events=ev, gap=gap, **(dict(eng_reduce=eng_reduce) if eng_reduce else {}))
 
 
 def lower(die, op, ctx):

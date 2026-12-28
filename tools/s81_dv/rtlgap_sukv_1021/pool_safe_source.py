@@ -38,6 +38,90 @@ def ln2_module(vals):
             f"    assign b = 16384'h{word:04096x};\nendmodule\n")
 
 
+# KVLEAF 12-25: hard lanes of the ALTERNATE pool (the one the S81 as-built list names).  HARD 0 stays the soft pool of
+# the template; HARD 1 puts each lane into the block dsfd_sl_t_cplsa.  The block has a name of its own on purpose:
+# dsfd_sl_t_cpl is the lane of ot_s81sl_cmp_pool.sv with LM 5 / LA 4, i.e. another number of cycles.
+HARD_VARIANT = 'alternate'
+GUARD_SOFT = """    generate if (HARD != 0) begin : g_unsupported_hard_lanes
+        initial $error("pool_safe_alternate only supports HARD=0");
+    end endgenerate
+"""
+GUARD_HARD = """    generate if (HARD != 0 && (HARD != 1 || LM != 7 || LA != 6 || MUT != 0)) begin : g_unsupported_hard_lanes
+        initial $error("pool_safe_alternate: HARD is 0 or 1, and HARD=1 needs LM 7, LA 6, MUT 0");
+    end endgenerate
+"""
+PARAM_SOFT = "// ot_s81sl_kv_leaf HARD select: the safe pool has only the soft lanes"
+PARAM_HARD = "// ot_s81sl_kv_leaf HARD select: 0 = soft lanes, 1 = eight blocks dsfd_sl_t_cplsa"
+LOOP_SOFT = "    generate for (l = 0; l < 8; l = l + 1) begin : g_lane\n"
+LOOP_HARD = "    generate for (l = 0; l < ((HARD != 0) ? 0 : 8); l = l + 1) begin : g_lane\n"
+LANES_END = "    end endgenerate\n    assign dbg_y32 = lo_y32;\n"
+LANES_HARD = """    end
+    for (l = 0; l < ((HARD != 0) ? 8 : 0); l = l + 1) begin : g_lanec
+        dsfd_sl_t_cplsa u_l (
+            .ck(clk), .rst(rl[4 + l]), .i_v(l_v[l]), .i_role(l_role[2*l +: 2]), .i_d(l_d[32 * l +: 32]),
+            .o_v(lo_v[l]), .o_y(lo_y[32 * l +: 32]), .o_y32(lo_y32[32 * l +: 32]), .fault(lf[l]));
+    end endgenerate
+    assign dbg_y32 = lo_y32;
+"""
+HARD_MODULE = """
+// KVLEAF 12-25: one lane of this pool as a block (x8 in ot_s81sl_cmp_pool HARD 1).  Wrapper only: LM 7, LA 6, PADZ 1.
+// Not dsfd_sl_t_cpl: that is the LM 5 / LA 4 lane of ot_s81sl_cmp_pool.sv, which has another number of cycles.
+module dsfd_sl_t_cplsa (
+    input  wire        ck, rst,
+    input  wire        i_v, input wire [1:0] i_role, input wire [31:0] i_d,
+    output wire        o_v, output wire [31:0] o_y, output wire [31:0] o_y32, output wire fault
+);
+    ot_s81sl_cmp_pool_lane #(.LM(7), .LA(6), .MUT(0), .PADZ(1)) u_l (
+        .clk(ck), .rst_n(rst), .i_v(i_v), .i_role(i_role), .i_d(i_d), .o_v(o_v), .o_y(o_y), .o_y32(o_y32), .fault(fault));
+endmodule
+"""
+# KVLEAF 12-26: the ALTERNATE pool also takes a tag queue of 16 entries (TQB 4).  A read is open for POUT + PIN + VM latency + 1
+# edges: 8 in kv_leaf t2 at VM latency 4, but 9 with the registered leaf-store pins (OT_S81SL_VP_SRAMREG), one more than TQB 3
+# holds.  TQB 3 stays the default and the same netlist.
+TAG_STEPS = (
+    ("// ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)",
+     "// ot_s81sl_kv_leaf KV_CPQ: tag queue of 2^TQB open reads, 3 or 4"),
+    ("generate if (TQB != 3) begin : g_unsupported_tag_queue", "generate if (TQB != 3 && TQB != 4) begin : g_unsupported_tag_queue"),
+    ('$error("pool_safe_alternate only supports TQB=3")', '$error("pool_safe_alternate: TQB is 3 or 4")'),
+    ("(* keep *) reg [1:0] tq [0:7];", "(* keep *) reg [1:0] tq [0:(1 << TQB) - 1];"),
+    ("(* keep *) reg [2:0] tw, tr; (* keep *) reg [3:0] tn;", "(* keep *) reg [TQB-1:0] tw, tr; (* keep *) reg [TQB:0] tn;"),
+    ("tn == 4'd8 && push", "tn == (1 << TQB) && push"),
+    ("if (!rl[2]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (!rl[2]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("if (go[5]) begin tw <= 3'd0; tr <= 3'd0; tn <= 4'd0; end", "if (go[5]) begin tw <= 0; tr <= 0; tn <= 0; end"),
+    ("tw <= tw + 3'd1;", "tw <= tw + 1'b1;"),
+    ("tr <= tr + 3'd1;", "tr <= tr + 1'b1;"),
+    ("tn <= tn + {3'd0, push} - {3'd0, pop};", "tn <= tn + {{TQB{1'b0}}, push} - {{TQB{1'b0}}, pop};"))
+# PADZ 1, only in the block dsfd_sl_t_cplsa: the low half of the BF16 result is padding.  As a load-enabled 0 without reset it is undefined
+# until the first result, while synthesis ties it to 0: the layout of the block could not be proven equal.  Written on every edge, as
+# ot_s81sl_cmp_pool.sv does (KVLEAF 12-26).  PADZ 0 stays the default and the same netlist.
+PAD_STEPS = (
+    ("module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0\n",
+     "module ot_s81sl_cmp_pool_lane #(\n    parameter integer LM = 7, LA = 6, MUT = 0,\n"
+     "    parameter integer PADZ = 0  // 1: the 16 padding bits of o_y are written 0 on every edge (block dsfd_sl_t_cplsa)\n"),
+    ("always @(posedge clk) if (yvc[g]) begin o_y[4*g +: 4] <= ybf[4*g +: 4]; o_y32[4*g +: 4] <= yy[4*g +: 4]; end",
+     "always @(posedge clk) begin\n            if (PADZ != 0 && g < 4) o_y[4*g +: 4] <= 4'd0; else if (yvc[g]) o_y[4*g +: 4] <= ybf[4*g +: 4];\n"
+     "            if (yvc[g]) o_y32[4*g +: 4] <= yy[4*g +: 4];\n        end"))
+HARD_STEPS = ((GUARD_SOFT, GUARD_HARD), (PARAM_SOFT, PARAM_HARD), (LOOP_SOFT, LOOP_HARD), (LANES_END, LANES_HARD)) + TAG_STEPS + PAD_STEPS
+
+
+def add_hard_lanes(text):
+    for old, new in HARD_STEPS:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    return text + HARD_MODULE
+
+
+def soft_only(text):
+    """Inverse of add_hard_lanes; a text without hard lanes comes back unchanged (pool_regional_source: soft lanes only)."""
+    if HARD_MODULE not in text:
+        return text
+    text = text.replace(HARD_MODULE, '')
+    for old, new in reversed(HARD_STEPS):
+        assert text.count(new) == 1, new
+        text = text.replace(new, old)
+    return text
+
+
 def main():
     vals = ln2_table()
     tpl = TPL.read_text()
@@ -51,6 +135,8 @@ def main():
         text = re.sub(r'\(\* keep \*\) reg\b', 'reg', text)
         text = re.sub(r'(?<![\w$])reg\b', '(* keep *) reg', text)
         text = text.replace('output (* keep *) reg', '(* keep *) output reg')
+        if variant == HARD_VARIANT:
+            text = add_hard_lanes(text)
         out = OUT / f'pool_safe_{variant}.sv'
         out.write_text(text)
         manifest = dict(

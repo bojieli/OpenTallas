@@ -20,7 +20,7 @@ a = sys.argv[1:]
 if a[:2] == ['-I', '-']:                       # the reader inside selected_defines.sh is real
     os.execv({sys.executable!r}, [{sys.executable!r}] + a)
 if a and a[0].endswith('.py'):
-    open(os.environ['DEFINE_LIST_TEST_LOG'], 'a').write(json.dumps([os.path.basename(a[0]), os.environ.get('OT_S81_SELECTED_DEFINES')]) + '\\n')
+    open(os.environ['DEFINE_LIST_TEST_LOG'], 'a').write(json.dumps([os.path.basename(a[0]), os.environ.get('OT_S81_SELECTED_DEFINES'), a[1:]]) + '\\n')
 if a[:1] == ['-']:
     sys.stdin.read()
 '''
@@ -70,7 +70,7 @@ def _case(name, t):
     man = {k: json.loads((ROOT / BIND / f).read_text())['defines'] for k, f in dict(
         coll='asbuilt_b178_coll.json', gb='asbuilt_b178_gb_image_candidate_1450.json', tok17='asbuilt_b178_gb_image_candidate_tok17.json').items()}
     if name == 'boot':
-        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, OUT=t / 'o'), {'dv_layer_compile.py'}, man['coll']
+        return 'layer_prog/run_bound_native_boot.sh', (), dict(BOUND=t, INVENTORY=t, ENTRY_PROGRAM=t, ENTRY_ROWS=t, LEAF_ROUTES=t / 'routes.json', OUT=t / 'o', RESET_AFTER_FAULT=t / 'reset.json'), {'dv_layer_compile.py'}, man['coll']
     if name == 'seqhost':
         return 'layer_prog/run_seqhost_prog.sh', (ROOT, _prog(t / 'p', selected_defines=['A', 'B']), t / 'o'), {}, {'check_seqhost.py'}, ['A', 'B']
     if name == 'seqhost_old':
@@ -91,11 +91,53 @@ def _case(name, t):
     if name == 'layers':
         return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_S81_SELECTED_DEFINES='A,B'), {'dv_layer_compile.py', 'prepare_frame_schedules.py'}, ['A', 'B']
     if name == 'layers_bound':
-        return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_BOUND_DATA=t, OT_BOUND_DATA_MANIFEST=BIND + 'asbuilt_b178_coll.json'), \
+        return 'tokfunc/compile_layers.sh', (ROOT, t, t, t / 'o', 'L0'), dict(OT_BOUND_DATA=t, OT_BOUND_DATA_MANIFEST=BIND + 'asbuilt_b178_coll.json', OT_LEAF_ROUTES=t / 'routes.json'), \
             {'dv_layer_compile.py', 'prepare_frame_schedules.py'}, man['coll']
     if name == 'qf':
         return 'layer_prog/qf_producer/run.sh', (t / 'o',), {}, {'compile_headers.py'}, ['none']
     raise KeyError(name)
+
+
+def test_boot_hands_over_the_reset_length_and_stops_without_it(run, tmp_path):
+    script, args, env, _, _ = _case('boot', tmp_path)
+    r, calls, _ = run(script, *args, **env)
+    a = calls[0][2]
+    assert a[a.index('--native-reset-after-fault') + 1] == str(tmp_path / 'reset.json'), a
+    del env['RESET_AFTER_FAULT']
+    r, calls, _ = run(script, *args, **env)
+    assert r.returncode != 0 and not calls and 'RESET_AFTER_FAULT' in r.stderr
+
+
+def test_a_bound_plan_hands_its_svc_tables_to_layers_with_fixtures_only(run, tmp_path):
+    script, args, env, _, _ = _case('layers_bound', tmp_path)
+    (tmp_path / 'L0').mkdir()                                              # fixtures of L0, none for L2
+    env.update(OT_SVC_CYCLES=tmp_path / 'cyc.json', OT_SVC_ARRIVAL=tmp_path / 'res.json')
+    r, calls, _ = run(script, *args, 'L2', **env)
+    a = {c[2][c[2].index('--layer') + 1]: c[2] for c in calls if c[0] == 'dv_layer_compile.py'}
+    assert r.returncode == 0 and set(a) == {'L0', 'L2'} and '--fixtures' in a['L0'], a
+    assert a['L0'][a['L0'].index('--svc-cycles') + 1] == str(tmp_path / 'cyc.json') and a['L0'][a['L0'].index('--svc-arrival') + 1] == str(tmp_path / 'res.json')
+    assert not {'--fixtures', '--svc-cycles', '--svc-arrival'} & set(a['L2']), a['L2']
+    del env['OT_SVC_ARRIVAL']                                              # a die without start offsets has only the table
+    a = [c[2] for c in run(script, *args, **env)[1] if c[0] == 'dv_layer_compile.py'][0]
+    assert '--svc-cycles' in a and '--svc-arrival' not in a, a
+
+
+@pytest.mark.parametrize('var', ['OT_SVC_CYCLES', 'OT_SVC_ARRIVAL'])
+def test_svc_tables_without_a_bind_stop(var, run, tmp_path):
+    script, args, env, _, _ = _case('layers', tmp_path)
+    r, calls, _ = run(script, *args, **env, **{var: tmp_path / 'x.json'})
+    assert r.returncode == 2 and not calls and var in r.stderr
+
+
+@pytest.mark.parametrize('name,var', [('boot', 'LEAF_ROUTES'), ('layers_bound', 'OT_LEAF_ROUTES')])
+def test_a_bound_plan_hands_over_its_leaf_depths_and_stops_without_them(name, var, run, tmp_path):
+    script, args, env, _, _ = _case(name, tmp_path)
+    _, calls, _ = run(script, *args, **env)
+    a = [c[2] for c in calls if c[0] == 'dv_layer_compile.py'][0]
+    assert a[a.index('--leaf-routes') + 1] == str(tmp_path / 'routes.json'), a
+    del env[var]
+    r, calls, _ = run(script, *args, **env)
+    assert r.returncode != 0 and 'dv_layer_compile.py' not in {c[0] for c in calls} and var in r.stderr
 
 
 CASES = ['boot', 'seqhost', 'seqhost_old', 'dense_gb', 'tok17', 'bf_measure', 'seam', 'layers', 'layers_bound', 'qf']
@@ -140,7 +182,7 @@ def test_an_empty_list_in_the_manifest_is_none(run, tmp_path):
     script, args, env, _, _ = _case('boot', tmp_path)
     (tmp_path / 'm.json').write_text('{"defines": []}')
     _, calls, _ = run(script, *args, MANIFEST=tmp_path / 'm.json', **env)
-    assert calls == [['dv_layer_compile.py', 'none']]
+    assert [c[:2] for c in calls] == [['dv_layer_compile.py', 'none']]
 
 
 def test_guprop_builds_the_rtl_with_the_list_of_the_vectors(run, tmp_path):

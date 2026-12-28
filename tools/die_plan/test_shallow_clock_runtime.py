@@ -87,7 +87,7 @@ puts "MUTANT [catch {::ot_dtsh::audit} msg] $msg"
     assert 'MUTANT 1 OT_DTSH moved/resized existing cell data_ff' in s
 
 
-def test_ndr_explicit_optin_and_trunk_only():
+def test_ndr_options_with_illegal_widths_stop():
     s=run('''
 unset -nocomplain ::env(OT_DTSH_NDR)
 puts "OFF [catch {::ot_dtsh::trunk_ndr}]"
@@ -102,17 +102,21 @@ proc planned {m v} {lappend ::assigned [list planned $m $v]}
 proc create_ndr {args} {set ::created 1;set ::ndrargs $args}
 set ::ot_dtsh::blk blk;set ::ot_dtsh::root root
 set ::ot_dtsh::nodes [dict create node0 [dict create net planned]]
-set ::env(OT_DTSH_NDR) 4w
-::ot_dtsh::trunk_ndr
+set ndrargs none; set assigned none
+foreach o {4w 2w45} {
+  set ::env(OT_DTSH_NDR) $o
+  puts "$o [catch {::ot_dtsh::trunk_ndr} msg] $msg"
+}
 puts "NDRARGS $ndrargs"
 puts "ASSIGNED $assigned"
 set ::env(OT_DTSH_NDR) invalid
 puts "BAD [catch {::ot_dtsh::trunk_ndr} msg] $msg"
 ''')
     assert 'OFF 0' in s
-    assert '-width {M2 0.08 M3 0.08 M4 0.08 M5 0.08 M6 0.08 M7 0.08}' in s
-    assert '-spacing {M2 0.06 M3 0.06 M4 0.06 M5 0.06 M6 0.06 M7 0.06}' in s
-    assert 'ASSIGNED {root setNonDefaultRule ndr} {planned setNonDefaultRule ndr}' in s
+    # CLOCK-WIDTH 12-25: both options draw widths the deck forbids; they stop before a rule is made or a net gets one
+    assert '4w 1 OT_DTSH NDR 4w draws clock wires of an illegal width (96 nm' in s
+    assert '2w45 1 OT_DTSH NDR 2w45 draws clock wires of an illegal width (48 nm' in s
+    assert 'NDRARGS none' in s and 'ASSIGNED none' in s
     assert 'BAD 1 OT_DTSH unknown NDR option invalid' in s
 
 

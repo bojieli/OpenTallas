@@ -687,7 +687,7 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         logs = sorted(logs, key=os.path.getmtime)[-1:]
     else:
         logs = sorted(_fresh(glob.glob(os.path.join(lg, "*grt*.log")), t0), key=os.path.getmtime)
-    d, in_clock, wait_final = None, False, False
+    d, in_clock, wait_final, own = None, False, False, False
     for p in logs:
         lines = list(_read_lines(p))
         # tapbal_grt.tcl estimates RC on the pre-balance clock tree. Its
@@ -698,6 +698,8 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
             continue
         pts, final, final_clock, open_clock = ovf_scan(lines, detail=True)
         in_clock = in_clock or open_clock
+        # the router's own count of the signal route: the running pass has it, or its table has just closed it (a clock-only pass does not count)
+        own = own or bool(pts) or (final is not None and not final_clock and any(OVF_ITER_RE.search(ln) for ln in lines if "OT congestion iteration" in ln))
         d = ovf_final_decide(final, c)
         if d and final_clock:
             d["pass"] = "clock"
@@ -715,7 +717,9 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
             d["overflow_total_source"] = "final GRT table" if d["rule"] == "FINAL_OVERFLOW" else "GRT-9130 iteration line"
             d["overflow_lower_bound"] = False
             break
-    if not d and not route and not in_clock and not wait_final:      # clock-only pass running: its reports are not the signal route
+    # OVF-OWN-NUMBER 12-25 (S81-SLICE core E): the report sum counts differently from the router (37,869 against 16,608 at the same iteration): it only stands in for a route
+    # that prints no GRT-9130 line.
+    if not d and not route and not in_clock and not wait_final and not own:      # clock-only pass running: its reports are not the signal route
         now = time.time() if now is None else now
         pts, capped = [], False
         for n, _mt, p in reports_now(rp, t0, settle_s, now):

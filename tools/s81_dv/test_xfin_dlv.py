@@ -44,7 +44,7 @@ def test_plan_rows_alike_in_all_slices(tmp_path, monkeypatch):
     assert price(tmp_path, monkeypatch, rows={'0N': [], '1N': ['OTHER']}) == price(tmp_path, monkeypatch)
 
 
-@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ'])
+@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_XF_FLV5', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ'])
 def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
     with pytest.raises(ValueError, match='differs between the slices'):
         price(tmp_path, monkeypatch, rows={'0N': [name], '1N': []})
@@ -52,13 +52,21 @@ def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
 
 @pytest.mark.parametrize('names,rb,eng,fault', [
     (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV3'], 7, 9, 4),
-    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_XF_RLV5'], 9, 10, 4)])          # the T29 choice
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_XF_RLV5'], 9, 10, 4),
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV5', 'OT_S81DV_RSTQ', 'OT_S81DV_XF_FLV5'], 9, 11, 9)])          # T29: FLV delays the faults only
 def test_every_stage_adds_up(tmp_path, monkeypatch, names, rb, eng, fault):
     """over DLV1: rb_*, e_* and the finish faults, as counted in the RTL (SVC-RTL xfin-stages-names.txt)"""
     for r in (price(tmp_path, monkeypatch, *names), price(tmp_path, monkeypatch, rows={'0N': names, '1N': names})):
         assert (r['delivery_cycles'] - 1, r['delivery_cycles'] - 1 + r['eng_extra_cycles'], r['fault_cycles'] - 1) == (rb, eng, fault)
     r = price(tmp_path, monkeypatch, 'OT_S81DV_DLQ', 'OT_S81DV_EOR', 'OT_S81DV_RSTQ')
     assert (r['delivery_cycles'], r['fault_cycles'], r['eng_extra_cycles']) == (2, 2, 0)
+
+
+def test_six_reset_stages_move_no_result(tmp_path, monkeypatch):
+    base = 'OT_S81DV_XF_DLV5', 'OT_S81DV_XF_RLV5', 'OT_S81DV_XF_FLV5'            # T29.1
+    assert price(tmp_path, monkeypatch, *base, 'OT_S81DV_RSTQ6') == price(tmp_path, monkeypatch, *base)
+    with pytest.raises(ValueError, match='without a cycle price'):
+        price(tmp_path, monkeypatch, *base, 'OT_S81DV_RSTQ7')                    # no such name in the RTL
 
 
 def test_unpriced_finish_core_define_stops(tmp_path, monkeypatch):
@@ -93,7 +101,16 @@ def test_head_lowering_adds_the_same_stages():
     assert "D.xfin_added(getattr(die, 'timing_contract', None))[0]" in src[at:at + 160]
 
 
-@pytest.mark.parametrize('bad', [['OT_S81DV_XF_DLV'], ['OT_S81DV_XF_DLV=2'], ['OT_S81DV_XF_DLV9'], ['OT_S81DV_XF_RLV0'],
+def test_fault_stages_are_reported_and_two_values_stop(tmp_path, monkeypatch):
+    assert price(tmp_path, monkeypatch)['fault_stages'] == 0
+    assert price(tmp_path, monkeypatch, 'OT_S81DV_XF_FLV5')['fault_stages'] == 5
+    with pytest.raises(ValueError, match='differs between the slices'):
+        price(tmp_path, monkeypatch, rows={'0N': ['OT_S81DV_XF_FLV5'], '1N': ['OT_S81DV_XF_FLV4']})
+    with pytest.raises(ValueError, match='need exactly one of OT_S81DV_XF_FLV1'):
+        price(tmp_path, monkeypatch, 'OT_S81DV_XF_FLV5', 'OT_S81DV_XF_FLV4')
+
+
+@pytest.mark.parametrize('bad', [['OT_S81DV_XF_FLV'], ['OT_S81DV_XF_FLV9'], ['OT_S81DV_XF_DLV'], ['OT_S81DV_XF_DLV=2'], ['OT_S81DV_XF_DLV9'], ['OT_S81DV_XF_RLV0'],
                                  ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_DLV3']])
 def test_other_spellings_are_refused(tmp_path, monkeypatch, bad):
     with pytest.raises(ValueError, match='need exactly one of'):

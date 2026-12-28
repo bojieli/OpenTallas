@@ -132,6 +132,7 @@ def main(argv=None):
     ap.add_argument('--ovl', action='store_true', help='also copy the 10-21 OVL list ROMs (only for a face that still '
                     'binds qfd_d2d_cal_seq_ovl_rope; DIE-QC-59Q single-seq cseq has none)')
     ap.add_argument('--ovl-dir', default=OVL_DIR)
+    ap.add_argument('--t-gap-ext', type=int, choices=SFI.T_GAP_EXT, default=0, help='extra gap bits of the face token calendar: 3 only for a face built with mk_glue_gap.py')
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -144,7 +145,7 @@ def main(argv=None):
         a.n59_land_edges = N59L.die_land_edges()
     ev, S = events(cal, a.d2d_image, a.n59_land_edges)
     prog, dw_note = program_words(a.ctlm_dir, a.calendar_dir)
-    rows, rec = SFI.build(ev, prog, a.d2d_image)        # enforces first_token + GO_OFS == D2D_FIRST_TOKEN, END == period
+    rows, rec = SFI.build(ev, prog, a.d2d_image, a.t_gap_ext)        # enforces first_token + GO_OFS == D2D_FIRST_TOKEN, END == period
     (out / 'sys_face_cfg.viamap.hex').write_text(SFI.viamap(rows))
     (work / 'sys_face_events.json').write_text(json.dumps(ev, indent=1) + '\n')
     (work / 'sys_face_cfg.logical.memh').write_text(''.join(f'{rows.get(i, 0):018x}\n' for i in range(4096)))
@@ -163,7 +164,7 @@ def main(argv=None):
                                       ctlm_digest=ctlm.get('digest'))),
         parameters=dict(first_token=ev['first_token'], go_ofs=ev['go_ofs'], d2d_first_token=ev['d2d_first_token'],
                         token_period=[e[0] for e in ev['T'] if e[1] == 1 and e[2] & 4][0], die_stages=S,
-                        n59_land_edges=a.n59_land_edges, T_entries=len(rec['calendars']['T']),
+                        n59_land_edges=a.n59_land_edges, T_entries=len(rec['calendars']['T']), **({'t_gap_bits': rec['t_gap_bits']} if a.t_gap_ext else {}),
                         L_entries=len(rec['calendars']['L']), E_entries=len(rec['calendars']['E']),
                         l_contexts=rec.get('l_contexts'), boot_records=rec['boot_records'],
                         program_digest=rec['program_digest'], dw=dw_note),

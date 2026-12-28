@@ -39,8 +39,8 @@ def test_island_takes_whole_cells_only():
     isl={'rect_um':[200.,50.,206.,54.],'clock_channel':True}
     s=D.clock_site(plan([isl]))
     assert s.legal((200.54,50.54))
-    assert s.legal((206-1.62,50.54))                     # the 1.62-um body ends at the edge
-    assert not s.legal((206-1.60,50.54))
+    assert s.legal((206-2.052,50.54))                    # the widest cell (2.052-um inverter) ends at the edge
+    assert not s.legal((206-2.03,50.54))
     assert not s.legal((206-0.52,50.54))                 # the corner alone lies inside
     assert not s.legal((207.,50.54)) and not s.legal((201.,54.2))
     assert D.clock_site(plan([{'rect_um':isl['rect_um']}])).legal((206-0.52,50.54))      # a channel without the key: as before

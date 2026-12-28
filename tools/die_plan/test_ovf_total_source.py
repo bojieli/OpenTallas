@@ -108,3 +108,35 @@ def test_a_final_table_total_is_the_router_total(tmp_path):
     assert "FINAL_OVERFLOW" in R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
     rec = record(k)
     assert rec["overflow"] == 5000 and rec["overflow_total_source"] == "final GRT table" and rec["overflow_lower_bound"] is False
+
+
+# ---------------------------------------------------------------- OVF-OWN-NUMBER 12-25 (S81-SLICE core E: router 16,608 at iteration 10, report sum 37,869, limit 20,000)
+def own_kit(tmp_path, last, report=True, lines=None):
+    log = lines if lines is not None else [f"[INFO GRT-9130] OT congestion iteration {n}/30: 2D overflow {v} (H 1 V {v}) max 5 on 9 edges, delta -1."
+                                           for n, v in ((5, 97000), (8, 85324), (9, 79010), (10, last))]
+    return A.kit(tmp_path, log, reports={"congestion-10.rpt": A.rpt([(3, float(i % 400), float(i // 400)) for i in range(12623)])} if report else {})
+
+
+def test_the_routers_own_number_decides_and_the_report_does_not_stand_in(tmp_path):
+    assert R.ovf_work(str(own_kit(tmp_path / "a", 16608)), 0.0, env={}, settle_s=0) is None
+    d = R.ovf_work(str(own_kit(tmp_path / "b", 20001)), 0.0, env={}, settle_s=0)
+    assert d["rule"] == "ITER_OVERFLOW" and d["overflow"] == 20001 and d["overflow_total_source"] == "GRT-9130 iteration line"
+
+
+def test_the_same_report_still_stops_an_image_without_the_line(tmp_path):
+    d = R.ovf_work(str(own_kit(tmp_path, 0, lines=["[INFO GRT-0102] Start extra iteration 10/10"])), 0.0, env={}, settle_s=0)
+    assert d["rule"] == "ITER_OVERFLOW" and d["overflow"] == 37869 and d["overflow_total_source"].startswith("congestion report sum")
+
+
+def test_the_not_falling_rule_uses_the_routers_number(tmp_path):
+    it = "[INFO GRT-9130] OT congestion iteration %d/30: 2D overflow %d (H 1 V 1) max 5 on 9 edges, delta -1."
+    d = R.ovf_work(str(own_kit(tmp_path, 0, lines=[it % (5, 9000), it % (10, 8900)])), 0.0, env={}, settle_s=0)
+    assert d["rule"] == "NOT_FALLING" and d["overflow"] == 8900
+
+
+def test_a_closed_signal_route_inside_the_limit_is_not_judged_on_its_report(tmp_path):
+    it = "[INFO GRT-9130] OT congestion iteration %d/10: 2D overflow %d (H 1 V 1) max 5 on 9 edges, delta -1."
+    log = [it % (9, 16000), it % (10, 700), A.total(700)]
+    assert R.ovf_work(str(own_kit(tmp_path / "a", 0, lines=log)), 0.0, env={}, settle_s=0) is None
+    d = R.ovf_work(str(own_kit(tmp_path / "b", 0, lines=[A.total(700)])), 0.0, env={}, settle_s=0)         # an image without the lines: the report still stands in
+    assert d["overflow"] == 37869

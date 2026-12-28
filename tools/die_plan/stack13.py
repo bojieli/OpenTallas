@@ -145,6 +145,17 @@ def _rename(block, pairs):
     return block
 
 
+# A corner-to-corner violation just under its limit is a polygon one database unit wide; ``.polygons.not_interacting(...)`` and
+# ``.polygons.not(...)`` merge it away once the other set is not empty (planted controls, 26 Dec 2026: M1/M2/M3.S.6, V0.S.1).
+# V1/V2/V3.S.1 select a set against itself and cannot report; that is left as it was (separate change).
+def keep_slivers(s):
+    for pat, rep, n in ((r"^(m[123]\.space\([^\n]*?)\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 15),
+                        (r"^(v0\.space\(27\.nm, euclidian\))\.polygons\.not_interacting\(", r"\1.polygons(1.dbu).not_interacting(", 1)):
+        s, k = re.subn(pat, rep, s, flags=re.M)
+        assert k == n, "lydrc: sliver rules changed (%s: %d of %d)" % (pat, k, n)
+    return s
+
+
 def build_lydrc(base):
     """added metals: width, spacing, area; added cuts: size, spacing; 20 nm enclosure on two opposite sides for V9 (M10) and V10;
     V9 joins M9-M10"""
@@ -166,7 +177,7 @@ def build_lydrc(base):
                 '(%s - %s).output("%s.AUX.1", "%s must be inside the upper metal")\n(%s - %s).output("%s.AUX.2", "%s must be inside the lower metal")\n'
                 % (low, cw, c, c, cw, low, cs, c, c, cs, low, hi, c, c, low, lo, c, c))
     i = s.rindex("</text>")
-    return s[:i] + add + s[i:]
+    return keep_slivers(s[:i] + add + s[i:])
 
 
 # ---------------------------------------------------------------------------------------------------------------- OpenRCX
@@ -349,7 +360,7 @@ def keepout_tcl(straps, taps, max_layer=DEFAULT_MAX):
     return "\n".join(t)
 
 
-PAD_SAME_UM = 0.005     # a plan tap and a pin are the SAME pad only within 5 nm (QC-CL622 12-10: 0.21 hid 40 offset cl622 pads)
+PAD_SAME_UM = 0.005     # a plan tap and a pin are the SAME pad only within 5 nm (QC-CL622 12-10: 0.21 hid 40 offset cl622 pads); that pad is drawn at the PIN
 PAD_SPACE = 0.04        # um kept free around a pad in the block abstract (min spacing of M8..M12)
 
 
@@ -450,6 +461,58 @@ def kit_pads(kit, taps=None):
     return pad_rects((die[2], die[3]), straps, core[0], taps)
 
 
+# LANDING-PADS 12-26 (DIE-S81, COORD): the die reaches the M7 pins fclk_* / cland_* only from M8 or above; keepout_tcl frees M8..M11 over clk* and reset
+# pins alone.  landing_pads.py puts a block with its value (LAYERS:HX,HY, half sizes in um around the pin centre) into pdn.tcl; config.mk may override it.
+LANDING_ENV = "OT_LANDING_PIN_PADS"
+LANDING_PIN_RE = re.compile(r"^(fclk|cland)_")
+LANDING_LAYERS = ("M8", "M9", "M10", "M11")
+
+
+def landing_spec(spec):
+    """'M8,M9:0.2,0.4' -> (("M8", "M9"), 0.2, 0.4); layers and size have no default"""
+    m = re.fullmatch(r"(M\d+(?:,M\d+)*):(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)", str(spec or "").strip())
+    if not m:
+        raise ValueError(f"{LANDING_ENV}: {spec!r} is not LAYERS:HX,HY, e.g. M8,M9:0.2,0.4 (half sizes in um)")
+    layers, hx, hy = tuple(m[1].split(",")), float(m[2]), float(m[3])
+    if len(set(layers)) != len(layers) or set(layers) - set(LANDING_LAYERS):
+        raise ValueError(f"{LANDING_ENV}: layers {m[1]}: each at most once, only {', '.join(LANDING_LAYERS)}")
+    if not (0 < hx <= 5 and 0 < hy <= 5):
+        raise ValueError(f"{LANDING_ENV}: half size {hx:g} x {hy:g} um is not within 0..5")
+    return layers, hx, hy
+
+
+def landing_value(kit):
+    """the value the supply grid step used: config.mk, else the block in pdn.tcl ("" = off or no block)"""
+    kit = Path(kit)
+    pdn = (kit / "pdn.tcl").read_text() if (kit / "pdn.tcl").is_file() else ""
+    b = re.search(r"(?s)# LANDING-PADS BEGIN.*?# LANDING-PADS END", pdn)
+    if not b:
+        return ""
+    v = [x for x in re.findall(r"(?m)^\s*(?:override\s+)?export\s+%s\s*[:?]?=[ \t]*(.*?)[ \t]*$" % LANDING_ENV, (kit / "config.mk").read_text())][-1:]
+    v = (v[0] if v and v[0] else re.search(r'(?m)^  set spec "([^"]*)"$', b[0])[1])
+    return "" if v == "off" else v
+
+
+def landing_pins(pins):
+    """the landing pins of the plan's pin records; raises when there is none or one is not on M7"""
+    mine = [p for p in pins if LANDING_PIN_RE.match(str(p.get("name", "")))]
+    if not mine:
+        raise ValueError(f"{LANDING_ENV} is on, but no pin is named fclk_* or cland_*")
+    off = sorted(f"{p['name']} on {p.get('layer')}" for p in mine if p.get("layer") != "M7")
+    if off:
+        raise ValueError(f"{LANDING_ENV}: {len(off)} of {len(mine)} landing pins are not on M7: " + ", ".join(off[:4]))
+    return mine
+
+
+def landing_pads(kit, pins=None):
+    """(pads, layers) for the block abstract; ([], ()) with the switch off"""
+    v = landing_value(kit)
+    if not v:
+        return [], ()
+    layers, hx, hy = landing_spec(v)
+    return [(float(p["x"]) - hx, float(p["y"]) - hy, float(p["x"]) + hx, float(p["y"]) + hy) for p in landing_pins(_pins(kit, pins))], layers
+
+
 def _rewrite(p, new, ref):
     """replace the file (kits hardlink: never write through) and keep a reference mtime (re-synthesis guard compares mtimes)"""
     st = os.stat(p) if p.exists() else ref
@@ -466,7 +529,7 @@ def pg_v4_bar(pdn):
         return pdn
     # M5 is vertical. A 120 nm bar spanning its width satisfies V4.M5.AUX.2.
     # Limit the fixed via to the stock top stack and M4 macro connections.
-    stock = (r"(?m)^(add_pdn_connect -grid \{top\} -layers \{M2 M5\}|"
+    stock = (r"(?m)^(add_pdn_connect -grid \{top\} -layers \{M2 M5\}(?: -ongrid \{M4\})?|"
              r"add_pdn_connect -grid \{(?:core_pg_M4|core_macros|macro)\} -layers \{M4 M5\})$")
     return re.sub(stock, lambda m: f"{m[0]} -fixed_vias {{{PG_V4_BAR}}}", pdn)
 
@@ -671,7 +734,7 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None, head_start=F
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
     pdn = pg_v4_bar(pdn)
     taps = list(taps)
-    taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < PAD_SAME_UM and abs(p[1] - b) < PAD_SAME_UM for a, b in taps)]
+    taps = snap_to_pins(taps, clock_pin_points(kit, pins))
     resets = [p for p in reset_pin_points(kit, pins) if p not in taps]
     taps = list(taps) + resets
     non_start_count = len(taps)
@@ -711,6 +774,25 @@ def _pins(kit, pins):
         return []
     d = json.loads(f.read_text())
     return d.get("pins", []) if isinstance(d, dict) else d
+
+
+def snap_to_pins(taps, pin_points):
+    """the pad list with every clock pin at its OWN position.  DIE-PAD-SNAP 12-26: a plan tap within PAD_SAME_UM of a pin is the same
+    pad, but the pad check takes the PIN (clk pins snap 2-5 nm off the plan tap), so the tap moves onto the pin.  Keeping the plan tap
+    left that pad uncovered on M8..M11 (OT_DIE_PADS_HOLD at detailed route)."""
+    def nm(p):
+        return round(p[0] * 1000), round(p[1] * 1000)
+    out = [tuple(t) for t in taps]
+    pinned = {nm(p) for p in pin_points}          # a tap already on a pin is that pin's pad and never moves
+    for p in pin_points:
+        if any(nm(t) == nm(p) for t in out):
+            continue
+        near = [i for i, t in enumerate(out) if nm(t) not in pinned and abs(p[0] - t[0]) < PAD_SAME_UM and abs(p[1] - t[1]) < PAD_SAME_UM]
+        if near:
+            out[near[0]] = tuple(p)
+        else:
+            out.append(tuple(p))
+    return out
 
 
 def reset_pin_points(kit, pins=None):
@@ -789,8 +871,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "fixlef":
         pads = kit_pads(a.kit, [tuple(map(float, x.split())) for x in Path(a.taps).read_text().split("\n") if x.strip()] if a.taps else None)
+        lpads, llayers = landing_pads(a.kit)
         for lef in map(Path, a.lef):
             text, touched = fix_abstract_lef(lef.read_text(), pads)
+            if lpads:
+                text, t2 = fix_abstract_lef(text, lpads, llayers)
+                print("STACK13 fixlef", lef, "landing pads", len(lpads), "OBS rects cut", json.dumps(t2))
             lef.write_text(text)
             print("STACK13 fixlef", lef, "pads", len(pads), "OBS rects cut", json.dumps(touched))
         return 0

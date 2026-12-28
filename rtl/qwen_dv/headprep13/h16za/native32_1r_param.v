@@ -1,5 +1,5 @@
 // Generated fixed production-shape math. No extra arithmetic edges.
-module ot_qfd_tt_ctlm_static_hr_safe32_native32_1r #(parameter integer STAGE_ME=1, parameter integer SEGCAL=1) (rom_ret_i,cp_active,cp,me_image_ready,program_obs,layer_context_v,native_tok,native_pos,rom_cmd,command_stage,native_cmd,me_observe,native_ret,ck_head,rst_n,h_start,stage_start,stage,token,pos,prog_base,pw_v,pw_addr,pw_data,x_oacc,x_oidle,x_oprog,x_orows,kv_ok,kv_write_drained,me_mem_ok,m_fin_o,m_fidx_o,m_fval_o,kvd_v,kvd_wbase,kvd_ts,kvd_ks,kvd_js,kvd_wcs,kvd_split,kvd_jsh,kvd_tiles,kvd_k,kvd_nout,kvd_kindk,kvd_pos,me_clk_en,c_fault);
+module ot_qfd_tt_ctlm_static_hr_safe32_native32_1r #(parameter integer STAGE_ME=1, parameter integer SEGCAL=1, parameter integer TT_CMD_LOOKAHEAD=0) (rom_ret_i,cp_active,cp,me_image_ready,program_obs,layer_context_v,native_tok,native_pos,rom_cmd,command_stage,native_cmd,me_observe,native_ret,ck_head,rst_n,h_start,stage_start,stage,token,pos,prog_base,pw_v,pw_addr,pw_data,x_oacc,x_oidle,x_oprog,x_orows,kv_ok,kv_write_drained,me_mem_ok,m_fin_o,m_fidx_o,m_fval_o,kvd_v,kvd_wbase,kvd_ts,kvd_ks,kvd_js,kvd_wcs,kvd_split,kvd_jsh,kvd_tiles,kvd_k,kvd_nout,kvd_kindk,kvd_pos,me_clk_en,c_fault,tt_cmd_payload_chunks);
 input wire [94:0] rom_ret_i;
 input wire [0:0] cp_active;
 output wire [55:0] cp;
@@ -49,6 +49,7 @@ output wire [0:0] kvd_kindk;
 output wire [17:0] kvd_pos;
 output wire [0:0] me_clk_en;
 output wire [0:0] c_fault;
+output wire [23:0] tt_cmd_payload_chunks;
 wire n_0, n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8, n_9, n_10, n_11, n_12, n_13, n_14, n_15, n_16, n_17, n_18, n_19, n_20, n_21, n_22, n_23, n_24, n_25, n_26, n_27, n_28, n_29, n_30, n_31, n_32, n_33, n_34, n_35, n_36, n_37, n_38, n_39, n_40, n_41, n_42, n_43, n_44, n_45, n_46, n_47, n_48, n_49, n_50, n_51, n_52, n_53, n_54, n_55, n_56, n_57, n_58, n_59, n_60, n_61, n_62, n_63;
 wire n_64, n_65, n_66, n_67, n_68, n_69, n_70, n_71, n_72, n_73, n_74, n_75, n_76, n_77, n_78, n_79, n_80, n_81, n_82, n_83, n_84, n_85, n_86, n_87, n_88, n_89, n_90, n_91, n_92, n_93, n_94, n_95, n_96, n_97, n_98, n_99, n_100, n_101, n_102, n_103, n_104, n_105, n_106, n_107, n_108, n_109, n_110, n_111, n_112, n_113, n_114, n_115, n_116, n_117, n_118, n_119, n_120, n_121, n_122, n_123, n_124, n_125, n_126, n_127;
 wire n_128, n_129, n_130, n_131, n_132, n_133, n_134, n_135, n_136, n_137, n_138, n_139, n_140, n_141, n_142, n_143, n_144, n_145, n_146, n_147, n_148, n_149, n_150, n_151, n_152, n_153, n_154, n_155, n_156, n_157, n_158, n_159, n_160, n_161, n_162, n_163, n_164, n_165, n_166, n_167, n_168, n_169, n_170, n_171, n_172, n_173, n_174, n_175, n_176, n_177, n_178, n_179, n_180, n_181, n_182, n_183, n_184, n_185, n_186, n_187, n_188, n_189, n_190, n_191;
@@ -26013,4 +26014,62 @@ assign \u_head.fixed_unit = {n_2132,n_2129};
 (* keep=1, keep_hierarchy="yes" *) qhs_bmath_dff_pn0 #(.ID(0)) u_25334(.C(n_1144),.D(1'b1),.Q(n_36066),.R(n_36067));
 (* keep=1, keep_hierarchy="yes" *) qhs_bmath_dff_pn0 #(.ID(0)) u_25335(.C(n_1144),.D(1'b1),.Q(n_36067),.R(n_36053));
 initial if(STAGE_ME!=1 || SEGCAL!=1) $error("native32 candidate is specialized STAGE_ME1 SEGCAL1");
+
+generate if (TT_CMD_LOOKAHEAD) begin : g_tt_cmd_lookahead
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_00
+    (.ck(n_1144),.bits({n_12997,n_13082,n_11287,n_11171,n_13092,n_11202,n_1413,n_1407,n_13939,n_1410,n_1405,n_1409,n_1408,n_1406,n_13245,n_1529}),.nonzero(tt_cmd_payload_chunks[0]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_01
+    (.ck(n_1144),.bits({n_11339,n_11140,n_11321,n_1556,n_11853,n_1555,n_11776,n_11786,n_12439,n_1503,n_1402,n_1501,n_1400,n_1445,n_1500,n_1564}),.nonzero(tt_cmd_payload_chunks[1]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_02
+    (.ck(n_1144),.bits({n_1403,n_1411,n_1505,n_1404,n_1401,n_1523,n_12598,n_1567,n_1562,n_11858,n_1518,n_12498,n_1525,n_1443,n_1526,n_1522}),.nonzero(tt_cmd_payload_chunks[2]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_03
+    (.ck(n_1144),.bits({n_1560,n_1548,n_1537,n_1543,n_13270,n_11752,n_11017,n_11734,n_10890,n_11081,n_11330,n_11803,n_12253,n_11762,n_12529,n_11353}),.nonzero(tt_cmd_payload_chunks[3]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_04
+    (.ck(n_1144),.bits({n_11781,n_8081,n_1509,n_1504,n_1499,n_1426,n_1478,n_1484,n_1446,n_1528,n_1502,n_1561,n_1566,n_13073,n_1549,n_1397}),.nonzero(tt_cmd_payload_chunks[4]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_05
+    (.ck(n_1144),.bits({n_1557,n_1568,n_1485,n_1530,n_1558,n_1554,n_1565,n_1412,n_9700,n_9879,n_13147,n_13388,n_1559,n_1521,n_1539,n_1551}),.nonzero(tt_cmd_payload_chunks[5]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_06
+    (.ck(n_1144),.bits({n_1533,n_14588,n_1416,n_13280,n_1553,n_13402,n_1535,n_8421,n_13407,n_11743,n_13767,n_13772,n_1571,n_21888,n_1399,n_1414}),.nonzero(tt_cmd_payload_chunks[6]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_07
+    (.ck(n_1144),.bits({n_13991,n_13162,n_1444,n_21865,n_21882,n_21909,n_12380,n_1527,n_1524,n_13172,n_12560,n_21879,n_13121,n_1552,n_1563,n_1425}),.nonzero(tt_cmd_payload_chunks[7]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_08
+    (.ck(n_1144),.bits({n_1439,n_21903,n_1550,n_1547,n_13782,n_12979,n_21868,n_21891,n_1520,n_13250,n_13255,n_1447,n_12988,n_22127,n_8514,n_1534}),.nonzero(tt_cmd_payload_chunks[8]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_09
+    (.ck(n_1144),.bits({n_1570,n_1569,n_1540,n_1531,n_1519,n_1532,n_1541,n_1545,n_1423,n_1434,n_1463,n_1483,n_13861,n_13787,n_1508,n_21897}),.nonzero(tt_cmd_payload_chunks[9]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_10
+    (.ck(n_1144),.bits({n_1421,n_13177,n_13116,n_21912,n_8086,n_12579,n_14111,n_1438,n_1396,n_21906,n_1538,n_21885,n_13944,n_1398,n_1480,n_11767}),.nonzero(tt_cmd_payload_chunks[10]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_11
+    (.ck(n_1144),.bits({n_1506,n_13044,n_1507,n_21894,n_21900,n_14583,n_1415,n_1431,n_1442,n_1542,n_1544,n_1546,n_1424,n_1418,n_1422,n_1417}),.nonzero(tt_cmd_payload_chunks[11]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_12
+    (.ck(n_1144),.bits({n_1433,n_1428,n_13383,n_13275,n_13397,n_13368,n_19315,n_1511,n_13363,n_1512,n_1392,n_15049,n_2135,n_1479,n_13919,n_1513}),.nonzero(tt_cmd_payload_chunks[12]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_13
+    (.ck(n_1144),.bits({n_17393,n_17299,n_1514,n_6480,n_17403,n_1394,n_13866,n_1440,n_13142,n_13087,n_1437,n_1536,n_21859,n_1436,n_21416,n_3842}),.nonzero(tt_cmd_payload_chunks[13]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_14
+    (.ck(n_1144),.bits({n_21862,n_1419,n_1432,n_1435,n_1430,n_1429,n_13285,n_13338,n_1510,n_15039,n_1451,n_1487,n_1482,n_1481,n_1452,n_17537}),.nonzero(tt_cmd_payload_chunks[14]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_15
+    (.ck(n_1144),.bits({n_1462,n_15059,n_1468,n_1393,n_14989,n_13265,n_1420,n_1486,n_3135,n_19330,n_1395,n_5918,n_21386,n_11843,n_1391,n_1441}),.nonzero(tt_cmd_payload_chunks[15]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_16
+    (.ck(n_1144),.bits({n_1427,n_1455,n_1450,n_1458,n_15044,n_1448,n_1456,n_1457,n_1454,n_1474,n_1453,n_15034,n_14994,n_1467,n_5682,n_5636}),.nonzero(tt_cmd_payload_chunks[16]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_17
+    (.ck(n_1144),.bits({n_5291,n_1465,n_8479,n_1461,n_1460,n_4938,n_19320,n_1477,n_17523,n_1517,n_1449,n_8474,n_8593,n_14999,n_1459,n_4925}),.nonzero(tt_cmd_payload_chunks[17]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_18
+    (.ck(n_1144),.bits({n_1475,n_6264,n_6164,n_4915,n_1466,n_8545,n_1464,n_1476,n_5662,n_3930,n_6101,n_1470,n_1469,n_19325,n_5941,n_5820}),.nonzero(tt_cmd_payload_chunks[18]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_19
+    (.ck(n_1144),.bits({n_8411,n_15029,n_6186,n_4887,n_6007,n_5847,n_15004,n_6211,n_1473,n_3969,n_3032,n_1472,n_3064,n_15054,n_17518,n_15078}),.nonzero(tt_cmd_payload_chunks[19]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_20
+    (.ck(n_1144),.bits({n_1516,n_4153,n_6287,n_2933,n_2784,n_6269,n_6282,n_2928,n_2970,n_1498,n_3051,n_1471,n_2669,n_2674,n_3915,n_3002}),.nonzero(tt_cmd_payload_chunks[20]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_21
+    (.ck(n_1144),.bits({n_5951,n_15024,n_17398,n_5656,n_5172,n_5137,n_15019,n_5167,n_5328,n_14984,n_15009,n_4943,n_3391,n_4819,n_5538,n_1492}),.nonzero(tt_cmd_payload_chunks[21]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(16)) u_chunk_22
+    (.ck(n_1144),.bits({n_1497,n_1494,n_5923,n_5323,n_1496,n_1495,n_1493,n_4609,n_5149,n_4597,n_6408,n_3178,n_1491,n_1488,n_4576,n_3657}),.nonzero(tt_cmd_payload_chunks[22]));
+(* keep=1, keep_hierarchy="yes" *) qhs_tt_cmd_chunk #(.W(11)) u_chunk_23
+    (.ck(n_1144),.bits({n_1490,n_5987,n_1515,n_5697,n_4165,n_4160,n_1489,n_5110,n_5127,n_3826,n_15014}),.nonzero(tt_cmd_payload_chunks[23]));
+end else begin
+    assign tt_cmd_payload_chunks = 24'b0;
+end endgenerate
 endmodule
+(* keep_hierarchy="yes" *)
+module qhs_tt_cmd_chunk #(parameter integer W=16)(input wire ck, input wire [W-1:0] bits, output wire nonzero);
+    qhs_bmath_dff_p #(.ID(0)) u_captured_nonzero(.C(ck), .D(|bits), .Q(nonzero));
+endmodule
+

@@ -390,18 +390,84 @@ def reader_reset_copies(plan, tn, bus, w, read_chunk=0, dsrep=1, depth=4):
     return ring_reset_copies_reach(w, read_chunk, dsrep, depth)
 
 
+def ring_start_reg_buses(tn, cfg):
+    """START-REG-1 (KV-BRIDGE-PC 12-25): landing_ring_wreg.start_reg_buses = the buses whose forwarded START ends in one
+    falling-edge flop at the pin (ot_meso_wen_ff NEG=1, u_cland_ws_<bus>, clocked by fclk_in_<bus>) IN FRONT of the WREG
+    ring.  The two registers are in series, so the writer starts one more fclk edge later: strap K + 2 (WREG + this one),
+    0 data cycles.  With K + 1 or K + 3 every word is wrong and the ring raises no fault, so the entry and the netlist must
+    agree (clock_landing_verify.ring_start, start_reg_mismatch).  Every listed bus must also be in buses."""
+    sr = cfg.get("start_reg_buses") if cfg else None
+    if sr is None:
+        return frozenset()
+    if (not isinstance(sr, list) or not sr or any(not isinstance(b, str) or not re.fullmatch(r"[A-Za-z_]\w*", b) for b in sr)
+            or len(sr) != len(set(sr))):
+        raise ValueError(f"{tn}: landing_ring_wreg.start_reg_buses must list unique bus names")
+    missing = sorted(set(sr) - set(cfg["buses"]))
+    if missing:
+        raise ValueError(f"{tn}: landing_ring_wreg.start_reg_buses {missing} not in buses (the register sits in front of a WREG ring)")
+    return frozenset(sr)
+
+
+def ring_wreg_subset(cfg, buses):
+    """landing_ring_wreg of one split copy: only its own buses, also in start_reg_buses (dropped when none is left)."""
+    out = {k: list(v) if isinstance(v, list) else v for k, v in cfg.items()} | {"buses": list(buses)}
+    if "start_reg_buses" in out:
+        out["start_reg_buses"] = [b for b in out["start_reg_buses"] if b in out["buses"]]
+        if not out["start_reg_buses"]:
+            del out["start_reg_buses"]
+    return out
+
+
+START_REG_INST = re.compile(r"\bu_cland_ws_(\w+)")      # the whole identifier: a name that is no planned bus is reported as it stands
+
+
+def start_reg_mismatch(plan, tn, text):
+    """START-REG-1 for a BUILT block: its RTL or gate netlist against the plan entry.  -> list of findings (empty = agree)"""
+    t = plan["partition_types"][tn]
+    want = set(ring_start_reg_buses(tn, (t.get("clock") or {}).get("landing_ring_wreg")))
+    have = set(START_REG_INST.findall(text))
+    return ([f"{tn}.{b}: start_reg_buses names it, but the block has no u_cland_ws_{b} (strap K one too high)" for b in sorted(want - have)]
+            + [f"{tn}.{b}: the block has u_cland_ws_{b}, but start_reg_buses does not name it (strap K one short)" for b in sorted(have - want)])
+
+
+RING_INST = re.compile(r"\bot_dp_clk_landing_cas\s*#\(((?:\s*\.\w+\s*\([^()]*\)\s*,?)*)\s*\)\s*\\?u_cland_(\w+)\s*\(")
+
+
+def ring_writer_mismatch(plan, tn, text):
+    """RING-WRITER-STOP (KV-PC-ROWS 12-26): the write stages every SOFT ring of a bound block really has (WREG + FREG + the START
+    register u_cland_ws_<bus>) against ring_write_reg(...)["depth"], the number count_align_bind.strap_ties adds to its strap K.  One
+    off = every word wrong; a LITE ring has no monitor and raises no fault then.  text = the block's bound RTL.  -> findings (empty = agree)"""
+    flops = set(START_REG_INST.findall(text))
+    out = []
+    for par, bus in RING_INST.findall(text):
+        v = dict(re.findall(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", par))
+        have = int(v.get("WREG", 0)) + int(v.get("FREG", 0)) + (bus in flops)
+        want = (ring_write_reg(plan, tn, bus) or {}).get("depth", 0)
+        if have != want:
+            out.append(f"{tn}.{bus}: the block has {have} write stage(s) (WREG {v.get('WREG', 0)}, FREG {v.get('FREG', 0)}, START register "
+                       f"{int(bus in flops)}), strap K counts {want}: every word would be wrong" + (", without a fault (LITE ring)" if v.get("LITE") == "1" else ""))
+    n, m = len(re.findall(r"\bot_dp_clk_landing_cas\s*(?:#|\\?u_)", re.sub(r"//[^\n]*", "", text))), len(RING_INST.findall(re.sub(r"//[^\n]*", "", text)))
+    if n != m:                                   # never pass over a ring in silence
+        out.append(f"{tn}: {n} landing ring(s) in the block, only {m} readable (parameters or u_cland_<bus> name): their write stages are not checked")
+    return start_reg_mismatch(plan, tn, text) + out
+
+
 def ring_write_reg(plan, tn, bus):
     """WREG-1 (DIE-HEAD-58 TURNB 11-03): {"depth": 1, "dsrep": n} when receiver type tn opts bus into the registered
     ring writer (partition_types[tn].clock.landing_ring_wreg = {"buses": [...], "dsrep": n}; a split copy
     "<base>__<suffix>" reads its base): t_rst_n registered at the face + one write-enable flop per (slot, 64-bit chunk)
     (ot_dp_clk_landing_cas WREG=1) and n read-select copies per chunk (DSREP).  The writer starts one fclk edge later, so
     count_align_bind.strap_ties ties K + 1 (the landing_writer_start W=1 rule); the word stream q is unchanged.
+    "start_reg_buses" adds the falling-edge START flop at the pin: one more K (ring_start_reg_buses).
     None when absent."""
     pt = plan.get("partition_types", {})
     t = pt.get(tn) or pt.get(tn.split("__")[0]) or {}
     cfg = (t.get("clock") or {}).get("landing_ring_wreg")
     if cfg and (not isinstance(cfg, dict) or not isinstance(cfg.get("buses"), list)):
         raise ValueError(f"{tn}: clock.landing_ring_wreg must be {{\"buses\": [...], \"dsrep\": n}}")
+    start_reg = ring_start_reg_buses(tn, cfg)
+    if start_reg:
+        cfg = {k: v for k, v in cfg.items() if k != "start_reg_buses"}
     # A wide ring selected for a face register keeps its stock reach-derived
     # DSREP and write chunk. Explicit WREG settings apply only to listed buses.
     authored_freg_buses = cfg.get("freg_buses") if cfg else None
@@ -461,7 +527,11 @@ def ring_write_reg(plan, tn, bus):
     write_tail = cfg.get("write_tail", False)
     if not isinstance(write_tail, bool):
         raise ValueError(f"{tn}: landing_ring_wreg.write_tail must be a boolean")
-    out = dict(depth=1 + int(freg), dsrep=dsrep, freg=freg)
+    if bus in start_reg and freg:
+        raise ValueError(f"{tn}.{bus}: landing_ring_wreg.start_reg_buses and freg are exclusive (not benched together)")
+    out = dict(depth=1 + int(freg) + int(bus in start_reg), dsrep=dsrep, freg=freg)
+    if bus in start_reg:
+        out["start_reg"] = True      # START-REG-1: strap_ties, strap_k and the emitter all read this one entry
     if cfg.get("reach"):
         out["reach"] = True          # CLAND-RING-LOCALITY default (ring_wreg_reach), not a plan opt-in
     if write_chunk != 64:
@@ -1099,6 +1169,15 @@ MON_RELAY_RTL = [
     "endmodule"]
 
 
+def seam_clock_nets(collector, parts):
+    """Instances whose forwarded monitor clock the top names (cland_clock_<pn>): every seam edge source, and every active
+    instance of an up_seam type, which connects fclk_out_cland_up even where its own edge is same-region."""
+    out = [e["src"] for e in collector["edges"] if e["seam"]]
+    out += [pn for pn, p in parts.items() if pn not in out and (collector["parts"].get(pn) or {}).get("active")
+            and collector["types"][p["type"]]["mask"].get("up_seam")]
+    return out
+
+
 RELAY_TX_PIN = "cland_rstart_out"
 
 
@@ -1311,6 +1390,22 @@ def drop_undriven_local_sources(sources, logic, extra=()):
         else:
             keep.append(src)
     return keep, stale
+
+
+def _append_ports(tn, head, extra):
+    """Add port declarations to an ANSI module header.  The last port of `head` can carry an end-of-line comment: the
+    comma goes before it, never inside it.  The result is checked: two declarations without a comma between them refuse."""
+    if extra:
+        lines = head.splitlines()
+        code, sep, comment = lines[-1].partition("//")
+        lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
+        head = "\n".join(lines) + "\n" + ",\n".join(extra)
+    ports = re.sub(r"//[^\n]*|/\*.*?\*/", " ", head, flags=re.S)
+    bad = re.search(r"\b(?:input|output|inout)\b[^,]*?\b(?:input|output|inout)\b", ports)
+    if bad:
+        raise LandingError(f"{tn}: emitted module header has two port declarations with no comma between them: "
+                           f"{' '.join(bad.group(0).split())[:160]}")
+    return head
 
 
 class Landings:
@@ -2204,7 +2299,8 @@ class Landings:
         return contract.get("forwarded_clock_only_inputs") is True
 
     def _street_rtl(self, tn, text, key):
-        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station, each on
+        """STREET-LEG: the landing pins of a street.  Per lane the start runs through one ot_dp_landing_relay per data station (START-STATIONS: the
+        slot's start_stations, a part of them; count_align_bind.street_legs), each on
         the local reset of the tap nearest to that station; the clock beside the output is the street's own (the data leaves on it).
         The arriving forwarded clock has no load: the leg is captured on the street's clock, there is no ring."""
         marker = "\n);\n"
@@ -2248,7 +2344,7 @@ class Landings:
         if not hasattr(self, "leg_sites"):
             self.leg_sites = {}
         self.leg_sites[tn] = sites
-        return head + "".join(",\n" + e for e in extra) + marker + "\n".join(logic) + "\n" + body
+        return _append_ports(tn, head, extra) + marker + "\n".join(logic) + "\n" + body
 
     def _type_rtl(self, tn, text, base=None, inst=None, depth=None):
         """Emit actual landing hardware before each incoming boundary/station.
@@ -2626,6 +2722,17 @@ class Landings:
                         self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_ring_wreg needs the count-aligned strap form"))   # BIND-ALL-ERRORS: collect, next item
                         continue
                     ring_mod = ring_mod[:-1] + f", .WREG(1), .DSREP({wreg['dsrep']})" + (f", .WRITE_CHUNK({wreg.get('write_chunk', 64)})" if wreg.get("write_chunk", 64) != 64 or (hard is not None and "WRITE_CHUNK" in hard) else "") + (", .WRITE_TAIL(1)" if wreg.get("write_tail") else "") + (f", .READ_CHUNK({wreg['read_chunk']})" if wreg.get("read_chunk") or (hard is not None and "READ_CHUNK" in hard) else "") + (", .FREG(1))" if wreg["freg"] else ")")
+                    if wreg.get("start_reg"):        # START-REG-1: falling-edge START flop in front of the ring
+                        pin = f".t_rst_n(cland_fstart_in_{b})"
+                        if hard is not None or ".WFALL(1)" not in ring_mod or pin not in ring_rst:
+                            self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_ring_wreg.start_reg_buses needs a soft ring "
+                                               f"with the falling-edge writer (WFALL) fed from cland_fstart_in_{b}"))
+                            continue
+                        logic += [f"    wire cland_ws_{b};",
+                                  f"    (* keep = \"true\" *) ot_meso_wen_ff #(.NEG(1)) u_cland_ws_{b} (.clk(fclk_in_{b}), "
+                                  f".d(cland_fstart_in_{b}), .q(cland_ws_{b}));"]
+                        ring_rst = ring_rst.replace(pin, f".t_rst_n(cland_ws_{b})")
+                        self.reset_placements[tn][b].update(ring_start_reg=1, ring_start_reg_added_data_cycles=0)
                     if wen_local and hard is None:   # a signed hard child keeps its own parameters
                         ring_mod = ring_mod[:-1] + ", .WEN_LOCAL(1))"
                         self.reset_placements[tn][b].update(ring_wen_local=1, ring_wen_local_added_cycles=0)
@@ -2888,13 +2995,17 @@ class Landings:
             self._ring_reset_fan(tn, key, logic, body)
         if raw_graph is not None:
             self.reset_placements[tn]["literal_raw_branches"] = raw_graph.validate(body + "\n" + "\n".join(logic))
-        # The former last port can carry an end-of-line comment.
-        lines = head.splitlines()
-        code, sep, comment = lines[-1].partition("//")
-        lines[-1] = code.rstrip() + "," + ((" //" + comment) if sep else "")
-        head = "\n".join(lines) + "\n" + ",\n".join(extra)
+        head = _append_ports(tn, head, extra)
         self.emitted_types.add(tn)
-        emitted = head + marker + "\n".join(logic) + "\n" + body
+        logic_text = "\n".join(logic)
+
+        def landed_ok(m):   # gen_rtl.wrapper landed:<bus>: true only while the bus's own ring is ready and fault-free
+            b = m.group(1)
+            if not re.search(rf"\.ready\((?:landing_ready_{b}|landing_ready_raw_{b})\)", logic_text):
+                raise LandingError(f"{tn}.{b}: landed:{b} is bound, but the bus has no landing ring here")
+            return f"    wire landed_ok_{b} = landing_ready_{b} && !landing_fault_{b};"
+        body = re.sub(r"^    wire landed_ok_(\w+) = 1'b1;$", landed_ok, body, flags=re.M)
+        emitted = head + marker + logic_text + "\n" + body
         return self._regional_origin_source(tn, key, emitted)
 
     def _regional_origin_source(self, tn, key, text):
@@ -3032,6 +3143,9 @@ class Landings:
         d = dist(sites[best])
         rec = dict(raw=best, dist_um=round(d, 3), tx_xy=list(tx), first_copy=raw, relay=False)
         reach = limit if limit is not None else self.TX_RAW_RELAY_UM
+        own = (self.types.get(key) or {}).get("landing_tx_raw_reach_um")   # KV-TX300: opt-in, only tightens
+        if own is not None:
+            reach = min(reach, float(own))
         nst = tx_raw_stages(d, reach)
         if nst:
             src = sites[best]
@@ -3886,8 +4000,7 @@ class Landings:
             for pn,p in self.collector["parts"].items():
                 if p["active"] and p["parent"] is not None:
                     decl += [f"    wire cland_ready_{ident(pn)}, cland_fault_{ident(pn)};"]
-            for e in self.collector["edges"]:
-                if e["seam"]:decl.append(f"    wire cland_clock_{ident(e['src'])};")
+            decl += [f"    wire cland_clock_{ident(pn)};" for pn in seam_clock_nets(self.collector, self.parts)]
             # R-REACH-1 monitor relays: child status (and forwarded clock) -> relay chain -> parent's cland_dn_* pins
             mrl = monitor_relays(self.plan)
             self.monitor_relay_sites = []

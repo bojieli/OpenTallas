@@ -613,7 +613,7 @@ DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py", "routed_tier_check.py",
                   "netlist_alias_check.py", "fwd_pad_check.py",
-                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
+                  "route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
                   "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py", "kit_hooks_check.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
@@ -627,10 +627,11 @@ STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: 
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
+OPTIONAL_SIGNOFF_BUNDLE = ("unsigned_children.py",               # CHILD-UNSIGNED 12-25: read only by a kit that lists routed, unsigned children
+                           "bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
-                           "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
+                           "child_clock_witness.py", "parent_boundary.py", "hard_landing.py", "landing_lib.py", "landing_lib_accepted.json",
                            "die_pg_flow.py", "pic2.py", "die_pg_stack14.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
 
@@ -668,7 +669,7 @@ def _common_flow(source, name):
 
 # the route-binding family of SIGNOFF_BUNDLE.  A bundle copy needs all of it; a RUN without it (a kit whose signoff.py was refreshed
 # alone) goes on: the DRC verdict is the router's record and the record says it was not re-measured (bind_route)
-ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
+ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
 
 
 def signoff_bundle_sources(source=HERE, running=False):
@@ -767,6 +768,12 @@ def copy_signoff_bundle(destination, source=HERE, extra=()):
     # Keep the kit-specific NOMCAP payload if the kit already staged one.
     nomcap_source = source / "nomcap_libs"
     nomcap_target = destination / "nomcap_libs"
+    # NOMCAP-BUNDLE (TOOLFIX 12-26, capc5r x5): a tool tree copied without the liberty copies made a kit that routed and then
+    # crashed in nomcap_dir() at sign-off.  Refuse here, when the kit is made, unless stock libraries were asked for.
+    if (os.environ.get("OT_NOMCAP", "1").strip().lower() not in ("0", "off", "no", "false") and "signoff.py" in paths
+            and not any((d / "MANIFEST.json").is_file() for d in (nomcap_source, nomcap_target, destination / "nomcap"))):
+        raise ValueError(f"signoff: incomplete kit tool bundle: {nomcap_source}/MANIFEST.json is missing (the r708 nominal-"
+                         "capacitance libraries; copy tools/die_plan/nomcap_libs into the tool tree, or OT_NOMCAP=0 = stock libraries)")
     if ((nomcap_source / "MANIFEST.json").is_file()
             and not (destination / "nomcap" / "MANIFEST.json").is_file()
             and nomcap_source.resolve() != nomcap_target.resolve()):
@@ -3933,7 +3940,8 @@ def insertion_band_record(kit):
                                      and (d.get("pinreg_n") or 0) > 0),
                           gate_verdict=d.get("verdict"), band_verdict=d.get("band_verdict"),
                           band_policy=d.get("band_policy"), parasitics=d.get("parasitics"),
-                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"))
+                          setup_wns_est_ps=d.get("setup_wns_est_ps"), hold_wns_est_ps=d.get("hold_wns_est_ps"),
+                          **({"setup_below_report_limit_ps": d.get("setup_limit_ps")} if d.get("setup_below_limit") else {}))
     grt_ff = None
     f = kd / "vclk_measured_band.json"
     if f.is_file():
@@ -3944,11 +3952,16 @@ def insertion_band_record(kit):
             grt_ff = dict(band_verdict="UNREADABLE", error=str(exc)[:200])
     if not corners and grt_ff is None:
         return None
+    misses = []                                  # values below their report limit before the route; the same file the runner and legacy_gate.py write
+    f = kd / "postcts_advisory.log"
+    if f.is_file():
+        sources.append(f.name)
+        misses = [ln[:400] for ln in f.read_text(errors="replace").splitlines() if re.search(r"SETUP_REPORT|HOLD_REPORT|ADVISORY G2 (setup_tt|hold_ff)", ln)][:12]
     miss = sorted(c for c, v in corners.items() if not v.get("in_window"))
     if grt_ff is not None and grt_ff.get("band_verdict") not in ("PASS", None):
         miss.append("grt_ff")
     return dict(schema=INSERTION_BAND_SCHEMA, verdict="ADVISORY" if miss else "PASS", outside=miss,
-                corners=corners, grt_measured_ff=grt_ff, sources=sources,
+                corners=corners, grt_measured_ff=grt_ff, sources=sources, **({"timing_reports": misses} if misses else {}),
                 rule="OWNER 11-03 19:12: in-flow insertion window is advisory (not a stop, not a sign-off reason); "
                      "the band is carried to die STA")
 
@@ -4849,6 +4862,9 @@ def evaluate(rec, insertion_target=None):
     _pk = (rec.get("inputs") or {}).get("kit")
     if _pk and (Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS").is_file():
         put("plan_errors", "FAIL", marker=str(Path(_pk) / "DO_NOT_COUNT_PLAN_ERRORS"), note="kit generated with OT_PLAN_VALIDATE_SCOPE=type: plan errors set aside (plan_validate_foreign.json)", own_fault=own_plan_fault(_pk))
+    uc = unsigned_children_check(_pk)
+    if uc is not None:
+        put("children_unsigned", uc["verdict"], children=uc["children"], problems=uc["problems"])
     for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
@@ -4892,6 +4908,8 @@ def evaluate(rec, insertion_target=None):
     m9_reservation_guard(rec)
     route_layer_guard(rec)
     plan_scope_guard(rec)
+    unsigned_children_guard(rec)
+    pair_image_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
 
@@ -4952,6 +4970,31 @@ def sdc_provenance_waiver(rec, kit):
     return row, None
 
 
+def unsigned_children_check(kit):
+    """CHILD-UNSIGNED 12-25 (COORD): a kit built with routed, unsigned hard children (core.json children_unsigned / CHILDREN_UNSIGNED.json) -> dict(verdict,
+    children, problems): FAIL until each child is SIGNED on exactly its recorded database.  None = the kit lists no such child."""
+    kits = [Path(k) for k in dict.fromkeys(str(k) for k in (kit, kit_config(kit)[1] if kit else None) if k)]
+    try:
+        import unsigned_children
+    except ImportError:                                       # a kit copy of signoff.py without the module: a listed child still blocks
+        for k in kits:
+            if (k / "CHILDREN_UNSIGNED.json").exists() or ((k / "core.json").is_file() and '"children_unsigned"' in (k / "core.json").read_text(errors="replace")):
+                return dict(verdict="FAIL", children=0, problems=["unsigned_children.py is missing: the kit's unsigned children were not judged"])
+        return None
+    return unsigned_children.check(*kits)
+
+
+def unsigned_children_guard(rec):
+    """the minimal profile keeps only the drc / setup / hold reasons: an unsigned child blocks under every profile, on every evaluation"""
+    c = (rec.get("checks") or {}).get("children_unsigned")
+    if c and c.get("verdict") != "PASS":
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("children_unsigned:")] + ["children_unsigned: FAIL (%s)" % "; ".join(c["problems"][:4])]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+
+
 def plan_scope_guard(rec):
     """GATE-SCOPE 12-25 (COORD): a kit whose bind has a finding on the kit's OWN type (plan_errors with own_fault) is NOT SIGNED under every profile; the
     minimal profile keeps only the drc / setup / hold reasons, so the check was reported and the record still said SIGNED.  What was not judged on
@@ -4964,6 +5007,52 @@ def plan_scope_guard(rec):
             if k in rec:
                 rec[k] = "NOT SIGNED" if k == "local_verdict" else False
     put_gate_scope_mark(rec, (rec.get("inputs") or {}).get("kit"))
+
+
+PAIR_OPEN, PAIR_CLOSED = "PAIR_PROGRAMME_OPEN.json", "PAIR_PROGRAMME_CLOSED.json"
+
+
+def pair_image_problem(kit):
+    """PAIR-IMAGE 12-26 (COORD): None, or why a kit built while the common link image was open cannot be signed.  Such a kit carries PAIR_OPEN with the
+    TXDP its netlist is built with (a shift-register depth per byte).  `pair_programme_pending.py close` compares it with the FINAL image and writes
+    PAIR_CLOSED; the receipt must be a PASS for exactly this mark, these types and this TXDP."""
+    mark = Path(kit) / PAIR_OPEN
+    if not (mark.exists() or mark.is_symlink()):
+        return None
+    try:
+        raw = mark.read_bytes()
+        types = json.loads(raw)["pair_programme"]
+        built = {t: list(m["txdp_built"]) for t, m in types.items()}
+        if not built or not all(v and all(type(x) is int for x in v) for v in built.values()):
+            raise ValueError("no TXDP in it")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return f"{PAIR_OPEN} cannot be read ({type(e).__name__}: {e})"
+    try:
+        c = json.loads((Path(kit) / PAIR_CLOSED).read_text())
+    except FileNotFoundError:
+        return f"profile ROM content open: {', '.join(sorted(built))} not yet compared with the final link image ({PAIR_CLOSED} missing)"
+    except (OSError, ValueError) as e:
+        return f"{PAIR_CLOSED} cannot be read ({type(e).__name__}: {e})"
+    if not isinstance(c, dict) or c.get("verdict") != "PASS" or not re.fullmatch(r"[0-9a-f]{64}", str(c.get("image_sha256"))):
+        return f"{PAIR_CLOSED} is no PASS against a named image"
+    if c.get("mark_sha256") != hashlib.sha256(raw).hexdigest() or c.get("types") != sorted(built):
+        return f"{PAIR_CLOSED} belongs to another mark"
+    if type(c.get("txdp")) is not int or any(x != c["txdp"] for v in built.values() for x in v):
+        return f"built with TXDP {built}, the final link image has {c.get('txdp')}: another netlist"
+    return None
+
+
+def pair_image_guard(rec):
+    """PAIR-IMAGE 12-26: pair_image_problem() is NOT SIGNED under every profile; kits without the mark are unchanged"""
+    kit = (rec.get("inputs") or {}).get("kit")
+    why = next((w for w in (pair_image_problem(k) for k in dict.fromkeys(str(x) for x in ([kit, kit_config(kit)[1]] if kit else []) if x)) if w), None)
+    if why:
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("pair_image:")] + [f"pair_image: {why}"]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
 
 
 def postroute_sdc_guard(rec):
@@ -5118,8 +5207,10 @@ def summary_line(rec):
         ps[c] = max(w) if w else float("nan")
     prof = (f" [{rec.get('profile')} profile, legacy {_SP.legacy_strict_verdict_of(rec)}, achieved period "
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
+    left = (rec.get("not_in_verdict") or {}).get("text")
+    prof += f" [NOT IN THE VERDICT: {left}]" if left else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
-            f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
+            f"{g('hold_ff', 'wns_ps')} (at the TT clock latency {g('hold_ff', 'sdc_wns_ps')}, info only) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
             f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
@@ -5127,6 +5218,29 @@ def summary_line(rec):
 
 # ---- CLI -----------------------------------------------------------------------------------------------------------
 FLOW_TAG_RE = re.compile(r"^flow-\d{8}-[a-z]+(?:-(?:qc|s81|head|kv|hbm))?$")
+
+
+def put_carry_over(rec, kit):
+    """an ordered carry-over (kit_resume.py carry-over) is disclosed in the record: stages up to CTS were built with other inputs than the kit's.  Unreadable = said so, never left out"""
+    p = Path(kit or "/nonexistent") / "carry_over.json"
+    if not p.is_file():
+        return rec
+    try:
+        c = json.loads(p.read_text())
+        rec["carry_over"] = {"order": c["order"], "source_kit": c["source_kit"], "changed_inputs": c["changed_inputs"], "check": c["check"], "cts_odb_sha256": c["stages"]["4_cts.odb"],
+                             "cts_differs_from_source": c["cts_differs_from_source"]}
+        if c["cts_differs_from_source"]:
+            rec["carry_over"]["note"] = "the clock tree database is NOT the source kit's: it was changed after the carried stages; the named check was made on it"
+        try:                                                        # the resume plan says when the runner's own setup / hold repair rewrote the named file
+            fix = json.loads((p.parent / "resume.json").read_text()).get("cts_repaired")
+        except (OSError, ValueError):
+            fix = None
+        if fix:
+            rec["carry_over"]["cts_repaired"] = fix
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        rec["carry_over"] = {"error": f"carry_over.json is unreadable: {e!r}"[:200]}
+    print(f"SIGNOFF DISCLOSURE carry_over: stages up to CTS come from another kit state: {json.dumps(rec['carry_over'])[:300]}")
+    return rec
 
 
 def stamp_flow_tag(rec):
@@ -5379,6 +5493,8 @@ def cmd_run(a):
         (out / "child_clock_witness.json").unlink(missing_ok=True)
     mpol = _SL.margin_policy(getattr(a, "margin_policy", None))
     mrec = margin_policy_record(mpol, Path(disc["sdc"]).read_text())
+    if disc.get("odb") and Path(disc["odb"]).is_file():        # RECORD-SHA 12-25: every record names its database by content (a parent kit with routed children asks for it)
+        disc["odb_sha256"] = _sha_file(disc["odb"])
     rec = dict(schema=SCHEMA, name=a.name or disc["design"] or base.name, generated=datetime.datetime.now()
                .astimezone().isoformat(timespec="seconds"), host=os.uname().nodename, inputs=disc,
                policy=dict(period_ps=PERIOD_PS, **mrec,
@@ -5483,7 +5599,9 @@ def cmd_run(a):
             print(f"CHILD_CLOCK_WITNESS FAILED: {exc}")
     collect_related_pairs(out)
     stamp_flow_tag(rec)
+    put_carry_over(rec, disc.get("kit"))
     rec["orfs_image"] = image_record(a.image, a.docker)
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
     print("SIGNOFF " + summary_line(rec))
@@ -5591,6 +5709,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     auto_export_scan_mark(rec)
     put_gate_scope_mark(rec, disc.get("kit"))
+    put_carry_over(rec, disc.get("kit"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
@@ -5719,12 +5838,13 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
 
 
 def auto_export_scan_mark(rec):
-    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    """SCAN-HOLD 12-18: a record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
     unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
     not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
     epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
     lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
-    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    release counter credits is exported) or the evidence backfill of an exported record.  Sign-off records are marked
+    too since 12-25: a SIGNED record held back by its lane was open to the host scan (S81-LEAF-TIMING kvi_h, kvi_v).
     Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
     if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
         rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
@@ -6105,6 +6225,7 @@ def cmd_rebind(a):
     rec["rebound"] = dict(note=REBOUND_NOTE, from_record=str(rpath), from_sha256=hashlib.sha256(old_bytes).hexdigest(),
                           receipt=str(base / "route_binding.json"), receipt_state=route["binding"].get("state"), odb_sha256=osha,
                           by="signoff.py rebind", tool_commit=_git_head(), at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"))
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
     print("SIGNOFF " + summary_line(rec) + "  [%s]" % REBOUND_NOTE)

@@ -63,6 +63,7 @@ SRC = [ROOT / p for p in (
     "rtl/rom/ot_coll_static_linkcal.sv", "rtl/rom/ot_coll_cmd_issue.sv",
     "rtl/qwen_split/qfd_seq_su_collective_calendar.sv",
     "rtl/hdc/ot_hdc_cg.sv", "rtl/qwen_split/qfd_fwd_lane.sv",
+    "rtl/qwen_split/qfd_link_slots.sv",
     "rtl/test/tb_coll_tp8_static_links.sv")]
 RES = re.compile(r"TP8SL dies=8 .* mismatches=(\d+) extra=(\d+) out_err=(\d+) cmd_bad=(\d+) coll_fault=([01]+) "
                  r"issuer_fault=([01]+) die_fault=([01]+) words_out=(\d+) meas_lu=(-?\d+) meas_ls=(-?\d+) "
@@ -200,6 +201,7 @@ def main():
                     help="SerDes calendar LS: an integer, or 'cal' / 'cal-N' = the COMPILED calendar (Q-COLLCAL3: "
                          "tools/qwen_split/lane_groups.collective_calendar of the --real-lanes LX (else --lx) and --relays)")
     ap.add_argument("--xu", type=int, default=0)
+    ap.add_argument("--phy-ucie", type=int, default=0, help="six_five: override the compiled UCIe PU (negative control)")
     ap.add_argument("--xs", type=int, default=0)
     ap.add_argument("--phi", type=int, default=0, choices=(0, 1))
     ap.add_argument("--production", action="store_true")
@@ -296,6 +298,8 @@ def main():
     if a.six_five:
         a.parent=True;a.shared_ucie=True
         PU=20  # r10 200 MHz block-stage gearbox: 19 core edges + registered codec pin
+        if "OT_UCIE_RELAY" in PHYS: PU=23   # plus the share's sender and receiver relay ranks
+        if a.phy_ucie: PU=a.phy_ucie        # negative control: a calendar compiled for another PHY
     if a.parent:a.qfd=True
     a.out = a.out.resolve()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -329,6 +333,9 @@ def main():
             nw = [words] * nmsg
         if mk != "mu":
             prog = schedule(modes, nw, a.latu, a.lats, start=START + 6, shared_ucie=a.shared_ucie and not a.unsafe_shared_calendar)
+        if "OT_TP8S_ODPRE" in PHYS and not os.environ.get("OT_BENCH_NO_ODPRE_SHIFT"):   # ODPRE: every out_* one clock later, uniform
+            for p_ in prog:
+                p_["first_out"] += 1; p_["last_out"] += 1
         vec = a.out / f"vec_{name}"
         vectors(vec, nw, prog, 1000 + i)
         pw = program_words(prog, nw, cmd_pin_stages=int(a.qfd), start=(st_ if mk == "mu" else START))

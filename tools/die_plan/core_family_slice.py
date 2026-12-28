@@ -875,7 +875,7 @@ def plan_lattice(geo, fam, libtt, libff, name):
 
 
 # ------------------------------------------------------------------ calibrated structural re-plan (R16)
-WIRE_MENU = ("std", "ndr2w")
+WIRE_MENU = ("std",)          # CLOCK-WIDTH 12-25: "ndr2w" (48 nm on M4 / M5) is gone, the deck forbids it (M4.W.3, M5.W.3) and core_infra.tcl refuses it
 
 
 def _menu_splits(fam):

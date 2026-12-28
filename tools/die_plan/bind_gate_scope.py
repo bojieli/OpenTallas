@@ -4,7 +4,7 @@
 A bind with OT_BIND_ONLY_TYPES / --types was refused by findings on blocks it does not build (six QC binds, three findings on
 "glue").  In such a bind
   stop    findings on the bound types, on their direct neighbours, every plan-wide finding, and every finding whose block is not certain;
-  listed  findings that are certainly about other blocks: printed as NOT JUDGED HERE and kept in OUT/plan_gate_scope.json.
+  listed  findings that are certainly about other blocks, and registers inside a core of a neighbour (INSIDE): printed as NOT JUDGED HERE and kept in OUT/plan_gate_scope.json.
 A full bind (no type list) judges everything.  The whole gate still runs, so a block that is not listed there WAS judged and passed.
 
 Direct neighbour: a block at the other end of a lane or port of the bound type, a block whose clock landing or reset relay drives it (or
@@ -22,6 +22,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate_policy as GP  # noqa: E402
+
 MARK = "PLAN GATE PARTLY UNJUDGED"
 NOTE = "plan_gate_scope.json"
 CLEAR = "plan_gate_full.json"
@@ -30,9 +33,11 @@ SCHEMA = "opentallas.plan_gate_scope.v1"
 # FAIL classes whose line names its own block; the group is the block (type or partition).  A class that is not here ALWAYS stops.
 _T = r"(?:type )?([A-Za-z_]\w*)(?=[\s:/\[]|$)"
 SUBJECT = {c: _T for c in ("LANDREMAP", "LANDREMAP-BIND", "LANDREMAP-NOREMAP", "TAPNAME", "TAPNAME-RETAP", "TAPOFF-MISSING", "RESETPUB",
-                           "RESETID", "MACROGHOST", "MACROGHOST-PHYS", "GENDRY", "GEOM-EXCEPTION", "GEOM-STATION-IN-CORE",
+                           "RESETID", "MACROGHOST", "MACROGHOST-PHYS", "GENDRY", "GEOM-EXCEPTION", "GEOM-STATION-IN-CORE", "GEOM-START-BUILT",
                            "KITFIT-CORE-AREA", "KITFIT-OUTLINE", "KITFIT-OVERLAP", "KITFIT-HALO", "SITEGRID", "PINTRACK", "KVHALO",
-                           "DERIVEDNAME", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
+                           "DERIVEDNAME", "STARTRAW", "ENTRYFOOT", "LEAFPARAM", "ADV-SITE-OFF-OUTLINE", "ADV-C2-REACH")}
+OWN_ONLY = {"STARTRAW"}      # classes on the inside of one block: a finding on a finished neighbour that is not built does not touch the bound type
+INSIDE = {"GEOM-STATION-IN-CORE", "GEOM-START-BUILT"}      # COORD 12-26: a register inside a core of its own block stops the bind of that type and the full bind, never a neighbour's
 SUBJECT["RELAYNAMES"] = r"NAMES ([A-Za-z_]\w*):"
 SUBJECT["RELAYSINK"] = r"relay_depth ([A-Za-z_]\w*):"
 SUBJECT["EMITNAME"] = r"partition ([A-Za-z_]\w*):"
@@ -110,6 +115,10 @@ class Scope:
         self.why = neighbours(raw, self.bound)
         self.judged = self.bound | set(self.why)
         self.types = set(raw["partition_types"])
+        try:
+            self.build, self.finished = GP.type_list("OT_PRE_BUILD_TYPES"), GP.type_list("OT_PRE_FINISHED_TYPES")
+        except ValueError:                                  # the gate's own line on the list stops the bind
+            self.build = self.finished = None
         self.part = {p["name"]: p["type"] for p in raw["partitions"]}
         self.items = {}                                     # port and lane names -> the types at their ends
         for p in raw.get("ports") or []:
@@ -142,6 +151,15 @@ class Scope:
         own = self.owners(m[1]) if m else set()
         if len(own) != 1:
             return None
+        if w[1].rstrip(":") in INSIDE:
+            t = next(iter(own))
+            return None if t in self.bound else t
+        if w[1] in OWN_ONLY:
+            t = next(iter(own))
+            if t in self.bound or t in (self.build or ()):
+                return None
+            if GP.finished_only(t, self.build, self.finished, limited=True):
+                return t
         named = set().union(*(self.owners(x) for x in re.findall(r"\w+", _PATHS.sub(" ", w[2]))))
         return None if (own | named) & self.judged else next(iter(own))
 
@@ -170,6 +188,7 @@ FIX = {
     "TOOLROOT": "start the bind from the release named in the line",
     "ROWS": "dry-run the rows on the emitted RTL and pass the proof in OT_PRE_ROWS_PROOFS",
     "GEOM": "move the station or relay off the hard core",
+    "GEOM-START-BUILT": "complete the entry in tools/die_plan/start_in_core_built.json, or remove it",
     "GEOM-EXCEPTION": "correct the row's station_in_core_exceptions entry",
     "KITFIT": "move the core, or enlarge the outline and regenerate the plan",
     "KVHALO": "set clock.die_bays_macro_halo_um to the wanted value",
@@ -189,11 +208,13 @@ FIX = {
     "RESETPUB": "solve and publish the reset rows again: retap.py --republish-reset",
     "RESETID": "solve and publish the reset rows again: retap.py --republish-reset",
     "ANCHORDRY": "record the reset anchor again (reset_anchor record)",
+    "ANCHORDRY-ACCEPT": "correct the line in the file OT_ANCHORDRY_ALLOW names; it must be made for exactly this plan",
     "RELAYNAMES": "solve the reset tree again and take the relay names from it",
     "RELAYSINK": "take the relay names from the elaborated die, or remove the row",
     "RELAYPLACE": "add a relay or move this one closer",
     "ROWSINK": "derive the landing table again from this elaboration",
     "R8STALE": "derive the landing table again after the station change",
+    "STARTRAW": "run tools/die_plan/reach_rules.py fix --rules 1 on the plan (START stage resets name relays from before the last tap change)",
     "DERIVEDNAME": "run tools/die_plan/landing_remap.py BASE PLAN OUT --resets rstnode",
     "ENTRYFOOT": "move the core taps together with the core (retap.py)",
     "FIXEDCYC": "set the lane's fixed_cycles to its table row",
@@ -246,7 +267,11 @@ def stop_message(fails, scope, aside, plan):
 
 
 def listing(aside):
-    return [f"NOT JUDGED HERE ({t}, not bound and no neighbour): {x}" for t, xs in sorted(aside.items()) for x in xs]
+    def why(x):
+        if x.split(None, 2)[1].rstrip(":") in INSIDE:
+            return "not bound; it lies inside that block and stops only its own bind"
+        return "not bound, and no neighbour or finished and not built" if x.split(None, 2)[1] in OWN_ONLY else "not bound and no neighbour"
+    return [f"NOT JUDGED HERE ({t}, {why(x)}): {x}" for t, xs in sorted(aside.items()) for x in xs]
 
 
 def type_digest(raw, tn):

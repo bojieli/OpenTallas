@@ -429,7 +429,46 @@
     "source": "(capex / lifetime + wall W x PUE x $/kWh) / (aggregate x utilisation)"
    }
   },
-  "array_v2_cable_delta": null
+  "array_v2_cable_delta": null,
+  "per_user_with_ledger": {
+   "supersedes": "ds_rom.per_user",
+   "AR": {
+    "value": 1259.6,
+    "unit": "tok/s",
+    "grade": "modelled",
+    "source": "tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of results/arch/accepted_cost_ledger_1013.json",
+    "note": "read of the selected rows 811 cycles, exchange 3,809 cycles; assumes a row exchange between 16 dies that is not built; one user on the HBM; modelled, no RTL rate of a whole token"
+   },
+   "MTP": {
+    "value": 3655.4,
+    "unit": "tok/s",
+    "grade": "modelled",
+    "source": "tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of results/arch/accepted_cost_ledger_1013.json",
+    "note": "read of the selected rows 811 cycles, exchange 3,809 cycles; assumes a row exchange between 16 dies that is not built; one user on the HBM; modelled, no RTL rate of a whole token"
+   },
+   "all_rows_on_every_reading_die": {
+    "AR": {
+     "value": [
+      1195.1,
+      1209.7
+     ],
+     "unit": "tok/s",
+     "grade": "modelled",
+     "source": "tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of results/arch/accepted_cost_ledger_1013.json",
+     "note": "every reading die holds all rows: read in order 9,529 to 11,041 cycles (RTL simulation of the HBM controller with a DRAM model), no exchange; not complete in the design either; one user on the HBM; modelled"
+    },
+    "MTP": {
+     "value": [
+      3444.8,
+      3492.1
+     ],
+     "unit": "tok/s",
+     "grade": "modelled",
+     "source": "tools/throughput/s81_ledger_rate.py: the token path with the S81 rows of results/arch/accepted_cost_ledger_1013.json",
+     "note": "every reading die holds all rows: read in order 9,529 to 11,041 cycles (RTL simulation of the HBM controller with a DRAM model), no exchange; not complete in the design either; one user on the HBM; modelled"
+    }
+   }
+  }
  },
  "hbm": {
   "id": "hbm",
@@ -1330,6 +1369,7 @@
  ],
  "inputs": {
   "configs/hardware/architectures.json": "fd3b286eebe534f5",
+  "results/arch/accepted_cost_ledger_1013.json": "337f49fd32399ca5",
   "results/arch/energy_silicon_measured/energy_silicon.json": "64277a21714921ee",
   "results/arch/engram_20261008/design.json": "3fcba3d9efed464c",
   "results/arch/hgi_sim_20261009/dflash/dflash_timing.json": "6dcf28d7dad75f95",

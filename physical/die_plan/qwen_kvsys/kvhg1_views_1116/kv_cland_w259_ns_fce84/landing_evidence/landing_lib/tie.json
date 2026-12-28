@@ -1,0 +1,15 @@
+{
+ "archive_database": "/archive/opentallas-signed-1114/qwen_kvsys/kv_cland_w259_ns_fce84/6_final.odb",
+ "archive_database_mtime": 1794823433,
+ "archive_signoff": "/archive/opentallas-signed-1114/qwen_kvsys/kv_cland_w259_ns_fce84/signoff.json",
+ "archive_signoff_mtime": 1794823433,
+ "archive_signoff_sha256": "acc1c262440893f0a69c00fb5d6e130c1cd0ab17f75fcb62c8245cab2bfddb89",
+ "database_sha256": "68409aeac6759653db8193414be810497317fdb119f13e9f3e14eec8aafcb228",
+ "evidence_signoff_sha256": "acc1c262440893f0a69c00fb5d6e130c1cd0ab17f75fcb62c8245cab2bfddb89",
+ "index_row": "qwen_kvsys\tkv_cland_w259_ns_fce84\tcore\t\t/archive/opentallas-signed-1114/qwen_kvsys/kv_cland_w259_ns_fce84/6_final.odb\t/home/ubuntu/signed-export-1114/qwen_kvsys/kv_cland_w259_ns_fce84/6_final.odb\t13318001\t68409aeac6759653db8193414be810497317fdb119f13e9f3e14eec8aafcb228\t\t/archive/opentallas-signed-1114/qwen_kvsys/kv_cland_w259_ns_fce84/signoff.json\tARCHIVED-BOTH-NO-VIEWPACK\tFABLE-FIX-KV-PV KV ring master (host epyc2 /srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w259_ns_fce84/kits/kv_cland_w259_ns_fce84_synth0) SIGNED [minimal profile, legacy SIGNED, achieved period 833.0 ps] | TT setup 157.33 | FF hold 0.14 (sdc -33.06) LEC:LEC EQUIVALENT; lef/lib view in view/kv_cland_w259_ns_fce84",
+ "index_sha256": "7b61a1a62db570368bdc1fb598bcf56334382a0a8ff823278d4928ab9db715bc",
+ "ring": "kv_cland_w259_ns_fce84",
+ "schema": "landing_lib_tie/1",
+ "tool_sha256": "ab225066a5628c73710e5b8821f8163308be9d4161ab7c810b287dc66e11cc9d",
+ "verdict": "TIED"
+}

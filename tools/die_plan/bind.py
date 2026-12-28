@@ -863,6 +863,48 @@ def core_reset_hierarchy_candidates(cells, members, target, modules):
             (cells[ci].path == target["inst"] or cells[ci].path.endswith(suffix))]
 
 
+def core_reset_mapped_candidates(cells, dissolved, members, parts, p, dis, inst, pin, modules):
+    """Plan core named by the partition's canonical source instance.
+
+    TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical name (u_lf, as in
+    u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2 (and the partition root may be its
+    parent u_s_0N.u_sl).  Replace ONLY that leading token by the partition's own map key(s) and require the exact full
+    source path (replica tokens kept).  A map.parts value is a partition or [partition, local instance name]
+    (Rules._lookup): a split partition has the list form, so compare its partition, not the list.
+    """
+    rest = inst.split(".", 1)[1]
+    keys = [k for k, v in parts.items() if (v[0] if isinstance(v, list) else v) == p]
+    want = {k + "." + rest for k in keys}
+    found = [ci for ci in members if pin in cells[ci].ports and
+             cells[ci].module in modules and cells[ci].path in want]
+    if found:
+        return found
+
+    # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED pass-through wrappers
+    # between the map key and the core (u_rsv_05.u.u.u_att... = dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c ->
+    # dsdv_svc_att).  Accept a path key.<w..>.rest only when every inserted level is an elaborated instance of a module
+    # the manifest dissolves; replica tokens and the full rest stay exact, and the caller requires one candidate.
+    def _via_dissolved(path):
+        for k in keys:
+            if not (path.startswith(k + ".") and path.endswith("." + rest)):
+                continue
+            mid = path[len(k) + 1:len(path) - len(rest) - 1]
+            if not mid:
+                continue
+            pre, ok = k, True
+            for tok in mid.split("."):
+                pre = pre + "." + tok
+                if dissolved.get(pre) not in dis:
+                    ok = False
+                    break
+            if ok:
+                return True
+        return False
+
+    return [ci for ci in members if pin in cells[ci].ports and
+            cells[ci].module in modules and _via_dissolved(cells[ci].path)]
+
+
 def ft_hop_lockup(plan, tn):
     """gen_rtl.ft_hop_lockup on the bind plan (one rule for bind- and gen-emitted stations, see its docstring)."""
     import gen_rtl
@@ -1261,7 +1303,8 @@ def optional_gen_cells(raw, cells):
                             (__import__("spine_relays").uses(raw), "ot_dp_rrelay_aa", __import__("spine_relays").CELL_RTL),
                             (PEP.uses(raw), "ot_dp_rrelay_ph", PEP.CELL_RTL),
                             (PEP.uses_hb(raw), "ot_dp_rrelay_ph_hb", PEP.CELL_RTL_HB),
-                            (gen_rtl.uses_relay_lockup(raw, "negedge"), "ot_dp_rrelay_nl", gen_rtl.LOCKUP_CELLS)):
+                            (gen_rtl.uses_relay_lockup(raw, "negedge") or gen_rtl.uses_die_relay_fall(raw), "ot_dp_rrelay_nl",
+                             gen_rtl.LOCKUP_CELLS)):
         if used and not re.search(r"^\s*module\s+" + re.escape(mod) + r"\b", cells, re.M):
             cells += "\n" + text
     return cells
@@ -1410,12 +1453,12 @@ class Binder:
             port = f"{self.F.cells[ci].path}.{pn}"
             rec[f"{port}[{i}]"] = rec.get(f"{port}[{i}]", rec.get(port, 0)) + D
 
-    def sub_core_leaf_of(self, hc):
+    def sub_core_leaf_of(self, hc, type_name=None):
         """The bound leaf holding plan sub-core hc, or None (not a sub-core, or not in asbuilt.sub_core_leaf)."""
         # DIE-QC-75 11-05: a hard core nested in a leaf at a path without u_fcore names its parent exactly.
         # DIE-HBM-90-TSTRAP 11-07: one shared rule (parent_id_straps.sub_core_bound_leaf) so gen_phys resolves the same leaf.
         from parent_id_straps import sub_core_bound_leaf
-        return sub_core_bound_leaf(hc, self.sub_core_leaf)
+        return sub_core_bound_leaf(hc, self.sub_core_leaf, type_name)
 
     def __init__(self, plan, yjs, plan_dir, base=None):
         self.plan = plan
@@ -1427,9 +1470,9 @@ class Binder:
         # wires-only glue around its subs).  Exact table, no name guessing.
         self.sub_core_leaf = dict(self.ab.get("sub_core_leaf") or {})
         if self.sub_core_leaf:
-            for t in plan.get("partition_types", {}).values():
+            for tn, t in plan.get("partition_types", {}).items():
                 for h in t.get("hard_cores", []) or []:
-                    leaf = self.sub_core_leaf_of(h)
+                    leaf = self.sub_core_leaf_of(h, tn)
                     if leaf and h.get("parent_id_straps") and "parent_id_leaf" not in h:
                         h["parent_id_leaf"] = leaf
         self.errors, self.warns = AdvisoryErrors(), []
@@ -1488,6 +1531,12 @@ class Binder:
         self.extra_lib, self.variants = [], []
         if self.ab.get("substitute_inst"):
             self.substitute_inst(base or str(E.REPO))
+        if self.ab.get("leaf_ties"):
+            import bind_leaf_ties                 # TXDP-SEL 12-25 (opt-in): literal bits on a new declared strap input of an as-built leaf
+            try:
+                bind_leaf_ties.apply(self)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         # BIND-UNDRIVEN-IN 11-23: every leaf with its connected widths BEFORE split / compose / bridge replace it: the
         # generated leaf has no interface of record, so its source leaves are judged in its place
         self._leaf_before = {c.path: E.Cell(c.path, c.module, dict(c.params), {pn: list(b) for pn, b in c.ports.items()
@@ -1940,6 +1989,7 @@ class Binder:
         self.cross_stages = defaultdict(list)                # (sp, dp, src ci, port) -> [as-built stages]
         self.intra_dly = defaultdict(set)                    # part -> {(src ci, port, stages)}
         self.intra_extra_hit = set()                         # (type, rule index) of the intra_extra_stages rules in use
+        self.intra_bit_hit = {}                              # (type, rule index) -> {part: {bits seen}} of the intra_bit_stages rules
         self.clk_dom = defaultdict(set)                      # part -> {domain}
         self.sinks = {}                                      # (ci, port, bit) -> descriptor
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
@@ -1965,9 +2015,34 @@ class Binder:
         if report_open_inputs:
             self.open_input_report()
         self.intra_extra_unmatched()
+        self.intra_bit_audit()
         self.counts = dict(cnt)
         if self.pc:
             self.pc.apply_sinks()
+
+    def _ifdef_absent_ports(self, D, text, f):
+        """IFDEF-PORT 12-26 (S81: l_th / l_vh of dsdv_svc_sx under `ifdef OT_SVC_LSX, set by nobody): {module: header ports that this
+        build does not have}.  parse_modules lists the ports of every `ifdef branch.  A port is absent only when it is missing from the
+        header under the as-built defines, under these plus each single type's verilog_defines, AND under these plus all of them; a
+        header that cannot be parsed after the preprocessing removes nothing (the port is then judged as before)."""
+        if "`if" not in text:
+            return {}
+        import hard_core_param_all as HP
+        name = lambda x: str(x).split("=", 1)[0].strip()
+        used = set(re.findall(r"`(?:ifn?def|elsif)\s+(\w+)", text))
+        base = {name(x) for x in self.ab.get("defines", [])}
+        per = {frozenset(name(x) for x in (t.get("verilog_defines") or [])) & used for t in self.types.values()}
+        sets = [base, base.union(*per)] + [base | p for p in sorted(per, key=sorted) if p - base]
+        absent = None
+        try:
+            full = {x.name: set(x.ports) for x in D.parse_modules(text, f)}
+            for defs in sets:
+                have = {x.name: set(x.ports) for x in D.parse_modules(HP.preprocess(text, defs), f)}
+                gone = {n: ps - have[n] for n, ps in full.items() if n in have}
+                absent = gone if absent is None else {n: gone.get(n, set()) & v for n, v in absent.items()}
+        except (ValueError, KeyError, IndexError):
+            return {}
+        return {n: v for n, v in absent.items() if v}
 
     def _leaf_input_widths(self, c):
         """{input port: width or None} of leaf cell c's master at THIS instance's parameters, or None (no interface).
@@ -1988,7 +2063,7 @@ class Binder:
             sys.path.insert(0, str(HERE.parent))
             import die_port_bind as D
             if not hasattr(self, "_liw_idx"):
-                self._liw_mods, self._liw_pick = {}, {}
+                self._liw_mods, self._liw_pick, self._liw_absent = {}, {}, {}
                 self._liw_idx = E.module_index(self.ab.get("rtl_roots", ["rtl"]), self.ab.get("files", []), self.base)
                 self._liw_pref = [f if Path(f).is_absolute() else str(Path(self.base) / f) for f in self.ab.get("prefer", [])]
             if c.module not in self._liw_pick:
@@ -1998,13 +2073,16 @@ class Binder:
             if f is not None:
                 try:
                     if f not in self._liw_mods:
-                        self._liw_mods[f] = {x.name: x for x in D.parse_modules(Path(f).read_text(errors="replace"), f)}
+                        text = Path(f).read_text(errors="replace")
+                        self._liw_mods[f] = {x.name: x for x in D.parse_modules(text, f)}
+                        self._liw_absent[f] = self._ifdef_absent_ports(D, text, f)
                     m = self._liw_mods[f].get(c.module)
                 except (ValueError, KeyError, IndexError, OSError):
                     m = None
             if m is not None:
                 env = m.env({k: (int(v) if re.fullmatch(r"-?\d+", str(v)) else v) for k, v in c.params.items() if k in m.params})
-                res = {pn: m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input"}
+                gone = self._liw_absent.get(f, {}).get(c.module, ())
+                res = {pn: m.width(pn, env) for pn in m.ports if m.ports[pn][0] == "input" and pn not in gone}
             elif same:
                 # header not parseable: presence is still judged, widths are not
                 res = {pn: None for pn in rec[0]}
@@ -2122,6 +2200,15 @@ class Binder:
                 decl[tn]["dead"] += len(bits) - len(live)
                 if not live:
                     continue
+                lov_t = (getattr(self, "types", None) or {}).get(tn) or {}      # the audit also runs without a plan
+                if lov_t.get("leaf_output_via"):
+                    import leaf_output_via
+                    if leaf_output_via.drives(lov_t, c.path, pn):
+                        continue                        # the row connects it, bind_verify checks what arrives
+                if lov_t.get("leaf_input_copies"):
+                    import leaf_input_copies
+                    if leaf_input_copies.drives(lov_t, c.path, pn):
+                        continue                        # likewise
                 if not have and len(live) == w:
                     vals = [next((v for v in "01" if self.declared_ties.allows(tn, c.module, pn, i, v, c.path)), None)
                             for i in range(w)] if rules else [None]
@@ -2221,6 +2308,65 @@ class Binder:
                         f"INTRA-EXTRA-NO-MATCH {t} rule={k} class={r.get('class')} src={r.get('src')} port={r.get('port')} "
                         f"sink={r.get('sink')}: no intra-partition link matches, no register added")
 
+    def _intra_bit_stages(self, p, sci, spn, sb, ci, st):
+        """KV-HUB-HGI 12-25: budgets.intra_bit_stages sets the TOTAL depth of a kept intra-partition transport pipe per source bit.  Needed where
+        one bus carries fields that arrive at different times once their lanes are bound (KV attention fan: two of four Q slices come from the
+        other hub).  This departs from the netlist's own depth on purpose, so `native` must name that depth: another netlist is an error, not a
+        silent change.  No rule = the netlist's depth."""
+        rules = ((self.plan.get("budgets") or {}).get("intra_bit_stages") or {})
+        if not rules:
+            return st
+        ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
+        got = None
+        for k, r in enumerate(rules.get(ptype, [])):
+            if not (re.search(r["src"], self.F.cells[sci].path) and re.search(r["port"], spn) and re.search(r["sink"], self.F.cells[ci].path)):
+                continue
+            tag = f"INTRA-BIT-STAGES {ptype} rule={k} {self.F.cells[sci].path}.{spn}[{sb}]"
+            if got is not None:
+                self.errors.append(f"{tag}: more than one rule matches")
+                continue
+            if st != r["native"]:
+                self.errors.append(f"{tag}: the netlist has {st} stages, the rule expects {r['native']}")
+            hit = [n for a, b, n in r["bits"] if a <= sb <= b]
+            got = hit[0] if hit else st                      # a gap is reported by intra_bit_audit
+            self.intra_bit_hit.setdefault((ptype, k), {}).setdefault((p, sci, spn), set()).add(sb)
+        return st if got is None else got
+
+    def intra_bit_audit(self):
+        """every intra_bit_stages rule names a type of the plan, covers 0..width-1 exactly once, matched one bus per partition with all its
+        bits, and brings every field to the same total with the plan's lanes"""
+        lanes = (self.plan.get("latency") or {}).get("lanes") or {}
+        parts = defaultdict(set)
+        for x in self.plan.get("partitions", []):
+            parts[x["type"]].add(x["name"])
+        for t, rows in sorted(((self.plan.get("budgets") or {}).get("intra_bit_stages") or {}).items()):
+            if t not in parts:
+                self.errors.append(f"INTRA-BIT-STAGES {t}: no partition of the plan has this type, its rules would be ignored")
+            for k, r in enumerate(rows):
+                tag, W, at = f"INTRA-BIT-STAGES {t} rule={k}", r["width"], 0
+                if len(r["arrive"]) != len(r["bits"]):
+                    self.errors.append(f"{tag}: {len(r['bits'])} bit ranges but {len(r['arrive'])} arrivals")
+                for (a, b, n), (ids, more) in zip(r["bits"], r["arrive"]):
+                    gone = [x for x in ids if x not in lanes]
+                    got = None if gone else sum(int(lanes[x]["cycles"]) for x in ids) + more + n
+                    if got != r["total"]:
+                        self.errors.append(f"{tag} bits [{a}, {b}]: " + (f"lanes {gone} are not in the plan" if gone else
+                                           f"{'+'.join(ids)} + {more} + {n} stages = {got}, the rule needs {r['total']}"))
+                for a, b, _n in sorted(r["bits"]):
+                    if a != at or b < a:
+                        self.errors.append(f"{tag}: bits [{a}, {b}] do not continue at bit {at} (gap or overlap)")
+                    at = b + 1
+                if at != W:
+                    self.errors.append(f"{tag}: the ranges end at bit {at - 1}, the width is {W}")
+                seen = self.intra_bit_hit.get((t, k), {})
+                for p in sorted(parts[t] & {q for q in self.cpart.values()}):
+                    buses = [(key, bits) for key, bits in seen.items() if key[0] == p]
+                    if len(buses) != 1:
+                        self.errors.append(f"{tag}: {len(buses)} buses match in {p}, 1 expected")
+                    for key, bits in buses:
+                        if bits != set(range(W)):
+                            self.errors.append(f"{tag}: {len(bits)} of {W} bits of {self.F.cells[key[1]].path}.{key[2]} have a sink in {p}")
+
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
         k = s[0]
@@ -2231,6 +2377,7 @@ class Binder:
                 cnt["source_unmapped"] += 1
                 return ("err", "source cell unmapped")
             if sp == p:
+                st = self._intra_bit_stages(p, sci, spn, sb, ci, st)
                 st += self._intra_extra_stages(p, sci, spn, ci, pn)
                 if st:
                     self.intra_dly[p].add((sci, spn, st))
@@ -2458,6 +2605,13 @@ class Binder:
         s = re.sub(r"^[oi]_", "", s)
         toks = [t for t in re.split(r"[_.\[\]]+", s) if t and not re.fullmatch(r"Q|N|p|[EW][NS]|[NS]|\d+", t)]
         return "".join(toks).lower()
+
+    def _pair_types(self, sp, dp):
+        """UNPLANNED-OWNER 12-26: ' [type A, type B]' of the two partitions of a crossing.  Unplanned bits change only the wrappers
+        of these two partitions, so the error belongs to their types (_error_owner_types reads the `type T` phrases): it still refuses
+        both of them, and no longer every other type.  A partition the plan does not know -> '' (the error then blocks every type)."""
+        ts = [(self.parts.get(p) or {}).get("type") for p in (sp, dp)]
+        return f" [type {ts[0]}, type {ts[1]}]" if all(ts) else ""
 
     def build_buses(self):
         """every crossing bit rides plan lanes from its source partition to each sink partition.
@@ -2702,7 +2856,8 @@ class Binder:
                 self.links.append(L)
         for sp, dp in sorted(self.unplanned):
             self.errors.append(f"UNPLANNED {sp} -> {dp}: {self.unplanned[(sp, dp)]} as-built crossing bits with no plan lane "
-                               f"path ({sum(L['cap'] for L in lanes.get((sp, dp), []))} b planned on direct lanes)")
+                               f"path ({sum(L['cap'] for L in lanes.get((sp, dp), []))} b planned on direct lanes)"
+                               + self._pair_types(sp, dp))
         # direct pairs (no lane): one per (src part, dst part, src cell port), named by the source pin / first sink pin
         dl = []
         for sp, dp, sci, spn, bl in direct:
@@ -2874,6 +3029,8 @@ class Binder:
             ring = getattr(self, "strap_out", {}).get((p, L["oname"]))
             if ring:                          # PAD-RING 12-25: the sender's lane pad is a strap value, not contents
                 inst_vals[("r8pad", ring[0])] = ring[1]
+            for site, _js, count in getattr(self, "strap_out_bits", {}).get((p, L["oname"]), ()):
+                inst_vals[("r8pad", site)] = count
         ibus = []
         for L in self.in_bus[p]:
             name = L["iname"]
@@ -3170,16 +3327,21 @@ class Binder:
         # members re-size the intra-partition ot_dp_dly of one (sink leaf.port <- source leaf @ as-built stages) edge
         inner, extra_info = [], []
         # R8-ALL-MEMBERS 11-24: which table each member came from (an extra table owns the ids it lists)
-        origin = {m["id"]: Path(f).name for m in js["members"]}
+        # keyed by full path: two tables of one file name are two tables (review of #1295)
+        paths = [Path(f)] + [Path(x) if Path(x).is_absolute() else Path(self.base) / x for x in self.ab.get("land_r8_extra", [])]
+        label = {str(x): x.name if sum(y.name == x.name for y in paths) == 1 else str(x) for x in paths}
+        origin = {m["id"]: label[str(Path(f))] for m in js["members"]}
         self.r8_bad = []
-        table_plans = {Path(f).name: (PTC.table_plan(js), Path(f))}
+        table_plans = {label[str(Path(f))]: (PTC.table_plan(js), Path(f))}
+        table_faults = {}
         for xf in self.ab.get("land_r8_extra", []):
             xf = Path(xf) if Path(xf).is_absolute() else Path(self.base) / xf
             xj = json.loads(xf.read_text())
-            table_plans[xf.name] = (PTC.table_plan(xj), xf)
+            table_plans[label[str(xf)]] = (PTC.table_plan(xj), xf)
+            table_faults[label[str(xf)]] = PTC.pv_rule_faults(xj)
             xm = {m["id"]: m for m in xj["members"] if not m["id"].startswith("INNER:")}
             inner += [m for m in xj["members"] if m["id"].startswith("INNER:")]
-            origin.update({m["id"]: xf.name for m in xj["members"]})
+            origin.update({m["id"]: label[str(xf)] for m in xj["members"]})
             ids = {m["id"] for m in js["members"]}
             js["members"] = [xm.get(m["id"], m) for m in js["members"]] + [m for i, m in xm.items() if i not in ids]
             extra_info.append(dict(table=str(xf), sha=hashlib.sha256(xf.read_bytes()).hexdigest()[:16],
@@ -3196,10 +3358,14 @@ class Binder:
         st = self.pad_stats
         self._r8_origin = origin
         padded = defaultdict(lambda: defaultdict(int))       # PAD-TABLE-STOP 12-25: which partitions each table pads
+        parts = defaultdict(set)
         for m in [*js["members"], *inner]:
+            part = self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")
+            parts[origin.get(m["id"])].add(part)
             if PTC.pad_of(dict(m, rec_asbuilt=m.get("asbuilt"))) > 0:
-                padded[origin.get(m["id"])][self.cpart.get(cidx.get(m["sink"])) or m.get("sink_part")] += 1
-        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]))
+                padded[origin.get(m["id"])][part] += 1
+        self.r8_tables = [dict(table=n, plan_sha256=p, file=str(x), sha256=hashlib.sha256(x.read_bytes()).hexdigest(), padded=dict(padded[n]),
+                               parts=sorted(map(str, parts[n])), faults=table_faults.get(n) or [])
                           for n, (p, x) in table_plans.items()]
         st.update(mode="r8", table=str(f), table_sha=hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16],
                   table_summary=js.get("summary", {}), members=0, stale=0, uncovered=0, excluded_bits=0,
@@ -3803,7 +3969,12 @@ class Binder:
             return ("int", (nm or self.rel_of)(d[1]), d[2], d[3], d[4])
         if k == "x":
             L, j = self.bitpos[(d[1], p, d[2], d[3], d[4])]
-            return ("bus", L["iname"], j) + ((d[7],) if len(d) > 7 else ())
+            if len(d) <= 7:
+                return ("bus", L["iname"], j)
+            # DIEPAD: the die stages of this lane bit are stations in the die top, not contents of the unit; a pad that is
+            # all die stages reads like an unpadded bit, or equal units split by what stands in front of them
+            die = getattr(self, "die_lane", {}).get((p, L["iname"], j), (0,))[0]
+            return ("bus", L["iname"], j) + ((d[7] - die,) if d[7] - die or not die else ())
         if k == "strap":
             inst_vals[("strap",) + where] = d[1]
             return ("strap",)
@@ -4230,6 +4401,12 @@ class Binder:
             try:
                 *self.strap_pad_bits, self.strap_pad_sites, self.strap_pad_readers = SP.plan_sites(self, by_type, short_id)
                 self.strap_out, outs = SP.out_sites(self, by_type, short_id)
+                self.strap_out_bits, more = SP.out_bit_sites(self, by_type, short_id)      # QC gap registers 12-25: out_bus rows with bits
+                late = {(p, bus, j): c for (p, bus), v in self.strap_out_bits.items() for _s, js, c in v if c for j in js}
+                for key, (L, j) in (self.bitpos.items() if late else ()):       # the declared clocks of these bits: verify expects exactly them
+                    self.bitcyc[key] += late.get((key[0], L.get("oname"), j), 0)
+                for tn, new in more.items():
+                    outs.setdefault(tn, {}).update(new)
                 for tn, new in outs.items():
                     if set(new) & set(self.strap_pad_sites.get(tn, {})):
                         raise ValueError(f"{tn} strap_pads: strap names collide {sorted(set(new) & set(self.strap_pad_sites[tn]))}")
@@ -4696,12 +4873,19 @@ class Binder:
             cells += "\n" + ft_hop_lockup_cell()
         if self.ab.get(TS.KEY) is not None and f"module {TS.KEEP_MODULE} " not in cells:
             cells += "\n" + TS.KEEP_CELL                  # tail copies must survive opt_merge
+        if self.ab.get(TS.KEY) is not None:
+            try:
+                TS.solo_types(TS.config(self.ab), self.types)
+            except ValueError as exc:
+                raise BindError(str(exc)) from exc
         lis_cfg = self._lis_config()
         if lis_cfg is not None:
             if not any(IS.selected(lis_cfg, tn) for tn in self.by_type):
                 raise BindError(f"{IS.KEY}: types {[x.pattern for x in lis_cfg['types']]} match no bound type")
             if f"module {TS.KEEP_MODULE} " not in cells:
                 cells += "\n" + TS.KEEP_CELL              # intra stations: keep stage regs (same cell as the tail split)
+        if any(t.get("leaf_input_copies") for t in self.types.values()) and f"module {TS.KEEP_MODULE} " not in cells:
+            cells += "\n" + TS.KEEP_CELL              # leaf_input_copies: the copies must survive opt_merge
         if getattr(self, "pc", None) is not None and self.pc.efs_cfg is not None and f"module {TS.KEEP_MODULE} " not in cells:
             cells += "\n" + TS.KEEP_CELL                  # EFAULT-STAGE: eq station regs (bind_efault_stage.py)
         import gen_rtl
@@ -5103,6 +5287,63 @@ class Binder:
             raise BindErrors(errs)
         return out
 
+    def _solo_core_split(self, p, tn, t, cfg, tab, cons, readers, psplit, psink, row):
+        """SOLO-CORE (bind_pad_tail_split.py): fills psplit / psink for the named ports of the named cores.  cons = the
+        splittable pins {(source cell, port, stages, bit): [(cell, pin, bit)]}, readers = all pins per pipe.  ValueError = stop."""
+        F = self.F
+        boxes = TS.core_boxes(
+            (t.get("hard_cores") or []) + [c for c in t.get("contents") or [] if c.get("origin_um") and c.get("outline_um")])
+        where = {u: key for key, us in cons.items() for u in us}
+        cells = {ci: (F.cells[ci].module, self.rel_of(ci)) for ci in self.members[p]}
+        row["solo"] = []
+        for req in cfg["solo"][tn]:
+            src, pin_of, bits, pks = req["from_um"], {}, defaultdict(dict), set()        # bits: bit -> {(core/port, 0): xy}
+            for inst, ports in sorted(req["cores"].items()):
+                ci = TS.solo_core(t.get("hard_cores"), inst, cells)
+                for pn in ports:
+                    if len(F.cells[ci].ports.get(pn, ())) != 1:
+                        raise ValueError(f"solo core {inst}: {pn} is not a one-bit port")
+                    key = where.get((ci, pn, 0))
+                    if key is None:
+                        raise ValueError(f"solo core {inst}: {pn} does not read a kept delay pipe of 2 or more stages "
+                                         f"(its source: {self.sinks.get((ci, pn, 0))})")
+                    xy = (tab.get(inst, {}).get(pn) or {})
+                    xy = xy.get("", xy.get("0"))
+                    if xy is None:
+                        raise ValueError(f"solo core {inst}: no plan pin position of {pn}")
+                    pin_of[f"{inst}/{pn}"] = (ci, pn, 0)
+                    bits[key[3]][(f"{inst}/{pn}", 0)] = xy
+                    pks.add(key[:3])
+            names = sorted(f"{F.cells[q[0]].path}.{q[1]} ({q[2]} stages)" for q in pks)
+            if len(pks) != 1:
+                raise ValueError(f"solo: the pins of one entry read {len(pks)} pipes, one entry per pipe: {', '.join(names)}")
+            pk = pks.pop()
+            name = f"{F.cells[pk[0]].path}.{pk[1]}"
+            if pk in psplit:
+                raise ValueError(f"solo: the pipe {name} is already split (by \"pipes\" or another entry)")
+            W, npin, ncopy = len(F.cells[pk[0]].ports[pk[1]]), sum(len(v) for v in bits.values()), 0
+            psplit[pk] = dict(k=pk[2] - 1, shared=readers[pk] > npin, cent={}, solo={})
+            for bit, pins in sorted(bits.items()):
+                k, copies = TS.solo_split(pk[2], src, pins, boxes + req["avoid_um"], t["outline_um"], cfg,
+                                          req["pin_um"])
+                ncopy += len(copies)
+                for g, c in enumerate(copies):
+                    rec = dict(pins=[q[0] for q in c["pins"]], source=f"{name}[{bit}]", stages=pk[2], copy_stages=k, max_hop_um=c["hop_um"],
+                               pin_um=c["pin_um"])
+                    psplit[pk]["solo"][(bit, f"solo{g}")] = dict(seats=c["seats"], rec=rec)
+                    row["solo"].append(rec)
+                    for q in c["pins"]:
+                        psink[pin_of[q[0]]] = (pk, bit, f"solo{g}")
+                nm = short_id(f"d{pk[2]}_{self.rel_of(pk[0])}__{pk[1]}", 90)          # the first stage stands at from_um
+                row.setdefault("sites", {})[f"u_{nm}_t.q" + (f"[{bit}]" if W > 1 else "")] = [round(src[0], 3), round(src[1], 3)]
+            k = pk[2] - 1
+            row["split_pipes"] += 1
+            row["split_bits"] += len(bits)
+            row["copies"] += ncopy
+            row["extra_flops"] += ncopy * k - (0 if psplit[pk]["shared"] else k * W)
+            row["shared_tail_pipes"] += int(psplit[pk]["shared"])
+            row["tail_depths"][str(k)] = row["tail_depths"].get(str(k), 0) + 1
+
     def _emit_type(self, tn, p):
         t = self.types[tn]
         F, G = self.F, self.G
@@ -5282,6 +5523,13 @@ class Binder:
         if rtree is not None:
             for target in rtree.get("core_resets", []):
                 pin = target["pin"]
+                # RESET-PIN0-LEAF 12-27 (DIE-KV): the pin table / LEF name a one-bit vector reset `rst_n[0]`, the netlist
+                # master declares the port `rst_n`. Only bit 0, only when every member carrying the port has width 1.
+                if pin.endswith("[0]") and not any(pin in F.cells[ci].ports for ci in self.members[p]):
+                    widths = {len(F.cells[ci].ports[pin[:-3]]) for ci in self.members[p] if pin[:-3] in F.cells[ci].ports}
+                    if widths == {1}:
+                        pin = pin[:-3]
+                        target = dict(target, pin=pin)
                 hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"] and h.get("bound_group")), None)
                 if hc is not None:
                     import bound_groups
@@ -5310,7 +5558,7 @@ class Binder:
                     core_reset_rows.setdefault((candidates[0], mpin), []).append(target["inst"])
                     continue
                 sub_hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"]), None)
-                sub_leaf = self.sub_core_leaf_of(sub_hc) if sub_hc and getattr(self, "sub_core_leaf", None) else None
+                sub_leaf = self.sub_core_leaf_of(sub_hc, t.get("split_of", tn)) if sub_hc and getattr(self, "sub_core_leaf", None) else None
                 if sub_leaf:
                     # One leaf reset port feeds all subs of the parent through its glue: one tap, same release edge.
                     # DIE-QC-76 11-05: hard core field sub_core_leaf_pin = the leaf's own port for this sub (absent: the sub's
@@ -5341,42 +5589,10 @@ class Binder:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = core_reset_hierarchy_candidates(F.cells, self.members[p], target, modules)
                 if not candidates and "." in target["inst"]:
-                    # TOK-SCHED 10-25: the plan core names the partition's mapped source instance by its canonical
-                    # name (u_lf, as in u_slice.lf[k].u_lf) while this replica's mapped instance is u_s_0S.u_sl.u_lf2
-                    # (and the partition root may be its parent u_s_0N.u_sl). Replace ONLY that leading token by the
-                    # partition's own map key(s) and require the exact full source path (replica tokens kept).
-                    rest = target["inst"].split(".", 1)[1]
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
-                    want = {k + "." + rest for k, v in self.R.parts.items() if v == p}
-                    candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                  F.cells[ci].module in modules and F.cells[ci].path in want]
-                    if not candidates:
-                        # TOK-SCHED 10-25 (svc_5 ATT hcore): the canonical name also omits the manifest-DISSOLVED
-                        # pass-through wrappers between the map key and the core (u_rsv_05.u.u.u_att... =
-                        # dsdv_svc_rs_pvso_entry -> dsdv_svc_rs_c -> dsdv_svc_att). Accept a path key.<w..>.rest only
-                        # when every inserted level is an elaborated instance of a module the manifest dissolves;
-                        # replica tokens and the full rest stay exact, and the unique-candidate check below holds.
-                        dis = set(self.ab.get("dissolve", []))
-                        keys = [k for k, v in self.R.parts.items() if v == p]
-
-                        def _via_dissolved(path):
-                            for k in keys:
-                                if not (path.startswith(k + ".") and path.endswith("." + rest)):
-                                    continue
-                                mid = path[len(k) + 1:len(path) - len(rest) - 1]
-                                if not mid:
-                                    continue
-                                pre, ok = k, True
-                                for tok in mid.split("."):
-                                    pre = pre + "." + tok
-                                    if F.dissolved.get(pre) not in dis:
-                                        ok = False
-                                        break
-                                if ok:
-                                    return True
-                            return False
-                        candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
-                                      F.cells[ci].module in modules and _via_dissolved(F.cells[ci].path)]
+                    candidates = core_reset_mapped_candidates(F.cells, F.dissolved, self.members[p], self.R.parts, p,
+                                                              set(self.ab.get("dissolve", [])), target["inst"], pin,
+                                                              modules)
                 if not candidates:
                     # Plan-local matrix names commonly compact coordinate
                     # separators (u_t00 versus RTL u_t_0_0). Accept only a unique
@@ -5396,6 +5612,28 @@ class Binder:
                 if not candidates:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and F.cells[ci].module in modules]
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-CORE 12-27 (DIE-KV): the plan core is a hard macro inside one bound leaf (KV hg
+                    # qkd_ectlk_q0..q3 in u_ectl). The leaf port takes the first target's tap, so the macro pins hang on
+                    # an equal-depth relay copy and reset_tree.tcl can move each to its own tap. All taps of one leaf
+                    # must share release depth and START role. If the emitted leaf port is wired to an RTL reset net
+                    # (KV hg u_ectl: reset spine), that net wins, the macro pins keep the RTL reset
+                    # (OT_RESET_CORE_KEPT) and bind_reset_core_class.json reports the mismatch.
+                    inner = target["physical_inst"][len("u_bound."):]
+                    nest = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
+                            inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(nest) == 1:
+                        depth = {r["q"]: r["depth"] for r in rtree["relays"]}
+                        roles = rtree.get("tap_roles", {})
+                        tap = target["tap"]
+                        old = core_reset.setdefault((nest[0], pin), f"rst_n_t{tap}")
+                        core_reset_rows.setdefault((nest[0], pin), []).append(target["inst"])
+                        first = int(old[len("rst_n_t"):])
+                        if depth.get(old) != depth.get(f"rst_n_t{tap}") or \
+                                roles.get(first, "mission") != roles.get(tap, "mission"):
+                            self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: nested in "
+                                      f"{self.rel_of(nest[0])}: taps {first} and {tap} differ in release depth or START role")
+                        continue
                 if len(candidates) != 1:
                     self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: expected one bound leaf, found {len(candidates)} "
                               f"(partition {p} root {getattr(self, 'root', {}).get(p)}; e.g. " + ", ".join(
@@ -5508,6 +5746,14 @@ class Binder:
         def out_ring(n, d):
             """PAD-RING 12-25: the out bus's own delay bank between its drivers and u_bout_<n>; without a row d itself"""
             ring = getattr(self, "strap_out", {}).get((p, n))
+            some = getattr(self, "strap_out_bits", {}).get((p, n))
+            if some:
+                import strap_pads as SP
+                w = next(L["width"] for L in obus if L["oname"] == n)
+                sd, sbody, nb = SP.out_bits_rtl(n, w, [(s, self.strap_pad_site(tn, s)[1]) for s, _js, _count in some], d)
+                decl.extend(sd)
+                body.extend(sbody)
+                return nb
             if not ring:
                 return d
             import strap_pads as SP
@@ -5518,7 +5764,7 @@ class Binder:
             return nb
         for L in obus:
             n, W = L["oname"], L["width"]
-            if (p, n) in getattr(self, "strap_out", {}) and (reg or n in lob_bus):
+            if ((p, n) in getattr(self, "strap_out", {}) or (p, n) in getattr(self, "strap_out_bits", {})) and (reg or n in lob_bus):
                 raise BindError(f"{tn} strap_pads: out_bus {n}: not possible on registered pins or land_intra_stations buses")
             ports.append(f"    output wire [{W}:0] {n}   // {W} data + epoch [{W}]: {_bus_note(L, 'out')}")
             if L.get("spine"):
@@ -5616,7 +5862,7 @@ class Binder:
         # several hard cores more than min_spread_um apart -> trunk D = N - K, the old name as the D = K tail of the readers
         # that are not split, one kept K-stage copy per (bit, consumer core).  Depth per sink stays N; self.sinks untouched.
         psplit, psink, pcopies, ps_row = {}, {}, {}, None
-        if ts_on and ts_cfg["pipes"]:
+        if ts_on and (ts_cfg["pipes"] or tn in ts_cfg["solo"]):
             ps_row = dict(pipes=len(self.intra_dly[p]), split_pipes=0, split_bits=0, copies=0, extra_flops=0,
                           max_spread_um=0.0, tail_depths={}, shared_tail_pipes=0,
                           not_covered=dict(depth1=0, inner_strap=0, port_pipe=0, registered=0))
@@ -5649,7 +5895,7 @@ class Binder:
                         else:
                             ps_bad[why].add(pk + (d[3],))
             ps_bits = defaultdict(dict)                     # pipe -> {bit: (spread, {consumer ci: core}, {core: centroid})}
-            for key in sorted(ps_cons, key=lambda k: (F.cells[k[0]].path, k[1], k[2], k[3])):
+            for key in sorted(ps_cons, key=lambda k: (F.cells[k[0]].path, k[1], k[2], k[3])) if ts_cfg["pipes"] else ():
                 by, per = {}, {}
                 for ci, pn, i in ps_cons[key]:
                     inst, xy = TS.pin_xy(ts_tab, self.rel_of(ci), pn, i, len(F.cells[ci].ports[pn]))
@@ -5682,6 +5928,11 @@ class Binder:
                 ps_row["shared_tail_pipes"] += int(shared)
                 ps_row["max_spread_um"] = max(ps_row["max_spread_um"], round(max(v[0] for v in ps_bits[pk].values()), 3))
                 ps_row["tail_depths"][str(kd)] = ps_row["tail_depths"].get(str(kd), 0) + 1
+            if tn in ts_cfg["solo"]:
+                try:
+                    self._solo_core_split(p, tn, t, ts_cfg, ts_tab, ps_cons, ps_all, psplit, psink, ps_row)
+                except ValueError as exc:
+                    raise BindError(f"{TS.KEY} {tn}: {exc}") from exc
         dly_w = {}
         for (sci, spn, st) in sorted(self.intra_dly[p], key=lambda x: (F.cells[x[0]].path, x[1], x[2])):
             W = len(F.cells[sci].ports[spn])
@@ -5830,6 +6081,14 @@ class Binder:
                         nm = short_id(f"pd{kd}_{wn}_{pbit}_{sv_id(tag)}_{pk[2]}", 100)
                         pcopies[ckey] = nm
                         decl.append(f"    wire [0:0] {nm};")
+                        solo = psplit[pk].get("solo", {}).get((pbit, tag))
+                        if solo is not None:        # SOLO-CORE: seats walk to the core; no tail-copy marker (see TS)
+                            rows = TS.solo_site_rows(f"u_{nm}", solo["seats"])
+                            ps_row.setdefault("sites", {}).update(rows)
+                            solo["rec"].update(inst=f"u_{nm}", sites=rows)
+                            body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({kd})) u_{nm} (.clk(clk), .d({wn}_t[{pbit}]), "
+                                        f".q({nm}));  // solo-core copy {tag}: pipe tail, as-built relative timing")
+                            return f"{nm}[0]"
                         if tag in psplit[pk]["cent"].get(pbit, {}):
                             ps_row.setdefault("sites", {}).update(TS.site_rows(f"u_{nm}", kd, psplit[pk]["cent"][pbit][tag]))
                         body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({kd})) u_{nm} (.clk(clk), .d({wn}_t[{pbit}]), "
@@ -6378,6 +6637,18 @@ class Binder:
                 self._et_err(f"{IS.KEY} {tn}: a stationed load pin is also a land_pad_tail_split bin-copy sink")
             self.__dict__.setdefault("_intra_stations", {})[tn] = lis_row
         insts = []
+        lrf = None
+        if self.types[tn].get("leaf_reset_from"):      # opt-in: a hard core's reset pin from another leaf's reset output
+            import leaf_reset_from
+            lrf = leaf_reset_from.Links(self.types[tn], tn, self._et_err)
+        lov = None
+        if self.types[tn].get("leaf_output_via"):      # opt-in: a leaf output bit takes a detour through another leaf (clock crossing)
+            import leaf_output_via
+            lov = leaf_output_via.Links(self.types[tn], tn, self._et_err)
+        lic = None
+        if self.types[tn].get("leaf_input_copies"):    # opt-in: kept copies of an in-boundary register bit with a wide fan-out
+            import leaf_input_copies
+            lic = leaf_input_copies.Copies(self.types[tn], tn, self._et_err)
         for ci in sorted(self.members[p], key=lambda ci: self.rel_of(ci)):
             c = F.cells[ci]
             r = self.rel_of(ci)
@@ -6559,8 +6830,20 @@ class Binder:
                 import bind_core_split
                 hide = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
+            if lrf:
+                conns = lrf.apply(r, conns)
+            if lov:
+                conns = lov.apply(r, conns)
+            if lic:
+                conns = lic.apply(r, lambda pn: [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(c.ports.get(pn) or ()))], conns, body, decl)
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
+        if lrf:
+            decl.extend(lrf.finish())
+        if lov:
+            decl.extend(lov.finish())
+        if lic:
+            lic.finish()
         if self.pc:
             self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:
@@ -6674,6 +6957,14 @@ class Binder:
                 text = pair_cdc.bind_text(text, t, self.ab, self.base)
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
+        import pair_cdc
+        try:          # KV die: the link's one epoch strobe must wait for the ROM die's reset
+            _w = pair_cdc.require_hold(self.plan["die"]["name"], tn, text)
+        except pair_cdc.PairCdcError as exc:
+            raise BindError(f"pair_cdc {exc}") from exc
+        if _w:
+            self.warns.append(_w)
+            print(f"bind: WARNING {_w}", flush=True)
         return text, pnames
 
     def default_domain(self, p):
@@ -7261,6 +7552,9 @@ def _error_owner_types(e, known, path_types):
     if tn in known:
         return {tn}
     named = {m for m in _TYPE_WORD.findall(str(e)) if m in known}
+    if named and toks[0] == "UNPLANNED":
+        # written before check_types() splits a type: the instance concerned may be any variant T__vN, so all of them are refused
+        named |= {k for k in known if re.sub(r"__v\d+$", "", k) in named}
     if named:
         return named
     if path_types and tok:
@@ -7272,6 +7566,20 @@ def _error_owner_types(e, known, path_types):
                 break
             q = q.rsplit(".", 1)[0]
     return set()
+
+
+def pre_emit_lines(errs, refused, unattributed):
+    """Log lines for the errors known before the emit: every error in full with the types whose stream records it withholds.  A scoped
+    bind turns findings on other types into warnings later, so the log is the place where their text always survives."""
+    owners = defaultdict(set)
+    for tn, es in refused.items():
+        for e in es:
+            owners[str(e)].add(tn)
+    out = [f"bind: BIND_STREAM pre-emit: {e} [withholds: {', '.join(sorted(owners[str(e)])) or 'every type'}]" for e in errs]
+    if refused:
+        out.append(f"bind: BIND_STREAM withheld types: {', '.join(sorted(refused))}")
+    seen = {str(e) for e in errs}
+    return out + [f"bind: BIND_STREAM {e}" for e in unattributed if str(e) not in seen]
 
 
 def probe_scope_split(errs, probe, known_types, module_types=None, path_types=None, *, define_outside=()):
@@ -7561,7 +7869,7 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     for _m in EPW.bind_report(yjs, B.ab, out):
         print(f"   {_m}")
     import type_define_effect as TDE          # TYPE-DEFINES-1123: every requested per-type define took effect
-    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base)
+    _td_err, _td_warn = TDE.bind_check(raw, B.ab, out, B.base, trial=trial)
     B.errors.extend(_td_err)
     B.warns.extend(_td_warn)
     for _m in _td_err + _td_warn:
@@ -7865,7 +8173,43 @@ def unknown_plan_keys(raw):
     return sorted((k, n, p) for k, (n, p) in seen.items())
 
 
+def _qc_lane_boot(B, rep, files, out):
+    """QC su lane cores with loadable memory wait (qc_lane_boot_check.py): a bind that holds them needs proven boot values, or it stops."""
+    import bind_release as BR
+    import qc_lane_boot_check as LB
+    land = B.ab.get("land_r8")
+    land = (Path(land) if Path(land).is_absolute() else Path(B.base) / land) if land else \
+        B.plan_dir / "r8" / f"{B.plan['die']['name']}_r8_landing.json"
+    cores = [h for t in getattr(B, "types", {}).values() for h in t.get("hard_cores") or []]
+    errs, rec = LB.bind_gate(files, B.ab, B.base, land, cores, trial=BR.is_trial())
+    mark = out / "DO_NOT_COUNT_LANE_BOOT.json"
+    mark.unlink(missing_ok=True)
+    if rec is None:
+        return
+    rep["qc_lane_boot"] = rec
+    B.errors.extend(errs)
+    print(f"bind: QC_LANE_BOOT {rec['verdict']}" + (" DO_NOT_COUNT" if "DO_NOT_COUNT" in rec else ""), flush=True)
+    if "DO_NOT_COUNT" in rec:
+        _fresh_write_text(mark, json.dumps(rec, indent=1) + "\n")
+
+
+def _xgo_frame_stop(raw, base, types, out):
+    """XGO-FRAME 12-26 (COORD, S81-LINT): a column type whose frame takes parts of one x word on different clock edges is not built.  bind: the types named by
+    --types, before the long read; kit-rtl: the kit's own type.  A whole-die bind goes on, its columns meet the stop at kit-rtl."""
+    import bind_release
+    import xgo_frame_check
+    stop = xgo_frame_check.build_gate(raw, base, types, out, trial=bind_release.is_trial())
+    if stop:
+        raise BindError(f"XGO-FRAME {len(stop)} finding(s): " + "; ".join(stop[:12]))
+
+
 def cmd_bind(a):
+    want = [s.strip().removeprefix("^").removesuffix("$") for s in os.environ.get("OT_BIND_ONLY_TYPES", "").split(",") if s.strip()]
+    if any("*" in s or "?" in s or "[" in s or s.startswith("col_h") for s in want):
+        import ft_leg_gate as _FL
+        _raw = load_plan(a.plan)
+        _xgo_frame_stop(_raw, plan_base(a.plan, _raw), _FL.resolve_targets(_raw.get("partition_types") or {}, want), Path(a.out))
+        del _raw
     if _seal_gate("bind") == 4:
         print("bind: REFUSED: a symlink under physical/ leads into another scratch tree (ot-tree-fork --seal-check; OT_SEAL_GATE=0 disables)", flush=True)
         return 4
@@ -7885,6 +8229,9 @@ def cmd_bind(a):
     except Exception as exc:      # noqa: BLE001 - a plan this gate cannot read is a refusal with a reason, not a traceback
         print("bind: REFUSED: ft_leg_gate cannot read the plan: %s: %s" % (type(exc).__name__, str(exc)[:200]), flush=True)
         return 4
+    import capture_pin_gate      # QC su_c 12-26: capture registers of the built type(s) over 200 um from their pins: warns; OT_CAPTURE_PIN_STOP=1 refuses
+    if capture_pin_gate.bind_check(raw, os.environ.get("OT_BIND_ONLY_TYPES"), path=a.plan):
+        return 4
     plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is None:
@@ -7903,10 +8250,17 @@ def cmd_bind(a):
         print(f"bind: WARN BIND_STREAM off ({type(exc).__name__}: {exc})", flush=True)
     B.uniform_inner()
     B.regen_params()
+    import param_expect                         # asbuilt.param_regen.expect (opt-in): bound value = named value = calendar image, also when the hook failed
+    B.errors.extend(param_expect.errors(B))
+    if B.ab.get("leaf_ties"):
+        import bind_leaf_ties
+        B.errors.extend(bind_leaf_ties.errors(B))
     import kv_guard_link_check as KGL           # after the leaf parameters: the values the bound RTL gets
     B.errors.extend(KGL.errors(B))
     import kv_boot_loader_check as KBL          # image lengths: the host's boot loader against the KV boot dispatcher
     B.errors.extend(KBL.errors(B, out))
+    import kv_base_check                        # same reason: the hook has just raised the V ports' DQ / RT (acts only in a tree that declares a KV base)
+    B.errors.extend(kv_base_check.port_errors(B))
     try:
         B.position_bank_layout = PB.layout(B)
     except ValueError as exc:
@@ -7915,7 +8269,7 @@ def cmd_bind(a):
     omit_sinks = getattr(a, "omit_sink_sidecar", False)
     if omit_sinks and not only_types_select(B.by_type, B.types):
         raise BindError("--omit-sink-sidecar requires a resolved nonempty type scope")
-    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None):
+    if getattr(B, "r8sp", None) or getattr(B, "isp", None) or B.lane_count_pads or getattr(B, "strap_out", None) or getattr(B, "strap_out_bits", None):
         # OWNER 10-28 R8 strap pads: the strap-count bank master (rtl/common, LEC'd per used constant)
         B.extra_lib.append(str(Path(B.base).resolve() / "rtl/common/ot_dp_dly_cnt.sv"))
         if any(x["form"] == "ring" for v in getattr(B, "strap_pad_sites", {}).values() for x in v.values()):
@@ -7942,6 +8296,8 @@ def cmd_bind(a):
             print(f"bind: BIND_STREAM {len(B.errors)} pre-emit error(s): "
                   + (f"{len(_pun)} name no type -> no stream records" if _pun else f"records withheld for {len(_pre)} type(s)"),
                   flush=True)
+            for _ln in pre_emit_lines(B.errors, _pre, _pun):
+                print(_ln, flush=True)
         files = B.emit(out)
     except BindError as e:
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: gaps before the stop
@@ -7950,6 +8306,10 @@ def cmd_bind(a):
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: every recorded gap
         if getattr(B, "emit_gaps", None) and not getattr(a, "all_gaps", False):
             files = []                       # strict default: downstream sees exactly what a first-error stop left it
+    if B.ab.get("txdp_pair") and files:         # opt-in: link delays of both dies against the one pair image, from the emitted netlist
+        import txdp_pair_bind
+        B.errors.extend(txdp_pair_bind.errors(B.ab["txdp_pair"], B.types, B.base, out, _elab_trial(a),
+                                              only_types_select(B.by_type, B.types)))
     n_tied = sum(len(v) for v in B.tied_pins.values())
     if n_tied > 200:
         # the per-bit TIED list is capped at 200 lines; state the true count so a strict report is honest
@@ -7996,6 +8356,11 @@ def cmd_bind(a):
     fl = [str(f) for f in srcs.get("lib", [])] + B.extra_lib + [str(f) for f in files]
     _fresh_write_text(out / "bind.f", "\n".join(fl) + "\n")
     E.bindf_record(out, B.base, fl)                  # BINDF-PORTABLE-1129: tree root + content hashes of every bind.f source
+    import pair_programme_pending                    # KV-HUB-HGI 12-25: the KV link image is not final: the type with the link leaf needs the record's TXDP and gets a mark
+    _ppe, _ppw = pair_programme_pending.check_binder(B, only_types_select(B.by_type, B.types), fl, _elab_trial(a), out)
+    B.errors.extend(_ppe)
+    B.warns.extend(_ppw)
+    _qc_lane_boot(B, rep, fl + [str(f) for k in ("full", "tops") for f in srcs.get(k) or []], out)
     # HCPARAM-ALL 11-15: every hard core, built parameters vs the parameters the bound RTL really instantiates (nested + defaults)
     import hard_core_param_all
     Binder._param_all_check(B, hard_core_param_all, out, fl)
@@ -8125,6 +8490,12 @@ def cmd_bind(a):
         _fresh_write_text(out / "bind_vport_limits.json", json.dumps(_vp_rec, indent=1) + "\n")
         rep["vport_limits"] = {k: _vp_rec[k] for k in ("errors", "trial", "findings", "complete", "FIRST_INPUT_AGE")}
         B.errors.extend(_vp_errs)
+    # REDUCER-ALIGN 12-27: the slice reducer samples all 8 lanes in one edge (full strict binds stop; trial / scoped report)
+    if not omit_sinks:
+        import reducer_align
+        import svc_arrival_check as _SAC
+        reducer_align.bind_gate(B.plan, sinks, rep, B.errors, True if getattr(a, "trial", False) else _SAC.trial_from_env(),
+                                only_types_select(B.by_type, B.types) is not None)
     # DIE-HBM-92-LCHK F4: R8 on every bind + declared fixed-latency contracts vs the landed deltas (bind correctness)
     import latency_consumers as LC
     lc = LC.check(LC.binder_leaves(B, yjs), bg, B.param_regen, B.ab, raw,
@@ -8214,11 +8585,15 @@ def cmd_bind(a):
         if outside_bits:
             _oos.append(f"WARN-OUT-OF-SCOPE TIED_TOTAL {outside_bits} tied bits on non-emitted types "
                         "(full list bind_tied.json)")
+        rep["warnings"] = _oos + B.warns[:500]       # first and never cut: 498 GLUE_SOURCE_AMBIGUOUS lines had pushed them out of the report
         B.warns.extend(_oos)
-        rep["warnings"] = B.warns[:500]
         rep["probe_only"]["out_of_scope_warnings"] = len(_oos)
         if _oos:
             print(f"bind: {len(_oos)} WARN-OUT-OF-SCOPE finding(s) on types the probe did not emit (not errors)", flush=True)
+    if files:                                    # RING-WRITER-STOP 12-26: write stages of the bound rings == what strap K counts (a LITE ring raises no fault)
+        import start_reg_rows
+        _bound = (getattr(B, "probe_only", None) or {}).get("emitted")
+        B.errors.extend(start_reg_rows.bind_stops(raw, {t: B.types[t] for t in (B.by_type if _bound is None else _bound)}, out / "rtl"))
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
@@ -9233,15 +9608,18 @@ def kit_dedupe(tn, fl):
 
 
 
-def _type_strict_report(out, kd, key, tn, rep, stream_rep):
+def _type_strict_report(out, kd, key, tn, rep, stream_rep, instances=(), partitions=()):
     """BIND-STREAM-SNAP-2 11-24 (COORD, S81 c8s svc_hi_*_rs: 'whole-unbound input proof' read OUT/bind_report.json): the strict
     mapping report the whole-unbound proof hashes.  A clean global bind: its bind_report.json (unchanged).  A running bind (final
     stream record = the type emitted with no gap of its own) or an ended bind whose partial receipt keeps this type clean: a
     per-type report KIT/bind_report_type.json (0 errors / unbound / tied / undriven for THIS type, with its basis); the global
     bind_report stays the gate of record and a type the bind end withdraws or refuses voids the kit at its next check."""
-    if stream_rep is None and not rep.get("n_errors"):
+    probe_ties = bool(stream_rep is None and not rep.get("n_errors") and rep.get("probe_only") and (rep.get("proof") or {}).get("tied"))
+    if stream_rep is None and not rep.get("n_errors") and not probe_ties:
         return out / "bind_report.json"
-    if stream_rep is not None:
+    if probe_ties:
+        basis = _probe_ties_elsewhere(Path(out), key, tn, rep, instances, partitions)
+    elif stream_rep is not None:
         basis = dict(kind="bind_stream_record", records=stream_rep.get("stream_records"))
     else:
         import kit_topology as _KT
@@ -9255,6 +9633,36 @@ def _type_strict_report(out, kd, key, tn, rep, stream_rep):
     p = Path(kd) / "bind_report_type.json"
     p.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return p
+
+
+def _probe_ties_elsewhere(out, key, tn, rep, instances, partitions):
+    """PROBE-TIES 12-26 (COORD, PVSO t1: 6720 ties, all on other types' instances): a probe-scope bind drops the findings of the types it did not
+    emit but keeps the die-wide proof.tied.  Per-type basis only when every tied bit is attributed to an instance of ANOTHER plan type; the type's
+    own instances, an unattributed path, an incomplete bind_tied.json or any other open proof count still refuses."""
+    proof = rep.get("proof") or {}
+    if rep.get("errors") != [] or rep.get("unmapped") != 0 or any(proof.get(k) != 0 for k in ("unbound", "undriven", "multiply_bound")):
+        raise ValueError("no per-type strict basis: the probe bind has open errors / unmapped / unbound / undriven counts")
+    data = (out / "bind_tied.json").read_bytes()
+    rows = json.loads(data)
+    ptype = {p["name"]: p["type"] for p in partitions}
+    own = set(instances) | {n for n, t in ptype.items() if t in (tn, key)}
+    if not own:
+        raise ValueError(f"no per-type strict basis: no instance of {key} known")
+    bits = sum(len(r["bits"]) for r in rows)
+    if bits != proof["tied"]:
+        raise ValueError(f"no per-type strict basis: bind_tied.json lists {bits} bits, proof.tied is {proof['tied']}")
+    names = (out / "bind_names.json").read_bytes()
+    owners = {}
+    for short, path in json.loads(names).items():      # "<partition>.<cell>" -> as-built cell path: the bind's own ownership
+        owners.setdefault(path, set()).add(short.split(".", 1)[0])
+    for r in rows:
+        on = owners.get(r["path"], set())
+        if not on or not on <= set(ptype) or on & own:
+            raise ValueError(f"no per-type strict basis: tied input {r['path']}.{r['port']} is on "
+                             + (f"an instance of {tn}" if on & own else "no plan partition instance"))
+    return dict(kind="probe_ties_other_types", tied_bits_elsewhere=bits, own_instances=sorted(own),
+                bind_tied_sha256=hashlib.sha256(data).hexdigest(), bind_names_sha256=hashlib.sha256(names).hexdigest(),
+                bind_report_sha256=hashlib.sha256((out / "bind_report.json").read_bytes()).hexdigest())
 
 
 def kit_native_station_geometry(out, bound_type, bound_text, kit):
@@ -9515,6 +9923,7 @@ def cmd_kit_rtl(a):
     if key not in rep["types"]:
         raise BindError(f"kit-rtl: bound type {key} not in {out}/bind_report.json (variants: {variants})")
     bmod = rep["types"][key]["module"]
+    _xgo_frame_stop(raw, a.src_tree or plan_base(a.plan, raw), [tn], Path(a.kit) if a.kit else out / "kit_rtl" / tn)
     abi_reference = getattr(a, "svc_lane_abi", None)
     if abi_reference:
         import svc_lane_abi
@@ -9799,7 +10208,7 @@ def cmd_kit_rtl(a):
             receipt['unbound_input_buses']=unbound_inputs
             try:
                 receipt['unbound_source_proof']=KDI.unbound_receipt(unbound_inputs,missing,
-                    _type_strict_report(out, kd, key, tn, rep, stream_rep),native_bound_source,native_bound_module)
+                    _type_strict_report(out, kd, key, tn, rep, stream_rep, sorted(pinst), raw['partitions']),native_bound_source,native_bound_module)
                 dead_doc['proof']['method'] += '; complete unbound ports re-proved as literal unread declarations'
                 KDI.refresh(dict(dead_inputs=dead_doc,narrow_buses=narrow,unbound_input_buses=unbound_inputs,
                                  plan_buses_unbound=missing),kd/f'{mod}.sv')
@@ -9997,6 +10406,15 @@ def cmd_kit_rtl(a):
     if _dnc:
         man["do_not_count"] = _dnc
         print(f"bind: kit-rtl {tn}: DO_NOT_COUNT ({_dnc.get('flag')}): {len(_dnc.get('findings') or [])} finding(s)", flush=True)
+    import pair_programme_pending           # KV-HUB-HGI 12-26: the open link image travels with the kit RTL; without a mark gen_phys marks the kit as not signable
+    try:
+        _ppm = pair_programme_pending.kit_mark(out, key, btxt)
+    except ValueError as exc:               # COORD 12-26: never stops a kit from building
+        _ppm = {}
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME WARNING the kit cannot be signed: {exc}", flush=True)
+    if _ppm:
+        man["pair_programme"] = _ppm
+        print(f"bind: kit-rtl {tn}: PAIR_PROGRAMME {_ppm}", flush=True)
     (kd / "kit_rtl.json").write_text(json.dumps(man, indent=1))
     # Physical provider specialization follows the declared plan in normal bind
     # mode, including unattended kit-wave source updates. Functional bind stays unchanged.
@@ -10417,6 +10835,8 @@ def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
             continue
         if any(rec.get(k) != v for k, v in want.items()):
             continue
+        if hasattr(G, "record_complete") and not G.record_complete(rec):
+            continue                                     # PRE-STOP-PASS 12-25: stopped at a missing input, or no list of the classes that ran
         if hasattr(G, "gate_levels_sig") and rec.get("levels") != G.gate_levels_sig():
             continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):

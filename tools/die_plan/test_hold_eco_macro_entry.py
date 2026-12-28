@@ -36,6 +36,7 @@ set rows {{100 0 270 R0 10}}
 set occ {100 {{0 210} {250 270}}}
 set mw 20
 set guard 0
+set bincap 0; set binc [dict create]; set binmax 0; set bindbu 1000
 puts [llength [ot_hei_choose 100 100 20 2]]
 puts [llength [ot_hei_choose 220 100 20 3]]
 puts $occ
@@ -93,6 +94,7 @@ puts [llength [ot_hei_wire_anchors $orig $changed 0 0 20]]
 set rows {{0 0 100 R0 10}}
 set occ {0 {{10 90}}}
 set mw 10; set guard 0
+set bincap 0; set binc [dict create]; set binmax 0; set bindbu 1000
 set a [ot_hei_choose 5 0 15 2]
 set b [ot_hei_choose 95 0 15 2]
 puts [ot_hei_window_fits 5 0 $a 2 $mw 15]

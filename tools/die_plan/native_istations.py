@@ -88,12 +88,15 @@ def annotate(b):
             if len(incoming)>1 and any(row.get('bit_route') or 'bit_sites_um' in row or 'face_bit_sites_um' in row for row in rows):raise ValueError(f'native stations {L.get("lane")}: conflicting destination station counts')
             receiver = max(incoming, default=0)
             receiver_soft = CL.soft_in_cycles(target, L.get("iname", ""))
-            if int(raw.get("fixed_cycles", 0)) != count + receiver + receiver_soft:
+            # SOFT-OUT-NATIVE 12-25: the sender's own declared later exit (soft_latency.out, CORE-LAT-2) is lane depth built inside the
+            # sender, exactly as annotate_kit counts it (CL.out_cycles): priced once here, and never padded again at the receiver
+            source_soft = CL.soft_out_cycles(t, name)
+            if int(raw.get("fixed_cycles", 0)) != count + source_soft + receiver + receiver_soft:
                 raise ValueError(f'native stations {L.get("lane")}: fixed_cycles must equal '
-                                 f'source {count} + destination {receiver} + receiver soft {receiver_soft}')
+                                 f'source {count} + source soft {source_soft} + destination {receiver} + receiver soft {receiver_soft}')
             base=2+sum(h['stations'] for h in L.get('ft',[]))+int(L.get('clock_landing_cycles',0))
-            if L['cycles']<base+count:raise ValueError('native stations exceed priced lane depth')
-            L['internal_source_cycles']=count
+            if L['cycles']<base+count+source_soft:raise ValueError('native stations exceed priced lane depth')
+            L['internal_source_cycles']=count+source_soft
 
 
 def kit_source_depth(typ,bus):

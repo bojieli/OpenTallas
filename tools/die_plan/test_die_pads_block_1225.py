@@ -1,5 +1,6 @@
 """DIE-PADS 12-25 (COORD): detailed route of an S81 die block is refused unless every die pad over the block is blocked in the routed database.
     python3 -m pytest -q tools/die_plan/test_die_pads_block_1225.py"""
+import hashlib
 import json
 import os
 import shutil
@@ -241,3 +242,167 @@ def test_the_tcl_gate_stops_the_route(tmp_path, name, die, code):
     p = subprocess.run(["tclsh", str(w / "die_pads_gate.tcl")], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     assert (p.returncode != 0) == bool(code), p.stdout
     assert ("OT_DIE_PADS_HOLD" in p.stdout) == bool(code)
+
+
+# ---- a core inside a block: the pads come from the parent's list (S81 core E, COORD 12-25)
+W, H = 410400, 466560                          # core E
+PLACE = [855468, 639372]                       # its place in the parent database: origin 855.36, 639.36 + track offset 0.108, 0.012
+ROW = dict(inst="u_eng.u_e", module="dsdv_eng_rr_e", orient="R0", origin_um=[855.36, 639.36], track_offset_um=[0.108, 0.012], outline_um=[410.4, 466.56])
+INNER = (PLACE[0] + 5000, PLACE[1] + 6000, PLACE[0] + 5288, PLACE[1] + 6200, "pg", "")
+EDGE = (PLACE[0] + 410340, PLACE[1] + 2048, PLACE[0] + 410628, PLACE[1] + 2248, "pg", "")       # sticks out over the core's right edge
+CTAP = (PLACE[0] + 200000, PLACE[1] + 200000, PLACE[0] + 200400, PLACE[1] + 200400, "tap", "clk_t1")
+
+
+def parent_kit(tmp_path, pads=(INNER, EDGE, CTAP), row=None, head=None, **decl):
+    k = Path(kit(tmp_path, name="dsdv_eng_rr_e", top="M9"))
+    h = dict(schema=D.LIST_SCHEMA, parent_db_sha256="a" * 64, inst="u_bound.u_u_e", master="dsdv_eng_rr_e", orient="R0", place=PLACE, size=[W, H], dbu=1000, pads=len(pads))
+    h.update(head or {})
+    (k / D.PARENT_LIST).write_text("#" + json.dumps(h) + "\n" + "".join("\t".join([*map(str, p[:4]), p[4], "net", p[5]]) + "\n" for p in pads))
+    (k / D.PARENT_ROW).write_text(json.dumps(dict(ROW, **(row or {}))))
+    d = dict(schema=D.PARENT_SCHEMA, parent_db_sha256="a" * 64)
+    for key, f in (("list_sha256", D.PARENT_LIST), ("row_sha256", D.PARENT_ROW)):
+        d[key] = hashlib.sha256((k / f).read_bytes()).hexdigest()
+    (k / D.PARENT).write_text(json.dumps(dict(d, **decl)))
+    return k
+
+
+def read_parent(k, master="dsdv_eng_rr_e", die=(0, 0, W, H), dbu=1000):
+    return D.parent_pads(str(k / D.PARENT), master, die, dbu)
+
+
+def test_parent_pads_arrive_in_the_core_frame_clipped_and_the_line_names_the_place(tmp_path):
+    pads, text = read_parent(parent_kit(tmp_path))
+    assert pads == [(5000, 6000, 5288, 6200, "pg", None, None), (410340, 2048, W, 2248, "pg", None, None), (200000, 200000, 200400, 200400, "tap", None, "clk_t1")]
+    assert "aaaaaaaaaaaa" in text and "855.468,639.372 R0" in text and "u_bound.u_u_e" in text and text.startswith("3 pads")
+
+
+@pytest.mark.parametrize("orient,box", (("R0", (10, 20, 30, 50)), ("MY", (970, 20, 990, 50)), ("MX", (10, 1950, 30, 1980)), ("R180", (970, 1950, 990, 1980))))
+def test_the_four_orientations(orient, box):
+    assert D.into_core((110, 220, 130, 250), (100, 200), orient, (1000, 2000)) == box
+
+
+def test_a_core_placed_mx_gets_its_pads_mirrored(tmp_path):
+    pads, _ = read_parent(parent_kit(tmp_path, row=dict(orient="MX"), head=dict(orient="MX")))
+    assert pads[0][:4] == (5000, H - 6200, 5288, H - 6000)
+
+
+BAD = (
+    (dict(list_sha256="b" * 64), "die_pads_parent.tsv has sha256"), (dict(row_sha256="b" * 64), "die_pads_parent_row.json has sha256"), (dict(list_sha256=None), "has sha256"),
+    (dict(parent_db_sha256="b" * 64), "parent database"), (dict(schema="x"), "schema"),
+    (dict(head=dict(schema="x")), "schema"), (dict(head=dict(parent_db_sha256="a" * 12), parent_db_sha256="a" * 12), "parent database"),
+    (dict(head=dict(master="other")), "list is for core other"), (dict(row=dict(module="other")), "plan row for other"),
+    (dict(head=dict(size=[W, H + 12])), "outline"), (dict(row=dict(outline_um=[410.4, 466.572])), "outline"), (dict(head=dict(dbu=4000)), "outline"),
+    (dict(head=dict(place=[855360, 639360])), "the core lies at"), (dict(row=dict(origin_um=[855.36, 639.372])), "the core lies at"),
+    (dict(row=dict(track_offset_um=[0, 0])), "the core lies at"), (dict(row=dict(orient="MX")), "the core lies at"),
+    (dict(row=dict(orient="R90"), head=dict(orient="R90")), "orientation"), (dict(pads=()), "holds 0 pads"), (dict(head=dict(pads=4)), "holds 3 pads"),
+    (dict(pads=(INNER, CTAP, (0, 0, 288, 200, "pg", ""))), "no pad over the core"), (dict(pads=(INNER, CTAP, INNER[:4] + ("x", ""))), "no pad over the core"),
+)
+
+
+@pytest.mark.parametrize("change,why", BAD)
+def test_a_list_that_does_not_fit_is_refused(tmp_path, change, why):
+    with pytest.raises(ValueError, match=why):
+        read_parent(parent_kit(tmp_path, **change))
+
+
+@pytest.mark.parametrize("kw", (dict(master="other"), dict(die=(0, 0, W, H + 1)), dict(die=(10, 0, W + 10, H)), dict(dbu=2000)))
+def test_a_list_of_another_core_is_refused(tmp_path, kw):
+    with pytest.raises(ValueError):
+        read_parent(parent_kit(tmp_path), **kw)
+
+
+def test_the_list_mode_and_the_reader_agree(tmp_path):
+    k = parent_kit(tmp_path)
+    (k / D.PARENT_LIST).unlink()
+    box = lambda *v: type("Box", (), {n: (lambda s, x=x: x) for n, x in zip(("xMin", "yMin", "xMax", "yMax"), v)})()
+    inst = lambda name, master, b: type("Inst", (), dict(getName=lambda s: name, getMaster=lambda s: type("M", (), dict(getName=lambda s: master))(), getOrient=lambda s: "R0",
+                                                         getBBox=lambda s: b))()
+    e = inst("u_bound.u_u_e", "dsdv_eng_rr_e", box(*PLACE, PLACE[0] + W, PLACE[1] + H))
+    block = lambda insts: type("Block", (), dict(getInsts=lambda s: insts, getName=lambda s: "eng", getDefUnits=lambda s: 1000))()
+    far = [(PLACE[0] - 288, PLACE[1], PLACE[0], PLACE[1] + 200, "pg", None, None), (PLACE[0], PLACE[1] + H, PLACE[0] + 288, PLACE[1] + H + 200, "pg", None, None)]
+    pads = [p[:5] + (None, p[5] or None) for p in (INNER, EDGE, CTAP)]
+    D.write_list(block([e, inst("x", "y", box(0, 0, 9, 9))]), pads + far, "a" * 64, "dsdv_eng_rr_e", str(k / D.PARENT_LIST))
+    d = json.loads((k / D.PARENT).read_text())
+    d["list_sha256"] = hashlib.sha256((k / D.PARENT_LIST).read_bytes()).hexdigest()
+    (k / D.PARENT).write_text(json.dumps(d))
+    assert len(read_parent(k)[0]) == 3
+    for b, p, core in ((block([e, e]), pads, "dsdv_eng_rr_e"), (block([e]), pads, "none"), (block([e]), far, "dsdv_eng_rr_e"), (block([e]), pads, "dsdv_eng_rr_e")):
+        out = k / D.PARENT_LIST if (b.getInsts(), p) == ([e], pads) and core != "none" else k / "new.tsv"        # the last case: the file exists already
+        with pytest.raises(SystemExit):
+            D.write_list(b, p, "a" * 64, core, str(out))
+
+
+def run_core(k, monkeypatch, obs, pads=()):
+    """run() on a fake database: a core without pads of its own"""
+    class Box:
+        def __init__(self, ly, b): self.ly, self.b = ly, b
+        def getTechLayer(self): return type("L", (), dict(getName=lambda s: self.ly))()
+        def xMin(self): return self.b[0]
+        def yMin(self): return self.b[1]
+        def xMax(self): return self.b[2]
+        def yMax(self): return self.b[3]
+    block = type("Block", (), dict(getObstructions=lambda s: [type("O", (), dict(getBBox=lambda s, x=x: x))() for x in [Box(ly, b) for ly in obs for b in obs[ly]]],
+                                   getDefUnits=lambda s: 1000, getName=lambda s: "dsdv_eng_rr_e", getDieArea=lambda s: Box("", (0, 0, W, H))))()
+    tech = type("Tech", (), dict(findLayer=lambda s, n: n))()
+    db = type("Db", (), dict(getChip=lambda s: type("C", (), dict(getBlock=lambda s: block))(), getTech=lambda s: tech))()
+    monkeypatch.setitem(sys.modules, "odb", type("odb", (), dict(dbDatabase=type("X", (), dict(create=staticmethod(lambda: db))), read_db=staticmethod(lambda *a: None))))
+    monkeypatch.setitem(sys.modules, "odb_short_scan", type("S", (), dict(die_pads_of=staticmethod(lambda b: list(pads)))))
+    seen = {}
+
+    def fake(cmd, env, **kw):
+        seen.update(env)
+        D.run(env)
+        return type("P", (), dict(returncode=0, stdout=""))()
+    monkeypatch.setattr(D.subprocess, "run", fake)
+    rc, line = D.gate(str(k), "x.odb", env={})
+    return rc, line, json.loads((k / "die_pads_check.json").read_text()), seen
+
+
+GOOD = {ly: [(5000, 6000, 5288, 6200), (410340, 2048, W, 2248), (199900, 199900, 200500, 200500)] for ly in ("M8", "M9")}
+
+
+def test_the_gate_judges_a_core_by_the_parents_pads(tmp_path, monkeypatch):
+    k = parent_kit(tmp_path)
+    rc, line, r, _ = run_core(k, monkeypatch, GOOD)
+    assert rc == 0 and "all 3 pads blocked on M8 M9" in line and "855.468,639.372 R0" in line and "aaaaaaaaaaaa" in line and r["pg_pads"] == 2
+    rc, line, r, _ = run_core(k, monkeypatch, dict(GOOD, M9=GOOD["M9"][1:]))
+    assert rc == 3 and "M9 1 of 3" in line and r["state"] == "not blocked"
+    rc, line, r, _ = run_core(k, monkeypatch, GOOD, pads=[(9000, 9000, 9288, 9200, "pg", None, None)])        # a pad of its own is judged too
+    assert rc == 3 and "M8 1 of 4" in line
+
+
+def test_the_gate_refuses_without_a_list_and_with_one_that_does_not_fit(tmp_path, monkeypatch):
+    k = parent_kit(tmp_path)
+    (k / D.PARENT_LIST).write_text((k / D.PARENT_LIST).read_text() + "\n")
+    rc, line, r, _ = run_core(k, monkeypatch, GOOD)
+    assert rc == 3 and "not judged" in line and "has sha256" in line and r["state"] == "not judged"
+    for f in (D.PARENT_LIST, D.PARENT):                                # list missing, then no declaration either
+        (k / f).unlink()
+        rc, line, r, env = run_core(k, monkeypatch, GOOD)
+        assert rc == 3 and "not judged" in line
+    assert "DPB_PARENT" not in env and "found 0 power sites and 0 clock / reset pads" in line
+
+
+def test_a_kit_without_a_declaration_ignores_one_from_the_environment(tmp_path, monkeypatch):
+    k = parent_kit(tmp_path)
+    monkeypatch.setenv("DPB_PARENT", str(k / D.PARENT))
+    other = tmp_path / "b"
+    other.mkdir()
+    assert "DPB_PARENT" not in run_core(Path(kit(other)), monkeypatch, GOOD)[3]
+    assert run_core(k, monkeypatch, GOOD)[3]["DPB_PARENT"] == str(k / D.PARENT)
+
+
+def test_a_broken_declaration_link_is_not_skipped(tmp_path, monkeypatch):
+    k = Path(kit(tmp_path, name="s81p_x"))
+    os.symlink("nowhere", k / D.PARENT)
+    own = [(5000, 6000, 5288, 6200, "pg", None, None), (200000, 200000, 200400, 200400, "tap", None, None)]
+    full = {ly: GOOD["M8"] for ly in D.LAYERS}
+    assert run_core(k, monkeypatch, full, pads=own)[0] == 3
+    (k / D.PARENT).unlink()
+    assert run_core(k, monkeypatch, full, pads=own)[0] == 0
+
+
+def test_the_list_belongs_to_the_gate_not_to_a_build_stage():
+    sys.path.insert(0, str(HERE.parents[1] / "tools" / "autopilot"))
+    import kit_resume
+    assert {D.PARENT, D.PARENT_LIST, D.PARENT_ROW} <= set(kit_resume.GATE_ROOTS)

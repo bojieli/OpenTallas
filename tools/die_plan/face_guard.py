@@ -23,6 +23,7 @@ import hashlib
 import subprocess
 import itertools
 import json
+import random
 import re
 import sys
 from collections import defaultdict
@@ -1097,6 +1098,11 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     u_cland_origin), at most 2 such flops (sf negedge + s0 first synchroniser stage), all on ONE clock net that is a
     clock input port and not a ring clock, each D cone's leaves only the bit, declared strap ports and Q/QN of flops on
     that same clock, and some leaf assignment makes D equal to the bit (it samples START).
+    The start may first pass the landing start register of that ring (plan start_reg_buses): exactly one
+    ot_meso_wen_ff #(.NEG(1)) named u_cland_ws_<R>, its falling-edge flop the only load of the start and on R's clock,
+    its non-inverted output feeding writer flops of R only (record key start_register).
+    START is active high: while it is low every writer flop keeps its state or goes to one constant, and a flop that
+    depends on START alone follows it.  An odd number of inversions on the way to the ring fails.
     Typed ot_meso_ca_status_copy descendants directly within the same ring parent also count as writers only on
     that exact ring clock. At least one writer flop is required for ring_start. An explicitly emitted
     {form: origin_start, origin: <instance>} instead requires the same <=2 sampler proof in that exact instance,
@@ -1988,6 +1994,111 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                         return False
         return bool(ends) and set(ends) == {(by["s0"], "D")}
 
+    def _ev3(net, asg, memo):
+        """three-valued net value: True / False, or None = open (leaf not in asg, or not decided by asg)."""
+        if net in asg:
+            return asg[net]
+        if net in ("CONST_0", "CONST_1"):
+            return net == "CONST_1"
+        if net in memo:
+            return memo[net]
+        memo[net] = None                         # leaf, or combinational loop
+        d = _single_drv(net)
+        if d is None or net in roots_ports or is_ff(F.cells[d[0]][0]) or not _std_cell(F.cells[d[0]][0]):
+            return None
+        m, _, pp = F.cells[d[0]]
+        ins = {k: _ev3(F.find(v[0]), asg, memo) for k, (dd_, v) in pp.items() if dd_ == "in" and v}
+        free = [k for k, v in ins.items() if v is None]
+        got = {bool(cell_fn(m, dict(ins, **dict(zip(free, vals))), d[1]))
+               for vals in itertools.product((False, True), repeat=len(free))}
+        memo[net] = got.pop() if len(got) == 1 else None
+        return memo[net]
+
+    def _start_level_why(r, writers):
+        """None = START is active high at every writer flop: while START is low the flop keeps its state or goes to one
+        constant, whatever the other leaves are, and a flop that depends on START alone follows it (D = START, never
+        its inverse).  Judged by the function of the D cone, so any even number of inversions passes."""
+        low, high = {}, {}
+
+        def rows(L):
+            """assignments of the other leaves: all of them for a small cone, else a fixed sample"""
+            if len(L) <= 14:
+                return (dict(zip(L, vals)) for vals in itertools.product((False, True), repeat=len(L)))
+            rnd = random.Random(1)
+            return ({x: rnd.random() < 0.5 for x in L} for _ in range(4096))
+
+        for ci in sorted(writers, key=lambda c: F.cells[c][1]):
+            path, pp = F.cells[ci][1], F.cells[ci][2]
+            dnet = F.find(pp["D"][1][0])
+            own = [(F.find(v[0]), k == "QN") for k, (dd_, v) in pp.items() if dd_ == "out" and len(v) == 1]
+            try:
+                L = sorted(x for x in _leaves(dnet) if x != r and not x.startswith("CONST_"))
+                v0 = _ev3(dnet, {r: False}, low)
+                hold = False
+                if v0 is None and len(own) == 1:
+                    q, inv = own[0]
+                    hold = all(_ev3(dnet, {r: False, q: st ^ inv}, {}) is st for st in (False, True))
+                if v0 is None and not hold and len(L) <= 14:
+                    # the three-valued pass loses a leaf that cancels out: enumerate a small cone exactly
+                    got = [(a, bool(_ev(dnet, dict(a, **{r: False}), {}))) for a in rows(L)]
+                    if len({v for _, v in got}) == 1:
+                        v0 = got[0][1]
+                    elif len(own) == 1 and own[0][0] in L:
+                        hold = all(v == (a[own[0][0]] ^ own[0][1]) for a, v in got)
+                if v0 is None and not hold:
+                    return f"writer {path} is written while the start is low (inverted or ungated start)"
+                # a flop at 1 while START is low must be able to stay 1 (a reset value), else it is the inverted start
+                if v0 and _ev3(dnet, {r: True}, high) is not True and not any(
+                        _ev(dnet, dict(a, **{r: True}), {}) for a in rows(L)):
+                    return f"writer {path}: D is the inverted start"
+            except KeyError as e:
+                return f"writer {path} D cone: {e.args[0]}"
+        return None
+
+    def _landing_start_register(r, rings, rdom):
+        """The start register of one landing ring (plan start_reg_buses): instance u_cland_ws_<ring>, module
+        ot_meso_wen_ff with NEG=1.  (None, None, None) = the start does not end in such an instance; (failure text,
+        None, None) = it does, but the form is not exact; (None, output net, instance) = proven: sole load of the start,
+        one plain falling-edge flop on the ring clock, non-inverted output that only feeds this ring."""
+        insts = {_parent(F.cells[ci][1]) for ci, _ in loads[r]}
+        named = {x for x in insts if x.rsplit("/", 1)[-1].startswith("u_cland_ws_")}
+        if not named:
+            return None, None, None
+        inst = sorted(named)[0]
+        mod = F.module_types.get(inst, "")
+        neg = re.search(r"\\NEG=(?:s?\d+'[bdh]?)?0*1$", mod)
+        if len(rings) != 1 or inst != f"u_cland_ws_{rings[0]}" or not _module_is(inst, "ot_meso_wen_ff") or not neg:
+            return f"start register {inst} ({mod}) is not the typed falling-edge register of ring {rings}", None, None
+        if len(loads[r]) != 1:
+            return f"start has {len(loads[r])} loads (want only start register {inst})", None, None
+        ci, pin = loads[r][0]
+        m = F.cells[ci][0]
+        if pin != "D" or not re.match(r"^(DFFLQN?x\d+_ASAP7_75t_[RLS]+|\$_DFF_N_)$", m):
+            return f"start register {inst}: {m} pin {pin} is not the D pin of a plain falling-edge flop", None, None
+        if {_ckpin(ci)} != {c for c, _ in rdom}:
+            return f"start register {inst}: clock differs from ring {rings[0]}", None, None
+        outs = [(k, v) for k, (dd_, v) in F.cells[ci][2].items() if dd_ == "out" and len(v) == 1]
+        if len(outs) != 1:
+            return f"start register {inst}: want one output pin", None, None
+        inverted, net, hops = outs[0][0] == "QN", F.find(outs[0][1][0]), 0
+        while True:
+            if len(drv[net]) != 1 or net in roots_ports:
+                return f"start register {inst}: output also driven elsewhere or wired to a port", None, None
+            inner = [c for c, _ in loads[net] if _parent(F.cells[c][1]) == inst]
+            if not inner:
+                break
+            c = inner[0]
+            pp = F.cells[c][2]
+            o = [v for _, (dd_, v) in pp.items() if dd_ == "out" and len(v) == 1]
+            hops += 1
+            if len(loads[net]) != 1 or len(o) != 1 or hops > 8 or not (_is_inv(F.cells[c][0]) or is_buf(F.cells[c][0])):
+                return f"start register {inst}: output is not one private inverter / buffer path", None, None
+            inverted ^= _is_inv(F.cells[c][0])
+            net = F.find(o[0][0])
+        if inverted:
+            return f"start register {inst}: inverted output", None, None
+        return None, net, inst
+
     def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):
         """(None, record) = OK, else (failure text, None)."""
         if drv[r]:
@@ -1999,6 +2110,13 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 return why, None
             rck |= cks
             rdom |= {(c, q) for c in cks for q in pars}     # (clock net, slot parent instance) of each ring
+        start_register = None
+        if origin is None:
+            why, reg_net, start_register = _landing_start_register(r, rings, rdom)
+            if why:
+                return why, None
+            if start_register:
+                r = reg_net             # the ring sees the registered start: every proof below runs on that net
         sinks, seen = [], set()
         for ci, pin in loads[r]:
             seen.add((ci, pin))
@@ -2022,6 +2140,11 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                 samplers.add(ci)
         if not writers and origin is None:
             return f"ring start reaches no writer flop of ring {rings}", None
+        if start_register and samplers:
+            return f"registered start {start_register} reaches flops outside ring {rings}", None
+        why = _start_level_why(r, writers)
+        if why:
+            return why, None
         if origin is not None and not samplers:
             return "origin start reaches no sampler flops", None
         origin_removed = None
@@ -2179,6 +2302,8 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
         record = dict(ring=list(rings), ring_clock=sorted(map(str, rck)), writer_flops=len(writers),
                           writer_groups=dict(sorted(groups.items())), sampler_flops=sp,
                           sampler_clock=(str(_ckpin(next(iter(samplers)))) if samplers else None))
+        if start_register:
+            record["start_register"] = start_register
         if face_copies:
             record["face_copies"] = face_copies
         if writer_stages:
@@ -2263,6 +2388,9 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
     # Explicit PHY clock pads are proved clock-only through the actual netlist,
     # not exempted by their spelling. Opaque native endpoints require typed pins.
     res_pad = {}
+    pad_ins = {p['name'] for p in pad_clocks or () if p.get('dir') == 'in'}
+    pad_through = {p['source_clock_port'] for p in pad_clocks or ()          # pad_clock.py pass-through: input pad -> output pad
+                   if p.get('dir') == 'out' and p.get('source_clock_port') in pad_ins}
     for pad in pad_clocks or ():
         if pad.get('dir') != 'in':
             continue
@@ -2299,7 +2427,10 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
                         why = f'clock buffer cycle at {path}'; break
                     stack.append((child, ci)); continue
                 why = f'data/untyped load {master} {path}/{pin}'; break
-        if why is None and not terminals:
+        if why is None and name in pad_through:
+            if terminals:
+                why = f'{terminals} register / macro clock load(s) on a passed-through clock (want buffers to the output only)'
+        elif why is None and not terminals:
             why = 'no sequential or typed native clock load'
         if why:
             fail('pad_clock', name, why)

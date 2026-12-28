@@ -50,7 +50,8 @@ def test_registered_flags_are_wired_end_to_end():
             assert k in BUDGET_PROPS, (name, k)
             assert f'"{k}"' in GEN, (name, k)
         cfg = f["config"]
-        assert ("export " + cfg) in GEN or (chr(34) + cfg + chr(34)) in GEN, name
+        writer = GEN + (HERE / "pregrt_ff_hold.py").read_text()      # config_lines() of the hold build writes its own settings
+        assert ("export " + cfg) in writer or (chr(34) + cfg + chr(34)) in writer, name
         reader = (HERE / f["consumer"]).read_text()
         if f["consumer"].endswith(".py"):                 # a python lint stage reads it from the kit's recorded env
             assert f["config"] in reader, (name, f["consumer"])

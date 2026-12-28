@@ -92,3 +92,11 @@ def test_fstart_flops_without_the_shared_raw_still_fail_closed():
     rtl = RTL.replace("    assign cland_start_raw = cland_reset_a_i;\n", "")
     with pytest.raises(D.DeltaError, match="no cland_start_raw"):
         D.type_delta("t", typ(), rtl, A, ".", span=200.0)
+
+def test_leaf_moves_toward_its_relay_until_both_hops_are_legal():
+    rows, rep = D.type_delta("t", typ(), RTL, A, ".", span=200.0, reach=70.0)
+    north = rows[0]
+    assert north["raw"] == "rst_rl_3" and north["xy_um"] != [120.0, 997.3]
+    assert D.man((90.0, 950.0), north["xy_um"]) <= 70.0 and rep[0]["hop_out_um"] <= 70.0
+    with pytest.raises(D.DeltaError):                               # red control: span over 2 x reach stays refused
+        D.type_delta("t", typ(), RTL, A, ".", span=200.0, reach=45.0)

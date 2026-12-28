@@ -164,6 +164,10 @@ module tb_coll_tp8_static_links #(
                 .fault(ifl[g]));
 `endif
 `ifdef OT_TP8S_PARENT
+`ifdef OT_RANK_BUMP
+            wire [2:0] rk_q; wire [2:0] rk_pad={D[0],P[1:0]};   // package level at the die's rank pads
+            tb_rank_bumps u_rank(.clk(clk),.pad(rk_pad),.rank_q(rk_q));
+`endif
             wire[54:0]fck;
             for(genvar cf=0;cf<5;cf=cf+1)begin:g_faceclocks
               assign fck[cf*11+:11]={{5{lck}},clk,lck,lck,clk,lck,clk};
@@ -185,7 +189,12 @@ module tb_coll_tp8_static_links #(
               .clk(clk),.clk_pfold0(clk),.clk_pfold1(clk),.clk_pfold2(clk),.clk_pfold3(clk),
               .clk_xfold0(clk),.clk_xfold1(clk),.clk_xfold2(clk),.clk_xfold3(clk),
               .clk_pring0(clk),.clk_pring1(clk),.clk_sring0(clk),.clk_sring1(clk),.clk_sring2(clk),.clk_sring3(clk),.clk_sring4(clk),.clk_rring0(clk),.clk_rring1(clk),
-              .rst_n(rst_n),.pkg_s(P[1:0]),.die_ps(D[0]),
+              .rst_n(rst_n),
+`ifdef OT_RANK_BUMP
+              .pkg_s(rk_q[1:0]),.die_ps(rk_q[2]),
+`else
+              .pkg_s(P[1:0]),.die_ps(D[0]),
+`endif
               .cmd_v(icv[g]),.cmd_mode(imode[g]),.cmd_words(iwords[g*16+:16]),.cmd_tag(itag[g*TAGW+:TAGW]),
               .in_valid(iv[g]),.in_data(id[g*FW+:FW]),.in_last(il[g]),.in_mode(im[g]),.in_tag(it[g*TAGW+:TAGW]),
               .out_valid(ov[g]),.out_data(od[g*FW+:FW]),.out_last(ol[g]),.out_rank(orank[g*3+:3]),.out_err(oe[g]),
@@ -564,3 +573,17 @@ module tb_fwd_lane #(parameter integer W = 1, parameter integer N = 0, parameter
         ot_qfd_land #(.W(W), .D(4), .FIRST(0)) u_land (.ckf(c[N-2]), .ea(e[N-2]), .i(b[N-2]), .ck(ckd), .rs(rsd), .k(K[2:0]), .o(o), .fault(fault));
     end endgenerate
 endmodule
+
+`ifdef OT_RANK_BUMP
+// coll_core rank path as bound: bump cell, five registers, collective.  Both bump modules are the source modules of qfd_link_slots.sv.
+module tb_rank_bumps(input wire clk, input wire [2:0] pad, output wire [2:0] rank_q);
+    wire [2:0] real_o, const_o; reg [2:0] r [0:4]; reg [7:0] mask; integer i;
+    initial begin mask=8'd0; if(!$value$plusargs("RKCONST=%d",mask)) mask=8'd0; $display("RANKBUMP pad %0d constant_model %0d",pad,mask[pad]); end
+    for(genvar k=0;k<3;k=k+1) begin : g
+        qfd_sigbump_input u_real(.o(real_o[k]),.pad_i(pad[k]));
+        qfd_sigbump u_const(.o(const_o[k]));
+    end
+    always @(posedge clk) begin r[0] <= mask[pad] ? const_o : real_o; for(i=1;i<5;i=i+1) r[i]<=r[i-1]; end
+    assign rank_q=r[4];
+endmodule
+`endif

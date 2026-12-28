@@ -43,6 +43,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -483,6 +484,58 @@ def table_words(dv_lower=True):
     return out, lw
 
 
+# ------------------------------------------------------------------------------------------------ QC su lane start program
+# QC su lane cores with loadable memory wait (rtl/physical/qfd_dv_lane_h_su_waitp.sv) report a lasting fault until each slice has
+# run its start program as its FIRST five su words (tools/die_plan/qc_lane_boot_check.py: start_program, MARK).  The marker pair
+# the check reads comes from the slice stores, loaded on the same TLOAD path as the programme: CROM word 76 (element 1216) and
+# BTAB row 508 (WROM element 8136).  Payloads are those the slice bench rtl/test/qwen_su_lane_wait/tb_new.sv loads.
+SU_BOOT_PIDX = 506        # PROG entries 506..510 (511 zero)
+SU_BOOT_GAP = 1500        # edges between the five su commands: the spacing the slice bench proves
+SU_BOOT_SETTLE = 64       # edges from the last TLOAD's arrival at a slice to the first su command
+SU_BOOT_CROM = (1, 76, sum((0x3FA50000 if i < 16 else 0xC05A0000) << (32 * i) for i in range(32)))
+SU_BOOT_BTAB = (2, 508, (sum(0x3FA5 << (16 * i) for i in range(8)) << 128) | (sum(0xC05A << (16 * i) for i in range(8)) << 256))
+
+
+def su_boot_id(name):
+    """slice name (W0..W5 / E0..E5, with or without sl_ / dvs_) -> SETID id: the chain is W5 -> W0 -> E0 -> E5"""
+    m = re.fullmatch(r'(?:sl_|dvs_)?([WE])([0-5])(?:_su_c)?', name)
+    if not m:
+        raise CompileError(f'su boot: slice name {name!r} is not one of W0..W5, E0..E5')
+    return 5 - int(m[2]) if m[1] == 'W' else 6 + int(m[2])
+
+
+def su_boot(table, pidx=SU_BOOT_PIDX):
+    """boot table {landing_sha256, slices: {name: [{lane, wait, req_pad, wrom_pad}]}} -> dict(words [(kind, dst, eaddr, payload)],
+    program {name: [the five su words in hex]}); every slice of the die must be there"""
+    sys.path.insert(0, str(ROOT / 'tools' / 'die_plan'))
+    import qc_lane_boot_check as LB
+    import dv_lower as DL
+    if (LB.MARK['crom'] // 16, LB.MARK['wrom'] // 16) != (SU_BOOT_CROM[1], SU_BOOT_BTAB[1]):    # rows of 16 elements
+        raise CompileError('su boot: the marker addresses of qc_lane_boot_check moved; the marker payload rows are stale')
+    if pidx < 0 or pidx % 2 or pidx + 6 > DL.PROG_N:
+        raise CompileError(f'su boot: PROG base {pidx} must be even and leave six entries')
+    slices = (table or {}).get('slices') or {}
+    ids = {su_boot_id(n): n for n in slices}
+    if len(slices) != DL.NSLICE or sorted(ids) != list(range(DL.NSLICE)):
+        raise CompileError(f'su boot: the table must name all {DL.NSLICE} slices once, it names {sorted(slices)}')
+    words, program = [], {}
+    for k in range(DL.NSLICE):
+        rows = slices[ids[k]]
+        by = {r.get('lane'): r for r in rows}
+        if len(rows) != LB.NLANE or sorted(by, key=str) != list(range(LB.NLANE)):
+            raise CompileError(f'su boot: {ids[k]}: not exactly {LB.NLANE} lanes')
+        for lane, r in by.items():
+            need = ('wait', 'req_pad') + (('wrom_pad',) if lane == 0 else ())
+            if any(type(r.get(f)) is not int for f in need) or not 1 <= r['wait'] <= LB.WAIT_MAX \
+                    or not 0 <= r['req_pad'] <= LB.PAD_MAX or not 0 <= r.get('wrom_pad', 0) <= LB.PAD_MAX:
+                raise CompileError(f'su boot: {ids[k]} lane {lane}: value missing or out of range {r}')
+        five = LB.start_program(rows)
+        program[ids[k]] = [f'{w:0115x}' for w in five]
+        words += [(3, k, pidx // 2 + a, p) for a, p in DL.prog_words(five)]
+        words += [(kind, k, addr, pay) for kind, addr, pay in (SU_BOOT_CROM, SU_BOOT_BTAB)]
+    return dict(words=words, program=program, pidx=pidx)
+
+
 def tload_gap(R, margin=4):
     """SETID issue -> first TLOAD issue (edges).  Slice j takes its id from cmd_q one edge after SETID lands (W5 at
     k0 + R_CMD + 1, then 2 edges a hop) and taps a table word in sw_q (W5 at k1 + TL_OUT_EDGES + R_ST + 1, then 2 edges
@@ -690,14 +743,34 @@ def compile_image(a):
     decode = cal_entries(ev, C['CAL_S'], C)
     boot_ev = [(C['CAL_S'] + C['FIRST_T'], cmdw(1, 7, 0, 15), 'SETID 0')]
     tl_tab, tl_rec = [], None
+    boot_su = None
+    if getattr(a, 'su_boot', None) and not a.tload:
+        raise CompileError('--su-boot needs --tload: the slice stores have no other load path on the die')
     if a.tload:
         tl_tab, _ = table_words()
+        n_prog = len(tl_tab)
+        if getattr(a, 'su_boot', None):
+            tbl = json.loads((ROOT / a.su_boot).read_text())
+            boot_su = su_boot(tbl, a.su_boot_pidx)
+            boot_su['table_sha256'], boot_su['landing_sha256'] = sha(ROOT / a.su_boot), tbl.get('landing_sha256')
+            used = max((2 * (e_ + 1) for k_, _, e_, _ in tl_tab if k_ == 3), default=0)
+            if used > a.su_boot_pidx:
+                raise CompileError(f'su boot: PROG entries from {a.su_boot_pidx} overlap the slice programme (uses {used})')
+            tl_tab = tl_tab + boot_su['words']
         R.setdefault('R_ST', R['R_HR'])
         gap = tload_gap(R)
         t1 = C['CAL_S'] + C['FIRST_T'] + gap
         # rows are assigned after the entry count is known (blocks sit above the entry area); placeholders first
         for i, (k_, d_, e_, _) in enumerate(tl_tab):
             boot_ev.append((t1 + TL_SPACING * i, cmd_tload(0, k_, d_, e_), f'TLOAD k{k_} s{d_} e{e_}'))
+        if boot_su:
+            if not 1 <= a.su_boot_gap <= 4095:
+                raise CompileError('su boot: command gap out of range')
+            # a table word reaches a slice R_ST + TL_OUT_EDGES after its issue, a command R_CMD after its issue (same hop cost)
+            t_su = t1 + TL_SPACING * (len(tl_tab) - 1) + max(TL_SPACING, R['R_ST'] + TL_OUT_EDGES - R['R_CMD'] + SU_BOOT_SETTLE)
+            for i in range(5):
+                boot_ev.append((t_su + a.su_boot_gap * i, cmdw(1, 1, a.su_boot_pidx + i, 15), f'SU BOOT {a.su_boot_pidx + i}'))
+            boot_su['gap'] = a.su_boot_gap
         tl_rec = dict(gap=gap, spacing=TL_SPACING, out_edges=TL_OUT_EDGES, R_CMD=R['R_CMD'], R_ST=R['R_ST'],
                       R_ST_source='lane ages R_ST' if a.lane_ages and 'R_ST' in json.loads((ROOT / a.lane_ages).read_text())
                       else 'assumed = R_HR (same tt_ctlm -> W5 route; check on the GEN die: dvw_st_wi lane)')
@@ -747,18 +820,26 @@ def compile_image(a):
     tl_blocks = {}
     if tl_tab:
         row0 = (base + 2 * len(ents) + 15) // 16
-        if row0 + len(tl_tab) > CMD_CEIL // 16:
-            raise CompileError(f'slice tables do not fit the image: {len(tl_tab)} blocks from PW row {16 * row0} '
+        block, seen, pays = [], {}, []
+        for i, (_, _, _, pay) in enumerate(tl_tab):
+            if i < n_prog or pay not in seen:
+                seen[pay] = len(pays)
+                pays.append(pay)
+                block.append(len(pays) - 1)
+            else:
+                block.append(seen[pay])
+        if row0 + len(pays) > CMD_CEIL // 16:
+            raise CompileError(f'slice tables do not fit the image: {len(pays)} blocks from PW row {16 * row0} '
                                f'(free blocks {max(0, CMD_CEIL // 16 - row0)})')
-        it = iter(range(len(tl_tab)))
+        it = iter(block)
         boot = [(d, cmd_tload(row0 + next(it), *[(c >> s) & m for s, m in ((10, 7), (13, 15), (21, (1 << 24) - 1))]), l)
                 if is_tload(c) else (d, c, l) for d, c, l in boot]
         segs_e[SEG_BOOT] = boot
         cpw, dw, cdesc, ents = cal_image(segs_e, base, meta_rows)
-        for i, (k_, d_, e_, pay) in enumerate(tl_tab):
+        for i, pay in enumerate(pays):
             for b in range(16):
                 tl_blocks[16 * (row0 + i) + b] = (pay >> (64 * b)) & ((1 << 64) - 1)
-        tl_rec.update(rows=[row0 + i for i in range(len(tl_tab))], pw_first=16 * row0, pw_end=16 * (row0 + len(tl_tab)),
+        tl_rec.update(rows=[row0 + i for i in range(len(pays))], pw_first=16 * row0, pw_end=16 * (row0 + len(pays)),
                       words=len(tl_tab), capacity_blocks=CMD_CEIL // 16 - row0)
         bi = cal_model(boot, C['CAL_S'])
         if bi != [C['CAL_S'] + t for t in _acc(boot)]:
@@ -844,6 +925,7 @@ def compile_image(a):
                       stage0_local=[dict(edge=C['CAL_S'] + t + C['LOC_EDGES'], kind='EMB', label=l)
                                     for t, (d, c, l) in zip(_acc(stage0), stage0)]),
         status=status, tload=tl_rec,
+        su_boot={k: v for k, v in boot_su.items() if k != 'words'} if boot_su else None,
         lm_head=None if head is None else {k: v for k, v in head.items() if k not in ('words', 'cal', 'xpf_rows')} | dict(
             cal=[dict(delta=d, cmd=f'{c:029x}', label=l) for d, c, l in head['cal']],
             xpf_records=[{k: v for k, v in r.items() if k != 'value'} for r in head['xpf_rows']]),
@@ -1041,6 +1123,11 @@ def main():
                     help='compile the LM-head (stage 37) ME programme at base = decode words: segment-G calendar '
                          'PW984..993 + G XPF PW993..1003 (QLB-C4b; RTL qfd_tt_ctlm_dv SEG_CAL 1)')
     ap.add_argument('--head-plan', default=HEAD_PLAN, help='token source plan (head_geometry + head_profiles)')
+    ap.add_argument('--su-boot', help='QC: boot table JSON of the su lane cores with loadable memory wait; adds the start program, '
+                                      'its CROM / BTAB markers and five su commands to the BOOT segment (needs --tload); writes '
+                                      'su_boot_program.json for tools/die_plan/qc_lane_boot_check.py --program')
+    ap.add_argument('--su-boot-pidx', type=int, default=SU_BOOT_PIDX, help='first of six slice PROG entries of the start program')
+    ap.add_argument('--su-boot-gap', type=int, default=SU_BOOT_GAP, help='edges between the five start su commands')
     ap.add_argument('--tload', action='store_true',
                     help='QLB-C4b: compile the slice table words (dv_lower PROG streams) into the image as BOOT TLOAD '
                          'entries + PW blocks (the die load path tt_ctlm.tl -> dvs_W5.st_wi)')
@@ -1059,6 +1146,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'program.memh').write_text(''.join(f'{w:016x}\n' for w in image))
     (out / 'ctlm_image.json').write_text(json.dumps(rec, indent=1) + '\n')
+    if rec.get('su_boot'):
+        (out / 'su_boot_program.json').write_text(json.dumps(dict(slices=rec['su_boot']['program']), indent=1) + '\n')
     print(json.dumps(dict(digest=rec['digest'], me_rows=len(rec['me_rows']), xpf=len(rec['xpf_records']),
                           cal_entries=rec['cal']['nent'], base=rec['cal']['base'], stop=rec['me_stop_cycle'])))
     return 0

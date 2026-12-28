@@ -26,6 +26,7 @@ def test_replan_picks_min_predicted_error_among_gate_passing(monkeypatch):
         return dict(TT=lat(tt), FF=lat(ff), n_cells=100, stages=[8], leaf_spread_max=dict(n_gt_40=0))
 
     monkeypatch.setattr(S, "plan", fake_plan)
+    monkeypatch.setattr(S, "WIRE_MENU", ("std", "ndr2w"))       # the selection rule over two wire classes; the tool itself has one since 12-25
     cal = dict(built_TT=294.0, built_FF=224.8, plan_TT=265.83, plan_FF=208.71)
     rec, fam = S.replan_structure("geo", {"menu": [1, 2, 4, 8], "wire": "std"}, "tt", "ff", "x", cal, jobs=1)
     ch = rec["calibrated_replan"]["chosen"]

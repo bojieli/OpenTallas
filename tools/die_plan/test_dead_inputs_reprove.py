@@ -52,6 +52,23 @@ class T(unittest.TestCase):
         self.assertEqual(rec['dependency_modules'][0]['module_sha256'], module_hash(t / 'rtl/a.sv', 'leaf'))
         self.assertEqual(rec['declarations'][0]['ports'], {'sel': [[0, 3]]})
 
+    def test_the_new_proof_names_the_defines_it_was_made_with(self):
+        """old proof with [A], manifest with [A, B], no --define: yosys gets both, the new proof names both, and the bind's reader accepts it as the re-proof"""
+        from dead_inputs import _reproof_matches
+        t, proof = self.mk(SV)
+        proof['defines'] = ['A']
+        for d in proof['dependency_modules']:
+            d['module_sha256'] = module_hash(t / 'rtl/a.sv', d['module'])
+        proof['declarations'][0]['module_sha256'] = module_hash(t / 'rtl/a.sv', 'top')
+        man = {'defines': ['A', 'B'], 'prefer': ['rtl/a.sv']}
+        rec, _ = R.reprove(t, proof, man, t / 'w', run=fake_run([]), log=lambda *a: None)
+        self.assertIn('-D A -D B', (t / 'w/p0/run.ys').read_text())
+        self.assertEqual(rec['defines'], ['A', 'B'])
+        (t / 'new.json').write_text(json.dumps(rec))
+        self.assertTrue(_reproof_matches(proof, t.resolve(), 'new.json', man))
+        rec, _ = R.reprove(t, proof, man, t / 'w', defines=['C'], run=fake_run([]), log=lambda *a: None)
+        self.assertEqual(rec['defines'], ['A', 'B', 'C'])                     # an extra --define is not hidden: the bind refuses this one
+
     def test_declared_bit_now_live_fails(self):
         t, proof = self.mk(SV)
         rec, problems = R.reprove(t, proof, {'prefer': ['rtl/a.sv']}, t / 'w', run=fake_run([2]), log=lambda *a: None)

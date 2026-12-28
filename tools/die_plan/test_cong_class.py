@@ -253,7 +253,8 @@ def test_signal_iteration_stop_uses_its_report_after_the_clock_final_table(tmp_p
     log = lg / "5_1_grt.log"
     log.write_text(log.read_text().replace("3 / 3 / 7", "0 / 0 / 0").replace("0 /  3 / 7", "0 /  0 / 0") +
                    "OT_GRT_CLOCK_FIRST phase 1: 3904 clock nets routed in 112 s; phase 2: 157727 other nets\n"
-                   "[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 174398 (H 99208 V 75190)\n")
+                   "[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 174398 (H 99208 V 75190)\n"
+                   "[INFO GRT-9130] OT congestion iteration 10/15: 2D overflow 63020 (H 0 V 63020)\n")
     (rp / "congestion-10.rpt").write_text(rpt([(430, 780)]).replace("congestion:10", "congestion:63020"))
     (rp / "congestion.rpt").write_text("")  # the separate completed-pass report must not override iteration 10
 
@@ -262,10 +263,27 @@ def test_signal_iteration_stop_uses_its_report_after_the_clock_final_table(tmp_p
     assert "rule=ITER_OVERFLOW overflow=63020" in line
     assert "cong_class=CHANNEL fix=widen-channel" in line
     rec = json.loads((k / R.NEXT_NAME).read_text())
-    assert rec["log"] == "congestion-10.rpt"
+    assert rec["log"] == "5_1_grt.log"                   # the router's own number decides; its report says where (hotspot)
     assert rec["cong"]["total"] == rec["overflow"] == 63020
     assert rec["hotspot"]["box_um"] == [430.0, 774.0, 473.0, 817.0]
     assert rec["cong"]["evidence"].startswith("H 0 V 63020")
+
+
+def test_a_report_ahead_of_the_routers_line_waits_and_the_final_table_still_stops(tmp_path):
+    """OVF-OWN-NUMBER 12-25: report 10 is on disk, the router has printed line 9 only: no stop from the report's own sum.  A route that ends there prints
+    its final table (12 of 12 finished logs on the hosts, last lines 3/10 to 11/15), and that stops it."""
+    k = kit(tmp_path, total=63020)
+    lg, rp = k / "run/logs/asap7/dp_kv3_pv_v9/base", k / "run/reports/asap7/dp_kv3_pv_v9/base"
+    log = lg / "5_1_grt.log"
+    table = log.read_text()
+    line9 = "[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 174398 (H 99208 V 75190)\n"
+    log.write_text(line9)
+    (rp / "congestion-10.rpt").write_text(rpt([(430, 780)]).replace("congestion:10", "congestion:63020"))
+    (rp / "congestion.rpt").write_text("")
+    env = {"OT_GRT_ABORT_ITER": "10", "OT_GRT_ABORT_ITER_OVF": "20000"}
+    assert R.ovf_judge(str(k), env=env, settle_s=0) is None
+    log.write_text(line9 + table)
+    assert "rule=FINAL_OVERFLOW overflow=63020" in R.ovf_judge(str(k), env=env, settle_s=0)
 
 
 def test_classifier_fault_never_changes_the_stop(tmp_path, monkeypatch):
@@ -410,7 +428,8 @@ def test_a_fresh_stop_can_never_be_unmeasured(tmp_path):
     lg, rp = k / "run/logs/asap7/dp_kv3_pv_v9/base", k / "run/reports/asap7/dp_kv3_pv_v9/base"
     log = lg / "5_1_grt.log"
     log.write_text(log.read_text().replace("3 / 3 / 7", "0 / 0 / 0").replace("0 /  3 / 7", "0 /  0 / 0") +
-                   "[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 139997 (H 70187 V 69810)\n")
+                   "[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 150000 (H 75000 V 75000)\n"
+                   "[INFO GRT-9130] OT congestion iteration 10/15: 2D overflow 139997 (H 70187 V 69810)\n")
     (rp / "congestion-10.rpt").write_text(rpt([(430.0, 780.0)]).replace("congestion:10", "congestion:139997"))
     (rp / "congestion.rpt").write_text("")
     line = R.ovf_judge(str(k), env={"OT_GRT_ABORT_ITER": "10", "OT_GRT_ABORT_ITER_OVF": "20000"}, settle_s=0)

@@ -34,7 +34,7 @@ def _otrun():
 
 def test_ot_run_refuses_a_pin_to_a_draining_host_and_keeps_existing_dirs(monkeypatch, capsys):
     M = _otrun()
-    monkeypatch.setattr(M, "drain_state", lambda hosts: (HD, {"intel1": (100, 250)}))
+    monkeypatch.setattr(M, "drain_state", lambda hosts, d=None: (HD, {"intel1": (100, 250)}))
     monkeypatch.setattr(M, "dir_has_data", lambda h, d: d == "/srv/opentallas-scratch2/claude/L/old")
     hosts = ["intel1", "epyc10"]
     assert M.drain_hosts(hosts, "/srv/opentallas-scratch2/claude/L/new", None) == ["epyc10"]

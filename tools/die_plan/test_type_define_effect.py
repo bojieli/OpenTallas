@@ -126,17 +126,21 @@ def test_tiny_define_that_changes_another_type_fails(tmp_path, monkeypatch):
 
 
 @needs_yosys
-def test_tiny_dead_define_fails_and_warn_mode_passes(tmp_path, monkeypatch):
+def test_tiny_dead_define_fails_in_every_mode_and_only_a_trial_bind_passes(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_STAGE", "2")
     monkeypatch.setenv("OT_BIND_TYPE_DEFINES", "on")
     out = tmp_path / "o"
     plan = _tiny(tmp_path, {"ts": ["OT_NOTHING_READS_THIS"]})
     rc = _run(plan, out, "elab", "bind")
     errs = json.loads((out / "bind_report.json").read_text())["errors"]
-    assert rc != 0 and any("TYPE_DEFINE_NOEFFECT ts: OT_NOTHING_READS_THIS DEAD" in e for e in errs)
+    assert rc != 0 and any("TYPE_DEFINE_UNREAD ts: OT_NOTHING_READS_THIS DEAD" in e for e in errs)
     monkeypatch.setenv("OT_BIND_TYPE_DEFINES", "warn")
     out2 = tmp_path / "o2"
-    assert _run(plan, out2, "elab", "bind") == 0
+    assert _run(plan, out2, "elab", "bind") != 0      # 12-25: a switch that nothing reads is no matter of the mode
+    monkeypatch.setenv("OT_BIND_TRIAL", "1")
+    out3 = tmp_path / "o3"
+    assert _run(plan, out3, "elab", "bind") == 0
+    assert any("TYPE_DEFINE_UNREAD ts" in w for w in json.loads((out3 / "bind_report.json").read_text())["warnings"])
 
 
 @needs_yosys

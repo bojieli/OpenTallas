@@ -61,8 +61,18 @@ module qfd_coll_static_face #(
   ot_qwen_slot_reset_copies #(.COPIES(3))u_core(.clk(cal_ck),.rst_n(rst_n),.released(rs_core));
   ot_qwen_slot_reset_copies #(.COPIES(6))u_link(.clk(cal_lck),.rst_n(rst_n),.released(rs_link));
  end else begin:g_original_reset
+`ifdef OT_COLL_FACE_RST3
+  wire rs_c_2; ot_reset_sync u_rc(.clk(cal_ck),.async_rst_n(rst_n),.sync_rst_n(rs_c_2));
+  ot_coll_rst_third u_rc3(.clk(cal_ck),.d(rs_c_2),.q(rs_c));
+`else
   ot_reset_sync u_rc(.clk(cal_ck),.async_rst_n(rst_n),.sync_rst_n(rs_c));
+`endif
+`ifdef OT_COLL_FACE_RST3
+  wire rs_l_2; ot_reset_sync u_rl(.clk(cal_lck),.async_rst_n(rst_n),.sync_rst_n(rs_l_2));
+  ot_coll_rst_third u_rl3(.clk(cal_lck),.d(rs_l_2),.q(rs_l));
+`else
   ot_reset_sync u_rl(.clk(cal_lck),.async_rst_n(rst_n),.sync_rst_n(rs_l));
+`endif
   assign rs_core={3{rs_c}};assign rs_link={6{rs_l}};
  end
  reg[1:0] ec;reg epoch_begin;

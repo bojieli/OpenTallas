@@ -41,6 +41,8 @@
 //                                   X = XGO + XGI is on every gather hop (every face) and the role ROM must be the one made with
 //                                   svc_rs_embed.py --link-extra X --rom-lx (dsdv_svc_sx_roles_lx*.svh, selected by -DOT_SVC_SX_LX in
 //                                   dsdv_svc_sx_hrow); hop = T_OUT + T_IN + X.
+module dsdv_svc_sx #(
+// defaults inside the module text: tools that cut single modules out of the file must keep them
 `ifndef OT_SVC_SX_XSO
 `define OT_SVC_SX_XSO 0
 `endif
@@ -53,7 +55,6 @@
 `ifndef OT_SVC_SX_XGI
 `define OT_SVC_SX_XGI 0
 `endif
-module dsdv_svc_sx #(
     parameter integer MUT = 0,
     parameter integer NR = 1,              // relay stations per hop half (IN: NR, OUT: NR + 1)
     parameter integer XSO = `OT_SVC_SX_XSO, XSI = `OT_SVC_SX_XSI, XGO = `OT_SVC_SX_XGO, XGI = `OT_SVC_SX_XGI,   // RTL-STAGES extra stations
@@ -72,6 +73,11 @@ module dsdv_svc_sx #(
     input  wire              ck,
     input  wire              rst,
     input  wire [3:0]        sid,
+`ifdef OT_SVC_LSX
+    // SVC-LSX: valid and tag part once per half row (own registers in front, dsdv_svc_rs g_lsx); l_v and the tag in l_d are the same
+    // values, for a reader that needs one copy
+    input  wire [7:0]        l_vh, input wire [39:0] l_th,
+`endif
     input  wire              l_v,
     input  wire [H*132+19:0] l_d,
     input  wire [3:0]        gi_v,
@@ -160,13 +166,20 @@ module dsdv_svc_sx #(
             end
         end
         for (b = 0; b < 2; b = b + 1) begin : g_h
+`ifdef OT_SVC_LSX
+            wire [HW-1:0] l_ih = g_half(l_d, r, b);
+`endif
             `ifndef OT_SVC_RS_HARD
             dsdv_svc_sx_hrow #(.MUT(MUT), .FX(FX), .F12(F12)) u_hrow (
 `else
             dsdv_svc_sx_hrow u_hrow (   // hardened view: no overrides (defaults = the hardened config)
 `endif
             .ck(ck), .rst(rst), .sid(sid), .hb(b[0]),
+`ifdef OT_SVC_LSX
+                .l_i({l_vh[2*r + b], l_th[5*(2*r + b) +: 5], l_ih[HW-6:0]}),
+`else
                 .l_i({l_v, g_half(l_d, r, b)}),
+`endif
                 .gi_n(lgi[4*b + 0]), .gi_e(lgi[4*b + 1]), .gi_s(lgi[4*b + 2]), .gi_w(lgi[4*b + 3]),
                 .go_n(lgo[4*b + 0]), .go_e(lgo[4*b + 1]), .go_s(lgo[4*b + 2]), .go_w(lgo[4*b + 3]),
                 .si_n(lsi[4*b + 0]), .si_e(lsi[4*b + 1]), .si_s(lsi[4*b + 2]), .si_w(lsi[4*b + 3]),

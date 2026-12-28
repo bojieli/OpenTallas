@@ -72,23 +72,48 @@ module ot_s81sl_slice_c1x #(
     assign ec_x = {up_x4[97:96], up_x3[97:96], up_x2[97:96], up_x1[97:96], up_x0[97:96]};
     assign ed_x = {up_x4[95:0], up_x3[95:0], up_x2[95:0], up_x1[95:0], up_x0[95:0]};
     ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)) u_lf0 (.clk(clk), .rst_n(rst_n), .sid(sid), .k(3'd0), .c_v(dn_l0[593]), .c_d(dn_l0[592:433]), .sw_v(dn_l0[432]), .sw_a(dn_l0[431:422]), .sw_m(dn_l0[421:414]), .sw_d(dn_l0[413:158]), .cw_v(dn_l0[157:156]), .cw_a(dn_l0[155:132]), .cw_d(dn_l0[131:68]), .rb_v(dn_l0[67]), .rb_d(dn_l0[66:35]), .g_v(dn_l0[34]), .g_c(dn_l0[33:32]), .g_d(dn_l0[31:0]), .lo_v(up_l0[667]), .lo_d(up_l0[666:411]), .p_v(up_l0[410]), .p_d(up_l0[409:378]), .xf_v(up_l0[377]), .xf_s(up_l0[376]), .xf(up_l0[375:100]), .e_v(up_l0[99]), .e_c(up_l0[98:97]), .e_d(up_l0[96:1]), .fault(up_l0[0]));
+`ifdef OT_RD_SLICE
+    wire f_dn0;
+    ot_s81sl_dnsl #(.D(DLK0)) u_dn0 (.clk(clk), .rst_n(rst_n), .d(dn_x0), .q(dn_l0), .fault(f_dn0));
+`else
     ot_s81sl_rly #(.W(594), .D(DLK0)) u_dn0 (.clk(clk), .d(dn_x0), .q(dn_l0));
+`endif
     ot_s81sl_rly #(.W(667), .D(DLK0)) u_up0 (.clk(clk), .d(up_l0[667:1]), .q(up_x0));
     ot_s81sl_rly #(.W(1), .D(DLF0)) u_ft0 (.clk(clk), .d(up_l0[0]), .q(f_l0));
     ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)) u_lf1 (.clk(clk), .rst_n(rst_n), .sid(sid), .k(3'd1), .c_v(dn_l1[593]), .c_d(dn_l1[592:433]), .sw_v(dn_l1[432]), .sw_a(dn_l1[431:422]), .sw_m(dn_l1[421:414]), .sw_d(dn_l1[413:158]), .cw_v(dn_l1[157:156]), .cw_a(dn_l1[155:132]), .cw_d(dn_l1[131:68]), .rb_v(dn_l1[67]), .rb_d(dn_l1[66:35]), .g_v(dn_l1[34]), .g_c(dn_l1[33:32]), .g_d(dn_l1[31:0]), .lo_v(up_l1[667]), .lo_d(up_l1[666:411]), .p_v(up_l1[410]), .p_d(up_l1[409:378]), .xf_v(up_l1[377]), .xf_s(up_l1[376]), .xf(up_l1[375:100]), .e_v(up_l1[99]), .e_c(up_l1[98:97]), .e_d(up_l1[96:1]), .fault(up_l1[0]));
+`ifdef OT_RD_SLICE
+    wire f_dn1;
+    ot_s81sl_dnsl #(.D(DLK1)) u_dn1 (.clk(clk), .rst_n(rst_n), .d(dn_x1), .q(dn_l1), .fault(f_dn1));
+`else
     ot_s81sl_rly #(.W(594), .D(DLK1)) u_dn1 (.clk(clk), .d(dn_x1), .q(dn_l1));
+`endif
     ot_s81sl_rly #(.W(667), .D(DLK1)) u_up1 (.clk(clk), .d(up_l1[667:1]), .q(up_x1));
     ot_s81sl_rly #(.W(1), .D(DLF1)) u_ft1 (.clk(clk), .d(up_l1[0]), .q(f_l1));
     ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)) u_lf2 (.clk(clk), .rst_n(rst_n), .sid(sid), .k(3'd2), .c_v(dn_l2[593]), .c_d(dn_l2[592:433]), .sw_v(dn_l2[432]), .sw_a(dn_l2[431:422]), .sw_m(dn_l2[421:414]), .sw_d(dn_l2[413:158]), .cw_v(dn_l2[157:156]), .cw_a(dn_l2[155:132]), .cw_d(dn_l2[131:68]), .rb_v(dn_l2[67]), .rb_d(dn_l2[66:35]), .g_v(dn_l2[34]), .g_c(dn_l2[33:32]), .g_d(dn_l2[31:0]), .lo_v(up_l2[667]), .lo_d(up_l2[666:411]), .p_v(up_l2[410]), .p_d(up_l2[409:378]), .xf_v(up_l2[377]), .xf_s(up_l2[376]), .xf(up_l2[375:100]), .e_v(up_l2[99]), .e_c(up_l2[98:97]), .e_d(up_l2[96:1]), .fault(up_l2[0]));
+`ifdef OT_RD_SLICE
+    wire f_dn2;
+    ot_s81sl_dnsl #(.D(DLK2)) u_dn2 (.clk(clk), .rst_n(rst_n), .d(dn_x2), .q(dn_l2), .fault(f_dn2));
+`else
     ot_s81sl_rly #(.W(594), .D(DLK2)) u_dn2 (.clk(clk), .d(dn_x2), .q(dn_l2));
+`endif
     ot_s81sl_rly #(.W(667), .D(DLK2)) u_up2 (.clk(clk), .d(up_l2[667:1]), .q(up_x2));
     ot_s81sl_rly #(.W(1), .D(DLF2)) u_ft2 (.clk(clk), .d(up_l2[0]), .q(f_l2));
     ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)) u_lf3 (.clk(clk), .rst_n(rst_n), .sid(sid), .k(3'd3), .c_v(dn_l3[593]), .c_d(dn_l3[592:433]), .sw_v(dn_l3[432]), .sw_a(dn_l3[431:422]), .sw_m(dn_l3[421:414]), .sw_d(dn_l3[413:158]), .cw_v(dn_l3[157:156]), .cw_a(dn_l3[155:132]), .cw_d(dn_l3[131:68]), .rb_v(dn_l3[67]), .rb_d(dn_l3[66:35]), .g_v(dn_l3[34]), .g_c(dn_l3[33:32]), .g_d(dn_l3[31:0]), .lo_v(up_l3[667]), .lo_d(up_l3[666:411]), .p_v(up_l3[410]), .p_d(up_l3[409:378]), .xf_v(up_l3[377]), .xf_s(up_l3[376]), .xf(up_l3[375:100]), .e_v(up_l3[99]), .e_c(up_l3[98:97]), .e_d(up_l3[96:1]), .fault(up_l3[0]));
+`ifdef OT_RD_SLICE
+    wire f_dn3;
+    ot_s81sl_dnsl #(.D(DLK3)) u_dn3 (.clk(clk), .rst_n(rst_n), .d(dn_x3), .q(dn_l3), .fault(f_dn3));
+`else
     ot_s81sl_rly #(.W(594), .D(DLK3)) u_dn3 (.clk(clk), .d(dn_x3), .q(dn_l3));
+`endif
     ot_s81sl_rly #(.W(667), .D(DLK3)) u_up3 (.clk(clk), .d(up_l3[667:1]), .q(up_x3));
     ot_s81sl_rly #(.W(1), .D(DLF3)) u_ft3 (.clk(clk), .d(up_l3[0]), .q(f_l3));
     ot_s81sl_leaf #(.AQ_XMEM(VQ_XMEM), .VS_MUT(VS_MUT), .CS_HI_D(2), .CS_HI_GS(2), .CS_HO_D(2), .CS_HO_GS(2), .CS_H_G(4)) u_lf4 (.clk(clk), .rst_n(rst_n), .sid(sid), .k(3'd4), .c_v(dn_l4[593]), .c_d(dn_l4[592:433]), .sw_v(dn_l4[432]), .sw_a(dn_l4[431:422]), .sw_m(dn_l4[421:414]), .sw_d(dn_l4[413:158]), .cw_v(dn_l4[157:156]), .cw_a(dn_l4[155:132]), .cw_d(dn_l4[131:68]), .rb_v(dn_l4[67]), .rb_d(dn_l4[66:35]), .g_v(dn_l4[34]), .g_c(dn_l4[33:32]), .g_d(dn_l4[31:0]), .lo_v(up_l4[667]), .lo_d(up_l4[666:411]), .p_v(up_l4[410]), .p_d(up_l4[409:378]), .xf_v(up_l4[377]), .xf_s(up_l4[376]), .xf(up_l4[375:100]), .e_v(up_l4[99]), .e_c(up_l4[98:97]), .e_d(up_l4[96:1]), .fault(up_l4[0]));
+`ifdef OT_RD_SLICE
+    wire f_dn4;
+    ot_s81sl_dnsl #(.D(DLK4)) u_dn4 (.clk(clk), .rst_n(rst_n), .d(dn_x4), .q(dn_l4), .fault(f_dn4));
+`else
     ot_s81sl_rly #(.W(594), .D(DLK4)) u_dn4 (.clk(clk), .d(dn_x4), .q(dn_l4));
+`endif
     ot_s81sl_rly #(.W(667), .D(DLK4)) u_up4 (.clk(clk), .d(up_l4[667:1]), .q(up_x4));
     ot_s81sl_rly #(.W(1), .D(DLF4)) u_ft4 (.clk(clk), .d(up_l4[0]), .q(f_l4));
     wire dl_ev, dl_wv, dl_vv, is_v, cfg_v, x_go, x_sv, x_rbv, f_xg, f_xr, f_cap, f_xf, xw_v;
@@ -136,8 +161,16 @@ module ot_s81sl_slice_c1x #(
     ot_s81sl_rly #(.W(1104), .D(DX)) u_x3 (.clk(clk), .d(xw4), .q(xc[4415:3312]));
     ot_s81sl_ckf u_ckf (.clk(clk), .ck_line(ck_line), .ck_v(ck_v), .ck_xc(ck_xc), .ck_rt(ck_rt));
 `ifdef OT_S81SL_RBWAIT
+`ifdef OT_RD_SLICE
+    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr | f_dn0 | f_dn1 | f_dn2 | f_dn3 | f_dn4, f_cap, f_xf | f_rbw, f_eg}), .q(fault));
+`else
     ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf | f_rbw, f_eg}), .q(fault));
+`endif
+`else
+`ifdef OT_RD_SLICE
+    ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr | f_dn0 | f_dn1 | f_dn2 | f_dn3 | f_dn4, f_cap, f_xf, f_eg}), .q(fault));
 `else
     ot_s81sl_sflt u_flt (.clk(clk), .f({f_l4, f_l3, f_l2, f_l1, f_l0, f_xg, f_xr, f_cap, f_xf, f_eg}), .q(fault));
+`endif
 `endif
 endmodule

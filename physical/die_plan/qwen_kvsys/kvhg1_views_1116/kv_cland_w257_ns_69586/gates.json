@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.autopilot.gates.v1",
+ "id": "export-view:81b9446fdfcc",
+ "die": "qwen_kvsys",
+ "type": "kv_cland_w257_ns_69586",
+ "src": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0",
+ "geom": "n/a (view export of a signed run; geometry was reviewed at sign-off)",
+ "preflight": "PASS (kit_preflight before runner)",
+ "signoff": "SIGNED",
+ "signoff_record": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/signoff/signoff.json",
+ "tt_wns_ps": 161.2,
+ "ff_wns_ps": 6.15,
+ "gates": {},
+ "routed_lec": "EQUIVALENT",
+ "routed_lec_all_shown": null,
+ "routed_lec_record": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w257_ns_69586/kits/kv_cland_w257_ns_69586_synth0/lec/lec.json",
+ "lec_tool": null,
+ "admission_tools_sha256": null,
+ "view_complete": true,
+ "view_problems": [],
+ "pin_access": {
+  "ok": true,
+  "top_layer": "M5",
+  "signal_pins": 537,
+  "without_access": [],
+  "n_without_access": 0
+ }
+}

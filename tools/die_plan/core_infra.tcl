@@ -329,6 +329,14 @@ proc ot_ci_bay_cell {name x y rect {regions {}}} {
   }
   lappend ::ot_ci_fixed $i
 }
+# CLOCK-WIDTH 12-25: widths (nm) the router's width table (stack13.lef) and the deck (M4.W.3, M5.W.3: no even multiple of 24; M6, M7: of 32) both allow.  The 2x rule drew
+# 48 nm clock wires: 278 marks in dsdv_gunit_l0, 830 in btab, one 48 nm clock pin in each of 77 counted units (DRC-FIX, width-table-m4-m9-1225.tsv).
+set ::ot_ci_clock_widths {M3 {18 90 162 234 306 378} M4 {24 120 216 312 408} M5 {24 120 216 312 408} M6 {32 160 288 416 544} M7 {32 160 288 416 544}}
+proc ot_ci_clock_width_ok {layer nm} {
+  if {![dict exists $::ot_ci_clock_widths $layer]} {return 0}
+  foreach w [dict get $::ot_ci_clock_widths $layer] {if {abs($w-$nm) < 0.01} {return 1}}
+  return 0
+}
 proc ot_ci_clock_ndr {name width_mult space_mult {layers {M4 M5}}} {
   if {$layers ni {{M4 M5} {M3 M4 M5}}} {error "OT_CORE_INFRA_CLOCK_NDR_LAYERS $layers"}
   set nd [$::ot_ci_b findNonDefaultRule $name]
@@ -336,6 +344,10 @@ proc ot_ci_clock_ndr {name width_mult space_mult {layers {M4 M5}}} {
   foreach ln $layers {
     set l [[ord::get_db_tech] findLayer $ln]
     if {$l eq "NULL"} {error "OT_CORE_INFRA_CLOCK_NDR_LAYER_MISSING $ln"}
+    set nm [expr {1000.0*$width_mult*[$l getWidth]/double($::ot_ci_u)}]
+    if {![ot_ci_clock_width_ok $ln $nm]} {
+      error "OT_CORE_INFRA_CLOCK_WIDTH $name: $ln clock wires of [format %g $nm] nm are not in the width table: 1 = [format %g [expr {$nm/$width_mult}]] nm or 5 times that is allowed, 2 is not (use --ndr 1,2 or none)"
+    }
     lappend widths $ln [expr {$width_mult*[$l getWidth]/double($::ot_ci_u)}]
     lappend spaces $ln [expr {$space_mult*[$l getSpacing]/double($::ot_ci_u)}]
   }

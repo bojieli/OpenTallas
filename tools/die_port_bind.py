@@ -385,7 +385,7 @@ def parse_modules(text: str, path: str):
                 it = item.strip()
                 if not it:
                     continue
-                pm = re.match(r'(input|output|inout)?\s*(wire|reg|logic|var)?\s*(signed|unsigned)?\s*((?:\[[^\]]+\]\s*)*)\s*(\\\S+|\w+)\s*((?:\[[^\]]+\]\s*)*)$', it, re.S)
+                pm = re.match(r'(?:(input|output|inout)\b)?\s*(?:(wire|reg|logic|var)\b)?\s*(?:(signed|unsigned)\b)?\s*((?:\[[^\]]+\]\s*)*)\s*(\\\S+|\w+)\s*((?:\[[^\]]+\]\s*)*)$', it, re.S)
                 if not pm:
                     port_errors.append(it)
                     continue

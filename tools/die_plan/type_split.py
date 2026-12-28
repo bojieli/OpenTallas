@@ -1852,7 +1852,8 @@ class TypeSplit:
             for i in range(self.n):
                 bs = [b for b in wr.get("buses", []) if self.bp(b) == i]
                 if bs:
-                    T[i]["clock"]["landing_ring_wreg"] = copy.deepcopy(wr) | {"buses": bs}
+                    import clock_landings as CL
+                    T[i]["clock"]["landing_ring_wreg"] = CL.ring_wreg_subset(wr, bs)
         self._landing_contract(ck.get("landing_contract"))
         if "landing_local_resets" in ck:
             self._local_resets(ck["landing_local_resets"])

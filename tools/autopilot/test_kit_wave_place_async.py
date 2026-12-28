@@ -2,6 +2,7 @@
 async pre-route LEC proof owner keeps running; terminal rc / lost client / resume / sync fallback"""
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,6 +28,14 @@ RECEIPT = {"path": "/w/gen/T/physical_completion/dpkit-T-1.json", "run_id": "dpk
            "proof_pending": True, "checkpoint": {"path": "run/results/asap7/x/base/3_place.odb", "size": 9, "mtime_ns": 1}}
 
 
+_REAL_RUN = subprocess.run      # the tests replace subprocess.run for the whole process
+
+
+def claim_on_disk(d, argv):
+    """the kit claim command (KW.kit_claim_cmd) is RUN, not answered by a constant: its own shell text, with the kit path /w moved into the test's folder d"""
+    return _REAL_RUN(["bash", "-c", re.sub(r"(?<![\w./-])/w(?=[/ ])", f"{d}/w", argv[-1])], capture_output=True, text=True, timeout=20)
+
+
 class Fake:
     def __init__(self, d, async_ok=True, receipt=True, client_rc=None, active=True, journal=""):
         self.d, self.calls = Path(d), []
@@ -39,6 +48,8 @@ class Fake:
         out, rc = "", 0
         if argv[0] == "journalctl":
             out = self.journal
+        elif f"/w/{KW.KIT_CLAIM}" in s:
+            return claim_on_disk(self.d, argv)
         elif "stack13_postgen" in s:
             out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "KW_GEOM_TOOLS_OK" in s:

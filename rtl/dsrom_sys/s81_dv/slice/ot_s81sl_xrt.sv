@@ -71,6 +71,13 @@
 //    Same edges as the 241f7b963 cut (component receipt: CTL pin -> c_v 5, lo -> V out 5, V in -> sw 6, local CI -> sw 3).
 //    Faults: two RD sources in one cycle (E / W / B / V / local), the pair / local config checks above.
 // ---------------------------------------------------------------------------------------------------------------------
+`ifndef OT_S81SL_SWPACE_DEF
+`ifdef OT_RD_SLICE
+`define OT_S81SL_SWPACE_DEF 2   // leaf-down link: sw_v never in two consecutive cycles
+`else
+`define OT_S81SL_SWPACE_DEF 1
+`endif
+`endif
 // Optional compiler/plan-selected shared LUT, sixteen unsigned 8-bit delays.
 // One value is used in every master; sid selects its static release offset.
 `ifndef OT_S81SL_QREL_DELAYS
@@ -164,6 +171,7 @@ module ot_s81sl_rstd_release #(parameter [127:0] DELAYS=128'd0) (
 endmodule
 
 module ot_s81sl_xrt #(
+    parameter integer SWPACE = `OT_S81SL_SWPACE_DEF, // RD unpacker: one row pair every SWPACE (1 or 2) cycles
     parameter [127:0] QDELAYS = 128'd0, // opt-in static per-sid rstd hold; see ot_s81sl_rstd_release
     parameter [14:0] PDSK = 15'd0,
     parameter integer HB = 0,
@@ -803,6 +811,12 @@ module ot_s81sl_xrt #(
     // ---------------------------------------------------------------- RD receive: per-leaf unpackers
     reg [4:0] ub; reg [1:0] un [0:4]; reg [1:0] ul [0:4]; reg [9:0] ur [0:4]; reg [1023:0] ud [0:4];
     reg ucol;
+    reg [4:0] uph;                                       // SWPACE = 2: emit phase of a busy unpacker
+`ifdef OT_S81SL_XR_MUT_NOPACE
+    wire [4:0] ue = ub;                                   // mutant: the pacing is dropped
+`else
+    wire [4:0] ue = (SWPACE == 1) ? ub : (ub & uph);
+`endif
     // XR5: un_c[32 k + 2 g +: 2] = un[k] per 16-bit half-word g of leaf k's sw_d read (the 4:1 row-pair select drove ~512
     // mux loads per bit; now <= 32); KEPT copies registered from un's next state.
     // XR7: one copy per 8 bits (was 16: 70 pins), reset-free (un_nx is a function of reset state).
@@ -810,25 +824,26 @@ module ot_s81sl_xrt #(
     always @(*)
         for (integer k = 0; k < 5; k = k + 1) begin
             un_nx[k] = un[k];
-            if (ub[k]) un_nx[k] = un[k] + 2'd1;
+            if (ue[k]) un_nx[k] = un[k] + 2'd1;
             if (rwe[k]) un_nx[k] = 2'd0;
         end
     always @(posedge clk)                                        // RG-FFN: <= 30 copies per node (sp split)
         for (integer k = 0; k < 160; k = k + 1) un_c[2 * k +: 2] <= un_nx[k / 32] & {2{sp[((k % 32) / 30 + 2 * (k / 32)) % NSP]}};
     always @(posedge clk or negedge rs_r)
-        if (!rs_r) begin ub <= 5'd0; sw_v <= 5'd0; ucol <= 1'b0; for (integer k = 0; k < 5; k = k + 1) un[k] <= 2'd0; end
+        if (!rs_r) begin ub <= 5'd0; uph <= 5'd0; sw_v <= 5'd0; ucol <= 1'b0; for (integer k = 0; k < 5; k = k + 1) un[k] <= 2'd0; end
         else begin
             ucol <= 1'b0;
             for (integer k = 0; k < 5; k = k + 1) begin
                 sw_v[k] <= 1'b0;
                 un[k] <= un_nx[k];
-                if (ub[k]) begin
+                uph[k] <= rwe[k] ? !ue[k] : !uph[k];
+                if (ue[k]) begin
                     sw_v[k] <= 1'b1;
                     if (un[k] == ul[k]) ub[k] <= 1'b0;
                 end
                 if (rwe[k]) begin
 `ifndef OT_S81SL_XR_MUT_NOCOL
-                    if (ub[k] && un[k] != ul[k]) ucol <= 1'b1;
+                    if (ub[k] && !(ue[k] && un[k] == ul[k])) ucol <= 1'b1;
 `endif
                     ub[k] <= 1'b1;
                 end

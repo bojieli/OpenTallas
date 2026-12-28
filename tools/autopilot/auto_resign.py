@@ -776,7 +776,7 @@ def retire_tools(AP, host, root, keep_tags, age_h=RETIRE_AGE_H):
     r = AP.rpy(host, RETIRE_SCAN, dict(base=base, age_h=age_h, keep=sorted(keep_tags)), timeout=300)
     out = []
     for p in list(r.get("tags") or []) + list(r.get("content") or []):
-        rc, so, se = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", AP.ssh_host(host), "ot-delete %s" % shlex.quote(p)], timeout=900)
+        rc, so, se = AP.sh(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ControlPath=none", AP.ssh_host(host), "OT_DELETE_CALLER=auto-resign ot-delete %s" % shlex.quote(p)], timeout=900)
         line = ((so or se or "").strip().splitlines() or [""])[-1]
         out.append((p, line[:160] + (REFUSED_AGAIN if line.endswith(REFUSED_AGAIN) and len(line) > 160 else "")))
     return out

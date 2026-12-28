@@ -32,12 +32,14 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from dv_layer_compile import Die, ctl_path, VP_SR
-from layer_prog.kv_bank_contract import kv_timing
+from layer_prog.kv_bank_contract import kv_timing, seam_word, t2_relayed_timing
 
 # t2B row of record (S81-KVLEAF-T2-ARCH-R2 row_t2B.json v5d, RTL main d97edba9f3a3).
 T2B_V5D=dict(KV_XD="48'h131230006620",KV_KST="64'h2668123621154115",KV_XST="64'h7444441144115532",
     KV_XMRG=1,KV_YBASE=1,KV_CPQ=4,OT_S81_KVLEAF_INPUT_RELAYS=1,OT_S81_KVLEAF_EXIT_RELAYS=1)
 # Unit receipt sha -> what that bench run measured.  parameters = exact values the binding must carry.
+# what a receipt with relay stages has to name: each of these moves a date or chooses the relay places
+RELAY_PARAMETERS={'KV_SEAM','KV_XD','KV_KST','KV_XST','KV_XMRG','KV_YBASE','KV_CPQ'}
 UNIT_RECEIPTS={
     '0576658123f753e2dace8e3549bca06ccd11a6155a9d11ca49c44abcd3eff3aa':dict(hard_rq=0,seam=(0,0)),
     '4d169bcd4bc1edb34574ef4a2cd41c14927eae4bfc865438b3567d1bf9513aee':dict(hard_rq=1,seam=(0,0)),
@@ -75,15 +77,23 @@ def check_unit_profile(selected,parameters):
     """The bound leaf must be the form the receipt measured: a t2 A|B seam cannot use the uncut dates, nor the reverse."""
     if (parameters.get('KV_SEAM_IN',0),parameters.get('KV_SEAM_OUT',0))!=tuple(selected['seam']):
         raise ValueError('bound kv_leaf seam differs from the measured source profile')
+    # KV_SEAM moves every date: a word the receipt did not measure stops here, also when the receipt names no parameters.
+    if seam_word(parameters.get('KV_SEAM'))!=seam_word(selected.get('parameters',{}).get('KV_SEAM')):
+        raise ValueError('bound kv_leaf KV_SEAM differs from the measured source profile')
+    if seam_word(parameters.get('KV_SEAM')) and not RELAY_PARAMETERS<=set(selected['parameters']):
+        raise ValueError('the receipt of a kv_leaf with relay stages must name '+', '.join(sorted(RELAY_PARAMETERS)))
     for key,value in selected.get('parameters',{}).items():
-        if parameters.get(key)!=value:
+        if key!='KV_SEAM' and parameters.get(key)!=value:
             raise ValueError('bound kv_leaf parameter differs from the measured source profile '+key)
 
 
 def unit_timing(selected,unit,vp_sr):
     """Dates of the selected receipt; a seam receipt's own finish_edges must equal them (done = finish_edges - 1)."""
-    timing=kv_timing(*selected['seam'],vp_sr=vp_sr)
-    if tuple(selected['seam'])!=(0,0):
+    relay=seam_word(selected.get('parameters',{}).get('KV_SEAM'))
+    if relay and tuple(selected['seam'])!=(0,0):
+        raise ValueError('relay stages inside the leaf and a t2 A|B seam were never measured together')
+    timing=t2_relayed_timing(vp_sr,relay) if relay else kv_timing(*selected['seam'],vp_sr=vp_sr)
+    if tuple(selected['seam'])!=(0,0) or relay:
         if selected['vlat']!=4+vp_sr:
             raise ValueError('seam receipt VLAT differs from the selected vp SRAM-register form')
         # The receipt itself must state the form it ran (two forms can give byte-identical results).
@@ -91,6 +101,8 @@ def unit_timing(selected,unit,vp_sr):
         want={k:str(v) for k,v in selected.get('parameters',{}).items()}
         want.update(VLAT=str(selected['vlat']),HARD_RQ=str(selected['hard_rq']),
                     SEAM_IN=str(selected['seam'][0]),SEAM_OUT=str(selected['seam'][1]))
+        if relay:   # the bench default for no A|B seam is 0; a relay receipt need not name it
+            ran={'SEAM_IN':'0','SEAM_OUT':'0',**ran}
         if any(ran.get(k)!=v for k,v in want.items()):
             raise ValueError('seam receipt ran another kv_leaf form')
         kinds={'1':'KV','7':'GK','12':'CN','13':'IK','14':'CP'};seen=set()
@@ -106,7 +118,20 @@ def unit_timing(selected,unit,vp_sr):
     return timing
 
 
-def derive_profile(die,binding,transport_receipt,unit_receipt):
+def kv_downrelay(die,binding,leaf_routes=None):
+    """stages from the router to the KV leaf (leaf 0 of u_s_3N): the slice source's DL, or the bound plan's own lane depth.  A bound die
+    without its leaf routes stops: DL is then only the default of the source"""
+    if leaf_routes is not None:
+        from layer_prog import leaf_transport as LT
+        if leaf_routes.get('source_top_sha256')!=binding.get('bound_top_sha256') or not binding.get('bound_top_sha256'):
+            raise ValueError('leaf routes and KV binding name different bound tops')
+        return LT.slices(leaf_routes)['u_s_3N']['dn'][0]
+    if binding.get('bound_top_sha256') or getattr(die,'die_source',{}).get('bound_rtl'):
+        raise ValueError('a KV programme for a bound plan needs its leaf routes')
+    return binding['parameters']['DL']
+
+
+def derive_profile(die,binding,transport_receipt,unit_receipt,leaf_routes=None):
     if binding['die_v_sha256']!=die.die_sha:
         raise ValueError('native producer binding differs from actual die.v')
     if binding.get('status')!='PASS' or binding.get('instance')!='u_s_3N':
@@ -135,7 +160,7 @@ def derive_profile(die,binding,transport_receipt,unit_receipt):
             raise ValueError('XRT transport source does not match selected component '+name)
     if binding['parameters'].get('KV_ENABLE')!=1 or binding['parameters'].get('KV_CNIK')!=1 or binding['parameters'].get('KV_CP')!=1:
         raise ValueError('selected bank must really enable KV/CNIK/CP')
-    dl=binding['parameters']['DL']
+    dl=kv_downrelay(die,binding,leaf_routes)
     if type(dl) is not int or dl<0:raise ValueError('actual downrelay depth required')
     cp=ctl_path(die,'u_s_3N')
     # ctl_path events include RSTOP2. Qualified XRT raw CTL pin->c_v is5;
@@ -147,7 +172,7 @@ def derive_profile(die,binding,transport_receipt,unit_receipt):
         source_receipt=str(unit_receipt),source_receipt_sha256=sha(unit_receipt),
         native_commit_source_sha256=NATIVE_COMMIT_SOURCE,
         transport_receipt_sha256=sha(transport_receipt),adapter_done=timing['done'],
-        seam_in=timing['seam_in'],seam_out=timing['seam_out'],vp_sr=timing['vp_sr'],
+        seam_in=timing['seam_in'],seam_out=timing['seam_out'],vp_sr=timing['vp_sr'],relay=timing.get('relay',0),
         **{k:timing[k] for k in ('first_native_write','last_read_completion_bound',
                                  'native_write_commit_after_done','native_read_ready_after_done')},
         convention='sampled posedges; finish_edges in SUKV bench counts first capture, so done_age=finish_edges-1',
@@ -159,8 +184,8 @@ def derive_profile(die,binding,transport_receipt,unit_receipt):
           't2 A|B seam: kv_bank_contract.kv_timing (fixed-drain jobs + in + out, CP + 2 (in + out)); A pins are the boundary'])
 
 
-def build(die,schedule,binding,ledger,transport_receipt,unit_receipt):
-    profile=derive_profile(die,binding,transport_receipt,unit_receipt)
+def build(die,schedule,binding,ledger,transport_receipt,unit_receipt,leaf_routes=None):
+    profile=derive_profile(die,binding,transport_receipt,unit_receipt,leaf_routes)
     DONE=profile['adapter_done'];readable=profile['native_read_ready_after_done']
     groups=selected_groups(schedule)
     if ledger.get('die_v_sha256')!=die.die_sha or ledger.get('clock_epoch_identity')!=binding['clock_epoch_identity']:
@@ -252,8 +277,9 @@ def build(die,schedule,binding,ledger,transport_receipt,unit_receipt):
         status='SOURCE_PROGRAMME' if not missing else 'PARTIAL',
         calendar_qualified=False,production_enabled=False,
         next='Bind actual native CAP/carriage row receipts and current source clock/landing dates; run emitted native jobs')
-    if (profile['seam_in'],profile['seam_out'],profile['vp_sr'])!=(0,0,0):
-        program['kv_seam']={'in':profile['seam_in'],'out':profile['seam_out'],'vp_sr':profile['vp_sr']}
+    if (profile['seam_in'],profile['seam_out'],profile['vp_sr'],profile.get('relay',0))!=(0,0,0,0):
+        program['kv_seam']={'in':profile['seam_in'],'out':profile['seam_out'],'vp_sr':profile['vp_sr'],
+                            **({'relay':profile['relay']} if profile.get('relay') else {})}
     if jobs:
         from layer_prog.lower_kv import validate
         validate(program,schedule)

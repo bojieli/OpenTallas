@@ -41,6 +41,7 @@ import json
 import math
 import re
 import sys
+import time
 from functools import cached_property
 from pathlib import Path
 
@@ -332,7 +333,7 @@ def _partition_clock_pin_geometry(kd, bud):
     physical, layer_error = _physical_clock_layer(bud)
     if layer_error:
         err.append(layer_error)
-    entry_layers = []
+    entry_layers, off_track, track_unread, track_skipped = [], [], [], []
     declared_layers = {}
     landing_file = Path(kd) / "landing_contract.json"
     if landing_file.is_file():
@@ -406,6 +407,7 @@ def _partition_clock_pin_geometry(kd, bud):
                            f"{PARTITION_CLOCK_MIN[0]}x{PARTITION_CLOCK_MIN[1]}")
             if not xm:
                 err.append(f"{src}: partition clock {n}: no static location")
+                track_skipped.append(f"{src}: {n} has no static location")
                 continue
             x, y = float(xm.group(1)), float(xm.group(2))
             entries.append((src, n, x, y))
@@ -415,17 +417,22 @@ def _partition_clock_pin_geometry(kd, bud):
                 err.append(f"{src}: partition clock {n} is not a plan tap (budget.json clock.taps_snapped / edge_clocks / landing_contract.json clock pins)")
             elif abs(want[0] - x) > TOL or abs(want[1] - y) > TOL:
                 err.append(f"{src}: partition clock {n} at ({x:g}, {y:g}) != plan tap ({want[0]:g}, {want[1]:g}) (12.8a)")
-            if layer == want_layer and layer:
+            if layer != want_layer or not layer:
+                track_skipped.append(f"{src}: {n} on {layer}, not {want_layer}")
+            else:
                 try:
                     if not MS.on_track(kd, layer, x, y):
                         err.append(f"{src}: partition clock {n} centre ({x:g}, {y:g}) off the {layer} track")
+                        off_track.append(dict(file=src, pin=n, layer=layer, xy_um=[x, y]))
                 except ValueError as e:
                     err.append(f"{src}: partition clock {n}: {e}")
+                    track_unread.append(dict(file=src, why=f"{src}: {n} on {layer}: {e}"))
     for p in sorted(ports):
         if _base(p) not in seen:
             err.append(f"clock {p}: no static placement found in any kit file")
     return list(dict.fromkeys(err)), dict(applies=True, kind="partition", clock_ports=sorted(ports), placements=seen,
                                           entries=[list(e) for e in entries], entry_layers=entry_layers,
+                                          off_track=off_track, track_unread=track_unread, track_skipped=track_skipped,
                                           rule="12.7 M7 on-ramp at plan tap")
 
 
@@ -2101,11 +2108,14 @@ def edge_obstruction_hooks(kd):
 
 CHECKS = ("corner_modes", "ff_binding", "clock_pin_geometry", "rc_calibration", "duplicate_modules", "keep_hook",
           "pins_canonical", "mesh_vias", "macro_channels", "clock_entry_clear", "island_macro_clear", "macro_pin_grid",
-          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks", "plan_fidelity", "plan_frame")
+          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks", "plan_fidelity", "plan_frame",
+          "m1v1_route_hook")
 # OWNER 11-03 07:0x (KW-FIX-4): the only contract checks that block a kit (kit_preflight) are certain tool failures:
 # duplicate_modules = Yosys "Re-definition of module"; macro_instances = place_macro / MACRO_PLACEMENT_TCL on an instance
 # the netlist does not have (OpenROAD error).  Every other check is a design target, reported as contract_advisory.
-TOOL_FAIL_CHECKS = ("duplicate_modules", "macro_instances")
+# m1v1_route_hook (COORD 26 Dec) reports no error before M1V1_REFUSE_AT, so it only blocks from then on.
+TOOL_FAIL_CHECKS = ("duplicate_modules", "macro_instances", "m1v1_route_hook")
+M1V1_REFUSE_AT = 1798389900    # 2026-12-27 08:45 -0800
 MACRO_GEOMETRY_CHECKS = ("macro_channels", "clock_entry_clear", "macro_pin_grid", "reserved_macro_pin_access")
 
 
@@ -2123,6 +2133,51 @@ def is_core_kit(kd):
     except (OSError, ValueError):
         pass
     return (kd / "core.json").is_file() or (kd / "core_infra_plan.json").is_file()
+
+
+def m1v1_route_hook(kd, now=None):
+    """A kit that still has to detail route must source m1v1_route_rules.tcl before detail route (PRE_DETAIL_ROUTE_TCL).
+
+    The global-route hook alone does not count: a later step can put back a 5_1_grt.odb saved without the rules while the log
+    of the run that loaded them stays (gunit t295 12-27: hold_after_tt RESTORE, detail route ran at 18 nm)."""
+    kd = Path(kd)
+    mk = kd / "config.mk"
+    if not mk.is_file() or list(kd.glob("run/results/asap7/*/*/5_2_route.odb")):
+        return [], dict(applies=False)
+    cfg = mk.read_text()
+    loaded = False
+    for var in ["PRE_DETAIL_ROUTE_TCL"]:
+        found = re.findall(r"^(?:override\s+)?export\s+%s\s*[:?]?=\s*/work/(\S+)\s*$" % var, cfg, re.M)
+        if not found:
+            continue
+        name = found[-1]
+        hook = kd / name
+        if name == "m1v1_route_rules.tcl" or (hook.is_file() and re.search(
+                r"^\s*source\s+/work/m1v1_route_rules\.tcl\b", hook.read_text(), re.M)):
+            loaded = True
+    rules = kd / "m1v1_route_rules.tcl"
+    if loaded and rules.is_file() and "M1V1-RULES" in rules.read_text():
+        record = kd / "m1v1_fallback.json"
+        if not record.is_file():
+            chosen = kd / "m1v1_select.json"
+            if not chosen.is_file():
+                return [], dict(applies=True)
+            sel = json.loads(chosen.read_text())
+            if not rules.read_text().startswith("set ::m1v1_nm {M1 %d V1 %d}" % (sel["m1_nm"], sel["v1_nm"])):
+                return [], dict(applies=True)    # the kit's rules are not the recorded set any more
+            warning = f"M1/V1 rule set {sel['rules']} selected (m1v1_select.json): no signature without a clean M1/V1 check"
+            print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+            return [], dict(applies=True, warning=warning, selected=sel)
+        warning = "DRT-1231 fallback in force (m1v1_fallback.json): label the row; no signature without a clean M1/V1 check"
+        print(f"WARNING m1v1_route_hook {warning}", file=sys.stderr)
+        return [], dict(applies=True, warning=warning, fallback=json.loads(record.read_text()))
+    msg = ("detail route would run without m1v1_route_rules.tcl (M1.S.2 / M1.S.6 / V1.S.4 markers): copy it into the kit and "
+           "run tools/die_plan/m1v1_wire.py on the kit (only the PRE_DETAIL_ROUTE_TCL form counts, not the global-route hook alone); "
+           "a database that stops with DRT-1231: m1v1_wire.py KIT --fallback LOG --m1 NM --v1 NM")
+    if (time.time() if now is None else now) < M1V1_REFUSE_AT:
+        print(f"WARNING m1v1_route_hook {msg} (refused from 2026-12-27 08:45)", file=sys.stderr)
+        return [], dict(applies=True, warning=msg)
+    return [msg], dict(applies=True)
 
 
 def run_all(kd, plan_dir=None, *, plan=None):

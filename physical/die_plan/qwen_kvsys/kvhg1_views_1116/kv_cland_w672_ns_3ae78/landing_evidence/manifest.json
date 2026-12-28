@@ -1,0 +1,19 @@
+{
+ "schema": "hard_landing/1",
+ "master": "kv_cland_w672_ns_3ae78",
+ "D": 4,
+ "width": 672,
+ "lef": "kv_cland_w672_ns_3ae78.lef",
+ "lib": "kv_cland_w672_ns_3ae78_tt.lib",
+ "netlist_source": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w672_ns_3ae78/kits/kv_cland_w672_ns_3ae78_synth0/run/results/asap7/kq_kv_cland_w672_ns_3ae78_synth0/base/1_synth.v",
+ "sha256": {
+  "provenance.json": "cf53a6f96767a3cf4d1d45c6b8b3d9a388d22e3ff034a5da930babac1a46c16d",
+  "signoff.json": "105f23b6ea6959b74ab61abeee5d6e5b491663d62f0b6e2852987614a386b85d",
+  "face_guard.json": "f6c760d24fb373b9dfceb91810a45d4edd8f375006d4ba404b73ce9333875d50",
+  "face_guard_source.py": "7ecd3a0d544a418011198a9e80ae33aecca330e1efd72b2932a90f5a5d49646b",
+  "land_slots.json": "1f33aecbaf5ecccceb19673fde90fab87e187f31a1f0103a6afbd91ed7d956d6",
+  "netlist.v": "fef36b27589cd223d04e8b509d6c177132e4953beae9a2e4bbdc7e2d8e40ddca",
+  "kv_cland_w672_ns_3ae78.lef": "a925ed03c09b01b8b6c5bf4daa859538e78fac02eb70584b237c5eaea2f3cc8a",
+  "kv_cland_w672_ns_3ae78_tt.lib": "3cd078a619f0df23aa81330817b655bad54403610f34d4d5a369a51ac1cea603"
+ }
+}

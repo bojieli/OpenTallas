@@ -39,5 +39,8 @@ module tb_chk; reg ck=0; always #0.5 ck=~ck; reg [327:0] po=0; integer t=0,fail=
    b0=u.bad; c0=u.cn[r]; play(r,L-1); if(u.cn[r]!=c0+1||u.bad!=b0+((r==1||r==5)?2:1)) begin fail=fail+1; $display("FAIL %s one edge below: own %0d all %0d",u.nm(r),u.cn[r]-c0,u.bad-b0); end end
   c0=u.cn[21]; col(0,0,0); go(10); row(0,ACT,0);row(100,ACT,0);row(200,REF,0);row(300,PRE,0); go(320); row(0,ACT,0);row(100,PRE,0);col(150,0,0); go(200); row(0,2,0); go(5);
   if(u.cn[21]!=c0+5) begin fail=fail+1; $display("FAIL bank state: %0d of 5",u.cn[21]-c0); end
-  $display("%s self test: 21 distances at the limit and one edge below, 5 state errors, wrong %0d",fail==0?"PASS":"FAIL",fail); $finish; end
+  // the last command of every kind lies 2,600,000 edges back (more than 2^31 ps): legal, no finding
+  b0=u.bad; u.e=u.e+2600000; row(0,ACT,0);row(10,ACT,1);col(50,0,0);col(100,1,1);row(200,PRE,0);row(202,PRE,1);row(300,REF,0); go(320);
+  if(u.bad!=b0) begin fail=fail+1; $display("FAIL far commands: %0d findings",u.bad-b0); end
+  $display("%s self test: 21 distances at the limit and one edge below, 5 state errors, far commands, wrong %0d",fail==0?"PASS":"FAIL",fail); $finish; end
 endmodule

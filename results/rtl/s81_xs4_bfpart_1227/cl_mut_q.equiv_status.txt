@@ -1,0 +1,10 @@
+
+46. Executing EQUIV_STATUS pass.
+Found 543127 $equiv cells in eq:
+  Of those cells 543122 are proven and 5 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539122: \g_qk[0].v_gold \g_qk[0].v_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$539116: \g_qk[2].v_gold \g_qk[2].v_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459973: \qv[0]_gold \qv[0]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$459972: \qv[2]_gold \qv[2]_gate
+  Unproven $equiv $auto$equiv_make.cc:258:find_same_wires$423319: \u_ctl.p1_gobf_gold \u_ctl.p1_gobf_gate
+Found a total of 5 unproven $equiv cells.

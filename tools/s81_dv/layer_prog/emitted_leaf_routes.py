@@ -27,6 +27,8 @@ class Wiring:
             self.widths[m[3]]=int(m[1])+1 if m[1]else 1
         self.drives={};self.delays={};self.inputs={};self.outputs={};self.landings={}
         self.lane_pads = {}
+        self.stations = {}                  # output bus of a lane: number of its u_ist stations (kit_istations) in this wrapper
+        self.station_bits = {}
         for name,expr in re.findall(r'^\s*assign\s+(\w+)\s*=\s*([^;]+);',text,re.M):
             if name in self.drives:raise ValueError('multiple emitted wire drivers')
             self.drives[name]=expr.strip()
@@ -47,6 +49,13 @@ class Wiring:
                     if bit in self.delays:
                         raise ValueError('multiple emitted delay drivers')
                     self.delays[bit] = (c['d'], index, delay, lane)
+            elif name.startswith('u_ist_') and name.rpartition('_')[2].isdigit():
+                lane = name.removeprefix('u_ist_').rpartition('_')[0]
+                self.stations[lane] = self.stations.get(lane, 0) + 1
+                for index, bit in enumerate(self.bits(c['q'])):
+                    if bit in self.station_bits:
+                        raise ValueError('multiple emitted station drivers')
+                    self.station_bits[bit] = (c['d'], index, lane)
             elif name.startswith('u_bout_'):
                 self.outputs[name.removeprefix('u_bout_')]=(c['d'],w)
             elif name.startswith('u_bin_'):
@@ -55,6 +64,11 @@ class Wiring:
             p=_params(params);c=_params(ports);w=BoundControl._integer(p['W'])
             if len(self.bits(c['d']))!=w or len(self.bits(c['q']))!=w:
                 raise ValueError('actual forwarded clock landing width differs')
+            self.landings[c['q']]=c['d']
+        # The cascaded landing form carries more ports; its cycles are in the crossing as well, only d and q name the bus.
+        for ports in re.findall(r'^\s*ot_dp_clk_landing_cas\s+#\(.*?\)\s+u_cland_\w+\s*\((.*?)\);',text,re.M|re.S):
+            c=_params(ports)
+            if len(self.bits(c['d']))!=len(self.bits(c['q'])):raise ValueError('actual forwarded clock landing width differs')
             self.landings[c['q']]=c['d']
         self.cache={}
 
@@ -74,7 +88,8 @@ class Wiring:
             indexes=range(lo,hi+1)
         return [(name,i)for i in indexes]
 
-    def trace(self, bit, terminals, stack=(), *, count_lane_padding=True, crossed_pads=None):
+    def trace(self, bit, terminals, stack=(), *, count_lane_padding=True, crossed_pads=None, crossed_stations=None):
+        """crossed_stations = a list: go through lane stations (u_ist), adding their bus to the list and no edge to the age"""
         name, index = bit
         if name in terminals:
             return name, index, 0
@@ -87,6 +102,10 @@ class Wiring:
                     crossed_pads.append(lane)
                 if not count_lane_padding:
                     delay = 0
+        elif crossed_stations is not None and bit in self.station_bits:
+            expr, index, lane = self.station_bits[bit]
+            crossed_stations.append(lane)
+            delay = 0
         elif name in self.drives:
             expr, delay = self.drives[name], 0
         else:
@@ -95,16 +114,42 @@ class Wiring:
         if index >= len(bits):
             raise ValueError('selected emitted driver width differs')
         target, j, age = self.trace(
-            bits[index], terminals, stack + (bit,), count_lane_padding=count_lane_padding, crossed_pads=crossed_pads)
+            bits[index], terminals, stack + (bit,), count_lane_padding=count_lane_padding, crossed_pads=crossed_pads,
+            crossed_stations=crossed_stations)
         return target, j, age + delay
 
 
-def collect(source,latency):
+def priced_stations(plan, dn):
+    """number of stations the plan prices inside the source wrapper of a lane, or ValueError if the lane's cycles do not add up: cycles =
+    boundary + clock landing + street stations + pad + fixed, and fixed = the planned stations in the source and in the sink partition"""
+    kind = {p['name']: p['type'] for p in plan['partitions']}
+
+    def rows(part, bus):
+        hit = [r for r in plan['partition_types'][kind[part]].get('internal_stations') or [] if r.get('conn') == 'bus:' + bus]
+        if len(hit) > 1:
+            raise ValueError(f'{part} {bus}: more than one row of planned stations')
+        return len(hit[0]['regs_um']) if hit else 0
+    lane = plan['latency']['lanes'][dn['lane']]
+    own, far = rows(dn['src'], dn['bus_out']), rows(dn['dst'], dn['bus_in'])
+    if lane['fixed'] != own + far or lane['cycles'] != dn['bound_stages'] or \
+            lane['cycles'] != sum(lane.get(k, 0) for k in ('boundary', 'clock_landing', 'fixed', 'stations', 'pad')):
+        raise ValueError(f'{dn["lane"]}: the planned stations do not add up to the cycles of the lane')
+    return own
+
+
+def collect(source,latency,plan=None):
+    """plan = the plan of the bind (path): needed when a wrapper has lane stations (u_ist) in front of its leaf command outputs"""
     die=EmittedNormSource(source)
     raw=json.loads(Path(latency).read_text())
     if raw.get('schema')!='opentallas.die_plan.bind.v1':raise ValueError('actual bound lane receipt required')
-    lanes={r['lane']:r for r in raw['buses']}
-    if len(lanes)!=len(raw['buses']):raise ValueError('duplicate actual lane')
+    planned=[r for r in raw['buses']if r['lane']is not None]     # a crossing without a planned lane has no name
+    lanes={r['lane']:r for r in planned}
+    if len(lanes)!=len(planned):raise ValueError('duplicate actual lane')
+    if plan is not None:
+        body=Path(plan).read_bytes()
+        if hashlib.sha256(body).hexdigest()!=json.loads((Path(latency).parent/'provenance_bind.json').read_text())['provenance']['plan_sha256']:
+            raise ValueError('plan is not the plan of this bind')
+        plan=json.loads(body)
     rows=[]
     for sl,row in sorted(die.rows.items(),key=lambda item:item[1]['sid']):
         text=Path(row['wrapper_file']).read_text();w=Wiring(text)
@@ -128,10 +173,15 @@ def collect(source,latency):
                     raise ValueError('actual emitted lane/header width or cycle identity differs')
             expr,width=w.outputs[dn['bus_out']]
             if width!=dn['width']or len(dn['source_bits'])!=width:raise ValueError('native active source width differs')
-            routed=[]
+            routed=[];stations=w.stations.get(dn['bus_out'],0)
+            if stations and(plan is None or priced_stations(plan,dn)!=stations):
+                raise ValueError('command stations without a price in the lane: '+dn['lane'])
             for i,b in enumerate(w.bits(expr)):
-                try:routed.append((i,w.trace(b,terminals)))
-                except ValueError:pass # Other down-bus fields are outside this exact view.
+                crossed=[]
+                try:hit=w.trace(b,terminals,crossed_stations=crossed)
+                except ValueError:continue # Other down-bus fields are outside this exact view.
+                if crossed!=[dn['bus_out']]*stations:raise ValueError('command bit does not pass every station of its lane')
+                routed.append((i,hit))
             valid=[(i,a)for i,(n,j,a)in routed if (n,j)==cv[k]]
             data=[[(i,a)for i,(n,j,a)in routed if (n,j)==bit]for bit in cd]
             if len(valid)!=1 or any(len(hit)!=1 for hit in data):raise ValueError('actual selected command bit missing/duplicated')

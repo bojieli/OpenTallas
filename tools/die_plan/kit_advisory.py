@@ -19,6 +19,12 @@ def advisories(kit, netlist=None):
             out += T.findings(cfg, T.names_of(open(netlist, errors="replace").read()))
     except Exception as e:                                   # noqa: BLE001
         out.append(f"kit_advisory: tap group check error {e!r}")
+    try:
+        import bound_reg_keep as B
+        if netlist and os.path.exists(netlist):
+            out += B.findings(kit, netlist)
+    except Exception as e:                                   # noqa: BLE001
+        out.append(f"kit_advisory: bound register check error {e!r}")
     return out
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]

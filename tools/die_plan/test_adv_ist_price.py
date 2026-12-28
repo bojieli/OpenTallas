@@ -97,6 +97,31 @@ def test_soft_receiver_matches_bind_rule():
     assert 'f" + receiver soft {soft}" if soft else ""' in src and "fix: fixed_cycles = {src + dst + soft}" in src
 
 
+def test_native_fixed_counts_declared_sender_exit_once():
+    """SOFT-OUT-NATIVE 12-25 (S81 lane x_E0_in: 4 registers + declared later exit 12 + destination 1 = 17): priced passes, not priced is a finding"""
+    import core_latency as CL
+    ab = {"internal_stations_types": ["ta"]}
+    rows = lambda bus, n: {"conn": "bus:" + bus, "regs_um": list(range(n))}  # noqa: E731
+    ty = {"ta": {"internal_stations": [rows("o", 4)], "soft_latency": {"out": {"o": 12}, "inst": "u_c", "note": "later exit"}},
+          "tb": {"internal_stations": [rows("i", 1)]}}
+
+    class Priced(_P):
+        lanes = {"x_E0_in": {"ports": ["p0"], "fixed_cycles": 17}}
+
+    class NotPriced(_P):
+        lanes = {"x_E0_in": {"ports": ["p0"], "fixed_cycles": 5}}
+
+    class Off1(_P):
+        lanes = {"x_E0_in": {"ports": ["p0"], "fixed_cycles": 18}}
+    assert A.native_fixed(Priced, _Sch, ty, ab, None) == {}
+    assert A.native_fixed(NotPriced, _Sch, ty, ab, None) == {"x_E0_in": (5, 16, 1, 0)}
+    assert A.native_fixed(Off1, _Sch, ty, ab, None) == {"x_E0_in": (18, 16, 1, 0)}
+    ty["ta"]["soft_latency"]["out"] = {"other": 12}                  # declared on another bus: this lane has no later exit
+    assert set(A.native_fixed(Priced, _Sch, ty, ab, None)) == {"x_E0_in"}
+    for bus in ("o", "other", "absent"):
+        assert A.soft_out_cycles(ty["ta"], bus) == CL.soft_out_cycles(ty["ta"], bus)
+
+
 def test_native_fixed_split_skips_non_native():
     assert A.native_fixed(_P, _Sch, _types(), {"internal_stations_types": ["other"]}, None) == {}
 

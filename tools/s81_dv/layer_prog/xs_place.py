@@ -468,6 +468,7 @@ def phase_plan(die_frame_master, lk, pairs, off, mat, x, nseg, iters, assign=Non
                         seg_extra=sx, assign=assign, kslot=kslot, nsr=nsr, stretch=stretch, ret_score=ret_score,
                         layout_cache=layout_cache,
                         slot_extra=_prov_slot(kslot) if kx is None else {int(n): v for n, v in kx['slot_extra'].items()})
+    LX.refuse_faulty_return_plan(die_frame_master, frame_instance, f'{mat.name} ({mat.fmt}, {nseg} segments, k-slot {kslot})', plan, iters)
     plan['assign_slots'] = [(i + off, R, sg) for i, R, sg in plan['assign_slots']]
     units = {S.unit_range(mat.fmt, a0, el)[1] - S.unit_range(mat.fmt, a0, el)[0] for a0, el in S.segments(mat.K, nseg)}
     plan['elem_class'] = [mat.fmt, max(units), 2] + ([kslot] if kslot > 1 else [])

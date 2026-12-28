@@ -1,9 +1,12 @@
 """lec_async.sh (FLOW-21, COORD 11-01 05:1x): the pre-route LEC runs beside place/CTS/route.
     python3 -m pytest -q tools/die_plan/test_lec_async.py"""
 import os
+import signal
 import subprocess
 import time
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 TOOL = HERE / "lec_async.sh"
@@ -26,6 +29,14 @@ stop) touch "$FAKE_K/flow.stopped";;
 rm) ;;
 esac
 '''
+
+
+@pytest.fixture(autouse=True)
+def _sigterm_works():
+    """`unshare --fork` hands SIGTERM on as ignored, and a shell can't trap what was ignored when it started: the watchers here would outlive their SIGTERM"""
+    old = signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    yield
+    signal.signal(signal.SIGTERM, old)
 
 
 def _kit(tmp_path, code):
@@ -172,6 +183,97 @@ def test_physical_receipt_before_wait_and_later_scope_reuses_owner(tmp_path):
     assert done.stdout.strip() == "0" and not (k / "lec_async.done").exists()
     owner.wait(timeout=10)
     assert _finish(k, env, 0) == "0"
+
+
+def _start_again(tmp_path, k, env):
+    return subprocess.run(["bash", str(TOOL), "start", str(k), "again", "img", "4", "2", str(tmp_path / "docker"), "cts"],
+                          env=env, capture_output=True, text=True, timeout=60)
+
+
+def test_a_watcher_killed_during_the_check_is_followed_by_a_new_check(tmp_path):
+    k, env = _kit(tmp_path, 0)
+    (k / "lec_async.ready").write_text("1\nsleep 2; exit 0\n")
+    until = time.time() + 20
+    while not (k / "docker_exec.args").exists() and time.time() < until:
+        time.sleep(0.05)
+    pid = int((k / "lec_async.pid").read_text())
+    os.kill(pid, signal.SIGTERM)
+    while not (k / "lec_async.done").exists() and time.time() < until:
+        time.sleep(0.05)
+    assert (k / "lec_async.done").exists() and (k / "lec_async.identity").exists()
+    assert not (k / "lec_async.rc").exists() and not (k / "lec_async.aborted").exists()
+    (k / "docker_exec.args").unlink()
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" not in p.stderr, p.stderr
+    assert int((k / "lec_async.pid").read_text()) != pid
+    _ready(k, "1", 0)                                          # the flow container writes this at its LEC step
+    assert _finish(k, env, 0) == "0"
+    assert (k / "docker_exec.args").exists() and (k / "lec_async.rc").read_text().strip() == "0"
+
+
+def test_a_recorded_number_that_belongs_to_another_process_is_no_running_check(tmp_path):
+    """the watcher got SIGKILL (no EXIT trap, no done) and its number is in use again: nobody checks"""
+    k, env = _kit(tmp_path, 0)
+    pid = (k / "lec_async.pid").read_text().strip()
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    assert (k / "lec_async.pid_start").read_text() == "%s %s %s\n" % (pid, boot, Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[19])
+    p = _start_again(tmp_path, k, env)                          # normal: the watcher waits for its flow, the second start joins it
+    assert p.returncode == 0 and (k / "lec_async.pid").read_text().strip() == pid
+    for old_kit in (False, True):                               # old_kit: started before the start time was recorded
+        os.kill(int((k / "lec_async.pid").read_text()), signal.SIGKILL)
+        (k / "lec_async.pid").write_text(f"{os.getpid()}\n")
+        start = (k / "lec_async.pid_start").read_text().split(" ", 1)[1]
+        (k / "lec_async.pid_start").write_text(f"{os.getpid()} {start}")
+        if old_kit:
+            (k / "lec_async.pid_start").unlink()
+        (k / "lec_async.source_identity").write_text("of older inputs\n")
+        p = _start_again(tmp_path, k, env)
+        assert p.returncode == 0 and (k / "lec_async.pid").read_text().strip() != str(os.getpid()), p.stderr
+    os.kill(int((k / "lec_async.pid").read_text()), signal.SIGKILL)
+    (k / "lec_async.pid").write_text(f"{os.getpid()}\n")
+    assert _finish(k, env, 4) == "4"                           # does not wait for the other process to end
+
+
+def test_a_finished_check_counts_only_for_the_netlist_it_read(tmp_path):
+    k, env = _kit(tmp_path, 0)
+    net = k / "run/results/asap7/t/base/1_2_yosys.v"
+    net.parent.mkdir(parents=True)
+    net.write_text("module t; endmodule\n")
+    ready = "1\ntrue /work/lec.py /work --netlist /work/run/results/asap7/t/base/1_2_yosys.v\n"
+    (k / "lec_async.ready").write_text(ready)
+    _finish(k, env, 0)
+    (k / "flow.exited").touch()
+    st = net.stat()
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" in p.stderr
+    for change in ("other", "gone"):
+        if change == "other":
+            net.write_text("module u; endmodule\n")           # same name, size and time stamp
+            os.utime(net, ns=(st.st_atime_ns, st.st_mtime_ns))
+        else:
+            net.unlink()
+        p = _start_again(tmp_path, k, env)
+        assert p.returncode == 0 and "reuse proof" not in p.stderr and not (k / "lec_async.rc").exists(), change
+        if change == "other":
+            (k / "flow.exited").unlink()
+            (k / "lec_async.ready").write_text(ready)
+            _finish(k, env, 0)
+            assert (k / "lec_async.rc").read_text().strip() == "0"
+            (k / "flow.exited").touch()
+
+
+def test_a_finished_check_is_reused_and_a_failed_one_still_stops(tmp_path):
+    k, env = _kit(tmp_path, 0)
+    _ready(k, "1", 0)
+    _finish(k, env, 0)
+    p = _start_again(tmp_path, k, env)
+    assert p.returncode == 0 and "reuse proof" in p.stderr
+    (tmp_path / "b").mkdir()
+    k, env = _kit(tmp_path / "b", 1)
+    _ready(k, "1", 1)
+    _finish(k, env, 0)
+    p = _start_again(tmp_path / "b", k, env)
+    assert p.returncode == 5 and "existing proof failed" in p.stderr and (k / "lec_async.stop").exists()
 
 
 def test_changed_inputs_do_not_reset_or_duplicate_existing_proof(tmp_path):

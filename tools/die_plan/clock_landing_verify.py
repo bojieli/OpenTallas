@@ -26,7 +26,7 @@ def planned_ring_depths(raw,table):
     ports={p['id']:p for p in raw['ports']};depths={}
     for r in table['ports']:
         cfg=ca.get('ports',{}).get(r['port'])
-        if cfg is None:continue
+        if cfg is None or cfg.get('form')=='street_leg':continue   # STREET-LEG: block -> street, no ring
         key=(parts[r['dst']]['type'],ports[r['port']]['dst']['bus'])
         depths[key]=max(depths.get(key,0),int(cfg['depth']))
     return depths
@@ -38,6 +38,8 @@ def planned_ring_depths(raw,table):
 RAW_HOP_PORTS = {'ot_dp_rrelay': ('q',), 'ot_dp_rrelay_nl': ('q',), 'ot_dp_head_raw_export_pair': ('q', 'export_q')}
 
 class Verification:
+    via={};legs=frozenset();leg_out={}   # STREET-LEG maps, filled per die in __init__
+
     def __init__(self,F,G,raw,table,names,live_widths=None,plan_path=None,reset_tree=None):
         self.F,self.G,self.raw,self.table,self.names=F,G,raw,table,names
         # TOK-QC-4: inactive landing types carry collector tree None, but may still host count-aligned infrastructure
@@ -53,6 +55,14 @@ class Verification:
             import landing_collector as _LCK   # C-COLLSRC-INDEX-DRIFT 11-29: the same plan-keyed sources the bind emitted
             self.collector,_=_LCK.plan_keyed_collector(raw,self.collector)
         self.live_widths=live_widths
+        # STREET-LEG: {ring crossing behind a street: its leg}.  The leg block -> street has no ring; the start passes the street in
+        # one relay per data station, so the writer of that ring is the block before the street, start_stages edges later.
+        self.via={}
+        if table.get('count_aligned'):
+            import count_align_bind as CAB
+            self.via=CAB.street_legs(table['count_aligned'],raw,table['ports'])
+        self.legs={v['leg'] for v in self.via.values()}
+        self.leg_out={(v['street'],v['out_bus']):v for v in self.via.values()}
         self.ring_depths=planned_ring_depths(raw,table)
         self.transport_stages={}
         self.region={pn:r['tag'] for r in table['regions']
@@ -106,8 +116,75 @@ class Verification:
             return ('missing',path,port,bit)
         return self.pin(path,port,bit)
 
+    def _role_copies(self):
+        """{instance: 'origin'|'relay'} of the landed partitions whose type is one role-strap type (both role hardwares)."""
+        ca=(getattr(self,'table',None) or {}).get('count_aligned') or {}
+        if not ca.get('strap_form'):return {}
+        return {pn:v['role'] for pn,v in (ca.get('parts') or {}).items()
+                if pn in self.parts and v.get('role') in ('origin','relay')
+                and (self.raw['partition_types'].get(self.parts[pn]['type']) or {}).get('landing_role_strap') is True}
+
+    def _role_muxes(self):
+        """QC-VERIFY-CHILD ROLE-STRAP (clock_landings._origin_rolestrap_rtl): cland_start / _d / _raw = strap_ca_relay ? relay
+        : origin.  Each of the three muxes must exist once, its select must be the tie of this copy's bound role, and its arms
+        must be exactly this partition's origin (A) and relay rx (B); only then does it read as the selected arm.  The
+        other role's hardware is inert: its start pin tied 0 and its outputs used by nothing but those muxes."""
+        copies=self._role_copies()
+        if not copies:return
+        muxes=defaultdict(list);users=defaultdict(list)
+        for c in self.F.cells:
+            pn=c.path.split('.',1)[0]
+            if c.kind=='glue' and c.ytype=='$mux' and pn in {ident(q) for q in copies}:muxes[pn].append(c)
+        unused_out={};strap=set()
+        for q,role in sorted(copies.items()):
+            pre=ident(q)+'.';tx=[pre+'u_cland_rstart_tx'];t=self.raw['partition_types'][self.parts[q]['type']]
+            import clock_landings as CL
+            tx+=[pre+'u_cland_rstart_tx'+x for _p,x in CL.relay_tx_extra(t)]
+            tx+=[pre+f'u_cland_rstart_tx_p{i}' for i in range(CL._relay_tx_extra_stages(t))]
+            nrx=CL._relay_rx_extra_stages(t)
+            rxs=[pre+f'u_cland_rstart_rx_p{i}' for i in range(nrx)]+[pre+'u_cland_rstart_rx']
+            org=self.byname.get(pre+'u_cland_origin');rx=self.byname.get(rxs[-1]);first=self.byname.get(rxs[0])
+            if org is None or rx is None or first is None:self.fail(q+': role strap: origin and relay rx hardware required');continue
+            sel=('const','1' if role=='relay' else '0')
+            def one(name,a,b,key,unread_ok=False):
+                got=[m for m in muxes[ident(q)] if len(m.ports.get('Y',[]))==1 and key(m.ports['A'][0])==a and key(m.ports['B'][0])==b]
+                if not got and unread_ok:return   # nothing reads this select: synthesis removes it; a reader of any other mux fails its own check
+                if len(got)!=1:self.fail(f'{q}: role strap {name}: {len(got)} muxes with arms origin / relay');return
+                m=got[0];strap.add(m.path)
+                if self.term(m.ports['S'][0])!=sel:
+                    self.fail(f'{q}: role strap {name}: select {self.term(m.ports["S"][0])!r} is not the {role} tie');return
+                self.mux_sel[m.ports['Y'][0]]=m.ports['B' if role=='relay' else 'A'][0]
+            one('start',self.output(org.path,'start'),self.output(rx.path,'q'),self.term)
+            d=[self.term(b) for b in rx.ports.get('d',[])]
+            one('start_d',self.output(org.path,'start_d'),d[0] if d else None,self.term)
+            ro,rr=org.ports.get('rst_raw_n',[]),rx.ports.get('rst_raw_n',[])
+            if len(ro)==1 and len(rr)==1:
+                one('start_raw',self.release(ro[0]),self.release(rr[0]),self.release,unread_ok=True)
+            else:self.fail(q+': role strap: one-bit raw resets required')
+            if role=='relay':
+                self.equal_input(org,'p_start',[('const','0')])
+                for path in tx:
+                    if path in self.byname:self.expected.add(path)
+                self.expected.add(org.path)
+                unused_out.update({b:org.path for p in ('start','start_d') for b in org.ports.get(p,[])})
+                unused_out.update({b:path for path in tx[:1] for b in getattr(self.byname.get(path),'ports',{}).get('q',[])})
+            else:
+                self.equal_input(first,'d',[('const','0')])
+                for path in rxs:
+                    c=self.byname.get(path)
+                    if c is not None and c.module=='ot_dp_landing_relay':self.expected.add(path)
+                unused_out.update({b:rx.path for b in rx.ports.get('q',[])})
+        for c in self.F.cells:
+            for port,bits in c.ports.items():
+                for b in bits:
+                    if isinstance(b,str):continue   # constants / open outputs are not a net
+                    src=unused_out.get(b)
+                    if src is not None and c.path!=src and c.path not in strap:
+                        self.fail(f'{c.path}.{port}: reads the unused role hardware {src}')
+
     def term(self,net,seen=()):
         if isinstance(net,str):return ('const',net)
+        if net in getattr(self,'mux_sel',{}) and net not in seen:return self.term(self.mux_sel[net],seen+(net,))
         if net in self.memo:return self.memo[net]
         if net in seen:return ('loop',)
         ds=self.G.drv.get(net,[])
@@ -235,6 +312,19 @@ class Verification:
             cache[tn]=m
         return cache[tn]
 
+    def _lrst_raw(self,part,lr,tree,need):
+        """LOCAL-RESET-RAW-1 (clock_landings.pick_local_reset_raw, the emitter's own rule, re-derived here from the tree and
+        never from the bind receipt): the planned raw name stands when it has the needed depth within reach of the copy's
+        site; a gone or far one is the nearest non-ported raw relay of exactly that depth within reach."""
+        import clock_landings as CL, reset_tree as RT
+        row=next((r for r in self._tclock(part).get('landing_local_resets') or []
+                  if 'u_cland_lrst_'+ident(str(r.get('name')))==lr[0]),None)
+        if row is None or not row.get('xy_um'):return lr[1]
+        dep=self.tree_depths(tree)
+        relays={r['q']:(dep.get(r['q']),tuple(r['xy'])) for r in tree['relays'] if re.fullmatch(r'rst_rl_\d+',r['q'])}
+        ported=set(RT.out_relays(tree)) if tree.get('outs') else set()
+        return CL.pick_local_reset_raw(lr[1],row['xy_um'],need,relays,ported,CL.LOCAL_RESET_REACH_UM)[0]
+
     @staticmethod
     def tree_depths(tree):
         rows={r['q']:r for r in tree['relays']};memo={'rst_root_n':0}
@@ -251,7 +341,7 @@ class Verification:
         d=0;seen=set()
         while True:
             if net in seen:return (('loop',),d)
-            seen.add(net);ds=self.G.drv.get(net,[])
+            seen.add(net);net=getattr(self,'mux_sel',{}).get(net,net);ds=self.G.drv.get(net,[])
             if net in self.G.top_in or len(ds)!=1:return (self.term(net),d)
             ci,port,_=ds[0];c=self.F.cells[ci]
             if c.kind=='glue' and port=='Y' and c.ytype in ('$buf','$pos') and len(c.ports.get('A',[]))==1:net=c.ports['A'][0];continue
@@ -280,6 +370,11 @@ class Verification:
         if tree is None:
             self.fail(c.path+': no planned reset tree for type '+self.parts[part]['type']+' (inactive landing type)');return
         rows={r['q']:r for r in tree['relays']};prefix=ident(part)+'.'
+        # QC-VERIFY-CHILD: a plan stage may name the raw pad copy rr_t<k> of tap rst_n_t<k> (landing_collector.raw): the
+        # tree row is the tap's, whose cycle-equal copy <name>_r the walk already allows.  Parent and depth stay checked.
+        if node and node not in rows:
+            m=re.fullmatch(r'rr_t(\d+)',node)
+            if m and f'rst_n_t{m[1]}' in rows:node=f'rst_n_t{m[1]}'
         # DIE-S81-32/BIND: since reset_tree 68e405472 (DIE-S81-27) a non-START wavefront out relay drives only its
         # port rst_o_<k>; its tap net rst_n_t<j> is driven by the same-d, same-depth copy <name>_t (same release
         # cycle).  The copy is a legitimate hop only at an out-relay tap; every other hop keeps the exact planned names.
@@ -294,6 +389,7 @@ class Verification:
             return
         def walk(net,n,seen):
             if n in seen:return False
+            net=getattr(self,'mux_sel',{}).get(net,net)
             ds=self.G.drv.get(net,[])
             if len(ds)!=1:return False
             ci,port,bit=ds[0];up=self.F.cells[ci]
@@ -329,6 +425,7 @@ class Verification:
             up=self._local_copy(c,part,port,lr)
             if up is None:return
             dep=self.tree_depths(tree)
+            if dep.get(node):lr=(lr[0],self._lrst_raw(part,lr,tree,dep[node]-1))
             if dep.get(lr[1]) is None or dep.get(node) is None or dep[lr[1]]+1!=dep[node]:
                 self.fail(f'{c.path}: local reset copy {lr[0]} raw {lr[1]} depth {dep.get(lr[1])} + 1 != planned {node} depth {dep.get(node)}');return
             ib=up.ports.get('d',[])
@@ -398,7 +495,9 @@ class Verification:
         return f'rst_n_t{tap}'
 
     def _check_all(self):
-        rows=self.table['ports'];ports={p['id']:p for p in self.raw['ports']}
+        self.mux_sel={}
+        self._role_muxes()
+        rows=[r for r in self.table['ports'] if r['port'] not in self.legs];ports={p['id']:p for p in self.raw['ports']}
         for r in rows:
             pr=ports[r['port']];bus=pr['dst']['bus'];path=ident(r['dst'])+'.u_cland_'+bus
             ca=self.table.get('count_aligned')
@@ -436,7 +535,7 @@ class Verification:
                     # count-aligned (MESO-INTEG-1): read count from the receiver's origin, write count from the
                     # sender's origin forwarded beside the bus; the origins themselves are checked below
                     self.equal_input(c,'rst_n',[self.reader_start(r['dst'],bus,c)])
-                    self.equal_input(c,'t_rst_n',[self.fstart_net(r['src'],pr['src']['bus'])])
+                    self.ring_start(c,r['src'],r['dst'],bus,self.fstart_net(r['src'],pr['src']['bus']))
                 else:
                     self.check_reset(c,r['dst'],self.ring_reset_node(r['dst'],bus,info),'u_cland_rst_'+bus)
                 import schema
@@ -451,6 +550,9 @@ class Verification:
         if self.table.get('count_aligned'):
             from clock_landings import ca_port
             self._check_origins([r for r in rows if ca_port(self.table['count_aligned'],r['port'])],ports)
+        import clock_landings as CL, landing_tie_children as LTC
+        self._collector_graph()
+        mon=CL.monitor_relays(self.raw)   # R-REACH-1 status relays, from the plan (never from the netlist)
         for pn,p in self.parts.items():
             info=self.collector['types'][p['type']]
             if not info['mask']['active']:continue
@@ -458,20 +560,36 @@ class Verification:
             for src in info['local_sources']:
                 path=ident(pn)+'.u_cland_'+src['name']
                 sources.append(dict(node=src.get('node') or f"rst_n_t{src['tap']}",ready=self.output(path,'ready'),fault=self.output(path,'fault')))
+            # QC-VERIFY-CHILD 12-26: the type row lists the child PORTS of the shared RTL; which of them THIS instance
+            # uses is its own collector edges.  An unused port is allowed only as a declared tieable child, and then the
+            # netlist must tie it neutral (ready 1, fault 0, clock 0, use strap 0).
+            tieable={int(c['index']):bool(c.get('seam')) for c in (self._tclock(pn).get('landing_contract') or {}).get('tieable_children') or []}
+            use_ports=LTC.seam_use_ports([dict(index=i,seam=s) for i,s in tieable.items()])
             for child in info['children']:
-                edges=[e for e in self.collector['edges'] if e['dst']==pn and e['dst_index']==child['index']]
-                if len(edges)!=1:raise ValueError('landing verify: exact collector child edge absent/ambiguous')
-                edge=edges[0]
-                if bool(edge['seam'])!=bool(child['seam']):raise ValueError('landing verify: collector seam mismatch')
-                cn=edge['src'];root=self.root_collect[cn];r=self.output(root,'ready_o');f=self.output(root,'fault_o')
+                i=child['index']
+                edges=[e for e in self.collector['edges'] if e['dst']==pn and e['dst_index']==i]
+                if len(edges)>1:raise ValueError(f'landing verify: {pn}: collector child {i} has {len(edges)} edges')
+                if edges:
+                    edge=edges[0]
+                    if bool(edge['seam'])!=bool(child['seam']):raise ValueError('landing verify: collector seam mismatch')
+                    cn=edge['src'];root=self.root_collect[cn];r=self.output(root,'ready_o');f=self.output(root,'fault_o')
+                    r,f,fclk=self._monitor_relays(mon.get(cn),cn,pn,bool(child['seam']),r,f)
+                else:
+                    if tieable.get(i)!=bool(child['seam']):
+                        raise ValueError(f"landing verify: {pn}: collector child {i} has no edge and type {p['type']} "
+                                         "does not declare it tieable with that seam form")
+                    r,f,fclk=('const',LTC.READY[-1]),('const',LTC.FAULT[-1]),('const',LTC.CLOCK[-1])
                 if child['seam']:
                     path=ident(pn)+'.u_cland_monitor_'+str(child['index']);c=self.instance(path,'ot_dp_clk_landing')
                     if c:
-                        self.clock(c,pn);self.clock(c,cn,'fclk');self.check_reset(c,pn,child['node'])
+                        self.clock(c,pn);self.equal_input(c,'fclk',[fclk]);self.check_reset(c,pn,child['node'])
                         self.equal_input(c,'d',[r,f])
                         if len(c.ports.get('q',[]))!=2:self.fail(path+': monitor must retain both status bits')
                     r=boolean('and',[self.output(path,'q',0),self.output(path,'ready'),('not',self.output(path,'fault'))])
                     f=boolean('or',[self.output(path,'q',1),self.output(path,'fault')])
+                    if i in use_ports:   # LTC.qualified_status: (!use || ready), (use && fault)
+                        use=('const','1' if edges else '0')
+                        r=boolean('or',[('not',use),r]);f=boolean('and',[use,f])
                 else:
                     # DIE-S81-29: a same-region status pin pair is captured by its own face flops (clk, d = the child's
                     # registered root output); the reduction reads their q
@@ -523,24 +641,83 @@ class Verification:
         actual={c.path for c in self.F.cells if c.module in ('ot_dp_clk_landing','ot_dp_landing_collect','ot_dp_clk_landing_ca','ot_dp_landing_face',
                                                              'ot_dp_landing_origin','ot_dp_landing_root','ot_dp_landing_relay',
                                                              'ot_dp_clk_landing_cas','ot_dp_landing_origin_s','ot_dp_landing_origin_s_regional',
-                                                             'ot_dp_landing_relay_rep')}
+                                                             'ot_dp_landing_relay_rep',
+                                                             'ot_die_mon_relay','ot_die_mon_relay_fwd')}
         actual|={c.path for c in self.F.cells if c.module=='ot_dp_rrelay' and re.fullmatch(r'.*\.g_tt_raw_regions\.g_region\[[0-9]+\]\.u_raw_copy',c.path)}
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and
                    (c.path in hard_raw or ".u_cland_hard_raw_" in c.path)}
+        actual|={c.path for c in self.F.cells if c.module=='ot_meso_wen_ff' and '.u_cland_ws_' in c.path}   # START-REG-1
         for x in sorted(actual-self.expected):self.fail('unexpected/unpriced infrastructure '+x)
         for x in sorted(self.expected-actual):self.fail('missing infrastructure instance '+x)
+
+    def _collector_graph(self):
+        """QC-VERIFY-CHILD: the per-instance children are read from the edges, so the edges must themselves be complete:
+        every active instance but the root has exactly one parent edge, into a child port its parent type has, and every
+        parent chain ends at the root.  A dropped edge therefore fails here even where the child port is tieable."""
+        types=self.collector['types'];root=self.collector.get('root')
+        active={pn for pn,p in self.parts.items() if types[p['type']]['mask']['active']}
+        parent={};slots=set()
+        if not active and not self.collector['edges']:return   # no landing collector on this die
+        for e in self.collector['edges']:
+            s,d,i=e['src'],e['dst'],e['dst_index']
+            if s not in active or d not in active:self.fail(f'collector edge {s} -> {d}: not between active instances');continue
+            if s in parent:self.fail(f'collector: {s} has two parent edges')
+            if (d,i) in slots:self.fail(f'collector: child port {i} of {d} has two edges')
+            if i not in {c['index'] for c in types[self.parts[d]['type']]['children']}:
+                self.fail(f'collector edge {s} -> {d}: type has no child port {i}')
+            parent[s]=d;slots.add((d,i))
+        if root not in active:self.fail(f'collector root {root!r} is not an active instance');return
+        if root in parent:self.fail(f'collector root {root} has a parent edge')
+        for pn in sorted(active):
+            n=pn;seen=set()
+            while n!=root and n in parent and n not in seen:seen.add(n);n=parent[n]
+            if n!=root:self.fail(f'collector: status of {pn} never reaches the root {root} (stops at {n})')
+
+    def _monitor_relays(self,plan_row,cn,pn,seam,r,f):
+        """The status of child cn as it arrives at parent pn: (ready, fault, forwarded clock) after the planned relay
+        chain u_cland_rl<k>_<cn> (clock_landings.MON_RELAY_RTL); no planned relays: the source terms."""
+        fclk=('top','clk_region_'+ident(self.region[cn]),0)
+        if not plan_row:return r,f,fclk
+        fwd=plan_row['form']=='fwd_clock_relay'
+        if fwd!=seam:self.fail(f"monitor relays of {cn}: {plan_row['form']} on a {'seam' if seam else 'same-region'} edge")
+        for k in range(1,len(plan_row['relays'])+1):
+            path=f'u_cland_rl{k}_{ident(cn)}';c=self.instance(path,'ot_die_mon_relay_fwd' if fwd else 'ot_die_mon_relay')
+            if c:
+                if fwd:self.equal_input(c,'clk',[fclk])
+                else:self.clock(c,pn)
+                self.equal_input(c,'ready_i',[r]);self.equal_input(c,'fault_i',[f])
+            r,f=self.output(path,'ready_o'),self.output(path,'fault_o')
+            if fwd:fclk=self.output(path,'clk_o')
+        return r,f,fclk
+
+    def ring_start(self,ring,src,dst,bus,start):
+        """START-REG-1: the writer START of a ring.  A bus in landing_ring_wreg.start_reg_buses passes exactly one falling-edge
+        flop u_cland_ws_<bus> (ot_meso_wen_ff NEG=1 on the forwarded clock); any other bus takes the sender's start itself.
+        strap_k counts the same entry, so an entry without the flop or a flop without the entry fails here."""
+        import clock_landings as CL
+        path=ident(dst)+'.u_cland_ws_'+ident(bus)
+        if not (CL.ring_write_reg(self.raw,self.parts[dst]['type'],bus) or {}).get('start_reg'):
+            if path in self.byname:self.fail(path+': START register in the netlist, but landing_ring_wreg.start_reg_buses does not name the bus (strap K one short)')
+            return self.equal_input(ring,'t_rst_n',[start])
+        f=self.instance(path,'ot_meso_wen_ff')
+        if not f:return
+        if int(getattr(f,'params',{}).get('NEG',0))!=1:self.fail(path+': START register is not on the falling edge (NEG=1)')
+        self.clock(f,src);self.equal_input(f,'d',[start]);self.equal_input(ring,'t_rst_n',[self.output(path,'q')])
 
     def strap_k(self,r,pr,cfg):
         """The strap K a strap-form ring of crossing r must carry: the bind K re-referenced to the as-built START edges
         (count_align_bind.strap_ties contract, W1/R proof): the reader count starts R edges later (dst type
         clock.landing_reader_start depth: -R), the sender's writer START W edges later (src type
-        clock.landing_writer_start on that output bus: +W), a registered ring writer (landing_ring_wreg: +depth) and an
-        output q register outside the ring (landing_output_qreg: -1)."""
+        clock.landing_writer_start on that output bus: +W), a registered ring writer (landing_ring_wreg: +depth, start_reg_buses included) and an
+        output q register outside the ring (landing_output_qreg: -1).  Behind a street the writer START passes one relay per
+        station (+stages), the same rule as count_align_bind.strap_ties and clock_landings."""
         import clock_landings as CL,count_align_bind as CAB
-        dt=self.parts[r['dst']]['type'];st=self.parts[pr['src']['part']]['type'];bus=pr['dst']['bus']
+        v=self.via.get(r.get("port"))   # STREET-LEG: writer = the block before the street, + the street's start relays
+        src,sbus=(v['src'],v['src_bus']) if v else (pr['src']['part'],pr['src']['bus'])
+        dt=self.parts[r['dst']]['type'];st=self.parts[src]['type'];bus=pr['dst']['bus']
         wreg=CL.ring_write_reg(self.raw,dt,bus)
-        return (int(cfg['K'])-CAB.reader_start_depth(self.raw,dt)+CAB.writer_start_depth(self.raw,st,pr['src']['bus'])
+        return (int(cfg['K'])-CAB.reader_start_depth(self.raw,dt)+CAB.writer_start_depth(self.raw,st,sbus)+(v['stages'] if v else 0)
                 +(wreg['depth'] if wreg else 0)-int(CL.output_qreg(self.raw,dt,bus)))
 
     def _stages(self,pn,key,bus,physical):
@@ -661,7 +838,9 @@ class Verification:
             up=self._local_copy(c,pn,'rst_raw_n',lr)
             if up is None:return
             # the copy's D is exactly the planned raw tree node (same walk as every planned reset)
-            self.check_reset(up,pn,lr[1],port='d',wave=True)
+            tree=self.reset_tree(self.parts[pn]['type'],wave=True);dep=self.tree_depths(tree) if tree else {}
+            raw=self._lrst_raw(pn,lr,tree,dep[lr[1]]) if dep.get(lr[1]) is not None else lr[1]
+            self.check_reset(up,pn,raw,port='d',wave=True)
         elif self.term(bits[0])[1:2]!=() and str(self.term(bits[0])[1]).startswith(prefix+'u_cland_lrst_'):
             self.fail(c.path+': undeclared local reset copy on rst_raw_n');return
         if self.release(bits[0])!=self.release(sb[0]):
@@ -698,7 +877,9 @@ class Verification:
         """the start a sender forwards on cland_fstart_out_<bus> (receiver ring t_rst_n, child origin p_start).  Strap
         form (DIE-HEAD-10), every origin but a relay rx: the pin's own face flop u_cland_fstart_<bus>
         (ot_dp_landing_relay); checked here: region clock, d = the live origin's start_d, rst_raw_n = that origin's
-        raw reset (its 0-cycle equality with start is the RTL proof fv_start_o.sh).  Otherwise the shared start."""
+        raw reset (its 0-cycle equality with start is the RTL proof fv_start_o.sh).  Otherwise the shared start.
+        STREET-LEG: a street has no count start of its own, it forwards the start of the block before it (leg_start)."""
+        if (pn,bus) in self.leg_out:return self.leg_start(self.leg_out[pn,bus])
         ca=self.table.get('count_aligned') or {}
         model=self._regional_model(pn)
         if model:
@@ -726,6 +907,26 @@ class Verification:
                 self.equal_input(c,'d',self.writer_start(pn,bus,start_d))
                 if o is not None and not self.hard_boot_raw(c,pn,f"fstart:{bus}"):self.face_raw(c,pn,o)
         return self.output(path,'q')
+
+    def leg_start(self,v):
+        """STREET-LEG (clock_landings._street_rtl): u_cland_leg_<slot>_<k>, one ot_dp_landing_relay per data station on the street's
+        clock, d = the stage before (the first: the FSTART of the block before the street), raw reset = the street's tap nearest
+        to that station.  -> the last stage's q"""
+        from clock_landings import ring_taps
+        from origin_raw import nearest_tap
+        pn=v['street'];tn=self.parts[pn]['type'];t=self.raw['partition_types'][tn];taps=ring_taps(self.raw,tn)
+        prev=self.fstart_net(v['src'],v['src_bus'])
+        if len(v['sites_um'])!=v['stages']:
+            self.fail(f"{pn}.{v['slot']}: {len(v['sites_um'])} station places for {v['stages']} start relays");return ('missing',pn,v['out_bus'])
+        for k,(x,y) in enumerate(v['sites_um']):
+            path=ident(pn)+f".u_cland_leg_{v['slot']}_{k}"
+            first=path not in self._fstart_checked;self._fstart_checked.add(path)
+            c=self.instance(path,'ot_dp_landing_relay') if first else None
+            if c:
+                self.clock(c,pn);self.equal_input(c,'d',[prev])
+                self.check_reset(c,pn,f'rst_n_t{nearest_tap(t,taps,x,y)[0]}',port='rst_raw_n',wave=True)
+            prev=self.output(path,'q')
+        return prev
 
     def _strap_root(self,pn):
         """MESO-STRAP-1 strap form: the root copy of a type that also has child copies keeps its root counter as
@@ -783,7 +984,8 @@ class Verification:
         import clock_landings as CL
         ca=self.table['count_aligned'];ins=defaultdict(list);landed=set();cparts=ca.get('parts')
         for r in rows:
-            pr=ports[r['port']];ins[r['dst']].append(pr['dst']['bus']);landed.update((r['src'],r['dst']))
+            pr=ports[r['port']];ins[r['dst']].append(pr['dst']['bus']);v=self.via.get(r['port'])
+            landed.update((v['src'] if v else r['src'],r['dst']))   # STREET-LEG: a street is no count origin
         by_region={}
         for pn in landed:by_region.setdefault(self.region[pn],[]).append(pn)
         for tag,ps in sorted(by_region.items()):
@@ -845,8 +1047,9 @@ class Verification:
                 tp=next((r for r in rows if r['port']==rg['tree_port']),None)
                 if tp is None or tp['dst']!=pn:self.fail(f'count-aligned region {tag}: tree port {rg["tree_port"]} does not land in {pn}');continue
                 b=ports[tp['port']]['dst']['bus']
-                if self.region.get(tp['src'])!=rg['parent']:
-                    self.fail(f'count-aligned region {tag}: tree port sender {tp["src"]} is not in parent region {rg["parent"]}');continue
+                tsrc=self.via[tp['port']]['src'] if tp['port'] in self.via else tp['src']
+                if self.region.get(tsrc)!=rg['parent']:
+                    self.fail(f'count-aligned region {tag}: tree port sender {tsrc} is not in parent region {rg["parent"]}');continue
                 c=self.instance(path,self._regional_origin_module(pn))
                 if c:
                     self.clock(c,pn);self.check_reset(c,pn,self.ring_reset_node(pn,b,info),'u_cland_rst_'+b,port='rst_raw_n')
@@ -887,11 +1090,22 @@ class Verification:
                     node,relay=self._raw_node(q,ins,qi)
                     self.clock(rx,q);self.check_reset(rx,q,node,relay,port='rst_raw_n')
                     rxd=self.output(ident(pn)+'.u_cland_rstart_tx'+txpin.get(q,CL.RELAY_TX_PIN)[len(CL.RELAY_TX_PIN):],'q')
+                    plain=(self.raw['partition_types'].get(self.parts[q]['type']) or {}).get('landing_relay_rx_pin_plain') is True
                     for i in range(nrx):   # RELAY-RX-STAGES: n declared stages between the pin and the rx flop (same clock)
+                        if i==0 and plain:   # RX-PIN-PLAIN: the pin stage is one reset-less ot_dp_rrelay
+                            pin=self._plain_pin_stage(q,rxd)
+                            if pin is None:break
+                            rxd=pin;continue
                         st=self.instance(ident(q)+f'.u_cland_rstart_rx_p{i}','ot_dp_landing_relay')
                         if not st:break
                         self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(ident(q)+f'.u_cland_rstart_rx_p{i}','q')
                     self.equal_input(rx,'d',[rxd])
+
+    def _plain_pin_stage(self,q,rxd):
+        """RX-PIN-PLAIN: exactly the declared reset-less ot_dp_rrelay on q's region clock, D = the pin.  -> its Q"""
+        rp=ident(q)+'.u_cland_rstart_rx_p0';st=self.byname.get(rp)
+        if st is None or st.module!='ot_dp_rrelay':self.fail(rp+': declared plain pin stage (ot_dp_rrelay) absent');return None
+        self.clock(st,q);self.equal_input(st,'d',[rxd]);return self.output(rp,'q')
 
     def _observer_relay(self):
         """ROW-18: a sidecar observer row with ready_relay prices exactly one ot_dp_landing_face on the observer part's clock

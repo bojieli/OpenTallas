@@ -102,6 +102,7 @@ proc ot_vmh_pinreg_mean {} {
       if {[dict exists $regs $i]} { dict set bnd $i 1 }
     }
   }
+  set ::ot_vmh_bnd_pins [lmap i [dict keys $bnd] {dict get $regs $i}]      ;# clock pins of the boundary registers (ot_vmt_measure)
   set sum 0.0; set n 0; set bad 0; set clocks {}; set pcs {}; set pcn {}
   if {[llength [info commands ot_cf_refresh]]} { catch {ot_cf_refresh} }
   dict for {i unused} $bnd {
@@ -183,4 +184,54 @@ proc ot_vclk_measured_hold {} {
   estimate_parasitics -global_routing
   puts "OT_VCLK_MEASURED_HOLD done hold_cells_before $before after [llength [get_cells -quiet -hierarchical hold*]]"
   report_worst_slack -min -digits 3
+}
+
+# TT-VCLK-MEASURED 12-25 (KV bridges kv3_bb_pc_WS_4__3 / kv3_bb_pc_EN_0__1): the TT setup repair timed the ports against the plan
+# value OT_VCLK_TT (250 ps) while the built tree arrived at 342 ps and sign-off uses the built tree: +27 ps in the flow, -129 ps signed.
+# {mean samples family} of the registers sign-off takes (signoff.py FF_VCLK_TCL, FLOW-30 / DIE-S81-85): clk alone when clk is one of
+# several clocks; the die clock's taps clk_clk_t<N> when none sits on clk; otherwise the one clock there is.  Anything else is an error, which the callers turn into a mark.
+proc ot_vmt_select {percl bad} {
+  if {$bad != 0} { error "$bad boundary registers without a clock arrival" }
+  if {[dict size $percl] == 0} { error "no boundary register with a clock arrival" }
+  if {[dict exists $percl clk]} { lassign [dict get $percl clk] n m; return [list $m $n clk] }
+  if {[dict size $percl] == 1} { lassign [lindex [dict values $percl] 0] n m; return [list $m $n [lindex [dict keys $percl] 0]] }
+  set sum 0.0; set n 0
+  dict for {k v} $percl { if {[regexp {^clk_clk_t[0-9]+$} $k]} { lassign $v c m; set sum [expr {$sum + $c * $m}]; incr n $c } }
+  if {$n == 0} { error "several clocks ([dict keys $percl]) and none is the local clock" }
+  return [list [expr {$sum / $n}] $n clk_taps]
+}
+# is this clock pin on a hard macro?
+proc ot_vmt_hard_pin {p} { return [[[sta::sta_to_db_inst [$p instance]] getMaster] isBlock] }
+proc ot_vmt_measure {} {
+  lassign [ot_vmh_pinreg_mean] mean n bad ncl
+  # only hard macros at the boundary (S81 BF wing): sign-off adds the clock tree inside the macro (signoff.py FF_HARD_*, about 297 ps on
+  # the wing), which this netlist does not show.  No value from here is comparable, so the caller keeps the plan value and marks it.
+  set soft 0
+  foreach p $::ot_vmh_bnd_pins { if {![ot_vmt_hard_pin $p]} { set soft 1; break } }
+  if {!$soft && [llength $::ot_vmh_bnd_pins]} { error "the boundary has only hard macros ([llength $::ot_vmh_bnd_pins]); sign-off adds the clock tree inside them" }
+  return [ot_vmt_select $::ot_vmh_percl $bad]
+}
+# No gate here (OWNER 11-03: only sign-off blocks; COORD 12-25): an arrival that cannot be measured, or one that moved, is a loud mark
+# "OT_TT_VCLK MARK"; run_kit.sh collects the marks in OT_TT_VCLK_MARK.txt.  Sign-off binds the built tree and decides.
+proc ot_vclk_tt_mark {why} { puts "OT_TT_VCLK MARK $why" }
+# -> the bound latency, or "" when the plan value of the SDC stays (sign-off of this kit keeps it, or a mark says why)
+proc ot_vclk_tt_bind {virt} {
+  if {[catch {exec python3 -I [file join $::ot_vmh_dir vclk_ref.py] --tt $::ot_vmh_dir} ref]} { ot_vclk_tt_mark "NOT MEASURED, plan value used: vclk_ref.py --tt failed: [string map {\n { }} $ref]"; return "" }
+  if {[string trim $ref] eq "sdc"} { puts "OT_TT_VCLK sdc (TT sign-off of this kit keeps the SDC latency)"; return "" }
+  if {[string trim $ref] ne "rebind"} { ot_vclk_tt_mark "NOT MEASURED, plan value used: bad vclk_ref.py --tt answer '$ref'"; return "" }
+  if {[catch {ot_vmt_measure} m]} { ot_vclk_tt_mark "NOT MEASURED, plan value used: [string map {\n { }} $m]"; return "" }
+  lassign $m mean n fam
+  set_clock_latency -source $mean $virt
+  puts [format "OT_TT_VCLK measured %.3f samples %d clock %s plan %s" $mean $n $fam [expr {[info exists ::env(OT_VCLK_TT)] ? $::env(OT_VCLK_TT) : "-"}]]
+  return $mean
+}
+# the value the step worked with must still be the built tree's when the step ends
+# -> 1 = keep the repaired database, 0 = the tree moved: the caller hands back the database from before the repair
+proc ot_vclk_tt_check {used} {
+  if {$used eq ""} { return 1 }
+  if {[catch {ot_vmt_measure} m]} { ot_vclk_tt_mark "NOT CHECKED at the end of the step: [string map {\n { }} $m]"; return 1 }
+  lassign $m mean n fam
+  if {abs($mean - $used) > 20.0} { ot_vclk_tt_mark [format "MOVED: port timing used %.3f ps, the built tree arrives at %.3f ps (limit 20); the database from before the repair stays" $used $mean]; return 0 }
+  puts [format "OT_TT_VCLK check used %.3f built %.3f PASS" $used $mean]
+  return 1
 }

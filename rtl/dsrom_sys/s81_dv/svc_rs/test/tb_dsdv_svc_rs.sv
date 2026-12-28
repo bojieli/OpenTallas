@@ -152,7 +152,11 @@ module tb_dsdv_svc_rs;
     endtask
 
     // ---------------- 16 slices ----------------
+`ifdef OT_SVC_SX_SL
+    localparam integer W = 1066, SW = 538, DW = 805, UW = 16;    // RD-SVC-HI sliced score faces (H 16)
+`else
     localparam integer W = 2132, SW = 1076, DW = 805, UW = 16;
+`endif
     wire [3:0] gi_v [0:15], go_v [0:15], si_v [0:15], so_v [0:15];
     wire [4*W-1:0] gi_d [0:15], go_d [0:15]; wire [4*SW-1:0] si_d [0:15], so_d [0:15];
     wire [4*DW-1:0] dn_i [0:15], dn_o [0:15]; wire [4*UW-1:0] up_i [0:15], up_o [0:15];

@@ -29,7 +29,12 @@ KST=${KST:-$(python3 "$H/kst.py" "$BG")}; echo "KST $KST"
 # KV-LAG 12-06: the head kt station depth OT_KV_HEAD_KST of the compile follows the BOUND die: the ECTL HXK in its netlist is
 # 13 + KST + R (R = the declared front-rank lag, OT_KV_RANK_DECLARED).  Before this the compile ran at KST 0 on a kst2 die
 # (d_qk 3 instead of 5).  An explicit OT_KV_HEAD_KST is kept; a netlist with mixed HXK values is refused.
+DIE_HXK=${OT_KV_DIE_HXK:-}
 NL=$(ls "$B"/die_bound_native_mission_lc*.v 2>/dev/null | head -1 || true)
+if [ -z "$DIE_HXK" ] && [ -n "$NL" ]; then
+  DIE_HXK=$(grep -o '[.]HXK([0-9]*)' "$NL" | sort -u | sed 's/[^0-9]//g')
+  [ "$(echo "$DIE_HXK" | wc -w)" = 1 ] || { echo "REFUSED: bound die ECTL HXK values: $DIE_HXK" >&2; exit 5; }
+fi
 if [ -z "${OT_KV_HEAD_KST:-}" ] && [ -n "$NL" ]; then
   HX=$(grep -o '[.]HXK([0-9]*)' "$NL" | sort -u | sed 's/[^0-9]//g' | tr '\n' ' ')
   set -- $HX
@@ -99,6 +104,11 @@ fi
 export OT_KV_ATTN_SERVICE_PAD
 # NO_CONTRACT=1: diagnostic compile without target10 DIECFG (layer/MU/static schedule only; never the image of record)
 CONTRACT="--native-contract results/rtl/native_die_cfg_contract_1713/contract.json --capability 1"; [ "${NO_CONTRACT:-0}" = 1 ] && CONTRACT=
+# the image must fit this die: lane stages from its bus_groups, D_QK from its HXK (netlist, or OT_KV_DIE_HXK when the bind has none)
+if [ -n "$CONTRACT" ]; then
+  [ -n "$DIE_HXK" ] || { echo "REFUSED: no HXK of the bound die (no netlist in $B); give OT_KV_DIE_HXK" >&2; exit 5; }
+  CONTRACT="$CONTRACT --groups $BG --hxk $DIE_HXK"
+fi
 export OT_KV_MU_FRAME_F=${OT_KV_MU_FRAME_F:-2} OT_KV_LINK_IMAGE=$O/img_bnd/d2d_cal_image.svh
 compile_image() {
   export -p | grep -E " (OT_KV_|PYTHONDONTWRITEBYTECODE)" > "$O/compile.env"   # token_gate.sh recompiles with exactly this env

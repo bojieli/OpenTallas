@@ -70,6 +70,11 @@ def soft_in_cycles(typ, bus):
     return int((((typ or {}).get("soft_latency") or {}).get("in") or {}).get(bus, 0) or 0)
 
 
+def soft_out_cycles(typ, bus):
+    """declared later exit of the sender on OUT bus <bus> of plan type <typ> (soft_latency.out, 0 = none): core_latency.soft_out_cycles"""
+    return int((((typ or {}).get("soft_latency") or {}).get("out") or {}).get(bus, 0) or 0)
+
+
 def native_fixed(P, schema, types, ab, tree_dir):
     """-> {lane: (fixed, source regs, destination regs, receiver soft cycles)} for native-source lanes violating
     fixed == source + destination + receiver soft (native_istations.annotate; PRE-PRICE-ONCE-1125: the declared receiver
@@ -90,7 +95,8 @@ def native_fixed(P, schema, types, ab, tree_dir):
         rows = [e for e in (types.get(stn) or {}).get("internal_stations") or [] if isinstance(e, dict) and e.get("conn") == "bus:" + a["bus"]]
         if not rows:
             continue
-        src = len(rows[0].get("regs_um") or [])
+        # SOFT-OUT-NATIVE 12-25: the sender's declared later exit counts as source depth, as native_istations.annotate charges it
+        src = len(rows[0].get("regs_um") or []) + soft_out_cycles(types.get(stn), a["bus"])
         dst = max((len(e.get("regs_um") or []) for e in (types.get(dtn) or {}).get("internal_stations") or []
                    if isinstance(e, dict) and e.get("conn") == "bus:" + b["bus"]), default=0)
         soft = soft_in_cycles(types.get(dtn), b["bus"])
@@ -157,7 +163,7 @@ def _findings(raw, plan_path, tree=None, **_kw):
             for lid, (fx, src, dst, soft) in native_fixed(P, schema, types, ab, tree).items():
                 fixed_bad += 1
                 rs = f" + receiver soft {soft}" if soft else ""
-                hits.append((-1000, _w(f"lane {lid}: FIXED-SPLIT fixed_cycles {fx} != native source stations {src} + destination {dst}{rs} "
+                hits.append((-1000, _w(f"lane {lid}: FIXED-SPLIT fixed_cycles {fx} != native source stations (with the declared later exit) {src} + destination {dst}{rs} "
                                        f"(bind: native stations {lid}: fixed_cycles must equal source {src} + destination {dst}{rs}); "
                                        f"fix: fixed_cycles = {src + dst + soft}")))
             for part, bus, nl in native_out_lanes(P, schema, types, ab):

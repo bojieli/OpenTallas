@@ -247,6 +247,6 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   puts [format "OT_HOLD_PAD %s margin %.1f ends %d padded %d cells %d (%s %.0f ps FF / %.0f ps TT, floor %.1f) setup_blocked %d setup_cut %d clamped %d over_budget %d (budget %d) skipped_nonreg %d secs %d" \
     $tag $margin [llength $ends] $k $tot $cell $ff_ps $tt_ps $floor $blocked $cut $clamped $over $budget $skip [expr {[clock seconds] - $t0}]]
   puts "OT_HOLD_PAD $tag skipped_abut $abut (abutted / dont_touch nets: no pad)"
-  if {$scope} { puts "OT_HOLD_PAD $tag scope zlxt: scope_dropped $sdrop scope_unk $sunk kept [llength $ends]" }
+  if {$scope} { puts "OT_HOLD_PAD $tag scope zlxt: scope_dropped $sdrop scope_unk $sunk kept [llength $ends]" } else { puts "OT_HOLD_PAD $tag scope none: every end below the margin kept [llength $ends]" }
   return $tot
 }
