@@ -96991,3 +96991,4 @@ intel3: ok
 - 2026-12-27 20:02 PST HOST-DOWN epyc14 since 12-28 04:01 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 20:02 PST trend: epyc10 scratch2 167069 MB (floor 50 GB), epyc14 scratch2 197164 MB (floor 150 GB).
 - 2026-12-27 20:03 PST FLEET hourly rt/current promotion: 3590d49bb466 -> 31eafb2d9d01 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 20:04 PST trend: intel3 scratch2 294765 MB.
