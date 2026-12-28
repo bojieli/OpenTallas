@@ -89925,3 +89925,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:14 PST trend: intel3 scratch2 48078 MB.
 - 2026-12-28 14:14 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 22:14Z
 - 2026-12-28 14:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4688 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 14:15 PST trend: epyc10 scratch2 131121 MB (floor 50 GB), epyc14 scratch2 159443 MB (floor 150 GB).
+- 2026-12-28 14:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 14:15 PST SMELL [SMELL-WATCH -> QC-REBUILD-B; cc COORD] 1 kit-class(es): u25 short_new [SILENT] intel3: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
