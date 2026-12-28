@@ -97201,3 +97201,14 @@ intel3: ok
 - 2026-12-27 21:15 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-3856466-1798433965 on tolerant-swine: rc=2 after 971 s, ended 21:15:33, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8r/kv3_hub_Wo.kit.run.log, cmd: --strict-host --no-spill --mem 10 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8r --hosts intel2 -- bash /srv/opentallas- | class=TOOL-TRACEBACK cause=KW_FAIL gen: KIT_RTL_CLOSURE {} KW_REGION_GUIDE none TAP-OFFSET-FILE 943ed465a2b9 kv3_hub_Wo: 468 of 468 taps  | evidence=./kv3_hub_Wo_a/kit8.log: 2026-12-28T04:59:28Z tools 91fd63bc209d520f30facb44be8dd45c9f5e85c6, tree /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w8r_hub/tree, plan 2743f6ef7979, part 01780db19fda ./kv3_hub_Wo_a/kit8.log: 2026-12-28T05:00:26Z clock landing from the bind /srv/opentallas-scratch2/cla
 - 2026-12-27 21:15 PST SMELL [SMELL-WATCH -> TIMING-RUN-KVQC; cc COORD] 1 kit-class(es): 6_final.odb scan [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 21:16 PST DIED [TIMING-RUN-KVQC] ot-run oth-ubuntu-234789-1798425580 on tolerant-swine: rc=1 after 9398 s, ended 21:16:15, log /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/logs/kv3_pv_v8e.log, cmd: --mem 69 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/TIMING-RUN-KVQC/units/kv3_pv_v8e -- bash /srv/openta | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_183948.log: - hold_ff: FAIL WNS -204.13 ps < 0 | evidence=./so_183948.log: SIGNOFF WARN route: edited after route, DRC not re-measured (route DRC record not bound to the final database (no route checkpoint, no binding receipt; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only)) ./so_183948.log: SIGNOFF ADVISORY children: 4 
+- 2026-12-27 21:16 PST FLEET-FIX HOST TABLE 05:16Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 19 GB | 7 (564 GB, oldest 0.2 h) | 190 GB free | new folders ok |
+  | epyc7 | 84 GB | 2 (74 GB, oldest 0.1 h) | 161 GB free | new folders ok |
+  | epyc8 | 142 GB | 0 | 162 GB free | new folders ok |
+  | epyc9 | 1 GB | 0 | 286 GB free | new folders ok |
+  | epyc10 | 157 GB | 1 (48 GB, oldest 0.0 h) | 115 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 69 GB | 8 (937 GB, oldest 0.9 h) | 266 GB free | new folders ok |
+  | epyc14 | 148 GB | 0 | 153 GB free | new folders ok |
+  | intel3 | 16 GB | 1 (96 GB, oldest 0.1 h) | 233 GB free | new folders ok |
