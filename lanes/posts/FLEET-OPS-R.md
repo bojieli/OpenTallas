@@ -10744,3 +10744,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 03:55 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 113.489193846 s (samples 113.760985586,102.255724529,113.489193846, io PSI avg10/avg60 15.03 16.00) at 11:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 03:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 24.145105490 s (samples 24.145105490,25.222704231,23.427608851, io PSI avg10/avg60 0.39 1.02) at 11:49Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-28 04:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4073 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 04:00 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 04:00 PST FLEET HOSTS TABLE 2026-12-28 04:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 829 / 1007 | 150 | 33.54 / 96 | ? / ? | -
+  epyc8 | 344 / 1007 | 74 | 77.62 / 96 | ? / ? | -
+  epyc9 | 318 / 1007 | 200 | 57.80 / 96 | ? / ? | -
+  epyc10 | 359 / 1007 | 68 | 52.19 / 96 | ? / ? | -
+  epyc13 | 196 / 1007 | 144 | 74.61 / 96 | ? / ? | -
+  epyc14 | 268 / 1007 | 71 | 81.13 / 96 | ? / ? | -
+  intel3 | 243 / 1007 | 145 | 53.66 / 112 | ? / ? | -
+  intel2 | 365 / 1007 | 125 | 49.56 / 112 | ? / ? | -
