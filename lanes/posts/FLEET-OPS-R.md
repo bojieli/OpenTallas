@@ -10596,3 +10596,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-27 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3683 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 21:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3698 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3713 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 22:02 PST FLEET HOSTS TABLE 2026-12-27 22:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 423 / 1007 | 148 | 103.22 / 96 | ? / ? | -
+  epyc8 | 201 / 1007 | 147 | 124.91 / 96 | ? / ? | -
+  epyc9 | 279 / 1007 | 249 | 70.09 / 96 | ? / ? | -
+  epyc10 | 378 / 1007 | 117 | 64.14 / 96 | ? / ? | -
+  epyc13 | 116 / 1007 | 249 | 53.85 / 96 | ? / ? | -
+  epyc14 | 212 / 1007 | 140 | 34.60 / 96 | ? / ? | -
+  intel3 | 226 / 1007 | 212 | 57.14 / 112 | ? / ? | -
+  intel2 | 186 / 1007 | 176 | 75.08 / 112 | ? / ? | -
+- 2026-12-27 22:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11144 min, rt/current 1630157228ae: exit 4 (see /home/ubuntu/merge-queue/log)
