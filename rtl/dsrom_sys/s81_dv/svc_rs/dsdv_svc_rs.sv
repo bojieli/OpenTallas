@@ -315,9 +315,14 @@ module dsdv_svc_rs_c #(
 `endif
 
     // ------------------------------------------------------------------ attention share + 2 PC faces
-    wire [2*341-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
+`ifdef OT_RDMEM_WQ
+    localparam integer QRQW = 88;     // RD-SVC-LO-MEM: sliced request link per PC
+`else
+    localparam integer QRQW = 341;
+`endif
+    wire [2*QRQW-1:0] qrq; wire [1:0] qrk, qwd, qrv; wire [2*256-1:0] qr_data; wire [2*17-1:0] qr_tag; wire [2*4-1:0] qr_beat;
     generate for (f = 0; f < 2; f = f + 1) begin : g_pc
-        dsfd_svc_pc u_pc (.ck(ck), .rst(rst), .qrq(qrq[341*f +: 341]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
+        dsfd_svc_pc u_pc (.ck(ck), .rst(rst), .qrq(qrq[QRQW*f +: QRQW]), .rq(rq[341*f +: 341]), .rk(rk[f]), .qrk(qrk[f]),
             .wd(wd[f]), .qwd(qwd[f]), .rv(rv[f]), .r_data(r_data[256*f +: 256]), .r_tag(r_tag[17*f +: 17]),
             .r_beat(r_beat[4*f +: 4]), .qrv(qrv[f]), .qr_data(qr_data[256*f +: 256]), .qr_tag(qr_tag[17*f +: 17]),
             .qr_beat(qr_beat[4*f +: 4]));

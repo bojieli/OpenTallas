@@ -147,6 +147,25 @@
 `define SVC_ATT_PVS pvs     // as built: the preprocessed text is unchanged
 `define SVC_ATT_GDM 7
 `endif
+// RD-SVC-LO-MEM (27 Dec, redesign/SVC-LO-MEM.md), default off:
+//   OT_RDMEM_WQ (needs OT_RD_SLICE): the wq FIFOs are two dsdv_svc_wqt tiles (words stored as 4 beats of 86 b) and qrq
+//     is one 88-b link {sof, valid, data} per PC; a write takes 4 cycles of its PC, reads keep 1 a cycle.
+//   OT_SVC_RO_SL=K (SVC-LO-RS's define, K = beats of their P.V return link): P.V drain words and ROWX export words are
+//     exactly K cycles apart (start = base + K x pvs); compiler windows stretch with it.
+`ifdef OT_SVC_RO_SL
+`ifdef OT_SVC_LX_L5
+`define SVC_RO_SL_WITH_LX
+`endif
+`ifdef OT_SVC_RO_SL_MUT
+`define SVC_RO_AND && ro_g[0] == 1'b0        // negative control: words 2 apart
+`else
+`define SVC_RO_AND && ro_g == 3'd0
+`endif
+`define SVC_ATT_PVD (16'(`SVC_ATT_PVS) * 16'(`OT_SVC_RO_SL))
+`else
+`define SVC_RO_AND
+`define SVC_ATT_PVD 16'(`SVC_ATT_PVS)
+`endif
 module dsdv_svc_att #(
     parameter integer MUT = 0,
     parameter integer DIE_ID = 0,
@@ -183,7 +202,9 @@ module dsdv_svc_att #(
     input  wire                 hw_v,
     input  wire [290:0]         hw_d,
     // the slice's two PC faces (dsfd_svc_pc N faces)
-`ifdef OT_S81_SVC_WQ_RDREG
+`ifdef OT_RDMEM_WQ
+    output wire [2*88-1:0]      qrq,
+`elsif OT_S81_SVC_WQ_RDREG
     output wire [2*341-1:0]     qrq,
 `else
     output reg  [2*341-1:0]     qrq,
@@ -374,6 +395,7 @@ module dsdv_svc_att #(
 `endif
     // ------------------------------------------------------------------ write FIFOs per PC: OWN_ROW codes / scales, host
     // depth 8 each (OWN_ROW: 1 code + 1 scale write per 17-word frame; host: <= 8 words in flight on the 8 host credits)
+`ifndef OT_RDMEM_WQ
 `ifdef OT_SVC_ATT_MEM_MACRO
 `ifdef OT_S81_SVC_WQ_RDREG
     localparam integer WQ_RDREG = 1;
@@ -383,6 +405,7 @@ module dsdv_svc_att #(
     wire [340:0] wq_hd [0:2][0:1];                   // FIFO heads: g_wqm[c].g_pc[p].u_wq_mem
 `else
     reg [340:0] wq [0:2][0:1][0:7];
+`endif
 `endif
     reg [3:0] wq_w [0:2][0:1], wq_r [0:2][0:1];
     reg [2:0] wpush; reg [340:0] wpush_d [0:2]; reg [2:0] wpush_pc;   // registered pushes (one per FIFO class)
@@ -415,10 +438,17 @@ module dsdv_svc_att #(
     wire        ik_pay = pay_mine && f_type == 4'd15 && f_idx == 12'd0 && ik_own;
     reg         ik_scl;                                                    // scale write: the edge after the payload
     always @(posedge clk or negedge rn_a) if (!rn_a) ik_scl <= 1'b0; else ik_scl <= ik_pay;
+`ifdef OT_RDMEM_WQ
+    reg [2:0] ik_sd;
+    always @(posedge clk or negedge rn_a) if (!rn_a) ik_sd <= 3'd0; else ik_sd <= {ik_sd[1:0], ik_scl};
+    wire ik_sfire = ik_sd[2];
+`else
+    wire ik_sfire = ik_scl;
+`endif
     wire [2:0]  ik_by = (MUT == 5) ? ik_c[2:0] ^ 3'd1 : ik_c[2:0];
     always @(posedge clk or negedge rn_a)
         if (!rn_a) wpush <= 0;
-        else wpush <= {hw_mine, ow_blk | ik_pay | ik_scl, ow_blk | ik_pay};
+        else wpush <= {hw_mine, ow_blk | ik_pay | ik_sfire, ow_blk | ik_pay};
     always @(posedge clk) begin
         // class 0: OWN_ROW codes | IK_ROW codes[255:0]; class 1: OWN_ROW scale | IK_ROW codes[511:256], then its scales
         // (an IK payload beat and its scale edge can never meet an OWN_ROW push: one q word a cycle, a following frame's
@@ -427,12 +457,61 @@ module dsdv_svc_att #(
                              : wr_req(ow_ring + 30'(ow_slot[6:1]), 32'hffffffff, q_d[255:0], 17'h1fffe);
         wpush_pc[0] <= ik_pay ? ik_pc : ow_slot[0];
         wpush_d[1] <= ik_pay ? wr_req(ik_base + 30'({ik_c, 1'b1}), 32'hffffffff, q_d[511:256], 17'h1fffe)
-                    : ik_scl ? wr_req(ik_base + 30'd32 + 30'(ik_c[3]), 32'hf << (4 * ik_by), 256'(ik_sc) << (32 * ik_by), 17'h1fffe)
+                    : ik_sfire ? wr_req(ik_base + 30'd32 + 30'(ik_c[3]), 32'hf << (4 * ik_by), 256'(ik_sc) << (32 * ik_by), 17'h1fffe)
                     : wr_req(ow_ring + 30'd64 + 30'(ow_slot[6]), 32'd1 << ow_by, 256'(q_d[263:256]) << (8 * ow_by), 17'h1fffe);
-        wpush_pc[1] <= (ik_pay || ik_scl) ? ik_pc : ow_slot[5];
+        wpush_pc[1] <= (ik_pay || ik_sfire) ? ik_pc : ow_slot[5];
         wpush_d[2] <= wr_req(hw_d[285:256], 32'hffffffff, hw_d[255:0], 17'h1ffff);
         wpush_pc[2] <= hw_pc[0];
     end
+
+`ifdef OT_RDMEM_WQ
+`ifndef OT_RD_SLICE
+    initial $fatal(1, "OT_RDMEM_WQ requires OT_RD_SLICE");
+`endif
+    // serialised where produced: the same D-side words and strobes as wpush_d / wpush above
+    wire [2:0] sv = {hw_mine, ow_blk | ik_pay | ik_sfire, ow_blk | ik_pay};
+    wire [340:0] sd [0:2];
+    assign sd[0] = ik_pay ? wr_req(ik_base + 30'({ik_c, 1'b0}), 32'hffffffff, q_d[255:0], 17'h1fffe)
+                          : wr_req(ow_ring + 30'(ow_slot[6:1]), 32'hffffffff, q_d[255:0], 17'h1fffe);
+    assign sd[1] = ik_pay ? wr_req(ik_base + 30'({ik_c, 1'b1}), 32'hffffffff, q_d[511:256], 17'h1fffe)
+                 : ik_sfire ? wr_req(ik_base + 30'd32 + 30'(ik_c[3]), 32'hf << (4 * ik_by), 256'(ik_sc) << (32 * ik_by), 17'h1fffe)
+                 : wr_req(ow_ring + 30'd64 + 30'(ow_slot[6]), 32'd1 << ow_by, 256'(q_d[263:256]) << (8 * ow_by), 17'h1fffe);
+    assign sd[2] = wr_req(hw_d[285:256], 32'hffffffff, hw_d[255:0], 17'h1ffff);
+    wire [2:0] tx_v, tx_fault;
+    wire [257:0] tx_d;
+    for (genvar sk = 0; sk < 3; sk = sk + 1) begin : g_wqser
+        ot_rd_ser #(.W(341), .N(4), .CRD(0)) u_ser (.clk(clk), .rst(!rn_a), .in_valid(sv[sk]), .in_ready(),
+            .in_data(sd[sk]), .tx_valid(tx_v[sk]), .tx_sof(), .tx_data(tx_d[86*sk +: 86]), .crd_ret(1'b0),
+            .fault(tx_fault[sk]));
+    end
+    // the PC of a word stays with all 4 of its beats (wpush_pc is rewritten every cycle)
+    reg [2:0] tx_pch;
+    integer hk;
+    always @(posedge clk) for (hk = 0; hk < 3; hk = hk + 1) if (wpush[hk]) tx_pch[hk] <= wpush_pc[hk];
+    wire [2:0] tx_pc = (wpush & wpush_pc) | (~wpush & tx_pch);
+    // a word is visible to the issue logic only after its last beat is in the macro (4 stages after wpush)
+    reg [2:0] cv [1:4], cp [1:4];
+    integer ci;
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) begin for (ci = 1; ci <= 4; ci = ci + 1) cv[ci] <= 3'd0; end
+        else begin cv[1] <= wpush; for (ci = 2; ci <= 4; ci = ci + 1) cv[ci] <= cv[ci-1]; end
+    always @(posedge clk) begin cp[1] <= wpush_pc; for (ci = 2; ci <= 4; ci = ci + 1) cp[ci] <= cp[ci-1]; end
+    wire [2:0] wcm = cv[4], wcm_pc = cp[4];
+    reg [1:0] pend;                 // a push for this PC is still in flight: its reads wait (writes before reads)
+    integer pp;
+    always @(*) begin
+        for (pp = 0; pp < 2; pp = pp + 1)
+            pend[pp] = |(wpush & (pp == 1 ? wpush_pc : ~wpush_pc)) | |(cv[1] & (pp == 1 ? cp[1] : ~cp[1])) |
+                       |(cv[2] & (pp == 1 ? cp[2] : ~cp[2])) | |(cv[3] & (pp == 1 ? cp[3] : ~cp[3])) |
+                       |(cv[4] & (pp == 1 ? cp[4] : ~cp[4]));
+`ifdef OT_RDMEM_WQ_MUT_PEND
+        pend = 2'b00;               // negative control: reads may pass a write in flight
+`endif
+    end
+    reg [1:0] wbusy [0:1];          // the 3 cycles after a write pop: the PC's link carries its beats
+`else
+    wire [2:0] wcm = wpush, wcm_pc = wpush_pc;
+`endif
 
     // ------------------------------------------------------------------ SEL_IDS -> per-rank stack table + own-row fetch
     reg [9:0] s_first; reg [9:0] s_cnt;
@@ -548,6 +627,13 @@ module dsdv_svc_att #(
         e = '0; o144 = '0;
         for (p = 0; p < 2; p = p + 1) begin
             nreq[p] = '0; nv[p] = 1'b0; npop[p] = 3'd7; nwin[p] = 1'b0; nsc[p] = 1'b0; nf[p] = 1'b0;
+`ifdef OT_RDMEM_WQ
+            if (cr[p] != 0 && wbusy[p] == 2'd0) begin
+                if (wq_w[2][p] != wq_r[2][p]) begin nv[p] = 1; npop[p] = 3'd2; end
+                else if (wq_w[0][p] != wq_r[0][p]) begin nv[p] = 1; npop[p] = 3'd0; end
+                else if (wq_w[1][p] != wq_r[1][p]) begin nv[p] = 1; npop[p] = 3'd1; end
+                else if (pend[p]) nv[p] = 1'b0;
+`else
             if (cr[p] != 0) begin
 `ifdef OT_SVC_ATT_MEM_MACRO
                 if (wq_w[2][p] != wq_r[2][p]) begin nv[p] = 1; nreq[p] = WQ_RDREG ? '0 : wq_hd[2][p]; npop[p] = 3'd2; end
@@ -557,6 +643,7 @@ module dsdv_svc_att #(
                 if (wq_w[2][p] != wq_r[2][p]) begin nv[p] = 1; nreq[p] = wq[2][p][wq_r[2][p][2:0]]; npop[p] = 3'd2; end
                 else if (wq_w[0][p] != wq_r[0][p]) begin nv[p] = 1; nreq[p] = wq[0][p][wq_r[0][p][2:0]]; npop[p] = 3'd0; end
                 else if (wq_w[1][p] != wq_r[1][p]) begin nv[p] = 1; nreq[p] = wq[1][p][wq_r[1][p][2:0]]; npop[p] = 3'd1; end
+`endif
 `endif
                 else if (wr_on[p]) begin
                     nv[p] = 1; nwin[p] = 1;
@@ -1152,6 +1239,15 @@ module dsdv_svc_att #(
     reg [PA:0] pvw, pvr;
     reg [2:0] p_i;
     reg [3:0] pv_n;
+`ifdef OT_SVC_RO_SL
+`ifdef SVC_RO_SL_WITH_LX
+    initial $fatal(1, "OT_SVC_RO_SL is not combined with OT_SVC_LX_L5");
+`endif
+    reg [2:0] ro_g;                  // phase of the K-cycle word slot; 0 at the first word of a drain / export pass
+    initial if (`OT_SVC_RO_SL < 2 || `OT_SVC_RO_SL > 8) $fatal(1, "OT_SVC_RO_SL must be 2 .. 8");
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) ro_g <= 3'd0; else ro_g <= ((dr_on || x_em) && ro_g != 3'(`OT_SVC_RO_SL - 1)) ? ro_g + 3'd1 : 3'd0;
+`endif
 `ifdef OT_SVC_PVQ_MACRO
     // SVC-LO-PVQ (SVC-LO-RTL 12-22, opt-in; undefined = as built): the P.V buffer (PVQ x PVB flops and a PVQ:1 read mux of
     // PVB bits; 8 x 1,064 on the H8 kits) as generated 1R1W macros, cycle-exact (dsdv_svc_mem_ar, SYNC 0): the D input of
@@ -1166,7 +1262,7 @@ module dsdv_svc_att #(
 `else
     localparam integer PVQ_MUT = 0;
 `endif
-    wire [PA:0] pvr_n = (pvown && dr_on && p_i == 3'd4) ? pvr + 1'b1 : pvr;
+    wire [PA:0] pvr_n = (pvown && dr_on `SVC_RO_AND && p_i == 3'd4) ? pvr + 1'b1 : pvr;
     wire [PVB-1:0] pb;
     dsdv_svc_mem_ar #(.W(PVB), .DEPTH(PVQ), .AW(PA), .MUT(PVQ_MUT)) u_pvq_mem (
         .clk(clk), .ra_n(pvr_n[PA-1:0]), .we(pv_v), .wa(pvw[PA-1:0]), .wd({pv_c, pv_y, pv_f}), .rd(pb));
@@ -1193,15 +1289,15 @@ module dsdv_svc_att #(
         xhalf(export_valid_q[0], export_tile_q, export_rank0_q, lrd[0 +: 144])};
     assign pv_od = export_word_q ? pv_export : pv_saved;
     always @(posedge clk) begin
-        export_word_q <= !dr_on && RX && x_em;
-        if (!dr_on && RX && x_em) begin
+        export_word_q <= !dr_on && RX && x_em `SVC_RO_AND;
+        if (!dr_on && RX && x_em `SVC_RO_AND) begin
             export_head_q <= x5 == 3'd0;
             export_tile_q <= tile;
             export_valid_q <= {x_v1, x_v0};
             export_rank0_q <= x_q0;
             export_rank1_q <= x_q1;
         end
-        if (dr_on)
+        if (dr_on `SVC_RO_AND)
             pv_saved <= (p_i == 0) ? {1'b1, pv_provenance, pb[PVB-1 -: 8], pv_header_flags} :
                 {1'b0, 512'(pb[NT*H + 32'(p_i - 1)*H*32 +: H*32])};
         else if (export_word_q)
@@ -1261,13 +1357,26 @@ module dsdv_svc_att #(
 `endif
 `endif
 `else
-    always @(posedge clk) if (dr_on)
+    always @(posedge clk) if (dr_on `SVC_RO_AND)
         pv_od <= (p_i == 0) ? {1'b1, pv_provenance, pb[PVB-1 -: 8], pv_header_flags} : {1'b0, 512'(pb[NT*H + 32'(p_i - 1)*H*32 +: H*32])};
-        else if (RX && x_em)
+        else if (RX && x_em `SVC_RO_AND)
         pv_od <= {x5 == 3'd0, xhalf(x_v1, tile, x_q1, lrd[1][143:0]), xhalf(x_v0, tile, x_q0, lrd[0][143:0])};
 `endif
 `endif
 
+`ifdef OT_RDMEM_WQ
+    for (genvar tp = 0; tp < 2; tp = tp + 1) begin : g_wqt
+`ifdef OT_RDMEM_WQ_MUT
+        localparam integer TMUT = `OT_RDMEM_WQ_MUT;
+`else
+        localparam integer TMUT = 0;
+`endif
+        dsdv_svc_wqt #(.MUT(TMUT)) u_wqt (
+            .clk(clk), .rst_n(rn_a), .pv(tx_v & (tp == 1 ? tx_pc : ~tx_pc)), .pd(tx_d),
+            .pop_v(nv[tp] && npop[tp] != 3'd7), .pop_c(npop[tp][1:0]),
+            .rd_v(nv[tp] && npop[tp] == 3'd7), .rd_cmd(nreq[tp][52:0]), .o_q(qrq[88*tp +: 88]));
+    end
+`endif
 `ifdef OT_SVC_ATT_MEM_MACRO
     // ------------------------------------------------------------------ DIE-S81-85 form A (3) (11-09): sw / wq / qmem as
     // generated 1R1W macros (ot_sram_1r1w_32x128_m1_r0c0), cycle-exact (dsdv_svc_mem_ar / _la; tb_svc_mem_ar + svc_rs lock-step):
@@ -1307,6 +1416,7 @@ module dsdv_svc_att #(
     dsdv_svc_mem_la #(.W(512), .AW(5), .MUT(MEM_MUT)) u_sw_mem (
         .clk(clk), .rp(sw_r[4:0]), .we(sel_pay), .wa(sw_w[4:0]), .wd(sel_d), .rd(swd));
 `endif
+`ifndef OT_RDMEM_WQ
     genvar gwc, gwp;
     for (gwc = 0; gwc < 3; gwc = gwc + 1) begin : g_wqm
         for (gwp = 0; gwp < 2; gwp = gwp + 1) begin : g_pc
@@ -1326,6 +1436,7 @@ module dsdv_svc_att #(
                 .read_req(nreq[port]), .request(qrq[341*port +: 341]));
         end
     end
+`endif
     // pvq is not converted in this block: -DOT_SVC_PVQ_MACRO converts it where it is declared (u_pvq_mem above); without that
     // define it stays a flop array here (some bound flows map it to 32x128 macros themselves: ot_t7_pvq_capture_v2).
 `ifdef OT_S81_SVC_QMEM_RDREG
@@ -1379,7 +1490,9 @@ module dsdv_svc_att #(
     always @(posedge clk) begin
         // write FIFO pushes
 `ifndef OT_SVC_ATT_MEM_MACRO
+`ifndef OT_RDMEM_WQ
         for (k = 0; k < 3; k = k + 1) if (wpush[k]) wq[k][wpush_pc[k]][wq_w[k][wpush_pc[k]][2:0]] <= wpush_d[k];
+`endif
 `endif
         // q store
 `ifndef OT_SVC_ATT_MEM_MACRO
@@ -1446,7 +1559,9 @@ module dsdv_svc_att #(
         ekv_m <= kc_m;
         // PC request flops
 `ifndef OT_S81_SVC_WQ_RDREG
+`ifndef OT_RDMEM_WQ
         for (k = 0; k < 2; k = k + 1) qrq[341*k +: 341] <= nv[k] ? nreq[k] : '0;
+`endif
 `endif
     end
 
@@ -1458,6 +1573,9 @@ module dsdv_svc_att #(
                 fq_w[k] <= 0; fq_r[k] <= 0;
             end
             sw_w <= 0; sw_r <= 0; sw_i <= 0;
+`ifdef OT_RDMEM_WQ
+            wbusy[0] <= 2'd0; wbusy[1] <= 2'd0;
+`endif
 `ifndef OT_SVC_SEL_PENDING
             sel_held <= 0;
 `endif
@@ -1476,10 +1594,15 @@ module dsdv_svc_att #(
             sm_st <= 0; sm_rv <= 0; sm_rp <= 0; sm_rj <= 0; sm_kind <= 0; sm_jid <= 0; sm_rd <= 0;
         end else begin
             // ---- write FIFO pointers
-            for (k = 0; k < 3; k = k + 1) if (wpush[k]) begin
-                wq_w[k][wpush_pc[k]] <= wq_w[k][wpush_pc[k]] + 1'b1;
-                if (wq_w[k][wpush_pc[k]] - wq_r[k][wpush_pc[k]] >= 4'd8) fc[0] <= 1'b1;
+            for (k = 0; k < 3; k = k + 1) if (wcm[k]) begin
+                wq_w[k][wcm_pc[k]] <= wq_w[k][wcm_pc[k]] + 1'b1;
+                if (wq_w[k][wcm_pc[k]] - wq_r[k][wcm_pc[k]] >= 4'd8) fc[0] <= 1'b1;
             end
+`ifdef OT_RDMEM_WQ
+            if (|tx_fault) fc[0] <= 1'b1;      // two pushes of one class closer than 4 cycles (rate contract)
+            for (k = 0; k < 2; k = k + 1)
+                wbusy[k] <= (nv[k] && npop[k] != 3'd7) ? 2'd3 : (wbusy[k] != 0) ? wbusy[k] - 2'd1 : 2'd0;
+`endif
             // ---- issue
             iss_host <= 0;
             for (k = 0; k < 2; k = k + 1) begin
@@ -1563,7 +1686,7 @@ module dsdv_svc_att #(
                     if (!q_d[30] && x_ovf) fc[24] <= 1'b1;           // held-list export after the list overflowed XN
                     x_arm <= 1'b1; x_gc <= gd_s; xo <= q_d[15:0]; nxw <= q_d[21:16]; xb <= q_d[28:22]; x_last <= q_d[29];
                     x_ro <= q_d[30]; x_np <= q_d[30] ? q_d[34:31] : 4'd0; x_xp <= q_d[46:35]; x_wb <= 0;
-                    x_t <= q_d[15:0] + 16'(`SVC_ATT_PVS);
+                    x_t <= q_d[15:0] + `SVC_ATT_PVD;
                 end else if (x_arm) begin
                     if (x_gc == 0) begin x_arm <= 1'b0; x_on <= 1'b1; xc <= 16'd1; end
                     else x_gc <= x_gc - 1'b1;
@@ -1573,7 +1696,7 @@ module dsdv_svc_att #(
                         x_em <= 1'b1; xi <= 0; x5 <= 0;
                         if (!x_ro && x_last && 32'(x_n) > 32'(xb) + 2 * 32'(nxw)) fc[26] <= 1'b1;   // budget overflow
                     end
-                    if (x_em) begin
+                    if (x_em `SVC_RO_AND) begin
                         xi <= xi + 1'b1; x5 <= (x5 == 3'd4) ? 3'd0 : x5 + 1'b1;
                         if (xi + 1'b1 == nxw) begin
                             x_em <= 1'b0;
@@ -1671,7 +1794,7 @@ module dsdv_svc_att #(
             // ---- scores: straight to the score exchange (valid-only, no credit)
             // ---- P.V words: owner slices emit 5 words a beat (valid-only, never stalled)
             pv_ov <= 1'b0;
-            if (RX && x_em) pv_ov <= 1'b1;
+            if (RX && x_em `SVC_RO_AND) pv_ov <= 1'b1;
             if (pv_v) begin
                 pv_n <= pv_n + 1'b1;
                 if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
@@ -1682,9 +1805,9 @@ module dsdv_svc_att #(
 `ifdef OT_SVC_LX_L5
                 if (lx_hit_q) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
 `else
-                if (dr_arm && !go && jc == pvo + 16'(`SVC_ATT_PVS)) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
+                if (dr_arm && !go && jc == pvo + `SVC_ATT_PVD) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
 `endif
-                if (dr_on) begin
+                if (dr_on `SVC_RO_AND) begin
                     pv_ov <= 1'b1;
                     if (p_i == 3'd0 && pvw == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
                     p_i <= (p_i == 3'd4) ? 3'd0 : p_i + 1'b1;
