@@ -12253,3 +12253,11 @@
 - 2026-12-27 21:50 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
 - 2026-12-27 21:50 PST FLEET load table: 2026-12-28T05:50:28Z | intel2 84.88/112 209GB MemAvailable, disk 95% used | epyc7 138.19/96 333GB MemAvailable, disk 98% used | epyc8 110.10/96 284GB MemAvailable, disk 98% used | epyc9 80.65/96 76GB MemAvailable, disk 97% used | epyc10 68.79/96 362GB MemAvailable, disk 99% used | epyc13 54.45/96 208GB MemAvailable, disk 97% used | epyc14 34.69/96 193GB MemAvailable, disk 98% used | intel3 56.16/112 166GB MemAvailable, disk 94% used
 - 2026-12-27 21:50 PST FLEET die-memwatch: epyc9 MemAvailable 7% (73 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3428868-1798433144;]; largest resident containers: dpkit-serdes__t1__clfe1f0815-1554127 57.22GiB;kvhh-m1v1-p 108.2GiB;prd-s2eco-dp_dsdv_slice_lepe_mu_C__t1-4027133 131.8GiB;prd-s2eco-dp_dsdv_slice_kv512_C__t1-2793361 210.5GiB;prd-s2eco-dp_dsdv_slice_iq_C__t1-2452560 192.3GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-27 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 16 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-27 21:23:31 ref=refs/heads/coord/state old=7b61e95aadfb new=c6ecce5e8f40 user=ubuntu cwd=/home/ubuntu/coord chain: <- [358483 /usr/bin/git commit -q -m COUNT: three-number inputs refreshed (8 rings clean); signed-but-dirty list -- lanes/LEAF-DBS.tsv lanes/M1V1-RESULTS.tsv lanes/PARENT-CORES.tsv lanes/TIMING-HOLD.tsv lanes/TH] <- [357686 /bin/bash bin/coord-commit.sh COUNT: three-number inputs refreshed (8 rin
+  import csv
+  csv.field_size_limit(10**8)
+  T={(x["die"],x["unit"]):x for x in csv.DictReader([x for x in open("lanes/STAGE1-TALLY.tsv") if x[0]!="#"],delimiter="\t")}
+  R={f[0]:(f[1],f[2]) for f in (l.rstrip("\n").split("\t") for l in open("lanes/M1V1-RESULTS.tsv") if l[0]!="#")}
+  P={tuple(f[:2]):f[2].split(",") for f in (l.rstrip("\n").split("\t") for l in open("lanes/PARENT-CORES.tsv") if l[0]!="#")}
+  o="# COUNT 27 Dec 21:4x: units still counted signed whose M1/V1 count is non-zero (mostly census results that came after X17). NOT removed; COORD decides.\n# die\tunit\tdb_sha12\twhere\tcounts\n"
+  for l in open("lanes/THREE-NUMBERS.tsv"):
