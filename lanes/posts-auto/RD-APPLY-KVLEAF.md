@@ -1,0 +1,1 @@
+- 2026-12-27 17:51 PST DIED [RD-APPLY-KVLEAF] ot-run otrun-civil-redfish-3487607 on civil-redfish: rc=78 after 4 s, ended 01:51:05, log none, cmd: --mem 12 -- python3 -I peek.py /srv/opentallas-scratch2/claude/DIE-S81/t30kv9b/rel/ot_s81sl_kv_leaf__t2/t30kv9.json | class=NOT-RUN cause=NOT-RUN SETUP: script ./peek.py missing
