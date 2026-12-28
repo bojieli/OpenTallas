@@ -88007,3 +88007,4 @@ intel3: ok
 - 2026-12-28 07:18 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 15:18Z
 - 2026-12-28 07:18 PST DIED [DIE-HEAD-QC] ot-run otrun-loved-redfish-2110977 on loved-redfish: rc=78 after 10 s, ended 15:18:32, log none, cmd: --mem 4 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/uciesim -- bash rtl/test/run_ucie_share_relay.sh /srv/opentallas-scratch2/claude/D | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/uciesim exists on none of the candidate hosts
 - 2026-12-28 07:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 07:20 PST FLEET epyc14 scratch2 free 142 GB (< 150): fleet floor alarm
