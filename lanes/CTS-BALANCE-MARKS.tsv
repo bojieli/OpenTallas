@@ -111,3 +111,43 @@ S81	ot_s81sl_vq	4690c41caa93	-	timing	CTS log not found	-
 S81	ot_s81sl_vs	e9eef03d5cc3	-	timing	CTS log not found	-
 S81	ot_s81sl_vsw	4706c42b7f6b	-	timing	CTS log not found	-
 S81	ot_s81sl_xrt3	622ffe3b922e	-	timing	CTS log not found	-
+HEAD	hd_ctl	2504eecda99a	-	timing	insertion outside plan band	reset checks: VIOLATED tt recovery -32.51
+HEAD	hd_ctl_e	a350408a6122	-	timing	insertion outside plan band	reset checks: not read
+HEAD	hd_mesh_e	19b42862ae4e	-	timing	insertion outside plan band	reset checks: met
+HEAD	hd_st_m	3a540500bed0	-	timing	insertion outside plan band	reset checks: met
+HEAD	ot_s81hd_lep_pair	44c8f27e422f	signed	timing	insertion outside plan band	reset checks: not read
+KV	kv3_io_cor	7eb9bcf07cd2	signed	timing	insertion outside plan band	reset checks: met
+KV	kv3_io_ft	7e9e4e8583f5	signed	timing	insertion outside plan band	reset checks: met
+KV	kv3_io_ft_v1	2d6ac1eb336c	signed	timing	insertion outside plan band	reset checks: met
+KV	qkd_hr_core_order	28051af9d158	-	timing	insertion outside plan band	reset checks: not read
+KV	qkd_hr_ingest_eng	17e2f6026a05	signed	timing	insertion outside plan band	reset checks: not read
+KV	qkd_hr_phy_pad	550451afc2a1	-	timing	insertion outside plan band	reset checks: not read
+QC	coll_ft__cl78c7b300	31f31d5c3f20	signed	timing	insertion outside plan band	reset checks: met
+QC	ot_coll_fold_slice	182b8bf904a9	-	timing	insertion outside plan band	reset checks: not read
+QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83	signed	timing	insertion outside plan band	reset checks: VIOLATED ff removal -51.31, tt removal -54.07
+QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcd	signed	timing	insertion outside plan band	reset checks: not read
+QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f	signed	timing	insertion outside plan band	reset checks: not read
+QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536	signed	timing	insertion outside plan band	reset checks: not read
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	-	timing	insertion outside plan band	reset checks: met
+QC	sle_cland_w2_e_200	d300246f8720	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w515_n	205980c56fa4	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w515_n_300	2e19de443f80	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w515_n_301	2a8cf1b9ce6c	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w515_s_200	c2ab3f6d9990	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w515_s_201	98a58c711347	-	timing	insertion outside plan band	reset checks: no reset check in log
+QC	sle_cland_w517_n_200	ee80414b943d	-	timing	insertion outside plan band	reset checks: no reset check in log
+QC	sle_cland_w517_s_300	367a8fa384c3	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w517_s_301	6b8b334b2fcb	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w765_e_200	ea34fa385307	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_cland_w767_e_200	0da2c80b2048	-	timing	insertion outside plan band	reset checks: not read
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a	signed	timing	insertion outside plan band	reset checks: met
+QC	sle_stm_v2__cl55be2264	5b4f03799372	signed	timing	insertion outside plan band	reset checks: met
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	signed	timing	insertion outside plan band	reset checks: met
+QC	slw_st_a_v2__clf4365a62	6fafb946a33f	-	timing	insertion outside plan band	reset checks: not read
+QC	sta_region_nb0_h17_n7_s8_bt3	0831b8de6b6e	-	timing	insertion outside plan band	reset checks: met
+S81	ot_s81dv_eng_finish	62632dbdb708	-	timing	insertion outside plan band	reset checks: not read
+S81	ot_s81dv_norm_finish	7e45396df30a	-	timing	insertion outside plan band	reset checks: not read
+S81	ot_s81sl_vq	4690c41caa93	-	timing	insertion outside plan band	reset checks: not read
+S81	ot_s81sl_vsw	4706c42b7f6b	-	timing	insertion outside plan band	reset checks: not read
+S81	ot_s81sl_xrt3	622ffe3b922e	-	timing	insertion outside plan band	reset checks: not read
+S81	ot_v41_bf16_half	cf7f0c05ea6b	-	timing	insertion outside plan band	reset checks: not read
