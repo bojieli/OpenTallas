@@ -87083,3 +87083,4 @@ intel3: ok
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 03:46 PST trend: intel3 scratch2 158193 MB.
 - 2026-12-28 03:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 131 containers {'NO-PROGRESS': 1, 'DRT-BOX-STALL': 1, 'YOUNG': 96, 'NO-DATA': 17, 'KEEP': 5, 'PROGRESS': 11}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 23.7 h] REPORT-ONLY: lane-own kit (D
+- 2026-12-28 03:47 PST DIED [C1X-A] ot-run otrun-loved-redfish-292855 on loved-redfish: rc=78 after 9 s, ended 11:47:53, log /srv/opentallas-scratch2/claude/C1X-A/t8cure/otrun2.log, cmd: --direct --mem 24 --threads 1 --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/t8cure -- bash /srv/opentallas-scratch2/claude/C1X-A/t8 | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/C1X-A/t8cure exists on none of the candidate hosts (epyc1
