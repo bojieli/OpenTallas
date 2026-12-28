@@ -12322,3 +12322,4 @@
 - 2026-12-28 00:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 00:11 PST FLEET watch: intel3 MemAvailable 7.0% (line 10%, level 1). Top 3 by memory: 101 GB /dpkit-svc_hi_dsdv_svc_rs__t5-3960650 paused=false oth-ubuntu-3876890-1798431703;87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;77 GB /dpkit-svc_lo_dsdv_svc_rs__t2-1701106 paused=false oth-ubuntu-1700784-1798383968; No action by me.
 - 2026-12-28 00:11 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.1 h old (> 12 h); no counted database is released;
+- 2026-12-28 00:12 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.1 h old (> 12 h); no counted database is released;
