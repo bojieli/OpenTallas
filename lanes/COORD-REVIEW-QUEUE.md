@@ -98332,3 +98332,9 @@ intel3: ok
 - 2026-12-28 01:30 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 01:30 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 61.4 h old (> 12 h); no counted database is released;
 - 2026-12-28 01:30 PST DISK-WARN epyc9 /srv/opentallas-scratch: only 131 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 01:30 PST trend: intel3 scratch2 164163 MB.
+- 2026-12-28 01:30 PST FLEET ALERT epyc8 scratch2 free 98 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 01:30 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-HUB-HGI, COORD; cc KV-INT-R3] 1 kit-class(es): kit8r 3_3_place_gp [PLACE] epyc13: timing-driven repair looping: 11 timing-driven passes (> 8); render render-skipped: MemAvailable 134 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-28 01:31 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:30Z: MemAvailable 368 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 01:31 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
