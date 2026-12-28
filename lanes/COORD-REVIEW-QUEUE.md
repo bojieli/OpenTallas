@@ -98623,3 +98623,4 @@ intel3: ok
 - 2026-12-28 02:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 62.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 02:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 62.7 h old (> 12 h); no counted database is released;
 - OPS-LANE 02:51 PST trend: intel3 scratch2 128067 MB.
+- 2026-12-28 02:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current b60fb4a8905c != hub d2a414159791. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
