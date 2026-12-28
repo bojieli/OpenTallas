@@ -1076,7 +1076,8 @@ def elab(ab, base, out_dir, mem_gb=32, idx=None, on_sources=None):
         defs = [d.removeprefix("-D") for d in ab.get("defines", [])]
         bb = pbb = ()
         if ab.get("frontend", "native") == "slang":
-            names = set(SWG.library([SWG.prep(Path(f).read_text(errors="replace"), defs) for f in svc_src]))
+            names = set(SWG.library([SWG.prep(Path(f).read_text(errors="replace"), defs, Path(f), sorted({Path(x).parent for x in svc_src}))
+                             for f in svc_src]))
             bb = names - set(ab.get("dissolve", [])) - {ab["top"]}
             pbb = set(ab.get("slang_parameterized_blackboxes", []))
         r = SWG.run(Path(base), defs, svc_src, SWG.DEFAULT_MODULES, nl[0] if nl else None, bb, pbb)

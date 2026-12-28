@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "dsdv_svc_sl.svh"
 `ifndef OT_SVC_HV
 `ifdef OT_SVC_H8
 `define OT_SVC_HV 8
@@ -20,8 +21,8 @@ module dsdv_svc_rs_pvso_entry #(parameter integer PVSO_ENABLE=0, parameter integ
     input  wire [32:0] j, output wire [1:0] jd, input wire [512:0] q,   // the die's 513-b q lane {d 512, v}
     input wire [291:0] hw, output wire [8:0] hc,
     output wire fault, output wire [1:0] st_rg,
-    input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
-    input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
+    input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
+    input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
     input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
     input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,

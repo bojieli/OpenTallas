@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "dsdv_svc_sl.svh"
 `ifndef OT_SVC_HV
 `ifdef OT_SVC_H8
 `define OT_SVC_HV 8
@@ -28,9 +29,9 @@ module dsdv_svc_rs_fv_0110101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     output wire go_v_n,
     output wire [GP-1:0] go_d_n,
     input wire si_v_n,
@@ -49,12 +50,12 @@ module dsdv_svc_rs_fv_0110101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -62,13 +63,13 @@ module dsdv_svc_rs_fv_0110101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -114,12 +115,12 @@ module dsdv_svc_rs_fv_4224242442 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_e,
-    output wire [804:0] dn_o_s,
+    input wire [`SVC_DNW-1:0] dn_i_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
     input wire [15:0] up_i_s,
     output wire [15:0] up_o_e,
-    input wire [513:0] ri_s,
-    output wire [513:0] ro_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    output wire [`SVC_ROW-1:0] ro_e,
     input wire gi_v_s,
     input wire [GP-1:0] gi_d_s,
     output wire go_v_e,
@@ -142,13 +143,13 @@ module dsdv_svc_rs_fv_4224242442 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = dn_i_e;
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
-    assign dn_o_s = c_dn_o[2414:1610];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = dn_i_e;
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -156,13 +157,13 @@ module dsdv_svc_rs_fv_4224242442 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_e = c_up_o[31:16];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_e = c_ro[1027:514];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_e = c_ro[`SVC_ROW*1 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -210,9 +211,9 @@ module dsdv_svc_rs_fv_1111101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_n,
     input wire [GP-1:0] gi_d_n,
     output wire go_v_n,
@@ -235,12 +236,12 @@ module dsdv_svc_rs_fv_1111101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -248,13 +249,13 @@ module dsdv_svc_rs_fv_1111101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = gi_v_n;
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -302,15 +303,15 @@ module dsdv_svc_rs_fv_c66c2c2cc2 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_e,
-    output wire [804:0] dn_o_s,
-    output wire [804:0] dn_o_w,
+    input wire [`SVC_DNW-1:0] dn_i_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
+    output wire [`SVC_DNW-1:0] dn_o_w,
     input wire [15:0] up_i_s,
     input wire [15:0] up_i_w,
     output wire [15:0] up_o_e,
-    input wire [513:0] ri_s,
-    input wire [513:0] ri_w,
-    output wire [513:0] ro_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    input wire [`SVC_ROW-1:0] ri_w,
+    output wire [`SVC_ROW-1:0] ro_e,
     input wire gi_v_s,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_s,
@@ -341,14 +342,14 @@ module dsdv_svc_rs_fv_c66c2c2cc2 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = dn_i_e;
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
-    assign dn_o_s = c_dn_o[2414:1610];
-    assign dn_o_w = c_dn_o[3219:2415];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = dn_i_e;
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
+    assign dn_o_w = c_dn_o[`SVC_DNW*3 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -356,13 +357,13 @@ module dsdv_svc_rs_fv_c66c2c2cc2 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = up_i_w;
     wire [63:0] c_up_o;
     assign up_o_e = c_up_o[31:16];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = ri_w;
-    wire [2055:0] c_ro;
-    assign ro_e = c_ro[1027:514];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = ri_w;
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_e = c_ro[`SVC_ROW*1 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -414,9 +415,9 @@ module dsdv_svc_rs_fv_3333101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_n,
     input wire gi_v_e,
     input wire [GP-1:0] gi_d_n,
@@ -447,12 +448,12 @@ module dsdv_svc_rs_fv_3333101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -460,13 +461,13 @@ module dsdv_svc_rs_fv_3333101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = gi_v_n;
     assign c_gi_v[1] = gi_v_e;
@@ -521,15 +522,15 @@ module dsdv_svc_rs_pvso_entry_fv_c66c0e0ee0 #(parameter integer MUT = 0, paramet
     input wire [32:0] j, output wire [1:0] jd, input wire [512:0] q, input wire [291:0] hw, output wire [8:0] hc,
     output wire fault, output wire [1:0] st_rg, output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x,
     input wire [561:0] local_pv_landed, input wire [561:0] peer_pv,
-    output wire [804:0] dn_o_e,
-    output wire [804:0] dn_o_s,
-    output wire [804:0] dn_o_w,
+    output wire [`SVC_DNW-1:0] dn_o_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
+    output wire [`SVC_DNW-1:0] dn_o_w,
     input wire [15:0] up_i_e,
     input wire [15:0] up_i_s,
     input wire [15:0] up_i_w,
-    input wire [513:0] ri_e,
-    input wire [513:0] ri_s,
-    input wire [513:0] ri_w,
+    input wire [`SVC_ROW-1:0] ri_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    input wire [`SVC_ROW-1:0] ri_w,
     input wire gi_v_s,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_s,
@@ -560,27 +561,27 @@ module dsdv_svc_rs_pvso_entry_fv_c66c0e0ee0 #(parameter integer MUT = 0, paramet
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
-    assign dn_o_e = c_dn_o[1609:805];
-    assign dn_o_s = c_dn_o[2414:1610];
-    assign dn_o_w = c_dn_o[3219:2415];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_e = c_dn_o[`SVC_DNW*1 +: `SVC_DNW];
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
+    assign dn_o_w = c_dn_o[`SVC_DNW*3 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = up_i_e;
     assign c_up_i[47:32] = up_i_s;
     assign c_up_i[63:48] = up_i_w;
     wire [63:0] c_up_o;
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = ri_e;
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = ri_w;
-    wire [2055:0] c_ro;
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = ri_e;
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = ri_w;
+    wire [4*`SVC_ROW-1:0] c_ro;
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -631,9 +632,9 @@ module dsdv_svc_rs_fv_9999101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_n,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_n,
@@ -664,12 +665,12 @@ module dsdv_svc_rs_fv_9999101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -677,13 +678,13 @@ module dsdv_svc_rs_fv_9999101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = gi_v_n;
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -735,13 +736,13 @@ module dsdv_svc_rs_fv_c66c868448 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_w,
-    output wire [804:0] dn_o_s,
+    input wire [`SVC_DNW-1:0] dn_i_w,
+    output wire [`SVC_DNW-1:0] dn_o_s,
     input wire [15:0] up_i_s,
     output wire [15:0] up_o_w,
-    input wire [513:0] ri_e,
-    input wire [513:0] ri_s,
-    output wire [513:0] ro_w,
+    input wire [`SVC_ROW-1:0] ri_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    output wire [`SVC_ROW-1:0] ro_w,
     input wire gi_v_s,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_s,
@@ -772,13 +773,13 @@ module dsdv_svc_rs_fv_c66c868448 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = dn_i_w;
-    wire [3219:0] c_dn_o;
-    assign dn_o_s = c_dn_o[2414:1610];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = dn_i_w;
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -786,13 +787,13 @@ module dsdv_svc_rs_fv_c66c868448 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_w = c_up_o[63:48];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = ri_e;
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_w = c_ro[2055:1542];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = ri_e;
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_w = c_ro[`SVC_ROW*3 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -844,9 +845,9 @@ module dsdv_svc_rs_fv_1221101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_n,
     input wire [GP-1:0] gi_d_n,
     output wire go_v_e,
@@ -869,12 +870,12 @@ module dsdv_svc_rs_fv_1221101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -882,13 +883,13 @@ module dsdv_svc_rs_fv_1221101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = gi_v_n;
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -936,13 +937,13 @@ module dsdv_svc_rs_fv_a44aa42442 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_e,
-    output wire [804:0] dn_o_s,
+    input wire [`SVC_DNW-1:0] dn_i_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
     input wire [15:0] up_i_s,
     output wire [15:0] up_o_e,
-    input wire [513:0] ri_s,
-    output wire [513:0] ro_e,
-    output wire [513:0] ro_w,
+    input wire [`SVC_ROW-1:0] ri_s,
+    output wire [`SVC_ROW-1:0] ro_e,
+    output wire [`SVC_ROW-1:0] ro_w,
     input wire gi_v_e,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_e,
@@ -969,13 +970,13 @@ module dsdv_svc_rs_fv_a44aa42442 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = dn_i_e;
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
-    assign dn_o_s = c_dn_o[2414:1610];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = dn_i_e;
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -983,14 +984,14 @@ module dsdv_svc_rs_fv_a44aa42442 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_e = c_up_o[31:16];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_e = c_ro[1027:514];
-    assign ro_w = c_ro[2055:1542];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_e = c_ro[`SVC_ROW*1 +: `SVC_ROW];
+    assign ro_w = c_ro[`SVC_ROW*3 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = gi_v_e;
@@ -1040,9 +1041,9 @@ module dsdv_svc_rs_fv_a33a101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_e,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_e,
@@ -1073,12 +1074,12 @@ module dsdv_svc_rs_fv_a33a101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -1086,13 +1087,13 @@ module dsdv_svc_rs_fv_a33a101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = gi_v_e;
@@ -1147,15 +1148,15 @@ module dsdv_svc_rs_pvso_entry_fv_6aa60e0ee0 #(parameter integer MUT = 0, paramet
     input wire [32:0] j, output wire [1:0] jd, input wire [512:0] q, input wire [291:0] hw, output wire [8:0] hc,
     output wire fault, output wire [1:0] st_rg, output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x,
     input wire [561:0] local_pv_landed, input wire [561:0] peer_pv,
-    output wire [804:0] dn_o_e,
-    output wire [804:0] dn_o_s,
-    output wire [804:0] dn_o_w,
+    output wire [`SVC_DNW-1:0] dn_o_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
+    output wire [`SVC_DNW-1:0] dn_o_w,
     input wire [15:0] up_i_e,
     input wire [15:0] up_i_s,
     input wire [15:0] up_i_w,
-    input wire [513:0] ri_e,
-    input wire [513:0] ri_s,
-    input wire [513:0] ri_w,
+    input wire [`SVC_ROW-1:0] ri_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    input wire [`SVC_ROW-1:0] ri_w,
     input wire gi_v_e,
     input wire gi_v_s,
     input wire [GP-1:0] gi_d_e,
@@ -1186,27 +1187,27 @@ module dsdv_svc_rs_pvso_entry_fv_6aa60e0ee0 #(parameter integer MUT = 0, paramet
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
-    assign dn_o_e = c_dn_o[1609:805];
-    assign dn_o_s = c_dn_o[2414:1610];
-    assign dn_o_w = c_dn_o[3219:2415];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_e = c_dn_o[`SVC_DNW*1 +: `SVC_DNW];
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
+    assign dn_o_w = c_dn_o[`SVC_DNW*3 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = up_i_e;
     assign c_up_i[47:32] = up_i_s;
     assign c_up_i[63:48] = up_i_w;
     wire [63:0] c_up_o;
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = ri_e;
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = ri_w;
-    wire [2055:0] c_ro;
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = ri_e;
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = ri_w;
+    wire [4*`SVC_ROW-1:0] c_ro;
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = gi_v_e;
@@ -1257,9 +1258,9 @@ module dsdv_svc_rs_fv_8888101001 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_n,
+    input wire [`SVC_DNW-1:0] dn_i_n,
     output wire [15:0] up_o_n,
-    output wire [513:0] ro_n,
+    output wire [`SVC_ROW-1:0] ro_n,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_w,
     output wire go_v_w,
@@ -1282,12 +1283,12 @@ module dsdv_svc_rs_fv_8888101001 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = dn_i_n;
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = 805'd0;   // face not in FM: the core has no logic on it
-    wire [3219:0] c_dn_o;
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = dn_i_n;
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_DNW-1:0] c_dn_o;
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -1295,13 +1296,13 @@ module dsdv_svc_rs_fv_8888101001 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_n = c_up_o[15:0];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_n = c_ro[513:0];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_n = c_ro[`SVC_ROW*0 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it
@@ -1349,15 +1350,15 @@ module dsdv_svc_rs_fv_aaaa868668 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_w,
-    output wire [804:0] dn_o_e,
-    output wire [804:0] dn_o_s,
+    input wire [`SVC_DNW-1:0] dn_i_w,
+    output wire [`SVC_DNW-1:0] dn_o_e,
+    output wire [`SVC_DNW-1:0] dn_o_s,
     input wire [15:0] up_i_e,
     input wire [15:0] up_i_s,
     output wire [15:0] up_o_w,
-    input wire [513:0] ri_e,
-    input wire [513:0] ri_s,
-    output wire [513:0] ro_w,
+    input wire [`SVC_ROW-1:0] ri_e,
+    input wire [`SVC_ROW-1:0] ri_s,
+    output wire [`SVC_ROW-1:0] ro_w,
     input wire gi_v_e,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_e,
@@ -1388,14 +1389,14 @@ module dsdv_svc_rs_fv_aaaa868668 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = dn_i_w;
-    wire [3219:0] c_dn_o;
-    assign dn_o_e = c_dn_o[1609:805];
-    assign dn_o_s = c_dn_o[2414:1610];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = dn_i_w;
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_e = c_dn_o[`SVC_DNW*1 +: `SVC_DNW];
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = up_i_e;
@@ -1403,13 +1404,13 @@ module dsdv_svc_rs_fv_aaaa868668 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_w = c_up_o[63:48];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = ri_e;
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_w = c_ro[2055:1542];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = ri_e;
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_w = c_ro[`SVC_ROW*3 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = gi_v_e;
@@ -1461,12 +1462,12 @@ module dsdv_svc_rs_fv_cccc848448 #(parameter integer MUT = 0, parameter integer 
     input wire ck, input wire rst, input wire [3:0] sid,
     output wire [2*341-1:0] rq, input wire [1:0] rk, input wire [1:0] wd, input wire [1:0] rv,
     input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag, input wire [2*4-1:0] r_beat, input wire [1:0] hs,
-    input wire [804:0] dn_i_w,
-    output wire [804:0] dn_o_s,
+    input wire [`SVC_DNW-1:0] dn_i_w,
+    output wire [`SVC_DNW-1:0] dn_o_s,
     input wire [15:0] up_i_s,
     output wire [15:0] up_o_w,
-    input wire [513:0] ri_s,
-    output wire [513:0] ro_w,
+    input wire [`SVC_ROW-1:0] ri_s,
+    output wire [`SVC_ROW-1:0] ro_w,
     input wire gi_v_s,
     input wire gi_v_w,
     input wire [GP-1:0] gi_d_s,
@@ -1497,13 +1498,13 @@ module dsdv_svc_rs_fv_cccc848448 #(parameter integer MUT = 0, parameter integer 
     if (GP < GW) begin : g_gp_short
         dsdv_svc_gather_pin_narrower_than_lane u_gp_guard ();
     end
-    wire [3219:0] c_dn_i;
-    assign c_dn_i[804:0] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[1609:805] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[2414:1610] = 805'd0;   // face not in FM: the core has no logic on it
-    assign c_dn_i[3219:2415] = dn_i_w;
-    wire [3219:0] c_dn_o;
-    assign dn_o_s = c_dn_o[2414:1610];
+    wire [4*`SVC_DNW-1:0] c_dn_i;
+    assign c_dn_i[`SVC_DNW*0 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*1 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*2 +: `SVC_DNW] = {`SVC_DNW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_dn_i[`SVC_DNW*3 +: `SVC_DNW] = dn_i_w;
+    wire [4*`SVC_DNW-1:0] c_dn_o;
+    assign dn_o_s = c_dn_o[`SVC_DNW*2 +: `SVC_DNW];
     wire [63:0] c_up_i;
     assign c_up_i[15:0] = 16'd0;   // face not in FM: the core has no logic on it
     assign c_up_i[31:16] = 16'd0;   // face not in FM: the core has no logic on it
@@ -1511,13 +1512,13 @@ module dsdv_svc_rs_fv_cccc848448 #(parameter integer MUT = 0, parameter integer 
     assign c_up_i[63:48] = 16'd0;   // face not in FM: the core has no logic on it
     wire [63:0] c_up_o;
     assign up_o_w = c_up_o[63:48];
-    wire [2055:0] c_ri;
-    assign c_ri[513:0] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1027:514] = 514'd0;   // face not in FM: the core has no logic on it
-    assign c_ri[1541:1028] = ri_s;
-    assign c_ri[2055:1542] = 514'd0;   // face not in FM: the core has no logic on it
-    wire [2055:0] c_ro;
-    assign ro_w = c_ro[2055:1542];
+    wire [4*`SVC_ROW-1:0] c_ri;
+    assign c_ri[`SVC_ROW*0 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*1 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    assign c_ri[`SVC_ROW*2 +: `SVC_ROW] = ri_s;
+    assign c_ri[`SVC_ROW*3 +: `SVC_ROW] = {`SVC_ROW{1'b0}};   // face not in FM: the core has no logic on it
+    wire [4*`SVC_ROW-1:0] c_ro;
+    assign ro_w = c_ro[`SVC_ROW*3 +: `SVC_ROW];
     wire [3:0] c_gi_v;
     assign c_gi_v[0] = 1'd0;   // face not in FM: the core has no logic on it
     assign c_gi_v[1] = 1'd0;   // face not in FM: the core has no logic on it

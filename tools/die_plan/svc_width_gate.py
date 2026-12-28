@@ -53,15 +53,111 @@ def macros(defines):
     return m
 
 
-def prep(text, defines):
-    t = PBG.preprocess(text, tuple(defines) + ("SYNTHESIS",))
-    t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
+_DEF = re.compile(r"^[ \t]*`define[ \t]+(\w+)(\(([^)]*)\))?[ \t]*(.*)$", re.S)
+_UNDEF = re.compile(r"^[ \t]*`undef[ \t]+(\w+)")
+_INC = re.compile(r'^[ \t]*`include[ \t]+"([^"]+)"')
+
+
+def _lines(text):
+    """source lines with comments removed and backslash continuations joined"""
+    t = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
     t = re.sub(r"//[^\n]*", "", t)
-    mac = macros(defines)
-    for m in re.finditer(r"(?m)^[ \t]*`define\s+(\w+)[ \t]+([^\n]+)", t):   # live `define values (e.g. OT_SVC_GP)
-        mac.setdefault(m.group(1), m.group(2).strip())
-    t = re.sub(r"^[ \t]*`(define|undef|timescale|default_nettype|include)\b[^\n]*", "", t, flags=re.M)
-    return re.sub(r"`(\w+)", lambda m: mac.get(m.group(1), m.group(0)), t)
+    return re.sub(r"\\[ \t]*\n", " ", t).split("\n")
+
+
+def _scan(text, path, mac, out, incdirs=(), depth=0):
+    """one file in source order: `ifdef/`ifndef/`elsif/`else/`endif see the macros defined so far, `define / `undef update
+    them, `include is inlined (the including file's folder, then the source folders as the elaboration's -I; not found ->
+    skipped, its macros stay unresolved)."""
+    stack = []   # frames [branch_active, any_branch_taken]
+    for ln in _lines(text):
+        m = PBG._DIRECTIVE.match(ln)
+        live = all(f[0] for f in stack)
+        if m:
+            k, name = m.group(1), m.group(2)
+            if k in ("ifdef", "ifndef"):
+                c = (name in mac) == (k == "ifdef")
+                stack.append([c, c])
+            elif not stack:
+                raise ValueError(f"unbalanced `{k}")
+            elif k == "elsif":
+                f = stack[-1]
+                c = not f[1] and name in mac
+                f[0], f[1] = c, f[1] or c
+            elif k == "else":
+                f = stack[-1]
+                f[0], f[1] = not f[1], True
+            else:
+                stack.pop()
+            continue
+        if not live:
+            continue
+        d, u, i = _DEF.match(ln), _UNDEF.match(ln), _INC.match(ln)
+        if d:
+            args = None if d.group(2) is None else [x.strip() for x in d.group(3).split(",") if x.strip()]
+            mac[d.group(1)] = (args, d.group(4).strip())
+        elif u:
+            mac.pop(u.group(1), None)
+        elif i:
+            dirs = ([path.parent] if path else []) + list(incdirs)
+            f = next((x / i.group(1) for x in dirs if (x / i.group(1)).is_file()), None)
+            if f is not None and depth < 8:
+                _scan(f.read_text(errors="replace"), f, mac, out, incdirs, depth + 1)
+        elif not re.match(r"^[ \t]*`(timescale|default_nettype)\b", ln):
+            out.append(ln)
+    if stack:
+        raise ValueError("unbalanced `ifdef")
+
+
+def _expand(t, mac):
+    """object and function macros, recursively (bounded); an unknown macro stays and so is UNRESOLVED (closed)"""
+    use = re.compile(r"`(\w+)")
+    for _ in range(16):
+        out, i, hit = [], 0, False
+        while True:
+            m = use.search(t, i)
+            if not m:
+                out.append(t[i:])
+                break
+            out.append(t[i:m.start()])
+            i = m.end()
+            if m.group(1) not in mac:
+                out.append(m.group(0))
+                continue
+            args, body = mac[m.group(1)]
+            if args is not None:
+                k = i
+                while k < len(t) and t[k].isspace():
+                    k += 1
+                if k >= len(t) or t[k] != "(":
+                    out.append(m.group(0))
+                    continue
+                e = _match(t, k)
+                act = [x.strip() for x in PBG._split_top(t[k + 1:e], ",")]
+                if len(act) != len(args):
+                    out.append(m.group(0))
+                    continue
+                sub = dict(zip(args, act))
+                if sub:
+                    body = re.sub(r"(?<![\w`$.])(" + "|".join(map(re.escape, sub)) + r")\b", lambda z: sub[z.group(1)], body)
+                i = e + 1
+            out.append(body)
+            hit = True
+        t = "".join(out)
+        if not hit:
+            break
+    return t
+
+
+def prep(text, defines, path=None, incdirs=()):
+    """text as the elaboration reads it: manifest defines first (they win over a file's `ifndef default), then the file's
+    own and its included headers' macros (RD-SVC-LO-RS SVC_DNW lives in dsdv_svc_sl.svh; OT_RS_XG takes an argument)."""
+    mac = {k: (None, v) for k, v in macros(defines).items()}
+    for d in tuple(defines) + ("SYNTHESIS",):
+        mac.setdefault(d.split("=", 1)[0], (None, d.split("=", 1)[1] if "=" in d else ""))
+    out = []
+    _scan(text, path, mac, out, incdirs)
+    return _expand("\n".join(out), mac)
 
 
 def header(text_after_name):
@@ -273,7 +369,8 @@ def shared_blackbox_widths(lib, blackboxed, parameterized, scope=re.compile(r"^d
 
 
 def run(root, defines, srcs, mods, netlist=None, blackboxed=(), parameterized=()):
-    texts = [prep((root / f).read_text(errors="replace"), defines) for f in srcs]
+    inc = sorted({(root / f).parent for f in srcs})
+    texts = [prep((root / f).read_text(errors="replace"), defines, root / f, inc) for f in srcs]
     lib = library(texts)
     rec = dict(instances=0, ok_ports=0, width_mismatch=[], unknown=[], unresolved=[], modules=[])
     pats = [re.compile(rf"^{p}$") for p in mods]
@@ -332,7 +429,8 @@ def main(argv=None):
         ap.error("no sources (--src or --asbuilt)")
     bb = pbb = ()
     if a.asbuilt and ab.get("frontend") == "slang":
-        names = set(library([prep((root / f).read_text(errors="replace"), defines) for f in srcs]))
+        inc = sorted({(root / f).parent for f in srcs})
+        names = set(library([prep((root / f).read_text(errors="replace"), defines, root / f, inc) for f in srcs]))
         bb, pbb = names - diss, set(bb_par)
     r = run(root, defines, list(dict.fromkeys(srcs)), a.module or DEFAULT_MODULES, a.netlist, bb, pbb)
     if a.out:
