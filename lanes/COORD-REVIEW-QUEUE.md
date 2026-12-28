@@ -88347,3 +88347,4 @@ intel3: ok
 - OPS-LANE 08:57 PST trend: epyc10 scratch2 112068 MB (floor 50 GB), epyc14 scratch2 333587 MB (floor 150 GB).
 - OPS-LANE 08:58 PST trend: intel3 scratch2 146196 MB.
 - 2026-12-28 08:58 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 16:58Z
+- 2026-12-28 08:58 PST DIED [COUNT] ot-run otrun-tolerant-swine-358478 on tolerant-swine: rc=78 after 4 s, ended 08:58:23, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 92 GB free < floor 150 GB (the
