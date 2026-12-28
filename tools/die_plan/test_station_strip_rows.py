@@ -19,10 +19,13 @@ def plan():
 
 def test_gate_red_then_green():
     p = plan()
-    assert G.check_type(copy.deepcopy(p), "T")["verdict"] == "FAIL"
+    # judged on the failing rules, not the verdict: a type with no baseline entry is only WARN
+    before = G.check_type(copy.deepcopy(p), "T")
+    assert {"POINT", "DENSE"} <= {f["rule"] for f in before["fails"]}
     rows, fail = S.do_type("T", p["partition_types"]["T"])
     assert not fail
-    assert G.check_type(p, "T")["verdict"] == "PASS"
+    after = G.check_type(p, "T")
+    assert after["verdict"] == "PASS" and not after["fails"]
 
 
 def test_sites_shape_order_and_merge():
