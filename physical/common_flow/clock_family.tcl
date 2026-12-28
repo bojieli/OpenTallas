@@ -68,11 +68,12 @@ proc ot_cf_pins {root} {
     return [list $pins $owners]
   }
   set pins {}; set owners {}
+  ot_cf_sync
   foreach c [all_clocks] {
     if {[ot_cf_root [get_full_name $c]] ne $name} continue
     foreach p [all_registers -clock_pins -clock $c] {
       set pn [get_full_name $p]
-      set actual {}; foreach owner [get_property $p clocks] {lappend actual [get_full_name $owner]}
+      set actual {}; foreach owner [ot_cf_clocks $p] {lappend actual [get_full_name $owner]}
       if {[llength [lsort -unique $actual]] != 1} {
         error "OT_CLOCK_FAMILY: ambiguous clock sink $pn ($actual)"
       }
@@ -133,6 +134,26 @@ proc ot_cf_path_clocks {pin} {
     }
   }
   return [dict keys $names]
+}
+# S2-FAST 12-28: the value of `get_property $pin clocks` for a loop over many pins (same cost reason as above: ~20 ms a call
+# on a ~447k-flop block).  Contract: ot_cf_sync before every such loop and no SDC or netlist edit inside it.  The first
+# ot_cf_clocks after a sync is the real query (it brings the clock arrivals up to date); the rest read the pin's paths.
+# A pin with no readable clock path (unclocked, or a clock name not in all_clocks) falls back to the real query.
+proc ot_cf_sync {} {set ::ot_cf_synced 0}
+proc ot_cf_clocks {pin} {
+  if {![info exists ::ot_cf_synced] || !$::ot_cf_synced} {
+    set ::ot_cf_objects {}
+    foreach c [all_clocks] {dict set ::ot_cf_objects [get_full_name $c] $c}
+    set ::ot_cf_synced 1
+    return [get_property $pin clocks]
+  }
+  set out {}
+  foreach name [ot_cf_path_clocks $pin] {
+    if {![dict exists $::ot_cf_objects $name]} {return [get_property $pin clocks]}
+    lappend out [dict get $::ot_cf_objects $name]
+  }
+  if {![llength $out]} {return [get_property $pin clocks]}
+  return $out
 }
 proc ot_cf_wire {pin clock {scene {}}} {
   return [ot_cf_wire_transition $pin $clock [ot_cf_active $pin] $scene]

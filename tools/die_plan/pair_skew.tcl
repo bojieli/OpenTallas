@@ -229,7 +229,7 @@ proc ot_ps_worst_role {pin role found} {
     lassign $f formal rf
     set p [get_pins -quiet "[ot_ps_inst $name]/$formal"]
     if {[llength $p] != 1} {error "ot_ps_clock_role: ambiguous $role clock/edge for $name: missing actual pin $formal"}
-    set cl [get_property [lindex $p 0] clocks]
+    set cl [ot_ps_clocks [lindex $p 0]]
     if {[llength $cl] != 1 || ($clk ne "" && [get_full_name [lindex $cl 0]] ne $clk)} {
       error "ot_ps_clock_role: ambiguous $role clock/edge for $name: $formal is not on one shared clock"
     }
@@ -310,10 +310,16 @@ proc ot_ps_source_from_tag {tag clock which} {
   return [list $name $rf $value]
 }
 
+# the pin's clocks: clock_family.tcl's cached read when present (S2-FAST), else the plain query (standalone use)
+proc ot_ps_clocks {pin} {
+  if {[llength [info commands ot_cf_clocks]]} {return [ot_cf_clocks $pin]}
+  return [get_property $pin clocks]
+}
+
 proc ot_ps_add_clock {pin rf} {
   set full [get_full_name $pin]; set key [list $full $rf]
   if {[dict exists $::ot_ps_by_clock $key]} {return [dict get $::ot_ps_by_clock $key]}
-  set cl [get_property $pin clocks]
+  set cl [ot_ps_clocks $pin]
   if {[llength $cl] != 1} {incr ::ot_ps_noarr;return ""}
   set a [ot_ps_ckarr $pin [lindex $cl 0] max $rf];set b [ot_ps_ckarr $pin [lindex $cl 0] min $rf]
   if {$a eq "" || $b eq ""} {incr ::ot_ps_noarr;return ""}
@@ -356,6 +362,7 @@ proc ot_ps_regs {} {
   set ::ot_ps_R {};set ::ot_ps_by_clock {};set ::ot_ps_nonlaunch_cache {};set ::ot_ps_insertion {};set ::ot_ps_toff {};set ::ot_ps_tmatched {};set ::ot_ps_noarr 0
   set ::ot_ps_source_witnesses {}
   if {[info exists ::ot_ps_source_auto]} {unset ::ot_ps_source_auto; set ::ot_ps_source_by_path 0}
+  if {[llength [info commands ot_cf_sync]]} {ot_cf_sync}
   foreach p [all_registers -clock_pins] {ot_ps_add_clock $p [ot_ps_edge $p]}
   return $::ot_ps_R
 }

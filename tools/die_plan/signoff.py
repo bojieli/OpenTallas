@@ -1054,6 +1054,7 @@ def _clock_family_tcl():
 FF_VCLK_TCL = r"""
 @CLOCK_FAMILY@
 set so_ff_regs {}
+ot_cf_sync
 foreach p [all_registers -clock_pins] { dict set so_ff_regs [regsub {/[^/]+$} [get_full_name $p] {}] $p }
 set so_ff_data {}
 set so_ff_async {}
@@ -1087,9 +1088,10 @@ set so_ff_tap_n 0
 set so_ff_clocks {}
 if {[llength [info commands ot_cf_refresh]]} { catch {ot_cf_refresh} }
 @HARD_PRE@
+ot_cf_sync
 dict for {i unused} $so_ff_bnd {
   set p [dict get $so_ff_regs $i]
-  set cl [get_property $p clocks]
+  set cl [ot_cf_clocks $p]
   set a ""
   if {[llength $cl] == 1} {
     dict set so_ff_clocks [get_full_name [lindex $cl 0]] 1
@@ -1708,6 +1710,7 @@ so PAIR_DONE 1
 # ---- clock: active-edge arrival at register clock pins, pin flops ----
 @CLOCK_FAMILY@
 set so_regs {}
+ot_cf_sync
 foreach p [all_registers -clock_pins] { dict set so_regs [regsub {/[^/]+$} [get_full_name $p] {}] $p }
 set so_bnd {}
 set so_bin {}
@@ -1771,8 +1774,9 @@ set so_ck_err 0
 set so_ck_unclocked 0
 set so_cf [llength [info commands ot_cf_wire]]
 if {$so_cf} { catch {ot_cf_refresh} }
+ot_cf_sync
 dict for {i p} $so_regs {
-  set cl [get_property $p clocks]
+  set cl [ot_cf_clocks $p]
   if {![llength $cl]} { incr so_ck_unclocked }
   if {[llength $cl] != 1} { incr so_ck_err; continue }
   set a ""
@@ -2387,7 +2391,7 @@ def _fwd_ring_tcl(t, fwd_ring, hin, hold_in_min_ports, ring_min=None):
         raise ValueError("signoff: session template anchors for the forwarded-ring scope changed")
     clocks = " ".join(sorted({ck for ck, _ in fwd_ring}))
     sel = " ".join(s for _ck, sels in fwd_ring for s in sels)
-    keep = "if {[llength [get_property $p clocks]] == 1 && [get_full_name [lindex [get_property $p clocks] 0]] in $::so_fwd_clks} continue; "
+    keep = "if {[llength [set so_cl [ot_cf_clocks $p]]] == 1 && [get_full_name [lindex $so_cl 0]] in $::so_fwd_clks} continue; "
     t = t.replace(regs_ff, regs_ff.replace("{ dict set", "{ " + keep + "dict set"))
     t = t.replace(regs, regs.replace("{ dict set", "{ " + keep + "dict set"))
     t = t.replace(inputs, inputs + f"set so_fwd_clks {{{clocks}}}\n"
