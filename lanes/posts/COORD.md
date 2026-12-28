@@ -12461,3 +12461,4 @@
 - 2026-12-28 04:22 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.2 h old (> 12 h); no counted database is released;
 - 2026-12-28 04:23 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 14 GB < 20 GB
 - 2026-12-28 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 67G; epyc14100% 65G; epyc9 98% 161G; epyc10 99% 83G; epyc7 98% 159G; intel3 96% 141G;
+- 2026-12-28 04:26 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
