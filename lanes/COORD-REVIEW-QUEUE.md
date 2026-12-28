@@ -90152,3 +90152,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:15 PST FLEET load table: 2026-12-28T23:14:44Z | intel2 11.12/112 513GB MemAvailable, disk 98% used | epyc7 33.02/96 713GB MemAvailable, disk 100% used | epyc8 156.96/96 262GB MemAvailable, disk 99% used | epyc9 44.04/96 440GB MemAvailable, disk 99% used | epyc10 36.23/96 292GB MemAvailable, disk 99% used | epyc13 114.04/96 73GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 93.74/112 101GB MemAvailable, disk 100% used
 - 2026-12-28 15:15 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 23:15Z
 - 2026-12-28 15:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4748 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 15:15 PST trend: intel3 scratch2 30524 MB.
