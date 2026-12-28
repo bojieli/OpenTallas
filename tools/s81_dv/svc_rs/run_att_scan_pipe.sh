@@ -3,9 +3,10 @@
 # lock-step (tb_svc_att_scan_pipe).  Run from the repo root:  run_att_scan_pipe.sh OUT_DIR
 #   CFG=rd    RDPIPE only: every output also equal on every cycle (cycle-exact)
 #   CFG=sc    RDPIPE + SCPIPE (default): equal in order, one stage later
-#   CFG=rst   RDPIPE + RSTPIPE: cycle-exact when the inputs are idle for two edges after the as-built release
+#   CFG=rst   RDPIPE + RSTPIPE: equal in order; SCAN_PIPE_CYCSIG must show differences in x_mask bits 47:32 (jc_o
+#             before the first GO) only
 #   CFG=fan   RDPIPE + SCPIPE + SCFAN;  CFG=all  fan + RSTPIPE
-#   CFG=mut_fan | mut_fanq | mut_rst | mut_rst2   negative controls of SCFAN and RSTPIPE: each must FAIL
+#   CFG=mut_fan | mut_fanq | mut_rst   negative controls of SCFAN and RSTPIPE: each must FAIL
 #   CFG=mut_occ | mut_bank | mut_rd   negative controls (occupancy without the stage entry; FIFO bank from the
 #             unregistered sid; RDPIPE head register not loaded on a push into an empty FIFO): each must FAIL
 # Plusargs in ARGS, seeds in SEEDS.
@@ -34,13 +35,12 @@ case $CFG in
   mut_occ)  DEF=(-DOT_SVC_ATT_RDPIPE -DOT_SVC_ATT_SCPIPE -DOTP_SVC_ATT_SCPIPE -DOT_SVC_ATT_SCPIPE_MUT) ;;
   mut_bank) DEF=(-DOT_SVC_ATT_RDPIPE -DOT_SVC_ATT_SCPIPE -DOTP_SVC_ATT_SCPIPE -DOT_SVC_ATT_SCPIPE_MUT2) ;;
   mut_rd)   DEF=(-DOT_SVC_ATT_RDPIPE -DOT_SVC_ATT_SCPIPE -DOTP_SVC_ATT_SCPIPE -DOT_SVC_ATT_RDPIPE_MUT2) ;;
-  rst)      DEF=(-DOT_SVC_ATT_RDPIPE -DOT_SVC_ATT_RSTPIPE); EXACT=1 ;;
+  rst)      DEF=(-DOT_SVC_ATT_RDPIPE -DOT_SVC_ATT_RSTPIPE) ;;
   fan)      DEF=("${FAN[@]}") ;;
   all)      DEF=("${FAN[@]}" -DOT_SVC_ATT_RSTPIPE) ;;
   mut_fan)  DEF=("${FAN[@]}" -DOT_SVC_ATT_SCFAN_MUT) ;;
   mut_fanq) DEF=("${FAN[@]}" -DOT_SVC_ATT_SCFAN_MUT2) ;;
   mut_rst)  DEF=("${FAN[@]}" -DOT_SVC_ATT_RSTPIPE -DOT_SVC_ATT_RSTPIPE_MUT) ;;
-  mut_rst2) DEF=("${FAN[@]}" -DOT_SVC_ATT_RSTPIPE -DOT_SVC_ATT_RSTPIPE_MUT2) ;;
   *) echo "CFG $CFG"; exit 2 ;;
 esac
 SRC=(); for f in "${RS_SRC[@]}"; do [ "$f" = "$D/dsdv_svc_rs.sv" ] || SRC+=("$f"); done

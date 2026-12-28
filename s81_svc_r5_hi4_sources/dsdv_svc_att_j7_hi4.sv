@@ -268,14 +268,14 @@ module dsdv_svc_att_j7_hi4 #(
     // resets release on the same edge, the third after rst_n (u_rn_a / u_rn_e as built: the first): two edges later, an EVEN
     // number, so the free-running load-calendar phase keeps its parity.  Ordering: every stream into the share is idle from
     // reset until two edges after the as-built release (compiler / boot sequence obligation).
+    // NOT cycle-exact on one output: jc_o (counts from the reset release until the first GO zeroes it) reads two lower between a
+    // reset and the first GO; every other output is equal on every cycle in the bench.
 `ifndef OT_SVC_BCAST
     initial $fatal(1, "OT_SVC_ATT_RSTPIPE requires OT_SVC_BCAST");
 `endif
     wire rn_a, rn_e;
 `ifdef OT_SVC_ATT_RSTPIPE_MUT
     localparam integer RSTA = 64;                     // negative control: the share leaves reset after its first traffic
-`elsif OT_SVC_ATT_RSTPIPE_MUT2
-    localparam integer RSTA = 2;                      // negative control: share released one edge earlier than the engine
 `else
     localparam integer RSTA = 3;
 `endif

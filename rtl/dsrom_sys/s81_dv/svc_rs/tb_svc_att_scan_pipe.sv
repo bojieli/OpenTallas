@@ -245,6 +245,8 @@ module tb_svc_att_scan_pipe;
     dsdv_svc_att     #(.H(H), .SRAM_MACRO(1), .PV_IDENTITY(1), .ROWX(1), .XN(XN)) u_p (`ATT_PORTS(p));
 
     wire on = rst_n && cyc > 12;
+    integer n_dq = 0, n_dl = 0, n_dp = 0, n_ds = 0;
+    reg [42:0] o_mask = 0; reg [51:0] x_mask = 0;
     // request streams
     for (genvar k = 0; k < 2; k++) begin : g_pc
         for (genvar c = 0; c < 4; c++) begin : g_c
@@ -276,6 +278,13 @@ module tb_svc_att_scan_pipe;
         if (on) begin
             chk = chk + 1;
             if ({f_qrq, f_l_v, f_l_d, f_pv_ov, f_pv_od, f_o, f_sm_rd, f_fc, f_x} !== {p_qrq, p_l_v, p_l_d, p_pv_ov, p_pv_od, p_o, p_sm_rd, p_fc, p_x}) diff = diff + 1;
+            // which output differs on which cycles (for a configuration that is not cycle-exact)
+            if (f_qrq !== p_qrq) n_dq = n_dq + 1;
+            if ({f_l_v, f_l_d} !== {p_l_v, p_l_d}) n_dl = n_dl + 1;
+            if ({f_pv_ov, f_pv_od} !== {p_pv_ov, p_pv_od}) n_dp = n_dp + 1;
+            if (f_sm_rd !== p_sm_rd) n_ds = n_ds + 1;
+            o_mask = o_mask | (f_o ^ p_o);
+            x_mask = x_mask | (f_x ^ p_x);
             if (f_fc != 0) fc_f = fc_f | f_fc;
             if (p_fc != 0) fc_p = fc_p | p_fc;
             if (u_f.sw_have && u_f.g_own && u_f.f_full) full_f = full_f + 1;
@@ -306,6 +315,7 @@ module tb_svc_att_scan_pipe;
             nkv = g_pc[0].g_c[2].s.na + g_pc[1].g_c[2].s.na;
             $display("SCAN_PIPE seed=%0d checks=%0d kv_fetches=%0d score_beats=%0d pv_words=%0d sm_row_beats=%0d go=%0d done=%0d/%0d x_n_max=%0d fifo_max=%0d full_stall_cycles=%0d/%0d cycle_diffs=%0d fc=%08h/%08h occ_err=%0d",
                      SEED, chk, nkv, s_l.na, s_pv.na, s_sm.na, s_go.na, n_done_f, n_done_p, xn_max, occ_max, full_f, full_p, diff, fc_f, fc_p, occ_err);
+            $display("SCAN_PIPE_CYCSIG qrq=%0d l=%0d pv=%0d sm=%0d o_mask=%011h x_mask=%013h", n_dq, n_dl, n_dp, n_ds, o_mask, x_mask);
             $display("SCAN_PIPE_VERDICT %s (item mismatches=%0d, count mismatches=%0d)",
                      (prog_done != 0 && err == 0 && cnt == 0 && fc_f == 0 && fc_p == 0 && occ_err == 0 && nkv > 0 && s_pv.na > 0 && occ_max <= 16 &&
                       n_done_f == n_done_p && (`SP_EXACT == 0 || diff == 0)) ? "PASS" : "FAIL", err, cnt);
