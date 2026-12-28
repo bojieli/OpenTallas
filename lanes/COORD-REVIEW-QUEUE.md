@@ -87918,3 +87918,4 @@ intel3: ok
 - 2026-12-28 06:55 PST DIED [hub-coord] ot-run oth-ubuntu-1364468-1798469345 on tolerant-swine: rc=9 after 2309 s, ended 06:55:32, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-COL3/fix2_pvf1445dce.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/SF-COL3 --hosts epyc7 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 OT_LANE=SF-C | class=DESIGN-FAIL cause=ot-run: BLOCKED 31 min: --disk 40 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load / 
 - OPS-LANE 06:56 PST trend: epyc10 scratch2 124118 MB (floor 50 GB), epyc14 scratch2 161085 MB (floor 150 GB).
 - 2026-12-28 06:56 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:56Z
+- OPS-LANE 06:57 PST trend: intel3 scratch2 92892 MB.
