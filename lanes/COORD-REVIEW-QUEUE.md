@@ -90348,3 +90348,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:37 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 23:37Z
 - 2026-12-28 15:38 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 31.424785991 s (samples 31.424785991,15.013634370,32.816248798, io PSI avg10/avg60 4.09 3.57) at 23:37Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 15:38 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 125 GB, load 100.51 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 15:40 PST FLEET epyc8 disk 15:40 PST: 100% used, 62 GB free (posted on change only: bucket or >=15 GB step; last 92 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 15:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> 9556632cd774 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
