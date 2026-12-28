@@ -89148,3 +89148,4 @@ intel3: ok
 - OPS-LANE 11:03 PST trend: intel3 scratch2 71879 MB.
 - 2026-12-28 11:04 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:04Z
 2026-12-28 11:04:36 KV-HUBHG ALERT hub scratch2 free 42 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- OPS-LANE 11:05 PST trend: epyc10 scratch2 228682 MB (floor 50 GB), epyc14 scratch2 162501 MB (floor 150 GB).
