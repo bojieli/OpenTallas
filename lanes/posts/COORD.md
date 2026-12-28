@@ -12802,3 +12802,4 @@
 - 2026-12-28 14:40 PST FLEET epyc8 disk 14:40 PST: 99% used, 139 GB free (posted on change only: bucket or >=15 GB step; last 150 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 14:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
 - 2026-12-28 14:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> e2c581e107b8 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 14:44 PST FLEET load table: 2026-12-28T22:44:15Z | intel2 9.17/112 587GB MemAvailable, disk 98% used | epyc7 35.53/96 671GB MemAvailable, disk 99% used | epyc8 79.98/96 235GB MemAvailable, disk 99% used | epyc9 51.83/96 403GB MemAvailable, disk 99% used | epyc10 45.72/96 327GB MemAvailable, disk 99% used | epyc13 106.74/96 104GB MemAvailable, disk 99% used | epyc14 65.61/96 231GB MemAvailable, disk 98% used | intel3 90.69/112 43GB MemAvailable, disk 99% used
