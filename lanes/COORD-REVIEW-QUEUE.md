@@ -97766,3 +97766,5 @@ intel3: ok
 - 23:40 DIE-QC epyc14 scratch2 free 160 GB, falling 161 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 23:40 PST trend: epyc10 scratch2 154689 MB (floor 50 GB), epyc14 scratch2 162783 MB (floor 150 GB).
 - 2026-12-27 23:41 PST DIED [TIMEALL-col3] ot-run otrun-civil-redfish-3811880 on civil-redfish: rc=78 after 3 s, ended 07:41:46, log /srv/opentallas-scratch2/claude/TIMEALL-col3/logs/col_h9_r1__t1__cl49d7a23e__pv49636389.log, cmd: --mem 30 --threads 8 --disk 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (146 of 150 GB scratch free); a draining host takes 
+- 2026-12-27 23:44 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-27 23:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3818 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
