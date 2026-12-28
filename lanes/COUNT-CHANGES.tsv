@@ -3233,3 +3233,4 @@
 2026-12-28 12:41 run 1228124139-d5142329	HEAD	hd_ctl_n	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-28 (COORD): real M1/V1 markers in own geometry (M1.S.2 52, M1.S.6 2142; planted control PASS; COUNT-m1c census), database 00c6f465f52b; signature off until a repaired database passes, routed stays; delete thi
 2026-12-28 12:41 run 1228124139-d5142329	HEAD	hd_st_n3_transit	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-28 (COORD): real M1/V1 markers in own geometry (M1.S.2 105, M1.S.6 1907; planted control PASS; COUNT-m1c census), database 1835e54c14a4; signature off until a repaired database passes, routed stays; delete th
 2026-12-28 13:25 run 1228132600-8dc9bc8c	KV	qkd_hr_phy_pad	stage1 yes signed no	stage1 yes signed yes	new record / database d9c39b1f586f
+2026-12-28 14:06 run 1228140621-abf92032	KV	qkd_hr_phy_adp	stage1 yes signed no	stage1 yes signed yes	new record / database d4e8ba3cfa65
