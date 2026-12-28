@@ -3110,3 +3110,11 @@
 2026-12-27 19:55 run 1227195549-2d74c8e2	KV	qkd_hr_cdc_hi	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), deck b418059d58de, planted control PASS: M1.S.2=203 S.4-5=0 S.6=6192 V1.S.4=138; COUNT/simout/kids/dirty27_b418.tsv; database 0525acf1e3e3; signature off until repair
 2026-12-27 19:55 run 1227195549-2d74c8e2	KV	qkd_hr_core_queue	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), deck b418059d58de, planted control PASS: M1.S.2=50 S.4-5=0 S.6=6172 V1.S.4=409; COUNT/simout/kids/dirty27_b418.tsv; database 13bf032b0279; signature off until repaire
 2026-12-27 19:55 run 1227195549-2d74c8e2	KV	qkd_hr_core_tx	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-27 (COORD): real M1/V1 DRC markers (own), deck b418059d58de, planted control PASS: M1.S.2=177 S.4-5=2 S.6=3528 V1.S.4=176; COUNT/simout/kids/dirty27_b418.tsv; database 530beb43933b; signature off until repair
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w523_ew_05742	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w523_ew_23deb	stage1 yes signed no	stage1 yes signed yes	new record / database d9d98a0f417f
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w549_ew_bf94f	stage1 yes signed no	stage1 yes signed yes	no sign-off record
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w549_ns_ebde9	stage1 yes signed no	stage1 yes signed yes	new record / database 403c7adccf17
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w550_ns_45e4b	stage1 yes signed no	stage1 yes signed yes	new record / database 6a4bc6ec1573
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w553_ns_b2e63	stage1 yes signed no	stage1 yes signed yes	new record / database 3913e827c5b1
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w573_ns_a0a9f	stage1 yes signed no	stage1 yes signed yes	new record / database 1e5707924c63
+2026-12-27 21:11 run 1227211130-408826c9	KV	kv_cland_w652_ns_2a350	stage1 yes signed no	stage1 yes signed yes	new record / database 09de8060064c

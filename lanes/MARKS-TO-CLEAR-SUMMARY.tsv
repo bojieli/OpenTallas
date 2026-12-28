@@ -33,11 +33,11 @@ S81	no-die-bay-readback	15	check-only
 S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	5	re-route
 S81	slot-not-checked	1	check-only
-KV	die-obligation	121	ECO
+KV	die-obligation	119	ECO
 KV	layout-to-replace	67	re-route
 KV	router-DRC>0	30	ECO
 KV	record-DRC-rule FAIL	18	ECO
-KV	archive-pending	9	check-only
+KV	archive-pending	17	check-only
 KV	keepout	6	ECO
 KV	slot-fit	5	re-route
 KV	record-DRC-NOT-MEASURED	4	check-only
