@@ -442,12 +442,13 @@ endmodule
 
 
 def _pad(legb="x_i[0]", extra="", legc="p", sel="strap_r8pad_s"):
-    """x_i[0] through a count-strap pad (leg A one pad flop deep, leg B direct) into the face station of x_o[0]"""
+    """x_i[0] through a count-strap pad (a 2:1 mux: leg A one pad flop deep, leg B direct) into the face station"""
     pad = "u_bound.u_r8b_strap_r8pad_s"
     text = ("module blk(clk, x_i, z_i, strap_r8pad_s, x_o);\n  input clk;\n  input [1:0] x_i;\n  input z_i;\n"
-            "  input strap_r8pad_s;\n  output [0:0] x_o;\n  wire [0:0] x_o;\n  wire a; wire p; wire m;\n"
-            + extra + flop(pad + "_1_f", "x_i[0]", "p")
-            + f"  AO22x1_ASAP7_75t_R \\{pad}/_1_  (.A1({legc}), .A2({sel}), .B1({legb}), .B2({sel}), .Y(m));\n"
+            "  input strap_r8pad_s;\n  output [0:0] x_o;\n  wire [0:0] x_o;\n  wire a; wire p; wire m; wire ns;\n"
+            + extra + flop(pad + "_f.r", "x_i[0]", "p")
+            + f"  INVx1_ASAP7_75t_R \\{pad}/_0_  (.A({sel}), .Y(ns));\n"
+            + f"  AO22x1_ASAP7_75t_R \\{pad}/_1_  (.A1({legc}), .A2(ns), .B1({legb}), .B2({sel}), .Y(m));\n"
             + flop("u_bound.u_bout_x_o", "m", "x_o[0]") + "endmodule\n")
     return K.measure(K.Netlist(text, PINS, "blk"))["x_o"][0]
 
@@ -456,20 +457,38 @@ def test_a_strap_pad_whose_every_leg_comes_from_one_input_bit_names_that_bit():
     assert _pad() == [1, ["gate", "u_bound.u_r8b_strap_r8pad_s/_1_", "x_i[0]"]]
 
 
+def _and(inst, a, y="o"):
+    return f"  AND2x2_ASAP7_75t_R \\{inst}  (.A({a}), .B({a}), .Y({y}));\n"
+
+
 @pytest.mark.parametrize("fault", [
     dict(legb="x_i[1]"),                                    # miswired leg: another bit
     dict(legc="x_i[1]"),                                    # the other leg miswired
     dict(legb="z_i"),                                       # a second source
     dict(sel="z_i"),                                        # select not a strap: a second input
+    dict(legb="1'h0"),                                      # a data leg tied off
+    dict(legb="strap_r8pad_s"),                             # a data leg wired to the strap
+    dict(sel="1'h0"),                                       # the select tied off
+    dict(legb="o", extra="  INVx1_ASAP7_75t_R g0 (.A(x_i[0]), .Y(o));\n"),                  # an inverted leg
+    dict(legb="o", extra=_and("u_bound.u_r8b_strap_r8pad_other/_1_", "x_i[0]")),            # another pad's gate
+    dict(legb="o", extra=_and("u_bound.u_core.u_r8b_strap_r8pad_s/_1_", "x_i[0]")),         # not at block level
+    dict(legb="o", extra="  assign o = x_i[0];\n  assign o = x_i[1];\n"),                    # doubly driven
     dict(legb="s", extra="  leafm \\u_bound.u_u_red  (.c_o(s));\n"),                        # a leg from a macro
     dict(legb="o", extra=flop("u_bound.u_u_red.state", "x_i[0]", "o")),                      # a core register
-    dict(legb="o", extra="  INVx1_ASAP7_75t_R g0 (.A(x_i[0]), .Y(q));\n"
-                         "  AND2x2_ASAP7_75t_R g1 (.A(q), .B(x_i[0]), .Y(o));\n"),          # logic outside the pad
+    dict(legb="o", extra=_and("g1", "x_i[0]")),                                             # logic outside the pad
     dict(legb="open_net"),
     dict(legb="1'h0", legc="1'h0"),                         # no data at all
 ])
 def test_a_strap_pad_with_any_other_leg_names_nothing(fault):
     assert _pad(**fault) == [1, ["gate", "u_bound.u_r8b_strap_r8pad_s/_1_"]]
+
+
+def test_a_gate_of_the_pad_itself_on_a_leg_is_allowed_and_cell_functions_are_right():
+    assert _pad(legb="o", extra=_and("u_bound.u_r8b_strap_r8pad_s/_2_", "x_i[0]"))[1][2] == "x_i[0]"
+    f = lambda typ, **v: K._cell_value(typ, v.__getitem__)
+    assert f("OA21x2_ASAP7_75t_R", A1=1, A2=0, B=1) == 1 and f("OA21x2_ASAP7_75t_R", A1=1, A2=1, B=0) == 0
+    assert f("AOI22xp5_ASAP7_75t_R", A1=1, A2=1, B1=0, B2=0) == 0 and f("OR4x1_ASAP7_75t_R", A=0, B=0, C=0, D=1) == 1
+    assert f("NAND2xp5_ASAP7_75t_R", A=1, B=1) == 0 and f("MAJIxp5_ASAP7_75t_R", A=1, B=1, C=0) is None
 
 
 def test_strap_pad_bits_are_unverified_only_when_the_bit_is_the_feeding_one():
