@@ -87249,3 +87249,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-28 04:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 45.046024022 s (samples 56.974842852,12.270466894,45.046024022, io PSI avg10/avg60 10.15 9.49) at 12:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
