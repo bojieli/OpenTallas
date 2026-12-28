@@ -87145,3 +87145,4 @@ intel3: ok
 - OPS-LANE 04:04 PST trend: epyc10 scratch2 65331 MB (floor 50 GB), epyc14 scratch2 72977 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 04:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 11505 min, rt/current c1944bc42a55: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-28 04:04 PST FLEET ALERT epyc8 scratch2 free 73 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 04:05 PST HOST-REPORT 2026-12-28 04:05 | tolera L47.11/112 units0 free125G | loved- L25.75/96 units8 free150G | outgoi L97.30/96 units29 free74G | renewe L60.75/96 units26 free189G | civil- L61.04/96 units15 free63G | mighty L67.32/96 units26 free139G | exact- L83.85/96 units21 free71G | helped L48.77/112 units20 free152G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
