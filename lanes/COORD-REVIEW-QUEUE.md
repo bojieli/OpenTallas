@@ -89256,3 +89256,4 @@ intel3: ok
 - 2026-12-28 11:23 PST HOST-DOWN epyc14 since 12-28 19:20 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 11:23 PST trend: intel3 scratch2 66228 MB.
 - 2026-12-28 11:24 PST DIED [C3X-LEPE] ot-run oth-ubuntu-320825-1798485844 on loved-redfish: rc=1 after 17 s, ended 19:24:18 env=wave+11, log none, cmd: --mem 20 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/g | class=NO-LOG cause=rc 1 after 17 s: no log at none (the job named no log; stdout/stderr were not files)
+2026-12-28 11:24:36 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
