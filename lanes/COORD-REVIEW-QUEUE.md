@@ -87250,3 +87250,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-28 04:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 45.046024022 s (samples 56.974842852,12.270466894,45.046024022, io PSI avg10/avg60 10.15 9.49) at 12:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 04:26 PST DIED [PVSO] ot-run otrun-tolerant-swine-2702217 on tolerant-swine: rc=78 after 1 s, ended 04:26:02 env=wave+15, log /srv/opentallas-scratch2/claude/PVSO/span/kit_t2/cts.log, cmd: --mem 80 --threads 8 --dir /srv/opentallas-scratch2/claude/PVSO/span/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2 --stage /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: localhost DRAINING (110 of 140 GB scratch free); a draining host tak
