@@ -88854,3 +88854,4 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 47 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 10:15 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:15Z
 - 2026-12-28 10:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 10:15 PST SMELL [SMELL-WATCH -> KVLEAF; cc COORD] 1 kit-class(es): ot_s81sl_kv_leaf__t2 3_3_place_gp [SILENT] epyc13: log silent 1.0 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 137 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
