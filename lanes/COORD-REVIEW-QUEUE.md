@@ -88710,3 +88710,5 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 09:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - OPS-LANE 09:53 PST trend: epyc10 scratch2 410794 MB (floor 50 GB), epyc14 scratch2 246032 MB (floor 150 GB).
 - 2026-12-28 09:53 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 17:53Z
+- OPS-LANE 09:53 PST trend: intel3 scratch2 116416 MB.
+- 2026-12-28 09:53 PST DIED [COUNT] ot-run otrun-tolerant-swine-1654351 on tolerant-swine: rc=78 after 3 s, ended 09:53:43, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-m1c --mem 32 --threads 4 -- docker run --rm --network none -u 1000: | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 50 GB free < floor 150 GB (the
