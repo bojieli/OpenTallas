@@ -97976,3 +97976,15 @@ intel3: ok
 - 2026-12-28 00:20 PST DIED [TIMEALL-col3] ot-run oth-ubuntu-2517683-1798444211 on outgoing-giraffe: rc=1 after 1857 s, ended 08:20:58, log /srv/opentallas-scratch2/claude/TIMEALL-col3/logs/col_h9_r1__t1__cl49d7a23e__pv8ea75ee5.log, cmd: --mem 30 --threads 8 --disk 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23e | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_075038.log: - hold_ff: FAIL WNS -133.50 ps < 0 | evidence=./so_075038.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so_075038.log: SIGNOFF WARN route: route binding not established (
 - 2026-12-28 00:21 PST DIED [COUNT] ot-run oth-ubuntu-1009222-1798422702 on loved-redfish: rc=1 after 23361 s, ended 08:20:58, log /srv/opentallas-scratch2/claude/COUNT-s6b/64c453af2476/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6b --mem 32 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./64c453af2476/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./64c453af2476/run.log: ot-run: io pressure full avg60: epyc7 11.7 % (> 10: ordered last) ./64c453af2476/run.log: ot-run: -> epyc7 ./64c453af2476/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d55ba261588a (current; TOOLSTALE reference for the whole run)
 - OPS-LANE 00:21 PST trend: epyc10 scratch2 179786 MB (floor 50 GB), epyc14 scratch2 148588 MB (floor 150 GB).
+- 2026-12-28 00:21 PST FLEET-FIX HOST TABLE 08:21Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 5 (289 GB, oldest 0.2 h) | 146 GB free | new folders ok |
+  | epyc7 | 23 GB | 5 (284 GB, oldest 0.1 h) | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 70 GB | 10 (498 GB, oldest 0.2 h) | 126 GB free | new folders ok |
+  | epyc9 | 147 GB | 21 (1310 GB, oldest 0.2 h) | 157 GB free | new folders ok |
+  | epyc10 | 29 GB | 2 (88 GB, oldest 0.1 h) | 175 GB free | new folders ok |
+  | epyc13 | 0 GB | 14 (906 GB, oldest 0.7 h) | 135 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 179 GB | 12 (913 GB, oldest 0.2 h) | 145 GB free | new folders ok |
+  | intel3 | 0 GB | 5 (228 GB, oldest 0.2 h) | 198 GB free | new folders ok |
+- 2026-12-28 00:21 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 140 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
