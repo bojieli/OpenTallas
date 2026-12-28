@@ -97329,3 +97329,14 @@ intel3: ok
 - 2026-12-27 21:46 PST DIED [SF-KV-QKD] ot-run oth-ubuntu-2458857-1798434296 on loved-redfish: rc=1 after 2487 s, ended 05:46:13, log /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/logs/chain_qkd_ectlk_q2.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./logs/chain_qkd_ectlk_q2.log: UNIT3END qkd_ectlk_q2 d0051c3a6a30 /srv/opentallas-scratch2/cla | evidence=./logs/chain_qkd_ectlk_q2.log: qkd_ectlk_q2 d0051c3a6a30 route1 drc 1 ./logs/chain_qkd_ectlk_q2.log: MARKERS 16 moves blacklisted 0 ./logs/chain_qkd_ectlk_q2.log: UNIT3END qkd_ectlk_q2 d0051c3a6a30 /srv/opentallas-scratch2/claude/SF-KV-QKD/m1fix4/w3/d0051c3a6a30/r1/new.odb d0051c3a6a30d037f77e35b878
 - 2026-12-27 21:46 PST SMELL [SMELL-WATCH -> S81-SLICE; cc COORD] 1 kit-class(es): kit 4_1_cts [CTS] epyc9: CTS stage 2.1 h (> 2 h); render render-skipped: MemAvailable 117 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-27 21:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 187 containers {'NO-PROGRESS': 1, 'DRT-BOX-STALL': 2, 'YOUNG': 147, 'NO-DATA': 22, 'KEEP': 7, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 22.8 h] REPORT-ONLY: lane-own kit (D
+- 2026-12-27 21:47 PST FLEET-FIX HOST TABLE 05:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 12 GB | 5 (444 GB, oldest 0.0 h) | 181 GB free | new folders ok |
+  | epyc7 | 15 GB | 1 (37 GB, oldest 0.1 h) | 155 GB free | new folders ok |
+  | epyc8 | 74 GB | 0 | 151 GB free | new folders ok |
+  | epyc9 | 0 GB | 1 (200 GB, oldest 0.1 h) | 257 GB free | new folders ok |
+  | epyc10 | 176 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 38 GB | 3 (569 GB, oldest 1.4 h) | 256 GB free | new folders ok |
+  | epyc14 | 50 GB | 1 (40 GB, oldest 0.1 h) | 147 GB free | new folders ok |
+  | intel3 | 36 GB | 2 (184 GB, oldest 0.1 h) | 223 GB free | new folders ok |
