@@ -16,6 +16,16 @@
 `define OT_RS_PVSO_JOIN_T dsdv_pv_half_join
 `define OT_RS_PVSO_INGRESS_T dsdv_pv_so_ingress
 `endif
+// RD-SVC-HI (-DOT_SVC_SX_SL, default off): score-exchange face widths per beat phit
+`ifndef OT_RS_XG
+`ifdef OT_SVC_SX_SL
+`define OT_RS_XG(h) ((h)*66+10)
+`define OT_RS_XS 538
+`else
+`define OT_RS_XG(h) ((h)*132+20)
+`define OT_RS_XS 1076
+`endif
+`endif
 module dsdv_svc_rs_pvso_entry #(parameter integer PVSO_ENABLE=0, parameter integer MUT = 0, parameter integer DIE_ID = 0, parameter integer ST = 0,
                            parameter bit SRAM_MACRO = 0, parameter integer PV_IDENTITY = 0, parameter bit SMT = 1,
                            parameter logic [39:0] FM = {40{1'b1}},
@@ -25,8 +35,8 @@ module dsdv_svc_rs_pvso_entry #(parameter integer PVSO_ENABLE=0, parameter integ
     output wire fault, output wire [1:0] st_rg,
     input  wire [4*805-1:0] dn_i, output wire [4*805-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
     input  wire [4*514-1:0] ri, output wire [4*514-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs,
     output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x,

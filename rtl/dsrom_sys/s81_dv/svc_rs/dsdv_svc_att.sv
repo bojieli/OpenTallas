@@ -1179,6 +1179,11 @@ module dsdv_svc_att #(
 `else
     localparam [1023:0] E_SRXT = 1024'd0;
 `endif
+`ifdef OT_SVC_SX_SL
+    wire rd_qk_iss;
+    reg  rd_sc_cr;
+    always @(posedge clk or negedge rst_n) if (!rst_n) rd_sc_cr <= 1'b0; else rd_sc_cr <= rd_qk_iss;
+`endif
 `ifdef OT_SVC_MERGE_H4
     ot_s81_svc_attn_s
 `else
@@ -1187,7 +1192,14 @@ module dsdv_svc_att #(
                        #(.H(H), .D(D), .TD(TD), .NL(NL), .TROWS(TR), .SRAM_MACRO(SRAM_MACRO), .PWORDS(2),
                          .ILV(1), .REPL(2), .NSTAGE(E_NSTAGE), .FPL(E_FPL), .FML(E_FML), .NBANKP(0), .TILE_S(E_TS),
                          .NARROW(E_NAR), .MFAN(E_MF), .TRX(E_TRX), .F12(E_F12), .FPLX(E_FX),
-                         .SC_CRED(0), .PV_CRED(0), .SRX(E_SRX), .SRXT(E_SRXT)
+`ifdef OT_SVC_SX_SL
+                         // RD-SVC-HI: one score credit, returned the cycle after the issue -> q.k issues (and so score
+                         // beats) are >= 2 cycles apart, the contract of the sliced exchange; same on all 16 slices
+                         .SC_CRED(1),
+`else
+                         .SC_CRED(0),
+`endif
+                         .PV_CRED(0), .SRX(E_SRX), .SRXT(E_SRXT)
 `ifdef OT_SVC_SRXA
                          // SVC-LO-STG (SVC-LO-RTL 12-22, opt-in; needs -DOT_SVC_MERGE_H4, -DOT_SVC_BCAST, OT_SVC_SRX >= 2):
                          // per-tile taps of the relay tree, 4 bits per tile as ONE plain integer (no quote for the kit
@@ -1223,10 +1235,20 @@ module dsdv_svc_att #(
         .job_v(ee_j), .job_t({6'd0, tjob}), .job_ready(ej_ready),
         .q_v(ee_q), .q_w(ee_qw), .q_ready(eq_ready),
         .kv_v(ee_k), .kv_m(ee_km), .kv_w(ee_kw), .kv_ready(kv_ready),
-        .sc_v(sc_v), .sc_row(sc_row), .sc_m(sc_m), .sc_y(sc_y), .sc_f(sc_f), .sc_cr(1'b0),
+        .sc_v(sc_v), .sc_row(sc_row), .sc_m(sc_m), .sc_y(sc_y), .sc_f(sc_f),
+`ifdef OT_SVC_SX_SL
+        .sc_cr(rd_sc_cr),
+`else
+        .sc_cr(1'b0),
+`endif
         .p_v(ee_p), .p_w(ee_pw), .p_ready(ep_ready),
         .pv_v(pv_v), .pv_c(pv_c), .pv_y(pv_y), .pv_f(pv_f), .pv_cr(1'b0),
-        .qk_iss(), .pv_iss());
+`ifdef OT_SVC_SX_SL
+        .qk_iss(rd_qk_iss),
+`else
+        .qk_iss(),
+`endif
+        .pv_iss());
     assign l_v = sc_v;
     assign l_d = {sc_row, sc_m, sc_y, sc_f};
 
