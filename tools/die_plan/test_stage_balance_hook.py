@@ -44,6 +44,12 @@ def test_appends_to_existing_pre_resize(tmp_path):
     assert (kd / "stage_balance.tcl").is_file() and (kd / "stage_balance.py").is_file()
 
 
+def test_span_knob_reaches_config_mk(tmp_path):
+    kd = _kit(tmp_path)
+    assert GP.install_stage_balance(kd, {"OT_STAGEBAL": "move", "OT_STAGEBAL_SPAN_UM": "100"})
+    assert "export OT_STAGEBAL_SPAN_UM = 100" in (kd / "config.mk").read_text().splitlines()
+
+
 def test_own_hook_when_none(tmp_path):
     kd = _kit(tmp_path, hook=False)
     assert GP.install_stage_balance(kd, {"OT_STAGEBAL": "report"})
