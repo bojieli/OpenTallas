@@ -97468,3 +97468,14 @@ intel3: ok
   - epyc7 pid 2168104 537 h lane CODEX-AC (last post 501 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 537 h lane CODEX-AC (last post 501 h ago): bash watch_sta.sh epyc9
 - 2026-12-27 22:17 PST DIED [SF-HEAD] ot-run oth-ubuntu-414195-1798435534 on tolerant-swine: rc=1 after 3121 s, ended 22:17:32 env=wave+0, log /srv/opentallas-scratch2/claude/SF-HEAD/cure/lw3/so.log, cmd: --mem 60 --threads 8 --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/SF-HEAD/cure/lw3/so -- env OT_LANE=SF-HEAD SIGNOFF_D | class=DESIGN-FAIL cause=- hold_ff: FAIL WNS -0.02 ps < 0 | evidence=./short_scan/scan.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./short_scan/scan.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./short_scan/scan.log: ODB_SHORT_SCAN hd_lep0N_w_part pins expected 5354
+- 2026-12-27 22:18 PST FLEET-FIX HOST TABLE 06:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 20 GB | 3 (300 GB, oldest 0.0 h) | 171 GB free | new folders ok |
+  | epyc7 | 136 GB | 0 | 156 GB free | new folders ok |
+  | epyc8 | 65 GB | 0 | 143 GB free | new folders ok |
+  | epyc9 | 35 GB | 0 | 248 GB free | new folders ok |
+  | epyc10 | 131 GB | 0 | 123 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 31 GB | 3 (489 GB, oldest 1.9 h) | 248 GB free | new folders ok |
+  | epyc14 | 137 GB | 0 | 137 GB free | new folders ok |
+  | intel3 | 123 GB | 1 (64 GB, oldest 0.0 h) | 191 GB free | new folders ok |
