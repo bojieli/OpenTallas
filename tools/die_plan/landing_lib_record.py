@@ -2,7 +2,7 @@
 """Records for a landing ring whose timing library was derived again after its export (read by landing_lib.py).
 
     landing_lib_record.py derive RING SRC SIGNOFF TT_LIB FF_LIB OUT --release DIR --ff-bound-ps PS
-    landing_lib_record.py tie RING EVIDENCE OUT [--remote "ssh ... user@host"] [--root DIR]
+    landing_lib_record.py tie RING EVIDENCE OUT [--remote "ssh ... user@host"] [--root DIR] [--counted SHA256]
     landing_lib_record.py equal RING EVIDENCE FIRST_ODB COUNTED_ODB KIT OUT --release DIR
 
 derive: SRC holds base/ (6_final.odb, 6_final.v, LEF, route_binding.json and its logs) and kit/ (constraint.sdc, sdc_lint.json, config.mk,
@@ -15,6 +15,9 @@ signoff.json, release files used, image and this tool.
 tie: reads the signed archive (only `cat`, `sha256sum`, `stat`, one file at a time; nothing is written there).  The INDEX.tsv row of
 the ring (or the two rows, sign-off and stored database) must name the database and the signoff.json beside it; both files are hashed again; that signoff.json must equal the one in
 EVIDENCE (landing_evidence/ of the view).  OUT gets tie.json.  The ring's database and its first sign-off belong together only by this.
+Third form, for a ring the archive holds only as a database row (kind t): the row's record must be the sha256 of EVIDENCE/signoff.json,
+the signoff.json beside the database must be that file and say SIGNED, and the archived database must be --counted, the full sha256 of
+the database in use.  Without --counted, or with any of these different, nothing is written.
 
 equal: only for a ring whose export came from another database (FIRST_ODB, the one tie.json names) than the counted one.  KIT holds config.mk
 and rtl/ with the reference RTL for lec.py.  OUT gets the netlist OpenROAD writes from each database; lec.py of the release DIR proves
@@ -82,7 +85,7 @@ def derive(ring, src, signoff, tt_lib, ff_lib, out, release, ff_bound_ps, docker
     return row
 
 
-def tie(ring, evidence, out, remote=None, root=ARCHIVE):
+def tie(ring, evidence, out, remote=None, root=ARCHIVE, counted=None):
     def ask(*cmd):
         line = ' '.join(shlex.quote(str(x)) for x in cmd)
         r = subprocess.run([*shlex.split(remote), line] if remote else list(map(str, cmd)), capture_output=True)
@@ -101,6 +104,12 @@ def tie(ring, evidence, out, remote=None, root=ARCHIVE):
             if r.get('kind') == 'c' and r.get('record') == mine:
                 odb = str(Path(r['meta']).parent / '6_final.odb')
                 rows += [(f'{x}\n{y}', dict(r, db=odb)) for y, q in named if q.get('kind') == 't' and q['db'] == odb and q['sha256'] == r['sha256']]
+    alone = False
+    if not rows:   # only a database row (kind t) whose record is the sha256 of the evidence's signoff.json: see the module text for what it needs
+        rows = [(x, dict(r, db=str(Path(r['meta']).parent / '6_final.odb'))) for x, r in named if r.get('kind') == 't' and r.get('record') == mine]
+        alone = bool(rows)
+        if alone and not re.fullmatch('[0-9a-f]{64}', counted or ''):
+            raise ValueError('a database row alone needs --counted, the full sha256 of the database in use')
     if len(rows) != 1:
         raise ValueError(f'{len(rows)} rows for {ring} in {root}/INDEX.tsv, not one')
     line, row = rows[0]
@@ -110,10 +119,20 @@ def tie(ring, evidence, out, remote=None, root=ARCHIVE):
     got = {p: ask('sha256sum', p).decode().split()[0] for p in (odb, so)}
     if got[odb] != row['sha256']:
         raise ValueError(f'the archived database is {got[odb]}, the row says {row["sha256"]}')
+    if alone:
+        if got[odb] != counted:
+            raise ValueError(f'the archived database is {got[odb]}, not the counted {counted}')
+        if got[so] != mine:
+            raise ValueError(f"the archived signoff.json is {got[so]}, not the evidence's {mine}")
+        text = ask('cat', so)
+        if hashlib.sha256(text).hexdigest() != mine or json.loads(text).get('verdict') != 'SIGNED':
+            raise ValueError(f'{so} is not the SIGNED sign-off of the evidence')
     rec = {'schema': 'landing_lib_tie/1', 'ring': ring, 'verdict': 'TIED' if got[so] == mine else 'NOT_TIED', 'database_sha256': got[odb],
            'evidence_signoff_sha256': mine, 'archive_signoff_sha256': got[so], 'archive_database': odb, 'archive_signoff': so,
            'archive_database_mtime': int(ask('stat', '-c', '%Y', odb)), 'archive_signoff_mtime': int(ask('stat', '-c', '%Y', so)),
            'index_row': line, 'index_sha256': hashlib.sha256(index).hexdigest(), 'tool_sha256': sha(__file__)}
+    if alone:
+        rec.update(row_kind='t', counted_database_sha256=counted)
     Path(out).mkdir(parents=True, exist_ok=True)
     with open(Path(out) / 'tie.json', 'x') as f:
         f.write(json.dumps(rec, indent=1, sort_keys=True) + '\n')
@@ -214,6 +233,7 @@ def main(argv=None):
         s.add_argument(x)
     s.add_argument('--remote')
     s.add_argument('--root', default=ARCHIVE)
+    s.add_argument('--counted')
     s = sub.add_parser('equal')
     for x in ('ring', 'evidence', 'first', 'counted', 'kit', 'out'):
         s.add_argument(x)
@@ -223,7 +243,7 @@ def main(argv=None):
         if z.cmd == 'derive':
             r = derive(z.ring, z.src, z.signoff, z.tt_lib, z.ff_lib, z.out, z.release, z.ff_bound_ps)
         elif z.cmd == 'tie':
-            r = tie(z.ring, z.evidence, z.out, z.remote, z.root)
+            r = tie(z.ring, z.evidence, z.out, z.remote, z.root, z.counted)
         else:
             r = equal(z.ring, z.evidence, z.first, z.counted, z.kit, z.out, z.release)
     except (ValueError, KeyError, OSError) as e:
