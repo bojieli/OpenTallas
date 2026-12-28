@@ -89659,3 +89659,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:09 PST trend: epyc10 scratch2 125744 MB (floor 50 GB), epyc14 scratch2 218517 MB (floor 150 GB).
 - OPS-LANE 13:09 PST trend: intel3 scratch2 58542 MB.
 - 2026-12-28 13:09 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-3405360-1798492171 on mighty-parakeet: rc=1 after 15 s, ended 21:09:35, log none, cmd: --strict-host --no-spill --mem 4 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/startseq --hosts epyc13 -- bash /srv/opentalla | class=NO-LOG cause=rc 1 after 15 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./kgo/out2/red.log: /srv/opentallas-scratch2/claude/KV-HUB-HGI/startseq/kgo/out2/face_mut.sv:144: error: Unknown module type: ctl_sram_1r1w_64x128_p192 ./kgo/out2/red.log: 6 error(s) during elaboration. ./kgo/out2/red.log: *** These modules
+- 2026-12-28 13:09 PST FLEET-FIX HOST TABLE 21:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 33 GB free < floor 150 GB  |
+  | epyc7 | 223 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 69 GB | 1 (8 GB, oldest 0.0 h) | 197 GB free | new folders ok |
+  | epyc9 | 93 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 121 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 29 GB | 15 (984 GB, oldest 0.8 h) | 258 GB free | new folders ok |
+  | epyc14 | 78 GB | 4 (407 GB, oldest 0.2 h) | 213 GB free | new folders ok |
+  | intel3 | 109 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
