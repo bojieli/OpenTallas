@@ -89888,3 +89888,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 159 / 1007 | 46 | 42.69 / 112 | ? / ? | -
   intel2 | 567 / 1007 | 63 | 20.95 / 112 | ? / ? | -
 - 2026-12-28 14:05 PST HOST-REPORT 2026-12-28 14:05 | tolera L13.25/112 units0 free64G | loved- L30.92/96 units15 free106G | outgoi L68.98/96 units19 free164G | renewe L47.24/96 units17 free137G | civil- L40.90/96 units19 free128G | mighty L96.10/96 units31 free191G | exact- L77.96/96 units25 free167G | helped L42.75/112 units24 free47G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-28 14:06 PST DONE 14:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
