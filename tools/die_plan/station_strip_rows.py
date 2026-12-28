@@ -11,6 +11,7 @@ Strip: bit order ascending along the axis across travel, PITCH um per bit (5.7 u
 the outline, off hard cores, not overlapping another strip; where no straight strip fits it is folded into K columns
 5.7 um apart (bits interleaved).  Existing sites that already meet the rules are kept unchanged.
 Not handled (reported): core: chains, floating, join and or_groups rows.
+Macros the plan does not carry (pad_ram pad RAMs) must be given with --avoid.
 Never seated on: any exact bank of the plan (ft, internal, face, soft CS banks), relay_sites, die_clock_tree / ring bank
 reserved rects, die islands, tap windows (clock.tap_reserved_um, band_keepout_um).  channel_keepout rects are avoided too, except for a rank with no other room
 (report note in_channel_keepout).
@@ -280,11 +281,24 @@ def unmerge_unseated(t, undo):
         t["internal_stations"] = out
 
 
-def do_type(tn, t, widths=None):
+def macros(t):
+    """placed blocks a flop may not sit on: hard_cores, and the contents / physical_parts that carry a hardened view (lef);
+    a contents entry without a lef is a soft guide"""
+    out = list(t.get("hard_cores") or [])
+    cores = {h.get("inst") for h in out}
+    for c in t.get("contents") or []:
+        out += c.get("physical_parts") or []
+        if c.get("lef") and c.get("inst") not in cores:
+            out.append(c)
+    return [h for h in out if "origin_um" in h and "outline_um" in h]
+
+
+def do_type(tn, t, widths=None, avoid=()):
     W, H = t["outline_um"][:2]
     cores = [(h["origin_um"][0] - HALO, h["origin_um"][1] - HALO, h["origin_um"][0] + h["outline_um"][0] + HALO,
               h["origin_um"][1] + h["outline_um"][1] + HALO)
-             for h in t.get("hard_cores") or [] if "origin_um" in h and "outline_um" in h]
+             for h in macros(t)]
+    cores += [(a - HALO, b - HALO, c + HALO, d + HALO) for a, b, c, d in avoid]
     room = Room(W, H, cores, kit_core_area(t))
     undo = merge_bus_entries(t)
     ranks, skip = ranks_of(t, widths)
@@ -360,16 +374,21 @@ def main(argv):
     ap.add_argument("--report")
     ap.add_argument("--widths", help="JSON {type: {bus: bound face-register width}} where the bound bus is narrower "
                                      "than the plan bus (the kit places bound width + 1 sites)")
+    ap.add_argument("--avoid", help="JSON {type: [[x0, y0, x1, y1], ...]} of macros the plan does not carry, e.g. the pad "
+                                    "RAMs the kit places for a pad_ram type (take them from the kit's macro placement)")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
     types = a.types.split(",") if a.types else sorted(plan["partition_types"])
     widths = json.load(open(a.widths)) if a.widths else {}
+    avoid = json.load(open(a.avoid)) if a.avoid else {}
     allrows, bad = [], []
     for tn in types:
         t = plan["partition_types"][tn]
         if not t.get("outline_um"):
             continue
-        rows, fail = do_type(tn, t, widths.get(tn))
+        if t.get("pad_ram") and tn not in avoid:
+            print(f"STRIP_ROWS WARN {tn}: pad_ram macros are not in the plan; strips may land on them (give --avoid)", flush=True)
+        rows, fail = do_type(tn, t, widths.get(tn), avoid.get(tn) or ())
         allrows += rows
         if fail:
             bad.append(tn)

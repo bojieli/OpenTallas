@@ -149,6 +149,28 @@ def test_channel_keepout_is_used_only_when_there_is_no_other_room():
     rows, fail = S.do_type("T", t)
     assert not fail and all("in_channel_keepout" in r[6] for r in rows if r[3] == "SEAT")
 
+@pytest.mark.parametrize("kind", ["contents_lef", "physical_part", "avoid"])
+def test_macros_outside_hard_cores_are_not_seated_on(kind):
+    """KV pv_v1: a bank landed on a pad RAM; contents macros with a view were not seen either"""
+    w, h = S.CELL
+    p = plan()
+    free = p["partition_types"]["T"]
+    S.do_type("T", free)
+    x, y = free["ft_slots"][0]["bit_sites_um"][0][0]                  # where a strip goes if nothing is there
+    box = dict(inst="m", lef="m.lef", origin_um=[x, y], outline_um=[20.0, 20.0])
+    q = plan()
+    t = q["partition_types"]["T"]
+    avoid = ()
+    if kind == "contents_lef":
+        t["contents"] = [box]
+    elif kind == "physical_part":
+        t["contents"] = [dict(inst="c", physical_parts=[box])]
+    else:
+        avoid = [[x, y, x + 20.0, y + 20.0]]
+    rows, fail = S.do_type("T", t, avoid=avoid)
+    new = [c for e in t["ft_slots"] + t["internal_stations"] for b in e.get("bit_sites_um") or [] for c in b]
+    assert not fail and not [c for c in new if c[0] < x + 20 and x < c[0] + w and c[1] < y + 20 and y < c[1] + h]
+
 @pytest.mark.parametrize("owner", ["ft_small", "bus_small"])
 def test_existing_sites_of_a_skipped_rank_are_not_overlapped(owner):
     """KV n30w8r3: a width-2 ft slot with exact sites was skipped as small, and the next strip was seated on top"""
