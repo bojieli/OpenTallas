@@ -1,0 +1,10 @@
+# 2026-12-27 COUNT. die	unit	db_sha12	how (counted db opened in OpenROAD: no block master)
+S81	dsfd_qbank_N	7aed6bb4203d	blk.py
+S81	dsfd_rstg	4491a8aa8e79	blk.py
+S81	ot_s81_sstn_base566	99ff370c0b5e	blk.py
+S81	ot_s81_sstn_payload536	4508bc7cafa2	blk.py
+KV	kv_cland_w523_ns_23deb	3587c36ec3c2	blk.py
+KV	kv_cland_w544_ns_695d2	38a5c12a15e3	blk.py
+KV	kv_cland_w653_ns_304c2	33122f38e90e	blk.py
+KV	kv_cland_w672_ns_3ae78	089d7f0226c9	blk.py
+KV	kv_cland_w781_ns_9f2d9	d1954d1bfdce	blk.py

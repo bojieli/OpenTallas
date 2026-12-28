@@ -464,7 +464,7 @@ HEAD	hd_st_str	1ca61e990b40	clean	pass	unknown
 HEAD	hd_st_turn	a627f983e54b	clean	pass	unknown
 HEAD	hd_tile	f64f1cffa6db	clean	pass	unknown
 HEAD	hd_turn_a	4a981d6631ad	clean	pass	unknown
-HEAD	hd_turn_b	5aa3c8cabf9c	clean	pass	unknown
+HEAD	hd_turn_b	5aa3c8cabf9c	clean	pass	errors
 HEAD	ot_s81_kp4_dchn	551189309373	clean	pass	unknown
 HEAD	ot_s81hd_elemA_cv	8b179951550a	unknown	pass	unknown
 HEAD	ot_s81hd_elemB_cv	ec8e457d9732	unknown	pass	unknown
@@ -479,11 +479,11 @@ QC	cbf_q11	f7e6717e7a4a	clean	not-shown	unknown
 QC	cbn_q00__cl622f65d2	818f38c5869d	clean	pass	unknown
 QC	cbn_q00__cld7bf7197	a3f3e72c8116	clean	not-shown	unknown
 QC	cbn_q00__cldbcda913	0114babfbd99	clean	not-shown	unknown
-QC	cbn_q01__clab6e67f2	bedb9975fedc	clean	pass	errors
+QC	cbn_q01__clab6e67f2	bedb9975fedc	clean	not-shown	errors
 QC	cbn_q01__cld9ff4c40	cebe1f666110	clean	pass	errors
 QC	cbn_q01__cldd6ea846	666e79b70ea7	clean	pass	errors
-QC	cbn_q11__cl49ae4555	9d13c03eed0d	clean	pass	errors
-QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	clean	pass	errors
+QC	cbn_q11__cl49ae4555	9d13c03eed0d	clean	not-shown	errors
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	clean	not-shown	errors
 QC	cbx_q10__cl89936551	19bd41672305	clean	not-shown	unknown
 QC	cbx_q10__cl89936551_h	e30c31447553	clean	not-shown	unknown
 QC	cbx_q10__cl94a12200_h	5982278210e8	clean	not-shown	unknown

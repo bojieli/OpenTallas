@@ -1,4 +1,4 @@
-# 2026-12-27 18:45 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
+# 2026-12-27 18:51 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
 0136c2c909ec	dirty	b19f census M1.S.2=32 M1.S.6=1 V1.S.4=340
 016f78086baf	dirty	b19f census M1.S.2=1508 M1.S.6=138
 0225e7973106	dirty	b19f census M1.S.2=62 M1.S.6=120 V1.S.4=28
@@ -80,6 +80,7 @@
 5a3a9d44f130	dirty	b19f census M1.S.2=23 V1.S.4=241
 5a5694f83bce	dirty	b19f census M1.S.2=367 M1.S.4-5=2 M1.S.6=157
 5a662c50270a	dirty	b19f census M1.S.2=447 M1.S.6=69
+5aa3c8cabf9c	dirty	M1.S.2=56 S.4-5=0 S.6=1553 V1.S.4=55
 5cf8b78f6ea4	dirty	b19f census M1.S.2=88 M1.S.6=47
 5dce6a8b42ab	dirty	M1.S.2=143 M1.S.6=3619 V1.S.4=172 (lane recount b418)
 622ffe3b922e	dirty	b19f census M1.S.2=383 M1.S.6=243
@@ -138,7 +139,7 @@ ac02c6e23808	dirty	b19f census M1.S.2=31 M1.S.6=1 V1.S.4=208
 ac34039bf1b1	dirty	b19f census M1.S.2=130 M1.S.6=249
 ad92659a7456	dirty	M1.S.2=0 S.4-5=0 S.6=4773 V1.S.4=0
 adefc742cfcd	dirty	b19f census M1.S.2=32 M1.S.6=2 V1.S.4=261
-adf17ac64241	dirty	b19f census M1.S.2=532 M1.S.4-5=2 M1.S.6=223 V1.S.4=111
+adf17ac64241	dirty	M1.S.2=532 S.4-5=2 S.6=5147 V1.S.4=111
 ae9461d88bbb	dirty	b19f census M1.S.2=312 M1.S.4-5=1 M1.S.6=96
 b158a0182132	dirty	b19f census M1.S.2=1635 M1.S.4-5=6 M1.S.6=607
 b1717dab03b3	dirty	b19f census M1.S.2=1051 M1.S.4-5=2 M1.S.6=263
