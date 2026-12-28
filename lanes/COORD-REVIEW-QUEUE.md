@@ -96918,3 +96918,4 @@ intel3: ok
 - OPS-LANE 19:38 PST trend: intel3 scratch2 296292 MB.
 - 2026-12-27 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 152 GB free (posted on change only: bucket or >=15 GB step; last 184 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-27 19:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 55.5 h old (> 12 h); no counted database is released;
+- 19:40 DIE-QC epyc14 scratch2 free 201 GB, falling 35 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
