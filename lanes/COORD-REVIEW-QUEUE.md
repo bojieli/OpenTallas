@@ -96244,3 +96244,5 @@ intel3: ok
   - epyc7 pid 2168104 531 h lane CODEX-AC (last post 495 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 531 h lane CODEX-AC (last post 495 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 16:17 PST trend: intel3 scratch2 394911 MB.
+- OPS-LANE 16:20 PST trend: epyc10 scratch2 191756 MB (floor 50 GB), epyc14 scratch2 315090 MB (floor 150 GB).
+- 2026-12-27 16:20 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=15.85 avg60=6.40; load 18.29
