@@ -67,6 +67,23 @@ def test_off_and_on():
     L.set_link_slicing(1, 1)
 
 
+def test_sot_booking_pw1():
+    """the booking dates everything relative to the entry pin edge of SOT payload word 1 (third SOT word): it must be
+    the edge the programme really sends that word on (16-slice golden, DN=4: +2 gave UPF faults)"""
+    for dn in (1, 2, 4):
+        stages = L.SVC_STAGES
+        L.set_stage_dates(2)
+        try:
+            L.set_link_slicing(dn, 1)
+            j = job()
+            j.owner = 0x40000
+            s = j.schedule(1000, 1000, 1000, 40, 40)
+            assert L.sot_booking_for(j, s)['pw1'] == s['frame_words']['SOT'][2][0], dn
+        finally:
+            L.set_stage_dates(stages)
+            L.set_link_slicing(1, 1)
+
+
 def test_bad_values():
     for dn, ro in ((9, 1), (2, 4)):
         try:
@@ -88,4 +105,4 @@ def table():
 
 
 if __name__ == '__main__':
-    test_off_and_on(); test_bad_values(); table(); print('PASS')
+    test_off_and_on(); test_sot_booking_pw1(); test_bad_values(); table(); print('PASS')

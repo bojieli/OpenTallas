@@ -1395,7 +1395,7 @@ def sot_booking_for(job, s):
     back-computed through dn + return depth), one entry stamp window covering both halves, the halves' done edges."""
     from sot_program import booking
     at = s['at']
-    pw1 = at['SOT'] + 2
+    pw1 = at['SOT'] + 2 * SVC_DN_N                 # payload word 1 is the third SOT link word, words N apart
     depth = so_depth()
     owner = job.owner if job.owner is not None else (USER << 8) | job.tag
     wr = {}
