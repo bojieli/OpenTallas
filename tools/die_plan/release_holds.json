@@ -1782,7 +1782,8 @@
     "kv3_pve": "new row (one more cycle on L2286) comes with version 3. The row has no soft clock taps here. n30w8c changes its row (reset rows and START stages); not released by n30w8c: released by name once the reason above is cleared.",
     "kv3_sys_SD": "keeps its present block, no new bind on this plan: no new build ordered by this release; the row equals that of t10. (hold of n30w7d)",
     "kv3_sys_SD_v1": "keeps its present block, no new bind on this plan: the 11 built clock taps of the signed database 6cc7338aae97 replace the 19 of t10. Four of them carry 1,200 to 2,183 registers, built and signed so: limit 2,200 for this one type. Whether the clock tree reaches them inside the window is not measured yet. (hold of n30w7d)",
-    "kv3_pc_v1__cl23f6a148": "equalised group stages give LD 22, above the landing calendar range 16 (w8h trial bind, PC_GROUP_LD): needs shorter deep stages (SF-KV-PC). Not to be built from any plan."
+    "kv3_pc_v1__cl23f6a148": "equalised group stages give LD 22, above the landing calendar range 16 (w8h trial bind, PC_GROUP_LD): needs shorter deep stages (SF-KV-PC). Not to be built from any plan.",
+    "kv3_hg_v3": "STOP 12-28: 324 flop sites of the strip rows sit on contents macros with a lef (strip plan 0823529c2b0c rows). Held until regenerated strip rows are released."
    }
   },
   "a72c6feb07307871df31ce80ad133218f07d4f55f509803c906e665f14519ad0": {
@@ -1968,7 +1969,8 @@
     "kv3_hg_v1p5": "bind it on n30w8r3k, not on the hg_v3 strip plan.",
     "kv3_hg_v1p6": "bind it on n30w8r3k, not on the hg_v3 strip plan.",
     "kv3_hub_Wo": "not released on the hg_v3 strip plan.",
-    "kv3_hub_Eo": "not released on the hg_v3 strip plan."
+    "kv3_hub_Eo": "not released on the hg_v3 strip plan.",
+    "kv3_hg_v3": "STOP 12-28: 324 flop sites of the strip rows sit on contents macros with a lef (strip plan 0823529c2b0c rows). Held until regenerated strip rows are released."
    }
   }
  },
