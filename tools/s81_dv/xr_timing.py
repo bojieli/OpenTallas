@@ -48,7 +48,7 @@ XRT_FORMS = {'d2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9':
              '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': {2}}
 # sha -> options of that source the age was NOT measured with (LI_NORM_JOIN moves the norm partials by one edge: outputs differ in the bench)
 XRT_OFF = {'7f104a20954860bf650a5e8c43b319ce1249d135937f1948e3ebf6cbfe328573': {'OT_S81SL_LI_NORM_JOIN'},
-           '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': {'OT_S81SL_LI_NORM_JOIN', 'OT_RD_SLICE'}}
+           '12f8add7e8bf5f6bc0f5b750a5eea426efb6090d949b471ddff9a8ba7ef63b98': {'OT_S81SL_LI_NORM_JOIN', 'OT_RD_SLICE', 'OT_S81SL_SWPACE_DEF'}}
 
 
 def set_options(name, root):
