@@ -89170,3 +89170,5 @@ intel3: ok
 - 2026-12-28 11:09 PST FLEET load table: 2026-12-28T19:09:10Z | intel2 20.26/112 481GB MemAvailable, disk 99% used | epyc7 32.61/96 575GB MemAvailable, disk 98% used | epyc8 75.21/96 65GB MemAvailable, disk 100% used | epyc9 61.56/96 425GB MemAvailable, disk 98% used | epyc10 128.80/96 342GB MemAvailable, disk 98% used | epyc13 102.55/96 143GB MemAvailable, disk 97% used | epyc14 61.31/96 164GB MemAvailable, disk 98% used | intel3 133.28/112 133GB MemAvailable, disk 99% used
 - 2026-12-28 11:09 PST HOST-DOWN epyc14 since 12-28 19:07 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 11:09 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 19:09Z
+- 2026-12-28 11:10 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
+- 2026-12-28 11:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.0 h old (> 12 h); no counted database is released;
