@@ -96788,3 +96788,4 @@ intel3: ok
 - 2026-12-27 19:06 PST FLEET watch: intel3 MemAvailable 4.4% (line 10%, level 2). Top 3 by memory: 145 GB /dpkit-svc_lo_dsdv_svc_rs__t4-1344778 paused=false oth-ubuntu-1344468-1798421744;115 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1366344 paused=false oth-ubuntu-1366065-1798421840;87 GB /otc-1925186-25011 paused=false oth-ubuntu-1924807-1798424005; No action by me.
 - 2026-12-27 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 19:07 PST trend: epyc10 scratch2 206649 MB (floor 50 GB), epyc14 scratch2 225345 MB (floor 150 GB).
+- 2026-12-27 19:08 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 27 GB of 1007, scratch2 free 295 GB, load 90.98 (hw threads 112), job threads ?/?. Redirect the next launches.
