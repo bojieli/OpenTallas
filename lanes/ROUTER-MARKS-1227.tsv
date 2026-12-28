@@ -1,0 +1,56 @@
+# COUNT 27 Dec: routed units with router-DRC marks. check = route report next to the database whose sha256 equals the counted one (router count)
+# die	unit	db_sha12	tally_drc_router	tally_note	signed	check	owner
+S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	05ce123ec269	1.0	fresh bare check_drc 852 markers on database 05ce123ec269 (1	no	not checked: no readable db+report at this sha	COL-CREDIT
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	1e258fdb7691	60.0	fresh bare check_drc 1734 markers on database 1e258fdb7691 (	no	CONFIRMED 60 on intel3	COL-CREDIT
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ca6722e68ab8	2.0	router DRC 2	no	not checked: no readable db+report at this sha	COL-CREDIT
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	c8999ad6dc2b	34.0	fresh bare check_drc 1142 markers on database c8999ad6dc2b (	no	CONFIRMED 34 on intel3	COL-CREDIT
+S81	col_h9_r0_p5__t1__pv8995e794	175d93fc3a2c	56.0	fresh bare check_drc 1629 markers on database 175d93fc3a2c (	no	CONFIRMED 56 on intel3	COL-CREDIT
+S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	3411d51b7c60	1.0	fresh bare check_drc 639 markers on database 3411d51b7c60 (1	no	CONFIRMED 1 on epyc8	COL-CREDIT
+S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	54ca50a0254a	1.0	fresh bare check_drc 639 markers on database 54ca50a0254a (1	no	CONFIRMED 1 on epyc10	COL-CREDIT
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	e09ed8e08bef	16.0	router DRC 16	no	CONFIRMED 16 on epyc14	COL-CREDIT
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	769ccd207105	136.0	fresh bare check_drc 580 markers on database 769ccd207105 (1	no	CONFIRMED 136 on intel3	COL-CREDIT
+S81	dsdv_slice_kv512_C__t1	157d95a4102a	1.0	router DRC 1	no	not checked: no readable db+report at this sha	S81-DSDV
+S81	dsdv_slice_lepe_mu_LP__t2	7f5c9e6ec7b3	16.0	router DRC 16	no	not checked: no readable db+report at this sha	S81-DSDV
+S81	dsdv_slice_lepe_nh_mus_LP__t1	03399c61820c	4.0	router DRC 4	no	not checked: no readable db+report at this sha	S81-DSDV
+S81	dsdv_slice_lepw_mu_LP__t2	f6e03dc3ea4a	16.0	router DRC 16	no	not checked: no readable db+report at this sha	S81-DSDV
+S81	dsdv_slice_lepw_mus_LP__t2	bd005888ff30	8.0	router DRC 8	no	not checked: no readable db+report at this sha	S81-DSDV
+S81	ot_s81sl_leaf__t16	13f74247aa00	3.0	router DRC 3	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	ot_s81sl_leaf__t33	d6c6ee205b1b	74.0	router DRC 74	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	ot_s81sl_leaf__t52	d201d2c183ad	66.0	router DRC 66	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	ot_s81sl_leaf__t70	b5e9e244b33a	3.0	fresh bare check_drc 1237 markers on database b5e9e244b33a (	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	ot_s81sl_leaf__t72	a40f8b91b395	1.0	router DRC 1	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	ot_s81sl_leaf__t8	e22982c4bc2f	1.0	router DRC 1	no	not checked: no readable db+report at this sha	S81-WIDEN-BIND
+S81	serdes__t4	2a88e45d3258	4.0	router DRC 4	no	not checked: no readable db+report at this sha	S81-SERDES
+S81	svc_hi_dsdv_svc_rs__t3_rs	0c1a5dd5adc3	8.0	router DRC 8	no	not checked: no readable db+report at this sha	S81-SVC
+HEAD	hd_lep0N	566976b27306	2.0	fresh bare check_drc 1,486 markers (same-net 1,276, between 	no	not checked: no readable db+report at this sha	HEAD-FIX
+QC	sle_su_c	2d3912bedd33	9.0	fresh bare check_drc 1384 markers on the post-route-edited d	no	not checked: no readable db+report at this sha	QC-PLACE
+KV	kv3_hgi_v5	9430d63fbbb0	22.0	router DRC 22	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hgi_v6	18fc8c9601e4	3.0	router DRC 3	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hgi_v7	57f831116cf6	1.0	router DRC 1	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hgi_v8	ffb770b4c983	21.0	router DRC 21	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hub_Eo	49e6b9e631df	11.0	router DRC 11	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hub_Wi	b46b9bd960ad	12.0	router DRC 12	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_hub_Wo	edf4290de338	7.0	router DRC 7	no	not checked: no readable db+report at this sha	KV-DISPATCH
+KV	kv3_pc__cl254f2e73__r872e39b5a	80948f3e59bd	1.0	router DRC 1	no	not checked: no readable db+report at this sha	KV-PC
+KV	kv3_pc__cl254f2e73__r8b421e514	667f4b4c86b5	1.0	router DRC 1	no	not checked: no readable db+report at this sha	KV-PC
+KV	kv3_pv	ae1455c4bfa8	39.0	router DRC 39	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v1	995ff772df77	3.0	router DRC 3	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v12	b9f534315a95	39.0	router DRC 39	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v2	3a6988874c8b	75.0	router DRC 75	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v2e	1aaa5b470ae4	36.0	router DRC 36	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v2n	8e630de20003	75.0	router DRC 75	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v3n	6d4788474567	57.0	router DRC 57	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v3ne	457c7ced7c2d	54.0	router DRC 54	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v4	b99ad471b411	22.0	router DRC 22	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v4e	bfe98de623ce	90.0	router DRC 90	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v4n	11382bee7e25	3.0	router DRC 3	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v5	200f71e548d7	3.0	router DRC 3	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v5e	6aea2957b936	78.0	router DRC 78	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v5n	8c8a628d6759	57.0	router DRC 57	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v5ne	40ef80806812	54.0	router DRC 54	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v6e	846df5ca9b50	36.0	router DRC 36	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v6n	e4071e3b6f43	3.0	router DRC 3	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v6ne	ce236b2b84ba	25.0	router DRC 25	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v7	7649176604ab	37.0	router DRC 37	no	CONFIRMED 37 on epyc9	KV-PV
+KV	kv3_pv_v7e	362766d5e376	54.0	router DRC 54	no	not checked: no readable db+report at this sha	KV-PV
+KV	kv3_pv_v8	3f96c1f9aa03	39.0	router DRC 39	no	not checked: no readable db+report at this sha	KV-PV
