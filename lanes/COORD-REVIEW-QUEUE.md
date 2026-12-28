@@ -90009,3 +90009,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:29 PST trend: intel3 scratch2 43047 MB.
 - 2026-12-28 14:30 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
 - 2026-12-28 14:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 74.3 h old (> 12 h); no counted database is released;
+- OPS-LANE 14:30 PST trend: epyc10 scratch2 123576 MB (floor 50 GB), epyc14 scratch2 151630 MB (floor 150 GB).
+- 2026-12-28 14:30 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
