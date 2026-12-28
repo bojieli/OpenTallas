@@ -9,8 +9,8 @@ HEAD	router-DRC>0	1	ECO
 HEAD	slot-fit	1	re-route
 QC	die-obligation	172	ECO
 QC	layout-to-replace	47	re-route
+QC	archive-pending	42	check-only
 QC	keepout	42	ECO
-QC	archive-pending	41	check-only
 QC	mdrc-recheck	11	check-only
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	5	re-route
