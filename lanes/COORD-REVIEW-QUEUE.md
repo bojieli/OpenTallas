@@ -88775,3 +88775,15 @@ intel3: oth-ubuntu-747546-1798478206.scope
 - 2026-12-28 10:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 49 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 10:03 PST trend: epyc10 scratch2 315201 MB (floor 50 GB), epyc14 scratch2 239610 MB (floor 150 GB). ALARM epyc10 fell 125 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-28.tsv;
 - 2026-12-28 10:03 PST DIED [COUNT] ot-run oth-ubuntu-1336862-1798469282 on loved-redfish: rc=1 after 11719 s, ended 18:03:09, log /srv/opentallas-scratch2/claude/COUNT-s6c/3ed55a8f8894/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=OT-RUN-EVIDENCE ./3ed55a8f8894/run.log: /w/unit16.sh: line 11: 12 Killed klayout -b -r /w/short.lydrc -rd in_g | evidence=./3ed55a8f8894/run.log: ot-run: io pressure full avg60: epyc7 0.2 % ./3ed55a8f8894/run.log: ot-run: -> epyc7 ./3ed55a8f8894/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/3337f04401e5 (current; TOOLSTALE reference for the whole run) ./3ed55a8f8894/run.lo
+- OPS-LANE 10:03 PST trend: intel3 scratch2 115532 MB.
+- 2026-12-28 10:03 PST FLEET-FIX HOST TABLE 18:03Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 49 GB free < floor 150 GB  |
+  | epyc7 | 544 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 0 GB | 2 (112 GB, oldest 0.1 h) | 60 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 73 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 115 GB | 1 (130 GB, oldest 0.1 h) | 306 GB free | new folders ok |
+  | epyc13 | 265 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 59 GB | 6 (468 GB, oldest 0.2 h) | 233 GB free | new folders ok |
+  | intel3 | 16 GB | 7 (346 GB, oldest 0.1 h) | 112 GB free | new job folders REFUSED (DRAINING) |
