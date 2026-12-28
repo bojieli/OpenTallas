@@ -90034,3 +90034,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:40 PST trend: epyc10 scratch2 123434 MB (floor 50 GB), epyc14 scratch2 150845 MB (floor 150 GB).
 - 2026-12-28 14:40 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 14:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> e2c581e107b8 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 14:40 PST DIED [KV-HUB-HGI] ot-run otrun-mighty-parakeet-1465134 on mighty-parakeet: rc=78 after 4 s, ended 22:40:44, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w9i_hg/elab.run.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_w9i_hg --hosts epyc13 -- bash /srv/opent | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (147 of 150 GB scratch free); a draining host takes 
