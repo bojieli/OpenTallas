@@ -96817,3 +96817,4 @@ intel3: ok
   | epyc14 | 128 GB | 2 (104 GB, oldest 0.1 h) | 216 GB free | new folders ok |
   | intel3 | 30 GB | 1 (40 GB, oldest 0.2 h) | 295 GB free | new folders ok |
 - OPS-LANE 19:13 PST trend: intel3 scratch2 302170 MB.
+- 2026-12-27 19:14 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 233 GB, falling 175 GB/h, floor 50 GB in 1.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; TIMING-RUN-KVQC 14 GB/h units oth-ubuntu-234789-1798425580,oth-ubuntu-300190-1798425701,oth-ubuntu-618772-1798426307; KVLEAF 4 GB/h units oth-ubuntu-2533062-1798421786; COUNT 2 GB/h; DIE-KV 2 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
