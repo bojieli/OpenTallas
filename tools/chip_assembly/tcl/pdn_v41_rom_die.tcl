@@ -30,7 +30,7 @@ add_pdn_stripe -grid {top} -layer {M6} -width {0.288} -spacing {0.096} -pitch {4
   -offset {1.504} -extend_to_core_ring
 
 add_pdn_connect -grid {top} -layers {M1 M2}
-add_pdn_connect -grid {top} -layers {M2 M5}
+add_pdn_connect -grid {top} -layers {M2 M5} -ongrid {M4}
 add_pdn_connect -grid {top} -layers {M5 M6}
 
 ####################################

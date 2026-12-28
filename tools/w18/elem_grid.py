@@ -63,7 +63,7 @@ def tcl(v: dict, w: float, h: float, watts: float, step: float) -> str:
              "add_pdn_stripe -grid {g} -layer {M2} -width {0.018} -pitch {0.54} -offset {0} -followpins",
              f"add_pdn_stripe -grid {{g}} -layer {{M5}} -width {{{v['m5'][0]}}} -spacing {{{v['m5'][1] / 2 - v['m5'][0]:.3f}}} -pitch {{{v['m5'][1]}}} -offset {{0.3}}",
              f"add_pdn_stripe -grid {{g}} -layer {{M6}} -width {{{v['m6'][0]}}} -spacing {{{v['m6'][1] / 2 - v['m6'][0]:.3f}}} -pitch {{{v['m6'][1]}}} -offset {{0.513}}",
-             "add_pdn_connect -grid {g} -layers {M1 M2}", "add_pdn_connect -grid {g} -layers {M2 M5}",
+             "add_pdn_connect -grid {g} -layers {M1 M2}", "add_pdn_connect -grid {g} -layers {M2 M5} -ongrid {M4}",
              "add_pdn_connect -grid {g} -layers {M5 M6}"]
     if v["m7"]:
         lines += [f"add_pdn_stripe -grid {{g}} -layer {{M7}} -width {{{v['m7'][0]}}} -spacing {{{v['m7'][1] / 2 - v['m7'][0]:.3f}}} -pitch {{{v['m7'][1]}}} -offset {{1.0}}",
