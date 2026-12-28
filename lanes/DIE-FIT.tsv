@@ -478,7 +478,7 @@ QC	slw_su_l0__cl1e5219ea	yes	yes	5e6503963035	FITS	0	0	0
 QC	slw_su_l0__cl76fb247e	yes	yes	c2521d89e6ea	FITS	0	0	0	
 QC	slw_su_l1__cla2a78701	yes	yes	1ba48cf83597	FITS	0	0	0	
 # COUNT-AUDIT 12-20 superseded by the row for db 54dc3460bb4b (counted since the 12-19 swap): QC slw_su_l1__clcc9d0155 yes yes 9ceee1712e8e FITS 0 0 0
-QC	sta_cland_w1081_e_s18	yes	yes	2953fa25cd1a	FITS	0	0	0	
+QC	sta_cland_w1081_e_s18	yes	yes	9f80815233a6	FITS	0	0	0	top-pin shapes identical to the replaced database 2953fa25cd1a (COUNT 12-27)
 QC	sta_cland_w1574_e_s26	yes	yes	7c4de145e6a4	FITS	0	0	0	
 QC	sta_cland_w259_s_s6	yes	yes	3f3c7b6b5a00	FITS	0	0	0	
 QC	sta_cland_w515_s_s10	yes	yes	b12800051d24	FITS	0	0	0	
@@ -525,7 +525,7 @@ KV	kv3_sys_SD	yes	yes	19eca0f83f6f	FITS	0	0	0
 KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	FITS	0	0	0	
 KV	kv3_sys_c	yes	no	f948c5ee8853	FITS	0	0	0	
 KV	kv_cland_w1045_ns_ddbeb	yes	yes	cda19c78a800	FITS	0	0	0	top-pin shapes identical to the replaced database cf978a33ed95 (COUNT 12-27)
-KV	kv_cland_w1057_ew_94a44	yes	yes	3b7aecc7f260	FITS	0	0	0	
+KV	kv_cland_w1057_ew_94a44	yes	yes	914347d94210	FITS	0	0	0	top-pin shapes identical to the replaced database 3b7aecc7f260 (COUNT 12-27)
 KV	kv_cland_w1057_ns_94a44	yes	yes	64dfd0abb53e	FITS	0	0	0	
 KV	kv_cland_w1063_ew_dbe00	yes	yes	7c40b74270e1	FITS	0	0	0	top-pin shapes identical to the replaced database 370f0c63cb9f (COUNT 12-27)
 KV	kv_cland_w1119_ew_86ca8	yes	yes	d18b3a9b1090	FITS	0	0	0	
@@ -684,7 +684,7 @@ QC	slw_sc_v3	yes	yes	f41b0d20bec3	FITS	0	0	0	plan ports vs pin dump (die_fit_row
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	dc021ef13ce5	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump d4adf238c736 (CAND-RUNNER pindump-1221)
 QC	slw_st_a_v2__cl9f076a5c	yes	yes	d6d9fadcdb4a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 541eaa423115 (CAND-RUNNER pindump-1221) ; 48 dump pins not in the plan list (unchecked)
 QC	sta_cland_w1574_e_s26	yes	yes	bdfecbb5b0de	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 9b227d9aa86b (CAND-RUNNER pindump-1221)
-QC	sta_cland_w259_s_s6	yes	yes	8f56ce7d8309	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3f5dad7e5e3a (CAND-RUNNER pindump-1221)
+QC	sta_cland_w259_s_s6	yes	yes	d70f5d246d9f	FITS	0	0	0	top-pin shapes identical to the replaced database 8f56ce7d8309 (COUNT 12-27)
 HEAD	hd_ctl	yes	yes	2504eecda99a	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump bb86c2f68273 (CAND-RUNNER pindump-1221)
 HEAD	hd_serdes	yes	yes	7853e16df296	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 3f18fa02e1c6 (CAND-RUNNER pindump-1221) ; 1091 dump pins not in the plan list (unchecked)
 HEAD	hd_st_m	yes	yes	3a540500bed0	FITS	0	0	0	plan ports vs pin dump (die_fit_row) | fresh sha-checked dump 45f3cd716a75 (CAND-RUNNER pindump-1221)
