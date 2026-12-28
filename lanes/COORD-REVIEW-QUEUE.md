@@ -97648,3 +97648,4 @@ intel3: ok
 - OPS-LANE 23:15 PST trend: intel3 scratch2 175837 MB.
 - 2026-12-27 23:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3788 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-27 23:15 PST DIED [S81-STREET] ot-run oth-ubuntu-3124607-1798442073 on civil-redfish: rc=7 after 45 s, ended 07:15:10, log /srv/opentallas-scratch2/claude/S81-STREET/w119/bind_g102.out, cmd: --max-wait 7200 --hosts epyc10 --strict-host --no-spill --mem 75 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/S81-STREET/w119 | class=CHECKER-RC cause=OT-RUN-EVIDENCE ./bind_g102.log: BINDGUARD PASS tool and OT_REPO_ROOT equal (finished, exit rc 7: findings or verdict)
+- OPS-LANE 23:15 PST trend: epyc10 scratch2 178506 MB (floor 50 GB), epyc14 scratch2 231001 MB (floor 150 GB).
