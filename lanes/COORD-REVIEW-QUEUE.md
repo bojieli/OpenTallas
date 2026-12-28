@@ -90147,3 +90147,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 29 GB free < floor 50 GB  |
 - 15:14 DIE-QC epyc14 scratch2 free  GB, falling 274 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-28 15:14 PST DIED [hub-coord] ot-run oth-ubuntu-1821828-1798495901 on tolerant-swine: rc=6 after 3785 s, ended 15:14:36, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op_pv67036687.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/jobs/op_pv67036687 --hosts epyc8 -- env OT_STAGE=2 OT_HE | class=NO-PATTERN cause=OP 23:14:08 pv67036687 STOP repair rc 5
