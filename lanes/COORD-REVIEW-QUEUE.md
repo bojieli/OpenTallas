@@ -89830,3 +89830,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:49 PST trend: epyc10 scratch2 137895 MB (floor 50 GB), epyc14 scratch2 191121 MB (floor 150 GB).
 - 2026-12-28 13:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 13:50 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 50 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 13:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 73.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 13:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 142 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
