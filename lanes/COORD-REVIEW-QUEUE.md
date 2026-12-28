@@ -87571,3 +87571,4 @@ intel3: ok
 - OPS-LANE 05:42 PST trend: intel3 scratch2 125527 MB.
 - 2026-12-28 05:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 05:44 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 13:44Z
+- 2026-12-28 05:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 3337f04401e5: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
