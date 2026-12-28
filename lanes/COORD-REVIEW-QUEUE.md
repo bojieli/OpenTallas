@@ -98598,3 +98598,4 @@ intel3: ok
 - OPS-LANE 02:36 PST trend: intel3 scratch2 133222 MB.
 - OPS-LANE 02:38 PST trend: epyc10 scratch2 87306 MB (floor 50 GB), epyc14 scratch2 65748 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 02:38 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 10:38Z: MemAvailable 426 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 02:38 PST DIED [TIMEALL-leaf] ot-run otrun-loved-redfish-3014752 on loved-redfish: rc=78 after 4 s, ended 10:38:18, log /srv/opentallas-scratch2/claude/TIMEALL-leaf-tools/logs/ot_s81sl_leaf__t71.log, cmd: --mem 64 --threads 8 --disk 80 --max-wait 14400 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/TIMEALL-leaf/u/ot_s81sl_leaf__t71 -- bas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (145 of 150 GB scratch free); a draining host takes n
