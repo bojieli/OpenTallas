@@ -285,3 +285,11 @@ def test_a_station_flop_reached_on_another_pin_is_not_a_data_path():
 
 def test_a_flip_flop_named_like_the_leaf_is_not_a_macro_pin():
     assert V.kit_relates(["flop", "u_bound.u_u_red"], "u_u_red", {"u_u_red"}, ("c_o", 0)) == "instance"
+
+
+def test_a_block_whose_name_only_extends_the_leaf_is_another_block():
+    for stop in (["flop", "u_bound.u_u_red_b.r$_DFF_P_"], ["gate", "u_bound.u_u_red_b"],
+                 ["macro", "u_bound.u_u_red_b", "c_o", 0]):
+        assert V.kit_relates(stop, "u_u_red", {"u_u_red"}, ("c_o", 0)) == "no", stop
+        out, rec = _credit([3, stop])
+        assert rec["bits_not_matched"] == 1, stop
