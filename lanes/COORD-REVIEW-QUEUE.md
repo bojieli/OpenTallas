@@ -89991,3 +89991,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:24 PST trend: intel3 scratch2 44035 MB.
 - 2026-12-28 14:25 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 122.790617556 s (samples 182.931393582,122.790617556,109.708766215, io PSI avg10/avg60 24.72 25.12) at 22:18Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 14:25 PST DIED [XS4-COMPILE] ot-run oth-ubuntu-903561-1798496699 on loved-redfish: rc=1 after 6 s, ended 22:25:01, log none, cmd: --mem 4 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/XS4-COMPILE -- python3 early.py | class=SETUP cause=died after 6 s with no log: the command failed at start (rc 1)
+- 2026-12-28 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 154G; epyc14 98% 154G; epyc9 99% 132G; epyc10 99% 122G; epyc7 99% 92G; intel3 99% 43G;
+# UNIT-FAIL 2026-12-28 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
