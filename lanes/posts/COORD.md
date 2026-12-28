@@ -12209,3 +12209,4 @@
 - 2026-12-27 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 179G; epyc14 97% 212G; epyc9 96% 336G; epyc10 98% 194G; epyc7 98% 153G; intel3 92% 294G;
 - 2026-12-27 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 152 GB free (posted on change only: bucket or >=15 GB step; last 184 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-27 19:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 55.5 h old (> 12 h); no counted database is released;
+- 2026-12-27 19:41 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
