@@ -88184,3 +88184,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-28 08:25 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 72 GB of 1007, scratch2 free 194 GB, load 175.01 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 08:26 PST DIED [SVC-LO-B] ot-run oth-ubuntu-1446883-1798474675 on mighty-parakeet: rc=2 after 515 s, ended 16:26:24 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t3/floorplan.log, cmd: --mem 36 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t3/kit/gen/svc_lo_dsdv_svc_rs__t3 --stage /srv/opentallas-scrat | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./run_floorplan.log: [ERROR RSZ-0201] chip needs to be defined for set_opt_config and related 
