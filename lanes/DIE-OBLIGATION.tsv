@@ -699,10 +699,10 @@ QC	cbf_q01_s2	OUTLINE DIFFERS FROM TODAY'S SLOT: built 1235.52x2540.16 um, slot 
 S81	ot_s81sl_leaf__t52	OUTLINE DIFFERS FROM TODAY'S SLOT: built 1442.88x1226.88 um, slot 1494.72x1226.88 um; db d201d2c183ad; successor with S81-LEAF; stays as it is, no change of status (COORD 12-26); evidence/KV-SIGN/outline_1226/MARKS-22.tsv 3bcc5e918c3d
 QC	slw_st_a_v2__clf4365a62	counted db 6fafb946a33f (COUNT 12-26): SIGNED TT +152.46, strict DRC 0 real, three grids, merged DRC PASS on the 7 counted cores; PORT HOLD (parent obligation): FF -96.85 ps left to the parent; CLOCK SKEW (die obligation, DIE-HEAD-QC): the clock at st_a port may be at most 15.7 ps later than at slw_hc0 (FF) to keep +15 ps; the plan allows 80 ps neighbour skew, so not covered by construction, otherwise the parent adds hold cells; netlist compared by structure with 3ab144f93a88, no equivalence run; DRC FAILS (12-26, COORD): child core has real M1/V1 markers, signature off until repaired
 S81	dsfd_cfifo_crs4	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	dsfd_node_NNfd	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	dsfd_node_NNfd
 S81	dsfd_node_LLfd	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsfd_node_LLfu	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
-S81	dsfd_node_LLd	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
+S81	dsfd_node_LLd
 S81	dsdv_idx_tx_n32	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	dsdv_gunit_l3	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
 S81	ot_dsrom_su_hcpost_lane_pr	DRC FAILS (12-26, COORD): real M1/V1 markers, signature off until repaired
@@ -779,3 +779,6 @@ KV	kv_cland_w1045_ns_ddbeb	NOW counted db cda19c78a800 (COUNT 12-27): M1/V1 repa
 KV	kv_cland_w1063_ew_dbe00	NOW counted db 7c40b74270e1 (COUNT 12-27): M1/V1 repaired and re-signed (record db369ebfc6b3); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
 KV	kv_cland_w1560_ew_0433f	NOW counted db 0afb01c400a9 (COUNT 12-27): M1/V1 repaired and re-signed (record d6c9bcdcf885); netlist text and top pins identical, no equivalence run; face_guard NOT RUN; new LEF/libs
 KV	kv3_hg_v1p2	COUNT 12-27 (COORD): any kv3_hg_v1p2 result built from release w8t is routed, core open (never signed): its ectl reset exceeds the 300 um reset-hop limit until the wrapper change lands
+S81	dsfd_node_LLd	NOW counted db 86c785c92ff7 (COUNT 12-27): M1/V1 repaired and re-signed (record 928968dea17e); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold -53.68 ps left to the parent (io_hold_parent NOT RUN)
+S81	dsfd_node_NNfd	NOW counted db eec9628e5fbe (COUNT 12-27): M1/V1 repaired and re-signed (record 064e31f0f019); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold -49.32 ps left to the parent (io_hold_parent NOT RUN)
+HEAD	ot_s81hd_he_epc	NOW counted db 92a02da34f2f (COUNT 12-27): M1/V1 repaired and re-signed (record abfd181b4af2); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold -13.37 ps left to the parent (io_hold_parent NOT RUN)
