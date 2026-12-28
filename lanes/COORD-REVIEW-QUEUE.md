@@ -89382,3 +89382,5 @@ intel3: ok
 - 2026-12-28 11:59 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COUNT-m1c on epyc14 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-28 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 12:00 PST FLEET epyc14 scratch2 free 91 GB (< 150): fleet floor alarm
+- 2026-12-28 12:00 PST FLEET watch: epyc8 MemAvailable 8.0% (line 10%, level 1). Top 3 by memory: 141 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-4082429 paused=false oth-ubuntu-4081191-1798457806;141 GB /dpkit-svc_lo_dsdv_svc_rs_w__t1-1917737 paused=false oth-ubuntu-1801433-1798452172;82 GB /otc-17246-16861 paused=false oth-ubuntu-4182058-1798477543; No action by me.
+- 2026-12-28 12:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.9 h old (> 12 h); no counted database is released;
