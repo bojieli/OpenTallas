@@ -96667,3 +96667,4 @@ intel3: ok
 - 2026-12-27 18:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 54.5 h old (> 12 h); no counted database is released;
 - 18:40 DIE-QC epyc14 scratch2 free 234 GB, falling 101 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-27 18:40 PST FLEET hourly rt/current promotion: 64a21b54edb9 -> da1f1995c8f5 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 18:41 PST trend: epyc10 scratch2 165518 MB (floor 50 GB), epyc14 scratch2 236958 MB (floor 150 GB).
