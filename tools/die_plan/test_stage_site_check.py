@@ -140,3 +140,29 @@ def test_settings_reach_the_container():
     line = next(l for l in GEN.splitlines() if "-e OT_S1=" in l)
     for v in ("OT_STAGE_SITE_CHECK", "OT_STAGE_SITE_MAX_UM", "OT_STAGE_HOP_MAX_UM"):
         assert f'-e {v}="${{{v}:-}}"' in line and f"::env({v})" in SRC
+
+
+def test_plan_check_finds_the_skipped_first_station():
+    """regs_um[0] inside the block and no explicit_stage0: the pin-to-station leg is regs_um[1]"""
+    import gen_phys
+    slot = dict(name="ft0", stations=3, in_face="S", out_face="N", regs_um=[[40, 345], [40, 668], [40, 991]])
+    t = dict(outline_um=[80, 1390], ft_slots=[slot])
+    got = gen_phys.ft_stage_plan_long(t)
+    assert len(got) == 1 and "regs_um[0] 345.0 um" in got[0] and "pin>st1 668.0" in got[0]
+    assert gen_phys.ft_stage_plan_long(dict(t, ft_slots=[dict(slot, explicit_stage0=True)])) == []
+    good = dict(slot, regs_um=[[40, 0], [40, 340], [40, 690]], out_face="N")
+    assert gen_phys.ft_stage_plan_long(dict(outline_um=[80, 1035], ft_slots=[good])) == []
+    assert "st2>out 700.0" in gen_phys.ft_stage_plan_long(t | dict(ft_slots=[good]))[0]
+
+
+def test_plan_check_on_the_c1x_t6_ft0_row():
+    """S81 t291b, dsdv_slice_c1x_C__t6 ft0 (in E, out S): red; the ftst1 draft adds a waypoint at the pin and one station: green"""
+    import gen_phys
+    regs = [[2179.44, 542.16], [1885.68, 542.16], [1587.6, 542.16], [1293.84, 542.16], [995.76, 542.16], [702.0, 542.16], [572.4, 373.68],
+            [274.32, 373.68], [62.64, 291.6]]
+    slot = dict(name="ft0", stations=9, in_face="E", out_face="S", regs_um=regs)
+    t = dict(outline_um=[2479.68, 1684.8], ft_slots=[slot])
+    got = gen_phys.ft_stage_plan_long(t)
+    assert len(got) == 1 and "regs_um[0] 300.2 um inside face E, pin>st1 594.0 um" in got[0], got
+    fixed = dict(slot, stations=10, regs_um=[[2462.4, 544.21]] + regs)
+    assert gen_phys.ft_stage_plan_long(dict(t, ft_slots=[fixed])) == []

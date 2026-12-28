@@ -5823,6 +5823,35 @@ def pinreg_tap_exports(t):
     return out
 
 
+def ft_stage_plan_long(t, extra=lambda name: 0, limit=405.0, stage0_max=50.0):
+    """FT-STAGE-PLAN 12-28 (S81-SLICE, c1x t6 ft0): without explicit_stage0 face_flops.tcl does not use regs_um[0] (the first register sits at the in
+    pin, or station i takes regs_um[i+1] on a landed slot), so a plan with regs_um[0] well inside the block leaves a first leg of regs_um[1] from the
+    pin.  -> one line per slot with a planned leg over limit, for slots with regs_um and no explicit_stage0; the line also names regs_um[0] when it
+    is over stage0_max inside its face.  Distances to a face are lower bounds of distances to its pin, so a line is never a false alarm on length."""
+    if "outline_um" not in t:
+        return []
+    w, h = t["outline_um"]
+    face = {"W": lambda x, y: x, "E": lambda x, y: w - x, "S": lambda x, y: y, "N": lambda x, y: h - y}
+    out = []
+    for s in t.get("ft_slots", []):
+        regs, fin, fout = s.get("regs_um", []), s.get("in_face", "W"), s.get("out_face", "E")
+        k = int(s.get("stations", 1)) + extra(s["name"])
+        if s.get("explicit_stage0") or not regs or len(regs) < k or fin not in face or fout not in face:
+            continue
+        legs = []
+        if k > 1:
+            legs.append(("pin>st1", face[fin](*regs[1])))
+            legs += [(f"st{j}>st{j + 1}", abs(regs[j + 1][0] - regs[j][0]) + abs(regs[j + 1][1] - regs[j][1])) for j in range(1, k - 1)]
+            legs.append((f"st{k - 1}>out", face[fout](*regs[k - 1])))
+        bad = [f"{n} {d:.1f} um" for n, d in legs if d > limit]
+        d0 = face[fin](*regs[0])
+        if bad and d0 > stage0_max:
+            bad.insert(0, f"regs_um[0] {d0:.1f} um inside face {fin}")
+        if bad:
+            out.append(f"{s['name']}\t" + ", ".join(bad))
+    return out
+
+
 def ft_stage0_exports(t):
     """Default-off explicit stage0 placement for selected unlanded FT slots."""
     slots = []
@@ -11801,6 +11830,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         ft.append(f"{s_['name']} {int(s_.get('stations', 1)) + S.built_station_extra(P.raw, tn, s_['name'])} {s_.get('in_face', 'W')} {s_.get('out_face', 'E')} "
                   f"{regs}".rstrip())
     (kd / "ft_stations.txt").write_text("\n".join(ft) + "\n")
+    plan_long = ft_stage_plan_long(t, lambda name: S.built_station_extra(P.raw, tn, name))
+    (kd / "ft_stage_plan_long.txt").unlink(missing_ok=True)
+    if plan_long:     # run_kit.sh refuses detailed routing while it exists (placement and trials go on)
+        (kd / "ft_stage_plan_long.txt").write_text("\n".join(plan_long) + "\n")
+        print(f"WARNING FT-STAGE-PLAN {tn}: {len(plan_long)} ft slots with a long planned leg, detailed routing will be refused: " + "; ".join(plan_long[:4]))
     from ft_bit_sites import table as ft_bit_sites_table
     # TYPE-SAFE-2 11-06 (OWNER 18:5x, COORD 19:2x (4a)): gen-time ft station spread (ft_spread.py docstring): a slot
     # with station points but no per-bit sites gets a bit column across its bundle at each planned station instead of
@@ -13592,7 +13626,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEMC}g" --memory-swap=
     fi; \
     if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
-  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt: slot, bits, um, pin, stage; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
+  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; } && [ ! -f /work/stage_site_long.accept ] && cat /work/run/results/asap7/*/base/ot_stage_sites_long.txt /work/ft_stage_plan_long.txt 2>/dev/null | grep -q .; then echo 'FAIL_STAGE_SITE a route has a first hop over the limit, detailed routing refused (ot_stage_sites_long.txt or ft_stage_plan_long.txt; fix the plan row)' | tee -a /work/FAIL_STAGE_SITE; rc=7; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
     if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
