@@ -84,3 +84,9 @@ def test_released_plan_warns_new_row_stops(tmp_path):
     p.write_text("row2")
     assert not R.released(p, lst)
     assert 'OT_STATION_GATE) warn' in R.db_hook("t", warn=True) and 'OT_STATION_GATE) warn' not in R.db_hook("t")
+
+
+def test_kv_die_warns_s81_new_row_stops(tmp_path):
+    p = tmp_path / "plan.json"; p.write_text("new")
+    lst = tmp_path / "rel.txt"; lst.write_text("")
+    assert R.released(p, lst, die="qwen_kvsys") and not R.released(p, lst, die="s81")

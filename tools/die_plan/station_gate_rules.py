@@ -38,8 +38,13 @@ def routed_types(path=None):
     return {l.split()[0] for l in p.read_text().splitlines() if l.strip() and not l.startswith("#")} if p.is_file() else set()
 
 
-def released(plan_path, listing=None):
-    """True when the plan file is one of the released rows (station_gate_released.txt, sha256 first on each line)"""
+WARN_DIES = {"qwen_kvsys"}      # COORD 27 Dec: KV rows report only until the KV-wide station replan lands
+
+
+def released(plan_path, listing=None, die=None):
+    """True (= report only) for a die of WARN_DIES, or when the plan file is a released row (station_gate_released.txt)"""
+    if die in WARN_DIES:
+        return True
     f = Path(listing or Path(__file__).resolve().parent / "station_gate_released.txt")
     if not (plan_path and Path(plan_path).is_file() and f.is_file()):
         return False

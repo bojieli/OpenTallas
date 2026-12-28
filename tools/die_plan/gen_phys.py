@@ -6456,7 +6456,7 @@ def station_plan_gate_kit(P, tn, kd):
     OT_STATION_GATE=warn writes the result and goes on (trial kit, not countable)."""
     import station_plan_gate as SPG
     import station_gate_rules as SGR
-    old = SGR.released(getattr(P, "path", None))
+    old = SGR.released(getattr(P, "path", None), die=P.die.get("name"))
     r = SPG.check_type(dict(partition_types=P.types, budgets=P.raw.get("budgets")), tn)
     if old and r["verdict"] == "FAIL":
         r["verdict"], r["released_row"] = "WARN", True
@@ -10792,7 +10792,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     # STATION-GATE 12-27 (owner order "fix pipeline stations that pile up"): plan sizing gate at generation, placed-db gate before CTS
     station_plan_gate_kit(P, tn, kd)
     import station_gate_rules
-    pack_hook += station_gate_rules.db_hook(tn, warn=station_gate_rules.released(getattr(P, "path", None)))
+    pack_hook += station_gate_rules.db_hook(tn, warn=station_gate_rules.released(getattr(P, "path", None), die=P.die.get("name")))
     hc_hook = pack_hook + hc_hook   # pack check first; the write_text line below stays `hc_hook + rd_hook + clock_phase_tcl` (test_regdup_hook)
     (kd / "pre_cts.tcl").write_text(hc_hook + rd_hook + clock_phase_tcl(P, tn, before_cts=True) + leaf_check + rst_hook + group_hook + crp_hook
                                     + cc_hook + rsp_hook + pce_hook + lh_hook)
