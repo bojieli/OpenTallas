@@ -89499,3 +89499,6 @@ intel3: ok
 - 2026-12-28 12:20 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
 - 2026-12-28 12:20 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-1961533 on civil-redfish: rc=78 after 2 s, ended 20:20:03, log /srv/opentallas-scratch2/claude/DRC-FIX/repro/7896ec9040ce/run.log, cmd: --mem 24 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/repro/7896ec9040ce --disk 3 -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (147 of 150 GB scratch free); a draining host takes 
 - 2026-12-28 12:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 12:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 72.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 12:20 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 20:20Z
+- 2026-12-28 12:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
