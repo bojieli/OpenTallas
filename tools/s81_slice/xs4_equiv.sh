@@ -8,6 +8,9 @@
 # [mut] = rdq | rdqw build the OT_S81SL_XS4_RDQ form (macro read landing pair; reference relay 3 / 4 edges; all cases must PASS), mutrdq its negative control.
 # [mut] = wreg builds the OT_S81SL_XS4_WREG form (all cases must PASS); bank | off | qswap | wcopy | tpar | exp | bfpart | qpart builds that negative control (DUT only; the reference is a renamed
 # copy whose mutant defines cannot be set) and its listed cases must FAIL.  Final line XS4_EQUIV_BENCH PASS|FAIL.
+# BANKS=1 (env, default 0) adds +define+OT_S81SL_XS4_BANKS (the bank split, cycle identical: same relay) to any [mut] form except the
+# NARROW and WREG ones, which the RTL refuses.  [mut] = blate0 | blate1 | blate2 (BANKS with that bank's read-mux lines one edge late)
+# and bdrop (BANKS with bank 2 left out of the BF merge) set the define themselves and must FAIL.
 set -u; O=$(realpath -m $1); MUT=${2:-}; mkdir -p $O
 V=verilator; [ -x ~/.local/opentallas-tools/verilator-5.050/bin/verilator ] && V=~/.local/opentallas-tools/verilator-5.050/bin/verilator
 $V --version | tee $O/verilator_version.log
@@ -25,6 +28,8 @@ case "$MUT" in
   qpart) D="+define+OT_S81SL_XS4_MUT_QPART";;  # XS4-POR: q table group 5 left out of the lookup valid OR
   rdq) D="+define+OT_S81SL_XS4_RDQ";;  # DSDV 12-05: macro read landing pair (+2 edges), must PASS every legal case
   rdqw) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_WREG";;  # both stages (+3 edges), must PASS every legal case
+  blate0|blate1|blate2) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS4_MUT_BLATE=${MUT#blate}";;
+  bdrop) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS4_MUT_BDROP";;
   mutrdq) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_MUT_RDQ";;  # negative control: read-mux lines 1 edge early
   # S81-STAGES 12-08: HOPS_R / HOPS_P (env, default 2 / 2) further read-data / macro-port flops; +2+R+P edges
   hops) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
@@ -70,6 +75,8 @@ case "$MUT" in
      D="$D +define+XS4_TB_RLY_FORCE=$R";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
+[ "${BANKS:-0}" = 1 ] && case "$D" in *OT_S81SL_XS4_BANKS*) ;; *) D="$D +define+OT_S81SL_XS4_BANKS";; esac
+echo "XS4_DEFINES$D"
 case "$D" in *RHOP*|*XBPIPE*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
 S=rtl/dsrom_sys/s81_dv/slice
 CAT=results/rtl/dsrom_recovery_20261004/immutable_fullcatalog
