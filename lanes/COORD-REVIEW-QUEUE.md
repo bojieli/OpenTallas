@@ -97341,3 +97341,5 @@ intel3: ok
   | epyc14 | 50 GB | 1 (40 GB, oldest 0.1 h) | 147 GB free | new folders ok |
   | intel3 | 36 GB | 2 (184 GB, oldest 0.1 h) | 223 GB free | new folders ok |
 - 2026-12-27 21:48 PST DIED [SF-KV-HUB] ot-run oth-ubuntu-2929705-1798425907 on loved-redfish: rc=1 after 11008 s, ended 05:48:29, log /srv/opentallas-scratch2/claude/SF-KV-HUB/s6fix/kv3_io_cor_v1/log.txt, cmd: --strict-host --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SF-KV-HUB/s6fix/kv3_io_cor_v1 -- env MEM=60 bash /srv | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./o/plan1.log: ERROR: RuntimeError: Stream has unknown format: /o/c.gds in Layout.read
+- OPS-LANE 21:49 PST trend: epyc10 scratch2 117252 MB (floor 50 GB), epyc14 scratch2 150990 MB (floor 150 GB).
+- OPS-LANE 21:49 PST trend: intel3 scratch2 228421 MB.
