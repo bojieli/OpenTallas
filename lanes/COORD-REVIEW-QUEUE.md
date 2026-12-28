@@ -88045,3 +88045,5 @@ intel3: ok
   | intel3 | 196 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 07:30 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 147 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 07:30 PST FLEET hub scratch2 free is back above 100 GB (115 GB).
+- OPS-LANE 07:31 PST trend: epyc10 scratch2 120114 MB (floor 50 GB), epyc14 scratch2 140544 MB (floor 150 GB).
+- 2026-12-28 07:30 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.4 h old (> 12 h); no counted database is released;
