@@ -98143,3 +98143,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 150.3 h: no stage log, cpu idle 0.0 cores, job 150.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 149.6 h: no stage log, cpu idle 0.01 cores, job 149.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 150.3 h: no stage log, cpu idle 0.0 cores, job 150.3 h (hung)
+- 2026-12-28 00:53 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 20.238368812 s (samples 20.238368812,5.980980144,25.085939805, io PSI avg10/avg60 9.81 8.07) at 08:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
