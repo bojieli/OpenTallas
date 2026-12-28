@@ -88110,3 +88110,4 @@ intel3: ok
 - 2026-12-28 08:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 08:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 08:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): m1v1kit short [SILENT] epyc14: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 08:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 68.0 h old (> 12 h); no counted database is released;
