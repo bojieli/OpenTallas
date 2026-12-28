@@ -89240,3 +89240,4 @@ intel3: ok
   - epyc7 pid 2168093 550 h lane CODEX-AC (last post 514 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 550 h lane CODEX-AC (last post 514 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 550 h lane CODEX-AC (last post 514 h ago): bash watch_sta.sh epyc9
+- 2026-12-28 11:18 PST DIED [COUNT] ot-run otrun-mighty-parakeet-936071 on mighty-parakeet: rc=1 after 296 s, ended 19:18:36, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-rc --mem 24 --threads 4 -- docker run --rm --network none -u 1000:1 | class=NO-LOG cause=rc 1 after 296 s: no log at none (the job named no log; stdout/stderr were not files)
