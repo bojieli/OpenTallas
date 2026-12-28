@@ -88172,3 +88172,4 @@ intel3: ok
 - OPS-LANE 08:22 PST trend: epyc10 scratch2 111587 MB (floor 50 GB), epyc14 scratch2 362079 MB (floor 150 GB).
 - OPS-LANE 08:22 PST trend: intel3 scratch2 169828 MB.
 - 2026-12-28 08:23 PST FLEET watch: epyc7 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 74 GB /so_1698232_tt_33267 paused=false oth-ubuntu-1655651-1798469989;61 GB /so_1698232_ff_33267 paused=false oth-ubuntu-1655651-1798469989;39 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2943762 paused=false oth-ubuntu-2942851-1798472947; No action by me.
+- 2026-12-28 08:24 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:24Z
