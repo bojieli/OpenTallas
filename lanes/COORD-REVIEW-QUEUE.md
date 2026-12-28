@@ -98122,3 +98122,14 @@ intel3: ok
 - 2026-12-28 00:51 PST DIED [TIMEALL-col3] ot-run oth-ubuntu-3420940-1798446013 on outgoing-giraffe: rc=1 after 1886 s, ended 08:51:31, log /srv/opentallas-scratch2/claude/TIMEALL-col3/logs/col_h9_r1__t1__cl49d7a23e__pvfed9fee6.log, cmd: --mem 30 --threads 8 --disk 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23e | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so_081425.log: - hold_ff: FAIL WNS -130.65 ps < 0 | evidence=./so_082041.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so_082041.log: SIGNOFF WARN route: route binding not established (
 - OPS-LANE 00:51 PST trend: epyc10 scratch2 146419 MB (floor 50 GB), epyc14 scratch2 125212 MB (floor 150 GB).
 - 2026-12-28 00:51 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 60.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 00:52 PST FLEET-FIX HOST TABLE 08:52Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 5 (338 GB, oldest 0.2 h) | 138 GB free | new job folders REFUSED (DRAINING) |
+  | epyc7 | 119 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 95 GB | 3 (219 GB, oldest 0.1 h) | 145 GB free | new folders ok |
+  | epyc9 | 84 GB | 13 (934 GB, oldest 0.1 h) | 64 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 173 GB | 1 (88 GB, oldest 0.1 h) | 142 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 0 GB | 4 (202 GB, oldest 1.2 h) | 126 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 114 GB | 5 (678 GB, oldest 0.1 h) | 121 GB free | new folders ok |
+  | intel3 | 49 GB | 3 (160 GB, oldest 0.1 h) | 181 GB free | new folders ok |
