@@ -117,7 +117,8 @@ def coreless(kit):
 def check(kit, rows, cuts=None, wrong=None):
     """-> [(lef name, verdict, staged sha, expected sha, why)] of one kit"""
     cuts, wrong = cuts or {}, wrong or {}
-    named = {n for n, _s in cuts} | {n for n, _s in wrong}
+    import core_view_db as C
+    named = {n for n, _s in C.strict(cuts)} | {n for n, _s in wrong}
     kit = Path(kit)
     applied, fell = set(), set()
     f = kit / "lef_override.json"
@@ -128,9 +129,9 @@ def check(kit, rows, cuts=None, wrong=None):
     out = []
     for lef in sorted((kit / "macros").glob("*.lef")):
         row = rows.get(lef.name)
-        if not row and lef.name not in named:
-            continue
         have = sha256(lef)
+        if not row and lef.name not in named and (lef.name, have) not in cuts:
+            continue
         cut = cuts.get((lef.name, have))
         w = wrong.get((lef.name, have))
         if w:

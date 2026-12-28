@@ -38,7 +38,7 @@ def hand_out(d):
 def committed():
     import lef_override
     st = Path(lef_override.store_dir())
-    return {k: (st / r["sha256"] / r["name"], r["sha256"]) for k, r in C.table().items()}
+    return {k: (st / r["sha256"] / r["name"], r["sha256"]) for k, r in C.strict(C.table()).items()}
 
 
 def lines(view):
