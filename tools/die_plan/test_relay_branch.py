@@ -418,6 +418,16 @@ def test_direct_rows_copy_a_concat_lane_pad_and_keep_both_banks():
         RB.apply(PAD, [dict(PAD_ROWS[0], copies=[dict(name="lpad_a__dst0", sinks=["ist_o_w_0"])])])
 
 
+def test_check_branch_finds_direct_copies_under_their_own_names():
+    import re as _re
+    import kit_relay_depth as KRD
+    out, _ = RB.apply(PAD, PAD_ROWS)
+    collapse = lambda i: "u_" + _re.sub(r"_+", "_", i)            # what bind.py / kit_wave pass in (sv_id collapses "__")
+    assert KRD.check_branch(out, "t", PAD_ROWS, collapse) == 1
+    with pytest.raises(ValueError):
+        KRD.check_branch(PAD, "t", PAD_ROWS, collapse)
+
+
 PADMODS = """
 module ot_dp_dly #(parameter W=1, parameter D=1) (input wire clk, input wire [W-1:0] d, output wire [W-1:0] q);
   reg [W-1:0] s [0:D-1]; integer i;
