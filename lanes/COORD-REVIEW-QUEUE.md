@@ -88032,3 +88032,15 @@ intel3: ok
 - 2026-12-28 07:30 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
 - 2026-12-28 07:30 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 67.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 07:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 07:30 PST FLEET-FIX HOST TABLE 15:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 72 GB free < floor 100 GB  |
+  | epyc7 | 119 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 44 GB free < floor 50 GB  |
+  | epyc9 | 306 GB | 0 | 100 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 381 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 75 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 83 GB | 12 (790 GB, oldest 0.2 h) | 137 GB free | new folders ok |
+  | intel3 | 196 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-28 07:30 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 147 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
