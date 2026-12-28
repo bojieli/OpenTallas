@@ -28,8 +28,8 @@
   "max": 199
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 802,
-  "max": 802
+  "last": 803,
+  "max": 803
  },
  "EXPORT-HOLD.tsv": {
   "last": 38,
@@ -64,7 +64,7 @@
   "max": 1097
  },
  "TYPE-STATUS.tsv": {
-  "last": 854,
+  "last": 858,
   "max": 872
  },
  "UNIT-LEFT-ACK.tsv": {
