@@ -31,7 +31,7 @@ put('PARENT-CORES.tsv','die\tunit\tcore_sha12 list (none = core not identified /
 hold=[]
 for t in g['T']:
     k=(t['die'],t['unit']);r=g['EX'].get(k,'')
-    if t['signed']!='yes' and r and g['drc_only'](r) and t['unit'] in g['ACK']:
+    if (t['die'],t['unit']) not in {tuple(l.split(chr(9))[:2]) for l in open(L+'TIMING-PASS.tsv')} and t['signed']!='yes' and r and g['drc_only'](r) and t['unit'] in g['ACK']:
         o=g['record'](t)
         if o is not None and o.get('verdict') not in ('SIGNED','LOCAL_PASS_NEEDS_PARENT'): hold.append((*k,'record verdict %s'%o.get('verdict')))
 put('TIMING-HOLD.tsv','die\tunit\treason (signature removed for DRC only, but the record does not show timing pass)',hold)

@@ -2,7 +2,7 @@
 
 - routed, router clean: 759 (S81 414, HEAD 29, QC 191, KV 125) of 824; errors 54; unknown 11
 - timing pass: 389 (S81 115, HEAD 28, QC 164, KV 82)
-- DRC clean: 9 (S81 4, HEAD 0, QC 0, KV 5); errors 342 (HEAD 8); not checked 473
+- DRC clean: 9 (S81 4, HEAD 0, QC 0, KV 5); errors 343 (HEAD 9); not checked 472
 
 Timing pass = 250 signed + 132 restored (signature removed for M1/V1 DRC only) + 7 verified unsigned (lanes/TIMING-PASS.tsv; one is the rebuilt qfd_qc_su_lane_w_l4 e16861e91f62, not yet booked as the counted database, DRC not checked). DRC covers own wiring; a parent with a hard core is clean only if the core is. V1.M1.EN.1 is not counted.
 
