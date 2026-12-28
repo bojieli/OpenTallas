@@ -694,6 +694,92 @@ def root_lock_reset(F, G, s, lock_of, die_port, net=None):
     return F.cells[ls[1]].path in (prefix + inst, prefix + "u_" + inst)
 
 
+def base_module(name):
+    """yosys module name without its parameter mangling: $paramod$<hash>\\foo or $paramod\\foo\\P=.. -> foo"""
+    return re.sub(r"^\$paramod(\$[0-9a-f]+)?\\", "", name).split("\\")[0]
+
+
+def comb_assigns(files):
+    """{module: {output port: input port}} of the outputs a module drives by one unconditional whole-vector
+    `assign out = in;`.  Strict: the output name appears in the module twice (port declaration and that assign), the
+    assign stands outside any begin/end block and after a finished statement (not after if / else / case / for), and the
+    module has no module-level if / case / for, `ifdef or generate.  Two definitions of a module give nothing."""
+    out, seen = {}, set()
+    for f in files:
+        if not Path(f).is_file():                 # no source = no pass-through shown
+            continue
+        text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", Path(f).read_text(errors="replace"), flags=re.S)
+        for m in re.finditer(r"\bmodule\s+(\w+)\b(.*?)\bendmodule\b", text, re.S):
+            name, body = m[1], m[2]
+            if name in seen:                      # two definitions: which one was built is not known
+                out.pop(name, None)
+                continue
+            seen.add(name)
+            if re.search(r"`ifn?def\b|\bgenerate\b", body):
+                continue
+            # module-level if / case / for = outside every always / function block; those are taken out first
+            flat, depth, kept = re.split(r"(\bbegin\b|\bend\b)", body), 0, []
+            for piece in flat:
+                depth += {"begin": 1, "end": -1}.get(piece, 0)
+                if depth == 0:
+                    kept.append(piece)
+            paren = r"\((?:[^()]|\([^()]*\))*\)"     # one level of nesting
+            top = re.sub(rf"\balways\w*\s*(@\s*(\*|{paren}))?\s*(if\s*{paren}(\s*end\b)?(\s*else\b(\s*end\b)?)?)?",
+                         " ", " ".join(kept))
+            if re.search(r"\b(if|case[zx]?|for)\s*\(", top):
+                continue
+            inputs = set(re.findall(r"\binput\s+(?:wire\s+|reg\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
+            outputs = set(re.findall(r"\boutput\s+(?:wire\s+|logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", body))
+            got = {}
+            for a in re.finditer(r"\bassign\s+(\w+)\s*=\s*(\w+)\s*;", body):
+                o, i, before = a[1], a[2], body[:a.start()].rstrip()
+                if o in outputs and i in inputs and len(re.findall(rf"\b{o}\b", body)) == 2 \
+                        and re.search(r"(;|\bend|\bendcase|\bendfunction)$", before) \
+                        and len(re.findall(r"\bbegin\b", before)) == len(re.findall(r"\bend\b", before)):
+                    got[o] = i
+            if got:
+                out[name] = got
+    return out
+
+
+def comb_feed(F, G, assigns, ci, pin, bit, part):
+    """die side of a combinational leaf output: the FIRST u_bin_* output bit of partition `part` met on the way back
+    from the input that `assign pin = input;` names, same bit -> {("part.u_bin_x", bit)}; empty / None otherwise"""
+    src = assigns.get(base_module(F.cells[ci].module), {}).get(pin)
+    nets = F.cells[ci].ports.get(src) if src else None
+    if not nets or bit >= len(nets):
+        return None
+    net = nets[bit]
+    for _ in range(100000):
+        ds = G.drv.get(net, [])
+        if len(ds) != 1:
+            break
+        j, port, b = ds[0]
+        if G.kind[j] != "transport":
+            break
+        names = [sv_id(x) for x in F.cells[j].path.split(".")[-2:]]
+        if len(names) == 2 and names[0] == sv_id(part) and names[1].startswith("u_bin_"):
+            return {(".".join(names), b)}             # the block input next to the leaf; nothing behind it counts
+        ip = _tmap(G.spec[j], port)
+        ib = F.cells[j].ports.get(ip, []) if ip else []
+        if G.spec[j].get("replicate") and ib:
+            b %= len(ib)
+        if b >= len(ib):
+            break
+        net = ib[b]
+    return set()
+
+
+def through_comb_core(F, G, assigns, part, s, stop):
+    """True when the kit walk left a flattened combinational leaf output through exactly the block input bit that feeds
+    that leaf's assigned input on the die.  The wiring is shown, the stations are not countable."""
+    if stop[0] != "port" or s[0] != "pin":
+        return False
+    m = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", stop[1])
+    feed = comb_feed(F, G, assigns, s[1], s[2], s[3], part)
+    return bool(feed) and (".".join((sv_id(part), sv_id("u_bin_" + m[1]))), int(m[2] or 0)) in feed
+
+
 def final_verdict(ok, kstat):
     """-> (verdict, exit code).  COORD 27 Dec: a pass that rests on kit stations predicted from the plan (no measured
     netlist evidence) is not PASS: PASS_PREDICTED_CREDIT, non-zero exit."""
@@ -701,6 +787,8 @@ def final_verdict(ok, kstat):
         return "FAIL", 1
     if kstat.get("sinks_resting_on_predicted", 0):
         return "PASS_PREDICTED_CREDIT", 3
+    if kstat.get("unverified_comb_core_bits", 0):
+        return "PASS_UNVERIFIED_COMB_CORE", 3
     return "PASS", 0
 
 
@@ -760,7 +848,7 @@ def _unrelated(rec, key, n_kit, n_bound, planned, example):
             rec["unrelated_examples"].append(key + [n_kit - n_bound, planned, example])
 
 
-def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=None):
+def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=None, assigns=None):
     """QC-KIT-MEASURE.  faces: {u_bout cell index: (partition, bus)}; measures: {partition: measure() of its type's kit};
     leaves: {partition: leaf instance names}; planned: {cell index: stations the plan predicts}.  Credit of one port bit =
     register stages the kit netlist holds behind that bit - stages the bound die holds behind it, only where kit_relates
@@ -770,7 +858,8 @@ def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=N
     the face (its own extra top bits); the face's bits are its low bits.  -> ({ci: {bit: n}}, record)"""
     out = {}
     rec = dict(faces=0, bits=0, bits_not_matched=0, bits_unrelated=0, bits_unrelated_below_plan=0,
-               bits_extra_in_kit=0, declared={}, examples=[], unrelated_examples=[])
+               bits_extra_in_kit=0, declared={}, examples=[], unrelated_examples=[],
+               bits_unverified_comb_core=0, bits_unverified_below_plan=0, unverified_faces={}, unverified_examples=[])
     for ci, (part, bus) in faces.items():
         if part not in measures:
             continue
@@ -789,6 +878,18 @@ def measured_face_credit(F, G, faces, measures, leaves, core_out=None, planned=N
                     how = "instance"
                 elif path.startswith(part + "."):
                     how = kit_relates(kit[k][1], path[len(part) + 1:], leaves.get(part, ()), pin)
+            if how == "no" and assigns and k < len(kit) and len(kit) >= len(q) and path.startswith(part + ".") \
+                    and through_comb_core(F, G, assigns, part, s, kit[k][1]):
+                rec["bits_unverified_comb_core"] += 1        # not measured: absent from the row, so predicted
+                face = f"{part}.{bus} <- {path[len(part) + 1:]}.{pin[0]}"
+                rec["unverified_faces"][face] = rec["unverified_faces"].get(face, 0) + 1
+                # the kit count spans both sides of the core, so a count below plan proves missing stations
+                n_plan = (planned or {}).get(ci)
+                if n_plan is not None and kit[k][0] - s[4] < n_plan:
+                    rec["bits_unverified_below_plan"] += 1
+                    if not any(e[0] == face for e in rec["unverified_examples"]) and len(rec["unverified_examples"]) < 20:
+                        rec["unverified_examples"].append([face, kit[k][0] - s[4], n_plan, kit[k][1]])
+                continue
             if how == "instance":
                 _unrelated(rec, [part, bus], kit[k][0], s[4], (planned or {}).get(ci), kit[k][1])
                 continue
@@ -1230,7 +1331,7 @@ def cmd_verify(a):
         import core_latency as CORE
         core_out = {(p, b): CORE.out_cycles(raw["partition_types"].get(ptype[p]), b) for p, b in faces.values() if p in ptype}
         kit.measured, measured_rec = measured_face_credit(F, G, faces, {p: m["out"] for p, m in have.items()}, leaves,
-                                                          core_out, kit.cells)
+                                                          core_out, kit.cells, comb_assigns(lib))
         kit.declared = measured_rec.pop("declared")
         measured_rec["bits_resting_on_declared_core_cycles"] = sum(map(len, kit.declared.values()))
         dmeas, measured_rec["receiver"] = measured_dest_credit(F, G, dfaces, {p: m["in_"] for p, m in have.items()}, leaves,
@@ -1357,6 +1458,10 @@ def cmd_verify(a):
     if measured_rec is not None:
         predicted["unrelated_bits_below_plan"] = dict(source=measured_rec["bits_unrelated_below_plan"],
                                                       receiver=measured_rec["receiver"]["bits_unrelated_below_plan"])
+        # COORD 27 Dec: listed on its own, never counted as matched, and no clean PASS while one exists
+        kstat["unverified_comb_core_bits"] = measured_rec["bits_unverified_comb_core"]
+        kstat["unverified_comb_core_label"] = "unverified (combinational FE core)"
+        predicted["unverified_bits_below_plan"] = measured_rec["bits_unverified_below_plan"]
     kstat["predicted"] = predicted
     if measured_rec is not None:
         kstat["measured"] = measured_rec
