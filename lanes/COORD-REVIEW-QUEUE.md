@@ -90155,3 +90155,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:15 PST trend: intel3 scratch2 30524 MB.
 - 2026-12-28 15:15 PST FLEET watch: intel3 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-dsdv_slice_c1x_C__t10-2764956 paused=false oth-ubuntu-2653010-1798371582;79 GB /dpkit-svc_lo_dsdv_svc_rs__t6-1915358 paused=false oth-ubuntu-1896767-1798455874;76 GB /dpkit-svc_lo_dsdv_svc_rs__t2-3709534 paused=false oth-ubuntu-3700833-1798474707; No action by me.
 - 2026-12-28 15:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 15:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 78 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
