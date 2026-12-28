@@ -246,3 +246,7 @@ intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qfd_dv_s8_station_tail1_h17
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qfd_dv_s8_station_tail1_h15_n9_s11_bt3_6b0a_x1227/so/signoff.json	345342ae16ef 6b0a843a8c1a
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/qfd_dv_s8_station_tail1_h16_n9_s11_bt3_d37e_x1227/so/signoff.json	023b50d49bb9 d37ee9ddf710
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sta_region_nb0_h15_n9_s11_bt3_cc4b_x1227/so/signoff.json	a8697d586c10 cc4bb4ef46a3
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sta_region_nb0_h18_n7_s8_bt3_2aea_x1227/so/signoff.json	3af9bc12470d 2aeab9290ede
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w517_n_s10_2_8e0d_x1227/so/signoff.json	d7bbad7506f3 8e0dee907f52
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w537_s_s10_70c6_x1227/so/signoff.json	08675fca127b 70c6da079f67
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w537_w_s10_c6de_x1227/so/signoff.json	5e5b26b430f3 c6de74171280
