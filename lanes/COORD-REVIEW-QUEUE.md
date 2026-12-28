@@ -87321,3 +87321,5 @@ intel3: ok
 - 2026-12-28 04:40 PST FLEET hourly rt/current promotion: d595340617c0 -> 3337f04401e5 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 04:41 PST DIED [DRC-FIX] ot-run otrun-outgoing-giraffe-1707553 on outgoing-giraffe: rc=78 after 2 s, ended 12:41:14, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e.log, cmd: --mem 24 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/99ff370c0b5e --disk 5 -- docker run --rm | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (60 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 04:41 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.6 h old (> 12 h); no counted database is released;
+- OPS-LANE 04:41 PST trend: intel3 scratch2 138011 MB.
+- 2026-12-28 04:41 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 64.6 h old (> 12 h); no counted database is released;
