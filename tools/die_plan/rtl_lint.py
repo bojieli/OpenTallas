@@ -646,6 +646,157 @@ class _Result:
         self.returncode, self.stdout = returncode, stdout
 
 
+# ---- NBA-ORDER 12-28 (KV-SIGN, mu.sv abort_q): yosys 0.68+post read_verilog puts a nonblocking assignment that sits directly in an if / case
+# branch BEFORE an earlier nested conditional of that branch, so the earlier one wins:  if(en) begin if(w) q<=0; q<=pa; end  gives w ? 0 : pa (IEEE and
+# read_slang: pa).  The same two statements directly in the always body are read correctly.  NB1 finds the form in yosys's own parse tree
+# (-dump_ast1); it applies only when synthesis uses read_verilog.  Not looked into: assignments made inside a task.
+_AST_LINE = re.compile(r'^( +)(AST_\w+) <([^>]*?):(\d+)\.\d+-\d+\.\d+> \[0x[0-9a-f]+\](.*)$')
+
+
+def _ast_tree(dump):
+    """the -dump_ast1 text -> root node [type, file, line, rest, children]"""
+    root = ['ROOT', '', 0, '', []]
+    stack = [(-1, root)]
+    for text in dump.splitlines():
+        m = _AST_LINE.match(text)
+        if not m:
+            continue
+        depth = len(m.group(1))
+        node = [m.group(2), m.group(3), int(m.group(4)), m.group(5), []]
+        while stack[-1][0] >= depth:
+            stack.pop()
+        stack[-1][1][4].append(node)
+        stack.append((depth, node))
+    return root
+
+
+def _ast_lhs(assign):
+    """[(name, (lo, hi) or None, names used in the index, first index expression)] written by an AST_ASSIGN_LE; None = whole signal or an index that is not a literal"""
+    target = next((c for c in assign[4] if c[0] in ('AST_IDENTIFIER', 'AST_CONCAT')), None)
+    out, todo = [], [target] if target else []
+    while todo:
+        n = todo.pop()
+        if n[0] == 'AST_CONCAT':
+            todo.extend(n[4])
+            continue
+        name = re.search(r"str='\\?([^']*)'", n[3])
+        if not name:
+            continue
+        bits = None
+        used = frozenset(re.findall(r"str='\\\\?([^']*)'", ' '.join(x[3] for c in n[4] if c[0] in ('AST_RANGE', 'AST_MULTIRANGE') for x in _ast_nodes(c))))
+        if len(n[4]) == 1 and n[4][0][0] == 'AST_RANGE':
+            vals = [re.search(r"bits='([01]+)'", c[3]) for c in n[4][0][4] if c[0] == 'AST_CONSTANT']
+            if vals and len(vals) == len(n[4][0][4]) and all(vals):
+                v = [int(x.group(1), 2) for x in vals]
+                bits = (min(v), max(v))
+        first = n[4][0] if n[4] and n[4][0][0] in ('AST_RANGE', 'AST_MULTIRANGE') else None
+        if first and first[0] == 'AST_MULTIRANGE' and first[4]:
+            first = first[4][0]
+        key = ';'.join(x[0] + ''.join(re.findall(r"(?:str|bits)='[^']*'", x[3])) for x in _ast_nodes(first)) if first else ''
+        out.append((name.group(1), bits, used, key))
+    return out
+
+
+def _ast_nodes(node):
+    todo = [node]
+    while todo:
+        n = todo.pop()
+        yield n
+        todo.extend(n[4])
+
+
+def _ast_overlap(a, b, loop_vars=frozenset()):
+    if a[0] != b[0]:
+        return a[0].startswith(b[0] + '.') or b[0].startswith(a[0] + '.')
+    if a[1] is not None and b[1] is not None:
+        return a[1][0] <= b[1][1] and b[1][0] <= a[1][1]
+    if a[3] and b[3] and (a[2] | b[2]) & loop_vars:     # unrolled: rh[b] and rh[8 + r] are other words
+        return a[3] == b[3]
+    return True
+
+
+def _ast_writes(node):
+    out, todo = [], [node]
+    while todo:
+        n = todo.pop()
+        if n[0] == 'AST_ASSIGN_LE':
+            out += _ast_lhs(n)
+        todo.extend(n[4])
+    return out
+
+
+def nba_order_hits(dump):
+    """sorted [(file, line, signal)]: a direct nonblocking assignment in a branch after a nested conditional of the branch wrote the same bits"""
+    tree = _ast_tree(dump)
+    loop_vars = frozenset(w[0] for n in _ast_nodes(tree) if n[0] == 'AST_FOR' and n[4] for w in _ast_lhs(n[4][0]))
+    hits, todo = set(), [tree]
+
+    def sequence(block, earlier):
+        for child in block[4]:
+            if child[0] == 'AST_BLOCK':
+                sequence(child, earlier)
+            elif child[0] == 'AST_CASE':
+                earlier += _ast_writes(child)
+            elif child[0] in ('AST_FOR', 'AST_WHILE', 'AST_REPEAT'):
+                var = {w[0] for w in (_ast_lhs(child[4][0]) if child[0] == 'AST_FOR' and child[4] else [])}
+                start = len(earlier)
+                for again in (False, True):              # a later iteration follows an earlier one
+                    if again:                            # which wrote other bits where the index follows the loop variable
+                        earlier[start:] = [w for w in earlier[start:] if not (w[2] & var)]
+                    for body in child[4]:
+                        if body[0] == 'AST_BLOCK':
+                            sequence(body, earlier)
+            elif child[0] == 'AST_ASSIGN_LE':
+                for target in _ast_lhs(child):
+                    if any(_ast_overlap(target, w, loop_vars) for w in earlier):
+                        hits.add((child[1], child[2], target[0]))
+
+    while todo:
+        node = todo.pop()
+        if node[0] in ('AST_COND', 'AST_CONDX', 'AST_CONDZ'):
+            for child in node[4]:
+                if child[0] == 'AST_BLOCK':
+                    sequence(child, [])
+        todo.extend(node[4])
+    return sorted(hits)
+
+
+def nba_order_script(lint_script):
+    """the lint script's own front-end lines (same defines, includes and file order), with the parse tree printed"""
+    lines = [x for x in lint_script.splitlines() if x.startswith(('verilog_defines ', 'read_verilog '))]
+    return '\n'.join(x.replace('read_verilog -defer ', 'read_verilog -defer -dump_ast1 ', 1) for x in lines) + '\n'
+
+
+def _has_always(kit):
+    """any clocked or combinational process in the sources or what they include: without one there is nothing to misorder"""
+    dirs = [_kit_path(kit, d) for d in config(kit).get('VERILOG_INCLUDE_DIRS', []) + config(kit).get('SYNTH_INCLUDE_DIRS', [])]
+    todo, seen = list(_kit_sources(kit)), set()
+    while todo:
+        p = Path(todo.pop())
+        if p in seen or not p.is_file():
+            continue
+        seen.add(p)
+        text = p.read_text(errors='replace')
+        if re.search(r'\balways', text):
+            return True
+        todo += [d / name for name in re.findall(r'`include\s+"([^"]+)"', text) for d in [p.parent, kit, *dirs]]
+    return False
+
+
+def nba_order_errors(kit, yosys='yosys'):
+    """NB1 error lines for a kit whose synthesis frontend is read_verilog; [] for SYNTH_HDL_FRONTEND = slang"""
+    if config(kit).get('SYNTH_HDL_FRONTEND') == ['slang'] or not _has_always(kit):
+        return []
+    ys = kit / 'rtl_lint_nba.ys'
+    ys.write_text(nba_order_script(script(kit)))
+    r = subprocess.run([yosys, '-s', str(ys)], capture_output=True, text=True, errors='replace')
+    if r.returncode:
+        return [f'ERROR: NB1 check could not run (yosys rc {r.returncode}): ' + (r.stdout + r.stderr).strip()[-300:]]
+    return [f'{p}:{ln}: ERROR: NB1 yosys read_verilog misorders this nonblocking assignment of {name} against an earlier conditional one in the same '
+            'branch (export SYNTH_HDL_FRONTEND = slang, or write the assignment before the conditional / as one if-else)'
+            for p, ln, name in nba_order_hits(r.stdout)]
+
+
 def run(kit, yosys='yosys', checkpoint=None):
     out = kit / 'rtl_lint.json'
     try:
@@ -731,12 +882,14 @@ def run(kit, yosys='yosys', checkpoint=None):
                        f'(put the cast in its own named sized wire): {sn}' for p, hs in sorted(cast.items()) for ln, rule, sn in hs]
         cell_errors = mapped_cell_errors(kit)
         cast_errors = cell_errors + cast_errors
+        nba = nba_order_errors(kit, yosys) if not effective_rc else []   # a failing lint already stops the kit
+        cast_errors += nba
         record = dict(verdict='PASS' if effective_rc == 0 and not cast_errors else 'FAIL', rc=effective_rc,
                       mapped_cell_types=len(mapped_cells(_kit_sources(kit))),
                       top_params=config(kit).get('VERILOG_TOP_PARAMS', []),
                       **({'kit_assembly': assembly_inventory} if assembly_inventory is not None else {}),
                       **({'native_sram_paths': native_macros} if native_macros is not None else {}),
-                      errors=([] if clock_mesh is not None else re.findall(r'^.*\bERROR:.*$', log, re.M)) + cast_errors, yosys_cast=len(cast_errors),
+                      errors=([] if clock_mesh is not None else re.findall(r'^.*\bERROR:.*$', log, re.M)) + cast_errors, yosys_cast=len(cast_errors) - len(nba), nba_order=len(nba),
                       **({'private_clock_mesh': clock_mesh, 'native_check_rc': native_rc,
                           'native_errors': re.findall(r'^.*\bERROR:.*$', log, re.M)} if clock_mesh is not None else {}),
                       **({'flat_recheck_dead_undriven': dead_undriven} if dead_undriven else {}),
