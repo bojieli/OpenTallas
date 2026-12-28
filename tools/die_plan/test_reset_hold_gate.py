@@ -25,6 +25,7 @@ def test_reset_hold():
     assert level(plan(2047, {"reset_min_cycles": 4000})) == ["FAIL"]   # the plan may raise the need
     assert level(plan(None, {"reset_min_cycles": 1})) == ["FAIL"]      # ... never lower the die floor
     assert level({"die": {"name": "kv"}, "reset": {"release": "wavefront"}}) == []
+    assert level({"die": {"name": "s81_head"}, "reset": {"release": "wavefront"}}) == []   # exact name only
 
 
 if __name__ == "__main__":
