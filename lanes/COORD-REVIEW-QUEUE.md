@@ -96401,3 +96401,4 @@ intel3: ok
 - OPS-LANE 17:28 PST trend: intel3 scratch2 389049 MB.
 - 2026-12-27 17:29 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-27 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 3443 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-27 17:30 PST NOTICE [NOPROG-WATCHDOG -> KV-HUB-HGI] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit8e/m1v1 (epyc9 None gds, job 12.3 h): no new non-iteration log line for 12.1 h; last meaningful line 12.1 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
