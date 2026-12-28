@@ -12697,3 +12697,4 @@
 - 2026-12-28 11:25 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 11:25
 - 2026-12-28 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 43G; epyc14 ?; epyc9 98% 152G; epyc10 98% 190G; epyc7 98% 172G; intel3 99% 65G;
 - 2026-12-28 11:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 71.5 h old (> 12 h); no counted database is released;
+- 2026-12-28 11:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 11:30
