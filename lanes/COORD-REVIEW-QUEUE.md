@@ -92055,3 +92055,5 @@ epyc13: ok
 epyc14: SSH-FAILED
 intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,oth-ubuntu-434273-1798528342.scope,oth-ubuntu-436062-1798528347.scope,oth-ubuntu-437320-1798528351.scope,oth-ubuntu-438718-1798528355.scope
 - 2026-12-28 23:26 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- OPS-LANE 23:26 PST trend: epyc10 scratch2 171703 MB (floor 50 GB), epyc14 scratch2 103250 MB (floor 150 GB).
+- 2026-12-28 23:26 PST FLEET load table: 2026-12-29T07:26:07Z | intel2 8.02/112 495GB MemAvailable, disk 98% used | epyc7 140.64/96 62GB MemAvailable, disk 98% used | epyc8 84.10/96 262GB MemAvailable, disk 98% used | epyc9 56.02/96 348GB MemAvailable, disk 98% used | epyc10 47.87/96 264GB MemAvailable, disk 98% used | epyc13 47.08/96 193GB MemAvailable, disk 99% used | epyc14 40.09/96 172GB MemAvailable, disk 99% used | intel3 10.25/112 746GB MemAvailable, disk 96% used
