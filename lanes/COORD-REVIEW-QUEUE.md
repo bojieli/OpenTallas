@@ -91973,3 +91973,4 @@ intel3: ok
 - 2026-12-28 23:15 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 23:16 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 23:16 PST FLEET watch: epyc7 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 63 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;61 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;38 GB /otc-384438-10195 paused=false oth-ubuntu-233210-1798525099; No action by me.
+- 2026-12-28 23:16 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 6013362ae922 m8w [SILENT] epyc8: log silent 1.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
