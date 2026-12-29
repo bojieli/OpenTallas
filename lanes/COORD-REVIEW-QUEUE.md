@@ -93195,3 +93195,14 @@ intel3: ok
 - 2026-12-29 05:36 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-2485780 on mighty-parakeet: rc=78 after 3 s, ended 13:36:24, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (92 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 05:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 13:36Z
 - 2026-12-29 05:37 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:37Z: MemAvailable 926 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 05:39 PST FLEET-FIX HOST TABLE 13:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 100 GB free < floor 150 GB  |
+  | epyc7 | 111 GB | 0 | 180 GB free | new folders ok |
+  | epyc8 | 535 GB | 0 | 55 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 182 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 878 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 488 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 450 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 285 GB | 0 | 162 GB free | new folders ok |
