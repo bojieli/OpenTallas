@@ -93603,3 +93603,4 @@ intel3: ok
 - OPS-LANE 07:35 PST trend: intel3 scratch2 149436 MB.
 - 2026-12-29 07:36 PST FLEET load table: 2026-12-29T15:35:58Z | intel2 7.32/112 499GB MemAvailable, disk 98% used | epyc7 36.41/96 319GB MemAvailable, disk 98% used | epyc8 17.19/96 690GB MemAvailable, disk 100% used | epyc9 39.14/96 282GB MemAvailable, disk 99% used | epyc10 3.83/96 895GB MemAvailable, disk 99% used | epyc13 20.36/96 544GB MemAvailable, disk 99% used | epyc14 20.59/96 605GB MemAvailable, disk 99% used | intel3 39.79/112 325GB MemAvailable, disk 96% used
 - 2026-12-29 07:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 15:36Z
+- OPS-LANE 07:37 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72275 MB (floor 150 GB). ALARM epyc14 below 90 GB;
