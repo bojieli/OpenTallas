@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-21 17:14:55	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1807	yes	-
 2026-12-21 17:45:03	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1807	yes	-
 2026-12-21 18:15:12	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1809	yes	-
 2026-12-21 18:39:18	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	1	1446	no	-
@@ -696,3 +695,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-27 13:44:46	outgoing-giraffe	KV-BRIDGE-PC	kit	/srv/opentallas-scratch2/claude/KV-BRIDGE/w8i/kit3/kv3_bb_pc_ES_3__2/kit/gen/kv3_bb_pc_ES_3__2:route	124	1812	yes	-
 2026-12-27 14:15:00	outgoing-giraffe	KV-BRIDGE-PC	kit	/srv/opentallas-scratch2/claude/KV-BRIDGE/w8i/kit3/kv3_bb_pc_ES_3__2/kit/gen/kv3_bb_pc_ES_3__2:route	124	1813	yes	-
 2026-12-27 14:17:01	outgoing-giraffe	KV-BRIDGE-PC	kit	/srv/opentallas-scratch2/claude/KV-BRIDGE/w8i/kit3/kv3_bb_pc_ES_3__2/kit/gen/kv3_bb_pc_ES_3__2:route	0	121	no	-
+2026-12-29 01:18:42	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/LOGICFIX-S81/coll_core_1228220844/gen/coll_core:cts	0	1086	no	-
