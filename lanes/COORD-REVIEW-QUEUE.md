@@ -91278,3 +91278,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:52 PST FLEET load table: 2026-12-29T03:51:52Z | intel2 10.88/112 448GB MemAvailable, disk 99% used | epyc7 51.35/96 201GB MemAvailable, disk 98% used | epyc8 264.55/96 252GB MemAvailable, disk 99% used | epyc9 46.69/96 484GB MemAvailable, disk 99% used | epyc10 55.02/96 504GB MemAvailable, disk 99% used | epyc13 41.01/96 289GB MemAvailable, disk 100% used | epyc14 47.69/96 134GB MemAvailable, disk 100% used | intel3 14.82/112 682GB MemAvailable, disk 99% used
 - 2026-12-28 19:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 79 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 19:53 PST HOST-DOWN epyc14 since 12-29 03:51 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 19:53 PST FLEET-FIX HOST TABLE 03:53Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 78 GB free < floor 150 GB  |
+  | epyc7 | 15 GB | 8 (612 GB, oldest 0.1 h) | 197 GB free | new folders ok |
+  | epyc8 | 102 GB | 1 (200 GB, oldest 0.0 h) | 91 GB free | new folders ok |
+  | epyc9 | 185 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 338 GB | 0 | 94 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 103 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 36 GB | 4 (424 GB, oldest 0.1 h) | 58 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 50 GB  |
