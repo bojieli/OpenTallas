@@ -91178,3 +91178,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 558 h lane CODEX-AC (last post 522 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 558 h lane CODEX-AC (last post 522 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 558 h lane CODEX-AC (last post 522 h ago): bash watch_sta.sh epyc9
+- 2026-12-28 19:17 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-3862578 on renewed-glider: rc=78 after 1 s, ended 03:17:39, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/00c6f465f52b.log, cmd: --mem 180 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/00c6f465f52b --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (107 of 150 GB scratch free); a draining host takes n
