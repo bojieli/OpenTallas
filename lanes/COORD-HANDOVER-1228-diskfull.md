@@ -14,3 +14,5 @@ Lane notes: workstation ~/COORD-work/OPUS-1225/lanes/*.md ; hub ~/coord/lanes/.
 - 17:17: KV pcf method = reroute blocked signal net with temp M4 blockage (supply vias kept). 4 KV/QC items wait only on runs. Nothing new for the user beyond the four questions above.
 
 ## 12-28 18:01: workstation / full; almost all lanes DIED (cannot refresh login, ~/.claude disk full). Host jobs keep running unwatched. Do not resume lanes until space is freed. After that: SendMessage each, check host jobs first.
+
+- 12-28 18:34: KV pv4 published (base bdf17402f239, list 68b28e4aa926) but PR-REVIEW OK covered 224d17b8f423 only; re-review requested. DIE-KV-PV lane note could not be written (workstation full).
