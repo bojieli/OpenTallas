@@ -92306,3 +92306,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:36Z
 - OPS-LANE 00:37 PST trend: epyc10 scratch2 138733 MB (floor 50 GB), epyc14 scratch2 99196 MB (floor 150 GB).
 - 2026-12-29 00:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.04; load 34.83
+- OPS-LANE 00:38 PST trend: intel3 scratch2 262567 MB.
