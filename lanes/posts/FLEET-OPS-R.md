@@ -11283,3 +11283,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 83 / 1007 | 104 | 57.29 / 96 | ? / ? | MEM<100GB
   intel3 | 738 / 1007 | 161 | 8.32 / 112 | ? / ? | -
   intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
+- 2026-12-28 23:05 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DECK-CENSUS on epyc14 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
