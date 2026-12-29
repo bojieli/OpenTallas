@@ -94247,3 +94247,11 @@ intel3: ok
 - OPS-LANE 11:51 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 11:51 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:51Z
 - 2026-12-29 11:52 PST ALERT [KIT-WAVE -> COORD, FLEET-OPS-R] hub disk floor held 2 ticks: hub disk low: /srv/opentallas-scratch2 8 GB free < 64 GB. Hub writers only are held (launches whose gen host is the hub); build-host launches continue. Top hub writers: unknown
+- 2026-12-29 11:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 11:52 PST: 42 running jobs, PROGRESSING 26, PLATEAU 1, SLOW 8, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 77.8 h job 77.8 h: no new meaningful log line for 77.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 56.0 h job 56.1 h: drt_violations best 3912 last 5764 rows 22 window-gain 0.0%; stagnant 24.1 h; last event 0.8 h ago, log write 1.0 h ago (2002 lines)
+  NO-PROGRESS intel3 tool m8w stage 10.5 h job 10.6 h: no new meaningful log line for 10.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 dd1ff9c1618d.odb m8w stage 10.5 h job 10.6 h: no new meaningful log line for 10.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 185.3 h: no stage log, cpu idle 0.0 cores, job 185.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 184.6 h: no stage log, cpu idle 0.0 cores, job 184.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 185.3 h: no stage log, cpu idle 0.0 cores, job 185.3 h (hung)
