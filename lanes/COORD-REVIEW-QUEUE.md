@@ -92322,3 +92322,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:46 PST SMELL [SMELL-WATCH -> SVC-LO-B; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t3 4_1_cts [CTS] epyc13: CTS stage 2.0 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 137 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 00:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:47Z
 - OPS-LANE 00:47 PST trend: epyc10 scratch2 138658 MB (floor 50 GB), epyc14 scratch2 99170 MB (floor 150 GB).
+- OPS-LANE 00:48 PST trend: intel3 scratch2 260166 MB.
