@@ -91728,3 +91728,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:05 PST HOST-REPORT 2026-12-28 22:05 | tolera L8.57/112 units0 free93G | loved- L115.75/96 units33 free166G | outgoi L176.41/96 units40 free132G | renewe L57.62/96 units11 free170G | civil- L29.85/96 units12 free167G | mighty L62.77/96 units21 free164G | exact- L42.39/96 units12 free184G | helped L6.75/112 units2 free125G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-28 22:05 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 22:05 PST DONE 22:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 22:06 PST trend: epyc10 scratch2 169598 MB (floor 50 GB), epyc14 scratch2 166245 MB (floor 150 GB).
+- 2026-12-28 22:06 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
