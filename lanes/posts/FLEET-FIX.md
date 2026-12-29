@@ -8203,3 +8203,4 @@
   | epyc13 | 64 GB | 1 (193 GB, oldest 0.6 h) | 151 GB free | new folders ok |
   | epyc14 | 25 GB | 3 (408 GB, oldest 0.1 h) | 104 GB free | new folders ok |
   | intel3 | 678 GB | 0 | 161 GB free | new folders ok |
+- 2026-12-28 23:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:03Z

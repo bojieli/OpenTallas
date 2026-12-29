@@ -91941,3 +91941,5 @@ intel3: ok
   epyc14 | 83 / 1007 | 104 | 57.29 / 96 | ? / ? | MEM<100GB
   intel3 | 738 / 1007 | 161 | 8.32 / 112 | ? / ? | -
   intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
+- OPS-LANE 23:02 PST trend: intel3 scratch2 165685 MB.
+- 2026-12-28 23:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:03Z
