@@ -91404,3 +91404,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:29 PST trend: epyc10 scratch2 90910 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 20:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:30
 - 2026-12-28 20:30 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:30Z
+- OPS-LANE 20:31 PST trend: intel3 scratch2 43738 MB.
+- 2026-12-28 20:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 20:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 6 kit-class(es): 5362f9638f7f m8w [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet | 9f3656dbcce3 m8w [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet | 69ca93e51952 m8w [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet | bc7e4f157c58 m8w [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet | f7e5e165a742 m8w [SILENT] epyc8: log silent 1.3 h (> 1 h); render no-odb-yet | 58d05a2d1e29 m8w [SILENT] epyc8: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
