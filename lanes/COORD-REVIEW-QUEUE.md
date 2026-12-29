@@ -94915,3 +94915,4 @@ intel3: ok
 - 2026-12-29 15:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 31 containers {'NO-PROGRESS': 1, 'NO-DATA': 7, 'YOUNG': 15, 'PROGRESS': 8}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 28.8 h] REPORT-ONLY: lane-own kit (D
 - OPS-LANE 15:47 PST trend: intel3 scratch2 249256 MB.
 - 2026-12-29 15:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-29 15:48 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:48Z: MemAvailable 969 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
