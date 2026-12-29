@@ -92677,3 +92677,5 @@ intel3: ok
   | epyc14 | 151 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 195 GB | 0 | 187 GB free | new folders ok |
 - 2026-12-29 02:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 10:36Z
+- OPS-LANE 02:38 PST trend: intel3 scratch2 191942 MB.
+- 2026-12-29 02:38 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.04 avg60=0.15; load 21.95
