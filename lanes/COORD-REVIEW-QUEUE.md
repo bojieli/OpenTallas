@@ -91793,3 +91793,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 561 h lane CODEX-AC (last post 525 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 561 h lane CODEX-AC (last post 525 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 561 h lane CODEX-AC (last post 525 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 22:17 PST trend: intel3 scratch2 166062 MB.
