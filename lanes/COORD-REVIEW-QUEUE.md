@@ -93769,3 +93769,4 @@ intel3: ok
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-29 08:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 08:28 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72273 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 08:30 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
