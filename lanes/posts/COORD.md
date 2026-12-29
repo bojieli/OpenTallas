@@ -13088,3 +13088,5 @@
 - 2026-12-29 00:30 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
 - 2026-12-29 00:35 PST FLEET watch: epyc7 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 134 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;63 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;48 GB /otc-1854202-29560 paused=false oth-ubuntu-1853714-1798499315; No action by me.
 - 2026-12-29 00:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.04; load 34.83
+- 2026-12-29 00:40 PST FLEET hourly rt/current promotion: 9d460a8b2a70 -> b6e2cd7fa17b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-29 00:40 PST FLEET epyc14 scratch2 free 97 GB (< 150): fleet floor alarm
