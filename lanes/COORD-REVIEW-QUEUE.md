@@ -93038,3 +93038,4 @@ intel3: ok
 - 2026-12-29 04:40 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 70 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 04:40 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 73202 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 04:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SVC-LO-B-T294 on epyc9 wrote 37 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-29 04:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:42Z
