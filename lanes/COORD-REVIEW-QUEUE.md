@@ -90408,3 +90408,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 16:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 16:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 16:01 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.8 h old (> 12 h); no counted database is released;
+- 2026-12-28 16:01 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): tool plant [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
