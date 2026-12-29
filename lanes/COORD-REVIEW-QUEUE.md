@@ -92016,3 +92016,5 @@ intel3: ok
   - epyc7 pid 2168093 562 h lane CODEX-AC (last post 526 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 562 h lane CODEX-AC (last post 526 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 562 h lane CODEX-AC (last post 526 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 23:17 PST trend: intel3 scratch2 117765 MB.
+- 2026-12-28 23:17 PST DIED [SF-SVC-S6] ot-run oth-ubuntu-3226340-1798491730 on mighty-parakeet: rc=1 after 36946 s, ended 07:17:47, log /srv/opentallas-scratch2/claude/SF-SVC-S6/8096babd0bb2.r2.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/SF-SVC-S6 --mem 48 --threads 8 -- bash /srv/opentallas-scratch2/claude/SF | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./8096babd0bb2.r2.log: CHAIN ot_v41_rom_elem_q_qxpq_w10_gb_he 8096babd0bb2 obs 2 FAILED; job log tail: ./8096babd0bb2.r2.log: ot-heavy: BLOCKED 20 min on mighty-parakeet by memory: SIMPLE_PEAK: MemAvailable 86 - 48 headroom - 16 expected growth of 29 running [stage peaks 16 GB over 35 build procs] (x0) - 0 unstarted = 21 GB vs expected peak 
