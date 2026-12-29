@@ -13082,3 +13082,4 @@
 - 2026-12-29 00:13 PST FLEET ALERT epyc8 scratch2 free 132 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 00:20 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
 - 2026-12-29 00:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 84.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 84.3 h old (> 12 h); no counted database is released;
+- 2026-12-29 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 132G; epyc14 99% 99G; epyc9 98% 182G; epyc10 99% 141G; epyc7 98% 200G; intel3 93% 255G;
