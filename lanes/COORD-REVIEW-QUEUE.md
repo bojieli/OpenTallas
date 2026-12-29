@@ -92043,3 +92043,4 @@ intel3: ok
 - 2026-12-28 23:24 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 29 GB of 1007, scratch2 free 172 GB, load 153.06 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/coll_s signed but not counted for 711.7 h: missing gate merged-GDS DRC (retired record coll_s: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-28 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l0__cl086d85ba signed but not counted for 133.0 h: missing gate merged-GDS DRC (retired record sle_su_l0__cl086d85ba: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-28 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 154G; epyc14 ?; epyc9 98% 194G; epyc10 98% 166G; epyc7 98% 177G; intel3 96% 157G;
