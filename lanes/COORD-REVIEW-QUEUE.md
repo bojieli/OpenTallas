@@ -91867,3 +91867,7 @@ intel3: ok
 - 2026-12-28 22:45 PST HOST-DOWN epyc7 since 12-29 06:44 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-28 22:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 22:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:47Z
+- OPS-LANE 22:47 PST trend: epyc10 scratch2 174359 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- OPS-LANE 22:47 PST trend: intel3 scratch2 173341 MB.
+- 2026-12-28 22:47 PST HOST-DOWN epyc7 since 12-29 06:44 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-28 22:47 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): db.odb m8w [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet | bb62c184d31f m8w [SILENT] epyc8: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
