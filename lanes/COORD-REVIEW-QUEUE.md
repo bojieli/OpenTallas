@@ -92045,3 +92045,12 @@ intel3: ok
 - 2026-12-28 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l0__cl086d85ba signed but not counted for 133.0 h: missing gate merged-GDS DRC (retired record sle_su_l0__cl086d85ba: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-28 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 154G; epyc14 ?; epyc9 98% 194G; epyc10 98% 166G; epyc7 98% 177G; intel3 96% 157G;
 - 2026-12-28 23:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:25Z
+# UNIT-FAIL 2026-12-28 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: oth-ubuntu-3532533-1798528614.scope
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,oth-ubuntu-434273-1798528342.scope,oth-ubuntu-436062-1798528347.scope,oth-ubuntu-437320-1798528351.scope,oth-ubuntu-438718-1798528355.scope
