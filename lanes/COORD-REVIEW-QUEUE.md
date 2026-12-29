@@ -92541,3 +92541,15 @@ intel3: ok
 - OPS-LANE 02:03 PST trend: intel3 scratch2 193882 MB.
 - OPS-LANE 02:03 PST trend: epyc10 scratch2 119434 MB (floor 50 GB), epyc14 scratch2 93471 MB (floor 150 GB).
 - 2026-12-29 02:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 10:03Z
+- 2026-12-29 02:05 PST FLEET-FIX HOST TABLE 10:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 104 GB free < floor 150 GB  |
+  | epyc7 | 50 GB | 3 (460 GB, oldest 0.1 h) | 191 GB free | new folders ok |
+  | epyc8 | 144 GB | 0 | 101 GB free | new folders ok |
+  | epyc9 | 74 GB | 0 | 169 GB free | new folders ok |
+  | epyc10 | 393 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 457 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 194 GB | 0 | 91 GB free | new folders ok |
+  | intel3 | 183 GB | 0 | 189 GB free | new folders ok |
+- 2026-12-29 02:05 PST HOST-REPORT 2026-12-29 02:05 | tolera L7.47/112 units0 free105G | loved- L69.26/96 units24 free192G | outgoi L52.01/96 units29 free102G | renewe L55.83/96 units14 free170G | civil- L23.58/96 units15 free117G | mighty L21.40/96 units11 free121G | exact- L26.84/96 units11 free92G | helped L45.54/112 units13 free190G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
