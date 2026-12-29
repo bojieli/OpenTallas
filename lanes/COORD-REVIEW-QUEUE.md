@@ -93841,3 +93841,13 @@ intel3: ok
 - 2026-12-29 09:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 09:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:03Z
 - OPS-LANE 09:03 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 70309 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 09:04 PST FLEET HOSTS TABLE 2026-12-29 09:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 488 / 1007 | 181 | 46.84 / 96 | ? / ? | -
+  epyc8 | 835 / 1007 | 51 | 4.66 / 96 | ? / ? | -
+  epyc9 | 434 / 1007 | 21 | 30.84 / 96 | ? / ? | -
+  epyc10 | 967 / 1007 | 77 | 2.58 / 96 | ? / ? | -
+  epyc13 | 517 / 1007 | 88 | 20.23 / 96 | ? / ? | -
+  epyc14 | 657 / 1007 | 68 | 10.87 / 96 | ? / ? | -
+  intel3 | 329 / 1007 | 128 | 31.10 / 112 | ? / ? | -
+  intel2 | 504 / 1007 | 102 | 6.87 / 112 | ? / ? | -
