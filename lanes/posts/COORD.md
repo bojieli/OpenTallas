@@ -12944,3 +12944,4 @@
 - 2026-12-28 19:26 PST FLEET bigproc epyc14 19:26 PST: POOL parent pid 1865789 has 23 'cron' workers outside ot-run; parent cmd: /usr/sbin/cron -f -P (outside ot-run; reported only, nothing stopped)
 - 2026-12-28 19:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:30
 - 2026-12-28 19:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.15; load 50.46
+- 2026-12-28 19:38 PST FLEET ALERT epyc8 scratch2 free 92 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
