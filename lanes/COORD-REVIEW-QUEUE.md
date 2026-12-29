@@ -92144,3 +92144,6 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   | epyc14 | 80 GB | 2 (258 GB, oldest 0.1 h) | 99 GB free | new folders ok |
   | intel3 | 618 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-29 00:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5273 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-29 00:00 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
+- 2026-12-29 00:00 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.9 h old (> 12 h); no counted database is released;
+- 2026-12-29 00:00 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
