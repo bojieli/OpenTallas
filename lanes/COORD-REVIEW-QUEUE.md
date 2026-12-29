@@ -94906,3 +94906,5 @@ intel3: ok
 - OPS-LANE 15:42 PST trend: intel3 scratch2 249256 MB.
 - OPS-LANE 15:43 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 15:44 PST FLEET load table: 2026-12-29T23:44:09Z | intel2 6.05/112 627GB MemAvailable, disk 100% used | epyc7 35.54/96 561GB MemAvailable, disk 98% used | epyc8 4.35/96 847GB MemAvailable, disk 100% used | epyc9 2.86/96 924GB MemAvailable, disk 100% used | epyc10 4.95/96 969GB MemAvailable, disk 99% used | epyc13 9.26/96 742GB MemAvailable, disk 100% used | epyc14 5.16/96 795GB MemAvailable, disk 100% used | intel3 19.59/112 461GB MemAvailable, disk 93% used
+- 2026-12-29 15:44 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:44Z
+2026-12-29 15:44:37 KV-HUBHG ALERT hub scratch2 free 8 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
