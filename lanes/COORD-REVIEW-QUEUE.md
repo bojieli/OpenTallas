@@ -93852,3 +93852,5 @@ intel3: ok
   intel3 | 329 / 1007 | 128 | 31.10 / 112 | ? / ? | -
   intel2 | 504 / 1007 | 102 | 6.87 / 112 | ? / ? | -
 - 2026-12-29 09:05 PST HOST-REPORT 2026-12-29 09:05 | tolera L7.70/112 units0 free103G | loved- L43.80/96 units8 free182G | outgoi L4.71/96 units6 free52G | renewe L29.40/96 units8 free22G | civil- L3.32/96 units0 free78G | mighty L22.04/96 units6 free89G | exact- L10.05/96 units8 free69G | helped L30.09/112 units13 free129G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 09:05 PST trend: intel3 scratch2 131734 MB.
+- 2026-12-29 09:05 PST DONE 09:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
