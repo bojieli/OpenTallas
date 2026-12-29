@@ -11273,3 +11273,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 22:20 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 121 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 22:24 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 121 GB, falling 93 GB/h, floor 50 GB in 0.8 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): DECK-CENSUS 29 GB/h units oth-ubuntu-1142908-1798500077,oth-ubuntu-1742981-1798524790,oth-ubuntu-1743016-1798524790,oth-ubuntu-1753417-1798524829 +3; SVC-LO-A-T291 9 GB/h units oth-ubuntu-1005773-1798521860; DRC-FIX 4 GB/h units oth-ubuntu-1309100-1798523000; C1X-A 4 GB/h; SF-SVC-S6 3 GB/h units oth-ubuntu-3349551-1798491755 AUTO-RETIRE would run on epyc14 (superseded source trees only), OFF: no approval switch file ALERT top writer lane DECK-CENSUS (/srv/opentallas-scratch2/claude/DECK-CENSUS, 33 GB written in the last hour) on epyc14: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
 - 2026-12-28 22:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 48.769646010 s (samples 48.769646010,50.249603365,47.194360259, io PSI avg10/avg60 6.74 5.97) at 06:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 23:02 PST FLEET HOSTS TABLE 2026-12-28 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 62 / 1007 | 167 | 202.51 / 96 | ? / ? | MEM<100GB
+  epyc8 | 335 / 1007 | 121 | 99.62 / 96 | ? / ? | -
+  epyc9 | 388 / 1007 | 199 | 65.33 / 96 | ? / ? | -
+  epyc10 | 324 / 1007 | 182 | 40.13 / 96 | ? / ? | -
+  epyc13 | 162 / 1007 | 150 | 64.28 / 96 | ? / ? | -
+  epyc14 | 83 / 1007 | 104 | 57.29 / 96 | ? / ? | MEM<100GB
+  intel3 | 738 / 1007 | 161 | 8.32 / 112 | ? / ? | -
+  intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
