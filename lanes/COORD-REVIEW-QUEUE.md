@@ -91251,3 +91251,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:40
 - OPS-LANE 19:41 PST trend: epyc10 scratch2 96016 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 19:41 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 19:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:41Z
