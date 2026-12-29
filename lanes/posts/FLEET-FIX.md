@@ -8122,3 +8122,14 @@
 - 2026-12-28 20:46 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:46Z
 - 2026-12-28 20:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:52Z
 - 2026-12-28 20:55 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:55Z: MemAvailable 564 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 20:56 PST FLEET-FIX HOST TABLE 04:56Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 76 GB free < floor 150 GB  |
+  | epyc7 | 4 GB | 10 (693 GB, oldest 0.2 h) | 161 GB free | new folders ok |
+  | epyc8 | 0 GB | 2 (320 GB, oldest 0.4 h) | 70 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 196 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 421 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 53 GB | 0 | 123 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 33 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
