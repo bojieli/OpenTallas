@@ -90435,3 +90435,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 16:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 94.288380900 s (samples 79.657166594,182.682493191,94.288380900, io PSI avg10/avg60 13.62 11.39) at 00:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 16:06 PST HOST-UP epyc14 after 66 min
 - 2026-12-28 16:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
