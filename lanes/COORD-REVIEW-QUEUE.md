@@ -92632,3 +92632,4 @@ intel3: ok
 - 2026-12-29 02:20 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 10:20Z
 - 2026-12-29 02:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-29 02:22 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 02:22 PST HOST-DOWN epyc14 since 12-29 10:21 UTC: Timeout, server 88.216.197.85 not responding.
