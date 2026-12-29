@@ -91451,3 +91451,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:50 PST trend: epyc10 scratch2 86226 MB (floor 50 GB), epyc14 scratch2 42905 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 20:50 PST FLEET die-memwatch: epyc8 MemAvailable 4% (49 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1115838-1798519125;]; largest resident containers: dpkit-gunit__t1-4039094 56.48GiB;dpkit-serdes__t4-1446638 55.29GiB;dpkit-serdes__t3-764231 44.31GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - OPS-LANE 20:51 PST trend: intel3 scratch2 41521 MB.
+- 2026-12-28 20:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:52Z
