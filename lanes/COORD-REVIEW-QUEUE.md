@@ -94079,3 +94079,4 @@ intel3: ok
 - 2026-12-29 10:29 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 18:29Z
 - 2026-12-29 10:30 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 10:30 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
+- 2026-12-29 10:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 0f32d7f298d5.odb m8w [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet | fix ir_new [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
