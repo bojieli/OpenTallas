@@ -91003,3 +91003,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 18:45 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): 290b70f4259f sta_new [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 18:46 PST SMELL [SMELL-WATCH -> SF-QC-QFD; cc COORD] 1 kit-class(es): r2 deck [SILENT] epyc7: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 18:46 PST trend: intel3 scratch2 46588 MB.
