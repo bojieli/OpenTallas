@@ -90469,3 +90469,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 16:15 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 00:15Z
 - 2026-12-28 16:15 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 16:15 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 6_final.odb plant [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet | 6cc7338aae97 plant [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 16:16 PST FLEET-FIX HOST TABLE 00:16Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 76 GB free < floor 150 GB  |
+  | epyc7 | 409 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 41 GB free < floor 50 GB  |
+  | epyc9 | 196 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 130 GB | 0 | 99 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 180 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 64 GB | 5 (487 GB, oldest 0.2 h) | 103 GB free | new folders ok |
+  | intel3 | 181 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
