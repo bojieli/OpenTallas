@@ -94202,3 +94202,4 @@ intel3: ok
 - OPS-LANE 11:26 PST trend: intel3 scratch2 249259 MB.
 - 2026-12-29 11:28 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-1501296 on civil-redfish: rc=78 after 1 s, ended 19:28:49, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 11:29 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:29Z
+- 2026-12-29 11:30 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
