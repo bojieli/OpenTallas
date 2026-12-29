@@ -91344,3 +91344,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:11 PST trend: epyc10 scratch2 94751 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - OPS-LANE 20:11 PST trend: intel3 scratch2 46010 MB.
 - 2026-12-28 20:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:14Z
+- 2026-12-28 20:15 PST DIED [REVIEW-KVLEAF-GUNIT] ot-run otrun-mighty-parakeet-22879 on mighty-parakeet: rc=78 after 140 s, ended 04:15:13, log /srv/opentallas-scratch2/claude/REVIEW-KVLEAF-GUNIT/c1/otrun.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/REVIEW-KVLEAF-GUNIT/c1 --disk 10 -- bash /srv/opentallas-scratch2/claude/REVIEW- | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/REVIEW-KVLEAF-GUNIT/c1 exists on none of the candidate ho
