@@ -91070,3 +91070,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:10 PST DIED [DRC-FIX] ot-run otrun-outgoing-giraffe-3589730 on outgoing-giraffe: rc=78 after 2 s, ended 03:10:34, log /srv/opentallas-scratch2/claude/DRC-FIX/m1rr/run.log, cmd: --mem 80 --threads 48 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/m1rr --disk 15 -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (89 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 19:10 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 67 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 19:11 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.1 h old (> 12 h); no counted database is released;
+- OPS-LANE 19:11 PST trend: intel3 scratch2 44469 MB.
+- 2026-12-28 19:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 70 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
