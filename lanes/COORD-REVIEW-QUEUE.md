@@ -90957,3 +90957,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:22 PST trend: epyc10 scratch2 74205 MB (floor 50 GB), epyc14 scratch2 77184 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 18:22 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 18:23 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 18:24 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
