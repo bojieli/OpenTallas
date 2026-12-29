@@ -90997,3 +90997,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 18:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:41Z
 - OPS-LANE 18:43 PST trend: epyc10 scratch2 92228 MB (floor 50 GB), epyc14 scratch2 75632 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 18:44 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 253 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2410397 paused=false oth-ubuntu-2409767-1798500703;136 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;83 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350; No action by me.
