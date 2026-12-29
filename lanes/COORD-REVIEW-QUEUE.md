@@ -92356,3 +92356,14 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 01:01 PST DIED [LOGICFIX-KV] ot-run oth-ubuntu-1797101-1798534873 on mighty-parakeet: rc=127 after 11 s, ended 09:01:19, log /srv/opentallas-scratch2/claude/LOGICFIX-KV/m4fix/v5_qkd_kvs_pcc_h_head_p.log, cmd: --mem 56 --hosts epyc13 --dir /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix -- bash /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix/v5.s | class=SETUP cause=command could not start (rc 127) | evidence=./v5_qkd_kvs_pcc.log: OT-RUN-EVIDENCE ./v5_qkd_kvs_pcc_h_head_p.log: ot-run: epyc13 admits 248 GB (avail 387, reserve 0, fresh 0, peak 90.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 25/96 running 15 disk 136 GB ./v5_qkd_kvs_pcc.log: OT-RUN-EVIDENCE ./v5_qkd_kvs_pcc_h_head_p.log: ot-run: io pre
 - 2026-12-29 01:01 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 305256a8ff57 m8w [SILENT] epyc10: log silent 2.6 h (> 1 h); render no-odb-yet | 614ed61551e6 m8w [SILENT] epyc8: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 01:01 PST DIED [DRC-FIX] ot-run oth-ubuntu-4022361-1798534706 on loved-redfish: rc=1 after 215 s, ended 09:01:57, log /srv/opentallas-scratch2/claude/DRC-FIX/v5pcf/qkd_kvs_pcf.log, cmd: --mem 60 --threads 16 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/v5pcf --disk 8 -- bash /srv/opentallas-scrat | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./qkd_kvs_pcf.log: PCF qkd_kvs_pcf STOP reroute [ERROR DRT-0155] Guide in net _008507_ uses la | evidence=./qkd_kvs_pcf.log: ot-run: io pressure full avg60: epyc7 0.3 % ./qkd_kvs_pcf.log: ot-run: -> epyc7 ./qkd_kvs_pcf.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9d460a8b2a70 (current; TOOLSTALE reference for the whole run) ./qkd_kvs_pcf.log: ot-heavy: waiting
+- 2026-12-29 01:02 PST FLEET-FIX HOST TABLE 09:02Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 96 GB free < floor 150 GB  |
+  | epyc7 | 56 GB | 0 | 202 GB free | new folders ok |
+  | epyc8 | 86 GB | 5 (379 GB, oldest 0.1 h) | 117 GB free | new folders ok |
+  | epyc9 | 86 GB | 0 | 172 GB free | new folders ok |
+  | epyc10 | 244 GB | 0 | 131 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 249 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 536 GB | 0 | 253 GB free | new folders ok |
