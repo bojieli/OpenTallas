@@ -92914,3 +92914,5 @@ intel3: ok
 - 2026-12-29 04:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:03Z
 - OPS-LANE 04:04 PST trend: intel3 scratch2 180269 MB.
 - 2026-12-29 04:04 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:04Z: MemAvailable 547 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 04:05 PST trend: epyc10 scratch2 79446 MB (floor 50 GB), epyc14 scratch2 76992 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 04:05 PST HOST-REPORT 2026-12-29 04:05 | tolera L6.13/112 units0 free102G | loved- L51.20/96 units16 free184G | outgoi L35.20/96 units19 free67G | renewe L52.55/96 units13 free75G | civil- L8.32/96 units6 free78G | mighty L6.82/96 units6 free92G | exact- L27.05/96 units10 free76G | helped L30.48/112 units13 free177G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
