@@ -13048,3 +13048,4 @@
 - 2026-12-28 23:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 23:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 23:10
 - 2026-12-28 23:11 PST FLEET ALERT epyc8 scratch2 free 120 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 23:12 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 174 GB, load 129.72 (hw threads 96), job threads ?/?. Redirect the next launches.
