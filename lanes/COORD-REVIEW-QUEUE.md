@@ -92717,3 +92717,13 @@ intel3: ok
 - 2026-12-29 03:00 PST FLEET epyc14 scratch2 free 87 GB (< 150): fleet floor alarm
 - 2026-12-29 03:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5453 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-29 03:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:00Z: MemAvailable 522 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 03:00 PST FLEET HOSTS TABLE 2026-12-29 03:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 307 / 1007 | 185 | 54.26 / 96 | ? / ? | -
+  epyc8 | 376 / 1007 | 67 | 64.96 / 96 | ? / ? | -
+  epyc9 | 222 / 1007 | 160 | 56.31 / 96 | ? / ? | -
+  epyc10 | 518 / 1007 | 114 | 18.39 / 96 | ? / ? | -
+  epyc13 | 582 / 1007 | 117 | 19.20 / 96 | ? / ? | -
+  epyc14 | 215 / 1007 | 86 | 32.36 / 96 | ? / ? | -
+  intel3 | 224 / 1007 | 184 | 39.63 / 112 | ? / ? | -
+  intel2 | 504 / 1007 | 103 | 6.90 / 112 | ? / ? | -
