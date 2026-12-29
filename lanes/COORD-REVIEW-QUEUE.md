@@ -93321,3 +93321,5 @@ intel3: ok
   intel2 | 505 / 1007 | 100 | 7.21 / 112 | ? / ? | -
 - 2026-12-29 06:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:03Z
 - 2026-12-29 06:04 PST FLEET load table: 2026-12-29T14:04:18Z | intel2 7.10/112 504GB MemAvailable, disk 98% used | epyc7 47.96/96 177GB MemAvailable, disk 98% used | epyc8 12.43/96 643GB MemAvailable, disk 100% used | epyc9 39.48/96 512GB MemAvailable, disk 99% used | epyc10 3.66/96 918GB MemAvailable, disk 99% used | epyc13 10.49/96 559GB MemAvailable, disk 99% used | epyc14 20.02/96 593GB MemAvailable, disk 99% used | intel3 30.91/112 307GB MemAvailable, disk 96% used
+- OPS-LANE 06:04 PST trend: intel3 scratch2 163629 MB.
+- 2026-12-29 06:05 PST HOST-REPORT 2026-12-29 06:05 | tolera L6.75/112 units0 free101G | loved- L49.49/96 units15 free185G | outgoi L15.38/96 units11 free54G | renewe L39.51/96 units13 free95G | civil- L4.26/96 units1 free78G | mighty L9.61/96 units6 free89G | exact- L17.22/96 units9 free71G | helped L32.20/112 units13 free160G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
