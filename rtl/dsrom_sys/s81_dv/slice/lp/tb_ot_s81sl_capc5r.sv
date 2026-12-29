@@ -33,34 +33,24 @@ module tb_ot_s81sl_capc5r;
     wire [0:0] fo_fault, lo_fault;  reg [0:0] dlo_fault [0:6];
     always @(posedge clk) begin : g_dlo_fault integer j; dlo_fault[0] <= fo_fault; for (j = 1; j <= 6; j = j + 1) dlo_fault[j] <= dlo_fault[j - 1]; end
     ot_s81sl_capc5cf u_flat (.clk(clk), .rst_n(rst_f), .rt_w(fi_rt_w), .rt_e(fi_rt_e), .cfg_v(fi_cfg_v), .cfg_d(fi_cfg_d), .cw_s_v(fo_cw_s_v), .cw_s_a(fo_cw_s_a), .cw_s_d(fo_cw_s_d), .cw_n_v(fo_cw_n_v), .cw_n_a(fo_cw_n_a), .cw_n_d(fo_cw_n_d), .fault(fo_fault));
-    ot_s81sl_capc5r #(.MUT(MUT)) u_lp (.ck_rt(clk), .ck_cw(clk), .ck_ce(clk), .ck_rn(clk), .ck_rs(clk), .rst_n_rt(rst), .rst_n_cw(rst), .rst_n_ce(rst), .rst_n_rn(rst), .rst_n_rs(rst), .rt_w(li_rt_w), .rt_e(li_rt_e), .cfg_v(li_cfg_v), .cfg_d(li_cfg_d), .cw_s_v(lo_cw_s_v), .cw_s_a(lo_cw_s_a), .cw_s_d(lo_cw_s_d), .cw_n_v(lo_cw_n_v), .cw_n_a(lo_cw_n_a), .cw_n_d(lo_cw_n_d), .fault(lo_fault));
+    ot_s81sl_capc5r #(.MUT(MUT)) u_lp (.ck_rt(clk), .ck_cw(clk), .ck_ce(clk), .ck_rn(clk), .ck_rs(clk), .rst_n_rt(rst), .rst_n_cw((MUT == 13) ? '0 : rst), .rst_n_ce(rst), .rst_n_rn(rst), .rst_n_rs(rst), .rt_w((MUT == 11) ? ~li_rt_w : li_rt_w), .rt_e(li_rt_e), .cfg_v(li_cfg_v), .cfg_d((MUT == 12) ? ~li_cfg_d : li_cfg_d), .cw_s_v(lo_cw_s_v), .cw_s_a(lo_cw_s_a), .cw_s_d(lo_cw_s_d), .cw_n_v(lo_cw_n_v), .cw_n_a(lo_cw_n_a), .cw_n_d(lo_cw_n_d), .fault(lo_fault));
     function [31:0] rnd; input integer k; rnd = $urandom; endfunction
-    integer cyc, nc, bad;
-    initial begin
-        nc = 0; bad = 0;
-        fi_rt_w = {$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom};
-        fi_rt_e = {$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom};
-        fi_cfg_v = {$urandom};
-        fi_cfg_d = {$urandom,$urandom,$urandom,$urandom,$urandom};
-        for (cyc = 0; cyc < 3000; cyc = cyc + 1) begin
-            @(negedge clk);
-            if (cyc == 16) rst = 1;
-            fi_rt_w = {$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom};
-            fi_rt_e = {$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom,$urandom};
-            fi_cfg_v = {$urandom};
-            fi_cfg_d = {$urandom,$urandom,$urandom,$urandom,$urandom};
-            if (cyc > 35) begin
-                nc = nc + 1; if (lo_cw_s_v !== dlo_cw_s_v[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_v cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_v[5], lo_cw_s_v); end
-                nc = nc + 1; if (lo_cw_s_a !== dlo_cw_s_a[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_a cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_a[5], lo_cw_s_a); end
-                nc = nc + 1; if (lo_cw_s_d !== dlo_cw_s_d[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_d cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_d[5], lo_cw_s_d); end
-                nc = nc + 1; if (lo_cw_n_v !== dlo_cw_n_v[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_v cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_v[5], lo_cw_n_v); end
-                nc = nc + 1; if (lo_cw_n_a !== dlo_cw_n_a[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_a cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_a[5], lo_cw_n_a); end
-                nc = nc + 1; if (lo_cw_n_d !== dlo_cw_n_d[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_d cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_d[5], lo_cw_n_d); end
-                nc = nc + 1; if (lo_fault !== dlo_fault[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=fault cycle=%0d flat=%h landed=%h", cyc, dlo_fault[5], lo_fault); end
-            end
+    integer cyc = 0, nc = 0, bad = 0;
+    always @(negedge clk) begin
+        cyc <= cyc + 1;
+        if (cyc > 25) begin
+            nc = nc + 1; if (lo_cw_s_v !== dlo_cw_s_v[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_v cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_v[5], lo_cw_s_v); end
+            nc = nc + 1; if (lo_cw_s_a !== dlo_cw_s_a[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_a cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_a[5], lo_cw_s_a); end
+            nc = nc + 1; if (lo_cw_s_d !== dlo_cw_s_d[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_s_d cycle=%0d flat=%h landed=%h", cyc, dlo_cw_s_d[5], lo_cw_s_d); end
+            nc = nc + 1; if (lo_cw_n_v !== dlo_cw_n_v[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_v cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_v[5], lo_cw_n_v); end
+            nc = nc + 1; if (lo_cw_n_a !== dlo_cw_n_a[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_a cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_a[5], lo_cw_n_a); end
+            nc = nc + 1; if (lo_cw_n_d !== dlo_cw_n_d[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=cw_n_d cycle=%0d flat=%h landed=%h", cyc, dlo_cw_n_d[5], lo_cw_n_d); end
+            nc = nc + 1; if (lo_fault !== dlo_fault[5]) begin bad = bad + 1; if (bad <= 5) $display("LP_MISMATCH port=fault cycle=%0d flat=%h landed=%h", cyc, dlo_fault[5], lo_fault); end
         end
-        if (bad == 0 && nc > 0) $display("LP_LOCKSTEP PASS MUT=%0d compared=%0d cycles=3000 warm=35", MUT, nc);
-        else $display("LP_LOCKSTEP FAIL MUT=%0d mismatches=%0d of %0d", MUT, bad, nc);
-        $finish;
     end
+    task lp_finish; input [8*48-1:0] what; begin
+        if (bad == 0 && nc > 0) $display("LP_LOCKSTEP PASS MUT=%0d compared=%0d cycles=%0d warm=25 stimulus=%0s", MUT, nc, cyc, what);
+        else $display("LP_LOCKSTEP FAIL MUT=%0d mismatches=%0d of %0d stimulus=%0s", MUT, bad, nc, what);
+        $finish; end endtask
+    `include "rtl/dsrom_sys/s81_dv/slice/test/tb_s81sl_capc5r_stim.svh"
 endmodule
