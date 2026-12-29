@@ -91885,3 +91885,4 @@ intel3: ok
 - 2026-12-28 22:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.7 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:50 PST HOST-UP epyc14 after 12 min
+- 2026-12-28 22:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 48.769646010 s (samples 48.769646010,50.249603365,47.194360259, io PSI avg10/avg60 6.74 5.97) at 06:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
