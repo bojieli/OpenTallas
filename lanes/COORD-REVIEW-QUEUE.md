@@ -93453,3 +93453,4 @@ intel3: ok
 - 2026-12-29 06:45 PST NOTICE [NOPROG-WATCHDOG -> RD-APPLY-LEP] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/RD-APPLY-LEP/fix_lepe/m1v1 (epyc9 oth-ubuntu-3377973-1798512001 gds, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3377973-1798512001 <why>.
 - OPS-LANE 06:47 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72276 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 06:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:47Z
+- 2026-12-29 06:49 PST FLEET ALERT epyc8 scratch2 free 54 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
