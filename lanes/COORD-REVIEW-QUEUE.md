@@ -91228,3 +91228,5 @@ epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
 - OPS-LANE 19:25 PST trend: epyc10 scratch2 99421 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 19:26 PST FLEET bigproc epyc14 19:26 PST: POOL parent pid 1865789 has 23 'cron' workers outside ot-run; parent cmd: /usr/sbin/cron -f -P (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 19:26 PST trend: intel3 scratch2 49888 MB.
+- OPS-LANE 19:26 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1798514533 SIGTERM pid 4155941 openroad 12294MiB;1798514562 SIGTERM pid 40715 openroad 6118MiB;1798514574 SIGTERM pid 55071 openroad 1222MiB;1798514580 SIGTERM pid 57324 openroad 1473MiB;1798514581 SIGTERM pid 59727 openroad 119MiB;1798514581 SIGTERM pid 60079 openroad 118MiB;1798514581 SIGTERM pid 4128129 openroad 1898MiB;1798514592 SIGTERM pid 60526 openroad 597MiB;0;]
