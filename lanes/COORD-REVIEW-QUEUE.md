@@ -90599,3 +90599,4 @@ intel3: ok
 - OPS-LANE 16:44 PST trend: epyc10 scratch2 118396 MB (floor 50 GB), epyc14 scratch2 97258 MB (floor 150 GB).
 - OPS-LANE 16:45 PST trend: intel3 scratch2 81033 MB.
 - 2026-12-28 16:45 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 16:45 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t4 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_t353b/work/gen/dsdv_slice_c1x_C__t4/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
