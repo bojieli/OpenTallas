@@ -94449,3 +94449,4 @@ intel3: ok
 - OPS-LANE 13:06 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-29 13:07 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-1803579 on mighty-parakeet: rc=78 after 3 s, ended 21:07:13, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
+- 2026-12-29 13:07 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 21:07Z
