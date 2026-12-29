@@ -92664,3 +92664,15 @@ intel3: ok
 - 2026-12-29 02:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 110 containers {'NO-PROGRESS': 3, 'DRT-BOX-STALL': 1, 'GRT-LABEL': 1, 'YOUNG': 85, 'NO-DATA': 8, 'PROGRESS': 12}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 27.1 h] REPORT-ONLY: lane-own kit (D; epyc9 sle_ctl 5_2_route [NO-PROGRESS: drt_violations best 3808 vs 2349 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (Q; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 7214 vs 3912 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R; epyc10 svc_lo_dsdv_svc_rs_w__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 7404 at round 10 > 1000] 
 - 2026-12-29 02:30 PST NOTICE [NOPROG-WATCHDOG -> QC-REBUILD-A] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-A/sle_ctl__cla4f6f12f_1225092024/gen/sle_ctl__cla4f6f12f (epyc9 oth-ubuntu-1981864-1798427065 5_2_route, job 31.4 h): drt_violations best 3808 vs 2349 before window: < 2 % in 6 h; drt_violations best 2349 last 3808 rows 21 | before-window best 2349, window best 3808. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1981864-1798427065 <why>.
 - OPS-LANE 02:33 PST trend: intel3 scratch2 191967 MB.
+- OPS-LANE 02:34 PST trend: epyc10 scratch2 117700 MB (floor 50 GB), epyc14 scratch2 90365 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 02:35 PST FLEET-FIX HOST TABLE 10:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 103 GB free < floor 150 GB  |
+  | epyc7 | 156 GB | 0 | 177 GB free | new folders ok |
+  | epyc8 | 179 GB | 0 | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 92 GB | 0 | 162 GB free | new folders ok |
+  | epyc10 | 451 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 461 GB | 0 | 118 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 151 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 195 GB | 0 | 187 GB free | new folders ok |
