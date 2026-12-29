@@ -45,3 +45,4 @@ time	file	commit_msg	pid	parent_cmd	reason
 2026-12-28 09:49:35	lanes/handoff/COORD-SNAPSHOT.md(80701->28287)	coord snapshot 2026-12-28 09:45 PST	1563512	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
 2026-12-28 15:04:35	lanes/handoff/COORD-SNAPSHOT.md(90235->26201)	coord snapshot 2026-12-28 15:00 PST	929421	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
 2026-12-28 19:04:32	lanes/handoff/COORD-SNAPSHOT.md(96111->26951)	coord snapshot 2026-12-28 19:00 PST	1089568	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
+2026-12-28 20:04:29	lanes/handoff/COORD-SNAPSHOT.md(100147->29813)	coord snapshot 2026-12-28 20:00 PST	2100179	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
