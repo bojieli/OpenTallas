@@ -91846,3 +91846,4 @@ intel3: ok
 - 2026-12-28 22:33 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-2432074 on renewed-glider: rc=78 after 1 s, ended 06:33:33, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/4fe56771b3d7.log, cmd: --mem 180 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/4fe56771b3d7 --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (144 of 150 GB scratch free); a draining host takes n
 - 2026-12-28 22:34 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 22:35 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 22:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:36Z
