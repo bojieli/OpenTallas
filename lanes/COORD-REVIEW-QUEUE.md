@@ -94215,3 +94215,4 @@ intel3: ok
 - 2026-12-29 11:40 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
 - 2026-12-29 11:40 PST FLEET load table: 2026-12-29T19:40:04Z | intel2 8.17/112 511GB MemAvailable, disk 98% used | epyc7 41.31/96 392GB MemAvailable, disk 98% used | epyc8 7.45/96 833GB MemAvailable, disk 100% used | epyc9 6.87/96 792GB MemAvailable, disk 100% used | epyc10 3.78/96 967GB MemAvailable, disk 99% used | epyc13 7.39/96 668GB MemAvailable, disk 99% used | epyc14 13.06/96 617GB MemAvailable, disk 100% used | intel3 39.10/112 387GB MemAvailable, disk 93% used
 - 2026-12-29 11:40 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 84 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-29 11:40 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:40Z
