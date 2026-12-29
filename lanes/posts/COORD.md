@@ -12975,3 +12975,4 @@
 - 2026-12-28 20:39 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 20:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> 1372b586f849 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 20:40 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
+- 2026-12-28 20:40 PST FLEET die-memwatch: epyc7 MemAvailable 5% (50 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1803095-1798519133;ot-heavy-exit oth-ubuntu-283007-1798505229;]; largest resident containers: dpkit-kv3_pv_v1n-589844 41.08GiB;otc-2031847-23767 144.9GiB;dpkit-svc_lo_dsdv_svc_rs__t6-2692393 179.6GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
