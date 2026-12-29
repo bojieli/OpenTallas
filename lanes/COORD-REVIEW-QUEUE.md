@@ -94095,3 +94095,4 @@ intel3: ok
 - OPS-LANE 10:41 PST trend: intel3 scratch2 249259 MB.
 - 2026-12-29 10:42 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.06; load 6.57
 - 2026-12-29 10:42 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 10:43 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:43Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
