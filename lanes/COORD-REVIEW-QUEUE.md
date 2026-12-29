@@ -94703,3 +94703,4 @@ intel3: ok
   | epyc13 | 696 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 740 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 208 GB | 0 | 243 GB free | new folders ok |
+- 2026-12-29 14:20 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
