@@ -209,7 +209,7 @@ def _group(tmp_path, names):
     return r.stdout.splitlines()
 
 
-@pytest.mark.parametrize("env, text", [({}, None), ({"OT_S81_VPW_XR_MID": "600:500"}, "no g_xr, skipped")])
+@pytest.mark.parametrize("env, text", [({}, None), ({"OT_S81_VPW_XR_MID": "600:500"}, "SKIP vs_cores=0 xr_ffs=2")])
 def test_the_per_bank_xr_copies_are_not_in_the_tap_group(tmp_path, env, text):
     """XRB on (S81-LEAF 12-25): 2 x 907 copies plus the 540 shared FFs would sit on one tap, limit 600.  With and without XR_MID; the copies keep their bank sites."""
     r = _run(tmp_path, AFF, {"OT_S81_VPW_BANK_AFF": "1", **env})
@@ -240,3 +240,78 @@ def test_a_real_leaf_stays_under_600_registers_on_the_tap(tmp_path):
     u = "u_bound.u_u_lf4_u_vp_g_wr1_u_w."
     names = [f"{u}wdo_q[{i // 270}][{i % 270}]$_DFF_P_" for i in range(540)] + [f"{u}g_xrb.g_b[{b}].sw_d_q[{i}]$_DFF_P_" for b in (0, 1) for i in range(907)]
     assert len(names) == 2354 and len(_group(tmp_path, names)) == 540 <= 600
+
+
+# ---------------------------------------------------------------- XRB-MID 12-25: with XRB each copy goes half-way to ITS OWN bank
+XRB = r"""
+mkbox b0box 0 0 10000 10000
+mkbox b1box 0 420000 10000 430000
+mkbox vsbox 900000 0 950000 50000
+mkinst b0 u_bound.u_u_lf4_u_vp_u_b0 sram b0box FIRM
+mkinst b1 u_bound.u_u_lf4_u_vp_u_b1 sram b1box FIRM
+mkinst vs u_bound.u_u_lf4_u_vs sram vsbox FIRM
+lappend ::insts b1 b0 vs
+for {set i 0} {$i < 6} {incr i} {
+  mkbox xb$i 0 0 0 0
+  mkinst x$i "u_bound.u_u_lf4_u_vp_g_wr1_u_w.g_xrb.g_b\\\[[expr {$i%2}]\\\].sw_d_q\\\[$i\\\]\$_DFF_P_" dff xb$i PLACED
+  lappend ::insts x$i
+}
+for {set i 0} {$i < 2} {incr i} {
+  mkbox fb$i 0 0 0 0
+  mkinst f$i "u_bound.u_u_lf4_u_vp_g_wr1_u_w.wdo_q\\\[$i\\\]\\\[7\\\]\$_DFF_P_" dff fb$i PLACED
+  lappend ::insts f$i
+}
+mkrows 0 480000
+"""
+
+
+def _mid(tmp_path):
+    p = tmp_path / "vpw_xr_mid_sites.tsv"
+    rows = [ln.split("\t") for ln in p.read_text().splitlines()[1:]] if p.exists() else []
+    return {k: [(float(x[1]), float(x[2])) for x in rows if f"g_b\\[{k}\\]" in x[0]] for k in (0, 1)}
+
+
+def _near(pts, x, y, n=3, tol=10):
+    return len(pts) == n and all(abs(a - x) + abs(b - y) <= tol for a, b in pts)
+
+
+@pytest.mark.parametrize("d, t0, t1", [
+    (300, (925 - 920 * 300 / 940, 25 - 20 * 300 / 940), (925 - 920 * 300 / 1320, 25 + 400 * 300 / 1320)),      # d counts for both
+    (600, (465, 15), (925 - 920 * 600 / 1320, 25 + 400 * 600 / 1320)),                                          # bank 0 is 940 um away: capped at 470
+    (900, (465, 15), (465, 225))])                                                                              # both capped at half the way
+def test_each_xrb_copy_goes_to_its_own_half_way_point(tmp_path, d, t0, t1):
+    r = _run(tmp_path, XRB, {"OT_S81_VPW_XR_MID": f"600:{d}", "OT_S81_VPW_BANK_AFF": "1"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    m = _mid(tmp_path)
+    assert _near(m[0], *t0) and _near(m[1], *t1), (m, t0, t1)
+    assert "XRB copy 0: placed 3 of 3" in r.stdout and "XRB copy 1: placed 3 of 3" in r.stdout and "PLACED 8 " in r.stdout
+    assert len({p for v in m.values() for p in v}) == 6                                       # no site twice
+    bank = _sites(tmp_path)
+    assert len(bank) == 2 and not any("g_xrb" in n for n in bank)
+    assert _group(tmp_path, list(bank) + ["u_bound.u_u_lf4_u_vp_g_wr1_u_w.g_xrb.g_b[0].sw_d_q[0]$_DFF_P_"]) == sorted(bank)
+
+
+def test_a_near_bank_keeps_its_copy(tmp_path):
+    """bank 0 is 940 um from the VS core, bank 1 is 1320 um: with MIN 1000 only copy 1 moves"""
+    r = _run(tmp_path, XRB, {"OT_S81_VPW_XR_MID": "1000:300", "OT_S81_VPW_BANK_AFF": "1"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    m, bank = _mid(tmp_path), _sites(tmp_path)
+    assert not m[0] and len(m[1]) == 3 and "XRB copy 0: KEEP" in r.stdout
+    at0 = [x for n, x in bank.items() if "g_xrb.g_b\\[0\\]" in n]
+    assert len(at0) == 3 and all(float(x[2]) <= 110 for x in at0) and len(bank) == 5
+    assert not any("g_xrb" in n for n in _group(tmp_path, list(bank)))
+
+
+def test_xrb_without_xr_mid_stays_at_the_banks(tmp_path):
+    r = _run(tmp_path, XRB, {"OT_S81_VPW_BANK_AFF": "1"})
+    assert r.returncode == 0 and "XR_MID" not in r.stdout and not (tmp_path / "vpw_xr_mid_sites.tsv").exists() and len(_sites(tmp_path)) == 8
+
+
+def test_two_copies_that_want_the_same_place_do_not_overlap(tmp_path):
+    """banks close together: both targets are almost the same point"""
+    body = XRB.replace("0 420000 10000 430000", "0 12000 10000 22000")
+    r = _run(tmp_path, body, {"OT_S81_VPW_XR_MID": "600:300"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    m = _mid(tmp_path)
+    pts = m[0] + m[1]
+    assert len(pts) == 6 and all(abs(a[0] - b[0]) >= 1 or abs(a[1] - b[1]) >= 2.69 for i, a in enumerate(pts) for b in pts[:i])
