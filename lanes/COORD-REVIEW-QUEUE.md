@@ -94243,3 +94243,6 @@ intel3: ok
 - 2026-12-29 11:48 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: /srv/opentallas-scratch2 21 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
 - 2026-12-29 11:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
 - 2026-12-29 11:50 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 21 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 11:50 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65234 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:51 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 11:51 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:51Z
