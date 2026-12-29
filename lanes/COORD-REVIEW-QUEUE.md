@@ -91037,3 +91037,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 19:01 PST trend: intel3 scratch2 46534 MB.
 - 2026-12-28 19:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 72 GB, load 69.80 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 19:02 PST HOST-DOWN epyc14 since 12-29 03:00 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 19:02 PST FLEET HOSTS TABLE 2026-12-28 19:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 127 / 1007 | 136 | 65.88 / 96 | ? / ? | -
+  epyc8 | 714 / 1007 | 91 | 40.02 / 96 | ? / ? | -
+  epyc9 | 455 / 1007 | 108 | 40.40 / 96 | ? / ? | -
+  epyc10 | 382 / 1007 | 81 | 33.70 / 96 | ? / ? | -
+  epyc13 | 270 / 1007 | 69 | 51.78 / 96 | ? / ? | -
+  epyc14 | 65 / 1007 | 72 | 69.80 / 96 | ? / ? | MEM<100GB
+  intel3 | 679 / 1007 | 45 | 17.70 / 112 | ? / ? | -
+  intel2 | 461 / 1007 | 72 | 7.89 / 112 | ? / ? | -
