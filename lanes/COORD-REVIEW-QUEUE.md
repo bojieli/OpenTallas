@@ -93440,3 +93440,4 @@ intel3: ok
   | epyc13 | 503 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 391 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 214 GB | 0 | 154 GB free | new folders ok |
+- 2026-12-29 06:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 20.98
