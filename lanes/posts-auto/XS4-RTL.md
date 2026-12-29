@@ -1,0 +1,1 @@
+- 2026-12-28 19:44 PST DONE [XS4-RTL] ot-run oth-ubuntu-3991426-1798514859 on outgoing-giraffe: rc=0 after 1036 s, ended 03:44:49, log /srv/opentallas-scratch2/claude/XS4-RTL/calv1228/lk.out, cmd: --mem 16 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/XS4-RTL/calv1228 --max-wait 900 -- bash lk.sh
