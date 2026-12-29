@@ -92754,3 +92754,4 @@ intel3: ok
   | epyc13 | 514 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 173 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 172 GB | 0 | 184 GB free | new folders ok |
+- 2026-12-29 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
