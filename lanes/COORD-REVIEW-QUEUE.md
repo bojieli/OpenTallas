@@ -90601,3 +90601,15 @@ intel3: ok
 - 2026-12-28 16:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 16:45 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t4 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_t353b/work/gen/dsdv_slice_c1x_C__t4/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 16:46 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 6123686adf0f plant [SILENT] epyc14: log silent 1.6 h (> 1 h); render no-odb-yet | c9cb8372f676 plant [SILENT] epyc14: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 16:46 PST FLEET-FIX HOST TABLE 00:46Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 75 GB free < floor 150 GB  |
+  | epyc7 | 113 GB | 0 | 155 GB free | new folders ok |
+  | epyc8 | 222 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 197 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 450 GB | 0 | 129 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 190 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 40 GB | 5 (575 GB, oldest 0.1 h) | 95 GB free | new folders ok |
+  | intel3 | 169 GB | 0 | 79 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-28 16:46 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): 2876fb6bb389 sta_new [SILENT] epyc9: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
