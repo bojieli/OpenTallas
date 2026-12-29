@@ -90564,3 +90564,6 @@ intel3: ok
 - 2026-12-28 16:30 PST FLEET epyc14 scratch2 free 101 GB (< 150): fleet floor alarm
 - 2026-12-28 16:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4823 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-28 16:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.4 h old (> 12 h); no counted database is released;
+- OPS-LANE 16:30 PST trend: intel3 scratch2 80831 MB.
+- 2026-12-28 16:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 16:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): m1v1_pv81a5dbf4_v2 short [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
