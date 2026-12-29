@@ -92027,3 +92027,4 @@ intel3: ok
 - 2026-12-28 23:19 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-28 23:20 PST FLEET epyc8 disk 23:20 PST: 98% used, 155 GB free (posted on change only: bucket or >=15 GB step; last 119 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 23:20 PST FLEET epyc14 MemAvailable 105 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 23:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.3 h old (> 12 h); no counted database is released;

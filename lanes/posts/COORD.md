@@ -13053,3 +13053,5 @@
 - 2026-12-28 23:16 PST FLEET watch: epyc7 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 63 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;61 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;38 GB /otc-384438-10195 paused=false oth-ubuntu-233210-1798525099; No action by me.
 - 2026-12-28 23:20 PST FLEET epyc8 disk 23:20 PST: 98% used, 155 GB free (posted on change only: bucket or >=15 GB step; last 119 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 23:20 PST FLEET epyc14 MemAvailable 105 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 23:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 23:20 PST FLEET epyc14 scratch2 free 102 GB (< 150): fleet floor alarm
