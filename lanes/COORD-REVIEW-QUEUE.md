@@ -94207,3 +94207,5 @@ intel3: ok
 - 2026-12-29 11:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 61b86d4dadc0.odb m8w [SILENT] epyc14: log silent 1.6 h (> 1 h); render no-odb-yet | 78f16043ab30.odb m8w [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 11:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 11:31 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- OPS-LANE 11:31 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 11:32 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-181339 on mighty-parakeet: rc=78 after 3 s, ended 19:32:00, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
