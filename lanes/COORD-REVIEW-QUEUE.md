@@ -91323,3 +91323,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 109 / 1007 | 56 | 45.66 / 96 | ? / ? | -
   intel3 | 681 / 1007 | 46 | 14.48 / 112 | ? / ? | -
   intel2 | 463 / 1007 | 77 | 7.76 / 112 | ? / ? | -
+- OPS-LANE 20:05 PST trend: epyc10 scratch2 96082 MB (floor 50 GB), epyc14 scratch2 58222 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 20:05 PST DONE 20:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
