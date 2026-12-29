@@ -91628,3 +91628,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
 - OPS-LANE 21:27 PST trend: intel3 scratch2 37500 MB.
 - 2026-12-28 21:27 PST HOST-DOWN epyc14 since 12-29 05:23 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 21:27 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:27Z: MemAvailable 551 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
