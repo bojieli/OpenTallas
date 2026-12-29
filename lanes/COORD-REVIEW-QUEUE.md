@@ -91908,3 +91908,5 @@ intel3: ok
 - 2026-12-28 22:56 PST DIED [DEADGUARD] ot-run oth-ubuntu-3040754-1798527405 on civil-redfish: rc=1 after 5 s, ended 06:56:47, log /srv/opentallas-scratch2/claude/DEADGUARD/r1.log, cmd: --mem 24 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DEADGUARD -- bash /srv/opentallas-scratch2/claude/DEADGUARD/run.s | class=SETUP cause=OT-RUN-EVIDENCE ./r1.log: /srv/opentallas-scratch2/claude/DEADGUARD/run.sh: line 5: cd: /srv/opentallas-scratc | evidence=./r1.log: ot-run: epyc10 admits 172 GB (avail 330, reserve 0, fresh 0, peak 508, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 42/96 running 23 disk 185 GB ./r1.log: ot-run: io pressure full avg60: epyc10 0.1 % ./r1.log: ot-run: -> epyc10 ./r1.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/
 - OPS-LANE 22:57 PST trend: intel3 scratch2 165755 MB.
 - OPS-LANE 22:57 PST trend: epyc10 scratch2 189652 MB (floor 50 GB), epyc14 scratch2 107510 MB (floor 150 GB).
+- 2026-12-28 22:58 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:58Z
+- 2026-12-28 22:58 PST HOST-UP epyc14 after 6 min
