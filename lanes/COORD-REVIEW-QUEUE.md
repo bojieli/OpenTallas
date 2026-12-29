@@ -93696,3 +93696,4 @@ intel3: ok
   | epyc13 | 491 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 459 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 239 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 08:13 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72274 MB (floor 150 GB). ALARM epyc14 below 90 GB;
