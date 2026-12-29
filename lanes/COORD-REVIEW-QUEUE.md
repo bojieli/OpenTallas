@@ -91850,3 +91850,6 @@ intel3: ok
 - 2026-12-28 22:36 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 59.20
 - 2026-12-28 22:36 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 22:37 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 22:37 PST trend: epyc10 scratch2 169074 MB (floor 50 GB), epyc14 scratch2 108060 MB (floor 150 GB).
+- OPS-LANE 22:37 PST trend: intel3 scratch2 175208 MB.
+- 2026-12-28 22:37 PST HOST-UP epyc14 after 6 min
