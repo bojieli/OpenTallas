@@ -93576,3 +93576,13 @@ intel3: ok
 - 2026-12-29 07:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 15:19Z
 - 2026-12-29 07:20 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
 - OPS-LANE 07:22 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72275 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 99% 71G; epyc9 99% 89G; epyc10 99% 78G; epyc7 98% 185G; intel3 96% 146G;
+# UNIT-FAIL 2026-12-29 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
