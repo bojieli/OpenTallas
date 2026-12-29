@@ -12971,3 +12971,4 @@
 - 2026-12-28 20:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:30
 - 2026-12-28 20:33 PST FLEET watch: epyc7 MemAvailable 6.8% (line 10%, level 1). Top 3 by memory: 179 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350;139 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;41 GB /dpkit-kv3_pv_v1n-589844 paused=false oth-ubuntu-529829-1798515745; No action by me.
 - 2026-12-28 20:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 53.34
+- 2026-12-28 20:36 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 176 GB, load 48.64 (hw threads 96), job threads ?/?. Redirect the next launches.

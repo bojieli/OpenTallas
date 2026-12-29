@@ -91414,3 +91414,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:35 PST trend: epyc10 scratch2 90867 MB (floor 50 GB), epyc14 scratch2 54744 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 20:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 53.34
 - 2026-12-28 20:35 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:35Z
+- 2026-12-28 20:36 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 176 GB, load 48.64 (hw threads 96), job threads ?/?. Redirect the next launches.
