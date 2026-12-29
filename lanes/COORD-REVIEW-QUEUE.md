@@ -94059,3 +94059,4 @@ intel3: ok
 - OPS-LANE 10:21 PST trend: intel3 scratch2 249260 MB.
 - 2026-12-29 10:22 PST FLEET ALERT epyc8 scratch2 free 47 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 10:24 PST DIED [DRC-FIX] ot-run oth-ubuntu-4170035-1798533203 on renewed-glider: rc=1 after 35451 s, ended 18:24:09, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/85583f4ccb19.log, cmd: --mem 180 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/85583f4ccb19 --disk 20 -- docker run -- | class=DESIGN-FAIL cause=PG new connected=2 fail=0 ant= 0 0 done=1
+- 2026-12-29 10:24 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 18:24Z
