@@ -11490,3 +11490,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-29 11:54 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 21 GB, falling 88 GB/h, floor 50 GB in 0.0 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): PVSO 82 GB/h units oth-ubuntu-3888996-1798379238,oth-ubuntu-737359-1798498559; moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file ALERT top writer lane PVSO (/srv/opentallas-scratch2/claude/PVSO, 82 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
 - 2026-12-29 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5993 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-29 12:05 PST HOST-REPORT 2026-12-29 12:05 | tolera L6.35/112 units0 free15G | loved- L41.48/96 units8 free182G | outgoi L12.28/96 units6 free47G | renewe L6.29/96 units1 free0G | civil- L3.38/96 units0 free78G | mighty L5.98/96 units6 free88G | exact- L11.73/96 units5 free64G | helped L35.33/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-29 12:05 PST FLEET HOSTS TABLE 2026-12-29 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 404 / 1007 | 181 | 39.32 / 96 | ? / ? | -
+  epyc8 | 823 / 1007 | 46 | 11.38 / 96 | ? / ? | -
+  epyc9 | 783 / 1007 | 0 | 5.50 / 96 | ? / ? | -
+  epyc10 | 968 / 1007 | 77 | 3.88 / 96 | ? / ? | -
+  epyc13 | 692 / 1007 | 87 | 5.88 / 96 | ? / ? | -
+  epyc14 | 643 / 1007 | 63 | 9.20 / 96 | ? / ? | -
+  intel3 | 344 / 1007 | 243 | 38.29 / 112 | ? / ? | -
+  intel2 | 584 / 1007 | 14 | 6.35 / 112 | ? / ? | -

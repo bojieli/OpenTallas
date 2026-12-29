@@ -94273,3 +94273,13 @@ intel3: ok
 - 2026-12-29 12:03 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-719098 on mighty-parakeet: rc=78 after 3 s, ended 20:03:44, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
 2026-12-29 12:04:37 KV-HUBHG ALERT hub scratch2 free 15 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 12:05 PST HOST-REPORT 2026-12-29 12:05 | tolera L6.35/112 units0 free15G | loved- L41.48/96 units8 free182G | outgoi L12.28/96 units6 free47G | renewe L6.29/96 units1 free0G | civil- L3.38/96 units0 free78G | mighty L5.98/96 units6 free88G | exact- L11.73/96 units5 free64G | helped L35.33/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-29 12:05 PST FLEET HOSTS TABLE 2026-12-29 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 404 / 1007 | 181 | 39.32 / 96 | ? / ? | -
+  epyc8 | 823 / 1007 | 46 | 11.38 / 96 | ? / ? | -
+  epyc9 | 783 / 1007 | 0 | 5.50 / 96 | ? / ? | -
+  epyc10 | 968 / 1007 | 77 | 3.88 / 96 | ? / ? | -
+  epyc13 | 692 / 1007 | 87 | 5.88 / 96 | ? / ? | -
+  epyc14 | 643 / 1007 | 63 | 9.20 / 96 | ? / ? | -
+  intel3 | 344 / 1007 | 243 | 38.29 / 112 | ? / ? | -
+  intel2 | 584 / 1007 | 14 | 6.35 / 112 | ? / ? | -
