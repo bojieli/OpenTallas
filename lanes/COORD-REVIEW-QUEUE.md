@@ -91382,3 +91382,14 @@ epyc10: ok
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
+- 2026-12-28 20:25 PST FLEET-FIX HOST TABLE 04:25Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 77 GB free < floor 150 GB  |
+  | epyc7 | 11 GB | 8 (572 GB, oldest 0.1 h) | 182 GB free | new folders ok |
+  | epyc8 | 25 GB | 1 (200 GB, oldest 0.0 h) | 72 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 198 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 406 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 117 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 42 GB free < floor 50 GB  |
