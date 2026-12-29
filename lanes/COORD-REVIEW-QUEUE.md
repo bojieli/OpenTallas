@@ -91888,3 +91888,7 @@ intel3: ok
 - 2026-12-28 22:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 48.769646010 s (samples 48.769646010,50.249603365,47.194360259, io PSI avg10/avg60 6.74 5.97) at 06:49Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - OPS-LANE 22:52 PST trend: intel3 scratch2 165739 MB.
 - 2026-12-28 22:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:52Z
+- 2026-12-28 22:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (4 new): epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy) ; intel3: rt/current 9d460a8b2a70 != hub df6afe1da0b0. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 22:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: ot-run backend check failed
+- OPS-LANE 22:52 PST trend: epyc10 scratch2 191219 MB (floor 50 GB), epyc14 scratch2 108059 MB (floor 150 GB).
+- 2026-12-28 22:53 PST HOST-DOWN epyc14 since 12-29 06:51 UTC: Timeout, server 88.216.197.85 not responding.
