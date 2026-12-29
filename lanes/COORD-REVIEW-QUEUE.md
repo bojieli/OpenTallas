@@ -90694,3 +90694,5 @@ intel3: ok
 - 2026-12-28 17:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:14Z
 - OPS-LANE 17:15 PST trend: epyc10 scratch2 88653 MB (floor 50 GB), epyc14 scratch2 89726 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 17:15 PST [PLACE-S81-LEAF watch] LIVE
+- 17:15 DIE-QC epyc14 scratch2 free 88 GB, falling 15 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 17:15 PST trend: intel3 scratch2 64397 MB.
