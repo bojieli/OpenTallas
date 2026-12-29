@@ -90871,3 +90871,4 @@ intel3: ot-disk-autoprune.service
   < M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
   < P-T6c chain= stage= grt=0 fails=0
   < gate_w2 1
+- 2026-12-28 18:00 PST FLEET epyc14 scratch2 free 83 GB (< 150): fleet floor alarm
