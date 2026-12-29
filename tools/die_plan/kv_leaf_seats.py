@@ -16,6 +16,8 @@ Changes against kvseat3 (REVIEW-KVLEAF-GUNIT, 28 Dec):
      With --regs (netlist register list, one name per line, or a geom dump with "I\t...\tNAME" lines) every key is
      looked up: the first existing name of its aliases is written; a key with no existing register is DROPPED (not written,
      listed in OUT.dropped.tsv).  Without --regs depth-1 keys are written as `.q[b]` and nothing is checked.
+Single-seat repair (--repair-cells, default 2500 nearest free cells, about +-40 um): a register with a leg over the limit
+moves to the nearest free cell that keeps both legs under it AND both of its routes clear (B).
 Fails closed (exit 1): a bit without a free seat, a hop over 405 um, a double key, or a blocked bank-to-bank route.
 """
 import collections
@@ -30,7 +32,7 @@ if len(A) < 4:
 D = json.load(open(A[1])); CH = json.load(open(A[2]))
 opt = lambda k, dflt=None: A[A.index(k) + 1] if k in A else dflt
 RS = int(opt("--rs", 2)); only = re.compile(opt("--only")) if "--only" in A else None
-BPU = float(opt("--bits-per-um", 23))
+BPU = float(opt("--bits-per-um", 23)); RN = int(opt("--repair-cells", 2500))
 X0, Y0, PX, PY = 4.32, float(opt("--y0", 4.32)), 2.16, .27 * RS
 W, H = D["outline_um"]; CW = 1.08; LIM = 405.; HALO = 1.08 + .02
 B = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0], c["origin_um"][1] + c["outline_um"][1], c["inst"]) for c in D["hard_cores"]]
@@ -77,13 +79,21 @@ def seg_ok(a, b, skip=()):
 
 
 RC = {}
+# in-core exemption guard: only a route END (a source / sink bit pin or the centre of a chain's source / sink bits) may
+# sit inside a block halo and leave it; a seat or stage centre inside a box gets no exemption, so its route is blocked.
+_pk = lambda p: (round(p[0], 1), round(p[1], 1))
+PINS = set()
+for _c in CH:
+    _s = [tuple(p) for p in _c["src"]]; _d = [tuple(p) for q in _c["dst"] for p in (q if q and isinstance(q[0], list) else [q] if q else [])] or _s
+    PINS.update(map(_pk, _s + _d)); PINS.update((_pk((sum(p[0] for p in L) / len(L), sum(p[1] for p in L) / len(L))) for L in (_s, _d) if L))
+pin = lambda p: _pk(p) in PINS
 
 
 def route_ok(a, b):
     """B: the bank-to-bank route clears blocks and narrow channels on at least one of the two L shapes."""
     k = (round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1))
     if k not in RC:
-        sk = {q for p in (a, b) for q in GR.get((int(p[0] // S), int(p[1] // S)), ()) if q[0] < p[0] < q[2] and q[1] < p[1] < q[3]}
+        sk = {q for p in (a, b) if pin(p) for q in GR.get((int(p[0] // S), int(p[1] // S)), ()) if q[0] < p[0] < q[2] and q[1] < p[1] < q[3]}
         RC[k] = (seg_ok(a, (b[0], a[1]), sk) and seg_ok((b[0], a[1]), b, sk)) or (seg_ok(a, (a[0], b[1]), sk) and seg_ok((a[0], b[1]), b, sk))
     return RC[k]
 
@@ -214,9 +224,11 @@ fixed = 0
 CI = {c["inst"][-34:]: [] for c in CH}; [CI[c["inst"][-34:]].append(c) for c in CH]
 
 
-def legs(c, i, p, k):
+def legs(c, i, p, k, routes=False):
+    """longest leg of register (c, bit i, stage k) when seated at p; with routes=True, 9e9 when a leg's route is blocked (B)."""
     b = c["bits"][i]; q = c["dst"][i]; q = [tuple(z) for z in q] if q and isinstance(q[0], list) else [tuple(q)] if q else []
     pr = tuple(c["src"][i]) if k == 0 else O[KEY(c, k - 1, b)]; nx = [O[KEY(c, k + 1, b)]] if k + 1 < c["depth"] else q
+    if routes and not (route_ok(tuple(pr), tuple(p)) and all(route_ok(tuple(p), tuple(z)) for z in nx)): return 9e9
     return max([d(pr, p)] + [d(p, z) for z in nx])
 
 
@@ -227,7 +239,7 @@ for rnd in range(3):
             i = c["bits"].index(b)
             for kk in ([c["depth"] - 1] if k == "end" else [k, k - 1]):
                 if kk < 0 or KEY(c, kk, b) not in O or legs(c, i, O[KEY(c, kk, b)], kk) <= LIM: continue
-                p = O[KEY(c, kk, b)]; L = [f for f in cells(p[0], p[1], 400) if legs(c, i, f[2], kk) <= LIM - .5]
+                p = O[KEY(c, kk, b)]; L = [f for f in cells(p[0], p[1], RN) if legs(c, i, f[2], kk, True) <= LIM - .5]
                 if L: f = min(L, key=lambda f: d(f[2], p)); occ.add(f[:2]); O[KEY(c, kk, b)] = list(f[2]); fixed += 1
 over = []; leg = []; load = collections.Counter(); far = []; near = []
 for c in CH:
