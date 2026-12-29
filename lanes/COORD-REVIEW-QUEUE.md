@@ -91534,3 +91534,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:10 PST trend: epyc10 scratch2 84093 MB (floor 50 GB), epyc14 scratch2 32499 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 21:10 PST DIED [COUNT] ot-run otrun-civil-redfish-323461 on civil-redfish: rc=78 after 1 s, ended 05:10:52, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79 --mem 8 --threads 2 --max-wait 180 -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (82 of 150 GB scratch free); a draining host takes n
 - 2026-12-28 21:10 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 138 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 21:11 PST trend: intel3 scratch2 39722 MB.
