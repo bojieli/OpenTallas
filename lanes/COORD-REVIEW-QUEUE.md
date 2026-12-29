@@ -93161,3 +93161,4 @@ intel3: ok
   - epyc7 pid 2168104 568 h lane CODEX-AC (last post 532 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 568 h lane CODEX-AC (last post 532 h ago): bash watch_sta.sh epyc9
 - 2026-12-29 05:17 PST FLEET ALERT epyc8 scratch2 free 54 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 05:19 PST trend: intel3 scratch2 169284 MB.
