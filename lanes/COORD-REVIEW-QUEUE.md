@@ -92370,3 +92370,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - OPS-LANE 01:03 PST trend: intel3 scratch2 260079 MB.
 - 2026-12-29 01:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:04Z
 - 2026-12-29 01:05 PST DONE 01:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-29 01:06 PST HOST-REPORT 2026-12-29 01:05 | tolera L7.22/112 units0 free97G | loved- L79.78/96 units27 free203G | outgoi L108.47/96 units29 free116G | renewe L72.04/96 units15 free173G | civil- L43.10/96 units18 free132G | mighty L30.95/96 units17 free137G | Connection to 88.216.197.85 port 22 timed out | helped L22.19/112 units9 free254G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
