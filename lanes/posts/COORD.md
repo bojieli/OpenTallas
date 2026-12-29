@@ -13139,3 +13139,4 @@
 - 2026-12-29 03:39 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.52 avg60=0.76; load 8.13
 - 2026-12-29 03:40 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
 - 2026-12-29 03:46 PST FLEET ALERT epyc8 scratch2 free 67 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 03:50 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
