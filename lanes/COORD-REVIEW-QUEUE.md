@@ -90537,3 +90537,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 16:20 PST trend: intel3 scratch2 73782 MB.
 - 2026-12-28 16:20 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 16:20 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 00:20Z
+- 2026-12-28 16:21 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.2 h old (> 12 h); no counted database is released;
+- 2026-12-28 16:21 PST DIED [SF-QC-CB] ot-run otrun-outgoing-giraffe-641480 on outgoing-giraffe: rc=78 after 2 s, ended 00:21:29, log /srv/opentallas-scratch2/claude/SF-QC-CB/rrx_nk/via6/run.log, cmd: --mem 56 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/SF-QC-CB/rrx_nk/via6 -- env MEM=48 bash /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (51 of 90 GB scratch free); a draining host takes no 
