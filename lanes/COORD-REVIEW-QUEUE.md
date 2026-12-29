@@ -92095,3 +92095,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-28 23:40 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 141 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 23:41 PST trend: epyc10 scratch2 164923 MB (floor 50 GB), epyc14 scratch2 103454 MB (floor 150 GB).
 - 2026-12-28 23:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:41Z: MemAvailable 199 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 23:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:42Z
