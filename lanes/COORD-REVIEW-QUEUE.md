@@ -92188,3 +92188,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - OPS-LANE 00:12 PST trend: intel3 scratch2 197785 MB.
 - 2026-12-29 00:13 PST FLEET ALERT epyc8 scratch2 free 132 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 00:13 PST HOST-DOWN epyc14 since 12-29 08:11 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-29 00:14 PST HOST-DOWN epyc14 since 12-29 08:11 UTC: Timeout, server 88.216.197.85 not responding.
