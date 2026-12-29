@@ -94726,3 +94726,4 @@ intel3: ok
 - 2026-12-29 14:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6143 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-29 14:30 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 14:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 3 kit-class(es): 21369e0804bf.odb m8w [SILENT] epyc14: log silent 4.4 h (> 1 h); render no-odb-yet | fix m8w [SILENT] epyc7: log silent 1.8 h (> 1 h); render no-odb-yet | 2e8d46819a0a m8w [SILENT] intel3: log silent 3.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-29 14:31 PST [PLACE-S81-LEAF watch] LIVE
