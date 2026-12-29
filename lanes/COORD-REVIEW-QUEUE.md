@@ -91971,3 +91971,4 @@ intel3: ok
 - 2026-12-28 23:14 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-3818165 on mighty-parakeet: rc=78 after 4 s, ended 07:14:20 env=wave+10, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/place.log, cmd: --mem 100 --threads 8 --dir /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --stage /srv/opentallas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (16 of 190 GB scratch free); a draining host takes n
 - 2026-12-28 23:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:14Z
 - 2026-12-28 23:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 23:16 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
