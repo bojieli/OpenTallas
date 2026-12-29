@@ -12950,3 +12950,4 @@
 - 2026-12-28 19:41 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 19:50 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 19:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.5 h old (> 12 h); no counted database is released;
+- 2026-12-28 19:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
