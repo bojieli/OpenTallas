@@ -92473,3 +92473,14 @@ intel3: ok
 - 2026-12-29 01:32 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): serdes__t15__cla3d02796 merged_gds_drc [SILENT] intel3: log silent 1.0 h (> 1 h); render intel3:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796/smell_review/merged_gds_drc-1229-0131PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 01:32 PST RENDER [SMELL-WATCH -> REVIEW-C1X; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t7 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t7_k5_t356b/work/gen/dsdv_slice_c1x_C__t7/vis_review/place-gp-1229-0130PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 01:33 PST trend: intel3 scratch2 198887 MB.
+- 2026-12-29 01:34 PST FLEET-FIX HOST TABLE 09:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 95 GB free < floor 150 GB  |
+  | epyc7 | 0 GB | 7 (440 GB, oldest 0.1 h) | 193 GB free | new folders ok |
+  | epyc8 | 65 GB | 2 (253 GB, oldest 0.1 h) | 114 GB free | new folders ok |
+  | epyc9 | 95 GB | 0 | 169 GB free | new folders ok |
+  | epyc10 | 272 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 472 GB | 0 | 125 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 316 GB | 0 | 194 GB free | new folders ok |
