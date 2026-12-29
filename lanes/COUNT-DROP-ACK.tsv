@@ -457,3 +457,40 @@ qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	s
 qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w537_s_s10_1	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=8); db eca5c760d88d
 qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w268_ns_87877	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=2); db ee42f517e7d7
 qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w515_s_s10_1	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=12); db f876d3995f0d
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w1045_ns_ddbeb	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=4); db cda19c78a800
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w1063_ew_dbe00	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=6 M4.S.4=2); db 7c40b74270e1
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w549_ew_bf94f	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=2 M4.S.4=2); db 156159ac90b8
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w553_ns_b2e63	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=10); db 3913e827c5b1
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w573_ns_a0a9f	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=2); db 1e5707924c63
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w800_ns_d4b51	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=11 M4.S.4=1); db 435377f75495
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w909_ns_e56d0	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=7 M4.S.4=1); db 8039d73066a3
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	qkd_hr_phy_adp	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=17 M4.S.4=3 M4.W.3=2 V5.M6.AUX.2=4); db d4e8ba3cfa65
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w259_s_s6	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=6); db d70f5d246d9f
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w515_s_s10_2	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=6); db fae86bd66adb
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w515_s_s10_3	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=6); db 25c712d98759
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_cland_w537_s_s10	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=12 M4.S.4=2); db 1de831059cfe
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_region_nb0_h15_n9_s11_bt3	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=33 M4.S.4=3); db cc4bb4ef46a3
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	sta_region_nb0_h18_n7_s8_bt3	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=49 M4.S.4=9); db 2aeab9290ede
+s81_head/source_plan_por_24ed59fea755.json	signed_designs	ot_s81hd_lep_pair	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=108 M4.S.4=36 M5.W.3=2 V5.M6.AUX.2=1); db 231b8d7460e2
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv3_sys_SD	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=156 M1.S.6=6168 M4.S.3=57 M4.S.4=37 M5.W.5=4 M8.S.3=4 M8.S.6=3 M8.S.8=26 M8.W.2=28 M8.W.3=4 M8.W.4=10 V5.M6.AUX.2=3 V6.S.1-2-3=3 V7.M8.AUX.2=1); db 19eca0f83f6f
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv3_sys_SD_v1	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=179 M1.S.6=6014 M4.S.3=75 M4.S.4=47 M5.W.5=2 M8.S.3=2 M8.S.7=2 M8.S.8=15 M8.W.2=22 M8.W.3=6 M8.W.4=6 V5.M6.AUX.2=3 V6.S.1-2-3=3 V7.M8.AUX.2=1); db 6cc7338aae97
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w1057_ew_94a44	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=16 M4.S.4=4); db 914347d94210
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	kv_cland_w1560_ew_0433f	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=15 M4.S.4=1); db 0afb01c400a9
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	qkd_hr_cdc_ci	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=41 M4.S.4=9); db e6c018ab6f17
+qwen_kvsys/plan_row_REFLOOR-KV_launch_5974a7f6a577.json	signed_designs	qkd_hr_core_rx	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=64 M4.S.4=10); db 63d828927ae0
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	qfd_dv_s5_sc2_leaf_up0	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=1131 M1.S.4-5=1 M1.S.6=15215 M4.S.3=98 M4.S.4=8); db 974b11c41536
+qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json	signed_designs	qfd_dv_s8_crh_rp1	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=2); db 87e40febf279
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	dsfd_su_t_rxsf	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=40 M4.S.4=2 M5.W.3=2 V5.M6.AUX.2=1); db d52b1c549e7e
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=11 M1.S.6=2998 M4.S.3=16 M4.S.4=10); db 535da5d19c53
+s81_head/source_plan_por_24ed59fea755.json	signed_designs	ot_s81hd_elemA_cv	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=682 M1.S.4-5=1 M1.S.6=9003 M4.S.3=50 M4.S.4=4 M5.W.3=20); db 8b179951550a
+s81_head/source_plan_por_24ed59fea755.json	signed_designs	ot_s81hd_elemB_cv	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=638 M1.S.6=8426 M4.S.3=62 M4.S.4=8 M5.W.3=20); db ec8e457d9732
+s81_head/source_plan_por_24ed59fea755.json	signed_designs	ot_s81hd_he_epc	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=65 M4.S.4=17 V5.M6.AUX.2=1); db 92a02da34f2f
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	dsfd_node_LLfu	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=6 V5.M6.AUX.2=1); db abf30fc5696b
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	dsfd_node_NNfd	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=8 M4.S.4=2); db eec9628e5fbe
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_dsrom_su_hcpost_lane_pr	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=16 M4.S.4=2); db 5e96e3418367
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=2 M1.S.6=2920 M4.S.3=22 M4.S.4=6); db 4889224bfc96
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	2026-12-28	COORD 12-28: proven unwaived deck markers (M1.S.2=4 M1.S.6=2927 M4.S.3=24 M4.S.4=10); db 363b6f50f8e3
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_s81_su_smd_fold2	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=19 M4.S.4=1); db df9740a971d8
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_s81_su_sml_fold2	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=61 M4.S.4=7 V5.M6.AUX.2=1); db 1e2432bb3bb3
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_s81_su_smr	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=18 M4.S.4=4 V5.M6.AUX.2=1); db 63f1439498de
+s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json	signed_designs	ot_s81_svc_merge_h4	2026-12-28	COORD 12-28: proven unwaived deck markers (M4.S.3=48 M4.S.4=8); db f3deb30def98
