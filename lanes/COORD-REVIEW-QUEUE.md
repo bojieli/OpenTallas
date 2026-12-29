@@ -90591,3 +90591,4 @@ intel3: ok
 - 2026-12-28 16:40 PST DIED [S81-LINK] ot-run otrun-loved-redfish-73339 on loved-redfish: rc=78 after 5 s, ended 00:40:50, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 48 --threads 4 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd /s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (148 of 150 GB scratch free); a draining host takes n
 - 2026-12-28 16:40 PST FLEET epyc14 scratch2 free 95 GB (< 150): fleet floor alarm
 - 2026-12-28 16:41 PST HOST-DOWN epyc14 since 12-29 00:40 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 16:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 75 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
