@@ -91019,3 +91019,5 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
 - 2026-12-28 18:53 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
+- 2026-12-28 18:54 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: manifest check failed ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 18:54 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
