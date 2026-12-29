@@ -92072,3 +92072,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   | epyc13 | 106 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 72 GB | 4 (568 GB, oldest 0.1 h) | 100 GB free | new folders ok |
   | intel3 | 673 GB | 2 (32 GB, oldest 0.0 h) | 150 GB free | new folders ok |
+- 2026-12-28 23:29 PST HOST-UP epyc14 after 29 min
