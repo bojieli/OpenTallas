@@ -90644,3 +90644,5 @@ intel3: ok
 - 2026-12-28 17:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.9 h old (> 12 h); no counted database is released;
 - 2026-12-28 17:00 PST HOST-DOWN epyc14 since 12-29 00:58 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 17:00 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 17:00 PST trend: intel3 scratch2 64546 MB.
+- 2026-12-28 17:00 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
