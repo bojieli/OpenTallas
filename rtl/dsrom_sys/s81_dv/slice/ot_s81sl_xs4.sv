@@ -329,7 +329,10 @@ module ot_s81sl_xs4_cal (
     output wire [74:0] action,
     output wire        active,
     output reg         primed,
-    output reg         fault
+    output reg         fault,
+    // one cycle high, the cycle the END row (or a faulted calendar's last row) is on `action`: the parent's calendar-valid
+    // term without the 75-b OR of `action`
+    output reg         last_q
 );
     localparam integer AB = 75, EB = 72;
     // ---- pin capture (PINREG): prime / stage_start kept copies, payload one flop
@@ -471,9 +474,10 @@ module ot_s81sl_xs4_cal (
     end
     always @(posedge ck or negedge rg[0]) begin
         if (!rg[0]) begin
-            primed <= 1'b0; fault <= 1'b0; priming <= 1'b0; wp <= 2'd0; count <= 3'd0; fetch_valid <= 3'd0;
+            primed <= 1'b0; fault <= 1'b0; priming <= 1'b0; wp <= 2'd0; count <= 3'd0; fetch_valid <= 3'd0; last_q <= 1'b0;
         end else begin
             fetch_valid <= {fetch_valid[1:0], fetch};
+            last_q <= active && due5 && (endm[5] || cons_last);
             if (pq[3]) begin
                 if (bad) fault <= 1'b1;
                 else begin count <= 3'd0; priming <= 1'b1; primed <= 1'b0; end
@@ -1176,14 +1180,14 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
 
     // ================================================================== ROMs
-    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault;
+    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault, cal_last;
     wire [11:0] cal_a; wire [71:0] cal_ra, cal_rt;
     `OT_S81SL_XS4_ROM("pq_calendar_action") u_cal_action (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_ra));
     `OT_S81SL_XS4_ROM("pq_calendar_time") u_cal_time (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_rt));
     ot_s81sl_xs4_cal u_cal_reader (.ck(clk), .rg(rg_cal), .prime(o_prime), .stage_start(o_start), .base(o_base),
         .length(o_len), .rom_addr(cal_a), .rom_action(cal_ra), .rom_time(cal_rt), .action(cal_action),
-        .active(cal_active), .primed(cal_primed), .fault(cal_fault));
-    wire cal_v = cal_primed || cal_active || (|cal_action);
+        .active(cal_active), .primed(cal_primed), .fault(cal_fault), .last_q(cal_last));
+    wire cal_v = cal_primed || cal_active || cal_last;   // same value as (|cal_action) form; see tb_s81sl_xs4_calv
     wire [71:0] ph_rd;
     `OT_S81SL_XS4_ROM("pq_phase0") u_phase0 (.clk(clk), .ce_in(1'b1), .addr_in({1'b0, o_ph, 1'b0}), .rd_out(ph_rd));
     // stream ROM bank select (ot_s81_pq_stream_rom4_sel function): address / ce from the action flops; bank one-hot
