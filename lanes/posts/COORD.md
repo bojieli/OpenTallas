@@ -12961,3 +12961,4 @@
 - 2026-12-28 20:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 80.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 20:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:10
 - 2026-12-28 20:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:20
+- 2026-12-28 20:22 PST FLEET watch: epyc7 MemAvailable 7.7% (line 10%, level 1). Top 3 by memory: 179 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350;147 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;38 GB /otc-1854202-29560 paused=false oth-ubuntu-1853714-1798499315; No action by me.
