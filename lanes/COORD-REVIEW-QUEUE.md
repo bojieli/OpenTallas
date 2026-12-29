@@ -94546,3 +94546,5 @@ intel3: ok
 - 2026-12-29 13:31 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (intel3 oth-ubuntu-2011764-1798535876 m8w, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2011764-1798535876 <why>.
 - 2026-12-29 13:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 13:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 78f16043ab30 m8w [SILENT] intel3: log silent 3.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 13:32 PST trend: intel3 scratch2 249258 MB.
+- OPS-LANE 13:32 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63490 MB (floor 150 GB). ALARM epyc14 below 90 GB;
