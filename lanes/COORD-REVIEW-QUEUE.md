@@ -92387,3 +92387,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   intel3 | 612 / 1007 | 252 | 21.62 / 112 | ? / ? | -
   intel2 | 478 / 1007 | 96 | 13.74 / 112 | ? / ? | -
 - OPS-LANE 01:08 PST trend: intel3 scratch2 257712 MB.
+- 2026-12-29 01:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9d460a8b2a70: RuntimeError: /srv/opentallas-scratch2/claude/rt: 96 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
