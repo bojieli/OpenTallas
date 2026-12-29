@@ -90793,3 +90793,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:30 PST trend: intel3 scratch2 63341 MB.
 - 2026-12-28 17:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 17:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:31Z
+- 2026-12-28 17:31 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): die_plan short [SILENT] epyc14: log silent 2.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
