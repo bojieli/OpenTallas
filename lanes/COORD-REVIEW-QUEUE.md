@@ -94297,3 +94297,15 @@ intel3: ok
 - 2026-12-29 12:15 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:14Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 12:15 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): fix m8w [SILENT] epyc13: log silent 2.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 12:16 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 12:16 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65233 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 12:16 PST FLEET-FIX HOST TABLE 20:16Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 14 GB free < floor 150 GB  |
+  | epyc7 | 347 GB | 0 | 181 GB free | new folders ok |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc10 | 919 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 631 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 587 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 260 GB | 0 | 243 GB free | new folders ok |
