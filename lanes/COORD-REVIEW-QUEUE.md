@@ -91950,3 +91950,4 @@ intel3: ok
 - 2026-12-28 23:05 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): serdes__t4 5_2_route [SILENT] epyc8: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 121 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-28 23:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:07Z: MemAvailable 275 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 23:07 PST trend: intel3 scratch2 165362 MB.
