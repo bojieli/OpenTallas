@@ -92740,3 +92740,5 @@ intel3: ok
 - 2026-12-29 03:03 PST HOST-UP epyc14 after 8 min
 - OPS-LANE 03:03 PST trend: intel3 scratch2 189300 MB.
 - 2026-12-29 03:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 11:04Z
+- OPS-LANE 03:04 PST trend: epyc10 scratch2 117517 MB (floor 50 GB), epyc14 scratch2 88112 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 03:05 PST HOST-REPORT 2026-12-29 03:05 | tolera L7.78/112 units0 free103G | loved- L45.21/96 units19 free186G | outgoi L65.20/96 units22 free76G | renewe L56.60/96 units14 free161G | civil- L16.91/96 units13 free115G | mighty L24.39/96 units8 free118G | exact- L16.14/96 units11 free86G | helped L43.00/112 units13 free185G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
