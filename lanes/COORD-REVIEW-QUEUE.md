@@ -94390,3 +94390,5 @@ intel3: ok
 - OPS-LANE 12:41 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65232 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 12:41 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 12:43 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 5.79
+2026-12-29 12:44:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 12:45 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:45Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
