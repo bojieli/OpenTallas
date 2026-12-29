@@ -90894,3 +90894,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:05 PST HOST-REPORT 2026-12-28 18:05 | tolera L6.47/112 units0 free74G | loved- L85.33/96 units29 free135G | outgoi L71.04/96 units12 free58G | renewe L45.43/96 units12 free122G | civil- L38.57/96 units10 free79G | mighty L66.28/96 units22 free79G | exact- L62.63/96 units21 free84G | helped L21.68/112 units4 free55G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-28 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 18:06 PST trend: intel3 scratch2 56166 MB.
+- 2026-12-28 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
