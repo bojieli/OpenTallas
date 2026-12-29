@@ -91006,3 +91006,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:46 PST trend: intel3 scratch2 46588 MB.
 - 2026-12-28 18:47 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 02:47Z: MemAvailable 454 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-28 18:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:47Z
+- 2026-12-28 18:50 PST FLEET epyc8 disk 18:50 PST: 99% used, 76 GB free (posted on change only: bucket or >=15 GB step; last 92 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
