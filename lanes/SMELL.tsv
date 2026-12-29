@@ -10053,3 +10053,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798507804	/srv/opentallas-scratch2/claude/DRC-FIX/roll/9fb7eae97178	?	9fb7eae97178	sta_new	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
 1798507804	/srv/opentallas-scratch2/claude/rt/da1c83cbbf8e/tools/die_plan	?	die_plan	short	SILENT	log silent 2.5 h (> 1 h)	no-odb-yet	COORD
 1798507804	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5/kit/gen/svc_lo_dsdv_svc_rs__t5	?	svc_lo_dsdv_svc_rs__t5	5_2_route	DRT	iteration-0 violations 462674 (> 300000)	host-unfit: /srv/opentallas-scratch2 has 123 GB free (< 150 GB scratch floor: draining)	SVC-LO-B-T294
+1798508704	/srv/opentallas-scratch2/claude/LOGICFIX-S81/rr_e9/dsdv_eng_rr_e_hw16	?	dsdv_eng_rr_e_hw16	5_2_route	DRT	iteration-3 violations 1680 (> 1500)	host-unfit: /srv/opentallas-scratch2 has 92 GB free (< 150 GB scratch floor: draining)	LOGICFIX-S81
+1798508704	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/slice_station__t48-a7e31d21e348/base.odb	?	base.odb	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
