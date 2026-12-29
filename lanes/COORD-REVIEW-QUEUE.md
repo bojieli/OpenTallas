@@ -90943,3 +90943,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:19 PST DIED [C1X-A] ot-run oth-ubuntu-2760856-1798510759 on loved-redfish: rc=3 after 17 s, ended 02:19:29 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t8_t365c1x/landing_ctl.out, cmd: --mem 24 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_t365c1x/work/gen/dsdv_sl | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./run_floorplan.log: cp /work/run/results/asap7/dp_dsdv_slice_c1x_C__t8/base/2_1_floorplan.sdc; job log tail: ./run_floorplan.log: Took 19 seconds: write_db /work/run/results/asap7/dp_dsdv_slice_c1x_C__t8/base/2_4_floorplan_pdn.odb ./run_floorplan.log: Elapsed time: 22:03.17[h:]min:sec. CPU time: user 1270.80 sys 57.90 (100%). Peak memory: 10671604
 - 2026-12-28 18:20 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 02:20Z
 - OPS-LANE 18:21 PST trend: intel3 scratch2 56099 MB.
+- 2026-12-28 18:22 PST WAITER w8 EVENT 02:22:15Z
+  CHANGE:
+  0a1,7
+  > gate_t4 1
+  > gate_pk_t1 1
+  > armP 0
+  > M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
+  > M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
+  > P-T6c chain= stage= grt=0 fails=0
+  > gate_w2 1
+- 2026-12-28 18:22 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
