@@ -92469,3 +92469,4 @@ intel3: ok
 - 2026-12-29 01:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:30
 - 2026-12-29 01:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 01:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:31Z
+- 2026-12-29 01:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 8f7584274fa0 m8w [SILENT] epyc7: log silent 3.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
