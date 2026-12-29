@@ -93908,3 +93908,4 @@ intel3: ok
 - OPS-LANE 09:25 PST trend: intel3 scratch2 128701 MB.
 - 2026-12-29 09:29 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 09:29 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 67772 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 09:30 PST FLEET epyc14 scratch2 free 67 GB (< 150): fleet floor alarm
