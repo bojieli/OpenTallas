@@ -91014,3 +91014,7 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:52 PST trend: epyc10 scratch2 91240 MB (floor 50 GB), epyc14 scratch2 74036 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 18:52 PST HOST-DOWN epyc14 since 12-29 02:49 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 18:52 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 02:52Z
+- 2026-12-28 18:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 18:52 PST: 83 running jobs, PROGRESSING 71, PLATEAU 1, SLOW 8, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc14']
+  NO-PROGRESS epyc13 recip2bf drc stage 60.8 h job 60.8 h: no new meaningful log line for 60.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
