@@ -94283,3 +94283,4 @@ intel3: ok
   epyc14 | 643 / 1007 | 63 | 9.20 / 96 | ? / ? | -
   intel3 | 344 / 1007 | 243 | 38.29 / 112 | ? / ? | -
   intel2 | 584 / 1007 | 14 | 6.35 / 112 | ? / ? | -
+- 2026-12-29 12:05 PST DONE 12:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
