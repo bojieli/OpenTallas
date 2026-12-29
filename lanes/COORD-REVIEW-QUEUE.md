@@ -90904,3 +90904,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:10 PST FLEET epyc8 disk 18:10 PST: 99% used, 92 GB free (posted on change only: bucket or >=15 GB step; last 63 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 18:10 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
 - 2026-12-28 18:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.1 h old (> 12 h); no counted database is released;
+- OPS-LANE 18:11 PST trend: intel3 scratch2 56146 MB.
