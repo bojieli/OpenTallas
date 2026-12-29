@@ -10139,3 +10139,9 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798531204	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/104868a26ad5	?	104868a26ad5	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798531204	/srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/kit/gen/kv3_pv_v1	?	kv3_pv_v1	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc9:/srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/kit/gen/kv3_pv_v1/vis_review/place-gp-1229-0000PST	SF-KV-PV
 1798531363	/srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/kit/gen/kv3_pv_v1	?	kv3_pv_v1	PLACE-GP	STA-WNS	quick setup STA WNS -658.7 ps (< -150), TNS -5831, 7 endpoints below -150, T 833 ps	epyc9:/srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/kit/gen/kv3_pv_v1/vis_review/place-gp-1229-0000PST	SF-KV-PV
+1798532104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/9ddb5ef3d482	?	9ddb5ef3d482	m8w	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798532104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/d4e0e2620c13	?	d4e0e2620c13	m8w	SILENT	log silent 2.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798532104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/a90cb327634e	?	a90cb327634e	m8w	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798532104	/dev/shm/S81-LEAF-t60mdrc/md/mgd	?	mgd	deck_pin	SILENT	log silent 2.7 h (> 1 h)	no-odb-yet	S81-LEAF
+1798532104	/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t298/kit/gen/gunit__t1	?	gunit__t1	5_2_route	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 132 GB free (< 150 GB scratch floor: draining)	S81-SLICE-GUNIT
+1798532104	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796	?	serdes__t15__cla3d02796	GRT	CHECKPOINT	GRT render rendering	intel3:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796/vis_review/grt-1229-0015PST	S81-LINK
