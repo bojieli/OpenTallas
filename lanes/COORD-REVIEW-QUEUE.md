@@ -91489,3 +91489,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:00 PST trend: epyc10 scratch2 86090 MB (floor 50 GB), epyc14 scratch2 33759 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 21:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 21:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): tool m8w [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 21:00 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
