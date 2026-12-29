@@ -96,10 +96,11 @@ class Columns:
     def __init__(self, bm, blocked=None, n=2):
         import block_metal as BM
         self.bm, self.cache, self.n = bm, {}, n
-        self.idx = [BM.Index(rs) for L, rs in (blocked or {}).items() if L in COLUMN_LAYERS and rs]
+        all_ = {L: BM.PackedIndex(rs) for L, rs in (blocked or {}).items() if len(rs) and (L in COLUMN_LAYERS or (HALO_NM and L in HALO_NM))}
+        self.idx = [v for L, v in all_.items() if L in COLUMN_LAYERS]
         # halo on: a column is only chosen when the layer-spacing halo around it holds no real block metal either (else the
         # bay's other column, or no column: the opening would sit on real metal)
-        self.hidx = {L: BM.Index(rs) for L, rs in (blocked or {}).items() if HALO_NM and L in HALO_NM and rs}
+        self.hidx = {L: v for L, v in all_.items() if HALO_NM and L in HALO_NM}
 
     def __call__(self, x, y):
         got = self.cache.get((x, y))

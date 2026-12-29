@@ -170,6 +170,78 @@ class Index:
         return {h for h in seen if h[0] < a1 and h[2] > a0 and h[1] < b1 and h[3] > b0}
 
 
+def layer_array(m, layer, key="layers"):
+    """layer_rects as an (n, 4) int32 array: 16 bytes a rect instead of ~200"""
+    import numpy as np
+    v = m.get(key, {}).get(layer)
+    flat = [] if v is None else v["rects"] if isinstance(v, dict) else v
+    a = np.array(flat, dtype=np.int64)
+    if a.size and (a.min() < -2**31 or a.max() >= 2**31):
+        raise ValueError(f"{layer}: a coordinate does not fit 32 bits")
+    return a[:a.size - a.size % 4].reshape(-1, 4).astype(np.int32)
+
+
+class PackedIndex:
+    """Index with the same answers from arrays (~40 bytes a rect): for block metal of hundreds of types held at once"""
+    LONG = Index.LONG
+
+    def __init__(self, rects, cell=2000):
+        import numpy as np
+        self.c, self.r = cell, np.asarray(rects, dtype=np.int32).reshape(-1, 4)
+        lo, hi = self.r[:, :2] // cell, self.r[:, 2:] // cell
+        wide, tall = ((hi - lo)[:, i] >= self.LONG for i in (0, 1))
+        self.big = np.flatnonzero(wide & tall).astype(np.int32)
+        ax = lambda pick, d: (np.flatnonzero(pick), lo[pick, d], hi[pick, d])
+        self.x, self.y = self._pack(*ax(tall & ~wide, 0)), self._pack(*ax(wide & ~tall, 1))
+        n = np.flatnonzero(~wide & ~tall)                 # grid cells: first spread over the columns, then over the rows
+        own, i = self._spread(lo[n, 0], hi[n, 0])
+        n = n[own]
+        own, j = self._spread(lo[n, 1], hi[n, 1])
+        self.g = self._table(self._key(i[own], j), n[own])
+
+    @staticmethod
+    def _key(i, j):
+        return (i.astype("int64") << 32) + (j.astype("int64") + 2**31)
+
+    @staticmethod
+    def _spread(a, b):
+        import numpy as np
+        k = (b - a + 1).astype(np.int64)
+        own = np.repeat(np.arange(len(a)), k)
+        return own, (np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k) + np.repeat(a, k)).astype(np.int32)
+
+    @staticmethod
+    def _table(keys, idx):
+        import numpy as np
+        o = np.argsort(keys, kind="stable")
+        u, at = np.unique(keys[o], return_index=True)
+        return u, np.append(at, len(o)).astype(np.int64), idx[o].astype(np.int32)
+
+    def _pack(self, idx, a, b):
+        own, k = self._spread(a, b)
+        return self._table(k, idx[own])
+
+    @staticmethod
+    def _get(t, lo, hi, out):
+        import numpy as np
+        a, b = np.searchsorted(t[0], [lo, hi + 1])
+        if b > a:
+            out.append(t[2][t[1][a]:t[1][b]])
+
+    def near(self, r):
+        """the rects overlapping r (positive area), deduplicated"""
+        import numpy as np
+        c, out = self.c, [self.big]
+        i0, i1, j0, j1 = int(r[0] // c), int(r[2] // c), int(r[1] // c), int(r[3] // c)
+        self._get(self.x, i0, i1, out)
+        self._get(self.y, j0, j1, out)
+        for i in range(i0, i1 + 1):
+            self._get(self.g, (i << 32) + j0 + 2**31, (i << 32) + j1 + 2**31, out)
+        q = self.r[np.concatenate(out)]
+        a0, b0, a1, b1 = r
+        return set(map(tuple, q[(q[:, 0] < a1) & (q[:, 2] > a0) & (q[:, 1] < b1) & (q[:, 3] > b0)].tolist()))
+
+
 def subtract(rects, holes, cell=2000):
     """rects minus the union of holes (both (x0,y0,x1,y1) nm)"""
     if not holes:
