@@ -91725,3 +91725,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:03Z
 - 2026-12-28 22:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 81 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 22:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 88 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 22:05 PST HOST-REPORT 2026-12-28 22:05 | tolera L8.57/112 units0 free93G | loved- L115.75/96 units33 free166G | outgoi L176.41/96 units40 free132G | renewe L57.62/96 units11 free170G | civil- L29.85/96 units12 free167G | mighty L62.77/96 units21 free164G | exact- L42.39/96 units12 free184G | helped L6.75/112 units2 free125G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
