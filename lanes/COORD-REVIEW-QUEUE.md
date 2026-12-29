@@ -91799,3 +91799,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:19 PST DIED [C3X-LEPE] ot-run otrun-civil-redfish-2069496 on civil-redfish: rc=78 after 2 s, ended 06:19:21 env=wave+12, log /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/jobs/synth.out, cmd: --mem 12 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/work/gen/dsdv_slice_c3x_C__t1 --stage /srv/opentalla | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (148 of 150 GB scratch free); a draining host takes 
 - 2026-12-28 22:19 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-28 22:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:19Z
+- 2026-12-28 22:20 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
