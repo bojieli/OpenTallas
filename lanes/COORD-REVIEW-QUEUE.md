@@ -91615,3 +91615,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:25 PST STATE [MERGE-QUEUE-1 src-refresh -> COORD] REPLICA DRIFT (a file copied to only some of a die's gen_hosts copies; the wave gens on any of them). Copy to all copies with: ot-src-refresh put --die <die> <path>...  s81_head: 68228 CODE file(s) differ across 2 copies (68228 new): physical/abi3/check_pg_before_route.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_grt_hold_eco.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_icg_en_adjacent.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_outflop_band.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_access.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_keepout.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_keepout2.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pinflop_band_cpr.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_A_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_A_trk_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_B_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_B_trk_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); ... +68216 more ;; s81_head: 70968 plan/data file(s) under physical/ differ (flag only)
 - OPS-LANE 21:26 PST trend: epyc10 scratch2 116644 MB (floor 50 GB), epyc14 scratch2 202425 MB (floor 150 GB).
 - 2026-12-28 21:26 PST HOST-DOWN epyc14 since 12-29 05:23 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 21:26 PST FLEET-FIX HOST TABLE 05:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 67 GB free < floor 150 GB  |
+  | epyc7 | 36 GB | 3 (296 GB, oldest 0.1 h) | 127 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 66 GB | 3 (356 GB, oldest 0.9 h) | 66 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 195 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 402 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 88 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 172 GB | 0 | 197 GB free | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
