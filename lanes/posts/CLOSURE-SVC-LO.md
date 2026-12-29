@@ -1372,3 +1372,13 @@
   > armP 0
   3a7
   > gate_w2 1
+- 2026-12-28 17:59 PST WAITER w8 EVENT 01:59:20Z
+  CHANGE:
+  1,7d0
+  < gate_t4 1
+  < gate_pk_t1 1
+  < armP 0
+  < M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
+  < M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
+  < P-T6c chain= stage= grt=0 fails=0
+  < gate_w2 1

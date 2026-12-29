@@ -90861,3 +90861,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:57 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2354731 on outgoing-giraffe: rc=78 after 2 s, ended 01:57:18, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 17:58 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:58Z
 - 2026-12-28 17:58 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-2281031-1798509521 on loved-redfish: rc=3 after 18 s, ended 01:58:53 env=wave+14, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/k3p_t7_k5_t356b/landing_ctl.out, cmd: --mem 24 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t7_k5_t356b/work/gen/dsd | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./stage_odb_cap.log: 2026-12-29 01:57:45 STAGE-CAP parent 808948 gone: watcher ends without de; job log tail: ./stage_odb_cap.log: 2026-12-29 00:58:29 STAGE-CAP parent 3892036 gone: watcher ends without deleting (the job's publish walks the tree) ./stage_odb_cap.log: 2026-12-29 01:57:45 STAGE-CAP parent 808948 gone: watcher ends without deleting (t
+- 2026-12-28 17:59 PST WAITER w8 EVENT 01:59:20Z
+  CHANGE:
+  1,7d0
+  < gate_t4 1
+  < gate_pk_t1 1
+  < armP 0
+  < M-T3s chain=4 stage=place 2026-12 grt=0 fails=0
+  < M-T4g chain=9 stage=kit_snap 2026 grt=0 fails=0
+  < P-T6c chain= stage= grt=0 fails=0
+  < gate_w2 1
