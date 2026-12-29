@@ -91457,3 +91457,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 170.3 h: no stage log, cpu idle 0.0 cores, job 170.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 169.6 h: no stage log, cpu idle 0.0 cores, job 169.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 170.3 h: no stage log, cpu idle 0.0 cores, job 170.3 h (hung)
+- 2026-12-28 20:53 PST FLEET load table: 2026-12-29T04:53:53Z | intel2 9.22/112 470GB MemAvailable, disk 98% used | epyc7 38.49/96 30GB MemAvailable, disk 98% used | epyc8 239.23/96 48GB MemAvailable, disk 100% used | epyc9 41.81/96 472GB MemAvailable, disk 99% used | epyc10 32.73/96 572GB MemAvailable, disk 99% used | epyc13 61.45/96 195GB MemAvailable, disk 99% used | epyc14 47.42/96 321GB MemAvailable, disk 100% used | intel3 6.33/112 679GB MemAvailable, disk 99% used
