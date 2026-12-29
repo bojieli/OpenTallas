@@ -93595,3 +93595,5 @@ intel3: ok
 - 2026-12-29 07:30 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
 - OPS-LANE 07:30 PST trend: intel3 scratch2 149457 MB.
 - 2026-12-29 07:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): ebe92d811b18 m8w [SILENT] epyc14: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-29 07:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-29 07:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 15:31Z
