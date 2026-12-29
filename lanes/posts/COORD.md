@@ -13050,3 +13050,4 @@
 - 2026-12-28 23:11 PST FLEET ALERT epyc8 scratch2 free 120 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 23:12 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 174 GB, load 129.72 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 23:16 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 23:16 PST FLEET watch: epyc7 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 63 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;61 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;38 GB /otc-384438-10195 paused=false oth-ubuntu-233210-1798525099; No action by me.

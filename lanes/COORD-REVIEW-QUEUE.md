@@ -91972,3 +91972,4 @@ intel3: ok
 - 2026-12-28 23:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:14Z
 - 2026-12-28 23:15 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 23:16 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 23:16 PST FLEET watch: epyc7 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 63 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;61 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;38 GB /otc-384438-10195 paused=false oth-ubuntu-233210-1798525099; No action by me.
