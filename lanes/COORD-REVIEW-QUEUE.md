@@ -92491,3 +92491,4 @@ intel3: ok
 - 2026-12-29 01:39 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 94 GB, load 23.30 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 01:40 PST FLEET hourly rt/current promotion: 9d460a8b2a70 -> b6e2cd7fa17b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-29 01:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:40
+- 2026-12-29 01:40 PST DISK-WARN epyc9 /srv/opentallas-scratch: only 130 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
