@@ -94261,3 +94261,4 @@ intel3: ok
 - OPS-LANE 11:56 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65233 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:56 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 11:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:57Z
+- 2026-12-29 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5993 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
