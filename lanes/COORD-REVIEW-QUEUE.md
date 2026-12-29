@@ -90428,3 +90428,5 @@ intel3: ot-disk-autoprune.service
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-29T00:05Z | 15 | 15 | 0 | 0 | 95 | 94 | 0 | 1 | 109 | -33 |
 - OPS-LANE 16:05 PST trend: epyc10 scratch2 103314 MB (floor 50 GB), epyc14 scratch2 114465 MB (floor 150 GB).
+- OPS-LANE 16:05 PST trend: intel3 scratch2 75870 MB.
+- 2026-12-28 16:05 PST HOST-REPORT 2026-12-28 16:05 | tolera L8.76/112 units0 free77G | loved- L46.17/96 units18 free135G | outgoi L84.71/96 units33 free49G | renewe L44.90/96 units13 free124G | civil- L55.30/96 units15 free101G | mighty L95.55/96 units37 free105G | exact- L87.37/96 units26 free112G | helped L61.85/112 units18 free75G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
