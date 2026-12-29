@@ -94743,3 +94743,4 @@ intel3: ok
 - 2026-12-29 14:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 7.25
 2026-12-29 14:44:37 KV-HUBHG ALERT hub scratch2 free 14 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 14:45 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:45Z
+- 2026-12-29 14:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 2e8d46819a0a.odb m8w [SILENT] intel3: log silent 3.9 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
