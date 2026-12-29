@@ -1,0 +1,42 @@
+{
+ "schema": "opentallas.refused_dbs.v1",
+ "die": "s81",
+ "note": "Counted databases a counting die assembly must not place on S81 plan T28 or any later one (COORD 2026-12-25; T27 takes no counting binds, so every plan refuses them). Keyed by database sha256: a successor database of the same type passes.",
+ "entries": [
+  {
+   "type": "dsdv_slice_lepe_nh_mus_LP__t1",
+   "db_sha256": "03399c61820c20ef9e8ff438aaaebff63826dbe86e73fa5d0099ea3203f0ef82",
+   "reason": "contains inserted registers that are not in the RTL; data and control out of step"
+  },
+  {
+   "type": "ot_s81sl_leaf__t26",
+   "db_sha256": "ebb81c9c6efc67e4f5daf7a84f7f7581b77e00821b81615e5a7a11cb2f0f7c80",
+   "reason": "contains inserted registers that are not in the RTL; data and control out of step"
+  },
+  {
+   "type": "ot_s81sl_leaf__t37",
+   "db_sha256": "2181cf1b5bc1c57f634821a30a433b042393e907a00d696aec8d9d9cd406d1b6",
+   "reason": "contains inserted registers that are not in the RTL; data and control out of step"
+  },
+  {
+   "type": "ot_s81sl_leaf__t75",
+   "db_sha256": "2a5b5827b535550d4623590bb350ea96f1db545590a65160a7426cf708c6a9e5",
+   "reason": "contains inserted registers that are not in the RTL; data and control out of step"
+  },
+  {
+   "type": "ot_s81sl_leaf__t6",
+   "db_sha256": "cf3fe2bf8a83639e228ca65155d7baa4e904e46d250a72dac907cc9474c50343",
+   "reason": "contains inserted registers that are not in the RTL; upward result 6 cycles later than the plan assumes"
+  },
+  {
+   "type": "ot_s81sl_leaf__t30",
+   "db_sha256": "4550973dd2d7d35bdc90e0d1a738bdcdea14d7af7991f8aec8208533945af77e",
+   "reason": "contains inserted registers that are not in the RTL; upward result 1 cycle later than the plan assumes"
+  },
+  {
+   "type": "ot_s81sl_leaf__t56",
+   "db_sha256": "8edab3c04255ff0b4127a46e4b493ed069f34c3eaccb3234553bf2dac26ebe46",
+   "reason": "contains inserted registers that are not in the RTL; upward result 4 cycles later than the plan assumes"
+  }
+ ]
+}
