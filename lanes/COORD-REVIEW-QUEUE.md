@@ -94246,3 +94246,4 @@ intel3: ok
 - OPS-LANE 11:50 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65234 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:51 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 11:51 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:51Z
+- 2026-12-29 11:52 PST ALERT [KIT-WAVE -> COORD, FLEET-OPS-R] hub disk floor held 2 ticks: hub disk low: /srv/opentallas-scratch2 8 GB free < 64 GB. Hub writers only are held (launches whose gen host is the hub); build-host launches continue. Top hub writers: unknown
