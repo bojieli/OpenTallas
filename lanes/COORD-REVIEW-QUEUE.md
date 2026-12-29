@@ -92636,3 +92636,4 @@ intel3: ok
 - OPS-LANE 02:23 PST trend: intel3 scratch2 193792 MB.
 - OPS-LANE 02:24 PST trend: epyc10 scratch2 118818 MB (floor 50 GB), epyc14 scratch2 91978 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 02:24 PST HOST-DOWN epyc14 since 12-29 10:21 UTC: Timeout, server 88.216.197.85 not responding.
+- 02:24 DIE-QC epyc14 scratch2 free 90 GB, falling 3 GB/h, floor ETA 20 h; exported 2004 tiles, region.odb deleted 1164
