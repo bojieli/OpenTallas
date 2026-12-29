@@ -503,3 +503,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 19:18 PST DIED [KV-PV] ot-run oth-ubuntu-3435502-1798513319 on outgoing-giraffe: rc=2 after 975 s, ended 03:18:11, log /srv/opentallas-scratch2/claude/KV-PV-S2/pv4/elab2.out, cmd: --mem 24 --threads 4 --disk 30 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/pv4 -- bash /srv/opentallas-scratc | class=SSH-DROP cause=OT-RUN-EVIDENCE ./run2/elab.log: bind: STOP PRECHECK-NOT-RUN RELAYNAMES-UNCHECKED: type kv3_hg_v3: NAMES kv3_h
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-28 19:53 PST DONE [KV-PV] ot-run oth-ubuntu-3814393-1798514443 on outgoing-giraffe: rc=0 after 1966 s, ended 03:53:23, log /srv/opentallas-scratch2/claude/KV-PV-S2/pv4/elab3.out, cmd: --mem 24 --threads 4 --disk 30 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/pv4 -- bash /srv/opentallas-scratc
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
