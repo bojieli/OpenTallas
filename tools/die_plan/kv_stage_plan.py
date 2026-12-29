@@ -202,32 +202,89 @@ def greedy_(P, srcb, dstb, n):
 
 
 SPIRAL = sorted(((u, v) for u in range(-50, 51) for v in range(-50, 51)), key=lambda t: abs(t[0]) + abs(t[1]))
+far = lambda p, L: max(d(p, q) for q in L)
+
+
+def legs(pts, srcb, dstb):
+    """[(length, limit, k)] of the hops of pts (src centre, stages.., sink centre) as the seat tool measures them: the first
+    hop to the FARTHEST source bit and the last hop to the FARTHEST sink bit (limit --end-hop), the others centre to centre."""
+    n = len(pts); out = []
+    for k in range(n - 1):
+        if n == 2: out.append((max(far(x, dstb) for x in srcb), EHOP, k))
+        elif k == 0: out.append((far(pts[1], srcb), EHOP, k))
+        elif k == n - 2: out.append((far(pts[k], dstb), EHOP, k))
+        else: out.append((d(pts[k], pts[k + 1]), HOP, k))
+    return out
+
+
+hop_over = lambda pts, srcb, dstb, slack=0.: [(round(g), k) for g, L, k in legs(pts, srcb, dstb) if g > L + slack + 1e-6]
 
 
 def split(pts, n_add, srcb, dstb):
-    """add n_add stages to the centre list pts (src centre, stages.., sink centre) by splitting the longest clear hop."""
+    """add n_add stages to the centre list pts (src centre, stages.., sink centre) by splitting the longest clear hop.
+    The two new hops keep their limits measured as the seat tool does (an end hop to the farthest end bit, --end-hop)."""
     pts = list(pts)
     for _ in range(n_add):
-        L = [(d(pts[k], pts[k + 1]), k) for k in range(len(pts) - 1)]
-        L.sort(reverse=True)
-        for _, k in L:
+        n = len(pts); best = None
+        for k in range(n - 1):   # every hop: its clean cut nearest the middle; the cut whose longer new hop has the most room wins
             a, b = pts[k], pts[k + 1]; cor = lroute(a, b)
             if cor is None: continue
+            la = (lambda q: far(q, srcb) / EHOP) if k == 0 else (lambda q: d(a, q) / HOP)
+            lb = (lambda q: far(q, dstb) / EHOP) if k + 1 == n - 1 else (lambda q: d(q, b) / HOP)
             P = densify([a, cor, b], 1.0); h = len(P) // 2
-            ok = [P[h + o] for o in sorted(range(-h + 1, h), key=abs) if 0 < h + o < len(P) - 1 and not badp(P[h + o])
-                  and d(a, P[h + o]) <= HOP and d(P[h + o], b) <= HOP]
-            m = next((q for q in ok if route_plan(a, q) and route_plan(q, b)), None)
-            if m is not None: pts.insert(k + 1, m); break
+            for o in sorted(range(-h + 1, h), key=abs):
+                q = P[h + o]
+                if not 0 < h + o < len(P) - 1 or badp(q): continue
+                s_ = max(la(q), lb(q))
+                if s_ <= 1 + 1e-9 and route_plan(a, q) and route_plan(q, b):
+                    if best is None or s_ < best[0]: best = (s_, k, q)
+                    break
+        if best is not None:
+            pts.insert(best[1] + 1, best[2])
         else:   # no clean point on any hop: double the interior centre with the longest hop next to it (a 0 um hop)
             if len(pts) < 3:   # no stage yet: the nearest clean place around the middle that keeps both routes clear
                 a, b = pts; mm = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 q = next((p for p in ((mm[0] + u * 4., mm[1] + v * 4.) for u, v in SPIRAL) if 8 < p[0] < W - 8 and 8 < p[1] < H - 8
-                          and not badp(p) and d(a, p) <= HOP and d(p, b) <= HOP and route_plan(a, p) and route_plan(p, b)), None)
+                          and not badp(p) and far(p, srcb) <= EHOP and far(p, dstb) <= EHOP and route_plan(a, p) and route_plan(p, b)), None)
                 if q is None: return None
                 pts.insert(1, q); continue
-            k = max(range(1, len(pts) - 1), key=lambda k: max(d(pts[k - 1], pts[k]), d(pts[k], pts[k + 1])))
+            lg = legs(pts, srcb, dstb)
+            k = max(range(1, len(pts) - 1), key=lambda k: max(lg[k - 1][0] - lg[k - 1][1], lg[k][0] - lg[k][1]))
             pts.insert(k, pts[k])
     return pts
+
+
+def fix_end(pts, srcb, dstb):
+    """last hop over --end-hop (farthest sink pin; 29 Dec g_kvq[*].u_rd: sinks of one bit up to 630 um apart, a last stage
+    cut toward the sink centre reached the far pins at 440-610 um): move the last stage to the clean point nearest it,
+    within 200 um of the sinks' L1 minimax centre, that reaches every sink pin within --end-hop with a clear route to the
+    sink centre and keeps the hop from the stage before; else add that point as one more stage.  None when no point works."""
+    if len(pts) < 3 or far(pts[-2], dstb) <= EHOP + 1e-9: return pts
+    us = [p[0] + p[1] for p in dstb]; vs = [p[0] - p[1] for p in dstb]; u, v = (min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2
+    tm = ((u + v) / 2, (u - v) / 2); t = pts[-1]
+    C = [p for p in ((tm[0] + a * 4., tm[1] + b * 4.) for a, b in SPIRAL) if 8 < p[0] < W - 8 and 8 < p[1] < H - 8
+         and not badp(p) and far(p, dstb) <= EHOP and route_plan(p, t)]
+    C0 = [p for p in ((tm[0] + a * 4., tm[1] + b * 4.) for a, b in SPIRAL) if 8 < p[0] < W - 8 and 8 < p[1] < H - 8 and far(p, dstb) <= EHOP]
+    if not C: ENDWHY.append(("no clean point reaching every sink", round(tm[0]), round(tm[1]), len(C0), sum(not badp(p) for p in C0))); return None
+    pv = pts[-3]; inp = (lambda q: far(q, srcb) <= EHOP) if len(pts) == 3 else (lambda q: d(pv, q) <= HOP)
+    R = [q for q in C if inp(q) and route_plan(pv, q)]
+    if R: return pts[:-2] + [min(R, key=lambda q: d(q, pts[-2])), t]
+    I = [q for q in C if d(pts[-2], q) <= HOP and route_plan(pts[-2], q)]
+    if I: return pts[:-1] + [min(I, key=lambda q: d(q, pts[-2])), t]
+    # no clear L to any such point: a cut on the grid detour, from the stage before the last (last stage replaced: one more
+    # stage) or from the last stage (two more)
+    for a, keep in ((pv, -2), (pts[-2], -1)):
+        ina = inp if keep == -2 else (lambda m: d(a, m) <= HOP)
+        for q in sorted(C, key=lambda q: d(q, a))[:40]:
+            P = gpath(a, q)
+            if not P: continue
+            for m in densify(P, 2.0)[1:-1]:
+                if ina(m) and d(m, q) <= HOP and not badp(m) and route_plan(a, m) and route_plan(m, q): return pts[:keep] + [m, q, t]
+    ENDWHY.append(("no hop from the stage before", len(C), round(min(d(q, pts[-2]) for q in C)), [round(x) for x in pts[-2]]))
+    return None
+
+
+ENDWHY = []
 
 
 PFX = "u_bound.u_g_kv_u_kv."
@@ -269,11 +326,16 @@ def ends(c):
 
 
 plan = {}; need = {}; least = {}; why = collections.Counter(); fail = []
+# a chain is only kept as given when its hops (farthest end bits) are within --kept-hop (default --end-hop): kept places were
+# never cut by this planner, and a kept 395 um first hop became a 406 um register leg in the seat tool (29 Dec, g_cp.u_pod)
+KHOP = float(opt("--kept-hop", EHOP))
+khop_ok = lambda pts, srcb, dstb: all(g <= KHOP + 1e-6 for g, _, _ in legs(pts, srcb, dstb))
 
 
 def kept_first(n_):
     c = CH[n_]; srcb, dstb = ends(c); pts = [mid(srcb)] + [tuple(p) for p in c["places"]] + [mid(dstb)]
-    ok = all(route_ok(pts[k], pts[k + 1]) and route_plan(pts[k], pts[k + 1]) for k in range(len(pts) - 1)) and not any(inblk(p) for p in pts[1:-1])
+    ok = all(route_ok(pts[k], pts[k + 1]) and route_plan(pts[k], pts[k + 1]) for k in range(len(pts) - 1)) and not any(inblk(p) for p in pts[1:-1]) \
+        and khop_ok(pts, srcb, dstb)
     return (0 if ok else 1, -len(c["bits"]) * c["depth"])
 
 
@@ -282,7 +344,7 @@ for n_ in sorted(range(len(CH)), key=kept_first):
     srcb, dstb = ends(c); s, t = mid(srcb), mid(dstb)
     pts = [s] + [tuple(p) for p in c["places"]] + [t]
     # a place inside a block would exempt that block from B (route ends may sit in their own box): such a chain is not clear
-    exact_ok = all(route_ok(pts[k], pts[k + 1]) for k in range(len(pts) - 1)) and not any(inblk(p) for p in pts[1:-1])
+    exact_ok = all(route_ok(pts[k], pts[k + 1]) for k in range(len(pts) - 1)) and not any(inblk(p) for p in pts[1:-1]) and khop_ok(pts, srcb, dstb)
     if exact_ok and all(route_plan(pts[k], pts[k + 1]) for k in range(len(pts) - 1)):
         plan[n_] = ("kept", pts); need[n_] = c["depth"]; [book(p, len(c["bits"])) for p in pts[1:-1]]; continue
     P = gpath(s, t)
@@ -308,6 +370,8 @@ for n_ in sorted(range(len(CH)), key=kept_first):
         fail.append((c["inst"], "no clear path" if P is None else "no clear hop cut")); why["fail"] += 1; need[n_] = c["depth"]
         plan[n_] = ("fail", pts); continue
     pts2 = [s] + st + [t]
+    fe = fix_end(pts2, srcb, dstb)
+    if fe is not None and fe != pts2: pts2 = fe; st = pts2[1:-1]; why["end moved"] += 1
     if len(st) < c["depth"]:   # fewer stages on the new path than the RTL has: keep the depth, split the longest hops
         pts2 = split(pts2, c["depth"] - len(st), srcb, dstb) or pts2
     [book(p, nb_) for p in pts2[1:-1]]
@@ -389,6 +453,18 @@ for r_ in rows:
 print("chains", len(CH), dict(why), "fails", len(fail), fail[:10])
 bad = [o for o in OUT if any(inblk(tuple(p)) for p in o["places"]) or any(not route_ok(a, b) for a, b in zip([mid(ends(o)[0])] + [tuple(p) for p in o["places"]], [tuple(p) for p in o["places"]] + [mid(ends(o)[1])]))]
 print("chains with a blocked centre route after the plan:", len(bad), [o["inst"][-40:] for o in bad[:6]])
+# hops as the seat tool measures them (farthest end bit); over --end-hop on any hop, or over --hop on an interior hop of a
+# re-planned chain, fails: the seat tool adds about half a ribbon at each end and its limit is 405 um
+hov = []
+for o in OUT:
+    sb, db = ends(o); P_ = [mid(sb)] + [tuple(p) for p in o["places"]] + [mid(db)]
+    lim = KHOP if o["plan"] == "kept" else None
+    for g, L_, k in legs(P_, sb, db):
+        if g > (lim if lim is not None else L_) + 1e-6: hov.append((round(g), o["plan"], k, o["inst"][-40:]))
+hov.sort(reverse=True)
+print("hops over the limit after the plan (farthest end bit; kept %d, re-planned %d / %d interior): %d, longest %s, %s" % (KHOP, EHOP, HOP, len(hov), hov[0][0] if hov else 0, hov[:6]))
+if ENDWHY: print("last stages that could not be moved within --end-hop of every sink:", len(ENDWHY), ENDWHY[:6])
+if hov: fail.append(("hops", "%d hops over the limit, longest %d um" % (len(hov), hov[0][0])))
 mx = [max(o["depth"] for o in OUT if group(o["inst"])[0] == p) for p in ("KST", "XST") if any(group(o["inst"])[0] == p for o in OUT)]
 print("largest KST / XST nibble:", mx, "(4-bit fields: <= 15)")
 TL = collections.Counter()

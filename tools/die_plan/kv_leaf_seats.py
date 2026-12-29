@@ -130,9 +130,11 @@ def half(n, ax):
     return ((along * PX / 2, across * PY / 2) if ax == 0 else (across * PX / 2, along * PY / 2))
 
 
-def ribbon(t, n, ax):
-    """Free grid cells of the ribbon centred at t; it grows along the travel direction (up to 3x) around blocked cells."""
+def ribbon(t, n, ax, xa=1):
+    """Free grid cells of the ribbon centred at t; it grows along the travel direction (up to 3x) around blocked cells.
+    xa > 1: xa times as many lanes across (a thicker, shorter ribbon where stacked stages took the cells near t)."""
     across, along = dims(n, ax); c0, r0 = round((t[0] - X0) / PX), round((t[1] - Y0) / PY)
+    if xa > 1: across *= xa; along = int(math.ceil(n / across))
     for grow in range(0, 2 * along + 1):
         L = along + grow; out = []
         for u in range(-(across // 2), across - across // 2):
@@ -192,18 +194,51 @@ for c in CH:
         t0 = c["places"][k]; rest = c["depth"] - k
         nxc = tuple(c["places"][k + 1]) if k + 1 < c["depth"] else mid(dfl)
         pm = mid(prev); ax = 0 if abs(nxc[0] - pm[0]) >= abs(nxc[1] - pm[1]) else 1
-        t, _ = centre(t0, prev, dfl, rest, n, nxc, ax); F = ribbon(t, n, ax)
-        if len(F) < n:
-            F = cells(t[0], t[1], n)
-            if len(F) < n: nofree.append((c["inst"], k)); break
-            F = sorted(F, key=lambda f: d(f[2], t))[:n]
-        else:
-            F = sorted(F, key=lambda f: (abs(f[2][ax] - t[ax]), abs(f[2][1 - ax] - t[1 - ax])))[:n]   # the n nearest the ribbon centre line
+        t, _ = centre(t0, prev, dfl, rest, n, nxc, ax)
         cr = 1 - ax   # D: lanes across the travel direction, in bit order
-        F.sort(key=lambda f: (f[2][cr], f[2][ax]))
         order = sorted(range(n), key=lambda i: (prev[i][cr], prev[i][ax])) if rank is None else sorted(range(n), key=lambda i: rank[i])
-        fw = sum(d(prev[i], F[z][2]) for z, i in enumerate(order)); bw = sum(d(prev[i], F[n - 1 - z][2]) for z, i in enumerate(order))
-        if bw < fw: F = F[::-1]
+
+        def pick(t, xa=1):
+            F = ribbon(t, n, ax, xa)
+            if len(F) < n:
+                F = cells(t[0], t[1], n)
+                if len(F) < n: return None
+                F = sorted(F, key=lambda f: d(f[2], t))[:n]
+            else:
+                F = sorted(F, key=lambda f: (abs(f[2][ax] - t[ax]), abs(f[2][1 - ax] - t[1 - ax])))[:n]   # the n nearest the ribbon centre line
+            F.sort(key=lambda f: (f[2][cr], f[2][ax]))
+            fw = sum(d(prev[i], F[z][2]) for z, i in enumerate(order)); bw = sum(d(prev[i], F[n - 1 - z][2]) for z, i in enumerate(order))
+            return F[::-1] if bw < fw else F
+        F = pick(t)
+        if F is None: nofree.append((c["inst"], k)); break
+        # a ribbon grown along the travel direction (stacked stages, blocked cells) can put its end registers past the leg
+        # limit although the centre is within it (29 Dec: u_sid st0, 405-407 um): a thicker ribbon (2-6x the lanes across) at
+        # the same centre, else shift the centre back by the excess
+        exf = lambda F: max(d(prev[i], F[z][2]) for z, i in enumerate(order)) - (LIM - 2)
+        exs = lambda F: max((max(d(F[z][2], q) for q in dst[i]) for z, i in enumerate(order) if dst[i]), default=0) - (LIM - 2) if rest == 1 else -1
+        if exf(F) > 0:
+            for xa in (2, 3, 4, 6):
+                F2 = pick(t, xa)
+                if F2 is not None and exf(F2) <= 0 and exs(F2) <= 0: F = F2; break
+        for _ in range(4):
+            ex = exf(F); exn = exs(F)
+            if ex <= 0 or exn > -ex: break
+            j = 0 if abs(pm[0] - t[0]) >= abs(pm[1] - t[1]) else 1; s_ = 1 if pm[j] > t[j] else -1
+            t2 = (t[0] + s_ * (ex + 1) * (j == 0), t[1] + s_ * (ex + 1) * (j == 1))
+            if bad(*t2) or not (route_ok(pm, t2) and route_ok(t2, nxc)): break
+            F2 = pick(t2)
+            if F2 is None: break
+            t, F = t2, F2
+        # B on the seated ribbon: free cells can sit off the centre (29 Dec: a 1-bit stage 17 um off its clear centre, into a
+        # core halo where both L routes from its source are blocked); retry the nearest centres whose ribbon keeps B and the legs
+        cp = cent[c["inst"]][-1]
+        rclear = lambda F: route_ok(cp, mid([f[2] for f in F])) and route_ok(mid([f[2] for f in F]), nxc)
+        if not rclear(F):
+            for o in OFF[1:300]:
+                t2 = (t[0] + o[0], t[1] + o[1])
+                if bad(*t2) or not (8 < t2[0] < W - 8 and 8 < t2[1] < H - 8): continue
+                F2 = pick(t2)
+                if F2 is not None and rclear(F2) and exf(F2) <= 2 and exs(F2) <= 2: t, F = t2, F2; break
         rank = {i: z for z, i in enumerate(order)}; cur = [None] * n
         for z, i in enumerate(order): cur[i] = F[z][2]; occ.add(F[z][:2])
         for i, b in enumerate(c["bits"]):

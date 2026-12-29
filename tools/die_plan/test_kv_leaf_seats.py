@@ -142,3 +142,23 @@ def test_fails_closed_when_no_clear_route(tmp_path):
     p = subprocess.run([sys.executable, TOOL, dr, ch, out], capture_output=True, text=True)
     assert p.returncode == 1 and "KVSEAT FAIL" in p.stdout, p.stdout + p.stderr
     assert "bank-to-bank routes over a block or a channel under 60 um: 0" not in p.stdout, p.stdout
+
+
+def test_stacked_ribbons_keep_legs(tmp_path):
+    """29 Dec (u_sid st0, 405-407 um): stages of several chains given the same place stack their ribbons; grown along the
+    travel direction the end registers pass the 405 um leg limit although every centre is within it.  The tool must keep
+    every leg within 403 um (LIM - 2) at the ribbon itself (a thicker ribbon across the travel direction), without leaning on
+    the single-seat repair (which, before the fix, pushed 40 end registers to 404.5 here)."""
+    d = {"outline_um": [1200, 600], "taps": [], "reserved_um": [], "hard_cores": []}
+    ch = [{"inst": "u_k.u_s%d" % j, "W": 64, "depth": 2, "reset": 0, "bits": list(range(64)), "places": [[480, 300], [820, 300]],
+           "src": [[100, 300]] * 64, "dst": [[1150, 300]] * 64} for j in range(12)]
+    dr, cp, out = (os.path.join(str(tmp_path), n) for n in ("draft.json", "chains.json", "out.json"))
+    json.dump(d, open(dr, "w")); json.dump(ch, open(cp, "w"))
+    p = subprocess.run([sys.executable, TOOL, dr, cp, out], capture_output=True, text=True)
+    assert p.returncode == 0 and "KVSEAT PASS" in p.stdout, p.stdout[-1500:] + p.stderr
+    s = json.load(open(out))["relay_sites"]
+    m = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
+    for j in range(12):
+        for b in range(64):
+            s0, s1 = s["u_k.u_s%d.genblk1.g_line.line[%d]" % (j, b)], s["u_k.u_s%d.genblk1.g_line.line[%d]" % (j, 64 + b)]
+            assert max(m((100, 300), s0), m(s0, s1), m(s1, (1150, 300))) <= 403, (j, b, s0, s1)

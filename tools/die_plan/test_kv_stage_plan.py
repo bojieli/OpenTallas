@@ -111,6 +111,42 @@ def test_tap_limit_steers_cuts_or_names_risk(tmp_path):
     assert r.returncode == 1 and "KVPLAN FAIL" in r.stdout, r.stdout
 
 
+def far_legs(o):
+    """hops as kv_leaf_seats measures them: first hop to the farthest source bit, last hop to the farthest sink pin."""
+    src = [tuple(p) for p in o["src"]]; dst = [tuple(p) for q in o["dst"] for p in q]; pl = [tuple(p) for p in o["places"]]
+    m = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
+    return [max(m(q, pl[0]) for q in src)] + [m(a, b) for a, b in zip(pl, pl[1:])] + [max(m(pl[-1], q) for q in dst)]
+
+
+def test_split_keeps_end_hop_to_farthest_sink(tmp_path):
+    """29 Dec (g_kvq[15].u_rd, 507 um end legs): a group split of the last hop must keep the new last stage within
+    --end-hop of the FARTHEST sink pin, not of the sink centre.  Sinks at x 450 and twice at x 1150 (centre x 917):
+    the middle of the hop place -> centre (x ~858) is 408 um from the x 450 sink."""
+    x = chain("u_bank.g_kve[2].u_id", 1, (700, 360), (0, 0), [[800, 360]])
+    x["dst"] = [[[450, 360], [1150, 360], [1150, 360]]] * 4
+    deep = chain("u_bank.g_kve[1].u_id", 2, (100, 360), (250, 360), [[150, 360], [200, 360]])   # same KST group, depth 2
+    r, out = run(tmp_path, [x, deep], "--hop", "350", "--end-hop", "380")
+    assert r.returncode == 0 and "KVPLAN PASS" in r.stdout, r.stdout + r.stderr
+    o = {o["inst"]: o for o in out}[P + "u_bank.g_kve[2].u_id"]
+    assert o["depth"] == 2 and len(o["places"]) == 2
+    lg = far_legs(o)
+    assert lg[0] <= 380.01 and lg[-1] <= 380.01 and all(g <= 350.01 for g in lg[1:-1]), (lg, o["places"])
+
+
+def test_kept_chain_hops_measured_to_farthest_bit(tmp_path):
+    """a given place 350 um from the source centre but 395 um from the farthest source bit is not kept as given
+    (29 Dec, g_cp.u_pod: a kept 395 um first hop became a 406 um register leg)."""
+    c = chain("u_bank.g_kve[1].u_id", 1, (50, 350), (600, 350), [[400, 350]])
+    c["src"] = [[50, 305], [50, 395]] * 2
+    r, out = run(tmp_path, [c], "--hop", "350", "--end-hop", "380")
+    assert out[0]["plan"] != "kept", r.stdout
+    assert all(g <= 380.01 for g in far_legs(out[0])), (far_legs(out[0]), out[0]["places"])
+    ok = chain("u_bank.g_kve[1].u_id", 1, (50, 350), (600, 350), [[380, 350]])
+    ok["src"] = [[50, 310], [50, 390]] * 2                                                   # 330 + 40 = 370: kept
+    r, out = run(tmp_path, [ok], "--hop", "350", "--end-hop", "380")
+    assert out[0]["plan"] == "kept" and "KVPLAN PASS" in r.stdout, r.stdout
+
+
 def test_cp_tag_queue_budget(tmp_path):
     """PIN + POUT (KV_SEAM pool seam stages) must fit the pool tag queue: 2^KV_CPQ >= PIN + POUT + VLAT + 1.
     Bench 29 Dec: KV_CPQ 3 with PIN 2, POUT 1 passes, POUT 2 faults CP.  A detour that adds a POUT stage fails closed
