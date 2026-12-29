@@ -91539,3 +91539,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:12 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 67 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:13 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 74 GB, falling 10 GB/h, floor 50 GB in 2.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-28 21:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:14Z
+- 2026-12-28 21:14 PST HOST-UP epyc14 after 8 min
