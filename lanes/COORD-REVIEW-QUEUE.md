@@ -91297,3 +91297,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 169.3 h: no stage log, cpu idle 0.0 cores, job 169.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 168.7 h: no stage log, cpu idle 0.0 cores, job 168.7 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 169.3 h: no stage log, cpu idle 0.0 cores, job 169.3 h (hung)
+- 2026-12-28 19:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-28 19:04:32	lanes/handoff/COORD-SNAPSHOT.md(96111->26951)	coord snapshot 2026-12-28 19:00 PST	1089568	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
