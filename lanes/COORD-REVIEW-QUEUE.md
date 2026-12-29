@@ -91508,3 +91508,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:07 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 70 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:08 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:08Z
+- 2026-12-28 21:08 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 67 GB, load 240.78 (hw threads 96), job threads ?/?. Redirect the next launches.
