@@ -93331,3 +93331,14 @@ intel3: ok
 - 2026-12-29 06:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-29 06:09 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3046777 on mighty-parakeet: rc=78 after 3 s, ended 14:09:08, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (88 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 06:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:09Z
+- 2026-12-29 06:09 PST FLEET-FIX HOST TABLE 14:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 99 GB free < floor 150 GB  |
+  | epyc7 | 71 GB | 0 | 184 GB free | new folders ok |
+  | epyc8 | 528 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 204 GB | 0 | 94 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 869 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 482 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 434 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 216 GB | 0 | 159 GB free | new folders ok |
