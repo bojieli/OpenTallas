@@ -92823,3 +92823,16 @@ intel3: ok
 - 2026-12-29 03:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 03:23 PST trend: intel3 scratch2 185522 MB.
 - 2026-12-29 03:24 PST DIED [SVC-LO-C] ot-run oth-ubuntu-3775581-1798534011 on loved-redfish: rc=2 after 19888 s, ended 11:24:39 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-C/t1904kit2/kit_rs_w__t1/cts.log, cmd: --mem 96 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t1904kit2/kit_rs_w__t1/kit/gen/svc_lo_dsdv_svc_rs_w__t1 --stage /srv/ope | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_cts.log: make: *** [Makefile:556: do-cts] Error 2 | evidence=./run_cts.log: OT_CLOCK_INPUT_FAIL post_cts u_bound.u_u_ctrl_01.g_pc\[1\].u_pc.u_hrbank.q\[6\]$_DFF_PN0__rtap_clk_t497/CLK (DFFASRHQNx1_ASAP7_75t_R): no net ./run_cts.log: OT_CLOCK_INPUT post_cts cells 3068526 registers 699894 open_inputs 1 undriven_inputs 0 registers_without_clock 1 clock_tied 0 ma
+- 03:25 DIE-QC epyc14 scratch2 free 85 GB, falling 3 GB/h, floor ETA 18 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 03:24 PST trend: epyc10 scratch2 81510 MB (floor 50 GB), epyc14 scratch2 86315 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 74G; epyc14 99% 85G; epyc9 98% 160G; epyc10 99% 80G; epyc7 98% 186G; intel3 95% 182G;
+- 2026-12-29 03:25 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-219483 on mighty-parakeet: rc=78 after 3 s, ended 11:25:26, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (119 of 150 GB scratch free); a draining host takes 
+# UNIT-FAIL 2026-12-29 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
