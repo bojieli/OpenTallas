@@ -90567,3 +90567,4 @@ intel3: ok
 - OPS-LANE 16:30 PST trend: intel3 scratch2 80831 MB.
 - 2026-12-28 16:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 16:30 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): m1v1_pv81a5dbf4_v2 short [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 16:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): d5aa45b2a9c9 plant [SILENT] epyc8: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
