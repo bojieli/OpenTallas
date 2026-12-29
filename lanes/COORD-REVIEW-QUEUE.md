@@ -92633,3 +92633,4 @@ intel3: ok
 - 2026-12-29 02:20 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-29 02:22 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 02:22 PST HOST-DOWN epyc14 since 12-29 10:21 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 02:23 PST trend: intel3 scratch2 193792 MB.
