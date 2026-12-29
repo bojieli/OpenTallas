@@ -93089,3 +93089,4 @@ intel3: ok
 - 2026-12-29 05:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 13:04Z
 - OPS-LANE 05:04 PST trend: intel3 scratch2 172082 MB.
 - 2026-12-29 05:05 PST HOST-REPORT 2026-12-29 05:05 | tolera L7.59/112 units0 free102G | loved- L46.96/96 units15 free181G | outgoi L29.79/96 units15 free63G | renewe L53.60/96 units13 free100G | civil- L5.60/96 units2 free78G | mighty L9.68/96 units6 free93G | exact- L26.38/96 units9 free72G | helped L27.94/112 units13 free169G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-29 05:05 PST DONE 05:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
