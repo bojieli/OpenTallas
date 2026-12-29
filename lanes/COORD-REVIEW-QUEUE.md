@@ -90589,3 +90589,4 @@ intel3: ok
 - OPS-LANE 16:40 PST trend: intel3 scratch2 80798 MB.
 - 2026-12-28 16:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 16:40 PST DIED [S81-LINK] ot-run otrun-loved-redfish-73339 on loved-redfish: rc=78 after 5 s, ended 00:40:50, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 48 --threads 4 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd /s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (148 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 16:40 PST FLEET epyc14 scratch2 free 95 GB (< 150): fleet floor alarm
