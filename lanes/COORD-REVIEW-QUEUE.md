@@ -92394,3 +92394,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 01:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:10
 - OPS-LANE 01:13 PST trend: intel3 scratch2 247026 MB.
 - 2026-12-29 01:14 PST FLEET ALERT epyc8 scratch2 free 115 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 01:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:14Z
