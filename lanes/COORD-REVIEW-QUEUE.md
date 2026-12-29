@@ -91349,3 +91349,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:16 PST trend: intel3 scratch2 43803 MB.
 - 2026-12-28 20:16 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-28 20:16 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 4 kit-class(es): 112bac378925 m8w [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet | d85bd668533b m8w [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet | 1ca656371151 m8w [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet | 853f68e26085 m8w [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 20:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
