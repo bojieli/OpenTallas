@@ -92108,3 +92108,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - OPS-LANE 23:47 PST trend: intel3 scratch2 134617 MB.
 - 23:49 DIE-QC epyc14 scratch2 free 100 GB, falling 3 GB/h, floor ETA 23 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 23:50 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
+- 2026-12-28 23:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.8 h old (> 12 h); no counted database is released;
