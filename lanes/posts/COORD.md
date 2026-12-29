@@ -12973,3 +12973,5 @@
 - 2026-12-28 20:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 53.34
 - 2026-12-28 20:36 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 176 GB, load 48.64 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 20:39 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 20:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> 1372b586f849 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 20:40 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm

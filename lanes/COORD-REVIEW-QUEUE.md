@@ -91420,3 +91420,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:36 PST trend: intel3 scratch2 43713 MB.
 - 2026-12-28 20:38 PST HOST-UP epyc14 after 46 min
 - 2026-12-28 20:39 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 20:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> 1372b586f849 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 20:40 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
