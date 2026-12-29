@@ -10194,3 +10194,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798545604	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/ccbe27ba2702.odb	?	ccbe27ba2702.odb	m8w	SILENT	log silent 3.6 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798545604	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/5dea9380ad5f.odb	?	5dea9380ad5f.odb	m8w	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798545604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/70a2bc6f2d48	?	70a2bc6f2d48	m8w	SILENT	log silent 5.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798546504	/srv/opentallas-scratch2/claude/DRC-FIX/roll/00c6f465f52b	?	00c6f465f52b	sta_new	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798546504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/8bd2121bfdf6	?	8bd2121bfdf6	m8w	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798546504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/dd1ff9c1618d	?	dd1ff9c1618d	m8w	SILENT	log silent 2.8 h (> 1 h)	no-odb-yet	DECK-CENSUS
