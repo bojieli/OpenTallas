@@ -1,0 +1,1 @@
+- 2026-12-28 21:05 PST DONE [SF-SVC-DSFD] ot-run oth-ubuntu-2028406-1798519686 on loved-redfish: rc=0 after 1051 s, ended 05:05:33, log /srv/opentallas-scratch2/claude/SF-SVC-DSFD/md9228/fd_9228.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SF-SVC-DSFD/md9228 --mem 48 --threads 2 -- docker run --rm --network none 
