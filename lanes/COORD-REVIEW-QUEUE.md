@@ -93813,3 +93813,5 @@ intel3: ok
 - 2026-12-29 08:50 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
 - 2026-12-29 08:50 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-2584923 on civil-redfish: rc=78 after 2 s, ended 16:50:07, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 08:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 08:50 PST trend: intel3 scratch2 134703 MB.
+- 2026-12-29 08:51 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
