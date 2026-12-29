@@ -91060,3 +91060,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 19:07 PST trend: epyc10 scratch2 83916 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 19:08 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: no rt/current. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-28 19:08 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: manifest check failed
+- 2026-12-28 19:08 PST FLEET ALERT epyc8 scratch2 free 87 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.

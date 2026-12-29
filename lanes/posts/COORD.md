@@ -12923,3 +12923,4 @@
 - 2026-12-28 19:00 PST FLEET epyc14 MemAvailable 113 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 19:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.9 h old (> 12 h); no counted database is released;
 - 2026-12-28 19:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 72 GB, load 69.80 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 19:08 PST FLEET ALERT epyc8 scratch2 free 87 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
