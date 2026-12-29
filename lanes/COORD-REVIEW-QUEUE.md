@@ -93926,3 +93926,4 @@ intel3: ok
 - 2026-12-29 09:41 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 09:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:41Z
 - 2026-12-29 09:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 17:42Z: MemAvailable 967 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 09:42 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 21.19
