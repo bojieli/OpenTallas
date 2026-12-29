@@ -92844,3 +92844,4 @@ intel3: ok
 - 2026-12-29 03:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 03:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 11:31Z
 - 2026-12-29 03:31 PST FLEET load table: 2026-12-29T11:31:33Z | intel2 8.21/112 502GB MemAvailable, disk 98% used | epyc7 47.39/96 226GB MemAvailable, disk 98% used | epyc8 54.55/96 346GB MemAvailable, disk 100% used | epyc9 57.05/96 186GB MemAvailable, disk 98% used | epyc10 22.74/96 514GB MemAvailable, disk 99% used | epyc13 8.29/96 577GB MemAvailable, disk 99% used | epyc14 21.88/96 337GB MemAvailable, disk 99% used | intel3 35.87/112 272GB MemAvailable, disk 95% used
+- 2026-12-29 03:32 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
