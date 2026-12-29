@@ -91800,3 +91800,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:19 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-28 22:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:19Z
 - 2026-12-28 22:20 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
+- 2026-12-28 22:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.3 h old (> 12 h); no counted database is released;
+- 2026-12-28 22:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.2 h old (> 12 h); no counted database is released;
