@@ -90873,3 +90873,4 @@ intel3: ot-disk-autoprune.service
   < gate_w2 1
 - 2026-12-28 18:00 PST FLEET epyc14 scratch2 free 83 GB (< 150): fleet floor alarm
 - 2026-12-28 18:00 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 18:00 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): aed3309975c8 plant [SILENT] epyc14: log silent 1.6 h (> 1 h); render no-odb-yet | dbkeep.35798622b3a6.odb m8w [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
