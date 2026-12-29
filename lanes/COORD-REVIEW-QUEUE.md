@@ -91931,3 +91931,13 @@ intel3: ok
 - 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 167 GB, load 202.51 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 104 GB, load 57.29 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 23:01 PST HOST-DOWN epyc14 since 12-29 07:00 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 23:02 PST FLEET HOSTS TABLE 2026-12-28 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 62 / 1007 | 167 | 202.51 / 96 | ? / ? | MEM<100GB
+  epyc8 | 335 / 1007 | 121 | 99.62 / 96 | ? / ? | -
+  epyc9 | 388 / 1007 | 199 | 65.33 / 96 | ? / ? | -
+  epyc10 | 324 / 1007 | 182 | 40.13 / 96 | ? / ? | -
+  epyc13 | 162 / 1007 | 150 | 64.28 / 96 | ? / ? | -
+  epyc14 | 83 / 1007 | 104 | 57.29 / 96 | ? / ? | MEM<100GB
+  intel3 | 738 / 1007 | 161 | 8.32 / 112 | ? / ? | -
+  intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
