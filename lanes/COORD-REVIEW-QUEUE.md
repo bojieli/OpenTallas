@@ -92743,3 +92743,14 @@ intel3: ok
 - OPS-LANE 03:04 PST trend: epyc10 scratch2 117517 MB (floor 50 GB), epyc14 scratch2 88112 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 03:05 PST HOST-REPORT 2026-12-29 03:05 | tolera L7.78/112 units0 free103G | loved- L45.21/96 units19 free186G | outgoi L65.20/96 units22 free76G | renewe L56.60/96 units14 free161G | civil- L16.91/96 units13 free115G | mighty L24.39/96 units8 free118G | exact- L16.14/96 units11 free86G | helped L43.00/112 units13 free185G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-29 03:05 PST DONE 03:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-29 03:06 PST FLEET-FIX HOST TABLE 11:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 102 GB free < floor 150 GB  |
+  | epyc7 | 162 GB | 0 | 185 GB free | new folders ok |
+  | epyc8 | 196 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 35 GB | 0 | 160 GB free | new folders ok |
+  | epyc10 | 418 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 514 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 173 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 172 GB | 0 | 184 GB free | new folders ok |
