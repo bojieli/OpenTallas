@@ -90820,3 +90820,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:42Z
 - 2026-12-28 17:42 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2110098 on outgoing-giraffe: rc=78 after 3 s, ended 01:42:10, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (59 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 17:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:42Z: MemAvailable 634 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 17:45 PST [PLACE-S81-LEAF watch] LIVE
