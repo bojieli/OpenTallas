@@ -90895,3 +90895,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 18:06 PST trend: intel3 scratch2 56166 MB.
 - 2026-12-28 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 18:07 PST trend: epyc10 scratch2 80377 MB (floor 50 GB), epyc14 scratch2 85741 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 18:07 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2530066 on outgoing-giraffe: rc=78 after 1 s, ended 02:07:22, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (57 of 90 GB scratch free); a draining host takes no 
