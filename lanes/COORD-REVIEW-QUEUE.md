@@ -94408,3 +94408,4 @@ intel3: ok
   | epyc14 | 656 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 236 GB | 0 | 243 GB free | new folders ok |
 - OPS-LANE 12:46 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 12:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
