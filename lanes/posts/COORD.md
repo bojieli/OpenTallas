@@ -13111,3 +13111,4 @@
 - 2026-12-29 01:39 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 94 GB, load 23.30 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 01:40 PST FLEET hourly rt/current promotion: 9d460a8b2a70 -> b6e2cd7fa17b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-29 01:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:40
+- 2026-12-29 01:44 PST FLEET ALERT epyc8 scratch2 free 110 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
