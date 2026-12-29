@@ -92392,3 +92392,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 01:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:09Z
 - 2026-12-29 01:10 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-1742832 on civil-redfish: rc=78 after 1 s, ended 09:10:09, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (128 of 150 GB scratch free); a draining host takes 
 - 2026-12-29 01:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:10
+- OPS-LANE 01:13 PST trend: intel3 scratch2 247026 MB.
