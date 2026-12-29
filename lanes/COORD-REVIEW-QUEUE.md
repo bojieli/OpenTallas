@@ -92556,3 +92556,6 @@ intel3: ok
 - 2026-12-29 02:05 PST DONE 02:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-29 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-29 02:08 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DECK-CENSUS on intel3 wrote 57 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- OPS-LANE 02:08 PST trend: intel3 scratch2 193857 MB.
+- OPS-LANE 02:08 PST trend: epyc10 scratch2 119434 MB (floor 50 GB), epyc14 scratch2 93471 MB (floor 150 GB).
+- 2026-12-29 02:08 PST DIED [S81-LINK] ot-run oth-ubuntu-2660853-1798521119 on loved-redfish: rc=2 after 17819 s, ended 10:08:51, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 48 --threads 4 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd /s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre WARN DERIVEDNAME slice_station__t48: 2 referenced relay name(s
