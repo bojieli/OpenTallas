@@ -93662,3 +93662,14 @@ intel3: ok
 - 2026-12-29 08:00 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 53c88b7c3c5b m8w [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 08:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 63 containers {'NO-PROGRESS': 5, 'YOUNG': 32, 'NO-DATA': 12, 'PROGRESS': 14}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 27.7 h] REPORT-ONLY: lane-own kit (D; epyc9 sle_ctl 5_2_route [NO-PROGRESS: drt_violations best 3581 vs 2349 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (Q; intel2 so_744688_ff_18958 s2close.queue [NO-PROGRESS: no new non-iteration log line for 17.0 h] REPORT-ONLY: lane-own kit (P; intel2 so_744688_tt_18958 s2close.queue [NO-PROGRESS: no new non-iteration log line for 17.0 h] REPORT-ONLY: lane-own kit (P; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 6443 vs 3912 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R
 - 2026-12-29 08:00 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 08:03 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72274 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 08:03 PST FLEET HOSTS TABLE 2026-12-29 08:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 294 / 1007 | 184 | 40.06 / 96 | ? / ? | -
+  epyc8 | 767 / 1007 | 53 | 10.88 / 96 | ? / ? | -
+  epyc9 | 227 / 1007 | 87 | 67.68 / 96 | ? / ? | -
+  epyc10 | 894 / 1007 | 77 | 3.63 / 96 | ? / ? | -
+  epyc13 | 539 / 1007 | 88 | 19.39 / 96 | ? / ? | -
+  epyc14 | 561 / 1007 | 70 | 17.74 / 96 | ? / ? | -
+  intel3 | 319 / 1007 | 140 | 39.23 / 112 | ? / ? | -
+  intel2 | 505 / 1007 | 103 | 8.51 / 112 | ? / ? | -
