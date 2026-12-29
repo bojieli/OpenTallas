@@ -92727,3 +92727,4 @@ intel3: ok
   epyc14 | 215 / 1007 | 86 | 32.36 / 96 | ? / ? | -
   intel3 | 224 / 1007 | 184 | 39.63 / 112 | ? / ? | -
   intel2 | 504 / 1007 | 103 | 6.90 / 112 | ? / ? | -
+- 2026-12-29 03:00 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
