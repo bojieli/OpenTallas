@@ -8205,3 +8205,4 @@
   | intel3 | 678 GB | 0 | 161 GB free | new folders ok |
 - 2026-12-28 23:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:03Z
 - 2026-12-28 23:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:07Z: MemAvailable 275 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 23:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:09Z
