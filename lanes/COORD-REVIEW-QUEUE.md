@@ -90846,3 +90846,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:50 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 17:50 PST trend: intel3 scratch2 58159 MB.
 - OPS-LANE 17:51 PST trend: epyc10 scratch2 81603 MB (floor 50 GB), epyc14 scratch2 86381 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 17:52 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2276198 on outgoing-giraffe: rc=78 after 4 s, ended 01:52:16, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
