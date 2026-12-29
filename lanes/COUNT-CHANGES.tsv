@@ -3397,3 +3397,4 @@
 2026-12-29 03:41 run 1229034107-2847f48e	QC	sle_st_b_v2__cl14c98df5__pv41c959f3	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 3ed55a8f8894 -> e2093c3e6a3e, record f03e0afd04bc -> 27844adbbfca (count unchanged)
 2026-12-29 03:41 run 1229034107-2847f48e	KV	kv3_pv_pair	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 6ea2d1561e33 -> 4d01da57335a, record 2159d691af29 -> 2537a981699f (count unchanged)
 2026-12-29 03:41 run 1229034107-2847f48e	KV	qkd_hr_ingest_eng	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 17e2f6026a05 -> 98371a8e5a04, record 71d913f980e2 -> 2ebe19c2a287 (count unchanged)
+2026-12-29 08:11 run 1229081123-de79d3eb	QC	coll_ftc	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database 7cd23c372935 -> a0ab054fff37, record e42aa73ccc8a -> 04da96c195ec (count unchanged)
