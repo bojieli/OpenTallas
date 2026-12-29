@@ -91795,3 +91795,5 @@ intel3: ot-disk-autoprune.service
   - epyc9 pid 1849711 561 h lane CODEX-AC (last post 525 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 22:17 PST trend: intel3 scratch2 166062 MB.
 - 2026-12-28 22:18 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 22:18 DIE-QC epyc14 scratch2 free 119 GB, falling 147 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-28 22:19 PST DIED [C3X-LEPE] ot-run otrun-civil-redfish-2069496 on civil-redfish: rc=78 after 2 s, ended 06:19:21 env=wave+12, log /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/jobs/synth.out, cmd: --mem 12 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/work/gen/dsdv_slice_c3x_C__t1 --stage /srv/opentalla | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (148 of 150 GB scratch free); a draining host takes 
