@@ -91372,3 +91372,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_su_l0__cl76fb247e signed but not counted for 129.2 h: missing gate merged-GDS DRC (retired record slw_su_l0__cl76fb247e: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-28 20:25 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 182 GB, load 48.89 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 73G; epyc14 ?; epyc9 99% 105G; epyc10 99% 87G; epyc7 98% 183G; intel3 99% 43G;
+- 2026-12-28 20:25 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 72 GB, load 267.41 (hw threads 96), job threads ?/?. Redirect the next launches.
+# UNIT-FAIL 2026-12-28 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ot-disk-autoprune.service
