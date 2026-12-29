@@ -11031,6 +11031,10 @@
           "tol": {
            "type": "number",
            "minimum": 0
+          },
+          "src": {
+           "type": "string",
+           "pattern": "^(measured:[0-9a-f]{12}:(nominal|extracted)|filled)$"
           }
          }
         }

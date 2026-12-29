@@ -86,6 +86,7 @@ def fill(raw, P=None, types=None):
         if (types and tn not in types) or tn not in raw.get("partition_types", {}):
             continue
         rows = tab[tn]
+        src = any("src" in v for t in tab.values() for v in t.values())          # tap_offset_cover.uses_source
         sites = _glue(P, tn)
         xy = {n: (x, y) for n, x, y in sites}
         live = [n for n in rows if n in xy and not n.startswith("clk_c")]
@@ -102,7 +103,7 @@ def fill(raw, P=None, types=None):
             else:
                 new[n] = {"TT": 0.0, "FF": 0.0, "tol": tol, "from": None}
         for n, r in new.items():
-            rows[n] = {k: r[k] for k in ("TT", "FF", "tol")}
+            rows[n] = {**{k: r[k] for k in ("TT", "FF", "tol")}, **({"src": "filled"} if src else {})}
         if new:
             done[tn] = new
     return done
