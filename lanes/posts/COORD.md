@@ -12903,3 +12903,4 @@
 - 2026-12-28 18:18 PST FLEET load table: 2026-12-29T02:18:39Z | intel2 10.12/112 463GB MemAvailable, disk 98% used | epyc7 84.20/96 207GB MemAvailable, disk 99% used | epyc8 68.33/96 518GB MemAvailable, disk 99% used | epyc9 48.50/96 466GB MemAvailable, disk 99% used | epyc10 32.51/96 555GB MemAvailable, disk 100% used | epyc13 62.73/96 235GB MemAvailable, disk 99% used | epyc14 63.90/96 144GB MemAvailable, disk 99% used | intel3 20.57/112 601GB MemAvailable, disk 99% used
 - 2026-12-28 18:22 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
 - 2026-12-28 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 90G; epyc14 ?; epyc9 99% 116G; epyc10100% 72G; epyc7 99% 130G; intel3 99% 55G;
+- 2026-12-28 18:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.4 h old (> 12 h); no counted database is released;

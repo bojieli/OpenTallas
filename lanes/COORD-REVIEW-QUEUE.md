@@ -90972,3 +90972,4 @@ epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
 - 2026-12-28 18:27 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 18:28 PST trend: epyc10 scratch2 73342 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-28 18:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.4 h old (> 12 h); no counted database is released;
