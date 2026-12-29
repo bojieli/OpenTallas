@@ -92554,3 +92554,4 @@ intel3: ok
   | intel3 | 183 GB | 0 | 189 GB free | new folders ok |
 - 2026-12-29 02:05 PST HOST-REPORT 2026-12-29 02:05 | tolera L7.47/112 units0 free105G | loved- L69.26/96 units24 free192G | outgoi L52.01/96 units29 free102G | renewe L55.83/96 units14 free170G | civil- L23.58/96 units15 free117G | mighty L21.40/96 units11 free121G | exact- L26.84/96 units11 free92G | helped L45.54/112 units13 free190G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-29 02:05 PST DONE 02:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-29 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
