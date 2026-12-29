@@ -94393,3 +94393,5 @@ intel3: ok
 2026-12-29 12:44:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 12:45 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:45Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 12:45 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 20:45Z
+- 2026-12-29 12:45 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 12:46 PST [PLACE-S81-LEAF watch] LIVE
