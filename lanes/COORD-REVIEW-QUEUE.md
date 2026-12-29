@@ -94432,3 +94432,5 @@ intel3: ok
 - 2026-12-29 13:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 13:02 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 21:02Z
 - 2026-12-29 13:04 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-3369269 on civil-redfish: rc=78 after 1 s, ended 21:04:03, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
+2026-12-29 13:04:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 13:05 PST HOST-REPORT 2026-12-29 13:05 | tolera L6.02/112 units0 free20G | loved- L42.40/96 units8 free182G | outgoi L3.92/96 units6 free49G | renewe L7.74/96 units1 free0G | civil- L2.79/96 units0 free78G | mighty L6.27/96 units6 free88G | exact- L4.92/96 units2 free63G | helped L30.33/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
