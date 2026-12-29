@@ -94218,3 +94218,4 @@ intel3: ok
 - 2026-12-29 11:40 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:40Z
 - OPS-LANE 11:40 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 65234 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:41 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 11:42 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 84 GB, falling 24 GB/h, floor 50 GB in 1.4 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): PVSO 27 GB/h units oth-ubuntu-3888996-1798379238,oth-ubuntu-737359-1798498559; moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
