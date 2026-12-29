@@ -92159,3 +92159,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:03Z
 - 2026-12-29 00:05 PST HOST-UP epyc14 after 9 min
 - 2026-12-29 00:05 PST HOST-REPORT 2026-12-29 00:05 | tolera L7.22/112 units0 free99G | loved- L82.87/96 units25 free201G | outgoi L101.63/96 units32 free137G | renewe L64.39/96 units14 free184G | civil- L37.42/96 units22 free144G | mighty L26.98/96 units15 free143G | exact- L59.95/96 units15 free100G | helped L15.82/112 units10 free171G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-29 00:06 PST DONE 00:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
