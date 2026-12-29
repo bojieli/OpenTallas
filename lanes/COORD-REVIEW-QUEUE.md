@@ -90646,3 +90646,13 @@ intel3: ok
 - 2026-12-28 17:00 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 17:00 PST trend: intel3 scratch2 64546 MB.
 - 2026-12-28 17:00 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
+- 2026-12-28 17:00 PST FLEET HOSTS TABLE 2026-12-28 17:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 237 / 1007 | 151 | 168.22 / 96 | ? / ? | -
+  epyc8 | 388 / 1007 | 74 | 63.14 / 96 | ? / ? | -
+  epyc9 | 494 / 1007 | 125 | 49.86 / 96 | ? / ? | -
+  epyc10 | 668 / 1007 | 117 | 16.81 / 96 | ? / ? | -
+  epyc13 | 345 / 1007 | 108 | 50.21 / 96 | ? / ? | -
+  epyc14 | 163 / 1007 | 97 | 69.62 / 96 | ? / ? | -
+  intel3 | 388 / 1007 | 63 | 67.80 / 112 | ? / ? | -
+  intel2 | 491 / 1007 | 75 | 10.18 / 112 | ? / ? | -
