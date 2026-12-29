@@ -90698,3 +90698,4 @@ intel3: ok
 - OPS-LANE 17:15 PST trend: intel3 scratch2 64397 MB.
 - 2026-12-28 17:16 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 74 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 17:16 PST HOST-UP epyc14 after 10 min
+- 2026-12-28 17:16 PST SMELL [SMELL-WATCH -> KV-SIGN; cc COORD] 1 kit-class(es): slang run2 [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
