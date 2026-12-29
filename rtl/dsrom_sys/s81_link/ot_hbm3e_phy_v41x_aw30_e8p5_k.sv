@@ -7,6 +7,10 @@
 // ot_hbm3e_phy_v41x_aw30_e8p5_k/ (tools/s81_dv/phy_k_variant.py).  k_oor (sticky K request past the 2^30-sector stack) is a
 // real status output: the binder wires it to a die status pin.  n_refreshes is an internal net for benches (hierarchical).
 // Derived from ot_hbm3e_phy_v41x_aw30_e8p5.sv (K generate loop and k_oor logic byte-identical).
+// RULE for kr_v (12-26): per pseudo-channel, kr_v is never 1 in two consecutive clocks of clk (ck_hbm).  Otherwise the receiver needs
+// a credit counter or a deeper landing FIFO, because kr_rdy reaches this macro only after the lane's delay.  The model keeps the
+// rule by tCCD_S = 2 as long as kr_rdy stays 1; after a kr_rdy = 0 it empties its queue with one beat every clock.  Simulation:
+// kr_b2b counts violations and the first one is printed; OT_HBM_KR_RULE_FATAL ends the run there.
 // ---------------------------------------------------------------------------------------------------------------
 module ot_hbm3e_phy_v41x_aw30_e8p5_k #(parameter integer MUT = 0, parameter integer TREFI_PB = 240) (
     input  wire clk,
@@ -45,6 +49,19 @@ module ot_hbm3e_phy_v41x_aw30_e8p5_k #(parameter integer MUT = 0, parameter inte
 `ifndef SYNTHESIS
     reg [63:0] n_refreshes;                     // bench observability only (tb_s81_hbm PHY_K reads dut.n_refreshes)
     always @* begin n_refreshes = 64'd0; for (i = 0; i < 32; i = i + 1) n_refreshes = n_refreshes + kref[i]; end
+    reg [31:0] kr_v_q; reg [31:0] kr_b2b;       // kr_v rule of the header: beats in the clock after another beat
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin kr_v_q <= 32'd0; kr_b2b <= 32'd0; end
+        else begin
+            kr_v_q <= kr_v;
+            if ((kr_v & kr_v_q) != 32'd0) begin
+                kr_b2b <= kr_b2b + 32'd1;
+                if (kr_b2b == 32'd0) $display("HBM_KR_RULE %m: kr_v in two consecutive clocks, channels %h, at %0t", kr_v & kr_v_q, $time);
+`ifdef OT_HBM_KR_RULE_FATAL
+                $fatal(1, "HBM_KR_RULE");
+`endif
+            end
+        end
 `endif
     always @(posedge clk or negedge rst_n)
         if (!rst_n) k_oor <= 1'b0;

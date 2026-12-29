@@ -23,6 +23,11 @@
 // every arrival, there is no refusal, no retry and no stale k_rdy decision.  Cost: a read keeps its credit until data
 // returns (+ tCL + transport), so a PC's peak is PQD requests per loop.  k_rdy stays a pin (checked: it must read 1
 // while nothing is outstanding; sticky k_bad joins the overflow fault).  MUT S81CTRL_MUT_CREDIT: limit PQD + 1.
+// OT_S81_CTRL_KRLOST 12-26 (default off): sticky fault for a refused response beat.  With pipeline stages on kr_* / kr_rdy the
+// PHY sees kr_rdy only many clocks later, so a beat that arrives while kr_rdy was 0 is not sent again: kr_q = 0 drops it, the
+// landing FIFO never sees it (l_ovf cannot rise) and, if it was a read's last beat, its credit never returns.  Joins k_bad.
+// Only for a PHY that keeps the kr_v spacing rule (ot_hbm3e_phy_v41x_aw30_e8p5_k.sv): a PHY without stages that holds a refused
+// beat and sends it again also raises it.  MUT S81CTRL_MUT_KRLOST: the fault term cut.
 // Latency: request rq pin -> k_v = 1 cks + FIFO crossing (2 ckh sync) + 1 ckh (unchanged); response kr -> rd = 1 ckh pin reg + 1 ckh write + 2 cks sync + 1 cks out reg (unchanged).
 `default_nettype none
 module ot_s81ph_ctrl_pcr #(
@@ -109,6 +114,9 @@ module ot_s81ph_ctrl_pcr #(
 `endif
     wire          kr_qv;                        // a response beat landed this edge (kr_q below)
     wire  [3:0]   kr_qbeat;
+`ifdef OT_S81_CTRL_KRLOST
+    wire          kr_lost;                      // a response beat landed that this controller had refused
+`endif
     reg           wd_cr;                        // completed write (k_wr_done pin flop)
     reg  [3:0]    lq [0:(1 << $clog2(CRED)) - 1];    // read length - 1, per outstanding read, issue order
     reg  [$clog2(CRED)-1:0] lqw, lqr;
@@ -124,7 +132,11 @@ module ot_s81ph_ctrl_pcr #(
         if (!hrl[0]) begin
             k_v <= 1'b0; krq <= 1'b0; k_arm <= 1'b0; k_bad <= 1'b0; o <= 5'd0; cr_ok <= 1'b1; lqw <= '0; lqr <= '0; wd_cr <= 1'b0; r_cpl_q <= 1'b0;
         end else begin
-            krq <= k_rdy; k_arm <= k_arm | k_v; k_bad <= k_bad | (k_arm && (o == 5'd0) && !krq);
+            krq <= k_rdy; k_arm <= k_arm | k_v; k_bad <= k_bad | (k_arm && (o == 5'd0) && !krq)
+`ifdef OT_S81_CTRL_KRLOST
+                | kr_lost
+`endif
+                ;
             k_v <= k_v ? 1'b0 : ld ? q_v : 1'b0;
             o <= o_n; cr_ok <= o_n < 5'(CRED);
             wd_cr <= k_wr_done; r_cpl_q <= r_cpl;
@@ -167,6 +179,13 @@ module ot_s81ph_ctrl_pcr #(
     wire          kr_q = kr_vq && kr_rq;
     always @(posedge ckh) krd_q <= {kr_data, kr_tag, kr_beat};
     assign kr_qv = kr_q;
+`ifdef OT_S81_CTRL_KRLOST
+`ifdef S81CTRL_MUT_KRLOST
+    assign kr_lost = 1'b0;                       // mutant: the loss stays silent
+`else
+    assign kr_lost = kr_vq && !kr_rq;
+`endif
+`endif
     assign kr_qbeat = krd_q[3:0];
     wire          l_v;
     wire [RW-1:0] l_d;
