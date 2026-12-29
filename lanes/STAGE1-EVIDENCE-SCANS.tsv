@@ -1,4 +1,4 @@
-# 2026-12-29 14:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-29 15:11 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -525,7 +525,7 @@ QC	qfd_qc_su_lane_w_l5	a9b3f61a406d89666e0b4113881f29b73fa0907a082c7a9274a606c62
 QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32d61c7f7	0	280640	281765	1198	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_qc_su_lane_w_l7	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	0	280862	281987	1198	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_tile_nk_a0c	caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	qfd_tile_nl_a0c	970d651157602397854e83e11dd39085fee75a20308f418dbce4bf33e0254d56	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	qfd_tile_nl_a0c	2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w120_s_s3	8f40f675e8f99703c752b3ace1b70848240a6ee5b56714beb7a44e8a8b18dbfa	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w2104_s_s34	346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7	0	57755	57762	4420	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w257_e_s6	5175e2cf48c76f065cb5514ca452de5158aab574ef37fc3514c040e8008c1971	0	7536	7541	554	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
