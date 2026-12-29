@@ -12,6 +12,10 @@
 // EXM = max(EX_PAD, EX_ADDk): lane k's return word is padded by EXM - EX_ADDk kept flop stages behind its pin flops and
 // DT = 2 + XL + 1 + EXM, so b_v (tb_sr[DT-1]) meets the four EX valids again; cal_bad / stl move with DT (the compiler's
 // exp_age floor rises by EXM).  Mutants KVD_STMUT 6 (DT not raised) / 7 (no pad).  All zero (default): no stage, DT unchanged, the netlist of the pre-11-03 module.
+// KV-HG-QD 12-26: QD > 0 = the token word qi waits QD cycles in kept registers, once for this block and once more for the engine copy
+// (qi[533:0] -> si[536:0]), so the long way from the landing to the engines is cut into QD + 2 legs.  Block and engines move together:
+// everything this module does relative to the token word is unchanged, it happens QD cycles later (the compiler adds QD to the qo lane of
+// every slice; the same QD in all eight slices).  QD = 0 (default): no register, the netlist of the module before 12-26.
 // eo: port removed; eo = EO_E e + EO_RL (e + e / 2), e = sq[2:0] (qkd_astk_strip_st: 9 e + RL (e + e / 2), RL 3).
 module qkd_astk_ep_s_head_e #(
     parameter integer EO_E = 9,
@@ -21,6 +25,7 @@ module qkd_astk_ep_s_head_e #(
     parameter integer EX_ADD2 = 0,
     parameter integer EX_ADD3 = 0,
     parameter integer EX_PAD = 0,
+    parameter integer QD = 0,
     // COORD ruling 2 (10-25; KV-TOK 05:36 g == 0 for every scheduled op): QI_G_PIN=0 drops the ASTK qo copy of the hub's
     // constant am g bit (old qi[537]) from the port (qi 571 b, old b -> b-1 above 537) and supplies G_CONST instead.
     parameter integer QI_G_PIN = 1,
@@ -107,17 +112,52 @@ module qkd_astk_ep_s_head_e #(
     (* keep *) reg [521:0] rq;
     (* keep *) reg [135:0] eq_p;
     (* keep *) reg [7:0]   eqc_p;                      // the four leaves' {fault, v} (pin flops)
+    // KV-HG-QD 12-26 begin
+    reg  [2:0]   cyc8;
+    wire [571:0] qi_d;                                 // the token word for this block
+    wire [533:0] qq_c;                                 // = qq[533:0], the copy that feeds the engines
+    wire [2:0]   cyc_c;                                // = cyc8, the copy that feeds the engines
+    genvar gq;
+    generate if (QD == 0) begin : g_noqd
+        assign qi_d = qi_x; assign qq_c = qq[533:0]; assign cyc_c = cyc8;
+    end else begin : g_qd
+        wire [571:0] ei [0:QD];
+        wire [533:0] ci [0:QD+1];
+        assign ei[0] = qi_x; assign ci[0] = qi_x[533:0];
+        for (gq = 0; gq < QD; gq = gq + 1) begin : g_e
+            (* keep *) reg rn;            always @(posedge ck) rn <= rst_n;
+            (* keep *) reg [571:0] q;
+            always @(posedge ck or negedge rn)
+                if (!rn) begin q[0] <= 1'b0; q[15] <= 1'b0; q[536:534] <= 3'd0; end
+                else begin q[0] <= ei[gq][0]; q[15] <= ei[gq][15]; q[536:534] <= ei[gq][536:534]; end
+            always @(posedge ck) begin q[14:1] <= ei[gq][14:1]; q[533:16] <= ei[gq][533:16]; q[571:537] <= ei[gq][571:537]; end
+            assign ei[gq+1] = q;
+        end
+        for (gq = 0; gq <= QD; gq = gq + 1) begin : g_c
+            (* keep *) reg rn;            always @(posedge ck) rn <= rst_n;
+            (* keep *) reg [533:0] q;
+            always @(posedge ck or negedge rn)
+                if (!rn) begin q[0] <= 1'b0; q[15] <= 1'b0; end
+                else begin q[0] <= ci[gq][0]; q[15] <= ci[gq][15]; end
+            always @(posedge ck) begin q[14:1] <= ci[gq][14:1]; q[533:16] <= ci[gq][533:16]; end
+            assign ci[gq+1] = q;
+        end
+        (* keep *) reg [2:0] cyc;
+        always @(posedge ck or negedge g_c[QD].rn) if (!g_c[QD].rn) cyc <= 3'd0; else cyc <= cyc + 3'd1;
+        assign qi_d = ei[QD]; assign qq_c = ci[QD+1]; assign cyc_c = cyc;
+    end endgenerate
+    // KV-HG-QD 12-26 end
     wire [135:0] eq;                                   // lane k behind EXM - EX_ADDk pad stages (HG-SPLIT)
     wire [7:0]   eqc;
     always @(posedge ck or negedge rn_q1)
         if (!rn_q1) begin so_q[0] <= 1'b0; so_q[13] <= 1'b0; so_q[424] <= 1'b0; qq[0] <= 1'b0; qq[15] <= 1'b0; qq[536:534] <= 3'd0; xq[10:0] <= 11'd0;
                          zq[1:0] <= 2'b00; rq[0] <= 1'b0; eqc_p <= 8'd0; end
-        else begin so_q[0] <= so[0]; so_q[13] <= so[13]; so_q[424] <= so_x[424]; qq[0] <= qi_x[0]; qq[15] <= qi_x[15]; qq[536:534] <= qi_x[536:534];
+        else begin so_q[0] <= so[0]; so_q[13] <= so[13]; so_q[424] <= so_x[424]; qq[0] <= qi_d[0]; qq[15] <= qi_d[15]; qq[536:534] <= qi_d[536:534];
                    xq[10:0] <= xi[10:0]; zq[1:0] <= zi[1:0]; rq[0] <= ri[0];
                    eqc_p <= {xe[103:102], xe[69:68], xe[35:34], xe[1:0]}; end
     always @(posedge ck) begin
         so_q[12:1] <= so[12:1]; so_q[411:14] <= so[411:14];
-        qq[14:1] <= qi_x[14:1]; qq[533:16] <= qi_x[533:16]; qq[571:537] <= qi_x[571:537]; xq[266:11] <= xi[266:11];
+        qq[14:1] <= qi_d[14:1]; qq[533:16] <= qi_d[533:16]; qq[571:537] <= qi_d[571:537]; xq[266:11] <= xi[266:11];
         zq[650:2] <= zi[650:2]; rq[521:1] <= ri[521:1]; eq_p <= xe;
     end
     genvar gl;
@@ -159,7 +199,7 @@ module qkd_astk_ep_s_head_e #(
     wire [127:0] sc_d = so_q[153:26];
     // ---- M, the pass trigger (slice 0: K pass done and M in; the others: the token) ------------------------------------
     reg  [255:0] M;
-    reg  [2:0]   mc0, mc1, cyc8;
+    reg  [2:0]   mc0, mc1;
     reg  [1:0]   gone;
     reg  [3:0]   xd;                                   // e written {g1 round 1, g1 round 0, g0 round 1, g0 round 0}
     reg  [5:0]   tokd;
@@ -307,10 +347,10 @@ module qkd_astk_ep_s_head_e #(
         else for (b_ = 0; b_ < 32; b_ = b_ + 1) xdq[b_] <= qsel2_q[b_[2:0]] && xd[b_[4:3]];
     // every engine input from its own register at the pin; the e word is registered behind the SRAM (KVD_ERL 3)
     (* keep *) reg [568:0] sio;
-    always @(posedge ck) begin e_rdq <= e_rd; sio[17:1] <= {cyc8, qq[14:1]}; sio[536:19] <= qq[533:16]; end
+    always @(posedge ck) begin e_rdq <= e_rd; sio[17:1] <= {cyc_c, qq_c[14:1]}; sio[536:19] <= qq_c[533:16]; end
     always @(posedge ck or negedge rn_q14)
         if (!rn_q14) begin sio[0] <= 1'b0; sio[18] <= 1'b0; sio[568:537] <= 32'd0; end
-        else begin sio[0] <= qq[0]; sio[18] <= qq[15]; sio[568:537] <= xdq; end
+        else begin sio[0] <= qq_c[0]; sio[18] <= qq_c[15]; sio[568:537] <= xdq; end
     assign si = {e_rdq, sio[568:0]};
     // ---- return chain: score count, running maximum, fault ----------------------------------------------------------------
     function automatic fgt(input [31:0] a, input [31:0] b);
