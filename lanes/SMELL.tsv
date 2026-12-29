@@ -10242,3 +10242,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798569904	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/ce1dfe82fe46	?	ce1dfe82fe46	m8w	SILENT	log silent 3.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798569904	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2	?	svc_lo_dsdv_svc_rs__t2	5_2_route	DRT	iteration-0 violations 492474 (> 300000)	epyc7:/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/smell_review/5_2_route-1229-1045PST (rendering)	SVC-LO-B
 1798570804	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/ccb3c413a6bd	?	ccb3c413a6bd	m8w	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798571704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/21369e0804bf	?	21369e0804bf	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798571704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/7eb9bcf07cd2	?	7eb9bcf07cd2	m8w	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
