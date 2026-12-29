@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kv_stage_plan.py ROW CHAINS OUT_CHAINS.json OUT_GROUPS.tsv [--hop 370] [--grid 5] [--margin 8] [--jobs 16]
+"""kv_stage_plan.py ROW CHAINS OUT_CHAINS.json OUT_GROUPS.tsv [--hop 370] [--grid 5] [--margin 8] [--jobs 16] [--cpq 3] [--vlat 4]
 
 REVIEW-KVLEAF-GUNIT 28 Dec (COORD: add the stages the blocked chains need and move banks_full places; rule B unchanged).
 For every chain of CHAINS (banks_full schema) the bank route source -> places.. -> sink is checked with the SAME rule as
@@ -368,7 +368,15 @@ def gdepth(chains, key):
     return out
 
 
-w0, b0 = words(gdepth(CH, "depth")); w1, b1 = words(gdepth(OUT, "depth"))
+# CP pool tag queue (ot_s81sl_cmp_pool TQB = KV_CPQ): 2^KV_CPQ open reads must cover the pool's read round trip
+# PIN + POUT + VLAT + 1 (bench 29 Dec: KV_CPQ 3, VLAT 4: PIN + POUT = 3 passes, POUT 1 -> 2 gives CP fault=1 on L2 / L14).
+# The census-safe pool (pool_safe_main.sv) supports KV_CPQ 3 only, so the default budget is 3; more needs --cpq 4.
+CPQ = int(opt("--cpq", 3)); VLAT = int(opt("--vlat", 4)); CPB = (1 << CPQ) - VLAT - 1
+_gd = gdepth(OUT, "depth"); _pp = _gd.get(("SEAM.PIN", ""), 0) + _gd.get(("SEAM.POUT", ""), 0)
+_gi = gdepth(CH, "depth"); _pi = _gi.get(("SEAM.PIN", ""), 0) + _gi.get(("SEAM.POUT", ""), 0)
+print("CP tag queue: PIN + POUT %d -> %d, budget %d (KV_CPQ %d, VLAT %d)" % (_pi, _pp, CPB, CPQ, VLAT))
+if _pp > CPB: fail.append(("SEAM.PIN+POUT", "CP tag queue: PIN + POUT = %d > %d (KV_CPQ %d): a shorter pool route or KV_CPQ 4 (not in the census-safe pool)" % (_pp, CPB, CPQ)))
+w0, b0 = words(gdepth(CH, "depth")); w1, b1 = words(gdepth(OUT, "depth")); w0["KV_CPQ"] = 3; w1["KV_CPQ"] = CPQ
 print("WORDS of the input depths:", " ".join("%s=%s" % kv for kv in w0.items()), "| out of range:", b0)
 print("WORDS of the plan:        ", " ".join("%s=%s" % kv for kv in w1.items()), "| out of range:", b1)
 if b1: fail.append(("words", "out of range: %s" % b1))

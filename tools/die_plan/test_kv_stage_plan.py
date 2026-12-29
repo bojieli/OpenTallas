@@ -109,3 +109,17 @@ def test_tap_limit_steers_cuts_or_names_risk(tmp_path):
     assert "TAPLOAD RISK" in r.stdout and "KVPLAN PASS" in r.stdout, r.stdout
     r = go("--tap-max", "4", "--tap-strict")
     assert r.returncode == 1 and "KVPLAN FAIL" in r.stdout, r.stdout
+
+
+def test_cp_tag_queue_budget(tmp_path):
+    """PIN + POUT (KV_SEAM pool seam stages) must fit the pool tag queue: 2^KV_CPQ >= PIN + POUT + VLAT + 1.
+    Bench 29 Dec: KV_CPQ 3 with PIN 2, POUT 1 passes, POUT 2 faults CP.  A detour that adds a POUT stage fails closed
+    at the default --cpq 3 and passes with --cpq 4."""
+    pin = chain("g_cp.u_pid", 2, (100, 350), (300, 350), [[160, 350], [230, 350]])          # kept, PIN 2
+    pout = chain("g_cp.u_pod", 1, (330, 50), (670, 50), [[500, 50]])                          # detour: POUT 1 -> 2
+    r, out = run(tmp_path, [pin, pout])
+    assert r.returncode == 1 and "KVPLAN FAIL" in r.stdout and "CP tag queue: PIN + POUT = " in r.stdout, r.stdout
+    r, out = run(tmp_path, [pin, pout], "--cpq", "4")
+    assert r.returncode == 0 and "KVPLAN PASS" in r.stdout, r.stdout
+    assert {o["inst"]: o["depth"] for o in out}[P + "g_cp.u_pod"] >= 2
+    assert [l for l in r.stdout.splitlines() if l.startswith("WORDS of the plan")][0].split("|")[0].rstrip().endswith("KV_CPQ=4")
