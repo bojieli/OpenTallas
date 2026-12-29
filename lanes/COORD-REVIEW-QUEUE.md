@@ -91413,3 +91413,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:33 PST FLEET watch: epyc7 MemAvailable 6.8% (line 10%, level 1). Top 3 by memory: 179 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350;139 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;41 GB /dpkit-kv3_pv_v1n-589844 paused=false oth-ubuntu-529829-1798515745; No action by me.
 - OPS-LANE 20:35 PST trend: epyc10 scratch2 90867 MB (floor 50 GB), epyc14 scratch2 54744 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 20:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 53.34
+- 2026-12-28 20:35 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:35Z
