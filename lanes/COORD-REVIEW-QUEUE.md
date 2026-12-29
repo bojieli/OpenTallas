@@ -90427,3 +90427,4 @@ intel3: ot-disk-autoprune.service
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-29T00:05Z | 15 | 15 | 0 | 0 | 95 | 94 | 0 | 1 | 109 | -33 |
+- OPS-LANE 16:05 PST trend: epyc10 scratch2 103314 MB (floor 50 GB), epyc14 scratch2 114465 MB (floor 150 GB).
