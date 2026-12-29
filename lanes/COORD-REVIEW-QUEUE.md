@@ -91686,3 +91686,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:54 PST FLEET load table: 2026-12-29T05:54:51Z | intel2 8.02/112 466GB MemAvailable, disk 99% used | epyc7 84.24/96 307GB MemAvailable, disk 98% used | epyc8 178.87/96 154GB MemAvailable, disk 99% used | epyc9 59.93/96 432GB MemAvailable, disk 99% used | epyc10 36.57/96 514GB MemAvailable, disk 98% used | epyc13 53.72/96 227GB MemAvailable, disk 99% used | epyc14 54.20/96 480GB MemAvailable, disk 98% used | intel3 6.93/112 735GB MemAvailable, disk 99% used
 - 2026-12-28 21:56 PST DIED [C3X-LEPE] ot-run oth-ubuntu-2608006-1798523654 on outgoing-giraffe: rc=1 after 121 s, ended 05:56:09 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/hop/BC.txt, cmd: --mem 24 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/g | class=TOOL-TRACEBACK cause=Error: hop.tcl, 12 STA-0511
 - OPS-LANE 21:56 PST trend: epyc10 scratch2 173248 MB (floor 50 GB), epyc14 scratch2 194165 MB (floor 150 GB).
+- OPS-LANE 21:57 PST trend: intel3 scratch2 83306 MB.
+- 2026-12-28 21:57 PST FLEET-FIX HOST TABLE 05:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 67 GB free < floor 150 GB  |
+  | epyc7 | 91 GB | 3 (472 GB, oldest 0.1 h) | 169 GB free | new folders ok |
+  | epyc8 | 57 GB | 1 (200 GB, oldest 0.1 h) | 132 GB free | new folders ok |
+  | epyc9 | 168 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 376 GB | 0 | 169 GB free | new folders ok |
+  | epyc13 | 97 GB | 0 | 155 GB free | new folders ok |
+  | epyc14 | 247 GB | 0 | 189 GB free | new folders ok |
+  | intel3 | 658 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
