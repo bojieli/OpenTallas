@@ -90823,3 +90823,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:45 PST [PLACE-S81-LEAF watch] LIVE
 - 17:45 DIE-QC epyc14 scratch2 free 85 GB, falling 5 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 17:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): base.odb m8w [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 17:45 PST trend: intel3 scratch2 58172 MB.
