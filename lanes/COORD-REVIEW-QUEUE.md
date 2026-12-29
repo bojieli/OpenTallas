@@ -90847,3 +90847,8 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:50 PST trend: intel3 scratch2 58159 MB.
 - OPS-LANE 17:51 PST trend: epyc10 scratch2 81603 MB (floor 50 GB), epyc14 scratch2 86381 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 17:52 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2276198 on outgoing-giraffe: rc=78 after 4 s, ended 01:52:16, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 17:52 PST: 117 running jobs, PROGRESSING 106, PLATEAU 0, SLOW 7, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 59.8 h job 59.8 h: no new meaningful log line for 59.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 167.3 h: no stage log, cpu idle 0.0 cores, job 167.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 166.6 h: no stage log, cpu idle 0.0 cores, job 166.6 h (hung)
+  NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 167.3 h: no stage log, cpu idle 0.0 cores, job 167.3 h (hung)
