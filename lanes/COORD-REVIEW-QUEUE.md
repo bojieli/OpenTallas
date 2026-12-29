@@ -90939,3 +90939,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 105 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 40 GB | 4 (514 GB, oldest 0.1 h) | 80 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 458 GB | 0 | 54 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-28 18:18 PST FLEET load table: 2026-12-29T02:18:39Z | intel2 10.12/112 463GB MemAvailable, disk 98% used | epyc7 84.20/96 207GB MemAvailable, disk 99% used | epyc8 68.33/96 518GB MemAvailable, disk 99% used | epyc9 48.50/96 466GB MemAvailable, disk 99% used | epyc10 32.51/96 555GB MemAvailable, disk 100% used | epyc13 62.73/96 235GB MemAvailable, disk 99% used | epyc14 63.90/96 144GB MemAvailable, disk 99% used | intel3 20.57/112 601GB MemAvailable, disk 99% used
