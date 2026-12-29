@@ -13005,3 +13005,5 @@
 - 2026-12-28 21:36 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.22 avg60=0.13; load 46.22
 - 2026-12-28 21:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> 1372b586f849 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 21:40 PST FLEET ALERT epyc8 scratch2 free 67 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 21:50 PST FLEET epyc8 disk 21:50 PST: 99% used, 119 GB free (posted on change only: bucket or >=15 GB step; last 73 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-28 21:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.6 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.8 h old (> 12 h); no counted database is released;
