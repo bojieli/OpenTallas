@@ -94221,3 +94221,4 @@ intel3: ok
 - 2026-12-29 11:42 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 84 GB, falling 24 GB/h, floor 50 GB in 1.4 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): PVSO 27 GB/h units oth-ubuntu-3888996-1798379238,oth-ubuntu-737359-1798498559; moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-29 11:43 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.04 avg60=0.05; load 5.79
 - 2026-12-29 11:44 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 11:44 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:44Z: MemAvailable 967 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
