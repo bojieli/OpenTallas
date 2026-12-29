@@ -10086,3 +10086,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798518604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/f7e5e165a742	?	f7e5e165a742	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798518604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/58d05a2d1e29	?	58d05a2d1e29	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798518604	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796	?	serdes__t15__cla3d02796	5_2_route	DRT	iteration-3 violations 2743 (> 1500)	host-unfit: /srv/opentallas-scratch2 has 43 GB free (< 150 GB scratch floor: draining)	S81-LINK
+1798519504	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cleece78ec/kitl/base/6_final.odb	?	slice_station__t24	plant	SILENT	log silent 5.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798519504	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/slice_station__t26/rec/6_final.odb	?	6_final.odb	short	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	COUNT
+1798519504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/1ca61e990b40	?	1ca61e990b40	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798519504	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t3_d/gen/serdes__t3	?	serdes__t3	merged_gds_drc	SILENT	log silent 1.2 h (> 1 h)	render-skipped: MemAvailable 74 GB < 150 GB	S81-LINK
+1798519504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/b935e416eb9d	?	b935e416eb9d	m8w	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
