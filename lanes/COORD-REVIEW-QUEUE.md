@@ -91187,3 +91187,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:19Z
 - 2026-12-28 19:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.2 h old (> 12 h); no counted database is released;
 - 2026-12-28 19:20 PST FLEET die-memwatch: epyc7 MemAvailable 2% (29 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-283007-1798505229;]; largest resident containers: elastic_tu 1003MiB;otc-2031847-23767 143.3GiB;dpkit-svc_lo_dsdv_svc_rs__t6-2692393 131.3GiB;dpkit-svc_lo_dsdv_svc_rs__t2-2410397 253.5GiB;dpkit-kv3_pv_v1n-1356792 43.9GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-28 19:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:20
