@@ -93837,3 +93837,5 @@ intel3: ok
 - OPS-LANE 08:58 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 70309 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 09:00 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
 - 2026-12-29 09:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 51 containers {'NO-PROGRESS': 4, 'DRT-BOX-STALL': 1, 'GRT-LABEL': 1, 'YOUNG': 24, 'NO-DATA': 10, 'PROGRESS': 11}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 27.8 h] REPORT-ONLY: lane-own kit (D; epyc9 sle_ctl 5_2_route [NO-PROGRESS: drt_violations best 3519 vs 2349 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (Q; intel2 so_744688_ff_18958 s2close.queue [NO-PROGRESS: no new non-iteration log line for 18.0 h] REPORT-ONLY: lane-own kit (P; intel2 so_744688_tt_18958 s2close.queue [NO-PROGRESS: no new non-iteration log line for 18.0 h] REPORT-ONLY: lane-own kit (P; epyc7 svc_lo_dsdv_svc_rs_w__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 6484 at round 10 > 1000] 
+- OPS-LANE 09:00 PST trend: intel3 scratch2 134693 MB.
+- 2026-12-29 09:00 PST [PLACE-S81-LEAF watch] LIVE
