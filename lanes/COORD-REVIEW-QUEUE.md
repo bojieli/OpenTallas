@@ -92267,3 +92267,6 @@ epyc14: ok
 intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,oth-ubuntu-434273-1798528342.scope,oth-ubuntu-436062-1798528347.scope,oth-ubuntu-437320-1798528351.scope,oth-ubuntu-438718-1798528355.scope
 - 2026-12-29 00:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:25Z
 - 2026-12-29 00:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9d460a8b2a70: RuntimeError: /srv/opentallas-scratch2/claude/rt: 98 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 00:27 PST trend: epyc10 scratch2 143698 MB (floor 50 GB), epyc14 scratch2 100538 MB (floor 150 GB).
+- 2026-12-29 00:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9d460a8b2a70: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-29 00:27 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
