@@ -94271,3 +94271,5 @@ intel3: ok
 - 2026-12-29 12:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 12:02 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 20:02Z
 - 2026-12-29 12:03 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-719098 on mighty-parakeet: rc=78 after 3 s, ended 20:03:44, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
+2026-12-29 12:04:37 KV-HUBHG ALERT hub scratch2 free 15 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 12:05 PST HOST-REPORT 2026-12-29 12:05 | tolera L6.35/112 units0 free15G | loved- L41.48/96 units8 free182G | outgoi L12.28/96 units6 free47G | renewe L6.29/96 units1 free0G | civil- L3.38/96 units0 free78G | mighty L5.98/96 units6 free88G | exact- L11.73/96 units5 free64G | helped L35.33/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
