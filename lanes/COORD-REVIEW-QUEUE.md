@@ -91958,3 +91958,4 @@ intel3: ok
 - 2026-12-28 23:09 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-3716097 on mighty-parakeet: rc=78 after 5 s, ended 07:09:15 env=wave+10, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/place.log, cmd: --mem 100 --threads 8 --dir /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --stage /srv/opentallas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (16 of 190 GB scratch free); a draining host takes n
 - 2026-12-28 23:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:09Z
 - 2026-12-28 23:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.1 h old (> 12 h); no counted database is released;
+- 2026-12-28 23:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 23:10
