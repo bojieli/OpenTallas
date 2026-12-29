@@ -26,3 +26,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 2026-12-29 12:04:37 KV-HUBHG ALERT hub scratch2 free 15 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 2026-12-29 12:24:37 KV-HUBHG ALERT hub scratch2 free 21 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 2026-12-29 12:44:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+2026-12-29 13:04:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
