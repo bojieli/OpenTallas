@@ -92465,3 +92465,4 @@ intel3: ok
 - OPS-LANE 01:28 PST trend: intel3 scratch2 198917 MB.
 - 2026-12-29 01:28 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 95 GB, load 18.75 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 01:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 01:29 PST FLEET load table: 2026-12-29T09:28:48Z | intel2 7.20/112 491GB MemAvailable, disk 98% used | epyc7 87.96/96 160GB MemAvailable, disk 98% used | epyc8 94.11/96 204GB MemAvailable, disk 99% used | epyc9 48.76/96 362GB MemAvailable, disk 98% used | epyc10 37.88/96 445GB MemAvailable, disk 99% used | epyc13 26.60/96 513GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 49.62/112 453GB MemAvailable, disk 95% used
