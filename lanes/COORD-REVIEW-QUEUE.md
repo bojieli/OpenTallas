@@ -94707,3 +94707,14 @@ intel3: ok
 - OPS-LANE 14:22 PST trend: intel3 scratch2 249257 MB.
 - OPS-LANE 14:22 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 14:23 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:23Z
+2026-12-29 14:24:37 KV-HUBHG ALERT hub scratch2 free 14 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 47G; epyc14100% 62G; epyc9100% 0; epyc10 99% 78G; epyc7 98% 180G; intel3 93% 244G;
+# UNIT-FAIL 2026-12-29 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
