@@ -94885,3 +94885,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 15:26 DIE-QC epyc14 scratch2 free 62 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
