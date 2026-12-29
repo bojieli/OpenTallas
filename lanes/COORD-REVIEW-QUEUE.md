@@ -91448,3 +91448,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:50 PST FLEET epyc14 scratch2 free 42 GB (< 150): fleet floor alarm
 - 2026-12-28 20:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 80.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 20:50 PST FLEET watch: epyc8 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 57 GB /dpkit-gunit__t1-4039094 paused=false oth-ubuntu-4037895-1798490372;55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;44 GB /dpkit-serdes__t3-764231 paused=false oth-ubuntu-747450-1798479847; No action by me.
+- OPS-LANE 20:50 PST trend: epyc10 scratch2 86226 MB (floor 50 GB), epyc14 scratch2 42905 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 20:50 PST FLEET die-memwatch: epyc8 MemAvailable 4% (49 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1115838-1798519125;]; largest resident containers: dpkit-gunit__t1-4039094 56.48GiB;dpkit-serdes__t4-1446638 55.29GiB;dpkit-serdes__t3-764231 44.31GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
