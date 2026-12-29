@@ -93765,3 +93765,5 @@ intel3: ok
 - 2026-12-29 08:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 16:25Z
 - 08:25 DIE-QC epyc14 scratch2 free 71 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 08:25 PST trend: intel3 scratch2 140664 MB.
+- 2026-12-29 08:27 PST DIED [KV-PV] ot-run oth-ubuntu-657707-1798484323 on renewed-glider: rc=21 after 77308 s, ended 16:27:07, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx_ctl/grt.log, cmd: --mem 80 --threads 16 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx_ctl/job_grt -- bash /srv/opentallas | class=OOM cause=FAIL_route make exit 21: no make error line: tail Terminated|/work/grt183_make.sh: line 659: 10705 Killed sets
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
