@@ -94309,3 +94309,5 @@ intel3: ok
   | epyc13 | 631 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 587 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 260 GB | 0 | 243 GB free | new folders ok |
+- OPS-LANE 12:16 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 12:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 8 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC cbn_q01: 3 unsigned (cbn_q01__clab6e67f2,cbn_q01__cld9ff4c40,cbn_q01__cldd6ea846), events efdb36e864/282ca18e,efdb36e864/72b74c85,efdb36e864/7e478925,qwen_compute_qc_r002t_cland23_1209/7180415f; QC slw_su_l0: 3 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea,slw_su_l0__cl76fb247e), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 2 unsigned (sle_su_l0__cl086d85ba,sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
