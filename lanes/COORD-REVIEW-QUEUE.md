@@ -92446,3 +92446,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 01:20 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:20Z
 - 2026-12-29 01:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:20
 - 2026-12-29 01:21 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 01:22 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:22Z: MemAvailable 407 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
