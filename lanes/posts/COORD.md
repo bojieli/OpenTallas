@@ -12943,3 +12943,4 @@
 - 2026-12-28 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 94G; epyc14 ?; epyc9 99% 107G; epyc10 99% 98G; epyc7 99% 148G; intel3 99% 49G;
 - 2026-12-28 19:26 PST FLEET bigproc epyc14 19:26 PST: POOL parent pid 1865789 has 23 'cron' workers outside ot-run; parent cmd: /usr/sbin/cron -f -P (outside ot-run; reported only, nothing stopped)
 - 2026-12-28 19:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:30
+- 2026-12-28 19:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.15; load 50.46
