@@ -90928,3 +90928,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 111 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 2, 'YOUNG': 85, 'NO-DATA': 15, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 25.9 h] REPORT-ONLY: lane-own kit (D; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 8111 vs 3912 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R
 - 2026-12-28 18:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 6 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC cbn_q01: 3 unsigned (cbn_q01__clab6e67f2,cbn_q01__cld9ff4c40,cbn_q01__cldd6ea846), events efdb36e864/282ca18e,efdb36e864/72b74c85,efdb36e864/7e478925,qwen_compute_qc_r002t_cland23_1209/7180415f; QC slw_su_l0: 2 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 1 unsigned (sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
 - OPS-LANE 18:17 PST trend: epyc10 scratch2 74763 MB (floor 50 GB), epyc14 scratch2 81675 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 18:18 PST FLEET-FIX HOST TABLE 02:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 72 GB free < floor 150 GB  |
+  | epyc7 | 98 GB | 0 | 132 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 288 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 270 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 457 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 105 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 40 GB | 4 (514 GB, oldest 0.1 h) | 80 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 458 GB | 0 | 54 GB free | new job folders REFUSED (DRAINING) |
