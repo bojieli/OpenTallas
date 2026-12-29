@@ -91601,3 +91601,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:21 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.3 h old (> 12 h); no counted database is released;
 - OPS-LANE 21:22 PST trend: intel3 scratch2 37517 MB.
 - 2026-12-28 21:24 PST FLEET load table: 2026-12-29T05:24:23Z | intel2 8.28/112 468GB MemAvailable, disk 99% used | epyc7 94.08/96 199GB MemAvailable, disk 99% used | epyc8 204.17/96 83GB MemAvailable, disk 100% used | epyc9 48.21/96 461GB MemAvailable, disk 99% used | epyc10 35.40/96 552GB MemAvailable, disk 99% used | epyc13 47.46/96 195GB MemAvailable, disk 99% used | epyc14 39.74/96 360GB MemAvailable, disk 98% used | intel3 6.22/112 685GB MemAvailable, disk 99% used
+- 2026-12-28 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 68G; epyc14 98% 199G; epyc9 99% 88G; epyc10 99% 112G; epyc7 99% 128G; intel3 99% 37G;
+# UNIT-FAIL 2026-12-28 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
