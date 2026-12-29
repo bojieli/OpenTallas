@@ -13102,3 +13102,4 @@
 - 2026-12-29 01:18 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 95 GB, load 16.26 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 01:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:20
 - 2026-12-29 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 115G; epyc14 ?; epyc9 98% 173G; epyc10 99% 129G; epyc7 98% 197G; intel3 95% 195G;
+- 2026-12-29 01:26 PST FLEET bigproc epyc14 01:26 PST: POOL parent pid 1865789 has 32 'cron' workers outside ot-run; parent cmd: /usr/sbin/cron -f -P (outside ot-run; reported only, nothing stopped)
