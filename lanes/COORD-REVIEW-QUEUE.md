@@ -91882,3 +91882,4 @@ intel3: ok
 - 2026-12-28 22:50 PST FLEET epyc14 scratch2 free 105 GB (< 150): fleet floor alarm
 - 2026-12-28 22:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.8 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:50 PST HOST-DOWN epyc7 since 12-29 06:44 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-28 22:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.7 h old (> 12 h); no counted database is released;
