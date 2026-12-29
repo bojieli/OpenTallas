@@ -91183,3 +91183,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:18 PST DIED [KV-PV] ot-run oth-ubuntu-3435502-1798513319 on outgoing-giraffe: rc=2 after 975 s, ended 03:18:11, log /srv/opentallas-scratch2/claude/KV-PV-S2/pv4/elab2.out, cmd: --mem 24 --threads 4 --disk 30 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/KV-PV-S2/pv4 -- bash /srv/opentallas-scratc | class=SSH-DROP cause=OT-RUN-EVIDENCE ./run2/elab.log: bind: STOP PRECHECK-NOT-RUN RELAYNAMES-UNCHECKED: type kv3_hg_v3: NAMES kv3_h
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-28 19:19 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:19Z: MemAvailable 601 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 19:19 PST trend: epyc10 scratch2 101210 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-28 19:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:19Z
