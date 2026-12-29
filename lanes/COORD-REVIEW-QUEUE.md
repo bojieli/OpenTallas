@@ -94930,3 +94930,4 @@ intel3: ok
   | intel3 | 400 GB | 0 | 243 GB free | new folders ok |
 - 2026-12-29 15:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 15:50 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:50Z
+- 2026-12-29 15:50 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
