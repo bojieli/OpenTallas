@@ -91263,3 +91263,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 19:46 PST trend: intel3 scratch2 47755 MB.
 - 2026-12-28 19:46 PST SMELL [SMELL-WATCH -> REVIEW-SVC-LO; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t1 5_1_grt [SILENT] epyc13: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 62 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 19:46 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:46Z
+- 19:47 DIE-QC epyc14 scratch2 free 63 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
