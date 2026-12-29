@@ -94601,3 +94601,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 187.3 h: no stage log, cpu idle 0.0 cores, job 187.3 h (hung)
 - OPS-LANE 13:52 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63490 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 13:55 PST FLEET ALERT epyc8 scratch2 free 46 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 13:55 DIE-QC epyc14 scratch2 free 63 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
