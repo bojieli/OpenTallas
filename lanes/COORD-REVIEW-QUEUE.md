@@ -92526,3 +92526,5 @@ intel3: ok
 - 2026-12-29 01:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
 - 2026-12-29 01:52 PST DIED [SVC-LO-B] ot-run oth-ubuntu-771073-1798537326 on loved-redfish: rc=1 after 1861 s, ended 09:52:53, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/hrowobs/grtcheck.log, cmd: --mem 60 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/spec -- docker run --rm --networ | class=DESIGN-FAIL cause=ot-run: BLOCKED 20 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory
 - 2026-12-29 01:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:52Z
+- OPS-LANE 01:53 PST trend: intel3 scratch2 196382 MB.
+- OPS-LANE 01:53 PST trend: epyc10 scratch2 117374 MB (floor 50 GB), epyc14 scratch2 93480 MB (floor 150 GB).
