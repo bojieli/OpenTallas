@@ -89,7 +89,8 @@ def cmd_precheck(a):
     sys.path.insert(0, str(HERE))
     import plan_gate_pre as G
     out = a.out
-    elab = out if out and (Path(out) / "asbuilt.json").is_file() else None
+    import bind_files as BF
+    elab = out if out and BF.exists(Path(out) / "asbuilt.json") else None
     # like bind: ROWS (rows of other lanes need a passing rows proof) and GEOM (new station-in-core overlaps) only against a baseline plan
     skip = tuple(a.skip) + (() if a.baseline_plan else ("ROWS", "GEOM"))
     fs = G.check(a.tree, a.plan, asbuilt=a.asbuilt, baseline=a.baseline_plan, skip=skip, elab_dir=elab, ref_tools=a.ref_tools)
@@ -97,7 +98,7 @@ def cmd_precheck(a):
     for x in fs:
         print(x)
     if not elab:
-        print("bind_fast precheck: no OUT/asbuilt.json (elab not run): ROWSINK and the elab half of MODULES skipped")
+        print("bind_fast precheck: no OUT/asbuilt.json, .zst or .gz (elab not run): ROWSINK and the elab half of MODULES skipped")
     print(f"BIND-PRECHECK {'FAIL' if fails else 'PASS'} findings={len(fails)}")
     return 1 if fails else 0
 

@@ -45,6 +45,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+
 HERE = Path(__file__).resolve().parent
 TILE = re.compile(r"\.u_t_\d_\d$")
 ROOT_LEAF = ".u_t_0_0"
@@ -546,7 +549,7 @@ def load_base(a, tree, ab):
     if a.graph and os.path.exists(a.graph):
         graph = load_json(a.graph)
     else:
-        graph = build_graph(load_json(bind / "bind_sinks.json"), bg)
+        graph = build_graph(BF.load(bind / "bind_sinks.json"), bg)
         names = load_json(bind / "bind_names.json")
         graph["part_of"] = {leaf: k.split(".", 1)[0] for k, leaf in names.items() if leaf.startswith("c16_")}
     need((bind / "param_regen.json").exists(), "SOURCE-OFFSET: %s/param_regen.json is absent" % bind)

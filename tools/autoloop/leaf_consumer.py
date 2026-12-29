@@ -30,6 +30,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 
 class Refused(Exception):
     pass
@@ -165,7 +168,7 @@ def main(argv=None):
     plan = json.load(open(a.plan))
     entries = [e for e in entries if scope_of(e)['type'] in plan['partition_types']]
     load = lambda f: json.load(open(os.path.join(a.bind, f)))
-    names, sinks, contracts = load('bind_names.json'), load('bind_sinks.json'), load('bind_latency_consumers.json')['contracts']
+    names, sinks, contracts = load('bind_names.json'), BF.load(os.path.join(a.bind, 'bind_sinks.json')), load('bind_latency_consumers.json')['contracts']
     recs, bad, rows = [], [], []
     for e in entries:
         try:

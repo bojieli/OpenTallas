@@ -36,6 +36,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 ROW = 'tools/die_plan/rows_autoloop_lane.py'    # applied by dieplan_rebuild.py through the row gate
@@ -260,7 +263,7 @@ def leaf_bind_dir(die):
             d = c['dies']['qwen_compute']['kit_rtl']['bind_out']
         except (OSError, ValueError, KeyError):
             return None
-    return d if d and os.path.isfile(os.path.join(d, 'bind_sinks.json')) else None
+    return d if d and BF.exists(os.path.join(d, 'bind_sinks.json')) else None
 
 
 def in_partition(die, raw, tn, q, bound_text):
@@ -291,7 +294,7 @@ def in_partition(die, raw, tn, q, bound_text):
             return refuse(rid, 'NO-CONSUMER: %s; no finished bind of the die readable on this host to find its readers' % head)
         load = lambda f: json.load(open(os.path.join(bind, f)))
         try:
-            LC.consume(entry, raw, load('bind_names.json'), load('bind_sinks.json'), load('bind_latency_consumers.json')['contracts'])
+            LC.consume(entry, raw, load('bind_names.json'), BF.load(os.path.join(bind, 'bind_sinks.json')), load('bind_latency_consumers.json')['contracts'])
         except LC.Refused as e:
             r = refuse(rid, str(e).replace('NO-CONSUMER: ', 'NO-CONSUMER: %s; ' % head, 1))
             r['x_leaf'] = dict(entry=entry, readers=getattr(e, 'record', {}).get('readers'))

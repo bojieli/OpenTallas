@@ -19,6 +19,9 @@ Not a functional proof: the receiver benches on the compiled bind are."""
 import collections, json, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (plain, .zst or .gz)
+
 WINDOW = 3          # lane-to-lane tolerance = DEPTH - WINDOW
 FRONT_POP = 3       # lane word -> bank pin: pin register, FIFO, output register
 FRONT_BC = 2        # the front passes the command through 2 registers
@@ -28,7 +31,7 @@ POW2 = (4, 8, 16, 32, 64, 128, 256)
 def bank_lanes_from_bind(bind_dir, e_late):
     import kv_pvalign_tables as KT
     b = Path(bind_dir)
-    sinks = json.loads((b / "bind_sinks.json").read_text())
+    sinks = BF.load(b / "bind_sinks.json")
     pf = b / "bind_core_input_pipe.json"
     pipes = json.loads(pf.read_text()) if pf.is_file() else {}
     lanes = collections.defaultdict(lambda: [None, None, None, None])

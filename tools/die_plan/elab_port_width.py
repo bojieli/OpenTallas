@@ -31,6 +31,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 PRIM = re.compile(r"^\$(?!paramod)")
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*")
 
@@ -556,10 +559,7 @@ def lines(rep):
 
 
 def load_netlist(p):
-    import gzip
-    p = Path(p)
-    with (gzip.open(p, "rt") if p.suffix == ".gz" else open(p)) as f:
-        return json.load(f)
+    return BF.load(p)
 
 
 def sources_of(out):
@@ -612,9 +612,9 @@ def main(argv=None):
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     out = Path(a.out) if a.out else None
-    net = a.netlist or (out and next((str(q) for q in (out / "asbuilt.json", out / "asbuilt.json.gz") if q.is_file()), None))
+    net = a.netlist or (out and next(map(str, BF.forms(out / "asbuilt.json")), None))
     if not net:
-        ap.error("no netlist (--netlist or --out with asbuilt.json)")
+        ap.error("no netlist (--netlist or --out with asbuilt.json, .zst or .gz)")
     stubs = a.stubs or (out and (out / "asbuilt_lib_stubs.sv").is_file() and str(out / "asbuilt_lib_stubs.sv")) or None
     ab = json.loads(Path(a.asbuilt).read_text()) if a.asbuilt else {}
     ys = out / "asbuilt.ys" if out else None

@@ -784,7 +784,7 @@ def _run_static(tree, plan, asbuilt=None, plan_sha256=None, work=None, g0_baseli
     # <plan dir>/bind_of_record, which a published tree carries frozen from an older cut (KV d7c233ac: plan_c bind -> false RSTREACH on
     # kv3_pv_v2/v6 that the candidate's own sealed bind clears).  The candidate's bind_out is the bind of THIS plan (check_bound_params):
     # with its asbuilt.json and the candidate asbuilt, PRE judges the bound checks on it.
-    if (asbuilt and bind_out and os.path.isfile(os.path.join(str(bind_out), "asbuilt.json")) and pre_tool.is_file()
+    if (asbuilt and bind_out and any(os.path.isfile(os.path.join(str(bind_out), "asbuilt.json" + x)) for x in ("", ".zst", ".gz")) and pre_tool.is_file()
             and "--elab-dir" in pre_tool.read_text(errors="replace")):
         pre += ["--elab-dir", str(bind_out)]
     pre_json = os.path.join(work, "pre_gate.json")

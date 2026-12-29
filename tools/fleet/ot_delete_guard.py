@@ -53,7 +53,7 @@ def canon(p):
 def _add(s, p):
     if isinstance(p, str) and p.startswith("/srv/"):
         s.add(canon(p))
-        s.add(canon(os.path.dirname(p)) if os.path.basename(p) in ("bind_report.json", "asbuilt.json", "asbuilt_sources.json") else canon(p))
+        s.add(canon(os.path.dirname(p)) if os.path.basename(p) in ("bind_report.json", "asbuilt.json", "asbuilt.json.zst", "asbuilt.json.gz", "asbuilt_sources.json") else canon(p))
 
 
 # COORD 11-18 (intel1 scratch2 at 5 GB, cleanup refused everything): a path in a die's work_root (a container of every attempt dir) or in free-text / history keys (note_*, *_prev*, evidence, gate,

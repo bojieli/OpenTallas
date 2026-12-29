@@ -16,6 +16,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
+
 SELF = 'tools/autoloop/adapters/cb16.py'
 TOOL = 'tools/die_plan/qc_cb16_resolve.py'
 PRE = 'physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_r8_s29q101O_g0.json.gz'      # r8_refresh.PIN_PRE_DEFAULT
@@ -65,7 +68,7 @@ def prepare(d, out):
     if not d['plan'].startswith(src):
         raise NoConsumer('live plan %s is not inside the die source' % d['plan'])
     for f in ('bus_groups.json', 'bind_sinks.json', 'bind_names.json', 'provenance_bind.json'):
-        if not os.path.isfile(os.path.join(bind, f)):
+        if not BF.exists(os.path.join(bind, f)):
             raise NoConsumer('live bind %s has no %s on this host' % (bind, f))
     tree = os.path.join(os.path.abspath(out), 'cb16_src')
     ab = json.load(open(fetch(d, asrel, tree)))

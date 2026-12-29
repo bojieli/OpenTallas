@@ -16,7 +16,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'die_plan'))
+import bind_files as BF  # noqa: E402  (asbuilt.json / bind_sinks.json: plain, .zst or .gz)
 
 
 def file_sha(path):
@@ -40,7 +44,7 @@ def object_items(path, chunk_size=1 << 20):
         if marker.exists() and path.name in json.loads(marker.read_text()).get('omitted_sidecars', ()):
             raise ValueError(f'{path.parent}: placement-only bind omits full sink evidence')
     decoder = json.JSONDecoder()
-    with path.open() as f:
+    with BF.open_text(path) as f:
         buf, at, eof = '', 0, False
 
         def need():
@@ -116,7 +120,7 @@ class BoundDie:
         self.die_sha = file_sha(tops[0])
         if self.inventory.get('source_top_sha256') != self.die_sha:
             raise ValueError('logical inventory belongs to a different bound top')
-        if self.inventory.get('source_asbuilt_sha256') != file_sha(self.bound / 'asbuilt.json'):
+        if self.inventory.get('source_asbuilt_sha256') != BF.sha256(self.bound / 'asbuilt.json'):
             raise ValueError('logical inventory belongs to a different elaborated source graph')
         self.units = self.inventory['units']
         self.inst = {name: dict(master=u['master'], params=u.get('params', {}),
