@@ -1,0 +1,1 @@
+SHA256SUMS is the DIE-KV helper's original (it names R2e_v23u_plan.json and R2e_v23x_plan.json, which are not in this folder as plain json): v23x is committed as ../plan_row_R2e_v23x_event_5690e27212f7.json.gz and v23u as ../plan_row_R2e_v23u_event_b0c12af7ef62.json.gz (decompressed sha256 equal to the listed values).
