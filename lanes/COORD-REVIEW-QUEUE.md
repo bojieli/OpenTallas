@@ -90433,3 +90433,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 16:05 PST FLEET ALERT epyc8 scratch2 free 48 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 16:06 PST DONE 16:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-28 16:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 94.288380900 s (samples 79.657166594,182.682493191,94.288380900, io PSI avg10/avg60 13.62 11.39) at 00:00Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-28 16:06 PST HOST-UP epyc14 after 66 min
