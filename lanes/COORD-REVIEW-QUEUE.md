@@ -92462,3 +92462,6 @@ epyc14: SSH-FAILED
 intel3: ok
 - 2026-12-29 01:25 PST DIED [DRC-FIX] ot-run oth-ubuntu-392971-1798536207 on loved-redfish: rc=1 after 146 s, ended 09:25:45, log /srv/opentallas-scratch2/claude/DRC-FIX/v5attn/attn_68272_c/run.log, cmd: --mem 40 --threads 8 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/v5attn --disk 3 -- bash /srv/opentallas-scrat | class=DESIGN-FAIL cause=ot-run: LAYER-DEFAULT: the script /srv/opentallas-scratch2/claude/DRC-FIX/v5attn/attn_68272_c/so/pin_core.sh c | evidence=./attn_68272_c/run.log: ot-run: io pressure full avg60: epyc7 0.0 % ./attn_68272_c/run.log: ot-run: -> epyc7 (will queue: admits 30 GB < 40 GB) ./attn_68272_c/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9d460a8b2a70 (current; TOOLSTALE reference for t
 - 2026-12-29 01:26 PST FLEET bigproc epyc14 01:26 PST: POOL parent pid 1865789 has 32 'cron' workers outside ot-run; parent cmd: /usr/sbin/cron -f -P (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 01:28 PST trend: intel3 scratch2 198917 MB.
+- 2026-12-29 01:28 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 95 GB, load 18.75 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-29 01:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
