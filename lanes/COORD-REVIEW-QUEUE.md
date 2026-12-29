@@ -91313,3 +91313,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:04 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): in.odb m8w [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 20:04 PST DIED [S81-LEAF] ot-run otrun-loved-redfish-3941796 on loved-redfish: rc=78 after 3277 s, ended 04:04:22, log /srv/opentallas-scratch2/claude/S81-LEAF/t27-mdrc7/run.log, cmd: --mem 72 --threads 8 --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-LEAF/t27-mdrc7 -- bash /srv/opentallas-scratch2/claude | class=SSH-DROP cause=NOT-RUN on epyc7: ssh ended with status 255 before the command was admitted (ot-run status 255) | evidence=./run.log: ot-run: BLOCKED 40 min: --disk 2 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line ./run.log: ot-run: io pressure full avg60: epyc7 0.0 % ./run.log: ot-run: -> epyc7 (will queue: admits 9 GB < 72 GB) ./run.log: ot-run: rt pinn
 - 2026-12-28 20:04 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-28 20:04 PST FLEET HOSTS TABLE 2026-12-28 20:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 154 / 1007 | 194 | 47.19 / 96 | ? / ? | -
+  epyc8 | 169 / 1007 | 82 | 291.77 / 96 | ? / ? | -
+  epyc9 | 510 / 1007 | 104 | 42.92 / 96 | ? / ? | -
+  epyc10 | 496 / 1007 | 93 | 55.92 / 96 | ? / ? | -
+  epyc13 | 278 / 1007 | 95 | 63.73 / 96 | ? / ? | -
+  epyc14 | 109 / 1007 | 56 | 45.66 / 96 | ? / ? | -
+  intel3 | 681 / 1007 | 46 | 14.48 / 112 | ? / ? | -
+  intel2 | 463 / 1007 | 77 | 7.76 / 112 | ? / ? | -
