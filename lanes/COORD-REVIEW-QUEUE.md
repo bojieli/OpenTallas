@@ -94886,3 +94886,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 15:26 DIE-QC epyc14 scratch2 free 62 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-29 15:26 PST FLEET ALERT epyc8 scratch2 free 45 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
