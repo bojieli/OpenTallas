@@ -6506,3 +6506,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 175.3 h: no stage log, cpu idle 0.0 cores, job 175.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 174.6 h: no stage log, cpu idle 0.0 cores, job 174.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 175.3 h: no stage log, cpu idle 0.0 cores, job 175.3 h (hung)
+- 2026-12-29 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 02:52 PST: 104 running jobs, PROGRESSING 63, PLATEAU 1, SLOW 31, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 68.8 h job 68.8 h: no new meaningful log line for 68.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 47.0 h job 47.1 h: drt_violations best 3912 last 7214 rows 20 window-gain 0.0%; stagnant 21.1 h; last event 2.3 h ago, log write 2.3 h ago (1863 lines)
+  NO-PROGRESS intel2 svcidx_base.odb deck stage 18.6 h job 18.6 h: no new meaningful log line for 6.7 h; last: "not_interacting" in: stack.lydrc:195
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 11.9 h job 11.9 h: no new meaningful log line for 11.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 11.9 h job 11.9 h: no new meaningful log line for 11.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc9 m1v1 gds stage 8.2 h job 8.2 h: no new meaningful log line for 8.2 h; last: Warning: No mapping for layer 'M8', purpose 'BLK' - layer is ignored (line=11002305, cell=, file=cor
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 176.3 h: no stage log, cpu idle 0.0 cores, job 176.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 175.6 h: no stage log, cpu idle 0.0 cores, job 175.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 176.3 h: no stage log, cpu idle 0.0 cores, job 176.3 h (hung)
