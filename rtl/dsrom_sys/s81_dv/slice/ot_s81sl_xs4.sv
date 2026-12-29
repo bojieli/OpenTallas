@@ -329,7 +329,8 @@ module ot_s81sl_xs4_cal (
     output wire [74:0] action,
     output wire        active,
     output reg         primed,
-    output reg         fault
+    output reg         fault,
+    output reg         last_v      // 1 in the cycle after the last row is issued (END, or the count ran out): action is out, active is low
 );
     localparam integer AB = 75, EB = 72;
     // ---- pin capture (PINREG): prime / stage_start kept copies, payload one flop
@@ -429,6 +430,12 @@ module ot_s81sl_xs4_cal (
     // XG5: fetch from two kept term instances (ROM address side / index + valid side; one term mapped to 46 loads)
     // XG5c: consume_index and last_ts (2 x 12 b) take their own kept due instances (due5 mapped 37, due[4] 57 loads)
     wire due5c, due4l0, due4l1;
+    // timing 12-28: cal_v used (|action), 75 bits from four placed-apart chunks in front of cv_q.  The OR only matters in the
+    // cycle after the last row (before that active is high), so a flop beside the action flops says the same.
+    wire due_l;
+    ot_s81sl_xs4_due u_due_l (.act(actw[5]), .cnz(cnz), .t(tsm[5]), .age(agew[5]), .due(due_l));
+    always @(posedge ck or negedge rg[16])
+        if (!rg[16]) last_v <= 1'b0; else last_v <= due_l && (endm[5] || cons_last);
     ot_s81sl_xs4_due u_due5c (.act(actw[5]), .cnz(cnz), .t(tsm[5]), .age(agew[5]), .due(due5c));
     ot_s81sl_xs4_due u_due4l0 (.act(actw[4]), .cnz(cnz), .t(tsm[4]), .age(agew[4]), .due(due4l0));
     ot_s81sl_xs4_due u_due4l1 (.act(actw[4]), .cnz(cnz), .t(tsm[4]), .age(agew[4]), .due(due4l1));
@@ -1176,14 +1183,14 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
 
     // ================================================================== ROMs
-    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault;
+    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault, cal_last;
     wire [11:0] cal_a; wire [71:0] cal_ra, cal_rt;
     `OT_S81SL_XS4_ROM("pq_calendar_action") u_cal_action (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_ra));
     `OT_S81SL_XS4_ROM("pq_calendar_time") u_cal_time (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_rt));
     ot_s81sl_xs4_cal u_cal_reader (.ck(clk), .rg(rg_cal), .prime(o_prime), .stage_start(o_start), .base(o_base),
         .length(o_len), .rom_addr(cal_a), .rom_action(cal_ra), .rom_time(cal_rt), .action(cal_action),
-        .active(cal_active), .primed(cal_primed), .fault(cal_fault));
-    wire cal_v = cal_primed || cal_active || (|cal_action);
+        .active(cal_active), .primed(cal_primed), .fault(cal_fault), .last_v(cal_last));
+    wire cal_v = cal_primed || cal_active || cal_last;
     wire [71:0] ph_rd;
     `OT_S81SL_XS4_ROM("pq_phase0") u_phase0 (.clk(clk), .ce_in(1'b1), .addr_in({1'b0, o_ph, 1'b0}), .rd_out(ph_rd));
     // stream ROM bank select (ot_s81_pq_stream_rom4_sel function): address / ce from the action flops; bank one-hot
