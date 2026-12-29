@@ -94114,3 +94114,4 @@ intel3: ok
 - 2026-12-29 10:46 PST SMELL [SMELL-WATCH -> SVC-LO-B; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t2 5_2_route [DRT] epyc7: iteration-0 violations 492474 (> 300000); render epyc7:/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2/smell_review/5_2_route-1229-1045PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 10:46 PST trend: intel3 scratch2 249259 MB.
 - 2026-12-29 10:46 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 18:46Z
+- 2026-12-29 10:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
