@@ -91740,3 +91740,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:10 PST FLEET ALERT epyc8 scratch2 free 132 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 22:11 PST trend: epyc10 scratch2 157499 MB (floor 50 GB), epyc14 scratch2 154628 MB (floor 150 GB).
 - 2026-12-28 22:12 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays df6afe1da0b0: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 22:12 PST trend: intel3 scratch2 144683 MB.
