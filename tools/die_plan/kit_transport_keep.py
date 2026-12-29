@@ -10,6 +10,9 @@ ot_dp_dly instance (full instance name) becomes ot_dp_dly_keep, whose stage regi
 the declared copy.  Same ports, same W / D, same clock: 0 cycles, function unchanged (tools/die_plan/test_kit_transport_keep.py
 proves ot_dp_dly == ot_dp_dly_keep with yosys equivalence, and that a mutated cell fails).  A regex that matches no
 instance stops the kit.
+
+Plan key transport_keep_relays (S81 T29 12-25; true, or {"except": [type, ...]}) does this for every stage of every relay_depth row without a
+list per type: a relay row exists to put a register at a second place, so a synthesis that shares one flop between two rows undoes it.
 """
 import re
 
@@ -23,11 +26,25 @@ class TransportKeepError(ValueError):
     pass
 
 
-def apply(btxt, rows, cells_txt=""):
+RELAY_STAGES = r"u_y_xd_\w+"            # bind.py / kit_relay_depth.py: one single-stage ot_dp_dly per declared relay stage
+
+
+def relay_rows(plan, tn):
+    """[RELAY_STAGES] when the plan keeps the relay stages of type tn by itself, else []"""
+    k = plan.get("transport_keep_relays")
+    if not k or not (plan["partition_types"][tn].get("relay_depth")) or (isinstance(k, dict) and tn in (k.get("except") or [])):
+        return []
+    return [RELAY_STAGES]
+
+
+def apply(btxt, rows, cells_txt="", auto=()):
     """-> (btxt, report or None).  rows = plan partition_types[T].transport_keep.  The ot_dp_dly_keep module text is appended
     to the bound text when neither it nor cells_txt (the kit's bind_cells.sv) defines it."""
-    if not rows:
+    rows = list(rows) if isinstance(rows, (list, tuple)) else rows
+    auto = [r for r in auto if r not in (rows or [])]
+    if not rows and not auto:
         return btxt, None
+    rows = (rows or []) + auto if isinstance(rows or [], list) else rows
     if not isinstance(rows, list) or not all(isinstance(r, str) and r for r in rows):
         raise TransportKeepError("transport_keep must be a list of instance-name regexes")
     pats = [re.compile(r) for r in rows]
@@ -45,7 +62,7 @@ def apply(btxt, rows, cells_txt=""):
         return f"{m.group(1)}{TS.KEEP_MODULE}{m.group(2)}{name}{m.group(6)}"
 
     out = LINE_RE.sub(sub, btxt)
-    none = [r for r in rows if not hits[r]]
+    none = [r for r in rows if not hits[r] and r not in auto]      # a type whose relay rows are all look-ahead / lockup forms has no stage to keep
     # a second application is a no-op: the matched lines already read ot_dp_dly_keep
     if none:
         kept = re.findall(r"^[ \t]*%s[ \t]+#\([^;\n]*?\)\)[ \t]+(\w+)[ \t]*\(" % TS.KEEP_MODULE, btxt, re.M)
