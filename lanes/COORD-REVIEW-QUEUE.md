@@ -90980,3 +90980,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:31 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.5 h old (> 12 h); no counted database is released;
 - OPS-LANE 18:31 PST trend: intel3 scratch2 46669 MB.
 - 2026-12-28 18:31 PST SMELL [SMELL-WATCH -> SF-QC-QFD; cc COORD] 1 kit-class(es): r1 deck [SILENT] epyc10: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 18:33 PST trend: epyc10 scratch2 94349 MB (floor 50 GB), epyc14 scratch2 76923 MB (floor 150 GB). ALARM epyc14 below 90 GB;
