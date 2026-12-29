@@ -92376,3 +92376,13 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 01:07 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 96 GB, load 22.73 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 01:07 PST DIED [LOGICFIX-KV] ot-run oth-ubuntu-1810079-1798534901 on mighty-parakeet: rc=1 after 355 s, ended 09:07:32, log /srv/opentallas-scratch2/claude/LOGICFIX-KV/m4fix/v5_qkd_kvs_pcc_h_head_p.log, cmd: --mem 56 --hosts epyc13 --dir /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix -- bash /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix/v5.s | class=RAIL-KILL cause=OT-RUN-EVIDENCE ./v5_qkd_kvs_pcc_h_head_p.log: ot-run: DRAIN: epyc13 DRAINING (136 of 150 GB scratch free): --
 - 2026-12-29 01:08 PST DIED [LOGICFIX-KV] ot-run oth-ubuntu-1810039-1798534901 on mighty-parakeet: rc=1 after 386 s, ended 09:08:03, log /srv/opentallas-scratch2/claude/LOGICFIX-KV/m4fix/v5_qkd_kvs_pcc.log, cmd: --mem 56 --hosts epyc13 --dir /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix -- bash /srv/opentallas-scratch/claude/LOGICFIX-KV/m4fix/v5.s | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./v5_qkd_kvs_pcc_h_head_p.log: ot-run: RAN on epyc13 (unit oth-ubuntu-1810079-1798534901): exi; job log tail: ./v5_qkd_kvs_pcc_h_head_p.log: OT-RUN-EVIDENCE ./v5_qkd_kvs_pcc_h_head_p.log: ot-run: epyc13 admits 135 GB (avail 386, reserve 0, fresh 112, peak 90.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 27/96 running 14 disk 136 GB ./v5_qkd_kvs
+- 2026-12-29 01:08 PST FLEET HOSTS TABLE 2026-12-29 01:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 247 / 1007 | 201 | 79.78 / 96 | ? / ? | -
+  epyc8 | 184 / 1007 | 115 | 102.01 / 96 | ? / ? | -
+  epyc9 | 316 / 1007 | 172 | 75.96 / 96 | ? / ? | -
+  epyc10 | 432 / 1007 | 131 | 41.73 / 96 | ? / ? | -
+  epyc13 | 421 / 1007 | 134 | 30.23 / 96 | ? / ? | -
+  epyc14 | 59 / 1007 | 96 | 22.73 / 96 | ? / ? | MEM<100GB
+  intel3 | 612 / 1007 | 252 | 21.62 / 112 | ? / ? | -
+  intel2 | 478 / 1007 | 96 | 13.74 / 112 | ? / ? | -
