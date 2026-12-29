@@ -21,6 +21,15 @@ module qfd_s8k_rp_wbit #(parameter integer REG=0) (input wire ck, rst, d, c519, 
     end endgenerate
 endmodule
 
+// Early form (rp1 VREG=2): c519/c518 arrive one edge early; the select is ONE flop of (next arm state & both fields),
+// == arm & c519 & c518 of the plain form in the same cycle.
+(* keep_hierarchy = "yes" *)
+module qfd_s8k_rp_wbit_e (input wire ck, rst, d, c519_e, c518_e, output wire w);
+    (* keep = 1 *) reg w_q;
+    always @(posedge ck or negedge rst) if (!rst) w_q <= 1'b0; else w_q <= d & c519_e & c518_e;
+    assign w = w_q;
+endmodule
+
 // N <= 24 arm copies with their own reset synchroniser (identical to rp1 u_rl: same rst_n, same 2-flop edge).
 (* keep_hierarchy = "yes" *)
 module qfd_s8k_rp_wgrp #(parameter integer N = 24, parameter integer REG = 0) (
@@ -32,7 +41,10 @@ module qfd_s8k_rp_wgrp #(parameter integer N = 24, parameter integer REG = 0) (
     qfd_dv_s5_rst2 u_rl (.ck(ck), .rst_n(rst_n), .rst(rst));
     // == master rp_arm next state: if(c_rpa)1 else if(rp_w && rp_k==7)0 else hold
     wire nx = c_rpa | (arm_m & ~(w_m & k7));
-    generate for (genvar c = 0; c < N; c = c + 1) begin : g_b
+    generate for (genvar c = 0; c < (REG == 2 ? N : 0); c = c + 1) begin : g_e
+        (* keep_hierarchy = "yes" *) qfd_s8k_rp_wbit_e u_b (.ck(ck), .rst(rst), .d(nx), .c519_e(c519[c]), .c518_e(c518[c]), .w(w[c]));
+    end
+    for (genvar c = 0; c < (REG == 2 ? 0 : N); c = c + 1) begin : g_b
         (* keep_hierarchy = "yes" *) qfd_s8k_rp_wbit #(.REG(REG)) u_b (.ck(ck), .rst(rst), .d(nx), .c519(c519[c]), .c518(c518[c]), .w(w[c]));
     end endgenerate
 endmodule

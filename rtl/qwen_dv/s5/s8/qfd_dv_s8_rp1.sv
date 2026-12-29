@@ -22,7 +22,17 @@ module qfd_dv_s8_rp1 #(parameter integer USE_W_COPIES=0, parameter integer NW=89
   if(!rst)begin sid_q<=0;sid_ok<=0;end
   else if(setid)begin sid_q<=cmd_q[7:4];sid_ok<=1;end
  wire go=cmd_q[0] && sid_ok && (cmd_q[115:112]==sid_q || cmd_q[115:112]==4'hf) && cmd_q[3:1]!=3'd7;
- wire[519:0]dd_q=chd_q[519:0];
+ // VREG=2: the parent delivers chd_q ONE CYCLE EARLY (one pad stage less); chd_i is the nominal copy, every output keeps its
+ // cycle, and the vtw select copies are flops loaded from the early fields (no fan-out tree behind the select flop).
+ wire[1037:0]chd_i;
+ generate if(VREG==2)begin:g_ce
+  reg[1037:0]chd_r;
+  always @(posedge ck)chd_r<=chd_q;
+  assign chd_i=chd_r;
+ end else begin:g_cn
+  assign chd_i=chd_q;
+ end endgenerate
+ wire[519:0]dd_q=chd_i[519:0];
  reg rp_arm;reg[9:0]rp_base;reg[2:0]rp_k;
  wire c_rpa=go && cmd_q[3:1]==0 && cmd_q[5:4]==1;
  wire rp_w=rp_arm && dd_q[519] && dd_q[518];
@@ -33,8 +43,8 @@ module qfd_dv_s8_rp1 #(parameter integer USE_W_COPIES=0, parameter integer NW=89
   else if(c_rpa)begin rp_arm<=1;rp_base<=cmd_q[15:6];rp_k<=0;end
   else if(rp_w)begin rp_k<=rp_k+3'd1;if(rp_k==7)rp_arm<=0;end
  // kept chunk selects: [0..85] vtw_data 12 b each, [86..87] vtw_addr 12 b each, [88] vtw_kind+vtw_we
- wire[NW-1:0]c519=USE_W_COPIES?w519_cp:{NW{dd_q[519]}};
- wire[NW-1:0]c518=USE_W_COPIES?w518_cp:{NW{dd_q[518]}};
+ wire[NW-1:0]c519=USE_W_COPIES?w519_cp:{NW{chd_q[519]}};
+ wire[NW-1:0]c518=USE_W_COPIES?w518_cp:{NW{chd_q[518]}};
  wire[NW-1:0]wk;
  wire k7=rp_k==3'd7;
  generate for(genvar g=0;g<(NW+23)/24;g=g+1)begin:g_wgrp
@@ -47,7 +57,7 @@ module qfd_dv_s8_rp1 #(parameter integer USE_W_COPIES=0, parameter integer NW=89
  // VREG=1: vtw mux data inputs registered one edge (select copies are delayed inside qfd_s8k_rp_wbit); vtw_* leave 1 cycle later,
  // ctl_cmd/ctl_chd/fault and the rp state machine are unchanged.
  wire[1023:0]rp_data_m; wire[23:0]rp_addr_m; wire[1023:0]tw_data_m; wire[23:0]tw_addr_m; wire[1:0]tw_kind_m; wire tw_we_m;
- generate if(VREG)begin:g_vr
+ generate if(VREG==1)begin:g_vr
   reg[1023:0]rp_data_r,tw_data_r; reg[23:0]rp_addr_r,tw_addr_r; reg[1:0]tw_kind_r; reg tw_we_r;
   always @(posedge ck or negedge rst)
    if(!rst)begin rp_data_r<=0;tw_data_r<=0;rp_addr_r<=0;tw_addr_r<=0;tw_kind_r<=0;tw_we_r<=0;end
@@ -65,6 +75,6 @@ module qfd_dv_s8_rp1 #(parameter integer USE_W_COPIES=0, parameter integer NW=89
  assign vtw_we=tw_we_m || wk[88];
  assign vtw_kind=wk[88] ? 2'd1 : tw_kind_m;
  assign ctl_cmd={cmd_q[115:1],cmd_q[0] && !c_rpa};
- assign ctl_chd={chd_q[1037:520],chd_q[519] && !rp_w,chd_q[518:0]};
+ assign ctl_chd={chd_i[1037:520],chd_i[519] && !rp_w,chd_i[518:0]};
  assign fault=rp_bad;
 endmodule
