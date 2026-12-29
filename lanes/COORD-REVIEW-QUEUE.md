@@ -91836,3 +91836,5 @@ intel3: ok
 - 2026-12-28 22:30 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 145 GB, load 212.96 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 22:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 22:30 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:30Z
+- OPS-LANE 22:31 PST trend: epyc10 scratch2 162111 MB (floor 50 GB), epyc14 scratch2 108599 MB (floor 150 GB).
+- 2026-12-28 22:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): in.odb m8w [SILENT] epyc7: log silent 1.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
