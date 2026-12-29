@@ -92530,3 +92530,4 @@ intel3: ok
 - OPS-LANE 01:53 PST trend: epyc10 scratch2 117374 MB (floor 50 GB), epyc14 scratch2 93480 MB (floor 150 GB).
 - 01:54 DIE-QC epyc14 scratch2 free 92 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 01:55 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:55Z: MemAvailable 417 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 01:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: exit 4 (see /home/ubuntu/merge-queue/log)
