@@ -13016,3 +13016,4 @@
 - 2026-12-28 22:01 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:01 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.0 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:06 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
+- 2026-12-28 22:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.1 h old (> 12 h); no counted database is released;
