@@ -91244,3 +91244,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.15; load 50.46
 - 2026-12-28 19:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:36Z
 - OPS-LANE 19:36 PST trend: intel3 scratch2 49848 MB.
+- 2026-12-28 19:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 104 containers {'NO-PROGRESS': 2, 'DRT-BOX-STALL': 2, 'GRT-LABEL': 1, 'YOUNG': 83, 'NO-DATA': 10, 'PROGRESS': 6}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 26.1 h] REPORT-ONLY: lane-own kit (D; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 8111 vs 3912 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R; epyc10 svc_lo_dsdv_svc_rs_w__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 7404 at round 10 > 1000] 
