@@ -93598,3 +93598,4 @@ intel3: ok
 - 2026-12-29 07:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 07:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 15:31Z
 - 2026-12-29 07:31 PST SMELL [SMELL-WATCH -> FLEET; cc COORD] 1 kit-class(es): 6_final.odb short [SILENT] epyc9: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 07:32 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72275 MB (floor 150 GB). ALARM epyc14 below 90 GB;
