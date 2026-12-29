@@ -91943,3 +91943,4 @@ intel3: ok
   intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
 - OPS-LANE 23:02 PST trend: intel3 scratch2 165685 MB.
 - 2026-12-28 23:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:03Z
+- 2026-12-28 23:04 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-3618291 on mighty-parakeet: rc=78 after 4 s, ended 07:04:08 env=wave+10, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/place.log, cmd: --mem 100 --threads 8 --dir /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --stage /srv/opentallas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (16 of 190 GB scratch free); a draining host takes n
