@@ -1,5 +1,6 @@
 # generated from lanes/LIVE-LANES.tsv (status live or live-with-jobs) before each gap_run; do not edit
 ATTEND
+AUTO-CLOSE
 AUTO-CLOSE2
 C1X-A
 C3X-LEPE
@@ -26,6 +27,7 @@ KV-PV
 KV-PV-REBUILD
 MDRC-CORES
 NOPROG-FIX-1115
+NOPROG-WATCHDOG
 PVSO
 QC
 QC-PUB
