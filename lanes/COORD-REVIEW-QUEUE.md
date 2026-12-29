@@ -91855,3 +91855,4 @@ intel3: ok
 - 2026-12-28 22:37 PST HOST-UP epyc14 after 6 min
 - 2026-12-28 22:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:40 PST HOST-DOWN epyc14 since 12-29 06:38 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 22:40 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.6 h old (> 12 h); no counted database is released;
