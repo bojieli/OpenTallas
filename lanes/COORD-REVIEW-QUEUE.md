@@ -91921,3 +91921,4 @@ intel3: ok
   | epyc13 | 64 GB | 1 (193 GB, oldest 0.6 h) | 151 GB free | new folders ok |
   | epyc14 | 25 GB | 3 (408 GB, oldest 0.1 h) | 104 GB free | new folders ok |
   | intel3 | 678 GB | 0 | 161 GB free | new folders ok |
+- 2026-12-28 22:59 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-3523666 on mighty-parakeet: rc=78 after 3 s, ended 06:59:03 env=wave+10, log /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/place.log, cmd: --mem 100 --threads 8 --dir /srv/opentallas-scratch3/claude/SVC-LO-A-T291/t4pb/kit_t4/kit/gen/svc_lo_dsdv_svc_rs__t4 --stage /srv/opentallas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (16 of 190 GB scratch free); a draining host takes n
