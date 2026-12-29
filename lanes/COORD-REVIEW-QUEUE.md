@@ -92250,3 +92250,5 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:19 PST HOST-UP epyc14 after 7 min
 - 2026-12-29 00:20 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
 - 2026-12-29 00:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 84.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 84.3 h old (> 12 h); no counted database is released;
+- 2026-12-29 00:20 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:20Z
+- 2026-12-29 00:20 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
