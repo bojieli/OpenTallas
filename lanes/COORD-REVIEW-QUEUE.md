@@ -94238,3 +94238,5 @@ intel3: ok
 - 2026-12-29 11:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 11:46 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 19:46Z
 - 2026-12-29 11:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 42 containers {'NO-PROGRESS': 3, 'YOUNG': 24, 'NO-DATA': 8, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 28.2 h] REPORT-ONLY: lane-own kit (D; intel2 so_744688_tt_18958 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (P; intel3 dsdv_slice_c1x_C__t10 5_2_route [NO-PROGRESS: drt_violations best 5764 vs 3912 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (R
+- OPS-LANE 11:46 PST trend: intel3 scratch2 249258 MB.
+- 2026-12-29 11:47 PST FLEET ALERT hub scratch2 free 20 GB (under 40 GB).
