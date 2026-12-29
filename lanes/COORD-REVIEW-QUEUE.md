@@ -92369,3 +92369,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   | intel3 | 536 GB | 0 | 253 GB free | new folders ok |
 - OPS-LANE 01:03 PST trend: intel3 scratch2 260079 MB.
 - 2026-12-29 01:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:04Z
+- 2026-12-29 01:05 PST DONE 01:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
