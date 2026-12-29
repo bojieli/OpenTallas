@@ -92932,3 +92932,4 @@ intel3: ok
 - 2026-12-29 04:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 04:09 PST trend: intel3 scratch2 180241 MB.
 - 2026-12-29 04:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:09Z
+- 2026-12-29 04:10 PST FLEET epyc14 scratch2 free 76 GB (< 150): fleet floor alarm
