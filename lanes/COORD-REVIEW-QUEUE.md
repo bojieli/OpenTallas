@@ -91277,3 +91277,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:52Z
 - 2026-12-28 19:52 PST FLEET load table: 2026-12-29T03:51:52Z | intel2 10.88/112 448GB MemAvailable, disk 99% used | epyc7 51.35/96 201GB MemAvailable, disk 98% used | epyc8 264.55/96 252GB MemAvailable, disk 99% used | epyc9 46.69/96 484GB MemAvailable, disk 99% used | epyc10 55.02/96 504GB MemAvailable, disk 99% used | epyc13 41.01/96 289GB MemAvailable, disk 100% used | epyc14 47.69/96 134GB MemAvailable, disk 100% used | intel3 14.82/112 682GB MemAvailable, disk 99% used
 - 2026-12-28 19:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 79 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-28 19:53 PST HOST-DOWN epyc14 since 12-29 03:51 UTC: Timeout, server 88.216.197.85 not responding.
