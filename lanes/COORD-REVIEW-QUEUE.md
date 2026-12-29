@@ -94890,3 +94890,4 @@ intel3: ok
 - OPS-LANE 15:27 PST trend: intel3 scratch2 249256 MB.
 - OPS-LANE 15:28 PST trend: epyc10 scratch2 79171 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 15:28 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:28Z
+- 2026-12-29 15:30 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
