@@ -92487,3 +92487,5 @@ intel3: ok
 - 2026-12-29 01:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:36Z
 - 2026-12-29 01:38 PST FLEET PIN STOPPED 01:38 PST on epyc14 (N=21): ft-pin-d2-0914f15f.service ft-pin-d2-1a5e5954.service ft-pin-d2-25eb8b28.service ft-pin-d2-329d0f86.service ft-pin-d2-36133b76.service ft-pin-d2-377c1a40.service ft-pin-d2-45a967ba.service ft-pin-d2-59058b8a.service ft-pin-d2-639dc3ef.service ft-pin-d2-650bb26c.service ft-pin-d2-b61f0604.service ft-pin-d2-cadabfad.service ft-pin-d2-cfeb8fd0.service ft-pin-d2-dd2dc676.service ft-pin-d2-f03c23dc.service ft-pin-d2-f8fbb57f.service : those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
 - 2026-12-29 01:38 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.02; load 15.81
+- OPS-LANE 01:38 PST trend: intel3 scratch2 196378 MB.
+- 2026-12-29 01:39 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 94 GB, load 23.30 (hw threads 96), job threads ?/?. Redirect the next launches.
