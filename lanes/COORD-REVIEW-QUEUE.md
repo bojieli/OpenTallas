@@ -91343,3 +91343,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 20:11 PST trend: epyc10 scratch2 94751 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - OPS-LANE 20:11 PST trend: intel3 scratch2 46010 MB.
+- 2026-12-28 20:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:14Z
