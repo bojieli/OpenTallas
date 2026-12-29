@@ -92728,3 +92728,4 @@ intel3: ok
   intel3 | 224 / 1007 | 184 | 39.63 / 112 | ? / ? | -
   intel2 | 504 / 1007 | 103 | 6.90 / 112 | ? / ? | -
 - 2026-12-29 03:00 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 72 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-29 03:00 PST NOTICE [NOPROG-WATCHDOG -> PVSO] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/PVSO/kit8/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2 (intel2 None s2close.queue, job 12.0 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (4/4 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
