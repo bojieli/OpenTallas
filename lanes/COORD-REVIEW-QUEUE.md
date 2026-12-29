@@ -90672,3 +90672,5 @@ intel3: ok
 - 2026-12-28 17:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:04Z
 - 2026-12-28 17:04 PST HOST-UP epyc14 after 5 min
 - 2026-12-28 17:05 PST HOST-REPORT 2026-12-28 17:05 | tolera L9.68/112 units0 free75G | loved- L214.25/96 units40 free151G | outgoi L52.06/96 units18 free76G | renewe L47.97/96 units12 free126G | civil- L14.83/96 units12 free117G | mighty L41.61/96 units22 free103G | exact- L94.19/96 units24 free95G | helped L49.77/112 units11 free67G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 17:05 PST trend: intel3 scratch2 67617 MB.
+- 2026-12-28 17:05 PST DONE 17:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
