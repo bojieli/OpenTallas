@@ -93021,3 +93021,14 @@ intel3: ok
 - 2026-12-29 04:35 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:35Z: MemAvailable 696 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 04:35 PST DIED [SVC-LO-C] ot-run oth-ubuntu-624927-1798532024 on civil-redfish: rc=21 after 15730 s, ended 12:35:50 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-C/t294tall/kit_rs_w__t1/grt.log, cmd: --mem 128 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-C/t294tall/kit_rs_w__t1/kit/gen/svc_lo_dsdv_svc_rs_w__t1 --stage /srv/ope | class=CANCEL cause=OT-RUN-EVIDENCE ./run_grt.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_grt.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_lo_dsdv_svc_rs_w__t1 rule=FINAL_OVERFLOW overflow=6970 hot=(1290,1978)-(1333,2021)um share=25% cong_total=6970 cong_class=OVER-MACRO fix=widen-channel; final global route overflow 6970 >= 1000: no repair or detailed route (-
 - 2026-12-29 04:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:36Z
+- 2026-12-29 04:38 PST FLEET-FIX HOST TABLE 12:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 101 GB free < floor 150 GB  |
+  | epyc7 | 169 GB | 0 | 180 GB free | new folders ok |
+  | epyc8 | 273 GB | 0 | 67 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 149 GB | 0 | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 792 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 535 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 428 GB | 0 | 71 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 282 GB | 0 | 170 GB free | new folders ok |
