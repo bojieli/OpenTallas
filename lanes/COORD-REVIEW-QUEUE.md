@@ -91698,3 +91698,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 97 GB | 0 | 155 GB free | new folders ok |
   | epyc14 | 247 GB | 0 | 189 GB free | new folders ok |
   | intel3 | 658 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-28 21:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:57Z
