@@ -94774,3 +94774,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 188.3 h: no stage log, cpu idle 0.0 cores, job 188.3 h (hung)
 - OPS-LANE 14:52 PST trend: intel3 scratch2 249257 MB.
 - OPS-LANE 14:53 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 14:55 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:55Z
