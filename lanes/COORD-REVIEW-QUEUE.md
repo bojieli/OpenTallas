@@ -91190,3 +91190,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:20
 - 2026-12-28 19:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.3 h old (> 12 h); no counted database is released;
 - 2026-12-28 19:20 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 75 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 19:20 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1798514241 SIGTERM pid 3841684 openroad 13276MiB;1798514251 SIGTERM pid 3841684 openroad 13276MiB;1798514261 SIGTERM pid 3841684 openroad 13276MiB;1798514316 SIGTERM pid 3867782 openroad 14695MiB;1798514361 SIGTERM pid 4141755 openroad 9287MiB;0;]
+- OPS-LANE 19:21 PST trend: intel3 scratch2 49324 MB.
+- 2026-12-28 19:21 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
