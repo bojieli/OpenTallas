@@ -93922,3 +93922,5 @@ intel3: ok
 - OPS-LANE 09:39 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 67772 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 09:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: C3X-LEPE on epyc9 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-29 09:40 PST FLEET epyc14 scratch2 free 67 GB (< 150): fleet floor alarm
+- OPS-LANE 09:40 PST trend: intel3 scratch2 125640 MB.
+- 2026-12-29 09:41 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
