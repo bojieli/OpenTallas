@@ -94931,3 +94931,11 @@ intel3: ok
 - 2026-12-29 15:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 15:50 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:50Z
 - 2026-12-29 15:50 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 15:52 PST: 31 running jobs, PROGRESSING 17, PLATEAU 0, SLOW 7, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 81.8 h job 81.8 h: no new meaningful log line for 81.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 995cbe227b4e.odb m8w stage 8.8 h job 8.8 h: no new meaningful log line for 8.8 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 tool m8w stage 8.8 h job 8.9 h: no new meaningful log line for 8.8 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc14 f41b0d20bec3 sta_new stage 6.9 h job 15.6 h: no new meaningful log line for 6.9 h; last: 19# _start in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 189.3 h: no stage log, cpu idle 0.0 cores, job 189.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 188.6 h: no stage log, cpu idle 0.0 cores, job 188.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 189.3 h: no stage log, cpu idle 0.0 cores, job 189.3 h (hung)
