@@ -35,6 +35,8 @@ Form (0 cycles, existing cells only: ot_dp_dly, ot_dp_dly_keep, ot_dp_lk):
              is ONE placement station, so a sparse transport line needs a boundary per transport hop: kv3_pv_v8 astk owner
              response, D 7..11 over 3.1 to 3.6 mm, SEG 8 gave 2 stations and a 1,404-um hop (v8j / v8m / v8c dly_spread max_hop,
              TT setup -8,203 with the wrong-side inverter, about -1,000 without).  Dense lines (D >= SEG x N) are unchanged.
+  6. BUFFER  (pad_hop_forms.py, plan key hop_forms): a named latch of any kind becomes one kept BUFx3 per bit, u_fb_*; the tool
+             gives a hop this form only inside measured limits of distance, clock window and clock skew.
   Never latched: an input fed by a port, by logic or by a hard core (a launch-clock latch on a core tap is not a lockup:
   v8b dry ECO, 613 pair ts -> join ends at -946 ps), and an output read only by logic.
 
@@ -59,6 +61,8 @@ from kit_zl_lockup import LkError, _close, conns, instances  # noqa: E402
 
 DLY = ("ot_dp_dly", "ot_dp_dly_keep")
 DEFAULT_RE = r"u_(?:pd\d+|d\d+|lpad)_\w+"
+RING_SEL = re.compile(r"u_r8b_\w+_[ft]")      # _f / _t: lead and trail stages of a strap_pads ring, only with ring_stages
+RING_RE = re.compile(r"u_r8b_\w+")
 IDENT = re.compile(r"[A-Za-z_]\w*")
 
 
@@ -76,10 +80,29 @@ def seg_sizes(d, seg):
 TAIL_MARK = "landing pad tail copy for core"
 TRUNK_MARK = "landing pad trunk"
 PAD_RE = re.compile(r"u_pd\d+_")
+BUF_MARK = "module ot_dp_pbuf "
+BUF_CELL = """
+// ot_dp_pbuf (PAD-HOP-FORM 12-25): one kept BUFx3 per bit in the place of a hop lockup latch, 0 cycles; pad_hop_forms.py chooses it
+module ot_dp_pbuf #(parameter integer W = 1) (
+    input  wire [W-1:0] a,
+    output wire [W-1:0] y
+);
+`ifdef SYNTHESIS
+    genvar b;
+    generate
+        for (b = 0; b < W; b = b + 1) begin : g_b
+            (* keep *) BUFx3_ASAP7_75t_R u_b (.A(a[b]), .Y(y[b]));
+        end
+    endgenerate
+`else
+    assign y = a;
+`endif
+endmodule
+"""
 
 
 def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, tail_groups=0, core_types=(), unchain=True,
-          pad_min_stations=0, inst_seg=None, no_latch_re=None):
+          pad_min_stations=0, inst_seg=None, no_latch_re=None, buf=None, ring_stages=False):
     if seg < 1:
         raise LkError("seg must be >= 1")
     mod = re.search(r"\bmodule\s+\w+\s*(#\((?:[^()]|\([^()]*\))*\))?\s*\(", txt)
@@ -95,12 +118,19 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
     names = {i[2] for i in insts}
     sel, qdrv = {}, {}
     skipped = dict(expr=0, port=0)
+    bare = []
     for mt, params, name, s, e, lp in insts:
-        if mt not in DLY or not rx.fullmatch(name):
+        if mt not in DLY or not (rx.fullmatch(name) or ring_stages and RING_SEL.fullmatch(name)):
+            if mt in DLY and RING_RE.fullmatch(name) and not ring_stages:
+                bare.append(name)
+            elif mt in DLY and RING_RE.fullmatch(name):      # a ring's own stages must never miss their hop latches unseen
+                raise LkError(f"ring stages {name} are not selected by the name pattern: they would get no hop latch")
             continue
         cs = conns(body, lp, e)
         if "d" not in cs or "q" not in cs or not IDENT.fullmatch(cs["q"][0]):
             skipped["expr"] += 1
+            if ring_stages and RING_RE.fullmatch(name):
+                raise LkError(f"ring stages {name}: d / q form not understood, they would get no hop latch")
             continue
         end = body.index(";", e) + 1
         eol = body.find("\n", end)
@@ -180,7 +210,7 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
     for name, x in sel.items():
         W, base = x["W"], x["base"]
         seg_x = min(seg, limits.get(name, seg))
-        if pad_min_stations > 0 and not x["tail"] and PAD_RE.match(name):
+        if pad_min_stations > 0 and not x["tail"] and (PAD_RE.match(name) or ring_stages and RING_RE.match(name)):
             seg_x = min(seg_x, max(1, x["D"] // pad_min_stations))
         sizes = seg_sizes(x["D"], seg_x)
         if x["tail"]:
@@ -215,6 +245,13 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
             nsplit += 1
             nseg += len(sizes)
         edits.append((x["span"][0], x["span"][1], "\n".join(lines) + f"  // kit_dly_lockup: {name} D {x['D']}" + (f" (unchained, +{x['unch']} stages)" if x["unch"] else "")))
+    if bare:
+        print(f"kit_dly_lockup: WARNING {len(bare)} ring stage lines (u_r8b_*) get no hop latch; plan key ring_stages turns them on: {sorted(bare)[:4]}", file=sys.stderr)
+    # PAD-HOP-FORM: named latches (exact instance names) that are a kept buffer instead; every kind, also delay -> core
+    buf = set(buf or ())
+    gone = sorted(buf - {l["inst"] for l in lat})
+    bufs = [l for l in lat if l["inst"] in buf]
+    lat = [l for l in lat if l["inst"] not in buf]
     if not lat and not edits:
         return txt, [], dict(selected=len(sel), split=0, segments=0, skipped=skipped, **({"dropped": dropped} if nolatch else {}))
     for a, b, new in sorted(edits, reverse=True):
@@ -226,6 +263,11 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
         tail.append(f"`ifdef {guard}")
     tail.append("    // transparent-low lockup latches (ot_dp_lk), 0 cycles; clock_taps.tcl hangs each u_fl_* on its launch flop's tap")
     tail += [f"    ot_dp_lk #(.W({l['W']})) {l['inst']} (.clk({l['clk']}), .d({l['d']}), .q({l['q']}));" for l in lat]
+    if bufs:
+        if guard:
+            raise LkError("buffer hops and --guard do not go together")
+        tail.append("    // PAD-HOP-FORM: kept buffer in the place of the hop latch, 0 cycles (pad_hop_forms.py)")
+        tail += [f"    ot_dp_pbuf #(.W({l['W']})) {fresh('u_fb_' + l['inst'][5:])} (.a({l['d']}), .y({l['q']}));" for l in bufs]
     if guard:
         tail.append("`else")
         tail += [f"    assign {l['q']} = {l['d']};" for l in lat]
@@ -240,11 +282,16 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
                  stages=sum(x["W"] * x["D"] for x in sel.values()), unchained=nunch, unchained_stages=unch_stages)
     if nolatch:
         stats["dropped"] = dropped
-    return txt[:hdr_end] + body, lat, stats
+    if buf:
+        stats.update(buffers=len(bufs), buffer_bits=sum(l["W"] for l in bufs), buffer_names=sorted(l["inst"] for l in bufs), buffers_missing=gone)
+    out = txt[:hdr_end] + body
+    if bufs and BUF_MARK not in out:
+        out = out.rstrip("\n") + "\n" + BUF_CELL
+    return out, lat, stats
 
 
 def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None, module=None,
-              no_latch_re=None):
+              no_latch_re=None, buf=None, ring_stages=False):
     """gen_phys entry (budgets.r_dly_lockup): the post-pass on every staged *_bound.sv of the kit that instantiates a delay cell.
     inst_seg gives smaller segment limits for exact bound instance names, retaining the type default for all other lines.
     core_re (plan key out_latch_re, LANDFACE 11-29): instances whose name fullmatches it read like a hard core, so a delay line
@@ -263,7 +310,7 @@ def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=Tr
         if "ot_dp_dly" not in src:
             continue
         txt, lat, stats = apply(src, seg=seg, tail_groups=tail_groups, core_types=core_types, cores=cores, unchain=unchain,
-                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re, no_latch_re=no_latch_re)
+                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re, no_latch_re=no_latch_re, buf=buf, ring_stages=ring_stages)
         if txt != src:
             tmp = f.with_name(f.name + ".dlk_tmp")
             tmp.write_text(txt)
@@ -274,6 +321,13 @@ def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=Tr
         miss = [x for x in no_latch_re if not any(re.fullmatch(x, n) for n in hit)]
         if miss:
             raise LkError(f"no_latch: no latch matches {miss[:5]} ({len(miss)} of {len(no_latch_re)})")
+    if buf:                                          # fail closed the same way: the forms file is for another bundle
+        hit = {n for s in out.values() for n in s.get("buffer_names", [])}
+        miss = sorted(set(buf) - hit)
+        if miss:
+            raise LkError(f"hop forms: no latch named {miss[:5]} ({len(miss)} of {len(set(buf))})")
+        if sum(bool(s.get("buffers")) for s in out.values()) > 1:
+            raise LkError("hop forms: buffers in more than one bound file (ot_dp_pbuf would be defined twice)")
     return out
 
 
