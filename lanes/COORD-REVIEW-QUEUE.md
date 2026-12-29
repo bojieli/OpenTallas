@@ -92634,3 +92634,5 @@ intel3: ok
 - 2026-12-29 02:22 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 02:22 PST HOST-DOWN epyc14 since 12-29 10:21 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 02:23 PST trend: intel3 scratch2 193792 MB.
+- OPS-LANE 02:24 PST trend: epyc10 scratch2 118818 MB (floor 50 GB), epyc14 scratch2 91978 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 02:24 PST HOST-DOWN epyc14 since 12-29 10:21 UTC: Timeout, server 88.216.197.85 not responding.
