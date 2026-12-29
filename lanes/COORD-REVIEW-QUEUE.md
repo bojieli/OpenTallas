@@ -92122,3 +92122,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 173.3 h: no stage log, cpu idle 0.0 cores, job 173.3 h (hung)
 - OPS-LANE 23:52 PST trend: intel3 scratch2 132371 MB.
 - 2026-12-28 23:53 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:53Z
+- 2026-12-28 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-28 23:10:11 post-checkout flag=0 prev=2b1b657868f5 new=2b1b657868f5 user=ubuntu cwd=/home/ubuntu/coord cmd:[1129122 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh DRC-FIX: DONE post lanes/posts-auto/DRC-FIX.md ]
