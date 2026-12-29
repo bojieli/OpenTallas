@@ -92271,3 +92271,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9d460a8b2a70: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-29 00:27 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 00:27 PST FLEET load table: 2026-12-29T08:27:21Z | intel2 18.64/112 484GB MemAvailable, disk 98% used | epyc7 70.69/96 133GB MemAvailable, disk 98% used | epyc8 92.73/96 113GB MemAvailable, disk 99% used | epyc9 59.43/96 457GB MemAvailable, disk 98% used | epyc10 41.65/96 459GB MemAvailable, disk 99% used | epyc13 30.27/96 463GB MemAvailable, disk 99% used | epyc14 46.57/96 313GB MemAvailable, disk 99% used | intel3 20.52/112 629GB MemAvailable, disk 93% used
+- OPS-LANE 00:28 PST trend: intel3 scratch2 260116 MB.
