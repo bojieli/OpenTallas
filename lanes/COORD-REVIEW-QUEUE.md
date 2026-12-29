@@ -92450,3 +92450,13 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - OPS-LANE 01:23 PST trend: intel3 scratch2 198943 MB.
 - 01:24 DIE-QC epyc14 scratch2 free  GB, falling 187 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 115G; epyc14 ?; epyc9 98% 173G; epyc10 99% 129G; epyc7 98% 197G; intel3 95% 195G;
+- 2026-12-29 01:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:25Z
+# UNIT-FAIL 2026-12-29 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
