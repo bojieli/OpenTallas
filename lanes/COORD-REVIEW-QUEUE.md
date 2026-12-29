@@ -90637,3 +90637,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 166.3 h: no stage log, cpu idle 0.0 cores, job 166.3 h (hung)
 - OPS-LANE 16:55 PST trend: intel3 scratch2 68578 MB.
 - 2026-12-28 16:56 PST DIED [C1X-A] ot-run oth-ubuntu-3144736-1798499401 on outgoing-giraffe: rc=137 after 6415 s, ended 00:56:49 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t4_strip/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_strip/work/gen/dsdv_slice_c1x_C__t4 --stage /srv/opentallas-scr | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./run_place.log: 150 | 0.7747 | 1.454815e+07 | -1.44% | 1.21e-11 | ./run_place.log: 160 | 0.7778 | 1.434036e+07 | -1.43% | 1.97e-11 | ./run_place.log: 170 | 0.7697 | 1.411370e+07 | -1.58% | 3.21e-11 | ./run_place.log: 180 | 0.7649 | 1.379619e+07 | -2.25% | 5.24e-11 | ./run_place.log: 190 | 0.7730 | 
+- 2026-12-28 16:56 PST HOST-UP epyc14 after 16 min
