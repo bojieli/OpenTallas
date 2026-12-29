@@ -94690,3 +94690,4 @@ intel3: ok
 - OPS-LANE 14:17 PST trend: intel3 scratch2 249257 MB.
 - OPS-LANE 14:17 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63489 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 14:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-29 14:17 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:17Z
