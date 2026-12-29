@@ -13057,3 +13057,4 @@
 - 2026-12-28 23:20 PST FLEET epyc14 scratch2 free 102 GB (< 150): fleet floor alarm
 - 2026-12-28 23:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.2 h old (> 12 h); no counted database is released;
 - 2026-12-28 23:21 PST FLEET epyc8 scratch2 free 153 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-28 23:22 PST FLEET watch: epyc7 MemAvailable 3.2% (line 10%, level 2). Top 3 by memory: 63 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;61 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;42 GB /otc-379909-9186 paused=false oth-ubuntu-114012-1798524811; No action by me.
