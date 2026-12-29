@@ -13087,3 +13087,4 @@
 - 2026-12-29 00:29 PST FLEET watch: epyc8 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 56 GB /dpkit-gunit__t1-4039094 paused=false oth-ubuntu-4037895-1798490372;55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;46 GB /dpkit-serdes__t15__cla2127225-3537368 paused=false oth-ubuntu-3377600-1798499818; No action by me.
 - 2026-12-29 00:30 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
 - 2026-12-29 00:35 PST FLEET watch: epyc7 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 134 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;63 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;48 GB /otc-1854202-29560 paused=false oth-ubuntu-1853714-1798499315; No action by me.
+- 2026-12-29 00:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.04; load 34.83
