@@ -1,4 +1,4 @@
-# 2026-12-29 08:11 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-29 08:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -663,7 +663,7 @@ QC	sta_region_nb0_h17_n7_s8_bt3	9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521c
 QC	sta_region_nb0_h18_n7_s8_bt3	2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	tt_ctlm	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	0	272715	273552	3542	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_astk	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	0	124717	124788	1790	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_head_eighth_e0	32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_head_eighth_e0	bc6fcb305c1ab0f16a7386f1c3a856af18923d27f6a1edc3f34d288b7641890b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 KV	kv3_head_eighth_e1	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	0	142300	142327	642	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	0	152175	152203	1454	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	0	157497	157525	1454	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
