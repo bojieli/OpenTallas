@@ -92509,3 +92509,4 @@ intel3: ok
 - OPS-LANE 01:48 PST trend: epyc10 scratch2 120812 MB (floor 50 GB), epyc14 scratch2 93480 MB (floor 150 GB).
 - 2026-12-29 01:50 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-29 01:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 98 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-29 01:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9d460a8b2a70: RuntimeError: /srv/opentallas-scratch2/claude/rt: 95 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
