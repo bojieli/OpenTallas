@@ -92325,3 +92325,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - OPS-LANE 00:48 PST trend: intel3 scratch2 260166 MB.
 - 2026-12-29 00:48 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:48Z: MemAvailable 368 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 00:52 PST DIED [hub-coord] ot-run oth-ubuntu-2125900-1798519916 on tolerant-swine: rc=6 after 20579 s, ended 00:52:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op_pv67036687.log, cmd: --mem 100 --threads 16 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/jobs/op_pv67036687 --hosts epyc7 -- env OT_LANE=LOGICFIX | class=DESIGN-FAIL cause=ot-run: BLOCKED 102 min: --disk 20 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load /
+- 2026-12-29 00:53 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:53Z
