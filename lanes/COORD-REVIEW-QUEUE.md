@@ -92467,3 +92467,5 @@ intel3: ok
 - 2026-12-29 01:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 01:29 PST FLEET load table: 2026-12-29T09:28:48Z | intel2 7.20/112 491GB MemAvailable, disk 98% used | epyc7 87.96/96 160GB MemAvailable, disk 98% used | epyc8 94.11/96 204GB MemAvailable, disk 99% used | epyc9 48.76/96 362GB MemAvailable, disk 98% used | epyc10 37.88/96 445GB MemAvailable, disk 99% used | epyc13 26.60/96 513GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 49.62/112 453GB MemAvailable, disk 95% used
 - 2026-12-29 01:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:30
+- 2026-12-29 01:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-29 01:31 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:31Z
