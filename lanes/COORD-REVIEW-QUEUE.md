@@ -91018,3 +91018,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 recip2bf drc stage 60.8 h job 60.8 h: no new meaningful log line for 60.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 168.3 h: no stage log, cpu idle 0.0 cores, job 168.3 h (hung)
+- 2026-12-28 18:53 PST FLEET epyc14 scratch2 free 73 GB (< 150): fleet floor alarm
