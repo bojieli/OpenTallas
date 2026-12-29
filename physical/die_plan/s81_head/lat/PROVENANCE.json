@@ -1,12 +1,12 @@
 {
  "schema": "opentallas.s81_head.lat_provenance.v2",
  "generated_by": "tools/s81_head/head_sched_authority.py gen (calls tools/die_plan/gen.py latency)",
- "plan": "head_rp21z20NF15f_r18w14a_1130",
- "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
- "sidecar_sha256": "b9272a9184e7eae540fbda1aea28d6bcb9439cbf9f908d7bf7ec184bf15cfeff",
- "plan_digest": "c5c712ca03bbfccd",
+ "plan": "autoloop-lag",
+ "plan_sha256": "317c6ad6d6000fffb24b548e3aa70d6368051e3997013a93a0d98a9e7c249c1c",
+ "sidecar_sha256": "c2ed74acfee87fcb0dab86b11ef392342c40d5de6d5bb0259d2cc746bd8bb3ff",
+ "plan_digest": "e528478b7829bc4b",
  "lat_params": 334,
- "lat_pkg_sha256": "2b09aa6b95ed73e6ee647a2cb96f10f62426aed857eaab4227d2141fadb7e528",
- "latency_json_sha256": "4c85242943e2e37f45a5790ebe4189f90536a221fc337c922bd26cc033fe51ea",
- "authority_sha256": "79c0de6088e90103cafccace591bf45a5156f7c4a98eb1bcdb8015efc2a58ca6"
+ "lat_pkg_sha256": "b69880b72e88dbe1c26ee6004a8e47ae20779cff18898d0934efca8c2e66d20d",
+ "latency_json_sha256": "cfba9eb25fe8eab51f9c91ba4c55304dbfd15be70275128475dff6d342436b39",
+ "authority_sha256": "587a7aff4683026b030013d44cba997da90b7776caacdd19563b226dcb82a53a"
 }
