@@ -91234,3 +91234,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:30
 - 2026-12-28 19:30 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:30Z
 - 2026-12-28 19:30 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 19:30 PST trend: epyc10 scratch2 98548 MB (floor 50 GB), epyc14 scratch2 65726 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 19:31 PST trend: intel3 scratch2 49859 MB.
