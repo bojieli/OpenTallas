@@ -93410,3 +93410,4 @@ epyc14: ok
 intel3: ok
 - 06:25 DIE-QC epyc14 scratch2 free 71 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 06:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:25Z
+- 2026-12-29 06:26 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
