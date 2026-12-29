@@ -94894,3 +94894,5 @@ intel3: ok
 - 2026-12-29 15:30 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/u/2500b281e082 (intel3 oth-ubuntu-2011764-1798535876 m8w, job 14.2 h): no new non-iteration log line for 14.0 h; last meaningful line 14.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2011764-1798535876 <why>.
 - 2026-12-29 15:30 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/u/2500b281e082 (intel3 oth-ubuntu-2011764-1798535876 m8w, job 14.2 h): no new non-iteration log line for 14.0 h; last meaningful line 14.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2011764-1798535876 <why>.
 - 2026-12-29 15:31 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 15:32 PST trend: intel3 scratch2 249257 MB.
+- OPS-LANE 15:33 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
