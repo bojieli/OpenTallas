@@ -10,6 +10,9 @@ read from a DEF written by the same session) and split into
   class C  Corner Spacing (nets only) where a marker corner is NOT a convex corner of the merged metal and plain spacing holds
   class D  single-net Min Width / Min Step on a router patch rectangle flush on the net's own metal (merged width legal)
   class E  M2 / M3 two-net EOL keep-out drawn from the SIDE of a class-D patch (never above M3)
+  class M  M3 only: Corner Spacing between two true convex corners whose DIAGONAL is >= 20 nm, with no overlap in x or y.  ASAP7 design rule manual,
+           Table 3.12.1 (M1-M3), rule S.6: "Minimum corner-to-corner spacing between two M1 polygons >= 20 nm".  The router's LEF rule measures the
+           larger of the two offsets instead, so 18 x 11 nm (21.1 nm) is reported.  Field class_m only when there is one.  NEVER on M4 and above: there end-to-end spacing (M4.S.3) decides
   real     EVERYTHING ELSE: Short, any pin / instance / obstruction source, cut layers, uncovered gaps, true tip-to-tip corners ...
 
 COUNT RULE (COORD 12-08): router DRC 0 bound to this database by sha256 AND 0 real candidates (count_rule()); the numbers are recorded.
@@ -38,6 +41,7 @@ import concurrent.futures
 import collections
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -266,6 +270,15 @@ def corner_judge(b, ra, rb, need):
             if not plain_ok(ra, rb, need) and ra is not rb: return False, "not a corner but plain spacing under %d" % need
             return True, "marker corner is not a corner of the merged metal (quadrants %d/%d)" % (qa, qb)
     return False, "marker corners do not touch the nets' metal"
+CORNER_DIAGONAL_NM = {"M3": 20}      # ASAP7 manual Table 3.12.1, S.6; only layers listed here are ever judged by the diagonal
+def manual_corner_ok(b, ra, rb, layer):
+    """true corner to corner (both marker corners are convex corners of merged metal, no overlap in x or y) with a diagonal the manual allows"""
+    need = CORNER_DIAGONAL_NM.get(layer)
+    dx, dy = b[2] - b[0], b[3] - b[1]
+    if need is None or dx <= 0 or dy <= 0 or dx * dx + dy * dy < need * need: return False
+    for p, q in (((b[0], b[1]), (b[2], b[3])), ((b[2], b[3]), (b[0], b[1])), ((b[0], b[3]), (b[2], b[1])), ((b[2], b[1]), (b[0], b[3]))):
+        if quads(p, ra) == 1 and quads(q, rb) == 1: return ra is rb or plain_ok(ra, rb, MINW[layer])
+    return False
 def patch_judge(b, own, minw):
     """Min Width / Min Step marker box b = the narrow patch; artifact when own metal abuts a full long side and makes the width legal"""
     w, h = b[2] - b[0], b[3] - b[1]
@@ -465,6 +478,8 @@ def _geometry_verdict(m, need=MIN_GAP_NM):
         ok, why = corner_judge(b, ra, rb, MINW.get(layer, 10 ** 6))
         if ok and len(nets) == 2 and layer in ("M6", "M7") and not table_ok(ra, rb, layer, need):
             return "REAL-CANDIDATE", "non-corner with insufficient metal spacing"
+        if not ok and manual_corner_ok(b, ra, rb, layer):
+            return "ARTIFACT-M", "%s, diagonal %.1f nm, the manual asks for %d" % (why, math.hypot(b[2] - b[0], b[3] - b[1]), CORNER_DIAGONAL_NM[layer])
         return ("ARTIFACT-C" if ok else "REAL-CANDIDATE"), why
     if rule in ("Min Width", "Min Step") and len(nets) == 1:
         ok, why = patch_judge(b, by.get(nets[0], []), MINW.get(layer, 10 ** 6))
@@ -557,7 +572,7 @@ def classify(marks, need=MIN_GAP_NM, *, historical=False, load_box=None):
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
     return dict(**({"spacing_probes": profiles} if profiles else {}), report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
-                class_e=cnt["ARTIFACT-E"], **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}), real_candidates=cnt["REAL-CANDIDATE"],
+                class_e=cnt["ARTIFACT-E"], **({"class_m": cnt["ARTIFACT-M"]} if cnt["ARTIFACT-M"] else {}), **({"class_l": cnt["ARTIFACT-L"], "load_box": receipt} if receipt is not None else {}), real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
                 real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
                 real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20],

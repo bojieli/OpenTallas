@@ -386,7 +386,7 @@ E_WANT = ["ARTIFACT-D", "ARTIFACT-E", "ARTIFACT-D", "REAL-CANDIDATE"]
 @pytest.mark.parametrize("want, m", CASES)
 def test_real_site_and_planted_twin(want, m):
     got = T.classify([m], historical=True)
-    key = {"ARTIFACT-A": "class_a", "ARTIFACT-B": "class_b", "ARTIFACT-C": "class_c", "ARTIFACT-D": "class_d", "ARTIFACT-E": "class_e"}.get(want)
+    key = {"ARTIFACT-A": "class_a", "ARTIFACT-B": "class_b", "ARTIFACT-C": "class_c", "ARTIFACT-D": "class_d", "ARTIFACT-E": "class_e", "ARTIFACT-M": "class_m"}.get(want)
     if want == "REAL-CANDIDATE":
         assert got["real_candidates"] == 1, got["by_rule"]
     else:
@@ -1531,3 +1531,61 @@ def test_classd_minstep_in_one_grid_becomes_an_undecided_row_that_blocks_clean(t
     with pytest.raises(T.LoadBoxStop):
         T.run(odb)
     assert T.main(["--odb", str(odb)]) == 2
+
+
+# class M: M3 corners by the manual's diagonal (ASAP7 manual Table 3.12.1, S.6: 20 nm corner to corner)
+def m3_corner(dx, dy, layer="M3", flip=False, extra=(), srcs=("net:p", "net:q"), long=400):
+    """p ends below left, q starts above right; the gap between the two convex corners is dx x dy"""
+    ax, ay = 5000, 5000
+    p, q = [ax - 18, ay - long, ax, ay], [ax + dx, ay + dy, ax + dx + 18, ay + dy + long]
+    box = [ax, ay, ax + dx, ay + dy]
+    if flip:
+        w = 2 * ax
+        p, q, box = [[w - r[2], r[1], w - r[0], r[3]] for r in (p, q, box)]
+    return M("Corner Spacing", layer, box, list(srcs), [S(p, "wire", "p"), S(q, "wire", "q" if len(srcs) == 2 else "p"), *extra])
+
+
+@pytest.mark.parametrize("flip", (False, True))
+@pytest.mark.parametrize("dx, dy, want", [
+    (18, 11, "M"),                      # 21.1 nm: kv3_head_eighth_e0 77bf22569002, M3 at 22770,165308
+    (12, 16, "M"), (16, 12, "M"),       # exactly 20.0 nm
+    (6, 19, "R"), (19, 6, "R"),         # 19.92 nm
+    (14, 14, "R"), (17, 10, "R"),       # 19.80 and 19.72 nm
+    (8, 8, "R"),
+])
+def test_m3_corner_is_judged_by_the_diagonal(dx, dy, want, flip):
+    got = T.classify([m3_corner(dx, dy, flip=flip)])
+    assert (got.get("class_m", 0), got["real_candidates"]) == ((1, 0) if want == "M" else (0, 1)), got["by_rule"]
+    if want == "M":
+        assert got["by_rule"] == {"ARTIFACT-M Corner Spacing M3": 1}
+
+
+@pytest.mark.parametrize("layer", ("M1", "M2", "M4", "M5", "M6", "M7", "M8", "M9"))
+@pytest.mark.parametrize("dx, dy", [(18, 11), (35, 24), (17, 24)])                       # the two M4 gaps of qkd_hr_phy_pad c4e0930fa7b7
+def test_the_diagonal_never_counts_on_another_layer(layer, dx, dy):
+    got = T.classify([m3_corner(dx, dy, layer=layer)])
+    assert "class_m" not in got and got["real_candidates"] == 1, got["by_rule"]
+
+
+@pytest.mark.parametrize("dx, dy", [(0, 25), (25, 0), (0, 19)])
+def test_no_gap_in_one_direction_is_not_a_corner(dx, dy):
+    got = T.classify([m3_corner(dx, dy)])
+    assert "class_m" not in got, got["by_rule"]
+
+
+def test_facing_metal_closer_than_the_spacing_keeps_the_corner_real():
+    assert T.classify([m3_corner(18, 11)])["class_m"] == 1
+    assert T.classify([m3_corner(18, 11, extra=[S([5010, 4800, 5028, 4900], "wire", "q")])]).get("class_m", 0) == 0      # q also runs 10 nm beside p: real
+
+
+def test_a_pin_or_obstruction_source_is_never_judged_by_the_diagonal():
+    got = T.classify([m3_corner(18, 11, srcs=("net:p", "inst:u1"))])
+    assert "class_m" not in got and got["real_candidates"] == 1
+
+
+@pytest.mark.parametrize("srcs", [("net:p", "net:q"), ("net:p",)])
+def test_a_marker_whose_corners_touch_no_metal_stays_real(srcs):
+    m = m3_corner(18, 11, srcs=srcs)
+    m["box"] = [m["box"][0] + 200, m["box"][1] + 600, m["box"][2] + 200, m["box"][3] + 600]
+    got = T.classify([m])
+    assert "class_m" not in got and got["real_candidates"] == 1, got["by_rule"]

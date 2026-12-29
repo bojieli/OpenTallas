@@ -143,7 +143,7 @@ def evidence(directory):
     report = directory / "raw.rpt"
     raw = raw_report(report.read_text())
     counts = [truth[k] for k in ("report_markers", "real_candidates", "class_a", "class_b",
-                                 "class_c", "class_d", "class_e")]
+                                 "class_c", "class_d", "class_e")] + [truth.get("class_m", 0)]
     require(all(type(c) is int and c >= 0 for c in counts)
             and counts[0] == sum(counts[1:]) == len(raw), "invalid DRC accounting")
     witness = read(directory / "landing_geometry.json")

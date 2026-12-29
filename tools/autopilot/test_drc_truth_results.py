@@ -87,6 +87,19 @@ def test_real_zero_replaces_an_older_worse_count_and_real_positive_replaces_an_o
     assert TM.drc_state(dict(row, odb_sha256=SHA["u1"])) == "proven" and TM.drc_state(dict(row, odb_sha256=SHA["u2"])) == "fail"
 
 
+def test_the_m3_corner_class_belongs_to_the_class_sum(tmp_path, capsys):
+    lanes = lanes_of(tmp_path)
+    ok, short = result(SHA["u1"], real=0), result(SHA["u2"], real=0)
+    for d in (ok, short):
+        d.update(class_m=1, report_markers=d["report_markers"] + 1)
+        d["load_box"]["passes"][0]["markers"] += 1
+    short.pop("class_m")                                                             # the same record without the field: one marker is unexplained
+    tsv(lanes, put(lanes, "u1", ok), put(lanes, "u2", short))
+    TM.set_sweep(lanes)
+    assert TM._SWEEP.get(SHA["u1"]) == 0 and SHA["u2"] not in TM._SWEEP
+    assert "classes add up to" in capsys.readouterr().err
+
+
 def test_a_truth_row_never_picks_the_friendlier_count_when_two_sweep_rows_disagree(tmp_path):
     lanes = lanes_of(tmp_path)
     (lanes / "evidence" / "SIGNED-DRC-SWEEP2").mkdir(parents=True, exist_ok=True)
