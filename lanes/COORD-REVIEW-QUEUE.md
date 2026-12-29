@@ -90583,3 +90583,4 @@ intel3: ok
 - 2026-12-28 16:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 58.649218810 s (samples 107.579650334,46.898896277,58.649218810, io PSI avg10/avg60 19.45 10.81) at 00:36Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-28 16:40 PST FLEET epyc8 disk 16:40 PST: 99% used, 82 GB free (posted on change only: bucket or >=15 GB step; last 44 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-28 16:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> a908c0d98a58 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 16:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.5 h old (> 12 h); no counted database is released;
