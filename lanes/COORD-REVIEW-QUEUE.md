@@ -91701,3 +91701,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:57Z
 - 2026-12-28 21:58 PST DIED [C3X-LEPE] ot-run oth-ubuntu-2652659-1798523812 on outgoing-giraffe: rc=1 after 126 s, ended 05:58:52 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/hop/TC.txt, cmd: --mem 24 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/g | class=TOOL-TRACEBACK cause=Error: hop.tcl, 14 can't read "S": no such variable
 - 2026-12-28 21:59 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 05:59Z: MemAvailable 524 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-28 22:00 PST FLEET HOSTS TABLE 2026-12-28 22:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 255 / 1007 | 169 | 110.49 / 96 | ? / ? | -
+  epyc8 | 147 / 1007 | 132 | 164.32 / 96 | ? / ? | -
+  epyc9 | 422 / 1007 | 133 | 60.24 / 96 | ? / ? | -
+  epyc10 | 514 / 1007 | 168 | 28.08 / 96 | ? / ? | -
+  epyc13 | 209 / 1007 | 162 | 48.55 / 96 | ? / ? | -
+  epyc14 | 454 / 1007 | 188 | 31.96 / 96 | ? / ? | -
+  intel3 | 735 / 1007 | 117 | 7.61 / 112 | ? / ? | -
+  intel2 | 463 / 1007 | 67 | 7.61 / 112 | ? / ? | -

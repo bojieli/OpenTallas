@@ -11252,3 +11252,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-28 21:32 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 72 GB, falling 11 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-28 21:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 68 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:51 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 27 GB, falling 16 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 top holders on /srv/opentallas-scratch2: pid 2866529 [git grep -n OT_S81SL_XS_XBPIPE\|OT_S81SL_XS_RDHOP\|OT_S81SL_XS4_XOUT\|OT_S81SL_XS4_NARROW origin/main -- rtl physical tools :!rtl/dsrom_sys/s81_dv/slice/ot_s81s] 27.5 GB TOP-WRITERS on intel3 (written last hour): S81-LINK 12 GB/h; RD-C1X-STREAMER 4 GB/h; REVIEW-SVCHI 1 GB/h; DRC-FIX 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel3 (superseded source trees only), OFF: no approval switch file ALERT top writer lane S81-LINK (/srv/opentallas-scratch2/claude/S81-LINK, 12 GB written in the last hour) on intel3: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-28 22:00 PST FLEET HOSTS TABLE 2026-12-28 22:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 255 / 1007 | 169 | 110.49 / 96 | ? / ? | -
+  epyc8 | 147 / 1007 | 132 | 164.32 / 96 | ? / ? | -
+  epyc9 | 422 / 1007 | 133 | 60.24 / 96 | ? / ? | -
+  epyc10 | 514 / 1007 | 168 | 28.08 / 96 | ? / ? | -
+  epyc13 | 209 / 1007 | 162 | 48.55 / 96 | ? / ? | -
+  epyc14 | 454 / 1007 | 188 | 31.96 / 96 | ? / ? | -
+  intel3 | 735 / 1007 | 117 | 7.61 / 112 | ? / ? | -
+  intel2 | 463 / 1007 | 67 | 7.61 / 112 | ? / ? | -
