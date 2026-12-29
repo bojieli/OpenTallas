@@ -94129,3 +94129,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 184.3 h: no stage log, cpu idle 0.0 cores, job 184.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 183.6 h: no stage log, cpu idle 0.0 cores, job 183.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 184.3 h: no stage log, cpu idle 0.0 cores, job 184.3 h (hung)
+- 2026-12-29 10:52 PST FLEET ALERT epyc8 scratch2 free 47 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
