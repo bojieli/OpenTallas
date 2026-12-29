@@ -91892,3 +91892,10 @@ intel3: ok
 - 2026-12-28 22:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: ot-run backend check failed
 - OPS-LANE 22:52 PST trend: epyc10 scratch2 191219 MB (floor 50 GB), epyc14 scratch2 108059 MB (floor 150 GB).
 - 2026-12-28 22:53 PST HOST-DOWN epyc14 since 12-29 06:51 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 22:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 22:52 PST: 143 running jobs, PROGRESSING 114, PLATEAU 0, SLOW 23, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 64.8 h job 64.8 h: no new meaningful log line for 64.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 7.9 h job 7.9 h: no new meaningful log line for 7.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 7.9 h job 7.9 h: no new meaningful log line for 7.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 172.3 h: no stage log, cpu idle 0.0 cores, job 172.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 171.6 h: no stage log, cpu idle 0.0 cores, job 171.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 172.3 h: no stage log, cpu idle 0.0 cores, job 172.3 h (hung)
