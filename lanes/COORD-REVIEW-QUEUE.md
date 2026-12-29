@@ -91477,3 +91477,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
 - OPS-LANE 20:56 PST trend: intel3 scratch2 41231 MB.
 - 2026-12-28 20:56 PST DIED [DRC-FIX] ot-run otrun-renewed-glider-920067 on renewed-glider: rc=78 after 1 s, ended 04:56:32, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/00c6f465f52b.log, cmd: --mem 180 --threads 8 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/00c6f465f52b --disk 20 -- docker run -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (88 of 150 GB scratch free); a draining host takes no
+- 2026-12-28 20:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:57Z
