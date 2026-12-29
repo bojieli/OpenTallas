@@ -91929,3 +91929,4 @@ intel3: ok
 - 2026-12-28 23:00 PST FLEET die-memwatch: epyc7 MemAvailable 5% (58 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1046999-1798527190;ot-heavy-exit oth-ubuntu-2660853-1798521119;]; largest resident containers: otc-1007103-8598 810.8MiB;dpkit-kv3_pv_v1n-3102838 62.5GiB;prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 61.79GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-28 23:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 167 GB, load 202.51 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 104 GB, load 57.29 (hw threads 96), job threads ?/?. Redirect the next launches.
