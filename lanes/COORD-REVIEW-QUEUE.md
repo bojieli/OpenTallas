@@ -91806,3 +91806,15 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 22:21 PST trend: epyc10 scratch2 162047 MB (floor 50 GB), epyc14 scratch2 117293 MB (floor 150 GB).
 - OPS-LANE 22:22 PST trend: intel3 scratch2 175845 MB.
 - 2026-12-28 22:24 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 121 GB, falling 93 GB/h, floor 50 GB in 0.8 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): DECK-CENSUS 29 GB/h units oth-ubuntu-1142908-1798500077,oth-ubuntu-1742981-1798524790,oth-ubuntu-1743016-1798524790,oth-ubuntu-1753417-1798524829 +3; SVC-LO-A-T291 9 GB/h units oth-ubuntu-1005773-1798521860; DRC-FIX 4 GB/h units oth-ubuntu-1309100-1798523000; C1X-A 4 GB/h; SF-SVC-S6 3 GB/h units oth-ubuntu-3349551-1798491755 AUTO-RETIRE would run on epyc14 (superseded source trees only), OFF: no approval switch file ALERT top writer lane DECK-CENSUS (/srv/opentallas-scratch2/claude/DECK-CENSUS, 33 GB written in the last hour) on epyc14: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-28 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 129G; epyc14 99% 109G; epyc9 98% 152G; epyc10 98% 155G; epyc7 99% 146G; intel3 95% 172G;
+- 2026-12-28 22:25 PST FLEET load table: 2026-12-29T06:25:20Z | intel2 6.69/112 468GB MemAvailable, disk 98% used | epyc7 225.18/96 166GB MemAvailable, disk 99% used | epyc8 102.28/96 205GB MemAvailable, disk 99% used | epyc9 64.60/96 409GB MemAvailable, disk 98% used | epyc10 54.03/96 340GB MemAvailable, disk 98% used | epyc13 52.33/96 262GB MemAvailable, disk 98% used | epyc14 51.50/96 257GB MemAvailable, disk 99% used | intel3 16.89/112 727GB MemAvailable, disk 95% used
+- 2026-12-28 22:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:25Z
+# UNIT-FAIL 2026-12-28 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
