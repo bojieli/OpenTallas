@@ -91699,3 +91699,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | 247 GB | 0 | 189 GB free | new folders ok |
   | intel3 | 658 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-28 21:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:57Z
+- 2026-12-28 21:58 PST DIED [C3X-LEPE] ot-run oth-ubuntu-2652659-1798523812 on outgoing-giraffe: rc=1 after 126 s, ended 05:58:52 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/hop/TC.txt, cmd: --mem 24 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/g | class=TOOL-TRACEBACK cause=Error: hop.tcl, 14 can't read "S": no such variable
