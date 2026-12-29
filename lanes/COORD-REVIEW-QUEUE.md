@@ -90445,3 +90445,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 16:08 PST DIED [COUNT] ot-run oth-ubuntu-3113270-1798492002 on loved-redfish: rc=137 after 10918 s, ended 00:08:35, log /srv/opentallas-scratch2/claude/COUNT-s6c/dce8dc151fbf/run.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 64 --threads 4 --disk 4 -- docker run --rm --network none  | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./a90cb327634e/run.log: OT-RUN-EVIDENCE ./d0c405541add/run.log: OT-RUN-EVIDENCE ./61b86d4dadc0/run.log: OT-RUN-EVIDENCE ./61b86d4dadc0/short.log: Edges: 39938225 (flat) 3195054 (hierarchical) ./a90cb327634e/run.log: OT-RUN-EVIDENCE ./d0c405541add/run.log: OT-RUN-EVIDENCE ./61b86d4dadc0/run.log: OT-R
 - 2026-12-28 16:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-28 16:09 PST HOST-DOWN epyc14 since 12-29 00:08 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 16:09 PST DIED [COUNT] ot-run oth-ubuntu-3155028-1798491558 on mighty-parakeet: rc=1 after 11443 s, ended 00:09:52, log /srv/opentallas-scratch2/claude/COUNT-s6c/4fe56771b3d7/run.log, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT-s6c --mem 32 --threads 4 --disk 4 -- docker run --rm --network none | class=OOM cause=OT-RUN-EVIDENCE ./4fe56771b3d7/run.log: /w/unit16.sh: line 11: 111 Killed klayout -b -r /w/short.lydrc -rd in_ | evidence=./4fe56771b3d7/run.log: ot-run: io pressure full avg60: epyc13 0.6 % ./4fe56771b3d7/run.log: ot-run: -> epyc13 ./4fe56771b3d7/run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/ee734c8b794d (current; TOOLSTALE reference for the whole run) ./4fe56771b3d7
+- 2026-12-28 16:09 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 00:09Z
+- 2026-12-28 16:09 PST FLEET HOSTS TABLE 2026-12-28 16:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 563 / 1007 | 138 | 72.60 / 96 | ? / ? | -
+  epyc8 | 259 / 1007 | 43 | 71.11 / 96 | ? / ? | -
+  epyc9 | 421 / 1007 | 123 | 46.69 / 96 | ? / ? | -
+  epyc10 | 254 / 1007 | 100 | 44.62 / 96 | ? / ? | -
+  epyc13 | 295 / 1007 | 103 | 83.60 / 96 | ? / ? | -
+  epyc14 | 136 / 1007 | 110 | 100.64 / 96 | ? / ? | -
+  intel3 | 359 / 1007 | 74 | 39.54 / 112 | ? / ? | -
+  intel2 | 482 / 1007 | 76 | 9.26 / 112 | ? / ? | -
