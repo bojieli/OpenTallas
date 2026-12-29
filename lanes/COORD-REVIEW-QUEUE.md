@@ -93447,3 +93447,4 @@ intel3: ok
 - 2026-12-29 06:43 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 96 GB, falling 10 GB/h, floor 50 GB in 4.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): DRC-FIX 7 GB/h; SF-QC-SLWE2 1 GB/h; RD-APPLY-LEP 0 GB/h; ARCHIVE-SPACE-HG 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 06:44 PST trend: intel3 scratch2 157975 MB.
 - 2026-12-29 06:45 PST NOTICE [NOPROG-WATCHDOG -> RD-APPLY-LEP] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/RD-APPLY-LEP/fix_lepe/m1v1 (epyc9 oth-ubuntu-3377973-1798512001 gds, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3377973-1798512001 <why>.
+- 2026-12-29 06:45 PST [PLACE-S81-LEAF watch] LIVE
