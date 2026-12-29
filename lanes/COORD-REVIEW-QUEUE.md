@@ -91835,3 +91835,4 @@ intel3: ok
 - 2026-12-28 22:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 22:30 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 145 GB, load 212.96 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 22:30 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 22:30 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:30Z
