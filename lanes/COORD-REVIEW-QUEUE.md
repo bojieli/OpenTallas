@@ -92191,3 +92191,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:14 PST HOST-DOWN epyc14 since 12-29 08:11 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-29 00:14 PST DIED [C3X-LEPE] ot-run oth-ubuntu-1145035-1798531966 on outgoing-giraffe: rc=1 after 108 s, ended 08:14:29 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/hop_ff.txt, cmd: --mem 40 --threads 1 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/g | class=TOOL-TRACEBACK cause=Error: hop_ff.tcl, 29 char map list unbalanced
 - 2026-12-29 00:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 08:14Z
+- 2026-12-29 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5288 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
