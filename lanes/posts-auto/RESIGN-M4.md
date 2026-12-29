@@ -1,0 +1,1 @@
+- 2026-12-28 17:03 PST DONE [RESIGN-M4] ot-run oth-ubuntu-551007-1798505743 on loved-redfish: rc=0 after 454 s, ended 01:03:07, log /srv/opentallas-scratch2/claude/RESIGN-M4/eec9628e5fbe/ot.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/RESIGN-M4/eec9628e5fbe --hosts loved-redfish -- bash /srv/opentallas-scratch2/cla
