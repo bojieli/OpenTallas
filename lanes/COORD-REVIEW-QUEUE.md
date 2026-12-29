@@ -91521,3 +91521,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 381 / 1007 | 32 | 48.44 / 96 | ? / ? | -
   intel3 | 678 / 1007 | 38 | 6.88 / 112 | ? / ? | -
   intel2 | 457 / 1007 | 68 | 10.59 / 112 | ? / ? | -
+- 2026-12-28 21:09 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-1695002 on outgoing-giraffe: rc=78 after 3 s, ended 05:09:39, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79 --mem 8 --threads 2 --max-wait 180 -- bash /srv/o | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (67 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 21:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
