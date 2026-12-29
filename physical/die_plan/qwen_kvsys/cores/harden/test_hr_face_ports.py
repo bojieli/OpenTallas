@@ -221,5 +221,16 @@ class ExtraResets(unittest.TestCase):
                 G.extra_resets(self.CJ, n)
 
 
+
+class SourceFrontend(unittest.TestCase):
+    """yosys 0.68 read_verilog gives an earlier nested `q<=0` priority over a later `q<=d` (core_tx abort_q)."""
+
+    def test_sources_are_read_with_read_slang(self):
+        sh = (Path(__file__).parent / 'hr_face_ports.sh').read_text()
+        pre = sh.split('cat > $O/pre.ys <<YS', 1)[1].split('\nYS', 1)[0]
+        self.assertIn('read_slang --compat=vcs --ignore-assertions -DSYNTHESIS $INC --top $MOD $FILES', pre)
+        self.assertNotIn('read_verilog', pre)
+        self.assertIn('bwmuxmap', pre)
+
 if __name__ == '__main__':
     unittest.main()
