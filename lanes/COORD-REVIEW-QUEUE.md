@@ -91198,3 +91198,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:22 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-3867055 on outgoing-giraffe: rc=78 after 0 s, ended 03:22:14, log none, cmd: --hosts epyc8 --strict-host --dir /dev/shm/cnt3_v4/089d7f0226c9 --mem 12 --threads 1 --max-wait 120 -- bash /dev/shm/cnt3_v4/v4.sh /dev/shm/ | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/cnt3_v4/089d7f0226c9 is under /dev/shm, a RAM filesystem (its records spend memory and 
 - 2026-12-28 19:22 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-3867271 on outgoing-giraffe: rc=78 after 0 s, ended 03:22:14, log none, cmd: --hosts epyc8 --strict-host --dir /dev/shm/cnt3_v4/36036d079e8b --mem 12 --threads 1 --max-wait 120 -- bash /dev/shm/cnt3_v4/v4.sh /dev/shm/ | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/cnt3_v4/36036d079e8b is under /dev/shm, a RAM filesystem (its records spend memory and 
 - 2026-12-28 19:22 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-3867520 on outgoing-giraffe: rc=78 after 0 s, ended 03:22:15, log none, cmd: --hosts epyc8 --strict-host --dir /dev/shm/cnt3_v4/33122f38e90e --mem 12 --threads 1 --max-wait 120 -- bash /dev/shm/cnt3_v4/v4.sh /dev/shm/ | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/cnt3_v4/33122f38e90e is under /dev/shm, a RAM filesystem (its records spend memory and 
+- 2026-12-28 19:22 PST FLEET-FIX HOST TABLE 03:22Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 69 GB free < floor 150 GB  |
+  | epyc7 | 0 GB | 17 (670 GB, oldest 0.1 h) | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 289 GB | 14 (804 GB, oldest 0.2 h) | 93 GB free | new folders ok |
+  | epyc9 | 181 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 432 GB | 0 | 97 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 181 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 45 GB free < floor 50 GB  |
