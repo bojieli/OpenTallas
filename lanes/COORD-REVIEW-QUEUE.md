@@ -92573,3 +92573,6 @@ intel3: ok
   intel2 | 485 / 1007 | 103 | 9.88 / 112 | ? / ? | -
 - 2026-12-29 02:10 PST FLEET epyc8 disk 02:10 PST: 99% used, 100 GB free (posted on change only: bucket or >=15 GB step; last 118 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-29 02:10 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
+- OPS-LANE 02:13 PST trend: intel3 scratch2 193834 MB.
+- OPS-LANE 02:13 PST trend: epyc10 scratch2 119434 MB (floor 50 GB), epyc14 scratch2 93471 MB (floor 150 GB).
+- 2026-12-29 02:13 PST DIED [DRC-FIX] ot-run oth-ubuntu-1133455-1798538307 on loved-redfish: rc=1 after 3988 s, ended 10:13:58, log /srv/opentallas-scratch2/claude/DRC-FIX/v5pcf/qkd_kvs_pcc_h_head_p.log, cmd: --mem 90 --threads 16 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/v5pcf --disk 12 -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./qkd_kvs_pcc_h_head_p.log: [ERROR DRT-1231] Pin hold20163/Y does not have access point | evidence=./qkd_kvs_pcc_h_head_p.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/b6e2cd7fa17b (current; TOOLSTALE reference for the whole run) ./qkd_kvs_pcc_h_head_p.log: ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable 161 - 48 headroom - 56 ex
