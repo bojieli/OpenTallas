@@ -93084,3 +93084,4 @@ intel3: ok
   epyc14 | 517 / 1007 | 71 | 23.97 / 96 | ? / ? | -
   intel3 | 374 / 1007 | 168 | 27.50 / 112 | ? / ? | -
   intel2 | 506 / 1007 | 101 | 7.13 / 112 | ? / ? | -
+- 2026-12-29 05:03 PST FLEET load table: 2026-12-29T13:03:15Z | intel2 7.29/112 505GB MemAvailable, disk 98% used | epyc7 43.14/96 158GB MemAvailable, disk 98% used | epyc8 22.46/96 519GB MemAvailable, disk 100% used | epyc9 50.22/96 384GB MemAvailable, disk 99% used | epyc10 5.71/96 878GB MemAvailable, disk 99% used | epyc13 10.83/96 578GB MemAvailable, disk 99% used | epyc14 25.44/96 515GB MemAvailable, disk 99% used | intel3 28.95/112 371GB MemAvailable, disk 95% used
