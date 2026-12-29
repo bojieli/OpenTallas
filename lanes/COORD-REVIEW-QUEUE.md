@@ -91482,3 +91482,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:58 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 67 GB of 1007, scratch2 free 68 GB, load 247.14 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 20:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5093 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-28 21:00 PST FLEET epyc14 scratch2 free 33 GB (< 150): fleet floor alarm
+- 2026-12-28 21:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 80.9 h old (> 12 h); no counted database is released;
