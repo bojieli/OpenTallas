@@ -93004,3 +93004,4 @@ intel3: ok
 - 04:25 DIE-QC epyc14 scratch2 free 75 GB, falling 1 GB/h, floor ETA 45 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 04:25 PST trend: epyc10 scratch2 79446 MB (floor 50 GB), epyc14 scratch2 75898 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 04:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:25Z
+- 2026-12-29 04:27 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-1568214 on civil-redfish: rc=78 after 1 s, ended 12:27:43, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
