@@ -94871,3 +94871,5 @@ intel3: ok
   | epyc14 | 747 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 221 GB | 0 | 243 GB free | new folders ok |
 - 2026-12-29 15:20 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
+- OPS-LANE 15:22 PST trend: intel3 scratch2 249256 MB.
+- 2026-12-29 15:23 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:23Z
