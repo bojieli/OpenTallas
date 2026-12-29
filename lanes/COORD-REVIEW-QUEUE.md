@@ -90859,3 +90859,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:57 PST trend: epyc10 scratch2 80617 MB (floor 50 GB), epyc14 scratch2 85949 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 17:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 17:57 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2354731 on outgoing-giraffe: rc=78 after 2 s, ended 01:57:18, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 17:58 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:58Z
