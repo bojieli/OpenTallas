@@ -93904,3 +93904,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 09:25 DIE-QC epyc14 scratch2 free 67 GB, falling 3 GB/h, floor ETA 12 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 09:25 PST trend: intel3 scratch2 128701 MB.
