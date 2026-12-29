@@ -90872,3 +90872,4 @@ intel3: ot-disk-autoprune.service
   < P-T6c chain= stage= grt=0 fails=0
   < gate_w2 1
 - 2026-12-28 18:00 PST FLEET epyc14 scratch2 free 83 GB (< 150): fleet floor alarm
+- 2026-12-28 18:00 PST [PLACE-S81-LEAF watch] LIVE
