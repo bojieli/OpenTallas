@@ -15,6 +15,7 @@ generalised from a generated fabric to ANY wires-only flat parent:
                                          tb_<top>_lp.sv (lockstep vs the flat parent), <top>_lp_bench.sh
   lp.py audit SPEC.json [--rtl F]        region audit of the generated RTL: every cross-region net is a landing
                                          (ring -> read) or a 1-bit reset run; exit 1 otherwise
+  lp.py guard TB                         add the vacuity guard (LP_VACUITY line) to an existing generated tb
   lp.py selftest                         toy parent: gen + audit (+ the unland mutant must FAIL the audit)
 
 Equivalence (what the lockstep bench proves).  Each node (child, port) gets a time offset t (edges later than in the flat
@@ -1771,10 +1772,66 @@ for m in ${{MUTS:-{" ".join(map(str, muts))}}}; do
   fi
   r=$(grep -o 'LP_LOCKSTEP [A-Z]*' "$OUT/mut$m.log" 2>/dev/null | head -1)
   echo "MUT $m: ${{r:-NO_RESULT (see $OUT/build_$m.log)}}"
-  if [ $m -eq 0 ]; then [ "$r" = "LP_LOCKSTEP PASS" ] || rc=1; else [ "$r" = "LP_LOCKSTEP FAIL" ] || rc=1; fi
+  if [ $m -eq 0 ]; then
+    grep '^LP_VACU' "$OUT/mut$m.log" 2>/dev/null; grep -q '^LP_VACUITY OK' "$OUT/mut$m.log" 2>/dev/null || rc=1
+    [ "$r" = "LP_LOCKSTEP PASS" ] || rc=1; else [ "$r" = "LP_LOCKSTEP FAIL" ] || rc=1; fi
 done
 echo "BENCH_EXIT $rc"; exit $rc
 """
+
+
+# --------------------------------------------------------------------------------------------------- vacuity guard
+FLAG_RE = re.compile(r"(?i)fault|(^|_)err(or)?(_|$)")
+
+
+def vacuity_guard(tb: str) -> str:
+    """Make a lockstep tb say whether its compare could have seen anything.
+
+    Judged on the flat reference only, over the compared cycles: EMPTY if any output port never changes (a fault /
+    error flag that stays 0 is only noted, LP_QUIET), or such a flag is nonzero in more than half of them. Prints its own LP_VACUITY line (the LP_LOCKSTEP line is
+    untouched, so an empty run is never mistaken for a caught mutant). Text pass over an emitted tb, so it also
+    applies to a committed one (`lp.py guard TB`); idempotent; refuses a tb it cannot read.
+    """
+    if "LP_VACUITY" in tb:
+        return tb
+    widths = {m.group(2): m.group(1) for m in re.finditer(r"wire (\[[^\]]*\]) fo_(\w+), lo_\2;", tb)}
+    seen, out = {}, []
+    cmp_re = re.compile(r"^(\s*)nc = nc \+ 1; if \((?:lo_(\w+) !== (.+?)\) begin bad|\(\(lo_(\w+) & ~(.+?)\) \| )")
+    done = False
+    for line in tb.split("\n"):
+        m = cmp_re.match(line)
+        if m and (m.group(2) or m.group(4)) in widths:
+            ind, n, ref = m.group(1), m.group(2) or m.group(4), m.group(3) or m.group(5)
+            seen[n] = True
+            out.append(f"{ind}if (!vgs_{n}) begin vg0_{n} = {ref}; vgs_{n} = 1'b1; end "
+                       f"else if ({ref} !== vg0_{n}) vgc_{n} = 1'b1;")
+            if FLAG_RE.search(n):
+                out.append(f"{ind}vgn_{n} = vgn_{n} + 1; if ((|{ref}) === 1'b1) vgf_{n} = vgf_{n} + 1;")
+        if not done and 'if (bad == 0 && nc > 0) $display("LP_LOCKSTEP PASS' in line:
+            done = True
+            out.append("        vg_bad = 0;")
+            for n in widths:
+                frozen = f'begin vg_bad = vg_bad + 1; $display("LP_VACUOUS port={n} never changed"); end'
+                if FLAG_RE.search(n):       # a flag quiet at 0 is a healthy run; stuck high is caught below
+                    frozen = f'if ((|vg0_{n}) === 1\'b0) $display("LP_QUIET port={n} stayed 0"); else {frozen}'
+                out.append(f'        if (!vgc_{n}) {frozen}')
+                if FLAG_RE.search(n):
+                    out.append(f'        if (2 * vgf_{n} > vgn_{n}) begin vg_bad = vg_bad + 1; '
+                               f'$display("LP_VACUOUS port={n} high in %0d of %0d compared cycles", vgf_{n}, vgn_{n}); end')
+            out.append('        if (vg_bad == 0 && nc > 0) $display("LP_VACUITY OK");')
+            out.append('        else $display("LP_VACUITY EMPTY findings=%0d", vg_bad);')
+        out.append(line)
+    if not widths or not done or set(seen) != set(widths):
+        raise SystemExit(f"vacuity_guard: unreadable tb (outputs {sorted(widths)}, compared {sorted(seen)}, "
+                         f"summary {done})")
+    decl = ["    integer vg_bad;"]
+    for n, w in widths.items():
+        decl.append(f"    reg {w} vg0_{n};  reg vgs_{n} = 1'b0, vgc_{n} = 1'b0;")
+        if FLAG_RE.search(n):
+            decl.append(f"    integer vgf_{n} = 0, vgn_{n} = 0;")
+    at = next(i for i, x in enumerate(out) if x.startswith("    function [31:0] rnd;"))
+    out[at:at] = decl
+    return "\n".join(out)
 
 
 # ------------------------------------------------------------------------------------------------------------- audit
@@ -1907,7 +1964,7 @@ def gen(S: dict, mut_unland=False, rtl_out=None):
         lt, ltxt = Pm.emit_lagref(P)
         (out / f"{lt}.sv").write_text(ltxt)
     (out / f"{top_lp}.sdc").write_text(Pm.sdc(P, top_lp))
-    (out / f"tb_{top_lp}.sv").write_text(Pm.tb(P, top_lp, rt))
+    (out / f"tb_{top_lp}.sv").write_text(vacuity_guard(Pm.tb(P, top_lp, rt)))
     sh = out / f"{top_lp}_bench.sh"
     sh.write_text(Pm.bench_sh(top_lp, S["out_dir"], P))
     sh.chmod(0o755)
@@ -1973,7 +2030,7 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["gen", "audit", "selftest"])
+    ap.add_argument("cmd", choices=["gen", "audit", "selftest", "guard"])
     ap.add_argument("spec", nargs="?")
     ap.add_argument("--mut-unland", action="store_true")
     ap.add_argument("--rtl")
@@ -1983,6 +2040,10 @@ def main():
     a = ap.parse_args()
     if a.cmd == "selftest":
         return selftest()
+    if a.cmd == "guard":                    # add the vacuity guard to an existing tb, in place; the DUT is not touched
+        p = Path(a.spec)
+        p.write_text(vacuity_guard(p.read_text()))
+        return
     S = load(a.spec)
     if a.cmd == "gen":
         gen(S, mut_unland=a.mut_unland)
