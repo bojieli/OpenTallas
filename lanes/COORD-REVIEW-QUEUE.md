@@ -91594,3 +91594,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 21:18 DIE-QC epyc14 scratch2 free 201 GB, falling -317 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-28 21:19 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:19Z
+- 2026-12-28 21:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.3 h old (> 12 h); no counted database is released;
