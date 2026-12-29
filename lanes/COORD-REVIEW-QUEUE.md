@@ -92861,3 +92861,5 @@ intel3: ok
   | epyc14 | 369 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 204 GB | 0 | 178 GB free | new folders ok |
 - 2026-12-29 03:37 PST DIED [C3X-LEPE] ot-run oth-ubuntu-755876-1798532420 on civil-redfish: rc=2 after 11839 s, ended 11:37:35 env=wave+12, log /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/jobs/place.out, cmd: --mem 42 --threads 8 --dir /srv/opentallas-scratch2/claude/C3X-O/k346/k291_c3x_C__t1_r4/work/gen/dsdv_slice_c3x_C__t1 --stage /srv/opentalla | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: Error: global_place.tcl, 69 GPL-0305 ./run_place.log: Elapsed time: 1:13:28.92[h:]min:sec. CPU time: user 5892.22 sys 55.35 (134%). Peak memory: 11914836KB. ./run_place.log: OT_LAYOUT_RENDER place 2026-12-29 11:37:32 2 PNG 91 s: place 3/6 flagged: opposite_face_pins=44 fanout_spread
+- OPS-LANE 03:39 PST trend: intel3 scratch2 182944 MB.
+- 2026-12-29 03:39 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.52 avg60=0.76; load 8.13
