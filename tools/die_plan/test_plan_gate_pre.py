@@ -463,6 +463,23 @@ def test_gendry_cmd_hard_wrapper_1124(tmp_path):
     assert "--hard-wrappers" not in native            # gen refuses a hard wrapper without --kit-rtl
 
 
+def test_start_settle_refuses_a_plan_cut_before_the_reset_solve(tmp_path, monkeypatch):
+    """S81 T27 12-25: a plan without its die reset relays gave release 259 (real 460) with 577 partitions not reached"""
+    import reset_tree as RT
+    sc, plan = tmp_path / "sc.json", tmp_path / "plan.json"
+    sc.write_text(json.dumps(_ss_sidecar(422, 354)))
+    plan.write_text(json.dumps(dict(reset=dict(release="wavefront"))))
+    monkeypatch.setattr(G, "_shared_plan", lambda *a: object())
+    monkeypatch.setattr(RT, "wavefront", lambda P: True)
+    W = dict(max_release=354, unreachable=[], long_hops=[])
+    monkeypatch.setattr(RT, "wf_plan", lambda P: W)
+    run = lambda: G.check_startsettle(str(tmp_path), str(plan), str(sc), None)
+    assert run()[0].startswith("PASS START-SETTLE")
+    W.update(unreachable=["s_1", "s_2"], long_hops=["x"])
+    got = run()
+    assert len(got) == 1 and got[0].startswith("FAIL START-SETTLE 2 partition(s) are not reached")
+
+
 def test_start_settle_pass_is_named_and_recorded(tmp_path):
     """PREGAP 11-29: a passing START-SETTLE prints a PASS line with its numbers; pre_record carries it as passes; the levels digest moves with a level"""
     sc = tmp_path / "sc.json"
