@@ -90829,3 +90829,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:46 PST trend: epyc10 scratch2 82648 MB (floor 50 GB), epyc14 scratch2 87022 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 17:47 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2189309 on outgoing-giraffe: rc=78 after 1 s, ended 01:47:12, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (58 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 17:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:47Z
+- 2026-12-28 17:47 PST FLEET-FIX HOST TABLE 01:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 73 GB free < floor 150 GB  |
+  | epyc7 | 64 GB | 1 (96 GB, oldest 0.2 h) | 138 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 267 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 257 GB | 0 | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 472 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 138 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 55 GB | 5 (559 GB, oldest 0.1 h) | 84 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 455 GB | 0 | 56 GB free | new job folders REFUSED (DRAINING) |
