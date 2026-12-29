@@ -1,0 +1,23 @@
+{
+ "schema": "opentallas.core_clock_contract.v1",
+ "view_lib_sha256": "35b936ce81a0baeff4b263dfc34291d6c2e8b4d5769d47f3a7971bb8d417127c",
+ "signed": true,
+ "signoff_source": "evidence/S81-LINT/trx0/so/signoff.json sha256 929809690f21821338c4ff6ed99823d2cabf9f1f35acf928b72b697776be7152",
+ "signoff_verdict": "SIGNED",
+ "pins": {
+  "clk": {
+   "tt": {
+    "mean_ps": 187.73,
+    "n": 5925,
+    "basis": "pin_register_mean",
+    "source": "evidence/S81-LINT/trx0/so/signoff.json sha256 929809690f21821338c4ff6ed99823d2cabf9f1f35acf928b72b697776be7152:clk:tt:insertion_pinflops"
+   },
+   "ff": {
+    "mean_ps": 153.93,
+    "n": 5925,
+    "basis": "pin_register_mean",
+    "source": "evidence/S81-LINT/trx0/so/signoff.json sha256 929809690f21821338c4ff6ed99823d2cabf9f1f35acf928b72b697776be7152:clk:ff:insertion_pinflops"
+   }
+  }
+ }
+}
