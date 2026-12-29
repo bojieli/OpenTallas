@@ -8135,3 +8135,4 @@
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
 - 2026-12-28 20:57 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:57Z
 - 2026-12-28 21:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:03Z
+- 2026-12-28 21:08 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:08Z
