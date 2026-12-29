@@ -90688,3 +90688,4 @@ intel3: ok
 - 2026-12-28 17:11 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 77.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 17:11 PST HOST-DOWN epyc14 since 12-29 01:06 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 17:11 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 59 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-28 17:11 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-1560028 on outgoing-giraffe: rc=78 after 2 s, ended 01:11:56, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (48 of 90 GB scratch free); a draining host takes no 
