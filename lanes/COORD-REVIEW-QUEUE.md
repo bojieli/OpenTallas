@@ -94072,3 +94072,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-29 10:25 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-273981 on civil-redfish: rc=78 after 2 s, ended 18:25:19, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
+- 10:25 DIE-QC epyc14 scratch2 free 64 GB, falling 3 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
