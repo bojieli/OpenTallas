@@ -90532,3 +90532,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 16:19 PST trend: epyc10 scratch2 102358 MB (floor 50 GB), epyc14 scratch2 104882 MB (floor 150 GB).
 - 2026-12-28 16:19 PST DIED [C1X-A] ot-run otrun-mighty-parakeet-3592974 on mighty-parakeet: rc=78 after 6 s, ended 00:19:04 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-A/k353/k3p_t8_t365c1x/synth.out, cmd: --mem 26 --threads 8 --dir /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_t365c1x/work/gen/dsdv_slice_c1x_C__t8 --stage /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (102 of 150 GB scratch free); a draining host takes 
 - 2026-12-28 16:20 PST FLEET epyc14 scratch2 free 103 GB (< 150): fleet floor alarm
+- 2026-12-28 16:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.2 h old (> 12 h); no counted database is released;
+- 2026-12-28 16:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 76.2 h old (> 12 h); no counted database is released;
