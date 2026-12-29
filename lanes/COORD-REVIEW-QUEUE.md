@@ -91025,3 +91025,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:56 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-3596360-1798512961 on loved-redfish: rc=3 after 59 s, ended 02:56:55 env=wave+14, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/k3p_t7_k5_t356b/landing_ctl.out, cmd: --mem 24 --threads 1 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t7_k5_t356b/work/gen/dsd | class=NO-PATTERN cause=LANDING-PADS not free: 0 of 28 landing pins kept free on M8,M9,M10,M11:0.2,0.2; first not kept free [['cland_d
 - OPS-LANE 18:57 PST trend: epyc10 scratch2 87709 MB (floor 50 GB), epyc14 scratch2 74071 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 18:58 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 02:58Z
+- 2026-12-28 18:59 PST HOST-UP epyc14 after 9 min
