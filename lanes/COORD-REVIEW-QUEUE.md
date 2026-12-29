@@ -91452,3 +91452,8 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:50 PST FLEET die-memwatch: epyc8 MemAvailable 4% (49 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1115838-1798519125;]; largest resident containers: dpkit-gunit__t1-4039094 56.48GiB;dpkit-serdes__t4-1446638 55.29GiB;dpkit-serdes__t3-764231 44.31GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - OPS-LANE 20:51 PST trend: intel3 scratch2 41521 MB.
 - 2026-12-28 20:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 04:52Z
+- 2026-12-28 20:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 20:52 PST: 115 running jobs, PROGRESSING 99, PLATEAU 2, SLOW 10, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 62.8 h job 62.8 h: no new meaningful log line for 62.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 170.3 h: no stage log, cpu idle 0.0 cores, job 170.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 169.6 h: no stage log, cpu idle 0.0 cores, job 169.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 170.3 h: no stage log, cpu idle 0.0 cores, job 170.3 h (hung)
