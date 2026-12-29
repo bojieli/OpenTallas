@@ -91419,3 +91419,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 20:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
 - OPS-LANE 20:36 PST trend: intel3 scratch2 43713 MB.
 - 2026-12-28 20:38 PST HOST-UP epyc14 after 46 min
+- 2026-12-28 20:39 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
