@@ -91036,3 +91036,4 @@ intel3: ot-disk-autoprune.service
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - OPS-LANE 19:01 PST trend: intel3 scratch2 46534 MB.
 - 2026-12-28 19:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 72 GB, load 69.80 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 19:02 PST HOST-DOWN epyc14 since 12-29 03:00 UTC: Timeout, server 88.216.197.85 not responding.
