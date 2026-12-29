@@ -93475,3 +93475,5 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 179.6 h: no stage log, cpu idle 0.0 cores, job 179.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 180.3 h: no stage log, cpu idle 0.0 cores, job 180.3 h (hung)
 - 2026-12-29 06:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:52Z
+- 06:55 DIE-QC epyc14 scratch2 free 71 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 06:55 PST trend: intel3 scratch2 155176 MB.
