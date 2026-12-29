@@ -90770,3 +90770,13 @@ intel3: ok
 - 2026-12-28 17:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 17:21 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-28 17:22 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-1769468 on outgoing-giraffe: rc=78 after 3 s, ended 01:22:00, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (68 of 90 GB scratch free); a draining host takes no 
+- 2026-12-28 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 69G; epyc14 99% 88G; epyc9 99% 124G; epyc10 99% 81G; epyc7 98% 150G; intel3 99% 62G;
+# UNIT-FAIL 2026-12-28 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: deckc-meas.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
