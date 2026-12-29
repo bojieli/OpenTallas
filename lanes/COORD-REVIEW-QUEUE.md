@@ -93919,3 +93919,5 @@ intel3: ok
 - OPS-LANE 09:35 PST trend: intel3 scratch2 125670 MB.
 - 2026-12-29 09:35 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:35Z
 - 2026-12-29 09:38 PST FLEET load table: 2026-12-29T17:38:03Z | intel2 8.62/112 490GB MemAvailable, disk 98% used | epyc7 34.75/96 420GB MemAvailable, disk 98% used | epyc8 9.46/96 823GB MemAvailable, disk 100% used | epyc9 23.60/96 493GB MemAvailable, disk 100% used | epyc10 2.67/96 967GB MemAvailable, disk 99% used | epyc13 21.72/96 550GB MemAvailable, disk 99% used | epyc14 11.59/96 592GB MemAvailable, disk 100% used | intel3 29.71/112 309GB MemAvailable, disk 97% used
+- OPS-LANE 09:39 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 67772 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 09:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: C3X-LEPE on epyc9 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
