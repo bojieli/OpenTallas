@@ -92368,3 +92368,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 536 GB | 0 | 253 GB free | new folders ok |
 - OPS-LANE 01:03 PST trend: intel3 scratch2 260079 MB.
+- 2026-12-29 01:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:04Z
