@@ -91217,3 +91217,12 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:24 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2409767-1798500703 on loved-redfish: rc=2 after 13992 s, ended 03:24:50 env=wave+10, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/route.log, cmd: --mem 200 --threads 32 --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/kit/gen/svc_lo_dsdv_svc_rs__t2 --stage /srv/opentallas-scr | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:589: do-5_2_route] Error 241 | evidence=./run_route.log: Completing 10% with 52735 violations. ./run_route.log: elapsed time = 01:18:48, memory = 258496.43 (MB). ./run_route.log: Completing 20% with 114886 violations. ./run_route.log: elapsed time = 02:11:23, memory = 258206.35 (MB). ./run_route.log: Elapsed time: 3:44:18.80[h:]min:sec. C
 - 2026-12-28 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 94G; epyc14 ?; epyc9 99% 107G; epyc10 99% 98G; epyc7 99% 148G; intel3 99% 49G;
 - 2026-12-28 19:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:25Z
+# UNIT-FAIL 2026-12-28 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-push-wave-config.service,ot-tools-catchup.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ot-disk-autoprune.service
