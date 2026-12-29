@@ -94737,3 +94737,6 @@ intel3: ok
 - 2026-12-29 14:39 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:39Z
 - 2026-12-29 14:40 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 14:42 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3449619 on mighty-parakeet: rc=78 after 2 s, ended 22:42:24, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (58 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 14:42 PST trend: intel3 scratch2 249257 MB.
+- OPS-LANE 14:43 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 14:43 PST FLEET load table: 2026-12-29T22:43:08Z | intel2 19.52/112 706GB MemAvailable, disk 100% used | epyc7 34.61/96 546GB MemAvailable, disk 98% used | epyc8 4.10/96 838GB MemAvailable, disk 100% used | epyc9 3.89/96 886GB MemAvailable, disk 100% used | epyc10 4.49/96 968GB MemAvailable, disk 99% used | epyc13 7.52/96 737GB MemAvailable, disk 100% used | epyc14 5.40/96 808GB MemAvailable, disk 100% used | intel3 25.75/112 247GB MemAvailable, disk 93% used
