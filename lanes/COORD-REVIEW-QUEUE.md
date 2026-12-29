@@ -91524,3 +91524,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:09 PST DIED [COUNT] ot-run otrun-outgoing-giraffe-1695002 on outgoing-giraffe: rc=78 after 3 s, ended 05:09:39, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79 --mem 8 --threads 2 --max-wait 180 -- bash /srv/o | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (67 of 90 GB scratch free); a draining host takes no 
 - 2026-12-28 21:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 21:09 PST HOST-DOWN epyc14 since 12-29 05:06 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 21:10 PST FLEET epyc14 scratch2 free 32 GB (< 150): fleet floor alarm
+- 2026-12-28 21:10 PST FLEET ALERT epyc8 scratch2 free 67 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 21:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.1 h old (> 12 h); no counted database is released;
