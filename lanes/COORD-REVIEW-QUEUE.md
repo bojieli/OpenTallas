@@ -91642,3 +91642,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:32 PST trend: intel3 scratch2 37487 MB.
 - 2026-12-28 21:32 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 72 GB, falling 11 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-28 21:36 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.22 avg60=0.13; load 46.22
+- OPS-LANE 21:36 PST trend: epyc10 scratch2 144117 MB (floor 50 GB), epyc14 scratch2 202907 MB (floor 150 GB).
+- 2026-12-28 21:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:36Z
