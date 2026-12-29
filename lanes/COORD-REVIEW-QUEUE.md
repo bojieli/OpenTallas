@@ -90817,3 +90817,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:40 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
 - OPS-LANE 17:40 PST trend: intel3 scratch2 62960 MB.
 - OPS-LANE 17:41 PST trend: epyc10 scratch2 77601 MB (floor 50 GB), epyc14 scratch2 87022 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 17:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:42Z
+- 2026-12-28 17:42 PST DIED [S81-GUNIT-SCAN] ot-run otrun-outgoing-giraffe-2110098 on outgoing-giraffe: rc=78 after 3 s, ended 01:42:10, log /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr/c1.run.log, cmd: --mem 70 --threads 8 --disk 10 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-GUNIT-SCAN/arr -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (59 of 90 GB scratch free); a draining host takes no 
