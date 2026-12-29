@@ -94587,3 +94587,4 @@ intel3: ok
   | epyc14 | 740 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 222 GB | 0 | 243 GB free | new folders ok |
 - 2026-12-29 13:50 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- 2026-12-29 13:50 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 21:50Z
