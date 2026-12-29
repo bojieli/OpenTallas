@@ -92888,3 +92888,5 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 176.6 h: no stage log, cpu idle 0.0 cores, job 176.6 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 177.3 h: no stage log, cpu idle 0.0 cores, job 177.3 h (hung)
 - 2026-12-29 03:53 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 11:53Z
+- OPS-LANE 03:54 PST trend: intel3 scratch2 182872 MB.
+- 2026-12-29 03:54 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-910331 on civil-redfish: rc=78 after 1 s, ended 11:54:58, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
