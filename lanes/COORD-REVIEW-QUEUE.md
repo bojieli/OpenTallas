@@ -92276,3 +92276,14 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-29 00:29 PST FLEET watch: epyc8 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 56 GB /dpkit-gunit__t1-4039094 paused=false oth-ubuntu-4037895-1798490372;55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;46 GB /dpkit-serdes__t15__cla2127225-3537368 paused=false oth-ubuntu-3377600-1798499818; No action by me.
 - 2026-12-29 00:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 5303 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-29 00:30 PST FLEET epyc14 scratch2 free 100 GB (< 150): fleet floor alarm
+- 2026-12-29 00:30 PST FLEET-FIX HOST TABLE 08:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 97 GB free < floor 150 GB  |
+  | epyc7 | 26 GB | 5 (372 GB, oldest 0.2 h) | 198 GB free | new folders ok |
+  | epyc8 | 5 GB | 6 (456 GB, oldest 0.1 h) | 125 GB free | new folders ok |
+  | epyc9 | 168 GB | 2 (68 GB, oldest 0.0 h) | 178 GB free | new folders ok |
+  | epyc10 | 273 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 302 GB | 0 | 139 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 129 GB | 0 | 99 GB free | new folders ok |
+  | intel3 | 561 GB | 0 | 256 GB free | new folders ok |
