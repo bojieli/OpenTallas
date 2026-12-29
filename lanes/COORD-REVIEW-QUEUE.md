@@ -94745,3 +94745,6 @@ intel3: ok
 - 2026-12-29 14:45 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:45Z
 - 2026-12-29 14:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 2e8d46819a0a.odb m8w [SILENT] intel3: log silent 3.9 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 14:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 33 containers {'NO-PROGRESS': 3, 'DRT-BOX-STALL': 1, 'YOUNG': 16, 'NO-DATA': 6, 'PROGRESS': 7}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 28.7 h] REPORT-ONLY: lane-own kit (D; intel3 2013354 m8w [NO-PROGRESS: no new non-iteration log line for 13.3 h] REPORT-ONLY: lane-own kit (D; intel3 2014503 m8w [NO-PROGRESS: no new non-iteration log line for 13.3 h] REPORT-ONLY: lane-own kit (D
+- OPS-LANE 14:47 PST trend: intel3 scratch2 249257 MB.
+- 2026-12-29 14:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-29 14:47 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:47Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
