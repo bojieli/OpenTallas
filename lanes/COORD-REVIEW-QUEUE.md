@@ -91864,3 +91864,5 @@ intel3: ok
 - 2026-12-28 22:43 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-28 22:43 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
 - OPS-LANE 22:42 PST trend: intel3 scratch2 174892 MB.
+- 2026-12-28 22:45 PST HOST-DOWN epyc7 since 12-29 06:44 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-28 22:45 PST [PLACE-S81-LEAF watch] LIVE
