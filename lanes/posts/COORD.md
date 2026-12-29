@@ -12909,3 +12909,6 @@
 - 2026-12-28 18:31 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 18:34 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.36 avg60=0.26; load 65.03
 - 2026-12-28 18:38 PST FLEET ALERT epyc8 scratch2 free 79 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-28 18:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-28 18:40 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
+- 2026-12-28 18:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 78.6 h old (> 12 h); no counted database is released;
