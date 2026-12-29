@@ -91720,3 +91720,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 22:01 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.0 h old (> 12 h); no counted database is released;
 - OPS-LANE 22:01 PST trend: epyc10 scratch2 173298 MB (floor 50 GB), epyc14 scratch2 192943 MB (floor 150 GB).
 - 2026-12-28 22:01 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.0 h old (> 12 h); no counted database is released;
+- OPS-LANE 22:02 PST trend: intel3 scratch2 124845 MB.
