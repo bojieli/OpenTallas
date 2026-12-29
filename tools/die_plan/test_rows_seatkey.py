@@ -21,8 +21,8 @@ def test_rlyi_per_copy_seats():
     assert RLYI.apply(p) == {"t": {"u_x_r0": [2, 3, 4, 5, 6, 7, 8]}}
     rs = p["partition_types"]["t"]["relay_sites"]
     assert "u_x_r0.s_r" not in rs and rs["u_y.s_r"] == [1.0, 1.0]
-    assert rs["u_x_r0.s_rc[0]"] == [15.5, 2.0] and rs["u_x_r0.s_rc[1]"] == [47.5, 2.0]
-    assert rs["u_x_r0.s_rc[8]"] == [10.0, 5.0]
+    assert rs["u_x_r0.g_s_rc[0].u_cp.q"] == [15.5, 2.0] and rs["u_x_r0.g_s_rc[1].u_cp.q"] == [47.5, 2.0]
+    assert rs["u_x_r0.g_s_rc[8].u_cp.q"] == [10.0, 5.0]
 
 
 def test_rlyi_without_define_is_untouched():
