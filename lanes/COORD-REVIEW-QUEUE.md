@@ -91644,3 +91644,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:36 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.22 avg60=0.13; load 46.22
 - OPS-LANE 21:36 PST trend: epyc10 scratch2 144117 MB (floor 50 GB), epyc14 scratch2 202907 MB (floor 150 GB).
 - 2026-12-28 21:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:36Z
+- OPS-LANE 21:37 PST trend: intel3 scratch2 33240 MB.
