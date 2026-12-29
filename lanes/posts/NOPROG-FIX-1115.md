@@ -6439,3 +6439,10 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 165.3 h: no stage log, cpu idle 0.0 cores, job 165.3 h (hung)
+- 2026-12-28 16:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-28 16:52 PST: 145 running jobs, PROGRESSING 132, PLATEAU 0, SLOW 4, NO-PROGRESS 6, PAUSED 3 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 58.8 h job 58.8 h: no new meaningful log line for 58.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 7.5 h job 7.5 h: no new meaningful log line for 7.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
+  NO-PROGRESS epyc10 dsdv_slice_lepe_mu_C__t1 s2close.queue stage 7.5 h job 7.5 h: no new meaningful log line for 7.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/20cc8d9435f2/tools/die_plan/signoff.py
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 166.3 h: no stage log, cpu idle 0.0 cores, job 166.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 165.6 h: no stage log, cpu idle 0.0 cores, job 165.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 166.3 h: no stage log, cpu idle 0.0 cores, job 166.3 h (hung)
