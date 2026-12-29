@@ -90800,3 +90800,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:32 PST SMELL [SMELL-WATCH -> SVC-LO-B-T294; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t5 5_2_route [DRT] epyc9: iteration-0 violations 462674 (> 300000); render host-unfit: /srv/opentallas-scratch2 has 123 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-28 17:32 PST HOST-DOWN epyc14 since 12-29 01:30 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 17:33 PST HOST-DOWN epyc14 since 12-29 01:30 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 17:33 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.40 avg60=0.11; load 63.39
