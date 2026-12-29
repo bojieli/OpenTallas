@@ -28,6 +28,13 @@
 # $OT_PAD_CHAIN_SITE_OUT.cap.tsv) with the stages it needs, for +pad stages on its latency group in the plan.
 # OT_PAD_CHAIN_SITE_DRY=1: no cell moves; the targets go to $OT_PAD_CHAIN_SITE_OUT (tsv) for a read on any placed DB (placed cells
 # count as anchors); =firm: the same read with FIRM anchors only (3_3_place_gp.odb still holds the PRE_GLOBAL_PLACE FIRM set).
+# OT_PAD_CHAIN_SITE=spread (TOOLFIX-PADSPREAD, DEFAULT OFF; QC-REBUILD-3 W3 cbf_q00_s2: rx_flit_serdes_rx_i 598 chains on ONE route = a
+# 250 x 23 um lattice, pack_check hot_bins 554): chains are selected as in mode all, but the route of chain bit b is offset: lane
+# b mod N (N = free rows beside the route at its middle, or OT_PAD_CHAIN_SPREAD_ROWS) puts the stages (b mod N) rows beside the route,
+# and the slot (b div N) mod m moves them along it over OT_PAD_CHAIN_SPREAD_UM (m = ceil(bus bits / N), pitch = UM / m; unset = no
+# sideways spread).  Every stage of a chain gets the same offset, so hops stay equal along the offset route; a stage that sits on the
+# tail B stays on B; the offset is halved until every hop (A, stages, B + capture fan) is <= OT_PAD_CHAIN_HOP_UM (and the pitch cap
+# where the chain holds it), 0 as the last resort.  Invalid OT_PAD_CHAIN_SPREAD_* values are an error.  Unset = this file's output as before.
 # C-STREET-LANDPILE (QC-R3-STREET 11-29): a pad that kit_dly_lockup.py split into segments <chain>_sg<j> (hop lockup latches
 # u_fl_<chain>_sg<j> between them, walked as repeaters by tcs_ffdriver / tcs_follow) is ONE chain.  Before, the _sg<j> names matched
 # nothing, so every segmented pad was left to GPL: cbn_q00 u_pd12_na_i00 (515 bits x 12) collapsed onto the u_t00 n_a window,
@@ -175,10 +182,95 @@ proc pcs_zero_verdict {total sited kept nolaunch broken} {
   if {$total == 0 || $sited > 0 || $kept > 0} { return ok }
   return [expr {$nolaunch + $broken == $total ? "fail" : "warn"}]
 }
+# ---- spread mode (pure arithmetic, tested without openroad) ----
+# a positive number from the environment (empty / unset = default); anything else is an error, as an invalid OT_PAD_CHAIN_SITE is
+proc pcs_env_pos {name default int} {
+  if {![info exists ::env($name)] || $::env($name) eq ""} { return $default }
+  set v $::env($name)
+  if {![regexp {^\+?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?$} $v] || $v <= 0 || ($int && ![string is integer -strict $v])} {
+    error "pad_chain_site: $name must be a positive [expr {$int ? {integer} : {number}}] (got $v)"
+  }
+  return $v
+}
+proc pcs_bit_of {c} { if {[regexp {_([0-9]+)$} $c -> b]} { scan $b %d b; return $b }; return 0 }
+# lane of a bit: bit index modulo the number of rows
+proc pcs_lane {bit n} { return [expr {$bit % $n}] }
+# signed row offset of lane l among n lanes with down / up free rows beside the route: the block of n rows is centred, then pushed
+# inside [-down, +up] when it fits there
+proc pcs_lane_row {l n down up} {
+  set lo [expr {($n - 1) / 2}]
+  if {$n - 1 - $up <= $down} { set lo [expr {max($n - 1 - $up, min($down, $lo))}] }
+  return [expr {$l - $lo}]
+}
+# free rows below / above the point {x y} of a route segment: horizontal (lat = y) or vertical (lat = x) inside the core and clear of boxes
+proc pcs_free_rows {x y horiz boxes core sh} {
+  lassign $core cx0 cy0 cx1 cy1
+  if {$horiz} { set lo $cy0; set hi $cy1; set c $y; set o $x } else { set lo $cx0; set hi $cx1; set c $x; set o $y }
+  foreach b $boxes {
+    lassign $b x0 y0 x1 y1
+    if {$horiz} { set a0 $x0; set a1 $x1; set l0 $y0; set l1 $y1 } else { set a0 $y0; set a1 $y1; set l0 $x0; set l1 $x1 }
+    if {$o <= $a0 || $o >= $a1} continue
+    if {$l1 <= $c && $l1 > $lo} { set lo $l1 }
+    if {$l0 >= $c && $l0 < $hi} { set hi $l0 }
+  }
+  return [list [expr {max(0, int(floor(double($c - $lo) / $sh)))}] [expr {max(0, int(floor(double($hi - $c) / $sh)))}]]
+}
+# the offset of chain bit: {dlat dalong} in dbu.  nenv > 0 = OT_PAD_CHAIN_SPREAD_ROWS, else N = down + up free rows; busw = bits of the
+# bus, wdbu = OT_PAD_CHAIN_SPREAD_UM (0 = none)
+proc pcs_spread_plan {bit nenv down up busw wdbu sh} {
+  set n [expr {$nenv > 0 ? $nenv : max(1, $down + $up)}]
+  set row [pcs_lane_row [pcs_lane $bit $n] $n $down $up]
+  set m [expr {max(1, ($busw + $n - 1) / $n)}]
+  set slot [expr {($bit / $n) % $m}]
+  return [list [expr {$row * $sh}] [expr {round(($slot - ($m - 1) / 2.0) * ($wdbu / double($m)))}] $n]
+}
+# stage points of the offset route: stage j at path length j * d + dalong (clamped to the route), moved dlat sideways; a stage on the
+# tail (path length >= len) stays on B.  Returns the n raw points
+proc pcs_offset_points {route n rb dlat dalong} {
+  set len [lindex $route 0]; set out {}
+  set d [expr {double($len + $rb) / ($n + 1)}]
+  set eps [expr {max(2.0, $len / 200.0)}]
+  for {set j 1} {$j <= $n} {incr j} {
+    set pos [expr {$j * $d}]
+    if {$len <= 0 || $pos >= $len - 1e-6} { lappend out [tcs_frac $route 1.0]; continue }
+    set pos [expr {max(0.0, min(double($len), $pos + $dalong))}]
+    lassign [tcs_frac $route [expr {$pos / $len}]] x y
+    lassign [tcs_frac $route [expr {max(0.0, $pos - $eps) / $len}]] x1 y1
+    lassign [tcs_frac $route [expr {min(double($len), $pos + $eps) / $len}]] x2 y2
+    if {abs($x2 - $x1) >= abs($y2 - $y1)} { set y [expr {$y + $dlat}] } else { set x [expr {$x + $dlat}] }
+    lappend out [list $x $y]
+  }
+  return $out
+}
+# largest hop of a: first stage ... last stage ... B + capture fan rb (dbu)
+proc pcs_max_hop {a pts b rb} {
+  set q $a; set w 0
+  foreach p $pts { set h [tcs_md $q $p]; if {$h > $w} { set w $h }; set q $p }
+  set h [expr {[tcs_md $q $b] + $rb}]
+  return [expr {max($w, $h)}]
+}
+# the sites of chain bit in spread mode (raw points, before the caller's push-out / snap): the offset is halved until the snapped hops
+# are <= limit, 0 = the equal spread of today when nothing else holds
+proc pcs_spread_sites {a route n rb b bit nenv down up busw wdbu limit boxes core ox oy sw sh} {
+  lassign [pcs_spread_plan $bit $nenv $down $up $busw $wdbu $sh] dlat dalong
+  foreach s {1.0 0.5 0.25 0.0} {
+    set pts [pcs_offset_points $route $n $rb [expr {round($dlat * $s)}] [expr {round($dalong * $s)}]]
+    if {$s == 0.0} { return $pts }
+    set sn {}
+    foreach p $pts { lassign [tcs_push_out [lindex $p 0] [lindex $p 1] $boxes $sw] x y _; lappend sn [tcs_snap $x $y $core $ox $oy $sw $sh] }
+    if {[pcs_max_hop $a $sn $b $rb] <= $limit} { return $pts }
+  }
+}
 proc pcs_run {} {
   set mode [expr {[info exists ::env(OT_PAD_CHAIN_SITE)] ? $::env(OT_PAD_CHAIN_SITE) : "unsited"}]
   if {$mode eq "off" || $mode eq "0"} { puts "OT_PAD_CHAIN_SITE off"; return }
-  if {$mode ni {unsited auto all}} { error "pad_chain_site: OT_PAD_CHAIN_SITE must be unsited, auto, all or off (got $mode)" }
+  if {$mode ni {unsited auto all spread}} { error "pad_chain_site: OT_PAD_CHAIN_SITE must be unsited, auto, all, spread or off (got $mode)" }
+  set spread [expr {$mode eq "spread"}]
+  set sp_rows 0; set sp_wdbu 0.0
+  if {$spread} {
+    set sp_rows [pcs_env_pos OT_PAD_CHAIN_SPREAD_ROWS 0 1]
+    set sp_um [pcs_env_pos OT_PAD_CHAIN_SPREAD_UM 0.0 0]
+  }
   set dry [expr {[info exists ::env(OT_PAD_CHAIN_SITE_DRY)] && $::env(OT_PAD_CHAIN_SITE_DRY) in {1 firm}}]
   # anchors: cells an earlier PRE_GLOBAL_PLACE hook fixed; a dry read on a placed DB (everything PLACED) takes placed cells too
   set ::pcs_anchor_status [expr {($dry && $::env(OT_PAD_CHAIN_SITE_DRY) eq "1") ? {FIRM LOCKED COVER PLACED} : {FIRM LOCKED COVER}}]
@@ -188,6 +280,7 @@ proc pcs_run {} {
   # PAD-PITCH-CAP: unset / empty = no cap check (the kit and its log line are as before)
   set cap_um [expr {[info exists ::env(OT_PAD_CHAIN_PITCH_CAP_UM)] && $::env(OT_PAD_CHAIN_PITCH_CAP_UM) ne "" ? double($::env(OT_PAD_CHAIN_PITCH_CAP_UM)) : 0.0}]
   set halo [expr {round(9.0 * $dbu)}]
+  if {$spread} { set sp_wdbu [expr {$sp_um * $dbu}] }
   set cb [$blk getCoreArea]; set core [list [$cb xMin] [$cb yMin] [$cb xMax] [$cb yMax]]
   set row [lindex [$blk getRows] 0]
   lassign [$row getOrigin] ox oy
@@ -213,6 +306,9 @@ proc pcs_run {} {
     if {$c eq "" || [dict exists $copies $c] || [tcs_is_trunk $nm]} continue
     dict lappend cff $c $i
   }
+  set busw [dict create]
+  if {$spread} { dict for {c ffs} $cff { regexp {^u_pd[0-9]+_(.*)_[0-9]+$} $c -> bs; set bb_ [expr {[pcs_bit_of $c] + 1}]; if {![dict exists $busw $bs] || $bb_ > [dict get $busw $bs]} { dict set busw $bs $bb_ } } }
+  set spn [dict create]
   set nchain 0; set ncell 0; set stale 0; set broken 0; set nolaunch 0; set nocap 0; set kept 0; set maxhop 0.0; set over 0; set inside 0; set softonly 0
   set bybus [dict create]
   set out ""; set tsv ""
@@ -264,6 +360,19 @@ proc pcs_run {} {
     set rb 0; foreach p $ext { set l [lindex [tcs_route $b $p $raw $halo] 0]; if {$l > $rb} { set rb $l } }
     set route [tcs_route [lrange $a 0 1] $b $raw $halo]
     set tg [pcs_stage_points $route $k $rb]
+    if {$spread} {
+      set mid [tcs_frac $route 0.5]
+      set rl [lindex $route 0]; set e_ [expr {max(2.0, $rl / 200.0)}]
+      set m1 [tcs_frac $route [expr {$rl > 0 ? max(0.0, 0.5 - $e_ / $rl) : 0.0}]]; set m2 [tcs_frac $route [expr {$rl > 0 ? min(1.0, 0.5 + $e_ / $rl) : 1.0}]]
+      set hz [expr {abs([lindex $m2 0] - [lindex $m1 0]) >= abs([lindex $m2 1] - [lindex $m1 1])}]
+      lassign [pcs_free_rows [lindex $mid 0] [lindex $mid 1] $hz $boxes $core $sh] fdn fup
+      regexp {^u_pd[0-9]+_(.*)_[0-9]+$} $c -> bs_
+      set lim [expr {$hop_um * $dbu}]
+      if {$cap_um > 0 && [pcs_cap_ok [lindex $route 0] $rb $k [expr {$cap_um * $dbu}]]} { set lim [expr {min($lim, $cap_um * $dbu)}] }
+      set tg [pcs_spread_sites [lrange $a 0 1] $route $k $rb $b [pcs_bit_of $c] $sp_rows $fdn $fup [dict get $busw $bs_] $sp_wdbu $lim $boxes $core $ox $oy $sw $sh]
+      lassign [pcs_spread_plan [pcs_bit_of $c] $sp_rows $fdn $fup [dict get $busw $bs_] $sp_wdbu $sh] _ _ nl_
+      dict incr spn $nl_
+    }
     if {$cap_um > 0 && ![pcs_cap_ok [lindex $route 0] $rb $k [expr {$cap_um * $dbu}]]} {
       # PAD-PITCH-CAP: D cannot hold the cap at 0 cycles; keep the equal spread (fail-open) and report the chain
       set need [pcs_cap_need [lindex $route 0] $rb [expr {$cap_um * $dbu}]]
@@ -307,6 +416,7 @@ proc pcs_run {} {
   set bb {}; dict for {bus w} $bybus { lappend bb [format "%s %.0f" $bus $w] }
   puts [format "OT_PAD_CHAIN_SITE mode %s%s chains %d of %d sited (%d cells, %d stale plan-sited re-sited) kept_plan_sited %d broken %d no_launch %d no_capture %d (soft only %d) max_hop %.1f um over_%g %d in_halo %d | worst hop per bus: %s" \
           $mode [expr {$dry ? " DRY" : ""}] $nchain [dict size $cff] $ncell $stale $kept $broken $nolaunch $nocap $softonly $maxhop $hop_um $over $inside [join $bb ", "]]
+  if {$spread} { set sb {}; dict for {n_ c_} $spn { lappend sb "N=$n_: $c_ chains" }; puts "OT_PAD_CHAIN_SPREAD rows [expr {$sp_rows > 0 ? $sp_rows : {free}}] width_um $sp_um | [join $sb {, }]" }
   set zv [pcs_zero_verdict [dict size $cff] $nchain $kept $nolaunch $broken]
   if {!$dry && $zv ne "ok"} {
     set zm "OT_PAD_CHAIN_ZERO [string toupper $zv]: [dict size $cff] pad chains, 0 sited (no_launch $nolaunch broken $broken no_capture $nocap)"
@@ -353,7 +463,7 @@ proc pcs_origin_of {nm} {
 }
 proc pcs_origin_run {} {
   set mode [expr {[info exists ::env(OT_PAD_CHAIN_SITE)] ? $::env(OT_PAD_CHAIN_SITE) : "unsited"}]
-  if {$mode ni {unsited auto all}} { return }
+  if {$mode ni {unsited auto all spread}} { return }
   set dry [expr {[info exists ::env(OT_PAD_CHAIN_SITE_DRY)] && $::env(OT_PAD_CHAIN_SITE_DRY) in {1 firm}}]
   set blk [ord::get_db_block]
   set dbu [$blk getDbUnitsPerMicron]
@@ -374,7 +484,7 @@ proc pcs_origin_run {} {
   dict for {o recs} $org {
     set firm 0; set pts {}; set own {}
     foreach r $recs { lappend own [lindex $r 0]; if {!$dry && [[lindex $r 0] getPlacementStatus] in {FIRM LOCKED COVER}} { incr firm } }
-    if {$firm && $mode ne "all"} { incr nkeep; continue }
+    if {$firm && $mode ni {all spread}} { incr nkeep; continue }
     foreach r $recs {
       lassign $r f st
       if {$st ni {s0 s1 sf}} { foreach p [lindex [pcs_captures $f] 0] { lappend pts $p } }
