@@ -94779,3 +94779,4 @@ intel3: ok
 - 14:55 DIE-QC epyc14 scratch2 free 62 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 14:57 PST trend: intel3 scratch2 249257 MB.
 - OPS-LANE 14:58 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 15:00 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
