@@ -90958,3 +90958,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:22 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 18:23 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 18:24 PST HOST-DOWN epyc14 since 12-29 02:20 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 90G; epyc14 ?; epyc9 99% 116G; epyc10100% 72G; epyc7 99% 130G; intel3 99% 55G;
+- 2026-12-28 18:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:25Z
