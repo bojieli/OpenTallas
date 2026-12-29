@@ -94562,3 +94562,4 @@ intel3: ok
 - 2026-12-29 13:38 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-2345454 on mighty-parakeet: rc=78 after 2 s, ended 21:38:56, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (58 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 13:39 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 21:39Z
 - 2026-12-29 13:40 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- 2026-12-29 13:40 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 63 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
