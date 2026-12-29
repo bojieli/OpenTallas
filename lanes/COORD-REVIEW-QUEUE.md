@@ -91966,3 +91966,4 @@ intel3: ok
 - OPS-LANE 23:12 PST trend: intel3 scratch2 155613 MB.
 - 2026-12-28 23:12 PST DIED [SVC-LO-A] ot-run otrun-mighty-parakeet-3787073 on mighty-parakeet: rc=78 after 4 s, ended 07:12:48, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/t6ovf/q.out, cmd: --mem 70 --threads 2 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/t6ovf -- docker run --rm -- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (144 of 150 GB scratch free); a draining host takes 
 - 2026-12-28 23:12 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 174 GB, load 129.72 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 23:13 PST trend: epyc10 scratch2 180600 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
