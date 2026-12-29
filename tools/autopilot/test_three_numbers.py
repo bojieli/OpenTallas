@@ -134,3 +134,19 @@ def test_published_file_leads_with_three_numbers_and_labels_old_table():
     assert out.startswith(three) and out.count("THREE NUMBERS (x)") == 1
     assert "SUPERSEDED by THREE NUMBERS at the top (old definition, kept for tools): THREE-NUMBER TABLE" in out
     assert S.three_first("THREE NUMBERS: NOT COMPUTED this run (x)\n", body) == body
+
+
+DECK = ["KNOWN DEFECT 12-28 (COORD): real full-deck markers M4.S.3=63 M4.S.4=35 (DECK-CENSUS batch 3); database " + "a" * 64,
+        "KNOWN DEFECT 12-28 (COORD): proven unwaived deck markers (M4.S.3=4); db " + "a" * 12]
+
+
+@pytest.mark.parametrize("reason", DECK)
+def test_deck_marker_removal_keeps_timing_and_is_a_drc_error(tmp_path, reason):
+    got = one(tmp_path, row(signed="no"), excl="QC\tu\t%s\n" % reason, ack="p\tsigned_designs\tu\td\twhy\n")
+    assert got == ("clean", "pass", "errors")
+
+
+@pytest.mark.parametrize("extra", ["; supply voltage drop", "; LOGIC DEFECT"])
+def test_deck_marker_row_with_another_ground_does_not_pass_timing(tmp_path, extra):
+    got = one(tmp_path, row(signed="no"), excl="QC\tu\t%s\n" % (DECK[0] + extra), ack="p\tsigned_designs\tu\td\twhy\n")
+    assert got[1] == "not-shown"

@@ -17,7 +17,9 @@ import re
 
 DIES = ("S81", "HEAD", "QC", "KV")
 NOT_DRC = re.compile(r"supply|logic|fault proven|timing|slack|CLOSURE", re.I)
-DRC_TEXT = re.compile(r"record DRC rule FAIL|merged deck FAIL|DRC FAILS|M1/V1 (DRC )?markers|M1/V1-dirty")
+# the wording of a SIGNED-EXCLUDE row written from a full-deck run (DECK-CENSUS 12-28): DRC markers only, any layer
+DECK_ROW = r"real full-deck markers|proven unwaived deck markers"
+DRC_TEXT = re.compile(r"record DRC rule FAIL|merged deck FAIL|DRC FAILS|M1/V1 (DRC )?markers|M1/V1-dirty|" + DECK_ROW)
 
 
 def _rows(path):
@@ -26,10 +28,10 @@ def _rows(path):
 
 
 def drc_only(reason):
-    """an exclusion row whose only ground is DRC: M1/V1 markers, M1/V1 not judged, or merged DRC not run"""
+    """an exclusion row whose only ground is DRC: M1/V1 or full-deck markers, M1/V1 not judged, or merged DRC not run"""
     if NOT_DRC.search(reason):
         return False
-    return (reason.startswith("KNOWN DEFECT 12-2") and "M1/V1" in reason or reason.startswith("M1/V1 NOT JUDGED")
+    return (reason.startswith("KNOWN DEFECT 12-2") and ("M1/V1" in reason or re.search(DECK_ROW, reason) is not None) or reason.startswith("M1/V1 NOT JUDGED")
             or reason.startswith("HOLD ") and "merged_gds_drc not run" in reason)
 
 
