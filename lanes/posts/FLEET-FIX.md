@@ -8500,3 +8500,4 @@
   intel3  samples 143 min   43 GB P5   91 P50  361 | <100 GB: 11 samples  <80 GB:  4 samples (28 17:00, 28 18:00, 28 22:40, 28 22:50)
 - 2026-12-29 06:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:03Z
 - 2026-12-29 06:08 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:08Z: MemAvailable 917 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 06:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:09Z
