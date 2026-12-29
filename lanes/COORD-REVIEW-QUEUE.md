@@ -93412,3 +93412,4 @@ intel3: ok
 - 2026-12-29 06:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:25Z
 - 2026-12-29 06:26 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 06:26 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72276 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 06:29 PST trend: intel3 scratch2 158079 MB.
