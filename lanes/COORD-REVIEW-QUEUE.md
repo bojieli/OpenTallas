@@ -92911,3 +92911,4 @@ intel3: ok
   intel3 | 325 / 1007 | 176 | 32.80 / 112 | ? / ? | -
   intel2 | 505 / 1007 | 101 | 8.04 / 112 | ? / ? | -
 - 2026-12-29 04:02 PST FLEET load table: 2026-12-29T12:02:10Z | intel2 7.55/112 504GB MemAvailable, disk 98% used | epyc7 51.06/96 198GB MemAvailable, disk 98% used | epyc8 37.03/96 424GB MemAvailable, disk 100% used | epyc9 30.20/96 425GB MemAvailable, disk 99% used | epyc10 7.99/96 548GB MemAvailable, disk 99% used | epyc13 6.48/96 675GB MemAvailable, disk 99% used | epyc14 21.03/96 446GB MemAvailable, disk 99% used | intel3 30.49/112 324GB MemAvailable, disk 95% used
+- 2026-12-29 04:04 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:03Z
