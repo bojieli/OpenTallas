@@ -2127,3 +2127,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-29 10:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 11:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 11:15 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-29 11:30 PST [PLACE-S81-LEAF watch] LIVE
