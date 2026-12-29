@@ -11285,3 +11285,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 496 / 1007 | 99 | 11.38 / 112 | ? / ? | -
 - 2026-12-28 23:05 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DECK-CENSUS on epyc14 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-28 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-28 23:10 PST HOST-REPORT 2026-12-28 23:05 | tolera L7.58/112 units0 free100G | loved- L159.74/96 units32 free170G | outgoi L80.05/96 units36 free122G | renewe L65.17/96 units14 free200G | civil- L39.86/96 units24 free181G | mighty L58.13/96 units22 free148G | client_loop: send disconnect: Broken pipe | helped L7.84/112 units5 free161G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
