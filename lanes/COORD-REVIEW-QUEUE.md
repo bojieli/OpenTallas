@@ -91866,3 +91866,4 @@ intel3: ok
 - OPS-LANE 22:42 PST trend: intel3 scratch2 174892 MB.
 - 2026-12-28 22:45 PST HOST-DOWN epyc7 since 12-29 06:44 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-28 22:45 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 22:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:47Z
