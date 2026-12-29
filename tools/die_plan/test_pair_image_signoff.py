@@ -114,3 +114,62 @@ def test_a_link_leaf_without_a_mark_cannot_be_signed(tmp_path, capsys, name, tex
     exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj, tn="kv3_sys_c"))
     assert (_judge(kit)[0] == "NOT SIGNED") is refused
     assert ("cannot be signed" in capsys.readouterr().out) is refused
+
+
+C = 0x15011213
+GLUE = "module qfd_qc_glue_part_bound;\nqfd_d2d_static_ovl_sf7_obs1 #(.HEAD_CONTEXT(1), .TXDP(%s)) u_d2d_rom (.ck(ck));\nendmodule"
+
+
+def _glue_kit(tmp_path, txdp, name="qfd_qc_glue_part_bound.sv", tn="glue"):
+    """the lines of gen_phys themselves on a compute kit"""
+    s = (HERE / "gen_phys.py").read_text()
+    a = s.index('            _ppm = json.loads(')
+    code = compile("if 1:\n" + s[a:s.index("            import bind_gate_scope as GSC", a)], "gen_phys", "exec")
+    kj, kit = tmp_path / "kit_rtl.json", tmp_path / "kit"
+    (kit / "rtl").mkdir(parents=True)
+    f = kit / "rtl" / name
+    f.write_text(GLUE % txdp)
+    kj.write_text(json.dumps(dict(files=[str(f)])))
+    exec(code, dict(json=json, Path=Path, kits=[kit], _kj=kj, tn=tn))
+    return kit
+
+
+def _image(d, c):
+    d.mkdir()
+    f = d / "d2d_cal_image.svh"
+    f.write_text(f"localparam [31:0] D2D_TXDP_C = 32'h{c:08x};\nlocalparam [31:0] D2D_TXDP_K = 32'h{K:08x};\n")
+    return [str(f), hashlib.sha256(f.read_bytes()).hexdigest()]
+
+
+@pytest.mark.parametrize("built, signed", [("32'h15011213", True), ("32'h15011214", False), ("32'h03b2b9be", False), ("SEL ? 1 : 2", False)])
+def test_the_glue_is_compared_with_the_compute_value(tmp_path, built, signed):
+    import pair_programme_pending as P
+    kit = _glue_kit(tmp_path, built)
+    assert (kit / S.PAIR_OPEN).is_file() and _judge(kit)[0] == "NOT SIGNED"
+    rc = P.main(["close", str(kit / S.PAIR_OPEN), *_image(tmp_path / "img", C), str(kit / S.PAIR_CLOSED)])
+    assert (rc == 0) is signed and (_judge(kit)[0] == "SIGNED") is signed
+
+
+def test_a_glue_kit_from_before_the_mark_is_not_signed_unseen(tmp_path):
+    import pair_programme_pending as P
+    kit = _glue_kit(tmp_path, "32'h15011213")
+    (kit / S.PAIR_OPEN).unlink()
+    assert "not compared with D2D_TXDP_C" in _judge(kit)[1][0]
+    assert P.main(["qcmark", str(kit), "glue", str(kit / S.PAIR_OPEN)]) == 0
+    assert P.main(["close", str(kit / S.PAIR_OPEN), *_image(tmp_path / "img", C), str(kit / S.PAIR_CLOSED)]) == 0
+    assert _judge(kit) == ("SIGNED", [])
+    assert P.main(["qcmark", str(kit), "nk", str(tmp_path / "x")]) == 1 and not (tmp_path / "x").exists()
+
+
+def test_other_compute_kits_get_no_mark(tmp_path):
+    kit = _glue_kit(tmp_path, "32'h15011213", name="qfd_d2d_static_lib.sv")
+    assert not (kit / S.PAIR_OPEN).exists() and _judge(kit) == ("SIGNED", [])
+
+
+def test_a_mark_with_two_constants_is_refused(tmp_path):
+    import pair_programme_pending as P
+    m = tmp_path / "m.json"
+    for types in (dict(a=dict(constant="D2D_TXDP_C", txdp_built=[C]), b=dict(txdp_built=[C])), dict(a=dict(constant="D2D_FIRST_TOKEN", txdp_built=[C]))):
+        m.write_text(json.dumps(dict(pair_programme=types)))
+        with pytest.raises(ValueError, match="expected"):
+            P.close(m, *_image(tmp_path / f"i{len(types)}", C))
