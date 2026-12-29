@@ -91253,3 +91253,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:41 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 19:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:41Z
 - OPS-LANE 19:41 PST trend: intel3 scratch2 47784 MB.
+- 2026-12-28 19:43 PST DIED [COUNT] ot-run otrun-tolerant-swine-1760445 on tolerant-swine: rc=78 after 0 s, ended 19:43:26, log none, cmd: --hosts intel2 --strict-host --dir /dev/shm/cnt3v4 --mem 12 --threads 1 --max-wait 120 -- bash /dev/shm/cnt3v4/run.sh | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/cnt3v4 is under /dev/shm, a RAM filesystem (its records spend memory and its disk hold 
