@@ -91026,3 +91026,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:57 PST trend: epyc10 scratch2 87709 MB (floor 50 GB), epyc14 scratch2 74071 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 18:58 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 02:58Z
 - 2026-12-28 18:59 PST HOST-UP epyc14 after 9 min
+- 2026-12-28 18:59 PST DIED [DECK-CENSUS] ot-run otrun-loved-redfish-3673859 on loved-redfish: rc=78 after 6 s, ended 02:59:39, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/482eb348126f/fix/job.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS --mem 24 --threads 4 -- bash /srv/opentallas-scratch2/claude/D | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/slice_station__t46/gen/slice_station__t46/run/results/asap7/dp_slice_station__t46/base/6_final.sdc
