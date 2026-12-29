@@ -92336,3 +92336,5 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 174.3 h: no stage log, cpu idle 0.0 cores, job 174.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 174.3 h: no stage log, cpu idle 0.0 cores, job 174.3 h (hung)
 - 2026-12-29 00:53 PST HOST-DOWN epyc14 since 12-29 08:49 UTC: Timeout, server 88.216.197.85 not responding.
+- 00:53 DIE-QC epyc14 scratch2 free 97 GB, falling 3 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-29 00:53 PST FLEET epyc14 MemAvailable 87 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
