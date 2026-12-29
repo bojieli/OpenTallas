@@ -517,3 +517,5 @@
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
 - 2026-12-29 08:27 PST DIED [KV-PV] ot-run oth-ubuntu-657707-1798484323 on renewed-glider: rc=21 after 77308 s, ended 16:27:07, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx_ctl/grt.log, cmd: --mem 80 --threads 16 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx_ctl/job_grt -- bash /srv/opentallas | class=OOM cause=FAIL_route make exit 21: no make error line: tail Terminated|/work/grt183_make.sh: line 659: 10705 Killed sets
   [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
+- 2026-12-29 08:39 PST DIED [KV-PV] ot-run oth-ubuntu-833234-1798484934 on renewed-glider: rc=21 after 78028 s, ended 16:39:07, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/grt.log, cmd: --mem 80 --threads 16 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/job_grt -- bash /srv/opentallas-scr | class=OOM cause=/work/grt183_make.sh: line 659: 9862 Killed setsid "$@"
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)

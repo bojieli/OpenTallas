@@ -93782,3 +93782,6 @@ intel3: ok
 - OPS-LANE 08:35 PST trend: intel3 scratch2 137670 MB.
 - 2026-12-29 08:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 16:36Z
 - 2026-12-29 08:37 PST FLEET load table: 2026-12-29T16:37:03Z | intel2 7.33/112 492GB MemAvailable, disk 98% used | epyc7 40.38/96 281GB MemAvailable, disk 98% used | epyc8 6.16/96 822GB MemAvailable, disk 100% used | epyc9 29.94/96 347GB MemAvailable, disk 100% used | epyc10 3.23/96 894GB MemAvailable, disk 99% used | epyc13 20.14/96 549GB MemAvailable, disk 99% used | epyc14 14.81/96 666GB MemAvailable, disk 99% used | intel3 29.53/112 324GB MemAvailable, disk 96% used
+- OPS-LANE 08:38 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72265 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 08:39 PST DIED [KV-PV] ot-run oth-ubuntu-833234-1798484934 on renewed-glider: rc=21 after 78028 s, ended 16:39:07, log /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/grt.log, cmd: --mem 80 --threads 16 --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/SF-KV-PV/w8p1/fx/job_grt -- bash /srv/opentallas-scr | class=OOM cause=/work/grt183_make.sh: line 659: 9862 Killed setsid "$@"
+  [filed under] KV-LANE: KV-PV stood down (chain KV-PV > KV-LANE)
