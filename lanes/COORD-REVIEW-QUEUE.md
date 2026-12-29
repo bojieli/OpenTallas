@@ -90699,3 +90699,4 @@ intel3: ok
 - 2026-12-28 17:16 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 74 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-28 17:16 PST HOST-UP epyc14 after 10 min
 - 2026-12-28 17:16 PST SMELL [SMELL-WATCH -> KV-SIGN; cc COORD] 1 kit-class(es): slang run2 [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-28 17:16 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 61.264526517 s (samples 127.778661402,12.550860754,61.264526517, io PSI avg10/avg60 1.06 2.37) at 01:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
