@@ -20,10 +20,12 @@ MAC="eq/t:ot_sram* ${HR_EXTRA_MACROS:-}"
 # 12-28 KV-SIGN: the sources are read with read_slang. yosys 0.68 read_verilog gives an EARLIER nested nonblocking
 # assignment priority over a later unconditional one (clocked `if(a) if(b).. else q<=0; end q<=d;`), against the LRM:
 # core_tx abort_q was built as d & !clear. The pre-vs-post proofs below cannot see it (both start from pre.json).
+# --compat=vcs as lec.py uses it: the sources declare some regs after first use (ot_link_afifo), which plain
+# read_slang rejects.
 # opt_dff turns slang's $aldff (constant load) into $adff and bwmuxmap lowers $bwmux, which write_verilog would
 # otherwise emit as an instance of an undefined module.
 cat > $O/pre.ys <<YS
-read_slang -DSYNTHESIS $INC --top $MOD $FILES
+read_slang --compat=vcs --ignore-assertions -DSYNTHESIS $INC --top $MOD $FILES
 hierarchy -top $MOD
 proc
 flatten
