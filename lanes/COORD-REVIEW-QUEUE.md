@@ -91268,3 +91268,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 19:50 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-28 19:50 PST HOST-UP epyc14 after 49 min
 - 2026-12-28 19:50 PST DIED [KVLEAF] ot-run otrun-tolerant-swine-1876397 on tolerant-swine: rc=78 after 4 s, ended 19:50:03, log /srv/opentallas-scratch2/claude/KVLEAF/kit-c11/packchk/packchk.log, cmd: --mem 64 --threads 4 --hosts epyc13 --strict-host --no-spill -- bash /srv/opentallas-scratch2/claude/KVLEAF/kit-c11/packchk/run.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (59 of 150 GB scratch free); a draining host takes n
+- 2026-12-28 19:50 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.5 h old (> 12 h); no counted database is released;
