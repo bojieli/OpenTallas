@@ -91952,3 +91952,5 @@ intel3: ok
 - 2026-12-28 23:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:07Z: MemAvailable 275 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 23:07 PST trend: intel3 scratch2 165362 MB.
 - OPS-LANE 23:07 PST trend: epyc10 scratch2 185176 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-28 23:08 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: no rt/current ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-28 23:08 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy) ; intel3: rt/current 9d460a8b2a70 != hub df6afe1da0b0
