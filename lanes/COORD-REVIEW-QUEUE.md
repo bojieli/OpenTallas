@@ -94928,3 +94928,4 @@ intel3: ok
   | epyc13 | 684 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 752 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 400 GB | 0 | 243 GB free | new folders ok |
+- 2026-12-29 15:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
