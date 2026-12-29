@@ -92493,3 +92493,5 @@ intel3: ok
 - 2026-12-29 01:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:40
 - 2026-12-29 01:40 PST DISK-WARN epyc9 /srv/opentallas-scratch: only 130 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-29 01:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 09:42Z
+- OPS-LANE 01:43 PST trend: intel3 scratch2 196421 MB.
+- OPS-LANE 01:43 PST trend: epyc10 scratch2 136448 MB (floor 50 GB), epyc14 scratch2 95988 MB (floor 150 GB).
