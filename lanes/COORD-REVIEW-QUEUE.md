@@ -93915,3 +93915,6 @@ intel3: ok
 - OPS-LANE 09:30 PST trend: intel3 scratch2 128687 MB.
 - 2026-12-29 09:30 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 09:32 PST DIED [C3X-LEPE] ot-run oth-ubuntu-191315-1798534049 on renewed-glider: rc=1 after 31531 s, ended 17:32:57 env=wave+11, log /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/jobs/route.out, cmd: --mem 120 --threads 16 --dir /srv/opentallas-scratch2/claude/C3X-LEPE/k346/k291_lepw_mu_C__t1_r2/work/gen/dsdv_slice_lepw_mu_C__t1 --stage / | class=DESIGN-FAIL cause=STAGE1-FAST SCANNED vclk_measured_hold.tcl scope=source live=1 bytes=15354 code_lines=189 ot_s1_reads=0 | evidence=./run_route.log: read_liberty /work/nomcap/asap7sc7p5t_INVBUF_LVT_TT_nldm_220122.lib.gz ./run_route.log: read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib.gz ./run_route.log: read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7
+- OPS-LANE 09:34 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 67772 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:35 PST trend: intel3 scratch2 125670 MB.
+- 2026-12-29 09:35 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 17:35Z
