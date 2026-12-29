@@ -92813,3 +92813,4 @@ intel3: ok
   - epyc9 pid 1849711 566 h lane CODEX-AC (last post 530 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 03:18 PST trend: intel3 scratch2 185539 MB.
 - OPS-LANE 03:19 PST trend: epyc10 scratch2 84760 MB (floor 50 GB), epyc14 scratch2 86315 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 03:20 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
