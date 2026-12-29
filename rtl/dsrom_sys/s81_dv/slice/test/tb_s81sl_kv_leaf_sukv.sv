@@ -8,7 +8,7 @@
 //   16 raw, 16 norm rows), img_ik.mem: IK job (params 672, operands 692 with 24 zero rows, obase 168) vs exp_ik.mem.
 //   [+KV] KV regression on the same build: img_kvg.mem GK gsel 0, img_kv.mem KV job vs exp_kv.mem (25 rows).
 // Every job: no output event before its last input read (KV-class), fixed finish ages printed (calendar pricing).
-module tb_s81sl_kv_leaf_sukv #(parameter integer VLAT = 4, CNIK_MUT = 0, CP_MUT = 0, HARD_RQ = 0, parameter [47:0] KV_XD = 48'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, KV_YBASE = 0, SEAM_IN = 0, SEAM_OUT = 0, parameter [63:0] KV_XST = 64'd0, parameter integer KV_CPQ = 3, parameter [31:0] KV_SEAM = 32'd0);
+module tb_s81sl_kv_leaf_sukv #(parameter integer VLAT = 4, CNIK_MUT = 0, CP_MUT = 0, HARD_RQ = 0, parameter [47:0] KV_XD = 48'd0, parameter [11:0] KV_XD2 = 12'd0, parameter [63:0] KV_KST = 64'd0, parameter integer KV_XMRG = 0, KV_YBASE = 0, SEAM_IN = 0, SEAM_OUT = 0, parameter [63:0] KV_XST = 64'd0, parameter integer KV_CPQ = 3, parameter [31:0] KV_SEAM = 32'd0);
  reg clk=0;always #0.5 clk=~clk;
  reg rst_n=0,c_v=0;reg[159:0]c_d=0;
  wire busy,done,fault,xrv,xwv;wire[9:0]xra,xwa;wire[7:0]xwm;wire[255:0]xwd;
@@ -16,7 +16,7 @@ module tb_s81sl_kv_leaf_sukv #(parameter integer VLAT = 4, CNIK_MUT = 0, CP_MUT 
  wire dc_v,dxqv,d_busy,d_done,d_fault,d_xrv,d_xwv;wire[159:0]dc_d;wire[255:0]dxqd,d_xwd;wire[9:0]d_xra,d_xwa;wire[7:0]d_xwm;
  reg[127:0]mem[0:1023];reg[127:0]img[0:1023];
  reg[511:0]ecp[0:31];reg[31:0]ecp32[0:511];reg[511:0]ecn[0:47];reg[511:0]eik[0:7];reg[511:0]ekv[0:24];
- ot_s81sl_kv_leaf #(.CNIK(1),.CP(1),.HARD_RQ(HARD_RQ),.KV_XD(KV_XD),.KV_KST(KV_KST),.KV_XMRG(KV_XMRG),.KV_YBASE(KV_YBASE),.KV_XST(KV_XST),.KV_CPQ(KV_CPQ),.KV_SEAM(KV_SEAM),.CP_MUT(CP_MUT),.CNIK_MUT(CNIK_MUT)) dut(.clk(clk),.rst_n(rst_n),.c_v(dc_v),.c_d(dc_d),
+ ot_s81sl_kv_leaf #(.CNIK(1),.CP(1),.HARD_RQ(HARD_RQ),.KV_XD(KV_XD),.KV_KST(KV_KST),.KV_XMRG(KV_XMRG),.KV_YBASE(KV_YBASE),.KV_XST(KV_XST),.KV_CPQ(KV_CPQ),.KV_SEAM(KV_SEAM),.KV_XD2(KV_XD2),.CP_MUT(CP_MUT),.CNIK_MUT(CNIK_MUT)) dut(.clk(clk),.rst_n(rst_n),.c_v(dc_v),.c_d(dc_d),
   .busy(d_busy),.done(d_done),.fault(d_fault),.x_rv(d_xrv),.x_ra(d_xra),.x_qv(dxqv),.x_qd(dxqd),.x_wv(d_xwv),.x_wa(d_xwa),.x_wm(d_xwm),.x_wd(d_xwd));
  // A|B seam (kv_leaf t2 cut): SEAM_IN boundary stages on the inputs, SEAM_OUT on the outputs; the bench is the A side
  ot_hdc_delay #(.W(1+160+1+256),.D(SEAM_IN),.RESET(1)) u_seam_in(.clk(clk),.rst_n(rst_n),.d({c_v,c_d,xqv,xqd}),.q({dc_v,dc_d,dxqv,dxqd}));

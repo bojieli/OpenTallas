@@ -52,6 +52,13 @@ module ot_s81sl_kv_bank #(
                                       // relay chain a receiver.  No clock changes; needs CTD <= the sender's stages.  0 = unchanged
     parameter integer STD=0,          // stages, a copy a quant block, on the job constants of tap 0 (output bases, kind) and on its fault
                                       // bits.  The constants change at a job start / parameter row, long before use.  0 = unchanged
+    // REVIEW-KVLEAF-GUNIT 12-28: stages the fields above cannot give, a nibble each (0 = unchanged netlist):
+    //   [3:0] XRF  extra stages on the reduce fault bit (u_rf: ERL + XRF)
+    //   [7:4] XIK  extra stages at the rstd choice (g_iks.g_r: 1 + XIK; needs CNIK != 0 and CTD != 0), taken off the engine
+    //              rstd relays (g_kve u_rv / u_rd: ERL + XR - 1 - XIK), so the rstd date stays ERL + XR
+    //   [11:8] XHI extra exit stages of the IK blocks kb >= NKQ - 4 on top of their XST nibble (every exit of the block:
+    //              quant, CN, IK, valid; the 4-bit XST field ends at 15 and the IK exit of block 12 needs more)
+    parameter [11:0]  XD2=12'd0,
     parameter integer CNIK_MUT=0      // bench negative controls only (0 in every build): 1 IK applies the D512 QNR rstd
                                       // (wrong tree / divisor); 2 CN norm rows carry the neighbour block's norm
 )(
@@ -66,10 +73,13 @@ module ot_s81sl_kv_bank #(
     localparam integer KV_N=512,S_RD=16,S_WR=16,LM=5,LA=4,NKE=64,NKQ=16,ERL=3;
     localparam integer XIN=XD[3:0],XCS=XD[7:4],XP=XD[11:8],XR=XD[15:12],XYQ=XD[19:16],XYC=XD[23:20],XYI=XD[27:24],
                        XH=XD[31:28],XG=XD[35:32],XGO=XD[39:36],XO=XD[43:40],XINS=XD[47:44];
+    localparam integer XRF=XD2[3:0],XIK=XD2[7:4],XHI=XD2[11:8];
     wire [0:0] rst={rst_n};
 `ifndef SYNTHESIS
     initial if (XST != 0 && S_WR != NKQ) $fatal(1, "ot_s81sl_kv_bank: XST needs S_WR == NKQ (one stop slot a block)");
     initial if (XMRG != 0 && S_WR != NKQ) $fatal(1, "ot_s81sl_kv_bank: XMRG needs S_WR == NKQ (equal exit depth)");
+    initial if (XIK != 0 && (CNIK == 0 || CTD == 0)) $fatal(1, "ot_s81sl_kv_bank: XIK needs CNIK != 0 and CTD != 0 (the rstd choice relay)");
+    initial if (XIK != 0 && ERL + XR < 1 + XIK) $fatal(1, "ot_s81sl_kv_bank: XIK needs ERL + XR >= 1 + XIK");
     initial if (HARD_RQ >= 2 && MUT != 0) $fatal(1, "ot_s81sl_kv_bank: HARD_RQ >= 2 needs MUT == 0 (the hard tap master has no mutant)");
 `endif
     // ------------------------------------------------------------------ KV: norm engines + reduce + quant (off the spine)
@@ -139,8 +149,8 @@ module ot_s81sl_kv_bank #(
             assign ks_d = (kt_mode == 2'd2 && CNIK_MUT != 1) ? ikr_d : kr_d;
         end else begin : g_r                   // first stage of the rstd relays in front of the choice, one a source
             wire av, bv; wire [31:0] ad, bd; wire [1:0] cm;
-            ot_hdc_delay #(.W(4), .D(1), .RESET(1)) u_v (.clk(sk), .rst_n(rst[0]), .d({kr_v, ikr_v, kt_mode}), .q({av, bv, cm}));
-            ot_hdc_delay #(.W(64), .D(1)) u_d (.clk(sk), .rst_n(rst[0]), .d({kr_d, ikr_d}), .q({ad, bd}));
+            ot_hdc_delay #(.W(4), .D(1 + XIK), .RESET(1)) u_v (.clk(sk), .rst_n(rst[0]), .d({kr_v, ikr_v, kt_mode}), .q({av, bv, cm}));
+            ot_hdc_delay #(.W(64), .D(1 + XIK)) u_d (.clk(sk), .rst_n(rst[0]), .d({kr_d, ikr_d}), .q({ad, bd}));
             assign ks_v = (cm == 2'd2 && CNIK_MUT != 1) ? bv : av;
             assign ks_d = (cm == 2'd2 && CNIK_MUT != 1) ? bd : ad;
         end
@@ -179,7 +189,7 @@ module ot_s81sl_kv_bank #(
         end
     end
 `endif
-    localparam integer RSX = (CNIK != 0 && CTD != 0) ? 1 : 0;
+    localparam integer RSX = (CNIK != 0 && CTD != 0) ? 1 + XIK : 0;
     genvar ke;
     generate for (ke = 0; ke < NKE; ke = ke + 1) begin : g_kve
         // engine ke = position ke / 2, data half ke % 2 = quarters 2 (ke % 2), 2 (ke % 2) + 1; equal-depth relays
@@ -305,7 +315,7 @@ module ot_s81sl_kv_bank #(
             .clk(sk), .rst_in(rst[0]), .i_go(go), .i_eps(eps), .p_v(hv_r), .p_p(hp_r), .p_d(hd_r), .p_f(hf_r), .r_v(kr_v),
             .r_d(kr_d), .o_f(rf));
         end
-        ot_hdc_delay #(.W(1), .D(ERL), .RESET(1)) u_rf (.clk(sk), .rst_n(rst[0]), .d(rf), .q(kv_f[NKE]));
+        ot_hdc_delay #(.W(1), .D(ERL + XRF), .RESET(1)) u_rf (.clk(sk), .rst_n(rst[0]), .d(rf), .q(kv_f[NKE]));
     end endgenerate
     genvar kb;
     generate for (kb = 0; kb < NKQ; kb = kb + 1) begin : g_kvq
@@ -330,7 +340,7 @@ module ot_s81sl_kv_bank #(
         end else begin : g_g0
             assign gv = 8'd0; assign ge = 80'd0;
         end
-        localparam integer PHB = (XST[4 * kb +: 4] != 0) ? XST[4 * kb +: 4] : ERL + XO;     // exit relay stages of this block
+        localparam integer PHB = ((XST[4 * kb +: 4] != 0) ? XST[4 * kb +: 4] : ERL + XO) + ((kb >= NKQ - 4) ? XHI : 0);   // exit relay stages of this block
         wire [3:0] CB = kb;
         wire kv_on;
         wire x_nv, x_cv; wire [13:0] x_na, x_ca; wire [15:0] x_cm; wire [511:0] x_nd, x_cd;   // CN exits of this block (XMRG)

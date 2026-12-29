@@ -18,7 +18,8 @@ Changes against kvseat3 (REVIEW-KVLEAF-GUNIT, 28 Dec):
      listed in OUT.dropped.tsv).  Without --regs depth-1 keys are written as `.q[b]` and nothing is checked.
 Single-seat repair (--repair-cells, default 2500 nearest free cells, about +-40 um): a register with a leg over the limit
 moves to the nearest free cell that keeps both legs under it AND both of its routes clear (B).
-Fails closed (exit 1): a bit without a free seat, a hop over 405 um, a double key, or a blocked bank-to-bank route.
+Fails closed (exit 1): a bit without a free seat, a hop over 405 um, a double key, or a blocked bank-to-bank route;
+with --regs also when no key is written or more than --max-dropped (default 0.01) of the keys are dropped.
 """
 import collections
 import json
@@ -343,5 +344,11 @@ for c in CH:
 print("box centres given inside:", dict(bx), "of", sum(len(c["places"]) for c in CH))
 print("moved over 30 um:", [(round(v), c) for v, c in sorted(mvn, reverse=True)[:12]])
 print("bits without an end pin in the list", len(noend), noend[:3], "| connections over 405:", len({(o[1], o[2]) for o in over}))
-fail = bool(over or nofree or dbl or blocked)
+# a wrong --regs list (other block, other netlist, empty file) drops (almost) every key: that is a failure, not a PASS
+MAXDROP = float(opt("--max-dropped", 0.01))
+badregs = REGS is not None and (not OUT or len(dropped) > MAXDROP * max(len(O), 1))
+if badregs:
+    print("REGS FAIL: --regs %s matched %d of %d keys, dropped %d (over %.1f %% allowed by --max-dropped %g): wrong or stale register list?" % (
+        opt("--regs"), len(OUT), len(O), len(dropped), 100 * MAXDROP, MAXDROP))
+fail = bool(over or nofree or dbl or blocked or badregs)
 print("KVSEAT", "FAIL" if fail else "PASS"); sys.exit(int(fail))

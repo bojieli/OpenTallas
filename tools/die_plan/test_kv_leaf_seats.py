@@ -99,6 +99,28 @@ def test_names_alias_and_drop(tmp_path):
     assert "dropped (no register in --regs) 1" in p.stdout
 
 
+def test_wrong_regs_list_fails(tmp_path):
+    # #1994 review: a --regs list of another block wrote 0 seats and still said KVSEAT PASS
+    p, s, _ = _run(str(tmp_path), ["u_other.r[%d]" % k for k in range(200)])
+    assert p.returncode == 1, p.stdout + p.stderr
+    assert "KVSEAT FAIL" in p.stdout and "REGS FAIL" in p.stdout
+    assert s == {}
+
+
+def test_regs_list_missing_many_fails(tmp_path):
+    # half the registers missing (stale netlist) is a failure, not 55 silent drops
+    regs = [r for r in _all_regs() if not r.startswith("u_x.u_one.")]
+    p, _, _ = _run(str(tmp_path), regs)
+    assert p.returncode == 1, p.stdout + p.stderr
+    assert "REGS FAIL" in p.stdout
+
+
+def test_empty_regs_file_fails(tmp_path):
+    p, _, _ = _run(str(tmp_path), [])
+    assert p.returncode == 1, p.stdout + p.stderr
+    assert "REGS FAIL" in p.stdout
+
+
 def test_without_regs_depth1_keys_are_q(tmp_path):
     p, s, _ = _run(str(tmp_path))
     assert p.returncode == 0, p.stdout + p.stderr

@@ -7,10 +7,10 @@ Every register of SEATS (kv_leaf_seats.py output, {"relay_sites": {name: [x, y]}
 of ROW (L1, the same rule as kv_stage_plan.py and kv_leaf_seats.py).  While a tap carries more than --target registers,
 its registers are split by k-means into ceil(load / target) groups and a new tap is added at the centre of every group
 but the one nearest the old tap.  A new tap sits at the legal place nearest its group centre: its 12 x 6 um pad clear of
-every hard-core halo, every channel under 60 um, every other tap pad (--gap um) and every seat (if a split gains nothing that way, the seat rule is dropped for that tap:
+every hard-core halo, every channel under 60 um, every other tap pad, early taps included (--gap um, and never overlapping) and every seat (if a split gains nothing that way, the seat rule is dropped for that tap:
 kv_leaf_seats.py then moves those seats off the pad).  Old taps are kept
 (names, places).  OUT_ROW = ROW with the new taps appended (kind "kv_split", new: true, regs, far_um) and a
-"tap_split" record.  Exit 1 if any tap is still over --limit.
+"tap_split" record.  Exit 1 if any tap is still over --limit or any new pad overlaps another tap pad.
 """
 import collections, json, math, re, sys
 import numpy as np
@@ -55,13 +55,17 @@ taps = [dict(t) for t in D.get("taps") or []]
 NAMES = {t["name"] for t in taps}
 KVS0 = max([int(m.group(1)) for m in (re.fullmatch(r"clk_kvs(\d+)", n) for n in NAMES) if m] + [0])   # new names follow the old ones
 live = [t for t in taps if t.get("kind") != "early"]
+# early taps carry no kv registers but their pads are real: a new pad must clear them like any other tap (#1994 review)
+EARLY = np.array([t["xy"] for t in taps if t.get("kind") == "early"], float).reshape(-1, 2)
 R = np.array(list(SEATS.values()), float)
 seat_tree = cKDTree(R)
 
 
 def free(p, tap_xy, seats_ok=False):
     if blocked(p): return False
-    if tap_xy is not None and len(tap_xy) and np.min(np.abs(tap_xy - p).sum(1)) < GAP: return False
+    near = np.vstack([np.asarray(tap_xy, float).reshape(-1, 2), EARLY])
+    if len(near) and np.min(np.abs(near - p).sum(1)) < GAP: return False
+    if any(ov(pad(p), pad(e)) for e in near): return False   # pad overlap, whatever --gap says
     if seats_ok: return True
     q = pad(p)   # no seat inside the pad (+0.3 um)
     return not seat_tree.query_ball_point(((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), r=max(q[2] - q[0], q[3] - q[1]) / 2 + .3, p=np.inf)
@@ -115,7 +119,10 @@ byname = {t["name"]: t for t in live}
 for t in taps:
     if t["name"] in byname: t.update(regs=byname[t["name"]]["regs"], far_um=byname[t["name"]]["far_um"])
 out = dict(D); out["taps"] = taps + added
-out["tap_split"] = dict(tool="kv_tap_split.py", limit=LIM, target=TGT, seats=A[2], registers=len(R), taps_before=before[2], taps_added=len(added),
+# self-check on the output: no new pad may overlap any other tap pad (early, old or new)
+padhit = [(a["name"], b["name"]) for a in added for b in out["taps"] if b is not a and ov(pad(a["xy"]), pad(b["xy"]))]
+if padhit: print("PAD OVERLAP new tap pads over other tap pads: %d %s" % (len(padhit), padhit[:8]))
+out["tap_split"] = dict(pad_overlaps=len(padhit),tool="kv_tap_split.py", limit=LIM, target=TGT, seats=A[2], registers=len(R), taps_before=before[2], taps_added=len(added),
                         most_before=before[0], over_before=before[1], most_after=int(load.max()), over_after=int((load > LIM).sum()), farthest_um=round(float(far.max()), 1), no_place=nofit, pads_over_seats=sum(t.get("pad_over_seats", False) for t in added))
 assert len({t["name"] for t in out["taps"]}) == len(out["taps"]), "tap names not unique"
 json.dump(out, open(A[3], "w"), indent=1)
@@ -126,5 +133,6 @@ if opt("--report"):
 r = out["tap_split"]
 print("TAPSPLIT registers %d | taps %d -> %d (+%d) | most %d -> %d | over %d: %d -> %d | farthest register %.0f um | no legal place %d" % (
     r["registers"], r["taps_before"], r["taps_before"] + r["taps_added"], r["taps_added"], r["most_before"], r["most_after"], LIM, r["over_before"], r["over_after"], r["farthest_um"], len(nofit)))
-print("TAPSPLIT PASS" if r["over_after"] == 0 else "TAPSPLIT FAIL")
-sys.exit(0 if r["over_after"] == 0 else 1)
+ok = r["over_after"] == 0 and not padhit
+print("TAPSPLIT PASS" if ok else "TAPSPLIT FAIL")
+sys.exit(0 if ok else 1)

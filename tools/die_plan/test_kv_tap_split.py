@@ -61,6 +61,32 @@ def test_split_meets_limit_and_keeps_old_taps(tmp_path):
     assert o["tap_split"]["over_after"] == 0 and o["tap_split"]["over_before"] == 1
 
 
+def _pad(xy):
+    return (xy[0] - 7.08, xy[1] - 3, xy[0] + 6, xy[1] + 3)
+
+
+def _ov(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def test_new_pads_clear_early_tap_pads(tmp_path):
+    # #1994 review: early taps were left out of the pad check, and 7 new pads landed on early pads in row_m3.json.
+    # Put an early tap exactly where each split tap goes when there is none, then run again.
+    r, o = run(tmp_path, TAPS)
+    assert r.returncode == 0, r.stdout + r.stderr
+    early = [{"name": "clk_e%d" % k, "xy": t["xy"], "kind": "early"} for k, t in enumerate(o["taps"][2:])]
+    assert early
+    r2, o2 = run(tmp_path, TAPS + early)
+    assert r2.returncode == 0, r2.stdout + r2.stderr
+    new = [t for t in o2["taps"] if t.get("new")]
+    assert new
+    for t in new:
+        for e in TAPS[1:] + early:
+            assert not _ov(_pad(t["xy"]), _pad(e["xy"])), (t, e)
+            assert abs(t["xy"][0] - e["xy"][0]) + abs(t["xy"][1] - e["xy"][1]) >= 20, (t, e)
+    assert o2["tap_split"]["pad_overlaps"] == 0
+
+
 def test_no_room_fails(tmp_path):
     # a gap larger than the die: no tap may be added, so the limit stays broken and the tool must say so
     r, o = run(tmp_path, TAPS, "--gap", "5000")
