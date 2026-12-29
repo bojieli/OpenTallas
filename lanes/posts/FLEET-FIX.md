@@ -8531,3 +8531,4 @@
   | intel3 | 214 GB | 0 | 154 GB free | new folders ok |
 - 2026-12-29 06:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:41Z
 - 2026-12-29 06:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:47Z
+- 2026-12-29 06:52 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:52Z
