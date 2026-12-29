@@ -228,7 +228,7 @@ class SourceFrontend(unittest.TestCase):
     def test_sources_are_read_with_read_slang(self):
         sh = (Path(__file__).parent / 'hr_face_ports.sh').read_text()
         pre = sh.split('cat > $O/pre.ys <<YS', 1)[1].split('\nYS', 1)[0]
-        self.assertIn('read_slang -DSYNTHESIS $INC --top $MOD $FILES', pre)
+        self.assertIn('read_slang --compat=vcs --ignore-assertions -DSYNTHESIS $INC --top $MOD $FILES', pre)
         self.assertNotIn('read_verilog', pre)
         self.assertIn('bwmuxmap', pre)
 
