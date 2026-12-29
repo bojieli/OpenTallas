@@ -9682,6 +9682,29 @@ def place_blockage_rows(t):
     return rows
 
 
+def install_bus_spread(kd, tn, t):
+    """BUS-SPREAD 12-28 (plan type key bus_repeater_spread: rows [from_lo_um, from_hi_um, to_lo_um, to_hi_um]): bus_spread.tcl moves the
+    resizer's repeaters out of the listed narrow columns, at the END of face_flops_release.tcl (after loop_strip, before DPL).  Key
+    absent: nothing written (byte-identical kit).  -> number of rows."""
+    rows = t.get("bus_repeater_spread") or []
+    if not rows:
+        return 0
+    for r in rows:
+        a, b, lo, hi = (float(v) for v in r)
+        if not (0 <= a < b and 0 <= lo < hi):
+            raise SystemExit(f"bus_repeater_spread: {tn}: row {r} needs 0 <= from_lo < from_hi and 0 <= to_lo < to_hi")
+    kd = Path(kd)
+    hook = kd / "face_flops_release.tcl"
+    if not hook.is_file():
+        raise SystemExit(f"bus_repeater_spread: {tn}: the kit has no face_flops_release.tcl to chain")
+    shutil.copyfile(Path(__file__).with_name("bus_spread.tcl"), kd / "bus_spread.tcl")
+    data = " ".join("{" + " ".join(f"{float(v):.6g}" for v in r) + "}" for r in rows)
+    text = hook.read_text().rstrip("\n")
+    if "/work/bus_spread.tcl" not in text:
+        hook.write_text(text + "\nset ::ot_bus_spread_wins {" + data + "}\nuplevel #0 {source /work/bus_spread.tcl}\n")
+    return len(rows)
+
+
 def install_place_blockages(kd, tn, t):
     """PLACE-BLOCKAGE 12-23 (plan type key place_blockages): each row is one odb::dbBlockage_create + setMaxDensity, made after the kit's last
     PRE_GLOBAL_PLACE_TCL ran (the placer honours the cap in global placement) and destroyed again, with every other blockage whose
@@ -12252,6 +12275,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_place_blockages(kd, tn, t)   # PLACE-BLOCKAGE 12-23: plan key place_blockages; key absent = nothing written
     install_rowless_block(kd, tn, t)     # ROWLESS 12-24: plan key rowless_block; key absent = nothing written
     install_reg_chain_even(kd, tn, t)      # REG-CHAIN-EVEN 12-25: plan key reg_chain_even; key absent = nothing written
+    install_bus_spread(kd, tn, t)          # BUS-SPREAD 12-28: plan key bus_repeater_spread; key absent = nothing written
     if t.get("closed_strips") is not None:   # CLOSED-STRIPS 12-25: declared narrow gaps without cells and signal wires; key absent = nothing read or written
         import closed_strips
         closed_strips.install(kd, tn, t, macros, planned_pins, tap_pins(P, tn), _last_hook, lambda p: _CR.resolve(p, root))
