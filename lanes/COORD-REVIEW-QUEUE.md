@@ -93348,3 +93348,4 @@ intel3: ok
 - 2026-12-29 06:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 14:14Z
 - OPS-LANE 06:14 PST trend: intel3 scratch2 160871 MB.
 - 2026-12-29 06:15 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): fbd13170f11e.odb m8w [SILENT] intel3: log silent 4.9 h (> 1 h); render no-odb-yet | 41e7c7c216ae m8w [SILENT] intel3: log silent 4.8 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-29 06:15 PST [PLACE-S81-LEAF watch] LIVE
