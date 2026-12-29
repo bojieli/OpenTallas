@@ -13116,3 +13116,5 @@
 - 2026-12-29 01:52 PST FLEET hub scratch2 free is back above 100 GB (104 GB).
 - 2026-12-29 01:59 PST FLEET load table: 2026-12-29T09:59:42Z | intel2 7.30/112 493GB MemAvailable, disk 97% used | epyc7 69.84/96 158GB MemAvailable, disk 98% used | epyc8 78.35/96 174GB MemAvailable, disk 99% used | epyc9 48.48/96 318GB MemAvailable, disk 98% used | epyc10 30.43/96 449GB MemAvailable, disk 99% used | epyc13 22.81/96 526GB MemAvailable, disk 99% used | epyc14 29.00/96 353GB MemAvailable, disk 99% used | intel3 46.40/112 287GB MemAvailable, disk 95% used
 - 2026-12-29 02:00 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
+- 2026-12-29 02:10 PST FLEET epyc8 disk 02:10 PST: 99% used, 100 GB free (posted on change only: bucket or >=15 GB step; last 118 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-29 02:10 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
