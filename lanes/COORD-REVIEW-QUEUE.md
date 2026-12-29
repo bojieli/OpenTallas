@@ -93568,3 +93568,5 @@ intel3: ok
   - epyc7 pid 2168093 570 h lane CODEX-AC (last post 534 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 570 h lane CODEX-AC (last post 534 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 570 h lane CODEX-AC (last post 534 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 07:17 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72276 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 07:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
