@@ -91011,3 +91011,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 18:50 PST FLEET load table: 2026-12-29T02:49:41Z | intel2 7.33/112 464GB MemAvailable, disk 98% used | epyc7 72.74/96 116GB MemAvailable, disk 99% used | epyc8 47.29/96 709GB MemAvailable, disk 100% used | epyc9 58.99/96 354GB MemAvailable, disk 99% used | epyc10 55.42/96 452GB MemAvailable, disk 99% used | epyc13 61.64/96 251GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 16.89/112 679GB MemAvailable, disk 99% used
 - OPS-LANE 18:51 PST trend: intel3 scratch2 46567 MB.
 - 2026-12-28 18:51 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 149 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 18:52 PST trend: epyc10 scratch2 91240 MB (floor 50 GB), epyc14 scratch2 74036 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 18:52 PST HOST-DOWN epyc14 since 12-29 02:49 UTC: Timeout, server 88.216.197.85 not responding.
