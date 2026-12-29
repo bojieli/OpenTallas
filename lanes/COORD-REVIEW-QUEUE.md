@@ -91930,3 +91930,4 @@ intel3: ok
 - 2026-12-28 23:00 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 167 GB, load 202.51 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-28 23:01 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 104 GB, load 57.29 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-28 23:01 PST HOST-DOWN epyc14 since 12-29 07:00 UTC: Timeout, server 88.216.197.85 not responding.
