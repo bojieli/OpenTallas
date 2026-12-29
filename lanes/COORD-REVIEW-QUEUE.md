@@ -91495,3 +91495,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:01 PST DIED [S81-LINK] ot-run otrun-loved-redfish-2390029 on loved-redfish: rc=78 after 3 s, ended 05:01:52, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 48 --threads 4 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd /s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (138 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 21:01 PST trend: intel3 scratch2 41220 MB.
 - 2026-12-28 21:03 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:03Z
+- 2026-12-28 21:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ee734c8b794d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 75 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
