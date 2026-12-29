@@ -93518,3 +93518,4 @@ intel3: ok
   | intel3 | 287 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-29 07:11 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-634924 on civil-redfish: rc=78 after 1 s, ended 15:11:24, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 07:12 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72276 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 07:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 15:14Z
