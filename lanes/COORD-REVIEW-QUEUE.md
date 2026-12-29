@@ -91638,3 +91638,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 21:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.5 h old (> 12 h); no counted database is released;
 - 2026-12-28 21:30 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 05:30Z
 - 2026-12-28 21:30 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 21:31 PST trend: epyc10 scratch2 130220 MB (floor 50 GB), epyc14 scratch2 202954 MB (floor 150 GB).
+- OPS-LANE 21:32 PST trend: intel3 scratch2 37487 MB.
+- 2026-12-28 21:32 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 72 GB, falling 11 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
