@@ -93815,3 +93815,16 @@ intel3: ok
 - 2026-12-29 08:50 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 08:50 PST trend: intel3 scratch2 134703 MB.
 - 2026-12-29 08:51 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 08:52 PST: 51 running jobs, PROGRESSING 30, PLATEAU 2, SLOW 7, NO-PROGRESS 12, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 74.8 h job 74.8 h: no new meaningful log line for 74.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 53.0 h job 53.1 h: drt_violations best 3912 last 6443 rows 21 window-gain 0.0%; stagnant 23.6 h; last event 2.8 h ago, log write 2.9 h ago (1932 lines)
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 17.9 h job 17.9 h: no new meaningful log line for 17.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 17.9 h job 17.9 h: no new meaningful log line for 17.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc10 tool m8w stage 10.5 h job 10.5 h: no new meaningful log line for 10.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 tool m8w stage 7.5 h job 7.6 h: no new meaningful log line for 7.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 tool m8w stage 7.5 h job 7.6 h: no new meaningful log line for 7.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 dd1ff9c1618d m8w stage 7.5 h job 7.6 h: no new meaningful log line for 7.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 5e648d2f11c6.odb m8w stage 7.5 h job 7.6 h: no new meaningful log line for 7.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 182.3 h: no stage log, cpu idle 0.0 cores, job 182.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 181.6 h: no stage log, cpu idle 0.0 cores, job 181.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 182.3 h: no stage log, cpu idle 0.0 cores, job 182.3 h (hung)
