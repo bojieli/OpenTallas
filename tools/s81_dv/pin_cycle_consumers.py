@@ -82,6 +82,7 @@ CLASS_MAP = [
                                                  '(bound_ctl_lanes.svc_cross_check in dv_layer_compile)', 'C2 bind'),
     (r'attn__svc_\d+__s_\d[NS]_C', 'svc -> hub C pv (pv_v valid-qualified at the hub; compose svc_to_hub)', 'C2 bind'),
     (r'flt__gunit__s_\d[NS]_C', 'sticky fault level (no date)', 'C2 bind'),
+    (r'sid_(seqhost__s_\d[NS]_C|s_\d[NS]_C__(s_\d[NS]_C|seqhost))', 'sticky fault level (no date)', 'C2 bind'),
     (r'vid_(seqhost__svc_\d+|svc_\d+__seqhost)', 'fault relay / alive level (no date)', 'C2 bind'),
 ]
 
