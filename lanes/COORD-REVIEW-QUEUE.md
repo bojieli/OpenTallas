@@ -93456,3 +93456,21 @@ intel3: ok
 - 2026-12-29 06:49 PST FLEET ALERT epyc8 scratch2 free 54 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 06:50 PST trend: intel3 scratch2 155209 MB.
 - 2026-12-29 06:50 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
+- OPS-LANE 06:52 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72276 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 06:52 PST: 67 running jobs, PROGRESSING 37, PLATEAU 0, SLOW 14, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 72.8 h job 72.8 h: no new meaningful log line for 72.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 dsdv_slice_c1x_C__t10 5_2_route stage 51.0 h job 51.1 h: drt_violations best 3912 last 6443 rows 21 window-gain 0.0%; stagnant 23.4 h; last event 0.8 h ago, log write 0.9 h ago (1932 lines)
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 15.9 h job 15.9 h: no new meaningful log line for 15.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 s2close.queue stage 15.9 h job 15.9 h: no new meaningful log line for 15.9 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1f813cc13f64/tools/die_plan/signoff.py run 
+  NO-PROGRESS epyc9 m1v1 gds stage 12.2 h job 12.2 h: no new meaningful log line for 12.2 h; last: Warning: No mapping for layer 'M8', purpose 'BLK' - layer is ignored (line=11002305, cell=, file=cor
+  NO-PROGRESS epyc10 tool m8w stage 8.5 h job 8.5 h: no new meaningful log line for 8.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc7 tool m8w stage 8.4 h job 8.5 h: no new meaningful log line for 8.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc7 d638287211d3 m8w stage 8.4 h job 8.5 h: no new meaningful log line for 8.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc14 tool m8w stage 8.3 h job 8.4 h: no new meaningful log line for 8.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 7.4 h job 7.4 h: no new meaningful log line for 7.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 7.3 h job 7.3 h: no new meaningful log line for 7.2 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 7.3 h job 7.4 h: no new meaningful log line for 7.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc14 tool m8w stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 180.3 h: no stage log, cpu idle 0.0 cores, job 180.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 179.6 h: no stage log, cpu idle 0.0 cores, job 179.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 180.3 h: no stage log, cpu idle 0.0 cores, job 180.3 h (hung)
