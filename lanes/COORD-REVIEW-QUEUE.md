@@ -92760,3 +92760,4 @@ intel3: ok
 - OPS-LANE 03:09 PST trend: epyc10 scratch2 116434 MB (floor 50 GB), epyc14 scratch2 87939 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 03:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 11:09Z
 - 2026-12-29 03:10 PST FLEET epyc14 scratch2 free 86 GB (< 150): fleet floor alarm
+- 2026-12-29 03:13 PST HOST-DOWN epyc14 since 12-29 11:11 UTC: Timeout, server 88.216.197.85 not responding.
