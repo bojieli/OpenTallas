@@ -90595,3 +90595,7 @@ intel3: ok
 - 2026-12-28 16:42 PST HOST-DOWN epyc14 since 12-29 00:40 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 16:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:42Z
 - 2026-12-28 16:43 PST HOST-DOWN epyc14 since 12-29 00:40 UTC: Timeout, server 88.216.197.85 not responding.
+- 16:45 DIE-QC epyc14 scratch2 free 96 GB, falling 21 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 16:44 PST trend: epyc10 scratch2 118396 MB (floor 50 GB), epyc14 scratch2 97258 MB (floor 150 GB).
+- OPS-LANE 16:45 PST trend: intel3 scratch2 81033 MB.
+- 2026-12-28 16:45 PST [PLACE-S81-LEAF watch] LIVE
