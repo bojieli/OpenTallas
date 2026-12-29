@@ -8080,3 +8080,4 @@
   | epyc13 | 181 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 45 GB free < floor 50 GB  |
+- 2026-12-28 19:25 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 03:25Z
