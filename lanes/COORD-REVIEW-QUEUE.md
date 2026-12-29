@@ -90999,3 +90999,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:43 PST trend: epyc10 scratch2 92228 MB (floor 50 GB), epyc14 scratch2 75632 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-28 18:44 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 253 GB /dpkit-svc_lo_dsdv_svc_rs__t2-2410397 paused=false oth-ubuntu-2409767-1798500703;136 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;83 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350; No action by me.
 - 2026-12-28 18:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 4958 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 18:45 DIE-QC epyc14 scratch2 free 74 GB, falling 19 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-28 18:45 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-28 18:45 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): 290b70f4259f sta_new [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
