@@ -94435,3 +94435,13 @@ intel3: ok
 2026-12-29 13:04:37 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 13:05 PST HOST-REPORT 2026-12-29 13:05 | tolera L6.02/112 units0 free20G | loved- L42.40/96 units8 free182G | outgoi L3.92/96 units6 free49G | renewe L7.74/96 units1 free0G | civil- L2.79/96 units0 free78G | mighty L6.27/96 units6 free88G | exact- L4.92/96 units2 free63G | helped L30.33/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-29 13:05 PST DONE 13:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-29 13:06 PST FLEET HOSTS TABLE 2026-12-29 13:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 385 / 1007 | 181 | 40.71 / 96 | ? / ? | -
+  epyc8 | 836 / 1007 | 48 | 3.25 / 96 | ? / ? | -
+  epyc9 | 822 / 1007 | 0 | 6.38 / 96 | ? / ? | -
+  epyc10 | 967 / 1007 | 77 | 3.05 / 96 | ? / ? | -
+  epyc13 | 668 / 1007 | 87 | 6.53 / 96 | ? / ? | -
+  epyc14 | 849 / 1007 | 62 | 4.26 / 96 | ? / ? | -
+  intel3 | 319 / 1007 | 243 | 32.48 / 112 | ? / ? | -
+  intel2 | 499 / 1007 | 19 | 6.29 / 112 | ? / ? | -
