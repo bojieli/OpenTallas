@@ -90457,3 +90457,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 136 / 1007 | 110 | 100.64 / 96 | ? / ? | -
   intel3 | 359 / 1007 | 74 | 39.54 / 112 | ? / ? | -
   intel2 | 482 / 1007 | 76 | 9.26 / 112 | ? / ? | -
+- 2026-12-28 16:10 PST FLEET epyc8 disk 16:10 PST: 100% used, 44 GB free (posted on change only: bucket or >=15 GB step; last 62 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
