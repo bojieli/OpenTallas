@@ -90815,3 +90815,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 17:39 PST DIED [hub-coord] ot-run oth-ubuntu-3933840-1798504280 on tolerant-swine: rc=6 after 4145 s, ended 17:39:53, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op_pv67036687.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/jobs/op_pv67036687 --hosts epyc7 -- env OT_STAGE=2 OT_HE | class=NO-PATTERN cause=OP 01:39:30 pv67036687 STOP repair rc 5
 - 2026-12-28 17:40 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-28 17:40 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
+- OPS-LANE 17:40 PST trend: intel3 scratch2 62960 MB.
