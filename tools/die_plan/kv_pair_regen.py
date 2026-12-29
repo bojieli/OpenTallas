@@ -181,6 +181,28 @@ def compiler_root(tools, recipe):
     return root
 
 
+def pc_group_depths(bind, plan, out, tools):
+    """KV-LD-BOUND 12-25: the bound group-bus depths of every placed kv3_pc type -> out/pc_group_depths.json (landing LD of the boot
+    image).  Read from this bind's own part RTL; a bind without it is refused (the declared rows miss stages, so they are no substitute)."""
+    want = sorted({p["type"] for p in json.loads(Path(plan).read_text())["partitions"] if p["type"].startswith("kv3_pc")})
+    if not want:
+        return None
+    rtl = []
+    for t in want:
+        f = next((c for c in (Path(bind) / d / f"{t}_part.sv" for d in (f"native_internal_stations/{t}", "rtl")) if c.is_file()), None)
+        if f is None and (Path(bind) / "rtl" / f"{t}.sv").is_file():
+            f = Path(bind) / "rtl" / f"{t}.sv"       # types bound without a separate part file
+        if f is None:
+            raise Refuse(f"{t}: the bind carries no {t}_part.sv; the landing LD of the boot image is read from the bound RTL")
+        rtl += ["--rtl", f"{t}={f}"]
+    dst = Path(out) / "pc_group_depths.json"
+    r = subprocess.run([sys.executable, "-I", str(Path(tools) / "tools/qwen_kv_die/pc_group_depth.py"), "table", "--plan", str(plan),
+                        "--out", str(dst), "--sources", str(Path(bind) / "asbuilt_sources.json"), *rtl], capture_output=True, text=True)
+    if r.returncode:
+        raise Refuse("pc_group_depth.py: " + (r.stdout + r.stderr).strip()[:600])
+    return dst
+
+
 def compile_pair(bind, plan, out, tools, recipe, values, env0=None):
     """run_mu833.sh twice (pad need, then at that pad) -> (img dir, pad)"""
     # the recipe alone sets the compiler: a gate process carries die switches (OT_KV_*), seam overrides and D2D_* of its own
@@ -188,6 +210,9 @@ def compile_pair(bind, plan, out, tools, recipe, values, env0=None):
            if not (k.startswith(("OT_KV_", "D2D_")) or k in ("CST", "KST", "HRT", "EMBRT", "NO_CONTRACT"))}
     env.update({k: str(v) for k, v in recipe["env"].items()})
     env.update(OT_KV_PLAN_JSON=str(Path(plan).resolve()), OT_KV_ASTK_ZB_ADD=str(values["ZB_ADD"]), PYTHONDONTWRITEBYTECODE="1")
+    depths = pc_group_depths(bind, plan, out, tools)
+    if depths:
+        env["OT_KV_PC_GROUP_DEPTHS"] = str(depths.resolve())
     sh = Path(tools) / Q / "boot_v36/run_mu833.sh"
 
     def run(name, extra):
