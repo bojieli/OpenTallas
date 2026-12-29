@@ -94857,3 +94857,4 @@ intel3: ok
   - epyc9 pid 1849711 578 h lane CODEX-AC (last post 542 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 15:17 PST trend: intel3 scratch2 249256 MB.
 - 2026-12-29 15:17 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 23:17Z
+- 2026-12-29 15:18 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:18Z: MemAvailable 969 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
