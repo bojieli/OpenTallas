@@ -91848,3 +91848,4 @@ intel3: ok
 - 2026-12-28 22:35 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-28 22:36 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 06:36Z
 - 2026-12-28 22:36 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 59.20
+- 2026-12-28 22:36 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
