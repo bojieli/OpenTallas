@@ -92061,3 +92061,14 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
 - 2026-12-28 23:26 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
 - 2026-12-28 23:27 PST DIED [S81-LEAF] ot-run oth-ubuntu-2154810-1798523851 on mighty-parakeet: rc=7 after 5407 s, ended 07:27:31, log /srv/opentallas-scratch2/claude/S81-LEAF/kv357d/bind/run_t1.log, cmd: --mem 85 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-LEAF/kv357d/bind -- bash /srv/opentallas-scratch2/claude/S81-LEAF/kv357d/b | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./rec357d/t1/lint.log: {'clean': 66, 'unchecked': 2, 'hit': 12}; job log tail: ./rec357d/t1/lint.log: hit ot_s81sl_leaf__t51 stage1/signed ['yes', 'no'] u_vq u_v=1 u_i=1 u=0 ./rec357d/t1/lint.log: hit ot_s81sl_leaf__t54__cl501e5681 stage1/signed ['yes', 'no'] u_rxsf i_v=0 i_x=1 ./rec357d/t1/lint.log: hit ot_s81sl_leaf
 - OPS-LANE 23:27 PST trend: intel3 scratch2 156057 MB.
+- 2026-12-28 23:29 PST FLEET-FIX HOST TABLE 07:29Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 98 GB free < floor 150 GB  |
+  | epyc7 | 19 GB | 2 (146 GB, oldest 0.2 h) | 182 GB free | new folders ok |
+  | epyc8 | 158 GB | 4 (354 GB, oldest 0.1 h) | 152 GB free | new folders ok |
+  | epyc9 | 111 GB | 0 | 191 GB free | new folders ok |
+  | epyc10 | 131 GB | 0 | 164 GB free | new folders ok |
+  | epyc13 | 106 GB | 0 | 144 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 72 GB | 4 (568 GB, oldest 0.1 h) | 100 GB free | new folders ok |
+  | intel3 | 673 GB | 2 (32 GB, oldest 0.0 h) | 150 GB free | new folders ok |
