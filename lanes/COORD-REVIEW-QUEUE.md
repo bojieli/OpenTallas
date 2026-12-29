@@ -92489,3 +92489,4 @@ intel3: ok
 - 2026-12-29 01:38 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.02; load 15.81
 - OPS-LANE 01:38 PST trend: intel3 scratch2 196378 MB.
 - 2026-12-29 01:39 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 94 GB, load 23.30 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-29 01:40 PST FLEET hourly rt/current promotion: 9d460a8b2a70 -> b6e2cd7fa17b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
