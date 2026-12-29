@@ -94093,3 +94093,4 @@ intel3: ok
 - 2026-12-29 10:40 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
 - 2026-12-29 10:41 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 18:41Z
 - OPS-LANE 10:41 PST trend: intel3 scratch2 249259 MB.
+- 2026-12-29 10:42 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.06; load 6.57
