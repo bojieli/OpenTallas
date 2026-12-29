@@ -91047,3 +91047,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 65 / 1007 | 72 | 69.80 / 96 | ? / ? | MEM<100GB
   intel3 | 679 / 1007 | 45 | 17.70 / 112 | ? / ? | -
   intel2 | 461 / 1007 | 72 | 7.89 / 112 | ? / ? | -
+- 2026-12-28 19:03 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 03:03Z
