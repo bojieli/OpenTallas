@@ -91711,3 +91711,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 454 / 1007 | 188 | 31.96 / 96 | ? / ? | -
   intel3 | 735 / 1007 | 117 | 7.61 / 112 | ? / ? | -
   intel2 | 463 / 1007 | 67 | 7.61 / 112 | ? / ? | -
+- 2026-12-28 22:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 81.9 h old (> 12 h); no counted database is released;
