@@ -12,3 +12,5 @@ Lane notes: workstation ~/COORD-work/OPUS-1225/lanes/*.md ; hub ~/coord/lanes/.
 - Lanes may have lost recent turns: check the host for a running job under your lane name before launching.
 - Stopped on purpose: SF-KV-PV a25ceb5b222205588, RD-KV-PV a922e598b43aaa72b (echoing only; resume by SendMessage).
 - 17:17: KV pcf method = reroute blocked signal net with temp M4 blockage (supply vias kept). 4 KV/QC items wait only on runs. Nothing new for the user beyond the four questions above.
+
+## 12-28 18:01: workstation / full; almost all lanes DIED (cannot refresh login, ~/.claude disk full). Host jobs keep running unwatched. Do not resume lanes until space is freed. After that: SendMessage each, check host jobs first.
