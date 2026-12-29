@@ -91832,3 +91832,4 @@ intel3: ok
   | epyc14 | 90 GB | 3 (149 GB, oldest 0.1 h) | 109 GB free | new folders ok |
   | intel3 | 639 GB | 0 | 171 GB free | new folders ok |
 - 2026-12-28 22:30 PST FLEET epyc14 scratch2 free 107 GB (< 150): fleet floor alarm
+- 2026-12-28 22:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 82.5 h old (> 12 h); no counted database is released;
