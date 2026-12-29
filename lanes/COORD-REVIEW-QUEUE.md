@@ -91840,3 +91840,4 @@ intel3: ok
 - 2026-12-28 22:31 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): in.odb m8w [SILENT] epyc7: log silent 1.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 22:32 PST trend: intel3 scratch2 175218 MB.
 - 2026-12-28 22:32 PST HOST-DOWN epyc14 since 12-29 06:30 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-28 22:32 PST FLEET watch: epyc7 MemAvailable 8.8% (line 10%, level 1). Top 3 by memory: 62 GB /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pv67036687-2348995 paused=false oth-ubuntu-2125900-1798519916;62 GB /dpkit-kv3_pv_v1n-3102838 paused=false oth-ubuntu-3101504-1798522082;44 GB /svchirev-grtprobe-t6b-3772058 paused=false oth-ubuntu-3550130-1798523076; No action by me.
