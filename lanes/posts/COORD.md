@@ -13095,3 +13095,4 @@
 - 2026-12-29 00:57 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 73 GB of 1007, scratch2 free 96 GB, load 20.28 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-29 00:58 PST FLEET load table: 2026-12-29T08:58:06Z | intel2 6.78/112 495GB MemAvailable, disk 98% used | epyc7 64.22/96 261GB MemAvailable, disk 98% used | epyc8 90.78/96 210GB MemAvailable, disk 99% used | epyc9 57.62/96 339GB MemAvailable, disk 98% used | epyc10 38.03/96 411GB MemAvailable, disk 99% used | epyc13 27.05/96 387GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 21.00/112 614GB MemAvailable, disk 93% used
 - 2026-12-29 01:00 PST FLEET epyc8 disk 01:00 PST: 99% used, 118 GB free (posted on change only: bucket or >=15 GB step; last 134 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-29 01:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 01:00
