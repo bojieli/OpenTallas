@@ -92874,3 +92874,4 @@ intel3: ok
 - 2026-12-29 03:45 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 03:46 PST FLEET ALERT epyc8 scratch2 free 67 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 03:47 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 11:47Z
+- OPS-LANE 03:49 PST trend: intel3 scratch2 182895 MB.
