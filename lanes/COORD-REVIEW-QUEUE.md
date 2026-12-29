@@ -94543,3 +94543,5 @@ intel3: ok
 - 2026-12-29 13:29 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 21:29Z
 - 2026-12-29 13:30 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
 - 2026-12-29 13:30 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (intel3 oth-ubuntu-2011744-1798535876 m8w, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2011744-1798535876 <why>.
+- 2026-12-29 13:31 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (intel3 oth-ubuntu-2011764-1798535876 m8w, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2011764-1798535876 <why>.
+- 2026-12-29 13:31 PST [PLACE-S81-LEAF watch] LIVE
