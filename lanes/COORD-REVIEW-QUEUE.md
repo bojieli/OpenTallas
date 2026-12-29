@@ -94692,3 +94692,14 @@ intel3: ok
 - 2026-12-29 14:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
 - 2026-12-29 14:17 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 22:17Z
 - 2026-12-29 14:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+- 2026-12-29 14:18 PST FLEET-FIX HOST TABLE 22:18Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 13 GB free < floor 150 GB  |
+  | epyc7 | 511 GB | 0 | 179 GB free | new folders ok |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc10 | 919 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 696 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 740 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 208 GB | 0 | 243 GB free | new folders ok |
