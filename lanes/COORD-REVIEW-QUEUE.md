@@ -91393,3 +91393,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 117 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 42 GB free < floor 50 GB  |
+- 2026-12-28 20:26 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 54 GB, load 50.59 (hw threads 96), job threads ?/?. Redirect the next launches.
