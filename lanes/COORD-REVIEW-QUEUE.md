@@ -92561,3 +92561,13 @@ intel3: ok
 - 2026-12-29 02:08 PST DIED [S81-LINK] ot-run oth-ubuntu-2660853-1798521119 on loved-redfish: rc=2 after 17819 s, ended 10:08:51, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 48 --threads 4 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd /s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre WARN DERIVEDNAME slice_station__t48: 2 referenced relay name(s
 - 2026-12-29 02:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-29 02:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 10:09Z
+- 2026-12-29 02:09 PST FLEET HOSTS TABLE 2026-12-29 02:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 341 / 1007 | 191 | 75.86 / 96 | ? / ? | -
+  epyc8 | 314 / 1007 | 99 | 55.09 / 96 | ? / ? | -
+  epyc9 | 326 / 1007 | 167 | 40.57 / 96 | ? / ? | -
+  epyc10 | 544 / 1007 | 116 | 19.65 / 96 | ? / ? | -
+  epyc13 | 522 / 1007 | 121 | 25.47 / 96 | ? / ? | -
+  epyc14 | 316 / 1007 | 91 | 35.83 / 96 | ? / ? | -
+  intel3 | 273 / 1007 | 189 | 45.09 / 112 | ? / ? | -
+  intel2 | 485 / 1007 | 103 | 9.88 / 112 | ? / ? | -
