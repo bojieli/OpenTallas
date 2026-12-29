@@ -93041,3 +93041,5 @@ intel3: ok
 - 2026-12-29 04:42 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 12:42Z
 - OPS-LANE 04:44 PST trend: intel3 scratch2 174869 MB.
 - 2026-12-29 04:44 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 104 GB, falling 21 GB/h, floor 50 GB in 2.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): C1X-A 19 GB/h units oth-ubuntu-2818816-1798525510,oth-ubuntu-3475806-1798395959,oth-ubuntu-4043922-1798447122; AUTO-CLOSE 0 GB/h; C1X-B 0 GB/h; C3X-O 0 GB/h; CAND-RUNNER 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 04:45 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 73202 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 04:45 PST [PLACE-S81-LEAF watch] LIVE
