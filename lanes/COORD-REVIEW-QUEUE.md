@@ -91959,3 +91959,5 @@ intel3: ok
 - 2026-12-28 23:09 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 07:09Z
 - 2026-12-28 23:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 83.1 h old (> 12 h); no counted database is released;
 - 2026-12-28 23:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 23:10
+- 2026-12-28 23:10 PST HOST-REPORT 2026-12-28 23:05 | tolera L7.58/112 units0 free100G | loved- L159.74/96 units32 free170G | outgoi L80.05/96 units36 free122G | renewe L65.17/96 units14 free200G | civil- L39.86/96 units24 free181G | mighty L58.13/96 units22 free148G | client_loop: send disconnect: Broken pipe | helped L7.84/112 units5 free161G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
+- 2026-12-28 23:10 PST DONE 23:10 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
