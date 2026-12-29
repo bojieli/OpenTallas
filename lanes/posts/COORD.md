@@ -12947,3 +12947,4 @@
 - 2026-12-28 19:38 PST FLEET ALERT epyc8 scratch2 free 92 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-28 19:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 79.6 h old (> 12 h); no counted database is released;
 - 2026-12-28 19:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:40
+- 2026-12-28 19:41 PST FLEET hourly rt/current promotion: ee734c8b794d -> dc78576f50eb (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
