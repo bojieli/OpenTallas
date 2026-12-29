@@ -90692,3 +90692,5 @@ intel3: ok
 - 2026-12-28 17:12 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-28 17:14 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-28 17:14 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:14Z
+- OPS-LANE 17:15 PST trend: epyc10 scratch2 88653 MB (floor 50 GB), epyc14 scratch2 89726 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-28 17:15 PST [PLACE-S81-LEAF watch] LIVE
