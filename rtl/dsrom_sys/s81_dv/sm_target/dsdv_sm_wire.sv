@@ -94,8 +94,48 @@ module dsdv_sm_gw (
     input  wire          g_group,
     output reg           gw_v,
     output reg  [512:0]  gw_d,
+`ifdef OT_SVC_GWX
+    output wire [16:0]   gw_vc,         // gw_v, one register per 32 bits of gw_d ([16] = bit 512), for the merge behind
+`endif
     output reg           fault
 );
+`ifdef OT_SVC_GWX
+    // OT_SVC_GWX = N (opt-in, 1 to 4): the beat is registered N times without an enable, the serializer runs N cycles
+    // later, and the word select has its own registers per 32 bits (kept).  gw_v, gw_d, fault leave exactly N cycles later.
+    localparam integer GWX = `OT_SVC_GWX;
+    wire [1055:0] gx_d; wire gx_v;
+    generate if (GWX == 1) begin : g_x1
+        assign gx_d = {g_owner, head, g_group, g_idx, g_d}; assign gx_v = g_v;
+    end else begin : g_xn
+        reg [1055:0] xd [0:GWX-2]; reg [GWX-2:0] xv;
+        always @(posedge clk) begin xd[0] <= {g_owner, head, g_group, g_idx, g_d}; for (integer i = 1; i < GWX - 1; i = i + 1) xd[i] <= xd[i-1]; end
+        always @(posedge clk or negedge rst_n) if (!rst_n) xv <= '0; else xv <= (GWX-1)'({xv, g_v});
+        assign gx_d = xd[GWX-2]; assign gx_v = xv[GWX-2];
+    end endgenerate
+    reg  [1023:0] g1; reg [31:0] h1, h; reg [511:0] hi;
+    wire [16:0]   v0, v1, v2;           // beat, hi next, hdr next
+    always @(posedge clk) begin {h1, g1} <= gx_d; if (v0[16]) h <= h1; end
+    generate for (genvar k = 0; k < 17; k = k + 1) begin : g_c
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v0 (.clk(clk), .rst_n(rst_n), .d(gx_v), .q(v0[k]));
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v1 (.clk(clk), .rst_n(rst_n), .d(v0[k]), .q(v1[k]));
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v2 (.clk(clk), .rst_n(rst_n), .d(v1[k] && !v0[k]), .q(v2[k]));
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_gv (.clk(clk), .rst_n(rst_n), .d(v0[k] || v1[k] || v2[k]), .q(gw_vc[k]));
+    end endgenerate
+    wire [511:0]  hdr = {472'd0, 8'h5A, h};
+    always @(posedge clk) begin
+        for (integer k = 0; k < 16; k = k + 1) begin
+            if (v0[k]) hi[32*k +: 32] <= g1[512 + 32*k +: 32];
+            gw_d[32*k +: 32] <= v0[k] ? g1[32*k +: 32] : v1[k] ? hi[32*k +: 32] : hdr[32*k +: 32];
+        end
+        gw_d[512] <= !v0[16] && !v1[16];
+    end
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin gw_v <= 1'b0; fault <= 1'b0; end
+        else begin
+            gw_v <= v0[16] || v1[16] || v2[16];
+            if (v0[16] && (v1[16] || v2[16])) fault <= 1'b1;
+        end
+`else
     reg [1:0] n;                        // 0 idle, 1 hi next, 2 hdr next
     reg [511:0] hi; reg [31:0] h;
     always @(posedge clk) if (g_v) begin hi <= g_d[1023:512]; h <= {g_owner, head, g_group, g_idx}; end
@@ -111,6 +151,7 @@ module dsdv_sm_gw (
         gw_d <= g_v ? {1'b0, hi} : (n == 2'd1) ? {1'b0, g_d[511:0]} : {1'b1, 472'd0, 8'h5A, h};   // mutant: lo / hi swap
 `else
         gw_d <= g_v ? {1'b0, g_d[511:0]} : (n == 2'd1) ? {1'b0, hi} : {1'b1, 472'd0, 8'h5A, h};
+`endif
 `endif
 endmodule
 
