@@ -92386,3 +92386,4 @@ intel3: oth-ubuntu-422951-1798528282.scope,oth-ubuntu-433205-1798528339.scope,ot
   epyc14 | 59 / 1007 | 96 | 22.73 / 96 | ? / ? | MEM<100GB
   intel3 | 612 / 1007 | 252 | 21.62 / 112 | ? / ? | -
   intel2 | 478 / 1007 | 96 | 13.74 / 112 | ? / ? | -
+- OPS-LANE 01:08 PST trend: intel3 scratch2 257712 MB.
