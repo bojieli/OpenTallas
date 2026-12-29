@@ -94572,3 +94572,6 @@ intel3: ok
 - 2026-12-29 13:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 1c4c88463481 m8w [SILENT] intel3: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-29 13:46 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:46Z: MemAvailable 968 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 13:46 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 13:47 PST trend: intel3 scratch2 249257 MB.
+- OPS-LANE 13:47 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 63490 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 13:47 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
