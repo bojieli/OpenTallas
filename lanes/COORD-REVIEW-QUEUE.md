@@ -93752,3 +93752,13 @@ intel3: ok
 - 2026-12-29 08:20 PST FLEET ALERT epyc8 scratch2 free 51 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 08:20 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 08:23 PST trend: epyc10 scratch2 79198 MB (floor 50 GB), epyc14 scratch2 72273 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 52G; epyc14 99% 71G; epyc9100% 64G; epyc10 99% 78G; epyc7 98% 182G; intel3 96% 138G;
+# UNIT-FAIL 2026-12-29 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
