@@ -91048,3 +91048,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 679 / 1007 | 45 | 17.70 / 112 | ? / ? | -
   intel2 | 461 / 1007 | 72 | 7.89 / 112 | ? / ? | -
 - 2026-12-28 19:03 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 03:03Z
+- 2026-12-28 19:04 PST DIED [QC-REBUILD-A] ot-run otrun-outgoing-giraffe-3484756 on outgoing-giraffe: rc=78 after 2 s, ended 03:04:49, log /srv/opentallas-scratch2/claude/QC-REBUILD/q00via/rr2.log, cmd: --mem 200 --threads 8 --disk 15 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/q00via -- env MEM=100 bash /srv | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (88 of 90 GB scratch free); a draining host takes no 
