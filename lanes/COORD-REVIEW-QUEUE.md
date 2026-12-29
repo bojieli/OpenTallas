@@ -90403,3 +90403,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-28 15:59 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 119 GB, load 90.48 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 16:00 PST trend: epyc10 scratch2 103992 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-28 16:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 75.8 h old (> 12 h); no counted database is released;
+- OPS-LANE 16:00 PST trend: intel3 scratch2 75887 MB.
+- 2026-12-28 16:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 16:00
