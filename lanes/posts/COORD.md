@@ -12962,3 +12962,4 @@
 - 2026-12-28 20:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:10
 - 2026-12-28 20:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:20
 - 2026-12-28 20:22 PST FLEET watch: epyc7 MemAvailable 7.7% (line 10%, level 1). Top 3 by memory: 179 GB /dpkit-svc_lo_dsdv_svc_rs__t6-2692393 paused=false oth-ubuntu-2691023-1798501350;147 GB /otc-2031847-23767 paused=false oth-ubuntu-1781721-1798508322;38 GB /otc-1854202-29560 paused=false oth-ubuntu-1853714-1798499315; No action by me.
+- 2026-12-28 20:23 PST FLEET load table: 2026-12-29T04:23:00Z | intel2 6.93/112 464GB MemAvailable, disk 98% used | epyc7 45.95/96 99GB MemAvailable, disk 98% used | epyc8 274.30/96 132GB MemAvailable, disk 100% used | epyc9 40.62/96 477GB MemAvailable, disk 99% used | epyc10 56.29/96 567GB MemAvailable, disk 99% used | epyc13 58.38/96 265GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 9.37/112 684GB MemAvailable, disk 99% used
