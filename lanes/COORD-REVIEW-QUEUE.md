@@ -94241,3 +94241,4 @@ intel3: ok
 - OPS-LANE 11:46 PST trend: intel3 scratch2 249258 MB.
 - 2026-12-29 11:47 PST FLEET ALERT hub scratch2 free 20 GB (under 40 GB).
 - 2026-12-29 11:48 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: /srv/opentallas-scratch2 21 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
+- 2026-12-29 11:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
