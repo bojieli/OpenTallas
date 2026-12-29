@@ -94787,3 +94787,5 @@ intel3: ok
 - 2026-12-29 15:01 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 15:02 PST trend: intel3 scratch2 249257 MB.
 - OPS-LANE 15:03 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+2026-12-29 15:04:37 KV-HUBHG ALERT hub scratch2 free 9 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 15:05 PST HOST-REPORT 2026-12-29 15:05 | tolera L5.18/112 units0 free9G | loved- L35.69/96 units7 free180G | outgoi L3.66/96 units6 free47G | renewe L3.72/96 units1 free0G | civil- L3.25/96 units0 free78G | mighty L6.31/96 units3 free59G | exact- L5.02/96 units2 free62G | helped L25.83/112 units13 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
