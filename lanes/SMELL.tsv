@@ -10159,3 +10159,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798535704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/b8f65c2094d7	?	b8f65c2094d7	m8w	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798535704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/cc1075f5bd7a	?	cc1075f5bd7a	m8w	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798535704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/fc92725ab1f8	?	fc92725ab1f8	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798536604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/8f7584274fa0	?	8f7584274fa0	m8w	SILENT	log silent 3.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798536604	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796	?	serdes__t15__cla3d02796	merged_gds_drc	SILENT	log silent 1.0 h (> 1 h)	intel3:/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796/smell_review/merged_gds_drc-1229-0131PST (rendering)	S81-LINK
