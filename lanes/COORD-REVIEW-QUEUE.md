@@ -96874,3 +96874,5 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 01:45 PST trend: intel3 scratch2 271529 MB.
 - 2026-12-30 01:45 PST SMELL [SMELL-WATCH -> C1X-B2; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t6 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t6_base/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 01:45 PST FLEET hourly rt/current promotion: 619d0956785b -> bcd414c65da2 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 01:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 01:46 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): ver conn [SILENT] epyc9: log silent 2.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
