@@ -95553,3 +95553,4 @@ intel3: ok
 - 2026-12-29 19:31 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.4 h old (> 12 h); no counted database is released;
 - 2026-12-29 19:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 19:31 PST DIED [REVIEW-SVCHI] ot-run oth-ubuntu-1089630-1798601462 on loved-redfish: rc=1 after 21 s, ended 03:31:19, log /srv/opentallas-scratch2/claude/REVIEW-SVCHI/pack_t6_armb/chain_run.log, cmd: --mem 40 --threads 2 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/REVIEW-SVCHI/pack_t6_armb -- bash /srv/opentallas-scr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./chain_run.log: ot-run: ADMIT die-class exempt from fall-rate hold (epyc7: free 117 GB, falli
+- OPS-LANE 19:31 PST trend: epyc10 scratch2 63367 MB (floor 50 GB), epyc14 scratch2 55215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
