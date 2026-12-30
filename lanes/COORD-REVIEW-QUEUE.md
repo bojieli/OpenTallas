@@ -96371,3 +96371,14 @@ intel3: ok
 - 2026-12-29 23:21 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-430111-1798600108 on loved-redfish: rc=2 after 15196 s, ended 07:21:40 env=wave+14, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/k3p_t5_k5_t353b/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t5_k5_t353b/work/gen/dsdv_slice_c1x_C__t5 --stage /srv/opentall | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: [INFO DPL-0321] Collected 0 wide cells. ./run_place.log: [INFO DPL-0322] Image (4320, 4320) - (3106080, 1956960) ./run_place.log: Elapsed time: 16:10.98[h:]min:sec. CPU time: user 1019.88 sys 76.60 (112%). Peak memory: 32292824KB. ./run_place.log: make[1]: *** [Makefile:511: do-3_5_
 - 2026-12-29 23:23 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 773 GB, load 26.14 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 23:24 PST trend: epyc10 scratch2 840180 MB (floor 50 GB), epyc14 scratch2 886070 MB (floor 150 GB).
+- OPS-LANE 23:25 PST trend: intel3 scratch2 379100 MB.
+- 2026-12-29 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 89% 818G; epyc14 88% 866G; epyc9 92% 609G; epyc10 89% 821G; epyc7 90% 774G; intel3 89% 371G;
+# UNIT-FAIL 2026-12-29 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-1958144-1798606554.scope
