@@ -96065,3 +96065,4 @@ intel3: ok
 - OPS-LANE 21:49 PST trend: intel3 scratch2 359594 MB.
 - 2026-12-29 21:50 PST FLEET epyc8 disk 21:50 PST: 89% used, 837 GB free (posted on change only: bucket or >=15 GB step; last 855 GB)
 - 2026-12-29 21:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.8 h old (> 12 h); no counted database is released;
+- 2026-12-29 21:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.8 h old (> 12 h); no counted database is released;
