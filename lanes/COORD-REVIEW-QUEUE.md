@@ -96413,3 +96413,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - OPS-LANE 23:34 PST trend: epyc10 scratch2 825605 MB (floor 50 GB), epyc14 scratch2 852226 MB (floor 150 GB).
 - OPS-LANE 23:35 PST trend: intel3 scratch2 374510 MB.
 - 2026-12-29 23:35 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 84.536407285 s (samples 92.944219013,84.536407285,57.063444495, io PSI avg10/avg60 40.23 39.63) at 07:31Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- OPS-LANE 23:39 PST trend: epyc10 scratch2 816012 MB (floor 50 GB), epyc14 scratch2 845703 MB (floor 150 GB).
