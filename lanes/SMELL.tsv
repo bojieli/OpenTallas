@@ -10628,3 +10628,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798662604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/cffd7a8e0a35	?	cffd7a8e0a35	plant	SILENT	log silent 2.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798662604	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slw_sc_v1__cl64543eaf__cl4590432d-v6w/new.odb	?	new.odb	m8w	SILENT	log silent 1.8 h (> 1 h)	no-odb-yet	DRC-FIX
 1798662604	/srv/opentallas-scratch2/claude/LOGICFIX-COL/ee6/cv/b	?	b	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	LOGICFIX-COL
+1798663504	/srv/opentallas-scratch2/claude/QC-CB/tool_mid	?	tool_mid	plant	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	QC-CB
+1798663504	/srv/opentallas-scratch2/claude/QC-QFD/u/prog.mid/in.odb	?	in.odb	plant	SILENT	log silent 2.5 h (> 1 h)	no-odb-yet	QC-QFD
+1798663504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/1d650d461e3d	?	1d650d461e3d	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798663504	/srv/opentallas-scratch2/claude/QC-QFD/u/ctlg.mid/mid	?	mid	plant	SILENT	log silent 3.8 h (> 1 h)	no-odb-yet	QC-QFD

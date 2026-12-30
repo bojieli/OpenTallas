@@ -37,7 +37,7 @@ S81	slot-not-checked	1	check-only
 KV	die-obligation	117	ECO
 KV	layout-to-replace	57	re-route
 KV	archive-pending	31	check-only
-KV	router-DRC>0	27	ECO
+KV	router-DRC>0	26	ECO
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	record-DRC-NOT-MEASURED	5	check-only
