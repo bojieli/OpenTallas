@@ -189,6 +189,7 @@ FIX = {
     "TOOLROOT": "start the bind from the release named in the line",
     "ROWS": "dry-run the rows on the emitted RTL and pass the proof in OT_PRE_ROWS_PROOFS",
     "GEOM": "move the station or relay off the hard core",
+    "RESVMACRO": "place the die clock tree clear of every macro of the type (keepouts with halo) and derive the reserved rects again",
     "GEOM-START-BUILT": "complete the entry in tools/die_plan/start_in_core_built.json, or remove it",
     "GEOM-EXCEPTION": "correct the row's station_in_core_exceptions entry",
     "KITFIT": "move the core, or enlarge the outline and regenerate the plan",
