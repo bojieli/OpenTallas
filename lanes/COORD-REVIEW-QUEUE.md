@@ -47446,3 +47446,15 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 173 containers {'NO-PROGRESS': 2, 'YOUNG': 133, 'NO-DATA': 20, 'KEEP': 6, 'PROGRESS': 12}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 30.6 h] REPORT-ONLY: lane-own kit (D; epyc8 serdes__t4 5_2_route [NO-PROGRESS: drt_violations best 2558 vs 813 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S
 - 2026-12-30 04:04 PST DIED [S81-SLICE] ot-run oth-ubuntu-3604806-1798630185 on civil-redfish: rc=2 after 2085 s, ended 12:04:22 env=wave+11, log /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_1ck/jobs/trial_floorplan.out, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_1ck/work/gen/dsdv_slice_lepe_nh_mus_C__t1 - | class=TOOL-TRACEBACK cause=Error: pdn.tcl, 25 OT_PG_MACRO_REACH STOP floorplan: hard-macro supply pins are not connected to the block PG  | evidence=./run_floorplan.log: OT_PG_MACRO_REACH WARNING u_bound.u_u_s_7S_u_sl_u_cap (ot_s81sl_capc5r_1ck) net VSS M5: 58 stretch(es), longest 406.1 um ./run_floorplan.log: OT_PG_MACRO_REACH floorplan time: 567.807 s ./run_floorplan.log: Error: pdn.tcl, 25 OT_PG_MACRO_REACH STOP floorplan: hard-macro supply p
 - OPS-LANE 04:04 PST trend: epyc10 scratch2 417209 MB (floor 50 GB), epyc14 scratch2 582964 MB (floor 150 GB).
+- 2026-12-30 04:05 PST FLEET-FIX HOST TABLE 12:05Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 23 (1282 GB, oldest 0.2 h) | 238 GB free | new folders ok |
+  | epyc7 | 0 GB | 6 (423 GB, oldest 0.1 h) | 223 GB free | new folders ok |
+  | epyc8 | 74 GB | 0 | 594 GB free | new folders ok |
+  | epyc9 | 117 GB | 0 | 170 GB free | new folders ok |
+  | epyc10 | 94 GB | 7 (596 GB, oldest 3.6 h) | 404 GB free | new folders ok |
+  | epyc13 | 218 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 33 GB | 26 (1714 GB, oldest 0.1 h) | 569 GB free | new folders ok |
+  | intel3 | 124 GB | 2 (253 GB, oldest 0.1 h) | 197 GB free | new folders ok |
+- 2026-12-30 04:05 PST HOST-DOWN epyc14 since 12-30 12:02 UTC: Timeout, server 88.216.197.85 not responding.
