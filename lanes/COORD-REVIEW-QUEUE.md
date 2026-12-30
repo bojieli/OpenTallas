@@ -96938,3 +96938,5 @@ intel3: oth-ubuntu-968087-1798618756.scope
   | epyc13 | 23 GB | 2 (200 GB, oldest 3.5 h) | 80 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 88 GB | 13 (968 GB, oldest 0.1 h) | 694 GB free | new folders ok |
   | intel3 | 90 GB | 3 (381 GB, oldest 0.1 h) | 258 GB free | new folders ok |
+- OPS-LANE 02:01 PST trend: intel3 scratch2 265012 MB.
+- 2026-12-30 02:00 PST SMELL [SMELL-WATCH -> C1X-B2; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t7 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); post-CTS setup -247 ps (< -100); post-CTS hold -241 ps (< -50); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_base/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
