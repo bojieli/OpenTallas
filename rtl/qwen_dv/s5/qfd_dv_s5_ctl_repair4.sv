@@ -3475,9 +3475,13 @@ assign cc_o = {n_4711,n_4710,n_4709,n_4708,n_4707,n_4706,n_4705,n_4704,n_4703,n_
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2959(.C(n_2),.D(n_7699),.Q(n_4709),.R(n_25201));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2960(.C(n_2),.D(n_7700),.Q(n_4710),.R(n_25201));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2961(.C(n_2),.D(n_7701),.Q(n_4711),.R(n_25201));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_2962(.C(n_2),.D(n_7702),.Q(n_7703));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2963(.C(n_2),.D(1'b1),.Q(n_7704),.R(n_3));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2964(.C(n_2),.D(n_7704),.Q(n_7702),.R(n_3));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_2962(.C(n_2),.D(n_rsg),.Q(n_7703));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_2963(.C(n_2),.D(n_3),.Q(n_7704));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_2964(.C(n_2),.D(n_7704),.Q(n_7702));
+wire n_rsg;
+// Reset entry is a synchronous relay (rst_n reaches D pins only, no asynchronous arc from the port).
+// n_rsg gates the third stage with rst_n so assertion and release stay cycle-exact with the earlier async-clear form.
+assign n_rsg = n_7702 & n_3;
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2965(.C(n_2),.D(n_7705),.Q(n_7706),.R(n_25202));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2966(.C(n_2),.D(n_7707),.Q(n_7708),.R(n_25202));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2967(.C(n_2),.D(n_7709),.Q(n_7710),.R(n_25202));
@@ -21729,15 +21733,15 @@ assign cc_o = {n_4711,n_4710,n_4709,n_4708,n_4707,n_4706,n_4705,n_4704,n_4703,n_
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21213(.C(n_2),.D(n_12375),.Q(n_25372),.R(n_25392));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21214(.C(n_2),.D(n_12373),.Q(n_25373),.R(n_25392));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_not #(.ID(0)) u_21215(.A(n_25373),.Y(n_25374));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21216(.C(n_2),.D(n_7702),.Q(n_25375));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21217(.C(n_2),.D(n_7702),.Q(n_25376));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21218(.C(n_2),.D(n_7702),.Q(n_25377));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21219(.C(n_2),.D(n_7702),.Q(n_25378));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21220(.C(n_2),.D(n_7702),.Q(n_25379));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21221(.C(n_2),.D(n_7702),.Q(n_25380));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21222(.C(n_2),.D(n_7702),.Q(n_25381));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21223(.C(n_2),.D(n_7702),.Q(n_25382));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21224(.C(n_2),.D(n_7702),.Q(n_25383));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21216(.C(n_2),.D(n_rsg),.Q(n_25375));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21217(.C(n_2),.D(n_rsg),.Q(n_25376));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21218(.C(n_2),.D(n_rsg),.Q(n_25377));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21219(.C(n_2),.D(n_rsg),.Q(n_25378));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21220(.C(n_2),.D(n_rsg),.Q(n_25379));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21221(.C(n_2),.D(n_rsg),.Q(n_25380));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21222(.C(n_2),.D(n_rsg),.Q(n_25381));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21223(.C(n_2),.D(n_rsg),.Q(n_25382));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21224(.C(n_2),.D(n_rsg),.Q(n_25383));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21225(.C(n_2),.D(1'b1),.Q(n_25384),.R(n_25397));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21226(.C(n_2),.D(1'b1),.Q(n_25385),.R(n_25397));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21227(.C(n_2),.D(1'b1),.Q(n_25386),.R(n_25397));
@@ -21751,12 +21755,12 @@ assign cc_o = {n_4711,n_4710,n_4709,n_4708,n_4707,n_4706,n_4705,n_4704,n_4703,n_
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_not #(.ID(0)) u_21235(.A(n_25393),.Y(n_25394));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21236(.C(n_2),.D(n_12373),.Q(n_25395),.R(n_25402));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_not #(.ID(0)) u_21237(.A(n_25395),.Y(n_25396));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21238(.C(n_2),.D(n_7702),.Q(n_25397));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21238(.C(n_2),.D(n_rsg),.Q(n_25397));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21239(.C(n_2),.D(1'b1),.Q(n_25398),.R(n_25401));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21240(.C(n_2),.D(1'b1),.Q(n_25399),.R(n_25403));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21241(.C(n_2),.D(n_7702),.Q(n_25400));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21242(.C(n_2),.D(n_7702),.Q(n_25401));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21241(.C(n_2),.D(n_rsg),.Q(n_25400));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21242(.C(n_2),.D(n_rsg),.Q(n_25401));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_21243(.C(n_2),.D(1'b1),.Q(n_25402),.R(n_25404));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21244(.C(n_2),.D(n_7702),.Q(n_25403));
-(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21245(.C(n_2),.D(n_7702),.Q(n_25404));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21244(.C(n_2),.D(n_rsg),.Q(n_25403));
+(* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_21245(.C(n_2),.D(n_rsg),.Q(n_25404));
 endmodule
