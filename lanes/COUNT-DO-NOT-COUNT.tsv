@@ -1631,3 +1631,19 @@ db:9aa57e497dcb2edf/	HOLD	known logic fault proven on the counted db (split inpu
 db:6be730b5e570bba6/	HOLD	known logic fault proven on the counted db (split input word; LOGICFIX-COL splitword/faulty_counted.tsv, audit7.tsv); user rule: faulty blocks lose signature and count	2026-12-30
 db:32da61da9a6530f3/	HOLD	known logic fault proven on the counted db (split input word; LOGICFIX-COL splitword/faulty_counted.tsv, audit7.tsv); user rule: faulty blocks lose signature and count	2026-12-30
 db:efef1c3b8dacb0cc/	HOLD	known logic fault proven on the counted db (split input word; LOGICFIX-COL splitword/faulty_counted.tsv, audit7.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:00f95409a0dbb99e/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:7c57108191870e0f/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:4d2ba1c678d5a7fb/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:e0f852714e002797/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:41042002f1bb91b4/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:21d4fbb38e4e3cbe/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:c6d71d240509c9ab/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:8d48209d60080ada/	HOLD	known logic fault: not audited (no copy), unit has a proven split-word fault; user rule: faulty blocks lose signature and count	2026-12-30
+db:e9999e430692935b/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:7ca4e35e145ee659/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:0ee185bacf325c60/	HOLD	known logic fault: split input word (LOGICFIX-COL fallback.tsv); user rule: faulty blocks lose signature and count	2026-12-30
+db:565ffe84cb635839/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
+db:b6f3ed5e0d815d2e/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
+db:8e6676cb7ee1208d/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
+db:c8675f67876a93d4/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
+db:ffbc4429271e29e5/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
