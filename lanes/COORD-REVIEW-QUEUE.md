@@ -50345,3 +50345,6 @@ intel3: ok
 - 2026-12-30 14:24 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (4 new): epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy) ; epyc14: rt/current a341bd200f84 != hub 74f07946627d. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-30 14:24 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
 - 2026-12-30 14:24 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 14:25 PST trend: intel3 scratch2 87889 MB.
+- 2026-12-30 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14 99% 105G; epyc9 99% 109G; epyc10 99% 101G; epyc7 99% 94G; intel3 98% 87G;
+- 2026-12-30 14:25 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
