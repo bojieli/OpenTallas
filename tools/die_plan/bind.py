@@ -9976,6 +9976,9 @@ def cmd_kit_rtl(a):
     _po = rep.get("probe_only") or {}
     if _po and key not in _po.get("emitted", []) and tn not in _po.get("emitted", []):
         raise BindError(f"kit-rtl: {out} is a PROBE-ONLY bind of {_po.get('emitted')}; type {key} was not emitted (stale rtl/ files)")
+    _why_vs = _viewsha_scope_refusal(out, tn, key)
+    if _why_vs:
+        raise BindError(f"kit-rtl: {_why_vs}")
     if component_report is not None and key != tn:
         raise BindError("kit-rtl: LOCAL component proof does not authorize a different type variant")
     variants = sorted(k for k in rep["types"] if k == tn or k.startswith(tn + "__"))
@@ -10721,6 +10724,7 @@ def _plan_gate_pre(a):
         skip += ("ADVISORY",)            # PRE-REUSE-1125 (F-18): estimator lines (WARN ADV-*, never a FAIL) belong to the standalone PRE
     # GATE-SPEEDUP (OWNER 11-29): the in-bind PRE runs the blocking classes only, so it can also reuse a block-tier PRE record
     skip += tuple(c for c in getattr(getattr(G, "GP", None), "SKIP_IN_BLOCK", ()) if c not in skip)
+    vscope = _viewsha_release_scope(a)
     try:
         blob = Path(a.plan).read_bytes() + (Path(a.asbuilt).read_bytes() if a.asbuilt else b"") + str(base).encode()
         if "RELAYSINK" in requested:
@@ -10730,6 +10734,8 @@ def _plan_gate_pre(a):
         blob += b"\0levels=" + str(getattr(G, "gate_levels_sig", lambda: "-")()).encode()   # PREGAP 11-29: a WARN -> FAIL promotion voids old pass stamps
         if outline_scope:
             blob += b"\0outline_scope=" + ",".join(sorted(outline_scope)).encode()
+        if vscope:
+            blob += b"\0viewsha_scope=" + ",".join(vscope[0]).encode()
         key = hashlib.sha256(blob).hexdigest()[:16]
     except OSError:
         key = None
@@ -10755,7 +10761,7 @@ def _plan_gate_pre(a):
     printed = []
     rec_fails = []
     # GATE-SCOPE 12-25: the whole plan is always judged; bind_gate_scope then decides per line what stops a bind of some types.
-    reuse = None if strict else _pre_record_find(a, base, G, skip, allow_scoped=False)      # a record does not say which classes ran
+    reuse = None if (strict or vscope) else _pre_record_find(a, base, G, skip, allow_scoped=False)      # a record does not say which classes ran
     if reuse:
         # PRE-REUSE-1125 (FLOW-0930 F-18): a standalone PRE of this exact plan / as-built / baseline ran: take its findings and run
         # only the classes that read this bind's own elab (ELAB_CLASSES), instead of the whole PRE again
@@ -10774,6 +10780,8 @@ def _plan_gate_pre(a):
         import inspect as _insp
         _new = "remap" in _insp.signature(G.check).parameters      # REMAP-BASE-1122: the checker resolves the LANDREMAP / ISTCYC base itself
         _kw = dict(remap=_prev_bind_plan(a)) if _new else {}
+        if vscope and "viewsha_types" in _insp.signature(G.check).parameters:
+            _kw["viewsha_types"] = vscope[0]
         fs = G.check(E.REPO, a.plan, asbuilt=a.asbuilt, baseline=base, skip=skip, proofs=proofs,
                      elab_dir=_pg_elab_dir(a), ref_tools=os.environ.get("OT_BIND_REF_TOOLS", "auto"),
                      toolstale_level="WARN", abspath_level="warn", **_kw)      # ABSPATH-1122: a bind warns, G0 / compose refuse
@@ -10789,6 +10797,8 @@ def _plan_gate_pre(a):
         fs, aside = gscope.split(fs)
         fs += GSC.listing(aside)
         note = GSC.note(graw, hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(), gscope, aside, a.out, skip)
+    if vscope:
+        _viewsha_scope_note(a, fs)
     fails = [x for x in fs if x.startswith("FAIL")]
     for x in fs:
         print(f"bind: plan_gate_pre {x}")
@@ -10827,6 +10837,59 @@ def _plan_gate_pre(a):
             pass
     _gate_scope_note(a, note)
     return 0
+
+
+VIEWSHA_SCOPE_NOTE = "plan_gate_viewsha_scope.json"
+
+
+def _viewsha_release_scope(a):
+    """VIEWSHA-SCOPE (COORD 12-30, option C) -> (names, list file) when this is an unscoped bind of a released plan with a non-empty
+    <stem>.bind_types.txt beside it, else None (VIEWSHA judges every type)."""
+    import bind_release as _BR
+    if only_types_requested() or not _BR.strict(a.plan):
+        return None
+    p = Path(a.plan).with_name(Path(a.plan).stem + ".bind_types.txt")
+    if not p.is_file():
+        return None
+    names = sorted({x.strip() for x in p.read_text().splitlines() if x.strip() and not x.strip().startswith("#")})
+    return (names, p) if names else None
+
+
+def _viewsha_scope_note(a, lines=None):
+    """OUT/plan_gate_viewsha_scope.json: the types whose views this bind judged (kit-rtl refuses every other type) and, once the gate
+    ran, the out-of-scope lines.  Removed by a bind that judges every type."""
+    f = Path(a.out) / VIEWSHA_SCOPE_NOTE
+    sc = _viewsha_release_scope(a)
+    if sc is None:
+        f.unlink(missing_ok=True)
+        return
+    names, p = sc
+    out = [] if lines is None else [x for x in lines if x.startswith("WARN VIEWSHA-OUT-OF-SCOPE ")]
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(dict(plan_sha256=hashlib.sha256(Path(a.plan).read_bytes()).hexdigest(),
+                                 bind_types_sha256=hashlib.sha256(p.read_bytes()).hexdigest(), types=names,
+                                 state="pending" if lines is None else "judged",
+                                 out_of_scope_count=None if lines is None else len(out), out_of_scope=out), indent=1) + "\n")
+
+
+def _viewsha_scope_refusal(out, tn, key=None):
+    """kit-rtl: -> why type `tn` (kit `key`) may not be exported from this bind OUT, or None.  A split variant <tn>__v<k> holds tn's
+    rows, so it follows tn; any other key is judged by its own name.  An unreadable note refuses."""
+    key = key or tn
+    if key != tn and re.fullmatch(re.escape(tn) + r"__v\d+", key):
+        key = tn
+    f = Path(out) / VIEWSHA_SCOPE_NOTE
+    if not f.exists():
+        return None
+    try:
+        types = json.loads(f.read_text())["types"]
+        if not isinstance(types, list):
+            raise ValueError("types is not a list")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return f"{f} unreadable ({type(e).__name__}): VIEWSHA scope of this bind unknown"
+    if key not in types:
+        return f"type {key} is outside the release bind_types of this bind: its core views were not judged (VIEWSHA-OUT-OF-SCOPE, {f.name})"
+    return None
 
 
 def _gate_scope(a):
@@ -10944,6 +11007,8 @@ def _pg_elab_dir(a):
 
 def _gate_scope_pending(a):
     """before the gate starts beside the bind: a kit made while it runs must not look fully judged"""
+    if getattr(a, "out", None) and getattr(a, "plan", None):
+        _viewsha_scope_note(a)
     if os.environ.get("OT_PLAN_GATE_PRE") == "off" or not getattr(a, "out", None):
         return
     import bind_gate_scope as GSC
