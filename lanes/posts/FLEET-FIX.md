@@ -9276,3 +9276,4 @@
   epyc14  samples 143 min  135 GB P5  189 P50  619 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel2  samples  95 min   96 GB P5  139 P50  584 | <100 GB:  1 samples  <80 GB:  0 samples ()
   intel3  samples 143 min  130 GB P5  195 P50  321 | <100 GB:  0 samples  <80 GB:  0 samples ()
+- 2026-12-30 06:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:07Z: MemAvailable 261 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
