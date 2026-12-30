@@ -50649,3 +50649,5 @@ intel3: ok
 - 2026-12-30 15:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7658 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 15:45 PST trend: intel3 scratch2 76554 MB.
 - 2026-12-30 15:45 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (21 GB) at 2026-12-30T23:45:01Z.
+- 2026-12-30 15:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 15:46 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): ed50facb03e8 plant [SILENT] epyc7: log silent 2.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
