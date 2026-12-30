@@ -48321,3 +48321,4 @@ intel3: ok
   * rs_w trial (DO_NOT_COUNT): earlier CTS PASSED 14:08Z (standalone hook); intel2 GRT refused (scratch < 150 GB, chain drv stopped). GRT QUEUED epyc14, t1904kit2/kit_rs_w__t1_grt (waiting memory). No route after it.
   * t4 GRT (SVC-LO-A kit): running epyc14.
   * intel2 copy kit_rs_w__t1_pr2053 (15 GB): FLEET2 removes it after I confirm the CTS result.
+- OPS-LANE 07:37 PST trend: epyc10 scratch2 120141 MB (floor 50 GB), epyc14 scratch2 161597 MB (floor 150 GB).
