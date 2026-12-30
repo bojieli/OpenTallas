@@ -96484,3 +96484,5 @@ intel3: oth-ubuntu-1958144-1798606554.scope
   | intel3 | 296 GB | 0 | 359 GB free | new folders ok |
 - OPS-LANE 23:59 PST trend: epyc10 scratch2 763644 MB (floor 50 GB), epyc14 scratch2 825399 MB (floor 150 GB).
 - 2026-12-30 00:00 PST FLEET epyc8 disk 00:00 PST: 90% used, 752 GB free (posted on change only: bucket or >=15 GB step; last 777 GB)
+- OPS-LANE 00:00 PST trend: intel3 scratch2 367669 MB.
+- 2026-12-30 00:00 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 143 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
