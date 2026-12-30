@@ -47788,3 +47788,13 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 05:22 PST DIED [LOGICFIX-S81] ot-run oth-ubuntu-2242254-1798636404 on civil-redfish: rc=2 after 559 s, ended 13:22:29, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/rc1229/bk_sel__t2_d/bind/bind.log, cmd: --mem 90 --threads 8 --disk 8 --die --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/rc1229/bk_sel | class=DESIGN-FAIL cause=bind: LIST COLLECTOR-ROW bound types: {'same': 1, 'differ': 0, 'table_only': 0, 'no_row': 0} | evidence=./bind.log: bind: HEAD compared the elaboration record with this tree and manifest 57.3 s ./bind.log: bind: HEAD loaded netlist and topology 87.4 s ./bind.log: bind: ELAB_FRESH OK: 154 source file(s), checked sources, includes, settings, ports; /srv/opentallas-scratch2/claude/LOGICFIX-S81/rc1229/bk_
 - 2026-12-30 05:23 PST DIED [hub-coord] ot-run oth-ubuntu-58330-1798629213 on tolerant-swine: rc=6 after 7777 s, ended 05:23:02, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op_pv0c1de895.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv0c1de895 --hosts epyc9 -- env OT_STAGE=2 OT_HEA | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/COL-REBUILD/op/w/col_
 - 2026-12-30 05:24 PST DIED [hub-coord] ot-run oth-ubuntu-3224948-1798614715 on tolerant-swine: rc=6 after 22339 s, ended 05:24:07, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv0713a75a_ot8.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv0713a75a_ot8 --hosts epyc9 -- env OT_STAGE=2 OT | class=DESIGN-FAIL cause=C3 13:05:01 pv0713a75a round 1 routed, [INFO DRT-0199] Number of violations = 3.
+- 2026-12-30 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 417G; epyc14 96% 344G; epyc9 98% 162G; epyc10 96% 354G; epyc7 98% 152G; intel3 97% 127G;
+# UNIT-FAIL 2026-12-30 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: oth-ubuntu-603183-1798630114.scope,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
