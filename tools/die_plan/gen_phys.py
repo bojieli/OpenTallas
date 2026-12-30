@@ -277,11 +277,14 @@ RESET_LAST_HOP_BASES = ("ot_s81sl_leaf", "ot_s81sl_kv_leaf")
 
 def reset_last_hop_hook(tn, kd):
     """RESET-LAST-HOP 12-25 (S81-LEAF): S81 leaf and kv_leaf kits measure, on the placed database and before the clock tree, the distance from every reset register to the async pin it
-    drives (reset_last_hop.tcl; stop above OT_RST_HOP_UM, default 300 um, and when no pin was judged).  Other types: "" (byte-identical kit)."""
+    drives (reset_last_hop.tcl; stop above OT_RST_HOP_UM, default 300 um, and when no pin was judged).  RESET-HOP-BUILD (reset_hop_build.tcl, LEAF-RESET) is in the kit before it;
+    with OT_RST_HOP_BUILD=1 it makes the hops short by register duplication (OFF by default).  Other types: "" (byte-identical kit)."""
     if str(tn).split("__")[0] not in RESET_LAST_HOP_BASES:
         return ""
-    shutil.copyfile(Path(__file__).with_name("reset_last_hop.tcl"), Path(kd) / "reset_last_hop.tcl")
-    return "\n# RESET-LAST-HOP: a stop here ends the kit before the clock tree\nsource /work/reset_last_hop.tcl\n"
+    for f in ("reset_last_hop.tcl", "reset_hop_build.tcl", "reset_hop_build.py"):
+        shutil.copyfile(Path(__file__).with_name(f), Path(kd) / f)
+    return ("\n# RESET-HOP-BUILD (OFF unless OT_RST_HOP_BUILD=1): duplicate reset registers until every reset hop is within the limit\nsource /work/reset_hop_build.tcl\n"
+            "# RESET-LAST-HOP: a stop here ends the kit before the clock tree\nsource /work/reset_last_hop.tcl\n")
 
 
 def regdup_cfg(t, env=None):
