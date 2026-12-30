@@ -48532,3 +48532,4 @@ intel3: ok
 - OPS-LANE 08:28 PST trend: epyc10 scratch2 90582 MB (floor 50 GB), epyc14 scratch2 174468 MB (floor 150 GB).
 - OPS-LANE 08:28 PST trend: intel3 scratch2 162814 MB.
 - 2026-12-30 08:28 PST FLEET bigproc intel2 08:28 PST: POOL parent pid 1199153 has 24 'python3' workers outside ot-run; parent cmd: python3 lf_disp2.py (outside ot-run; reported only, nothing stopped)
+- 2026-12-30 08:29 PST DIED [S81-SLICE] ot-run otrun-civil-redfish-3618576 on civil-redfish: rc=78 after 2 s, ended 16:29:37 env=wave+11, log /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_tgt470/jobs/cts.out, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_tgt470/work/gen/dsdv_slice_lepe_nh_mus_C__t | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (86 of 150 GB scratch free); a draining host takes n
