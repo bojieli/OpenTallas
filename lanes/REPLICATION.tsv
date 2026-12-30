@@ -1,8 +1,8 @@
-# REPLICATION.tsv 2026-12-30 11:56: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 201. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-30 12:12: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 202. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	col_h9_r2	60	9	0	51	route 23; signoff 23; none 5	COLUMN-FLAT-BUILD (waits its own flat route record 45; WAITS-FAMILY-ROUTE 3; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 51
 S81	col_h9_r0	60	18	0	42	route 23; signoff 12; none 7	COLUMN-FLAT-BUILD (waits its own flat route record 30; COLUMN-FAMILY-HOLD (waits the family's flat exampl 6; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 6	COL-CREDIT 42
-S81	svc	24	2	0	22	route 11; grt 6; cts 3; none 2	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 3; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 2	S81-SVC 22
+S81	svc	24	1	0	23	route 12; grt 6; cts 3; none 2	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 3; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 2	S81-SVC 23
 S81	col_h9_r1	60	47	0	13	route 12; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 13
 S81	dsdv	41	28	0	13	grt 7; cts 3; route 3	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
 S81	col_h10_r2	12	1	0	11	signoff 7; route 4	COLUMN-FLAT-BUILD (waits its own flat route record 6; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 1	COL-CREDIT 11
