@@ -13871,3 +13871,4 @@
 - 2026-12-30 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 57 GB free (posted on change only: bucket or >=15 GB step; last 75 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 15:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
 - 2026-12-30 15:06 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 88 GB, load 60.25 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 15:06 PST FLEET watch: epyc10 MemAvailable 5.9% (line 10%, level 1). Top 3 by memory: 203 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;91 GB /dpkit-kv3_hub_Wo-2077603 paused=false oth-ubuntu-1297632-1798643062;82 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820; No action by me.
