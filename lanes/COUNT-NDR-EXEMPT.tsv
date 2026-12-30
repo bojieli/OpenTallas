@@ -75,3 +75,4 @@ ee42f517e7d7	kv_cland_w268_ns_87877	5	>=18 (receipt)	0 (receipt)	not re-read; me
 4a7cfd4f3e83	qfd_dv_s5_ctl_repair4_leaf	25	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
 1c4cb1451a3b	dsfd_node_NNfd	3	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
 88468f1f8c9b	sle_cland_w515_s_200	10	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
+94d209742b6d	kv_cland_w1057_ew_94a44	6	18	0 (receipt)	full deck: only M4.S.5 and V4.M5.AUX.2	route receipt read by COUNT: all pairs_ok
