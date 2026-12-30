@@ -96660,3 +96660,5 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 00:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6758 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 00:45 PST HOST-DOWN epyc14 since 12-30 08:42 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 00:45 PST trend: intel3 scratch2 296162 MB.
+- 2026-12-30 00:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 00:46 PST DIED [SVC-SCORE] ot-run oth-ubuntu-1365091-1798620352 on ubuntu: rc=1 after 55 s, ended 00:46:39, log /tmp/claude-1000/s/119614727096/scratchpad/score/run_sx.log, cmd: --mem 100 --threads 24 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SVC-SCORE/work/sx -- bash /srv/opentallas-scratch2/claude/SVC-SCO | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./verilate.log: %Error: Exiting due to 1 error(s); job log tail: ./verilate.log: OPT_FAST=-O1.sv ./verilate.log: /srv/opentallas-scratch2/claude/SVC-SCORE/work/sx/obj/OPT_FAST=-O1 ./verilate.log: /srv/opentallas-scratch2/claude/SVC-SCORE/work/sx/obj/OPT_FAST=-O1.v ./verilate.log: /srv/opentallas-scratch2
