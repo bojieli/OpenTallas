@@ -96190,3 +96190,14 @@ intel3: ok
 - 2026-12-29 22:23 PST DIED [HOLD-LEAF] ot-run oth-ubuntu-2113353-1798610573 on outgoing-giraffe: rc=2 after 1225 s, ended 06:23:14 env=wave+0, log /srv/opentallas-scratch2/claude/HOLD-LEAF/t12/otrun.log, cmd: --hosts epyc8 --mem 80 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/t12 -- env OT_STAGE=2 OT_STAGE2_CLOSE=0 OT_AUT | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./otrun.log: FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_RELAY_SPL | evidence=./otrun.log: Error: global_place.tcl, 5 OT_RELAY_SPLIT_STOP 56 relay_split entries were not found or not applied (OT_RELAY_SPLIT_MISS lines above): correct the row, or name them in its absent_ok ./otrun.log: Elapsed time: 2:11.57[h:]min:sec. CPU time: user 126.83 sys 5.71 (100%). Peak memory: 215716
 - OPS-LANE 22:23 PST trend: epyc10 scratch2 856929 MB (floor 50 GB), epyc14 scratch2 975694 MB (floor 150 GB).
 - 2026-12-29 22:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbn_q00__cl622f65d2 signed but not counted for 3.0 h: missing gate flow tag (record has no src_commit / flow_tag) (intel2:/home/ubuntu/coord/lanes/evidence/QC-SIGN-B/cl622_818f/so818/so/signoff.json SIGNED-NO-TAG); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 22:24 PST trend: intel3 scratch2 336772 MB.
+- 2026-12-29 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 88% 896G; epyc14 87% 956G; epyc9 90% 760G; epyc10 89% 833G; epyc7 91% 677G; intel3 91% 330G;
+# UNIT-FAIL 2026-12-29 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
