@@ -95332,3 +95332,4 @@ intel3: ok
   | epyc13 | 721 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 780 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 427 GB | 0 | 220 GB free | new folders ok |
+- 2026-12-29 18:24 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-3108615 on mighty-parakeet: rc=78 after 3 s, ended 02:24:26, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (58 of 150 GB scratch free); a draining host takes n
