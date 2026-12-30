@@ -95824,3 +95824,9 @@ intel3: ok
 - OPS-LANE 20:52 PST trend: epyc10 scratch2 466568 MB (floor 50 GB), epyc14 scratch2 531407 MB (floor 150 GB).
 - 2026-12-29 20:52 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.8 h old (> 12 h); no counted database is released;
 - 2026-12-29 20:52 PST DIED [hub-coord] ot-run oth-ubuntu-3761867-1798604308 on tolerant-swine: rc=5 after 2069 s, ended 20:52:54, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/COL-REBUILD/run/prep_pvb095fa2f.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pvb095fa2f --hosts epyc10 -- env OT_LANE=COL-REBU | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'scipy'
+- 2026-12-29 20:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 20:52 PST: 109 running jobs, PROGRESSING 92, PLATEAU 1, SLOW 11, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 86.8 h job 86.8 h: no new meaningful log line for 86.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 78f16043ab30.odb m8w stage 10.5 h job 10.6 h: no new meaningful log line for 10.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 194.3 h: no stage log, cpu idle 0.0 cores, job 194.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 193.6 h: no stage log, cpu idle 0.0 cores, job 193.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 194.3 h: no stage log, cpu idle 0.0 cores, job 194.3 h (hung)
