@@ -10362,3 +10362,10 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798623904	/srv/opentallas-scratch2/claude/DRC-FIX/mass/kv3_phy-ot8/deck-early	?	deck-early	m8w	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	DRC-FIX
 1798623904	/srv/opentallas-scratch2/claude/ROUTER-DRT1231/pv61/ver	?	ver	conn	SILENT	log silent 2.3 h (> 1 h)	no-odb-yet	COORD
 1798623904	/srv/opentallas-scratch2/claude/C1X-B2/t6_base/work/gen/dsdv_slice_c1x_C__t6	?	dsdv_slice_c1x_C__t6	4_1_cts	CTS	CTS stage 2.0 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t6_base/DO_NOT_COUNT	C1X-B2
+1798624805	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/553050cf7855	?	553050cf7855	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798624805	/srv/opentallas-scratch2/claude/DRC-FIX/mass/t20-D/deck	?	deck	m8w	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DRC-FIX
+1798624805	/srv/opentallas-scratch2/claude/DRC-FIX/mass/t20-B/deck	?	deck	m8w	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798624805	/srv/opentallas-scratch2/claude/DRC-FIX/mass/hd_st_turn_pin32/deck	?	deck	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
+1798624805	/srv/opentallas-scratch2/claude/C1X-B2/t7_base/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	4_1_cts	CTS	CTS stage 2.0 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_base/DO_NOT_COUNT	C1X-B2
+1798624805	/srv/opentallas-scratch2/claude/C1X-B2/t7_base/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	4_1_cts	CTS	post-CTS setup -247 ps (< -100)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_base/DO_NOT_COUNT	C1X-B2
+1798624805	/srv/opentallas-scratch2/claude/C1X-B2/t7_base/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	4_1_cts	CTS	post-CTS hold -241 ps (< -50)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_base/DO_NOT_COUNT	C1X-B2
