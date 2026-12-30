@@ -75,5 +75,5 @@ def test_unreadable_view_is_red():
 def test_one_clock_view_reached_through_aliases():
     ok = rtl([("g_a__ck", "clk"), ("u_b__ck", "clk")])
     assert O.check_rtl(ok, {"core": {"ck"}}) == []
-    for bad in (rtl([("g_a__ck", "clk"), ("u_b__ck", "hck")]), rtl([("g_a__ck", "clk"), ("u_b__ck", "")]), rtl([("a", "x")])):
+    for bad in (rtl([("g_a__ck", "clk"), ("u_b__ck", "hck")]), rtl([("g_a__ck", "clk"), ("u_b__ck", "")]), rtl([("g_a__ck", "")]), rtl([("g_a__ck", ""), ("u_b__ck", " ")]), rtl([("a", "x")])):
         assert len(O.check_rtl(bad, {"core": {"ck"}})) == 1

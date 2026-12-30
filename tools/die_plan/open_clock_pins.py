@@ -111,7 +111,8 @@ def check_rtl(text, pins, missing=None):
             if expr.strip():
                 have.add(c.group(1))
         open_ = sorted(pins[mod] - have)
-        if len(pins[mod]) == 1 and open_ and len(set(_aliases(body, open_[0]))) == 1:
+        nets = set(_aliases(body, open_[0])) if len(pins[mod]) == 1 and open_ else set()
+        if len(nets) == 1 and "" not in nets:
             open_ = []          # one-clock view named through <path>__<pin> aliases, all on one net (kv3_astk ck)
         if open_:
             errors.append(f"OPEN_CLOCK_PIN {mod} {inst}: {len(open_)} of {len(pins[mod])} clock pin(s) open: "
