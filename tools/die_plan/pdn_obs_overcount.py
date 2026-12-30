@@ -10,7 +10,7 @@ disjoint union in the master, and the obstructions of the higher layers move to 
 instance by pdn_obs_moved.tcl (sourced first by pdn.tcl).  Obstructed area per layer is unchanged, so pdngen straps,
 vias, pg_core_links and the router see the same keepouts.  A view with a pin that is really covered (true union = pin) is left untouched, so pdngen still refuses it.
 
-  pdn_obs_overcount.py KIT_DIR        rewrite KIT_DIR/macros/*.lef + pdn.tcl, write pdn_obs_moved.tcl + .json
+  pdn_obs_overcount.py KIT_DIR        write macros_pdn/ flow copies + pdn_obs_moved.tcl/.json, repoint config.mk, pdn.tcl
 """
 import collections
 import glob
@@ -62,6 +62,10 @@ def union(rs):
     return out
 
 
+class Unhandled(Exception):
+    """a view this tool cannot rewrite faithfully: it is left alone and pdngen judges it"""
+
+
 def read(text):
     """-> (supply pin rects on their top layer, that layer, line range of OBS body, [(line index, layer, rect)])"""
     lines = text.split("\n")
@@ -83,12 +87,14 @@ def read(text):
             inobs, end = False, i
         elif t[0] == "LAYER":
             layer = t[1]
+            if inobs and t[2:] not in ([";"], []) and layer in LAYERS[5:]:
+                raise Unhandled("layer rule on an obstruction: " + ln.strip())
         elif t[0] == "ORIGIN" and [float(t[1]), float(t[2])] != [0.0, 0.0]:
-            raise SystemExit("non-zero ORIGIN: not handled")
+            raise Unhandled("non-zero ORIGIN")
         elif t[0] in ("RECT", "POLYGON") and (inobs or (pin and supply)):
             if t[0] == "POLYGON" or len([x for x in t[1:] if x != ";"]) != 4:
                 if inobs and layer in LAYERS[5:]:
-                    raise SystemExit("unhandled obstruction shape: " + ln.strip())
+                    raise Unhandled("obstruction shape: " + ln.strip())
                 continue
             r = tuple(int(round(float(x) * S)) for x in t[1:5])
             if inobs:
@@ -113,7 +119,11 @@ def near(rects, pins):
 
 def split(text):
     """-> None when pdngen would accept the view, else (new text, moved [(layer, rect)], report)"""
-    pins, top, span, obs = read(text)
+    try:
+        pins, top, span, obs = read(text)
+    except Unhandled as e:
+        print("PDN_OBS_OVERCOUNT view left alone: %s" % e)
+        return None
     if not top:
         return None
     above = [o for o in obs if o[1] in LAYERS and LAYERS.index(o[1]) > LAYERS.index(top)]
@@ -211,31 +221,42 @@ proc ot_obs_moved {master rects} {
 
 
 def main(kit):
-    pdn = os.path.join(kit, "pdn.tcl")
+    """the kit's macros/*.lef stay byte-identical (their sha names the core database for merged DRC and core_build_match);
+    a view that trips the check gets a flow copy in macros_pdn/ that config.mk ADDITIONAL_LEFS names instead"""
+    pdn, cfg = os.path.join(kit, "pdn.tcl"), os.path.join(kit, "config.mk")
     body, report = TCL, {}
-    if "define_pdn_grid -macro" not in open(pdn).read():     # the check only runs for macro grids
-        return
+    mk = open(cfg).read()
     for f in sorted(glob.glob(os.path.join(kit, "macros", "*.lef"))):
+        name = os.path.basename(f)
+        word = r"/work/macros/%s(?![\w.+-])" % re.escape(name)
+        if not re.search(word, mk):
+            continue
         text = open(f).read()
         got = split(text)
         if not got:
             continue
         new, moved, rep = got
         master = re.search(r"^MACRO\s+(\S+)", text, re.M).group(1)
-        rep.update(before=hashlib.sha256(text.encode()).hexdigest(), after=hashlib.sha256(new.encode()).hexdigest())
-        if os.path.islink(f):
-            os.unlink(f)
-        open(f, "w").write(new)
+        rep.update(view=hashlib.sha256(text.encode()).hexdigest(), flow_copy=hashlib.sha256(new.encode()).hexdigest())
+        os.makedirs(os.path.join(kit, "macros_pdn"), exist_ok=True)
+        with open(os.path.join(kit, "macros_pdn", name), "w") as out:
+            out.write(new)
+        mk = re.sub(word, "/work/macros_pdn/" + name, mk)
         body += "ot_obs_moved %s {\n%s\n}\n" % (master, "\n".join(
             "%s %s" % (l, " ".join("%.4f" % (v / S) for v in r)) for l, r in moved))
         report[master] = rep
     if not report:
         return
-    open(os.path.join(kit, "pdn_obs_moved.tcl"), "w").write(body)
+    with open(os.path.join(kit, "pdn_obs_moved.tcl"), "w") as out:
+        out.write(body)
     t = open(pdn).read()
     if "pdn_obs_moved.tcl" not in t:
-        open(pdn, "w").write("source /work/pdn_obs_moved.tcl\n" + t)
-    open(os.path.join(kit, "pdn_obs_moved.json"), "w").write(json.dumps(report, indent=1))
+        with open(pdn, "w") as out:
+            out.write("source /work/pdn_obs_moved.tcl\n" + t)
+    with open(cfg, "w") as out:
+        out.write(mk)
+    with open(os.path.join(kit, "pdn_obs_moved.json"), "w") as out:
+        out.write(json.dumps(report, indent=1))
     print("PDN_OBS_OVERCOUNT " + json.dumps(report))
 
 

@@ -31,3 +31,27 @@ def test_lost_coverage_is_caught():
     except SystemExit:
         return
     raise AssertionError("dropping the moved obstructions was not noticed")
+
+
+def test_kit_views_keep_their_bytes_and_database_sidecar(tmp_path):
+    import hashlib
+    import merged_gds_drc as M
+    text = view([("M6", "0 0 2 6"), ("M7", "0 0 2 6")])
+    (tmp_path / "macros").mkdir()
+    lef = tmp_path / "macros" / "m.lef"
+    lef.write_text(text)
+    db = "a" * 64
+    (tmp_path / "macros" / "m.odb.sha").write_text("%s %s\n" % (db, hashlib.sha256(text.encode()).hexdigest()))
+    (tmp_path / "config.mk").write_text("export ADDITIONAL_LEFS = /work/macros/m.lef /work/macros/m.lefx\n")
+    (tmp_path / "pdn.tcl").write_text("define_pdn_grid -macro -name g\n")
+    P.main(str(tmp_path))
+    assert lef.read_text() == text
+    assert M.view_source(lef) == (db, None)
+    assert "/work/macros_pdn/m.lef /work/macros/m.lefx" in (tmp_path / "config.mk").read_text()
+    assert (tmp_path / "macros_pdn" / "m.lef").read_text() != text
+    assert (tmp_path / "pdn.tcl").read_text().startswith("source /work/pdn_obs_moved.tcl\n")
+
+
+def test_layer_rule_on_obstruction_is_left_alone():
+    text = view([("M6", "0 0 2 6"), ("M7", "0 0 2 6")]).replace("LAYER M7 ;", "LAYER M7 SPACING 0.1 ;")
+    assert P.split(text) is None
