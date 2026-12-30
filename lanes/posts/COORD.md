@@ -13787,3 +13787,4 @@
 - 2026-12-30 11:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 9 GB < 20 GB
 - 2026-12-30 11:43 PST FLEET hourly rt/current promotion: 126544e98d5f -> fcf3990494ab (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 11:48 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
+- 2026-12-30 11:50 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
