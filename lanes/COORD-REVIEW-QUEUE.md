@@ -96805,3 +96805,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 01:19 PST trend: epyc10 scratch2 563537 MB (floor 50 GB), epyc14 scratch2 715132 MB (floor 150 GB).
 - OPS-LANE 01:20 PST trend: intel3 scratch2 280225 MB.
 - 2026-12-30 01:23 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 597 GB, falling 147 GB/h, floor 50 GB in 3.7 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): C1X-B2 8 GB/h units oth-ubuntu-1908692-1798621413,oth-ubuntu-3672543-1798616486,oth-ubuntu-3672547-1798616486,oth-ubuntu-4121034-1798617294 +3; DIE-S81 5 GB/h units oth-ubuntu-1491365-1798620420; S81-UNR 3 GB/h; DIE-KV-PV 3 GB/h units oth-ubuntu-2203885-1798622005; PR-REVIEW 2 GB/h units oth-ubuntu-1776697-1798621161 (cron disk_rate.py; read-only)
+- OPS-LANE 01:24 PST trend: epyc10 scratch2 562384 MB (floor 50 GB), epyc14 scratch2 708187 MB (floor 150 GB).
