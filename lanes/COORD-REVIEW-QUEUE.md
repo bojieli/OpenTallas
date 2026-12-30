@@ -48334,3 +48334,5 @@ intel3: ok
   | epyc13 | 425 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 182 GB | 25 (1955 GB, oldest 0.2 h) | 149 GB free | new folders ok |
   | intel3 | 83 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 07:40 PST FLEET epyc8 disk 07:40 PST: 98% used, 159 GB free (posted on change only: bucket or >=15 GB step; last 185 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 07:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
