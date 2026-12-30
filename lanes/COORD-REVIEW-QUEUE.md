@@ -50426,3 +50426,4 @@ intel3: ok
 - 2026-12-30 14:48 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 2 kit-class(es): in.odb plant [SILENT] epyc14: log silent 4.6 h (> 1 h); render no-odb-yet | mid plant [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 14:49 PST SMELL [SMELL-WATCH -> RESIGN-M4; cc COORD] 1 kit-class(es): counted.odb plant [SILENT] epyc14: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 14:50 PST FLEET epyc14 scratch2 free 97 GB (< 150): fleet floor alarm
+- 2026-12-30 14:50 PST HOST-UP epyc14 after 6 min
