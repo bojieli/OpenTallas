@@ -48955,3 +48955,15 @@ intel3: ok
 - 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.1 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.0 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:10 PST FLEET die-memwatch: epyc8 MemAvailable 7% (72 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-858896-1798651517;]; largest resident containers: dpkit-kv3_hg_v1__r88f4bfb40-1845088 493.6MiB;s81col-c3-pv74ebbc00-1219055-2 45.42GiB;drcfix-qcm9-1785088-11584 51.56GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-30 10:11 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-99911 on tolerant-swine: rc=78 after 3 s, ended 10:11:31, log /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf/otrun10.log, cmd: --hosts epyc10 --mem 90 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf -- bash all.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (87 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 10:11 PST FLEET-FIX HOST TABLE 18:11Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 118 GB free < floor 150 GB  |
+  | epyc7 | 15 GB | 1 (80 GB, oldest 0.5 h) | 123 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 0 GB | 26 (1134 GB, oldest 0.2 h) | 104 GB free | new folders ok |
+  | epyc9 | 0 GB | 1 (42 GB, oldest 0.0 h) | 127 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 155 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 82 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 119 GB | 23 (1636 GB, oldest 0.1 h) | 100 GB free | new folders ok |
+  | intel3 | 127 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
