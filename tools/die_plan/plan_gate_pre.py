@@ -4336,6 +4336,7 @@ NETLIST_INST = re.compile(r"^\s*([A-Za-z_]\w*)\s+(?:#\s*\((?:[^()]|\([^()]*\))*\
 
 
 
+_VIEWSHA_SCOPE = None    # VIEWSHA-SCOPE 12-30: release bind_types of an unscoped bind (VIEWSHA only)
 _SCOPE = None            # FP-CONVERGE-S81 11-25: --types: the set of type names this PRE judges (None = every type)
 
 
@@ -4488,11 +4489,32 @@ def check_regionmatch(plan, netlists=(), types=None):
     return out
 
 
+def viewsha_release_scope(findings_fn, raw, tree, plan, listed):
+    """VIEWSHA-SCOPE (COORD 12-30, option C): an unscoped bind of a release judges VIEWSHA on the release's bind_types; every other type's
+    VIEWSHA finding is listed as WARN VIEWSHA-OUT-OF-SCOPE (those types are not released: bind.py kit-rtl refuses them).  A listed name
+    the plan does not hold fails and nothing is scoped out."""
+    names = set(raw.get("partition_types") or {})
+    unknown = sorted(set(listed) - names)
+    if unknown:
+        return [f"FAIL VIEWSHA-SCOPE release bind_types name(s) not in the plan: {', '.join(unknown[:8])}"] + findings_fn(raw, tree, plan, scope=None)
+    inside = findings_fn(raw, tree, plan, scope=set(listed))
+    rest = names - set(listed)
+    outside = [x for x in findings_fn(raw, tree, plan, scope=rest) if x.startswith("FAIL ")] if rest else []
+    classes = {}
+    for x in outside:
+        classes[x.split()[1]] = classes.get(x.split()[1], 0) + 1
+    return (inside + ["WARN VIEWSHA-OUT-OF-SCOPE " + x[len("FAIL "):] for x in outside]
+            + [f"LIST VIEWSHA-SCOPE judged {len(set(listed))} of {len(names)} types (release bind_types); outside, not released: "
+               f"{len(outside)} finding(s) " + (", ".join(f"{k} {v}" for k, v in sorted(classes.items())) or "none")])
+
+
 def check_viewsha(tree, plan):
     """VIEWSHA: signed_view_gate.findings on the rows in scope (a release: --types = its bind_types); a crash is a FAIL"""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import signed_view_gate as SVG
+        if _VIEWSHA_SCOPE is not None and _SCOPE is None:
+            return viewsha_release_scope(SVG.findings, _load(plan) or {}, tree, plan, _VIEWSHA_SCOPE)
         return SVG.findings(_load(plan) or {}, tree, plan, scope=_SCOPE)
     except Exception as e:  # noqa: BLE001 - a checker crash is a FAIL, never a silent pass
         return [f"FAIL VIEWSHA-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
@@ -4500,12 +4522,13 @@ def check_viewsha(tree, plan):
 
 def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all", region_netlists=()):
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all", region_netlists=(), viewsha_types=None):
     """gate_policy (OWNER 11-29): FAIL lines of report-only classes are WARN REPORT-ONLY for every caller; tier "block" does not
     run the report-only classes at all.  Then _check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
     (reset-tree prewarm, TAPOFF), every finding line naming only other types is dropped; whole-plan classes (SCHEMA, INPUT, TREEPRE,
     TOOLS ...) run in full.  types=None is the unscoped PRE."""
-    global _SCOPE
+    global _SCOPE, _VIEWSHA_SCOPE
+    _VIEWSHA_SCOPE = None if viewsha_types is None else sorted(set(viewsha_types))     # assigned on every call: no carry over
     if tier == "block":
         skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
