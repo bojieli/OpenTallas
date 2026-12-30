@@ -97037,3 +97037,13 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 02:22 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-2172815-1798618093 on civil-redfish: rc=1 after 8052 s, ended 10:22:15, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/m1rep/dhq_ctl2h.otrun.log, cmd: --max-wait 21600 --hosts epyc10 --mem 60 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/m1rep -- bash /srv/opentallas-scratch2/claude/DIE | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./go_ctl2h.log: Completing 20% with 521 violations. | evidence=./go_ctl2h.log: [INFO DRT-0195] Start 0th optimization iteration. ./go_ctl2h.log: Completing 10% with 210 violations. ./go_ctl2h.log: elapsed time = 00:04:46, memory = 22416.57 (MB). ./go_ctl2h.log: Completing 20% with 521 violations. ./go_ctl2h.log: elapsed time = 00:08:49, memory = 23019.73 (MB). 
 - OPS-LANE 02:22 PST trend: epyc10 scratch2 512624 MB (floor 50 GB), epyc14 scratch2 700440 MB (floor 150 GB).
 - OPS-LANE 02:24 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1798626036 SIGTERM pid 1028511 openroad 22931MiB;1798626048 SIGTERM pid 1028511 openroad 22982MiB;1798626071 SIGTERM pid 1028511 openroad 22657MiB;1798626096 SIGTERM pid 1028511 openroad 23076MiB;0;]
+- 2026-12-30 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 609G; epyc14 91% 682G; epyc9 96% 289G; epyc10 94% 502G; epyc7 96% 344G; intel3 93% 244G;
+# UNIT-FAIL 2026-12-30 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-1909572-1798622023.scope
