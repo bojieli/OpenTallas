@@ -47557,3 +47557,14 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 12:24Z: MemAvailable 165 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 04:24 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 105 GB, falling 30 GB/h, floor 50 GB in 1.8 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): DRC-FIX 11 GB/h units oth-ubuntu-151020-1798621774,oth-ubuntu-1947310-1798615781,oth-ubuntu-234932-1798293931,oth-ubuntu-2925058-1798607802 +5; SVC-LO-B-T294 8 GB/h; COL-REBUILD 7 GB/h; PR-REVIEW 1 GB/h; DIE-KV-HUBC 1 GB/h units oth-ubuntu-3619034-1798633239 AUTO-RETIRE would run on epyc13 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-30 04:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/ot_hdc_v41x_attn_tr_x signed but not counted for 3.0 h: missing gate flow tag (record has no src_commit / flow_tag) (epyc4:/srv/opentallas-scratch2/claude/s81-svcrs-3/resign/trx0_kd/signoff/signoff.json SIGNED-NO-TAG | intel2:/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_hd); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 04:24 PST trend: epyc10 scratch2 404873 MB (floor 50 GB), epyc14 scratch2 566426 MB (floor 150 GB).
+- 2026-12-30 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 590G; epyc14 93% 554G; epyc9 98% 170G; epyc10 95% 396G; epyc7 98% 202G; intel3 95% 176G;
+# UNIT-FAIL 2026-12-30 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-3173463-1798626520.scope
