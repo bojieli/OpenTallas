@@ -1,6 +1,6 @@
-# REPLICATION.tsv 2026-12-30 15:24: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 216. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-30 15:37: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 217. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	col_h9_r2	60	1	0	59	signoff 28; route 24; none 6; floorplan 1	COLUMN-FLAT-BUILD (waits its own flat route record 51; WAITS-FAMILY-ROUTE 3; COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 59
+S81	col_h9_r2	60	0	0	60	signoff 28; route 25; none 6; floorplan 1	COLUMN-FLAT-BUILD (waits its own flat route record 51; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 60
 S81	col_h9_r0	60	12	0	48	route 26; signoff 12; none 9; synth 1	COLUMN-FLAT-BUILD (waits its own flat route record 32; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 9; COLUMN-FAMILY-HOLD (waits the family's flat exampl 7	COL-CREDIT 48
 S81	svc	24	1	0	23	route 12; grt 5; none 3; cts 3	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 3; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 2	S81-SVC 23
 S81	col_h9_r1	60	47	0	13	route 12; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 13

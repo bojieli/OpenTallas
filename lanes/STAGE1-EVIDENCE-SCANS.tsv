@@ -1,4 +1,4 @@
-# 2026-12-30 15:24 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-30 15:37 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0	221161	223187	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -76,7 +76,6 @@ S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	9186940091d695a0d2c90fc299840c967236ae
 S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	4e1ccc2d0987a28ab4d1330701011bc002d564809a0b74414344fc7312ef015a	0	161226	163291	3352	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	2ee381d808e0c025c72d409c97229dc32ea0f61966d4732c8e1246bd358774c8	0	160457	162517	3347	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	9f0ac1ebe6007bc2dc248d48520dd373b2b9aa9109a3e02ed939de8d4e1797c7	0	160498	162557	3347	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-S81	col_h9_r2__t1__cl774acf45__pv11b6518d	2ab4cee5a96f6ea22db7a97a9fb407ca4eb2fb1c26c6fb27f164fbff9d98e8c0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	dsdv_bk_g	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	0	42723	42728	3659	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_bksel_c	11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89	0	146028	146102	5689	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	dsdv_bksel_q	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	0	105593	106181	2705	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
