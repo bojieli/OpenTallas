@@ -95515,3 +95515,4 @@ intel3: ok
   | epyc13 | 690 GB | 0 | 51 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 858 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 389 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-29 19:23 PST DIED [C1X-A] ot-run otrun-civil-redfish-2452223 on civil-redfish: rc=78 after 2 s, ended 03:23:35, log /srv/opentallas-scratch2/claude/C1X-A/pr1992/kitform.out, cmd: --mem 24 --threads 8 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/pr1992 -- bash /srv/opentallas-scra | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (62 of 150 GB scratch free); a draining host takes n
