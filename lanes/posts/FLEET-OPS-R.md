@@ -11622,3 +11622,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 865 / 1007 | 75 | 10.69 / 96 | ? / ? | -
   intel3 | 544 / 1007 | 167 | 31.17 / 112 | ? / ? | -
   intel2 | 599 / 1007 | 88 | 20.21 / 112 | ? / ? | -
+- 2026-12-29 20:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 88 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
