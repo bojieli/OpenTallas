@@ -50574,3 +50574,4 @@ intel3: ok
   | epyc13 | 300 GB | 0 | 95 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 251 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 15:20 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
