@@ -50575,3 +50575,4 @@ intel3: ok
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 251 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 15:20 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 96 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 15:21 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-1434876 on outgoing-giraffe: rc=78 after 3 s, ended 23:21:17, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/d85bd668533b/fix/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS --mem 36 --threads 4 -- bash /srv/opentallas-scratch2/claude/D | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-ALLFIX/sle_hc2__cl9c4c4509__cl3edce1b8_1124053119/gen/sle_hc2__cl9c4c4509__cl3edce1b8/eco_20261125_065854_3885412/i1/run/results/asap7/dp_s
