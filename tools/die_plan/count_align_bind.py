@@ -828,6 +828,7 @@ def strap_ties(ca, plan):
         inst_bus[q][bus] = dict(K=int(c["K"]) - reader_start_depth(plan, ptype[q])
                                 + writer_start_depth(plan, ptype[s["part"]], s["bus"]) + (wreg["depth"] if wreg else 0)
                                 + (v["stages"] if v else 0)
+                                + len(CL.start_relay(plan, ptype[q], bus))   # START-RELAY-1: writer N edges later
                                 - int(CL.output_qreg(plan, ptype[q], bus)),   # CLAND-QREG-1: stage outside the ring
                                depth=int(c["depth"]), port=pid, tree=bool(c["tree"]))
         if inst_bus[q][bus]["K"] > ring_k_limit(c["depth"]):

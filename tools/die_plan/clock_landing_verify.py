@@ -647,7 +647,7 @@ class Verification:
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and
                    (c.path in hard_raw or ".u_cland_hard_raw_" in c.path)}
-        actual|={c.path for c in self.F.cells if c.module=='ot_meso_wen_ff' and '.u_cland_ws_' in c.path}   # START-REG-1
+        actual|={c.path for c in self.F.cells if c.module=='ot_meso_wen_ff' and ('.u_cland_ws_' in c.path or '.u_cland_fsr' in c.path)}   # START-REG-1 / START-RELAY-1
         for x in sorted(actual-self.expected):self.fail('unexpected/unpriced infrastructure '+x)
         for x in sorted(self.expected-actual):self.fail('missing infrastructure instance '+x)
 
@@ -697,6 +697,19 @@ class Verification:
         strap_k counts the same entry, so an entry without the flop or a flop without the entry fails here."""
         import clock_landings as CL
         path=ident(dst)+'.u_cland_ws_'+ident(bus)
+        relay=CL.start_relay(self.raw,self.parts[dst]['type'],bus)   # START-RELAY-1: exactly N flops in series
+        k=len(relay)
+        while ident(dst)+f'.u_cland_fsr{k}_'+ident(bus) in self.byname:
+            self.fail(ident(dst)+f'.u_cland_fsr{k}_'+ident(bus)+': START relay flop the plan does not list (strap K short)');k+=1
+        if relay:
+            net=start
+            for k in range(len(relay)):
+                p=ident(dst)+f'.u_cland_fsr{k}_'+ident(bus)
+                f=self.instance(p,'ot_meso_wen_ff')
+                if not f:return
+                if int(getattr(f,'params',{}).get('NEG',0))!=1:self.fail(p+': START relay flop is not on the falling edge (NEG=1)')
+                self.clock(f,src);self.equal_input(f,'d',[net]);net=self.output(p,'q')
+            return self.equal_input(ring,'t_rst_n',[net])
         if not (CL.ring_write_reg(self.raw,self.parts[dst]['type'],bus) or {}).get('start_reg'):
             if path in self.byname:self.fail(path+': START register in the netlist, but landing_ring_wreg.start_reg_buses does not name the bus (strap K one short)')
             return self.equal_input(ring,'t_rst_n',[start])
@@ -718,7 +731,7 @@ class Verification:
         dt=self.parts[r['dst']]['type'];st=self.parts[src]['type'];bus=pr['dst']['bus']
         wreg=CL.ring_write_reg(self.raw,dt,bus)
         return (int(cfg['K'])-CAB.reader_start_depth(self.raw,dt)+CAB.writer_start_depth(self.raw,st,sbus)+(v['stages'] if v else 0)
-                +(wreg['depth'] if wreg else 0)-int(CL.output_qreg(self.raw,dt,bus)))
+                +(wreg['depth'] if wreg else 0)+len(CL.start_relay(self.raw,dt,bus))-int(CL.output_qreg(self.raw,dt,bus)))
 
     def _stages(self,pn,key,bus,physical):
         cfg=self._tclock(pn).get(key) or {};br=(cfg.get('branches') or {}).get(bus)
