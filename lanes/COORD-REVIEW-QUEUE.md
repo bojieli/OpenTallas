@@ -47411,3 +47411,11 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 03:50 PST FLEET epyc8 disk 03:50 PST: 92% used, 596 GB free (posted on change only: bucket or >=15 GB step; last 617 GB)
 - 2026-12-30 03:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=2.21 avg60=1.05; load 57.10
 - OPS-LANE 03:51 PST trend: intel3 scratch2 204570 MB.
+- 2026-12-30 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 03:52 PST: 178 running jobs, PROGRESSING 156, PLATEAU 1, SLOW 14, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 93.8 h job 93.8 h: no new meaningful log line for 93.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 tool m8w stage 11.8 h job 11.8 h: no new meaningful log line for 11.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 a8dd95b08e41 m8w stage 11.8 h job 11.8 h: no new meaningful log line for 11.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 96906eca8b5a m8w stage 10.8 h job 10.9 h: no new meaningful log line for 10.8 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 201.3 h: no stage log, cpu idle 0.0 cores, job 201.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 200.6 h: no stage log, cpu idle 0.0 cores, job 200.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 201.3 h: no stage log, cpu idle 0.0 cores, job 201.3 h (hung)
