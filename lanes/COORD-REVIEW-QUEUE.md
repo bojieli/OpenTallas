@@ -95058,3 +95058,4 @@ intel3: ok
 - 16:26 DIE-QC epyc14 scratch2 free 62 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 16:27 PST FLEET ALERT epyc8 scratch2 free 42 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 16:28 PST trend: intel3 scratch2 240813 MB.
+- 2026-12-29 16:28 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:28Z
