@@ -5137,7 +5137,25 @@ class Binder:
                 types=dict(sorted(self.pc.efs_rec.items()))), indent=1) + "\n")
         if rows:
             (out.parent / "strap_ties_check.tcl").write_text(STR.tie_check_tcl(rows))
+        self._open_clock_pin_gate(files)
         return files
+
+    def _open_clock_pin_gate(self, files):
+        """OPEN-CLOCK-PIN (open_clock_pins.py): no emitted instance of a plan view may leave a clock input open."""
+        import open_clock_pins as OCP
+        pins, missing = OCP.view_clock_pins(self.plan, self.base)
+        if self.ab.get("core_splits"):
+            import bind_core_split
+            hidden = bind_core_split.view_hidden(self.ab["core_splits"])
+            pins = {m: p - set(hidden.get(m, ())) for m, p in pins.items()}
+        errors = [e for f in files for e in OCP.check_rtl(Path(f).read_text(), pins, missing)]
+        if not errors:
+            return
+        if getattr(self, "collect_gaps", False):
+            for e in errors:
+                self._gap(e)
+            return
+        raise BindError(f"{len(errors)} open macro clock pin instance(s): " + "; ".join(errors[:5]))
 
     def _pname(self, k):
         if k[0] == "param":
@@ -6845,6 +6863,14 @@ class Binder:
                 conns = lov.apply(r, conns)
             if lic:
                 conns = lic.apply(r, lambda pn: [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(c.ports.get(pn) or ()))], conns, body, decl)
+            import open_clock_pins as OCP
+            if getattr(self, "_ocp_views", None) is None:
+                self._ocp_views = OCP.view_clock_pins(self.plan, self.base)
+            if c.module in self._ocp_views[0]:
+                hide_ck = ()
+                if self.ab.get("core_splits"):
+                    hide_ck = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
+                conns = OCP.complete(conns, self._ocp_views[0][c.module] - set(hide_ck))
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
         if lrf:
