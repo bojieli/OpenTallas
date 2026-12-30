@@ -96385,3 +96385,14 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-29 23:25 PST DIED [hub-coord] ot-run oth-ubuntu-2706015-1798613694 on tolerant-swine: rc=6 after 2491 s, ended 23:25:37, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv69c7e9a6.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv69c7e9a6 --hosts epyc14 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 40 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load / 
 - 23:26 DIE-QC epyc14 scratch2 free 866 GB, falling 39 GB/h, floor ETA 21 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 23:26 PST DIED [hub-coord] ot-run oth-ubuntu-2787443-1798614018 on tolerant-swine: rc=6 after 2197 s, ended 23:26:23, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv74ebbc00.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv74ebbc00 --hosts epyc14 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 40 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load / 
+- 2026-12-29 23:27 PST FLEET-FIX HOST TABLE 07:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 311 GB | 0 | 507 GB free | new folders ok |
+  | epyc7 | 0 GB | 7 (401 GB, oldest 0.2 h) | 773 GB free | new folders ok |
+  | epyc8 | 247 GB | 0 | 815 GB free | new folders ok |
+  | epyc9 | 661 GB | 0 | 607 GB free | new folders ok |
+  | epyc10 | 153 GB | 2 (96 GB, oldest 0.0 h) | 818 GB free | new folders ok |
+  | epyc13 | 151 GB | 1 (134 GB, oldest 0.9 h) | 178 GB free | new folders ok |
+  | epyc14 | 309 GB | 0 | 863 GB free | new folders ok |
+  | intel3 | 251 GB | 0 | 370 GB free | new folders ok |
