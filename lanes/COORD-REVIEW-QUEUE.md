@@ -48664,3 +48664,4 @@ intel3: ok
   epyc14 | 276 / 1007 | 155 | 162.52 / 96 | ? / ? | -
   intel3 | 295 / 1007 | 148 | 85.66 / 112 | ? / ? | -
   intel2 | 531 / 1007 | 135 | 31.61 / 112 | ? / ? | -
+- 2026-12-30 09:08 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-3041559 on tolerant-swine: rc=78 after 9 s, ended 09:08:01, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/tmp/f17fe0276e31.odb
