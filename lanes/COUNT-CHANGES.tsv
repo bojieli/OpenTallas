@@ -3479,3 +3479,4 @@
 2026-12-29 20:58 run 1229205843-7062e1b0	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 363b6f50f8e3
 2026-12-29 20:58 run 1229205843-7062e1b0	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 95a37e0cd906
 2026-12-29 20:58 run 1229205843-7062e1b0	S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 535da5d19c53
+2026-12-29 21:11 run 1229211144-394b6c68	QC	slw_fe_v1__clfe325744__cl08d14f0d	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-29 (COORD): real full-deck markers M4.S.3=310 M4.S.4=172 V5.M6.AUX.2=3 M7.S.2=4 V6.S.1-2-3=3 V6.M7.AUX.2=36 V7.M8.AUX.2=1 M8.W.2=246 M8.W.3=296 M8.W.4=206 M8.S.3=4 M8.S.6=84 M8.S.7=42 M8.S.8=302 M1.S.2=213 M1
