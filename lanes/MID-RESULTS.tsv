@@ -1,1 +1,2 @@
 e024ae8053d5	clean	3220c72f6853	PASS (planted M2.W.1 went red; no planted V2 error; DECK-CENSUS rerun queued)	KV-W909-FIX census mid own {} (library-cell V1.S.4=1 only); epyc7 KV-W909-FIX/census/out/result.json
+36036d079e8b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 in via cell VIA_VIA23_1_3_36_36; not checked whether deck-only; sle_cland_w2_e_200

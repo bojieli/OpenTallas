@@ -220,3 +220,4 @@ S81	slice_station__t8	cd7a444931e7	COORD 12-30: timing pass stands on this datab
 S81	slice_station__t23	802ae928d711	COORD 12-30: timing pass stands on this database; signature withheld for the missing full-deck result only	802ae928d711
 S81	slice_station__t26	302c490acc00	COORD 12-30: timing pass stands on this database; signature withheld for the missing full-deck result only	302c490acc00
 S81	slice_station__t50__cld84c9e24	96906eca8b5a	COORD 12-30: timing pass stands on this database; signature withheld for the missing full-deck result only	96906eca8b5a
+QC	sle_cland_w2_e_200	36036d079e8b	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	36036d079e8b
