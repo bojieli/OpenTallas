@@ -50584,3 +50584,5 @@ intel3: ok
 - 2026-12-30 15:23 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: manifest check failed
 - 2026-12-30 15:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 86 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 15:23 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-3730327 on renewed-glider: rc=78 after 2 s, ended 23:23:58 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 15:25 PST trend: epyc10 scratch2 89339 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 ?; epyc9 99% 109G; epyc10 99% 88G; epyc7 99% 82G; intel3 98% 78G;
