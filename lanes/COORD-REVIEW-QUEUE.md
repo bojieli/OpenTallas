@@ -48894,3 +48894,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 207.3 h: no stage log, cpu idle 0.0 cores, job 207.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 206.6 h: no stage log, cpu idle 0.0 cores, job 206.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 207.3 h: no stage log, cpu idle 0.0 cores, job 207.3 h (hung)
+- 2026-12-30 09:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.37 avg60=0.76; load 118.50
