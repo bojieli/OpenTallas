@@ -142,6 +142,11 @@ class SelectedAsbuiltTest(unittest.TestCase):
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT2'], 12), (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT4'], None),
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT1', 'OT_S81SL_XS4_XOUT2'], None),
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_XOUT2'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT3'], 13),
+                                  (['-DOT_S81SL_XS4_NARROW', '-DOT_S81SL_XS4_XOUT3'], 13),
+                                  (['OT_S81SL_XS4_XOUT3'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_XOUT3'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT2', 'OT_S81SL_XS4_XOUT3'], None),
                                   (['OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_XOUT1'], None)):
                     with self.subTest(xout=ds):
                         spec['defines'] = ['ACTUAL'] + ds
