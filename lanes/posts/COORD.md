@@ -13607,3 +13607,4 @@
 - 2026-12-30 06:02 PST FLEET-FIX local machine / free 40 GB, back above 40 GB
 - 2026-12-30 06:05 PST FLEET-FIX ALARM local machine / free 39 GB < 40 GB
 - 2026-12-30 06:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 114.1 h old (> 12 h); no counted database is released;
+- 2026-12-30 06:13 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 358 GB, load 129.35 (hw threads 96), job threads ?/?. Redirect the next launches.
