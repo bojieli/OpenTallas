@@ -95410,3 +95410,4 @@ intel3: ok
 - OPS-LANE 19:01 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 62330 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 19:01 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-30T03:00:01Z.
 - 2026-12-29 19:01 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 19:03 PST trend: intel3 scratch2 210958 MB.
