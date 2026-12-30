@@ -50636,3 +50636,4 @@ intel3: ok
 - 2026-12-30 15:39 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 23:39Z
 - 15:39 DIE-QC epyc14 scratch2 free  GB, falling 174 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 15:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 15:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:40

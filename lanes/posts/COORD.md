@@ -13884,3 +13884,4 @@
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection to 88.216.197.85 port 22 timed out (outside ot-run; reported only, nothing stopped)
 - 2026-12-30 15:38 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 83 GB, load 68.64 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 15:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 15:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:40
