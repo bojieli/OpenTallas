@@ -3535,3 +3535,26 @@
 2026-12-30 04:51 run 1230045143-17e6cc46	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 1de831059cfe -> 7923f4927d6b, record 11d09475ac65 -> 7a42ef9ea139 (count unchanged)
 2026-12-30 04:51 run 1230045143-17e6cc46	QC	sta_cland_w537_s_s10_1	stage1 yes signed no	stage1 yes signed no	counted database swapped: database eca5c760d88d -> 6805bb03ce73, record c555a0ca2d77 -> 8699997534ed (count unchanged)
 2026-12-30 04:51 run 1230045143-17e6cc46	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 484da1ceebb7 -> 2ec4f51eabb1, record 8d5862a2cfd7 -> 0b0709354502 (count unchanged)
+2026-12-30 05:02 run 1230050252-158f447b	S81	ot_s81_cfg7_seq	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database ead44ef520bf
+2026-12-30 05:02 run 1230050252-158f447b	S81	ot_s81_sstn_base566	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database c98e1786d65f
+2026-12-30 05:02 run 1230050252-158f447b	QC	qc_cland_w517_s_d4_bci00_codex	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0e32ae482405
+2026-12-30 05:02 run 1230050252-158f447b	QC	qc_cland_w517_s_d4_bci10_codex	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 8bd586b2026d
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w120_s_s3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database ec7663775f8a
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w515_s_200	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 94ded3835e42
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w517_n_200	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 3f02adb76c7b
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w517_n_s10_2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0fefef3a1e32
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w517_s_301	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database a440f900f796
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w537_e_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 4f8f5f9260df
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 473c3a4af73a
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w537_w_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database a65c14e59650
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w653_w_s12	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e394b46580c2
+2026-12-30 05:02 run 1230050252-158f447b	QC	sle_cland_w767_e_200	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b1d53efa4a0d
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w1574_e_s26	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database f69b0e6b7152
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w259_s_s6	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 78a9b5059747
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w515_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database f294717dfebf
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w515_s_s10_1	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 583c7fd08e17
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w515_s_s10_2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b733abc12af6
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w515_s_s10_3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b9d0d2c7e68e
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 7923f4927d6b
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w537_s_s10_1	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 6805bb03ce73
+2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 2ec4f51eabb1
