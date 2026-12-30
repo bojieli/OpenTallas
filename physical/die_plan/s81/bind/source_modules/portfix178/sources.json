@@ -192,7 +192,7 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice.sv",
-      "sha256": "5892695c2f80c6e66ec7364d5bc87cda9ff0a4330d0bf347d2843ba44fa7fa4e",
+      "sha256": "aa80fc52394dba83bfd55da2de9449320f4f388d4ca55e972a8f52760d910326",
       "origin_commit": "4460aee667",
       "composition": "clean 3-way: current main + (26028effcf -> 4460aee667); main-only changes since 26028effcf kept"
     },
