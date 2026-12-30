@@ -693,6 +693,7 @@ S81	dsfd_node_LLfd	die-obligation	NOW counted db 941378451bb9 (COUNT 12-27): M1/
 S81	dsfd_node_LLfu	die-obligation	NOW counted db abf30fc5696b (COUNT 12-27): M1/V1 repaired and re-signed (record bb4b5cfcbc25); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold 9.06 ps left to the p	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	dsfd_node_NNfd	die-obligation	NOW counted db eec9628e5fbe (COUNT 12-27): M1/V1 repaired and re-signed (record 064e31f0f019); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold -49.32 ps left to the	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	dsfd_node_NNfu	die-obligation	NOW counted db 848a8d94d821 (COUNT 12-27): M1/V1 repaired and re-signed (record 96cac42c8078); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold 5.7 ps left to the pa	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
+S81	dsfd_rstg	die-obligation	MID-OWED (COUNT 12-30): M2/V2 rules (mid.lydrc) not yet run on database 4491a8aa8e79	DIE-S81-KV	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 S81	dsfd_su_t_rxsb	die-obligation	PORT-START HOLD (parent obligation, io_hold_parent): FF boundary hold record 1a10c8bf8c8f on db b2a569ff51bb: -78.57 ps, 98 violating ends ALL starting at input ports, 0 internal (SIGN-S81); the die/p	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	dsfd_su_t_rxsf	die-obligation	NOW counted db d52b1c549e7e (COUNT 12-28): M1/V1 repaired and re-signed (record 69fad6ac4f16); netlist text and top pins identical, no equivalence run; new LEF/libs; FF port hold 6.83 ps left to the p	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	gunit__t1	die-obligation	die plan clock taps: block pins clk_c6<->c8 and clk_c15<->c17 swapped (bands 0,3); plan must swap u_alo/u_ahi tap xy and move those macros; NOT yet done or proven -- do not count the new t298 block un	S81-SVC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
@@ -1553,7 +1554,6 @@ KV	kv3_hgi_v4	die-obligation	DIE OBLIGATION (12-25, KV-HUB-HGI, COORD; db fa2ca4
 KV	kv3_hgi_v5	die-obligation	contains the shared core kv3_head_eighth_e0 (counted db 77bf22569002), which has a logic defect: head sum wrong, one of two register stages before the sum missing on lanes 0 and 1; the defect is in th	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 KV	kv3_hgi_v6	die-obligation	contains the shared core kv3_head_eighth_e0 (counted db 77bf22569002), which has a logic defect: head sum wrong, one of two register stages before the sum missing on lanes 0 and 1; the defect is in th	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 KV	kv3_hgi_v7	die-obligation	DIE OBLIGATION (12-25, KV-HUB-HGI, COORD; db 57f831116cf6): pad straps strap_r8pad_* (4 bits each) must be tied per instance in the die top to the stage count of the pad table; values in the die top n	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
-KV	kv3_hgi_v8	die-obligation	SIGNAL WIRES AT LANDING PLACES OF THE DIE (12-25, DIE-KV, COORD; db ffb770b4c983): reset pins: 10 nets cross, 3 too close; 3381 signal nets on M12, which belongs to the die supply: 1201 under a supply	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 KV	kv3_hub_Eo	die-obligation	SIGNAL WIRES AT LANDING PLACES OF THE DIE (12-25, DIE-KV, COORD; db 49e6b9e631df): clock taps: 4 nets cross, 2 too close; die moves the landing place or the block is rerouted; evidence/DIE-KV/KV-LANDI	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 KV	kv3_hub_Wi	die-obligation	owed plan row (COORD 12-20): the counted record 8776308d8781 (db b46b9bd960ad, KV-HUBC hubWi_e10) was built on a PRIVATE plan 4a7bc2f1, not the plan of record; the plan fix is PR #360 (open) with KV-H	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 KV	kv3_hub_Wo	die-obligation	SIGNAL WIRES AT LANDING PLACES OF THE DIE (12-25, DIE-KV, COORD; db edf4290de338): clock taps: 29 nets cross, 6 too close; reset pins: 2 nets cross, 0 too close; die moves the landing place or the blo	KV-DISPATCH	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
@@ -1681,7 +1681,6 @@ KV	kv3_hgi_v4	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NAR
 KV	kv3_hgi_v5	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v6	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v7	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
-KV	kv3_hgi_v8	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Ei	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Eo	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Wo	layout-to-replace	KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1739,9 +1738,13 @@ KV	qkd_ectlk_q0	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-DISPATCH	re-rou
 KV	qkd_ectlk_q1	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	qkd_ectlk_q2	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	qkd_ectlk_q3	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
-KV	kv3_hgi_v1__cl141fc26e	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v2__cl2862d491	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v2__cle0015330	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v3	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v4	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v6	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
+KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hub_Wi	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-DISPATCH	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pc_v3	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: PermissionError	KV-PC	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
@@ -1767,10 +1770,8 @@ KV	kv3_pv_v3e	record-DRC-rule FAIL	record DRC rule FAIL: 45 real DRC candidate(s
 KV	kv3_pv_v4ne	record-DRC-rule FAIL	record DRC rule FAIL: 44 real DRC candidate(s) (class A 1653, class B 0) of 2083 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v6	record-DRC-rule FAIL	record DRC rule FAIL: 33 real DRC candidate(s) (class A 1472, class B 0) of 1877 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v8e	record-DRC-rule FAIL	record DRC rule FAIL: 18 real DRC candidate(s) (class A 1092, class B 0) of 1342 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
-KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
-KV	kv3_hgi_v6	router-DRC>0	router DRC 3	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
-KV	kv3_hgi_v7	router-DRC>0	router DRC 1	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
-KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hgi_v1__cl141fc26e	router-DRC>0	router DRC 3	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hgi_v5	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Wi	router-DRC>0	router DRC 12	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Wo	router-DRC>0	router DRC 7	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
@@ -1805,6 +1806,5 @@ KV	kv3_hub_Wi	slot-fit	OUTLINE-OWED: plan row owed: record 1494.72x1676.16 vs pl
 KV	kv3_hub_Wo	slot-fit	OUTLINE-OWED: plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
 KV	kv3_io_ft	slot-fit	OUTLINE-OWED: plan row owed: record 1200.96x1036.8 vs plan 3741.12x1036.8	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
 KV	kv3_io_ft_v1	slot-fit	OUTLINE-OWED: plan row owed: record 1278.72x1036.8 vs plan 3818.88x1036.8	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
-KV	kv3_hgi	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_hub_Ei	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_io_cor	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed

@@ -1,4 +1,4 @@
-# 2026-12-30 05:02 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
+# 2026-12-30 05:05 counted units with a latest merged-DRC FAIL on the counted database / record, or a directory-only HOLD (COUNT-AUDIT 12-22): die unit signed stage1 database record reason; withheld=no
 S81	col_h10_r0_p4__t1__pvcc166a6d	no	yes	6ccf2bb2e1d6	0482e5b14d94	merged-DRC FAIL on database 6ccf2bb2e1d6 record 0482e5b14d94: 35 new markers at hard cores {'V4.S.1-2-3': 34, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	no	yes	a5e2ee3afb61	c55f7d64efcd	merged-DRC FAIL on database a5e2ee3afb61 record c55f7d64efcd: 321 new markers at hard cores {'M4.S.5': 202, 'V4.S.1-2-3': 14, 'M5.S.5': 100, 'V4.M5.AUX.2': 2, 'M4
 S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	no	yes	14355a868a3a	dbcfcb44445f	merged-DRC FAIL on database 14355a868a3a record dbcfcb44445f: 26 new markers at hard cores {'V4.S.1-2-3': 21, 'M4.W.3': 3, 'V4.M5.AUX.2': 2}; landing check: 0 par
@@ -103,10 +103,10 @@ S81	svc_hi_dsdv_svc_rs__t4	no	yes	2660cd9b54cd	6507d2439a4c	merged-DRC FAIL on d
 HEAD	hd_lep0N	no	yes	566976b27306	1ffc69b1a878	merged-DRC FAIL on database 566976b27306 record 1ffc69b1a878: 1 new markers at hard cores {'V6.S.1-2-3': 1}
 QC	slw_st_a_v2__clf4365a62	no	yes	ee9bc57c97b7	53818b7719ac	merged-DRC FAIL on database ee9bc57c97b7 record 53818b7719ac: 1304 new markers at hard cores {'SHORT.M5': 151, 'M4.S.5': 108, 'SHORT.M4': 1035, 'M5.S.5': 10}
 QC	slw_su_c__cl92142dac	no	yes	ab7b162bc753	596c6c57c55f	merged-DRC FAIL on database ab7b162bc753 record 596c6c57c55f: 163 new markers at hard cores {'M4.S.5': 112, 'M5.S.5': 50, 'V4.S.1-2-3': 1}; landing check: 0 paren
-KV	kv3_hgi_v1__cl141fc26e	no	yes	0f4e2d8f26d0	da7ef29d7c2e	merged-DRC FAIL on database 0f4e2d8f26d0 record da7ef29d7c2e: 3 new markers at hard cores {'V5.S.1-2-3': 3}
-KV	kv3_hgi_v1__cl42bc8b12	no	yes	d0e1a09935f7	ffa2b5511d5e	merged-DRC FAIL on database d0e1a09935f7 record ffa2b5511d5e: 1 new markers at hard cores {'V5.S.1-2-3': 1}
-KV	kv3_hgi_v2__cl2862d491	no	yes	1bf7cf007f14	9d460b5225fc	merged-DRC FAIL on database 1bf7cf007f14 record 9d460b5225fc: 2 new markers at hard cores {'V5.S.1-2-3': 2}; landing check: 0 parent shapes on a macro pin of anot
-KV	kv3_hgi_v2__cle0015330	no	yes	99030f160cea	7760d2b7c206	merged-DRC FAIL on database 99030f160cea record 7760d2b7c206: 2 new markers at hard cores {'V5.S.1-2-3': 2}; landing check: 0 parent shapes on a macro pin of anot
-KV	kv3_hgi_v3	no	yes	f4de1532d7ed	50dc6eb15a43	merged-DRC FAIL on database f4de1532d7ed record 50dc6eb15a43: 1 new markers at hard cores {'V5.S.1-2-3': 1}; landing check: 0 parent shapes on a macro pin of anot
+KV	kv3_hgi_v1__cl141fc26e	no	yes	6bbd3d8366b2	69235788f0c4	merged-DRC FAIL on database 6bbd3d8366b2 record 69235788f0c4: 2 new markers at hard cores {'V5.S.1-2-3': 2}; landing check: 0 parent shapes on a macro pin of anot
+KV	kv3_hgi_v2__cl2862d491	no	yes	fe842dded5e9	2dd8f7bffca3	merged-DRC FAIL on database fe842dded5e9 record 2dd8f7bffca3: 4 new markers at hard cores {'V5.S.1-2-3': 4}
+KV	kv3_hgi_v2__cle0015330	no	yes	350488691901	69460e878497	merged-DRC FAIL on database 350488691901 record 69460e878497: 2 new markers at hard cores {'V5.S.1-2-3': 2}
+KV	kv3_hgi_v3	no	yes	5b4ff4c1c00e	11028c0e572b	merged-DRC FAIL on database 5b4ff4c1c00e record 11028c0e572b: 3 new markers at hard cores {'V5.S.1-2-3': 3}
+KV	kv3_hgi_v4	no	yes	c7981270b75b	2d876ed80513	merged-DRC FAIL on database c7981270b75b record 2d876ed80513: 1 new markers at hard cores {'V5.S.1-2-3': 1}
 KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	no	yes	044bb9c7b7e3	75f9876640ba	merged-DRC FAIL on database 044bb9c7b7e3 record 75f9876640ba: 642 new markers at hard cores {'M4.S.5': 626, 'M5.S.5': 16}
 KV	qkd_ahub	no	yes	3b7ea319e6bd	4627d6c4f645	merged-DRC FAIL on database 3b7ea319e6bd record 4627d6c4f645: 89 new markers at hard cores {'M5.AUX.3': 14, 'V4.S.1-2-3': 3, 'V4.M5.AUX.2': 3, 'M6.S.1': 16, 'M6.A
