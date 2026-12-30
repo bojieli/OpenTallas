@@ -48434,3 +48434,4 @@ intel3: ok
   | epyc13 | 485 GB | 0 | 120 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 104 GB | 35 (2404 GB, oldest 0.2 h) | 172 GB free | new folders ok |
   | intel3 | 213 GB | 0 | 154 GB free | new folders ok |
+- 2026-12-30 08:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 116.1 h old (> 12 h); no counted database is released;
