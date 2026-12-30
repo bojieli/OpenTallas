@@ -48925,3 +48925,4 @@ intel3: ok
 - 2026-12-30 10:02 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:02Z
 - OPS-LANE 10:03 PST trend: intel3 scratch2 149737 MB.
 - 2026-12-30 10:04 PST FLEET watch: epyc8 MemAvailable 9.3% (line 10%, level 1). Top 3 by memory: 51 GB /drcfix-qcm9-1785088-11584 paused=false oth-ubuntu-1749564-1798633558;45 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;36 GB /otc-2346958-1837 paused=false oth-ubuntu-311468-1798617114; No action by me.
+- 2026-12-30 10:04 PST FLEET load table: 2026-12-30T18:04:19Z | intel2 29.63/112 591GB MemAvailable, disk 97% used | epyc7 108.84/96 131GB MemAvailable, disk 99% used | epyc8 221.44/96 85GB MemAvailable, disk 99% used | epyc9 57.56/96 40GB MemAvailable, disk 99% used | epyc10 78.58/96 366GB MemAvailable, disk 99% used | epyc13 123.33/96 182GB MemAvailable, disk 99% used | epyc14 187.46/96 237GB MemAvailable, disk 99% used | intel3 102.49/112 253GB MemAvailable, disk 96% used
