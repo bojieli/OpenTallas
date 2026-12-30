@@ -48421,3 +48421,4 @@ intel3: ok
 - 2026-12-30 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 08:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current cab46200c73e != hub 9303e078d672. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - OPS-LANE 08:07 PST trend: epyc10 scratch2 102339 MB (floor 50 GB), epyc14 scratch2 166057 MB (floor 150 GB).
+- OPS-LANE 08:08 PST trend: intel3 scratch2 158442 MB.
