@@ -369,9 +369,29 @@
    ".lef": "c627298b97ac5918a1e40760b7eabdd1dab379bb0c8e8aa97561ec5a6db4b4ed",
    "_tt.lib": "550e78dfa9f4b08aaeee9df2df0e4ce6a0b1a2540ff63617e6b062628895c5a8",
    "_ff.lib": "7c137f979ce029022b8c618ad98eb1ab030861b86051cee380d851b156a9e9b8"
+  },
+  {
+   ".lef": "448740dcf30f792df9210bd12e44f6c15e3bab8c57ec64903abf33af09a1dcda",
+   "_tt.lib": "a4a315fd85b37c2f0f5f032daea45ca27cb9df54508bf7712f569bcb119d79ac",
+   "_ff.lib": "808898d4dbf16b0a0e88b104e82698bc972b96268f0fd71d5e06f985c29899ad"
+  },
+  {
+   ".lef": "e0fb333cfe7c6e684b7e970c72df6cf43ec017a09a080127ae6ac65d7d98b301",
+   "_tt.lib": "93a7e0c3ab175cf5f337e582e188431519382096d994d15ad5f1bf5f540d020c",
+   "_ff.lib": "624314285356c16023286d839ee5cc5732655897178b9239f0b5ce48d12deb30"
+  },
+  {
+   ".lef": "25cde82092bd945876b66213f2cc9002ae2c7c58f73c2479eaa84fae2ace2027",
+   "_tt.lib": "aa383acd65e4c884edc876ad73b006b1c129369e0b116ca374a45d8e60a2476c",
+   "_ff.lib": "e10814e8b2f2dde18c09e00866e89d46bba7350597b657183e206cf23cb5d3fb"
+  },
+  {
+   ".lef": "b99300858b9201b46b9c719241db1bfa7328cb0526d16dd9d3a438e8da4a23ad",
+   "_tt.lib": "f872bc279f7e511ddfb72c5c973cdc5168c8d579bb6ecfe4787595f0f0c6a393",
+   "_ff.lib": "1072eb36ede936511e07b77f71f4edfe2e7ec91d9bf9af71d7e51fa57ee5e4c7"
   }
  ],
  "signed_provenance": {
-  "ot_hdc_v41x_attn_tr_x": "four variants (xoff0, xoff8, xoff16, xoff24) of the booked dbs 47cc5a7b4ea8, 42f601bf6e2f, e4185f4adcbf, 587db37a6bb2: hub coord/lanes/evidence/DRC-FIX/attn-views-1230/release2 (SHA256SUMS 40e4c3a255db); S81-LINT compare passed for all four (metal, cuts, pins, outline, clock) 2026-12-30, relayed by DIE-S81-B. Owed: M2/V2 pending on the four rows (a signed view is not a DRC pass); early (hold) clock-to-output not proven by S81-LINT; clock joint not traced in a routed parent."
+  "ot_hdc_v41x_attn_tr_x": "four variants (xoff0, xoff8, xoff16, xoff24) of the booked dbs 47cc5a7b4ea8, 42f601bf6e2f, e4185f4adcbf, 587db37a6bb2: hub coord/lanes/evidence/DRC-FIX/attn-views-1230/release2 (SHA256SUMS 40e4c3a255db); S81-LINT compare passed for all four (metal, cuts, pins, outline, clock) 2026-12-30, relayed by DIE-S81-B. Owed: M2/V2 pending on the four rows (a signed view is not a DRC pass); early (hold) clock-to-output not proven by S81-LINT; clock joint not traced in a routed parent. | release3 added 2026-12-30: the same four variants of the V2.M3.AUX.2 repaired dbs ffc53f7ab526 (xoff0), e2c22ba84728 (xoff8), 5b36f693df4e (xoff16), 94377d990e55 (xoff24): hub coord/lanes/evidence/DRC-FIX/attn-views-1230/release3 (SHA256SUMS efbf4d707e5f); S81-LINT PASS on all four; M2/V2 clean as relayed by DIE-S81-B (DRC-FIX); not yet booked by COUNT. Early (hold) clock-to-output not proven. xoff0 keeps M5 OBS in the LEF: a parent M5 VDD strap must not cross it."
  }
 }
