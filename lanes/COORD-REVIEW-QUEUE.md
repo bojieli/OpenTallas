@@ -49398,3 +49398,15 @@ intel3: ok
 - 2026-12-30 12:00 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 93 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 12:00 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 4 kit-class(es): 646cb729cec9 job [SILENT] epyc14: log silent 1.6 h (> 1 h); render no-odb-yet | cffd7a8e0a35.odb plant [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet | a6177f127ee5 plant [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet | 62cfbdbdd9b6 plant [SILENT] intel3: log silent 4.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 12:01 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 2 kit-class(es): deck m8w [SILENT] epyc8: log silent 1.4 h (> 1 h); render no-odb-yet | new.odb m8w [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 12:01 PST trend: epyc10 scratch2 159853 MB (floor 50 GB), epyc14 scratch2 70303 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 12:01 PST FLEET HOSTS TABLE 2026-12-30 12:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 468 / 1007 | 82 | 37.52 / 96 | ? / ? | -
+  epyc8 | 188 / 1007 | 89 | 172.81 / 96 | ? / ? | -
+  epyc9 | 506 / 1007 | 111 | 51.44 / 96 | ? / ? | -
+  epyc10 | 233 / 1007 | 155 | 98.52 / 96 | ? / ? | -
+  epyc13 | 258 / 1007 | 106 | 118.36 / 96 | ? / ? | -
+  epyc14 | 303 / 1007 | 68 | 88.14 / 96 | ? / ? | -
+  intel3 | 169 / 1007 | 85 | 84.21 / 112 | ? / ? | -
+  intel2 | 538 / 1007 | 107 | 18.45 / 112 | ? / ? | -
+- 2026-12-30 12:01 PST [PLACE-S81-LEAF watch] LIVE
