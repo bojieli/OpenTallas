@@ -95648,3 +95648,4 @@ intel3: ok
 - 2026-12-29 20:01 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 20:01 PST trend: epyc10 scratch2 125336 MB (floor 50 GB), epyc14 scratch2 103856 MB (floor 150 GB).
 - 2026-12-29 20:01 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.0 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:02 PST FLEET-FIX local machine / free 55 GB, back above 40 GB
