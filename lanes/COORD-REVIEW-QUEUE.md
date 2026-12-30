@@ -95423,3 +95423,13 @@ intel3: ok
 - OPS-LANE 19:08 PST trend: intel3 scratch2 180957 MB.
 - 2026-12-29 19:09 PST 01:06 hourly: signed any plan 659 | current 503 (was 659/503 at 00:51; +0/+0). Types signed: S81 72 + 46t HEAD 5 + 26t QC 68 + 105t KV 81 + 6t HBM 90 + 4t. Deferred kv:4,qc:12,s81:5, retired head:1,kv:24,qc:77,s81:33. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-29 19:09 PST DIED [S81-LINK] ot-run otrun-outgoing-giraffe-2561212 on outgoing-giraffe: rc=78 after 1 s, ended 03:09:18, log /srv/opentallas-scratch2/claude/S81-LINK/spot/ot.log, cmd: --mem 32 --threads 2 --disk 2 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-LINK/spot -- bash -c docker run --rm --memory=32g  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (37 of 90 GB scratch free); a draining host takes no 
+- 2026-12-29 19:09 PST FLEET HOSTS TABLE 2026-12-29 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 456 / 1007 | 172 | 32.52 / 96 | ? / ? | -
+  epyc8 | 842 / 1007 | 36 | 7.24 / 96 | ? / ? | -
+  epyc9 | 869 / 1007 | 0 | 3.91 / 96 | ? / ? | -
+  epyc10 | 966 / 1007 | 80 | 4.78 / 96 | ? / ? | -
+  epyc13 | 731 / 1007 | 54 | 25.76 / 96 | ? / ? | -
+  epyc14 | 890 / 1007 | 61 | 6.04 / 96 | ? / ? | -
+  intel3 | 433 / 1007 | 173 | 17.83 / 112 | ? / ? | -
+  intel2 | 587 / 1007 | 4 | 20.39 / 112 | ? / ? | -
