@@ -382,6 +382,29 @@ def read_lyrdb(path):
     return got
 
 
+def kit_inputs(recipe, kit):
+    """the kit files the recipe reads as /work/... (followed through .tcl files) -> {path in the kit: sha256, or "absent"}.  A kit's pdn.tcl may only
+    `source /work/pdn_native.tcl`, so the recipe's own hash does not name what made the grid.  A file that leads out of the kit (a link) is not the
+    block's own and is refused.  Only literal /work/ paths outside comment lines are seen."""
+    kit, seen, todo = Path(kit).resolve(), {}, [Path(recipe)]
+    while todo:
+        for line in todo.pop().read_text(errors="replace").splitlines():
+            if line.lstrip().startswith("#"):
+                continue
+            for rel in re.findall(r"(?<![\w./])/work/([\w.+/-]*\w)", line):
+                if rel in seen:
+                    continue
+                f = kit / rel
+                if not f.resolve().is_relative_to(kit):
+                    raise RuntimeError("the recipe reads /work/%s, which leads out of the kit %s" % (rel, kit))
+                if f.is_dir():
+                    continue
+                seen[rel] = hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else "absent"
+                if f.is_file() and f.suffix == ".tcl":
+                    todo.append(f)
+    return dict(sorted(seen.items()))
+
+
 def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None, removals=None):
     """-> the class report of one database (also written to `out`); raises when the database cannot be read"""
     odb, out = Path(odb).resolve(), Path(out).resolve()
@@ -400,16 +423,20 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, so
                 raise RuntimeError("the recipe is not the kit's %s" % kit_recipe)
         elif not re.fullmatch(r"[0-9a-f]{7,40}:\S+", source or ""):
             raise RuntimeError("the recipe's origin is missing: --kit-recipe FILE, or --recipe-source COMMIT:PATH when no kit exists")
+        work, inputs = [], None
+        if kit_recipe:                                        # the kit's recipe reads its own files as /work/..., as in the build
+            kit = Path(kit_recipe).resolve().parent
+            work, inputs = ["-v", "%s:/work:ro" % kit], kit_inputs(recipe, kit)
         tcl, vias = out.with_suffix(".regen.tcl"), out.with_suffix(".regen.vias")
         tcl.write_text(REGEN)
         vias.unlink(missing_ok=True)
-        r = subprocess.run(base + ["-v", "%s:/recipe:ro" % recipe.parent, "-e", "SVC_RECIPE=/recipe/%s" % recipe.name, "-e", "SVC_GRID=/o/%s" % vias.name,
+        r = subprocess.run(base + work + ["-v", "%s:/recipe:ro" % recipe.parent, "-e", "SVC_RECIPE=/recipe/%s" % recipe.name, "-e", "SVC_GRID=/o/%s" % vias.name,
                                    IMAGE, OPENROAD, "-no_init", "-exit", "/o/%s" % tcl.name], capture_output=True, text=True)
         n = dict(re.findall(r"^SVC_(BEFORE|EMPTY|AFTER) (\d+)$", r.stdout, re.M))
         if r.returncode or not vias.is_file() or n.get("EMPTY") != "0" or len(n) != 3:
             raise RuntimeError("the supply grid was not made again (%s): rc %d: %s" % (n, r.returncode, (r.stdout + r.stderr)[-1200:]))
         regen = dict(recipe_sha256=hashlib.sha256(recipe.read_bytes()).hexdigest(), vias_before=int(n["BEFORE"]), vias_removed_left=0, vias_after=int(n["AFTER"]),
-                     recipe_source=source, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs")), removed=removed))
+                     recipe_source=source, kit_inputs=inputs, **same_grid(*(Path(str(vias) + k).read_text() for k in (".old", "", ".olddefs", ".newdefs")), removed=removed))
         if removed is not None:
             regen["removals_sha256"] = hashlib.sha256(Path(removals).read_bytes()).hexdigest()
             regen["removed_share_of_grid"] = round(sum(removed.values()) / max(regen["vias_after"], 1), 6)
