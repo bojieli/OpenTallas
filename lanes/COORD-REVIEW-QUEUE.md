@@ -48840,3 +48840,4 @@ intel3: ok
   | epyc13 | 110 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 171 GB | 24 (1402 GB, oldest 0.2 h) | 113 GB free | new folders ok |
   | intel3 | 183 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 09:41 PST DIED [SVC-LO-A] ot-run otrun-tolerant-swine-3706030 on tolerant-swine: rc=78 after 3 s, ended 09:41:21, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_base_DO_NOT_COUNT/otrun.log, cmd: --mem 90 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_base_DO_NOT_COUNT --hosts intel2 --strict-host --no-spill -- ba | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 127 GB free < floor 150 GB (th
