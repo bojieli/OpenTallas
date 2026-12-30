@@ -95765,3 +95765,4 @@ intel3: ok
 - 20:26 DIE-QC epyc14 scratch2 free 326 GB, falling -541 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 20:27 PST trend: epyc10 scratch2 176749 MB (floor 50 GB), epyc14 scratch2 359268 MB (floor 150 GB).
 - OPS-LANE 20:29 PST trend: intel3 scratch2 178930 MB.
+- 2026-12-29 20:30 PST FLEET epyc8 disk 20:30 PST: 99% used, 129 GB free (posted on change only: bucket or >=15 GB step; last 104 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
