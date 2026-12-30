@@ -95126,3 +95126,14 @@ intel3: ok
 - 2026-12-29 17:05 PST DONE 17:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-29 17:06 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:06Z
 - 2026-12-29 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 17:08 PST trend: intel3 scratch2 228716 MB.
+- 2026-12-29 17:08 PST FLEET HOSTS TABLE 2026-12-29 17:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 536 / 1007 | 179 | 41.13 / 96 | ? / ? | -
+  epyc8 | 850 / 1007 | 41 | 4.37 / 96 | ? / ? | -
+  epyc9 | 927 / 1007 | 0 | 3.42 / 96 | ? / ? | -
+  epyc10 | 969 / 1007 | 77 | 2.63 / 96 | ? / ? | -
+  epyc13 | 782 / 1007 | 58 | 10.65 / 96 | ? / ? | -
+  epyc14 | 844 / 1007 | 61 | 4.18 / 96 | ? / ? | -
+  intel3 | 583 / 1007 | 223 | 19.10 / 112 | ? / ? | -
+  intel2 | 586 / 1007 | 6 | 20.68 / 112 | ? / ? | -
