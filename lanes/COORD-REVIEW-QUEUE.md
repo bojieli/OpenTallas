@@ -96202,3 +96202,15 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-29 22:25 PST DIED [HOLD-LEAF] ot-run oth-ubuntu-1930266-1798610835 on renewed-glider: rc=2 after 1126 s, ended 06:25:57 env=wave+0, log /srv/opentallas-scratch2/claude/HOLD-LEAF/t7-r2/otrun.log, cmd: --hosts epyc9 --mem 80 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/t7-r2 -- env OT_STAGE=2 OT_STAGE2_CLOSE=0 OT_A | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./otrun.log: FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_RELAY_SPL | evidence=./otrun.log: Error: global_place.tcl, 5 OT_RELAY_SPLIT_STOP 30 relay_split entries were not found or not applied (OT_RELAY_SPLIT_MISS lines above): correct the row, or name them in its absent_ok ./otrun.log: Elapsed time: 0:49.87[h:]min:sec. CPU time: user 48.98 sys 2.01 (102%). Peak memory: 2036004
+- 22:26 DIE-QC epyc14 scratch2 free 956 GB, falling -119 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-29 22:26 PST FLEET-FIX HOST TABLE 06:26Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 306 GB | 0 | 525 GB free | new folders ok |
+  | epyc7 | 0 GB | 0 | 676 GB free | new folders ok |
+  | epyc8 | 367 GB | 1 (132 GB, oldest 0.1 h) | 893 GB free | new folders ok |
+  | epyc9 | 209 GB | 7 (250 GB, oldest 0.1 h) | 754 GB free | new folders ok |
+  | epyc10 | 378 GB | 4 (280 GB, oldest 0.1 h) | 848 GB free | new folders ok |
+  | epyc13 | 11 GB | 5 (390 GB, oldest 0.5 h) | 244 GB free | new folders ok |
+  | epyc14 | 306 GB | 2 (52 GB, oldest 0.1 h) | 955 GB free | new folders ok |
+  | intel3 | 58 GB | 0 | 334 GB free | new folders ok |
