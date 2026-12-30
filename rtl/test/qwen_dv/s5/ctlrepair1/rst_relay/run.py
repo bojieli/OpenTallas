@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Reset-entry bench of qfd_dv_s5_ctl_repair4: the synchronous relay (this tree) against the async-clear form: cycle-exact.
+"""Reset-entry bench of qfd_dv_s5_ctl_repair4: the synchronous relay (this tree) against the async-clear form: cycle-exact,
+outputs and the third reset stage n_7703.
 The reference is rebuilt from this file by restoring the two old flops; a red mutant removes one relay stage.
 rst_n changes only between clock edges (registered wavefront relay); inputs are random every cycle; every output is
 compared every cycle.  usage: run.py BUILD_DIR [cycles_per_round] [rounds]   (run from the repo root; needs iverilog)"""
@@ -24,6 +25,7 @@ def variant(name, pairs):
     return str(out / (name + ".sv"))
 ref = variant("ctl_ref", zip(NEW, OLD))
 mut = variant("ctl_mut", [(".D(n_rsg)", ".D(n_7702)")])      # red: the third-stage gate removed (assertion 2 cycles late)
+mut2 = variant("ctl_mut2", [("assign n_rsg = n_7702 & n_7704 & n_3;", "assign n_rsg = n_7702 & n_3;")])   # red: s1 term missing
 ins, outs = [], []
 for d, w, n in re.findall(r"(?m)^(input|output) wire \[(\d+):0\] (\w+);", src):
     (ins if d == "input" else outs).append((n, int(w) + 1))
@@ -53,7 +55,7 @@ def tb(dut):
           "  cyc=cyc+1;",
           "  if (lvl) begin high=high+1; end else begin high=0; end",
           f"  if (cyc>8) begin if (^{{{cat_a}}} !== 1'bx && {{{cat_a}}} != last) toggles=toggles+1; last={{{cat_a}}};",
-          f"   if ({cmpx}) $display(\"MM len %0d after_assert %0d after_release %0d\", curlen, ka, kr);",
+          f"   if ({cmpx} || (u_a.n_7703 !== u_b.n_7703)) $display(\"MM len %0d after_assert %0d after_release %0d\", curlen, ka, kr);",
           "   end",
           "  rst_n=lvl; drive;",
           "  if (!lvl) begin kr=-1; ka=ka+1; end else begin kr=kr+1; ka=ka+1; end",
@@ -69,11 +71,11 @@ files = [str(S5 / "qfd_dv_s5_ctl_repair4_helpers.sv"), "rtl/qwen_dv/mu/qfd_dv_am
 for extra in sys.argv[4:]:
     files.append(extra)
 rc = 0
-for tag, dut, lmin, win in (("relay", "qfd_dv_s5_ctl_repair4", 1, 2), ("red-mutant", "ctl_mut", 1, 2)):
+for tag, dut, lmin, win in (("relay", "qfd_dv_s5_ctl_repair4", 1, 2), ("red-mutant", "ctl_mut", 1, 2), ("red-no-s1", "ctl_mut2", 1, 2)):
     t = out / f"tb_{dut}.sv"
     t.write_text(tb(dut).replace("WIN", str(win)).replace("LMIN", str(lmin)))
     exe = out / f"{dut}.vvp"
-    srcs = [str(t), ref, str(S5 / "qfd_dv_s5_ctl_repair4.sv") if dut == "qfd_dv_s5_ctl_repair4" else mut] + files
+    srcs = [str(t), ref, str(S5 / "qfd_dv_s5_ctl_repair4.sv") if dut == "qfd_dv_s5_ctl_repair4" else (mut if dut == "ctl_mut" else mut2)] + files
     c = subprocess.run(["iverilog", "-g2012", "-s", "tb", "-o", str(exe)] + srcs, capture_output=True, text=True)
     if c.returncode:
         print(tag, "COMPILE FAIL", c.stderr[-1500:]); sys.exit(2)

@@ -3480,8 +3480,9 @@ assign cc_o = {n_4711,n_4710,n_4709,n_4708,n_4707,n_4706,n_4705,n_4704,n_4703,n_
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_p #(.ID(0)) u_2964(.C(n_2),.D(n_7704),.Q(n_7702));
 wire n_rsg;
 // Reset entry is a synchronous relay (rst_n reaches D pins only, no asynchronous arc from the port).
-// n_rsg gates the third stage with rst_n so assertion and release stay cycle-exact with the earlier async-clear form.
-assign n_rsg = n_7702 & n_3;
+// n_rsg gates the third stage with stage one and rst_n so assertion and release (1-cycle pulses included) stay
+// cycle-exact with the earlier async-clear form.
+assign n_rsg = n_7702 & n_7704 & n_3;
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2965(.C(n_2),.D(n_7705),.Q(n_7706),.R(n_25202));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2966(.C(n_2),.D(n_7707),.Q(n_7708),.R(n_25202));
 (* keep=1, keep_hierarchy="yes" *) qfd_bmath_dff_pn0 #(.ID(0)) u_2967(.C(n_2),.D(n_7709),.Q(n_7710),.R(n_25202));
