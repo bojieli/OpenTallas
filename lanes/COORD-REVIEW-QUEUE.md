@@ -47875,3 +47875,4 @@ intel3: ok
 - 2026-12-30 05:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.7 h old (> 12 h); no counted database is released;
 - OPS-LANE 05:51 PST trend: epyc10 scratch2 346173 MB (floor 50 GB), epyc14 scratch2 270598 MB (floor 150 GB).
 - 2026-12-30 05:51 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2735310 on tolerant-swine: rc=78 after 6 s, ended 05:51:22, log none, cmd: --mem 40 --threads 2 --disk 1 --die --hosts epyc7 --strict-host --max-wait 3600 --dir /srv/opentallas-scratch2/claude/DIE-S81/ovl1230 -- bas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (139 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 05:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=4.48 avg60=2.15; load 32.35
