@@ -36,6 +36,21 @@ proc pce_cell {name master x y} {
   set i [odb::dbInst_create $pce_blk $m $name]
   if {$i eq "NULL"} { error "PAD_CLOCK_ENTRY: cannot create $name" }
   lassign [pce_site $x $y] sx sy so
+  # PCE-UNIQUE (UNCLOCKED 12-30): TritonCTS keeps one sink per location, a second trunk station on the same site would lose its
+  # input (the rck_star.tcl defect of 12-25).  A taken site moves to the nearest free one in the same row, else stop.
+  global pce_at pce_dbu
+  if {[info exists pce_at($sx,$sy)]} {
+    set w [$m getWidth]; set x0 $sx; set other $pce_at($sx,$sy); set found 0
+    foreach k {1 -1 2 -2 3 -3 4 -4 5 -5 6 -6 7 -7 8 -8} {
+      if {[catch {pce_site [expr {($x0 + $k * $w) / double($pce_dbu)}] $y} s2]} continue
+      lassign $s2 sx2 sy2 so2
+      if {$sy2 != $sy || $sx2 == $x0 || [info exists pce_at($sx2,$sy2)]} continue
+      set sx $sx2; set so $so2; set found 1; break
+    }
+    if {!$found} { error "PAD_CLOCK_ENTRY: $name and $other on the same site, no free site beside it" }
+    puts "OT_PAD_CLOCK_ENTRY_MOVED $name off $other by [format %.2f [expr {abs($sx - $x0) / double($pce_dbu)}]] um"
+  }
+  set pce_at($sx,$sy) $name
   $i setOrient $so
   $i setLocation $sx $sy
   $i setPlacementStatus PLACED
@@ -55,6 +70,7 @@ proc pce_in {x y regs} {
   return 0
 }
 set pce_tap_src {}
+array unset pce_at
 foreach pce_e $::pce_entries {
   lassign $pce_e port ename cell stations exy regions msinks takes
   set bt [$pce_blk findBTerm "${port}\[0\]"]
