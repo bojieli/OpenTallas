@@ -50647,3 +50647,5 @@ intel3: ok
 - 2026-12-30 15:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 15:44 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-4010816 on renewed-glider: rc=78 after 2 s, ended 23:44:05 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (101 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 15:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7658 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 15:45 PST trend: intel3 scratch2 76554 MB.
+- 2026-12-30 15:45 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (21 GB) at 2026-12-30T23:45:01Z.
