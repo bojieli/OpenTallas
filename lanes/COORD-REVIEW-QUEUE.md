@@ -48155,3 +48155,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 203.6 h: no stage log, cpu idle 0.0 cores, job 203.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 204.3 h: no stage log, cpu idle 0.0 cores, job 204.3 h (hung)
 - OPS-LANE 06:52 PST trend: intel3 scratch2 131505 MB.
+- 2026-12-30 06:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-30 06:48:23 ref=refs/heads/coord/state old=0a83988948f2 new=30a6c23bbc6f user=ubuntu cwd=/home/ubuntu/coord chain: <- [35765 /usr/bin/git commit -q -m COUNT: MID-RESULTS clean rows for three repaired dbs -- lanes/MID-RESULTS.tsv ] <- [35694 /bin/bash bin/coord-commit.sh COUNT: MID-RESULTS clean rows for three repaired dbs lanes/MID-RESULTS.tsv ] <- [35690 bash -c cd ~/coord; for x in 28f41a0d19a3:ot_s81_cfg7_
