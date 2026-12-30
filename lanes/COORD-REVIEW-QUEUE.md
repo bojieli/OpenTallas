@@ -49081,3 +49081,4 @@ intel3: ok
 - 2026-12-30 10:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.5 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:40 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 101 GB, load 175.76 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 10:40 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 10:40 PST FLEET watch: epyc7 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 94 GB /vibrant_lederberg paused=false oth-ubuntu-1065323-1798637794;89 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908;73 GB /dpkit-dsdv_slice_c1x_C__t1-1339018 paused=false oth-ubuntu-1194474-1798648441; No action by me.
