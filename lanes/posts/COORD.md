@@ -13815,3 +13815,4 @@
 - 2026-12-30 12:40 PST FLEET epyc8 disk 12:40 PST: 99% used, 110 GB free (posted on change only: bucket or >=15 GB step; last 128 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 12:40 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
 - 2026-12-30 12:49 PST FLEET watch: epyc8 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 66 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3067538 paused=false oth-ubuntu-2955344-1798624923;46 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;40 GB /otc-997404-14008 paused=false oth-ubuntu-305372-1798617097; No action by me.
+- 2026-12-30 12:50 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
