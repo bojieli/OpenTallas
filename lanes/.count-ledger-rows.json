@@ -8,8 +8,8 @@
   "max": 36
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1573,
-  "max": 1573
+  "last": 1577,
+  "max": 1577
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -56,7 +56,7 @@
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
-  "last": 490,
+  "last": 488,
   "max": 495
  },
  "SLOT-OUTLINES.tsv": {
@@ -76,8 +76,8 @@
   "max": 1
  },
  "evidence/PIN-GAP-RESULTS.tsv": {
-  "last": 915,
-  "max": 915
+  "last": 917,
+  "max": 917
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
