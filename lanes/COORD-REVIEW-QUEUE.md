@@ -49870,3 +49870,5 @@ intel3: ok
   - epyc9 pid 1849711 600 h lane CODEX-AC (last post 564 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 13:17 PST trend: epyc10 scratch2 130536 MB (floor 50 GB), epyc14 scratch2 135192 MB (floor 150 GB).
 - 2026-12-30 13:18 PST DIED [hub-coord] ot-run oth-ubuntu-1024154-1798661942 on tolerant-swine: rc=1 after 3556 s, ended 13:18:12, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc8 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 3556 s: no log at none (the job named no log; stdout/stderr were not files)
+- OPS-LANE 13:19 PST trend: intel3 scratch2 72156 MB.
+- 2026-12-30 13:19 PST HOST-DOWN epyc14 since 12-30 21:18 UTC: Timeout, server 88.216.197.85 not responding.
