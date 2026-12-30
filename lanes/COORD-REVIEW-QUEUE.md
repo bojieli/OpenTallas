@@ -96175,3 +96175,4 @@ intel3: ok
 - OPS-LANE 22:18 PST trend: epyc10 scratch2 862248 MB (floor 50 GB), epyc14 scratch2 971376 MB (floor 150 GB).
 - OPS-LANE 22:19 PST trend: intel3 scratch2 338110 MB.
 - 2026-12-29 22:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 106.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 106.3 h old (> 12 h); no counted database is released;
+- 2026-12-29 22:20 PST FLEET load table: 2026-12-30T06:20:18Z | intel2 30.45/112 579GB MemAvailable, disk 85% used | epyc7 39.37/96 159GB MemAvailable, disk 92% used | epyc8 73.23/96 562GB MemAvailable, disk 88% used | epyc9 49.50/96 382GB MemAvailable, disk 90% used | epyc10 73.33/96 637GB MemAvailable, disk 89% used | epyc13 123.30/96 96GB MemAvailable, disk 97% used | epyc14 60.94/96 498GB MemAvailable, disk 87% used | intel3 65.28/112 220GB MemAvailable, disk 91% used
