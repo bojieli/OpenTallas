@@ -95065,3 +95065,4 @@ intel3: ok
 - 2026-12-29 16:31 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:33 PST trend: intel3 scratch2 217246 MB.
 - 2026-12-29 16:33 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:33Z
+- OPS-LANE 16:34 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63470 MB (floor 150 GB). ALARM epyc14 below 90 GB;
