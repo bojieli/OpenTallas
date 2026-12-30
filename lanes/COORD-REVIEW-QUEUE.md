@@ -47699,3 +47699,14 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - OPS-LANE 05:05 PST trend: epyc10 scratch2 385371 MB (floor 50 GB), epyc14 scratch2 443353 MB (floor 150 GB).
 - 2026-12-30 05:05 PST HOST-REPORT 2026-12-30 05:05 | tolera L70.85/112 units0 free173G | loved- L68.30/96 units22 free154G | outgoi L145.54/96 units34 free473G | renewe L59.70/96 units23 free162G | civil- L116.73/96 units35 free377G | mighty L28.68/96 units13 free77G | exact- L130.08/96 units37 free436G | helped L146.88/112 units45 free133G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-30 05:06 PST DONE 05:05 hourly: 641 any / 100 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 05:06 PST FLEET-FIX HOST TABLE 13:06Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 14 (1366 GB, oldest 0.2 h) | 172 GB free | new folders ok |
+  | epyc7 | 163 GB | 0 | 153 GB free | new folders ok |
+  | epyc8 | 41 GB | 11 (678 GB, oldest 0.2 h) | 468 GB free | new folders ok |
+  | epyc9 | 0 GB | 9 (288 GB, oldest 0.1 h) | 160 GB free | new folders ok |
+  | epyc10 | 0 GB | 15 (680 GB, oldest 3.0 h) | 374 GB free | new folders ok |
+  | epyc13 | 412 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 106 GB | 27 (2118 GB, oldest 0.1 h) | 429 GB free | new folders ok |
+  | intel3 | 152 GB | 3 (120 GB, oldest 0.0 h) | 132 GB free | new job folders REFUSED (DRAINING) |
