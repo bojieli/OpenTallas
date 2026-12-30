@@ -77,6 +77,12 @@ def _close(text, i):
     return i
 
 
+def _aliases(body, pin):
+    """nets of the <path>__<pin> connections of one instance body ("" for an open one)."""
+    return [body[c.end():_close(body, c.end()) - 1].strip()
+            for c in re.finditer(r"\.\s*[A-Za-z_][\w$]*__" + re.escape(pin) + r"\s*\(", body)]
+
+
 def check_rtl(text, pins, missing=None):
     """-> error strings, one per instance with an open clock pin (or an unreadable view)."""
     text = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
@@ -105,6 +111,8 @@ def check_rtl(text, pins, missing=None):
             if expr.strip():
                 have.add(c.group(1))
         open_ = sorted(pins[mod] - have)
+        if len(pins[mod]) == 1 and open_ and len(set(_aliases(body, open_[0]))) == 1:
+            open_ = []          # one-clock view named through <path>__<pin> aliases, all on one net (kv3_astk ck)
         if open_:
             errors.append(f"OPEN_CLOCK_PIN {mod} {inst}: {len(open_)} of {len(pins[mod])} clock pin(s) open: "
                           + ", ".join(open_[:6]) + (" ..." if len(open_) > 6 else ""))
