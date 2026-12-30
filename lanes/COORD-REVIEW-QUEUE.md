@@ -49873,3 +49873,4 @@ intel3: ok
 - OPS-LANE 13:19 PST trend: intel3 scratch2 72156 MB.
 - 2026-12-30 13:19 PST HOST-DOWN epyc14 since 12-30 21:18 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 13:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.3 h old (> 12 h); no counted database is released;
+- 2026-12-30 13:21 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 26.324799582 s (samples 10.548423951,26.324799582,38.994586379, io PSI avg10/avg60 3.23 2.31) at 21:19Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
