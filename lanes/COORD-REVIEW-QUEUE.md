@@ -48077,3 +48077,13 @@ intel3: ok
 - 2026-12-30 06:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 352a2327be74 != hub 712d276f40f7
 - OPS-LANE 06:22 PST trend: intel3 scratch2 146544 MB.
 - 2026-12-30 06:24 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2027449-1798634329 on outgoing-giraffe: rc=2 after 6331 s, ended 14:24:16, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via_28ad_t2/run.log, cmd: --mem 150 --threads 4 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via_28ad_t2 -- python3 -I - | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./run.log: SUPPLY_VIA NO-VERDICT RuntimeError: supply via dump failed: rc 137: OpenROAD 26Q3-1 | evidence=./run.log: ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2027449-1798634329 after 1 s ./run.log: SUPPLY_VIA NO-VERDICT RuntimeError: supply via dump failed: rc 137: OpenROAD 26Q3-1510-g6cb3f2b704 ./run.log: Features included (+) or not (-): +GPU +GUI +Python ./run.log: This program is license
+- 2026-12-30 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 341G; epyc14 98% 181G; epyc9 98% 142G; epyc10 97% 281G; epyc7 99% 136G; intel3 96% 143G;
+# UNIT-FAIL 2026-12-30 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
