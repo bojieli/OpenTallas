@@ -1,0 +1,2 @@
+kv3_head_eighth_e0 view of the counted database 32a775dc20c7 (signoff a900a55d13b8, KV-PV e0x_32a7 so2); LEF from lef_view_store.
+clock_contract.json: KV-E0-MEANS; only g_front_0_u_front__clk[0] has sinks, the other 7 clock ports follow it (n=0).

@@ -1,0 +1,97 @@
+{
+ "schema": "opentallas.core_clock_contract.v1",
+ "view_lib_sha256": "522feaed2bfe747335e673fe9d2c1d5e002e79e15e67c3f9d52b8afa043a0fbc",
+ "signed": true,
+ "signoff_verdict": "SIGNED",
+ "signoff_source": "kv3_head_eighth_e0/signoff.json sha256 a900a55d13b84e9b878af111900a9f4d81f6a73a827d5c7a6d72747659be7f74",
+ "pins": {
+  "g_front_0_u_front__clk[0]": {
+   "tt": {
+    "mean_ps": 247.0857,
+    "n": 2298,
+    "min_ps": 237.5532,
+    "max_ps": 268.1722,
+    "basis": "pin_register_mean",
+    "source": "KV-E0-MEANS STA on signed 6_final.odb 32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57 + the signoff's rcx.spef sha256 875fb696e97709b305ae2a62d0f0606ff0deb40ff1519fefa172e6da2e1d60bf, corner tt, source latency 0, port alone"
+   },
+   "ff": {
+    "mean_ps": 197.0165,
+    "n": 2298,
+    "min_ps": 187.8683,
+    "max_ps": 217.5148,
+    "basis": "pin_register_mean",
+    "source": "KV-E0-MEANS STA on signed 6_final.odb 32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57 + the signoff's rcx.spef sha256 25a33bf7a4fbe45f917632e9595d5d8868f9227eaea58d6723eeacfa74fbce3a, corner ff, source latency 0, port alone"
+   }
+  },
+  "g_t_0_u_l8__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "g_t_0_u_stin__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "g_t_0_u_stk__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "g_t_1_u_l8__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "g_t_1_u_stin__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "g_t_1_u_stk__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  },
+  "u_kt__clk[0]": {
+   "no_clock_sinks": {
+    "follows": "g_front_0_u_front__clk[0]",
+    "sinks": 0,
+    "n": 0,
+    "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+    "followed_pin_registers": 40005,
+    "source": "clock_pin_measurement.json: port net has no instance terminal and clocks 0 registers (tt, ff)"
+   }
+  }
+ }
+}

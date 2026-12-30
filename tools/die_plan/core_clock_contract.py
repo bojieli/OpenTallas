@@ -90,8 +90,12 @@ def _validate(raw, lib, pins, source, release):
     if release and (raw.get('signed') is not True or raw.get('signoff_verdict') not in SIGNED_VERDICTS):
         raise ContractError(f'{source}: missing SIGNED clock contract')
     out = {}
+    sinkless = {}
     for pin in pins:
         entry = raw.get('pins', {}).get(pin, {})
+        if 'no_clock_sinks' in entry:
+            sinkless[pin] = entry
+            continue
         vals = {}
         for corner in ('tt', 'ff'):
             stat = entry.get(corner, {})
@@ -109,7 +113,42 @@ def _validate(raw, lib, pins, source, release):
                 vals[corner] = _mean(stat, stat['source'])
         out[pin] = dict(corners=vals, signed=raw.get('signed') is True,
                         contract_source=str(source), signoff_source=raw.get('signoff_source'))
+    for pin, entry in sinkless.items():
+        out[pin] = _sinkless(entry, pin, out, lib, f'{source}:{pin}')
     return out
+
+
+def _sinkless(entry, pin, measured, lib, where):
+    """A liberty clock pin proven to have NO sink in the signed routed database (kv3_head_eighth_e0: 8 clock ports, one
+    drives the whole tree).  It has no registers and so no mean; the ETM still repeats the boundary arcs on it, so the
+    parent compensates it like the pin it follows.  Never a default: the contract declares it per pin and the signoff.json
+    beside the liberty must agree (same database, the followed pin carries every register, this pin no pin register)."""
+    d = entry['no_clock_sinks']
+    if set(entry) != {'no_clock_sinks'}:
+        raise ContractError(f'{where}: a sinkless pin carries no statistics of its own')
+    if d.get('sinks') != 0 or d.get('n') != 0 or not d.get('source'):
+        raise ContractError(f'{where}: sinkless pin requires sinks=0, n=0 and a source')
+    base = measured.get(d.get('follows'))
+    if not base or any(v['basis'] != 'pin_register_mean' for v in base['corners'].values()):
+        raise ContractError(f'{where}: follows {d.get("follows")!r}, not a measured clock pin of this view')
+    path = lib.parent / 'signoff.json'
+    if not path.is_file():
+        raise ContractError(f'{where}: sinkless pin needs the signoff.json beside the liberty')
+    record = json.loads(path.read_text())
+    odb = (record.get('inputs') or {}).get('odb_sha256')
+    if not odb or d.get('odb_sha256') != odb:
+        raise ContractError(f'{where}: sinkless proof is not for the signed database {odb}')
+    for corner in ('tt', 'ff'):
+        item = record.get('corners', {}).get(corner, {})
+        ports = item.get('port_pinflops') or {}
+        if d['follows'] not in ports or pin in ports:
+            raise ContractError(f'{where}:{corner}: signed per-port census does not show this pin without registers')
+        total = (item.get('insertion_all') or {}).get('n')
+        if not total or d.get('followed_pin_registers') != total:
+            raise ContractError(f'{where}:{corner}: followed pin does not carry all {total} signed registers')
+    vals = {c: dict(v, n=0, basis='follows_clocked_pin', source=f"no clock sink in {odb}: {d['source']}; follows "
+                    f"{d['follows']}: {v['source']}") for c, v in base['corners'].items()}
+    return dict(base, corners=vals)
 
 
 def _pos(x):

@@ -1,0 +1,102 @@
+{
+ "schema": "opentallas.core_clock_pin_measurement.v1",
+ "odb_sha256": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+ "method": "signoff session so2/<corner> (same libs, golden SDC, rcx.spef, image 16470cea1d34) up to the SO_CK census, then the block below",
+ "inputs_sha256": {
+  "6_final.odb": "32a775dc20c73fc4d7e98c2f800a2a09019c7fc24fbda9942896c445aea77a57",
+  "signoff.json": "a900a55d13b84e9b878af111900a9f4d81f6a73a827d5c7a6d72747659be7f74",
+  "tt/rcx.spef": "875fb696e97709b305ae2a62d0f0606ff0deb40ff1519fefa172e6da2e1d60bf",
+  "ff/rcx.spef": "25a33bf7a4fbe45f917632e9595d5d8868f9227eaea58d6723eeacfa74fbce3a",
+  "tt/golden.sdc": "74358df5888a1c724aac52844be1336b5698d25f94b48ede812edb23a20f9115",
+  "ff/golden.sdc": "74358df5888a1c724aac52844be1336b5698d25f94b48ede812edb23a20f9115",
+  "tt/sta.log": "75b01209e55970104b20b124321d06289b62c30c71d1876a0662df02f9002bb1",
+  "ff/sta.log": "15fdba6a5ff37d6a328dabcc6d686f5cd607dc45c773474a9b49935c654a38a6"
+ },
+ "port_census": {
+  "tt": {
+   "g_front_0_u_front__clk[0]": {
+    "clocked": 40005,
+    "boundary": 2298,
+    "iterms": 1
+   },
+   "g_t_0_u_l8__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_0_u_stin__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_0_u_stk__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_l8__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_stin__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_stk__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "u_kt__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   }
+  },
+  "ff": {
+   "g_front_0_u_front__clk[0]": {
+    "clocked": 40005,
+    "boundary": 2298,
+    "iterms": 1
+   },
+   "g_t_0_u_l8__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_0_u_stin__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_0_u_stk__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_l8__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_stin__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "g_t_1_u_stk__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   },
+   "u_kt__clk[0]": {
+    "clocked": 0,
+    "boundary": 0,
+    "iterms": 0
+   }
+  }
+ },
+ "census_tcl": "\nset mk_ports $so_ck_ports\nputs \"MK_PORTS [llength $mk_ports] REGS [dict size $so_regs] BND [dict size $so_bnd]\"\nforeach pn $mk_ports {\n  set bt [[ord::get_db_block] findBTerm $pn]\n  set net [$bt getNet]\n  puts \"MK_NET $pn [$net getName] iterms [llength [$net getITerms]] bterms [llength [$net getBTerms]]\"\n}\nforeach pn $mk_ports {\n  delete_clock [all_clocks]\n  set port [get_ports $pn]\n  if {[llength $port] != 1} { puts \"MK_ERR port $pn\"; continue }\n  create_clock -name probe -period 833.0 $port\n  set_propagated_clock [get_clocks probe]\n  set_clock_latency -source 0 [get_clocks probe]\n  if {$so_cf} { catch {ot_cf_refresh} }\n  set na 0; set nb 0; set err 0\n  dict for {i p} $so_regs {\n    set cl [get_property $p clocks]\n    if {![llength $cl]} continue\n    set a \"\"\n    if {$so_cf} { catch {set a [ot_cf_wire $p [lindex $cl 0]]} }\n    if {$a eq \"\"} { catch {set a [get_property $p arrival_max_rise]} }\n    if {$a eq \"\" || ![string is double -strict $a]} { incr err; continue }\n    incr na\n    if {[dict exists $so_bnd $i]} { incr nb; puts \"MK_A $pn $a\" }\n  }\n  puts \"MK_PORT $pn clocked $na boundary $nb err $err\"\n}\nputs \"MK_DONE 1\"\nexit\n"
+}
