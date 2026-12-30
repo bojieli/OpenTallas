@@ -1,0 +1,7 @@
+# COORD 12-30: a clock non-default-spacing router marker with measured gap >= 18 nm is not a router violation (marker-by-marker measurement, no Short, deck clear on those layers). Any other marker: out, signature suspended.
+db_sha12	unit	ndr_markers_exempt	min_gap_nm	shorts	deck_on_those_layers	source_and_status
+33122f38e90e	kv_cland_w653_ns_304c2	5	18	0	M2: mid deck reports only V2.M3.AUX.2 (PDN via stack)	RESIGN-M4 measured; exempt
+bf5b5f19dd9b	kv_cland_w524_ns_52911	1	27	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
+7ce749e62461	kv_cland_w553_ns_b2e63	3	18	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
+b4d6a65c8b84	kv_cland_w652_ns_2a350	1	27	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
+e024ae8053d5	kv_cland_w909_ns_e56d0	9	18	0	mid clean (own); M1 merged deck 0 own markers	9 of 10 markers measured; 10th (same-net 36x34 nm box, receipt: notch clear, no gap) PENDING classification by RESIGN-M4
