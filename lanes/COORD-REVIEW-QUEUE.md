@@ -48871,3 +48871,5 @@ intel3: ok
 - 2026-12-30 09:49 PST DIED [hub-coord] ot-run oth-ubuntu-2447057-1798651701 on tolerant-swine: rc=1 after 1254 s, ended 09:49:12, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc9 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 1254 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 09:49 PST trend: epyc10 scratch2 87511 MB (floor 50 GB), epyc14 scratch2 113810 MB (floor 150 GB).
 - 2026-12-30 09:50 PST FLEET epyc14 scratch2 free 110 GB (< 150): fleet floor alarm
+- 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.8 h old (> 12 h); no counted database is released;
+- 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.8 h old (> 12 h); no counted database is released;
