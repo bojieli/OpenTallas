@@ -95098,3 +95098,4 @@ intel3: ok
   | epyc13 | 728 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 768 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 459 GB | 0 | 223 GB free | new folders ok |
+- 2026-12-29 16:51 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
