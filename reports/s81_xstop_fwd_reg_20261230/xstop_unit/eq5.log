@@ -1,0 +1,609 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2019  Clifford Wolf <clifford@clifford.at>           |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.9 (git sha1 1979e0b)
+
+
+-- Executing script file `eq.ys' --
+
+1. Executing Verilog-2005 frontend: a.sv
+Parsing SystemVerilog input from `a.sv' to AST representation.
+Generating RTLIL representation for module `\gold'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: b.sv
+Parsing SystemVerilog input from `b.sv' to AST representation.
+Generating RTLIL representation for module `\gate_in'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: wrap.sv
+Parsing SystemVerilog input from `wrap.sv' to AST representation.
+Generating RTLIL representation for module `\gate'.
+Successfully finished Verilog frontend.
+
+4. Executing AST frontend in derive mode using pre-parsed AST for module `\gold'.
+Parameter \K = 5
+Generating RTLIL representation for module `$paramod\gold\K=5'.
+
+5. Executing AST frontend in derive mode using pre-parsed AST for module `\gate'.
+Parameter \K = 5
+Generating RTLIL representation for module `$paramod\gate\K=5'.
+
+6. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1. Executing AST frontend in derive mode using pre-parsed AST for module `\gate_in'.
+Parameter \K = 5
+Parameter \HE = 8
+Parameter \HW = 7
+Generating RTLIL representation for module `$paramod\gate_in\K=5\HE=8\HW=7'.
+
+7. Executing PROC pass (convert processes to netlists).
+
+7.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $proc$b.sv:58$127 in module $paramod\gate_in\K=5\HE=8\HW=7.
+Marked 1 switch rules as full_case in process $proc$b.sv:51$119 in module $paramod\gate_in\K=5\HE=8\HW=7.
+Marked 1 switch rules as full_case in process $proc$b.sv:42$109 in module $paramod\gate_in\K=5\HE=8\HW=7.
+Marked 1 switch rules as full_case in process $proc$b.sv:31$104 in module $paramod\gate_in\K=5\HE=8\HW=7.
+Marked 2 switch rules as full_case in process $proc$b.sv:58$50 in module gate_in.
+Marked 1 switch rules as full_case in process $proc$b.sv:51$42 in module gate_in.
+Marked 1 switch rules as full_case in process $proc$b.sv:42$32 in module gate_in.
+Marked 1 switch rules as full_case in process $proc$b.sv:31$27 in module gate_in.
+Marked 1 switch rules as full_case in process $proc$a.sv:31$78 in module gold.
+Marked 1 switch rules as full_case in process $proc$a.sv:44$93 in module gold.
+Marked 2 switch rules as full_case in process $proc$a.sv:51$101 in module gold.
+Removed a total of 0 dead cases.
+
+7.3. Executing PROC_INIT pass (extract init attributes).
+
+7.4. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+Found async reset \rst_n in `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:42$109'.
+Found async reset \rst_n in `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+Found async reset \rst_n in `\gate_in.$proc$b.sv:51$42'.
+Found async reset \rst_n in `\gate_in.$proc$b.sv:42$32'.
+Found async reset \rst_n in `\gate_in.$proc$b.sv:31$27'.
+Found async reset \rst_n in `\gold.$proc$a.sv:31$78'.
+Found async reset \rst_n in `\gold.$proc$a.sv:44$93'.
+
+7.5. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$151'.
+     1/3: $0\wo_d[159:128]
+     2/3: $0\eo_d[159:128]
+     3/3: $0\id0[159:128]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$146'.
+     1/3: $0\wo_d[127:96]
+     2/3: $0\eo_d[127:96]
+     3/3: $0\id0[127:96]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$141'.
+     1/3: $0\wo_d[95:64]
+     2/3: $0\eo_d[95:64]
+     3/3: $0\id0[95:64]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$136'.
+     1/3: $0\wo_d[63:32]
+     2/3: $0\eo_d[63:32]
+     3/3: $0\id0[63:32]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$131'.
+     1/3: $0\wo_d[31:0]
+     2/3: $0\eo_d[31:0]
+     3/3: $0\id0[31:0]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+     1/4: $0\wo_b[7:0]
+     2/4: $0\wo_h[3:0]
+     3/4: $0\eo_b[7:0]
+     4/4: $0\eo_h[3:0]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+     1/3: $0\fault[0:0]
+     2/3: $0\wo_v[0:0]
+     3/3: $0\eo_v[0:0]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:42$109'.
+     1/2: $0\fe_r[5:0]
+     2/2: $0\fw_r[5:0]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+     1/7: $0\id2[159:0]
+     2/7: $0\ib2[7:0]
+     3/7: $0\ih2[3:0]
+     4/7: $0\id1[159:0]
+     5/7: $0\ib1[7:0]
+     6/7: $0\ih1[3:0]
+     7/7: $0\ib0[7:0]
+Creating decoders for process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+     1/3: $0\iv2[0:0]
+     2/3: $0\iv1[0:0]
+     3/3: $0\iv0[0:0]
+Creating decoders for process `\gate_in.$proc$b.sv:67$74'.
+     1/3: $0\wo_d[159:128]
+     2/3: $0\eo_d[159:128]
+     3/3: $0\id0[159:128]
+Creating decoders for process `\gate_in.$proc$b.sv:67$69'.
+     1/3: $0\wo_d[127:96]
+     2/3: $0\eo_d[127:96]
+     3/3: $0\id0[127:96]
+Creating decoders for process `\gate_in.$proc$b.sv:67$64'.
+     1/3: $0\wo_d[95:64]
+     2/3: $0\eo_d[95:64]
+     3/3: $0\id0[95:64]
+Creating decoders for process `\gate_in.$proc$b.sv:67$59'.
+     1/3: $0\wo_d[63:32]
+     2/3: $0\eo_d[63:32]
+     3/3: $0\id0[63:32]
+Creating decoders for process `\gate_in.$proc$b.sv:67$54'.
+     1/3: $0\wo_d[31:0]
+     2/3: $0\eo_d[31:0]
+     3/3: $0\id0[31:0]
+Creating decoders for process `\gate_in.$proc$b.sv:58$50'.
+     1/4: $0\wo_b[7:0]
+     2/4: $0\wo_h[3:0]
+     3/4: $0\eo_b[7:0]
+     4/4: $0\eo_h[3:0]
+Creating decoders for process `\gate_in.$proc$b.sv:51$42'.
+     1/3: $0\fault[0:0]
+     2/3: $0\wo_v[0:0]
+     3/3: $0\eo_v[0:0]
+Creating decoders for process `\gate_in.$proc$b.sv:42$32'.
+     1/2: $0\fe_r[5:0]
+     2/2: $0\fw_r[5:0]
+Creating decoders for process `\gate_in.$proc$b.sv:34$30'.
+     1/7: $0\id2[159:0]
+     2/7: $0\ib2[7:0]
+     3/7: $0\ih2[3:0]
+     4/7: $0\id1[159:0]
+     5/7: $0\ib1[7:0]
+     6/7: $0\ih1[3:0]
+     7/7: $0\ib0[7:0]
+Creating decoders for process `\gate_in.$proc$b.sv:31$27'.
+     1/3: $0\iv2[0:0]
+     2/3: $0\iv1[0:0]
+     3/3: $0\iv0[0:0]
+Creating decoders for process `\gold.$proc$a.sv:31$78'.
+     1/3: $0\iv2[0:0]
+     2/3: $0\iv1[0:0]
+     3/3: $0\iv0[0:0]
+Creating decoders for process `\gold.$proc$a.sv:34$81'.
+     1/8: $0\id2[159:0]
+     2/8: $0\ib2[7:0]
+     3/8: $0\ih2[3:0]
+     4/8: $0\id1[159:0]
+     5/8: $0\ib1[7:0]
+     6/8: $0\ih1[3:0]
+     7/8: $0\id0[159:0]
+     8/8: $0\ib0[7:0]
+Creating decoders for process `\gold.$proc$a.sv:44$93'.
+     1/3: $0\fault[0:0]
+     2/3: $0\wo_v[0:0]
+     3/3: $0\eo_v[0:0]
+Creating decoders for process `\gold.$proc$a.sv:51$101'.
+     1/6: $0\wo_d[159:0]
+     2/6: $0\wo_b[7:0]
+     3/6: $0\wo_h[3:0]
+     4/6: $0\eo_d[159:0]
+     5/6: $0\eo_b[7:0]
+     6/6: $0\eo_h[3:0]
+
+7.6. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+7.7. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_d [159:128]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$151'.
+  created $dff cell `$procdff$203' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_d [159:128]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$151'.
+  created $dff cell `$procdff$204' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id0 [159:128]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$151'.
+  created $dff cell `$procdff$205' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_d [127:96]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$146'.
+  created $dff cell `$procdff$206' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_d [127:96]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$146'.
+  created $dff cell `$procdff$207' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id0 [127:96]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$146'.
+  created $dff cell `$procdff$208' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_d [95:64]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$141'.
+  created $dff cell `$procdff$209' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_d [95:64]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$141'.
+  created $dff cell `$procdff$210' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id0 [95:64]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$141'.
+  created $dff cell `$procdff$211' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_d [63:32]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$136'.
+  created $dff cell `$procdff$212' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_d [63:32]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$136'.
+  created $dff cell `$procdff$213' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id0 [63:32]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$136'.
+  created $dff cell `$procdff$214' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_d [31:0]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$131'.
+  created $dff cell `$procdff$215' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_d [31:0]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$131'.
+  created $dff cell `$procdff$216' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id0 [31:0]' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$131'.
+  created $dff cell `$procdff$217' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_h' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+  created $dff cell `$procdff$218' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_b' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+  created $dff cell `$procdff$219' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_h' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+  created $dff cell `$procdff$220' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_b' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+  created $dff cell `$procdff$221' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\eo_v' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+  created $adff cell `$procdff$222' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\wo_v' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+  created $adff cell `$procdff$223' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\fault' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+  created $adff cell `$procdff$224' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\fw_r' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:42$109'.
+  created $adff cell `$procdff$225' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\fe_r' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:42$109'.
+  created $adff cell `$procdff$226' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\ih1' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$227' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\ih2' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$228' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\ib0' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$229' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\ib1' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$230' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\ib2' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$231' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id1' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$232' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\id2' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+  created $dff cell `$procdff$233' with positive edge clock.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\iv0' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+  created $adff cell `$procdff$234' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\iv1' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+  created $adff cell `$procdff$235' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\gate_in\K=5\HE=8\HW=7.\iv2' using process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+  created $adff cell `$procdff$236' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\eo_d [159:128]' using process `\gate_in.$proc$b.sv:67$74'.
+  created $dff cell `$procdff$237' with positive edge clock.
+Creating register for signal `\gate_in.\wo_d [159:128]' using process `\gate_in.$proc$b.sv:67$74'.
+  created $dff cell `$procdff$238' with positive edge clock.
+Creating register for signal `\gate_in.\id0 [159:128]' using process `\gate_in.$proc$b.sv:67$74'.
+  created $dff cell `$procdff$239' with positive edge clock.
+Creating register for signal `\gate_in.\eo_d [127:96]' using process `\gate_in.$proc$b.sv:67$69'.
+  created $dff cell `$procdff$240' with positive edge clock.
+Creating register for signal `\gate_in.\wo_d [127:96]' using process `\gate_in.$proc$b.sv:67$69'.
+  created $dff cell `$procdff$241' with positive edge clock.
+Creating register for signal `\gate_in.\id0 [127:96]' using process `\gate_in.$proc$b.sv:67$69'.
+  created $dff cell `$procdff$242' with positive edge clock.
+Creating register for signal `\gate_in.\eo_d [95:64]' using process `\gate_in.$proc$b.sv:67$64'.
+  created $dff cell `$procdff$243' with positive edge clock.
+Creating register for signal `\gate_in.\wo_d [95:64]' using process `\gate_in.$proc$b.sv:67$64'.
+  created $dff cell `$procdff$244' with positive edge clock.
+Creating register for signal `\gate_in.\id0 [95:64]' using process `\gate_in.$proc$b.sv:67$64'.
+  created $dff cell `$procdff$245' with positive edge clock.
+Creating register for signal `\gate_in.\eo_d [63:32]' using process `\gate_in.$proc$b.sv:67$59'.
+  created $dff cell `$procdff$246' with positive edge clock.
+Creating register for signal `\gate_in.\wo_d [63:32]' using process `\gate_in.$proc$b.sv:67$59'.
+  created $dff cell `$procdff$247' with positive edge clock.
+Creating register for signal `\gate_in.\id0 [63:32]' using process `\gate_in.$proc$b.sv:67$59'.
+  created $dff cell `$procdff$248' with positive edge clock.
+Creating register for signal `\gate_in.\eo_d [31:0]' using process `\gate_in.$proc$b.sv:67$54'.
+  created $dff cell `$procdff$249' with positive edge clock.
+Creating register for signal `\gate_in.\wo_d [31:0]' using process `\gate_in.$proc$b.sv:67$54'.
+  created $dff cell `$procdff$250' with positive edge clock.
+Creating register for signal `\gate_in.\id0 [31:0]' using process `\gate_in.$proc$b.sv:67$54'.
+  created $dff cell `$procdff$251' with positive edge clock.
+Creating register for signal `\gate_in.\eo_h' using process `\gate_in.$proc$b.sv:58$50'.
+  created $dff cell `$procdff$252' with positive edge clock.
+Creating register for signal `\gate_in.\eo_b' using process `\gate_in.$proc$b.sv:58$50'.
+  created $dff cell `$procdff$253' with positive edge clock.
+Creating register for signal `\gate_in.\wo_h' using process `\gate_in.$proc$b.sv:58$50'.
+  created $dff cell `$procdff$254' with positive edge clock.
+Creating register for signal `\gate_in.\wo_b' using process `\gate_in.$proc$b.sv:58$50'.
+  created $dff cell `$procdff$255' with positive edge clock.
+Creating register for signal `\gate_in.\eo_v' using process `\gate_in.$proc$b.sv:51$42'.
+  created $adff cell `$procdff$256' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\wo_v' using process `\gate_in.$proc$b.sv:51$42'.
+  created $adff cell `$procdff$257' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\fault' using process `\gate_in.$proc$b.sv:51$42'.
+  created $adff cell `$procdff$258' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\fw_r' using process `\gate_in.$proc$b.sv:42$32'.
+  created $adff cell `$procdff$259' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\fe_r' using process `\gate_in.$proc$b.sv:42$32'.
+  created $adff cell `$procdff$260' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\ih1' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$261' with positive edge clock.
+Creating register for signal `\gate_in.\ih2' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$262' with positive edge clock.
+Creating register for signal `\gate_in.\ib0' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$263' with positive edge clock.
+Creating register for signal `\gate_in.\ib1' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$264' with positive edge clock.
+Creating register for signal `\gate_in.\ib2' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$265' with positive edge clock.
+Creating register for signal `\gate_in.\id1' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$266' with positive edge clock.
+Creating register for signal `\gate_in.\id2' using process `\gate_in.$proc$b.sv:34$30'.
+  created $dff cell `$procdff$267' with positive edge clock.
+Creating register for signal `\gate_in.\iv0' using process `\gate_in.$proc$b.sv:31$27'.
+  created $adff cell `$procdff$268' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\iv1' using process `\gate_in.$proc$b.sv:31$27'.
+  created $adff cell `$procdff$269' with positive edge clock and negative level reset.
+Creating register for signal `\gate_in.\iv2' using process `\gate_in.$proc$b.sv:31$27'.
+  created $adff cell `$procdff$270' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\iv0' using process `\gold.$proc$a.sv:31$78'.
+  created $adff cell `$procdff$271' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\iv1' using process `\gold.$proc$a.sv:31$78'.
+  created $adff cell `$procdff$272' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\iv2' using process `\gold.$proc$a.sv:31$78'.
+  created $adff cell `$procdff$273' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\ih1' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$274' with positive edge clock.
+Creating register for signal `\gold.\ih2' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$275' with positive edge clock.
+Creating register for signal `\gold.\ib0' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$276' with positive edge clock.
+Creating register for signal `\gold.\ib1' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$277' with positive edge clock.
+Creating register for signal `\gold.\ib2' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$278' with positive edge clock.
+Creating register for signal `\gold.\id0' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$279' with positive edge clock.
+Creating register for signal `\gold.\id1' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$280' with positive edge clock.
+Creating register for signal `\gold.\id2' using process `\gold.$proc$a.sv:34$81'.
+  created $dff cell `$procdff$281' with positive edge clock.
+Creating register for signal `\gold.\eo_v' using process `\gold.$proc$a.sv:44$93'.
+  created $adff cell `$procdff$282' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\wo_v' using process `\gold.$proc$a.sv:44$93'.
+  created $adff cell `$procdff$283' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\fault' using process `\gold.$proc$a.sv:44$93'.
+  created $adff cell `$procdff$284' with positive edge clock and negative level reset.
+Creating register for signal `\gold.\eo_h' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$285' with positive edge clock.
+Creating register for signal `\gold.\eo_b' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$286' with positive edge clock.
+Creating register for signal `\gold.\eo_d' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$287' with positive edge clock.
+Creating register for signal `\gold.\wo_h' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$288' with positive edge clock.
+Creating register for signal `\gold.\wo_b' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$289' with positive edge clock.
+Creating register for signal `\gold.\wo_d' using process `\gold.$proc$a.sv:51$101'.
+  created $dff cell `$procdff$290' with positive edge clock.
+
+7.8. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$151'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$146'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$141'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$136'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:67$131'.
+Found and cleaned up 2 empty switches in `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:58$127'.
+Found and cleaned up 1 empty switch in `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:51$119'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:42$109'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:34$107'.
+Removing empty process `$paramod\gate_in\K=5\HE=8\HW=7.$proc$b.sv:31$104'.
+Removing empty process `gate_in.$proc$b.sv:67$74'.
+Removing empty process `gate_in.$proc$b.sv:67$69'.
+Removing empty process `gate_in.$proc$b.sv:67$64'.
+Removing empty process `gate_in.$proc$b.sv:67$59'.
+Removing empty process `gate_in.$proc$b.sv:67$54'.
+Found and cleaned up 2 empty switches in `\gate_in.$proc$b.sv:58$50'.
+Removing empty process `gate_in.$proc$b.sv:58$50'.
+Found and cleaned up 1 empty switch in `\gate_in.$proc$b.sv:51$42'.
+Removing empty process `gate_in.$proc$b.sv:51$42'.
+Removing empty process `gate_in.$proc$b.sv:42$32'.
+Removing empty process `gate_in.$proc$b.sv:34$30'.
+Removing empty process `gate_in.$proc$b.sv:31$27'.
+Removing empty process `gold.$proc$a.sv:31$78'.
+Removing empty process `gold.$proc$a.sv:34$81'.
+Found and cleaned up 1 empty switch in `\gold.$proc$a.sv:44$93'.
+Removing empty process `gold.$proc$a.sv:44$93'.
+Found and cleaned up 2 empty switches in `\gold.$proc$a.sv:51$101'.
+Removing empty process `gold.$proc$a.sv:51$101'.
+Cleaned up 9 empty switches.
+
+8. Executing FLATTEN pass (flatten design).
+Using template $paramod\gate_in\K=5\HE=8\HW=7 for cells of type $paramod\gate_in\K=5\HE=8\HW=7.
+<suppressed ~1 debug messages>
+No more expansions possible.
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\gate_in\K=5\HE=8\HW=7..
+Finding unused cells or wires in module \gate..
+Finding unused cells or wires in module \gate_in..
+Finding unused cells or wires in module \gold..
+Removed 11 unused cells and 185 unused wires.
+<suppressed ~15 debug messages>
+
+10. Executing ASYNC2SYNC pass.
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$222 ($adff): ARST=\rst_n, D=$0\eo_v[0:0], Q=\eo_v
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$223 ($adff): ARST=\rst_n, D=$0\wo_v[0:0], Q=\wo_v
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$224 ($adff): ARST=\rst_n, D=$0\fault[0:0], Q=\fault
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$225 ($adff): ARST=\rst_n, D={ $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] }, Q=\fw_r
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$226 ($adff): ARST=\rst_n, D={ $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] }, Q=\fe_r
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$234 ($adff): ARST=\rst_n, D=$0\iv0[0:0], Q=\iv0
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$235 ($adff): ARST=\rst_n, D=\wi_v, Q=\iv1
+Replacing $paramod\gate_in\K=5\HE=8\HW=7.$procdff$236 ($adff): ARST=\rst_n, D=\ei_v, Q=\iv2
+Replacing gate.$techmap\u.$procdff$222 ($adff): ARST=\rst_n, D=$techmap\u.$0\eo_v[0:0], Q=\u.eo_v
+Replacing gate.$techmap\u.$procdff$223 ($adff): ARST=\rst_n, D=$techmap\u.$0\wo_v[0:0], Q=\u.wo_v
+Replacing gate.$techmap\u.$procdff$224 ($adff): ARST=\rst_n, D=$techmap\u.$0\fault[0:0], Q=\u.fault
+Replacing gate.$techmap\u.$procdff$225 ($adff): ARST=\rst_n, D={ $techmap\u.$0\fw_r[5:0] [5] $techmap\u.$0\fw_r[5:0] [5] $techmap\u.$0\fw_r[5:0] [5] $techmap\u.$0\fw_r[5:0] [5] $techmap\u.$0\fw_r[5:0] [5] $techmap\u.$0\fw_r[5:0] [5] }, Q=\u.fw_r
+Replacing gate.$techmap\u.$procdff$226 ($adff): ARST=\rst_n, D={ $techmap\u.$0\fe_r[5:0] [5] $techmap\u.$0\fe_r[5:0] [5] $techmap\u.$0\fe_r[5:0] [5] $techmap\u.$0\fe_r[5:0] [5] $techmap\u.$0\fe_r[5:0] [5] $techmap\u.$0\fe_r[5:0] [5] }, Q=\u.fe_r
+Replacing gate.$techmap\u.$procdff$234 ($adff): ARST=\rst_n, D=$techmap\u.$0\iv0[0:0], Q=\u.iv0
+Replacing gate.$techmap\u.$procdff$235 ($adff): ARST=\rst_n, D=\wi_v, Q=\u.iv1
+Replacing gate.$techmap\u.$procdff$236 ($adff): ARST=\rst_n, D=\ei_v, Q=\u.iv2
+Replacing gate_in.$procdff$256 ($adff): ARST=\rst_n, D=$0\eo_v[0:0], Q=\eo_v
+Replacing gate_in.$procdff$257 ($adff): ARST=\rst_n, D=$0\wo_v[0:0], Q=\wo_v
+Replacing gate_in.$procdff$258 ($adff): ARST=\rst_n, D=$0\fault[0:0], Q=\fault
+Replacing gate_in.$procdff$259 ($adff): ARST=\rst_n, D={ $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] $0\fw_r[5:0] [5] }, Q=\fw_r
+Replacing gate_in.$procdff$260 ($adff): ARST=\rst_n, D={ $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] $0\fe_r[5:0] [5] }, Q=\fe_r
+Replacing gate_in.$procdff$268 ($adff): ARST=\rst_n, D=$0\iv0[0:0], Q=\iv0
+Replacing gate_in.$procdff$269 ($adff): ARST=\rst_n, D=\wi_v, Q=\iv1
+Replacing gate_in.$procdff$270 ($adff): ARST=\rst_n, D=\ei_v, Q=\iv2
+Replacing gold.$procdff$271 ($adff): ARST=\rst_n, D=$0\iv0[0:0], Q=\iv0
+Replacing gold.$procdff$272 ($adff): ARST=\rst_n, D=\wi_v, Q=\iv1
+Replacing gold.$procdff$273 ($adff): ARST=\rst_n, D=\ei_v, Q=\iv2
+Replacing gold.$procdff$282 ($adff): ARST=\rst_n, D=$0\eo_v[0:0], Q=\eo_v
+Replacing gold.$procdff$283 ($adff): ARST=\rst_n, D=$0\wo_v[0:0], Q=\wo_v
+Replacing gold.$procdff$284 ($adff): ARST=\rst_n, D=$0\fault[0:0], Q=\fault
+
+11. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter" with gold cell "gold" and gate cell "gate".
+
+11.1. Executing FLATTEN pass (flatten design).
+Using template gold for cells of type gold.
+Using template gate for cells of type gate.
+<suppressed ~2 debug messages>
+No more expansions possible.
+
+11.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter.
+<suppressed ~4 debug messages>
+Removed 0 unused cells and 4 unused wires.
+
+12. Executing HIERARCHY pass (managing design hierarchy).
+
+12.1. Analyzing design hierarchy..
+Top module:  \miter
+
+12.2. Analyzing design hierarchy..
+Top module:  \miter
+Removing unused module `$paramod\gate_in\K=5\HE=8\HW=7'.
+Removing unused module `\gate'.
+Removing unused module `\gate_in'.
+Removing unused module `\gold'.
+Removed 4 unused modules.
+Module miter directly or indirectly contains formal properties -> setting "keep" attribute.
+
+13. Executing FLATTEN pass (flatten design).
+No more expansions possible.
+
+14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \miter..
+
+15. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 164 cells to SAT database.
+Import proof for assert: $auto$miter.cc:232:create_miter_equiv$438 when 1'1.
+
+** Trying induction with length 1 **
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 164 cells to SAT database.
+Final init constraint equation: { \gold.wo_d \gold.wo_b \gold.wo_h \gold.eo_d \gold.eo_b \gold.eo_h $techmap\gold.$auto$async2sync.cc:104:execute$408 $techmap\gold.$auto$async2sync.cc:104:execute$404 $techmap\gold.$auto$async2sync.cc:104:execute$400 \gold.id2 \gold.id1 \gold.id0 \gold.ib2 \gold.ib1 \gold.ib0 \gold.ih2 \gold.ih1 $techmap\gold.$auto$async2sync.cc:104:execute$396 $techmap\gold.$auto$async2sync.cc:104:execute$392 $techmap\gold.$auto$async2sync.cc:104:execute$388 $techmap\gate.$auto$async2sync.cc:104:execute$352 $techmap\gate.$auto$async2sync.cc:104:execute$348 $techmap\gate.$auto$async2sync.cc:104:execute$344 \gate.u.id2 \gate.u.id1 \gate.u.ib2 \gate.u.ib1 \gate.u.ib0 \gate.u.ih2 \gate.u.ih1 $techmap\gate.$auto$async2sync.cc:104:execute$340 $techmap\gate.$auto$async2sync.cc:104:execute$336 $techmap\gate.$auto$async2sync.cc:104:execute$332 $techmap\gate.$auto$async2sync.cc:104:execute$328 $techmap\gate.$auto$async2sync.cc:104:execute$324 \gate.u.wo_b \gate.u.wo_h \gate.u.eo_b \gate.u.eo_h \gate.u.id0 [31:0] \gate.u.wo_d [31:0] \gate.u.eo_d [31:0] \gate.u.id0 [63:32] \gate.u.wo_d [63:32] \gate.u.eo_d [63:32] \gate.u.id0 [95:64] \gate.u.wo_d [95:64] \gate.u.eo_d [95:64] \gate.u.id0 [127:96] \gate.u.wo_d [127:96] \gate.u.eo_d [127:96] \gate.u.id0 [159:128] \gate.u.wo_d [159:128] \gate.u.eo_d [159:128] } = 1736'00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Import proof for assert: $auto$miter.cc:232:create_miter_equiv$438 when 1'1.
+
+[base case 1] Solving problem with 17429 variables and 45676 clauses..
+Base case for induction length 1 proven.
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 164 cells to SAT database.
+Import proof for assert: $auto$miter.cc:232:create_miter_equiv$438 when 1'1.
+
+[induction step 1] Solving problem with 33464 variables and 84431 clauses..
+Induction step failed. Incrementing induction length.
+
+  Time Signal Name                                                    Dec       Hex                                                                                                                                                                 Bin
+  ---- ------------------------------------------------------ ----------- --------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  init $techmap\gate.$auto$async2sync.cc:104:execute$324                0         0                                                                                                                                                                   0
+  init $techmap\gate.$auto$async2sync.cc:104:execute$328                0         0                                                                                                                                                                   0
+  init $techmap\gate.$auto$async2sync.cc:104:execute$332                0         0                                                                                                                                                                   0
+  init $techmap\gate.$auto$async2sync.cc:104:execute$336               31        1f                                                                                                                                                              011111
+  init $techmap\gate.$auto$async2sync.cc:104:execute$340               31        1f                                                                                                                                                              011111
+  init $techmap\gate.$auto$async2sync.cc:104:execute$344                0         0                                                                                                                                                                   0
+  init $techmap\gate.$auto$async2sync.cc:104:execute$348                0         0                                                                                                                                                                   0
+  init $techmap\gate.$auto$async2sync.cc:104:execute$352                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$388                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$392                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$396                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$400                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$404                0         0                                                                                                                                                                   0
+  init $techmap\gold.$auto$async2sync.cc:104:execute$408                0         0                                                                                                                                                                   0
+  init \gate.u.eo_b                                                     0         0                                                                                                                                                            00000000
+  init \gate.u.eo_d [127:96]                                            0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.eo_d [159:128]                                           0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.eo_d [31:0]                                              0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.eo_d [63:32]                                             0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.eo_d [95:64]                                             0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.eo_h                                                     0         0                                                                                                                                                                0000
+  init \gate.u.ib0                                                    254        fe                                                                                                                                                            11111110
+  init \gate.u.ib1                                                      0         0                                                                                                                                                            00000000
+  init \gate.u.ib2                                                      0         0                                                                                                                                                            00000000
+  init \gate.u.id0 [127:96]                                            -1  ffffffff                                                                                                                                    11111111111111111111111111111111
+  init \gate.u.id0 [159:128]                                           -1  ffffffff                                                                                                                                    11111111111111111111111111111111
+  init \gate.u.id0 [31:0]                                              -1  ffffffff                                                                                                                                    11111111111111111111111111111111
+  init \gate.u.id0 [63:32]                                             -1  ffffffff                                                                                                                                    11111111111111111111111111111111
+  init \gate.u.id0 [95:64]                                             -1  ffffffff                                                                                                                                    11111111111111111111111111111111
+  init \gate.u.id1                                                     --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gate.u.id2                                                     --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gate.u.ih1                                                      0         0                                                                                                                                                                0000
+  init \gate.u.ih2                                                      0         0                                                                                                                                                                0000
+  init \gate.u.wo_b                                                     0         0                                                                                                                                                            00000000
+  init \gate.u.wo_d [127:96]                                            0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.wo_d [159:128]                                           0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.wo_d [31:0]                                              0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.wo_d [63:32]                                             0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.wo_d [95:64]                                             0         0                                                                                                                                    00000000000000000000000000000000
+  init \gate.u.wo_h                                                     0         0                                                                                                                                                                0000
+  init \gold.eo_b                                                       0         0                                                                                                                                                            00000000
+  init \gold.eo_d                                                      --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gold.eo_h                                                       0         0                                                                                                                                                                0000
+  init \gold.ib0                                                      254        fe                                                                                                                                                            11111110
+  init \gold.ib1                                                        0         0                                                                                                                                                            00000000
+  init \gold.ib2                                                        0         0                                                                                                                                                            00000000
+  init \gold.id0                                                       --        --    1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+  init \gold.id1                                                       --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gold.id2                                                       --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gold.ih1                                                        1         1                                                                                                                                                                0001
+  init \gold.ih2                                                        1         1                                                                                                                                                                0001
+  init \gold.wo_b                                                       0         0                                                                                                                                                            00000000
+  init \gold.wo_d                                                      --        --    0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  init \gold.wo_h                                                       0         0                                                                                                                                                                0000
+
+** Trying induction with length 2 **
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 164 cells to SAT database.
+Import proof for assert: $auto$miter.cc:232:create_miter_equiv$438 when 1'1.
+
+[base case 2] Solving problem with 42141 variables and 113933 clauses..
+Base case for induction length 2 proven.
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 164 cells to SAT database.
+Import proof for assert: $auto$miter.cc:232:create_miter_equiv$438 when 1'1.
+
+[induction step 2] Solving problem with 63385 variables and 170050 clauses..
+Induction step proven: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: b7859e26b1
+CPU: user 1.69s system 0.02s, MEM: 83.08 MB total, 74.07 MB resident
+Yosys 0.9 (git sha1 1979e0b)
+Time spent: 95% 1x sat (1 sec), 2% 2x opt_clean (0 sec), ...

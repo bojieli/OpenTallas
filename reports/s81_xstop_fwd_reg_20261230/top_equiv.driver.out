@@ -1,0 +1,17 @@
+host_drain: WARNING: the hub (intel2) does not answer and the cached drain limits are 544082 min old; using the stricter of the limits known here: {"epyc10": 150, "epyc13": 150, "epyc7": 150, "epyc9": 150, "intel3": 150, "localhost": 150}
+ot-run: DRAIN: intel3 DRAINING (109 of 150 GB scratch free): --dir /srv/opentallas-scratch2/claude/RD-APPLY-LEP/regen/eq already holds data there (the folder is older than the disk's fall below its limit), the job may run there
+ot-run: intel3         admits    94 GB (avail 219, reserve 0, fresh 0, peak 342.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 92/112 running 33 disk 109 GB 
+ot-run: io pressure full avg60: intel3 0.0 %
+ot-run: -> intel3
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/fbaaf8651c77 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on helped-puma as oth-ubuntu-148772-1798644914 after 1 s
+tied keys 0
+hashed registers paired 38 line shifts [0, 4] md c_dc74aa398b028bed272c_q md_x c_de7c8254a31b69dd1b6b_q
+proof rc 0 ['Found 26325 unproven $equiv cells (396 groups) in eq:', 'Proved 26325 previously unproven $equiv cells.', 'No selected unproven $equiv cells found in eq.', 'Proved 0 previously unproven $equiv cells.', 'Found 29910 $equiv cells in eq:', '  Equivalence successfully proven!']
+proof proven
+control_mdx rc 1 ['Found 1 unproven $equiv cells in module eq:', 'Proved 0 previously unproven $equiv cells.', 'Found 29910 $equiv cells in eq:', '  Unproven $equiv $auto$equiv_make.cc:295:find_same_wires$119371: \\g_u_s_7N_u_sl_u_xf_src_dc74aa398b028bed272c_q_gold \\g_u_s_7N_u_sl_u_xf_src_de7c8254a31b69dd1b6b_q_gate [0]', 'Found a total of 1 unproven $equiv cells.', "ERROR: Found 1 unproven $equiv cells in 'equiv_status -assert'."]
+control_mdx unproven 1
+control_mux rc 1 ['  Unproven $equiv $auto$equiv_make.cc:295:find_same_wires$141775: \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gold [3] \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gate [3]', '  Unproven $equiv $auto$equiv_make.cc:295:find_same_wires$141774: \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gold [2] \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gate [2]', '  Unproven $equiv $auto$equiv_make.cc:295:find_same_wires$141773: \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gold [1] \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gate [1]', '  Unproven $equiv $auto$equiv_make.cc:295:find_same_wires$141772: \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gold [0] \\u_u_s_7N_u_sl_u_xf_u_x.wo_d_gate [0]', 'Found a total of 160 unproven $equiv cells.', "ERROR: Found 160 unproven $equiv cells in 'equiv_status -assert'."]
+control_mux unproven 160
+PROOF PASS ; control md_x FAILS as required ; control mux FAILS as required
+ot-run: RAN on intel3 (unit oth-ubuntu-148772-1798644914): exit 0
