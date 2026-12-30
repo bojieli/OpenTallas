@@ -48107,3 +48107,14 @@ intel3: ok
 - 2026-12-30 06:35 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-3917060 on tolerant-swine: rc=78 after 2 s, ended 06:35:15, log /tmp/diehelp_hb/clk_v7.log, cmd: --mem 16 --threads 4 --no-spill --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/DIE-S81/clkproof -- python3 /srv/opent | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 134 GB free < floor 150 GB (th
 - OPS-LANE 06:36 PST trend: epyc10 scratch2 259186 MB (floor 50 GB), epyc14 scratch2 180672 MB (floor 150 GB).
 - OPS-LANE 06:37 PST trend: intel3 scratch2 143551 MB.
+- 2026-12-30 06:38 PST FLEET-FIX HOST TABLE 14:38Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 139 GB free < floor 150 GB  |
+  | epyc7 | 120 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 31 GB | 16 (866 GB, oldest 0.2 h) | 317 GB free | new folders ok |
+  | epyc9 | 217 GB | 0 | 127 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 224 GB | 3 (306 GB, oldest 0.4 h) | 250 GB free | new folders ok |
+  | epyc13 | 309 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 228 GB | 22 (2179 GB, oldest 0.1 h) | 176 GB free | new folders ok |
+  | intel3 | 89 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
