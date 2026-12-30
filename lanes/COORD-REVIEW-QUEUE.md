@@ -96628,3 +96628,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   | intel3 | 167 GB | 4 (365 GB, oldest 0.1 h) | 300 GB free | new folders ok |
 - 2026-12-30 00:29 PST DIED [DIE-S81] ot-run oth-ubuntu-4020767-1798618730 on tolerant-swine: rc=200 after 910 s, ended 00:29:20, log /tmp/diehelp_hb/tw.log, cmd: --mem 64 --threads 8 --stage /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_strip --stage /srv/opentallas-scratch2/claude/DIE-S81-tapwin/ | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc14 0.0 %
 - 2026-12-30 00:29 PST HOST-UP epyc14 after 8 min
+- 2026-12-30 00:30 PST FLEET epyc8 disk 00:30 PST: 91% used, 715 GB free (posted on change only: bucket or >=15 GB step; last 735 GB)
