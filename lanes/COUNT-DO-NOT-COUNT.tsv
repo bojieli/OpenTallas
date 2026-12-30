@@ -1346,3 +1346,8 @@ db:15f913ff04b1cff0/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v7 database 15f9
 db:316803cf302fe1f1/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v7 database 316803cf302f: SUSPECT, unchecked older database of a unit withdrawn for open macro clock pins (COORD 12-30); not to be counted until checked	2026-12-30
 db:896f9622f64209c3/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v7 database 896f9622f642: SUSPECT, unchecked older database of a unit withdrawn for open macro clock pins (COORD 12-30); not to be counted until checked	2026-12-30
 db:b0db5e3b00673de7/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v7 database b0db5e3b0067: SUSPECT, unchecked older database of a unit withdrawn for open macro clock pins (COORD 12-30); not to be counted until checked	2026-12-30
+db:d6155a12ebbd	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: undriven macro clock pins (UNCLOCKED hub-level db check, control red); database d6155a12ebbd not to be counted	2026-12-30
+db:675f982006e6	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: undriven macro clock pins (UNCLOCKED hub-level db check, control red); database 675f982006e6 not to be counted	2026-12-30
+db:a82b580a3bc7	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: undriven macro clock pins (UNCLOCKED hub-level db check, control red); database a82b580a3bc7 not to be counted	2026-12-30
+db:7f67af747ce9	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: undriven macro clock pins (UNCLOCKED hub-level db check, control red); database 7f67af747ce9 not to be counted	2026-12-30
+db:39869f81a1e7	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: undriven macro clock pins (UNCLOCKED hub-level db check, control red); database 39869f81a1e7 not to be counted	2026-12-30
