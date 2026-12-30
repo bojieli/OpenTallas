@@ -4,7 +4,8 @@
 # Loop (COORD 12-25 08:17): short scan on the routed db at once; both nets of every overlap and router marker released together, clock and reset nets too; route; scan again (max 4 rounds).
 # Tail: netlist, via drop, route_bind check of the EDITED database (its receipt is the only one), sign-off, setup over all path ends. Inside ot-run. Deletes nothing. DO_NOT_COUNT
 # COL4PG-FIX 30 Dec: no receipt from the pre-edit route report; col_route_gate.py STOPs before sign-off unless the check says OK drc 0 (any refusal, base-sha-mismatch and oom included).
-# Needs $W/counted.sha (counted record's database sha256; CBASE=path if that database is not the eco / run base; NOBASE=1 only for a database without obstructions).
+# Base of the check: $W/counted.sha when it exists (counted record's database sha256; CBASE=path if that database is not the eco / run base). Without it (never counted):
+# the routed db the route report was made on, its sha recorded here BEFORE the via edit ($C/routed.base; the log says which base). NOBASE=1: no base (database without obstructions).
 # Memory: the check runs inside this job, after the route: ot-run --mem >= max(route peak, check: 42 GB for 1.0-1.5 GB, 52 GB to 2 GB; about 97 min for 1 GB). Deploy col4pg.sh and col_route_gate.py together, by new file + mv.
 set -u -o pipefail; R0=/srv/opentallas-scratch2/claude/COL-REBUILD/op/wv; U=$1; MODE=$2; LIM=$3; B=${OPB:-/srv/opentallas-scratch2/claude/COL-REBUILD/op}; W=$B/w/$U; E=$W/kit/s2/eco; RT=/srv/opentallas-scratch2/claude/rt/50ed13b1ab68; [ -d $RT ] || RT=/srv/opentallas-scratch3/claude/rt-data/50ed13b1ab68; bash /srv/opentallas-scratch2/claude/COL-REBUILD/op/wv/mkrtblkd.sh || { echo STOP private tools; exit 3; }; P=/srv/opentallas-scratch2/claude/COL-REBUILD/op/rtblk/50ed13b1ab68/tools/die_plan; TB=$B/wv/core_missing.json
 NC=$(ls -d /srv/opentallas-scratch2/claude/rt/*/tools/die_plan/nomcap_libs /srv/opentallas-scratch3/claude/rt-data/*/tools/die_plan/nomcap_libs 2>/dev/null | head -1); C=$W/kit/s2/c3_$MODE; mkdir -p $C; say(){ echo "C3 $(date +%T) ${U##*__} $*"; }
@@ -71,6 +72,8 @@ while :; do scan $n $DB $RPT; r=$?; ok; if [ $r = 0 ] || [ $r = 9 ]; then corech
  blkseen $T/route.log || exit 6; DB=$T/route/hei_routed.odb; RPT=$T/route/hei_drc.rpt; LOG=$T/route.log; say "round $n routed, $(grep -a 'Number of viol' $LOG | tail -1 | cut -c1-80)"; done
 say "clean after $n rounds, sign-off next"
 # COORD 12-25 23:00: takes the short-cut M5-M6 supply vias (V5.M6.AUX.2) out of the routed db; vias on straps with fewer than 4 full vias stay and are listed; replaced by a full via where a row lies past the last full via; controls inside
+# before the edit: base of the check for a never-counted column
+python3 -I -B $GATE routed --routed-db $DB --drc-rpt $RPT --record $C/routed.base || exit 6
 bash $B/wv/dropshort3.sh ${U##*__} $DB $C/drop > $C/drop.log 2>&1; q=$?; grep -a "^DROPSHORT" $C/drop.log | cut -c1-400; [ $q = 0 ] && [ -s $C/drop/dropped.odb ] || { say "STOP short supply vias rc $q"; exit 6; }; bash $B/wv/railck.sh ${U##*__} $C/drop/dropped.odb $C/rail $DB | tee -a $C/drop.log; [ ${PIPESTATUS[0]} = 0 ] || { say "STOP rail check"; exit 6; }; DB=$C/drop/dropped.odb
 python3 -I - $P $DB $RPT $LOG $C $W/kit dp_$U $BASE $I <<'Q'
 import sys,shutil,subprocess,os,json
@@ -83,7 +86,7 @@ r=subprocess.run(['docker','run','--rm']+us+['-v','%s:/b'%b,'-v','%s:/wv.tcl:ro'
 shutil.copy(RPT,rp/'5_route_drc.rpt')   # pre-edit router report, kept for the record only: it is NOT a receipt for the edited database (col_route_gate.py check below)
 Q
 [ $? = 0 ] || { say STOP tail; exit 5; }; b=$C/so_run/results/asap7/dp_$U/base; bash $B/wv/ckstop.sh $U $b/6_final.odb $W/kit/constraint.sdc $RD || { say "STOP constraints"; exit 7; }
-python3 -I -B $GATE check --die-plan $P --odb $b/6_final.odb --image openroad/orfs:asap7lock --args-file $C/gate.args --log $C/bindcheck.log || exit 6
+python3 -I -B $GATE check --die-plan $P --odb $b/6_final.odb --image openroad/orfs:asap7lock --args-file $C/gate.args --counted-sha-file $W/counted.sha --routed-record $C/routed.base ${NOBASE:+--no-base} --log $C/bindcheck.log || exit 6
 OT_SIGNOFF_PROFILE=minimal OT_ROUTE_BIND_BUDGET_S=10800 python3 -I $P/signoff.py run --base $b --kit $W/kit --sdc $W/kit/constraint.sdc --name dp_$U --corners tt,ff --margin-policy nominal --image openroad/orfs:latest --docker docker --out $C/so_out > $C/so.log 2>&1
 python3 -I - $C <<'Q'
 import json,sys

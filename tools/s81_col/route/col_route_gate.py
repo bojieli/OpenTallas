@@ -8,10 +8,14 @@ check refuses router-rewired; 20 of 21 logs: base-sha-mismatch, nothing checked)
 `route_bind.py check` writes itself, and every other outcome is a STOP (exit 6).
 
   preflight  before any routing: the counted base database the check compares obstructions with, and the job's memory
+  routed     before the via edit: for a never-counted column (no counted.sha) record the sha of the routed database the router's
+             report was made on; that database is then the check's base (COORD ruling on PR 2068).  NOT a counted record: the
+             obstruction comparison then only shows that the edit left the router's obstruction set unchanged
   check      route_bind.py check of the edited database; passes only on `ROUTE_BIND OK sha <this db> drc 0`
   record     after sign-off: signoff.json is bound to exactly these bytes by that receipt, DRC 0
 """
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -44,7 +48,8 @@ def preflight(a):
     import route_bind_need as RBN
     args, largest = [], 0
     cands = [Path(c) for c in a.candidate if c and Path(c).is_file()]
-    if a.no_base:
+    uncounted = not a.no_base and not Path(a.counted_sha_file).exists()
+    if a.no_base or uncounted:
         if not cands:
             raise Stop("no database to size the route check by: %s" % " ".join(a.candidate))
         largest = max(c.stat().st_size for c in cands)
@@ -52,9 +57,8 @@ def preflight(a):
         try:
             want = Path(a.counted_sha_file).read_text().split()[0].lower()
         except (OSError, IndexError):
-            raise Stop("no counted database sha in %s: the routed column holds design obstructions, so route_bind check refuses "
-                       "without the counted base; write the counted record's sha there (tally col 9), or set NOBASE=1 for a "
-                       "database without obstructions" % a.counted_sha_file)
+            raise Stop("no database sha readable in %s: a counted.sha that exists must name the counted record's database (tally "
+                       "col 9)" % a.counted_sha_file)
         if not re.fullmatch(r"[0-9a-f]{64}", want):
             raise Stop("%s does not hold a 64-hex sha256: %r" % (a.counted_sha_file, want[:80]))
         base = next((c for c in cands if sha256(c) == want), None)
@@ -68,16 +72,52 @@ def preflight(a):
         raise Stop("the job is admitted with %d GB, route_bind check of a %d MB database needs %d GB: submit with ot-run --mem %d "
                    "or more (route peak or check, whichever is larger)" % (have, largest // 10 ** 6, need, need))
     Path(a.args_out).write_text("\n".join(args) + "\n" if args else "")
-    print("C3 GATE preflight ok: check needs %d GB of %d, base %s" % (need, have, args[1] if args else "none (NOBASE)"))
+    what = args[1] if args else "none (NOBASE)" if a.no_base else "the routed database (no counted.sha), recorded before the via edit"
+    print("C3 GATE preflight ok: check needs %d GB of %d, base %s" % (need, have, what))
+
+
+def routed(a):
+    """record the routed database BEFORE the via edit -> {path, sha256, drc_rpt}.  Used only when there is no counted.sha."""
+    db, rpt = Path(a.routed_db).resolve(), Path(a.drc_rpt)
+    if not db.is_file() or not rpt.is_file():
+        raise Stop("routed database %s or its route report %s is missing" % (db, rpt))
+    rec = dict(path=str(db), sha256=sha256(db), drc_rpt=str(rpt.resolve()), at=datetime.datetime.now().astimezone().isoformat())
+    Path(a.record).write_text(json.dumps(rec) + "\n")
+    print("C3 GATE routed database recorded before the via edit: %s sha256 %s" % (db, rec["sha256"]))
+
+
+def routed_base(a, sha):
+    """the recorded routed database as route_bind base arguments; `sha` = the database being checked"""
+    try:
+        rec = json.loads(Path(a.routed_record).read_text())
+        path, want = Path(rec["path"]), rec["sha256"]
+    except (OSError, TypeError, ValueError, KeyError):
+        raise Stop("no counted.sha and no routed-database record %s written before the via edit" % a.routed_record)
+    if want == sha:
+        raise Stop("the recorded base sha %s is the database being checked: it was taken after the edit (or the edit changed "
+                   "nothing), so it cannot be a base" % sha[:12])
+    if not path.is_file() or sha256(path) != want:
+        raise Stop("base %s changed after it was recorded (recorded sha %s)" % (path, str(want)[:12]))
+    return ["--base-odb", str(path), "--base-sha256", want]
 
 
 def check(a):
     """route_bind.py check of --odb; its own receipt is the only one.  Anything but `OK sha <odb> drc 0` with exit 0 stops."""
     odb = Path(a.odb)
     sha = sha256(odb)
-    extra = Path(a.args_file).read_text().split("\n") if a.args_file else []
+    extra = [x for x in (Path(a.args_file).read_text().split("\n") if a.args_file else []) if x]
+    if extra:
+        print("C3 GATE base: COUNTED record %s sha256 %s" % (extra[1], extra[-1]), flush=True)
+    elif a.no_base or not a.routed_record:
+        print("C3 GATE base: none (route_bind refuses a database with obstructions)", flush=True)
+    else:
+        if not a.counted_sha_file or Path(a.counted_sha_file).exists():
+            raise Stop("no base arguments although counted.sha is expected (%s): run preflight again" % a.counted_sha_file)
+        extra = routed_base(a, sha)
+        print("C3 GATE base: ROUTED database, NOT a counted record (no %s): %s sha256 %s" % (a.counted_sha_file, extra[1], extra[-1]),
+              flush=True)
     cmd = [sys.executable, "-I", str(Path(a.die_plan) / "route_bind.py"), "check", "--odb", str(odb), "--image", a.image,
-           "--docker", a.docker] + [x for x in extra if x]
+           "--docker", a.docker] + extra
     q = subprocess.run(cmd, capture_output=True, text=True)
     text = q.stdout + q.stderr
     Path(a.log).write_text(text)
@@ -121,13 +161,20 @@ def main(argv=None):
     c.add_argument("--image", required=True)
     c.add_argument("--docker", default="docker")
     c.add_argument("--args-file")
+    c.add_argument("--counted-sha-file")
+    c.add_argument("--routed-record")
+    c.add_argument("--no-base", action="store_true")
     c.add_argument("--log", required=True)
+    t = sub.add_parser("routed")
+    t.add_argument("--routed-db", required=True)
+    t.add_argument("--drc-rpt", required=True)
+    t.add_argument("--record", required=True)
     r = sub.add_parser("record")
     r.add_argument("--odb", required=True)
     r.add_argument("--signoff", required=True)
     a = ap.parse_args(argv)
     try:
-        {"preflight": preflight, "check": check, "record": record}[a.cmd](a)
+        {"preflight": preflight, "routed": routed, "check": check, "record": record}[a.cmd](a)
     except Stop as e:
         print("C3 STOP %s" % " ".join(str(e).split()), flush=True)
         return STOP
