@@ -48654,3 +48654,13 @@ intel3: ok
 - 2026-12-30 09:06 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-669733-1798650042 on tolerant-swine: rc=3 after 358 s, ended 09:06:28, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NO-PATTERN cause=rc 3 after 358 s, no log
 - 2026-12-30 09:06 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-766292-1798650350 on tolerant-swine: rc=1 after 58 s, ended 09:06:38, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NO-LOG cause=rc 1 after 58 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-30 09:07 PST FLEET HOSTS TABLE 2026-12-30 09:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 211 / 1007 | 150 | 100.59 / 96 | ? / ? | -
+  epyc8 | 105 / 1007 | 129 | 111.91 / 96 | ? / ? | -
+  epyc9 | 230 / 1007 | 122 | 37.94 / 96 | ? / ? | -
+  epyc10 | 247 / 1007 | 104 | 64.53 / 96 | ? / ? | -
+  epyc13 | 352 / 1007 | 140 | 82.98 / 96 | ? / ? | -
+  epyc14 | 276 / 1007 | 155 | 162.52 / 96 | ? / ? | -
+  intel3 | 295 / 1007 | 148 | 85.66 / 112 | ? / ? | -
+  intel2 | 531 / 1007 | 135 | 31.61 / 112 | ? / ? | -
