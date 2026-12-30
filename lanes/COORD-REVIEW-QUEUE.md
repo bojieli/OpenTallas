@@ -47618,3 +47618,4 @@ intel3: oth-ubuntu-3173463-1798626520.scope
   | epyc13 | 264 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 107 GB | 26 (2013 GB, oldest 0.1 h) | 533 GB free | new folders ok |
   | intel3 | 116 GB | 4 (344 GB, oldest 0.1 h) | 164 GB free | new folders ok |
+- OPS-LANE 04:36 PST trend: intel3 scratch2 167271 MB.
