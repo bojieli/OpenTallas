@@ -96718,3 +96718,5 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 01:00 PST trend: intel3 scratch2 282744 MB.
 - 2026-12-30 01:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 01:01 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): 802ae928d711 m8w [SILENT] epyc14: log silent 5.6 h (> 1 h); render no-odb-yet | 818f38c5869d.odb m8w [SILENT] intel3: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-30 01:02 PST SMELL [SMELL-WATCH -> SF-HEAD, COORD; cc COORD] 1 kit-class(es): m1 gds [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] SF-HEAD -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
