@@ -365,7 +365,7 @@ QC	qfd_qc_su_lane_w_l6	yes	yes	26f216645875	FITS	0	0	0
 QC	qfd_qc_su_lane_w_l7	yes	yes	17b530740b78	FITS	0	0	0	
 QC	qfd_tile_nk_a0c	yes	yes	5a5bf603105a	FITS	0	0	0	
 QC	qfd_tile_nl_a0c	yes	yes	0e593a1b4435	FITS	0	0	0	
-QC	sle_cland_w120_s_s3	yes	yes	ec7663775f8a	FITS	0	0	0	top-pin shapes identical to the replaced database 8f40f675e8f9 (COUNT 12-30)
+QC	sle_cland_w120_s_s3	yes	yes	e4f4c09c12b7	FITS	0	0	0	top-pin shapes identical to the replaced database ec7663775f8a (COUNT 12-30)
 QC	sle_cland_w2104_s_s34	yes	yes	06ee51d397ee	FITS	0	0	0	
 QC	sle_cland_w257_e_s6	yes	yes	5175e2cf48c7	FITS	0	0	0	
 QC	sle_cland_w269_w_s6	yes	yes	b2e5faccabc3	FITS	0	0	0	
