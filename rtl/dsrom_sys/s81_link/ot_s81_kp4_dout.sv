@@ -7,17 +7,18 @@
 // the beat phase; apply / o_unc / o_ne / fs and cw cross the same seam, so DC does not depend on the seam latency.
 // Regional synchronous reset, no datapath reset.
 // ---------------------------------------------------------------------------------------------------------------
-// CQ (S81-DIE-R3 D8e CQ, FABLE-FIX-S81-SERDES2 row 1; default 0 = the old form, OT_S81_KP4_CMEM_CQ = 1): a 544-bit
+// CQ (S81-DIE-R3 D8e CQ, FABLE-FIX-S81-SERDES2 row 1; default 1; OT_S81_KP4_CMEM_NOCQ = 0, the form without it): a 544-bit
 // read-data register cq_d right at the u_cmem read port.  The mask SRAM is read one word EARLIER (address ptr - (DC - CQ))
 // and cq_d is that read registered, so c_rd carries the same mask on the same cycle as before (the ot_s81_kp4_ddly RQ form):
 // ZERO added cycles, decoder latency and the lane / LATCHECK rows unchanged.  Routed H17 serdes__t13: u_cmem clk->q 338 ps
 // + 501 ps wire/logic to cwo (u_out.bsrc) = 839 ps on the 833 ps period (TT -117.47); with cq_d the SRAM drives only its
 // own register row.  DC - CQ >= 2: the word is written before the earlier read and kept 32 - DC + CQ cycles.
-// The routed serdes types were built from a copy of this file with default 1: their rebuilds need OT_S81_KP4_CMEM_CQ.
-`ifdef OT_S81_KP4_CMEM_CQ
-`define OT_S81_KP4_CQ_DEFAULT 1
-`else
+// Default ON as in the copy the routed serdes types were built from, so a build from main keeps the register without a
+// define (OT_S81_KP4_CMEM_CQ, still passed by older kits, changes nothing).
+`ifdef OT_S81_KP4_CMEM_NOCQ
 `define OT_S81_KP4_CQ_DEFAULT 0
+`else
+`define OT_S81_KP4_CQ_DEFAULT 1
 `endif
 module ot_s81_kp4_dout #(parameter integer CQ = `OT_S81_KP4_CQ_DEFAULT) (
     input  wire          clk,
