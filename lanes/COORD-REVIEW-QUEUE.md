@@ -96404,3 +96404,5 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - OPS-LANE 23:29 PST trend: epyc10 scratch2 833389 MB (floor 50 GB), epyc14 scratch2 884047 MB (floor 150 GB).
 - 2026-12-29 23:30 PST FLEET epyc8 disk 23:30 PST: 90% used, 811 GB free (posted on change only: bucket or >=15 GB step; last 829 GB)
 - 2026-12-29 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6683 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 23:30 PST trend: intel3 scratch2 378161 MB.
+- 2026-12-29 23:30 PST DIED [KV-E0-MEANS] ot-run oth-ubuntu-1958548-1798615806 on mighty-parakeet: rc=1 after 16 s, ended 07:30:18, log /srv/opentallas-scratch2/claude/KV-E0-MEANS/val_otrun.log, cmd: --strict-host --no-spill --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-E0-MEANS/val --hosts epyc13 -- bash /srv/opentallas-sc | class=TEST-FAIL cause=AssertionError
