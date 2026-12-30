@@ -10594,3 +10594,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798656304	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l7/m6/sign/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 3.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798656304	/srv/opentallas-scratch2/claude/C1X-B2/t1_n/work/gen/dsdv_slice_c1x_C__t1	?	dsdv_slice_c1x_C__t1	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t1_n/DO_NOT_COUNT	C1X-B2
 1798656304	/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t5_k5_t353b/work/gen/dsdv_slice_c1x_C__t5	?	dsdv_slice_c1x_C__t5	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 130 GB free (< 150 GB scratch floor: draining)	C1X-A
+1798657204	/srv/opentallas-scratch2/claude/DRC-FIX/roll/566345b0a030	?	566345b0a030	short_in	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
+1798657204	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/5d8d04dbdd98.odb	?	5d8d04dbdd98.odb	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798657204	/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t3_k5_t355b/work/gen/dsdv_slice_c1x_C__t3	?	dsdv_slice_c1x_C__t3	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	epyc10:/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t3_k5_t355b/work/gen/dsdv_slice_c1x_C__t3/smell_review/4_1_cts-1230-1100PST (rendering)	C1X-A
