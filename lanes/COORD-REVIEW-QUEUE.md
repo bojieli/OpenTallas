@@ -95290,3 +95290,4 @@ intel3: ok
 - 2026-12-29 18:05 PST HOST-REPORT 2026-12-29 18:05 | tolera L16.45/112 units0 free6G | loved- L36.00/96 units7 free180G | outgoi L4.62/96 units6 free39G | renewe L3.63/96 units1 free0G | civil- L5.19/96 units0 free78G | mighty L7.22/96 units3 free59G | exact- L2.88/96 units1 free62G | helped L18.74/112 units12 free221G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 18:05 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63462 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 18:05 PST DONE 18:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-29 18:06 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:06Z
