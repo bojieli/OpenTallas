@@ -96643,3 +96643,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   [redirect] DIE-HEAD-QC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-30 00:34 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 00:35 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 00:35 PST trend: intel3 scratch2 303583 MB.
