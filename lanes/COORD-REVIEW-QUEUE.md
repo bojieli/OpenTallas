@@ -49037,3 +49037,13 @@ intel3: ok
 - 2026-12-30 10:22 PST FLEET ALERT epyc8 scratch2 free 103 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 10:23 PST trend: intel3 scratch2 147546 MB.
 - OPS-LANE 10:24 PST trend: epyc10 scratch2 119027 MB (floor 50 GB), epyc14 scratch2 92631 MB (floor 150 GB).
+- 2026-12-30 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 104G; epyc14 99% 91G; epyc9 99% 125G; epyc10 99% 118G; epyc7 99% 122G; intel3 96% 144G;
+# UNIT-FAIL 2026-12-30 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
