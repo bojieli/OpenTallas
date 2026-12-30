@@ -30,3 +30,4 @@ d1954d1bfdce	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, 
 089d7f0226c9	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 88468f1f8c9b	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w515_s_200 via-repaired db (DECK-CENSUS v23, from 94ded3835e42); not yet re-signed or counted
 9de048809477	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w524 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
+3913e827c5b1	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w553 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
