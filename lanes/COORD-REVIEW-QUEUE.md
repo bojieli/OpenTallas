@@ -95777,3 +95777,4 @@ intel3: ok
 - 2026-12-29 20:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 20:31 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.5 h old (> 12 h); no counted database is released;
 - OPS-LANE 20:32 PST trend: epyc10 scratch2 173921 MB (floor 50 GB), epyc14 scratch2 397294 MB (floor 150 GB).
+- 2026-12-29 20:33 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-2820972 on tolerant-swine: rc=78 after 6 s, ended 20:33:14, log /home/ubuntu/dieb_bench.out, cmd: --hosts epyc7 --mem 16 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S81-B/kvbench -- bash bench.sh /srv/opentallas-scratch2/claude/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (149 of 150 GB scratch free); a draining host takes n
