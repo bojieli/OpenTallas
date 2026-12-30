@@ -94949,3 +94949,5 @@ intel3: ok
 - 2026-12-29 16:00 PST FLEET epyc8 disk 16:00 PST: 100% used, 43 GB free (posted on change only: bucket or >=15 GB step; last 59 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-29 16:00 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 16:00 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 7eb9bcf07cd2.odb m8w [SILENT] intel3: log silent 5.8 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-29 16:01 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:01Z
+- 2026-12-29 16:01 PST [PLACE-S81-LEAF watch] LIVE
