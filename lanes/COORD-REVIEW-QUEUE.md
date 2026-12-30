@@ -96626,3 +96626,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   | epyc13 | 0 GB | 1 (134 GB, oldest 2.0 h) | 113 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 59 GB | 23 (1334 GB, oldest 0.2 h) | 769 GB free | new folders ok |
   | intel3 | 167 GB | 4 (365 GB, oldest 0.1 h) | 300 GB free | new folders ok |
+- 2026-12-30 00:29 PST DIED [DIE-S81] ot-run oth-ubuntu-4020767-1798618730 on tolerant-swine: rc=200 after 910 s, ended 00:29:20, log /tmp/diehelp_hb/tw.log, cmd: --mem 64 --threads 8 --stage /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_strip --stage /srv/opentallas-scratch2/claude/DIE-S81-tapwin/ | class=NO-PATTERN cause=ot-run: io pressure full avg60: epyc14 0.0 %
