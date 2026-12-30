@@ -1,0 +1,1 @@
+- 2026-12-30 01:58 PST DONE [UNCLOCKED] ot-run oth-ubuntu-928446-1798624317 on civil-redfish: rc=0 after 373 s, ended 09:58:02, log /srv/opentallas-scratch2/claude/UNCLOCKED/log/t12.otrun, cmd: --mem 32 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/UNCLOCKED -- bash /srv/opentallas-scratch2/claude/UNCLOCKED/tool/r
