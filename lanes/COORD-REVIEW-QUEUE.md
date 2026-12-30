@@ -48683,3 +48683,5 @@ intel3: ok
   | epyc14 | 108 GB | 25 (1634 GB, oldest 0.2 h) | 154 GB free | new folders ok |
   | intel3 | 170 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 09:10 PST DIED [hub-coord] ot-run oth-ubuntu-1349925-1798648794 on tolerant-swine: rc=1 after 1873 s, ended 09:10:55, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 1873 s: no log at none (the job named no log; stdout/stderr were not files)
+- OPS-LANE 09:13 PST trend: intel3 scratch2 154207 MB.
+- OPS-LANE 09:13 PST trend: epyc10 scratch2 105121 MB (floor 50 GB), epyc14 scratch2 147665 MB (floor 150 GB).
