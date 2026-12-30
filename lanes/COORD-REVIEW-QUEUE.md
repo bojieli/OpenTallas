@@ -49730,3 +49730,4 @@ intel3: ok
   | epyc13 | 229 GB | 0 | 101 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 95 GB | 24 (1422 GB, oldest 0.2 h) | 123 GB free | new folders ok |
   | intel3 | 101 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 12:44 PST DIED [COUNT] ot-run otrun-tolerant-swine-3095318 on tolerant-swine: rc=78 after 3 s, ended 12:44:09, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/v6/e024ae8053d5 --mem 16 --threads 2 -- docker run --rm --network n | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 105 GB free < floor 150 GB (th
