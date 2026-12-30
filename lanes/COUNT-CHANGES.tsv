@@ -3558,3 +3558,4 @@
 2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 7923f4927d6b
 2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w537_s_s10_1	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 6805bb03ce73
 2026-12-30 05:02 run 1230050252-158f447b	QC	sta_cland_w632_e_s11	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 2ec4f51eabb1
+2026-12-30 05:14 run 1230051407-67238e76	KV	kv3_hgi	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 434fbb43a9aa -> b746ee6cb299, record 16ca8a7ead8d -> 68f5f00edcbe (count unchanged)
