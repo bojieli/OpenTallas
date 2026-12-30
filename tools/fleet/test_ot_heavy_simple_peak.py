@@ -52,6 +52,19 @@ class Peak(unittest.TestCase):
         self.assertIn("SIMPLE_ADMIT:", self.gate(100, [], conf={"SIMPLE_PEAK": "0"}))
 
 
+class RunGrowthFloor(unittest.TestCase):
+    """RUN_GROWTH_FRAC: a running unit's unused request stays charged, whatever its age or class history"""
+    UNITS = [("u%d" % i, 90.0, "route", 40.0) for i in range(10)]      # class p90 40 <= held 40: peak_reserve sees no growth; unused request 500 GB
+
+    def test_off_by_default_the_unused_request_is_not_charged(self):
+        self.assertTrue(Peak.gate(self, 100, self.UNITS).startswith("OK 40 "))
+
+    def test_floor_holds_a_share_of_the_unused_request(self):
+        on = {"RUN_GROWTH_FRAC": "0.4"}                                    # 0.4 x 500 = 200
+        self.assertTrue(Peak.gate(self, 16 + 200 + 40, self.UNITS, conf=on).startswith("OK 40 "))
+        self.assertTrue(Peak.gate(self, 16 + 200 + 39, self.UNITS, conf=on).startswith("NO 40 "))
+
+
 class SmallLane(unittest.TestCase):
     def setUp(self):    # MEMPOLICY_1210: the lane closes under 10 % MemAvailable of the host; these direct calls assume a 300 GB host
         p = patch.object(R, "host_total_gb", return_value=300.0); p.start(); self.addCleanup(p.stop)
