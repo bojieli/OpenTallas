@@ -49350,3 +49350,4 @@ intel3: ok
   | epyc13 | 244 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 199 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 50 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 11:43 PST DIED [HOLD-LEAF] ot-run oth-ubuntu-120918-1798659685 on civil-redfish: rc=2 after 126 s, ended 19:43:27 env=wave+0, log /srv/opentallas-scratch2/claude/HOLD-LEAF/t42-A/otrun.log, cmd: --hosts epyc10 --mem 48 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/t42-A -- env OT_STAGE=2 OT_STAGE2_CLOSE=0 OT_ | class=TOOL-TRACEBACK cause=Error: global_place.tcl, 4 ORD-0054 | evidence=./otrun.log: LEC_ASYNC 2026-12-30 19:43:11 start (1): echo LEC_PREPLACE_DROPPED R-MINIMAL ./otrun.log: Error: global_place.tcl, 4 ORD-0054 ./otrun.log: Elapsed time: 0:06.88[h:]min:sec. CPU time: user 6.49 sys 0.34 (99%). Peak memory: 410400KB. ./otrun.log: make[1]: *** [Makefile:499: do-3_3_place_g
