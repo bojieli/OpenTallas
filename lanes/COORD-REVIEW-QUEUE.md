@@ -49636,3 +49636,8 @@ intel3: ok
 - 12:27 DIE-QC epyc14 scratch2 free 139 GB, falling -133 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:26 PST trend: epyc10 scratch2 149458 MB (floor 50 GB), epyc14 scratch2 141973 MB (floor 150 GB).
 - OPS-LANE 12:29 PST trend: intel3 scratch2 72890 MB.
+- 2026-12-30 12:30 PST FLEET epyc8 disk 12:30 PST: 99% used, 128 GB free (posted on change only: bucket or >=15 GB step; last 98 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 12:30 PST FLEET epyc14 scratch2 free 136 GB (< 150): fleet floor alarm
+- 2026-12-30 12:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.4 h old (> 12 h); no counted database is released;
+- 2026-12-30 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7463 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 12:30 PST DIED [hub-coord] ot-run oth-ubuntu-3408403-1798662601 on tolerant-swine: rc=1 after 20 s, ended 12:30:07, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 20 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./screen/1d1dffa020fc/one.log: ONE 1d1dffa020fc STOP sha
