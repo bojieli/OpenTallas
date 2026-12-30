@@ -30,3 +30,7 @@ s81	ot_hdc_v41x_attn_tr_x_xoff16__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
 s81	ot_hdc_v41x_attn_tr_x_xoff0__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
 s81	ot_hdc_v41x_attn_tr_x_xoff8__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
 s81	ot_hdc_v41x_attn_tr_x_xoff24__h8_1119	ot_hdc_v41x_attn_tr_x	2026-12-26
+s81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	ot_hdc_v41x_attn_tr_x	2026-12-29 COUNT: exchange records carry the unit key as element; the counter matches the module name, DIE-BOUND picks the database
+s81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	ot_hdc_v41x_attn_tr_x	2026-12-29 COUNT: exchange records carry the unit key as element; the counter matches the module name, DIE-BOUND picks the database
+s81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	ot_hdc_v41x_attn_tr_x	2026-12-29 COUNT: exchange records carry the unit key as element; the counter matches the module name, DIE-BOUND picks the database
+s81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	ot_hdc_v41x_attn_tr_x	2026-12-29 COUNT: exchange records carry the unit key as element; the counter matches the module name, DIE-BOUND picks the database
