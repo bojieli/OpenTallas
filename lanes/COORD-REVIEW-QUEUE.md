@@ -97019,3 +97019,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   - epyc7 pid 2168093 589 h lane CODEX-AC (last post 553 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 589 h lane CODEX-AC (last post 553 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 589 h lane CODEX-AC (last post 553 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 02:17 PST trend: epyc10 scratch2 517171 MB (floor 50 GB), epyc14 scratch2 703013 MB (floor 150 GB).
