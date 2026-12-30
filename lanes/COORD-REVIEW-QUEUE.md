@@ -50331,3 +50331,4 @@ intel3: ok
 - 2026-12-30 14:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 14:20
 - 2026-12-30 14:20 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 14:20 PST HOST-UP epyc14 after 62 min
+- 2026-12-30 14:20 PST DIED [hub-coord] ot-run oth-ubuntu-3160515-1798667496 on tolerant-swine: rc=1 after 9085 s, ended 14:20:49, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/swprep_pvbdbd69f2.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/swap/jobs/prep_pvbdbd69f2 --hosts epyc10 -- env OT_LANE=LO | class=RUNTIME-INPUT-MISSING cause=cp: cannot stat '/srv/opentallas-scratch2/claude/LOGICFIX-COL/swap/prep/pvbdbd69f2/so1/kit/signoff.py': No suc
