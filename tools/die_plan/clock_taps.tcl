@@ -1491,18 +1491,19 @@ proc ct_sink_pin {inst} {
   foreach it [$inst getITerms] {
     if {[[$it getMTerm] getName] in {CLK CLKN}} {
       set b [$it getBBox]
+      if {$b eq ""} {return ""}
       return "[expr {([$b xMin] + [$b xMax]) / 2}],[expr {([$b yMin] + [$b yMax]) / 2}]"
     }
   }
 }
 proc ct_sink_uniq {blk nets sw} {
-  set dup 0; set fixed 0; set shown 0
+  set dup 0; set fixed 0; set shown 0; set unread 0
   foreach net $nets {
     set sinks {}
     foreach it [$net getITerms] {
       if {[[$it getMTerm] getName] ni {CLK CLKN}} continue
       set inst [$it getInst]
-      if {[[$inst getMaster] isBlock]} continue
+      if {[[$inst getMaster] isBlock] eq "1"} continue
       lappend sinks [list [$inst getName] $inst [expr {[$inst getPlacementStatus] in {FIRM LOCKED COVER}}]]
     }
     set sinks [lsort -index 0 $sinks]
@@ -1511,6 +1512,7 @@ proc ct_sink_uniq {blk nets sw} {
       lassign $s name inst isfixed
       if {!$isfixed} continue
       set k [ct_sink_pin $inst]
+      if {$k eq ""} {incr unread; continue}
       if {[dict exists $taken $k]} {incr fixed}
       dict set taken $k $name
     }
@@ -1518,6 +1520,7 @@ proc ct_sink_uniq {blk nets sw} {
       lassign $s name inst isfixed
       if {$isfixed} continue
       set k [ct_sink_pin $inst]
+      if {$k eq ""} {incr unread; continue}
       if {[dict exists $taken $k]} {
         incr dup
         if {[incr shown] <= 20} {puts "OT_CLOCK_SINK_UNIQ same pin [$net getName] $k: $name and [dict get $taken $k]"}
@@ -1531,7 +1534,7 @@ proc ct_sink_uniq {blk nets sw} {
       dict set taken $k $name
     }
   }
-  puts "OT_CLOCK_SINK_UNIQ nets [llength $nets] moved $dup fixed_fixed $fixed"
+  puts "OT_CLOCK_SINK_UNIQ nets [llength $nets] moved $dup fixed_fixed $fixed unread $unread"
 }
 apply {{taps} {
   set blk [ord::get_db_block]
