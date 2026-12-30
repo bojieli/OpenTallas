@@ -48408,3 +48408,13 @@ intel3: ok
 - 2026-12-30 08:05 PST DONE 08:05 hourly: 638 any / 114 current (+0 / +1 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 08:05 PST DIED [SVC-LO-A] ot-run oth-ubuntu-957070-1798642444 on civil-redfish: rc=1 after 4326 s, ended 16:05:58, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT/otrun.log, cmd: --mem 90 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT --hosts epyc10 --strict-host --no-spill -- ba | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/DIE-S81/t296j/; job log tail: ./bind.log: bind: plan_gate_pre WARN DERIVEDNAME svc_hi_dsdv_svc_pvso_entry__t1: 3 station end(s) name a leaf that is not in the type's contents / hard_cores (internal_stations.11.launch = leaf output (bus:o_attn_i1_p); internal_stations.12
 - 2026-12-30 08:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 134 GB, load 154.88 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 08:06 PST FLEET HOSTS TABLE 2026-12-30 08:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 315 / 1007 | 156 | 54.76 / 96 | ? / ? | -
+  epyc8 | 84 / 1007 | 134 | 154.88 / 96 | ? / ? | MEM<100GB
+  epyc9 | 339 / 1007 | 103 | 42.06 / 96 | ? / ? | -
+  epyc10 | 254 / 1007 | 100 | 67.34 / 96 | ? / ? | -
+  epyc13 | 438 / 1007 | 123 | 85.55 / 96 | ? / ? | -
+  epyc14 | 258 / 1007 | 163 | 141.79 / 96 | ? / ? | -
+  intel3 | 328 / 1007 | 155 | 91.30 / 112 | ? / ? | -
+  intel2 | 615 / 1007 | 121 | 25.58 / 112 | ? / ? | -
