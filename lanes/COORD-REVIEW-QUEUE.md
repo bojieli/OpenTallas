@@ -95776,3 +95776,4 @@ intel3: ok
 - 2026-12-29 20:31 PST DIED [S81-LINK] ot-run otrun-renewed-glider-3801196 on renewed-glider: rc=78 after 1 s, ended 04:31:03, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
 - 2026-12-29 20:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 20:31 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.5 h old (> 12 h); no counted database is released;
+- OPS-LANE 20:32 PST trend: epyc10 scratch2 173921 MB (floor 50 GB), epyc14 scratch2 397294 MB (floor 150 GB).
