@@ -49287,3 +49287,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-30 11:25 PST DIED [hub-coord] ot-run oth-ubuntu-4159389-1798652555 on tolerant-swine: rc=1 after 6187 s, ended 11:25:33, log none, cmd: --mem 42 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 6187 s: no log at none (the job named no log; stdout/stderr were not files)
