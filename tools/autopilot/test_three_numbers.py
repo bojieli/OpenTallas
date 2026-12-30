@@ -12,9 +12,13 @@ def row(unit="u", die="QC", signed="yes", sha="a" * 64, **kw):
     return r
 
 
-def lanes(tmp_path, results="a" * 12 + "\tclean\t\n", excl="", ack="", cores="", hold=""):
+def mid_row(sha="a" * 12, verdict="clean", control="PASS planted M2.S.1", deck="d" * 12):
+    return "\t".join((sha, verdict, deck, control, "")) + "\n"
+
+
+def lanes(tmp_path, results="a" * 12 + "\tclean\t\n", excl="", ack="", cores="", hold="", mid=mid_row() + mid_row("c" * 12)):
     for name, body in (("M1V1-RESULTS", results), ("SIGNED-EXCLUDE", excl), ("COUNT-DROP-ACK", ack),
-                       ("PARENT-CORES", cores), ("TIMING-HOLD", hold), ("TIMING-PASS", "")):
+                       ("PARENT-CORES", cores), ("TIMING-HOLD", hold), ("TIMING-PASS", ""), ("MID-RESULTS", mid)):
         (tmp_path / (name + ".tsv")).write_text("# x\n" + body)
     return tmp_path
 
@@ -150,3 +154,35 @@ def test_deck_marker_removal_keeps_timing_and_is_a_drc_error(tmp_path, reason):
 def test_deck_marker_row_with_another_ground_does_not_pass_timing(tmp_path, extra):
     got = one(tmp_path, row(signed="no"), excl="QC\tu\t%s\n" % (DECK[0] + extra), ack="p\tsigned_designs\tu\td\twhy\n")
     assert got[1] == "not-shown"
+
+
+def test_no_mid_result_is_not_clean(tmp_path):
+    assert one(tmp_path, row())[2] == "clean"
+    assert one(tmp_path, row(), mid="")[2] == "unknown"                                  # the mutation: the result removed
+    assert one(tmp_path, row(), mid=mid_row("b" * 12))[2] == "unknown"                  # a result on another database
+    (tmp_path / "MID-RESULTS.tsv").unlink()
+    assert tn.table([row()], tmp_path)[0][1] == ("clean", "pass", "unknown")            # no file: published, nothing clean
+
+
+@pytest.mark.parametrize("bad", [mid_row(control=""), mid_row(control="FAIL planted not seen"), mid_row(control="not run"),
+                                 mid_row(deck=""), "a" * 12 + "\tclean\n"])
+def test_mid_clean_needs_a_passed_planted_control(tmp_path, bad):
+    assert one(tmp_path, row(), mid=bad)[2] == "unknown"
+
+
+def test_mid_dirty_is_a_drc_error_and_wins(tmp_path):
+    assert one(tmp_path, row(), mid=mid_row(verdict="dirty", control="") )[2] == "errors"
+    assert one(tmp_path, row(), mid=mid_row() + mid_row(verdict="dirty"))[2] == "errors"
+    assert one(tmp_path, row(), mid=mid_row(verdict="dirty") + mid_row())[2] == "errors"
+
+
+def test_parent_needs_the_core_mid_result(tmp_path):
+    cores, res = "QC\tu\t" + "c" * 12 + "\n", "a" * 12 + "\tclean\t\n" + "c" * 12 + "\tclean\t\n"
+    assert one(tmp_path, row(), cores=cores, results=res)[2] == "clean"
+    assert one(tmp_path, row(), cores=cores, results=res, mid=mid_row())[2] == "unknown"
+    assert one(tmp_path, row(), cores=cores, results=res, mid=mid_row() + mid_row("c" * 12, "dirty"))[2] == "errors"
+
+
+def test_headline_text_follows_the_mid_results(tmp_path):
+    assert "proven): 1 (S81 0, HEAD 0, QC 1, KV 0)" in tn.text([row()], lanes(tmp_path))
+    assert "proven): 0 (S81 0, HEAD 0, QC 0, KV 0)" in tn.text([row()], lanes(tmp_path, mid=""))
