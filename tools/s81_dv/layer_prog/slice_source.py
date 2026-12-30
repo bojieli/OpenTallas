@@ -527,6 +527,10 @@ def resolve(die, slice_inst, source_root=None):
                      '4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56')
         grel_shas = ('4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56',)
         narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, *pipe_shas)
+        #   XOUT3 with NARROW (C1X-A 12-30, the c1x t8 cure): xs4_equiv.sh narrowx / mutnxout / mutnxerr with XO=3 on these exact
+        #     sources: narrowx 22/22 against main ot_s81sl_xs behind a 10 + 3 edge relay, both controls caught (epyc14 C1X-A/x3eq).
+        xout3_shas = ('0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f',
+                      '4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56')
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
             defines = xs_defines
@@ -569,7 +573,9 @@ def resolve(die, slice_inst, source_root=None):
                 if source_sha not in (xout_sha, *pipe_shas):
                     raise ValueError('OT_S81SL_XS4_XOUT is set but the selected XS4 source has no XOUT form')
                 # XS4-RTL 12-25: NARROW with XOUT2 and no hops, sources 6a168490 / 0fb74e72 only (xs4_equiv.sh narrowx, 21 cases)
-                narrow_out = narrow and source_sha in pipe_shas[1:] and not hop_edges and xout == ['OT_S81SL_XS4_XOUT2']
+                narrow_out = narrow and not hop_edges and (
+                    (source_sha in pipe_shas[1:] and xout == ['OT_S81SL_XS4_XOUT2'])
+                    or (source_sha in xout3_shas and xout == ['OT_S81SL_XS4_XOUT3']))
                 if not narrow_out and (added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4'])):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
                 added_out += int(xout[0][-1])
