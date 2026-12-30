@@ -96214,3 +96214,4 @@ intel3: ok
   | epyc13 | 11 GB | 5 (390 GB, oldest 0.5 h) | 244 GB free | new folders ok |
   | epyc14 | 306 GB | 2 (52 GB, oldest 0.1 h) | 955 GB free | new folders ok |
   | intel3 | 58 GB | 0 | 334 GB free | new folders ok |
+- 2026-12-29 22:27 PST DIED [S81-LINK] ot-run oth-ubuntu-441488-1798609214 on loved-redfish: rc=1 after 2861 s, ended 06:27:52, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 170 --threads 16 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd  | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: bind: plan_gate_pre LIST REMAP-BASE /srv/opentallas-scratch2/claude/S81-LEAF-SIGN/; job log tail: ./bind.log: bind: plan_gate_pre WARN PINEDGE svc_lo_dsdv_svc_rs__t4 south: 3 landing pin(s) 37.22 um inside the 1512x2980.8 outline, e.g. fclk_in_cland_dn_1 at (157.024, 37.216) (limit 5 um; did the outline grow and the pins stay?) ./bind.l
