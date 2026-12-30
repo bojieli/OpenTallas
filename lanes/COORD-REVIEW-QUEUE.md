@@ -96679,3 +96679,13 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 00:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 108.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 108.8 h old (> 12 h); no counted database is released;
 - 2026-12-30 00:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 180 containers {'NO-PROGRESS': 2, 'YOUNG': 148, 'NO-DATA': 13, 'KEEP': 7, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 30.1 h] REPORT-ONLY: lane-own kit (D; epyc8 serdes__t4 5_2_route [NO-PROGRESS: drt_violations best 813 vs 814 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S
 - OPS-LANE 00:50 PST trend: intel3 scratch2 291286 MB.
+- 2026-12-30 00:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 00:52 PST: 181 running jobs, PROGRESSING 168, PLATEAU 1, SLOW 3, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 90.8 h job 90.8 h: no new meaningful log line for 90.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 tool m8w stage 9.6 h job 9.6 h: no new meaningful log line for 9.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 tool m8w stage 9.2 h job 9.3 h: no new meaningful log line for 9.2 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 ecff154087a4 m8w stage 8.8 h job 8.8 h: no new meaningful log line for 8.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 a8dd95b08e41.odb m8w stage 8.8 h job 8.8 h: no new meaningful log line for 8.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 96906eca8b5a m8w stage 7.8 h job 7.9 h: no new meaningful log line for 7.8 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 198.3 h: no stage log, cpu idle 0.0 cores, job 198.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 197.6 h: no stage log, cpu idle 0.0 cores, job 197.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 198.3 h: no stage log, cpu idle 0.0 cores, job 198.3 h (hung)
