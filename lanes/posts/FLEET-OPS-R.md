@@ -11664,3 +11664,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 754 / 1007 | 920 | 31.47 / 96 | ? / ? | -
   intel3 | 239 / 1007 | 342 | 75.14 / 112 | ? / ? | -
   intel2 | 587 / 1007 | 541 | 24.68 / 112 | ? / ? | -
+- 2026-12-29 22:02 PST ALERT [FLEET-OPS-R -> COORD] lane quota: FRONTEND-CENSUS on intel3 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
