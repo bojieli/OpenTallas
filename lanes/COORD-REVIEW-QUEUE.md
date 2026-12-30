@@ -48066,3 +48066,4 @@ intel3: ok
   - epyc7 pid 2168104 593 h lane CODEX-AC (last post 557 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 593 h lane CODEX-AC (last post 557 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 06:17 PST trend: intel3 scratch2 147103 MB.
+- 2026-12-30 06:17 PST SMELL [SMELL-WATCH -> SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t5 5_2_route [SILENT] intel3: log silent 1.0 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t5_k1diag/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
