@@ -47802,3 +47802,4 @@ intel3: ok
 - 2026-12-30 05:25 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SVC-LO-B-T294 on epyc7 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 05:27 DIE-QC epyc14 scratch2 free 335 GB, falling 347 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 05:27 PST trend: intel3 scratch2 128483 MB.
+- OPS-LANE 05:27 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798636911 SIGTERM pid 2471277 openroad 7067MiB;1798636916 SIGTERM pid 2473050 openroad 7304MiB;0;]
