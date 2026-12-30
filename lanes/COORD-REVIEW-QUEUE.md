@@ -48174,3 +48174,13 @@ intel3: ok
 - 2026-12-30 07:04 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 270 GB, load 113.89 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 07:04 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 108 GB, falling 42 GB/h, floor 50 GB in 1.4 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): SVC-LO-B-T294 39 GB/h units oth-ubuntu-1488784-1798539222; DRC-FIX 7 GB/h units oth-ubuntu-2724015-1798642183,oth-ubuntu-3031926-1798642974,oth-ubuntu-854466-1798637235; DIE-KV-PV 3 GB/h units oth-ubuntu-2539063-1798641715,oth-ubuntu-2591677-1798641844; QC-REBUILD 2 GB/h units oth-ubuntu-2661210-1798622964; C1X-B2 1 GB/h units oth-ubuntu-2076187-1798640501,oth-ubuntu-2076199-1798640501,oth-ubuntu-2076498-1798640501,oth-ubuntu-2232025-1798640898 AUTO-RETIRE would run on epyc7 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-30 07:04 PST DIED [S81-LINK] ot-run oth-ubuntu-1192762-1798642871 on civil-redfish: rc=1 after 225 s, ended 15:04:50, log /srv/opentallas-scratch2/claude/S81-LINK/t4bind2/run.log, cmd: --mem 200 --threads 16 --disk 40 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/t4bind2 -- bash /srv/opental | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: bind: REFUSED by the release check (1 finding(s); OT_PLAN_GATE_PRE=warn does not li | evidence=./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-1192762-1798642871 after 4 s ./run.log: ot-heavy: die class: container memory cap 200G (--mem 200G) ./run.log: TREECHECK_RC=0 ./run.log: ELAB_RC=2 ./run.log: bind: STOP PRECHECK-NOT-RUN SCHEMA-KEYS: not checked against the gate tree: schem
+- 2026-12-30 07:04 PST FLEET HOSTS TABLE 2026-12-30 07:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 330 / 1007 | 100 | 40.47 / 96 | ? / ? | -
+  epyc8 | 97 / 1007 | 270 | 113.89 / 96 | ? / ? | MEM<100GB
+  epyc9 | 202 / 1007 | 121 | 39.32 / 96 | ? / ? | -
+  epyc10 | 331 / 1007 | 162 | 123.50 / 96 | ? / ? | -
+  epyc13 | 516 / 1007 | 101 | 28.65 / 96 | ? / ? | -
+  epyc14 | 309 / 1007 | 145 | 173.39 / 96 | ? / ? | -
+  intel3 | 292 / 1007 | 121 | 104.54 / 112 | ? / ? | -
+  intel2 | 481 / 1007 | 127 | 30.20 / 112 | ? / ? | -
