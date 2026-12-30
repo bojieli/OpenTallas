@@ -13356,3 +13356,5 @@
 - 2026-12-29 20:01 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.0 h old (> 12 h); no counted database is released;
 - 2026-12-29 20:02 PST FLEET-FIX local machine / free 55 GB, back above 40 GB
 - 2026-12-29 20:07 PST FLEET hub scratch2 free is back above 100 GB (114 GB).
+- 2026-12-29 20:10 PST FLEET epyc8 disk 20:10 PST: 100% used, 64 GB free (posted on change only: bucket or >=15 GB step; last 43 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-29 20:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.1 h old (> 12 h); no counted database is released;
