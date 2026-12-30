@@ -47491,3 +47491,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-30 04:17 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 67 GB of 1007, scratch2 free 213 GB, load 78.95 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 04:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-30 04:17 PST HOST-DOWN epyc14 since 12-30 12:16 UTC: Timeout, server 88.216.197.85 not responding.
