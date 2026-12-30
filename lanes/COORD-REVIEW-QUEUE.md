@@ -97056,3 +97056,15 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 2026-12-30 02:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6863 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 02:30 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 2 kit-class(es): deck m8w [SILENT] epyc13: log silent 1.8 h (> 1 h); render no-odb-yet | new.odb m8w [SILENT] epyc13: log silent 1.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 02:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 495 GB, load 146.55 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 02:31 PST trend: intel3 scratch2 246964 MB.
+- 2026-12-30 02:31 PST FLEET-FIX HOST TABLE 10:31Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 66 GB | 8 (614 GB, oldest 0.2 h) | 263 GB free | new folders ok |
+  | epyc7 | 24 GB | 3 (308 GB, oldest 0.1 h) | 325 GB free | new folders ok |
+  | epyc8 | 23 GB | 2 (110 GB, oldest 0.4 h) | 608 GB free | new folders ok |
+  | epyc9 | 199 GB | 0 | 274 GB free | new folders ok |
+  | epyc10 | 5 GB | 23 (1100 GB, oldest 2.1 h) | 495 GB free | new folders ok |
+  | epyc13 | 0 GB | 6 (346 GB, oldest 4.0 h) | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 136 GB | 17 (1244 GB, oldest 0.1 h) | 678 GB free | new folders ok |
+  | intel3 | 161 GB | 8 (821 GB, oldest 0.1 h) | 241 GB free | new folders ok |
