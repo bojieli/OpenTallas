@@ -1,0 +1,2 @@
+#die	unit	sha256	gate_blocking	control	class	v4_nets	report
+S81	slice_station__t24__cl66b71008	78f16043ab303a0c4acca3a4b87bd2f059b3d6fd016cc562bce03d0174b44e77	M4.S.3=15 M4.S.4=3 V4.M5.AUX.2=2 V5.M6.AUX.2=3 V6.S.1-2-3=3 V7.M8.AUX.2=1 M8.W.2=32 M8.W.3=8 M8.S.8=4 M1.S.2=69 M1.S.6=2585	PASS	UNWAIVED	None	intel3:/srv/opentallas-scratch2/claude/DECK-CENSUS/u/78f16043ab30/{beol_m,short}.lyrdb.gz,result.json
