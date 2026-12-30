@@ -10353,3 +10353,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798623005	/srv/opentallas-scratch2/claude/DRC-FIX/mass/kv3_phy/new.odb	?	new.odb	m8w	SILENT	log silent 2.0 h (> 1 h)	no-odb-yet	DRC-FIX
 1798623005	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/37da4f32f63b	?	37da4f32f63b	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798623005	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l2/m6/sign/base/6_final.odb	?	6_final.odb	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798623005	/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m8/hd_turn_b_r/hd_turn_b	?	hd_turn_b	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc14:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m8/hd_turn_b_r/hd_turn_b/vis_review/place-gp-1230-0130PST	DIE-HEAD-QC
+1798623005	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p3__r8c662a835_u	KV	kv3_hg_v1p3	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel2:/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p3__r8c662a835_u/kit/gen/kv3_hg_v1p3__r8c662a835/vis_review/place-gp-1230-0130PST	KV-UNR-HG
