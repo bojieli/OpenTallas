@@ -50680,3 +50680,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 213.3 h: no stage log, cpu idle 0.0 cores, job 213.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 213.3 h: no stage log, cpu idle 0.0 cores, job 213.3 h (hung)
 - 2026-12-30 15:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 81 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-30 15:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 23.317670698 s (samples 21.870436705,35.200203573,23.317670698, io PSI avg10/avg60 7.75 4.11) at 23:52Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
