@@ -49362,3 +49362,4 @@ intel3: ok
 - 2026-12-30 11:46 PST RENDER [SMELL-WATCH -> KV-HUB-HGI; cc COORD] 1 checkpoint render(s) started: kv3_hub_Wo PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9r/kv3_hub_Wo_i/kit/gen/kv3_hub_Wo/vis_review/place-gp-1230-1145PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-30 11:47 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:47Z
 - 2026-12-30 11:48 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
+- 2026-12-30 11:48 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
