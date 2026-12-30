@@ -97180,3 +97180,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 2026-12-30 03:12 PST FLEET watch: epyc8 MemAvailable 8.5% (line 10%, level 1). Top 3 by memory: 62 GB /otc-2356815-17562 paused=false oth-ubuntu-311468-1798617114;55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;53 GB /otc-569462-17431 paused=false oth-ubuntu-305372-1798617097; No action by me.
 - OPS-LANE 03:13 PST trend: epyc10 scratch2 478633 MB (floor 50 GB), epyc14 scratch2 658319 MB (floor 150 GB).
 - 2026-12-30 03:14 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 603 GB, load 168.38 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 03:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6908 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
