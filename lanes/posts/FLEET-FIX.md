@@ -9378,3 +9378,4 @@
 - 2026-12-30 09:47 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 4 GB free (step 5 GB: at 0 every lane stops) at 2026-12-30T17:45:01Z. Grew most since the last run: /tmp/release-tree-plan.3193071.3ptq393o +2313MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=345204MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1076MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2026-12-30 09:51 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-30T17:50:01Z.
 - 2026-12-30 10:02 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 18:02Z
+- 2026-12-30 10:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:09Z: MemAvailable 318 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
