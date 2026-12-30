@@ -49364,3 +49364,4 @@ intel3: ok
 - 2026-12-30 11:48 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
 - 2026-12-30 11:48 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - OPS-LANE 11:49 PST trend: intel3 scratch2 102160 MB.
+- 2026-12-30 11:49 PST DIED [KV-UNR-PC] ot-run otrun-civil-redfish-385636 on civil-redfish: rc=78 after 4 s, ended 19:49:50 env=wave+12, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u7/pnr.run.u7.log, cmd: --strict-host --no-spill --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u7 --hosts  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (149 of 150 GB scratch free); a draining host takes 
