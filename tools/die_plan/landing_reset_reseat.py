@@ -101,7 +101,7 @@ def reseat(P, tn, root):
             continue
         source = sites[raw]
         in_cap = min(REACH_UM, out_cap)
-        if not t.get("reset_relay_full") and reset_tree.relay_cell(tree, relays[raw]) in HALF_CYCLE_CELLS:
+        if t.get("reset_relay_full") is not True and reset_tree.relay_cell(tree, relays[raw]) in HALF_CYCLE_CELLS:
             in_cap = HALF_REACH_UM
         result.update(depth=phase_rows[raw]["depth"], incoming_cap=in_cap, outgoing_cap=out_cap)
         previous_in, _ = chain_metrics(raster, [source, old])

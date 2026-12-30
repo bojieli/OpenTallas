@@ -1266,7 +1266,24 @@
       }
      },
      "reset_relay_full": {
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "min_hop_um"
+        ],
+        "properties": {
+         "min_hop_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         }
+        }
+       }
+      ]
      },
      "chain_even": {
       "type": "object",
@@ -8513,6 +8530,9 @@
         "note": {
          "type": "string"
         },
+        "direct": {
+         "type": "boolean"
+        },
         "copies": {
          "type": "array",
          "minItems": 1,
@@ -8773,6 +8793,19 @@
         "note": {
          "type": "string"
         }
+       }
+      }
+     },
+     "bus_repeater_spread": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "minItems": 4,
+       "maxItems": 4,
+       "items": {
+        "type": "number",
+        "minimum": 0
        }
       }
      },
@@ -12582,6 +12615,10 @@
     "sync_stages": {
      "type": "integer",
      "minimum": 2
+    },
+    "reset_min_cycles": {
+     "type": "integer",
+     "minimum": 1
     },
     "data_reset": {
      "const": false
