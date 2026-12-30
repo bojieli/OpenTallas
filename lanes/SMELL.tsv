@@ -10600,3 +10600,11 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798658104	/srv/opentallas-scratch2/claude/S81-LINT/cvall	?	cvall	runpar_pvso	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-LINT
 1798658104	/srv/opentallas-scratch2/claude/DRC-FIX/rollkit	?	rollkit	short_in	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DRC-FIX
 1798658104	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t41/deck	?	deck	m8w	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DRC-FIX
+1798659004	/srv/opentallas-scratch2/claude/DRC-FIX/roll/ee006cb4943b	?	ee006cb4943b	sta_new	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	DRC-FIX
+1798659004	/srv/opentallas-scratch2/claude/DRC-FIX/mass/mid2/w553.odb	?	w553.odb	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798659004	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t38/new.odb	?	slice_station__t38	m8w	SILENT	log silent 3.0 h (> 1 h)	no-odb-yet	DRC-FIX
+1798659004	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__cldd6ea846/chain/w/272bf031c697/m1/r1	?	r1	deck	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-CB
+1798659004	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q01/chain/w/9ae49ab5593b/m1/r1	?	r1	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-CB
+1798659004	/srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_tgt470/work/gen/dsdv_slice_lepe_nh_mus_C__t1	?	dsdv_slice_lepe_nh_mus_C__t1	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepe_nh_mus_C__t1_tgt470/work/gen/dsdv_slice_lepe_nh_mus_C__t1/DO_NOT_COUNT	S81-SLICE
+1798659004	/srv/opentallas-scratch2/claude/C1X-B2/t6_n/work/gen/dsdv_slice_c1x_C__t6	?	dsdv_slice_c1x_C__t6	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t6_n/DO_NOT_COUNT	C1X-B2
+1798659004	/srv/opentallas-scratch2/claude/C1X-B2/t7_n/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_n/DO_NOT_COUNT	C1X-B2
