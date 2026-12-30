@@ -13887,3 +13887,4 @@
 - 2026-12-30 15:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:40
 - 2026-12-30 15:41 PST FLEET load table: 2026-12-30T23:41:21Z | intel2 15.08/112 603GB MemAvailable, disk 98% used | epyc7 17.57/96 392GB MemAvailable, disk 99% used | epyc8 41.60/96 289GB MemAvailable, disk 100% used | epyc9 22.48/96 672GB MemAvailable, disk 99% used | epyc10 71.14/96 35GB MemAvailable, disk 99% used | epyc13 41.56/96 457GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 52.27/112 437GB MemAvailable, disk 98% used
 - 2026-12-30 15:42 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
+- 2026-12-30 15:49 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 79 GB, load 74.60 (hw threads 96), job threads ?/?. Redirect the next launches.
