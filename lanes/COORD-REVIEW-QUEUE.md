@@ -97164,3 +97164,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
   epyc14 | 233 / 1007 | 648 | 97.80 / 96 | ? / ? | -
   intel3 | 226 / 1007 | 230 | 76.78 / 112 | ? / ? | -
   intel2 | 259 / 1007 | 260 | 108.71 / 112 | ? / ? | -
+- 2026-12-30 03:03 PST DIED [SVC-LO-A] ot-run oth-ubuntu-2606596-1798624105 on renewed-glider: rc=2 after 4499 s, ended 11:03:20, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT/otrun.log, cmd: --mem 32 --threads 4 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT --hosts epyc9 --strict-host --no-spill -- bas | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./elab.log: bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas; job log tail: ./elab.log: bind: fix: the check itself did not run: give it the input named in the line and start again ./elab.log: bind: - DEADIN stale dead-input preprocessor defines (bind.py would refuse this after the elab; as-built /srv/opentallas-sc
