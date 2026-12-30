@@ -97239,3 +97239,13 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - OPS-LANE 03:23 PST trend: epyc10 scratch2 461568 MB (floor 50 GB), epyc14 scratch2 643481 MB (floor 150 GB).
 - 2026-12-30 03:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 204 GB, falling 106 GB/h, floor 50 GB in 1.4 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): DRC-FIX 18 GB/h; SVC-LO-B-T294 12 GB/h; QC-REBUILD 8 GB/h; QC-QFD 6 GB/h; SVC-LO-A-T291 5 GB/h AUTO-RETIRE would run on epyc9 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
 - 2026-12-30 03:24 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 603 GB, load 165.35 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 92% 604G; epyc14 92% 626G; epyc9 98% 179G; epyc10 94% 451G; epyc7 97% 268G; intel3 94% 223G;
+# UNIT-FAIL 2026-12-30 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: oth-ubuntu-1903310-1798626498.scope
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
