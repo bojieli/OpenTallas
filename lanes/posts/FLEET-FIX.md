@@ -9426,3 +9426,4 @@
   | epyc13 | 244 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 199 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 50 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 11:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 3 GB free (step 5 GB: at 0 every lane stops) at 2026-12-30T19:45:01Z. Grew most since the last run: /home/ubuntu/hl-fixed-20261230 +9188MB; /tmp/release-tree-plan.3567828.30gingkd +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=345538MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1078MB /tmp/claude-1000/phyb/xfer=562MB 
