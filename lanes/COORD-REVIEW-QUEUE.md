@@ -50466,3 +50466,4 @@ intel3: ok
 - 2026-12-30 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 57 GB free (posted on change only: bucket or >=15 GB step; last 75 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 15:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
 - 2026-12-30 15:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7613 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 15:00 PST trend: intel3 scratch2 79309 MB.
