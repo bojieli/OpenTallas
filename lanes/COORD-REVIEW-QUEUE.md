@@ -94946,3 +94946,5 @@ intel3: ok
 - 2026-12-29 15:56 PST FLEET ALERT epyc8 scratch2 free 42 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 15:57 PST trend: intel3 scratch2 249256 MB.
 - OPS-LANE 15:58 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 16:00 PST FLEET epyc8 disk 16:00 PST: 100% used, 43 GB free (posted on change only: bucket or >=15 GB step; last 59 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-29 16:00 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
