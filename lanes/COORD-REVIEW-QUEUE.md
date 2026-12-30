@@ -50408,3 +50408,4 @@ intel3: ok
 - 2026-12-30 14:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 14:47 PST HOST-DOWN epyc14 since 12-30 22:43 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 14:47 PST trend: epyc10 scratch2 100856 MB (floor 50 GB), epyc14 scratch2 99195 MB (floor 150 GB).
+- 2026-12-30 14:48 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): new.odb plant [SILENT] epyc14: log silent 2.2 h (> 1 h); render no-odb-yet | 3bafeddb0637 plant [SILENT] epyc9: log silent 2.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
