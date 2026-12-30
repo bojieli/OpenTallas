@@ -49277,3 +49277,13 @@ intel3: ok
 - 2026-12-30 11:22 PST DIED [S81-LINT] ot-run otrun-civil-redfish-3358458 on civil-redfish: rc=78 after 752 s, ended 19:22:59, log /srv/opentallas-scratch2/claude/S81-LINT/deckw/dw.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINT/deckw --mem 60 --threads 8 --disk 15 -- bash /srv/opentallas-scr | class=NOT-RUN cause=NOT-RUN on epyc10: ot-heavy exit 143 (ot-run status 143) | evidence=./dw.log: ot-run: io pressure full avg60: epyc10 0.1 % ./dw.log: ot-run: -> epyc10 ./dw.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/126544e98d5f (current; TOOLSTALE reference for the whole run) ./dw.log: ot-heavy: waiting for memory on civil-redfish:
 - 2026-12-30 11:23 PST FLEET ALERT epyc8 scratch2 free 89 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 11:24 PST trend: intel3 scratch2 127621 MB.
+- 2026-12-30 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 92G; epyc14 99% 81G; epyc9 99% 113G; epyc10 98% 217G; epyc7 99% 105G; intel3 97% 124G;
+# UNIT-FAIL 2026-12-30 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
