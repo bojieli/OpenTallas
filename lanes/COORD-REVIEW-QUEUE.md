@@ -96264,3 +96264,5 @@ intel3: ok
 - 2026-12-29 22:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 22:45 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/u/78f16043ab30 (intel3 oth-ubuntu-1254344-1798568097 m8w, job 12.5 h): no new non-iteration log line for 12.3 h; last meaningful line 12.3 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1254344-1798568097 <why>.
 - 2026-12-29 22:48 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=40.54 avg60=39.10; load 106.30
+- OPS-LANE 22:49 PST trend: epyc10 scratch2 867446 MB (floor 50 GB), epyc14 scratch2 914239 MB (floor 150 GB).
+- 2026-12-29 22:49 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HOLD-LEAF on epyc9 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
