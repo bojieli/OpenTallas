@@ -96396,3 +96396,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
   | epyc13 | 151 GB | 1 (134 GB, oldest 0.9 h) | 178 GB free | new folders ok |
   | epyc14 | 309 GB | 0 | 863 GB free | new folders ok |
   | intel3 | 251 GB | 0 | 370 GB free | new folders ok |
+- 2026-12-29 23:28 PST DIED [hub-coord] ot-run oth-ubuntu-3588405-1798614716 on tolerant-swine: rc=6 after 977 s, ended 23:28:05, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv0713a75a.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv0713a75a --hosts epyc8 -- env OT_STAGE=2 OT_HEA | class=DESIGN-FAIL cause=HEARTBEAT 600s log=/srv/opentallas-scratch2/claude/HOLD-COL/u/pv0713a75a/w/kit/s2/eco/ins/route.log size=72000
