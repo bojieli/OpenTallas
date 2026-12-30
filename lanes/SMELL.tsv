@@ -10647,3 +10647,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798668004	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/68fc332d7b0b/fix	?	fix	m8w	SILENT	log silent 4.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798668004	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q00__cl622f65d2/chain/w/9f7219ddb503/final	?	final	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-CB
 1798668904	/srv/opentallas-scratch2/claude/DECK-CENSUS/u2/553050cf7855	?	553050cf7855	m8w	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798669804	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/5362f9638f7f/fix	?	fix	m8w	SILENT	log silent 2.7 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798669804	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8c6505067_p3	?	kv3_pc_v1__cl7f648944	3_3_place_gp	PLACE	timing-driven repair looping: 35 timing-driven passes (> 8)	host-unfit: /srv/opentallas-scratch2 has 99 GB free (< 150 GB scratch floor: draining)	LOGICFIX-KV
