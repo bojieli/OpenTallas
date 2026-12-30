@@ -25,6 +25,7 @@ def test_this_tree_has_a_receipt():
 
 def test_every_reference_names_all_modules():
     own = set((TABLE.get("base", {}).get("receipts_by_netlist") or {}).values())     # another netlist may have more driver modules
+    own |= {e["receipt"] for e in (TABLE.get("base", {}).get("receipts_by_key") or {}).values()}
     lists = {n: sorted(m["module"] for m in r["modules"]) for n, r in TABLE["references"].items()}
     first = next(x for n, x in lists.items() if n not in own)
     assert len(first) >= 31 and all(x == first or (n in own and set(first) < set(x)) for n, x in lists.items())
@@ -32,7 +33,8 @@ def test_every_reference_names_all_modules():
 
 def test_every_receipt_of_the_base_stands_for_this_rtl():
     base = TABLE.get("base")
-    for name in [base["receipt"], *(base.get("receipts_by_netlist") or {}).values()] if base else []:
+    for name in [base["receipt"], *(base.get("receipts_by_netlist") or {}).values(),
+                 *(e["receipt"] for e in (base.get("receipts_by_key") or {}).values())] if base else []:
         assert T.check(ROOT, TABLE)[1][name] == []
 
 

@@ -81,6 +81,57 @@ def test_each_netlist_takes_only_its_own_receipt(two):
         assert len(errs) == 1 and word in errs[0]
 
 
+WIDE = dict(module="m", file="rtl/m_w.sv", sha256="c" * 64)
+
+
+@pytest.fixture
+def keyed(two):
+    """the netlist's own receipt (hub) plus a keyed one for the same netlist, differing in one module"""
+    t = two / K.TABLE
+    d = json.loads(t.read_text())
+    d["base"]["receipts_by_key"] = {"wide": {"receipt": "hub_w", "netlists": [HB]}}
+    d["references"]["hub_w"] = dict(payload_sha256="q", modules=[WIDE])
+    t.write_text(json.dumps(d))
+    return two
+
+
+def wide_ref():
+    r = ref(payload="q")
+    r["rtl_sources"] = [dict(r["rtl_sources"][0], **WIDE)]
+    return r
+
+
+def test_the_key_selects_its_receipt_and_only_for_its_build(keyed):
+    narrow, wide = ref(payload="q"), wide_ref()
+    plain, asked = dict(netlist=[HB]), {"netlist": [HB], K.KEY: "wide"}
+    assert K.bind_errors(wide, binder(keyed, ab=asked)) == []
+    # without the key everything resolves as before: the narrow reference passes, the wide one is refused
+    assert K.bind_errors(narrow, binder(keyed, ab=plain)) == []
+    errs = K.bind_errors(wide, binder(keyed, ab=plain))
+    assert len(errs) == 1 and "not receipt hub " in errs[0]
+    errs = K.bind_errors(narrow, binder(keyed, ab=asked))
+    assert len(errs) == 1 and "not receipt hub_w" in errs[0]
+
+
+@pytest.mark.parametrize("key", ["Wide", "", None, 1, "hub_w", "wide "])
+def test_a_wrong_key_fails_closed(keyed, key):
+    for reference in (ref(payload="q"), wide_ref()):
+        errs = K.bind_errors(reference, binder(keyed, ab={"netlist": [HB], K.KEY: key}))
+        assert len(errs) == 1 and "not a key of this base" in errs[0]
+
+
+@pytest.mark.parametrize("nets", [None, [], [KST2], [HB, KST2]])
+def test_a_key_on_another_netlist_fails_closed(keyed, nets):
+    errs = K.bind_errors(wide_ref(), binder(keyed, ab={"netlist": nets, K.KEY: "wide"}))
+    assert len(errs) == 1 and "is not for the netlists" in errs[0]
+
+
+def test_every_key_of_this_tree_names_a_held_receipt_and_netlist():
+    table, base = K.base_of(TREE)
+    for key, e in ((base or {}).get("receipts_by_key") or {}).items():
+        assert e["receipt"] in table["references"] and e["netlists"] and all((TREE / n).is_file() for n in e["netlists"])
+
+
 def test_the_table_of_this_tree_names_receipts_it_holds():
     table, base = K.base_of(TREE)
     if base is None:
