@@ -995,3 +995,4 @@ S81	ot_s81c_attn_hcore	no	no	414ad3fffad2	FITS	0	0	0	plan ports vs pin dump (die
 QC	sta_cland_w515_s_s10_1	no	no	13fda6080166	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=15181cde462f
 QC	sta_cland_w537_s_s10	no	no	2ca65d19cafa	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=53bae98d2f13
 QC	sta_cland_w1574_e_s26	no	no	52a0754a42de	FITS	0	0	0	plan ports vs pin dump (die_fit_row) plan=8094bf6c817e
+KV	kv_cland_w1057_ew_94a44	yes	yes	94d209742b6d	FITS	0	0	0	top-pin shapes identical to the replaced database 914347d94210 (DEF PINS 2163 vs 2163, differing 0, DRC-FIX; COUNT 12-30)
