@@ -95599,3 +95599,15 @@ intel3: ok
 - 2026-12-29 19:53 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:53Z: MemAvailable 950 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 19:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 15 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-29 19:53 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-1812695 on tolerant-swine: rc=78 after 5 s, ended 19:53:49, log /home/ubuntu/dieb_kvt9b.out, cmd: --hosts epyc13 --mem 8 --threads 16 --dir /srv/opentallas-scratch2/claude/DIE-S81-B/kvt9b -- bash run_t9b.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (48 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 19:54 PST trend: intel3 scratch2 189227 MB.
+- 2026-12-29 19:54 PST FLEET-FIX HOST TABLE 03:54Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 14 GB free < floor 150 GB  |
+  | epyc7 | 17 GB | 8 (475 GB, oldest 0.2 h) | 181 GB free | new folders ok |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 32 GB free < floor 50 GB  |
+  | epyc9 | 901 GB | 0 | 148 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 879 GB | 0 | 83 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 48 GB free < floor 50 GB  |
+  | epyc14 | 811 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 389 GB | 0 | 184 GB free | new folders ok |
