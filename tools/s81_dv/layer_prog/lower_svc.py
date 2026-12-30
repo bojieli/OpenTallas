@@ -223,6 +223,14 @@ def p_link_extra(nwords, hs):
         return 0
     gap, base = (2 * n, 2) if hs == 8 else (n, 1)
     return (gap - base) * (nwords - 1) + (SVC_DN_N + 2 if SVC_DN_N > 1 else 0) + (SVC_RO_N + 2 if SVC_RO_N > 1 else 0)
+def gw_dates():
+    """SO gather dates -> (GW_ARR, SO_RETIRE, head spacing, last word - first word).  OT_SVC_RO_SL = K > 1: the target reads a
+    row every RST = ceil(3 K / 4) cycles and dsdv_sm_gw sends a beat's 3 words K apart (the return link takes one per K)"""
+    k = SVC_RO_N
+    if k == 1:
+        return GW_ARR, SO_RETIRE, GW_SP, 31
+    rst = (3 * k + 3) // 4
+    return GW_ARR + 3 * (rst - 1), SO_RETIRE + 31 * (rst - 1), max(GW_SP, 32 * rst), 28 * rst + 2 * k + 1
 def pv_span(npv):
     """edges from the first to the last P.V word of a drain"""
     return (npv - 1) * SVC_RO_N
@@ -1409,6 +1417,7 @@ def sot_booking_for(job, s):
     depth = so_depth()
     owner = job.owner if job.owner is not None else (USER << 8) | job.tag
     wr = {}
+    gw_arr, so_retire, gw_sp, gw_len = gw_dates()
     # a placed die's added lane cycles per head (svc_cycles.so_path; all 0 without a table)
     cyc = {t: svc_cycles.so_path(getattr(job, 'cycles', None), sd) for sd, (t, _, _) in depth.items()}
     for g in range(H):
@@ -1430,12 +1439,12 @@ def sot_booking_for(job, s):
     for half in ('W', 'E'):
         hs = sorted(((t, d) for sd, (t, d, hf) in depth.items() if hf == half), key=lambda x: (wr[x[0]][1], x[0]))
         # arrival (entry pv pins) of head k's first word = pw1 + SOT_INST + DN_HOP d + read + GW_ARR + RT_HOP d
-        lead = lambda t, d: SOT_INST + GW_ARR + (DN_HOP + RT_HOP) * d + cyc[t]['dn'] + cyc[t]['rt']
-        a0 = max(pw1 + wr[t][1] + 2 + lead(t, d) - GW_SP * k for k, (t, d) in enumerate(hs))
+        lead = lambda t, d: SOT_INST + gw_arr + (DN_HOP + RT_HOP) * d + cyc[t]['dn'] + cyc[t]['rt']
+        a0 = max(pw1 + wr[t][1] + 2 + lead(t, d) - gw_sp * k for k, (t, d) in enumerate(hs))
         if last_q is not None:
             # Real completion: gather arrival, return, retire, up-tree and JD.
-            done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d - cyc[t]['rt'] +
-                              SO_RETIRE + SO_WT + UP_HOP * d + cyc[t]['up'] for k, (t, d) in enumerate(hs)) + JD_SO
+            done_offset = max(gw_sp * k - gw_arr - RT_HOP * d - cyc[t]['rt'] +
+                              so_retire + SO_WT + UP_HOP * d + cyc[t]['up'] for k, (t, d) in enumerate(hs)) + JD_SO
             old_done = a0 + done_offset
             # The source edge is followed by the entry pin and A0 q sample.
             # A0 may retire with its final q word at that sample, and the
@@ -1446,12 +1455,12 @@ def sot_booking_for(job, s):
                                   done_before=old_done, done_after=a0 + done_offset)
         last = 0
         for k, (t, d) in enumerate(hs):
-            a = a0 + GW_SP * k
+            a = a0 + gw_sp * k
             rd = a - pw1 - lead(t, d)
             heads[t] = dict(first=pw1 + SOT_INST + wr[t][0], last=pw1 + SOT_INST + wr[t][1],
-                            read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + SO_RETIRE)
-            arr[t] = (a, a + 31, d, half)
-            last = max(last, pw1 + SOT_INST + DN_HOP * d + cyc[t]['dn'] + rd + SO_RETIRE + SO_WT + UP_HOP * d + cyc[t]['up'])
+                            read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + so_retire)
+            arr[t] = (a, a + gw_len, d, half)
+            last = max(last, pw1 + SOT_INST + DN_HOP * d + cyc[t]['dn'] + rd + so_retire + SO_WT + UP_HOP * d + cyc[t]['up'])
         done[half] = last + JD_SO
     install = pw1 + SOT_INST
     gx0 = install - 1                                  # dsdv_sm_gx counts from the sot cfg_v edge (one before install)

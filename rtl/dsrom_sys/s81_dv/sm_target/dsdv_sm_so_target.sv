@@ -56,6 +56,16 @@ module dsdv_sm_so_target #(
     reg [3:0] head_q;
     always @(posedge clk) head_q <= head;
     wire [3:0] hd = (HEAD >= 0) ? 4'(HEAD) : head_q;
+    // SVC-GW-PACE (OT_SVC_RO_SL = K, the P.V return link takes one word per K cycles): a gather is 8 beats of 3 words, so a
+    // row is read every RST cycles (a beat every 4 RST >= 3 K; dsdv_sm_gw sends its words K apart).  The compiler books the
+    // later retire (read + 34 + 31 (RST - 1) is the 8th beat) and spaces the heads of a half 32 RST apart (lower_svc).
+    // K = 1 (undefined): RST 1, as built.
+`ifdef OT_SVC_RO_SL
+    localparam integer RK = `OT_SVC_RO_SL;
+`else
+    localparam integer RK = 1;
+`endif
+    localparam integer RST  = (3 * RK + 3) / 4;
     // All input pins land, including all unused bits of the returned row.
     reg cp_v, wp_v, op_v;
     reg [113:0] cp;
@@ -101,7 +111,7 @@ module dsdv_sm_so_target #(
             if (active) bad[0] = 1;
             if (cp[63:48] > cp[47:32] ||
                 {1'b0,cp[31:16]} <= {1'b0,cp[47:32]}+17'd1 ||
-                {1'b0,cp[15:0]} <= {1'b0,cp[31:16]}+17'd34+17'(RDX))
+                {1'b0,cp[15:0]} <= {1'b0,cp[31:16]}+17'(32*RST+2)+17'(RDX))
                 bad[1] = 1;
         end
         if (op_v && active) begin
@@ -130,7 +140,17 @@ module dsdv_sm_so_target #(
     wire bad_now = |bad;
     assign fault = |fault_code;
     wire write_ok = wp_v && active && phase == 2 && !fault && !bad_now;
-    wire rce = reading && active;
+    wire        rce;
+    generate if (RK > 1) begin : g_pace
+        reg [3:0]  sub;                    // cycles since the last row read, 0 = read
+        assign rce = reading && active && sub == 4'd0;
+        always @(posedge clk or negedge rn)
+            if (!rn) sub <= 4'd0;
+            else if (!reading) sub <= 4'd0;
+            else sub <= (sub == 4'(RST - 1)) ? 4'd0 : sub + 4'd1;
+    end else begin : g_full
+        assign rce = reading && active;
+    end endgenerate
     wire [63:0] rq [0:3];
     genvar b;
     generate for (b=0;b<4;b=b+1) begin: g_bank
@@ -197,7 +217,7 @@ module dsdv_sm_so_target #(
             if (active && op_v && op_k == 4'd5 && phase == 1) phase <= 2;
             if (write_ok) begin seen[nw[4:0]] <= 1; nw <= nw+1'b1; end
             if (active && cyc == read_edge) begin reading <= 1; ra <= 0; end
-            else if (reading) begin
+            else if (reading && (!active || rce)) begin
                 ra <= ra+1'b1;
                 if (ra == 31) reading <= 0;
             end

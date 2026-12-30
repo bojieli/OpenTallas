@@ -161,7 +161,11 @@
 `else
 `define SVC_RO_AND && ro_g == 3'd0
 `endif
+`ifdef OT_SVC_GDX
+`define SVC_ATT_PVD 16'(pvs_e)     // SVC-GDX: pvs_e = K x pvs + pvd; the pad is a latency in cycles, never stretched
+`else
 `define SVC_ATT_PVD (16'(`SVC_ATT_PVS) * 16'(`OT_SVC_RO_SL))
+`endif
 `else
 `define SVC_RO_AND
 `define SVC_ATT_PVD 16'(`SVC_ATT_PVS)
@@ -867,7 +871,12 @@ module dsdv_svc_att #(
     // pins (tools/die_plan/svc_arrival_check.py: pv_pad).  Only the read side of the P.V buffer moves; it holds all 8 beats of a job.
     // reset: pvd 0 = as built.  pvs <= 1023 only outside a job (reset value, never an ALLQ owner's slot), slots end below 512.
 `ifdef OT_SVC_GDX
-    reg [8:0] gdx_r, pvd_r; reg [9:0] gd_s; reg [10:0] pvs_e; reg cal_sync, cal_ph;
+    reg [8:0] gdx_r, pvd_r; reg [9:0] gd_s; reg cal_sync, cal_ph;
+`ifdef OT_SVC_RO_SL
+    reg [13:0] pvs_e;               // K <= 8, pvs <= 1023, pvd <= 511
+`else
+    reg [10:0] pvs_e;
+`endif
     wire gdx_ld = hdr_mine && h_type == 4'd12 && q_d[58];
     always @(posedge clk or negedge rn_a)
         if (!rn_a) begin gdx_r <= 9'd0; pvd_r <= 9'd0; cal_sync <= 1'b0; end
@@ -876,7 +885,14 @@ module dsdv_svc_att #(
             if (gdx_ld) gdx_r <= q_d[59 + 9*tile +: 9];
             if (gdx_ld) pvd_r <= q_d[203 + 9*tile +: 9];
         end
-    always @(posedge clk) begin pvs_e <= 11'(pvs) + 11'(pvd_r); gd_s <= 10'(gd) + 10'(gdx_r); cal_ph <= gd[0] ^ q_d[59 + 9*tile]; end
+    always @(posedge clk) begin
+`ifdef OT_SVC_RO_SL
+        pvs_e <= 14'(pvs) * 14'(`OT_SVC_RO_SL) + 14'(pvd_r);
+`else
+        pvs_e <= 11'(pvs) + 11'(pvd_r);
+`endif
+        gd_s <= 10'(gd) + 10'(gdx_r); cal_ph <= gd[0] ^ q_d[59 + 9*tile];
+    end
 `else
     wire [7:0] gd_s = gd;
 `endif

@@ -96,6 +96,26 @@ module dsdv_sm_gw (
     output reg  [512:0]  gw_d,
     output reg           fault
 );
+`ifdef OT_SVC_RO_SL
+    // SVC-GW-PACE: the three words of a beat leave K = OT_SVC_RO_SL cycles apart (lo, hi, header), from the same registers;
+    // the target (dsdv_sm_so_target) issues a beat every 4 ceil(3K/4) >= 3K cycles.
+    reg [1:0] n;                        // 0 idle, 1 hi next, 2 hdr next
+    reg [3:0] c;                        // cycles since the last word
+    reg [511:0] hi; reg [31:0] h;
+    wire due = n != 2'd0 && c == 4'(`OT_SVC_RO_SL - 1);
+    always @(posedge clk) if (g_v) begin hi <= g_d[1023:512]; h <= {g_owner, head, g_group, g_idx}; end
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin n <= 2'd0; c <= 4'd0; gw_v <= 1'b0; fault <= 1'b0; end
+        else begin
+            gw_v <= g_v || due;
+            if (g_v && n != 2'd0) fault <= 1'b1;
+            if (g_v) begin n <= 2'd1; c <= 4'd0; end
+            else if (due) begin n <= (n == 2'd1) ? 2'd2 : 2'd0; c <= 4'd0; end
+            else if (n != 2'd0) c <= c + 4'd1;
+        end
+    always @(posedge clk)
+        gw_d <= g_v ? {1'b0, g_d[511:0]} : (n == 2'd1) ? {1'b0, hi} : {1'b1, 472'd0, 8'h5A, h};
+`else
     reg [1:0] n;                        // 0 idle, 1 hi next, 2 hdr next
     reg [511:0] hi; reg [31:0] h;
     always @(posedge clk) if (g_v) begin hi <= g_d[1023:512]; h <= {g_owner, head, g_group, g_idx}; end
@@ -111,6 +131,7 @@ module dsdv_sm_gw (
         gw_d <= g_v ? {1'b0, hi} : (n == 2'd1) ? {1'b0, g_d[511:0]} : {1'b1, 472'd0, 8'h5A, h};   // mutant: lo / hi swap
 `else
         gw_d <= g_v ? {1'b0, g_d[511:0]} : (n == 2'd1) ? {1'b0, hi} : {1'b1, 472'd0, 8'h5A, h};
+`endif
 `endif
 endmodule
 
