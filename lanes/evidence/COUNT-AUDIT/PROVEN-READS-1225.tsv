@@ -323,11 +323,16 @@ bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	epyc14	/srv/ope
 bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	epyc14	/srv/opentallas-scratch2/claude/QC-KRUN-2/ab6/parent/6_final.odb	FLEET fleet-read-copies
 bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	epyc8	/srv/opentallas-scratch2/claude/QC-KRUN/mdrc_nk3_clab6/in/6_final.odb	FLEET fleet-read-copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/TOOLFIX-O/coredb/3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53/6_final.odb	COUNT/owner read extra_copies
+3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/SF-S81-CSLICE/in/vn_a-3dd80461ccd5.odb	COUNT/owner read extra_copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/ot_s81sl_vn_a/A/base/6_final.odb	FLEET fleet-read-copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/ot_s81sl_vn_a/B/base/6_final.odb	FLEET fleet-read-copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/ot_s81sl_vn_a/R/base/6_final.odb	FLEET fleet-read-copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/ot_s81sl_vn_a/V/base/6_final.odb	FLEET fleet-read-copies
 3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc14	/srv/opentallas-scratch2/claude/S81-LEAF-LIBS/ot_s81sl_vn_a/in/6_final.odb	FLEET fleet-read-copies
+3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	intel2	/srv/opentallas-scratch2/claude/SF-S81-CSLICE/in/vn_a-3dd80461ccd5.odb	COUNT/owner read extra_copies
+3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	intel3	/srv/opentallas-scratch2/claude/S81-LEAF/shmsave/S81-LEAF-t25c/cores2/ot_s81sl_vn_a__3dd80461/6_final.odb	COUNT/owner read extra_copies
+3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc7	/srv/opentallas-scratch2/claude/SIGN-S81-1222/ot_s81sl_vn_a/rec/6_final.odb.zst	COUNT/owner read extra_copies
+3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	epyc8	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/3dd80461ccd5/db.odb	COUNT/owner read extra_copies
 d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/sle_cland_w2_e_200-d300246f8720/6_final.odb	COUNT/owner read extra_copies
 853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/853f68e26085.odb	COUNT/owner read extra_copies
 853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	epyc8	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/rip/sle_fe_v3/base.odb	FLEET fleet-read-copies
@@ -853,6 +858,394 @@ d043fb8c0095dc63eb334a4df19a8407ff6f17f1241e00af8106d76598645337	agidock	/archiv
 b7828cdfd29db01e8da80836bd7000bbf65c33eaa3ed430b3840528adf62804d	intel2	/srv/opentallas-scratch2/claude/S81-LINK/k0/serdes__t3/kit/run/results/asap7/dp_serdes__t3/base/6_final.odb	COUNT/owner read extra_copies
 b7828cdfd29db01e8da80836bd7000bbf65c33eaa3ed430b3840528adf62804d	intel2	/srv/opentallas-scratch2/claude/S81-LINK/src/s81/serdes__t3__ax_b7828cdfd2/6_final.odb	COUNT/owner read extra_copies
 b7828cdfd29db01e8da80836bd7000bbf65c33eaa3ed430b3840528adf62804d	agidock	/archive/opentallas-signed-1114/s81/serdes__t3__ax_b7828cdfd2/6_final.odb	FLEET order
+ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-ccbe27ba2702.odb	COUNT/owner read extra_copies
+ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/ccbe27ba2702.odb	COUNT/owner read extra_copies
+ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/slice_station__t52-ccbe27ba2702/6_final.odb	FLEET fleet-read-copies
+ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	agidock	/archive/opentallas-signed-1114/s81/slice_station__t52__ax_ccbe27ba27/6_final.odb	FLEET full-reads agidock-reads log
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-36c61bad9f9c.odb	COUNT/owner read extra_copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/36c61bad9f9c.odb	COUNT/owner read extra_copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc14	/srv/opentallas-scratch2/claude/S81-DIE-KIT/db/iqf__t1.odb	FLEET fleet-read-copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/odb/iqf__t1__ax_36c61bad9f/6_final.odb	FLEET fleet-read-copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/kitl/base/6_final.odb	FLEET fleet-read-copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/rb/6_final.odb	FLEET fleet-read-copies
+36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/rec/6_final.odb	FLEET fleet-read-copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-53357fa67e99.odb	COUNT/owner read extra_copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/53357fa67e99.odb	COUNT/owner read extra_copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/rb/6_final.odb	COUNT/owner read extra_copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/kitl/base/6_final.odb	FLEET fleet-read-copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/rec/6_final.odb	FLEET fleet-read-copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc7	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/53357fa67e99.odb	COUNT/owner read extra_copies
+53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc8	/srv/opentallas-scratch2/claude/COUNT-s6b/53357fa67e99/in.odb	COUNT/owner read extra_copies
+27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-27c7f2c1012f.odb	COUNT/owner read extra_copies
+27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/27c7f2c1012f.odb	COUNT/owner read extra_copies
+27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc14	/srv/opentallas-scratch2/claude/S81-DIE-KIT/db/slice_station__t7__cl503f4913.odb	FLEET fleet-read-copies
+27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t7__cl503f4913/kitl/base/6_final.odb	FLEET fleet-read-copies
+27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t7__cl503f4913/rec/6_final.odb	FLEET fleet-read-copies
+bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-bac42d695ed4.odb	COUNT/owner read extra_copies
+bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/bac42d695ed4.odb	COUNT/owner read extra_copies
+bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	epyc14	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/bac42d695ed4/db.odb	FLEET fleet-read-copies
+bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	epyc10	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/vd_stm_v2_cl7b3062fa/db.odb	FLEET fleet-read-copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-8da63ccfb6a1.odb	COUNT/owner read extra_copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/8da63ccfb6a1.odb	COUNT/owner read extra_copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep/8da63ccfb6a1.odb	FLEET fleet-read-copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/8da63ccfb6a1.odb	FLEET fleet-read-copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep.8da63ccfb6a1.odb	FLEET fleet-read-copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.8da63ccfb6a1.odb	FLEET fleet-read-copies
+8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_b_v1__cle6023ec2/base.odb	FLEET fleet-read-copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-ccb3c413a6bd.odb	COUNT/owner read extra_copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/ccb3c413a6bd.odb	COUNT/owner read extra_copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc14	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/db/ccb3c413a6bd.odb	FLEET fleet-read-copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/stm_v3_eco20/eco/out1/in/6_final.odb	FLEET fleet-read-copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/stm_v3_eco20/kit/base/6_final.odb	FLEET fleet-read-copies
+ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_v3/kit/base/6_final.odb	FLEET fleet-read-copies
+2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/census-2452c9fb3e57.odb	COUNT/owner read extra_copies
+2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/2452c9fb3e57.odb	COUNT/owner read extra_copies
+2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/2452c9fb3e57.odb	FLEET fleet-read-copies
+2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.2452c9fb3e57.odb	FLEET fleet-read-copies
+2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/2452c9fb3e57.odb.zst	FLEET fleet-read-copies
+8895a2c67973ebe7a396de302f37b9fe38121ef3fffbeb73a752866a8c12a24d	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p16/sta_cland_w259_s_s6/new.odb	COUNT/owner read extra_copies
+8895a2c67973ebe7a396de302f37b9fe38121ef3fffbeb73a752866a8c12a24d	epyc14	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p16/sta_cland_w259_s_s6/new.odb	COUNT/owner read extra_copies
+92a02da34f2f6b387cd9939664144cf18029ebf31e26f86c344fab1efb5eb6a5	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k3/ot_s81hd_he_epc/new.odb	COUNT/owner read extra_copies
+92a02da34f2f6b387cd9939664144cf18029ebf31e26f86c344fab1efb5eb6a5	intel3	/srv/opentallas-scratch2/claude/SF-HEAD/mdrc/he6/in/ot_s81hd_he_epc.odb	COUNT/owner read extra_copies
+92a02da34f2f6b387cd9939664144cf18029ebf31e26f86c344fab1efb5eb6a5	epyc14	/srv/opentallas-scratch2/claude/SF-HEAD/mdrc/he6/in/ot_s81hd_he_epc.odb	COUNT/owner read extra_copies
+231b8d7460e232b9cfd0eeb35d02482ea261cf081106b8b13d75b69c43e2391d	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x57/ot_s81hd_lep_pair/new.odb	COUNT/owner read extra_copies
+231b8d7460e232b9cfd0eeb35d02482ea261cf081106b8b13d75b69c43e2391d	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/231b8d7460e2/in.odb	COUNT/owner read extra_copies
+231b8d7460e232b9cfd0eeb35d02482ea261cf081106b8b13d75b69c43e2391d	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/m6/065__ot_s81hd_lep_pair/new.odb	COUNT/owner read extra_copies
+bc6fcb305c1ab0f16a7386f1c3a856af18923d27f6a1edc3f34d288b7641890b	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/PIN-GAP/trim-packets/kv3_head_eighth_e0-bc6fcb305c1a/rb/6_final.odb	COUNT/owner read extra_copies
+bc6fcb305c1ab0f16a7386f1c3a856af18923d27f6a1edc3f34d288b7641890b	epyc7	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/kv3_head_eighth_e0-77bf22569002/new.odb	COUNT/owner read extra_copies
+bc6fcb305c1ab0f16a7386f1c3a856af18923d27f6a1edc3f34d288b7641890b	epyc8	/srv/opentallas-scratch2/claude/KV-SIGN/sw_kv3_head_eighth_e0/base/6_final.odb	COUNT/owner read extra_copies
+bc6fcb305c1ab0f16a7386f1c3a856af18923d27f6a1edc3f34d288b7641890b	epyc14	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/trimmed_copies/kv3_head_eighth_e0-c82e9c74fc4c-bc6fcb305c1a.odb.zst	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/PIN-GAP/trim-packets/kv3_pv_pair-4d01da57335a/rb/6_final.odb	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	intel3	/srv/opentallas-scratch2/claude/KV-SIGN/sw_kv3_pv_pair/base/6_final.odb	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	epyc7	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/kv3_pv_pair-5361273f29fd/new.odb	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	epyc8	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/pkt/kv3_pv_pair-4d01da57335a/base.odb	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	epyc9	/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pv_pair/out/new.odb	COUNT/owner read extra_copies
+4d01da57335a472f8ae7d54c600c336c991607a753285d34cfc1dc22bd9c4ab6	epyc14	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/trimmed_copies/kv3_pv_pair-5361273f29fd-4d01da57335a.odb.zst	COUNT/owner read extra_copies
+cda19c78a800e88a90693f70792d63afbfcac63c4a644cd6f6f683252521f6f2	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/DRC-FIX/m1v1-rep/kv_cland_w1045_ns_ddbeb-cf978a33ed95/6_final.odb	COUNT/owner read extra_copies
+cda19c78a800e88a90693f70792d63afbfcac63c4a644cd6f6f683252521f6f2	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/rep/vk/cda19c78a800/in.odb	COUNT/owner read extra_copies
+cda19c78a800e88a90693f70792d63afbfcac63c4a644cd6f6f683252521f6f2	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w1045_ns_ddbeb/in/base/6_final.odb	COUNT/owner read extra_copies
+cda19c78a800e88a90693f70792d63afbfcac63c4a644cd6f6f683252521f6f2	epyc10	/srv/opentallas-scratch2/claude/DRC-FIX/mass/shortchk/cda19c78a800.odb	COUNT/owner read extra_copies
+cda19c78a800e88a90693f70792d63afbfcac63c4a644cd6f6f683252521f6f2	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/cda19c78a800/in.odb	COUNT/owner read extra_copies
+914347d94210ecac540231de08f6c29a14c70c910a510e04f1dce07a2dde750a	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/DRC-FIX/m1v1-rep/kv_cland_w1057_ew_94a44-31478d1cec3c/m5/6_final.odb	COUNT/owner read extra_copies
+914347d94210ecac540231de08f6c29a14c70c910a510e04f1dce07a2dde750a	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/914347d94210.odb	COUNT/owner read extra_copies
+914347d94210ecac540231de08f6c29a14c70c910a510e04f1dce07a2dde750a	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w1057_ew_94a44/in/base/6_final.odb	COUNT/owner read extra_copies
+914347d94210ecac540231de08f6c29a14c70c910a510e04f1dce07a2dde750a	epyc10	/srv/opentallas-scratch2/claude/DRC-FIX/mass/shortchk/914347d94210.odb	COUNT/owner read extra_copies
+914347d94210ecac540231de08f6c29a14c70c910a510e04f1dce07a2dde750a	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/914347d94210/in.odb	COUNT/owner read extra_copies
+7c40b74270e15151669a1d7483153681884038e48a45f214d2d940f5d298126f	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv5/kv_cland_w1063_ew_dbe00/new.odb	COUNT/owner read extra_copies
+7c40b74270e15151669a1d7483153681884038e48a45f214d2d940f5d298126f	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w1063_ew_dbe00/in/base/6_final.odb	COUNT/owner read extra_copies
+7c40b74270e15151669a1d7483153681884038e48a45f214d2d940f5d298126f	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/7c40b74270e1/in.odb	COUNT/owner read extra_copies
+0afb01c400a990cb13d0d2954ca9186c25c49fed973f4cc9ea85e2e55bde1994	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv5/kv_cland_w1560_ew_0433f/new.odb	COUNT/owner read extra_copies
+0afb01c400a990cb13d0d2954ca9186c25c49fed973f4cc9ea85e2e55bde1994	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/0afb01c400a9.odb	COUNT/owner read extra_copies
+0afb01c400a990cb13d0d2954ca9186c25c49fed973f4cc9ea85e2e55bde1994	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w1560_ew_0433f/in/base/6_final.odb	COUNT/owner read extra_copies
+0afb01c400a990cb13d0d2954ca9186c25c49fed973f4cc9ea85e2e55bde1994	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/0afb01c400a9/in.odb	COUNT/owner read extra_copies
+99ac91e3c74d755153f79c180190c2aa1c67ad17a31b49ebeb0ae71998604600	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x38/kv_cland_w257_ew_69586/new.odb	COUNT/owner read extra_copies
+99ac91e3c74d755153f79c180190c2aa1c67ad17a31b49ebeb0ae71998604600	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/99ac91e3c74d.odb	COUNT/owner read extra_copies
+99ac91e3c74d755153f79c180190c2aa1c67ad17a31b49ebeb0ae71998604600	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/rings3/pk/kv_cland_w257_ew_69586/6_final.odb	COUNT/owner read extra_copies
+99ac91e3c74d755153f79c180190c2aa1c67ad17a31b49ebeb0ae71998604600	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/99ac91e3c74d/in.odb	COUNT/owner read extra_copies
+ee42f517e7d7353b56b47d77ff2d9f62b25b648be7a66312694710a93eb9e591	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x38/kv_cland_w268_ns_87877/new.odb	COUNT/owner read extra_copies
+ee42f517e7d7353b56b47d77ff2d9f62b25b648be7a66312694710a93eb9e591	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/ee42f517e7d7.odb	COUNT/owner read extra_copies
+ee42f517e7d7353b56b47d77ff2d9f62b25b648be7a66312694710a93eb9e591	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/rings3/pk2/kv_cland_w268_ns_87877/6_final.odb	COUNT/owner read extra_copies
+ee42f517e7d7353b56b47d77ff2d9f62b25b648be7a66312694710a93eb9e591	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/ee42f517e7d7/in.odb	COUNT/owner read extra_copies
+ba2aff0674629380564882c9adb3e54529f5dd02bc0fcbb9dfdc651b3351e8c9	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w523_ew_05742/new.odb	COUNT/owner read extra_copies
+ba2aff0674629380564882c9adb3e54529f5dd02bc0fcbb9dfdc651b3351e8c9	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6b/ba2aff067462/in.odb	COUNT/owner read extra_copies
+ba2aff0674629380564882c9adb3e54529f5dd02bc0fcbb9dfdc651b3351e8c9	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w523_ew_05742/in/base/6_final.odb	COUNT/owner read extra_copies
+ba2aff0674629380564882c9adb3e54529f5dd02bc0fcbb9dfdc651b3351e8c9	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/ba2aff067462/in.odb	COUNT/owner read extra_copies
+d9d98a0f417fa4a3f3a87e9c1bffdaffee5054d674743f4e2e8f84cfbc7618b9	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w523_ew_23deb/new.odb	COUNT/owner read extra_copies
+d9d98a0f417fa4a3f3a87e9c1bffdaffee5054d674743f4e2e8f84cfbc7618b9	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/d9d98a0f417f.odb	COUNT/owner read extra_copies
+d9d98a0f417fa4a3f3a87e9c1bffdaffee5054d674743f4e2e8f84cfbc7618b9	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w523_ew_23deb/in/base/6_final.odb	COUNT/owner read extra_copies
+d9d98a0f417fa4a3f3a87e9c1bffdaffee5054d674743f4e2e8f84cfbc7618b9	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/d9d98a0f417f/in.odb	COUNT/owner read extra_copies
+3587c36ec3c23aef34e8acec774478cb718f474cefc779db85cf2838a4831f66	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/blk/3587c36ec3c2.odb	COUNT/owner read extra_copies
+3587c36ec3c23aef34e8acec774478cb718f474cefc779db85cf2838a4831f66	epyc7	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6cland/3587c36ec3c2/in.odb	COUNT/owner read extra_copies
+3587c36ec3c23aef34e8acec774478cb718f474cefc779db85cf2838a4831f66	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w523_ns_23deb/in/base/6_final.odb	COUNT/owner read extra_copies
+3587c36ec3c23aef34e8acec774478cb718f474cefc779db85cf2838a4831f66	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6b/3587c36ec3c2/in.odb	COUNT/owner read extra_copies
+3587c36ec3c23aef34e8acec774478cb718f474cefc779db85cf2838a4831f66	epyc14	/srv/opentallas-scratch2/claude/KV-SIGN/rings_m1/db_new/kv_cland_w523_ns_23deb.full/new.odb	COUNT/owner read extra_copies
+9de048809477fc46e0aeef0d7e693f4dee37867596fd64c9e66079289d27ca94	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x38/kv_cland_w524_ns_52911/new.odb	COUNT/owner read extra_copies
+9de048809477fc46e0aeef0d7e693f4dee37867596fd64c9e66079289d27ca94	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/9de048809477.odb	COUNT/owner read extra_copies
+9de048809477fc46e0aeef0d7e693f4dee37867596fd64c9e66079289d27ca94	epyc8	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p17/kv_cland_w524_ns_52911/old.odb	COUNT/owner read extra_copies
+9de048809477fc46e0aeef0d7e693f4dee37867596fd64c9e66079289d27ca94	epyc9	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p17/kv_cland_w524_ns_52911/old.odb	COUNT/owner read extra_copies
+9de048809477fc46e0aeef0d7e693f4dee37867596fd64c9e66079289d27ca94	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/9de048809477/in.odb	COUNT/owner read extra_copies
+38a5c12a15e3ff85ca1ed28512363ac57e7c2dcd7cdc48fb4f43eabf7073fec3	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/blk/38a5c12a15e3.odb	COUNT/owner read extra_copies
+38a5c12a15e3ff85ca1ed28512363ac57e7c2dcd7cdc48fb4f43eabf7073fec3	epyc7	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6cland/38a5c12a15e3/in.odb	COUNT/owner read extra_copies
+38a5c12a15e3ff85ca1ed28512363ac57e7c2dcd7cdc48fb4f43eabf7073fec3	epyc8	/srv/opentallas-scratch2/claude/COUNT-s6b/38a5c12a15e3/in.odb	COUNT/owner read extra_copies
+38a5c12a15e3ff85ca1ed28512363ac57e7c2dcd7cdc48fb4f43eabf7073fec3	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w544_ns_695d2/in/base/6_final.odb	COUNT/owner read extra_copies
+38a5c12a15e3ff85ca1ed28512363ac57e7c2dcd7cdc48fb4f43eabf7073fec3	epyc14	/srv/opentallas-scratch2/claude/KV-SIGN/rings_m1/db_new/kv_cland_w544_ns_695d2.full/new.odb	COUNT/owner read extra_copies
+156159ac90b86489ed81d72d93fe163dca98faab4107db5947ceb682428cf40a	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w549_ew_bf94f/new.odb	COUNT/owner read extra_copies
+156159ac90b86489ed81d72d93fe163dca98faab4107db5947ceb682428cf40a	epyc8	/srv/opentallas-scratch2/claude/COUNT-s6b/156159ac90b8/in.odb	COUNT/owner read extra_copies
+156159ac90b86489ed81d72d93fe163dca98faab4107db5947ceb682428cf40a	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/156159ac90b8/in.odb	COUNT/owner read extra_copies
+403c7adccf17c5ae1c3b813cae02c16e5d757b45ac3b3e2532f847f4ea889c9e	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w549_ns_ebde9/new.odb	COUNT/owner read extra_copies
+403c7adccf17c5ae1c3b813cae02c16e5d757b45ac3b3e2532f847f4ea889c9e	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/403c7adccf17.odb	COUNT/owner read extra_copies
+403c7adccf17c5ae1c3b813cae02c16e5d757b45ac3b3e2532f847f4ea889c9e	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w549_ns_ebde9/in/base/6_final.odb	COUNT/owner read extra_copies
+403c7adccf17c5ae1c3b813cae02c16e5d757b45ac3b3e2532f847f4ea889c9e	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6b/403c7adccf17/in.odb	COUNT/owner read extra_copies
+403c7adccf17c5ae1c3b813cae02c16e5d757b45ac3b3e2532f847f4ea889c9e	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/403c7adccf17/in.odb	COUNT/owner read extra_copies
+6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w550_ns_45e4b/new.odb	COUNT/owner read extra_copies
+6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/6a4bc6ec1573.odb	COUNT/owner read extra_copies
+6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w550_ns_45e4b/in/base/6_final.odb	COUNT/owner read extra_copies
+6a4bc6ec1573c7b7a243154f210c93a18d8519ce5fec3288298cff14a133ce85	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/6a4bc6ec1573/in.odb	COUNT/owner read extra_copies
+3913e827c5b107dd7d8c5a82f220477c7eb3e78512a41c57cb2281c9f22f4e8a	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w553_ns_b2e63/new.odb	COUNT/owner read extra_copies
+3913e827c5b107dd7d8c5a82f220477c7eb3e78512a41c57cb2281c9f22f4e8a	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6b/3913e827c5b1/in.odb	COUNT/owner read extra_copies
+3913e827c5b107dd7d8c5a82f220477c7eb3e78512a41c57cb2281c9f22f4e8a	epyc8	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p17/kv_cland_w553_ns_b2e63/old.odb	COUNT/owner read extra_copies
+3913e827c5b107dd7d8c5a82f220477c7eb3e78512a41c57cb2281c9f22f4e8a	epyc9	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p17/kv_cland_w553_ns_b2e63/old.odb	COUNT/owner read extra_copies
+3913e827c5b107dd7d8c5a82f220477c7eb3e78512a41c57cb2281c9f22f4e8a	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/3913e827c5b1/in.odb	COUNT/owner read extra_copies
+1e5707924c631c5d14d9a991e7724bc7140eebe967465765880cfd24659d48d1	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/kv8/kv_cland_w573_ns_a0a9f/new.odb	COUNT/owner read extra_copies
+1e5707924c631c5d14d9a991e7724bc7140eebe967465765880cfd24659d48d1	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w573_ns_a0a9f/in/base/6_final.odb	COUNT/owner read extra_copies
+1e5707924c631c5d14d9a991e7724bc7140eebe967465765880cfd24659d48d1	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6b/1e5707924c63/in.odb	COUNT/owner read extra_copies
+1e5707924c631c5d14d9a991e7724bc7140eebe967465765880cfd24659d48d1	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/1e5707924c63/in.odb	COUNT/owner read extra_copies
+09de8060064cac3cb919e134cb17c9a951d263c2a5ea0770121614b66415384e	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p18/kv_cland_w652_ns_2a350/old.odb	COUNT/owner read extra_copies
+09de8060064cac3cb919e134cb17c9a951d263c2a5ea0770121614b66415384e	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/09de8060064c.odb	COUNT/owner read extra_copies
+09de8060064cac3cb919e134cb17c9a951d263c2a5ea0770121614b66415384e	epyc8	/srv/opentallas-scratch2/claude/COUNT/simout/ex_p18/kv_cland_w652_ns_2a350/old.odb	COUNT/owner read extra_copies
+09de8060064cac3cb919e134cb17c9a951d263c2a5ea0770121614b66415384e	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w652_ns_2a350/in/base/6_final.odb	COUNT/owner read extra_copies
+09de8060064cac3cb919e134cb17c9a951d263c2a5ea0770121614b66415384e	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/09de8060064c/in.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/blk/33122f38e90e.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	intel3	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/33122f38e90e.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	epyc7	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6cland/33122f38e90e/in.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	epyc8	/srv/opentallas-scratch2/claude/COUNT/v4chk/33122f38e90e/db.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	epyc10	/srv/opentallas-scratch2/claude/QC-REBUILD/ir10/db/kv_cland_w653_ns_304c2.odb	COUNT/owner read extra_copies
+33122f38e90e081325741d064f8ac57c41b19e195937548554091bd8a3deb742	epyc14	/srv/opentallas-scratch2/claude/KV-SIGN/rings_m1/db_new/kv_cland_w653_ns_304c2.full/new.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/blk/089d7f0226c9.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	intel3	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/089d7f0226c9.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	epyc7	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6cland/089d7f0226c9/in.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	epyc8	/srv/opentallas-scratch2/claude/COUNT/v4chk/089d7f0226c9/db.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	epyc10	/srv/opentallas-scratch2/claude/QC-REBUILD/ir10/db/kv_cland_w672_ns_3ae78.odb	COUNT/owner read extra_copies
+089d7f0226c93ef9297e4cb3370d21185bfd96ea70e16030b88dd4deb6b8f3fa	epyc14	/srv/opentallas-scratch2/claude/KV-SIGN/rings_m1/db_new/kv_cland_w672_ns_3ae78.full/new.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/blk/d1954d1bfdce.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	intel3	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/d1954d1bfdce.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	epyc7	/srv/opentallas-scratch2/claude/SF-KV-HUB/s6cland/d1954d1bfdce/in.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	epyc8	/srv/opentallas-scratch2/claude/COUNT/v4chk/d1954d1bfdce/db.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/d1954d1bfdce.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	epyc10	/srv/opentallas-scratch2/claude/QC-REBUILD/ir10/db/kv_cland_w781_ns_9f2d9.odb	COUNT/owner read extra_copies
+d1954d1bfdceb675f0f6fecbafec409346c1e4a006fdb514e0b8153c67232607	epyc14	/srv/opentallas-scratch2/claude/KV-SIGN/rings_m1/db_new/kv_cland_w781_ns_9f2d9.full/new.odb	COUNT/owner read extra_copies
+435377f75495ad2db0d41bcf5e42e2d76d4ed8d38d0df081742577a8b4ff2fe1	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/DRC-FIX/m1v1-rep/kv_cland_w800_ns_d4b51-9f324c9700cc/6_final.odb	COUNT/owner read extra_copies
+435377f75495ad2db0d41bcf5e42e2d76d4ed8d38d0df081742577a8b4ff2fe1	epyc9	/srv/opentallas-scratch2/claude/KV-SIGN/m4/kv_cland_w800_ns_d4b51/in/base/6_final.odb	COUNT/owner read extra_copies
+435377f75495ad2db0d41bcf5e42e2d76d4ed8d38d0df081742577a8b4ff2fe1	epyc10	/srv/opentallas-scratch2/claude/DRC-FIX/mass/shortchk/435377f75495.odb	COUNT/owner read extra_copies
+435377f75495ad2db0d41bcf5e42e2d76d4ed8d38d0df081742577a8b4ff2fe1	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/435377f75495/in.odb	COUNT/owner read extra_copies
+6b4425e6bdeac681b5eecb7eba549a0ea9fcc4cb5397e454c392d3d43ae03a17	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_cdc_ch-6b4425e6bdea/6_final.odb	COUNT/owner read extra_copies
+6b4425e6bdeac681b5eecb7eba549a0ea9fcc4cb5397e454c392d3d43ae03a17	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/mass/kv7/qkd_hr_cdc_ch/counted.odb	COUNT/owner read extra_copies
+6b4425e6bdeac681b5eecb7eba549a0ea9fcc4cb5397e454c392d3d43ae03a17	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_cdc_ch-new.odb	COUNT/owner read extra_copies
+6b4425e6bdeac681b5eecb7eba549a0ea9fcc4cb5397e454c392d3d43ae03a17	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/6b4425e6bdea/in.odb	COUNT/owner read extra_copies
+e6c018ab6f17d20c935559f05af3940a0a570389024db4e219b399c0fd47d4f9	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_cdc_ci-e6c018ab6f17/6_final.odb	COUNT/owner read extra_copies
+e6c018ab6f17d20c935559f05af3940a0a570389024db4e219b399c0fd47d4f9	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/e6c018ab6f17/counted.odb	COUNT/owner read extra_copies
+e6c018ab6f17d20c935559f05af3940a0a570389024db4e219b399c0fd47d4f9	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/e6c018ab6f17.odb	COUNT/owner read extra_copies
+e6c018ab6f17d20c935559f05af3940a0a570389024db4e219b399c0fd47d4f9	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_cdc_ci-new.odb	COUNT/owner read extra_copies
+e6c018ab6f17d20c935559f05af3940a0a570389024db4e219b399c0fd47d4f9	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/e6c018ab6f17/in.odb	COUNT/owner read extra_copies
+6143373b54041f209848fe319a2b637a75fdca62c266b32ab69639e8bb504e4a	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_cdc_hi-6143373b5404/6_final.odb	COUNT/owner read extra_copies
+6143373b54041f209848fe319a2b637a75fdca62c266b32ab69639e8bb504e4a	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/6143373b5404.odb	COUNT/owner read extra_copies
+6143373b54041f209848fe319a2b637a75fdca62c266b32ab69639e8bb504e4a	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_cdc_hi-new.odb	COUNT/owner read extra_copies
+6143373b54041f209848fe319a2b637a75fdca62c266b32ab69639e8bb504e4a	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/6143373b5404/in.odb	COUNT/owner read extra_copies
+2776632644bbf0353121678eafd07662fe1718968e4a38562f776c60184aef60	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_cdc_pc-2776632644bb/6_final.odb	COUNT/owner read extra_copies
+2776632644bbf0353121678eafd07662fe1718968e4a38562f776c60184aef60	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/2776632644bb/counted.odb	COUNT/owner read extra_copies
+2776632644bbf0353121678eafd07662fe1718968e4a38562f776c60184aef60	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_cdc_pc-new.odb	COUNT/owner read extra_copies
+2776632644bbf0353121678eafd07662fe1718968e4a38562f776c60184aef60	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/2776632644bb/in.odb	COUNT/owner read extra_copies
+368b6a083ba975cc66df02c2ee2f93c6641fefbbfc8364404900b65c0b9691a6	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_core_queue-368b6a083ba9/6_final.odb	COUNT/owner read extra_copies
+368b6a083ba975cc66df02c2ee2f93c6641fefbbfc8364404900b65c0b9691a6	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_core_queue-new.odb	COUNT/owner read extra_copies
+368b6a083ba975cc66df02c2ee2f93c6641fefbbfc8364404900b65c0b9691a6	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/368b6a083ba9/in.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_core_rx-63d828927ae0/6_final.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/63d828927ae0/counted.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/63d828927ae0.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	epyc8	/srv/opentallas-scratch2/claude/RESIGN-M4/u2c/63d828927ae0/counted.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	epyc9	/srv/opentallas-scratch2/claude/SF-KV-QKD/lefchk/in/qkd_hr_core_rx-new.odb	COUNT/owner read extra_copies
+63d828927ae0e4350320a91560996df5e0683952352c1716e9222d8505c73a40	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/m6/033__qkd_hr_core_rx/new.odb	COUNT/owner read extra_copies
+98371a8e5a048bf84ace206641ae0c5f433ca835bef51170b0effa64a3611a29	intel2	/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/qkd_hr_ingest_eng_R2/base/6_final.odb	COUNT/owner read extra_copies
+98371a8e5a048bf84ace206641ae0c5f433ca835bef51170b0effa64a3611a29	epyc8	/srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/qkd_hr_ingest_eng_R2-98371a8e5a04-n/in.odb	COUNT/owner read extra_copies
+98371a8e5a048bf84ace206641ae0c5f433ca835bef51170b0effa64a3611a29	epyc14	/srv/opentallas-scratch2/claude/TOOLFIX-O/coredb/98371a8e5a048bf84ace206641ae0c5f433ca835bef51170b0effa64a3611a29/6_final.odb	COUNT/owner read extra_copies
+d4e8ba3cfa65cf52de2902fb20497a62f0ca9776a92cc444a8ea0756697711ae	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_phy_adp-d4e8ba3cfa65/6_final.odb	COUNT/owner read extra_copies
+d4e8ba3cfa65cf52de2902fb20497a62f0ca9776a92cc444a8ea0756697711ae	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/d4e8ba3cfa65/in.odb	COUNT/owner read extra_copies
+d9c39b1f586ff0d5939a340061bdfcb725074c05aece53f6d1358938cd4fdbad	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-KV-QKD/m1v1-1228/qkd_hr_phy_pad-d9c39b1f586f/6_final.odb	COUNT/owner read extra_copies
+d9c39b1f586ff0d5939a340061bdfcb725074c05aece53f6d1358938cd4fdbad	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/d9c39b1f586f/counted.odb	COUNT/owner read extra_copies
+d9c39b1f586ff0d5939a340061bdfcb725074c05aece53f6d1358938cd4fdbad	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/d9c39b1f586f/in.odb	COUNT/owner read extra_copies
+d9c39b1f586ff0d5939a340061bdfcb725074c05aece53f6d1358938cd4fdbad	epyc14	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/d9c39b1f586f_r2/counted.odb	COUNT/owner read extra_copies
+87e40febf279d29c812df88d88cf73b8736fa66ccbc4a53414e0bddff8a8e2cb	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x64/qfd_dv_s8_crh_rp1/new.odb	COUNT/owner read extra_copies
+87e40febf279d29c812df88d88cf73b8736fa66ccbc4a53414e0bddff8a8e2cb	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/87e40febf279.odb	COUNT/owner read extra_copies
+87e40febf279d29c812df88d88cf73b8736fa66ccbc4a53414e0bddff8a8e2cb	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/87e40febf279/in.odb	COUNT/owner read extra_copies
+6b0a843a8c1a55cf729d68859826069f0fb65f58d1ef55f05825906763afd974	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x52/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/new.odb	COUNT/owner read extra_copies
+6b0a843a8c1a55cf729d68859826069f0fb65f58d1ef55f05825906763afd974	epyc7	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/6b0a843a8c1a/counted.odb	COUNT/owner read extra_copies
+6b0a843a8c1a55cf729d68859826069f0fb65f58d1ef55f05825906763afd974	epyc14	/srv/opentallas-scratch2/claude/SF-QC-SLWE2/so/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/new/base/6_final.odb	COUNT/owner read extra_copies
+d37ee9ddf710fd29c6d51511191c485bffc6b6de13acc8e1a9998c0a0090bbce	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/qfd_dv_s8_station_tail1_h16_n9_s11_bt3/old.odb	COUNT/owner read extra_copies
+d37ee9ddf710fd29c6d51511191c485bffc6b6de13acc8e1a9998c0a0090bbce	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/d37ee9ddf710/counted.odb	COUNT/owner read extra_copies
+d37ee9ddf710fd29c6d51511191c485bffc6b6de13acc8e1a9998c0a0090bbce	epyc7	/srv/opentallas-scratch2/claude/SF-QC-SLWE2/so/qfd_dv_s8_station_tail1_h16_n9_s11_bt3/new/base/6_final.odb	COUNT/owner read extra_copies
+d37ee9ddf710fd29c6d51511191c485bffc6b6de13acc8e1a9998c0a0090bbce	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/d37ee9ddf710/in.odb	COUNT/owner read extra_copies
+c8f5a94b5d3926c6fe2511a222d54184382b0980fb460aee1142b93d9c216641	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x52/qfd_dv_s8_station_tail1_h17_n9_s10_bt3/new.odb	COUNT/owner read extra_copies
+c8f5a94b5d3926c6fe2511a222d54184382b0980fb460aee1142b93d9c216641	epyc14	/srv/opentallas-scratch2/claude/SF-QC-SLWE2/so/qfd_dv_s8_station_tail1_h17_n9_s10_bt3/new/base/6_final.odb	COUNT/owner read extra_copies
+f175dbb19ff0bf05e86e7d9cf0b8d9fa27aeba8ae00067933a3b98ce2eb64be0	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x46/qfd_dv_s8_tap_bounded/new.odb	COUNT/owner read extra_copies
+f175dbb19ff0bf05e86e7d9cf0b8d9fa27aeba8ae00067933a3b98ce2eb64be0	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/f175dbb19ff0/in.odb	COUNT/owner read extra_copies
+0fefef3a1e325410e57b5dd72408c90082afe16e85adbdafa6fa3d5d818757c8	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/sle_cland_w517_n_s10_2/new.odb	COUNT/owner read extra_copies
+0fefef3a1e325410e57b5dd72408c90082afe16e85adbdafa6fa3d5d818757c8	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/0fefef3a1e32.odb	COUNT/owner read extra_copies
+0fefef3a1e325410e57b5dd72408c90082afe16e85adbdafa6fa3d5d818757c8	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/0fefef3a1e32.odb	COUNT/owner read extra_copies
+4f8f5f9260df38a12df01e4f195069360a71de611a26a3cb93072690e67a1c30	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/sle_cland_w537_e_s10/new.odb	COUNT/owner read extra_copies
+4f8f5f9260df38a12df01e4f195069360a71de611a26a3cb93072690e67a1c30	epyc8	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/4f8f5f9260df.odb	COUNT/owner read extra_copies
+4f8f5f9260df38a12df01e4f195069360a71de611a26a3cb93072690e67a1c30	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/4f8f5f9260df.odb	COUNT/owner read extra_copies
+a65c14e5965018b890dc54ebec4f9e821200ad46507070843d4b492945abd9ae	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/sle_cland_w537_w_s10/new.odb	COUNT/owner read extra_copies
+a65c14e5965018b890dc54ebec4f9e821200ad46507070843d4b492945abd9ae	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/a65c14e59650.odb	COUNT/owner read extra_copies
+a65c14e5965018b890dc54ebec4f9e821200ad46507070843d4b492945abd9ae	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/a65c14e59650.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/sle_cland_w765_e_200/old.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/269fa4ef1b9f/counted.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/269fa4ef1b9f.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	epyc8	/srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/so/sle_cland_w765_e_200/new/base/6_final.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	epyc9	/srv/opentallas-scratch2/claude/QC-SIGN-A/m1fix/so/sle_cland_w765_e_200.lintv0/new/base/6_final.odb	COUNT/owner read extra_copies
+269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/m6/057__sle_cland_w765_e_200/new.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x24/sta_cland_w1081_e_s18/new.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_cland_w1081_e_s18__9f80815233a6.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/9f80815233a6.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	epyc8	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_cland_w1081_e_s18__9f80815233a6.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	epyc9	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_cland_w1081_e_s18__9f80815233a6.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	epyc10	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_cland_w1081_e_s18__9f80815233a6.odb	COUNT/owner read extra_copies
+9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/9f80815233a6/in.odb	COUNT/owner read extra_copies
+6805bb03ce73da63ff4bae0bd5c94cb2542dd9426642ac02a94d8952d56b8434	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/ex_b1/sta_cland_w537_s_s10_1/new.odb	COUNT/owner read extra_copies
+6805bb03ce73da63ff4bae0bd5c94cb2542dd9426642ac02a94d8952d56b8434	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/6805bb03ce73.odb	COUNT/owner read extra_copies
+6805bb03ce73da63ff4bae0bd5c94cb2542dd9426642ac02a94d8952d56b8434	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/6805bb03ce73.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x56/sta_region_nb0_h15_n9_s11_bt3/new.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_region_nb0_h15_n9_s11_bt3__cc4bb4ef46a3.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	epyc8	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_region_nb0_h15_n9_s11_bt3__cc4bb4ef46a3.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	epyc9	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_region_nb0_h15_n9_s11_bt3__cc4bb4ef46a3.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	epyc10	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/in/cores/sta_region_nb0_h15_n9_s11_bt3__cc4bb4ef46a3.odb	COUNT/owner read extra_copies
+cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/cc4bb4ef46a3/in.odb	COUNT/owner read extra_copies
+9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521cedd911ed7663b8df	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x69/sta_region_nb0_h17_n7_s8_bt3/new.odb	COUNT/owner read extra_copies
+9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521cedd911ed7663b8df	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/9d328e794424/counted.odb	COUNT/owner read extra_copies
+9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521cedd911ed7663b8df	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/9d328e794424/in.odb	COUNT/owner read extra_copies
+9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521cedd911ed7663b8df	epyc9	/srv/opentallas-scratch2/claude/SF-QC-SLWE2/so/sta_region_nb0_h17_n7_s8_bt3.src_fanout/new/base/6_final.odb	COUNT/owner read extra_copies
+2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x52db/2aeab9290ede.odb	COUNT/owner read extra_copies
+2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/2aeab9290ede/counted.odb	COUNT/owner read extra_copies
+2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	epyc7	/srv/opentallas-scratch2/claude/SF-QC-SLWE2/so/sta_region_nb0_h18_n7_s8_bt3/new/base/6_final.odb	COUNT/owner read extra_copies
+2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/2aeab9290ede/in.odb	COUNT/owner read extra_copies
+f4668b0109124edffc402716db47456c42a13deef362f1f55bebf74200d90a28	intel2	/srv/opentallas-scratch2/claude/COUNT/keep1229/dsdv_slice_c3x_C__t1/6_final.odb	COUNT/owner read extra_copies
+f4668b0109124edffc402716db47456c42a13deef362f1f55bebf74200d90a28	epyc7	/srv/opentallas-scratch2/claude/COUNT/keep1229/dsdv_slice_c3x_C__t1/6_final.odb	COUNT/owner read extra_copies
+b4a1d88deb8047df3d95a712956006b9e3d32a2aba3dbf27d8e058248e080c7c	intel2	/srv/opentallas-scratch2/claude/COUNT/keep/s1/iq_C_b4a1d88deb80/6_final.odb	COUNT/owner read extra_copies
+b4a1d88deb8047df3d95a712956006b9e3d32a2aba3dbf27d8e058248e080c7c	epyc9	/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_iq_C__t1_r2/work/gen/dsdv_slice_iq_C__t1/run/results/asap7/dp_dsdv_slice_iq_C__t1/base/6_final.odb	COUNT/owner read extra_copies
+b4a1d88deb8047df3d95a712956006b9e3d32a2aba3dbf27d8e058248e080c7c	epyc14	/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/stage1_copy/iq_b4a1d88deb80/6_final.odb	COUNT/owner read extra_copies
+157d95a4102ad6218ab25667c4ddbd6255f278c8f4e4a6db18f15f8f5c3159e3	intel2	/srv/opentallas-scratch2/claude/COUNT/keep/s1/kv512_C_157d95a4102a/6_final.odb	COUNT/owner read extra_copies
+157d95a4102ad6218ab25667c4ddbd6255f278c8f4e4a6db18f15f8f5c3159e3	epyc9	/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/k291_kv512_C__t1_r5/work/gen/dsdv_slice_kv512_C__t1/run/results/asap7/dp_dsdv_slice_kv512_C__t1/base/6_final.odb	COUNT/owner read extra_copies
+157d95a4102ad6218ab25667c4ddbd6255f278c8f4e4a6db18f15f8f5c3159e3	epyc14	/srv/opentallas-scratch2/claude/IQ-LEPW-KV512/stage1_copy/kv512_157d95a4102a/6_final.odb	COUNT/owner read extra_copies
+86c785c92ff70e951fd34423e0e95311e41bc99e70f8b2ea43c1b9d305ce95b4	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/dsfd_node_LLd-86c785c92ff7/kitl/base/6_final.odb	COUNT/owner read extra_copies
+86c785c92ff70e951fd34423e0e95311e41bc99e70f8b2ea43c1b9d305ce95b4	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/86c785c92ff7/counted.odb	COUNT/owner read extra_copies
+86c785c92ff70e951fd34423e0e95311e41bc99e70f8b2ea43c1b9d305ce95b4	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/86c785c92ff7.odb	COUNT/owner read extra_copies
+86c785c92ff70e951fd34423e0e95311e41bc99e70f8b2ea43c1b9d305ce95b4	epyc8	/srv/opentallas-scratch2/claude/SF-SVC-S6/dbs/86c785c92ff7.odb	COUNT/owner read extra_copies
+86c785c92ff70e951fd34423e0e95311e41bc99e70f8b2ea43c1b9d305ce95b4	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/86c785c92ff7/in.odb	COUNT/owner read extra_copies
+941378451bb930bea08f285e6bfe719ab50b3bf2ff991b228cfa435bce40741c	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/dsfd_node_LLfd-941378451bb9/kitl/base/6_final.odb	COUNT/owner read extra_copies
+941378451bb930bea08f285e6bfe719ab50b3bf2ff991b228cfa435bce40741c	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/941378451bb9/counted.odb	COUNT/owner read extra_copies
+941378451bb930bea08f285e6bfe719ab50b3bf2ff991b228cfa435bce40741c	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/941378451bb9.odb	COUNT/owner read extra_copies
+941378451bb930bea08f285e6bfe719ab50b3bf2ff991b228cfa435bce40741c	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/941378451bb9/in.odb	COUNT/owner read extra_copies
+abf30fc5696bc69b66cfc94226384dbe17f93afabf4cd4c848280ef0c1aa3f89	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/dsfd_node_LLfu-abf30fc5696b/kitl/base/6_final.odb	COUNT/owner read extra_copies
+abf30fc5696bc69b66cfc94226384dbe17f93afabf4cd4c848280ef0c1aa3f89	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/abf30fc5696b/counted.odb	COUNT/owner read extra_copies
+abf30fc5696bc69b66cfc94226384dbe17f93afabf4cd4c848280ef0c1aa3f89	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/abf30fc5696b.odb	COUNT/owner read extra_copies
+abf30fc5696bc69b66cfc94226384dbe17f93afabf4cd4c848280ef0c1aa3f89	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/abf30fc5696b/in.odb	COUNT/owner read extra_copies
+848a8d94d821ad6d469fe2c3ca012bb3727b4c36c35f28642e85aa7575ddd722	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/dsfd_node_NNfu-848a8d94d821/kitl/base/6_final.odb	COUNT/owner read extra_copies
+848a8d94d821ad6d469fe2c3ca012bb3727b4c36c35f28642e85aa7575ddd722	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/848a8d94d821.odb	COUNT/owner read extra_copies
+848a8d94d821ad6d469fe2c3ca012bb3727b4c36c35f28642e85aa7575ddd722	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/848a8d94d821/in.odb	COUNT/owner read extra_copies
+5d768ed27c9425e19b08199fef1a8890dcb40348cd9cfb51ab238a077dea4766	epyc8	/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t294/kit/gen/gunit__t1/run/results/asap7/dp_gunit__t1/base/6_final.odb	COUNT/owner read extra_copies
+5d768ed27c9425e19b08199fef1a8890dcb40348cd9cfb51ab238a077dea4766	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/gunit__t1-5d768ed27c94.odb	COUNT/owner read extra_copies
+5e96e3418367c6b30abe4c7e077bf27360372c5a5c55dd2e139527034bc517bb	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/ot_dsrom_su_hcpost_lane_pr-5e96e3418367/kitl/base/6_final.odb	COUNT/owner read extra_copies
+5e96e3418367c6b30abe4c7e077bf27360372c5a5c55dd2e139527034bc517bb	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/5e96e3418367/counted.odb	COUNT/owner read extra_copies
+5e96e3418367c6b30abe4c7e077bf27360372c5a5c55dd2e139527034bc517bb	epyc7	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/5e96e3418367/counted.odb	COUNT/owner read extra_copies
+5e96e3418367c6b30abe4c7e077bf27360372c5a5c55dd2e139527034bc517bb	epyc8	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/5e96e3418367/counted.odb	COUNT/owner read extra_copies
+5e96e3418367c6b30abe4c7e077bf27360372c5a5c55dd2e139527034bc517bb	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/5e96e3418367/in.odb	COUNT/owner read extra_copies
+e4185f4adcbf0abc870b9b53af75939881016715503ce04c78eb2a48633497c2	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x79/ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26/new.odb	COUNT/owner read extra_copies
+e4185f4adcbf0abc870b9b53af75939881016715503ce04c78eb2a48633497c2	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/e4185f4adcbf/in.odb	COUNT/owner read extra_copies
+e4185f4adcbf0abc870b9b53af75939881016715503ce04c78eb2a48633497c2	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/e4185f4adcbf.odb	COUNT/owner read extra_copies
+47cc5a7b4ea8bf9d3c187ccea66e3832d74aec71afe8dc989e5058c249709034	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x79/ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d/new.odb	COUNT/owner read extra_copies
+47cc5a7b4ea8bf9d3c187ccea66e3832d74aec71afe8dc989e5058c249709034	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/47cc5a7b4ea8/in.odb	COUNT/owner read extra_copies
+47cc5a7b4ea8bf9d3c187ccea66e3832d74aec71afe8dc989e5058c249709034	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/47cc5a7b4ea8.odb	COUNT/owner read extra_copies
+587db37a6bb22537511be7b1ec9f5d95b6a3a72139ac03650f1554e4cc9d1e4b	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x79/ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0/new.odb	COUNT/owner read extra_copies
+587db37a6bb22537511be7b1ec9f5d95b6a3a72139ac03650f1554e4cc9d1e4b	intel3	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/587db37a6bb2.odb	COUNT/owner read extra_copies
+587db37a6bb22537511be7b1ec9f5d95b6a3a72139ac03650f1554e4cc9d1e4b	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/587db37a6bb2/in.odb	COUNT/owner read extra_copies
+42f601bf6e2f980735ef81337cf66e172c20021f55362c88d4cfcc5a8ac814f1	intel2	/srv/opentallas-scratch2/claude/COUNT/simout/k_x79/ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd/new.odb	COUNT/owner read extra_copies
+42f601bf6e2f980735ef81337cf66e172c20021f55362c88d4cfcc5a8ac814f1	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6d/42f601bf6e2f/in.odb	COUNT/owner read extra_copies
+42f601bf6e2f980735ef81337cf66e172c20021f55362c88d4cfcc5a8ac814f1	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/42f601bf6e2f.odb	COUNT/owner read extra_copies
+df9740a971d81535c27cd1077d3ef793042f1cdd1b19b0d4b6941ded18eb70fd	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/B-ot_s81_su_smd_fold2-df9740a971d8/kitl/base/6_final.odb	COUNT/owner read extra_copies
+df9740a971d81535c27cd1077d3ef793042f1cdd1b19b0d4b6941ded18eb70fd	epyc7	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/df9740a971d8/counted.odb	COUNT/owner read extra_copies
+df9740a971d81535c27cd1077d3ef793042f1cdd1b19b0d4b6941ded18eb70fd	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/df9740a971d8/in.odb	COUNT/owner read extra_copies
+1e2432bb3bb3b0f1597f430d7147adc508a46b9cf89abe30cf18187ff16b91f6	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/C-ot_s81_su_sml_fold2-1e2432bb3bb3/kitl/base/6_final.odb	COUNT/owner read extra_copies
+1e2432bb3bb3b0f1597f430d7147adc508a46b9cf89abe30cf18187ff16b91f6	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/1e2432bb3bb3.odb	COUNT/owner read extra_copies
+1e2432bb3bb3b0f1597f430d7147adc508a46b9cf89abe30cf18187ff16b91f6	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/1e2432bb3bb3/in.odb	COUNT/owner read extra_copies
+63f1439498de3c26496a484d404fdeca271fde851d530c6a0e0c038915165887	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/C-ot_s81_su_smr-63f1439498de/kitl/base/6_final.odb	COUNT/owner read extra_copies
+63f1439498de3c26496a484d404fdeca271fde851d530c6a0e0c038915165887	intel3	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/63f1439498de/counted.odb	COUNT/owner read extra_copies
+63f1439498de3c26496a484d404fdeca271fde851d530c6a0e0c038915165887	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/m8w/db/63f1439498de.odb	COUNT/owner read extra_copies
+63f1439498de3c26496a484d404fdeca271fde851d530c6a0e0c038915165887	epyc8	/srv/opentallas-scratch2/claude/SF-SVC-DSFD/pinI/63f1439498de/kitl/base/6_final.odb	COUNT/owner read extra_copies
+63f1439498de3c26496a484d404fdeca271fde851d530c6a0e0c038915165887	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/63f1439498de/in.odb	COUNT/owner read extra_copies
+f3deb30def984ac155473a44b6961849a90bb37c736bafe12c299e7d3b4b183e	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-SVC-DSFD/C-ot_s81_svc_merge_h4-f3deb30def98/kitl/base/6_final.odb	COUNT/owner read extra_copies
+f3deb30def984ac155473a44b6961849a90bb37c736bafe12c299e7d3b4b183e	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6d/f3deb30def98/in.odb	COUNT/owner read extra_copies
+414ad3fffad27950c6ae249bd9a6cf28b29caf4958bcdb73da4bbe12aca6e684	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-S81-CSLICE/attn_hcore-414ad3fffad2/6_final.odb	COUNT/owner read extra_copies
+414ad3fffad27950c6ae249bd9a6cf28b29caf4958bcdb73da4bbe12aca6e684	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/rep/in/attn_hcore-414ad3fffad2.odb	COUNT/owner read extra_copies
+414ad3fffad27950c6ae249bd9a6cf28b29caf4958bcdb73da4bbe12aca6e684	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6b/414ad3fffad2/in.odb	COUNT/owner read extra_copies
+414ad3fffad27950c6ae249bd9a6cf28b29caf4958bcdb73da4bbe12aca6e684	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81c_attn_hcore-414ad3fffad2.odb	COUNT/owner read extra_copies
+ad92659a74564a25146123b1af3a01260de09253a980b6267be2dd6403173993	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-S81-CSLICE/egn-ad92659a7456/6_final.odb	COUNT/owner read extra_copies
+ad92659a74564a25146123b1af3a01260de09253a980b6267be2dd6403173993	epyc8	/srv/opentallas-scratch2/claude/COUNT-s6b/ad92659a7456/in.odb	COUNT/owner read extra_copies
+ad92659a74564a25146123b1af3a01260de09253a980b6267be2dd6403173993	epyc9	/srv/opentallas-scratch2/claude/DRC-FIX/rep/in/egn-ad92659a7456.odb	COUNT/owner read extra_copies
+ad92659a74564a25146123b1af3a01260de09253a980b6267be2dd6403173993	epyc10	/srv/opentallas-scratch2/claude/SF-S81-CSLICE/incoming/egn-ad92659a7456/new.odb	COUNT/owner read extra_copies
+ad92659a74564a25146123b1af3a01260de09253a980b6267be2dd6403173993	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81sl_egn-ad92659a7456.odb	COUNT/owner read extra_copies
+5809928777628c032aeac61075cd2e095cd99c9bf6173cb10b3737043e6825bb	intel2	/srv/opentallas-scratch2/claude/TOOLFIX/libproof/ve_s-580992877762/kitl/base/6_final.odb	COUNT/owner read extra_copies
+5809928777628c032aeac61075cd2e095cd99c9bf6173cb10b3737043e6825bb	epyc7	/srv/opentallas-scratch2/claude/DRC-FIX/rep/in/ve_s-580992877762.odb	COUNT/owner read extra_copies
+5809928777628c032aeac61075cd2e095cd99c9bf6173cb10b3737043e6825bb	epyc10	/srv/opentallas-scratch2/claude/TOOLFIX/libproof/ve_s-580992877762/kitl/base/6_final.odb	COUNT/owner read extra_copies
+5809928777628c032aeac61075cd2e095cd99c9bf6173cb10b3737043e6825bb	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81sl_ve_s-580992877762.odb	COUNT/owner read extra_copies
+4690c41caa930f29d6d1760136b92d0a8710ef33188af5161292bf3ca3171e7a	intel2	/srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/SF-S81-CSLICE/vq-4690c41caa93-resign/6_final.odb	COUNT/owner read extra_copies
+4690c41caa930f29d6d1760136b92d0a8710ef33188af5161292bf3ca3171e7a	epyc7	/srv/opentallas-scratch2/claude/COUNT-s6b/4690c41caa93/in.odb	COUNT/owner read extra_copies
+4690c41caa930f29d6d1760136b92d0a8710ef33188af5161292bf3ca3171e7a	epyc10	/srv/opentallas-scratch2/claude/SF-S81-CSLICE/so/vq-4690c41caa93/kitl/base/6_final.odb	COUNT/owner read extra_copies
+4690c41caa930f29d6d1760136b92d0a8710ef33188af5161292bf3ca3171e7a	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81sl_vq-4690c41caa93.odb	COUNT/owner read extra_copies
+e9eef03d5cc3447813b4eef35ba80c39fd672e88075f5b2d80eb281978929965	intel2	/srv/opentallas-scratch2/claude/TOOLFIX/libproof/vs-e9eef03d5cc3/kitl/base/6_final.odb	COUNT/owner read extra_copies
+e9eef03d5cc3447813b4eef35ba80c39fd672e88075f5b2d80eb281978929965	intel3	/srv/opentallas-scratch2/claude/DRC-FIX/rep/in/vs-e9eef03d5cc3.odb	COUNT/owner read extra_copies
+e9eef03d5cc3447813b4eef35ba80c39fd672e88075f5b2d80eb281978929965	epyc10	/srv/opentallas-scratch2/claude/TOOLFIX/libproof/vs-e9eef03d5cc3/kitl/base/6_final.odb	COUNT/owner read extra_copies
+e9eef03d5cc3447813b4eef35ba80c39fd672e88075f5b2d80eb281978929965	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81sl_vs-e9eef03d5cc3.odb	COUNT/owner read extra_copies
+4706c42b7f6b7c4bd0eca3d677c58fb1eccb7147588a52c4f1a4b355e653761a	intel2	/srv/opentallas-scratch2/claude/TOOLFIX/libproof/vsw-4706c42b7f6b/kitl/base/6_final.odb	COUNT/owner read extra_copies
+4706c42b7f6b7c4bd0eca3d677c58fb1eccb7147588a52c4f1a4b355e653761a	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6b/4706c42b7f6b/in.odb	COUNT/owner read extra_copies
+4706c42b7f6b7c4bd0eca3d677c58fb1eccb7147588a52c4f1a4b355e653761a	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/ot_s81sl_vsw-4706c42b7f6b.odb	COUNT/owner read extra_copies
+74737cfa653f1917910ef11c13603dfa54da2e55538084edacd4d88552733f44	epyc7	/srv/opentallas-scratch2/claude/PVSO/s2fast/t1kit/run/results/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t1/base/6_final.odb	COUNT/owner read extra_copies
+74737cfa653f1917910ef11c13603dfa54da2e55538084edacd4d88552733f44	epyc14	/srv/opentallas-scratch2/claude/COUNT/keep/pvso_entry_t1-74737cfa653f/6_final.odb	COUNT/owner read extra_copies
+112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc9	/srv/opentallas-scratch2/claude/HEAD-START-SOLVE/e2f/dbs/hd_st_n4.odb	COUNT/owner read extra_copies
+112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc9	/srv/opentallas-scratch2/claude/DIE-HEAD/maps_new/db/hd_st_n4/6_final.odb	FLEET fleet-read-copies
+112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc7	/srv/opentallas-scratch3/claude/DIE-HEAD-QC/realdb/hd_st_n4.odb	COUNT/owner read extra_copies
+112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6c/112bac378925/in.odb	COUNT/owner read extra_copies
+112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc14	/srv/opentallas-scratch2/claude/DIE-HEAD-PIPE/runs/kit4m_pre/dbs/hd_st_n4.odb.zst	COUNT/owner read extra_copies
+aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	epyc9	/srv/opentallas-scratch2/claude/KV-DIE-KIT/db/kv3_phy_v1.odb	COUNT/owner read extra_copies
+aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6c/aedd76dfead6/in.odb	COUNT/owner read extra_copies
+018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.018c9f4950ac.odb	COUNT/owner read extra_copies
+018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/018c9f4950ac.odb	FLEET fleet-read-copies
+018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pkg_cf/ctlbase/6_final.odb	FLEET fleet-read-copies
+018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc8	/srv/opentallas-scratch2/claude/COUNT-s6c/018c9f4950ac/in.odb	COUNT/owner read extra_copies
+018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc9	/srv/opentallas-scratch2/claude/DIE-QC2/db/sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9/6_final.odb.zst	COUNT/owner read extra_copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/DIE-QC2/db/sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b/6_final.odb.zst	COUNT/owner read extra_copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/d5aa45b2a9c9.odb	FLEET fleet-read-copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.d5aa45b2a9c9.odb	FLEET fleet-read-copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT/kit_plan/base/6_final.odb	FLEET fleet-read-copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	intel3	/srv/opentallas-scratch2/claude/QC-SIGN-A/hrep/sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b/out1/in/6_final.odb	COUNT/owner read extra_copies
+d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc10	/srv/opentallas-scratch2/claude/COUNT-s6c/d5aa45b2a9c9/in.odb	COUNT/owner read extra_copies
+68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_hc1__cl68f9248e__cl144ee7b3/base.odb	COUNT/owner read extra_copies
+68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	epyc7	/srv/opentallas-scratch2/claude/QC-MARKS-SLW/seam/slw_hc1__cl68f9248e__cl144ee7b3/in/6_final.odb	COUNT/owner read extra_copies
+68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	epyc14	/srv/opentallas-scratch2/claude/COUNT-s6c/68f3eb32920f/in.odb	COUNT/owner read extra_copies
+a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	intel3	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ftc_fix/p1/rb/6_final.odb	COUNT/owner read extra_copies
+a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	intel3	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ftc_fix/r1/out/hei_routed.odb	FLEET fleet-read-copies
+a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	epyc7	/srv/opentallas-scratch3/claude/DIE-HEAD-QC/qc9/db/coll_ftc.odb	COUNT/owner read extra_copies
+a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	epyc9	/srv/opentallas-scratch3/claude/DIE-HEAD-QC/qc9/db/coll_ftc.odb	COUNT/owner read extra_copies
+a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/a0ab054fff37.odb	COUNT/owner read extra_copies
+e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	epyc7	/srv/opentallas-scratch2/claude/PIN-GAP/trim72/sle_fw_v2__cl6740750e/new.odb	COUNT/owner read extra_copies
+e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	epyc9	/srv/opentallas-scratch2/claude/QC-TRIM-4/h/sle_fw_v2__cl6740750e/new/new.odb	COUNT/owner read extra_copies
+e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	agidock	/archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17/6_final.odb	FLEET few
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc13	/srv/opentallas-scratch2/claude/FLEET/keep/dsfd_rstg-4491a8aa8e79/6_final.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/dsfd_rstg/rec/6_final.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	intel3	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/4491a8aa8e79.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc7	/srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79/db.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc8	/srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79/db.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc9	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/c911e/childdb/dsfd_rstg/6_final.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc10	/srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79/db.odb	COUNT/owner read extra_copies
+4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc14	/srv/opentallas-scratch2/claude/COUNT/v4chk/4491a8aa8e79/db.odb	COUNT/owner read extra_copies
+23b88411f183f402c8f998be4f5d09ef487cd5e3a48ba4508118af2b5aa9764b	epyc8	/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pv6c1e320a/col_h9_r1__t1__cl49d7a23e__pv6c1e320a/run/results/asap7/dp_col_h9_r1__t1__cl49d7a23e__pv6c1e320a/base/5_2_route.odb	COUNT/owner read extra_copies
+23b88411f183f402c8f998be4f5d09ef487cd5e3a48ba4508118af2b5aa9764b	epyc14	/srv/opentallas-scratch2/claude/HOLD-COL/u/pv6c1e320a/so1/kit/run/results/asap7/dp_col_h9_r1__t1__cl49d7a23e__pv6c1e320a/base/6_final.odb	COUNT/owner read extra_copies
+23b88411f183f402c8f998be4f5d09ef487cd5e3a48ba4508118af2b5aa9764b	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pv6c1e320a__ax_23b88411f1/6_final.odb	FLEET order
+c075babafa187fab20880d156013bff1fb86b95dd0a268f4174392be6d3a4c93	epyc8	/srv/opentallas-scratch2/claude/TIMEALL-col3/units/col_h9_r1__t1__cl49d7a23e__pvfed9fee6/kit/run/results/asap7/dp_col_h9_r1__t1__cl49d7a23e__pvfed9fee6/base/6_final.odb	COUNT/owner read extra_copies
+c075babafa187fab20880d156013bff1fb86b95dd0a268f4174392be6d3a4c93	epyc14	/srv/opentallas-scratch2/claude/HOLD-COL/u/pvfed9fee6/so1/kit/run/results/asap7/dp_col_h9_r1__t1__cl49d7a23e__pvfed9fee6/base/6_final.odb	COUNT/owner read extra_copies
+c075babafa187fab20880d156013bff1fb86b95dd0a268f4174392be6d3a4c93	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pvfed9fee6__ax_c075babafa/6_final.odb	FLEET order
+b1535bdcab707c81b2e690771900f353f07a45f917725bd47cfbc1205b00e1c8	intel2	/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r2__t1__cl774acf45__pv858fb2ba/run/results/asap7/dp_col_h9_r2__t1__cl774acf45__pv858fb2ba/base/6_final.odb.zst	COUNT/owner read extra_copies
+b1535bdcab707c81b2e690771900f353f07a45f917725bd47cfbc1205b00e1c8	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pv858fb2ba_1216024533/gen/col_h9_r2__t1__cl774acf45__pv858fb2ba/run/results/asap7/dp_col_h9_r2__t1__cl774acf45__pv858fb2ba/base/6_final.odb	COUNT/owner read extra_copies
+b1535bdcab707c81b2e690771900f353f07a45f917725bd47cfbc1205b00e1c8	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pv858fb2ba__ax_b1535bdcab/6_final.odb	FLEET few
+458ea7d87b5e8ea47730dd2389086bc871fa4a8478ee92ad014fcb7062ffec2f	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pve3ab90e7_1216024533/gen/col_h9_r2__t1__cl774acf45__pve3ab90e7/run/results/asap7/dp_col_h9_r2__t1__cl774acf45__pve3ab90e7/base/6_final.odb	COUNT/owner read extra_copies
+458ea7d87b5e8ea47730dd2389086bc871fa4a8478ee92ad014fcb7062ffec2f	intel3	/srv/opentallas-scratch2/claude/COUNT/keep/col_h9_r2__t1__cl774acf45__pve3ab90e7-458ea7d87b5e.odb	COUNT/owner read extra_copies
+458ea7d87b5e8ea47730dd2389086bc871fa4a8478ee92ad014fcb7062ffec2f	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_458ea7d87b/6_final.odb	FLEET few
+cb07f83643a73e64f2578965ca9da9ce29bcc41b881ac51403447234086e7ae3	epyc10	/srv/opentallas-scratch2/claude/FLEET/keep/col_h9_r2__t1__cl774acf45__pv11b6518d-cb07f83643a7/6_final.odb	COUNT/owner read extra_copies
+cb07f83643a73e64f2578965ca9da9ce29bcc41b881ac51403447234086e7ae3	epyc14	/srv/opentallas-scratch3/claude/S81-COL-STAGE2/pad/col_h9_r2__t1__cl774acf45__pv11b6518d/run/results/asap7/dp_col_h9_r2__t1__cl774acf45__pv11b6518d/base/6_final.odb	COUNT/owner read extra_copies
+cb07f83643a73e64f2578965ca9da9ce29bcc41b881ac51403447234086e7ae3	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_cb07f83643/6_final.odb	FLEET read22
+b262bab811cee0ea021dcef047beb83af4a0374918961ff3f8865220c722155a	epyc8	/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv81a5dbf4/w/kit/s2/c3_eco/r1/in.odb	COUNT/owner read extra_copies
+b262bab811cee0ea021dcef047beb83af4a0374918961ff3f8865220c722155a	epyc8	/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv81a5dbf4/w/kit/s2/c3_adopt/drop/dropped.odb	COUNT/owner read extra_copies
+b262bab811cee0ea021dcef047beb83af4a0374918961ff3f8865220c722155a	epyc8	/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv81a5dbf4/w/kit/s2/c3_adopt/so_run/results/asap7/dp_col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4/base/6_final.odb	COUNT/owner read extra_copies
+b262bab811cee0ea021dcef047beb83af4a0374918961ff3f8865220c722155a	intel3	/srv/opentallas-scratch2/claude/COL-REBUILD/keep-b262bab811/prep/pv81a5dbf4/w/kit/s2/c3_adopt/drop/dropped.odb	COUNT/owner read extra_copies
+b262bab811cee0ea021dcef047beb83af4a0374918961ff3f8865220c722155a	intel3	/srv/opentallas-scratch2/claude/COL-REBUILD/keep-b262bab811/prep/pv81a5dbf4/w/kit/s2/c3_adopt/so_run/results/asap7/dp_col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4/base/6_final.odb	COUNT/owner read extra_copies
 2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	intel2	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/2b49add5e282/db.odb	FLEET hash44
 2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	intel2	/srv/opentallas-scratch2/claude/SIGN-KV2/golden1224/fresh/kv_cland_w292_ns_abd47/base/6_final.odb	FLEET fleet-read-copies
 2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	intel2	/srv/opentallas-scratch2/claude/SIGN-KV2/sdclint1224/stage/kv_cland_w292_ns_abd47/in.odb	FLEET fleet-read-copies
@@ -1072,8 +1465,6 @@ e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	intel3	/srv/ope
 e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	intel3	/srv/opentallas-scratch2/claude/private/SIGN-QC-QFD-OWN/NKLIST/src/a905e21c/base/6_final.odb	FLEET fleet-read-copies
 31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	epyc7	/srv/opentallas-scratch2/claude/DIE-QC2/db_agi/coll_ft__cl78c7b300/6_final.odb	FLEET fleet-read-copies
 31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	agidock	/archive/opentallas-signed-1114/qwen_compute/coll_ft__cl78c7b300__ax_31f31d5c3f/6_final.odb	FLEET few
-a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	intel3	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ftc_fix/p1/rb/6_final.odb	FLEET fleet-read-copies
-a0ab054fff3744872850f382e966d6362ab4143a09a6df5db8cf1998de1d17c9	intel3	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ftc_fix/r1/out/hei_routed.odb	FLEET fleet-read-copies
 f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	epyc14	/srv/opentallas-scratch2/claude/SIGN-QC-REST/coll_ftm_sdccmp/base.odb	FLEET fleet-read-copies
 f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	epyc7	/srv/opentallas-scratch2/claude/DIE-QC2/db_agi/coll_ftm/6_final.odb	FLEET fleet-read-copies
 f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	epyc8	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/db/f7e5e165a742.odb	FLEET fleet-read-copies
@@ -1464,9 +1855,6 @@ bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	epyc8	/srv/open
 bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand7_sle_hc1__cl7d360508_CAND7_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
 bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand7_sle_hc1__cl7d360508_CAND7_DO_NOT_COUNT/kit/base/6_final.odb	FLEET fleet-read-copies
 bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/rep_sle_hc1_DO_NOT_COUNT/kit/base/6_final.odb	FLEET fleet-read-copies
-2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/2452c9fb3e57.odb	FLEET fleet-read-copies
-2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.2452c9fb3e57.odb	FLEET fleet-read-copies
-2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/2452c9fb3e57.odb.zst	FLEET fleet-read-copies
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_hc2_GOLDEN_SIGNOFF_PENDING/in/6_final.odb	FLEET fleet-read-copies
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/g5_sle_hc2_GOLDEN_SIGNOFF_PENDING/kit/base/6_final.odb	FLEET fleet-read-copies
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc14	/srv/opentallas-scratch2/claude/TRUTH-RECHECK/m7/fetch/sle_hc2__cl9c4c4509__cl3edce1b8-d85bd668533b/6_final.odb	FLEET fleet-read-copies
@@ -1476,13 +1864,6 @@ d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc8	/srv/open
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/sle_hc2__cl9c4c4509__cl3edce1b8/r1/in.odb	FLEET fleet-read-copies
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/d85bd668533b.odb	FLEET fleet-read-copies
 d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.d85bd668533b.odb	FLEET fleet-read-copies
-d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/d5aa45b2a9c9.odb	FLEET fleet-read-copies
-d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.d5aa45b2a9c9.odb	FLEET fleet-read-copies
-d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
-d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank5_asbuilt_DO_NOT_COUNT/kit_plan/base/6_final.odb	FLEET fleet-read-copies
-018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/018c9f4950ac.odb	FLEET fleet-read-copies
-018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.018c9f4950ac.odb	FLEET fleet-read-copies
-018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	epyc14	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/pkg_cf/ctlbase/6_final.odb	FLEET fleet-read-copies
 6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand7_sle_hc2__clcc5e3e61_CAND7_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
 6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand7_sle_hc2__clcc5e3e61_CAND7_DO_NOT_COUNT/kit/base/6_final.odb	FLEET fleet-read-copies
 6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	epyc14	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/cand7b_sle_hc2__clcc5e3e61_CAND7_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
@@ -1601,12 +1982,6 @@ aed3309975c8b17a9cd7ae10a5c8024e10fa189f7aa42ab70d65f1681c40aec4	epyc9	/srv/open
 5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c44605b6d38261	epyc14	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/sle_stm_v2__cl55be2264/base.odb	FLEET fleet-read-copies
 5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c44605b6d38261	epyc14	/srv/opentallas-scratch2/claude/HEAD-DRC-FIX/sle_stm_v2__cl55be2264/r1/in.odb	FLEET fleet-read-copies
 5b4f037993721d8747e7d88cb7064e4812b00cbb32be6e0bd0c44605b6d38261	epyc8	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/5b4f03799372.dup/db.odb	FLEET fleet-read-copies
-bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	epyc10	/srv/opentallas-scratch2/claude/QC-MARKS-SLE/vd_stm_v2_cl7b3062fa/db.odb	FLEET fleet-read-copies
-bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	epyc14	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/bac42d695ed4/db.odb	FLEET fleet-read-copies
-ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc14	/srv/opentallas-scratch2/claude/SEAM-REVIEW/cov/db/ccb3c413a6bd.odb	FLEET fleet-read-copies
-ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/stm_v3_eco20/eco/out1/in/6_final.odb	FLEET fleet-read-copies
-ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/stm_v3_eco20/kit/base/6_final.odb	FLEET fleet-read-copies
-ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_v3/kit/base/6_final.odb	FLEET fleet-read-copies
 9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff	epyc10	/srv/opentallas-scratch2/claude/QC-REBUILD/rip/cl086d85ba/base.odb	FLEET fleet-read-copies
 9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff	epyc10	/srv/opentallas-scratch2/claude/QC-REBUILD/rip/cl086d85ba/r1/in.odb	FLEET fleet-read-copies
 9fb7eae97178ab3bc76565c311f668020ba5369ad2a4337b29cfe0f6c44e55ff	epyc10	/srv/opentallas-scratch2/claude/private/QC-REBUILD-3/sis/cl086d85ba_9fb7eae9/6_final.odb	FLEET fleet-read-copies
@@ -1694,7 +2069,6 @@ ccb472cfa210253b0f05c67140bfa73b4b9ac5eced598da5fa446c9a36dfca8b	agidock	/archiv
 6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r01c/in/6_final.odb	FLEET fleet-read-copies
 6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	epyc8	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r01c/kit_plan/base/6_final.odb	FLEET fleet-read-copies
 6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	epyc9	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/6013362ae922/db.odb	FLEET fleet-read-copies
-68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_hc1__cl68f9248e__cl144ee7b3/base.odb	FLEET fleet-read-copies
 e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r03/in/6_final.odb	FLEET fleet-read-copies
 e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r03/kit_plan/base/6_final.odb	FLEET fleet-read-copies
 e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_trial_rank3_asbuilt_DO_NOT_COUNT/in/6_final.odb	FLEET fleet-read-copies
@@ -1791,11 +2165,6 @@ dc021ef13ce56a97a26869decf836ee2b141f5b245e3e875340369bc09831614	intel3	/srv/ope
 4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r13d/kit_plan/base/6_final.odb	FLEET fleet-read-copies
 4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r13/in/6_final.odb	FLEET fleet-read-copies
 4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r13/kit_plan/base/6_final.odb	FLEET fleet-read-copies
-8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep/8da63ccfb6a1.odb	FLEET fleet-read-copies
-8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbkeep2/8da63ccfb6a1.odb	FLEET fleet-read-copies
-8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep.8da63ccfb6a1.odb	FLEET fleet-read-copies
-8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc14	/srv/opentallas-scratch2/claude/QC-DRC-CLASS/dbsafe/dbkeep2.8da63ccfb6a1.odb	FLEET fleet-read-copies
-8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLW/slw_st_b_v1__cle6023ec2/base.odb	FLEET fleet-read-copies
 a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	epyc10	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_eco_r19/in/arch/6_final.odb	FLEET fleet-read-copies
 a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	epyc8	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/a1a03e06a131/db.odb	FLEET fleet-read-copies
 a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-SLE/pvt_r19b/in/6_final.odb	FLEET fleet-read-copies
@@ -2151,8 +2520,6 @@ db22e890b4430990306ffad80359525bba2d3517cdca4a772438daf0211ce20b	epyc9	/srv/open
 162aa24a3d18e09c32cde3f05da30d7f628dbbe82fb606c73ba0b0e34dd21705	epyc9	/srv/opentallas-scratch2/claude/DIE-HEAD/maps_new/db/hd_st_n3_turn/6_final.odb	FLEET fleet-read-copies
 162aa24a3d18e09c32cde3f05da30d7f628dbbe82fb606c73ba0b0e34dd21705	epyc9	/srv/opentallas-scratch2/claude/SIGN-HEAD/stub14/hd_st_n3_turn/b/6_final.odb	FLEET fleet-read-copies
 162aa24a3d18e09c32cde3f05da30d7f628dbbe82fb606c73ba0b0e34dd21705	agidock	/archive/opentallas-signed-1114/s81_head/hd_st_n3_turn__ax_162aa24a3d/6_final.odb.zst	FLEET order
-112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc9	/srv/opentallas-scratch2/claude/DIE-HEAD/maps_new/db/hd_st_n4/6_final.odb	FLEET fleet-read-copies
-112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	epyc9	/srv/opentallas-scratch2/claude/HEAD-START-SOLVE/e2f/dbs/hd_st_n4.odb	FLEET fleet-read-copies
 1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	epyc7	/srv/opentallas-scratch3/claude/DIE-HEAD-QC/realdb/hd_st_str.odb	FLEET fleet-read-copies
 1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	epyc9	/srv/opentallas-scratch2/claude/DIE-HEAD/maps_new/db/hd_st_str/6_final.odb	FLEET fleet-read-copies
 1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	epyc9	/srv/opentallas-scratch2/claude/HEAD-START-SOLVE/e2f/dbs/hd_st_str.odb	FLEET fleet-read-copies
@@ -2306,7 +2673,6 @@ ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	intel2	/srv/ope
 60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	intel3	/srv/opentallas-scratch2/claude/SIGN-KV2/units/kv3_phy/6_final.odb	FLEET fleet-read-copies
 60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	intel3	/srv/opentallas-scratch2/claude/SIGN-KV2/units/kv3_phy/s1/6_final.odb	FLEET fleet-read-copies
 60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	intel3	/srv/opentallas-scratch2/claude/SIGN-KV2/units/kv3_phy/s1/eco_in/in.odb	FLEET fleet-read-copies
-aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	epyc9	/srv/opentallas-scratch2/claude/KV-DIE-KIT/db/kv3_phy_v1.odb	FLEET fleet-read-copies
 5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	epyc10	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/mdrc_v7/cores/kv3_pv_pair.odb	FLEET fleet-read-copies
 5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	epyc14	/srv/opentallas-scratch2/claude/TOOLFIX-O/coredb/5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2/6_final.odb	FLEET fleet-read-copies
 5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	epyc9	/srv/opentallas-scratch2/claude/PIN-GAP/kvtrim/kv3_pv_pair/in/6_final.odb	FLEET fleet-read-copies
@@ -2731,11 +3097,6 @@ db095894cb860bfacf04db9041d23e498022f34210060ca6db8491b909a2d7e5	intel3	/srv/ope
 9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	intel3	/srv/opentallas-scratch2/claude/S81-COLUMNS-1221/p6D/cores_src/core/dsfd_qbank_S__9449f1c8/6_final.odb	FLEET fleet-read-copies
 b2a569ff51bb8daa3950da5033ded9cb1f38955f94da48fcc8910e2e37255eed	epyc14	/srv/opentallas-scratch2/claude/TOOLFIX-O/coredb/b2a569ff51bb8daa3950da5033ded9cb1f38955f94da48fcc8910e2e37255eed/6_final.odb	FLEET fleet-read-copies
 b2a569ff51bb8daa3950da5033ded9cb1f38955f94da48fcc8910e2e37255eed	intel3	/srv/opentallas-scratch2/claude/SEAM-REVIEW-DB/b2a569ff51bb/db.odb	FLEET fleet-read-copies
-36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc14	/srv/opentallas-scratch2/claude/S81-DIE-KIT/db/iqf__t1.odb	FLEET fleet-read-copies
-36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/odb/iqf__t1__ax_36c61bad9f/6_final.odb	FLEET fleet-read-copies
-36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/kitl/base/6_final.odb	FLEET fleet-read-copies
-36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/rb/6_final.odb	FLEET fleet-read-copies
-36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/iqf__t1/rec/6_final.odb	FLEET fleet-read-copies
 ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	epyc14	/srv/opentallas-scratch2/claude/TOOLFIX-O/coredb/ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44/6_final.odb	FLEET fleet-read-copies
 ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	intel3	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/pinfix/hcpost.odb	FLEET fleet-read-copies
 ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	intel3	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/ot_dsrom_su_hcpost_lane_pr/kitl/base/6_final.odb	FLEET fleet-read-copies
@@ -2893,9 +3254,6 @@ cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	epyc9	/srv/open
 64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/slice_station__t17/rec/6_final.odb	FLEET fleet-read-copies
 64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t17/rec/6_final.odb	FLEET fleet-read-copies
 64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	intel3	/srv/opentallas-scratch3/claude/SIGN-S81-1222/rip/slice_station__t17/base.odb	FLEET fleet-read-copies
-53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/kitl/base/6_final.odb	FLEET fleet-read-copies
-53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/rb/6_final.odb	FLEET fleet-read-copies
-53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t21/rec/6_final.odb	FLEET fleet-read-copies
 802ae928d7112b5de1f83399fdc73d2be4a7a0ae50354457719a945363883917	epyc14	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/slice_station__t23/rec/6_final.odb	FLEET fleet-read-copies
 802ae928d7112b5de1f83399fdc73d2be4a7a0ae50354457719a945363883917	agidock	/archive/opentallas-signed-1114/s81/slice_station__t23__ax_802ae928d7/6_final.odb	FLEET few
 2500b281e082ce822d7ba76560e5a3220e0053b00df6cbf5e1ad738d7ac4c928	epyc7	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t24__cl64811a5d/rb/6_final.odb	FLEET fleet-read-copies
@@ -2979,9 +3337,6 @@ dd1ff9c1618d08efddb7a82c2f951482ab001009dc7bd2b969365b26e8902e06	agidock	/archiv
 fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	intel2	/srv/opentallas-scratch2/claude/SEAM-REVIEW/kvdt/fe57ca07208a/db.odb	FLEET fleet-read-copies
 fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	intel2	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t7__cl362204c4/rec/6_final.odb	FLEET fleet-read-copies
 fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	agidock	/archive/opentallas-signed-1114/s81/slice_station__t7__cl362204c4__ax_fe57ca0720/6_final.odb	FLEET few
-27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc14	/srv/opentallas-scratch2/claude/S81-DIE-KIT/db/slice_station__t7__cl503f4913.odb	FLEET fleet-read-copies
-27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t7__cl503f4913/kitl/base/6_final.odb	FLEET fleet-read-copies
-27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	epyc9	/srv/opentallas-scratch2/claude/SIGN-S81-1222/resign/tp/slice_station__t7__cl503f4913/rec/6_final.odb	FLEET fleet-read-copies
 5e648d2f11c67dacb21273083ddd4bf89302fb5f800dc712d32fe74a9c34d194	epyc14	/srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slice_station__t7__cl945bc067-5e648d2f11c6/in.odb	FLEET fleet-read-copies
 5e648d2f11c67dacb21273083ddd4bf89302fb5f800dc712d32fe74a9c34d194	epyc7	/srv/opentallas-scratch2/claude/DRC-TRUTH-POOL/slice_station__t7__cl945bc067-5e648d2f11c6/in.odb	FLEET fleet-read-copies
 5e648d2f11c67dacb21273083ddd4bf89302fb5f800dc712d32fe74a9c34d194	agidock	/archive/opentallas-signed-1114/s81/slice_station__t7__cl945bc067__ax_5e648d2f11/6_final.odb	FLEET full-reads stream x6
@@ -3541,7 +3896,6 @@ b51e97e8ba44fd536b3fd57abc7c49bc5c3630d634b2b6d13eaab0e53cf8a052	epyc9	/srv/open
 b51e97e8ba44fd536b3fd57abc7c49bc5c3630d634b2b6d13eaab0e53cf8a052	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t39__ax_b51e97e8ba/6_final.odb	FLEET full-reads agidock-reads log
 2181cf1b5bc1c57f634821a30a433b042393e907a00d696aec8d9d9cd406d1b6	epyc13	/srv/opentallas-scratch2/claude/FLEET/keep/ot_s81sl_leaf__t37-2181cf1b5bc1/6_final.odb	FLEET fleet-read-copies
 2181cf1b5bc1c57f634821a30a433b042393e907a00d696aec8d9d9cd406d1b6	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t37__ax_2181cf1b5b/6_final.odb	FLEET full-reads agidock-reads log
-4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	epyc13	/srv/opentallas-scratch2/claude/FLEET/keep/dsfd_rstg-4491a8aa8e79/6_final.odb	FLEET fleet-read-copies
 7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/dsfd_qbank_N-7aed6bb4203d/6_final.odb	FLEET fleet-read-copies
 9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	epyc13	/srv/opentallas-scratch2/claude/FLEET/keep/ot_s81_cfg7_seq-9de8cd8147e5/6_final.odb	FLEET fleet-read-copies
 9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	agidock	/archive/opentallas-signed-1114/s81/ot_s81_cfg7_seq__ax_9de8cd8147/6_final.odb	FLEET full-reads agidock-reads log
@@ -3633,8 +3987,6 @@ e16cb92c1a91efa674759cb6e45f56b60f338c4db631e096429227c8b34a0d10	epyc9	/srv/open
 6bc81b2a77693767cd2f5ad594c4e0c229046d88de784e7c34f95a533d645967	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/ot_hfd_coll_q3_vm_core-6bc81b2a7769/6_final.odb	FLEET fleet-read-copies
 9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0c13524d590cc09c167	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/slice_station__t6__cl0755c26e-9ddb5ef3d482/6_final.odb	FLEET fleet-read-copies
 9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0c13524d590cc09c167	agidock	/archive/opentallas-signed-1114/s81/slice_station__t6__cl0755c26e__ax_9ddb5ef3d4/6_final.odb	FLEET full-reads agidock-reads log
-ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/slice_station__t52-ccbe27ba2702/6_final.odb	FLEET fleet-read-copies
-ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	agidock	/archive/opentallas-signed-1114/s81/slice_station__t52__ax_ccbe27ba27/6_final.odb	FLEET full-reads agidock-reads log
 304bf9d5d4da199f8bc98023073fff85674bf144c936e699dca66a43b027ce4f	epyc9	/srv/opentallas-scratch2/claude/FLEET/keep/sle_su_l1__cl5ea486db_base-304bf9d5d4da/6_final.odb	FLEET fleet-read-copies
 05cdc0b283a9c11cd1001dd316ad7b4337ecb2b570c30ab4cfb198d0216e5028	agidock	/archive/opentallas-signed-1114/s81/slice_station__t43__ax_05cdc0b283/6_final.odb	FLEET order
 f67c843ceb342dfdba2de84cb1123410892d292d1a6f28cf3ee3c8976f303913	agidock	/archive/opentallas-signed-1114/qwen_compute/slw_hc2__cla3497502__cl16607c7a__ax_f67c843ceb/6_final.odb	FLEET order
@@ -3661,9 +4013,7 @@ eb2bcbada60e0897f2596a32df3892a73e2b2c26040bfc62f083bb4e78142ac4	agidock	/archiv
 6015e83c92b2dc7b55be50fe616c39cd179513f395521f719150a7e9c5dea6aa	agidock	/archive/opentallas-signed-1114/s81/col_h9_r0_p6__t1__pvde240d6d__ax_6015e83c92/6_final.odb	FLEET order
 09ad8fd838378b37c1041c903f556353c3931a56fcc82da5d2c9cda419a3d59e	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pv047ea3b3__ax_09ad8fd838/6_final.odb	FLEET order
 6bab71545be839ec8d31f36378eebb1fd2aae79c76e95798e69b8032c9c40ff9	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pv3a0a8b60__ax_6bab71545b/6_final.odb	FLEET order
-23b88411f183f402c8f998be4f5d09ef487cd5e3a48ba4508118af2b5aa9764b	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pv6c1e320a__ax_23b88411f1/6_final.odb	FLEET order
 a4597a935fd0eeb00712af6d528f52c56004ae614f78b3e0d7c62bc2bf046991	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pvb2dac3cf__ax_a4597a935f/6_final.odb	FLEET order
-c075babafa187fab20880d156013bff1fb86b95dd0a268f4174392be6d3a4c93	agidock	/archive/opentallas-signed-1114/s81/col_h9_r1__t1__cl49d7a23e__pvfed9fee6__ax_c075babafa/6_final.odb	FLEET order
 d7fb8d0bd954df6800e1a68df2a80c1101d446f62e3b04c57b7de465b42010f4	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clb8d86cd5__pvb2cd22a7__ax_d7fb8d0bd9/6_final.odb	FLEET order
 d437428910feecd800404cc17866aeec1c6899940b9862c341f330e1bcbb9b5e	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698__ax_d437428910/6_final.odb	FLEET order
 f611675c774198bebe2657cc6a125cec67e33060161a33667434c5b410b81980	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clce45cab5__pv14626557__ax_f611675c77/6_final.odb	FLEET order
@@ -3692,7 +4042,6 @@ bd8f632c26ab71e87c76f5bdf9a7206df9d91a22a733a659358debbe8dc63e45	agidock	/archiv
 5e1d938cdcfab40749ad8caab144a198679d019cce81df512a751f049345aedf	agidock	/archive/opentallas-signed-1114/qwen_compute/slw_sc_v1__cl64543eaf__cl5e017c6f__ax_5e1d938cdc/6_final.odb	FLEET order
 8d4bc140a87257ee2053e1f0df8d5c0ba59e0f909b76fa3fc0d6c11868f8ba6d	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__clce45cab5__pvdc7d4221__ax_8d4bc140a8/6_final.odb	FLEET read22
 8d4bc140a87257ee2053e1f0df8d5c0ba59e0f909b76fa3fc0d6c11868f8ba6d	epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/s81__col_h9_r2__t1__clce45cab5__pvdc7d4221__8d4bc140/6_final.odb	FLEET full-reads READ22-host
-cb07f83643a73e64f2578965ca9da9ce29bcc41b881ac51403447234086e7ae3	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_cb07f83643/6_final.odb	FLEET read22
 80948f3e59bd71dc7a8b07e2cc92b3e3c66b21af7b04077e895f07e695586280	agidock	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc__cl254f2e73__r872e39b5a__ax_80948f3e59/6_final.odb	FLEET read22
 80948f3e59bd71dc7a8b07e2cc92b3e3c66b21af7b04077e895f07e695586280	epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_kvsys__kv3_pc__cl254f2e73__r872e39b5a__80948f3e/6_final.odb	FLEET full-reads READ22-host
 40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	agidock	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc__cl5a95b461__r85c02c25c__ax_40be98be55/6_final.odb	FLEET read22
@@ -3725,13 +4074,10 @@ f765c97fab352df364eb1e12f8aff575b178c3ef021ecb4802fb2ce4a192328c	agidock	/archiv
 f765c97fab352df364eb1e12f8aff575b178c3ef021ecb4802fb2ce4a192328c	epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/s81__col_h9_r0_p1__t1__pvb49c16c8__f765c97f/6_final.odb	FLEET hf22
 f17fe0276e31040c753dc6695ec029e7ee04118be8e3188b8df3d9721fd40aff	agidock	/archive/opentallas-signed-1114/s81/col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a__ax_f17fe0276e/6_final.odb	FLEET few
 f17fe0276e31040c753dc6695ec029e7ee04118be8e3188b8df3d9721fd40aff	epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/s81__col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a__f17fe027/6_final.odb	FLEET hf22
-b1535bdcab707c81b2e690771900f353f07a45f917725bd47cfbc1205b00e1c8	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pv858fb2ba__ax_b1535bdcab/6_final.odb	FLEET few
-458ea7d87b5e8ea47730dd2389086bc871fa4a8478ee92ad014fcb7062ffec2f	agidock	/archive/opentallas-signed-1114/s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_458ea7d87b/6_final.odb	FLEET few
 7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t53__clb66fa5cb__ax_7033f322dc/6_final.odb	FLEET few
 7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3	epyc13	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/run/ot_s81sl_leaf__t53__clb66fa5cb__7033f322dce6_good/kit/run/results/asap7/dp_ot_s81sl_leaf__t53__clb66fa5cb/base/6_final.odb	FLEET hf22
 0771819160b84a45303e170894f16b093fb5aff434cd96a40f9492e1bf78099d	agidock	/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t25__cl431c660f__ax_0771819160/6_final.odb	FLEET few
 0771819160b84a45303e170894f16b093fb5aff434cd96a40f9492e1bf78099d	epyc13	/srv/opentallas-scratch2/claude/LEAF-REFUSED/gA/ot_s81sl_leaf__t25__cl431c660f/kit/gen/ot_s81sl_leaf__t25__cl431c660f/s2close/i0_setup/eco/in/6_final.odb	FLEET hf22
-e1ddaace178544ff2cda1be6ef3ce982d38bb73d4444600a492dd35c8c8d92b2	agidock	/archive/opentallas-signed-1114/qwen_compute/sle_fw_v2__cl6740750e__ax_e1ddaace17/6_final.odb	FLEET few
 667f4b4c86b59eff73010e4172792ee88231cb0fa3ea38a2a87afb67f6450f26	agidock	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc__cl254f2e73__r8b421e514__ax_667f4b4c86/6_final.odb	FLEET few
 667f4b4c86b59eff73010e4172792ee88231cb0fa3ea38a2a87afb67f6450f26	epyc13	/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_kvsys__kv3_pc__cl254f2e73__r8b421e514__667f4b4c/6_final.odb	FLEET hf22
 d49ae1f873521cc462fd2c0da72de99895770eafc03d2320f1bc0366023b85a9	agidock	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc__cl5a95b461__r882954158__ax_d49ae1f873/6_final.odb	FLEET few
