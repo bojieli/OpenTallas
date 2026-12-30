@@ -48118,3 +48118,4 @@ intel3: ok
   | epyc13 | 309 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 228 GB | 22 (2179 GB, oldest 0.1 h) | 176 GB free | new folders ok |
   | intel3 | 89 GB | 0 | 140 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 06:40 PST FLEET epyc8 disk 06:40 PST: 96% used, 315 GB free (posted on change only: bucket or >=15 GB step; last 333 GB)
