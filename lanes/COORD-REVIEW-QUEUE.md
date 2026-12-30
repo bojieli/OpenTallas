@@ -97068,3 +97068,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
   | epyc13 | 0 GB | 6 (346 GB, oldest 4.0 h) | 81 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 136 GB | 17 (1244 GB, oldest 0.1 h) | 678 GB free | new folders ok |
   | intel3 | 161 GB | 8 (821 GB, oldest 0.1 h) | 241 GB free | new folders ok |
+- 2026-12-30 02:31 PST [PLACE-S81-LEAF watch] LIVE
