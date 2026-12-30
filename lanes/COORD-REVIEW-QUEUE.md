@@ -49784,3 +49784,4 @@ intel3: ok
 - 2026-12-30 13:01 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): in.odb plant [SILENT] epyc14: log silent 2.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 13:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 13:01 PST SMELL [SMELL-WATCH -> RESIGN-M4; cc COORD] 1 kit-class(es): 53357fa67e99 B_in [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 13:02 PST trend: epyc10 scratch2 136531 MB (floor 50 GB), epyc14 scratch2 97254 MB (floor 150 GB).
