@@ -1,0 +1,1 @@
+- 2026-12-29 22:41 PST DONE [KV-E0-MEANS] ot-run oth-ubuntu-3844857-1798612610 on civil-redfish: rc=0 after 307 s, ended 06:41:51, log none, cmd: --strict-host --no-spill --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-E0-MEANS/net --hosts epyc10 -- bash /srv/opentallas-s
