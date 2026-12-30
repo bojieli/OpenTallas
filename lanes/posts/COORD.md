@@ -13502,3 +13502,4 @@
 - 2026-12-30 01:41 PST FLEET watch: epyc8 MemAvailable 7.9% (line 10%, level 1). Top 3 by memory: 55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;52 GB /otc-569462-17431 paused=false oth-ubuntu-305372-1798617097;47 GB /otc-636362-26483 paused=false oth-ubuntu-522128-1798617683; No action by me.
 - 2026-12-30 01:45 PST FLEET hourly rt/current promotion: 619d0956785b -> bcd414c65da2 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 01:47 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 628 GB, load 153.40 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 01:48 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 57 GB of 1007, scratch2 free 298 GB, load 182.92 (hw threads 96), job threads ?/?. Redirect the next launches.
