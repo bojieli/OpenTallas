@@ -2751,6 +2751,9 @@ class Landings:
                                                                             ring_reset_copies_added_cycles=0)
                 relay = start_relay(self.plan, tn, b)   # START-RELAY-1: flops on the START only, K + N, 0 data cycles
                 if relay:
+                    if not cat.get("straps"):   # K + N exists only as a strap tie; a parameter ring keeps its .K
+                        self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_start_relay needs the count-aligned strap form"))
+                        continue
                     pin = f".t_rst_n(cland_fstart_in_{b})"
                     if ".WFALL(1)" not in ring_mod or pin not in ring_rst:
                         self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_start_relay needs a ring with the "

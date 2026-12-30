@@ -12,7 +12,7 @@ import clock_landings as CL
 import count_align_bind as CAB
 from clock_landing_verify import Verification
 from clock_landings import Landings, LandingError
-from test_clock_landings import B_BODY
+from test_clock_landings import B_BODY, ca_vehicle
 from test_count_straps import strap_vehicle
 
 SITES = [[10.0, 1.0], [20.0, 1.0]]
@@ -64,6 +64,16 @@ def test_rising_ring_and_double_delay_stop():
         Landings(*_plan(fall=False, wreg=False)).type_rtl("B", B_BODY)
     with pytest.raises(ValueError, match="both delay"):
         CL.start_relay(_plan(start_reg_buses=["y"])[0], "B", "y")
+
+
+def test_parameter_k_ring_stops():
+    """PR-REVIEW planted case: a count-aligned ring without straps would get the flops while its .K stays unchanged."""
+    p, t = ca_vehicle(k=-2)
+    p.setdefault("clock", {})["ring_hold"] = dict(write_edge="fall")
+    assert ".K(-2)" in Landings(p, t).type_rtl("B", B_BODY)
+    p["partition_types"]["B"].setdefault("clock", {})["landing_start_relay"] = {"y": SITES}
+    with pytest.raises(LandingError, match="strap form"):
+        Landings(p, t).type_rtl("B", B_BODY)
 
 
 def _verify(planned, built, neg=1, bad_d=False, ring_on=None):
