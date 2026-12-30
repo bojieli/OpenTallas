@@ -408,6 +408,30 @@ def ring_start_reg_buses(tn, cfg):
     return frozenset(sr)
 
 
+def start_relay(plan, tn, bus):
+    """START-RELAY-1: clock.landing_start_relay = {bus: [[x, y], ...]} puts one kept falling-edge flop per site
+    (ot_meso_wen_ff NEG=1 on the forwarded clock, u_cland_fsr<k>_<bus>, k = 0 at the pin) between cland_fstart_in_<bus>
+    and the ring's t_rst_n, for a ring far from its START pin.  Only the START is delayed: N flops start the writer N
+    fclk edges later, strap K + N (count_align_bind.strap_ties), 0 data cycles.  A split copy "<base>__<suffix>" reads
+    its base.  -> list of [x, y] ([] = none)"""
+    pt = plan.get("partition_types", {})
+    t = pt.get(tn) or pt.get(tn.split("__")[0]) or {}
+    cfg = (t.get("clock") or {}).get("landing_start_relay")
+    if cfg is None:
+        return []
+    if not isinstance(cfg, dict):
+        raise ValueError(f"{tn}: clock.landing_start_relay must be an object {{bus: [[x, y], ...]}}")
+    sites = cfg.get(bus)
+    if sites is None:
+        return []
+    if (not isinstance(sites, list) or not 1 <= len(sites) <= 8
+            or any(not isinstance(p, list) or len(p) != 2 for p in sites)):
+        raise ValueError(f"{tn}.{bus}: landing_start_relay needs 1 to 8 [x, y] sites")
+    if bus in ring_start_reg_buses(tn, (t.get("clock") or {}).get("landing_ring_wreg")):
+        raise ValueError(f"{tn}.{bus}: landing_start_relay and landing_ring_wreg.start_reg_buses both delay the START")
+    return sites
+
+
 def ring_wreg_subset(cfg, buses):
     """landing_ring_wreg of one split copy: only its own buses, also in start_reg_buses (dropped when none is left)."""
     out = {k: list(v) if isinstance(v, list) else v for k, v in cfg.items()} | {"buses": list(buses)}
@@ -2725,6 +2749,21 @@ class Landings:
                         ring_rst += f", .rst_xn({reader_start}_x)"
                         self.reset_placements[tn][b]["reader_start"].update(ring_reset_copies=nrep,
                                                                             ring_reset_copies_added_cycles=0)
+                relay = start_relay(self.plan, tn, b)   # START-RELAY-1: flops on the START only, K + N, 0 data cycles
+                if relay:
+                    pin = f".t_rst_n(cland_fstart_in_{b})"
+                    if ".WFALL(1)" not in ring_mod or pin not in ring_rst:
+                        self._collect_err(tn, b, None, None, LandingError(f"{tn}.{b}: landing_start_relay needs a ring with the "
+                                           f"falling-edge writer (WFALL) fed from cland_fstart_in_{b}"))
+                        continue
+                    net = f"cland_fstart_in_{b}"
+                    for k in range(len(relay)):
+                        logic += [f"    wire cland_fsr{k}_{b}_q;",
+                                  f"    (* keep = \"true\" *) ot_meso_wen_ff #(.NEG(1)) u_cland_fsr{k}_{b} (.clk(fclk_in_{b}), "
+                                  f".d({net}), .q(cland_fsr{k}_{b}_q));"]
+                        net = f"cland_fsr{k}_{b}_q"
+                    ring_rst = ring_rst.replace(pin, f".t_rst_n({net})")
+                    self.reset_placements[tn][b].update(ring_start_relay=len(relay), ring_start_relay_added_data_cycles=0)
                 # PLACEREP-1 (DIE-QC-97): under clock.landing_ring_fanout_max every strap-form ring gets one kept copy of the
                 # reader placement value per read chunk (ot_dp_clk_landing_cas PLACEREP; rings with one chunk keep none).
                 # The value is 0 - strap_k, read only by the align load inside the held reset: 0 cycles, same q/ready/fault.
