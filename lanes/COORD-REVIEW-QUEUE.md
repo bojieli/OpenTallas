@@ -96585,3 +96585,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-30 00:20 PST FLEET epyc8 disk 00:20 PST: 91% used, 735 GB free (posted on change only: bucket or >=15 GB step; last 752 GB)
 - OPS-LANE 00:20 PST trend: intel3 scratch2 336423 MB.
 - OPS-LANE 00:21 PST trend: epyc10 scratch2 678605 MB (floor 50 GB), epyc14 scratch2 793611 MB (floor 150 GB). ALARM epyc10 fell 116 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-30.tsv;
+- 2026-12-30 00:22 PST HOST-DOWN epyc14 since 12-30 08:20 UTC: Timeout, server 88.216.197.85 not responding.
