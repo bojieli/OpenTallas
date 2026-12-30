@@ -95361,3 +95361,4 @@ intel3: ok
 - 2026-12-29 18:38 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 18:38 PST trend: intel3 scratch2 212769 MB.
 - 2026-12-29 18:38 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:38Z
+- 2026-12-29 18:40 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
