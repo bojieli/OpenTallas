@@ -95653,3 +95653,4 @@ intel3: ok
 - 2026-12-29 20:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (171 GB) at 2026-12-30T04:05:01Z.
 - 2026-12-29 20:05 PST HOST-REPORT 2026-12-29 20:05 | tolera L21.43/112 units0 free90G | loved- L39.13/96 units23 free174G | outgoi L6.87/96 units6 free44G | renewe L4.83/96 units2 free149G | civil- L6.63/96 units1 free125G | mighty L27.19/96 units7 free312G | exact- L14.79/96 units4 free105G | helped L32.14/112 units22 free165G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-29 20:05 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 90 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-29 20:06 PST DONE 20:05 hourly: 659 any / 503 current (+0 / +0 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
