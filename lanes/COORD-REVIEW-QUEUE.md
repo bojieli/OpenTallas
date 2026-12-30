@@ -49746,3 +49746,4 @@ intel3: ok
 - 2026-12-30 12:49 PST FLEET watch: epyc8 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 66 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3067538 paused=false oth-ubuntu-2955344-1798624923;46 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;40 GB /otc-997404-14008 paused=false oth-ubuntu-305372-1798617097; No action by me.
 - OPS-LANE 12:49 PST trend: intel3 scratch2 71676 MB.
 - 2026-12-30 12:50 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
+- 2026-12-30 12:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
