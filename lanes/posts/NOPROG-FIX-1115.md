@@ -6856,3 +6856,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 tool m8w stage 7.4 h job 20.5 h: no new meaningful log line for 7.4 h; last: M8W PLANT.W.4 2
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 211.3 h: no stage log, cpu idle 0.0 cores, job 211.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 211.3 h: no stage log, cpu idle 0.0 cores, job 211.3 h (hung)
+- 2026-12-30 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 14:52 PST: 151 running jobs, PROGRESSING 118, PLATEAU 0, SLOW 14, NO-PROGRESS 10, PAUSED 9 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 104.8 h job 104.8 h: no new meaningful log line for 104.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 4_1_cts stage 12.4 h job 12.4 h: no new meaningful log line for 7.6 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc8 deck m8w stage 9.9 h job 10.0 h: no new meaningful log line for 9.9 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc14 tool_mid job stage 8.3 h job 8.3 h: no new meaningful log line for 8.3 h; last: host_drain: WARNING: the hub (intel2) does not answer and no copy of its drain limits is cached here
+  NO-PROGRESS epyc14 tool_mid job stage 8.1 h job 8.1 h: no new meaningful log line for 8.1 h; last: host_drain: WARNING: the hub (intel2) does not answer and no copy of its drain limits is cached here
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 loop stage 6.8 h job 6.8 h: no new meaningful log line for 6.6 h; last: ACL solve: python3 /out/autoclose.py solve /out/graph_0.json /out/paths_0.json --out /out/eco_0.json
+  NO-PROGRESS epyc8 tool m8w stage 6.4 h job 6.5 h: no new meaningful log line for 6.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 212.3 h: no stage log, cpu idle 0.0 cores, job 212.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 211.6 h: no stage log, cpu idle 0.0 cores, job 211.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 212.3 h: no stage log, cpu idle 0.0 cores, job 212.3 h (hung)
