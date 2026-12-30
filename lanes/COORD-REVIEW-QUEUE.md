@@ -49919,3 +49919,5 @@ intel3: ok
 - 2026-12-30 13:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 18 GB < 20 GB
 - 2026-12-30 13:42 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 21:42Z: MemAvailable 332 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 13:44 PST DIED [COUNT] ot-run otrun-tolerant-swine-4109341 on tolerant-swine: rc=78 after 2 s, ended 13:44:34, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (115 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 13:44 PST trend: intel3 scratch2 74404 MB.
+- 2026-12-30 13:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7538 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
