@@ -50488,3 +50488,4 @@ intel3: ok
   intel3 | 419 / 1007 | 73 | 63.18 / 112 | ? / ? | -
   intel2 | 543 / 1007 | 94 | 27.16 / 112 | ? / ? | -
 - 2026-12-30 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-30 15:07 PST HOST-DOWN epyc14 since 12-30 23:05 UTC: Timeout, server 88.216.197.85 not responding.
