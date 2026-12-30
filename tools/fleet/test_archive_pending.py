@@ -188,3 +188,16 @@ def test_for_record_takes_the_newest_row_not_the_first(tmp_path):
 def test_exactly_72_hours_is_expired_and_just_under_is_not():
     assert AP.row_state(_r(readback1_utc=stamp(72), readback2_utc=stamp(1)), NOW)[0] == "expired"
     assert AP.row_state(_r(readback1_utc=stamp(71.99), readback2_utc=stamp(1)), NOW)[0] == "expiring"
+
+
+@pytest.mark.parametrize("tag,die", [("S81", "s81"), ("HEAD", "s81_head"), ("QC", "qwen_compute"), ("KV", "qwen_kvsys"), ("HBM", "hbm")])
+def test_the_ledger_die_tag_matches_its_plan_die_and_no_other(tag, die):
+    rows = [dict(zip(AP.COLUMNS, mrow(die=tag).rstrip("\n").split("\t")), _cells=len(AP.COLUMNS))]
+    for other in ("s81", "s81_head", "qwen_compute", "qwen_kvsys", "hbm"):
+        basis = AP.accepted(rows, other, [EL], {(REC, DB)}, (), NOW)[0]
+        assert bool(basis) == (other == die), (tag, other, basis)
+
+
+def test_a_newer_bad_row_under_the_other_spelling_of_the_die_is_not_bypassed(tmp_path):
+    ok, ent, _ = run(tmp_path, [mrow(die="QC"), mrow(die="qwen_compute", host2="epyc7")])
+    assert not ok
