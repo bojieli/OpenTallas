@@ -47780,3 +47780,5 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 05:20 PST FLEET epyc8 disk 05:20 PST: 95% used, 429 GB free (posted on change only: bucket or >=15 GB step; last 461 GB)
 - OPS-LANE 05:20 PST trend: epyc10 scratch2 369654 MB (floor 50 GB), epyc14 scratch2 379489 MB (floor 150 GB).
 - 2026-12-30 05:20 PST FLEET watch: epyc9 MemAvailable 2.7% (line 6%, level 2). Top 3 by memory: 252 GB /prd-s2eco-dp_svc_lo_dsdv_svc_rs__t5-3387872 paused=false oth-ubuntu-3237389-1798602976;161 GB /dpkit-svc_lo_dsdv_svc_rs__t6-3825432 paused=false oth-ubuntu-3824635-1798616773;116 GB /otc-3838359-8019 paused=false oth-ubuntu-3837851-1798627905; No action by me.
+- 2026-12-30 05:20 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 426 GB, load 154.07 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 05:20 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 158 GB, load 46.32 (hw threads 96), job threads ?/?. Redirect the next launches.
