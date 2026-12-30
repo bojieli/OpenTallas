@@ -96435,3 +96435,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-29 23:48 PST FLEET epyc13 hourly: dockerd D-state 1 of 220 threads; io PSI avg10=32.64 avg60=33.74; load 73.70
 - 2026-12-29 23:49 PST DIED [DIE-S81-B] ot-run otrun-mighty-parakeet-2527792 on mighty-parakeet: rc=78 after 4 s, ended 07:49:30, log /srv/opentallas-scratch2/claude/DIE-S81/rowregen/t71/otrun.log, cmd: --hosts epyc13 --strict-host --mem 40 --threads 2 --disk 5 --max-wait 14400 --dir /srv/opentallas-scratch2/claude/DIE-S81/rowregen/t71 -- en | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (149 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 23:49 PST trend: epyc10 scratch2 798165 MB (floor 50 GB), epyc14 scratch2 838438 MB (floor 150 GB).
+- OPS-LANE 23:50 PST trend: intel3 scratch2 369850 MB.
