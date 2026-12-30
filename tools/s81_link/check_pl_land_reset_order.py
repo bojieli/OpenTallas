@@ -11,7 +11,8 @@ Below the common source the reset path may hold only plain clocked flops, buffer
 reader's one clock port, with equal polarity; anything else FAILs.  The source may be an async set / reset flop (the reset
 synchroniser), which both sides must share.  --control re-runs the check on two mutated copies of the
 netlist (one stage added before a reader's rsi: assertion order; two before a writer's: release order) and passes only if the
-netlist passes and both mutants FAIL.  Exit 0 = PASS.
+netlist passes and every planted copy FAILs: one stage before a reader, two before a writer, a broken reader under the
+short paramod name and one under an unknown landing name.  Exit 0 = PASS.
 """
 import re
 import sys
@@ -47,6 +48,43 @@ class Module:
                         if not n.startswith("{"):
                             self.drv[key(n)] = (inst, p)
         return self.drv
+
+
+# landing modules the gate knows.  Any other instantiated module whose name holds "ot_pl_land" FAILS.
+SIDES = {"ot_pl_land_local_r": "r", "ot_pl_land_local_w": "w"}
+WRAPPERS = {f"ot_pl_land_{n}{s}": s for n in ("", "chunk_", "split_", "vector_reset_") for s in "rw"}   # must hold a local of its side
+HELPERS = {"ot_pl_land_reset_forest", "ot_pl_land_reset_forest3", "ot_pl_land_rst_copy", "ot_pl_land_field_copies",
+           "ot_pl_land_field_copy_group", "ot_pl_land_field_copy_bit"}                                   # hold no writer / reader pair
+
+
+def land_name(mod):
+    """the ot_pl_land* component of a module name ($paramod$<hash>\\name or $paramod\\name\\W=...), else None"""
+    return next((c for c in mod.split("\\") if "ot_pl_land" in c), None)
+
+
+def classify(d):
+    """every instantiated landing module must be known; a wrapper must still contain a local of its side"""
+    errors = []
+
+    def holds(mod, side, seen=()):
+        for t, _ in d.mods[mod].cells.values() if mod in d.mods else ():
+            if SIDES.get(land_name(t)) == side or (t not in seen and holds(t, side, seen + (t,))):
+                return True
+        return False
+    for path, mod in [((), d.top)] + d.inst:
+        for inst, (t, _) in d.mods[mod].cells.items():
+            n = land_name(t)
+            if n is None or n in HELPERS:
+                continue
+            where = "/".join(path + (inst,))
+            if n in SIDES:
+                if t not in d.mods:
+                    errors.append(f"{where}: cannot classify {t}: no module body in the netlist")
+            elif n not in WRAPPERS:
+                errors.append(f"{where}: cannot classify landing module {t}")
+            elif not holds(t, WRAPPERS[n]):
+                errors.append(f"{where}: cannot classify {t}: wrapper without its local {WRAPPERS[n]} instance (flattened?)")
+    return errors
 
 
 def parse(lines):
@@ -224,9 +262,9 @@ def check(netlist_lines, rtlil_lines, verbose=True):
     par = params(rtlil_lines)
     sides = {"r": [], "w": []}
     for path, mod in d.inst:
-        for s in "rw":
-            if mod.endswith("ot_pl_land_local_" + s):
-                sides[s].append((path, mod))
+        side = SIDES.get(land_name(mod))
+        if side:
+            sides[side].append((path, mod))
     top_alias = {}
 
     def bases(path, mod):
@@ -250,7 +288,7 @@ def check(netlist_lines, rtlil_lines, verbose=True):
         return out
 
     writers = [(p, m, bases(p, m), d.chain(p)) for p, m in sides["w"]]
-    errors, pairs, unchecked, stats = [], 0, 0, {}
+    errors, pairs, unchecked, stats = classify(d), 0, 0, {}
     for path, mod in sides["r"]:
         name = "/".join(path)
         pr = par.get(mod.lstrip("\\"))
@@ -331,6 +369,12 @@ def mutate(lines, d, path, stages):
     return out
 
 
+def rename(lines, old, new):
+    """copy with module name `old` (as written in these lines) replaced by `new`"""
+    pat = re.compile(re.escape(old) + r"(?=[\s(]|$)")
+    return [pat.sub(lambda _: new, x) for x in lines]
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -343,11 +387,19 @@ def main(argv):
     if "--control" not in argv:
         return 1 if errors else 0
     ok = not errors
+    rpath, rmod = sides["r"][0]
+    plants = []
     for side, stages, want in (("r", 1, "ASSERTION"), ("w", 2, "RELEASE")):
         path = sides[side][0][0]
-        e, _, _ = check(mutate(net, d, path, stages), rtl, verbose=False)
+        plants.append((f"{stages} stage(s) before {'/'.join(path)[-60:]} rsi", want, mutate(net, d, path, stages), rtl))
+    broken = mutate(net, d, rpath, 1)
+    for label, new, want in (("broken reader under the short paramod name", "\\$paramod\\ot_pl_land_local_r\\W=s32'1", "ASSERTION"),
+                             ("broken reader under an unknown landing name", "\\ot_pl_land_planted_r", "cannot classify")):
+        plants.append((label, want, rename(broken, rmod, new), rename(rtl, rmod.lstrip("\\"), new.lstrip("\\"))))
+    for label, want, n, r in plants:
+        e, _, _ = check(n, r, verbose=False)
         hit = any(want in x for x in e)
-        print(f"CONTROL {stages} stage(s) before {'/'.join(path)[-60:]} rsi: {want} {'detected' if hit else 'NOT DETECTED'} ({len(e)} errors)")
+        print(f"CONTROL {label}: {want} {'detected' if hit else 'NOT DETECTED'} ({len(e)} errors)")
         ok = ok and hit
     print(f"PL_LAND_RESET_ORDER_GATE {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1

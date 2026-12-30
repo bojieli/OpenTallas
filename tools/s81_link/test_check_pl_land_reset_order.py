@@ -58,3 +58,29 @@ def test_bias_at_k_fails_release_order():
 
 def test_define_off_is_not_a_pass():
     assert run(netlist(), rtlil(rvld=0))[0]
+
+
+def test_short_paramod_names_are_checked():
+    """$paramod\\name\\W=... (not the hashed form): a broken reader under such a name must not be skipped"""
+    short = {R: "$paramod\\ot_pl_land_local_r\\W=s32'0001", W: "$paramod\\ot_pl_land_local_w\\W=s32'0001"}
+
+    def ren(lines):
+        for a, b in short.items():
+            lines = [x.replace(a, b) for x in lines]
+        return lines
+    assert run(ren(netlist()), ren(rtlil()))[0] == []
+    _, d, _ = run(netlist())
+    assert any("ASSERTION" in e for e in run(ren(C.mutate(netlist(), d, ("u_r",), 1)), ren(rtlil()))[0])
+
+
+def test_unknown_landing_module_fails():
+    net = C.rename(netlist(), "\\" + R, "\\ot_pl_land_planted_r")
+    assert any("cannot classify" in e for e in run(net, C.rename(rtlil(), R, "ot_pl_land_planted_r"))[0])
+
+
+def test_flattened_wrapper_fails():
+    net = netlist()
+    i = net.index("module top(clk, rst);\n")
+    wrap = ["module \\ot_pl_land_r (ck);\n", "  input ck;\n", "endmodule\n"]
+    top = net[i:-1] + ["  \\ot_pl_land_r  u_flat (\n", "    .ck(clk)\n", "  );\n", "endmodule\n"]
+    assert any("cannot classify" in e for e in run(wrap + net[:i] + top)[0])
