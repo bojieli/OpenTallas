@@ -47798,3 +47798,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 05:25 PST trend: epyc10 scratch2 360617 MB (floor 50 GB), epyc14 scratch2 349064 MB (floor 150 GB).
+- 2026-12-30 05:25 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SVC-LO-B-T294 on epyc7 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm

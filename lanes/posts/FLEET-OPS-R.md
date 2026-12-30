@@ -11810,3 +11810,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 05:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 05:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14451 min, rt/current d8f4a585ec69: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-30 05:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7028 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 05:25 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SVC-LO-B-T294 on epyc7 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
