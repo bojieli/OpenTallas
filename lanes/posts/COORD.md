@@ -13621,3 +13621,4 @@
 - 2026-12-30 06:43 PST FLEET watch: epyc8 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 69 GB /otc-1276726-26424 paused=false oth-ubuntu-522128-1798617683;59 GB /otc-2293460-28862 paused=false oth-ubuntu-305372-1798617097;58 GB /drcfix-qcm9-1785088-29189 paused=false oth-ubuntu-1749564-1798633558; No action by me.
 - 2026-12-30 06:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 308 GB, load 127.98 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 06:47 PST FLEET hourly rt/current promotion: 9189a8a95956 -> 0c1379296c57 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 06:50 PST FLEET epyc8 disk 06:50 PST: 96% used, 297 GB free (posted on change only: bucket or >=15 GB step; last 315 GB)

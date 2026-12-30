@@ -48138,3 +48138,4 @@ intel3: ok
 - 2026-12-30 06:47 PST DIED [SVC-LO-A] ot-run otrun-tolerant-swine-10972 on tolerant-swine: rc=78 after 2 s, ended 06:47:22, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT/otrun.log, cmd: --mem 90 --threads 8 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT --hosts intel2 --strict-host --no-spill -- ba | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 129 GB free < floor 150 GB (th
 - 2026-12-30 06:47 PST FLEET hourly rt/current promotion: 9189a8a95956 -> 0c1379296c57 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 06:47 PST trend: intel3 scratch2 136133 MB.
+- 2026-12-30 06:50 PST FLEET epyc8 disk 06:50 PST: 96% used, 297 GB free (posted on change only: bucket or >=15 GB step; last 315 GB)
