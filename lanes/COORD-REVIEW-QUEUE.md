@@ -95411,3 +95411,4 @@ intel3: ok
 - 2026-12-29 19:01 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-30T03:00:01Z.
 - 2026-12-29 19:01 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 19:03 PST trend: intel3 scratch2 210958 MB.
+- 2026-12-29 19:04 PST DIED [QC-REBUILD-B] ot-run otrun-outgoing-giraffe-2472512 on outgoing-giraffe: rc=78 after 2 s, ended 03:04:12, log /srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/ctl4.out, cmd: --mem 44 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31 -- bash /srv/opentallas-scratch2/c | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB (the root 
