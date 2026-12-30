@@ -95979,3 +95979,13 @@ intel3: ok
 - 2026-12-29 21:24 PST DIED [HOLD-LEAF] ot-run otrun-civil-redfish-1335688 on civil-redfish: rc=78 after 2 s, ended 05:23:43, log /srv/opentallas-scratch2/claude/HOLD-LEAF/spec/t14/stack13_postgen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/kw/t14 --hosts epyc10 --priority plan -- bash -c [ -f /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/HOLD-LEAF/kw/t14/gen/ot_s81sl_leaf__t14/stack13_kit.json
 - 2026-12-29 21:24 PST DIED [HOLD-LEAF] ot-run otrun-civil-redfish-1338081 on civil-redfish: rc=78 after 3 s, ended 05:23:48, log /srv/opentallas-scratch2/claude/HOLD-LEAF/spec/t2/stack13_postgen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/kw/t2 --hosts epyc10 --priority plan -- bash -c [ -f /srv/opentallas-sc | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/HOLD-LEAF/kw/t2/gen/ot_s81sl_leaf__t2/stack13_kit.json
 - 2026-12-29 21:24 PST DIED [SVC-LO-B] ot-run oth-ubuntu-3894790-1798607639 on loved-redfish: rc=2 after 645 s, ended 05:24:39, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/via_eab64/run.log, cmd: --mem 120 --threads 4 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2/via_eab64 -- python3 | class=TOOL-TRACEBACK cause=SUPPLY_VIA NO-VERDICT RuntimeError: the supply grid was not made again ({'BEFORE': '33056707'}): rc 137: OpenR | evidence=./run.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./run.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./run.log: SVC_BEFORE 33056707 ./run.log: [INFO PDN-0101] Using VDD as power net for Core domain
+- 2026-12-29 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 89% 863G; epyc14 88% 897G; epyc9 89% 796G; epyc10 89% 845G; epyc7 93% 588G; intel3 89% 377G;
+# UNIT-FAIL 2026-12-29 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: oth-ubuntu-3857489-1798605301.scope
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
