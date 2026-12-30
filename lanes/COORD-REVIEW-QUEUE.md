@@ -49363,3 +49363,4 @@ intel3: ok
 - 2026-12-30 11:47 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:47Z
 - 2026-12-30 11:48 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
 - 2026-12-30 11:48 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
+- OPS-LANE 11:49 PST trend: intel3 scratch2 102160 MB.
