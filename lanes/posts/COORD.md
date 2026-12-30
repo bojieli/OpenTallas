@@ -13582,3 +13582,4 @@
 - 2026-12-30 05:27 PST FLEET-FIX ALARM local machine / free 33 GB < 40 GB
 - 2026-12-30 05:29 PST FLEET load table: 2026-12-30T13:29:32Z | intel2 61.60/112 347GB MemAvailable, disk 95% used | epyc7 30.22/96 355GB MemAvailable, disk 99% used | epyc8 122.66/96 59GB MemAvailable, disk 95% used | epyc9 38.71/96 248GB MemAvailable, disk 98% used | epyc10 119.81/96 107GB MemAvailable, disk 96% used | epyc13 33.86/96 484GB MemAvailable, disk 100% used | epyc14 143.61/96 265GB MemAvailable, disk 96% used | intel3 198.91/112 160GB MemAvailable, disk 97% used
 - 2026-12-30 05:30 PST FLEET epyc8 disk 05:30 PST: 95% used, 404 GB free (posted on change only: bucket or >=15 GB step; last 429 GB)
+- 2026-12-30 05:30 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.4 h old (> 12 h); no counted database is released;
