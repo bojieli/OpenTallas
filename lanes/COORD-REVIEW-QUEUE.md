@@ -95533,3 +95533,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-29 19:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 15 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
