@@ -49140,3 +49140,15 @@ intel3: ok
 - 2026-12-30 11:00 PST FLEET epyc8 disk 11:00 PST: 99% used, 98 GB free (posted on change only: bucket or >=15 GB step; last 113 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7373 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 11:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
+- OPS-LANE 11:00 PST trend: epyc10 scratch2 244085 MB (floor 50 GB), epyc14 scratch2 91366 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 11:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.9 h old (> 12 h); no counted database is released;
+- 2026-12-30 11:00 PST FLEET HOSTS TABLE 2026-12-30 11:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 222 / 1007 | 113 | 68.57 / 96 | ? / ? | -
+  epyc8 | 150 / 1007 | 97 | 143.81 / 96 | ? / ? | -
+  epyc9 | 523 / 1007 | 115 | 64.04 / 96 | ? / ? | -
+  epyc10 | 369 / 1007 | 238 | 88.62 / 96 | ? / ? | -
+  epyc13 | 403 / 1007 | 114 | 100.81 / 96 | ? / ? | -
+  epyc14 | 348 / 1007 | 89 | 145.78 / 96 | ? / ? | -
+  intel3 | 264 / 1007 | 129 | 98.98 / 112 | ? / ? | -
+  intel2 | 538 / 1007 | 117 | 26.62 / 112 | ? / ? | -
