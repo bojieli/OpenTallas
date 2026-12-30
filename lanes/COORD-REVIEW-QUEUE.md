@@ -47710,3 +47710,4 @@ intel3: oth-ubuntu-3173463-1798626520.scope
   | epyc13 | 412 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 106 GB | 27 (2118 GB, oldest 0.1 h) | 429 GB free | new folders ok |
   | intel3 | 152 GB | 3 (120 GB, oldest 0.0 h) | 132 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 05:06 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-1380004 on tolerant-swine: rc=78 after 2 s, ended 05:06:43, log none, cmd: --mem 8 --threads 1 --hosts intel3 -- sh /tmp/die_s81sha_or.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (133 of 150 GB scratch free); a draining host takes 
