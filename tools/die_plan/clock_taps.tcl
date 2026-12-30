@@ -1481,3 +1481,63 @@ if {[llength $ct_taps] >= 2} {
 if {[file exists /work/phy_clock_export_source.tcl]} {source /work/phy_clock_export_source.tcl}
 # Verify functional clock ancestry on the final tap state (after any PHY export rebind).
 if {$ct_clock_guard_on} {ct_clock_guard_verify}
+
+# CTS-SAME-PIN 12-30 (SVC-LO-C, svc_lo rs_w__t1): native CTS keeps one sink per CLK PIN position on a clock net; a second sink
+# at the same position is left with no net (OT_CLOCK_INPUT stops the kit).  Two instances with different origins and masters
+# can share a pin position, and uniq_seats (tap_reset_split.tcl) compares origins, covers only *_rtap_* copies and runs before
+# the later passes.  Last pass over every tap net: step a clashing movable sink along its row by whole sites until its pin
+# position is free.  Nothing moves when nothing clashes.  FIRM / LOCKED / COVER sinks and macro pins are not moved.
+proc ct_sink_pin {inst} {
+  foreach it [$inst getITerms] {
+    if {[[$it getMTerm] getName] in {CLK CLKN}} {
+      set b [$it getBBox]
+      return "[expr {([$b xMin] + [$b xMax]) / 2}],[expr {([$b yMin] + [$b yMax]) / 2}]"
+    }
+  }
+}
+proc ct_sink_uniq {blk nets sw} {
+  set dup 0; set fixed 0; set shown 0
+  foreach net $nets {
+    set sinks {}
+    foreach it [$net getITerms] {
+      if {[[$it getMTerm] getName] ni {CLK CLKN}} continue
+      set inst [$it getInst]
+      if {[[$inst getMaster] isBlock]} continue
+      lappend sinks [list [$inst getName] $inst [expr {[$inst getPlacementStatus] in {FIRM LOCKED COVER}}]]
+    }
+    set sinks [lsort -index 0 $sinks]
+    set taken {}
+    foreach s $sinks {
+      lassign $s name inst isfixed
+      if {!$isfixed} continue
+      set k [ct_sink_pin $inst]
+      if {[dict exists $taken $k]} {incr fixed}
+      dict set taken $k $name
+    }
+    foreach s $sinks {
+      lassign $s name inst isfixed
+      if {$isfixed} continue
+      set k [ct_sink_pin $inst]
+      if {[dict exists $taken $k]} {
+        incr dup
+        if {[incr shown] <= 20} {puts "OT_CLOCK_SINK_UNIQ same pin [$net getName] $k: $name and [dict get $taken $k]"}
+        while {[dict exists $taken $k]} {
+          lassign [$inst getLocation] x y
+          $inst setLocation [expr {$x + $sw}] $y
+          $inst setPlacementStatus PLACED
+          set k [ct_sink_pin $inst]
+        }
+      }
+      dict set taken $k $name
+    }
+  }
+  puts "OT_CLOCK_SINK_UNIQ nets [llength $nets] moved $dup fixed_fixed $fixed"
+}
+apply {{taps} {
+  set blk [ord::get_db_block]
+  set rows [$blk getRows]
+  set sw [expr {[llength $rows] ? [[[lindex $rows 0] getSite] getWidth] : 54}]
+  set nets {}
+  foreach tp $taps {dict set nets [[lindex $tp 1] getName] [lindex $tp 1]}
+  ct_sink_uniq $blk [dict values $nets] $sw
+}} $ct_taps
