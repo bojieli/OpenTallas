@@ -49392,3 +49392,5 @@ intel3: ok
 - 2026-12-30 11:58 PST DIED [hub-coord] ot-run oth-ubuntu-4169719-1798652604 on tolerant-swine: rc=1 after 8098 s, ended 11:58:13, log none, cmd: --mem 56 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 8098 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 11:58 PST DIED [hub-coord] ot-run oth-ubuntu-53638-1798652758 on tolerant-swine: rc=1 after 7991 s, ended 11:58:57, log none, cmd: --mem 56 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 7991 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 11:59 PST trend: intel3 scratch2 90069 MB.
+- 2026-12-30 12:00 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
+- 2026-12-30 12:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7433 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
