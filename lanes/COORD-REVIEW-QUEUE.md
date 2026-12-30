@@ -48764,3 +48764,4 @@ intel3: ok
 - 2026-12-30 09:30 PST FLEET epyc8 disk 09:30 PST: 99% used, 113 GB free (posted on change only: bucket or >=15 GB step; last 128 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 09:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7283 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 09:30 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
+- 2026-12-30 09:30 PST DIED [hub-coord] ot-run otrun-tolerant-swine-3419891 on tolerant-swine: rc=1 after 159 s, ended 09:30:10, log none, cmd: --mem 42 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc8 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 159 s: no log at none (the job named no log; stdout/stderr were not files)
