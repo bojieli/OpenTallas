@@ -97128,3 +97128,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - OPS-LANE 02:58 PST trend: epyc10 scratch2 487137 MB (floor 50 GB), epyc14 scratch2 667035 MB (floor 150 GB).
 - 2026-12-30 02:59 PST HOST-DOWN epyc14 since 12-30 10:56 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 03:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6893 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 03:00 PST HOST-DOWN epyc14 since 12-30 10:56 UTC: Timeout, server 88.216.197.85 not responding.
