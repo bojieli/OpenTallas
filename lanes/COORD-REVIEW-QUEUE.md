@@ -96905,3 +96905,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 199.3 h: no stage log, cpu idle 0.0 cores, job 199.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 198.6 h: no stage log, cpu idle 0.01 cores, job 198.6 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 199.3 h: no stage log, cpu idle 0.0 cores, job 199.3 h (hung)
+- 2026-12-30 01:52 PST DIED [QC-QFD] ot-run otrun-civil-redfish-944934 on civil-redfish: rc=78 after 6 s, ended 09:52:29, log /srv/opentallas-scratch2/claude/QC-QFD/u/crh.full31/run.log, cmd: --mem 40 --threads 16 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/QC-QFD/u/crh.full31 -- bash /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/QC-QFD/tool/full31.sh
