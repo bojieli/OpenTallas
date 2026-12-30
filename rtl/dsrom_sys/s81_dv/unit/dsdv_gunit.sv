@@ -23,6 +23,24 @@
 // S81U-GUNIT-L1 (10-17): L1's select moved to five E-side leaves: four identical fronts L1f (q-agnostic: their
 // q-specific enables / hits arrive on their own wires) and the collector L1c; bias table in 8 SRAM macros (2 per front).
 // ---------------------------------------------------------------------------------------------------------------------
+// S81-GUNIT-REGEN 12-29: the collector's gather reply leaves a hardened child on its FALLING edge (OLAT 2), so L1
+// sampled it half a cycle later (TT -69 ps at gs_d).  One parent falling-edge stage gives a full cycle from the child;
+// L1 then captures on the next rising edge: +1 cycle on the gather reply (s_v / s_d).  No reset: the source flops are
+// in reset for several edges first.  Off unless OT_S81_GUNIT_GSNEG.
+module dsdv_gunit_gsneg #(parameter integer W = 192) (
+    input  wire         clk,
+    input  wire         v_i, input wire [W-1:0] d_i,
+    output wire         v_o, output wire [W-1:0] d_o
+);
+    (* keep = "true" *) reg v_r; (* keep = "true" *) reg [W-1:0] d_r;
+    always @(negedge clk) begin v_r <= v_i; d_r <= d_i; end
+`ifdef OT_S81_GUNIT_GSNEG_MUT   // planted bug: the valid skips the stage, the data does not (misaligned by one cycle)
+    assign v_o = v_i;
+`else
+    assign v_o = v_r;
+`endif
+    assign d_o = d_r;
+endmodule
 module dsdv_gunit #(
     parameter integer V    = 276,
     parameter integer MUT  = 0
@@ -111,13 +129,19 @@ module dsdv_gunit #(
     wire [19:0] c_lvn; wire [3:0] f_ra, bw_a; wire [7:0] bw_e; wire [255:0] bw_d;
     wire [3:0] fo_v, fo_f, fo_l, fo_g, fo_flt; wire [4*245-1:0] fo_d; wire g_go; wire [23:0] g_hit; wire [41:0] g_a;
     wire i_v, gs_v, f1c; wire [53:0] i_ids; wire [191:0] gs_d;
+    wire gs_v_l1; wire [191:0] gs_d_l1;
+`ifdef OT_S81_GUNIT_GSNEG
+    dsdv_gunit_gsneg #(.W(192)) u_gsneg (.clk(clk), .v_i(gs_v), .d_i(gs_d), .v_o(gs_v_l1), .d_o(gs_d_l1));
+`else
+    assign gs_v_l1 = gs_v; assign gs_d_l1 = gs_d;
+`endif
     dsdv_gunit_l1 `DSDV_GU_MUT u_l1 (.clk(clk), .rst_n(rst_n), .rn_i(d21), .rn_o(u12), .dl_av(dl_av), .dl_a(dl_a),
         .dl_bv(dl_bv), .dl_b(dl_b), .cw_v(c21_v), .cw_a(c21_a), .cw_d(c21_d), .sid_i(s21), .ct_v(r_v), .ct_b(r_b),
         .fault(f1), .rs_o(d13), .rs_i(u31), .rw_st(rw_st), .rw_v(rw_v), .rw_l(rw_l), .rw_x(rw_x), .rw_scale(rw_scale),
         .rw_row(rw_row), .rw_lm(rw_lm), .rw_sm(rw_sm), .sid_o(s13), .w_v(w_v), .w_b(w_b), .f3(f3),
         .sa_r(sa_r), .sa_d(sa_d), .sb_r(sb_r), .sb_d(sb_d), .we(f_we), .c_go(c_go), .c_fw(c_fw), .c_l(c_l), .c_bn(c_bn),
         .c_lvn(c_lvn), .re(f_re), .ra(f_ra), .bw_e(bw_e), .bw_a(bw_a), .bw_d(bw_d),
-        .i_v(i_v), .i_ids(i_ids), .gs_v(gs_v), .gs_d(gs_d), .fc(f1c));
+        .i_v(i_v), .i_ids(i_ids), .gs_v(gs_v_l1), .gs_d(gs_d_l1), .fc(f1c));
     genvar gq;
     generate
         for (gq = 0; gq < 4; gq = gq + 1) begin : g_l1f
