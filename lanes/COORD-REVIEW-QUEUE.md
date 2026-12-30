@@ -47459,3 +47459,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
   | intel3 | 124 GB | 2 (253 GB, oldest 0.1 h) | 197 GB free | new folders ok |
 - 2026-12-30 04:05 PST HOST-DOWN epyc14 since 12-30 12:02 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 04:05 PST FLEET watch: epyc7 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 219 GB /dpkit-svc_lo_dsdv_svc_rs__t2-1531324 paused=false oth-ubuntu-1488784-1798539222;89 GB /vigilant_gates paused=false oth-ubuntu-2534168-1798593694;86 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908; No action by me.
+- 2026-12-30 04:06 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 224 GB, load 51.75 (hw threads 96), job threads ?/?. Redirect the next launches.
