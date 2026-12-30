@@ -71,6 +71,8 @@ def main():
         m = re.fullmatch(r'(?:dsfd_dvland|dsdv_svc_busland)_(\d+)(l?)', a.tile)
         if a.tile.startswith('dsdv_svc_busland_'):
             wrapper = ROOT / 'rtl/dsrom_sys/s81_dv/land/dsdv_svc_busland.sv'
+            if a.tile == 'dsdv_svc_busland_539':   # sliced score lanes (OT_SVC_SX_SL)
+                wrapper = ROOT / 'rtl/dsrom_sys/s81_dv/land/dsdv_svc_busland_sx.sv'
         assert m, f'--tile {a.tile}: not a supported real landing top'
         a.widths, a.long = [int(m.group(1))], bool(m.group(2))
     d_, kw, nmax, geoms = (8, 6, 64, GEOM_LONG) if a.long else (D, 3, 16, GEOM)

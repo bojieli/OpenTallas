@@ -7,6 +7,16 @@
 `define OT_SVC_HV 16
 `endif
 `endif
+// RD-SVC-HI (-DOT_SVC_SX_SL, default off): score-exchange face widths per beat phit; GP = the gather pin lane
+`ifndef OT_RS_XG
+`ifdef OT_SVC_SX_SL
+`define OT_RS_XG(h) ((h)*66+10)
+`define OT_RS_XS 538
+`else
+`define OT_RS_XG(h) ((h)*132+20)
+`define OT_RS_XS 1076
+`endif
+`endif
 // Existing service entry ABI plus static all-quarter SO source assembly.
 // S81-SVC-H8W 11-20 (S81-SVC-SPLIT-1119, COORD/S81-DIE-R3 J3 r7): H-parameterised.  The gather lane is H*132+20 b a
 // face (H = `OT_SVC_HV: 16 = the frozen bind178 ABI byte for byte in behaviour, 8 under OT_SVC_H8), passed to
@@ -23,8 +33,8 @@ module dsdv_svc_rs_pvso_entry #(parameter integer PVSO_ENABLE=0, parameter integ
     output wire fault, output wire [1:0] st_rg,
     input  wire [4*`SVC_DNW-1:0] dn_i, output wire [4*`SVC_DNW-1:0] dn_o, input wire [4*16-1:0] up_i, output wire [4*16-1:0] up_o,
     input  wire [4*`SVC_ROW-1:0] ri, output wire [4*`SVC_ROW-1:0] ro,
-    input  wire [3:0] gi_v, input wire [4*(H*132+20)-1:0] gi_d, output wire [3:0] go_v, output wire [4*(H*132+20)-1:0] go_d,
-    input  wire [3:0] si_v, input wire [4*1076-1:0] si_d, output wire [3:0] so_v, output wire [4*1076-1:0] so_d,
+    input  wire [3:0] gi_v, input wire [4*`OT_RS_XG(H)-1:0] gi_d, output wire [3:0] go_v, output wire [4*`OT_RS_XG(H)-1:0] go_d,
+    input  wire [3:0] si_v, input wire [4*`OT_RS_XS-1:0] si_d, output wire [3:0] so_v, output wire [4*`OT_RS_XS-1:0] so_d,
     output wire [2*341-1:0] rq, input wire [1:0] rk, wd, rv, input wire [2*256-1:0] r_data, input wire [2*17-1:0] r_tag,
     input  wire [2*4-1:0] r_beat, input wire [1:0] hs,
     output wire pv_v, output wire [512:0] pv_d, output wire [47:0] pv_x,
