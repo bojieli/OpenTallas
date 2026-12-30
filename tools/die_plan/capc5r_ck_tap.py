@@ -9,9 +9,13 @@ measured record of the built clocks; without one it FAILS.
 The requirement is this difference, not a tap offset: the die ck tap it needs is (slice block insertion) - (difference),
 e.g. -240 / -187 if slice flops sit 250 / 202.5 after an ordinary tap, -40 / -25 if they sit 450 / 364.5 after it.
 
+No slice flop may be earlier than nominal: the listed slice input min delays (slice_obligations.json) are computed at
+nominal, and an earlier launch costs block input hold ps for ps. So the record gives the earliest and the latest of the
+slice flops that talk to the block.
+
 Record <kit>/capc5r_ck_tap_record.json:
-  {"slice_flop_clock_minus_ck_pin_ps": {"TT": <num>, "FF": <num>}, "die_clock_report": "<file beside the record>",
-   "die_clock_report_sha256": "<sha256>"}
+  {"slice_flop_clock_minus_ck_pin_ps": {"TT": {"earliest": <num>, "latest": <num>}, "FF": {...}},
+   "die_clock_report": "<file beside the record>", "die_clock_report_sha256": "<sha256>"}
 
   capc5r_ck_tap.py KITDIR     exit 0 PASS, 2 FAIL
 """
@@ -25,8 +29,7 @@ from pathlib import Path
 RECORD = "capc5r_ck_tap_record.json"
 KEY = "slice_flop_clock_minus_ck_pin_ps"
 NOMINAL = {"TT": 490.0, "FF": 389.5}
-# short (ck late): rn output setup slack at nominal. over (ck early): smallest output hold slack at nominal.
-SHORT_BY = {"TT": 71.5, "FF": 113.3}
+# latest flop: smallest output hold slack at nominal (input setup allows more: 555.0 / 564.8 with the listed delays).
 OVER_BY = {"TT": 491.7, "FF": 453.4}
 MARK = "OT_CAPC5R_1CK_OBLIGATIONS"
 
@@ -53,16 +56,18 @@ def check(kit):
                     f"{NOMINAL['TT']:g} / FF {NOMINAL['FF']:g} ps)")
     try:
         r = json.loads(p.read_text())
-        vals = {c: float(r[KEY][c]) for c in NOMINAL}
+        vals = {c: {k: float(r[KEY][c][k]) for k in ("earliest", "latest")} for c in NOMINAL}
         rep = p.parent / r["die_clock_report"]
         if hashlib.sha256(rep.read_bytes()).hexdigest() != r["die_clock_report_sha256"]:
             return fail("die clock report does not match the record's sha256")
     except (OSError, KeyError, TypeError, ValueError) as e:
         return fail(f"unreadable {RECORD}: {e!r}")
     for c, v in vals.items():
-        lo, hi = NOMINAL[c] - SHORT_BY[c], NOMINAL[c] + OVER_BY[c]
-        if not (math.isfinite(v) and lo - 1e-9 <= v <= hi + 1e-9):
-            return fail(f"slice flop clock - ck pin {c} {v:g} ps outside [{lo:g}, {hi:g}]")
+        lo, hi = NOMINAL[c], NOMINAL[c] + OVER_BY[c]
+        if not (math.isfinite(v["earliest"]) and math.isfinite(v["latest"])
+                and lo - 1e-9 <= v["earliest"] <= v["latest"] <= hi + 1e-9):
+            return fail(f"slice flop clock - ck pin {c} earliest {v['earliest']:g} / latest {v['latest']:g} ps "
+                        f"not within [{lo:g}, {hi:g}]")
     return dict(verdict="PASS", nominal_ps=NOMINAL, measured_ps=vals)
 
 

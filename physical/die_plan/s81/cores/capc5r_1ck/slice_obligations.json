@@ -59,14 +59,11 @@
  "slice_flop_clock_minus_ck_pin_ps": {
   "TT": 490.0,
   "FF": 389.5,
-  "may_be_short_by": {
-   "TT": 71.5,
-   "FF": 113.3
-  },
   "may_be_over_by": {
    "TT": 491.7,
    "FF": 453.4
   },
-  "status": "NOT BUILT; a die tap offset follows only once the slice block insertion is fixed: tap = insertion - this (250/202.5 gives -240/-187, 450/364.5 gives -40/-25)"
+  "status": "NOT BUILT; a die tap offset follows only once the slice block insertion is fixed: tap = insertion - this (250/202.5 gives -240/-187, 450/364.5 gives -40/-25)",
+  "earliest_may_not_be_below_nominal": "input_min_delay_to_add_ps is computed at nominal; an earlier slice flop costs block input hold ps for ps"
  }
 }

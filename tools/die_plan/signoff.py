@@ -3706,6 +3706,7 @@ def capc5r_ck_tap_guard(rec):
         why = f"capc5r_ck_tap: FAIL {c['reason']}"[:420]
         rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("capc5r_ck_tap:")] + [why]
         rec["verdict"] = "NOT SIGNED"
+        rec.pop("verdict_text", None)
         for k in ("local_verdict", "release_qualified"):
             if k in rec:
                 rec[k] = "NOT SIGNED" if k == "local_verdict" else False
