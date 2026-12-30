@@ -96824,3 +96824,14 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 01:29 PST trend: epyc10 scratch2 560318 MB (floor 50 GB), epyc14 scratch2 705274 MB (floor 150 GB).
 - 2026-12-30 01:29 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 09:29Z: MemAvailable 219 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 01:29 PST DIED [KV-SIGN] ot-run oth-ubuntu-2551093-1798622710 on loved-redfish: rc=1 after 280 s, ended 09:29:46, log /srv/opentallas-scratch2/claude/KV-SIGN/m4/olddrc/cdc_ch/ot.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/KV-SIGN/m4/olddrc/cdc_ch --mem 40 --threads 8 -- env PYTHONDONTWRITEBYTECO | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ot.log: DRC_TRUTH markers 167 class_a 155 class_b 0 real 1 odb 6b4425e6bdea | evidence=./ot.log: ot-run: epyc7 admits 91 GB (avail 277, reserve 63.1, fresh 0, peak 74.9, headroom 0, waiters 7/896 GB, oldest 0.1 h) load 38/96 running 24 disk 551 GB ./ot.log: ot-run: io pressure full avg60: epyc7 0.7 % ./ot.log: ot-run: -> epyc7 ./ot.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT
+- 2026-12-30 01:29 PST FLEET-FIX HOST TABLE 09:29Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 228 GB | 0 | 434 GB free | new folders ok |
+  | epyc7 | 102 GB | 8 (1024 GB, oldest 0.2 h) | 526 GB free | new folders ok |
+  | epyc8 | 96 GB | 1 (270 GB, oldest 0.0 h) | 646 GB free | new folders ok |
+  | epyc9 | 0 GB | 9 (545 GB, oldest 0.2 h) | 305 GB free | new folders ok |
+  | epyc10 | 104 GB | 9 (783 GB, oldest 1.1 h) | 547 GB free | new folders ok |
+  | epyc13 | 1 GB | 3 (240 GB, oldest 3.0 h) | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 120 GB | 14 (1264 GB, oldest 0.1 h) | 688 GB free | new folders ok |
+  | intel3 | 170 GB | 4 (509 GB, oldest 0.1 h) | 271 GB free | new folders ok |
