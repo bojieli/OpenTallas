@@ -50326,3 +50326,5 @@ intel3: ok
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 185 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 14:18 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-2844716 on renewed-glider: rc=78 after 2 s, ended 22:18:38 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 14:20 PST trend: intel3 scratch2 80234 MB.
+- 2026-12-30 14:20 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 122.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 122.3 h old (> 12 h); no counted database is released;
