@@ -13737,3 +13737,4 @@
 - 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.0 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.1 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.0 h old (> 12 h); no counted database is released;
+- 2026-12-30 10:10 PST FLEET die-memwatch: epyc8 MemAvailable 7% (72 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-858896-1798651517;]; largest resident containers: dpkit-kv3_hg_v1__r88f4bfb40-1845088 493.6MiB;s81col-c3-pv74ebbc00-1219055-2 45.42GiB;drcfix-qcm9-1785088-11584 51.56GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
