@@ -47803,3 +47803,4 @@ intel3: ok
 - 05:27 DIE-QC epyc14 scratch2 free 335 GB, falling 347 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 05:27 PST trend: intel3 scratch2 128483 MB.
 - OPS-LANE 05:27 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798636911 SIGTERM pid 2471277 openroad 7067MiB;1798636916 SIGTERM pid 2473050 openroad 7304MiB;0;]
+- 2026-12-30 05:27 PST FLEET-FIX ALARM local machine / free 33 GB < 40 GB
