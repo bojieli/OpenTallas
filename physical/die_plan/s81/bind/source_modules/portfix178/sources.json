@@ -168,7 +168,7 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/pv_so/dsdv_svc_rs_pvso_entry.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_svc_rs_pvso_entry.sv",
-      "sha256": "195a1c8cb337b983befc286d735286f91680b723cf34261088fff6090304270d",
+      "sha256": "c2a205b35ec1863a6b09788e4c6d767ee8e634e4fbcb90c99fcb28dcd0c1d3c2",
       "origin_commit": "4460aee667",
       "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
       "sha256_history": [
@@ -181,8 +181,14 @@
           "sha256": "195a1c8cb337b983befc286d735286f91680b723cf34261088fff6090304270d",
           "commit": "87fc4be8def",
           "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 73bf4b6948d 6ad4914428c d21cf7be964 35ff3c3d726 87fc4be8def"
+        },
+        {
+          "sha256": "c2a205b35ec1863a6b09788e4c6d767ee8e634e4fbcb90c99fcb28dcd0c1d3c2",
+          "commit": "6be72177d66",
+          "note": "PR #2023: score-exchange face widths follow OT_SVC_SX_SL (default off: preprocessed widths unchanged)"
         }
-      ]
+      ],
+      "actual_frozen_650_identical": false
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c1x/ot_s81sl_slice_c1x_lp.sv",
@@ -512,7 +518,7 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_fv.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_svc_rs_fv.sv",
-      "sha256": "c1f73af3a35e76ea27bf7b2515ae741d2bd3574554080f4fdab54b7782560163",
+      "sha256": "dc5f670015eb5139ff7267835477e52cd548e5759a17ffb759f832120dca63af",
       "origin_commit": "4460aee667",
       "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
       "sha256_history": [
@@ -525,8 +531,14 @@
           "sha256": "c1f73af3a35e76ea27bf7b2515ae741d2bd3574554080f4fdab54b7782560163",
           "commit": "87fc4be8def",
           "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 6ad4914428c 65082b70d0c 87fc4be8def"
+        },
+        {
+          "sha256": "dc5f670015eb5139ff7267835477e52cd548e5759a17ffb759f832120dca63af",
+          "commit": "6be72177d66",
+          "note": "PR #2023: score-exchange face widths follow OT_SVC_SX_SL (default off: preprocessed widths unchanged)"
         }
-      ]
+      ],
+      "actual_frozen_650_identical": false
     }
   ]
 }
