@@ -1,0 +1,1 @@
+- 2026-12-30 00:33 PST DONE [QC-QFD] ot-run oth-ubuntu-981442-1798619276 on loved-redfish: rc=0 after 319 s, ended 08:33:11, log /srv/opentallas-scratch2/claude/QC-QFD/u/prog.deck/run.log, cmd: --mem 36 --threads 4 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/QC-QFD/u/prog.deck -- bash /srv/opentallas-scratch2/c
