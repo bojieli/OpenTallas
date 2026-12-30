@@ -1,0 +1,377 @@
+{
+ "_note": "T29.1 second plan, 2026-12-25. Signed core views of the 59 T29.1 types: TT library whose proof record (CORE-PROOF-LIBS 22f75ab9be06) names the counted database, LEF whose signal and supply pins S81-LINT checked against that database (PIN-STRICT-T291-ov18 06beb6ed050a). Other types of the die name other files of some of these cores and would stop on this table. NOT VERIFIED, no message from core_view_sha.py: the library of dsdv_bk_g, dsdv_bksel_q, dsdv_gunit_l0, ot_s81sl_xrt1, ot_s81sl_xrt3 (proven for an earlier database than the counted one the LEF was checked against; LEF entry only); ot_hdc_v41x_attn_tr_x, ot_sram_1r1w_512x128_m4_r0c0 (no entry: attn_tr_x has four views under one module name, the memory has no layout); ot_s81_cfg7_seq, ot_s81_cfg7_seq_bfp (in no T29.1 type). FF and SS libraries are not compared by the tool. NOT FOR DETAILED ROUTE: ot_s81c_attn_hcore a918776005cf, 3 router markers along the pin layer at the wide clock pin p0 (R0 and MX), 0 from above with 150 nm of free M4 (S81-LEAF-LIBS, 12-26); its 16 service types may be placed and globally routed only. Kits with dsfd_su_t_rxsf or the smr core: at least 150 nm free of M4 wires and blockage in front of their M4 pins after the floorplan. | REVISION 2026-12-30 (VIEWSHA, COORD rulings relayed by DIE-S81-B): the signed entry of dsfd_su_t_rxsf (lef 02580c4a, TT lib 261337098f7c) is REMOVED, its core has a proven open clock; rxsf has NO signed view. Both shas are listed in revoked_views. ot_hdc_v41x_attn_tr_x has no signed and no stage-1 entry: the pgviews_1225 views the rows name are revoked; views from the booked dbs are added after S81-LINT passes them. Sections stage1_views and macro_views are not signed views; a signed or pinned view is not a DRC pass.",
+ "dsdv_bk_g": {
+  ".lef": "bb619dc0dba05156fb3155647d9d81add2152977d5bf208c8de80efd97463505"
+ },
+ "dsdv_bksel_c": {
+  ".lef": "4b77398bba7699905a36791e8b09a06c723d3da5d64f43528a74bf5fde1c7f71",
+  "_tt.lib": "d5f2451400829c27341d10911cd698f84c825106afdec1962ec128806b70c1ee"
+ },
+ "dsdv_bksel_q": {
+  ".lef": "374b4d1d4b00071db6e3d345f2719736aee46b74a6d81370293f2c283bc83781"
+ },
+ "dsdv_gunit_l0": {
+  ".lef": "97c3d06ab7ff53dfe2da91f9720215bdd4a7895accea2eff9e3853f4aad7ada1"
+ },
+ "dsdv_gunit_l0r": {
+  ".lef": "ec047495d2b32abc5029716947d8bfd9c9dedec0e0107f0c3a8f362e45156dbf",
+  "_tt.lib": "524f297b6e08e5432ecd89e21fd27b5749d52c952a7682b19d1dff00d626258e"
+ },
+ "dsdv_gunit_l1": {
+  ".lef": "3664b04394da67f10f6edffc1c6ff97007b94c086d39162fb93b048150262f52",
+  "_tt.lib": "efc544c83f27fc3f3d13f9653575964218f8b2b1766cdcbd6532aa4695a15518"
+ },
+ "dsdv_gunit_l1c": {
+  ".lef": "dd05e7a0b403b33cebcb46e46f94ddfae00e0076c190afa39034b034fbd1cd8f",
+  "_tt.lib": "b97abac7d1e38d220a3cf54e2d2786c36e0619c7ef76f6395649bd23f7010671"
+ },
+ "dsdv_gunit_l1f_ba0": {
+  ".lef": "2e349d4fea3c179b0a8a39bf296da392100a1e93269592e542cf01e7d684026e",
+  "_tt.lib": "343b0a69eaf133542526b68662a951adc554cb320134486b5686db097a5e7816"
+ },
+ "dsdv_gunit_l1f_ba1": {
+  ".lef": "408c384efdfe47a2661de50429bcd6a8a595e2101faa2cd566f6e7f0c553548f",
+  "_tt.lib": "17a5bafc39258ce45ced5e9e2be7413b86fd4d25603dbb755fb63151a5ff2c26"
+ },
+ "dsdv_gunit_l1f_bf": {
+  ".lef": "f188c230195b2c8767d2c321da1fc869accb9b344c62000b9af0d99aac4e41e9",
+  "_tt.lib": "278fd2fabe741a87242c7c285b21a53e242d521d73a0acb814cafe849b5bccfe"
+ },
+ "dsdv_gunit_l2": {
+  ".lef": "fc896e17cf3e7be1696c0deafc6bd8c6de1a5e85c70521c576c58f0410ee8507",
+  "_tt.lib": "d20d81a0a343786668ad65763af3cb0dcb4d5343303e86ce4e393e7bec3167d2"
+ },
+ "dsdv_gunit_l3": {
+  ".lef": "69d7ac813de57e477ed724c0d2271663ae35ad998c9dc1c518400a954cb2f1d1",
+  "_tt.lib": "148f5c69652f287b2ace13c59f2a376ee0bac5d0b367ca2038cca1017e11b846"
+ },
+ "dsdv_gunit_l4": {
+  ".lef": "1e417452299f20f0f09adc22769994d84f0feb57ac5839eb7f112cd10c826054",
+  "_tt.lib": "e6858bffbe1b6358a7558dcbbc55696b122c0b8a8c56f5a92d1ae8c420209794"
+ },
+ "dsdv_gunit_l4r": {
+  ".lef": "d1c5004c54a851812d51bb93c6ccbb396c9e5de67d2e005721c2c1decbc37a5f",
+  "_tt.lib": "23ef590c39df8f716e03b97c164b336b5455e05e8de42d29548b4b3d42f57a29"
+ },
+ "dsdv_gunit_l5": {
+  ".lef": "e7a116d8410cb4688623936472e77fb05001d35a68a8ecf45ad415945d4192c4",
+  "_tt.lib": "4f4843dc84cd86c9b54b9c135138b508b89d73672dceee0ed1ee1f8cc990f537"
+ },
+ "dsdv_gunit_l5f": {
+  ".lef": "5ead87fd2d4cce0cc3d64bc5471dbde1a3b216b1a30a5e4aef87717d41589e24",
+  "_tt.lib": "4e9087c1e6915808f1d833d337903e58788b6a0edda72076c27bcb717af5228d"
+ },
+ "dsdv_idx_tx_n32": {
+  ".lef": "929ec6599ce094d03c77157d93e88a2259a7c7f2ed0a44e8b380f0a781001f04",
+  "_tt.lib": "e1734ee383e3c5d7445cdb1241e7986a5538dcc9ba3e6118d2ef7af479e1709f"
+ },
+ "dsdv_svc_sx_hrow": {
+  ".lef": "4c565b9fbe983790f0cee2f3197cfd7f9d3b3cda39c7ca485fc8269f45b5408f",
+  "_tt.lib": "a8d9d61ed3f2381294764e812db8221842f2c34c3dfadb374cb78feadd80a002"
+ },
+ "dsfd_coll_lane_e_safe8_ntf": {
+  ".lef": "26056d0a1f52e131fa4a6f8162e83b45225197b400d1cca9358bab23dc89c9c1",
+  "_tt.lib": "55e1a7c8143027b5a5a32b982feff995f34b42a4e5cf283d0982c7768aedae44"
+ },
+ "dsfd_coll_lane_w_safe8_ntf": {
+  ".lef": "f119bb0f7557ee56faea8f88201e93c6828b2aeb636d55f4ca8f0a709bc971c6",
+  "_tt.lib": "20c52e74bcf955c19b6c4bde3c5fa9a05f97c62702b8c2b23cd5875e1d47667f"
+ },
+ "dsfd_su_t_rxsb": {
+  ".lef": "6f33d260b542739fd00f16bd24738a9b5910b0a8e6f4fbfa121ac55f86a906a4",
+  "_tt.lib": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+ },
+ "ot_dsrom_su_hcpost_lane_pr": {
+  ".lef": "f3807e3232a4505d8cb0d941e41ead410d07ddf0f51c2494ffb6ddb736316aad",
+  "_tt.lib": "5a9a36481afd87edd936e44b57eb5e351be37ed807869e2b3d37f16fb9374849"
+ },
+ "ot_s81_mu72_lnland_nst": {
+  ".lef": "00d229aaf12c5b51d64f35b95389de0038a349805103cd69a8b700018b67d5ef",
+  "_tt.lib": "a0ed8d61ea9c5380f38a7d9c1b030f182b690d294dac4e1cec752e6a74679b9a"
+ },
+ "ot_s81_su_smc": {
+  ".lef": "94856c74a5da75df72ef5193f03639df45680d7d56ec12c1f8fb01e52e2074e7",
+  "_tt.lib": "c1caf576150718fe2cb077d9da268559f393b4660dfccabaf35785dffe302f72"
+ },
+ "ot_s81_su_smd_fold2": {
+  ".lef": "82d501d8f2bc0beb09539d3ea88a8761cb06006d1a2c83cf1ac11a217833b1c6",
+  "_tt.lib": "09b4d5433353ed23ca812841e4f602223347d3071465e33a123cc5197989abac"
+ },
+ "ot_s81_su_sml_fold2": {
+  ".lef": "52e58a04621c6d013299c950169f2d42c0f425385f81d2592cef0218dfd6a20e",
+  "_tt.lib": "0756cfb5dd61270f324d2c845076acda5d42b41c8f445ff8db80d5da0cfe8384"
+ },
+ "ot_s81_su_smr": {
+  ".lef": "0d3e81d898c525a15896434571795142fe3692a749e5c8e47cef84bee609871f",
+  "_tt.lib": "20972a179b6691f6b3d2d05eaa054fb2fc5aaa8c1149b0b0486ded5eb0fcc83a"
+ },
+ "ot_s81_svc_idx_hslice_fp": {
+  ".lef": "4b2db3fc4e400b5a39b5348145f0dc994ee7909dad35df6e241644c42c7bd7ce",
+  "_tt.lib": "4932b8576f60d4ec481866949ce911e4f344a2ff0055ab98d9a160677ac1fea2"
+ },
+ "ot_s81_svc_merge_h4": {
+  ".lef": "45369d921dc53957e6d8e757c036e999600198c1d595cd6ade3ae252bdfb5e51",
+  "_tt.lib": "aabfb1022c9a1a8b56eef698fdbb5183630bf1eeecb8f444318c9d2b7f05a529"
+ },
+ "ot_s81c_attn_hcore": {
+  ".lef": "a918776005cf24c143d34832c7c08573b6eec13af37c915b901ae3d13c6caf12",
+  "_tt.lib": "a727eab52be2f6eefc69a6507bb44583f904a6b4b64c58be757a70ae68f8b2b9"
+ },
+ "ot_s81dv_eng_finish": {
+  ".lef": "3652ad7583bf728bd208b8342d8e536247043963af877e47332431532e782a38",
+  "_tt.lib": "3352608992ad0517a74ed6c91f21137e83b04663061be9f6adeaeb04caedad64"
+ },
+ "ot_s81dv_norm_finish": {
+  ".lef": "ace91871a29ec6ec5383b3fd95bddcdfb583955ddd23046f9326a1225b308d9d",
+  "_tt.lib": "4fb2a5bf7c1d2bbd1cf78710e395fd5dc31e8ff0e1f2f4d3e356f4c91bc145f9"
+ },
+ "ot_s81sl_capc5r": {
+  ".lef": "e3731de9ae1a10e2b91db9a7860c3da4238d5cf03851d60eab8b8a4fdba9a260",
+  "_tt.lib": "ef2e9c12734b5f2604b6faf43064a0f82565d42dd009f7918fce679c1f63ba4a"
+ },
+ "ot_s81sl_egg": {
+  ".lef": "17315140db48c1d5e3a4353a575e7538a5f3f164edbee39eb25d356eb4cd2e54",
+  "_tt.lib": "72ac3bc0b04bd21cc3ecc2c1adf31180c2c22facb1ca97cbc93a043b149205ab"
+ },
+ "ot_s81sl_egn": {
+  ".lef": "aac2ef666e55901250ee4a67d4b3e5ffa5611ee2a411fa7a50c84765119ce617",
+  "_tt.lib": "ce91baca04e3c2f1c39c2301829ce02735c0f22959d83706d24f31c83f930086"
+ },
+ "ot_s81sl_ve_m": {
+  ".lef": "f89bc6e22d1b476c6caad8dccae50142837519e9c8fd22fe356aef2f8500c89f",
+  "_tt.lib": "237b5283db0735f9fbb6d677259122ee85084fe9fe178200e868fff0abe978f9"
+ },
+ "ot_s81sl_ve_s": {
+  ".lef": "6684f39d4aea07a8a6f2a4b84c1a63ab870cfa7870e2dd023791d949601b10c8",
+  "_tt.lib": "c43ce2fa4da4f307620f9c279283b00cbaed0f353791653e2d7ec2fbb2c43c00"
+ },
+ "ot_s81sl_vn_a": {
+  ".lef": "b30dfaa8da887b16f98d747e4798eaa45aa37bf036f66b4af0b01ad0deb23b97",
+  "_tt.lib": "9effe2f258cacc4f46f404363feb619a483e462030411dee91f84b4be333bb19"
+ },
+ "ot_s81sl_vn_b": {
+  ".lef": "28f6f1c64a331f753d0eaec88d143f17ddfa3bb120c46c34eb080ee89fb89bb8",
+  "_tt.lib": "248350c3de7a780e1fd7d5fa3b9045408e93a2dd63a0da00525fed977cc0ae34"
+ },
+ "ot_s81sl_vq": {
+  ".lef": "2518e41f13615da61998ea3ce7f1c43f5c21309ff8c55915d18dcc11b2553878",
+  "_tt.lib": "938becd0a94dcea5f2823d64885df382c27d715d0cd83bde57f3a41baa154e14"
+ },
+ "ot_s81sl_vs": {
+  ".lef": "947143a16a9b4dc7cb276cec6daf8c5045dba388b9e67b575d7bc0d1565b2e82",
+  "_tt.lib": "b91ac2e647d91cd1489ba8541c0ff2fac3b1ebf0fc52810700f1e82cda383143"
+ },
+ "ot_s81sl_vsw": {
+  ".lef": "e5bf6ea003d50b4c1f76d14f3e0dc62b48fe6c62a328ef6db47c1e42ebc8a529",
+  "_tt.lib": "55a380a5d36a3a3ee91fcd6c698d21fe469a7b657ffed84fbab344ed69c04fe3"
+ },
+ "ot_s81sl_xrt1": {
+  ".lef": "f989d546c43537cdd290a8c0b6b28a3666668b0d16748f841fb0e57cb87205c8"
+ },
+ "ot_s81sl_xrt3": {
+  ".lef": "48e6eb56d6e8b487c5b7bcda90cb3afff1540face5bb226b7f0859e154ad28dc"
+ },
+ "revoked_views": {
+  "dsfd_su_t_rxsf": {
+   "02580c4adf92107a54445d4a565f33a2fa88d7f2f4e453789e8fbcc4e564f90a": "core has a proven open clock: must not be built on (COORD ruling 2026-12-30, relayed by lane DIE-S81-B)",
+   "261337098f7cc13422c0d9c5e16d2d2e04b53091a22509e270e1b1571284672a": "core has a proven open clock: must not be built on (COORD ruling 2026-12-30, relayed by lane DIE-S81-B)"
+  },
+  "ot_hdc_v41x_attn_tr_x": {
+   "02ca0cde8af214aa91bc6c18610c7fad042b8a6d38b4e0cf32f81b05bbd61bd7": "old attn_tr_x view (pgviews_1225) of a pre-repair db, not the booked one: uncovered M4/M5 metal (DRC-FIX 2026-12-30: 9-27 places per booked db with M4/M5 net wire outside the view OBS+pins); must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "11df066428980f4083ebae78b7b643e5161da4d890e0228976d250610e99cdef": "old attn_tr_x view (pgviews_1225) of a pre-repair db, not the booked one: uncovered M4/M5 metal (DRC-FIX 2026-12-30: 9-27 places per booked db with M4/M5 net wire outside the view OBS+pins); must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "5494282fd8ef2683c33d89aa4854d3d9fff7db06abad123e8de9c2f4f97cd1d0": "old attn_tr_x view (pgviews_1225) of a pre-repair db, not the booked one: uncovered M4/M5 metal (DRC-FIX 2026-12-30: 9-27 places per booked db with M4/M5 net wire outside the view OBS+pins); must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "914c230fe4696a0bb2772aeb81c3c8e8d56325a4596e5788195aa96a8becc81f": "old attn_tr_x view (pgviews_1225) of a pre-repair db, not the booked one: uncovered M4/M5 metal (DRC-FIX 2026-12-30: 9-27 places per booked db with M4/M5 net wire outside the view OBS+pins); must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "35b936ce81a0baeff4b263dfc34291d6c2e8b4d5769d47f3a7971bb8d417127c": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "3bd4768e2c6c96288c3edcb2d9ccf08763ee849d8b83ad25d7299c9d4d129936": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "4754f01aefa5108ffff6596403aab2b3630cb7af4d9c90b1d3bb3e9ab4dbddc4": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "4a58ab3991fb5a843c6fe9bee0ff7bb5860f81c641319a1432c8a3cbf6fc076e": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "5d689739b049b635d742b08a7a3201f426cdfc1cc21841284741e5594d8f9948": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "60d044355134801e6af26efce2fe5177d70a097b15e964c28342035512556b9d": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "a3da7457d49355e11043369616b6d27bdae73163e844bf0ed21cf1738f9cfd04": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "e07472f2d5f2da8b85fb5a3024a134b61b860d8fa98edd0d4dccbf56c9a26ed0": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "7004cb7ff22c7a26147099c63732215d972705e3d8ef50c190d093d44f9a5314": "first attn-views-1230/release LEF of a booked db: one uncovered M4 patch (S81-LINT 2026-12-30); replaced by the release2 LEF",
+   "8215a9d3d95888aff32378fbcb340519273909dead8add64f8ecf2edcefa985c": "first attn-views-1230/release LEF of a booked db: one uncovered M4 patch (S81-LINT 2026-12-30); replaced by the release2 LEF"
+  }
+ },
+ "stage1_views": {
+  "dsfd_su_t_rxsf": {
+   ".lef": "ab08eb19471c1f64532f6013d4fcb4dc5acae268818730f936ab02af040ae9b1",
+   "_tt.lib": "04fcefc39e2f2ef09b9d21b2f7b8e5f0cfaa89aad1b4fd383f0044b50d11f4c6",
+   "class": "logic core, core signature owed",
+   "core_db": "c485f1bb9d7237144df6383bd3beb73253ac826845137b435c476a8572197330",
+   "provenance": "COORD ruling 2026-12-30 + COUNT stage-1 yes (relayed by DIE-S81-B)",
+   "owed": "core signature owed (no M1/V1, M2/V2); child core not the counted d52b1c549e7e"
+  }
+ },
+ "macro_views": {
+  "ot_s81_kp4_dchn": {
+   ".lef": "16155b5365b05f92666d964fd5e3a05c26cc5855bcb6d6ce9207bc27b6974ddb",
+   "_tt.lib": "e240e3b283041ef69f5e21e3004f64375fc02131141dc1e0f629b6d906c8a8f2",
+   "class": "kp4_dchn",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_s81_pma_rxm": {
+   ".lef": "de458d0f5e68989c89d3d9bc0c11f18b6d828de1123cd1d61aed7b5cb1961949",
+   "_tt.lib": "9a936757b0c5b74acb6c2bcf6dd029845be59b04d5c9bca633e64f99aff3b7f9",
+   "class": "pma",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_s81_pma_txm": {
+   ".lef": "e89484cf011e87d1e2316b5314462627a564e074697ad2cc50bfff95150bcf53",
+   "_tt.lib": "af157b0a5318afb094abaf18576a36d22f4fe0333dce851f4d4eb778e998d2df",
+   "class": "pma",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_128x64_m1": {
+   ".lef": "737a650260dfd52a14003b0e0aad97378b81ebc1adb0b6b9383c256c67ea92d6",
+   "_tt.lib": "419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_16x257_m1_p192": {
+   ".lef": "f97ec771ea303e5fd5e47a0a7e13fec3e95c8a64f73a9e6e697afea171e494ba",
+   "_tt.lib": "109a4e7059c57153f2781c1d00aa50b1c1afceb494195f6cdea4cf323fa293af",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_16x289_m1_p192": {
+   ".lef": "b82fd3bfb814516b006654753f4a28daa8fa1522a717718ccf5bdb50441329e3",
+   "_tt.lib": "c4de1d24179096ecc835ad83117a5315782ace3022ab20aa822e3ab95df4892b",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_16x340_p192": {
+   ".lef": "58b16ad50d4ccec3c44f45d2ec7ae9eed3e8426cc7357c4c2d2d20aa89a9f64a",
+   "_tt.lib": "ff49e94118c4f96fde1763f3a755ba12b427c72f82d8e9f97737b98ce19aab08",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_32x64_m1": {
+   ".lef": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+   "_tt.lib": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w2c_64x546_m1": {
+   ".lef": "ee8c6e5560e5b0741370cdca2a15dca10df25fe0b45cb3e2b2d18fc175f305a4",
+   "_tt.lib": "0e6668f4417a0a449784d60e1ec8545cb9eb750d92591e9639523795b796a058",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_1024x35_m4_r0c0": {
+   ".lef": "f934b9b27f8f49f7628cc3f1d2ffba10938324efd93672ef76e8043980159ff2",
+   "_tt.lib": "6867db2f72aa40bdf84b174569baa14f9708c75982540db6514952067adeb0cb",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_1024x39_m4_r0c0": {
+   ".lef": "a94aeb76d6bdfe58ce3c80e8c65dac29373d77cd61a9a94255322bfec6cff124",
+   "_tt.lib": "556b6f1b1f7e66e3090b5b932373ed4d36c4f1b023fdbfdc485e2ffd0f13088b",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_128x23_m1_r0c0": {
+   ".lef": "d0e6e6c300662d68403f90cdf18dd6f7c2c0ef507d7789ff75a02df7054de028",
+   "_tt.lib": "bbadb66a053d3db5b9c71b8bc07c4827853aa273ea82a81e14f24718f8be18c8",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_128x256_m1_r2c2": {
+   ".lef": "86f2608011f6d5903bea0aad4da167ff9d9bf120d23508d10b69db450a816eaf",
+   "_tt.lib": "2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_160x256_m1_r0c0": {
+   ".lef": "1a1eaf934d00be97f5bac10eddfbdd8033d4a6833170e4da6ddbec2efe53fc6e",
+   "_tt.lib": "9dfbeeea36dcc0632ab2a421ccb6d82746bcba45c204566b3e6f4c29af5fedba",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_160x265_m1_r0c0": {
+   ".lef": "1b3852ed01e7d6de800ea366f763cb3a8d3cc62f5e1e056d5275d7e6b854e53a",
+   "_tt.lib": "511850d385d9aeb7b31793b4cd5e833ab6d178de8ce7ae9b97d4e6e9f305facd",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_256x256_m1_r0c0": {
+   ".lef": "b26d805f63673b4337a1036da33d87e53f9c9687497ae2956491d382aad00987",
+   "_tt.lib": "f3e96c466f49c5928de7519c4d45f8ecb2e62685612ef4f768acc8cdc9f91c1d",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_32x128_m1": {
+   ".lef": "eaeda6a04d73124db159a54e0160ad4f5f72cc35375732b9b7d7a4c2bf42cbc9",
+   "_tt.lib": "fff564af30de7be97939931864886b378892f7bac57ff77853813f9704af7cf7",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_32x128_m1_r0c0": {
+   ".lef": "5642031c2ae4473a88a20a909644173e73efb016695b2ecc4d480f777a066603",
+   "_tt.lib": "1bf90009deed2cd96ed30d0c04d32fd2e73dc47a870510b3d5b3e9336e29678d",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_32x546_m1": {
+   ".lef": "d6e37f1b4ee5d9a3aa208940491ed5095b646fae19a8f29f0cd2341a2035f1a6",
+   "_tt.lib": "6fd25b08829e040b4089f00701d64711ed6b3bf331fd37328bbafc58d003cf1c",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_32x64_m1": {
+   ".lef": "783546b59561cdeb3a09e912973286a9d38cdd2ced58391f7ab9aa74b38f3d02",
+   "_tt.lib": "89e8a678c954a540f86a2c2571edfa312f8ff1ac3171a08556a7eeaa23670672",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_512x128_m4_r0c0": {
+   ".lef": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23",
+   "_tt.lib": "4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_512x128_m4_r2c2": {
+   ".lef": "bf018f2d8886b98a4a9644a788c8d26231d2d10eeb333c2b732cc5556233eca1",
+   "_tt.lib": "559775f07579bf289f40ca98841b0f3b1f39019ad7e4af4769dd863652d1d8b1",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_64x512_m1_r2c2": {
+   ".lef": "ec986c5e711849ec8e10f7d74549a525819ef73e792779a6a921e0a279facb28",
+   "_tt.lib": "bcd68206a8602806e80881a7c2067076cca9dbcbd21611fae97ab49f3a930879",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  },
+  "ot_sram_1r1w_768x256_m2_r0c0": {
+   ".lef": "b724a1f90af556bf56b50ab3d8d118dd50168053a442596f1d5e51a0d04cd89a",
+   "_tt.lib": "b51c5e7a190c0b76a48c288547173f4731998aaa676232f717281aa64005a5c3",
+   "class": "sram",
+   "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
+  }
+ },
+ "ot_hdc_v41x_attn_tr_x": [
+  {
+   ".lef": "825bff59d57f109fe2a5467c8f48470fa2036682e1e13e77773bf7c49c2c47a3",
+   "_tt.lib": "300ef939adae6bad5ec3c295e92d170dcb007189ff135bf87372e3cbaa0bba83",
+   "_ff.lib": "1f78155f3dd5cccc475f09ff278646497910308be07f05d63a5339e4849d59f4"
+  },
+  {
+   ".lef": "e0fb333cfe7c6e684b7e970c72df6cf43ec017a09a080127ae6ac65d7d98b301",
+   "_tt.lib": "5e783590eab81fbbba0385e26a45e57ca99cf32db629a993e302753920b2b5ef",
+   "_ff.lib": "99b3b5078c9dfa7ee4a978eb0042ba1133d5a27960c06c0a2d894f81fd534e24"
+  },
+  {
+   ".lef": "25cde82092bd945876b66213f2cc9002ae2c7c58f73c2479eaa84fae2ace2027",
+   "_tt.lib": "62d0bdd9a5a3d494509ae3dca02f40add3711ca499371da0725d5f93cea09bd4",
+   "_ff.lib": "f59979d5d82e967be682a9de2729ba960bd8b2cb893c66155fc535aa049baf06"
+  },
+  {
+   ".lef": "c627298b97ac5918a1e40760b7eabdd1dab379bb0c8e8aa97561ec5a6db4b4ed",
+   "_tt.lib": "550e78dfa9f4b08aaeee9df2df0e4ce6a0b1a2540ff63617e6b062628895c5a8",
+   "_ff.lib": "7c137f979ce029022b8c618ad98eb1ab030861b86051cee380d851b156a9e9b8"
+  }
+ ],
+ "signed_provenance": {
+  "ot_hdc_v41x_attn_tr_x": "four variants (xoff0, xoff8, xoff16, xoff24) of the booked dbs 47cc5a7b4ea8, 42f601bf6e2f, e4185f4adcbf, 587db37a6bb2: hub coord/lanes/evidence/DRC-FIX/attn-views-1230/release2 (SHA256SUMS 40e4c3a255db); S81-LINT compare passed for all four (metal, cuts, pins, outline, clock) 2026-12-30, relayed by DIE-S81-B. Owed: M2/V2 pending on the four rows (a signed view is not a DRC pass); early (hold) clock-to-output not proven by S81-LINT; clock joint not traced in a routed parent."
+ }
+}
