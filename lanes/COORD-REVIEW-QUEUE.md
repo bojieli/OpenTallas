@@ -48087,3 +48087,7 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 06:27 DIE-QC epyc14 scratch2 free 181 GB, falling 117 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 06:26 PST trend: epyc10 scratch2 285652 MB (floor 50 GB), epyc14 scratch2 184681 MB (floor 150 GB).
+- OPS-LANE 06:27 PST trend: intel3 scratch2 145654 MB.
+- 2026-12-30 06:27 PST DIED [C1X-B2] ot-run oth-ubuntu-2076193-1798640501 on loved-redfish: rc=2 after 360 s, ended 14:27:36 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-B2/t7_r/cts.out, cmd: --mem 65 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-B2/t7_r/work/gen/dsdv_slice_c1x_C__t7 --stage /srv/opentallas-scratch2/claud | class=TOOL-TRACEBACK cause=Error: cts.tcl, 8 STATION_DB_GATE stops the chain before CTS: child process exited abnormally | evidence=./run_cts.log: STATION_DB_GATE FAIL type=dsdv_slice_c1x_C__t7 hot_h=260 hot_v=144 occupied=43329 ff_bins=287 ff_max=69 wide_ranks=477 worst_bits_per_um=33.8 ./run_cts.log: PILE x47: u_bound.u_ist_xring_o0_1/q 1104 bits in 32.7 um; u_bound.u_ist_xring_o0_0/q 1104 bits in 32.7 um; u_bound.u_ist_xring_
