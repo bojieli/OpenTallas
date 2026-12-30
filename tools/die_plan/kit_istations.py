@@ -2930,7 +2930,7 @@ def main(argv):
             man["station_trees_off"] = off
             tcl.append(f"# OT_STATION_TREES_OFF {' '.join(off['buses'])}: {off['reason']}")
             print(f"STATION-TREES-OFF {tn}: {len(off['buses'])} of {len(t['station_trees'])} trees left out ({', '.join(off['buses'])}); {off['reason']}", file=sys.stderr)
-        txt, claimed = KF.apply_forms(tn, dict(t, station_trees=trees) if off else t, txt, man, tcl, rep, bound_bus_width)
+        txt, claimed = KF.apply_forms(tn, dict(t, station_trees=trees) if off else t, txt, man, tcl, rep, bound_bus_width, row_claims)
     for e in bus_entries(dict(t, internal_stations=[x for x in t.get('internal_stations', [])
                                                     if not x.get('core') and x.get('conn') not in claimed])):           # core<->core: core_stations() below
         conn = e["conn"]

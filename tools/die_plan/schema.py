@@ -3157,7 +3157,9 @@ _ATT = {"type": "array", "minItems": 1, "items": {"type": "object", "additionalP
 _PT["station_trees"] = {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["bus", "nodes"], "properties": {
     "bus": {"type": "string", "minLength": 1}, "note": {"type": "string"},
     "nodes": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": False, "required": ["id", "parent"], "properties": {
-        "id": {"type": "string", "minLength": 1}, "parent": {"type": ["string", "null"]}, "site_um": _XY}}},
+        "id": {"type": "string", "minLength": 1}, "parent": {"type": ["string", "null"]}, "site_um": _XY,
+        # exact node bank: width+1 cell lower-left sites (node bit order, then the epoch bit), as one internal_stations bit_sites_um stage
+        "bit_sites_um": {"type": "array", "minItems": 1, "items": _XY}, "bit_site_cell_um": _XY}}},
     "readers": _ATT, "sources": _ATT}}}
 # Optional soft placement windows for named hierarchies, consumed by region_guide.from_plan.
 _PT["placement_guides"] = {

@@ -8533,6 +8533,9 @@
         "note": {
          "type": "string"
         },
+        "direct": {
+         "type": "boolean"
+        },
         "copies": {
          "type": "array",
          "minItems": 1,
@@ -8793,6 +8796,19 @@
         "note": {
          "type": "string"
         }
+       }
+      }
+     },
+     "bus_repeater_spread": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "minItems": 4,
+       "maxItems": 4,
+       "items": {
+        "type": "number",
+        "minimum": 0
        }
       }
      },
@@ -9771,6 +9787,26 @@
             ]
            },
            "site_um": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+             "type": "number"
+            }
+           },
+           "bit_sites_um": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "type": "array",
+             "minItems": 2,
+             "maxItems": 2,
+             "items": {
+              "type": "number"
+             }
+            }
+           },
+           "bit_site_cell_um": {
             "type": "array",
             "minItems": 2,
             "maxItems": 2,
@@ -12602,6 +12638,10 @@
     "sync_stages": {
      "type": "integer",
      "minimum": 2
+    },
+    "reset_min_cycles": {
+     "type": "integer",
+     "minimum": 1
     },
     "data_reset": {
      "const": false
