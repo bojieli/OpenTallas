@@ -13481,3 +13481,5 @@
 - 2026-12-30 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 729G; epyc14 90% 771G; epyc9 95% 371G; epyc10 92% 644G; epyc7 91% 688G; intel3 91% 303G;
 - 2026-12-30 00:30 PST FLEET epyc8 disk 00:30 PST: 91% used, 715 GB free (posted on change only: bucket or >=15 GB step; last 735 GB)
 - 2026-12-30 00:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=3.94 avg60=2.16; load 57.67
+- 2026-12-30 00:49 PST FLEET watch: epyc7 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 162 GB /ap-render-dpkit-svc_lo_dsdv_svc_rs__t2-1531324-1087749 paused=false oth-ubuntu-1086464-1798619451;131 GB /dpkit-svc_lo_dsdv_svc_rs__t2-1531324 paused=false oth-ubuntu-1488784-1798539222;124 GB /so_2722924_short_a1c445bd92 paused=false oth-ubuntu-1488784-1798539222; No action by me.
+- 2026-12-30 00:50 PST FLEET epyc8 disk 00:50 PST: 91% used, 693 GB free (posted on change only: bucket or >=15 GB step; last 715 GB)
