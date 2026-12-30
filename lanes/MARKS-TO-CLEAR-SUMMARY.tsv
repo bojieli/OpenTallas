@@ -17,13 +17,13 @@ QC	slot-fit	5	re-route
 QC	record-DRC-rule FAIL	2	ECO
 QC	signed-source-unverified	2	re-sign-off
 QC	router-DRC>0	1	ECO
-S81	die-obligation	283	ECO
+S81	die-obligation	284	ECO
 S81	merged-deck-not-run	59	check-only
 S81	record-DRC-rule FAIL	51	ECO
 S81	archive-pending	41	check-only
 S81	layout-to-replace	31	re-route
 S81	open-pins-cfg7_seq	31	ECO
-S81	merged-deck-fail-spacing	29	ECO
+S81	merged-deck-fail-spacing	30	ECO
 S81	PRL	22	re-route
 S81	keepout	22	ECO
 S81	record-DRC-NOT-MEASURED	20	check-only
