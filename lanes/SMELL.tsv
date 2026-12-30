@@ -10451,3 +10451,10 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798638304	/srv/opentallas-scratch2/claude/DECK-CENSUS/u2/3fd9f9ae88a3	?	3fd9f9ae88a3	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798638304	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/b80c8ce57947.odb	?	b80c8ce57947.odb	m8w	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798638304	/srv/opentallas-scratch2/claude/HOLD-LEAF/t58	?	t58	GRT	CHECKPOINT	GRT render rendering	epyc10:/srv/opentallas-scratch2/claude/HOLD-LEAF/t58/gen/ot_s81sl_leaf__t58/vis_review/grt-1230-0545PST	HOLD-LEAF
+1798639204	/srv/opentallas-scratch2/claude/HOLD-LEAF/t42	?	t42	5_2_route	DRT	iteration-3 violations 24725 (> 1500)	epyc10:/srv/opentallas-scratch2/claude/HOLD-LEAF/t42/gen/ot_s81sl_leaf__t42/smell_review/5_2_route-1230-0600PST (rendering)	HOLD-LEAF
+1798639204	/srv/opentallas-scratch2/claude/DRC-FIX/mass/sle_fw_v3	?	sle_fw_v3	memwatch70	SILENT	log silent 1.3 h (> 1 h)	no-odb-yet	DRC-FIX
+1798639204	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slw_sc_v1__cl64543eaf__cl4590432d/new.odb	?	new.odb	m8w	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	DRC-FIX
+1798639204	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t38	?	slice_station__t38	chk	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798639204	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t28/deck	?	slice_station__t28	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
+1798639204	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l1/m6/sign/base/6_final.odb	?	6_final.odb	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798639204	/srv/opentallas-scratch2/claude/DECK-CENSUS/u2/fee9fc070a25	?	fee9fc070a25	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
