@@ -130,3 +130,4 @@
 - 2026-12-30 05:05 PST DONE [DIE-S81] ot-run oth-ubuntu-2578290-1798635784 on tolerant-swine: rc=0 after 126 s, ended 05:05:05, log none, cmd: --mem 8 --threads 1 --hosts epyc8 -- sh /tmp/die_s81sha_or.sh
 - 2026-12-30 05:06 PST DONE [DIE-S81] ot-run oth-ubuntu-2114808-1798635789 on tolerant-swine: rc=0 after 214 s, ended 05:06:40, log none, cmd: --mem 8 --threads 1 --hosts epyc9 -- sh /tmp/die_s81sha_or.sh
 - 2026-12-30 05:06 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-1380004 on tolerant-swine: rc=78 after 2 s, ended 05:06:43, log none, cmd: --mem 8 --threads 1 --hosts intel3 -- sh /tmp/die_s81sha_or.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (133 of 150 GB scratch free); a draining host takes 
+- 2026-12-30 05:10 PST DONE [DIE-S81] ot-run oth-ubuntu-2148485-1798635909 on tolerant-swine: rc=0 after 335 s, ended 05:10:41, log none, cmd: --mem 8 --threads 1 --hosts epyc9 -- sh /tmp/die_s81sha_or.sh
