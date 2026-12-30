@@ -49252,3 +49252,4 @@ intel3: ok
   - epyc7 pid 2168104 598 h lane CODEX-AC (last post 562 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 598 h lane CODEX-AC (last post 562 h ago): bash watch_sta.sh epyc9
 - 2026-12-30 11:17 PST DIED [hub-coord] ot-run oth-ubuntu-3799820-1798656765 on tolerant-swine: rc=1 after 1493 s, ended 11:17:35, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc9 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 1493 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-30 11:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
