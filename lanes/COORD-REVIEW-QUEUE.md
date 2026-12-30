@@ -49892,3 +49892,4 @@ epyc10: ok
 epyc13: oth-ubuntu-2181345-1798661692.scope
 epyc14: SSH-FAILED
 intel3: ok
+- OPS-LANE 13:29 PST trend: intel3 scratch2 74757 MB.
