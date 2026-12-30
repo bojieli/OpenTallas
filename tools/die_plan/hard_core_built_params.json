@@ -1974,6 +1974,23 @@
    ],
    "params": {},
    "source": "signed kit config.mk (sha256 6e45faad135629b90c5353a4f8ef8b0396d35f6ca2cf9339d2fcf7fe1587906e) sets no VERILOG_TOP_PARAMS (VERILOG_DEFINES -DSYNTHESIS -DOT_GUNIT_BF_SVREG -DOT_GUNIT_BF_FWPIPE): module defaults. epyc10:/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsdv_gunit_l1f_ba1/rec; signoff.json sha256 0d131d6116ffcafb7563621968d19d49f332e450fa04e1898895c242f35e7024, 6_final.odb sha256 3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e. Hub STAGE1-TALLY marks this core DRC FAILS (12-26, real M1/V1 markers, signature off); this entry states how it was built, not that it is signed."
+  },
+  {
+   "module": "dsdv_gunit_l5",
+   "die": "s81",
+   "records": [
+    "b275cd95fb10c4942fa4b91d88d47ff4bd5e28c6f360c499a60672d1566316b1",
+    "a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00"
+   ],
+   "params": {
+    "PIN_COPY": 1,
+    "CONTROL_SAFE": 1,
+    "Q4": 1,
+    "FANOUT_SAFE": 1,
+    "NAT32": 1,
+    "RFD": 1
+   },
+   "source": "kit config.mk VERILOG_TOP_PARAMS (VERILOG_DEFINES -DSYNTHESIS -DOT_S81_VE_LOADSAFE5), intel2:/srv/opentallas-scratch2/claude/ss29/resign/kit_gl5/config.mk sha256 0cbffdf505ff9b987789bdcce0c903a9a23c633079d9251d9076806c86a95660; signed record ss29/resign/gl5_l/signoff/signoff.json sha256 b275cd95 names that kit; gl5_l/PROVENANCE.json sha256 51d15a8b8dee10644c02a5baa46cedbf288e8855d4f049d94523d5738856eea9 gives routed_db_sha256 a616430069c6. Read from the kit config, not from a synthesis log. Hub STAGE1-TALLY marks this core DRC FAILS (12-26, signature off); this entry states how it was built, not that it is signed."
   }
  ]
 }
