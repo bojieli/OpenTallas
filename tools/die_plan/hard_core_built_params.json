@@ -1954,6 +1954,26 @@
    ],
    "params": {},
    "source": "DIE-S81 12-28 (COORD): the module (rtl/dsrom_sys/s81_fill2/gen19b/dsfd_qbank_N.sv) declares no parameter list, so the signed core can only have been built with it; signed record and ODB sha256 from tools/die_plan/column_cut_receipts/dsfd_qbank_N.json (view fccc8da5995b). The kit config.mk itself was not re-read."
+  },
+  {
+   "module": "dsdv_gunit_l1f_ba0",
+   "die": "s81",
+   "records": [
+    "3eb22b5fbbc1430548de3210120b0b07310a8bb5e115c6213053ec396f55b00a",
+    "97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452"
+   ],
+   "params": {},
+   "source": "signed kit config.mk (sha256 8af6812a0f9646426f92329c91fe5be8ffe6c4eecc178cdf1c263039ec7687c5) sets no VERILOG_TOP_PARAMS (VERILOG_DEFINES -DSYNTHESIS -DOT_GUNIT_BF_SVREG -DOT_GUNIT_BF_FWPIPE): module defaults. epyc9:/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsdv_gunit_l1f_ba0/rec; signoff.json sha256 3eb22b5fbbc1430548de3210120b0b07310a8bb5e115c6213053ec396f55b00a, 6_final.odb sha256 97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452. Hub STAGE1-TALLY marks this core DRC FAILS (12-26, real M1/V1 markers, signature off); this entry states how it was built, not that it is signed."
+  },
+  {
+   "module": "dsdv_gunit_l1f_ba1",
+   "die": "s81",
+   "records": [
+    "0d131d6116ffcafb7563621968d19d49f332e450fa04e1898895c242f35e7024",
+    "3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e"
+   ],
+   "params": {},
+   "source": "signed kit config.mk (sha256 6e45faad135629b90c5353a4f8ef8b0396d35f6ca2cf9339d2fcf7fe1587906e) sets no VERILOG_TOP_PARAMS (VERILOG_DEFINES -DSYNTHESIS -DOT_GUNIT_BF_SVREG -DOT_GUNIT_BF_FWPIPE): module defaults. epyc10:/srv/opentallas-scratch2/claude/SIGN-S81-1222/dsdv_gunit_l1f_ba1/rec; signoff.json sha256 0d131d6116ffcafb7563621968d19d49f332e450fa04e1898895c242f35e7024, 6_final.odb sha256 3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e. Hub STAGE1-TALLY marks this core DRC FAILS (12-26, real M1/V1 markers, signature off); this entry states how it was built, not that it is signed."
   }
  ]
 }
