@@ -1,0 +1,1 @@
+- 2026-12-29 21:17 PST DONE [HOLD-LEAF] ot-run oth-ubuntu-415595-1798607708 on renewed-glider: rc=0 after 125 s, ended 05:17:10, log /srv/opentallas-scratch2/claude/HOLD-LEAF/spec/t55/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/kw/t55 --hosts epyc9 --priority plan -- bash -c [ -f /srv/opentallas-sc
