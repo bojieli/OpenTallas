@@ -95651,3 +95651,4 @@ intel3: ok
 - 2026-12-29 20:02 PST FLEET-FIX local machine / free 55 GB, back above 40 GB
 - OPS-LANE 20:04 PST trend: intel3 scratch2 168727 MB.
 - 2026-12-29 20:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (171 GB) at 2026-12-30T04:05:01Z.
+- 2026-12-29 20:05 PST HOST-REPORT 2026-12-29 20:05 | tolera L21.43/112 units0 free90G | loved- L39.13/96 units23 free174G | outgoi L6.87/96 units6 free44G | renewe L4.83/96 units2 free149G | civil- L6.63/96 units1 free125G | mighty L27.19/96 units7 free312G | exact- L14.79/96 units4 free105G | helped L32.14/112 units22 free165G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
