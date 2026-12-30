@@ -95075,3 +95075,4 @@ intel3: ok
 - OPS-LANE 16:44 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63470 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-29 16:44 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:44Z
 2026-12-29 16:44:37 KV-HUBHG ALERT hub scratch2 free 7 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 16:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6278 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
