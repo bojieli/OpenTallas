@@ -13865,3 +13865,5 @@
 - 2026-12-30 14:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 14:40 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
 - 2026-12-30 14:50 PST FLEET epyc14 scratch2 free 97 GB (< 150): fleet floor alarm
+- 2026-12-30 14:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-30 14:22:54 ref=refs/heads/coord/state old=c87b0179e6ba new=bbc2e9017c2d user=ubuntu cwd=/home/ubuntu/coord chain: <- [622668 /usr/bin/git commit -q -m COUNT: pvso_entry t1 release3 reading clean, mark updated -- lanes/DIE-OBLIGATION.tsv ] <- [622291 /bin/bash bin/coord-commit.sh COUNT: pvso_entry t1 release3 reading clean, mark updated lanes/DIE-OBLIGATION.tsv ] <- [622260 python3 - ] <- [622115 sshd-session
+- 2026-12-30 14:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.01; load 42.71
