@@ -48372,3 +48372,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 204.6 h: no stage log, cpu idle 0.0 cores, job 204.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 205.3 h: no stage log, cpu idle 0.0 cores, job 205.3 h (hung)
 - 2026-12-30 07:52 PST DIED [hub-coord] ot-run oth-ubuntu-1394504-1798634663 on tolerant-swine: rc=1 after 11904 s, ended 07:52:50, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-UNROUTED/drc2_pv5.3h.log, cmd: --mem 64 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/S81-UNR/onenet/r2b --hosts epyc13,intel3,epyc14 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff/drc2.log: DRC_TRUTH markers 4217 class_a 1197 class
+- OPS-LANE 07:52 PST trend: intel3 scratch2 175790 MB.
