@@ -50407,3 +50407,4 @@ intel3: ok
 - 2026-12-30 14:46 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 22:46Z
 - 2026-12-30 14:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 14:47 PST HOST-DOWN epyc14 since 12-30 22:43 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 14:47 PST trend: epyc10 scratch2 100856 MB (floor 50 GB), epyc14 scratch2 99195 MB (floor 150 GB).
