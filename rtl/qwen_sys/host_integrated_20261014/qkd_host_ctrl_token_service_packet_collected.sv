@@ -128,7 +128,7 @@ reg role_valid,die_sampled;
    if(ENABLE_TOKEN&&wrap_vq&&!(wrap_dq&&wrap_rq&&wrap_tq))fault<=1;
    if(ENABLE_TOKEN&&wrap_vq&&wrap_dq&&wrap_rq&&wrap_tq)begin
     if(cancel_valid||retained_request||allocated_vq)fault<=1;
-    else begin fault<=0;abort_seen<=0;abort_q<=0;cancel_consumed<=0;active_epoch_valid<=0;end
+    else begin fault<=0;abort_seen<=0;cancel_consumed<=0;active_epoch_valid<=0;end
    end
    abort_q<=package_abort;drain_q<=abort_drained;request_ready_q<=token_request_ready;
    grant_valid_q<=token_grant_valid;grant_epoch_q<=token_grant_epoch;grant_token_q<=token_grant_token;
