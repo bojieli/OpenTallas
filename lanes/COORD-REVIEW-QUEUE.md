@@ -48972,3 +48972,4 @@ intel3: ok
 - OPS-LANE 10:13 PST trend: intel3 scratch2 147942 MB.
 - OPS-LANE 10:14 PST trend: epyc10 scratch2 81304 MB (floor 50 GB), epyc14 scratch2 100634 MB (floor 150 GB).
 - 2026-12-30 10:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7328 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 10:15 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-169412 on tolerant-swine: rc=78 after 3 s, ended 10:15:19, log /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf/otrun.log, cmd: --hosts epyc10 --mem 90 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf -- bash all.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
