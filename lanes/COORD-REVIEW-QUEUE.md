@@ -48322,3 +48322,4 @@ intel3: ok
   * t4 GRT (SVC-LO-A kit): running epyc14.
   * intel2 copy kit_rs_w__t1_pr2053 (15 GB): FLEET2 removes it after I confirm the CTS result.
 - OPS-LANE 07:37 PST trend: epyc10 scratch2 120141 MB (floor 50 GB), epyc14 scratch2 161597 MB (floor 150 GB).
+- OPS-LANE 07:37 PST trend: intel3 scratch2 111723 MB.
