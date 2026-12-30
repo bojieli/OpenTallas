@@ -55,6 +55,16 @@ def _ecq(where, tmp_path, monkeypatch):
         monkeypatch.setenv('OT_S81_TYPE_DEFINES_PLAN', str(tmp_path / 'p.json'))
 
 
+def test_ejq_needs_two_cycles_more(monkeypatch):
+    X.check(prog(FIRST))
+    monkeypatch.setenv('OT_S81_SELECTED_DEFINES', 'OT_S81DV_EJQ')
+    assert X.check(prog(FIRST + 2))[0]['next_go_not_before'] == FIRST + 2
+    with pytest.raises(ValueError, match='hides a late core fault.*1 too early'):
+        X.check(prog(FIRST + 1))
+    with pytest.raises(ValueError, match='cuts off Engram totals.*1 too early.*EJQ on'):
+        X.check(prog(TOTALS + 1))
+
+
 @pytest.mark.parametrize('where', ['list', 'manifest', 'row'])
 def test_ecq_needs_one_cycle_more(where, tmp_path, monkeypatch):
     X.check(prog(FIRST))

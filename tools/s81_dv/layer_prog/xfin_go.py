@@ -7,6 +7,8 @@ Rule (16 real finish cores on the ring, all go distances 521..548, lane SVC-RTL 
     next go >= last_total - 4, plus 1 with OT_S81DV_ECQ
 last_total = the last total of the core WITHOUT options.  XF_DLV, RLV and EOQ delay the totals and the clear alike, so the rule keeps this
 date with them; ECQ delays the totals only.
+OT_S81DV_EJQ (registered ENG inject) delays the totals by 2 and a go clears its two stages: both rules take 2 more.  The go boundary with
+EJQ is not measured; 2 is the added depth of the totals, applied to the late-fault rule too (only stricter).
 
 Late fault (lane XS4-RTL 12-25): a go also hides faults of the job before it that are still on their way out of the cores; the stages
 OT_S81DV_XF_FLV<n> make that way n cycles longer.  A fault that rises with the last result comes out only if (same dates as above, last result
@@ -27,6 +29,7 @@ from .slice_source import bind_defines, bound_defines_by_slice
 
 CLEAR = 4               # the last total may still be this many cycles away when the next go arrives (measured, without options)
 ECQ = 'OT_S81DV_ECQ'
+EJQ = 'OT_S81DV_EJQ'
 LAST_CORE = 2           # a core's last result leaves it this many cycles before the last total / rstd (measured, DLV 1)
 LATE = 'the next finish-core go hides a late core fault: '
 NORM_SPAN = 256         # the 16 slices' NORMRs of one norm lie within this many cycles of a slice's go
@@ -86,7 +89,7 @@ def check(prog):
     core = -LAST_CORE + max(stages('DLV', names), 1) - 1 + ('OT_S81DV_DLQ' in names) + flv     # last result -> first go that hides none of its faults
     if dates and not any(m == 'ENG' for s in seqs.values() for _, m, _ in s):
         raise ValueError(f'date of an Engram total without its go: {sorted(dates)[:4]}')
-    extra = int(ECQ in names)
+    extra = int(ECQ in names) + 2 * (EJQ in names)
     out, bad, late = [], [], []
     for inst, seq in sorted(seqs.items()):
         for (t, mode, tag), n in zip(seq, seq[1:] + [None]):
@@ -108,7 +111,7 @@ def check(prog):
             if n is None:
                 continue
             if limit is not None and n[0] < limit:
-                bad.append(f'{inst}: {n[1]} go {n[2]} arrives at {n[0]}, {limit - n[0]} too early (limit {limit}, ECQ {"on" if extra else "off"})')
+                bad.append(f'{inst}: {n[1]} go {n[2]} arrives at {n[0]}, {limit - n[0]} too early (limit {limit}, ECQ {"on" if ECQ in names else "off"}{", EJQ on" if EJQ in names else ""})')
             elif n[0] < hide:
                 late.append(f'{inst}: {n[1]} go {n[2]} arrives at {n[0]}, {hide - n[0]} too early after {dict(ENG="Engram", NORM="norm")[mode]} go {tag} (limit {hide})')
     if dates:

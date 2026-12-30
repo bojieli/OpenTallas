@@ -1033,13 +1033,50 @@ module ot_s81dv_xfin #(
     reg [NVL-1:0] emsk [0:NE-1];
     reg [NE-1:0] pend; reg eflt;
     wire [NE-1:0] psel = pend & ~(pend - {{(NE-1){1'b0}}, 1'b1});   // lowest pending vector
-    wire ej_free; wire ej_v = md && (|pend) && ej_free;
+    wire ej_free;
     reg [3:0] vsel; reg [NVL*32-1:0] vdat;
     integer b2;
+`ifdef OT_S81DV_EJQ
+    // OT_S81DV_EJQ (C1X-A 12-30; bare define, off = the previous form): the ENG inject is registered.  The previous form did pend ->
+    // lowest-first select -> NE x NVL x 32 read of ecol -> the ring stop's inject mux in one cycle (c1x t4 placement, TT, ideal clocks:
+    // about -257 ps into eo_d / wo_d / id0).  Here: (1) the one-hot choice is registered, one kept copy per 32-b word, and pend is
+    // cleared; (2) the chosen vector and its tag are read into flops; (3) the ring stop takes them from flops.  Both stages advance
+    // when the next one is free, so one flit per cycle still goes out.  A vector leaves two cycles later when the ring slot is free.
+    reg ejs_v, ejd_v;
+    (* keep = "true" *) reg [NE*NVL-1:0] ejs_q;               // copy w of the choice is ejs_q[w*NE +: NE]
+    wire ej_v = md && ejd_v && ej_free;
+    wire ej_adv = ejs_v && (!ejd_v || ej_v);
+    wire ej_take = md && (|pend) && (!ejs_v || ej_adv);
+    wire ej_clr = ej_take;                                     // the bit of pend goes away when the vector is chosen
+    always @(posedge clk or negedge rstn)
+        if (!rstn) begin ejs_v <= 1'b0; ejd_v <= 1'b0; end
+        else if (go_c) begin ejs_v <= 1'b0; ejd_v <= 1'b0; end
+        else begin ejs_v <= ej_take || (ejs_v && !ej_adv); ejd_v <= ej_adv || (ejd_v && !ej_v); end
+    integer w6;
+    always @(posedge clk) if (ej_take) for (w6 = 0; w6 < NVL; w6 = w6 + 1) ejs_q[w6 * NE +: NE] <= psel;
+    reg [3:0] rsel; reg [NVL*32-1:0] rdat;
+    integer w7;
+    always @(*) begin
+        rsel = 4'd0; rdat = {NVL*32{1'b0}};
+        for (b2 = 0; b2 < NE; b2 = b2 + 1) begin
+            if (ejs_q[b2]) rsel = rsel | b2[3:0];
+            for (w7 = 0; w7 < NVL; w7 = w7 + 1) rdat[w7 * 32 +: 32] = rdat[w7 * 32 +: 32] | ({32{ejs_q[w7 * NE + b2]}} & ecol[b2][w7 * 32 +: 32]);
+        end
+    end
+`ifdef OT_S81DV_MUT_EJQ     // bench mutant: the tag is not delayed with the data
+    always @* begin vsel = 4'd0; for (b2 = 0; b2 < NE; b2 = b2 + 1) if (psel[b2]) vsel = b2[3:0]; end
+    always @(posedge clk) if (ej_adv) vdat <= rdat;
+`else
+    always @(posedge clk) if (ej_adv) begin vsel <= rsel; vdat <= rdat; end
+`endif
+`else
+    wire ej_v = md && (|pend) && ej_free;
+    wire ej_clr = ej_v;
     always @(*) begin
         vsel = 4'd0; vdat = {NVL*32{1'b0}};
         for (b2 = 0; b2 < NE; b2 = b2 + 1) if (psel[b2]) begin vsel = b2; vdat = ecol[b2]; end
     end
+`endif
 `ifdef OT_S81DV_MUT_ETAG
     wire [3:0] vtag = (sid_c == 4'd3 && vsel == 4'd1) ? 4'd5 : (sid_c == 4'd3 && vsel == 4'd5) ? 4'd1 : vsel;
 `else
@@ -1073,9 +1110,9 @@ module ot_s81dv_xfin #(
         else if (go_c) begin pend <= {NE{1'b0}}; eflt <= 1'b0; for (c2 = 0; c2 < NE; c2 = c2 + 1) emsk[c2] <= {NVL{1'b0}}; end
         else begin
 `ifdef OT_S81DV_ECQ
-            pend <= (ej_v ? pend & ~psel : pend) | ec_pset;
+            pend <= (ej_clr ? pend & ~psel : pend) | ec_pset;
 `else
-            if (ej_v) pend <= (pend & ~psel) | ((ev_q && !ebad_q && (emsk[evec_q] | (1 << el_q)) == {NVL{1'b1}}
+            if (ej_clr) pend <= (pend & ~psel) | ((ev_q && !ebad_q && (emsk[evec_q] | (1 << el_q)) == {NVL{1'b1}}
                                                 && emsk[evec_q] != {NVL{1'b1}}) ? (1 << evec_q) : {NE{1'b0}});
             else if (ev_q && !ebad_q && (emsk[evec_q] | (1 << el_q)) == {NVL{1'b1}} && emsk[evec_q] != {NVL{1'b1}})
                 pend <= pend | (1 << evec_q);
