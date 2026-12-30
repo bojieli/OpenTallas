@@ -366,3 +366,13 @@ def test_a_very_long_argument_is_shortened_in_the_refusal(tmp_path):
     miss = R2 + "/zz_pf_x/" + "a" * 400
     r = run_local(tmp_path, ["python3", "-c", "pass", "--cfg=" + miss], str(tmp_path))
     assert "..." in r[0][1] and len(r[0][1]) < len(miss) * 2 + 120 and r[0][1].count("a" * 400) == 1
+
+
+@needs_r2
+def test_absent_file_test_operand_is_not_a_missing_input(tmp_path):
+    gone = R2 + "/zz_pf_x/stack13_kit.json"
+    line = "if [ -f %s ]; then echo run; elif [ ! -e %s ] || test -s %s; then echo none; fi" % (gone, gone, gone)
+    assert run_skip(tmp_path, ["bash", "-c", line]) == []
+    # the same absent path read outside the test is still refused
+    used = run_skip(tmp_path, ["bash", "-c", "[ -f %s ]; cat %s" % (gone, gone)])
+    assert [s for s, t in used if "missing input" in t] == ["refuse"]

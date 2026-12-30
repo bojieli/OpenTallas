@@ -645,6 +645,9 @@ def _cands(seq):
             continue                     # a word with white space is a command line or a message, never ONE input path (the sg -c / --opt=value split left such "paths")
         if w.startswith(_ROOTS) and ":" in w:
             w = w.split(":", 1)[0]       # docker -v SRC:DST[:ro] volume spec: only the host side is an input path
+        if cmd in ("[", "[[", "test") and prev in ("-f", "-e", "-d", "-s", "-r", "-x", "-h", "-L"):
+            prev = "arg"
+            continue                     # the operand of a file test is allowed to be absent: `elif [ -f KIT/stack13_kit.json ]` (the postgen writes it) refused every stack13 gen
         if w.startswith(_ROOTS) and not _re.search(r"[*?\[\]{}$`~]|://", w):
             (made if isout else cand).append(w.rstrip("/"))
             _src.setdefault(w.rstrip("/"), t)
