@@ -48550,3 +48550,15 @@ intel3: ok
 - 2026-12-30 08:36 PST DIED [QC-QFD] ot-run oth-ubuntu-3715795-1798648327 on outgoing-giraffe: rc=1 after 2691 s, ended 16:36:15, log /srv/opentallas-scratch2/claude/QC-QFD/u/dn0m.eco/run.log, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-QFD/u/dn0m.eco -- bash /srv/opentallas-scratch2/cl | class=TOOL-TRACEBACK cause=Error: eco.tcl, 49 invalid command name "odb::dbWireShapeItr" | evidence=./run.log: ot-run: -> epyc8 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/97c917042ad7 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 63 - 48 headroom - 22 expect
 - OPS-LANE 08:38 PST trend: intel3 scratch2 159691 MB.
 - OPS-LANE 08:38 PST trend: epyc10 scratch2 85165 MB (floor 50 GB), epyc14 scratch2 157223 MB (floor 150 GB).
+- 2026-12-30 08:39 PST FLEET-FIX HOST TABLE 16:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 134 GB free < floor 150 GB  |
+  | epyc7 | 80 GB | 0 | 155 GB free | new folders ok |
+  | epyc8 | 63 GB | 23 (1044 GB, oldest 0.2 h) | 134 GB free | new folders ok |
+  | epyc9 | 115 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 142 GB | 0 | 83 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 320 GB | 0 | 128 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 234 GB | 47 (2604 GB, oldest 0.2 h) | 153 GB free | new folders ok |
+  | intel3 | 160 GB | 0 | 157 GB free | new folders ok |
+- 2026-12-30 08:39 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 0 GB, top writers 4 h: QC-CB 23 GB, moved 21 GB, DIE-S81 10 GB, SVC-LO-A-T291 9 GB, LOGICFIX-KV 8 GB | epyc7 freed 0 GB, top writers 4 h: SVC-LO-B-T294 79 GB, DRC-FIX 15 GB, C1X-B2 14 GB, DIE-KV-PV 10 GB, QC-REBUILD 9 GB | epyc8 freed 0 GB, top writers 4 h: SVC-LO-B-T294 39 GB, QC-QFD 22 GB, C1X-A 12 GB, DIE-S81 11 GB, DRC-FIX 9 GB | epyc9 freed 0 GB, top writers 4 h: SVC-LO-B-T294 13 GB, QC-REBUILD 10 GB, DIE-S81-viewsha 8 GB, S81-SLICE-GUNIT 6 GB, KV-UNR-PC 5 GB | epyc10 freed 0 GB, top writers 4 h: DIE-S81 48 GB, LOGICFIX-S81 33 GB, DIE-S81-viewsha 24 GB, C1X-A 17 GB, SVC-LO-A-T291 13 GB | epyc13 freed 0 GB, top writers 4 h: PR-REVIEW 69 GB, DRC-FIX 16 GB, S81-UNR 9 GB, DIE-KV-HUBC 4 GB, KV-HUB-HGI 1 GB | epyc14 freed 0 GB, top writers 4 h: S81-SERDES 47 GB, C1X-A 18 GB, KV-UNR-HG 17 GB, SF-HEAD 16 GB, HOLD-KVHD 13 GB | intel3 freed 0 GB, top writers 4 h: QC-REBUILD 19 GB, C1X-B2 16 GB, UNCLOCKED 11 GB, DIE-KV 6 GB, S81-SERDES 6 GB | FAILED UNITS: none
