@@ -48531,3 +48531,4 @@ intel3: ok
 - 08:27 DIE-QC epyc14 scratch2 free 170 GB, falling 9 GB/h, floor ETA 15 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 08:28 PST trend: epyc10 scratch2 90582 MB (floor 50 GB), epyc14 scratch2 174468 MB (floor 150 GB).
 - OPS-LANE 08:28 PST trend: intel3 scratch2 162814 MB.
+- 2026-12-30 08:28 PST FLEET bigproc intel2 08:28 PST: POOL parent pid 1199153 has 24 'python3' workers outside ot-run; parent cmd: python3 lf_disp2.py (outside ot-run; reported only, nothing stopped)
