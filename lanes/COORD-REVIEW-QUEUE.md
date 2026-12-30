@@ -49304,3 +49304,4 @@ intel3: ok
 - 2026-12-30 11:30 PST FLEET epyc14 scratch2 free 78 GB (< 150): fleet floor alarm
 - 2026-12-30 11:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.3 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.4 h old (> 12 h); no counted database is released;
 - 2026-12-30 11:30 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 58.309548985 s (samples 79.706042604,51.816597281,58.309548985, io PSI avg10/avg60 28.61 26.44) at 19:26Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-30 11:30 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.3 h old (> 12 h); no counted database is released;
