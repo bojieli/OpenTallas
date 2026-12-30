@@ -95621,3 +95621,4 @@ intel3: ok
 - 2026-12-29 19:56 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 03:56Z
 - 2026-12-29 19:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 57 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-29 19:57 PST FLEET hub scratch2 free is back above 60 GB (62 GB).
+- 2026-12-29 19:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
