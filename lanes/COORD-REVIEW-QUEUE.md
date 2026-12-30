@@ -95834,3 +95834,14 @@ intel3: ok
 - 2026-12-29 20:53 PST DIED [S81-LINK] ot-run oth-ubuntu-1827331-1798603062 on loved-redfish: rc=1 after 3379 s, ended 04:53:57, log /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind/ot.log, cmd: --mem 170 --threads 16 --disk 10 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/bind -- bash -c cd  | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: HARD_CORE_PARAM_ALL module dsfd_qbank_N: 864 signed hard-core row(s) cannot be che; job log tail: ./bind.log: HARD_CORE_PARAM_ALL module dsdv_gunit_l1f_ba0: 4 signed hard-core row(s) cannot be checked (no config.mk / kit spec reachable from /srv/opentallas-scratch2/claude/S81-LINK/plan_amq/view2/physical/die_plan/s81/pin_eol_fix_views_1
 - OPS-LANE 20:54 PST trend: intel3 scratch2 367163 MB.
 - 2026-12-29 20:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 61.700453027 s (samples 48.769235184,61.700453027,72.181967110, io PSI avg10/avg60 35.49 32.75) at 04:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-29 20:55 PST FLEET-FIX HOST TABLE 04:55Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 333 GB | 0 | 429 GB free | new folders ok |
+  | epyc7 | 315 GB | 0 | 101 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 651 GB | 0 | 494 GB free | new folders ok |
+  | epyc9 | 615 GB | 0 | 512 GB free | new folders ok |
+  | epyc10 | 794 GB | 0 | 462 GB free | new folders ok |
+  | epyc13 | 405 GB | 0 | 334 GB free | new folders ok |
+  | epyc14 | 568 GB | 5 (612 GB, oldest 0.1 h) | 557 GB free | new folders ok |
+  | intel3 | 214 GB | 0 | 358 GB free | new folders ok |
