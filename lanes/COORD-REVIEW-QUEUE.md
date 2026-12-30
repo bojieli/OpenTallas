@@ -48739,3 +48739,4 @@ intel3: ok
   - epyc7 pid 2168104 596 h lane CODEX-AC (last post 560 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 596 h lane CODEX-AC (last post 560 h ago): bash watch_sta.sh epyc9
 - 2026-12-30 09:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 68.233407988 s (samples 68.233407988,57.775614027,87.789555666, io PSI avg10/avg60 14.43 11.30) at 17:13Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-30 09:18 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-3208840 on tolerant-swine: rc=1 after 107 s, ended 09:18:05, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NO-LOG cause=rc 1 after 107 s: no log at none (the job named no log; stdout/stderr were not files)
