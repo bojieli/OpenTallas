@@ -13661,3 +13661,4 @@
 - 2026-12-30 08:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.9 h old (> 12 h); no counted database is released;
 - 2026-12-30 08:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.8 h old (> 12 h); no counted database is released;
 - 2026-12-30 08:00 PST FLEET watch: epyc8 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 72 GB /otc-2293460-28862 paused=false oth-ubuntu-305372-1798617097;70 GB /otc-1276726-26424 paused=false oth-ubuntu-522128-1798617683;47 GB /s81col-c3-pv74ebbc00-1219055-1 paused=false oth-ubuntu-1202478-1798619704; No action by me.
+- 2026-12-30 08:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.9 h old (> 12 h); no counted database is released;
