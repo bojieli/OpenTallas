@@ -13567,3 +13567,5 @@
 - 2026-12-30 04:59 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 162 GB, load 71.73 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 05:00 PST FLEET epyc8 disk 05:00 PST: 94% used, 483 GB free (posted on change only: bucket or >=15 GB step; last 518 GB)
 - 2026-12-30 05:10 PST FLEET epyc8 disk 05:10 PST: 94% used, 461 GB free (posted on change only: bucket or >=15 GB step; last 483 GB)
+- 2026-12-30 05:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.1 h old (> 12 h); no counted database is released;
+- 2026-12-30 05:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 160 GB, load 62.81 (hw threads 96), job threads ?/?. Redirect the next launches.
