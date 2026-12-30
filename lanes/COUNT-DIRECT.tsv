@@ -285,3 +285,5 @@ intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sta_cland_w515_s_s10_2_b733
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w767_e_200_b1d5_x1230/so/signoff.json	8de9cb8761ef b1d53efa4a0d
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sta_cland_w515_s_s10_1_583c_x1230/so/signoff.json	d0c58d116545 583c7fd08e17
 intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/sle_cland_w2_e_200_5b8b_x1230/so/signoff.json	a5e44cdd231f 5b8b4d39d661
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_s81_cfg7_seq_28f4_x1230/so/signoff.json	b43ebcdec397 28f41a0d19a3
+intel2	/home/ubuntu/coord/lanes/evidence/COUNT-AUDIT/ot_s81_sstn_base566_0057_x1230/so/signoff.json	da5a6595e131 0057e5b6e9e7
