@@ -48516,3 +48516,13 @@ intel3: ok
 - OPS-LANE 08:23 PST trend: epyc10 scratch2 93955 MB (floor 50 GB), epyc14 scratch2 179461 MB (floor 150 GB).
 - OPS-LANE 08:23 PST trend: intel3 scratch2 159695 MB.
 - 2026-12-30 08:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14645 min, rt/current 97c917042ad7: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-30 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 131G; epyc14 98% 172G; epyc9 99% 124G; epyc10 99% 92G; epyc7 98% 174G; intel3 96% 156G;
+# UNIT-FAIL 2026-12-30 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
