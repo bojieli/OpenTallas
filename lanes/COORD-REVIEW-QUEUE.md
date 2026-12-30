@@ -50637,3 +50637,5 @@ intel3: ok
 - 15:39 DIE-QC epyc14 scratch2 free  GB, falling 174 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 15:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 15:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:40
+- OPS-LANE 15:40 PST trend: intel3 scratch2 78456 MB.
+- 2026-12-30 15:40 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 0 GB free (step 2 GB: at 0 every lane stops) at 2026-12-30T23:40:01Z. Grew most since the last run: /home/ubuntu/hl-fixed-20261230 +2887MB; /tmp/release-tree-plan.89326.qruo7fmz +1592MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=356509MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1082MB /tmp/claude-1000/phyb/xfer=562MB 
