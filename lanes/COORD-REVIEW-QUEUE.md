@@ -48101,3 +48101,4 @@ intel3: ok
 - OPS-LANE 06:31 PST trend: epyc10 scratch2 271778 MB (floor 50 GB), epyc14 scratch2 182930 MB (floor 150 GB).
 - 2026-12-30 06:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 06:31 PST RENDER [SMELL-WATCH -> DIE-HEAD-QC; cc COORD] 1 checkpoint render(s) started: ot-rb-1493967-1-seed.drc PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m7_hd_spn_eshim_tx/gen/hd_spn_eshim_tx/vis_review/place-gp-1230-0630PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 06:32 PST trend: intel3 scratch2 142729 MB.
