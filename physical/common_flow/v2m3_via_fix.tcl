@@ -56,7 +56,14 @@ proc ot_v2m3_fix {} {
   foreach x {{-35 -9 -17 9} {17 -9 35 9}} { set q {}; foreach v $x { lappend q [expr {$v * $s}] }; lappend cuts $q }
 
   set bad {}
-  foreach via [$block getVias] { if {[llength [ot_v2m3_rects $via V2]] && [ot_v2m3_bad $via]} { dict set bad [$via getName] $via } }
+  # only vias that a special net places: after a repair the old definitions stay in the block, unused
+  set used {}
+  foreach net [$block getNets] {
+    foreach sw [$net getSWires] {
+      foreach sb [$sw getWires] { if {[$sb isVia] && [$sb getBlockVia] ne "NULL"} { dict set used [[$sb getBlockVia] getName] [$sb getBlockVia] } }
+    }
+  }
+  dict for {name via} $used { if {[llength [ot_v2m3_rects $via V2]] && [ot_v2m3_bad $via]} { dict set bad $name $via } }
   if {![dict size $bad]} { puts "OT-V2M3 nothing to do"; return 0 }
   dict for {name via} $bad {
     set c {}; foreach x [ot_v2m3_rects $via V2] { lassign $x x0 y0 x1 y1; lappend c [list [expr {($x0 + $x1) / 2 / $s}] [expr {($x1 - $x0) / $s}] [expr {($y1 - $y0) / $s}]] }
