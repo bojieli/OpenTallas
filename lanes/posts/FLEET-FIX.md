@@ -9201,3 +9201,4 @@
   | intel3 | 152 GB | 3 (120 GB, oldest 0.0 h) | 132 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 05:28 PST FLEET-FIX ALARM workstation / free 14 GB at/below the 30 GB line.
 - 2026-12-30 05:28 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 13:28Z
+- 2026-12-30 05:32 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:32Z: MemAvailable 92 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
