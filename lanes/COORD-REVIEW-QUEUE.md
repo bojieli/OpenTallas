@@ -48967,3 +48967,4 @@ intel3: ok
   | epyc13 | 82 GB | 0 | 122 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 119 GB | 23 (1636 GB, oldest 0.1 h) | 100 GB free | new folders ok |
   | intel3 | 127 GB | 0 | 143 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 10:12 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-112933 on tolerant-swine: rc=78 after 3 s, ended 10:12:16, log /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf/otrun.log, cmd: --hosts epyc10 --mem 90 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf -- bash all.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (83 of 150 GB scratch free); a draining host takes n
