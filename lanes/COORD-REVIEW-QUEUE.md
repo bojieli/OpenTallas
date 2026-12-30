@@ -95350,3 +95350,4 @@ intel3: ok
 - OPS-LANE 18:28 PST trend: intel3 scratch2 222024 MB.
 - 2026-12-29 18:28 PST FLEET ALERT epyc8 scratch2 free 38 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 18:30 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
+- 2026-12-29 18:30 PST NOTICE [NOPROG-WATCHDOG -> DRC-FIX] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DRC-FIX/par/svc2/recip2bf (epyc13 oth-ubuntu-234932-1798293931 drc, job 84.4 h): no new non-iteration log line for 29.2 h; last meaningful line 29.2 h ago (7/7 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-234932-1798293931 <why>.
