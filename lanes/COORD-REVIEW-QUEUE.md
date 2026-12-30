@@ -50130,3 +50130,4 @@ intel3: ok
   epyc14 | 90 / 1007 | 113 | 119.29 / 96 | ? / ? | MEM<100GB
   intel3 | 338 / 1007 | 75 | 88.76 / 112 | ? / ? | -
   intel2 | 515 / 1007 | 98 | 37.96 / 112 | ? / ? | -
+- 2026-12-30 14:05 PST DIED [COUNT] ot-run otrun-tolerant-swine-279601 on tolerant-swine: rc=78 after 2 s, ended 14:05:29, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/19365b2c74f6 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (104 of 150 GB scratch free); a draining host takes 
