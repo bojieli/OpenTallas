@@ -48146,3 +48146,11 @@ intel3: ok
 - 2026-12-30 06:51 PST DIED [DIE-S81] ot-run oth-ubuntu-369625-1798641317 on civil-redfish: rc=1 after 981 s, ended 14:51:33, log none, cmd: --mem 8 --threads 4 --hosts epyc10 --max-wait 420 --dir /srv/opentallas-scratch2/claude/DIE-S81-viewsha/cmp -- bash /srv/opentallas-scratch2 | class=NO-LOG cause=rc 1 after 981 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 06:51 PST trend: epyc10 scratch2 208467 MB (floor 50 GB), epyc14 scratch2 164299 MB (floor 150 GB).
 - 2026-12-30 06:52 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 29.22
+- 2026-12-30 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 06:52 PST: 184 running jobs, PROGRESSING 159, PLATEAU 0, SLOW 18, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 96.8 h job 96.8 h: no new meaningful log line for 96.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc7 tool m8w stage 7.1 h job 13.1 h: no new meaningful log line for 7.1 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 deck m8w stage 6.1 h job 6.2 h: no new meaningful log line for 6.1 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 204.3 h: no stage log, cpu idle 0.0 cores, job 204.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 203.6 h: no stage log, cpu idle 0.0 cores, job 203.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 204.3 h: no stage log, cpu idle 0.0 cores, job 204.3 h (hung)
