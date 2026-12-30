@@ -95024,3 +95024,4 @@ intel3: ok
   - epyc7 pid 2168093 579 h lane CODEX-AC (last post 543 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 579 h lane CODEX-AC (last post 543 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 579 h lane CODEX-AC (last post 543 h ago): bash watch_sta.sh epyc9
+- 2026-12-29 16:17 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:17Z
