@@ -35,3 +35,7 @@ bf5b5f19dd9b	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair pac
 7ce749e62461	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
 09de8060064c	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w652 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
 b4d6a65c8b84	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
+8bd586b2026d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	qc_cland_w517_s_d4_bci10_codex V2.M3.AUX.2=1
+94ded3835e42	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w515_s_200 V2.M3.AUX.2=1
+a440f900f796	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w517_s_301 V2.M3.AUX.2=1
+b733abc12af6	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sta_cland_w515_s_s10_2 V2.M3.AUX.2=1
