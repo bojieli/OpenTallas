@@ -95272,3 +95272,5 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 190.6 h: no stage log, cpu idle 0.0 cores, job 190.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 191.3 h: no stage log, cpu idle 0.0 cores, job 191.3 h (hung)
 - 2026-12-29 17:52 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-2559117 on mighty-parakeet: rc=78 after 3 s, ended 01:52:50, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (58 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 17:53 PST trend: intel3 scratch2 226115 MB.
+- 2026-12-29 17:53 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
