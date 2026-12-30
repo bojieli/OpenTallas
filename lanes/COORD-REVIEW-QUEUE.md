@@ -95749,3 +95749,13 @@ intel3: ok
   | epyc14 | 724 GB | 0 | 323 GB free | new folders ok |
   | intel3 | 428 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-29 20:24 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_coll_core: NOT CLOSED: 0 setup ends, 6708 internal hold ends (residual lists each with its reason) | timed from fresh (no record of this database) | first {"tt_wns_ps": 28.81, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -168.41, "internal_hold_ends": 6708, "port_hold_ends_parent": 48, "passed": false} | final {"tt_wns_ps": 28.81, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -168.41, "internal_hold_ends": 6708, "port_hold_ends_parent": 48, "passed": false} | steps: affinity -> leaf affinity: CTS rebuild started in /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/LOGICFIX-S81/coll_core_1228220844/gen__s2r1__s2aff/coll_core; affinity -> leaf affinity: CTS rebuild started in /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/LOGICFIX-S81/coll_core_1228220844/gen__s2r1__s2aff/coll_core (/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/LOGICFIX-S81/coll_core_1228220844/gen__s2r1/coll_core/s2close/S2CLOSE.json)
+- 2026-12-29 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 94G; epyc14 96% 323G; epyc9 98% 149G; epyc10 98% 177G; epyc7 98% 162G; intel3 96% 146G;
+# UNIT-FAIL 2026-12-29 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
