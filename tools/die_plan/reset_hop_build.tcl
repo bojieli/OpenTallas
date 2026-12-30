@@ -1,7 +1,7 @@
 # reset_hop_build.tcl (RESET-HOP-BUILD): duplicate reset registers on the PLACED database until every reset hop is short.
 # Source after the kit's own reset steps and before reset_last_hop.tcl.  reset_hop_build.py (same folder) decides.
 #   OT_RST_HOP_UM            hop limit, default 300
-#   OT_RST_HOP_BUILD         0 = do nothing (reset_last_hop.tcl still judges)
+#   OT_RST_HOP_BUILD         1 = run.  OFF by default (timing after the change is not proven); reset_last_hop.tcl still judges
 #   OT_RST_HOP_ADD_STAGES    1 = insert pipeline stages where the source is short of depth.  They add reset cycles that the
 #                            RTL does not have, so the kit must be marked DO_NOT_COUNT; otherwise the build stops and names
 #                            the relay_depth rows to add to the plan.
@@ -78,7 +78,8 @@ proc ot_hb_dump {block path} {
       if {[ot_hb_clockpin $t] && [$t getNet] ne "NULL" && [$t getNet] ne ""} { set clk [[$t getNet] getName] }
       if {[[$t getMTerm] getName] eq "D"} { set d [$t getNet] }
     }
-    puts $o "F\t$name\t$x\t$y\t[[$q getMTerm] getName]\t$clk"
+    set fx [expr {[$i getPlacementStatus] in {FIRM LOCKED COVER} ? 1 : 0}]
+    puts $o "F\t$name\t$x\t$y\t[[$q getMTerm] getName]\t$clk\t$fx"
     if {$d ne "" && $d ne "NULL"} { puts $o "D\t$name\t[join [ot_hb_source $d] \t]" }
     ot_hb_loads [$q getNet] $name 0 $o 0
   }
@@ -186,6 +187,6 @@ proc ot_reset_hop_rounds {block limit {rounds 6}} {
 }
 set ::ot_hb_nets 0; set ::ot_hb_invs 0
 set ::ot_hb_self [file normalize [info script]]
-if {![info exists ::ot_hb_noauto] && !([info exists ::env(OT_RST_HOP_BUILD)] && $::env(OT_RST_HOP_BUILD) eq "0")} {
+if {![info exists ::ot_hb_noauto] && [info exists ::env(OT_RST_HOP_BUILD)] && $::env(OT_RST_HOP_BUILD) eq "1"} {
   ot_reset_hop_rounds [ord::get_db_block] [expr {[info exists ::env(OT_RST_HOP_UM)] ? $::env(OT_RST_HOP_UM) : 300.0}]
 }

@@ -4,7 +4,7 @@
   reset_hop_rows.py PLAN OUT_PLAN --types T1,T2,... [--depth TYPE:INST:PORT:BIT:D ...]
 
 For each named type: drop relay_split (rows naming copies of an older netlist; a stale one stops the build) and the __rs
-relay_sites of those copies; reset_hop_build makes the copies on the netlist it finds.  --depth adds (or raises) a relay_depth
+relay_sites of those copies; reset_hop_build makes the copies on the netlist it finds (only in a kit with OT_RST_HOP_BUILD=1).  --depth adds (or raises) a relay_depth
 sink row where the reset source is short of pipeline depth (reset_hop_build names it).  Every other plan byte is kept."""
 import argparse
 import json

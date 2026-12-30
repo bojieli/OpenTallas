@@ -8,7 +8,8 @@ there is no estimate from another build and no register name in any plan row.
   reset_hop_build.py DUMP ACTIONS REPORT.json [--reach 300] [--margin 20] [--max-loads 32] [--add-stages]
 
 DUMP lines (tab separated):
-  F  name x y outpin clock          sequential cell (outpin: the output that carries the loads; QN inverts)
+  F  name x y outpin clock fixed    sequential cell (outpin: the output that carries the loads; QN inverts; fixed: 1 = FIRM /
+                                    LOCKED, never moved: copies of it are made instead)
   D  name kind src x y inv          what feeds its data pin, through buffers / inverters: kind ff | port | logic
   B  x0 y0 x1 y1                    area no register can be placed in (hard macro, placement blockage)
   L  name load pin x y kind inv     leaf load of its output: kind async | macro | data (a D pin) | logic ; inv = inverters on
@@ -54,7 +55,7 @@ def parse(text):
     for line in text.splitlines():
         f = line.split("\t")
         if f[0] == "F":
-            ffs[f[1]] = dict(xy=(float(f[2]), float(f[3])), out=f[4], clock=f[5])
+            ffs[f[1]] = dict(xy=(float(f[2]), float(f[3])), out=f[4], clock=f[5], fixed=f[6:7] == ["1"])
         elif f[0] == "D":
             data[f[1]] = dict(kind=f[2], src=f[3], xy=(float(f[4]), float(f[5])), inv=int(f[6]))
         elif f[0] == "L":
@@ -174,7 +175,7 @@ class Build:
             self.serial += 1
             name = f"{head}_rtap_hs{self.serial}"
             p = tuple(src[j] + (here[j] - src[j]) * (i + 1) / (n + 1) for j in range(2))
-            self.ffs[name] = dict(self.ffs[head], xy=p)
+            self.ffs[name] = dict(self.ffs[head], xy=p, fixed=False)
             self.pos[name] = p
             self.chain.add(name)
             self.sinks[name] = []
@@ -186,8 +187,9 @@ class Build:
                 self.sinks[prev].append(dict(load=name, pin="D", xy=p, kind="data", inv=int(inverts)))
                 self.actions.append(("MOVE", name, "D", prev, int(inverts)))
             prev = name
-        # stage output must present head's data pin with the value it had: an inverting stage flips the polarity once
-        inv = (d["inv"] + int(inverts)) % 2
+        # stage 0 takes head's own data net, inversions before it included, so head's data pin gets the same value back from the
+        # last stage output: inverted exactly when that output is (QN).  d["inv"] is already inside the stages.
+        inv = int(inverts)
         self.data[head] = dict(kind="ff", src=prev, xy=self.pos[prev], inv=inv)
         self.sinks[prev].append(dict(load=head, pin="D", xy=here, kind="data", inv=inv))
         self.actions.append(("MOVE", head, "D", prev, inv))
@@ -209,7 +211,7 @@ class Build:
         """top-down: a register farther than the reach from the register or port that feeds it moves toward it (its own far
         sinks then get copies, bottom-up); without this a stage the placer left beside its sinks keeps a long data leg"""
         for n in reversed(self.order()):
-            if not self.movable(n):
+            if not self.movable(n) or self.ffs[n].get("fixed"):
                 continue
             a, p = self.source_xy(n), self.pos[n]
             d = l1(a, p)
@@ -295,7 +297,7 @@ class Build:
         near = [x for x in sinks if x not in far]
         groups = [g for c in self.clusters(far) for g in self.fit(c, anchor)]
         moved_self = False
-        if not near and not others:                  # nothing holds the register where it is: it takes the first group
+        if not near and not others and not self.ffs[n].get("fixed"):   # nothing holds the register where it is: it takes the first group
             first, p = groups[0]
             self.pos[n] = p
             self.moved.add(n)
@@ -309,7 +311,7 @@ class Build:
         for grp, p in groups:
             self.serial += 1
             name = f"{n}_rtap_h{self.serial}"
-            self.ffs[name] = dict(self.ffs[n], xy=p)
+            self.ffs[name] = dict(self.ffs[n], xy=p, fixed=False)
             self.pos[name] = p
             self.chain.add(name)
             self.sinks[name] = grp

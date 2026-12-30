@@ -108,7 +108,7 @@ proc newinst {name master x y} {
 }
 proc master_m {master m} { switch $m { getName {return $master} isSequential {return [expr {![string match INV* $master]}]} isBlock {return [string match HARD* $master]}
   getWidth - getHeight {return 0} } }
-proc inst_m {name m args} { switch $m { getName {return $name} getMaster {return M:$name}
+proc inst_m {name m args} { switch $m { getName {return $name} getMaster {return M:$name} getPlacementStatus {return PLACED}
   getITerms { set r {}; foreach p [pins $::master($name)] { lappend r T:$name/$p }; return $r }
   findITerm {return T:$name/[lindex $args 0]} getBBox { interp alias {} B:$name {} box_m $name; return B:$name }
   setLocation { set ::at($name) [list [expr {[lindex $args 0]/1000.0}] [expr {[lindex $args 1]/1000.0}]] } setPlacementStatus {} } }
@@ -160,10 +160,10 @@ def test_leaf_kits_get_the_build_before_the_check(tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
-def test_tcl_can_be_turned_off(tmp_path):
+def test_tcl_is_off_by_default(tmp_path):
     f = tmp_path / "t.tcl"
-    f.write_text(f"source {{{TCL}}}\nputs DONE\n")          # no database at all: with OT_RST_HOP_BUILD=0 nothing touches it
-    r = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60, env={"PATH": "/usr/bin:/bin", "OT_RST_HOP_BUILD": "0"})
+    f.write_text(f"source {{{TCL}}}\nputs DONE\n")          # no database at all: unless asked for, nothing touches it
+    r = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60, env={"PATH": "/usr/bin:/bin"})
     assert r.returncode == 0 and "DONE" in r.stdout, r.stderr
 
 
@@ -174,6 +174,7 @@ def test_legalisation_that_moves_a_copy_away_is_repaired_in_the_next_round(tmp_p
         "inst root DFFx 0 0 {D nc CLK clk_t1 QN q}",
         "inst near SINKx 100 0 {RESETN q}",
         "inst far SINKx 550 0 {RESETN q}",
+        "set ::env(OT_RST_HOP_BUILD) 1",
         "set ::calls 0",
         # the legaliser throws the first copy 80 um away from its sink, once
         "proc detailed_placement {} { if {[incr ::calls] == 1} { foreach n [array names ::at *_rtap_h*] { set ::at($n) {170 0} } } }",
@@ -229,3 +230,53 @@ def test_a_seat_inside_a_macro_is_moved_out_and_the_group_split_when_needed():
     for n, p in (("a", (320, 0)), ("b", (700, 0))):
         d = drv.get((n, "RESETN"), "root")
         assert H.l1(pos.get(d, (750, 0)), p) <= 300
+
+
+def _stage_values(out, d_inv, v):
+    """replay a staged build on logic values: -> (value at head's data pin before, after)"""
+    text = F("cap", 0, 0, out) + D("cap", "port", "rst_i", 0, 0, d_inv) + L("cap", "s", 1400, 0)
+    actions, rep = H.solve(text, add_stages=True)
+    assert rep["stages"] >= 2
+    before = v ^ d_inv
+    d_value, inverts = {"cap": before}, int(out == "QN")
+    for a in actions:
+        if a[0] in ("NEW", "STAGE"):
+            d_value[a[1]] = d_value[a[2]]                              # a copy takes the data net the register has now
+        elif a[0] == "MOVE" and a[2] == "D":
+            d_value[a[1]] = d_value[a[3]] ^ inverts ^ a[4]             # register output, then the inverter the move asks for
+    return before, d_value["cap"]
+
+
+@pytest.mark.parametrize("out", ["Q", "QN"])
+@pytest.mark.parametrize("d_inv", [0, 1])              # 1 = the planted case: an inverter between the source and the head
+@pytest.mark.parametrize("v", [0, 1])
+def test_stages_keep_the_polarity_of_the_reset(out, d_inv, v):
+    before, after = _stage_values(out, d_inv, v)
+    assert before == after
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_tcl_stages_behind_an_inverter_keep_the_reset_value(tmp_path):
+    (tmp_path / "DO_NOT_COUNT").write_text("x")
+    design = "\n".join([
+        "inst cfg DFFx 0 0 {D d0 CLK clk_t1 QN q0}",
+        "inst other DFFx 5 0 {D q0 CLK clk_t1 QN nc}",            # cfg feeds more than the reset: it is a fixed source
+        "inst inv0 INVx 10 0 {A q0 Y q0b}",
+        "inst root DFFx 20 0 {D q0b CLK clk_t1 QN q}",
+        "inst far SINKx 1300 0 {RESETN q}",
+        "proc val {n} { foreach k [lsort [array names ::conn]] { if {$::conn($k) ne $n} continue; lassign [split $k /] i p",
+        "  if {$p eq \"Y\"} { return [expr {![val $::conn($i/A)]}] } ; if {$p eq \"QN\"} { if {$i eq \"cfg\"} { return 1 } ; return [expr {![val $::conn($i/D)]}] } }",
+        "  error \"no driver of $n\" }",
+        "puts BEFORE=[val $::conn(far/RESETN)]",
+        "set ::ot_hb_noauto 1 ; set ::env(OT_RST_HOP_ADD_STAGES) 1",
+        f"set ::ot_rst_hop_kit {{{tmp_path}}}",
+        f"source {{{TCL}}}",
+        "ot_reset_hop_build blk 300.0",
+        "puts AFTER=[val $::conn(far/RESETN)] ; puts STAGES=[llength [array names ::at *_rtap_hs*]]",
+    ])
+    f = tmp_path / "t.tcl"
+    f.write_text(f"set ::dir {{{tmp_path}}}\n" + FAKE + design + "\n")
+    r = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+    out = dict(x.split("=", 1) for x in r.stdout.splitlines() if x.split("=")[0] in ("BEFORE", "AFTER", "STAGES"))
+    assert int(out["STAGES"]) >= 2 and out["AFTER"] == out["BEFORE"]
