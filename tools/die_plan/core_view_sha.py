@@ -32,7 +32,14 @@ def check(core, resolve, expected=None):
     import signed_view_gate as SVG
     table = expected or {}
     m = core.get("module")
-    exp = table.get(m, {})
+    got_sha = {}
+    for kind, ext in (("lef", ".lef"), ("lib", "_tt.lib")):
+        if core.get(kind) and m in table:
+            try:
+                got_sha[ext] = sha256_file(resolve(core[kind]))
+            except OSError:
+                pass
+    exp = SVG.view_set(table.get(m), got_sha)
     revoked = SVG.revocations(os.environ.get("OT_REPO_ROOT"), SVG.TOOL_ROOT, tables=[table]).get(m, {})
     s1 = (table.get("stage1_views") or {}).get(m)
     bad = []

@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 KINDS = (".lef", "_tt.lib", "_ff.lib")
-SECTIONS = ("_note", "revoked_views", "stage1_views", "macro_views")
+SECTIONS = ("_note", "revoked_views", "stage1_views", "macro_views", "signed_provenance")
 REQUIRED_DIES = ("s81",)        # these have a signed table: none found is a FAIL, never NOT CHECKED
 TOOL_ROOT = Path(__file__).resolve().parents[2]
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
@@ -125,6 +125,17 @@ def pinned(entry, kind, need):
     return tuple(x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str) and _HEX.match(x))
 
 
+def view_set(entry, got):
+    """A signed entry is one view set {kind: sha}, or a list of sets when one module name has several signed variants.  A row is judged
+    against ONE set, the one most of its files match (ties: the first): views of two variants never pass together."""
+    if isinstance(entry, list):
+        sets = [e for e in entry if isinstance(e, dict)]
+        if not sets or len(sets) != len(entry):
+            return {}
+        return max(sets, key=lambda e: sum(e.get(k) == h for k, h in got.items()))
+    return entry if isinstance(entry, dict) else {}
+
+
 def stage1_declared(flag=False, env=None):
     """-> True when the caller declares a stage-1 check (--stage1-views or $OT_STAGE1_VIEWS=1); never when $OT_STAGE names another stage"""
     env = os.environ if env is None else env
@@ -187,8 +198,6 @@ def findings(plan, tree, plan_path=None, signed=None, scope=None, env=None, stag
         if scope is not None and tn not in scope:
             continue
         m = c.get("module") or c.get("inst") or "?"
-        ent = table.get(m)
-        ent = ent if isinstance(ent, dict) else {}
         views = {}
         if c.get("lef"):
             views[".lef"] = c["lef"]
@@ -197,6 +206,17 @@ def findings(plan, tree, plan_path=None, signed=None, scope=None, env=None, stag
             views["_tt.lib"] = lib
         if not views:
             hit(bad, f"VIEWSHA-NOVIEW core module {m}: the row names no lef and no lib", tn)
+        probe = dict(views)
+        ff = str(lib or "")[:-len("_tt.lib")] + "_ff.lib"
+        if str(lib or "").endswith("_tt.lib") and CR.resolve(ff, base).is_file():
+            probe["_ff.lib"] = ff
+        got_sha = {}
+        for k, p in probe.items():
+            try:
+                got_sha[k] = file_sha(CR.resolve(p, base), cache)
+            except OSError:
+                pass                    # reported below as VIEWSHA-MISSING
+        ent = view_set(table.get(m), got_sha)
         for k in sorted(set(ent) - set(KINDS)):
             hit(bad, f"VIEWSHA-UNSIGNED core module {m}: signed table key {k!r} is a view this checker cannot compare", tn)
         if lib and str(lib).endswith("_tt.lib"):
