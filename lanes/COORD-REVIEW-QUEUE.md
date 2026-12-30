@@ -47360,3 +47360,14 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-30 03:32 PST RENDER [SMELL-WATCH -> REVIEW-C1X; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t5 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t5_k5_t353b/work/gen/dsdv_slice_c1x_C__t5/vis_review/place-gp-1230-0330PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 03:33 PST trend: epyc10 scratch2 458224 MB (floor 50 GB), epyc14 scratch2 639494 MB (floor 150 GB).
+- 2026-12-30 03:34 PST FLEET-FIX HOST TABLE 11:34Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 0 GB | 22 (1047 GB, oldest 0.2 h) | 258 GB free | new folders ok |
+  | epyc7 | 86 GB | 2 (300 GB, oldest 0.1 h) | 267 GB free | new folders ok |
+  | epyc8 | 29 GB | 2 (110 GB, oldest 0.1 h) | 603 GB free | new folders ok |
+  | epyc9 | 89 GB | 1 (40 GB, oldest 0.0 h) | 162 GB free | new folders ok |
+  | epyc10 | 125 GB | 6 (701 GB, oldest 3.1 h) | 447 GB free | new folders ok |
+  | epyc13 | 172 GB | 0 | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 146 GB | 21 (1439 GB, oldest 0.1 h) | 624 GB free | new folders ok |
+  | intel3 | 133 GB | 4 (458 GB, oldest 0.1 h) | 217 GB free | new folders ok |
