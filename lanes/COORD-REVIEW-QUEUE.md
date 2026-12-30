@@ -95196,3 +95196,14 @@ intel3: ok
 - 2026-12-29 17:20 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 01:20Z: MemAvailable 969 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-29 17:20 PST DIED [DECK-CENSUS] ot-run otrun-loved-redfish-2522832 on loved-redfish: rc=78 after 4 s, ended 01:20:55, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/d0c405541add/fix/job.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS --mem 36 --threads 4 -- bash /srv/opentallas-scratch2/claude/D | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-C1O-COMPOSE/slw_hc3__cld86a7ad4__pvfd488b8f_1125084746/gen/slw_hc3__cld86a7ad4__pvfd488b8f/run/results/asap7/dp_slw_hc3__cld86a7ad4__pvfd48
 - 2026-12-29 17:21 PST DIED [DRC-FIX] ot-run otrun-mighty-parakeet-2016424 on mighty-parakeet: rc=78 after 3 s, ended 01:21:12, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (58 of 150 GB scratch free); a draining host takes n
+- 2026-12-29 17:21 PST FLEET-FIX HOST TABLE 01:21Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 6 GB free < floor 150 GB  |
+  | epyc7 | 471 GB | 0 | 179 GB free | new folders ok |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc10 | 921 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 723 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 729 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 503 GB | 0 | 220 GB free | new folders ok |
