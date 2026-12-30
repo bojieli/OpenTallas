@@ -49152,3 +49152,4 @@ intel3: ok
   epyc14 | 348 / 1007 | 89 | 145.78 / 96 | ? / ? | -
   intel3 | 264 / 1007 | 129 | 98.98 / 112 | ? / ? | -
   intel2 | 538 / 1007 | 117 | 26.62 / 112 | ? / ? | -
+- 2026-12-30 11:00 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t3 4_1_cts [CTS] epyc10: CTS stage 2.2 h (> 2 h); render epyc10:/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t3_k5_t355b/work/gen/dsdv_slice_c1x_C__t3/smell_review/4_1_cts-1230-1100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
