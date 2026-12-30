@@ -49872,3 +49872,4 @@ intel3: ok
 - 2026-12-30 13:18 PST DIED [hub-coord] ot-run oth-ubuntu-1024154-1798661942 on tolerant-swine: rc=1 after 3556 s, ended 13:18:12, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc8 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 3556 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 13:19 PST trend: intel3 scratch2 72156 MB.
 - 2026-12-30 13:19 PST HOST-DOWN epyc14 since 12-30 21:18 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 13:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.3 h old (> 12 h); no counted database is released;
