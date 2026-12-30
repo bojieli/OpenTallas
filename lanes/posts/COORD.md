@@ -13748,3 +13748,4 @@
 - 2026-12-30 10:29 PST FLEET bigproc intel2 10:29 PST: POOL parent pid 3626289 has 27 'python3' workers outside ot-run; parent cmd: python3 lf_disp2.py (outside ot-run; reported only, nothing stopped)
 - 2026-12-30 10:30 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
 - 2026-12-30 10:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.4 h old (> 12 h); no counted database is released;
+- 2026-12-30 10:31 PST FLEET die-memwatch: epyc13 MemAvailable 7% (73 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-469914-1798654660;]; largest resident containers: dpkit-svc_lo_dsdv_svc_rs__t3-3322057 245.4GiB;otc-2967237-3524 49.76GiB;condescending_bohr 44.53GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
