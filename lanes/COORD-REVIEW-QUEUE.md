@@ -50044,3 +50044,4 @@ intel3: ok
 - 2026-12-30 14:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7553 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 14:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 14:00
 - 2026-12-30 14:00 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 14:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-184867 on tolerant-swine: rc=78 after 3 s, ended 14:00:37, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/be95616542fa --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (103 of 150 GB scratch free); a draining host takes 
