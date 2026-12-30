@@ -13512,3 +13512,4 @@
 - 2026-12-30 01:58 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 612 GB, load 152.74 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 01:58 PST FLEET watch: epyc9 MemAvailable 2.8% (line 6%, level 2). Top 3 by memory: 246 GB /prd-s2eco-dp_svc_lo_dsdv_svc_rs__t5-3387872-ins paused=false oth-ubuntu-3237389-1798602976;81 GB /dpkit-svc_lo_dsdv_svc_rs__t6-3825432 paused=false oth-ubuntu-3824635-1798616773;60 GB /prd-s2eco-router-drt1231-pv67 paused=false oth-ubuntu-249711-1798607210; No action by me.
 - 2026-12-30 01:59 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 29 GB of 1007, scratch2 free 293 GB, load 145.90 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 02:09 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 512 GB, load 192.14 (hw threads 96), job threads ?/?. Redirect the next launches.
