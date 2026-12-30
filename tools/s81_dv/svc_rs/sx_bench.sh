@@ -31,11 +31,13 @@ case "$V" in
   # RD-SVC-HI: row-pair sliced exchange (dsdv_svc_sx_sl) against golden + lockstep miter; the sl* mutants must FAIL
   sl) ;; slswap) DEF=(-DMUT_SL=1);; slnoskew) DEF=(-DMUT_SL=2);; slb2b) DEF=(-DTB_B2B);;
   slfmask) DEF=(-DSX_FMASK);;
+  # SVC-RTL: the same with the per-half-row valid / tag ports (OT_SVC_LSX) on both arrays; sllsxskew / sllsxtag must FAIL
+  sllsx) DEF=(-DOT_SVC_LSX=15);; sllsxskew) DEF=(-DOT_SVC_LSX=15 -DMUT_SL=3);; sllsxtag) DEF=(-DOT_SVC_LSX=15 -DMUT_SL=4);;
   *) echo "variant?" >&2; exit 2;;
 esac
 mkdir -p "$O/$V"
 TB=tb_dsdv_svc_sx; SLF=()
-[[ "$V" == sl* && "$V" != selmut ]] && { TB=tb_dsdv_svc_sx_sl; SLF=($D/dsdv_svc_sx_sl.sv); DEF+=(-DOT_SVC_SX_SL); }
+[[ "$V" == sl* && "$V" != selmut ]] && { TB=tb_dsdv_svc_sx_sl; SLF=(rtl/hdc/v41x/ot_hdc_v41x_kreg.sv $D/dsdv_svc_sx_sl.sv); DEF+=(-DOT_SVC_SX_SL); }
 "$VL" --binary --top-module $TB -Mdir "$O/$V/obj" -j "${JOBS:-16}" --output-split 20000 --output-split-cfuncs 2000 -fno-inline --unroll-count 16 --unroll-limit 131072 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD \
   -CFLAGS "${SX_CXX_OPT:--Os}" "${XINC[@]}" -I$D "${HEAD_DEF[@]}" "${XDEF[@]}" "${DEF[@]}" rtl/hdc/v41x/ot_hdc_v41x_attn_tile_s.sv rtl/hdc/v41x/ot_hdc_v41x_attn_tile.sv rtl/hdc/ot_hdc_fp32_f12.sv \
   rtl/hdc/ot_hdc_fastfp.sv rtl/hdc/ot_hdc_fp32_add_lat.sv rtl/hdc/ot_hdc_prefix.sv rtl/hdc/v41x/ot_dsrom_su_add6.sv \
