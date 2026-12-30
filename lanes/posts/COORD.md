@@ -13771,3 +13771,5 @@
 - 2026-12-30 11:11 PST FLEET watch: epyc8 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 59 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3067538 paused=false oth-ubuntu-2955344-1798624923;45 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;41 GB /otc-997404-14008 paused=false oth-ubuntu-305372-1798617097; No action by me.
 - 2026-12-30 11:11 PST FLEET-FIX ALARM local machine / free 26 GB < 40 GB
 - 2026-12-30 11:17 PST FLEET watch: epyc8 MemAvailable 4.7% (line 10%, level 2). Top 3 by memory: 59 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3067538 paused=false oth-ubuntu-2955344-1798624923;45 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;42 GB /otc-997404-14008 paused=false oth-ubuntu-305372-1798617097; No action by me.
+- 2026-12-30 11:20 PST FLEET epyc14 scratch2 free 82 GB (< 150): fleet floor alarm
+- 2026-12-30 11:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.2 h old (> 12 h); no counted database is released;
