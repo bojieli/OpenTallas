@@ -47630,3 +47630,4 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - OPS-LANE 04:41 PST trend: intel3 scratch2 155707 MB.
 - 2026-12-30 04:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6998 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 04:45 PST trend: epyc10 scratch2 393872 MB (floor 50 GB), epyc14 scratch2 535384 MB (floor 150 GB).
+- 2026-12-30 04:46 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): rr.odb m8w [SILENT] epyc13: log silent 5.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
