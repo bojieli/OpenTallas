@@ -23,6 +23,9 @@ There is no baseline and no exception list:
   FAIL VIEWSHA-NOVIEW    the table signs a view the row does not name
   WARN VIEWSHA-FF-UNSIGNED  the FF library beside the row's _tt.lib (the kit reads it; the row does not name it) has no "_ff.lib" entry.
                          With an "_ff.lib" entry it is compared like any other view.
+Which dies: a die with a signed table is judged and fails closed (S81 always).  A die with none anywhere is not judged and says so
+(WARN VIEWSHA-NOT-CHECKED, printed even with --quiet and kept in the PRE record).  Revocations are read from the table in use AND from
+every table committed in the tree and beside this tool, so an old copy named by $OT_SIGNED_VIEW_SHA cannot bring a revoked view back.
 Reads only; writes nothing into the tree."""
 import argparse
 import hashlib
@@ -34,6 +37,8 @@ from pathlib import Path
 
 KINDS = (".lef", "_tt.lib", "_ff.lib")
 SECTIONS = ("_note", "revoked_views", "stage1_views", "macro_views")
+REQUIRED_DIES = ("s81",)        # these have a signed table: none found is a FAIL, never NOT CHECKED
+TOOL_ROOT = Path(__file__).resolve().parents[2]
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -60,24 +65,56 @@ def rows(plan):
                 yield tn, dict(q, module=q.get("module") or q.get("physical_master"))
 
 
+def die_tables(root, die="*"):
+    """signed view tables committed under <root>/physical/die_plan/<die>/"""
+    return sorted((Path(root) / "physical" / "die_plan").glob(f"{die}/**/signed_view_sha*.json"))
+
+
+def revocations(*roots, tables=()):
+    """{module: {sha: reason}} of every committed table under the roots and of the given table objects.  A committed table that cannot
+    be read is a ValueError."""
+    out, objs = {}, list(tables)
+    for r in dict.fromkeys(Path(x).resolve() for x in roots if x):
+        for p in die_tables(r):
+            objs.append(json.loads(p.read_text()))
+    for t in objs:
+        for m, shas in (t.get("revoked_views") or {}).items():
+            out.setdefault(m, {}).update(shas)
+    return out
+
+
+def die_names(plan, plan_path):
+    """the die of the plan's path (physical/die_plan/<die>/) and of its "die" key; either may be missing"""
+    import die_name
+    out = [die_name.path_die(plan_path)]
+    try:
+        out.append(die_name.key_die(plan))
+    except ValueError:
+        pass
+    return [d for d in dict.fromkeys(out) if d]
+
+
 def find_table(tree, plan, plan_path, signed=None, env=None):
-    """-> (path or None, why when None)"""
+    """-> (path or None, verdict when None: "FAIL ..." or "WARN ... NOT CHECKED").  A named table is used as named; else the die's one
+    table in the tree, else the one committed beside this tool."""
     env = os.environ if env is None else env
     p = signed or env.get("OT_SIGNED_VIEW_SHA")
     if p:
         return Path(p), None
-    import die_name
-    try:
-        die = die_name.die_of(plan, plan_path)
-    except ValueError:
-        die = die_name.path_die(plan_path)
-    if not die or not tree:
-        return None, "no --signed-views, no $OT_SIGNED_VIEW_SHA, and no die / tree to look in"
-    hits = sorted((Path(tree) / "physical" / "die_plan" / die).glob("**/signed_view_sha*.json"))
-    if len(hits) != 1:
-        return None, (f"no --signed-views, no $OT_SIGNED_VIEW_SHA, and {len(hits)} signed_view_sha*.json under "
-                      f"{tree}/physical/die_plan/{die} (want exactly 1)")
-    return hits[0], None
+    dies = die_names(plan, plan_path)
+    if not dies:
+        return None, "FAIL VIEWSHA-NOSIGNED no --signed-views, no $OT_SIGNED_VIEW_SHA, and the plan's die is unknown"
+    for root in (tree, TOOL_ROOT):
+        for die in dies if root else ():
+            hits = die_tables(root, die)
+            if len(hits) == 1:
+                return hits[0], None
+            if hits:
+                return None, f"FAIL VIEWSHA-NOSIGNED {len(hits)} signed_view_sha*.json under {root}/physical/die_plan/{die} (want exactly 1)"
+    if set(dies) & set(REQUIRED_DIES):
+        return None, f"FAIL VIEWSHA-NOSIGNED die {dies[0]} has a signed view table and none was found under {tree} or {TOOL_ROOT}"
+    return None, (f"WARN VIEWSHA-NOT-CHECKED die {'/'.join(dies)}: no signed view table for this die; its core views were NOT CHECKED "
+                  "against signed views (revoked shas are still refused)")
 
 
 def pinned(entry, kind, need):
@@ -94,11 +131,38 @@ def stage1_declared(flag=False, env=None):
     return bool(flag or env.get("OT_STAGE1_VIEWS") == "1") and env.get("OT_STAGE", "1") in ("", "1")
 
 
+def _not_checked(plan, tree, scope, why):
+    """a die with no signed table: say so, and still refuse revoked views"""
+    import cores as CR
+    base, cache, bad = Path(tree).absolute() if tree else None, {}, {}
+    try:
+        revoked = revocations(tree, TOOL_ROOT)
+    except (OSError, ValueError, AttributeError) as e:
+        return [why, f"FAIL VIEWSHA-NOSIGNED a committed table is unreadable: {type(e).__name__}: {str(e)[:160]}"]
+    for tn, c in rows(plan):
+        rv = revoked.get(c.get("module"))
+        if not rv or (scope is not None and tn not in scope):
+            continue
+        for key in ("lef", "lib"):
+            if not c.get(key):
+                continue
+            try:
+                got = file_sha(CR.resolve(c[key], base), cache)
+            except OSError as e:
+                bad.setdefault(f"VIEWSHA-MISSING {key} of revocable core module {c['module']}: {c[key]}: {type(e).__name__}", set()).add(tn)
+                continue
+            if got in rv:
+                bad.setdefault(f"VIEWSHA-REVOKED {key} of core module {c['module']}: {c[key]} sha {got[:12]} is REVOKED: {rv[got]}", set()).add(tn)
+    return [why] + [f"FAIL {m} ({len(t)} type(s): {', '.join(sorted(t)[:8])})" for m, t in sorted(bad.items())]
+
+
 def findings(plan, tree, plan_path=None, signed=None, scope=None, env=None, stage1=False):
     stage1 = stage1_declared(stage1, env)
+    if not any(c.get("lef") or c.get("lib") or c.get("module") for tn, c in rows(plan) if scope is None or tn in scope):
+        return ["LIST VIEWSHA no core view row in scope"]
     path, why = find_table(tree, plan, plan_path, signed, env)
     if path is None:
-        return [f"FAIL VIEWSHA-NOSIGNED {why}"]
+        return [why] if why.startswith("FAIL ") else _not_checked(plan, tree, scope, why)
     try:
         raw = path.read_bytes()
         table = json.loads(raw)
@@ -106,6 +170,7 @@ def findings(plan, tree, plan_path=None, signed=None, scope=None, env=None, stag
         if not all(isinstance(v, dict) for v in sect.values()):
             raise ValueError(f"{', '.join(SECTIONS[1:])} must be objects")
         table = {m: e for m, e in table.items() if m not in SECTIONS}
+        sect["revoked_views"] = revocations(tree, TOOL_ROOT, tables=[sect])
     except (OSError, ValueError, AttributeError) as e:
         return [f"FAIL VIEWSHA-NOSIGNED signed table {path} unreadable: {type(e).__name__}: {str(e)[:160]}"]
     if not table:
@@ -225,7 +290,8 @@ def main(argv=None):
     for x in out:
         print(x)
     fails = sum(x.startswith("FAIL ") for x in out)
-    print(f"VIEWSHA-GATE {'FAIL' if fails else 'PASS'} tree={a.tree} plan={a.plan} findings={fails}")
+    skipped = any(x.startswith("WARN VIEWSHA-NOT-CHECKED ") for x in out)
+    print(f"VIEWSHA-GATE {'FAIL' if fails else 'NOT-CHECKED' if skipped else 'PASS'} tree={a.tree} plan={a.plan} findings={fails}")
     return 1 if fails else 0
 
 

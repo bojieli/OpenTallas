@@ -20,7 +20,8 @@ def _sha(b):
 
 
 @pytest.fixture(autouse=True)
-def _env(monkeypatch):
+def _env(monkeypatch, tmp_path_factory):
+    monkeypatch.setattr(G, "TOOL_ROOT", tmp_path_factory.mktemp("notool"))      # the committed table is tested on purpose, below
     for k in ("OT_SIGNED_VIEW_SHA", "OT_STAGE1_VIEWS", "OT_STAGE", "OT_REPO_ROOT"):
         monkeypatch.delenv(k, raising=False)
 
@@ -196,6 +197,62 @@ def test_kit_generator_refuses_revoked_and_undeclared_stage1_views(tmp_path, mon
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _other_die(tmp_path, views, table_dir=None, die="qwen_compute"):
+    for n, b in views.items():
+        (tmp_path / n).write_bytes(b)
+    plan = {"die": die, "partition_types": {"t_a": {"hard_cores": [{"module": "m", "lef": "m.lef", "lib": "m_tt.lib"}]}}}
+    pp = tmp_path / "plan.json"
+    pp.write_text(json.dumps(plan))
+    return plan, pp
+
+
+def test_die_without_a_table_is_not_checked_loudly_and_s81_stays_closed(tmp_path, capsys):
+    plan, pp = _other_die(tmp_path, GOOD)
+    out = G.findings(plan, str(tmp_path), pp)
+    assert len(out) == 1 and out[0].startswith("WARN VIEWSHA-NOT-CHECKED die qwen_compute") and "NOT CHECKED" in out[0]
+    assert G.main(["--tree", str(tmp_path), "--plan", str(pp)]) == 0 and "VIEWSHA-GATE NOT-CHECKED" in capsys.readouterr().out
+    assert PG.promote_crashes(out) == out
+    plan, pp = _other_die(tmp_path, GOOD, die="s81")
+    assert _fails(tmp_path, plan, pp)[0].startswith("FAIL VIEWSHA-NOSIGNED")
+
+
+def test_die_with_a_table_is_judged(tmp_path):
+    plan, pp = _other_die(tmp_path, {"m.lef": b"old", "m_tt.lib": b"lib signed"})
+    t = tmp_path / "physical/die_plan/qwen_compute/por/signed_view_sha_qc.json"
+    t.parent.mkdir(parents=True)
+    t.write_text(json.dumps(SIGNED))
+    assert [x.split()[1] for x in _fails(tmp_path, plan, pp)] == ["VIEWSHA-STALE"]
+
+
+def test_quiet_check_still_prints_not_checked_and_records_it(tmp_path):
+    rec = PG.pre_record(str(tmp_path / "p"), None, None, None, (), ["WARN VIEWSHA-NOT-CHECKED die x: NOT CHECKED"])
+    assert rec["viewsha_not_checked"] == ["WARN VIEWSHA-NOT-CHECKED die x: NOT CHECKED"] and rec["result"] == "PASS"
+    assert 'w.startswith("WARN VIEWSHA-NOT-CHECKED ")' in Path(PG.__file__).read_text()
+
+
+@pytest.mark.parametrize("die", ["s81", "qwen_compute"])
+def test_revoked_view_fails_under_an_old_table_named_by_env(tmp_path, monkeypatch, die):
+    """$OT_SIGNED_VIEW_SHA points at an old copy that still signs the revoked view: the tree's committed table revokes it"""
+    old = tmp_path / "old_table.json"
+    old.write_text(json.dumps(SIGNED))
+    plan, pp = _other_die(tmp_path, GOOD, die=die)
+    monkeypatch.setenv("OT_SIGNED_VIEW_SHA", str(old))
+    assert not _fails(tmp_path, plan, pp)
+    t = tmp_path / "physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json"
+    t.parent.mkdir(parents=True)
+    t.write_text(json.dumps({"revoked_views": {"m": {_sha(b"lef signed"): "open clock"}}}))
+    assert any("VIEWSHA-REVOKED" in x for x in _fails(tmp_path, plan, pp))
+    monkeypatch.delenv("OT_SIGNED_VIEW_SHA")
+    monkeypatch.setenv("OT_REPO_ROOT", str(tmp_path))
+    with pytest.raises(ValueError, match="REVOKED: open clock"):
+        CV.gate(plan["partition_types"]["t_a"]["hard_cores"][0], lambda p: tmp_path / p, json.loads(old.read_text()))
+
+
+def test_plan_with_no_core_view_needs_no_table(tmp_path):
+    plan = {"die": "s81", "partition_types": {"t_a": {}}}
+    assert G.findings(plan, str(tmp_path), tmp_path / "p.json") == ["LIST VIEWSHA no core view row in scope"]
 
 
 def _committed():

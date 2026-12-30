@@ -33,7 +33,7 @@ def check(core, resolve, expected=None):
     table = expected or {}
     m = core.get("module")
     exp = table.get(m, {})
-    revoked = (table.get("revoked_views") or {}).get(m, {})
+    revoked = SVG.revocations(os.environ.get("OT_REPO_ROOT"), SVG.TOOL_ROOT, tables=[table]).get(m, {})
     s1 = (table.get("stage1_views") or {}).get(m)
     bad = []
     for kind, ext in (("lef", ".lef"), ("lib", "_tt.lib")):
@@ -62,4 +62,4 @@ def gate(core, resolve, expected=None):
     bad = check(core, resolve, expected)
     if bad:
         raise ValueError("STALE-CORE-VIEW " + core.get("module", "?") + ": " + "; ".join(
-            f"{k} {p} sha {g[:12]} != signed {w[:12]}" for k, p, g, w in bad))
+            f"{k} {p} sha {g[:12]} " + (f"!= signed {w[:12]}" if " " not in w else w) for k, p, g, w in bad))

@@ -177,6 +177,7 @@ class Scope:
 
 # What to do about a stopping class (COORD 12-25: a bind that stops says how to go on).  Longest matching name; from the class notes in plan_gate_pre.py.
 FIX = {
+    "VIEWSHA": "re-cut the row to the signed view of the signed view table (signed_view_gate.py names file and sha); never edit the table to match a row",
     "SCHEMA": "bind with the tools the plan was made with (or newer), or correct the key in the plan row",
     "SCHEMA-INVALID": "correct the plan row the line names",
     "INPUT": "restore the file, or correct its path in the plan or as-built list",

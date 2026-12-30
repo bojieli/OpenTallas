@@ -5136,7 +5136,8 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
             "geom_mode": next((x[5:] for x in lines if x.startswith("LIST GEOM-MODE ")), None),
             "advisories": sum(1 for x in lines if x.startswith("WARN ADV")), "seconds": seconds, "time": round(time.time()),
             "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1",
-            "stage1_views": os.environ.get("OT_STAGE1_VIEWS") == "1"}
+            "stage1_views": os.environ.get("OT_STAGE1_VIEWS") == "1",
+            "viewsha_not_checked": [x for x in warns if x.startswith("WARN VIEWSHA-NOT-CHECKED ")]}
 
 
 def verify_record(rec, plan, asbuilt=None, stage1=False):
@@ -5345,7 +5346,7 @@ def run_check(a):
         for x in lst + fails + warns + [x for x in f if x.startswith("PASS ")]:
             print(x)
     else:
-        for x in adv:                                    # PRECHECK-R2: advisories reach the plan lanes even from --quiet callers
+        for x in adv + [w for w in warns if w.startswith("WARN VIEWSHA-NOT-CHECKED ")]:      # VIEWSHA: never silent
             print(x)
     unchecked = [x for x in fails if x.split()[1].endswith("-UNCHECKED")]
     try:
@@ -5360,10 +5361,11 @@ def run_check(a):
     print(f"PLAN-GATE-PRE {'UNCHECKED' if unchecked and len(unchecked) == len(fails) else 'FAIL' if fails else 'PASS'} tree={a.tree} plan={a.plan} findings={len(fails)}"
           + (" classes=" + ",".join(sorted({x.split()[1].split('-')[0] for x in fails})) if fails else "")
           + (f" advisories={len(adv)}" if adv else "")
+          + (" signed-views=NOT-CHECKED" if prec["viewsha_not_checked"] else "")
           + (f" base={a.base} inherited={len(pdiff['inherited'])} gone={len(pdiff['gone'])}" if pdiff is not None else ""))
     if a.json:
         rec = {"tree": a.tree, "plan": a.plan, "plan_sha256": prec["plan_sha256"], "result": prec["result"], "findings": fails,
-               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "reset_forms": prec["reset_forms"],
+               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "viewsha_not_checked": prec["viewsha_not_checked"], "reset_forms": prec["reset_forms"],
                "reset_receipt": {"resign_required": sorted(k for k, v in resign.items() if v["verdict"] == "RE-SIGN-REQUIRED"),
                                  "no_receipt": sorted(k for k, v in resign.items() if v["verdict"] == "NO-RECEIPT")}}
         if pdiff is not None:
