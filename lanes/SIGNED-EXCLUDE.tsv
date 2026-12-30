@@ -486,6 +486,5 @@ S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	KNOWN DEFECT 12-30 (COORD
 KV	kv_cland_w781_ns_9f2d9	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database d1954d1bfdce; signature off until repaired; routed stays
 KV	kv_cland_w672_ns_3ae78	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database 089d7f0226c9; signature off until repaired; routed stays
 QC	qc_cland_w517_s_d4_bci10_codex	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database 8bd586b2026d; signature off until repaired; routed stays
-QC	sle_cland_w515_s_200	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database 94ded3835e42; signature off until repaired; routed stays
 QC	sle_cland_w517_s_301	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database a440f900f796; signature off until repaired; routed stays
 QC	sta_cland_w515_s_s10_2	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database b733abc12af6; signature off until repaired; routed stays
