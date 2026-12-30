@@ -36,7 +36,7 @@ def test_need_is_directional():
 def test_pass_and_planted_short_window_is_red(tmp_path, capsys):
     args, _ = files(tmp_path)
     assert T.main(args) == 0
-    assert "TAPWINREQ PASS" in capsys.readouterr().out
+    assert "TAPWINREQ NOT_SHORT" in capsys.readouterr().out
     args, _ = files(tmp_path, w1=119)          # control: 1 ps under the 120 ps need
     assert T.main(args) == 1
     assert "clk_t1 window 119" in capsys.readouterr().out
