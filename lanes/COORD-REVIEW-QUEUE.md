@@ -95858,3 +95858,14 @@ intel3: ok
 - 2026-12-29 21:00 PST FLEET epyc8 disk 21:00 PST: 93% used, 561 GB free (posted on change only: bucket or >=15 GB step; last 370 GB)
 - 2026-12-29 21:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.0 h old (> 12 h); no counted database is released;
 - 2026-12-29 21:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.9 h old (> 12 h); no counted database is released;
+- 2026-12-29 21:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.0 h old (> 12 h); no counted database is released;
+- 2026-12-29 21:00 PST FLEET HOSTS TABLE 2026-12-29 21:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 489 / 1007 | 234 | 44.50 / 96 | ? / ? | -
+  epyc8 | 817 / 1007 | 560 | 7.90 / 96 | ? / ? | -
+  epyc9 | 666 / 1007 | 583 | 8.18 / 96 | ? / ? | -
+  epyc10 | 909 / 1007 | 610 | 8.99 / 96 | ? / ? | -
+  epyc13 | 497 / 1007 | 330 | 71.31 / 96 | ? / ? | -
+  epyc14 | 707 / 1007 | 605 | 41.28 / 96 | ? / ? | -
+  intel3 | 354 / 1007 | 387 | 65.23 / 112 | ? / ? | -
+  intel2 | 600 / 1007 | 487 | 27.00 / 112 | ? / ? | -
