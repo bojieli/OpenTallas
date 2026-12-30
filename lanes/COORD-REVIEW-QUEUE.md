@@ -95099,3 +95099,12 @@ intel3: ok
   | epyc14 | 768 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 459 GB | 0 | 223 GB free | new folders ok |
 - 2026-12-29 16:51 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-29 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 16:52 PST: 31 running jobs, PROGRESSING 20, PLATEAU 0, SLOW 3, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 82.8 h job 82.8 h: no new meaningful log line for 82.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc14 f41b0d20bec3 sta_new stage 7.9 h job 16.6 h: no new meaningful log line for 7.9 h; last: 19# _start in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+  NO-PROGRESS epyc14 tool m8w stage 6.8 h job 6.8 h: no new meaningful log line for 6.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 7eb9bcf07cd2.odb m8w stage 6.7 h job 6.7 h: no new meaningful log line for 6.6 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 78f16043ab30.odb m8w stage 6.5 h job 6.6 h: no new meaningful log line for 6.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 190.3 h: no stage log, cpu idle 0.0 cores, job 190.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 189.6 h: no stage log, cpu idle 0.0 cores, job 189.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 190.3 h: no stage log, cpu idle 0.0 cores, job 190.3 h (hung)
