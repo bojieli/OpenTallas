@@ -1,4 +1,4 @@
-# 2026-12-30 08:15 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-30 08:23 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -432,10 +432,7 @@ S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	1c00e338d43e57ba487423b84fc1dd968dcff09012
 S81	svc_hi_dsdv_svc_pvso_entry__t2	fc65d575148cdea44cb934d355bbd38ba94e2c32f8c3ec1f9eb1ae23a34678d8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	6b205ef77aeeb49da746f2cc50be3560607ee18f29734192f2063434817c34dd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	svc_hi_dsdv_svc_rs__t1_rs	a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9	0	390640	403124	22570	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	svc_hi_dsdv_svc_rs__t2	b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b	0	410053	420375	24122	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	svc_hi_dsdv_svc_rs__t3_rs	0c1a5dd5adc3d9ec7696064a17d9857e92fbd515fca3cb59ae62c0dd3d8ac056	0	454570	465574	24256	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	svc_hi_dsdv_svc_rs__t4	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0	395276	406448	15287	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-S81	svc_hi_dsdv_svc_rs__t5_att	76e72b9d6a3fe3b3fa997e3e8bef8fc6386b7f9c24b5cdcd2b3c639f53df8eb6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	0	188030	188664	4666	-	-	4	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 HEAD	hd_ctl_e	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	0	4466	4468	485	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	hd_ctl_n	00c6f465f52b0e6bd0d649064012515a2324533c6e8d892b8cb5b25f1dfee102	0	88582	88595	2649	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
