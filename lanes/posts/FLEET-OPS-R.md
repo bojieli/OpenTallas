@@ -11654,3 +11654,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-29 21:38 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 0 GB, top writers 4 h: moved 26 GB, flow-canary 12 GB, DRC-FIX 6 GB, COUNT 1 GB, autopilot 1 GB | epyc7 freed 0 GB, top writers 4 h: SVC-LO-B-T294 50 GB, COUNT 39 GB, QC-REBUILD 20 GB, QC-SIGN-A 8 GB, S81-SLICE-GUNIT 6 GB | epyc8 freed 0 GB, top writers 4 h: DRC-FIX 12 GB, SF-QC-SLWE2 6 GB, kw43-wave-1109n 4 GB, HOLD-LEAF 3 GB, KV-UNR-PC 2 GB | epyc9 freed 0 GB, top writers 4 h: DIE-S81-B 8 GB, DRC-FIX 7 GB, ROUTER-DRT1231 7 GB, SVC-LO-B-T294 4 GB, HOLD-LEAF 3 GB | epyc10 freed 0 GB, top writers 4 h: COL-REBUILD 23 GB, flow-canary 11 GB, DRC-FIX 5 GB, S81-STREET 5 GB, S81-SLICE 2 GB | epyc13 freed 0 GB, top writers 4 h: scan did not return | epyc14 freed 0 GB, top writers 4 h: HOLD-COL 82 GB, HOLD-LEAF 12 GB, DRC-FIX 8 GB, C1X-A 5 GB, DECK-CENSUS 4 GB | intel3 freed 0 GB, top writers 4 h: SVC-HI 44 GB, FRONTEND-CENSUS 37 GB, QC-REBUILD-B 8 GB, DIE-S81-B 6 GB, SVC-RTL 6 GB | FAILED UNITS: none
 - 2026-12-29 21:41 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 72.724246813 s (samples 74.497656426,72.724246813,60.320954509, io PSI avg10/avg60 26.19 28.37) at 05:38Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-29 21:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 50.797815323 s (samples 50.797815323,53.904456389,48.075792641, io PSI avg10/avg60 14.13 15.84) at 05:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-29 22:01 PST FLEET HOSTS TABLE 2026-12-29 22:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 225 / 1007 | 555 | 51.56 / 96 | ? / ? | -
+  epyc8 | 666 / 1007 | 885 | 99.00 / 96 | ? / ? | -
+  epyc9 | 427 / 1007 | 742 | 58.13 / 96 | ? / ? | -
+  epyc10 | 681 / 1007 | 817 | 54.39 / 96 | ? / ? | -
+  epyc13 | 117 / 1007 | 272 | 123.33 / 96 | ? / ? | -
+  epyc14 | 754 / 1007 | 920 | 31.47 / 96 | ? / ? | -
+  intel3 | 239 / 1007 | 342 | 75.14 / 112 | ? / ? | -
+  intel2 | 587 / 1007 | 541 | 24.68 / 112 | ? / ? | -
