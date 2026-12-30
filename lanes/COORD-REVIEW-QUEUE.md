@@ -47607,3 +47607,14 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:34 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 236 GB, falling 43 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): KV-UNR-HG 22 GB/h units oth-ubuntu-2287043-1798622698,oth-ubuntu-2545947-1798623216; DIE-S81 6 GB/h units oth-ubuntu-2926261-1798631311,oth-ubuntu-3781007-1798632917,oth-ubuntu-4149704-1798633518; KV-HUB-HGI 3 GB/h units oth-ubuntu-1367093-1798628597,oth-ubuntu-1775127-1798629244; LOGICFIX-KV 2 GB/h units oth-ubuntu-4001395-1798633289; SVC-LO-C 2 GB/h units oth-ubuntu-175356-1798633808,oth-ubuntu-3649737-1798625178 (cron disk_rate.py; read-only)
 - OPS-LANE 04:34 PST trend: epyc10 scratch2 395913 MB (floor 50 GB), epyc14 scratch2 545078 MB (floor 150 GB).
 - 2026-12-30 04:35 PST DIED [QC-QFD] ot-run oth-ubuntu-1869245-1798633868 on outgoing-giraffe: rc=1 after 271 s, ended 12:35:36, log /srv/opentallas-scratch2/claude/QC-QFD/u/vmr.eco/run.log, cmd: --mem 40 --threads 8 --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/QC-QFD/u/vmr.eco -- bash /srv/opentallas-scratch2/cla | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./run.log: cp: cannot stat '/srv/opentallas-scratch2/claude/QC-QFD/tool/m1v1_route_rules.tcl': | evidence=./run.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 81 - 48 headroom - 28 expected growth of 27 running [stage peaks 40 GB over 30 build procs] (x0) - 0 unstarted = 5 GB vs expected peak 40 GB of class 'eco.sh' (p90 of its completed runs, else the request), admissi
+- 2026-12-30 04:35 PST FLEET-FIX HOST TABLE 12:35Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 8 GB | 17 (1542 GB, oldest 0.2 h) | 215 GB free | new folders ok |
+  | epyc7 | 38 GB | 0 | 173 GB free | new folders ok |
+  | epyc8 | 150 GB | 2 (84 GB, oldest 0.1 h) | 548 GB free | new folders ok |
+  | epyc9 | 11 GB | 0 | 165 GB free | new folders ok |
+  | epyc10 | 46 GB | 8 (708 GB, oldest 4.2 h) | 386 GB free | new folders ok |
+  | epyc13 | 264 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 107 GB | 26 (2013 GB, oldest 0.1 h) | 533 GB free | new folders ok |
+  | intel3 | 116 GB | 4 (344 GB, oldest 0.1 h) | 164 GB free | new folders ok |
