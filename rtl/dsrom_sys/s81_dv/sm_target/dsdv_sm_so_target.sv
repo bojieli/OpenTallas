@@ -217,7 +217,7 @@ module dsdv_sm_so_target #(
             if (active && op_v && op_k == 4'd5 && phase == 1) phase <= 2;
             if (write_ok) begin seen[nw[4:0]] <= 1; nw <= nw+1'b1; end
             if (active && cyc == read_edge) begin reading <= 1; ra <= 0; end
-            else if (rce) begin
+            else if (reading && (!active || rce)) begin
                 ra <= ra+1'b1;
                 if (ra == 31) reading <= 0;
             end
