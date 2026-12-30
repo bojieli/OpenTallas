@@ -95398,3 +95398,4 @@ intel3: ok
 - OPS-LANE 18:53 PST trend: intel3 scratch2 212769 MB.
 - 2026-12-29 18:54 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-29 18:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-29 18:32:04 ref=ORIG_HEAD old=000000000000 new=49738c1d8efe user=ubuntu cwd=/home/ubuntu/coord chain: <- [124005 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [122460 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
+- 2026-12-29 18:55 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:55Z
