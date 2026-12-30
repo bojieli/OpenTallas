@@ -97020,3 +97020,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   - epyc7 pid 2168104 589 h lane CODEX-AC (last post 553 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 589 h lane CODEX-AC (last post 553 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 02:17 PST trend: epyc10 scratch2 517171 MB (floor 50 GB), epyc14 scratch2 703013 MB (floor 150 GB).
+- 2026-12-30 02:17 PST DIED [PR-REVIEW] ot-run oth-ubuntu-3203569-1798625834 on renewed-glider: rc=1 after 24 s, ended 10:17:34, log none, cmd: --mem 40 --threads 2 --hosts epyc9 --strict-host --no-spill --max-wait 600 --dir /srv/opentallas-scratch2/claude/PR-REVIEW/r2003b -- docker  | class=NO-LOG cause=rc 1 after 24 s: no log at none (the job named no log; stdout/stderr were not files)
