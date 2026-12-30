@@ -96309,3 +96309,4 @@ intel3: ok
 - 2026-12-29 22:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14080 min, rt/current cfe12eb5c86a: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-29 23:00 PST FLEET epyc8 disk 23:00 PST: 89% used, 870 GB free (posted on change only: bucket or >=15 GB step; last 887 GB)
 - OPS-LANE 23:00 PST trend: intel3 scratch2 384682 MB.
+- 2026-12-29 23:00 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (intel3 oth-ubuntu-1254344-1798568097 m8w, job 12.7 h): no new non-iteration log line for 12.5 h; last meaningful line 12.5 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1254344-1798568097 <why>.
