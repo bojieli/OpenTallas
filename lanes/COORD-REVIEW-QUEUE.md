@@ -96328,3 +96328,4 @@ intel3: ok
   epyc14 | 559 / 1007 | 875 | 74.60 / 96 | ? / ? | -
   intel3 | 356 / 1007 | 375 | 52.32 / 112 | ? / ? | -
   intel2 | 543 / 1007 | 505 | 38.70 / 112 | ? / ? | -
+- 2026-12-29 23:04 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2815744-1798612101 on outgoing-giraffe: rc=2 after 2141 s, ended 07:03:59, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via8_t5/run.log, cmd: --mem 400 --threads 4 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via8_t5 -- python3 -I -B /s | class=TOOL-TRACEBACK cause=Error: class.regen.tcl, 31 Missing native SRAM macro projection | evidence=./run.log: SVC_BEFORE 33160820 ./run.log: [INFO PDN-0101] Using VDD as power net for Core domain. ./run.log: [INFO PDN-0102] Using VSS as ground net for Core domain. ./run.log: SVC_EMPTY 0 ./run.log: Error: class.regen.tcl, 31 Missing native SRAM macro projection ./run.log:
