@@ -13950,6 +13950,28 @@ ENV_EFFECT_MARK = "ENV_EFFECT_CONFIG_BEGIN"
 ENV_EFFECT_STAGE_MARK = "ENV_EFFECT_STAGE_BEGIN"
 
 
+def env_hook_pass(sp, run, remote, K):
+    """ENV-HOOK-PASS 12-30: put the requested knobs a kit hook reads, and nothing carries into the container, into config.mk (env_effect.hook_pass_script).
+    -> '' or the error text (the launch must fail: the run would build without what was asked).  Opt-out: spec env_hook_pass false."""
+    pairs = EE.hook_pass_candidates(sp.get("gen_env") or {}) if sp.get("env_hook_pass") is not False else []
+    if not pairs:
+        return ""
+    rc, txt = run("env_hook_pass", remote(EE.hook_pass_script(pairs, K)), idempotent=True)
+    if rc:
+        return str(txt or "").strip()[-600:] or f"rc {rc}"
+    added = re.findall(rf"(?m)^{EE.HOOK_PASS_MARK} (OT_[A-Z0-9_]+)$", str(txt or ""))
+    if added:
+        env = sp.get("gen_env") or {}
+        print(f"KW_ENV_HOOK_PASS {sp.get('die')}/{sp.get('item')}: added to config.mk: " + " ".join(f"{k}={env[k]}" for k in added), flush=True)
+    return ""
+
+
+def env_effect_environ(sp):
+    """the environment the stage switch of ENV-EFFECT is judged in: the launcher's, with the spec's OT_STAGE / OT_STAGE1_STRICT on top
+    (ENV-HOOK-PASS 12-30: judged on the launcher's alone, every stage-2 kit was "stage 1" and the refusal became an advisory line)"""
+    return dict(os.environ, **{k: str(v) for k, v in (sp.get("gen_env") or {}).items() if k in ("OT_STAGE", "OT_STAGE1_STRICT")})
+
+
 def env_effect_refusal(sp, run, remote, K):
     """LAUNCH-GUARD 11-23 (COORD; FAM-S81-MISC kit 1 class, the 11-21 private-kit env miss): every OT_* the launcher requests in gen_env (OT_GEN_<X> as OT_<X>)
     that the current tools write into a kit config.mk must appear there with that value after gen / stage resume, else the mismatch text ('' = OK).
@@ -16227,6 +16249,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         print(f"KW_FF_LIB_EXACT {sp['die']}/{T}: " + " | ".join(ff)[:600], flush=True)
     # KW-RESUME-1: record the kit's gen-time inputs (K/.kw_inputs.json) before any gate writes into K; a later
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
+    _hp = env_hook_pass(sp, run, remote, K)              # before the inputs record: the added lines are part of the generated kit
+    if _hp:
+        return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-HOOK-PASS could not write config.mk: {_hp}", f"{G}:{K}/config.mk")
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
     pfo = f"preflight.{int(time.time())}.json"            # kit_preflight --out receipts are write-once
     pdir = os.path.dirname(plan)
@@ -16254,7 +16279,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         try:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
             import stage_profile as _STG
-            if _STG.advisory("ENV-EFFECT", _ee, out=sys.stdout):
+            if _STG.advisory("ENV-EFFECT", _ee, environ=env_effect_environ(sp), out=sys.stdout):
                 _ee = ""
         except ImportError:
             pass
