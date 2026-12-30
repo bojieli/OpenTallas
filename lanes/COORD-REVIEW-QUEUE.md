@@ -95760,3 +95760,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-29 20:25 PST DIED [HOLD-KVHD] ot-run otrun-renewed-glider-3716395 on renewed-glider: rc=78 after 2 s, ended 04:25:29, log none, cmd: --mem 4 --threads 2 --dir /srv/opentallas-scratch2/claude/HOLD-KVHD --hosts epyc9 --max-wait 60 -- bash /srv/opentallas-scratch2/claude/HOLD | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (148 of 150 GB scratch free); a draining host takes n
+- 2026-12-29 20:26 PST DIED [hub-coord] ot-run oth-ubuntu-1339848-1798604720 on tolerant-swine: rc=1 after 49 s, ended 20:25:59, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/st2_pv69c7e9a6.log, cmd: --mem 44 --threads 4 --disk 8 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/prep_pv69c7e9a6 --hosts epyc13 -- env OT_LANE=HOLD-COL  | class=SETUP cause=cp: cannot create regular file '/srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv69c7e9a6/w/pgl3/pg_core_lin
