@@ -47410,3 +47410,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 03:49 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 11:49Z: MemAvailable 254 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 03:50 PST FLEET epyc8 disk 03:50 PST: 92% used, 596 GB free (posted on change only: bucket or >=15 GB step; last 617 GB)
 - 2026-12-30 03:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=2.21 avg60=1.05; load 57.10
+- OPS-LANE 03:51 PST trend: intel3 scratch2 204570 MB.
