@@ -96731,3 +96731,14 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 01:05 PST HOST-REPORT 2026-12-30 01:05 | tolera L28.22/112 units0 free455G | loved- L66.03/96 units22 free603G | outgoi L121.09/96 units29 free680G | renewe L172.33/96 units27 free312G | civil- L208.72/96 units48 free559G | mighty L60.78/96 units22 free100G | exact- L113.31/96 units23 free707G | helped L131.79/112 units32 free279G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 01:05 PST trend: intel3 scratch2 285059 MB.
 - 2026-12-30 01:05 PST FLEET fleet-watch ALERT epyc13: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 99 GB, load 58.17 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 01:06 PST FLEET HOSTS TABLE 2026-12-30 01:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 189 / 1007 | 602 | 65.07 / 96 | ? / ? | -
+  epyc8 | 222 / 1007 | 679 | 121.41 / 96 | ? / ? | -
+  epyc9 | 97 / 1007 | 311 | 173.54 / 96 | ? / ? | MEM<100GB
+  epyc10 | 349 / 1007 | 558 | 216.47 / 96 | ? / ? | -
+  epyc13 | 68 / 1007 | 99 | 58.17 / 96 | ? / ? | MEM<100GB
+  epyc14 | 213 / 1007 | 706 | 111.47 / 96 | ? / ? | -
+  intel3 | 189 / 1007 | 278 | 124.88 / 112 | ? / ? | -
+  intel2 | 559 / 1007 | 458 | 30.32 / 112 | ? / ? | -
+- 2026-12-30 01:06 PST DONE 01:05 hourly: 637 any / 102 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
