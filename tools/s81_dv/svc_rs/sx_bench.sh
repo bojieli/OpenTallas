@@ -32,7 +32,7 @@ case "$V" in
   sl) ;; slswap) DEF=(-DMUT_SL=1);; slnoskew) DEF=(-DMUT_SL=2);; slb2b) DEF=(-DTB_B2B);;
   slfmask) DEF=(-DSX_FMASK);;
   # SVC-RTL: the same with the per-half-row valid / tag ports (OT_SVC_LSX) on both arrays; sllsxskew / sllsxtag must FAIL
-  sllsx) DEF=(-DOT_SVC_LSX=15);; sllsxskew) DEF=(-DOT_SVC_LSX=15 -DMUT_SL=3);; sllsxtag) DEF=(-DOT_SVC_LSX=15 -DMUT_SL=4);;
+  sllsx) DEF=(-DOT_SVC_SX_SL_TRIAL -DOT_SVC_LSX=15);; sllsxskew) DEF=(-DOT_SVC_SX_SL_TRIAL -DOT_SVC_LSX=15 -DMUT_SL=3);; sllsxtag) DEF=(-DOT_SVC_SX_SL_TRIAL -DOT_SVC_LSX=15 -DMUT_SL=4);;
   *) echo "variant?" >&2; exit 2;;
 esac
 mkdir -p "$O/$V"

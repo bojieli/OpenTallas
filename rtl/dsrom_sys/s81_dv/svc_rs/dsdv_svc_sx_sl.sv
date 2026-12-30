@@ -15,6 +15,14 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // The whole file is empty without the define, so file lists may always carry it (run_att_pv_pad.sh builds with OT_SVC_LSX).
 `ifdef OT_SVC_SX_SL
+// Die guard (RD-SVC-HI, temporary): the sliced score rate moves the SM e rows later, so the compiler's P-beat date (lower_svc PIO)
+// must move with it; without that the slice raises p_f "row not in pbuf".  Until that compiler change is merged, only a trial
+// bench may elaborate the sliced form with OT_SVC_LSX (the die manifests' form).  Remove this block with the compiler change.
+`ifdef OT_SVC_LSX
+`ifndef OT_SVC_SX_SL_TRIAL
+`error "OT_SVC_SX_SL with OT_SVC_LSX waits for the compiler's sliced P-beat date (RD-SVC-HI); trial benches set -DOT_SVC_SX_SL_TRIAL"
+`endif
+`endif
 module dsdv_svc_sx_sl #(
 `ifndef OT_SVC_SX_XSO
 `define OT_SVC_SX_XSO 0
