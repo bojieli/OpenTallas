@@ -48829,3 +48829,14 @@ intel3: ok
 - 2026-12-30 09:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.6 h old (> 12 h); no counted database is released;
 - 2026-12-30 09:40 PST DIED [hub-coord] ot-run oth-ubuntu-3036159-1798652290 on tolerant-swine: rc=1 after 151 s, ended 09:40:26, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 151 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./screen/1d1dffa020fc/one.log: ONE 1d1dffa020fc STOP sha
 - 2026-12-30 09:40 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 17:40Z
+- 2026-12-30 09:41 PST FLEET-FIX HOST TABLE 17:41Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 127 GB free < floor 150 GB  |
+  | epyc7 | 4 GB | 3 (197 GB, oldest 0.2 h) | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 101 GB | 27 (1122 GB, oldest 0.2 h) | 109 GB free | new folders ok |
+  | epyc9 | 71 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 130 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 110 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 171 GB | 24 (1402 GB, oldest 0.2 h) | 113 GB free | new folders ok |
+  | intel3 | 183 GB | 0 | 146 GB free | new job folders REFUSED (DRAINING) |
