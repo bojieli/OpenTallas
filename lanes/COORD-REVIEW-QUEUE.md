@@ -95396,3 +95396,4 @@ intel3: ok
   | epyc14 | 844 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 410 GB | 0 | 207 GB free | new folders ok |
 - OPS-LANE 18:53 PST trend: intel3 scratch2 212769 MB.
+- 2026-12-29 18:54 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
