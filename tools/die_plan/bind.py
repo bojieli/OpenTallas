@@ -245,6 +245,15 @@ class BindError(Exception):
     pass
 
 
+def core_input_pipe_text(declared, emit_stop=None):
+    """bind_core_input_pipe.json.  An emit that stopped (BindError) has declared only the types before the stop (parallel emit:
+    only the chunks before the failing one), so a record written from them under-counts the added cycles, and an absent file
+    reads as "no added cycles".  -> text no reader can parse; else the record; None = nothing declared, no file."""
+    if emit_stop is not None:
+        return f"INCOMPLETE bind_core_input_pipe: emit stopped, the declared cycles are partial: {emit_stop}\n"
+    return json.dumps(declared, indent=1, sort_keys=True) + "\n" if declared else None
+
+
 class AdvisoryErrors(list):
     """B.errors: a latency-derived message (latency_policy.is_advisory) goes to .advisories instead of the error list (OWNER 12-06:
     latency is advisory; OT_LATENCY_STRICT=1 restores the hard errors).  Every append / extend / += site is covered."""
@@ -8315,6 +8324,7 @@ def cmd_bind(a):
     if B.ab.get("land_pad_tree"):
         B.pad_trees()
     files = []
+    emit_stop = None
     try:
         if B._stream is not None and B.errors:
             # BIND-STREAM-FINAL 11-24 (S81 c8s svc_*: 848 analyse-phase UNDRIVEN_OPEN, the bind died before finish(), the records
@@ -8337,6 +8347,7 @@ def cmd_bind(a):
     except BindError as e:
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: gaps before the stop
         B.errors.append(f"EMIT {e}")
+        emit_stop = str(e).split("\n")[0][:300]
     else:
         B.errors.extend(f"EMIT {g}" for g in getattr(B, "emit_gaps", []))   # --all-gaps: every recorded gap
         if getattr(B, "emit_gaps", None) and not getattr(a, "all_gaps", False):
@@ -8510,8 +8521,9 @@ def cmd_bind(a):
         except ImportError:
             pass
     B.declare_station_relays()                   # STATION-RELAY 12-25: before the record is written, after every emit
-    if getattr(B, "core_input_pipe", None):      # QC-NK-HOLD A+P: declared added cycles (bind_verify / compiler / TOK)
-        _fresh_write_text(out / "bind_core_input_pipe.json", json.dumps(B.core_input_pipe, indent=1, sort_keys=True) + "\n")
+    pipe_text = core_input_pipe_text(getattr(B, "core_input_pipe", None), emit_stop)
+    if pipe_text is not None:                    # QC-NK-HOLD A+P: declared added cycles (bind_verify / compiler / TOK)
+        _fresh_write_text(out / "bind_core_input_pipe.json", pipe_text)
     if getattr(B, "bin_copy_sinks", None):       # BIN-COPY (N4.1): sinks re-pointed past a pure-wiring leaf (bind_verify)
         _fresh_write_text(out / "bind_bin_copies.json", json.dumps(dict(
             schema="opentallas.die_plan.bind_bin_copies.v1", sinks=B.bin_copy_sinks), indent=1, sort_keys=True) + "\n")
