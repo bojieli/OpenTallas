@@ -1,0 +1,1 @@
+- 2026-12-30 00:42 PST DONE [DIE-KV-PV-HELD] ot-run oth-ubuntu-1334580-1798620012 on loved-redfish: rc=0 after 128 s, ended 08:42:16, log /srv/opentallas-scratch2/claude/DIE-KV-PV/HELD/kg/DO_NOT_COUNT_v6_pv11/spec/kit_rtl.live.log, cmd: --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/DIE-KV-PV/HELD/kg/DO_NOT_COUNT_v6_pv11/kit --hosts epyc7 -- bash -c [ -f /srv/ope
