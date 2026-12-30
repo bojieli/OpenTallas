@@ -49787,3 +49787,13 @@ intel3: ok
 - OPS-LANE 13:02 PST trend: epyc10 scratch2 136531 MB (floor 50 GB), epyc14 scratch2 97254 MB (floor 150 GB).
 - 2026-12-30 13:02 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 89 GB, load 162.25 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 13:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14924 min, rt/current a341bd200f84: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-30 13:03 PST FLEET HOSTS TABLE 2026-12-30 13:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 346 / 1007 | 94 | 36.10 / 96 | ? / ? | -
+  epyc8 | 70 / 1007 | 89 | 162.25 / 96 | ? / ? | MEM<100GB
+  epyc9 | 523 / 1007 | 101 | 48.24 / 96 | ? / ? | -
+  epyc10 | 153 / 1007 | 133 | 111.04 / 96 | ? / ? | -
+  epyc13 | 345 / 1007 | 100 | 113.53 / 96 | ? / ? | -
+  epyc14 | 260 / 1007 | 94 | 143.48 / 96 | ? / ? | -
+  intel3 | 240 / 1007 | 73 | 82.98 / 112 | ? / ? | -
+  intel2 | 485 / 1007 | 105 | 30.17 / 112 | ? / ? | -
