@@ -1,0 +1,1 @@
+- 2026-12-30 07:10 PST DONE [COL4PG-FIX] ot-run oth-ubuntu-1255700-1798643010 on tolerant-swine: rc=0 after 451 s, ended 07:10:54, log none, cmd: --hosts epyc10 --mem 12 --threads 8 --disk 10 --dir /srv/opentallas-scratch2/claude/COL4PG-FIX -- bash /srv/opentallas-scratch2/claude/COL4P
