@@ -48278,3 +48278,5 @@ intel3: ok
 - 2026-12-30 07:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 07:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 07:22 PST trend: epyc10 scratch2 132654 MB (floor 50 GB), epyc14 scratch2 198892 MB (floor 150 GB).
+- OPS-LANE 07:22 PST trend: intel3 scratch2 115187 MB.
+- 2026-12-30 07:23 PST DIED [DIE-S81-B] ot-run oth-ubuntu-1725297-1798643968 on tolerant-swine: rc=1 after 234 s, ended 07:23:14, log none, cmd: --mem 30 --threads 2 --disk 2 --die --hosts epyc10 --strict-host --max-wait 1200 --dir /srv/opentallas-scratch2/claude/DIE-S81/hl1230 -- bas | class=TEST-FAIL cause=./compose2.log: AssertionError | evidence=./compose2.log: ./compose2.log: Traceback (most recent call last): ./compose2.log: File "/srv/opentallas-scratch2/claude/DIE-S81/hl1230/compose.py", line 88, in <module> ./compose2.log: assert r.returncode==0 ./compose2.log: ^^^^^^^^^^^^^^^ ./compose2.log: AssertionError
