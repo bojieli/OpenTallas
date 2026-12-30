@@ -50477,3 +50477,13 @@ intel3: ok
 - OPS-LANE 15:05 PST trend: intel3 scratch2 74897 MB.
 - 2026-12-30 15:06 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 88 GB, load 60.25 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 15:06 PST FLEET watch: epyc10 MemAvailable 5.9% (line 10%, level 1). Top 3 by memory: 203 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;91 GB /dpkit-kv3_hub_Wo-2077603 paused=false oth-ubuntu-1297632-1798643062;82 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820; No action by me.
+- 2026-12-30 15:06 PST FLEET HOSTS TABLE 2026-12-30 15:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 400 / 1007 | 82 | 17.15 / 96 | ? / ? | -
+  epyc8 | 220 / 1007 | 54 | 88.31 / 96 | ? / ? | -
+  epyc9 | 536 / 1007 | 108 | 21.99 / 96 | ? / ? | -
+  epyc10 | 59 / 1007 | 88 | 60.25 / 96 | ? / ? | MEM<100GB
+  epyc13 | 523 / 1007 | 99 | 21.57 / 96 | ? / ? | -
+  epyc14 | 158 / 1007 | 90 | 93.28 / 96 | ? / ? | -
+  intel3 | 419 / 1007 | 73 | 63.18 / 112 | ? / ? | -
+  intel2 | 543 / 1007 | 94 | 27.16 / 112 | ? / ? | -
