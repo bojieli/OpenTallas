@@ -50369,3 +50369,4 @@ intel3: ok
 - OPS-LANE 14:30 PST trend: intel3 scratch2 85213 MB.
 - 2026-12-30 14:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 14:30
 - 2026-12-30 14:30 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 14:31 PST DIED [hub-coord] ot-run oth-ubuntu-3057648-1798666653 on tolerant-swine: rc=1 after 3250 s, ended 14:31:38, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc8 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 3250 s: no log at none (the job named no log; stdout/stderr were not files)
