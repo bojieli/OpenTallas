@@ -119,7 +119,7 @@ S81	dsfd_node_LLfd	yes	yes	941378451bb9	FITS	0	0	0	top-pin shapes identical to t
 S81	dsfd_node_LLfu	yes	yes	abf30fc5696b	FITS	0	0	0	top-pin shapes identical to the replaced database db095894cb86 (COUNT 12-27)
 S81	dsfd_node_NNfd	yes	yes	1c4cb1451a3b	FITS	0	0	0	top-pin shapes identical to the replaced database eec9628e5fbe (COUNT 12-30)
 S81	dsfd_node_NNfu	yes	yes	848a8d94d821	FITS	0	0	0	top-pin shapes identical to the replaced database 6a9459a0a974 (COUNT 12-27)
-S81	dsfd_qbank_N	yes	yes	7aed6bb4203d	FITS	0	0	0	
+S81	dsfd_qbank_N	yes	yes	f91f25ba9f94	FITS	0	0	0	top-pin shapes identical to the replaced database 7aed6bb4203d (COUNT 12-30)
 S81	dsfd_qbank_S	yes	yes	9449f1c8154a	FITS	0	0	0	
 S81	dsfd_rstg	yes	yes	4491a8aa8e79	FITS	0	0	0	
 S81	dsfd_su_t_rxsb	yes	yes	c0261b8e5891	FITS	0	0	0	
@@ -137,7 +137,7 @@ S81	ot_s81_kp4_dchn	yes	yes	551189309373	FITS	0	0	0	repaired database of record 
 S81	ot_s81_mu72_lnland	yes	yes	cdf96f7c0c91	FITS	0	0	0	
 S81	ot_s81_mu72_lnland_nst	yes	yes	394a4bcc32e7	FITS	0	0	0	
 S81	ot_s81_sstn_base566	yes	yes	f13e2df909f5	FITS	0	0	0	
-S81	ot_s81_sstn_payload536	yes	yes	4508bc7cafa2	FITS	0	0	0	
+S81	ot_s81_sstn_payload536	yes	yes	c0a48f39d028	FITS	0	0	0	top-pin shapes identical to the replaced database 4508bc7cafa2 (COUNT 12-30)
 S81	ot_s81_su_smc	yes	yes	9601dd59ebf8	FITS	0	0	0	
 S81	ot_s81_su_smd_fold2	yes	yes	df9740a971d8	FITS	0	0	0	top-pin shapes identical to the replaced database 22342baf8789 (COUNT 12-27)
 S81	ot_s81_su_sml_fold2	yes	yes	1e2432bb3bb3	FITS	0	0	0	top-pin shapes identical to the replaced database b1717dab03b3 (COUNT 12-28)
