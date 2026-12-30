@@ -470,3 +470,13 @@ QC	cbf_q01_s2	HOLD 12-30 (COORD): do not count or sign database 4f2f883fe4b5, su
 QC	cbf_q00_s2	HOLD 12-30 (COORD): do not count or sign database 45df0a35, supply check failed (QC-REBUILD-A: 50 loads over 35 mV on each net); delete this row when a repaired database passes
 KV	kv3_hgi	KNOWN DEFECT 12-30 (COORD): 90 undriven macro clock pins (logic fault, unclocked), database 434fbb43a9aa; timing not shown until a clocked database replaces it
 QC	sle_cland_w2_e_200	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database 36036d079e8b; signature off until repaired or ruled deck-only; routed stays
+KV	kv3_hgi_v1__cl141fc26e	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database 0f4e2d8f26d0; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v1__cl42bc8b12	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database d0e1a09935f7; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v2__cl2862d491	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database 1bf7cf007f14; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v2__cle0015330	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database 99030f160cea; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v3	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database f4de1532d7ed; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v4	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database fa2ca451d224; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v8	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault), database ffb770b4c983; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v5	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 9430d63fbbb0; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v6	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 18fc8c9601e4; timing not shown until a checked clocked database replaces it
+KV	kv3_hgi_v7	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 57f831116cf6; timing not shown until a checked clocked database replaces it
