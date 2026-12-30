@@ -47371,3 +47371,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
   | epyc13 | 172 GB | 0 | 119 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 146 GB | 21 (1439 GB, oldest 0.1 h) | 624 GB free | new folders ok |
   | intel3 | 133 GB | 4 (458 GB, oldest 0.1 h) | 217 GB free | new folders ok |
+- 2026-12-30 03:35 PST DIED [RD-APPLY-LEP] ot-run otrun-renewed-glider-563029 on renewed-glider: rc=78 after 3 s, ended 11:35:46 env=wave+11, log /srv/opentallas-scratch2/claude/RD-APPLY-LEP/s3_lepw/cts.out, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/RD-APPLY-LEP/s3_lepw/work/gen/dsdv_slice_lepw_mu_C__t1 --stage /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (149 of 150 GB scratch free); a draining host takes n
