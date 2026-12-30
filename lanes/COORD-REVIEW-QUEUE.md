@@ -48912,3 +48912,5 @@ intel3: ok
 - 2026-12-30 09:59 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2940107 on renewed-glider: rc=78 after 2 s, ended 17:59:11, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/rr_e11/fcmp/run.log, cmd: --mem 40 --threads 2 --disk 1 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/rr_e11/fcmp -- bash  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (114 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 09:59 PST trend: epyc10 scratch2 85746 MB (floor 50 GB), epyc14 scratch2 104073 MB (floor 150 GB).
 - 2026-12-30 10:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7313 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 10:00 PST FLEET epyc14 scratch2 free 106 GB (< 150): fleet floor alarm
+- 2026-12-30 10:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.8 h old (> 12 h); no counted database is released;
