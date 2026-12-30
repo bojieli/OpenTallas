@@ -107,12 +107,31 @@ module ot_s81_kp4_dec #(parameter integer MUT = 0, parameter integer NGB0 = 4, p
 `else
     localparam integer DSPC = 0;
 `endif
+`ifdef OT_S81_KP4_AM_FACE3
+    // OT_S81_KP4_AM_FACE3: dsyn needs the face-registered beat and the three AM partial counts on the same edge (+1 cycle),
+    // as the column's decoder does. An unconnected am_face3 makes every beat uncorrectable.
+    reg [543:0] face_d; reg face_v; wire [8:0] face_parts;
+    always @(posedge clk) begin face_d <= p_d; face_v <= p_v; end
+    ot_s81_kp4_am_face3 u_face_am3 (.clk(clk), .p_d(p_d), .parts(face_parts));
+`endif
 `ifndef OT_KP4_DEC_HARD
-    ot_s81_kp4_dsyn #(.MUT(MUT), .NGB0(NGB0), .SPCYC(DSPC)) u_syn (.clk(clk), .rst_n(rst_n), .p_v(p_v), .p_d(p_d), .x_q(x_q), .k_v(k_v), .k_lo(k_lo),
+    ot_s81_kp4_dsyn #(.MUT(MUT), .NGB0(NGB0), .SPCYC(DSPC)) u_syn (.clk(clk), .rst_n(rst_n), 
+`ifdef OT_S81_KP4_AM_FACE3
+        .p_v(face_v), .p_d(face_d), .am_face3(face_parts)
+`else
+        .p_v(p_v), .p_d(p_d)
+`endif
+        , .x_q(x_q), .k_v(k_v), .k_lo(k_lo),
         .k_L(k_L), .k_any(k_any), .lock(lock), .n_relock(n_relock));
 `else
     // hardened 2x2 parent (s81lk_kp4_dec): the closed child views carry MUT = 0
-    ot_s81_kp4_dsyn u_syn (.clk(clk), .rst_n(rst_n), .p_v(p_v), .p_d(p_d), .x_q(x_q), .k_v(k_v), .k_lo(k_lo),
+    ot_s81_kp4_dsyn u_syn (.clk(clk), .rst_n(rst_n), 
+`ifdef OT_S81_KP4_AM_FACE3
+        .p_v(face_v), .p_d(face_d), .am_face3(face_parts)
+`else
+        .p_v(p_v), .p_d(p_d)
+`endif
+        , .x_q(x_q), .k_v(k_v), .k_lo(k_lo),
         .k_L(k_L), .k_any(k_any), .lock(lock), .n_relock(n_relock));
 `endif
     ot_s81_kp4_ddly #(.DDX(DDX)) u_dly (.clk(clk), .rst_n(rst_n), .w_d(x_q), .r_d(d_q));
