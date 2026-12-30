@@ -47673,3 +47673,15 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:59 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-1169853 on tolerant-swine: rc=78 after 4 s, ended 04:59:50, log none, cmd: --mem 8 --threads 1 --hosts epyc13 -- sh /tmp/die_s81sha_or.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (80 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 05:00 PST FLEET epyc8 disk 05:00 PST: 94% used, 483 GB free (posted on change only: bucket or >=15 GB step; last 518 GB)
 - 2026-12-30 05:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7013 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 05:00 PST trend: epyc10 scratch2 390993 MB (floor 50 GB), epyc14 scratch2 487242 MB (floor 150 GB).
+- 2026-12-30 05:00 PST FLEET HOSTS TABLE 2026-12-30 05:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 343 / 1007 | 153 | 57.51 / 96 | ? / ? | -
+  epyc8 | 164 / 1007 | 482 | 101.28 / 96 | ? / ? | -
+  epyc9 | 78 / 1007 | 162 | 71.73 / 96 | ? / ? | MEM<100GB
+  epyc10 | 102 / 1007 | 381 | 129.53 / 96 | ? / ? | -
+  epyc13 | 464 / 1007 | 79 | 35.88 / 96 | ? / ? | -
+  epyc14 | 249 / 1007 | 477 | 133.99 / 96 | ? / ? | -
+  intel3 | 340 / 1007 | 134 | 136.42 / 112 | ? / ? | -
+  intel2 | 131 / 1007 | 168 | 71.13 / 112 | ? / ? | -
+- 2026-12-30 05:00 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 144 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
