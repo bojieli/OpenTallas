@@ -1,0 +1,2 @@
+#die	unit	sha256	gate_blocking	control	class	v4_nets	report
+KV	kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	M4.S.3=38 M4.S.4=14 V4.M5.AUX.2=2 V5.M6.AUX.2=3 V6.S.1-2-3=3 V7.M8.AUX.2=1 M8.W.2=50 M8.W.3=2 M8.W.4=10 M8.S.6=2 M8.S.7=1 M8.S.8=12 M1.S.2=120 M1.S.6=2628	PASS	UNWAIVED	None	intel3:/srv/opentallas-scratch2/claude/DECK-CENSUS/u/2d6ac1eb336c/{beol_m,short}.lyrdb.gz,result.json
