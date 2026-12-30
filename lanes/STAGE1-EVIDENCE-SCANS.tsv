@@ -1,4 +1,4 @@
-# 2026-12-30 04:42 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-30 04:51 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d53b346e4e5e509725293e2e7e4e00d29cbc5ef4a88919e5af9fc9afe58bc293	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -264,12 +264,12 @@ S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	e4185f4adcbf0abc870b9b53a
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	47cc5a7b4ea8bf9d3c187ccea66e3832d74aec71afe8dc989e5058c249709034	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	587db37a6bb22537511be7b1ec9f5d95b6a3a72139ac03650f1554e4cc9d1e4b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	42f601bf6e2f980735ef81337cf66e172c20021f55362c88d4cfcc5a8ac814f1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-S81	ot_s81_cfg7_seq	c0c6a9f86aeaf862516840c93300fc69828c9a1b63c35d68d4e842499763115f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	ot_s81_cfg7_seq	ead44ef520bfbed76aac3a2fb1ae06c9561c4407431e2bf61d98b979d30d86ea	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	0	5339	5352	648	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0	179097	179097	1069	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_mu72_lnland	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	0	37636	37776	2284	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_mu72_lnland_nst	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	0	37649	37789	2280	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	ot_s81_sstn_base566	99ff370c0b5e5fb308fc081e9e6682d250b7a6874d4221e4edb289b7e3eee2ec	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	ot_s81_sstn_base566	c98e1786d65f7c99194fd08c22357ea41ea4faf13df1e9b3523613bf2980a8a4	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	ot_s81_sstn_payload536	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	0	5399	5399	1110	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81_su_smc	9601dd59ebf8a79be21fe49c1e84fd5ef419b067ff0b0a5a11a2ed3cb5f72ea3	0	73558	73560	578	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81_su_smd_fold2	df9740a971d81535c27cd1077d3ef793042f1cdd1b19b0d4b6941ded18eb70fd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -502,8 +502,8 @@ QC	ot_coll_fold_slice	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d1
 QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13	0	27309	27320	1180	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1	0	26677	26680	1126	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	0	26671	26674	1126	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	qc_cland_w517_s_d4_bci00_codex	92f63df087f543ca4f0987b10746cfd5ecfc19269cefb93068054235d68262bf	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	qc_cland_w517_s_d4_bci10_codex	b4a3b8a03efb99fe71d215754a3cf1bf547a354e209ff4b19574b95900b91d3b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	qc_cland_w517_s_d4_bci00_codex	0e32ae482405be4d6c0626fa64d3c769e14095a10bfd2721275bc2585585b3d4	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	qc_cland_w517_s_d4_bci10_codex	8bd586b2026db06bd1ce629cde57d2506d11555d748bc12604728ef506550df0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e	0	64142	64257	5054	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_dv_s5_red2_leaf	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	0	232555	232712	478	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	0	382123	382284	682	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -529,7 +529,7 @@ QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea503d2f881fc9e547a1e9126565503e0fad658b8b09b32
 QC	qfd_qc_su_lane_w_l7	e779126ba032ee9a6d853d4938dae4a1a707770e00bd1c2822c1e9c25a70baee	0	280862	281987	1198	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_tile_nk_a0c	caae5fdb6e10414c086b6f5992ac0531b3530e38f7ab64b15a87e4016ece2c05	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	qfd_tile_nl_a0c	2fa6fa0a9c212f087a5ac30d5783727811ee01569dfad47af0a80ebedbd231ca	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w120_s_s3	8f40f675e8f99703c752b3ace1b70848240a6ee5b56714beb7a44e8a8b18dbfa	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w120_s_s3	ec7663775f8a9e67f6031968a6f1a52c5276735a09ef75de8bf57bc42340d8e1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w2104_s_s34	346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7	0	57755	57762	4420	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w257_e_s6	5175e2cf48c76f065cb5514ca452de5158aab574ef37fc3514c040e8008c1971	0	7536	7541	554	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w269_w_s6	b2e5faccabc3f228c0466164f2603ea2126d65a7f7bfaee7c96fe7c8c3debe8a	0	7824	7829	582	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -539,19 +539,19 @@ QC	sle_cland_w457_s_s9	30dbd2e88292a219ecdeecc201c6ae0334fe2f9161ea5ac4bbf996015
 QC	sle_cland_w515_n	205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7	0	15041	15050	1079	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w515_n_300	2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481	0	15038	15047	1079	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_cland_w515_n_301	2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8	0	15044	15053	1079	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sle_cland_w515_s_200	126a46e1d05f8e6d44dbc9c2580b759e2bf975d7b43f4db984316ef565e10069	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w515_s_200	94ded3835e4270b4e4fbadf16a5815d76e0950985093c93e470c81f8a00146a3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w515_s_201	98a58c711347a6dc47a653e1652825a7d62924a4e6d975d58d6abffa9acadad8	0	14723	14734	1144	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sle_cland_w517_n_200	7bcfd3410963258df5372e303c01902faf2d7828e2e2c35487d996f21dc70acf	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w517_n_200	3f02adb76c7bdc317fa25abea032aeb2b531cce7f2edb168a22720b89a430b44	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w517_n_s10_1	d252a0b34577d08283d60a1f2dc2f46f6ec4a240229188d75172fb2c9933c150	0	15030	15035	1096	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sle_cland_w517_n_s10_2	8e0dee907f52fbde44d742fb795b0ba4723b3c707322bb5ab0a327c101556da2	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w517_n_s10_2	0fefef3a1e325410e57b5dd72408c90082afe16e85adbdafa6fa3d5d818757c8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w517_s_300	367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd	0	15097	15106	1084	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sle_cland_w517_s_301	6e361ee5933cd477757c9cb20413a6acff0ae71fe047b60d68e91c9377c31844	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w537_e_s10	97ac9aae658700fba82e41e1237ca588f1d646821342f4ff06a0d8a057c71016	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w537_s_s10	70c6da079f67f37a256afb7eeab53dc57493ea5b32505e156bd1fdf4a83b7631	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w537_w_s10	c6de74171280f33b3732a840d361ff0a720a8a68b687e81f26ae739444716674	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w653_w_s12	e1d3c7c09b5997ce1848c56b7f6c3626568f0f165150bdb6642cf7d56e4924c9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w517_s_301	a440f900f7968a8edc58970b900ccb74886ec3fe5a9fa06a0e9f1ef5e8fafc60	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w537_e_s10	4f8f5f9260df38a12df01e4f195069360a71de611a26a3cb93072690e67a1c30	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w537_s_s10	473c3a4af73a7ad8cfba22cdcd7b476b4e345e77fac3b27b3e358132d5b2b35f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w537_w_s10	a65c14e5965018b890dc54ebec4f9e821200ad46507070843d4b492945abd9ae	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w653_w_s12	e394b46580c27c25a3808a0c9966588868602989f91caa42e20f604f76195895	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w765_e_200	269fa4ef1b9f65f65429d247efb4c94be6e3bb35b236ff4db012d148d10b5d46	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sle_cland_w767_e_200	28ab282b75ddea68c09ad75e6f6f9849aa7d4dba64487eafa9b3d564822e6585	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sle_cland_w767_e_200	b1d53efa4a0d43bb6bc45486a197ee32788128fa2bd21f3e3aa07f67f5253ace	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_cland_w94_s_s3	ec9cb20bdffa8c249e44157f6c29c7b36f80aa8eb3a64ab42c43582fe8fb19d2	0	3041	3046	209	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_fe_v1__cl1cbb7497	de23161be2b99b0e5c4331d10ba8fef3a6b777bf6178e666869a66ada44b89fe	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_fe_v1__cl8210183c	ffbce93a28fe2411c9c95ba05f1854e289fe9015e0347043d7d5db28d650de30	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -651,15 +651,15 @@ QC	slw_su_l0__cl76fb247e	71b0c50a66a635d126ef00527c88b32f1dbc71427bc871f01bddc56
 QC	slw_su_l1__cla2a78701	bfd909d09b7c810de195adabd31c821d744825c616be8017e660bb26e0e4e91b	0	194946	195007	6570	-	-	10	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_su_l1__clcc9d0155	54dc3460bb4bc0ba8d7adb1e8fa21f38e6a02070444c3df97ecbdd80f538e7ef	0	202330	202395	6573	-	-	10	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w1081_e_s18	9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w1574_e_s26	df4b522fcb7802838521e0678b0e83a7b7333a3509585f089d2ef553993a7875	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w259_s_s6	d70f5d246d9f49ed0bdce80bc6cbd39d2368ba7aa4cbea1e2a33ff62ad0f984e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w515_s_s10	c09b66c22007ea5dfc80ab7250d605498ba96264083d6399648c7f0f889bc08a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w515_s_s10_1	f876d3995f0d5d3e6c81821043a5387f6c9975fd43de855493936d2cb200215b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w515_s_s10_2	fae86bd66adbaf5a19ddf710e655cccd9734cf5d761a91e4af597a033b27e01e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w515_s_s10_3	25c712d98759619a63bee42a29be71f1f911f1af179842da62905818a6b3a471	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w537_s_s10	1de831059cfe87bff89cbb2454515e8e5c14e3a8dbcce5afebe91309709315be	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w537_s_s10_1	eca5c760d88d3cbdef0205c0a59aa5535a5189d73111c52c50920ee2869ad0f1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w632_e_s11	484da1ceebb7c4b9d99ab37e4c4dddeb1207a8f057e949719a6f07eb4544afd3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w1574_e_s26	f69b0e6b715294cf1d88be54294dc0db0c472cbe029b1bbeaadb0b3c0b5e0f5d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w259_s_s6	78a9b50597470e7390845807a1a59f3a750f1dbe7962b5b31bdc6c97f6983e54	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w515_s_s10	f294717dfebf83b245c9a5f9a789affc489126ba2616aedb1a521dd4269b5ce9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w515_s_s10_1	583c7fd08e17dee3029d119ddfa183aba2769c05fc04900076d21ac7647cc4dd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w515_s_s10_2	b733abc12af6b4241d3fa43e102ceee5860b4eddc6ac9b195f2b039fb490a246	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w515_s_s10_3	b9d0d2c7e68ec1569f129a39a1d456bc2fcbe70dc2cc6c3615261b3196c4f984	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w537_s_s10	7923f4927d6ba5c4ad4af8d4ffbc6ab68a3d79cf9b47863c7d4115d2aa5f9652	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w537_s_s10_1	6805bb03ce73da63ff4bae0bd5c94cb2542dd9426642ac02a94d8952d56b8434	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w632_e_s11	2ec4f51eabb111a05944e38de71322397b96f09e51cd9725b700ab9abd4a6c77	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_region_nb0_h15_n9_s11_bt3	cc4bb4ef46a37c231b8a3181e9c1cbf48b091e01b49e7bcf78fa37310fa63113	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_region_nb0_h17_n7_s8_bt3	9d328e7944248e525ddf8edff5d32bbeed33ea5f14c3521cedd911ed7663b8df	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_region_nb0_h18_n7_s8_bt3	2aeab9290eded81778d2c5719b6f10ed6e28127ecfe420b8cf8309efdfd70b2e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-

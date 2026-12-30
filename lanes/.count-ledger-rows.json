@@ -8,8 +8,8 @@
   "max": 36
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1254,
-  "max": 1254
+  "last": 1319,
+  "max": 1319
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -24,12 +24,12 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 225,
+  "last": 224,
   "max": 225
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 1037,
-  "max": 1037
+  "last": 1038,
+  "max": 1038
  },
  "EXPORT-HOLD.tsv": {
   "last": 38,
@@ -76,8 +76,8 @@
   "max": 1
  },
  "evidence/PIN-GAP-RESULTS.tsv": {
-  "last": 884,
-  "max": 884
+  "last": 907,
+  "max": 907
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
