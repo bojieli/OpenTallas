@@ -49921,3 +49921,14 @@ intel3: ok
 - 2026-12-30 13:44 PST DIED [COUNT] ot-run otrun-tolerant-swine-4109341 on tolerant-swine: rc=78 after 2 s, ended 13:44:34, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (115 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 13:44 PST trend: intel3 scratch2 74404 MB.
 - 2026-12-30 13:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7538 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 13:46 PST FLEET-FIX HOST TABLE 21:46Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 97 GB free < floor 150 GB  |
+  | epyc7 | 363 GB | 0 | 94 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 90 GB | 17 (904 GB, oldest 0.2 h) | 93 GB free | new folders ok |
+  | epyc9 | 563 GB | 0 | 104 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 166 GB | 4 (307 GB, oldest 2.7 h) | 115 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 449 GB | 0 | 91 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 69 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
