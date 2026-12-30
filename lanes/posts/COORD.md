@@ -13325,3 +13325,4 @@
 - 2026-12-29 18:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-29 18:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-29 18:32:04 ref=ORIG_HEAD old=000000000000 new=49738c1d8efe user=ubuntu cwd=/home/ubuntu/coord chain: <- [124005 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [122460 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
 - 2026-12-29 18:59 PST FLEET ALERT epyc8 scratch2 free 38 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 19:00 PST FLEET epyc14 scratch2 free 61 GB (< 150): fleet floor alarm
