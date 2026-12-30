@@ -49760,3 +49760,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 210.3 h: no stage log, cpu idle 0.0 cores, job 210.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 209.6 h: no stage log, cpu idle 0.0 cores, job 209.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 210.3 h: no stage log, cpu idle 0.0 cores, job 210.3 h (hung)
+- 2026-12-30 12:53 PST DIED [hub-coord] ot-run oth-ubuntu-2166617-1798661644 on tolerant-swine: rc=1 after 2352 s, ended 12:53:03, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 2352 s: no log at none (the job named no log; stdout/stderr were not files)
