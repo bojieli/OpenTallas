@@ -96267,3 +96267,4 @@ intel3: ok
 - OPS-LANE 22:49 PST trend: epyc10 scratch2 867446 MB (floor 50 GB), epyc14 scratch2 914239 MB (floor 150 GB).
 - 2026-12-29 22:49 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HOLD-LEAF on epyc9 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - OPS-LANE 22:50 PST trend: intel3 scratch2 388122 MB.
+- 2026-12-29 22:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 106.7 h old (> 12 h); no counted database is released;
