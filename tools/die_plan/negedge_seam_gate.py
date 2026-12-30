@@ -12,6 +12,11 @@ Exit 0 all PASS, 1 at least one FAIL, 2 no FAIL but something UNKNOWN (or no con
 """
 import argparse, collections as C, json, os, sys
 
+from unit_port_edges import FORMAT
+
+# labels that are evidence of "no falling edge here"; anything not listed or parsed below is UNKNOWN
+NOT_FALLING = ('R', 'CLK', 'ASYNC', 'CONST', 'OPEN')
+
 
 class Die:
     def __init__(self, plan, edges):
@@ -34,6 +39,8 @@ class Die:
         ent = self.edges.get(self.type.get(part))
         if ent is None:
             res = False, {'no-netlist'}
+        elif ent.get('format') != FORMAT:
+            res = False, {'stale-edge-table'}
         else:
             p = ent['ports'].get(bus)
             if p is None or p['dir'] != ('output' if out else 'input'):
@@ -45,6 +52,8 @@ class Die:
                 for lab in p['bits'][str(bit)].split('|'):
                     if lab == 'F' or lab.startswith('F:'):
                         fall = True
+                    elif lab in NOT_FALLING or lab.startswith('R:'):
+                        pass
                     elif lab.startswith('UNK:'):
                         unk.add(lab.split(':')[1])
                     elif lab.startswith('THRU:'):
@@ -57,6 +66,8 @@ class Die:
                         for q, qb in far or ():
                             f, u = self.side(q, qb, ti, out, stack + (key,))
                             fall, unk = fall or f, unk | u
+                    else:
+                        unk.add('empty-or-unrecognised-label')
                 res = fall, unk
         if not stack:
             self.memo[key] = res

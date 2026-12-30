@@ -99,6 +99,11 @@ def _trace_relay_d(tn, name, code, d):
         d = re.sub(r'\s+', '', ins[0])
 
 
+# Fixed packed delay masters.  ot_dp_dly_keep (bind_pad_tail_split.KEEP_CELL) is ot_dp_dly with (* keep *) on the stage
+# registers: same ports, W, D, register names, no reset.  It is what a relay branch copy (S81-RLYBR-1) or a tail copy leaves.
+PACKED_DLY = ('ot_dp_dly', 'ot_dp_dly_keep')
+
+
 def packed_input_delay(tn,bus,txt,width,stages):
     """Recognize the canonical already-priced packed receiver delay, including epoch."""
     name=gen_rtl.sv_id(bus['name']);inst='u_lpad_'+name
@@ -107,8 +112,8 @@ def packed_input_delay(tn,bus,txt,width,stages):
     code=_masked_rtl(txt)
     if not re.search(r'\b'+re.escape(inst)+r'\s*\(',code):return None
     if bus['dir']!='in':raise ValueError(f'{tn}.{name}: packed receiver delay on non-input bus')
-    hits=list(re.finditer(r'\bot_dp_dly\s*#\(\s*\.W\((\d+)\)\s*,\s*\.D\((\d+)\)\s*\)\s+'
-                         +re.escape(inst)+r'\s*\(([^;]*)\);',code,re.S))
+    hits=list(re.finditer(r'\b(?P<master>'+'|'.join(PACKED_DLY)+r')\s*#\(\s*\.W\((?P<W>\d+)\)\s*,\s*\.D\((?P<D>\d+)\)\s*\)\s+'
+                         +re.escape(inst)+r'\s*\((?P<pins>[^;]*)\);',code,re.S))
     counted = []
     if "ot_dp_dly_cnt" in code:
         from r8_strap_lec import banks_of
@@ -125,9 +130,9 @@ def packed_input_delay(tn,bus,txt,width,stages):
             raise ValueError(f'{tn}.{name}: counted delay does not drive the expected payload and epoch')
         pins = dict(clk='clk', d=bank["d"], q=bank["q"])
     else:
-        master = 'ot_dp_dly'
-        w, d = map(int, hits[0].group(1, 2))
-        pins = dict(re.findall(r'\.(clk|d|q)\s*\(([^()]*)\)', hits[0].group(3)))
+        master = hits[0].group('master')
+        w, d = map(int, hits[0].group('W', 'D'))
+        pins = dict(re.findall(r'\.(clk|d|q)\s*\(([^()]*)\)', hits[0].group('pins')))
     # D above the planned site count is fine: the die latency table priced D cycles, the plan pins the first `stages`
     # registers and the placer keeps the rest (KW-FIX-27: QC v4 nb_i00 D9/7, nb_i22 D3/2).
     # DIE-HBM-91-KCLS 11-08 (class l, COORD default (A)): D BELOW the planned count is the bound, priced latency too
@@ -850,7 +855,7 @@ def packed_rank_lines(t, e, bus, width, regs, sites, packed, cfg, floating=False
     out = []
     for sj, (j, k) in enumerate(sites):
         names = [packed["instance"] + f".r[{j}]"] + ([packed["instance"] + ".q"]
-                                                    if j == packed["depth"] - 1 and packed["master"] == "ot_dp_dly" else [])
+                                                    if j == packed["depth"] - 1 and packed["master"] in PACKED_DLY else [])
         if any(nm in own for nm in names):
             continue
         rl = auto_rank_line(t, regs[k], regs[sites[sj - 1][1]] if sj else e.get("from_um"),
@@ -2990,7 +2995,7 @@ def main(argv):
                 anyg='*'+packed['instance']+'[./]*'
                 if j == packed['depth'] - 1:
                     # A fixed delay exports its last register as q[b]. A counted delay exports a mux output.
-                    alias='*'+packed['instance']+'[./]q\\[*' if packed["master"] == "ot_dp_dly" else pattern
+                    alias='*'+packed['instance']+'[./]q\\[*' if packed["master"] in PACKED_DLY else pattern
                     tcl.append(f'is_place_alt {{{pattern}}} {{{alias}}} {{{anyg}}} {x} {y} ist:{bus}')
                 else:
                     tcl.append(f'is_place_alt {{{pattern}}} {{{pattern}}} {{{anyg}}} {x} {y} ist:{bus}')

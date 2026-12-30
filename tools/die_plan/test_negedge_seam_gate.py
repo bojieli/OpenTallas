@@ -1,6 +1,8 @@
 """NEGEDGE-SEAM: extraction from small netlists, the die gate, and planted-fault controls."""
 import json
 
+import pytest
+
 import negedge_seam_gate as G
 import unit_port_edges as U
 
@@ -128,3 +130,88 @@ def test_feedthrough_is_followed_to_the_real_flop(tmp_path):
     assert w['ports']['y']['bits']['0'] == 'THRU:a' and w['ports']['a']['bits']['0'] == 'THRU:y'
     rc, r = run(tmp_path, plan('F', 'W', 'F'), f, w)
     assert rc == 1 and r['status']['FAIL'] == 2
+
+
+def sink(tmp_path, body):
+    """A falling-flop driver into a unit B made of `body`; the gate's exit code and result."""
+    a = edges(tmp_path, 'A', flop('DFFLQNx1', 'a', 'y'))
+    b = edges(tmp_path, 'B', body)
+    return run(tmp_path, plan('A', 'B'), a, b)
+
+
+def test_empty_label_in_a_table_is_not_a_pass(tmp_path):
+    a = edges(tmp_path, 'A', flop('DFFHQNx1', 'a', 'y'))
+    b = edges(tmp_path, 'B', flop('DFFHQNx1', 'a', 'y'))
+    for label in ('', 'F?', 'R|'):
+        a['ports']['y']['bits']['0'] = label
+        rc, r = run(tmp_path, plan('A', 'B'), a, b)
+        assert rc == 2 and r['status'] == {'PASS': 0, 'FAIL': 0, 'UNKNOWN': 1}, label
+
+
+def test_output_of_a_combinational_loop_is_not_a_pass(tmp_path):
+    loop = edges(tmp_path, 'A', ' BUFx2_ASAP7_75t_R b0 (.A(n), .Y(y));\n BUFx2_ASAP7_75t_R b1 (.A(y), .Y(n));')
+    assert loop['ports']['y']['bits']['0'] == 'UNK:no-endpoint'
+    b = edges(tmp_path, 'B', flop('DFFLQNx1', 'a', 'y'))
+    rc, r = run(tmp_path, plan('A', 'B'), loop, b)
+    assert rc == 2 and r['status']['PASS'] == 0
+
+
+def test_input_that_only_feeds_a_loop_is_not_open(tmp_path):
+    rc, r = sink(tmp_path, ' AND2x2_ASAP7_75t_R g0 (.A(a), .B(m), .Y(n));\n BUFx2_ASAP7_75t_R g1 (.A(n), .Y(m));')
+    assert rc == 2 and r['status']['PASS'] == 0
+
+
+@pytest.mark.parametrize('body', [
+    ' reg q;\n always @(negedge clk) q <= a;\n assign y = q;',
+    ' DFFLQNx1_ASAP7_75t_R #(.P(1)) f (.CLK(clk), .D(a), .QN(y));',
+    ' DFFLQNx1_ASAP7_75t_R f (y, clk, a);',
+    ' DFFHQNx1_ASAP7_75t_R f (.CLK(~clk), .D(a), .QN(y));',
+    ' wire ck;\n assign ck = ~clk;\n DFFHQNx1_ASAP7_75t_R f (.CLK(ck), .D(a), .QN(y));',
+    ' wire w; assign w = a; DFFLQNx1_ASAP7_75t_R f (.CLK(clk), .D(w), .QN(y))',
+    '`ifdef NEG\n DFFLQNx1_ASAP7_75t_R f (.CLK(clk), .D(a), .QN(y));\n`endif',
+], ids=['always', 'parameters', 'positional', 'inverted-pin', 'inverting-assign', 'no-semicolon', 'ifdef'])
+def test_unread_statement_is_not_a_pass(tmp_path, body):
+    rc, r = sink(tmp_path, body)
+    assert rc != 0 and r['status']['PASS'] == 0
+
+
+def test_long_bad_expression_is_rejected_quickly(tmp_path):
+    rc, r = sink(tmp_path, ' assign y = ' + 'a_long_signal_name' * 20 + ' ~ a;')
+    assert rc != 0 and r['status']['PASS'] == 0
+
+
+def test_statements_sharing_a_line_are_all_read(tmp_path):
+    body = (' (* keep *) wire w; /* two\n lines ; */ wire v; assign w = a; assign v = w;'
+            ' DFFLQNx1_ASAP7_75t_R f (.CLK(clk), .D(v), .QN(y)); // tail ; comment')
+    u = edges(tmp_path, 'B', body)
+    assert u['unparsed'] == 0 and u['ports']['a']['bits']['0'] == 'F'
+
+
+def test_unread_statement_does_not_hide_a_found_fail(tmp_path):
+    a = edges(tmp_path, 'A', flop('DFFLQNx1', 'a', 'y'))
+    b = edges(tmp_path, 'B', flop('DFFLQNx1', 'a', 'y') + '\n initial $stop;')
+    assert b['unparsed'] == 1
+    rc, r = run(tmp_path, plan('A', 'B'), a, b)
+    assert rc == 1 and r['status']['FAIL'] == 1
+
+
+def test_table_from_the_old_extractor_is_not_a_pass(tmp_path):
+    a = edges(tmp_path, 'A', flop('DFFHQNx1', 'a', 'y'))
+    b = edges(tmp_path, 'B', flop('DFFHQNx1', 'a', 'y'))
+    del a['format']
+    rc, r = run(tmp_path, plan('A', 'B'), a, b)
+    assert rc == 2 and r['status']['PASS'] == 0
+
+
+@pytest.mark.parametrize('body', [
+    # a clock buffer with its input left off (seen in signed netlists), an empty connection, and a flop with no clock
+    ' BUFx2_ASAP7_75t_R b (.Y(n));\n' + flop('DFFHQNx1', 'a', 'y', 'n'),
+    ' BUFx2_ASAP7_75t_R b (.A(), .Y(n));\n' + flop('DFFHQNx1', 'a', 'y', 'n'),
+    ' DFFHQNx1_ASAP7_75t_R u (.CLK(), .D(a), .QN(y));',
+])
+def test_flop_with_no_clock_is_not_a_pass(tmp_path, body):
+    u = edges(tmp_path, 'm', body)
+    for p in ('a', 'y'):
+        assert u['ports'][p]['bits']['0'].startswith('UNK:')
+    rc, r = run(tmp_path, plan('m', 'm'), u)
+    assert rc == 2 and r['status']['PASS'] == 0

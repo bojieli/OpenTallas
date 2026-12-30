@@ -46,8 +46,14 @@
 //   pp stage and wb in the wb stage: p_v / p_d / fault are cycle-identical to the define-off module, NO extra latency.
 //   Bench run_kp4_enc_la_bench.sh (lock-step vs the define-off copy); mutant RCKRF_MUT_PW16 (partial 5 dropped).
 // ---------------------------------------------------------------------------------------------------------------
+`ifdef OT_S81_KP4_ENC_PIS
+`define OT_S81_KP4_ENC_PIS_DEF 1
+`else
+`define OT_S81_KP4_ENC_PIS_DEF 0
+`endif
 module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT = 0, parameter integer H0_SEQ_ONLY = 0,
-    parameter integer PPCYC = 0) (
+    parameter integer PPCYC = 0,
+    parameter integer PIS = `OT_S81_KP4_ENC_PIS_DEF) (
     input  wire          clk,
     input  wire          rst_n,
     input  wire          tx_v,
@@ -75,11 +81,11 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
     reg  [19:0] h0_r;                    // header of the frame whose beats are in flight (loaded with beat 0)
     reg  [7:0]  h0_s;
     assign h0 = (H0_SEQ_ONLY != 0) ? {12'hA5C, h0_s} : h0_r;
-    reg  [511:0] d0, d1, d2, d3, d4, d5, d6;
+    reg  [511:0] d0, d1, d2, d3, d4, d5, d6, d7;   // d7 only read with PO = 2
     wire       st = tx_v || run;         // a beat enters d0 this cycle
     (* keep *) reg [9:0] sk [0:NRC-1];   // one-hot beat index of d0 (zero = no beat), NRC copies
     always @(posedge clk) begin
-        d0 <= tx_d; d1 <= d0; d2 <= d1; d3 <= d2; d4 <= d3; d5 <= d4; d6 <= d5;
+        d0 <= tx_d; d1 <= d0; d2 <= d1; d3 <= d2; d4 <= d3; d5 <= d4; d6 <= d5; d7 <= d6;
         if (st && ph == 4'd0) begin
             if (H0_SEQ_ONLY != 0) h0_s <= seq;
             else h0_r <= {12'hA5C, seq};
@@ -124,6 +130,16 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
 `endif
 `else
     localparam integer PX = PPCYC;
+`endif
+    // PIS (parameter; opt-in define OT_S81_KP4_ENC_PIS sets 1, default 0 = unchanged netlist; needs OT_S81_KP4_ENC_LA): a register
+    // rank inside the look-ahead parity trees (rem_s -> 16 partials of <= 19 inputs -> pi0..3).  As one rank, the trees are
+    // shared by synthesis into ~35 stages (serdes__t14 placed: 896 ps of data in 833 ps).  The rank is AFTER rem, so the
+    // loop timing is unchanged and only the output side (word select, data taps, p_v) moves one stage: TX latency +1 ck,
+    // same stream.  ENCPIS_MUT_NOSHIFT / ENCPIS_MUT_DROP (bench only): output side not moved / partial 5 dropped.
+`ifdef ENCPIS_MUT_NOSHIFT
+    localparam integer PO = PX;
+`else
+    localparam integer PO = PX + ((PIS != 0) ? 1 : 0);
 `endif
     reg  [519:0] ch_q;
     wire [519:0] ch_n;
@@ -244,7 +260,25 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
     // parity = Q^-1 S_9 (rem_tx order): four free-running registered partials, valid in the cycle after rem_q holds
     // S_9 -- the cycle the define-off par is read by the word-9 select -- and XORed there (par is unused)
     reg  [299:0] pi0, pi1, pi2, pi3;
+    generate if (PIS != 0) begin : g_pis
+    wire [16*300-1:0] e_pis;
+`include "ot_s81_kp4_enc_la_mat_pi16.svh"
+    reg  [16*300-1:0] pis;
+    always @(posedge clk) pis <= e_pis;
+`ifdef ENCPIS_MUT_DROP
+    wire [299:0] pis5 = 300'd0;                                          // bench mutant: partial 5 dropped
+`else
+    wire [299:0] pis5 = pis[5*300 +: 300];
+`endif
+    always @(posedge clk) begin
+        pi0 <= pis[0*300 +: 300] ^ pis[1*300 +: 300] ^ pis[2*300 +: 300] ^ pis[3*300 +: 300];
+        pi1 <= pis[4*300 +: 300] ^ pis5 ^ pis[6*300 +: 300] ^ pis[7*300 +: 300];
+        pi2 <= pis[8*300 +: 300] ^ pis[9*300 +: 300] ^ pis[10*300 +: 300] ^ pis[11*300 +: 300];
+        pi3 <= pis[12*300 +: 300] ^ pis[13*300 +: 300] ^ pis[14*300 +: 300] ^ pis[15*300 +: 300];
+    end
+    end else begin : g_pid
     always @(posedge clk) begin pi0 <= e_pi0; pi1 <= e_pi1; pi2 <= e_pi2; pi3 <= e_pi3; end
+    end endgenerate
     wire [299:0] par_o;
     generate for (gr = 0; gr < NP; gr = gr + 1) begin : g_pla
         assign par_o[299 - 10 * gr -: 10] = pi0[299 - 10 * gr -: 10] ^ pi1[299 - 10 * gr -: 10] ^
@@ -275,23 +309,23 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
 `define PV_N p_v
 `define PD_N p_d
 `endif
-    reg  [9:0] so [0:5];                 // one-hot beat index delayed 1..6 (so[4] = index of d5, so[5] = of d6)
+    reg  [9:0] so [0:6];                 // one-hot beat index delayed 1..6 (so[4] = index of d5, so[5] = of d6)
     (* keep *) reg [9:0] sw [0:NRO-1];   // so[3] delayed once more: the word select at the d5 stage, NRO copies
     reg        o_v;
     always @(posedge clk)
         if (!rs_n[2]) begin
-            for (i = 0; i < 6; i = i + 1) so[i] <= 10'd0;
+            for (i = 0; i < 7; i = i + 1) so[i] <= 10'd0;
             for (i = 0; i < NRO; i = i + 1) sw[i] <= 10'd0;
             o_v <= 1'b0; `PV_N <= 1'b0;
         end else begin
-            so[0] <= sk[1]; so[1] <= so[0]; so[2] <= so[1]; so[3] <= so[2]; so[4] <= so[3]; so[5] <= so[4];
-            for (i = 0; i < NRO; i = i + 1) sw[i] <= so[3 + PX];
-            if (so[4 + PX][0]) o_v <= 1'b1;
-            `PV_N <= o_v || so[4 + PX][0];
+            so[0] <= sk[1]; so[1] <= so[0]; so[2] <= so[1]; so[3] <= so[2]; so[4] <= so[3]; so[5] <= so[4]; so[6] <= so[5];
+            for (i = 0; i < NRO; i = i + 1) sw[i] <= so[3 + PO];
+            if (so[4 + PO][0]) o_v <= 1'b1;
+            `PV_N <= o_v || so[4 + PO][0];
         end
     // output pair: {d5, d4} (PPCYC 0) or {d6, d5} (PPCYC 1: one stage later)
-    wire [511:0] dA = (PX != 0) ? d6 : d5;
-    wire [511:0] dB = (PX != 0) ? d5 : d4;
+    wire [511:0] dA = (PO == 2) ? d7 : (PO != 0) ? d6 : d5;
+    wire [511:0] dB = (PO == 2) ? d6 : (PO != 0) ? d5 : d4;
     wire [1023:0] wo = {dA, dB};
     wire [543:0]  wsrc [0:9];
     generate for (gk = 0; gk < 10; gk = gk + 1) begin : g_wsrc

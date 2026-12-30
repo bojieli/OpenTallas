@@ -109,7 +109,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 '0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f')
+                                 '4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):
@@ -142,6 +142,11 @@ class SelectedAsbuiltTest(unittest.TestCase):
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT2'], 12), (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT4'], None),
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT1', 'OT_S81SL_XS4_XOUT2'], None),
                                   (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_XOUT2'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT3'], 13),
+                                  (['-DOT_S81SL_XS4_NARROW', '-DOT_S81SL_XS4_XOUT3'], 13),
+                                  (['OT_S81SL_XS4_XOUT3'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_XOUT3'], None),
+                                  (['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_XOUT2', 'OT_S81SL_XS4_XOUT3'], None),
                                   (['OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_XOUT1'], None)):
                     with self.subTest(xout=ds):
                         spec['defines'] = ['ACTUAL'] + ds
@@ -207,6 +212,8 @@ class SelectedAsbuiltTest(unittest.TestCase):
                     run(*flags)
             with self.assertRaisesRegex(ValueError, 'test-only'):
                 run('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS_MUT_XBWD')
+            with self.assertRaisesRegex(ValueError, 'has no gather relay stage'):
+                run('OT_S81SL_XS_GREL1')
             selected.write_text('module ot_s81sl_xs; endmodule\n')
             with self.assertRaisesRegex(ValueError, 'has no XBPIPE form'):
                 run('OT_S81SL_XS_XBPIPE2')
@@ -243,6 +250,15 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(run('u_s_1N', f'OT_S81SL_XS_XBPIPE{a}'), 2 + a)
                 self.assertEqual(run('u_s_1N', f'OT_S81SL_XS_XBPIPE{a}', 'OT_S81SL_XS4_NARROW'), 10 + a)
             self.assertEqual(run('u_s_1N', 'OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP5'), 11)
+            self.assertEqual(run('u_s_1N', 'OT_S81SL_XS_GREL1'), 1)
+            self.assertEqual(run('u_s_1N', 'OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP3', 'OT_S81SL_XS_GREL1'), 10)
+            rows = {'1N': ['OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP3', 'OT_S81SL_XS_GREL1'], '2N': ['OT_OTHER']}
+            self.assertEqual((run('u_s_1N', rows=rows), run('u_s_2N', rows=rows)), (10, 0))
+            for flags, msg in ((('OT_S81SL_XS_GREL',), 'need exactly OT_S81SL_XS_GREL1'), (('OT_S81SL_XS_GREL2',), 'need exactly OT_S81SL_XS_GREL1'),
+                               (('OT_S81SL_XS_GREL1=0',), 'need exactly OT_S81SL_XS_GREL1'),
+                               (('OT_S81SL_XS_GREL1', 'OT_S81SL_XS4_NARROW'), 'no bench receipt'), (('OT_S81SL_XS_GREL1', 'OT_S81SL_XS4_XOUT1'), 'no bench receipt')):
+                with self.subTest(refused=flags), self.assertRaisesRegex(ValueError, msg):
+                    run('u_s_1N', *flags)
             rows = {'1N': ['OT_S81SL_XS_XBPIPE4', 'OT_S81SL_XS_RDHOP2'], '2N': ['OT_OTHER']}
             self.assertEqual((run('u_s_1N', rows=rows), run('u_s_2N', rows=rows)), (8, 0))
             for flags, msg in ((('OT_S81SL_XS_RDHOP2',), 'RDHOP needs'), (('OT_S81SL_XS_XBPIPE2', 'OT_S81SL_XS4_PHOP=2'), 'excludes'),

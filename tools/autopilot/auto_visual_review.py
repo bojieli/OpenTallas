@@ -457,7 +457,73 @@ def _write_json(path, doc):
 _NOPREFETCH = object()
 
 
-def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_fn=None, coord=None, now=None, commit=True):
+# runs on the target host: python3 -I - ; writes the copy only when that host cannot open a session to the review hub
+DELIVER_SCRIPT = r'''
+import json, os, subprocess, tempfile
+from pathlib import Path
+q = json.loads(__REQUEST__)
+hub, path = q["hub"], Path(q["path"])
+try:
+    reach = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=5", hub, "true"],
+                           capture_output=True, timeout=15).returncode != 255
+except (OSError, subprocess.SubprocessError):
+    reach = False
+if reach:
+    print("REACHABLE")
+elif not path.parent.is_dir():
+    print("NO-DIR")
+else:
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
+        json.dump(q["doc"], f, indent=1)
+    os.chmod(f.name, 0o644)
+    os.replace(f.name, path)
+    print("DELIVERED")
+'''
+DELIVERY_REFRESH_S = 1800
+
+
+def deliver_copy(host_alias, hub, path, doc, timeout=60):
+    """-> 'DELIVERED' | 'REACHABLE' | 'NO-DIR' | 'FAILED ...' ; host_alias None = this host"""
+    script = DELIVER_SCRIPT.replace("__REQUEST__", repr(json.dumps(dict(hub=hub, path=path, doc=doc))))
+    argv = ["python3", "-I", "-"]
+    if host_alias:
+        argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host_alias] + argv
+    try:
+        p = subprocess.run(argv, input=script, capture_output=True, text=True, timeout=timeout)
+        return (p.stdout.strip().splitlines() or ["FAILED " + p.stderr.strip()[-160:]])[-1]
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "FAILED " + type(e).__name__
+
+
+def deliver_review(directory, q, review, controller, deliver_fn, now, log=None):
+    """Copy the request's review, with its request and sha, to the controller (request_dir) and the kit host (kit) that cannot read the
+    hub.  Refreshed every DELIVERY_REFRESH_S and at once when the review changes.  -> True on the controller's FIRST delivery"""
+    hub = q.get("review_hub")
+    if not hub or not review or any(review.get(k) != q[k] for k in IDENTITY):
+        return False
+    kit_host, _, kit = q["kit"].partition(":")
+    sha, first = PPV.review_sha(review), False
+    state = PPV.load(directory / "delivery.json")
+    doc = dict(schema=PPV.DELIVERY_SCHEMA, request_id=q["request_id"], hub=hub, delivered_at=now, review_sha256=sha, review=review, request=q)
+    for role, alias, path in (("controller", controller, q["request_dir"]), ("kit", kit_host, kit)):
+        if alias in ("", None):           # unknown host, or this host (it reads the hub files itself)
+            continue
+        old = state.get(role) or {}
+        if old.get("sha") == sha and (old.get("status") == "REACHABLE"
+                                      or (old.get("status") == "DELIVERED" and now - old.get("at", 0) < DELIVERY_REFRESH_S)):
+            continue
+        got = deliver_fn(alias, hub, path.rstrip("/") + "/" + PPV.DELIVERED, doc)
+        if got == "DELIVERED" and role == "controller" and old.get("status") != "DELIVERED":
+            first = True
+        state[role] = dict(sha=sha, status=got.split()[0], at=now, host=alias)
+        if log and got != "REACHABLE" and old.get("status") != got:
+            log("KIT-WAVE PRIVATE-VISUAL-DELIVER %s/%s %s %s: %s" % (q["die"], q["item"], role, alias, got))
+    if state:
+        _write_json(directory / "delivery.json", state)
+    return first
+
+
+def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_fn=None, coord=None, now=None, commit=True, deliver_fn=None):
     """Judge every fresh private placement review request and resume the held controller of every GOOD one.  -> counts"""
     coord = Path(coord) if coord else default_coord()
     now = now or time.time()
@@ -495,6 +561,17 @@ def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_f
         with ThreadPoolExecutor(max_workers=min(REVIEW_WORKERS, len(need))) as ex:
             res = list(ex.map(one, need))
         prefetched = {q["kit"]: r for q, r in zip(need, res) if r is not _NOPREFETCH}
+    deliver_fn = deliver_fn or deliver_copy
+    alias_of = alias_fn or (lambda n: controller_alias(n, st, hosts))
+
+    def deliver(directory, q, review):
+        marker = directory / "resume-scheduled.json"
+        if deliver_review(directory, q, review, alias_of(q["controller"]) if q.get("review_hub") else "", deliver_fn, now, log) and marker.exists():
+            # the resume already scheduled ran before the controller had the review and parked again: schedule it once more
+            marker.replace(directory / "resume-before-delivery.json")
+
+    for directory, q, since in todo:                       # reviews already written (by this pass, a lane or a withdrawal)
+        deliver(directory, q, PPV.load(directory / "visual_review.json"))
     for directory, q, since in todo:
         side = directory / "visual_review.json"
         try:
@@ -560,9 +637,10 @@ def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_f
             counts[verdict] += 1
             done[key] = verdict
         marker = directory / "resume-scheduled.json"
+        deliver(directory, q, review)                      # before the resume: the controller must find it
         if review.get("verdict") != "GOOD" or marker.exists() or any(review.get(k) != q[k] for k in IDENTITY):
             continue
-        alias = (alias_fn or (lambda n: controller_alias(n, st, hosts)))(q["controller"])
+        alias = alias_of(q["controller"])
         if alias == "":
             continue
         got = (resume_fn or controller_resume)(q, alias)

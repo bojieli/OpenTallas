@@ -1012,7 +1012,7 @@ DEFAULTS = dict(ADMIT_P90=0.0, CLASS_P90_PEAK=0.0, CLASS_P90_FLOOR_GB=24.0, THRE
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
                 SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, LEDGER=1.0, LEDGER_RAMP_S=600.0, LEDGER_ALL=0.0, LEDGER_ORDINARY_MIN_GB=32.0, LEDGER_ORDINARY_CAP_FRAC=0.0, LEDGER_STAGE_MAX=1.0, LEDGER_P90=1.0, LEDGER_P90_MULT=1.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
-                CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_RAMP_CHARGE=0.0, PEAK_RAMP_S=900.0, PEAK_RAMP_WARN_S=900.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
+                CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, RUN_GROWTH_FRAC=0.0, PEAK_RAMP_CHARGE=0.0, PEAK_RAMP_S=900.0, PEAK_RAMP_WARN_S=900.0, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
 
 
 def conf(key):
@@ -2157,6 +2157,11 @@ def simple_peak_terms(avail, led, ledrows, gclass, h=None):
             pass
     _sg, _sn = (stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC")) if conf("STAGE_PEAK") else (0.0, 0))
     _grow += min(_sg, growth_cap(avail))    # GROWTH_CAP_FRAC 12-06; STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
+    # RUN_GROWTH_FLOOR 12-30 (COORD): with PEAK_GROWTH_FRAC=0 nothing holds memory for what a running job may still take once the ramp / ledger window
+    # (600-900 s) is over; stage peaks cover only the builds in that table.  epyc9 12-30: MemAvailable 597 GB at 07:56, ~30 GB at 09:55, earlyoom SIGTERMs.
+    # The growth charge is at least RUN_GROWTH_FRAC x sum(max(0, request - held)) over every running unit, for its whole life.  Memory only; 0 = off.
+    _floor = conf("RUN_GROWTH_FRAC") * sum(max(0.0, r - n) for _, r, _, n in _units)
+    _grow = max(_grow, _floor)
     # FLEET-FIX 12-22 (COORD): a unit admitted < SIMPLE_FRESH_S ago with no scope is charged twice, by _young and by its ledger entry (epyc8 10:49Z:
     # 100 of the 116 GB "unstarted" were also in the ledger).  The larger of the two stands, the smaller is credited back (ordinary jobs only: the
     # ledger is subtracted from avail for them alone).
@@ -2335,7 +2340,7 @@ def _gate_locked(mem, argv):
                         return
                 except (OSError, ValueError, IndexError):
                     pass
-            print(f"{'OK' if _ok else 'NO'} {_need} {cls}{_cpu_note} | SIMPLE_PEAK: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_grow:.0f} expected growth of {len(_units)} running [stage peaks {_sg:.0f} GB over {_sn} build procs] (x{conf('PEAK_GROWTH_FRAC'):g}) - {_young:.0f} unstarted = {_free:.0f} GB vs expected peak {_need} GB of class '{cls}' (p{conf('PEAK_PCT') * 100:.0f} of its completed runs, else the request), admissible {max(0, _free):.0f} GB")
+            print(f"{'OK' if _ok else 'NO'} {_need} {cls}{_cpu_note} | SIMPLE_PEAK: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_grow:.0f} expected growth of {len(_units)} running [stage peaks {_sg:.0f} GB over {_sn} build procs] (x{conf('PEAK_GROWTH_FRAC'):g}, floor x{conf('RUN_GROWTH_FRAC'):g}) - {_young:.0f} unstarted = {_free:.0f} GB vs expected peak {_need} GB of class '{cls}' (p{conf('PEAK_PCT') * 100:.0f} of its completed runs, else the request), admissible {max(0, _free):.0f} GB")
             return
         _e = table.get(cls) if cls not in ("?", "cd") else None
         _pk = admit_p90(_e, argv, mem)[0].get("peak_gb", 0) if _e and capacity_sample_count(cls, _e) >= 1 else 0     # FLEET-FIX 12-24: ADMIT_P90

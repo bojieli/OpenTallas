@@ -1,0 +1,10 @@
+read_verilog -sv a.sv b.sv wrap.sv
+chparam -set K 5 gold
+chparam -set K 5 gate
+hierarchy -check
+proc; flatten; opt_clean
+async2sync
+miter -equiv -make_assert -flatten gold gate miter
+hierarchy -top miter
+flatten; opt_clean
+sat -tempinduct -prove-asserts -set-init-zero -maxsteps 8 -verify miter

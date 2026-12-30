@@ -347,6 +347,15 @@ module dsdv_svc_att_j7_hi4 #(
     always @(posedge clk) if (is_hdr) f_hdr <= q_d;
     wire hdr_mine = is_hdr && h_mask[0];
     wire pay_mine = is_pay && f_mine;
+`ifdef OT_SVC_SMH_FREE
+    // SVC-SMH (opt-in): tile is a constant of the instance (rs_role of the sid strap).  Two local no-reset flops end its
+    // die-crossing route at the SM-head decode (value good two clocks after it arrives, long before the first frame).
+    (* keep *) reg [3:0] smh_t1, smh_t;
+    always @(posedge clk) begin smh_t1 <= tile; smh_t <= smh_t1; end
+    wire [3:0] smh_tile = smh_t;
+`else
+    wire [3:0] smh_tile = tile;
+`endif
 
     // ------------------------------------------------------------------ CFG / job state
     reg [29:0] wb, sb;
@@ -2011,6 +2020,14 @@ module dsdv_svc_att_j7_hi4 #(
             end
             // ---- SMJ frames -> SM head
             sm_st <= 1'b0; sm_rv <= 1'b0;
+`ifdef OT_SVC_SMH_FREE
+            // every consumer reads kind / jid under sm_st and rp / rj / rd under sm_rv: the data loads every cycle, so no
+            // enable crosses the block to the 512 sm_rd flops
+            sm_kind <= q_d[4:1]; sm_jid <= q_d[12:5]; sm_rp <= !f_hdr[13]; sm_rj <= 3'(f_idx); sm_rd <= q_d;
+            if (hdr_mine && h_type == 4'd9 && (!P2 || q_d[4:1] != 4'd4 || hb_h == smh_tile[3])) sm_st <= q_d[0];
+            if (pay_mine && f_type == 4'd9 && (!P2 || f_hdr[4:1] != 4'd4 || hb_h == smh_tile[3]))
+                sm_rv <= !f_hdr[13] || f_hdr[14 + smh_tile];
+`else
             if (hdr_mine && h_type == 4'd9 && (!P2 || q_d[4:1] != 4'd4 || hb_h == tile[3])) begin
                 sm_st <= q_d[0]; sm_kind <= q_d[4:1]; sm_jid <= q_d[12:5];
             end
@@ -2018,6 +2035,7 @@ module dsdv_svc_att_j7_hi4 #(
                 sm_rv <= !f_hdr[13] || f_hdr[14 + tile];
                 sm_rp <= !f_hdr[13]; sm_rj <= 3'(f_idx); sm_rd <= q_d;
             end
+`endif
             // ---- other frame checks
             if (hdr_mine && !(h_type == 4'd1 || h_type == 4'd2 || h_type == 4'd3 || h_type == 4'd5 || h_type == 4'd6 || h_type == 4'd7 || h_type == 4'd9 || h_type == 4'd12 || h_type == 4'd13 || h_type == 4'd14 || h_type == 4'd15) &&
                 !(RX && h_type == 4'd11)) fc[16] <= 1'b1;
@@ -2031,5 +2049,31 @@ module dsdv_svc_att_j7_hi4 #(
             if (sc_v && !job_active) fc[18] <= 1'b1;
         end
     end
+`ifdef OT_SVC_SMH_CHK
+    // bench only: the pre-change capture, compared on every cycle where a field is read
+    // +smh_mut corrupts the reference's tile[3] (negative control: the compare must fail)
+    reg ck_mut = 1'b0; initial ck_mut = $test$plusargs("smh_mut") != 0;
+    wire [3:0] ck_tile = tile ^ {ck_mut, 3'b000};
+    reg ck_st, ck_rv, ck_rp; reg [3:0] ck_kind; reg [7:0] ck_jid; reg [2:0] ck_rj; reg [511:0] ck_rd;
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin ck_st <= 0; ck_rv <= 0; ck_rp <= 0; ck_kind <= 0; ck_jid <= 0; ck_rj <= 0; ck_rd <= 0; end
+        else begin
+            ck_st <= 1'b0; ck_rv <= 1'b0;
+            if (hdr_mine && h_type == 4'd9 && (!P2 || q_d[4:1] != 4'd4 || hb_h == ck_tile[3])) begin
+                ck_st <= q_d[0]; ck_kind <= q_d[4:1]; ck_jid <= q_d[12:5];
+            end
+            if (pay_mine && f_type == 4'd9 && (!P2 || f_hdr[4:1] != 4'd4 || hb_h == ck_tile[3])) begin
+                ck_rv <= !f_hdr[13] || f_hdr[14 + ck_tile];
+                ck_rp <= !f_hdr[13]; ck_rj <= 3'(f_idx); ck_rd <= q_d;
+            end
+        end
+    integer smh_n = 0;
+    always @(negedge clk) if (rst_n) begin
+        if (sm_st !== ck_st || sm_rv !== ck_rv || (ck_st && {sm_kind, sm_jid} !== {ck_kind, ck_jid}) ||
+            (ck_rv && {sm_rp, sm_rj, sm_rd} !== {ck_rp, ck_rj, ck_rd})) begin $display("SMH_CHK MISMATCH %m %0t", $time); $fatal(1); end
+        if (ck_st || ck_rv) smh_n = smh_n + 1;
+    end
+    final $display("SMH_CHK %m compared %0d", smh_n);
+`endif
 endmodule
 `undef OT_SVC_ATT_LAND_SRAM

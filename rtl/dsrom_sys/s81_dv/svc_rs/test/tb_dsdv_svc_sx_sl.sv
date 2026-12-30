@@ -113,6 +113,17 @@ module tb_dsdv_svc_sx_sl;
     wire [19:0] t_tag [0:15]; wire [127:0] t_y [0:15]; wire [3:0] t_f [0:15];
     reg [15:0] l_v; reg [W-1:0] l_d [0:15];
     genvar s, f;
+`ifdef OT_SVC_LSX
+    // per-half-row valid / tag as dsdv_svc_rs g_lsx gives them: half 2 r + b carries row r's tag
+    reg [7:0] l_vh [0:15]; reg [39:0] l_th [0:15];
+    always @* for (int i = 0; i < 16; i++) begin
+        l_vh[i] = {8{l_v[i]}};
+        for (int h = 0; h < 8; h++) l_th[i][5*h +: 5] = l_d[i][132*H + 5*(h/2) +: 5];
+    end
+`define TB_LSX(s) .l_vh(l_vh[s]), .l_th(l_th[s]),
+`else
+`define TB_LSX(s)
+`endif
     function automatic integer nb(input integer sd, input integer fc);   // neighbour sid over face fc, -1 none
         integer r, c;
         r = sd % 2; c = sd / 2;
@@ -144,12 +155,12 @@ module tb_dsdv_svc_sx_sl;
         localparam logic [39:0] FMS = rs_fmask(4'(s));
 `endif
         dsdv_svc_sx_sl #(.MUT(`MUT), .MUT_SL(`MUT_SL), .H(H), .FM_GI(FMS[27:24]), .FM_GO(FMS[31:28]), .FM_SI(FMS[35:32]), .FM_SO(FMS[39:36])) u (
-            .ck(ck), .rst(rst), .sid(4'(s)), .l_v(l_v[s]), .l_d(l_d[s]),
+            .ck(ck), .rst(rst), .sid(4'(s)), `TB_LSX(s) .l_v(l_v[s]), .l_d(l_d[s]),
 `else
         `ifdef SX_PL
         dsdv_svc_sx_pl u (.ck(ck), .rst(rst), .sid(4'(s)), .l_v(l_v[s]), .l_d(l_d[s]),
 `else
-        dsdv_svc_sx_sl #(.MUT(`MUT), .MUT_SL(`MUT_SL), .H(H)) u (.ck(ck), .rst(rst), .sid(4'(s)), .l_v(l_v[s]), .l_d(l_d[s]),
+        dsdv_svc_sx_sl #(.MUT(`MUT), .MUT_SL(`MUT_SL), .H(H)) u (.ck(ck), .rst(rst), .sid(4'(s)), `TB_LSX(s) .l_v(l_v[s]), .l_d(l_d[s]),
 `endif
 `endif
             .gi_v(gi_v[s]), .gi_d(gi_d[s]), .go_v(go_v[s]), .go_d(go_d[s]),
@@ -172,7 +183,7 @@ module tb_dsdv_svc_sx_sl;
                 assign bsi_v[s][f] = 1'b0; assign bsi_d[s][1076*f +: 1076] = '0;
             end
         end
-        dsdv_svc_sx #(.H(H)) u (.ck(ck), .rst(rst), .sid(4'(s)), .l_v(l_v[s]), .l_d(l_d[s]),
+        dsdv_svc_sx #(.H(H)) u (.ck(ck), .rst(rst), .sid(4'(s)), `TB_LSX(s) .l_v(l_v[s]), .l_d(l_d[s]),
             .gi_v(bgi_v[s]), .gi_d(bgi_d[s]), .go_v(bgo_v[s]), .go_d(bgo_d[s]),
             .si_v(bsi_v[s]), .si_d(bsi_d[s]), .so_v(bso_v[s]), .so_d(bso_d[s]),
             .rt_v(brt_v[s]), .rt_d(brt_d[s]), .t_v(bt_v[s]), .t_tag(bt_tag[s]), .t_y(bt_y[s]), .t_f(bt_f[s]), .fault(bflt[s]));

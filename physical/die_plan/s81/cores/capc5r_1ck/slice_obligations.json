@@ -1,0 +1,69 @@
+{
+ "block": "ot_s81sl_capc5r_1ck",
+ "status": "open: neither item is built or measured; block timing against the slice is conditional on both",
+ "basis": "STA on eco5.odb 030fc07003df with own extraction, vclk 498.0 TT / 395.77 FF",
+ "input_min_delay_to_add_ps": {
+  "comment": "worst pin of each bus, both corners required; per pin in pin_hold_win.tsv; owner of the slice kit implements",
+  "rt_w": {
+   "TT": 160.0,
+   "FF": 142.3
+  },
+  "rt_e": {
+   "TT": 148.2,
+   "FF": 148.3
+  },
+  "cfg_d": {
+   "TT": 72.6,
+   "FF": 82.3
+  },
+  "cfg_v": {
+   "TT": 72.6,
+   "FF": 82.3
+  },
+  "rst_n_rt": {
+   "TT": 203.7,
+   "FF": 172.8
+  },
+  "rst_n_cw": {
+   "TT": 158.5,
+   "FF": 140.8
+  },
+  "rst_n_ce": {
+   "TT": 138.9,
+   "FF": 140.3
+  },
+  "rst_n_rs": {
+   "TT": 46.3,
+   "FF": 50.4
+  },
+  "rst_n_rn": {
+   "TT": 0.0,
+   "FF": 19.6
+  }
+ },
+ "derivation_ps": {
+  "vclk_old_block": {
+   "TT": 318.0,
+   "FF": 255.77
+  },
+  "added_block_insertion": {
+   "TT": 180.0,
+   "FF": 140.0
+  },
+  "ck_pin_source_latency": {
+   "TT": 8.0,
+   "FF": 6.27
+  },
+  "note": "vclk = vclk_old + added_block_insertion; flop clock - ck pin = vclk - ck_pin_source_latency = old 310 / 249.5 + added"
+ },
+ "slice_flop_clock_minus_ck_pin_ps": {
+  "TT": 490.0,
+  "FF": 389.5,
+  "may_be_over_by": {
+   "TT": 491.7,
+   "FF": 453.4
+  },
+  "status": "NOT BUILT; a die tap offset follows only once the slice block insertion is fixed: tap = insertion - this (250/202.5 gives -240/-187, 450/364.5 gives -40/-25)",
+  "earliest_may_not_be_below_nominal": "input_min_delay_to_add_ps is computed at nominal; an earlier slice flop costs block input hold ps for ps"
+ }
+}

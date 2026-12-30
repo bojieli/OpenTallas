@@ -177,6 +177,7 @@ class Scope:
 
 # What to do about a stopping class (COORD 12-25: a bind that stops says how to go on).  Longest matching name; from the class notes in plan_gate_pre.py.
 FIX = {
+    "VIEWSHA": "re-cut the row to the signed view of the signed view table (signed_view_gate.py names file and sha); never edit the table to match a row",
     "SCHEMA": "bind with the tools the plan was made with (or newer), or correct the key in the plan row",
     "SCHEMA-INVALID": "correct the plan row the line names",
     "INPUT": "restore the file, or correct its path in the plan or as-built list",
@@ -188,6 +189,7 @@ FIX = {
     "TOOLROOT": "start the bind from the release named in the line",
     "ROWS": "dry-run the rows on the emitted RTL and pass the proof in OT_PRE_ROWS_PROOFS",
     "GEOM": "move the station or relay off the hard core",
+    "RESVMACRO": "place the die clock tree clear of every macro of the type (keepouts with halo) and derive the reserved rects again",
     "GEOM-START-BUILT": "complete the entry in tools/die_plan/start_in_core_built.json, or remove it",
     "GEOM-EXCEPTION": "correct the row's station_in_core_exceptions entry",
     "KITFIT": "move the core, or enlarge the outline and regenerate the plan",

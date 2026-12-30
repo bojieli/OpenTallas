@@ -71,6 +71,13 @@ def test_open_macro_pin_and_tied_clock_are_only_counted(tmp_path):
     assert r.returncode == 0 and 'clock_tied 1 macro_inputs_open 1' in r.stdout, r.stdout + r.stderr
 
 
+@needs_tcl
+@pytest.mark.parametrize('pins', ['CK I CLOCK -', 'CK I CLOCK nowhere', 'clk I SIGNAL -', 'io_clk I SIGNAL -', 'io_pma_rck I SIGNAL -'])
+def test_macro_without_a_clock_stops(tmp_path, pins):
+    r = run(tmp_path, extra=f'cell m0 RAM {{{pins}}}')
+    assert r.returncode == 3 and 'macro_clocks_open 1' in r.stdout, r.stdout + r.stderr
+
+
 def test_hook_is_shipped_and_runs_after_the_last_clock_edit():
     post = (HERE / 'cts_post.tcl').read_text()
     line = 'uplevel #0 [list source [file join $cp_dir clock_input_check.tcl]]'
@@ -79,3 +86,104 @@ def test_hook_is_shipped_and_runs_after_the_last_clock_edit():
     for before in ('tap_balance.tcl]]', 'chn_ck_pad.tcl]]', 'core_ck_delay.tcl]]', 'rst_removal.tcl]]', 'ot_pg_require_bound cts_post'):
         assert post.rindex(before) < at, before
     assert '"clock_input_check.tcl"' in (HERE / 'gen_phys.py').read_text()
+
+
+def _log(noclk=0, control='RED', real='PASS'):
+    return (f"OT_CLOCK_INPUT real cells 9 registers 2 open_inputs 0 undriven_inputs 0 registers_without_clock {noclk} clock_tied 0 "
+            f"macro_inputs_open 0 macro_clocks_open 0\nOT_CLOCK_ODB REAL {real}\nOT_CLOCK_ODB CONTROL {control}\n")
+
+
+def test_signoff_verdict_of_the_database_check():
+    import signoff as S
+    assert S.clock_odb_result(_log(), 0)['verdict'] == 'PASS'
+    assert S.clock_odb_result(_log(noclk=3, real='FAIL'), 0)['verdict'] == 'FAIL'
+    assert S.clock_odb_result(_log(control='GREEN'), 0)['verdict'] == 'NOT RUN'      # a blind check does not pass
+    assert S.clock_odb_result('', 0)['verdict'] == 'NOT RUN'
+    assert S.clock_odb_result(_log(), 1)['verdict'] == 'NOT RUN'
+
+
+def test_unclocked_blocks_the_signature():
+    import signoff as S
+    rec = dict(verdict='SIGNED', reasons=[], checks=dict(clock_inputs=dict(verdict='FAIL', registers_without_clock=3)))
+    assert S.clock_inputs_guard(rec)['verdict'] == 'NOT SIGNED'
+    assert S.clock_inputs_guard(dict(verdict='SIGNED', reasons=[], checks={}))['verdict'] == 'SIGNED'
+    assert all((HERE / n).is_file() and n in S.OPTIONAL_SIGNOFF_BUNDLE for n in S.CLOCK_ODB_TOOLS)
+
+
+# the standalone database form: the planted control must exist for every kind of block
+ODB_MOCK = r"""
+proc obj {n pairs} { set ::O($n) $pairs; proc $n {m args} [string map [list @N $n] {
+  if {$m eq "disconnect"} { dict set ::O(@N) getNet NULL; return }
+  if {$m eq "setDoNotTouch"} { return }
+  dict get $::O(@N) $m }] }
+proc read_db {f} {}
+"""
+
+
+@needs_tcl
+@pytest.mark.parametrize('cells', [
+    'cell b0 BUF {A I SIGNAL clk Y O SIGNAL a}\ncell r0 FF {CLK I CLOCK a D I SIGNAL d QN O SIGNAL q0}',   # buffered register clock
+    'cell r0 FF {CLK I CLOCK clk D I SIGNAL d QN O SIGNAL q0}',                                           # register on the port
+    'cell m0 RAM {clk I SIGNAL clk}',                                                                     # macros only
+    'cell b0 BUF {A I SIGNAL d Y O SIGNAL a}',                                                            # no register, no macro
+])
+def test_database_form_always_plants_its_control(tmp_path, cells):
+    mock = MOCK.replace('proc obj {n pairs} { set ::O($n) $pairs; proc $n {m} "dict get \\$::O($n) \\$m" }', ODB_MOCK)
+    assert mock != MOCK
+    for name in ('BUF', 'FF', 'TIE', 'RAM'):
+        assert f'obj {name} ' in mock
+    t = mock + cells.replace('\ncell', '\ncell') + '\nnet clk CLOCK INPUT; net d SIGNAL INPUT\nforeach n {a q0} { net $n SIGNAL "" }\n'
+    t += 'foreach i $INSTS { dict set ::O($i) getLocation {0 0} }\n'
+    t += f'set ::env(OT_CIC_ODB) x\nsource {{{HERE / "clock_odb_check.tcl"}}}\n'
+    f = tmp_path / 't.tcl'
+    f.write_text(t)
+    r = subprocess.run(['tclsh', str(f)], capture_output=True, text=True)
+    assert 'OT_CLOCK_ODB CONTROL RED' in r.stdout and 'OT_CLOCK_ODB VERDICT PASS' in r.stdout, r.stdout + r.stderr
+
+
+LIB = """library (l) {
+  cell ("ram") {
+    pin ("dq[0]") {
+      direction : input;
+      timing() {
+        related_pin : "xk";
+        timing_type : setup_rising;
+      }
+    }
+    pin ("xk") { direction : input; }
+    pin ("fw") {
+      clock : true;
+    }
+    pin ("ck_sq") {
+      direction : input;
+      internal_power() { related_pin : "ck_sq"; }
+    }
+  }
+}
+"""
+
+
+@needs_tcl
+@pytest.mark.parametrize('pin, stops', [('xk', True), ('fw', True), ('ck_sq', False)])
+def test_liberty_says_which_macro_pins_are_clocks(tmp_path, monkeypatch, pin, stops):
+    (tmp_path / 'm.lib').write_text(LIB)
+    monkeypatch.setenv('OT_CIC_LIBS', str(tmp_path / 'm.lib'))
+    r = run(tmp_path, extra=f'cell m0 RAM {{{pin} I SIGNAL -}}')
+    assert (r.returncode == 3) == stops, r.stdout + r.stderr
+
+
+@needs_tcl
+@pytest.mark.parametrize('pin, stops', [('fclk', True), ('ft_ck_i_0', True), ('g_t_0_u_l8__clk', True), ('clk_in', True), ('ckf', True), ('hclk', True), ('ck_i', True), ('package_abort', False), ('slice_ack', False), ('i_block', False)])
+def test_without_liberty_the_name_decides_and_is_listed(tmp_path, monkeypatch, pin, stops):
+    monkeypatch.delenv('OT_CIC_LIBS', raising=False)
+    monkeypatch.delenv('LIB_FILES', raising=False)
+    r = run(tmp_path, extra=f'cell m0 RAM {{{pin} I SIGNAL -}}')
+    assert (r.returncode == 3) == stops and f'OT_CLOCK_INPUT_NOLIB post_cts ram' in r.stdout.replace('RAM', 'ram') and pin in r.stdout, r.stdout + r.stderr
+
+
+@needs_tcl
+def test_a_liberty_without_timing_arcs_leaves_the_name_rule(tmp_path, monkeypatch):
+    (tmp_path / 'm.lib').write_text('library (l) {\n  cell ("ram") {\n    pin ("clk") { direction : input; }\n  }\n}\n')
+    monkeypatch.setenv('OT_CIC_LIBS', str(tmp_path / 'm.lib'))
+    r = run(tmp_path, extra='cell m0 RAM {clk I SIGNAL -}')
+    assert r.returncode == 3 and 'OT_CLOCK_INPUT_NOLIB post_cts ram' in r.stdout, r.stdout + r.stderr

@@ -14,6 +14,8 @@ case "$FORM" in
   default) D="";; rdq) D="+define+OT_S81SL_XS4_RDQ";; narrow) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT2";;
   banks) D="+define+OT_S81SL_XS4_BANKS";; banks_rdq) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS4_RDQ";;
   banks_kit) D="+define+OT_S81SL_XS4_BANKS +define+OT_S81SL_XS_XBPIPE6 +define+OT_S81SL_XS_RDHOP5";;
+  # c1x_kit (C1X 12-30): the form the c1x slice kits build (config.mk VERILOG_DEFINES), both sides
+  c1x_kit) D="+define+OT_S81SL_XS_XBPIPE4 +define+OT_S81SL_XS_RDHOP3";;
   # kit_narrow (C1X 12-28): OLD = the c1x kit form (XBPIPE6 RDHOP5, latency 14), NEW = NARROW + XOUT3 (11 + 3 = 14); kit_narrow_x2 = control (13)
   kit_narrow) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT3 +define+OT_XSOLD_XS_XBPIPE6 +define+OT_XSOLD_XS_RDHOP5";;
   kit_narrow_x2) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_XOUT2 +define+OT_XSOLD_XS_XBPIPE6 +define+OT_XSOLD_XS_RDHOP5";;

@@ -1,5 +1,5 @@
 """The supply via ruling (OWNER 2026-12-25): only VDD/VSS vias of the generated standard grid are deck-only; every other narrower cut blocks."""
-import copy, importlib.util, json, subprocess
+import copy, hashlib, importlib.util, json, subprocess
 from pathlib import Path
 
 import pytest
@@ -333,3 +333,54 @@ ARR = "VSS VIA45_1_2_58_58 7 7\n"
 def test_only_a_single_cut_via_may_be_declared_removed(monkeypatch, tmp_path, listed, newdefs):
     got, g, seen = _classify_with_real_connectivity(monkeypatch, tmp_path, listed, V + listed, newdefs, dict(verdict="PASS"))
     assert got == 1 and g["listed_not_single_cut"] == 1 and not g["exact"] and seen == []
+
+
+def kit(tmp_path):
+    k = tmp_path / "kit"; k.mkdir()
+    (k / "pdn.tcl").write_text("if {![file exists /work/paths.json]} { error no }\nsource /work/native.tcl\nreturn\n# source /work/comment_only.tcl\n")
+    (k / "native.tcl").write_text("source /work/insts.tcl ;# patterns\n")
+    (k / "insts.tcl").write_text("set x 1\n")
+    (k / "paths.json").write_text("{}")
+    return k
+
+
+def test_the_files_the_recipe_reads_from_the_kit_are_followed_and_hashed(tmp_path):
+    k = kit(tmp_path)
+    got = S.kit_inputs(k / "pdn.tcl", k)
+    assert sorted(got) == ["insts.tcl", "native.tcl", "paths.json"]
+    assert got["insts.tcl"] == hashlib.sha256((k / "insts.tcl").read_bytes()).hexdigest()
+    (k / "insts.tcl").unlink()
+    assert S.kit_inputs(k / "pdn.tcl", k)["insts.tcl"] == "absent"
+
+
+def test_a_kit_file_that_leads_out_of_the_kit_is_refused(tmp_path):
+    k = kit(tmp_path)
+    (tmp_path / "other.tcl").write_text("")
+    (k / "insts.tcl").unlink(); (k / "insts.tcl").symlink_to(tmp_path / "other.tcl")
+    with pytest.raises(RuntimeError, match="out of the kit"):
+        S.kit_inputs(k / "pdn.tcl", k)
+
+
+@pytest.mark.parametrize("with_kit", [True, False])
+def test_the_grid_is_made_again_with_the_kit_at_work(tmp_path, monkeypatch, with_kit):
+    k = kit(tmp_path)
+    (tmp_path / "db.odb").write_text("x")
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, "", "stop here")
+
+    monkeypatch.setattr(S.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="not made again"):
+        S.classify(tmp_path / "db.odb", tmp_path / "out.json", recipe=k / "pdn.tcl",
+                   kit_recipe=k / "pdn.tcl" if with_kit else None, source=None if with_kit else "abcdef0:gen.py")
+    assert ("%s:/work:ro" % k.resolve() in calls[0]) is with_kit
+
+
+def test_the_recipe_must_still_be_the_kits(tmp_path):
+    k = kit(tmp_path)
+    (tmp_path / "db.odb").write_text("x")
+    (tmp_path / "other.tcl").write_text("pdngen\n")
+    with pytest.raises(RuntimeError, match="not the kit's"):
+        S.classify(tmp_path / "db.odb", tmp_path / "out.json", recipe=tmp_path / "other.tcl", kit_recipe=k / "pdn.tcl")

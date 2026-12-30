@@ -96,6 +96,8 @@
 //   Kept flops per x-buffer macro (24): 280 A (g_bank[s].g_mac[m].u_hr / u_hw .g_st[i].u_r; the mask travels as 8 bits) + 512
 //   (g_rdq[s].g_m[m].l at the macro pins, .h next) + 256 H (g_rdq[s].g_m[m].u_rh.g_st[i].u_r, after .h).
 //   Per exponent macro (6): 36 A + 40 + 20 H.  Beside the stage-3 mux: 1,119 (2 + A + H) select / frame flops.
+//   OT_S81SL_XS_GREL1        one register on every input of ot_s81sl_xs4 (gather, issuer, reset): 1 further output edge in every form;
+//                            3,261 flops, meant to stand half way between the ring stop and the capture copies (C1X 12-30)
 //   A different PHOP / RHOP set beside them, a count out of range or an RDHOP without read stages stops the elaboration.
 `ifndef OT_S81SL_XS_XBPIPE
 `ifdef OT_S81SL_XS_XBPIPE6
@@ -329,7 +331,8 @@ module ot_s81sl_xs4_cal (
     output wire [74:0] action,
     output wire        active,
     output reg         primed,
-    output reg         fault
+    output reg         fault,
+    output reg         last_v      // 1 in the cycle after the last row is issued (END, or the count ran out): action is out, active is low
 );
     localparam integer AB = 75, EB = 72;
     // ---- pin capture (PINREG): prime / stage_start kept copies, payload one flop
@@ -429,6 +432,12 @@ module ot_s81sl_xs4_cal (
     // XG5: fetch from two kept term instances (ROM address side / index + valid side; one term mapped to 46 loads)
     // XG5c: consume_index and last_ts (2 x 12 b) take their own kept due instances (due5 mapped 37, due[4] 57 loads)
     wire due5c, due4l0, due4l1;
+    // timing 12-28: cal_v used (|action), 75 bits from four placed-apart chunks in front of cv_q.  The OR only matters in the
+    // cycle after the last row (before that active is high), so a flop beside the action flops says the same.
+    wire due_l;
+    ot_s81sl_xs4_due u_due_l (.act(actw[5]), .cnz(cnz), .t(tsm[5]), .age(agew[5]), .due(due_l));
+    always @(posedge ck or negedge rg[16])
+        if (!rg[16]) last_v <= 1'b0; else last_v <= due_l && (endm[5] || cons_last);
     ot_s81sl_xs4_due u_due5c (.act(actw[5]), .cnz(cnz), .t(tsm[5]), .age(agew[5]), .due(due5c));
     ot_s81sl_xs4_due u_due4l0 (.act(actw[4]), .cnz(cnz), .t(tsm[4]), .age(agew[4]), .due(due4l0));
     ot_s81sl_xs4_due u_due4l1 (.act(actw[4]), .cnz(cnz), .t(tsm[4]), .age(agew[4]), .due(due4l1));
@@ -1031,6 +1040,37 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     output wire [1100:0] xw_d,
     output reg           fault
 );
+    // ------------------------------------------------------------------ gather relay stage (GREL, C1X 12-30)
+    // Every input goes through one plain register before the capture: xw_v / xw_d / fault = the same form without GREL one
+    // edge later.  The ring stop (u_r) and the capture copies stand about 1 mm apart in the c1x slices.  rst_n and the issuer
+    // word take the same register, so nothing inside moves relative to anything else.
+    wire rst_n_g; wire [2:0] g_v_g, g_fam_g; wire [20:0] g_idx_g; wire [3071:0] g_d_g; wire is_v_g; wire [159:0] is_d_g;
+`ifdef OT_S81SL_XS_GREL1
+    (* keep = "true" *) reg gr_rst;
+    (* keep = "true" *) reg [2:0] gr_v, gr_fam;
+    (* keep = "true" *) reg [20:0] gr_idx;
+    (* keep = "true" *) reg [3071:0] gr_d;
+    (* keep = "true" *) reg gr_isv;
+    (* keep = "true" *) reg [159:0] gr_isd;
+    always @(posedge clk) begin
+        gr_rst <= rst_n; gr_v <= g_v; gr_fam <= g_fam; gr_idx <= g_idx; gr_isv <= is_v; gr_isd <= is_d;
+`ifdef OT_S81SL_XS4_MUT_GREL
+        gr_d <= {g_d[3071:1], gr_d[0] & 1'b0};               // negative control: one gather data bit lost
+`else
+        gr_d <= g_d;
+`endif
+    end
+    assign rst_n_g = gr_rst; assign g_v_g = gr_v; assign g_fam_g = gr_fam; assign g_idx_g = gr_idx;
+`ifdef OT_S81SL_XS4_MUT_GRELD
+    assign g_d_g = g_d;                                      // negative control: the data skips the stage
+`else
+    assign g_d_g = gr_d;
+`endif
+    assign is_v_g = gr_isv; assign is_d_g = gr_isd;
+`else
+    assign rst_n_g = rst_n; assign g_v_g = g_v; assign g_fam_g = g_fam; assign g_idx_g = g_idx; assign g_d_g = g_d;
+    assign is_v_g = is_v; assign is_d_g = is_d;
+`endif
     // ------------------------------------------------------------------ reset
     wire [3:0] rst_e; wire [53:0] rst_l; wire [38:0] rst_k; wire [23:0] rst_x;
 `ifdef OT_S81SL_XS4_WREG
@@ -1040,21 +1080,21 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     // keep the undelayed early reset (they now stand one edge before the rest); every pure gather level-B result gets a
     // W register; issuer-state terms (buffer parity) are sampled at the W edge.
     reg rst_n_p;
-    always @(posedge clk) rst_n_p <= rst_n;
+    always @(posedge clk) rst_n_p <= rst_n_g;
     wire [3:0] rst_ed;
     ot_s81sl_xs4_rst u_rst (.clk(clk), .rst_n_in(rst_n_p), .rst_e(rst_ed), .rst_l(rst_l), .rst_k(rst_k), .rst_x(rst_x));
     (* keep = "true", dont_touch = "true" *) reg gs0, gs1;
     (* keep = "true", dont_touch = "true" *) reg [2:0] ge1;
-    always @(posedge clk or negedge rst_n)
-        if (!rst_n) begin gs0 <= 1'b0; gs1 <= 1'b0; end
+    always @(posedge clk or negedge rst_n_g)
+        if (!rst_n_g) begin gs0 <= 1'b0; gs1 <= 1'b0; end
         else begin gs0 <= 1'b1; gs1 <= gs0; end
     always @(posedge clk) ge1 <= {3{gs1}};
     assign rst_e = {rst_ed[3], ge1};
     reg is_v_p; reg [159:0] is_d_p;
-    always @(posedge clk) begin is_v_p <= is_v; is_d_p <= is_d; end
+    always @(posedge clk) begin is_v_p <= is_v_g; is_d_p <= is_d_g; end
 `else
-    ot_s81sl_xs4_rst u_rst (.clk(clk), .rst_n_in(rst_n), .rst_e(rst_e), .rst_l(rst_l), .rst_k(rst_k), .rst_x(rst_x));
-    wire is_v_p = is_v; wire [159:0] is_d_p = is_d;
+    ot_s81sl_xs4_rst u_rst (.clk(clk), .rst_n_in(rst_n_g), .rst_e(rst_e), .rst_l(rst_l), .rst_k(rst_k), .rst_x(rst_x));
+    wire is_v_p = is_v_g; wire [159:0] is_d_p = is_d_g;
 `endif
     // l2 region map: 0-5 issuer, 6-27 table groups, 28-29 write-leaf parity replicas, 30 faults / lane / exp,
     // 31-47 calendar, 48 window-open copies, 49-53 spare
@@ -1076,14 +1116,14 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             (* keep = "true" *) reg v;
             (* keep = "true" *) reg f;
             (* keep = "true" *) reg [6:0] g;
-            always @(posedge clk or negedge rst_e[gs]) if (!rst_e[gs]) v <= 1'b0; else v <= g_v[gs];
-            always @(posedge clk) begin f <= g_fam[gs]; g <= g_idx[7*gs +: 7]; end
+            always @(posedge clk or negedge rst_e[gs]) if (!rst_e[gs]) v <= 1'b0; else v <= g_v_g[gs];
+            always @(posedge clk) begin f <= g_fam_g[gs]; g <= g_idx_g[7*gs +: 7]; end
             assign ga_v[gs][gc] = v; assign ga_f[gs][gc] = f; assign ga_g[gs][gc] = g;
         end
     end endgenerate
 `ifndef OT_S81SL_XS4_BANKS
     reg [3071:0] gd_a, gd_b;
-    always @(posedge clk) begin gd_a <= g_d; gd_b <= gd_a; end
+    always @(posedge clk) begin gd_a <= g_d_g; gd_b <= gd_a; end
 `endif
     (* keep = "true" *) reg [1:0] isv_a;
     always @(posedge clk or negedge rst_e[3]) if (!rst_e[3]) isv_a <= 2'd0; else isv_a <= {2{is_v_p}};
@@ -1176,14 +1216,14 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
 
     // ================================================================== ROMs
-    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault;
+    wire [74:0] cal_action; wire cal_active, cal_primed, cal_fault, cal_last;
     wire [11:0] cal_a; wire [71:0] cal_ra, cal_rt;
     `OT_S81SL_XS4_ROM("pq_calendar_action") u_cal_action (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_ra));
     `OT_S81SL_XS4_ROM("pq_calendar_time") u_cal_time (.clk(clk), .ce_in(1'b1), .addr_in(cal_a), .rd_out(cal_rt));
     ot_s81sl_xs4_cal u_cal_reader (.ck(clk), .rg(rg_cal), .prime(o_prime), .stage_start(o_start), .base(o_base),
         .length(o_len), .rom_addr(cal_a), .rom_action(cal_ra), .rom_time(cal_rt), .action(cal_action),
-        .active(cal_active), .primed(cal_primed), .fault(cal_fault));
-    wire cal_v = cal_primed || cal_active || (|cal_action);
+        .active(cal_active), .primed(cal_primed), .fault(cal_fault), .last_v(cal_last));
+    wire cal_v = cal_primed || cal_active || cal_last;
     wire [71:0] ph_rd;
     `OT_S81SL_XS4_ROM("pq_phase0") u_phase0 (.clk(clk), .ce_in(1'b1), .addr_in({1'b0, o_ph, 1'b0}), .rd_out(ph_rd));
     // stream ROM bank select (ot_s81_pq_stream_rom4_sel function): address / ce from the action flops; bank one-hot
@@ -1933,7 +1973,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             assign blnb[gm] = bln[192 * (gm / 64) + 24 * ((gm / 8) % 8) + 8 * gs + (gm % 8)];
         end
         ot_s81sl_xs4_bank #(.BANK(gs)) u_b (.clk(clk), .rst_e(rst_e[gs]), .rst_w(rst_l[29:28]), .rst_x(rst_l[30]),
-            .g_v(g_v[gs]), .g_fam(g_fam[gs]), .g_idx(g_idx[7*gs +: 7]), .g_d(g_d[1024*gs +: 1024]),
+            .g_v(g_v_g[gs]), .g_fam(g_fam_g[gs]), .g_idx(g_idx_g[7*gs +: 7]), .g_d(g_d_g[1024*gs +: 1024]),
             .o_gw(o_gw), .o_gwf(o_gwf), .o_gwp(o_gwp), .mr_e(mr_e_v), .mr_a(mr_a_v),
             .er0ce(er0ce), .er1ce(er1ce), .er0a(er0a), .er1a(er1a),
             .ql0(q0b), .ql1(q1b), .es0(es0[2*gs +: 2]), .es1(es1[2*gs +: 2]), .bln(blnb),

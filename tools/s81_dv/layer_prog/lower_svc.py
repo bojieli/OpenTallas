@@ -578,7 +578,7 @@ BOOT_SCHEMA = 'opentallas.s81.svc_boot_cfg.v1'
 # Other slices and -1 were not run.  This needs the simulation log; whether the chip can read these dates out is not known.
 def boot_record(res, provisional=False):
     """the boot CFG frame of one bind from its arrival check (svc_cycles.level): {frame: 512-bit hex, the values by slice id and by tile}"""
-    v = svc_cycles.level(res, provisional)
+    v = svc_cycles.level(res, provisional, SVC_RO_N)
     tile = {tile_of(s): f'{s:02d}' for s in range(16)}
     gdx, pvd = ([v[k][tile[t]] for t in range(16)] for k in ('start_offsets', 'pv_pad'))
     (_, (w,)) = boot_cfg(gdx, pvd=pvd)
@@ -599,7 +599,7 @@ def boot_values(frame):
 def check_boot(frame, res, provisional=False, cycles=None):
     """stop when the frame does not load exactly the values the bind needs.  cycles = the cycles table (dict) the programme was dated with:
     its start offsets have to be the frame's too"""
-    have, v = boot_values(frame), svc_cycles.level(res, provisional)
+    have, v = boot_values(frame), svc_cycles.level(res, provisional, SVC_RO_N)
     bad = [f'slice {s}: frame {n} {h}, bind needs {k[s]}' for s in svc_cycles.SIDS
            for n, h, k in zip(('start offset', 'P.V pad'), have[s], (v['start_offsets'], v['pv_pad'])) if h != k[s]]
     if cycles is not None:

@@ -352,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT")
+CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT", "VIEWSHA", "RESVMACRO")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -941,6 +941,45 @@ def core_boxes(t):
         except (KeyError, TypeError, ValueError):
             continue
         out.append((c.get("inst", "?"), float(ox), float(oy), float(ox) + float(w), float(oy) + float(h)))
+    return out
+
+
+def check_resvmacro(plan):
+    """RESVMACRO (COORD 12-30): a clock.reserved_sites_um rect of kind die_clock_tree is where a die clock cell is placed, so
+    it must be clear of every placed macro of its own type, body AND placement halo.  Macros are adv_clk_land_obs.macros():
+    hard_cores (with track_offset_um) plus contents with a lef -- not hard_cores alone (dsdv_slice_c1x_C__t8: 10 hard_cores,
+    47 macros; 51 of 758 die clock sites were listed on macros the hard_cores do not name).  A macro that is only in a kit's
+    macro_place.tcl and nowhere in the plan is not visible here.  Blocking; a type without such rows is not judged."""
+    try:
+        raw = _load(plan) or {}
+        judged = {tn: (t, rows) for tn, t in (raw.get("partition_types") or {}).items()
+                  if (rows := [r for r in (t.get("clock") or {}).get("reserved_sites_um") or [] if r.get("kind") == "die_clock_tree"])}
+        if not judged:
+            return []
+        import adv_clk_land_obs as AC
+        top = AC.entry_top(raw)
+    except Exception as e:  # noqa: BLE001 - fail closed: rows may be present and unjudged
+        return [f"FAIL RESVMACRO not checked: {type(e).__name__}: {str(e)[:200]}"]
+    out = []
+    for tn, (t, rows) in judged.items():
+        ms = AC.macros(t, top)
+        body, halo = [], []
+        for r in rows:
+            x0, y0, x1, y1 = (float(v) for v in r["rect_um"])
+
+            def over(m, h):
+                return x0 < m[2] + h - 1e-6 and x1 > m[0] - h + 1e-6 and y0 < m[3] + h - 1e-6 and y1 > m[1] - h + 1e-6
+            hit = next((m for m in ms if over(m, 0.0)), None)
+            if hit:
+                body.append((r["rect_um"], hit[5]))
+                continue
+            hit = next((m for m in ms if over(m, m[4])), None)
+            if hit:
+                halo.append((r["rect_um"], hit[5]))
+        if body or halo:
+            rect, inst = (body or halo)[0]
+            out.append(f"FAIL RESVMACRO {tn}: die_clock_tree reserved rects on a macro body {len(body)}, in a macro halo only "
+                       f"{len(halo)}, of {len(rows)} ({len(ms)} macros); first {rect} on {inst}")
     return out
 
 
@@ -4009,6 +4048,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("GEOM")
     if "GEOM" not in skip:
         findings += check_geom(plan, halo, strict_cores, baseline, scope=_SCOPE)
+    _pt.mark("RESVMACRO")
+    if "RESVMACRO" not in skip:                          # RESVMACRO 12-30: die clock reserved sites clear of all macros + halo
+        findings += check_resvmacro(plan)
     _pt.mark("COMPOSEDROP")
     if "COMPOSEDROP" not in skip and baseline:          # COMPOSE-GUARD-1124: baseline rows the plan silently lost (WARN, r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -4263,6 +4305,10 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("SITE-OFF-OUTLINE")
     if "SITE-OFF-OUTLINE" not in skip:                   # COORD K10 11-25: a site / port pin / clock tap off the outline is a FAIL, never a WARN
         findings += site_off_outline_findings(plan)
+    _pt.mark("VIEWSHA")                                  # VIEWSHA 12-30 (COORD: signed views are the truth): every row view by sha; never skipped
+    if "VIEWSHA" in skip:
+        findings.append("WARN VIEWSHA --skip ignored: VIEWSHA is not skippable")
+    findings += check_viewsha(tree, plan)
     _pt.mark("VIEWOBS")
     if "VIEWOBS" not in skip:                            # C-VIEW-NO-OBS 11-26: a hard-macro LEF with no OBS / no PG pins is a FAIL
         findings += view_obs_findings(plan)
@@ -4290,6 +4336,7 @@ NETLIST_INST = re.compile(r"^\s*([A-Za-z_]\w*)\s+(?:#\s*\((?:[^()]|\([^()]*\))*\
 
 
 
+_VIEWSHA_SCOPE = None    # VIEWSHA-SCOPE 12-30: release bind_types of an unscoped bind (VIEWSHA only)
 _SCOPE = None            # FP-CONVERGE-S81 11-25: --types: the set of type names this PRE judges (None = every type)
 
 
@@ -4442,14 +4489,46 @@ def check_regionmatch(plan, netlists=(), types=None):
     return out
 
 
+def viewsha_release_scope(findings_fn, raw, tree, plan, listed):
+    """VIEWSHA-SCOPE (COORD 12-30, option C): an unscoped bind of a release judges VIEWSHA on the release's bind_types; every other type's
+    VIEWSHA finding is listed as WARN VIEWSHA-OUT-OF-SCOPE (those types are not released: bind.py kit-rtl refuses them).  A listed name
+    the plan does not hold fails and nothing is scoped out."""
+    names = set(raw.get("partition_types") or {})
+    unknown = sorted(set(listed) - names)
+    if unknown:
+        return [f"FAIL VIEWSHA-SCOPE release bind_types name(s) not in the plan: {', '.join(unknown[:8])}"] + findings_fn(raw, tree, plan, scope=None)
+    inside = findings_fn(raw, tree, plan, scope=set(listed))
+    rest = names - set(listed)
+    outside = [x for x in findings_fn(raw, tree, plan, scope=rest) if x.startswith("FAIL ")] if rest else []
+    classes = {}
+    for x in outside:
+        classes[x.split()[1]] = classes.get(x.split()[1], 0) + 1
+    return (inside + ["WARN VIEWSHA-OUT-OF-SCOPE " + x[len("FAIL "):] for x in outside]
+            + [f"LIST VIEWSHA-SCOPE judged {len(set(listed))} of {len(names)} types (release bind_types); outside, not released: "
+               f"{len(outside)} finding(s) " + (", ".join(f"{k} {v}" for k, v in sorted(classes.items())) or "none")])
+
+
+def check_viewsha(tree, plan):
+    """VIEWSHA: signed_view_gate.findings on the rows in scope (a release: --types = its bind_types); a crash is a FAIL"""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import signed_view_gate as SVG
+        if _VIEWSHA_SCOPE is not None and _SCOPE is None:
+            return viewsha_release_scope(SVG.findings, _load(plan) or {}, tree, plan, _VIEWSHA_SCOPE)
+        return SVG.findings(_load(plan) or {}, tree, plan, scope=_SCOPE)
+    except Exception as e:  # noqa: BLE001 - a checker crash is a FAIL, never a silent pass
+        return [f"FAIL VIEWSHA-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, baseline=None, proofs=(), rows_files=(),
           skip=(), want_list=False, require_asbuilt=False, strict_cores=False, halo=0.0, elab_dir=None, ref_tools=None,
-          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all", region_netlists=()):
+          toolstale_level="FAIL", abspath_level=None, remap=None, gendry=False, types=None, tier="all", region_netlists=(), viewsha_types=None):
     """gate_policy (OWNER 11-29): FAIL lines of report-only classes are WARN REPORT-ONLY for every caller; tier "block" does not
     run the report-only classes at all.  Then _check_unscoped, restricted to the types of `types` (glob list / @file): the per-type classes only solve those types
     (reset-tree prewarm, TAPOFF), every finding line naming only other types is dropped; whole-plan classes (SCHEMA, INPUT, TREEPRE,
     TOOLS ...) run in full.  types=None is the unscoped PRE."""
-    global _SCOPE
+    global _SCOPE, _VIEWSHA_SCOPE
+    _VIEWSHA_SCOPE = None if viewsha_types is None else sorted(set(viewsha_types))     # assigned on every call: no carry over
     if tier == "block":
         skip = tuple(skip) + tuple(c for c in GP.SKIP_IN_BLOCK if c not in skip)
     if not types:
@@ -5091,6 +5170,8 @@ def gate_levels_sig():
     policy += [b] if (b := GP.built_types_sig()) else []           # STARTRAW: a record made under these type lists says nothing under others
     accept = os.environ.get("OT_ANCHORDRY_ALLOW")       # a result made with an acceptance file counts only where the same file is set, and the other way round
     policy += [["ANCHORDRY-ACCEPT", file_sha(accept)]] if accept else []
+    table = os.environ.get("OT_SIGNED_VIEW_SHA")      # VIEWSHA: a record made under another signed table vouches for nothing
+    policy += [["SIGNED-VIEWS", file_sha(table)]] if table else []
     return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 
@@ -5119,10 +5200,12 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
             "tools": str(Path(__file__).resolve().parent), "result": "FAIL" if fails else "PASS", "fails": fails, "warns": warns,
             "geom_mode": next((x[5:] for x in lines if x.startswith("LIST GEOM-MODE ")), None),
             "advisories": sum(1 for x in lines if x.startswith("WARN ADV")), "seconds": seconds, "time": round(time.time()),
-            "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1"}
+            "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1",
+            "stage1_views": os.environ.get("OT_STAGE1_VIEWS") == "1",
+            "viewsha_not_checked": [x for x in warns if x.startswith("WARN VIEWSHA-NOT-CHECKED ")]}
 
 
-def verify_record(rec, plan, asbuilt=None):
+def verify_record(rec, plan, asbuilt=None, stage1=False):
     """STALE-PRE guard (KV-AREA-HUB 12-10: pre.json + pre.done copied from the e17 chain into varD / varV / varH made the chain skip its own PRE;
     the copied START-SETTLE PASS was genuine for plan 297b6440fe69 and wrong for plan 3916d45f3c23).  -> list of FAIL lines, [] when the record
     was written by a PRE of THIS plan (sha256 of the plan file), passed, and (when --asbuilt is given) of this as-built."""
@@ -5143,6 +5226,8 @@ def verify_record(rec, plan, asbuilt=None):
             out.append(f"FAIL PRE-STALE pre.json was run on another as-built (sha {ab[:12]}, this {str(file_sha(asbuilt))[:12]})")
     if rec.get("pre_record") is not None and not record_complete(rec["pre_record"]):
         out.append("FAIL PRE-STALE pre.json does not name every class as run (stopped early, or written by an older gate): re-run PRE")
+    if (rec.get("pre_record") or {}).get("stage1_views") and not stage1:
+        out.append("FAIL PRE-STALE pre.json is a stage-1 check (stage-1 views accepted): it vouches for no signature path (verify --stage1-views)")
     if rec.get("result") != "PASS":
         out.append(f"FAIL PRE-STALE pre.json result is {rec.get('result')!r}, not PASS")
     return out
@@ -5151,7 +5236,7 @@ def verify_record(rec, plan, asbuilt=None):
 def store_record(rec, env=None):
     """write rec into the record store (<store>/<plan sha 16>/<record sha 16>.json, atomic) -> path, or None"""
     env = os.environ if env is None else env
-    if env.get("OT_PRE_RECORD", "on") == "off" or not rec.get("plan_sha256") or not record_complete(rec):
+    if env.get("OT_PRE_RECORD", "on") == "off" or not rec.get("plan_sha256") or not record_complete(rec) or rec.get("stage1_views"):
         return None
     if "PYTEST_CURRENT_TEST" in env and not env.get("OT_PRE_RECORD_DIR"):     # tests never write the shared store
         return None
@@ -5191,6 +5276,8 @@ def main(argv=None):
     c.add_argument("--list", action="store_true", help="print the resolved input paths (cleanup keep set)")
     c.add_argument("--json")
     c.add_argument("--quiet", action="store_true")
+    c.add_argument("--signed-views", help="VIEWSHA: the signed view table (default $OT_SIGNED_VIEW_SHA, else the tree's)")
+    c.add_argument("--stage1-views", action="store_true", help="VIEWSHA: declare a stage-1 check (accepts the table's stage1_views; default: signature path)")
     c.add_argument("--tier", choices=GP.TIERS, help="block (default, $OT_PRE_TIER): report-only classes are not run; report / all: they run, "
                                                     "their findings are WARN REPORT-ONLY (gate_policy.py)")
     c.add_argument("--types", help="FP-CONVERGE-S81: judge only these types (fnmatch globs, comma list or @file); per-type classes solve only them, "
@@ -5215,6 +5302,7 @@ def main(argv=None):
     vr.add_argument("--json", required=True)
     vr.add_argument("--plan", required=True)
     vr.add_argument("--asbuilt")
+    vr.add_argument("--stage1-views", action="store_true", help="the caller is a stage-1 path: a stage-1 PRE record counts")
     m = sub.add_parser("mkproof")
     m.add_argument("--plan", required=True)
     m.add_argument("--baseline-plan")
@@ -5238,7 +5326,7 @@ def main(argv=None):
         except (OSError, ValueError) as e:
             rec = None
             print(f"FAIL PRE-STALE {a.json} unreadable: {type(e).__name__}")
-        bad = verify_record(rec, a.plan, a.asbuilt) if rec is not None else ["FAIL PRE-STALE no record"]
+        bad = verify_record(rec, a.plan, a.asbuilt, a.stage1_views) if rec is not None else ["FAIL PRE-STALE no record"]
         for b in bad:
             print(b)
         print(f"PRE-VERIFY {'FAIL' if bad else 'PASS'} json={a.json} plan_sha256={str(file_sha(a.plan))[:12]}")
@@ -5248,6 +5336,10 @@ def main(argv=None):
         Path(a.out).write_text(json.dumps(pr, indent=1) + "\n")
         print(f"{a.out}: {len(pr['types'])} types, result {a.result}")
         return 0
+    if a.signed_views:                               # VIEWSHA: the same table for the kit generator (GENDRY) and the record digest
+        os.environ["OT_SIGNED_VIEW_SHA"] = str(Path(a.signed_views).absolute())
+    if a.stage1_views:
+        os.environ["OT_STAGE1_VIEWS"] = "1"
     tier = GP.tier_of(a.tier)
     if tier == "block":                              # explicit in the skip list, so the base cache key and the PRE record carry it
         a.skip = list(a.skip) + [c for c in GP.SKIP_IN_BLOCK if c not in a.skip]
@@ -5263,7 +5355,8 @@ def main(argv=None):
 def pending_never_inherited(pdiff):
     """DEFER-COVERED 12-22: a PENDING-COVERED line is never inherited from a PRE-DIFF base that is pending too (both plans
     unresolved is still unresolved): such lines move from pdiff["inherited"] back to pdiff["new"] (in place; returns pdiff)"""
-    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED ", "FAIL ANCHORDRY-ACCEPT "))]
+    keep = [x for x in pdiff["inherited"] if x.startswith((f"FAIL {PENDING_CLASS} ", f"FAIL {PENDING_CLASS}-LOOSENED ", "FAIL ANCHORDRY-ACCEPT ",
+                                                           "FAIL VIEWSHA-"))]      # VIEWSHA 12-30: a stale view in the base plan is no baseline
     if keep:
         pdiff["inherited"] = [x for x in pdiff["inherited"] if x not in keep]
         pdiff["new"] = pdiff["new"] + keep
@@ -5318,7 +5411,7 @@ def run_check(a):
         for x in lst + fails + warns + [x for x in f if x.startswith("PASS ")]:
             print(x)
     else:
-        for x in adv:                                    # PRECHECK-R2: advisories reach the plan lanes even from --quiet callers
+        for x in adv + [w for w in warns if w.startswith("WARN VIEWSHA-NOT-CHECKED ")]:      # VIEWSHA: never silent
             print(x)
     unchecked = [x for x in fails if x.split()[1].endswith("-UNCHECKED")]
     try:
@@ -5333,10 +5426,11 @@ def run_check(a):
     print(f"PLAN-GATE-PRE {'UNCHECKED' if unchecked and len(unchecked) == len(fails) else 'FAIL' if fails else 'PASS'} tree={a.tree} plan={a.plan} findings={len(fails)}"
           + (" classes=" + ",".join(sorted({x.split()[1].split('-')[0] for x in fails})) if fails else "")
           + (f" advisories={len(adv)}" if adv else "")
+          + (" signed-views=NOT-CHECKED" if prec["viewsha_not_checked"] else "")
           + (f" base={a.base} inherited={len(pdiff['inherited'])} gone={len(pdiff['gone'])}" if pdiff is not None else ""))
     if a.json:
         rec = {"tree": a.tree, "plan": a.plan, "plan_sha256": prec["plan_sha256"], "result": prec["result"], "findings": fails,
-               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "reset_forms": prec["reset_forms"],
+               "advisories": adv, "passes": prec["passes"], "pre_record": prec, "viewsha_not_checked": prec["viewsha_not_checked"], "reset_forms": prec["reset_forms"],
                "reset_receipt": {"resign_required": sorted(k for k, v in resign.items() if v["verdict"] == "RE-SIGN-REQUIRED"),
                                  "no_receipt": sorted(k for k, v in resign.items() if v["verdict"] == "NO-RECEIPT")}}
         if pdiff is not None:

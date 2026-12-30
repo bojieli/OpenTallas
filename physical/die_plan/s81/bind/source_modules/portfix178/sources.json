@@ -4,16 +4,42 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/hostb/dsdv_hostb_seqhost_mux.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_hostb_seqhost_mux.sv",
-      "sha256": "84cc15d882c4d7fbd7b19931fd74a86455b4471da81c6357dbacaeaa4f52b8f5",
+      "sha256": "94cb3b1bf1092d8d150f2c6891a58e76ebabbb054c7eb57dda614c142e5e7248",
       "origin_commit": "4460aee667",
-      "actual_frozen_650_identical": true
+      "actual_frozen_650_identical": false,
+      "composition": "origin_commit plus later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "84cc15d882c4d7fbd7b19931fd74a86455b4471da81c6357dbacaeaa4f52b8f5",
+          "commit": "c02fa9f5bc9",
+          "note": "true at c02fa9f5bc9; stale in this file from 0abab048377 until this correction"
+        },
+        {
+          "sha256": "94cb3b1bf1092d8d150f2c6891a58e76ebabbb054c7eb57dda614c142e5e7248",
+          "commit": "e777d403544",
+          "note": "bytes of main at e4883a3b744; commits to this file since c02fa9f5bc9: 0abab048377 4866b38c2ce 2a9ca341e5f e593df1c698 e777d403544"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_l20s.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_l20s.sv",
-      "sha256": "47dfc9031ac3f2d0ec0fd176ea1d72e4c1fb4ad42e4c913b62ea0e75903dbedc",
+      "sha256": "3d67b93554ef712392e4fd1a26ab458a88e7b598d23c8faec905deccefe614ca",
       "origin_commit": "4460aee667",
-      "actual_frozen_650_identical": true
+      "actual_frozen_650_identical": false,
+      "composition": "origin_commit plus later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "47dfc9031ac3f2d0ec0fd176ea1d72e4c1fb4ad42e4c913b62ea0e75903dbedc",
+          "commit": "c02fa9f5bc9",
+          "note": "true at c02fa9f5bc9; stale in this file from e02645283f6 until this correction"
+        },
+        {
+          "sha256": "3d67b93554ef712392e4fd1a26ab458a88e7b598d23c8faec905deccefe614ca",
+          "commit": "54450ae8b42",
+          "note": "bytes of main at e4883a3b744; commits to this file since c02fa9f5bc9: e02645283f6 d8c855b766a 48d49db1490 f93495530bc 4e2b8ec7783 5b1b2e8b5f9 0b47cb8f965 36ab4cad3f5 7d770e093da 54450ae8b42"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/hostb/dsdv_hostb_stage_hbc.sv",
@@ -32,9 +58,9 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_rg3.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_rg3.sv",
-      "sha256": "cbbd5eb1b07c27d845be5c752102f30e4720bfa38b92af44b9a44e7d47accf5f",
+      "sha256": "feff982713b02647426c0f055e501ae62f5b42881c909300f826393519a14677",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); + f60ba09972 (11-01 scan-word cast); + DIE-S81-85 11-09 source event: opt-in OT_IDX_RG3_PRIME hunk (default OFF, verilator -E identical to the prior bytes)",
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); + f60ba09972 (11-01 scan-word cast); + DIE-S81-85 11-09 source event: opt-in OT_IDX_RG3_PRIME hunk (default OFF, verilator -E identical to the prior bytes); later source events change these bytes (sha256_history)",
       "sha256_history": [
         {
           "sha256": "54e3d3ebf8a90119d4e6647d58a7146d11e5acda69f51d0dfdaa9a8325d16dbd",
@@ -50,6 +76,11 @@
           "sha256": "cbbd5eb1b07c27d845be5c752102f30e4720bfa38b92af44b9a44e7d47accf5f",
           "commit": "DIE-S81-85 prime source event",
           "note": "prior bytes + OT_IDX_RG3_PRIME hunk (off by default)"
+        },
+        {
+          "sha256": "feff982713b02647426c0f055e501ae62f5b42881c909300f826393519a14677",
+          "commit": "2d2291f3f76",
+          "note": "bytes of main at e4883a3b744; commits to this file since 7b4138bf30f: 2d2291f3f76"
         }
       ]
     },
@@ -63,16 +94,28 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_rg3_nq.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_rg3_nq.sv",
-      "sha256": "ec1013d7f3d61572420ee570559457f4ca632bbd1110ea3a8847c022abeeb6e5",
+      "sha256": "80ed6e06b7e3839ddb6bb1f8069c83805ee9aa2faec35a18a5ae8f52bedfa627",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "ec1013d7f3d61572420ee570559457f4ca632bbd1110ea3a8847c022abeeb6e5",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 2d2291f3f76 until this correction"
+        },
+        {
+          "sha256": "80ed6e06b7e3839ddb6bb1f8069c83805ee9aa2faec35a18a5ae8f52bedfa627",
+          "commit": "2d2291f3f76",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 2d2291f3f76"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_rg3_nq_native.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_rg3_nq_native.sv",
-      "sha256": "c462c830782cf32888edfb1e651ca4fd3f1449a0b56ee4a1f7d75eeff91aafff",
+      "sha256": "a610f6f5d3388ac6117d5ab623ccc7b97d12e31023951ee9f6bdd70ab22661a6",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); + 6e220e31bf (11-01 NQ 16-bit cast); + DIE-S81-85 11-09 source event: opt-in OT_IDX_RG3_PRIME hunk (default OFF, verilator -E identical to the prior bytes)",
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); + 6e220e31bf (11-01 NQ 16-bit cast); + DIE-S81-85 11-09 source event: opt-in OT_IDX_RG3_PRIME hunk (default OFF, verilator -E identical to the prior bytes); later source events change these bytes (sha256_history)",
       "sha256_history": [
         {
           "sha256": "93587aeede69232d7209c5bf9673c0417e3364d39198ac6115c6b924aa4e373c",
@@ -88,15 +131,32 @@
           "sha256": "c462c830782cf32888edfb1e651ca4fd3f1449a0b56ee4a1f7d75eeff91aafff",
           "commit": "DIE-S81-85 prime source event",
           "note": "prior bytes + OT_IDX_RG3_PRIME hunk (off by default)"
+        },
+        {
+          "sha256": "a610f6f5d3388ac6117d5ab623ccc7b97d12e31023951ee9f6bdd70ab22661a6",
+          "commit": "2d2291f3f76",
+          "note": "bytes of main at e4883a3b744; commits to this file since 7b4138bf30f: 2d2291f3f76"
         }
       ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/idx/dsdv_idx_tree.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_tree.sv",
-      "sha256": "4b9717536bceab7bd2299c45206e276b04130dc049afc4f303bc07b8d61e2337",
+      "sha256": "e9b35d78c9a2780b00cb57448b356a5693fd7d3ab3cc951bbd17a546f370064b",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "4b9717536bceab7bd2299c45206e276b04130dc049afc4f303bc07b8d61e2337",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 956b6dc3d10 until this correction"
+        },
+        {
+          "sha256": "e9b35d78c9a2780b00cb57448b356a5693fd7d3ab3cc951bbd17a546f370064b",
+          "commit": "956b6dc3d10",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 956b6dc3d10"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/pv_so/dsdv_pv_so_program.sv",
@@ -108,121 +168,313 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/pv_so/dsdv_svc_rs_pvso_entry.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_svc_rs_pvso_entry.sv",
-      "sha256": "c18c9d77e786467dba1eeb305dc0f033dd047df23791fc683c91ad7347d0c3b5",
+      "sha256": "195a1c8cb337b983befc286d735286f91680b723cf34261088fff6090304270d",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "c18c9d77e786467dba1eeb305dc0f033dd047df23791fc683c91ad7347d0c3b5",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 73bf4b6948d until this correction"
+        },
+        {
+          "sha256": "195a1c8cb337b983befc286d735286f91680b723cf34261088fff6090304270d",
+          "commit": "87fc4be8def",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 73bf4b6948d 6ad4914428c d21cf7be964 35ff3c3d726 87fc4be8def"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c1x/ot_s81sl_slice_c1x_lp.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c1x_lp.sv",
-      "sha256": "231a274fa5753b94e270df5654e69a746acc8dc19726e2b52a97c82f5e8edffc",
+      "sha256": "5467c4c9bb1ec20bb0d29e0278e3353aa4405c30bfbe1d65b10c7b67c56b68bf",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "231a274fa5753b94e270df5654e69a746acc8dc19726e2b52a97c82f5e8edffc",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "5467c4c9bb1ec20bb0d29e0278e3353aa4405c30bfbe1d65b10c7b67c56b68bf",
+          "commit": "63676d718d5",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c1x_k8/ot_s81sl_slice_c1x_k8_lp.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c1x_k8_lp.sv",
-      "sha256": "85bf077ebf1330e722c5d8fbf50b7844658f7984ac47af95e91a5634d9412958",
+      "sha256": "226bb97b2f50f7fe8bfb31c55c7b71123a772d4bac08193b86f435d9d97a9407",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "85bf077ebf1330e722c5d8fbf50b7844658f7984ac47af95e91a5634d9412958",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "226bb97b2f50f7fe8bfb31c55c7b71123a772d4bac08193b86f435d9d97a9407",
+          "commit": "63676d718d5",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c1x_k8_cap5/ot_s81sl_slice_c1x_k8_cap5_lp.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c1x_k8_cap5_lp.sv",
-      "sha256": "72e694bcaf94e41449a71ea80d9bd0b26a43aa563a7fd68fc77359b33e9be67a",
+      "sha256": "135515a1164d0b7bc8b3da1b0fa9e9570eecd901e18ce3c6164cc99e79473947",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "72e694bcaf94e41449a71ea80d9bd0b26a43aa563a7fd68fc77359b33e9be67a",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "135515a1164d0b7bc8b3da1b0fa9e9570eecd901e18ce3c6164cc99e79473947",
+          "commit": "63676d718d5",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c1x_k8_cap5r/ot_s81sl_slice_c1x_k8_cap5r_lp.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c1x_k8_cap5r_lp.sv",
-      "sha256": "6e0eba953fe9eee4a8f8fb87f860cd7fd710128e09b4bf1694e24fec53aa05aa",
+      "sha256": "f61e107440a7dd82f4526ab1737e2fc09110316f1a8764ad5e8cc766a083c143",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "6e0eba953fe9eee4a8f8fb87f860cd7fd710128e09b4bf1694e24fec53aa05aa",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "f61e107440a7dd82f4526ab1737e2fc09110316f1a8764ad5e8cc766a083c143",
+          "commit": "c8fa50e37b2",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5 3422122b1f7 caf52c53769 c8fa50e37b2"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/landed/c3x/ot_s81sl_slice_c3x_lp.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c3x_lp.sv",
-      "sha256": "6d0ce47e637010f51de20a22ceb44442dd2ea205c7883a8cc01815e1efc456e1",
+      "sha256": "bdf9c1fef82a57853b40a7b5f5b0b4e443bc9a3b69dec2d31111a2c371627654",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "6d0ce47e637010f51de20a22ceb44442dd2ea205c7883a8cc01815e1efc456e1",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "bdf9c1fef82a57853b40a7b5f5b0b4e443bc9a3b69dec2d31111a2c371627654",
+          "commit": "63676d718d5",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81_mu72_lnland.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81_mu72_lnland.sv",
-      "sha256": "10a0f33047ee5a6b6b9909c75c7a126e21f90c3409e2251aa02d7f7a96877f36",
+      "sha256": "29a1a109fc56de982b68d1d950853753373a6b8dc706d6c84a3a9b8dbda0b81c",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "10a0f33047ee5a6b6b9909c75c7a126e21f90c3409e2251aa02d7f7a96877f36",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 5fdc503ee05 until this correction"
+        },
+        {
+          "sha256": "29a1a109fc56de982b68d1d950853753373a6b8dc706d6c84a3a9b8dbda0b81c",
+          "commit": "204f8dac0c9",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 5fdc503ee05 204f8dac0c9"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81sl_slice_lepe_mu_72.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepe_mu_72.sv",
-      "sha256": "9293ab2ca9ae7aee754de6b450fb5802f47839d8bd13b173afbf598d9143dba5",
+      "sha256": "3ae9ac32a1145ae41f08401062f21e4ac7cef44dae1cc558a4313f8114aacc98",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "9293ab2ca9ae7aee754de6b450fb5802f47839d8bd13b173afbf598d9143dba5",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3422122b1f7 until this correction"
+        },
+        {
+          "sha256": "3ae9ac32a1145ae41f08401062f21e4ac7cef44dae1cc558a4313f8114aacc98",
+          "commit": "c837edf7e9f",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3422122b1f7 caf52c53769 5d970590f58 c837edf7e9f"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81sl_slice_lepe_nh_mu_72.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepe_nh_mu_72.sv",
-      "sha256": "a262c6d4c02b135ec90973e5e82858c22a8e5628d0f084267aa10810f9bbfa91",
+      "sha256": "e290f961dc11b359da666a26be592d6ad1a0a5407ad78db96166dbe1490fbb2d",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "a262c6d4c02b135ec90973e5e82858c22a8e5628d0f084267aa10810f9bbfa91",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3422122b1f7 until this correction"
+        },
+        {
+          "sha256": "e290f961dc11b359da666a26be592d6ad1a0a5407ad78db96166dbe1490fbb2d",
+          "commit": "c837edf7e9f",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3422122b1f7 caf52c53769 5d970590f58 c837edf7e9f"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81sl_slice_lepw_mab_hbc_prod_mu_72.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepw_mab_hbc_prod_mu_72.sv",
-      "sha256": "5ceedc0a46179da5fc358f1798eeb3237b0f1736bfd45e48e21e4d10299bb17e",
+      "sha256": "d80b82568fd86b4aa184bb0d29ddbd352db1048d51beaede03837b5ed72fcc00",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "5ceedc0a46179da5fc358f1798eeb3237b0f1736bfd45e48e21e4d10299bb17e",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3422122b1f7 until this correction"
+        },
+        {
+          "sha256": "d80b82568fd86b4aa184bb0d29ddbd352db1048d51beaede03837b5ed72fcc00",
+          "commit": "c837edf7e9f",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3422122b1f7 caf52c53769 815c2839988 5d970590f58 c837edf7e9f"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81sl_slice_lepw_mab_hbc_r4d_mu_72.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepw_mab_hbc_r4d_mu_72.sv",
-      "sha256": "90a2f779040ff9e83f61c55866d69b5bef7ae77515cf0c087f35325cb25a1501",
+      "sha256": "79d6664e6844cb4bfeb36399dff4483954c12de0b1f371ab035291025170e465",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "90a2f779040ff9e83f61c55866d69b5bef7ae77515cf0c087f35325cb25a1501",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3422122b1f7 until this correction"
+        },
+        {
+          "sha256": "79d6664e6844cb4bfeb36399dff4483954c12de0b1f371ab035291025170e465",
+          "commit": "c837edf7e9f",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3422122b1f7 caf52c53769 5d970590f58 c837edf7e9f"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/mu72/ot_s81sl_slice_lepw_mu_72.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lepw_mu_72.sv",
-      "sha256": "fac5277dfae5ea6f9980d7c02fb13789bb6ccaeba3d8e4d0857c84b5a2287bd6",
+      "sha256": "7a545b7d75c6422b9efe84598bc19581dc0b2767d57ed7a006818d9d1e011fd8",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "fac5277dfae5ea6f9980d7c02fb13789bb6ccaeba3d8e4d0857c84b5a2287bd6",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3422122b1f7 until this correction"
+        },
+        {
+          "sha256": "7a545b7d75c6422b9efe84598bc19581dc0b2767d57ed7a006818d9d1e011fd8",
+          "commit": "c837edf7e9f",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3422122b1f7 caf52c53769 5d970590f58 c837edf7e9f"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice.sv",
-      "sha256": "5892695c2f80c6e66ec7364d5bc87cda9ff0a4330d0bf347d2843ba44fa7fa4e",
+      "sha256": "aa80fc52394dba83bfd55da2de9449320f4f388d4ca55e972a8f52760d910326",
       "origin_commit": "4460aee667",
       "composition": "clean 3-way: current main + (26028effcf -> 4460aee667); main-only changes since 26028effcf kept"
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice_c1x.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c1x.sv",
-      "sha256": "1e6bc3b1db65777cef6df38b7684abefda138763172d70ffd8fec54bd0bb17c0",
+      "sha256": "5adff35e2b9689890140af7c47b982f6fceff72c3e00ac8bdfd0f173adcadc02",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "1e6bc3b1db65777cef6df38b7684abefda138763172d70ffd8fec54bd0bb17c0",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "5adff35e2b9689890140af7c47b982f6fceff72c3e00ac8bdfd0f173adcadc02",
+          "commit": "c8fa50e37b2",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5 c8fa50e37b2"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice_c3x.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_c3x.sv",
-      "sha256": "f9b50fe138d91ecf7239f7101574209d76bdbdf0abef337876c00eba1604fba4",
+      "sha256": "74e50daed5d8f300a172d0c89fba6e663a11bc844b6956df3b0222f497373814",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "f9b50fe138d91ecf7239f7101574209d76bdbdf0abef337876c00eba1604fba4",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from e46e22c3d77 until this correction"
+        },
+        {
+          "sha256": "74e50daed5d8f300a172d0c89fba6e663a11bc844b6956df3b0222f497373814",
+          "commit": "c8fa50e37b2",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: e46e22c3d77 63676d718d5 c8fa50e37b2"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_slice_lep.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice_lep.sv",
-      "sha256": "429141a0ee0f3d1f5c021b395e284e6b345c78e57b1edd80cbbbb026a83f6bd8",
+      "sha256": "341c32cf69a561073df520ff99aba67f428004f07c1cd3b0b62f5682d168e6cf",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "429141a0ee0f3d1f5c021b395e284e6b345c78e57b1edd80cbbbb026a83f6bd8",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 30205bf4fe3 until this correction"
+        },
+        {
+          "sha256": "341c32cf69a561073df520ff99aba67f428004f07c1cd3b0b62f5682d168e6cf",
+          "commit": "bce5b3cebc8",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 30205bf4fe3 31fcf236383 3367432685d 319f91aaf18 aec264abc80 ea670e75519 f9681588a5d 6eed04f985a f43a1bd8cb6 bce5b3cebc8"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xg.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_xg.sv",
-      "sha256": "140f9a5508b4fb44a4755f2b8add34efc5d839a088e9064e406ed34453afb5b6",
+      "sha256": "824700b93a92e60cda81f11fcc23c4547efea093e4123465eba8a3406e46e9f6",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "140f9a5508b4fb44a4755f2b8add34efc5d839a088e9064e406ed34453afb5b6",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from b12d983ca25 until this correction"
+        },
+        {
+          "sha256": "824700b93a92e60cda81f11fcc23c4547efea093e4123465eba8a3406e46e9f6",
+          "commit": "b12d983ca25",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: b12d983ca25"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xg_xo.sv",
@@ -241,16 +493,40 @@
     {
       "original_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xgt_xo.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_xgt_xo.sv",
-      "sha256": "6a0f8b10b86647104f42dce6b861840a00c041e5677ae633a883491300ba910b",
+      "sha256": "acbec655098ccfb3636e5a3331b00478f02dcad809ed63b5d444b2c3f8d3fc08",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "6a0f8b10b86647104f42dce6b861840a00c041e5677ae633a883491300ba910b",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 3b3e07b4757 until this correction"
+        },
+        {
+          "sha256": "acbec655098ccfb3636e5a3331b00478f02dcad809ed63b5d444b2c3f8d3fc08",
+          "commit": "3b3e07b4757",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 3b3e07b4757"
+        }
+      ]
     },
     {
       "original_path": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_fv.sv",
       "assembly_path": "physical/die_plan/s81/bind/source_modules/portfix178/dsdv_svc_rs_fv.sv",
-      "sha256": "a907fccce06d15b164d6aa169dd986b7469de4e6bc223ef4543c4e601ce42946",
+      "sha256": "c1f73af3a35e76ea27bf7b2515ae741d2bd3574554080f4fdab54b7782560163",
       "origin_commit": "4460aee667",
-      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf)"
+      "composition": "exact 4460aee667 (current main == 4460 parent 26028effcf); later source events change these bytes (sha256_history)",
+      "sha256_history": [
+        {
+          "sha256": "a907fccce06d15b164d6aa169dd986b7469de4e6bc223ef4543c4e601ce42946",
+          "commit": "441e2fb399f",
+          "note": "true at 441e2fb399f; stale in this file from 6ad4914428c until this correction"
+        },
+        {
+          "sha256": "c1f73af3a35e76ea27bf7b2515ae741d2bd3574554080f4fdab54b7782560163",
+          "commit": "87fc4be8def",
+          "note": "bytes of main at e4883a3b744; commits to this file since 441e2fb399f: 6ad4914428c 65082b70d0c 87fc4be8def"
+        }
+      ]
     }
   ]
 }

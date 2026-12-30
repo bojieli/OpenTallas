@@ -272,7 +272,19 @@ module ot_pl_land_local_r #(
     // Writer counter age at reader origin, modulo 2*D:
     // (reader_reset_release_edge - writer_reset_release_edge) mod (2*D).
     // The bind derives both release ages; this changes no data latency.
-    parameter integer EPOCH_BIAS = 0
+    parameter integer EPOCH_BIAS = 0,
+    // RVLD (opt-in, default 0 = unchanged netlist; define OT_S81_LPL_RVLD sets 1; S81 serdes): the read side does not take
+    // the writer's slot-valid word; `warm` alone qualifies the output.  It removes the one-cycle vld route from the write
+    // ring to every read chunk (serdes t2/t15/t16: u_lpl_5_w vld -> o, -78..-284 ps over about 650 um).  0 cycles.
+    // CONTRACT, both halves, per writer/reader pair (dw / dr = reset stages from the common source to each side's rq):
+    //   release:   K + (dr - dw) > EPOCH_BIAS % D   (the reader never reads a slot before it is written)
+    //   assertion: dr <= dw                         (else the reader keeps emitting stale words until its own reset)
+    // A build with the define on is checked on its synthesized netlist by tools/s81_link/check_pl_land_reset_order.py.
+`ifdef OT_S81_LPL_RVLD
+    parameter integer RVLD = 1
+`else
+    parameter integer RVLD = 0
+`endif
 ) (
     input wire ck, rsi,
     input wire [D*W-1:0] bank,
@@ -309,8 +321,20 @@ module ot_pl_land_local_r #(
             if (32'(rc) == K-1) warm <= 1;
             read_oh <= {read_oh[D-2:0], read_oh[D-1]};
         end
-    always @(posedge ck) o <= (warm && selected_valid) ? selected : {W{1'b0}};
+    wire emit;
+    generate if (RVLD != 0) begin : g_rvld
+`ifdef LPLC_MUT_RVLD
+        assign emit = 1'b1;                        // bench mutant: no warm-up qualifier, unwritten slots reach o
+`else
+        assign emit = warm;
+`endif
+    end else begin : g_wvld
+        assign emit = warm && selected_valid;
+    end endgenerate
+    always @(posedge ck) o <= emit ? selected : {W{1'b0}};
 `ifndef SYNTHESIS
+    always @(posedge ck) if (RVLD != 0 && rq && warm && !selected_valid)
+        $error("LAND_FAULT %m: RVLD read of an unwritten slot (reset release or assertion order, see RVLD above)");
     reg fault = 0;
     always @(posedge ck) if (warm && selected_valid && !fault) begin
         for (integer j=0;j<D;j=j+1) if (read_oh[j] && epo[j*(AW+1)+:AW+1] != expected_epoch) begin

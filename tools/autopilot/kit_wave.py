@@ -12862,7 +12862,7 @@ CHAIN_WAIT_SLICE_S = 1800                                # one ot-wait --kit cal
 CHAIN_NOT_RUN_RETRIES = 2                                # ot-run answered NOT RUN (never admitted) / signoff_chain deferred (rc 75): relaunch
 CHAIN_RETRY_WAIT_S = 120
 CHAIN_STAGES = GT.CHAIN_STAGES
-CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK")
+CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK", "OT_SELF_ALIAS")
 STAGE1_SPOOL_PY = r'''
 import hashlib, json, os, socket, sys, time
 a = json.loads(sys.argv[1]); out = {}
@@ -13950,6 +13950,32 @@ ENV_EFFECT_MARK = "ENV_EFFECT_CONFIG_BEGIN"
 ENV_EFFECT_STAGE_MARK = "ENV_EFFECT_STAGE_BEGIN"
 
 
+def env_hook_pass(sp, run, remote, K):
+    """ENV-HOOK-PASS 12-30: put the requested knobs a kit hook reads, and nothing carries into the container, into config.mk (env_effect.hook_pass_script).
+    -> '' or the error text (the launch must fail, at every stage: the run would build without what was asked, or with another value that config.mk
+    already holds).  Opt-out: spec env_hook_pass false."""
+    pairs = EE.hook_pass_candidates(sp.get("gen_env") or {}) if sp.get("env_hook_pass") is not False else []
+    if not pairs:
+        return ""
+    rc, txt = run("env_hook_pass", remote(EE.hook_pass_script(pairs, K)), idempotent=True)
+    if rc:
+        return "could not write config.mk: " + (str(txt or "").strip()[-600:] or f"rc {rc}")
+    bad = EE.hook_conflicts(pairs, txt)
+    if bad:
+        return "; ".join(f"{k}={v!r} requested but config.mk holds {g!r}" for k, v, g in bad)
+    added = re.findall(rf"(?m)^{EE.HOOK_PASS_MARK} (OT_[A-Z0-9_]+)$", str(txt or ""))
+    if added:
+        env = sp.get("gen_env") or {}
+        print(f"KW_ENV_HOOK_PASS {sp.get('die')}/{sp.get('item')}: added to config.mk: " + " ".join(f"{k}={env[k]}" for k in added), flush=True)
+    return ""
+
+
+def env_effect_environ(sp):
+    """the environment the stage switch of ENV-EFFECT is judged in: the launcher's, with the spec's OT_STAGE / OT_STAGE1_STRICT on top
+    (ENV-HOOK-PASS 12-30: judged on the launcher's alone, every stage-2 kit was "stage 1" and the refusal became an advisory line)"""
+    return dict(os.environ, **{k: str(v) for k, v in (sp.get("gen_env") or {}).items() if k in ("OT_STAGE", "OT_STAGE1_STRICT")})
+
+
 def env_effect_refusal(sp, run, remote, K):
     """LAUNCH-GUARD 11-23 (COORD; FAM-S81-MISC kit 1 class, the 11-21 private-kit env miss): every OT_* the launcher requests in gen_env (OT_GEN_<X> as OT_<X>)
     that the current tools write into a kit config.mk must appear there with that value after gen / stage resume, else the mismatch text ('' = OK).
@@ -14019,8 +14045,8 @@ def env_early_refusal(sp, spec_path, sh):
                          for k, v, _ in un if (k, v, _) not in sure]
         if sure:
             text = EE.describe_unreached(sure)
-            adv = _s1_advisory("ENV-EFFECT", text)       # same judgement as after generation: OT_STAGE of THIS process
-            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the launch runs with OT_STAGE=2 or 3 in its environment]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
+            adv = _s1_advisory("ENV-EFFECT", text, environ=env_effect_environ(sp))       # same judgement as after generation: the spec's OT_STAGE
+            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the spec or the launcher sets OT_STAGE=2 or 3]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
     return out
 
 
@@ -16227,6 +16253,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         print(f"KW_FF_LIB_EXACT {sp['die']}/{T}: " + " | ".join(ff)[:600], flush=True)
     # KW-RESUME-1: record the kit's gen-time inputs (K/.kw_inputs.json) before any gate writes into K; a later
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
+    _hp = env_hook_pass(sp, run, remote, K)              # before the inputs record: the added lines are part of the generated kit
+    if _hp:
+        return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-HOOK-PASS {_hp}", f"{G}:{K}/config.mk")
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
     pfo = f"preflight.{int(time.time())}.json"            # kit_preflight --out receipts are write-once
     pdir = os.path.dirname(plan)
@@ -16254,7 +16283,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         try:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
             import stage_profile as _STG
-            if _STG.advisory("ENV-EFFECT", _ee, out=sys.stdout):
+            if _STG.advisory("ENV-EFFECT", _ee, environ=env_effect_environ(sp), out=sys.stdout):
                 _ee = ""
         except ImportError:
             pass
@@ -28343,8 +28372,9 @@ def self_ssh_env(hostname=None, env=None):
     env = os.environ if env is None else env
     alias = SELF_ALIAS.get(hostname or os.uname().nodename)
     shim = str(Path(__file__).resolve().parent.parent / "fleet" / "selfssh")
+    if alias:
+        env["OT_SELF_ALIAS"] = alias                    # also when the shim is inherited: PATH may carry it while the variable was dropped
     if alias and shim not in env.get("PATH", "").split(":"):
-        env["OT_SELF_ALIAS"] = alias
         env["PATH"] = shim + ":" + env.get("PATH", "/usr/bin:/bin")
     return alias
 

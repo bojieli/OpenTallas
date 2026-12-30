@@ -220,6 +220,51 @@ def _ssh_cat(host, path, timeout=60):
         return None
 
 
+# ENV-HOOK-PASS 12-30 (S81-SERDES OT_CHN_PAD_TARGET / _HOLD_FLOOR): a knob a .tcl hook reads with ::env, which no generator exports and the runner
+# does not pass into the container, is silently lost.  config.mk exports reach the hooks, so the requested value is appended there.
+HOOK_PASS_MARK = "KW_ENV_PASS"
+HOOK_HAVE_MARK = "KW_ENV_HAVE"
+_SAFE_WORD = r"[A-Za-z0-9_.,:+/@=^|()\[\]*?-]+"
+SAFE_VALUE = re.compile(rf"{_SAFE_WORD}(?: {_SAFE_WORD})*")      # no $ # \ quote or newline: make would not keep them as written
+
+
+def hook_pass_candidates(gen_env, known=None):
+    """-> [(key, value)] of requested OT_* knobs that no generator of the current tools exports (OT_STAGE and the OT_GEN_* gen switches excluded).
+    "off" and "0" are values: a hook with a default on reads them."""
+    known = known_keys() if known is None else known
+    out = []
+    for k, v in sorted((gen_env or {}).items()):
+        k, s = str(k), str(v).strip()
+        if re.fullmatch(r"OT_[A-Z0-9_]+", k) and k != STAGE_KEY and not k.startswith("OT_GEN_") and not target(k, known) and SAFE_VALUE.fullmatch(s):
+            out.append((k, s))
+    return out
+
+
+def hook_pass_script(pairs, kit):
+    """shell for the kit's host: append `export K = V` to kit/config.mk for every pair a kit hook (*.tcl) reads and neither config.mk nor run_kit.sh
+    (-e K / K=) already carries.  Safe to run twice.  Prints `KW_ENV_PASS K` per line added, `KW_ENV_HAVE <line>` per assignment config.mk already
+    holds (hook_conflicts() compares it); rc 3 when a line cannot be written."""
+    body = [f"cd {shlex.quote(kit)} 2>/dev/null || exit 0", "[ -f config.mk ] || exit 0"]
+    for k, v in pairs:
+        reads = rf"env\({k}\)|env[[:space:]]+{k}([^A-Z0-9_]|$)"
+        in_cfg = rf"^[[:space:]]*(override[[:space:]]+)?(export[[:space:]]+)?{k}[[:space:]]*[:?+]?="
+        in_run = rf"""-e[[:space:]]+["']?{k}([^A-Z0-9_]|$)|(^|[^A-Z0-9_]){k}="""
+        body.append(f"if ! grep -qsE -e {shlex.quote(reads)} ./*.tcl; then :\n"
+                    f"elif grep -qsE -e {shlex.quote(in_cfg)} config.mk; then grep -E -e {shlex.quote(in_cfg)} config.mk | sed 's/^/{HOOK_HAVE_MARK} /'\n"
+                    f"elif ! grep -qsE -e {shlex.quote(in_run)} ../run_kit.sh ./run_kit.sh; then\n"
+                    f'  [ -z "$(tail -c1 config.mk)" ] || echo >> config.mk\n'
+                    f"  printf '%s\\n' {shlex.quote(f'export {k} = {v}')} >> config.mk || exit 3\n"
+                    f"  echo {HOOK_PASS_MARK} {k}\nfi")
+    return "\n".join(body + ["exit 0"])
+
+
+def hook_conflicts(pairs, script_out):
+    """-> [(key, requested, value in config.mk)] of hook knobs config.mk already sets to something else (the run would use config.mk's value)"""
+    lines = re.findall(rf"(?m)^{HOOK_HAVE_MARK} (.*)$", str(script_out or ""))
+    have = parse_mk("\n".join(re.sub(r"\s+#.*$", "", re.sub(r"^\s*override\s+", "", ln)) for ln in lines))
+    return [(k, v, have[k]) for k, v in pairs if k in have and not same(v, have[k], k)]
+
+
 def running_kits(ap_dir, now=None, live_s=6 * 3600):
     """-> [(label, gen_env, host, kit dir)] of the wave attempts in flight and the private specs whose run-item is still live"""
     now = time.time() if now is None else now

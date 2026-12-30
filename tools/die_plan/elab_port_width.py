@@ -584,6 +584,30 @@ def run(yjs, ab=None, stubs=None, srcs=(), defines=(), top=None):
     return dict(lines=lines(rep), masters=rep, n_declarations=len(decls))
 
 
+RESIZE = re.compile(r"^Warning: Resizing cell port (\S+) from (\d+) bits to (\d+) bits\.", re.M)
+
+
+def resized_ports(out):
+    """Yosys `hierarchy` cuts or extends a connection to the port's declared width before it writes the netlist JSON, so
+    check() sees equal widths there (a 16 bit control source under an 18 bit die net read as 0 mismatches).  The only
+    trace is the elab log.  [(cell port, connected bits, declared bits)]; None = no elab log."""
+    try:
+        t = (Path(out) / "asbuilt.yosys.log").read_text(errors="replace")
+    except OSError:
+        return None
+    return list(dict.fromkeys((p, int(a), int(b)) for p, a, b in RESIZE.findall(t)))
+
+
+def resize_lines(rz, max_lines=20):
+    if rz is None:
+        return ["LIST ELAB-PORT-WIDTH-RESIZED not checked: no asbuilt.yosys.log"]
+    out = [f"WARN ELAB-PORT-WIDTH-RESIZED {p} connected {a} bits, port {b} bits (resized by yosys hierarchy)"
+           for p, a, b in rz[:max_lines]]
+    if len(rz) > max_lines:
+        out.append(f"LIST ELAB-PORT-WIDTH-RESIZED ... {len(rz) - max_lines} more in elab_port_width.json")
+    return out + [f"LIST ELAB-PORT-WIDTH-RESIZED {len(rz)} cell ports (report only)"]
+
+
 def bind_report(yjs, ab, out):
     """bind hook (report only): never raises; writes OUT/elab_port_width.json and returns the finding lines"""
     try:
@@ -591,9 +615,11 @@ def bind_report(yjs, ab, out):
         stubs = out / "asbuilt_lib_stubs.sv"
         tops = [t for t in (ab.get("_elab_top"), ab.get("top")) if t and t in yjs.get("modules", {})]
         r = run(yjs, ab, stubs if stubs.is_file() else None, sources_of(out), top=tops[0] if tops else None)
+        rz = resized_ports(out)
+        r["resized"] = rz
         (out / "elab_port_width.json").write_text(json.dumps(r, indent=1, default=str) + "\n")
         unres = [ln for ln in r["lines"] if "-UNRESOLVED " in ln]
-        return ([ln for ln in r["lines"] if "-UNRESOLVED " not in ln][:-1] + unres[:5]
+        return (resize_lines(rz) + [ln for ln in r["lines"] if "-UNRESOLVED " not in ln][:-1] + unres[:5]
                 + ([f"LIST ELAB-PORT-WIDTH-UNRESOLVED ... {len(unres) - 5} more in {out / 'elab_port_width.json'}"]
                    if len(unres) > 5 else []) + r["lines"][-1:])
     except Exception as e:     # report-only: a crash here must never stop the bind
