@@ -10490,3 +10490,9 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798642804	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/f69b0e6b7152.odb	?	f69b0e6b7152.odb	plant	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798642804	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/cc4bb4ef46a3/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	RESIGN-M4
 1798642804	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/5bec17c17c76	?	5bec17c17c76	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	RESIGN-M4
+1798643704	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t30__cl1653104c/new.odb	?	slice_station__t30	m8w	SILENT	log silent 2.9 h (> 1 h)	no-odb-yet	DRC-FIX
+1798643704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/8bd586b2026d	?	8bd586b2026d	plant	SILENT	log silent 2.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798643704	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t28/new.odb	?	slice_station__t28	m8w	SILENT	log silent 2.3 h (> 1 h)	no-odb-yet	DRC-FIX
+1798643704	/srv/opentallas-scratch2/claude/QC-QFD/u/dn0.eco2/new.odb	?	new.odb	m8w	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-QFD
+1798643704	/srv/opentallas-scratch2/claude/rt/45f5d1d14387	?	45f5d1d14387	run	SILENT	log silent 2.4 h (> 1 h)	no-odb-yet	COORD
+1798643704	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/0e32ae482405	?	0e32ae482405	plant	SILENT	log silent 2.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
