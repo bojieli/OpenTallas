@@ -96701,3 +96701,14 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 00:56 PST DIED [SVC-SCORE] ot-run oth-ubuntu-1522359-1798620889 on ubuntu: rc=1 after 112 s, ended 00:56:33, log none, cmd: --mem 4 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SVC-SCORE/work/lb -- bash /srv/opentallas-scratch2/claude/SVC-SCORE/ | class=NO-LOG cause=rc 1 after 112 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 00:57 PST HOST-UP epyc14 after 15 min
 - OPS-LANE 00:59 PST trend: epyc10 scratch2 578481 MB (floor 50 GB), epyc14 scratch2 729693 MB (floor 150 GB).
+- 2026-12-30 00:59 PST FLEET-FIX HOST TABLE 08:59Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 294 GB | 0 | 462 GB free | new folders ok |
+  | epyc7 | 0 GB | 16 (1374 GB, oldest 0.2 h) | 622 GB free | new folders ok |
+  | epyc8 | 68 GB | 4 (582 GB, oldest 0.1 h) | 685 GB free | new folders ok |
+  | epyc9 | 11 GB | 4 (284 GB, oldest 0.2 h) | 317 GB free | new folders ok |
+  | epyc10 | 189 GB | 7 (627 GB, oldest 1.0 h) | 564 GB free | new folders ok |
+  | epyc13 | 5 GB | 1 (134 GB, oldest 2.5 h) | 99 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 63 GB | 25 (1564 GB, oldest 0.1 h) | 712 GB free | new folders ok |
+  | intel3 | 37 GB | 8 (819 GB, oldest 0.1 h) | 278 GB free | new folders ok |
