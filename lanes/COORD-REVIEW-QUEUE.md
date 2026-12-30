@@ -49626,3 +49626,4 @@ epyc10: ok
 epyc13: oth-ubuntu-2181345-1798661692.scope
 epyc14: ok
 intel3: ok
+- 2026-12-30 12:25 PST DIED [COUNT] ot-run otrun-tolerant-swine-2725278 on tolerant-swine: rc=78 after 2 s, ended 12:25:09, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/v6/f91f25ba9f94 --mem 16 --threads 2 -- docker run --rm --network n | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 107 GB free < floor 150 GB (th
