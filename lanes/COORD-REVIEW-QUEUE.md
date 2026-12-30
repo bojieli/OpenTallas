@@ -49251,3 +49251,4 @@ intel3: ok
   - epyc7 pid 2168093 598 h lane CODEX-AC (last post 562 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 598 h lane CODEX-AC (last post 562 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 598 h lane CODEX-AC (last post 562 h ago): bash watch_sta.sh epyc9
+- 2026-12-30 11:17 PST DIED [hub-coord] ot-run oth-ubuntu-3799820-1798656765 on tolerant-swine: rc=1 after 1493 s, ended 11:17:35, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc9 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 1493 s: no log at none (the job named no log; stdout/stderr were not files)
