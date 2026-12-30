@@ -1,4 +1,4 @@
-# 2026-12-30 07:15 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
+# 2026-12-30 08:38 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
 HEAD	hd_ctl	none
 HEAD	hd_ctl_e	none
 HEAD	hd_ctl_n	none
@@ -386,7 +386,6 @@ S81	col_h9_r0_p5__t1__pv8995e794	none
 S81	col_h9_r0_p5__t1__pvb22875c0	none
 S81	col_h9_r0_p5__t1__pvbca8d846	none
 S81	col_h9_r0_p5__t1__pvc1b82625	none
-S81	col_h9_r0_p5__t1__pvc6e5797f	none
 S81	col_h9_r0_p5__t1__pvc93af856	none
 S81	col_h9_r0_p5__t1__pveda1ecc9	none
 S81	col_h9_r0_p5__t1__pvee6f8140	none
@@ -728,10 +727,4 @@ S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	none
 S81	svc_hi_dsdv_svc_pvso_entry__t2	none
 S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	none
 S81	svc_hi_dsdv_svc_rs__t1_rs	none
-S81	svc_hi_dsdv_svc_rs__t2	none
-S81	svc_hi_dsdv_svc_rs__t2_att	none
-S81	svc_hi_dsdv_svc_rs__t3	none
 S81	svc_hi_dsdv_svc_rs__t3_rs	none
-S81	svc_hi_dsdv_svc_rs__t4	none
-S81	svc_hi_dsdv_svc_rs__t4_att	none
-S81	svc_hi_dsdv_svc_rs__t5_att	none

@@ -1,4 +1,4 @@
-# 2026-12-30 07:15 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
+# 2026-12-30 08:38 COUNT. db_sha12	dirty|clean	detail (clean = four M1/V1 rules 0, deck b418059d58de, planted control)
 0136c2c909ec	dirty	b19f census M1.S.2=32 M1.S.6=1 V1.S.4=340
 016f78086baf	dirty	b19f census M1.S.2=1508 M1.S.6=138
 0225e7973106	dirty	b19f census M1.S.2=62 M1.S.6=120 V1.S.4=28
@@ -250,11 +250,13 @@ f64f1cffa6db	dirty	M1.S.2=110 S.4-5=0 S.6=1563 V1.S.4=87
 f9cb03b476b4	dirty	b19f census M1.S.2=41 M1.S.4-5=1 M1.S.6=57
 fc082a9674e9	dirty	b19f census M1.S.2=28 V1.S.4=256
 fd8a6e2aea5e	dirty	b19f census M1.S.2=382 M1.S.6=147
+0057e5b6e9e7	clean	01ad9c714235, control PASS
 089d7f0226c9	clean	b418, control PASS
 09de8060064c	clean	01ad9c714235, control PASS
 0afb01c400a9	clean	01ad9c714235, control PASS
 156159ac90b8	clean	01ad9c714235, control PASS
 1e5707924c63	clean	01ad9c714235, control PASS
+28f41a0d19a3	clean	01ad9c714235, control PASS
 33122f38e90e	clean	b418, control PASS
 3587c36ec3c2	clean	b418, control PASS
 38a5c12a15e3	clean	b418, control PASS
