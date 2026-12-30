@@ -49337,3 +49337,4 @@ intel3: ok
 - OPS-LANE 11:41 PST trend: epyc10 scratch2 182784 MB (floor 50 GB), epyc14 scratch2 78183 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 11:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 9 GB < 20 GB
 - 2026-12-30 11:42 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 19:42Z
+- 2026-12-30 11:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14843 min, rt/current fcf3990494ab: exit 4 (see /home/ubuntu/merge-queue/log)
