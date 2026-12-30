@@ -221,3 +221,55 @@ def test_plan_budget_partial_or_unrelated_taps_do_not_cover(tmp_path):
     assert CC.plan_budget(t, c, ['clk']) == {}
     with pytest.raises(CC.ContractError, match='missing'):
         CC.load(c, require_signed=False, plan_type=t)
+
+
+def two_pin_view(tmp_path, dead, ports=('clk',)):
+    """node with a second liberty clock pin ck2; `ports` = the clock ports the signed per-port census has registers on."""
+    c=core(tmp_path)
+    lib=Path(c['lib'])
+    text=lib.read_text(); block=text[text.index('pin(clk) {'):text.rindex('} }')]
+    lib.write_text(text.replace(block, block+block.replace('pin(clk)','pin(ck2)')))
+    assert set(CC.C.lib_clocks(lib))=={'clk','ck2'}
+    rec=signed(); rec['inputs']=dict(odb_sha256='a'*64)
+    for x in rec['corners'].values():
+        x['insertion_all']=dict(n=40005)
+        x['port_pinflops']={p:dict(n=2058) for p in ports}
+    (tmp_path/'signoff.json').write_text(json.dumps(rec))
+    stat={k:dict(mean_ps=m,n=2058,basis='pin_register_mean',source=k) for k,m in (('tt',245.9),('ff',199.6))}
+    pins={'clk':stat}
+    if dead is not None: pins['ck2']=dead
+    (tmp_path/'clock_contract.json').write_text(json.dumps(dict(schema=CC.SCHEMA,view_lib_sha256=CC.digest(lib),
+        signed=True,signoff_verdict='SIGNED',pins=pins)))
+    return c
+
+
+def dead_pin(**kw):
+    d=dict(follows='clk',sinks=0,n=0,odb_sha256='a'*64,followed_pin_registers=40005,source='net probe'); d.update(kw)
+    return dict(no_clock_sinks=d)
+
+
+def test_sinkless_pin_follows_the_clocked_pin_and_claims_no_registers(tmp_path):
+    v=CC.load(two_pin_view(tmp_path,dead_pin()))
+    assert v['ck2']['corners']['tt']['mean_ps']==v['clk']['corners']['tt']['mean_ps']==245.9
+    assert v['ck2']['corners']['ff']['n']==0 and v['clk']['corners']['ff']['n']==2058
+    assert v['ck2']['corners']['tt']['basis']=='follows_clocked_pin'
+
+
+def test_pin_with_sinks_and_no_mean_still_fails(tmp_path):
+    # no entry at all: never a silent default
+    with pytest.raises(CC.ContractError,match='mean'):
+        CC.load(two_pin_view(tmp_path,None,ports=('clk','ck2')))
+
+
+def test_pin_with_sinks_declared_sinkless_fails(tmp_path):
+    with pytest.raises(CC.ContractError,match='census'):
+        CC.load(two_pin_view(tmp_path,dead_pin(),ports=('clk','ck2')))
+
+
+@pytest.mark.parametrize('dead',[
+    dead_pin(sinks=1), dead_pin(n=1), dead_pin(source=''), dead_pin(odb_sha256='b'*64),
+    dead_pin(followed_pin_registers=40004), dead_pin(follows='ck2'), dead_pin(follows=None),
+    dict(dead_pin(),tt=dict(mean_ps=1,n=1,basis='pin_register_mean',source='x')), {}])
+def test_sinkless_pin_guards(tmp_path,dead):
+    with pytest.raises(CC.ContractError):
+        CC.load(two_pin_view(tmp_path,dead))
