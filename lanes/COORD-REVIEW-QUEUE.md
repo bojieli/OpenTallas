@@ -95629,3 +95629,13 @@ intel3: ok
 - 2026-12-29 20:00 PST FLEET ALERT epyc8 scratch2 free 32 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-29 20:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;
 - 2026-12-29 20:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:00 PST FLEET HOSTS TABLE 2026-12-29 20:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 309 / 1007 | 176 | 31.39 / 96 | ? / ? | -
+  epyc8 | 839 / 1007 | 34 | 9.73 / 96 | ? / ? | -
+  epyc9 | 923 / 1007 | 148 | 4.41 / 96 | ? / ? | -
+  epyc10 | 948 / 1007 | 121 | 5.66 / 96 | ? / ? | -
+  epyc13 | 708 / 1007 | 48 | 25.21 / 96 | ? / ? | -
+  epyc14 | 865 / 1007 | 75 | 10.69 / 96 | ? / ? | -
+  intel3 | 544 / 1007 | 167 | 31.17 / 112 | ? / ? | -
+  intel2 | 599 / 1007 | 88 | 20.21 / 112 | ? / ? | -
