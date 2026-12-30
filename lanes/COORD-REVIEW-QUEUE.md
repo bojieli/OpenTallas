@@ -50396,3 +50396,4 @@ intel3: ok
 - 2026-12-30 14:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 14:40 PST trend: intel3 scratch2 79998 MB.
 - 2026-12-30 14:40 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
+- 2026-12-30 14:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:40Z
