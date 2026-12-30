@@ -33,3 +33,4 @@ d1954d1bfdce	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, 
 3913e827c5b1	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w553 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
 bf5b5f19dd9b	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
 7ce749e62461	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
+09de8060064c	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w652 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
