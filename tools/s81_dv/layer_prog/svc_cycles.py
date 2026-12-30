@@ -31,6 +31,7 @@ registers between them (seams), and a programme without their dates gives wrong 
 import gzip
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -134,7 +135,32 @@ def _by_slice(name, v, top):
     return {s: v[s] for s in SIDS}
 
 
-def level(res, provisional=False):
+def ro_stretch(ro, roles=None):
+    """RO_SL = ro (OT_SVC_RO_SL): {slice: extra P.V pad}, {half: added P.V latency}.  The RTL multiplies the slice's drain slot
+    rs_pvslot_all by ro, but the slot is its 40-cycle window 40 k (k = tile in the half) less the slice's own tree delay
+    (svc_rs_tree.py), and the delay does not stretch.  With r = 40 k - slot, a pad of (ro - 1) (r - min r of the half) puts the
+    half's windows exactly 40 ro apart at the entry; every word then arrives -(ro - 1) min r later than ro x its nominal window."""
+    zero = dict.fromkeys(SIDS, 0), dict.fromkeys(HALVES, 0)
+    if ro == 1:
+        return zero
+    text = Path(roles or ROOT / 'rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh').read_text()
+    rom = text[text.index('function automatic [21:0] rs_role'):]
+    tile = {f'{int(s):02d}': int(h, 16) & 15 for s, h in re.findall(r"4'd(\d+):\s*rs_role = 22'h([0-9a-fA-F]+)", rom[:rom.index('endfunction')])}
+    body = text[text.index('function automatic [9:0] rs_pvslot_all'):]
+    body = body[:body.index('endfunction')]
+    body = re.sub(r'`ifdef RTLGAP_MUT_ALLQ_SLOT.*?`else(.*?)`endif', r'\1', body, flags=re.S)
+    slot = {f'{int(s):02d}': int(v) for s, v in re.findall(r"4'd(\d+):\s*rs_pvslot_all = 10'd(\d+)", body)}
+    pvw = int(re.search(r'RS_PVW = (\d+)', text)[1])
+    if sorted(slot) != SIDS:
+        raise ValueError('svc boot: rs_pvslot_all does not name the 16 slices')
+    r = {s: pvw * (tile[s] % 8) - slot[s] for s in SIDS}
+    low = {h: min(r[s] for s in SIDS if sid_half(s) == h) for h in HALVES}
+    if any(v > 0 for v in low.values()):
+        raise ValueError(f'svc boot: drain slots later than their windows: {low}')
+    return ({s: (ro - 1) * (r[s] - low[sid_half(s)]) for s in SIDS}, {h: -(ro - 1) * low[h] for h in HALVES})
+
+
+def level(res, provisional=False, ro=1, roles=None):
     """the boot values of one bind from its svc_arrival_check res.json: start offsets, the P.V pads that let every slice of a half return
     its words after the same delay, and that delay.  One GO starts both halves, so the check has to run with --go-offset 0: the offsets
     then also carry the difference between the halves and the root node needs no second GO.
@@ -166,8 +192,12 @@ def level(res, provisional=False):
     paths = paths_of(dict(res, slices=slices, start_offsets=start, pv_pad=None))
     own = {s: sum(paths[s][k] for k in DRIFT) for s in SIDS}
     lat = {h: max(own[s] for s in SIDS if sid_half(s) == h) for h in HALVES}
-    pad = _by_slice('P.V pads', {s: lat[sid_half(s)] - own[s] for s in SIDS}, PAD_MAX)
-    paths = {s: dict(paths[s], pv=paths[s]['pv'] + pad[s]) for s in SIDS}
+    lanes = {s: lat[sid_half(s)] - own[s] for s in SIDS}
+    extra, later = ro_stretch(ro, roles)
+    pad = _by_slice('P.V pads', {s: lanes[s] + extra[s] for s in SIDS}, PAD_MAX)
+    lat = {h: lat[h] + later[h] for h in HALVES}
+    # the table's pv: the same added P.V latency for every slice of a half (extra[s] levels the stretched slots, it adds none)
+    paths = {s: dict(paths[s], pv=paths[s]['pv'] + lanes[s] + later[sid_half(s)]) for s in SIDS}
     return dict(start_offsets=start, pv_pad=pad, pv_lat_add=lat, pv_drift={s: lat[sid_half(s)] for s in SIDS}, so_paths=paths,
                 e_minus_w=0, torn=torn, provisional=bool(torn))
 
@@ -236,9 +266,12 @@ def check_p_path(adds, res):
         raise ValueError('svc cycles table: the P path is dated too early for this bind: ' + '; '.join(bad))
 
 
-def bind_table(res, plan_sha256):
+def bind_table(res, plan_sha256, ro=1):
     """the cycles table as far as a bind knows it, or None.  PIO, P_ARR and the E - W GO offset are measured, not bound:
-    they stay null, and load() refuses the table until they are filled in"""
+    they stay null, and load() refuses the table until they are filled in.  ro = RO_SL of the bound RTL (ro_stretch)"""
+    if ro > 1:
+        v = level(res, ro=ro)
+        res = dict(res, pv_lat_add=v['pv_lat_add'], pv_drift=v['pv_drift'], so_paths=v['so_paths'])
     lat, drift = res.get('pv_lat_add') or {}, res.get('pv_drift') or {}
     if set(lat) != set(HALVES) or sorted(drift) != SIDS or not res.get('so_paths'):
         return None
@@ -330,8 +363,15 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description='print the "paths" section of a cycles table from svc_arrival_check res.json')
     ap.add_argument('res')
-    paths = paths_of(json.loads(Path(ap.parse_args(argv).res).read_text()))
-    print(json.dumps(paths, indent=1))
+    ap.add_argument('--ro', type=int, default=1, help='return slicing factor of the bound RTL (OT_SVC_RO_SL)')
+    a = ap.parse_args(argv)
+    res = json.loads(Path(a.res).read_text())
+    if a.ro == 1:
+        print(json.dumps(paths_of(res), indent=1))
+        return
+    v = level(res, ro=a.ro)
+    print(f'PV_LAT_W {v["pv_lat_add"]["W"]} PV_LAT_E {v["pv_lat_add"]["E"]}', file=sys.stderr)
+    print(json.dumps(v['so_paths'], indent=1))
 
 
 if __name__ == '__main__':
