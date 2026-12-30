@@ -47419,3 +47419,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 201.3 h: no stage log, cpu idle 0.0 cores, job 201.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 200.6 h: no stage log, cpu idle 0.0 cores, job 200.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 201.3 h: no stage log, cpu idle 0.0 cores, job 201.3 h (hung)
+- 2026-12-30 03:52 PST DIED [KV-UNR-HG] ot-run oth-ubuntu-2803481-1798623731 on tolerant-swine: rc=2 after 7852 s, ended 03:52:59 env=wave+10, log /srv/opentallas-scratch2/claude/KV-UNR-HG/log/kv3_hg_v1p6.grt.run.log, cmd: --strict-host --no-spill --mem 80 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p6_u --hosts intel2 -- bash /srv/ | class=ROUTE-FAIL cause=FAIL_route make exit 2: make: *** [Makefile:603: do-grt] Error 2: tail Elapsed time: 1:42:00.79[h:]min:sec. CP
