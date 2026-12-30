@@ -42,3 +42,17 @@ def test_native_extended_edge_keeps_nominal_pin_site(q, rects, w, h):
         moved = dict(q)
         moved[axis] += .001
         assert G.native_multiport(moved, rects, w, h) is None
+
+
+def test_wrong_way_clock_jog_is_dropped():
+    """dsfd_node_LLd clk[0] as declared by its plan LEF; the second rect fails M4.W.3/W.5/AUX.3."""
+    q = {"name": "clk[0]", "layer": "M4", "x": 43.158, "y": 38.364}
+    face = ["M4", 43.116, 38.352, 43.2, 38.376]
+    jog = ["M4", 43.081, 38.208, 43.121, 38.376]
+    ext = ["M4", 43.121, 38.352, 43.164, 38.376]
+    old = [face, jog, ext]
+    assert G.native_multiport(q, old, 43.2, 77.76) == old  # control: copied verbatim without the filter
+    new = G.strip_wrong_way(old)
+    assert new == [face, ext]
+    assert G.native_multiport(q, new, 43.2, 77.76) == new
+    assert "43.081" not in "\n".join(G.native_multiport_tcl(q["name"], new))

@@ -962,6 +962,22 @@ def stage_native_clock_drt(kd, native_roots):
     return sorted(native_roots)
 
 
+def strip_wrong_way(rects):
+    """Drop M4/M5 wrong-way jogs from declared access metal before the kit copies it verbatim.
+
+    A M4 rect narrower than 44 nm in x but taller than the 24 nm track (M5: the same with x/y swapped) is a
+    stub across the preferred direction: merged DRC M4.W.3 / M4.W.5 / M4.AUX.3 (dsfd_node_LLd clk[0], 12-30).
+    Preferred-direction rects, including short face extensions, are kept unchanged.
+    """
+    def jog(a):
+        if a[0] not in ("M4", "M5"):
+            return False
+        dx, dy = a[3] - a[1], a[4] - a[2]
+        along, across = (dx, dy) if a[0] == "M4" else (dy, dx)
+        return across > 0.024 + 1e-6 and along < 0.044 - 1e-6
+    return [a for a in rects if not jog(a)]
+
+
 def native_multiport(q, rects, w, h):
     """Keep connected same-layer access metal at its original logical pin site."""
     if len(rects) < 2 or any(a[0] != q["layer"] for a in rects):
@@ -2165,7 +2181,7 @@ def main():
         L_ = shapes.get(q["name"], (q["layer"],))[0]
         if L_ != q["layer"] and not rec.get("rtl_dirs"):
             raise SystemExit(f"{mod}: pin {q['name']} layer {q['layer']} != plan LEF {L_}")
-        native = native_multiport(q, native_shapes.get(q["name"], []), w, h) if modern and q["name"] not in interior_clocks else None
+        native = native_multiport(q, strip_wrong_way(native_shapes.get(q["name"], [])), w, h) if modern and q["name"] not in interior_clocks else None
         if q["name"] in native_roots:
             if not modern:
                 raise SystemExit("native_clock_pins requires modern exact native pin placement")

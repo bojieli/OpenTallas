@@ -628,6 +628,7 @@ PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.c
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("unsigned_children.py",               # CHILD-UNSIGNED 12-25: read only by a kit that lists routed, unsigned children
+                           "clock_input_check.tcl", "clock_odb_check.tcl",   # UNCLOCKED 12-30: netlist clock check of the routed database
                            "bind_gate_scope.py",                 # GATE-SCOPE 12-25: read only by a kit with plan_gate_scope.json
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
@@ -3921,6 +3922,65 @@ def short_scan_check(rec):
     return {k: v for k, v in keep.items() if v is not None or k == "shorts"}
 
 
+# ---- unclocked registers / macro clock pins in the database (UNCLOCKED 12-30) ------------------------------------
+CLOCK_ODB_TOOLS = ("clock_odb_check.tcl", "clock_input_check.tcl")
+CLOCK_ODB_COUNTS = re.compile(r"^OT_CLOCK_INPUT real cells (\d+) registers (\d+) open_inputs (\d+) undriven_inputs (\d+) registers_without_clock (\d+)"
+                              r" clock_tied (\d+) macro_inputs_open (\d+) macro_clocks_open (\d+)", re.M)
+
+
+def clock_odb_result(log, rc):
+    """result of a clock_odb_check.tcl log: PASS only with exit 0, a green real run AND a red planted control; FAIL = a measured defect; else NOT RUN"""
+    real = re.search(r"^OT_CLOCK_ODB REAL (PASS|FAIL)", log, re.M)
+    red = re.search(r"^OT_CLOCK_ODB CONTROL RED\b", log, re.M)
+    m = CLOCK_ODB_COUNTS.search(log)
+    res = dict(verdict="NOT RUN", control="RED" if red else "NOT RED")
+    if m:
+        res.update(zip(("cells", "registers", "open_inputs", "undriven_inputs", "registers_without_clock", "clock_tied",
+                        "macro_inputs_open", "macro_clocks_open"), map(int, m.groups())))
+    bad = m and sum(res[k] for k in ("open_inputs", "undriven_inputs", "registers_without_clock", "macro_clocks_open"))
+    if bad:
+        res["verdict"] = "FAIL"
+    elif rc == 0 and m and real and real[1] == "PASS" and red:
+        res["verdict"] = "PASS"
+    else:
+        res["reason"] = f"check did not finish green with a red control (exit {rc})"
+    return res
+
+
+def run_clock_inputs(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
+    """clock_odb_check.tcl on the routed database in the sign-off image; evidence in <out>/clock_inputs/; never raises"""
+    try:
+        db = Path(disc["odb"]).resolve()
+        od = Path(out).resolve() / "clock_inputs"
+        od.mkdir(parents=True, exist_ok=True)
+        for name in CLOCK_ODB_TOOLS:
+            shutil.copyfile(HERE / name, od / name)
+        cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
+               f"-e OT_CIC_ODB=/input.odb {shlex.quote(image)} {OPENROAD} -no_init -exit /out/{CLOCK_ODB_TOOLS[0]}")
+        (od / "cmd.sh").write_text(cmd + "\n")
+        with open(od / "check.log", "w") as lf:
+            rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
+        return dict(clock_odb_result((od / "check.log").read_text(errors="replace"), rc), odb_sha256=_sha_file(db), log=str(od / "check.log"))
+    except Exception as exc:  # noqa: BLE001 - fail closed
+        return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))
+
+
+def clock_inputs_guard(rec):
+    """a register or macro without a clock blocks under every profile; a record of before the check has no key and is not judged here"""
+    c = (rec.get("checks") or {}).get("clock_inputs")
+    if not c or c.get("verdict") == "PASS":
+        return rec
+    why = "clock_inputs: %s (registers_without_clock %s, open_inputs %s, macro_clocks_open %s; %s)" % (
+        c.get("verdict"), c.get("registers_without_clock"), c.get("open_inputs"), c.get("macro_clocks_open"), c.get("reason") or c.get("log"))
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("clock_inputs:")] + [why[:420]]
+    rec["verdict"] = "NOT SIGNED"
+    rec.pop("verdict_text", None)
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 # ---- record checks -------------------------------------------------------------------------------------------------
 INSERTION_BAND_SCHEMA = "opentallas.insertion_band.v1"
 
@@ -4892,7 +4952,10 @@ def evaluate(rec, insertion_target=None):
     uc = unsigned_children_check(_pk)
     if uc is not None:
         put("children_unsigned", uc["verdict"], children=uc["children"], problems=uc["problems"])
-    for k in BLOCKING + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
+    if rec.get("clock_inputs"):                       # UNCLOCKED 12-30: every new sign-off runs it
+        ci = dict(rec["clock_inputs"])
+        put("clock_inputs", ci.pop("verdict"), **ci)
+    for k in BLOCKING + (("clock_inputs",) if "clock_inputs" in ch else ()) + (("macro_libs",) if "macro_libs" in ch else ()) + (("ft_interface",) if "ft_interface" in ch else ()) + \
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("plan_errors",) if "plan_errors" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
@@ -4937,6 +5000,7 @@ def evaluate(rec, insertion_target=None):
     plan_scope_guard(rec)
     unsigned_children_guard(rec)
     capc5r_ck_tap_guard(rec)
+    clock_inputs_guard(rec)
     pair_image_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
@@ -5598,6 +5662,7 @@ def cmd_run(a):
     if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)
+    rec["clock_inputs"] = run_clock_inputs(disc, out, a.image, a.docker)   # UNCLOCKED 12-30
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     had = prior_geometry_results(disc)
     rec["pg_connectivity"] = had.get("pg_connectivity") or run_pg_connectivity(disc, out, a.image, a.docker)

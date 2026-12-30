@@ -28,6 +28,11 @@ IDENTITY = ("die", "item", "attempt", "kit", "stage_fingerprint", "odb_sha256")
 REQUEST = "visual_request.json"
 REVIEW = "visual_review.json"
 PLACE_GEOMETRY = "place_auto_geom.json"
+# A host that cannot open a connection to the review hub (epyc14: no route, no key) reads the copy the reviewer side delivered to it
+# (auto_visual_review.deliver).  The hub stays authoritative: the copy is read only when the hub cannot be reached at all.
+DELIVERED = "visual_review.delivered.json"
+DELIVERY_SCHEMA = "placement-visual-delivery.v1"
+DELIVERY_TTL_S = 7200            # the reviewer refreshes a copy; an unrefreshed one stops counting (a withdrawn GOOD cannot live on)
 
 # Read on the placement host. Require one actual detailed placement, not GP or a stale alternate base.
 CHECKPOINT = """
@@ -111,7 +116,7 @@ def review_advisory(spec=None, environ=None):
 def route_fatal(out, req):
     """True when the recorded review of this request rejects it AND names a route-fatal condition"""
     try:
-        review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(out / REVIEW)
+        review = hub_review(out, req) if req.get("review_hub") else load(out / REVIEW)
     except (OSError, ValueError, KeyError):
         return False
     return review.get("verdict") in ("BAD", "ISSUES") and bool(ROUTE_FATAL_RE.search(json.dumps(review)))
@@ -300,6 +305,41 @@ def central(hub, operation, ident, doc=None):
         return {}
 
 
+def review_sha(review):
+    return hashlib.sha256(json.dumps(review, sort_keys=True).encode()).hexdigest()
+
+
+def hub_unreachable(hub):
+    """True only when no ssh session to HUB can be opened (status 255 / timeout); an answer of any other kind is the hub's answer"""
+    if flow_health.is_local_host(hub):
+        return False
+    try:
+        return subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=5", hub, "true"],
+                              capture_output=True, timeout=15).returncode == 255
+    except (OSError, subprocess.SubprocessError):
+        return True
+
+
+def delivered(path, req, now=None):
+    """the review of the delivered copy at PATH when it is this request's, unaltered and fresh; else {}"""
+    doc = load(Path(path))
+    review, at = doc.get("review"), doc.get("delivered_at")
+    now = time.time() if now is None else now
+    if (doc.get("schema") != DELIVERY_SCHEMA or not sha256(req.get("request_id")) or doc.get("request_id") != req["request_id"]
+            or doc.get("hub") != req.get("review_hub") or not isinstance(review, dict) or doc.get("review_sha256") != review_sha(review)
+            or not isinstance(at, (int, float)) or not -300 <= now - at <= DELIVERY_TTL_S):
+        return {}
+    return review
+
+
+def hub_review(out, req):
+    """the review of a request that names a review hub: the hub's, else (hub unreachable) the delivered copy in OUT"""
+    review = central(req["review_hub"], "read", req.get("request_id"))
+    if not review and out is not None and (Path(out) / DELIVERED).is_file() and hub_unreachable(req["review_hub"]):
+        review = delivered(Path(out) / DELIVERED, req)
+    return review
+
+
 def request(out, res, spec_sha256, checkpoint, hub="", spec_path=None):
     host, _, kit = str(res.get("kit") or "").partition(":")
     fp = (res.get("stage_fp") or {}).get("place")
@@ -339,7 +379,7 @@ def source_good(path):
     req = load(Path(path) / REQUEST)
     if verdict(Path(path), req) != "GOOD":
         return req, None
-    review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(Path(path) / REVIEW)
+    review = hub_review(path, req) if req.get("review_hub") else load(Path(path) / REVIEW)
     return req, review
 
 
@@ -371,7 +411,7 @@ def carry(out, req, source):
 def verdict(out, req):
     if req.get("schema") != REQUEST_SCHEMA or not all(req.get(k) for k in IDENTITY):
         return ""
-    review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(out / REVIEW)
+    review = hub_review(out, req) if req.get("review_hub") else load(out / REVIEW)
     if review.get("schema") != REVIEW_SCHEMA or any(review.get(k) != req[k] for k in IDENTITY):
         return ""
     value = review.get("verdict")
