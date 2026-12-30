@@ -49378,3 +49378,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 209.3 h: no stage log, cpu idle 0.0 cores, job 209.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 208.6 h: no stage log, cpu idle 0.0 cores, job 208.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 209.3 h: no stage log, cpu idle 0.0 cores, job 209.3 h (hung)
+- 2026-12-30 11:52 PST DIED [KV-UNR-PC] ot-run otrun-renewed-glider-557686 on renewed-glider: rc=78 after 3 s, ended 19:52:35 env=wave+12, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u8/pnr.run.u8.log, cmd: --strict-host --no-spill --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u8 --hosts  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (111 of 150 GB scratch free); a draining host takes n
