@@ -58,6 +58,7 @@ module tb_dsdv_gunit (input wire clk);
         if (rst_n && vo_n != 0) begin
             if (gotn < nexp && vo_n == exq[gotn]) begin
                 if (gotn == 0) lr = cyc - tsc;
+                if (gotn == 1) $display("GUNITW case %0d weight row after %0d", c, cyc - tsc);
                 if (gotn == 3) lh = cyc - thp;
                 gotn = gotn + 1;
             end else begin errs = errs + 1; if (errs < 8) $display("ERR case %0d unexpected vo_n beat (got %0d of %0d)", c, gotn, nexp); end

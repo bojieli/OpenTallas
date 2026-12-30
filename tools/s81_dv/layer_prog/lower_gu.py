@@ -152,7 +152,20 @@ def rw_form_delta(defines=None):
 
 RT_LAT_N, RT_LAT_S = RT_LAT_BASE_N + rt_form_delta(), RT_LAT_BASE_S + rt_form_delta()
 RW_GAP_BASE = 101               # gf2 IDs -> first weights row (L3 ot_s81_su_rw, measured)
-RW_GAP = RW_GAP_BASE + rw_form_delta()  # gf3 102, gf4 103; GF5 SV does not traverse this reply
+# GUNIT-REGEN 12-29: the parent falling-edge stage on the gather reply (dsdv_gunit.sv, `ifdef OT_S81_GUNIT_GSNEG, off in
+# the RTL of record) adds one edge to the weights reply only: the ids row (RT_LAT_N / _S) and HC latency do not move
+# (run_gunit_bench.sh, 8 cases: weight row 164 -> 165).  A kit that builds the define schedules with
+# OT_GUNIT_PARENT_DEFINES=OT_S81_GUNIT_GSNEG; unset = the schedule of record, unchanged.
+PARENT_DEFINES_ENV = 'OT_GUNIT_PARENT_DEFINES'
+
+
+def parent_rw_delta(defines=None):
+    import os
+    d = re.split(r'[\s,]+', os.environ.get(PARENT_DEFINES_ENV, '')) if defines is None else defines
+    return 1 if 'OT_S81_GUNIT_GSNEG' in d else 0
+
+
+RW_GAP = RW_GAP_BASE + rw_form_delta() + parent_rw_delta()  # gf3 102, gf4 103; GF5 SV does not traverse this reply
 import sys as _sys                                  # noqa: E402
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from leaf_rows import GU_ROWS                       # noqa: E402  (TOK-S81-GAPS/GU: the allocated leaf-store rows)
