@@ -3713,6 +3713,15 @@ def phy_region_rows_tcl(rects):
             "set prr_rects {" + " ".join("{" + " ".join(f"{v:g}" for v in r) + "}" for r in rects) + "}\n" + body)
 
 
+def install_pg_v2m3_fix(kd, post_pdn):
+    """V2.M3.AUX.2 (deck mid.lydrc): the platform M2-M5 connect puts three flush V2 cuts on one wide M3 pad.  Every kit
+    rebuilds those stacks after pdngen (physical/common_flow/v2m3_via_fix.tcl); OT_PG_V2M3_FIX=0 leaves the kit as before."""
+    if os.environ.get("OT_PG_V2M3_FIX", "").strip() == "0":
+        return
+    shutil.copyfile(_common_flow_file("v2m3_via_fix.tcl", Path(__file__).resolve().parents[2]), Path(kd) / "v2m3_via_fix.tcl")
+    post_pdn.append("/work/v2m3_via_fix.tcl")
+
+
 def pg_pin_check_hook_tcl():
     return "\n".join([
         "# GENERATED (OT_PG_PIN_CHECK, PG-PINBAND-1): pin-access check on the open DB right after pdngen",
@@ -10765,6 +10774,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if pg_short_v56_on():       # PG-SHORT-V56: before the pin and rail checks, so they judge the grid that is built
         shutil.copyfile(Path(__file__).with_name("pg_short_v56.tcl"), kd / "pg_short_v56.tcl")
         post_pdn.append("/work/pg_short_v56.tcl")
+    install_pg_v2m3_fix(kd, post_pdn)   # before the pin and rail checks, so they judge the grid that is built
     if pg_pin_check_mode():     # PG-PINBAND-1: pin-access check right after PDN (last POST_PDN step), fails the kit early
         shutil.copyfile(Path(__file__).with_name("pg_pin_check.tcl"), kd / "pg_pin_check.tcl")
         shutil.copyfile(Path(__file__).with_name("pg_cell_keepout.tcl"), kd / "pg_cell_keepout.tcl")
