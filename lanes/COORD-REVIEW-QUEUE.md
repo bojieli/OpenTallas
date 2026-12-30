@@ -97051,3 +97051,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 02:26 DIE-QC epyc14 scratch2 free 683 GB, falling 29 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 02:26 PST trend: intel3 scratch2 249250 MB.
 - 2026-12-30 02:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14288 min, rt/current 59b94c51db26: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 02:27 PST trend: epyc10 scratch2 510349 MB (floor 50 GB), epyc14 scratch2 697235 MB (floor 150 GB).
