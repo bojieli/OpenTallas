@@ -58,5 +58,15 @@ def test_two_clock_nets_are_not_guessed():
     assert O.complete(conns, {"a__clk", "b__clk", "c__clk"}) == conns
 
 
+def test_differently_named_clocks_are_never_tied():
+    for have, open_ in (("wclk", "rclk"), ("ck", "io_clk"), ("a__wclk", "a__rclk")):
+        assert O.complete([(have, "w")], {have, open_}) == [(have, "w")]
+
+
+def test_reset_in_a_clock_domain_is_not_a_clock():
+    lef = "".join(f"  PIN {n}\n    DIRECTION INPUT ;\n  END {n}\n" for n in ("rst_rck", "arst_ck", "rck", "first_clk"))
+    assert O.lef_clock_inputs(lef) == {"rck", "first_clk"}
+
+
 def test_unreadable_view_is_red():
     assert "unreadable" in O.check_rtl(rtl([("a__clk", "clk")]), {}, {"core": "/nowhere/core.lef"})[0]

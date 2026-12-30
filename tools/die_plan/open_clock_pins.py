@@ -4,8 +4,8 @@ A hard-core view may have several clock pins (kv3_head_eighth: g_front/g_t_<t>_u
 connected one of them per instance; synthesis left the others open, STA does not time an open clock pin and nothing
 failed (kv3_hgi 434fbb43a9aa: 90 of 110 macro clock pins open).
 
-complete()  : by construction, an unconnected clock pin takes the net of the instance's connected clock pins (only when
-              they all name one net; otherwise it stays open and the gate fails).
+complete()  : by construction, an open <path>__<leaf> clock pin takes the net of the connected pins of the same leaf
+              name (only when they name one net); anything else stays open and the gate fails.
 check_rtl() : every clock input of every instanced view is connected by name to a non-empty expression.
 
 CLI: open_clock_pins.py --plan PLAN.json --base TREE RTL.sv...   (exit 2 on an open pin)
@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 CLOCK_NAME = re.compile(r"^(?:.*_)?[rwh]?(?:clk|ck)$")
+RESET_NAME = re.compile(r"(?:^|_)p?a?rst")            # rst_rck, arst_ck: a reset in a clock domain, not a clock
 
 
 def lef_clock_inputs(text):
@@ -27,7 +28,7 @@ def lef_clock_inputs(text):
         if not re.search(r"\bDIRECTION\s+INPUT\b", body):
             continue
         base = re.sub(r"\\?\[\d+\\?\]$", "", m.group(1))
-        if CLOCK_NAME.match(base) or re.search(r"\bUSE\s+CLOCK\b", body):
+        if re.search(r"\bUSE\s+CLOCK\b", body) or (CLOCK_NAME.match(base) and not RESET_NAME.search(base)):
             out.add(base)
     return out
 
@@ -52,14 +53,19 @@ def view_clock_pins(plan, base):
 
 
 def complete(conns, pins):
-    """conns [(port, expression)] of one instance -> the same list plus the clock pins it lacked."""
-    have = {p: e for p, e in conns}
-    nets = {str(have[p]).strip() for p in pins if str(have.get(p, "")).strip()}
-    if len(nets) != 1:
-        return conns
-    net = nets.pop()
-    open_ = {p for p in pins if not str(have.get(p, "")).strip()}
-    return [(p, e) for p, e in conns if p not in open_] + [(p, net) for p in sorted(open_)]
+    """conns [(port, expression)] of one instance -> the same list plus the sibling clock pins it lacked.  A sibling is a
+    <path>__<leaf> pin taking the net of the connected <path>__<leaf> pins of the SAME leaf name, only when they all name
+    one net.  Differently named clocks (rclk/wclk, ck/io_clk) are never tied together: they are left to the gate."""
+    have = {p: str(e).strip() for p, e in conns}
+    add = {}
+    for p in pins:
+        if have.get(p) or "__" not in p:
+            continue
+        leaf = p.rsplit("__", 1)[1]
+        nets = {have[q] for q in pins if "__" in q and q.rsplit("__", 1)[1] == leaf and have.get(q)}
+        if len(nets) == 1:
+            add[p] = nets.pop()
+    return [(p, e) for p, e in conns if p not in add] + sorted(add.items())
 
 
 def _close(text, i):
