@@ -13745,3 +13745,4 @@
 - 2026-12-30 10:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.2 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.3 h old (> 12 h); no counted database is released;
 - 2026-12-30 10:22 PST FLEET ALERT epyc8 scratch2 free 103 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 104G; epyc14 99% 91G; epyc9 99% 125G; epyc10 99% 118G; epyc7 99% 122G; intel3 96% 144G;
+- 2026-12-30 10:29 PST FLEET bigproc intel2 10:29 PST: POOL parent pid 3626289 has 27 'python3' workers outside ot-run; parent cmd: python3 lf_disp2.py (outside ot-run; reported only, nothing stopped)
