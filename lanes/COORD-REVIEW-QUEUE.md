@@ -49427,3 +49427,14 @@ intel3: ok
 - 2026-12-30 12:10 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.1 h old (> 12 h); no counted database is released;
 - 2026-12-30 12:11 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 12:11 PST trend: epyc10 scratch2 150326 MB (floor 50 GB), epyc14 scratch2 95437 MB (floor 150 GB).
+- 2026-12-30 12:13 PST FLEET-FIX HOST TABLE 20:13Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 107 GB free < floor 150 GB  |
+  | epyc7 | 66 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 44 GB | 29 (1403 GB, oldest 0.2 h) | 85 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 414 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 80 GB | 13 (719 GB, oldest 1.1 h) | 144 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 211 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 97 GB | 0 | 126 GB free | new folders ok |
+  | intel3 | 152 GB | 0 | 71 GB free | new job folders REFUSED (DRAINING) |
