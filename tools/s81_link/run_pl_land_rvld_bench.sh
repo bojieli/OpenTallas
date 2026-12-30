@@ -16,6 +16,7 @@ case "$m" in *"RVLD FAIL"*) ;; *) echo "PL_LAND_RVLD FAIL (mutant passed)"; exit
 python3 -m pytest -q -p no:cacheprovider "$R/tools/s81_link/test_check_pl_land_reset_order.py" > "$out/reset_order_test.log" 2>&1 \
   || { echo "PL_LAND_RVLD FAIL (reset-order checker controls)"; tail -5 "$out/reset_order_test.log"; exit 1; }
 shift
+[ $(($# % 2)) -eq 0 ] || { echo "PL_LAND_RVLD FAIL (netlist / rtlil arguments must come in pairs)"; exit 1; }
 while [ $# -ge 2 ]; do
   python3 -I "$R/tools/s81_link/check_pl_land_reset_order.py" "$1" "$2" --control || { echo "PL_LAND_RVLD FAIL (reset order: $1)"; exit 1; }
   shift 2
