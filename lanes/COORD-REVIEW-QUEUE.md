@@ -95279,3 +95279,4 @@ intel3: ok
 - 17:56 DIE-QC epyc14 scratch2 free 62 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 17:58 PST trend: intel3 scratch2 226115 MB.
 - 2026-12-29 17:58 PST FLEET ALERT epyc8 scratch2 free 38 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6353 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
