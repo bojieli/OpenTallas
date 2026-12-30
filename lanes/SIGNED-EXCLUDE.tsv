@@ -480,3 +480,6 @@ KV	kv3_hgi_v8	KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault)
 KV	kv3_hgi_v5	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 9430d63fbbb0; timing not shown until a checked clocked database replaces it
 KV	kv3_hgi_v6	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 18fc8c9601e4; timing not shown until a checked clocked database replaces it
 KV	kv3_hgi_v7	HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins, database 57f831116cf6; timing not shown until a checked clocked database replaces it
+S81	dsfd_rstg	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database 4491a8aa8e79; signature off until repaired; routed stays
+QC	sle_cland_w120_s_s3	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database ec7663775f8a; signature off until repaired; routed stays
+S81	ot_s81_cfg7_seq	KNOWN DEFECT 12-30 (COORD): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, DECK-CENSUS), database ead44ef520bf; signature off until repaired; routed stays
