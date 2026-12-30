@@ -224,7 +224,7 @@ def edge_clock_evidence(sdc, lint_context):
     if not math.isclose(root_ps, plan_ps, rel_tol=0, abs_tol=1e-3):
         return {}
     entry = (r"^# PHY-edge clock \(plan clock[.]edge_clocks\): synchronous with clk, period ([0-9]+) x T\n"
-             r"create_clock -name ([A-Za-z_][A-Za-z0-9_]*) -period ([0-9.]+) \[get_ports \2\]$")
+             r"create_clock -name ([A-Za-z_][A-Za-z0-9_]*) -period ([0-9.]+) \[get_ports (?:\2|\{\2\[0\]\})\]$")  # [0]: a one-bit vector port
     allowed = spec.get("port_period_mult")
     if not isinstance(allowed, dict):
         return {}
