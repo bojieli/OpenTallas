@@ -49932,3 +49932,5 @@ intel3: ok
   | epyc13 | 449 GB | 0 | 91 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 69 GB | 0 | 72 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 13:46 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 13:46 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 3bafeddb0637.odb plant [SILENT] epyc9: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
