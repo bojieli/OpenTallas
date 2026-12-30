@@ -95627,3 +95627,5 @@ intel3: ok
 - 2026-12-29 19:59 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - 2026-12-29 20:00 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
 - 2026-12-29 20:00 PST FLEET ALERT epyc8 scratch2 free 32 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-29 20:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:00 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;
