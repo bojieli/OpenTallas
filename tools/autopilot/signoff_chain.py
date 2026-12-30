@@ -351,7 +351,7 @@ def stage_signoff_tool(kit, bundle=None, source=None):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def current_review_allows(review):
+def current_review_allows(review, kit=None):
     """The canonical reviewer may withdraw a GOOD while a route waits for admission."""
     hub = review.get("review_hub")
     if not hub:
@@ -371,8 +371,14 @@ def current_review_allows(review):
         reader = json.JSONDecoder()
         request, offset = reader.raw_decode(result.stdout.lstrip())
         approval = json.loads(result.stdout.lstrip()[offset:])
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return False
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        # only a hub that cannot be reached at all (ssh status 255 / timeout): the copy the reviewer side delivered into the kit
+        unreachable = getattr(exc, "returncode", None) == 255 or isinstance(exc, (OSError, subprocess.TimeoutExpired))
+        copy = delivered_review(kit, hub, ident) if unreachable else None
+        if not copy:
+            return False
+        request, approval = copy
+        print(f"REVIEWED_PLACE_DELIVERED_COPY {ident} (hub {hub} unreachable)", flush=True)
     fields = ("die", "item", "attempt", "kit", "stage_fingerprint", "odb_sha256")
     return (isinstance(request, dict) and isinstance(approval, dict)
             and request.get("schema") == "placement-visual-request.v1"
@@ -381,6 +387,22 @@ def current_review_allows(review):
             and approval.get("schema") == "placement-visual-review.v1"
             and approval.get("verdict") == "GOOD"
             and all(request.get(name) and request.get(name) == approval.get(name) for name in fields))
+
+
+def delivered_review(kit, hub, ident, now=None):
+    """(request, review) of KIT/visual_review.delivered.json when unaltered, fresh and of this request, else None
+    (same rules as private_place_review.delivered, which the sealed admission bundle does not carry)"""
+    try:
+        doc = json.loads((Path(kit) / "visual_review.delivered.json").read_text())
+        request, review, at = doc["request"], doc["review"], doc["delivered_at"]
+        now = time.time() if now is None else now
+        if (doc["schema"] != "placement-visual-delivery.v1" or doc["request_id"] != ident or doc["hub"] != hub
+                or doc["review_sha256"] != hashlib.sha256(json.dumps(review, sort_keys=True).encode()).hexdigest()
+                or not -300 <= now - at <= 7200):
+            return None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return request, review
 
 
 def gate_resume_file(kit):
@@ -425,7 +447,7 @@ def prepare_reviewed_place(kit, runner, goal, review):
         raise ValueError("stock resume cannot reuse the reviewed detailed placement (" + str(why.get("why") or "no reusable place step")[:300]
                          + "); the placement is stale for this kit: rebuild it with kit_wave.py private-spec DIE ITEM --resume-from ATTEMPT_DIR "
                            "--restart-at place (add --probe-only for a cts/grt probe)")
-    if not current_review_allows(review):
+    if not current_review_allows(review, kit):
         raise ValueError("canonical exact placement approval is missing, rejected or changed")
     after = paths[0].stat()
     if (before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_ino, after.st_size, after.st_mtime_ns):
