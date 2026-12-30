@@ -48896,3 +48896,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 207.3 h: no stage log, cpu idle 0.0 cores, job 207.3 h (hung)
 - 2026-12-30 09:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.37 avg60=0.76; load 118.50
 - 2026-12-30 09:53 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 132 GB, falling 15 GB/h, floor 50 GB in 5.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 21 GB/h; QC-CB 11 GB/h units oth-ubuntu-1265571-1798620307,oth-ubuntu-1666269-1798636599,oth-ubuntu-1753818-1798636796,oth-ubuntu-254157-1798626633 +2; TOOLFIX 0 GB/h; PVSO 0 GB/h units oth-ubuntu-3888996-1798379238,oth-ubuntu-737359-1798498559; COUNT 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 09:53 PST trend: intel3 scratch2 150023 MB.
