@@ -49748,3 +49748,4 @@ intel3: ok
 - 2026-12-30 12:50 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
 - 2026-12-30 12:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 12:51 PST trend: epyc10 scratch2 138513 MB (floor 50 GB), epyc14 scratch2 113884 MB (floor 150 GB).
+- 2026-12-30 12:52 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 98 GB, load 157.01 (hw threads 96), job threads ?/?. Redirect the next launches.
