@@ -96417,3 +96417,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-29 23:40 PST FLEET epyc8 disk 23:40 PST: 90% used, 777 GB free (posted on change only: bucket or >=15 GB step; last 811 GB)
 - OPS-LANE 23:40 PST trend: intel3 scratch2 373242 MB.
 - 2026-12-29 23:40 PST DISK-WARN epyc7 /srv/opentallas-scratch: only 150 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-29 23:40 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 174 GB, falling 74 GB/h, floor 50 GB in 1.7 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found AUTO-RETIRE would run on epyc13 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
