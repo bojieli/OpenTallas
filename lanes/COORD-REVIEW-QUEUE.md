@@ -49186,3 +49186,14 @@ intel3: ok
 - 2026-12-30 11:11 PST FLEET watch: epyc8 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 59 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3067538 paused=false oth-ubuntu-2955344-1798624923;45 GB /s81col-c3-pv74ebbc00-1219055-2 paused=false oth-ubuntu-1202478-1798619704;41 GB /otc-997404-14008 paused=false oth-ubuntu-305372-1798617097; No action by me.
 - 2026-12-30 11:11 PST DIED [hub-coord] ot-run oth-ubuntu-320815-1798655666 on tolerant-swine: rc=1 after 2248 s, ended 11:11:39, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 2248 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 11:11 PST FLEET-FIX ALARM local machine / free 26 GB < 40 GB
+- 2026-12-30 11:12 PST FLEET-FIX HOST TABLE 19:12Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 115 GB free < floor 150 GB  |
+  | epyc7 | 26 GB | 0 | 114 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 1 GB | 30 (1280 GB, oldest 0.2 h) | 89 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 417 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 151 GB | 5 (523 GB, oldest 0.1 h) | 224 GB free | new folders ok |
+  | epyc13 | 120 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 152 GB | 3 (370 GB, oldest 0.1 h) | 83 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 78 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
