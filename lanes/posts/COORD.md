@@ -13589,3 +13589,4 @@
 - 2026-12-30 05:32 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
 - 2026-12-30 05:34 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
 - 2026-12-30 05:40 PST FLEET epyc8 disk 05:40 PST: 95% used, 380 GB free (posted on change only: bucket or >=15 GB step; last 404 GB)
+- 2026-12-30 05:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.6 h old (> 12 h); no counted database is released;
