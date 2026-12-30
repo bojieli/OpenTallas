@@ -95059,3 +95059,4 @@ intel3: ok
 - 2026-12-29 16:27 PST FLEET ALERT epyc8 scratch2 free 42 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 16:28 PST trend: intel3 scratch2 240813 MB.
 - 2026-12-29 16:28 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:28Z
+- OPS-LANE 16:29 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63470 MB (floor 150 GB). ALARM epyc14 below 90 GB;
