@@ -1325,7 +1325,7 @@ db:99030f160cea6530/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v2__cle0015330 d
 db:f4de1532d7ed8dd4/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v3 database f4de1532d7ed: KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault); not routed-clean, not timing pass	2026-12-30
 db:fa2ca451d224c340/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v4 database fa2ca451d224: KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault); not routed-clean, not timing pass	2026-12-30
 db:ffb770b4c9835a66/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v8 database ffb770b4c983: KNOWN DEFECT 12-30 (COORD): 90 open macro clock pins (logic fault); not routed-clean, not timing pass	2026-12-30
-db:9430d63fbbb04234/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi_v5 database 9430d63fbbb0: HOLD 12-30 (COORD): SUSPECT, unchecked, same build family as the kv3_hgi databases with 90 open macro clock pins; not routed-clean, not timing pass	2026-12-30
+db:9430d63fbbb04234/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: FAULTY, 90 open macro clock pins (UNCLOCKED final census 12-30, sha verified; was suspect); database 9430d63fbbb0 not to be counted	2026-12-30
 db:18fc8c9601e44c4a/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: FAULTY, 90 open macro clock pins (UNCLOCKED check, COORD 12-30; was suspect); database 18fc8c9601e4 not to be counted	2026-12-30
 db:57f831116cf6edb9/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: FAULTY, 90 open macro clock pins (UNCLOCKED check, COORD 12-30; was suspect); database 57f831116cf6 not to be counted	2026-12-30
 db:434fbb43a9aa5fba/	HOLD	KNOWN-DEFECT[C-UNCLOCKED]: KV kv3_hgi database 434fbb43a9aa: SUSPECT, unchecked older database of a unit withdrawn for open macro clock pins (COORD 12-30); not to be counted until checked	2026-12-30
