@@ -11666,3 +11666,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 587 / 1007 | 541 | 24.68 / 112 | ? / ? | -
 - 2026-12-29 22:02 PST ALERT [FLEET-OPS-R -> COORD] lane quota: FRONTEND-CENSUS on intel3 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-29 22:05 PST HOST-REPORT 2026-12-29 22:05 | tolera L23.64/112 units0 free540G | loved- L40.93/96 units21 free560G | outgoi L72.18/96 units20 free876G | renewe L60.49/96 units15 free737G | civil- L55.02/96 units20 free828G | mighty L124.97/96 units42 free269G | exact- L35.08/96 units22 free933G | helped L76.03/112 units21 free340G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-29 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
