@@ -27,7 +27,7 @@ foreach i [$blk getInsts] {
   if {[$m isFiller] || [$m isEndCap]} continue
   foreach it [$i getITerms] {
     if {![$it isInputSignal] || [$it getNet] eq "NULL"} continue
-    if {[$m isBlock]} { if {$macpin eq "" && [::ot_cic::is_macro_clock [$it getMTerm]]} { set macpin $it }; continue }
+    if {[$m isBlock]} { if {$macpin eq "" && [::ot_cic::is_macro_clock $m [$it getMTerm]]} { set macpin $it }; continue }
     if {$anypin eq ""} { set anypin $it }
     if {![::ot_cic::is_reg $m] || [[$it getMTerm] getSigType] ne "CLOCK"} continue
     if {$regpin eq ""} { set regpin $it }

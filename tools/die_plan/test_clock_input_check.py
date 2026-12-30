@@ -139,3 +139,43 @@ def test_database_form_always_plants_its_control(tmp_path, cells):
     f.write_text(t)
     r = subprocess.run(['tclsh', str(f)], capture_output=True, text=True)
     assert 'OT_CLOCK_ODB CONTROL RED' in r.stdout and 'OT_CLOCK_ODB VERDICT PASS' in r.stdout, r.stdout + r.stderr
+
+
+LIB = """library (l) {
+  cell ("ram") {
+    pin ("dq[0]") {
+      direction : input;
+      timing() {
+        related_pin : "xk";
+        timing_type : setup_rising;
+      }
+    }
+    pin ("xk") { direction : input; }
+    pin ("fw") {
+      clock : true;
+    }
+    pin ("ck_sq") {
+      direction : input;
+      internal_power() { related_pin : "ck_sq"; }
+    }
+  }
+}
+"""
+
+
+@needs_tcl
+@pytest.mark.parametrize('pin, stops', [('xk', True), ('fw', True), ('ck_sq', False)])
+def test_liberty_says_which_macro_pins_are_clocks(tmp_path, monkeypatch, pin, stops):
+    (tmp_path / 'm.lib').write_text(LIB)
+    monkeypatch.setenv('OT_CIC_LIBS', str(tmp_path / 'm.lib'))
+    r = run(tmp_path, extra=f'cell m0 RAM {{{pin} I SIGNAL -}}')
+    assert (r.returncode == 3) == stops, r.stdout + r.stderr
+
+
+@needs_tcl
+@pytest.mark.parametrize('pin, stops', [('fclk', True), ('ft_ck_i_0', True), ('g_t_0_u_l8__clk', True), ('clk_in', True), ('ckf', True), ('hclk', True), ('ck_i', True), ('package_abort', False), ('slice_ack', False), ('i_block', False)])
+def test_without_liberty_the_name_decides_and_is_listed(tmp_path, monkeypatch, pin, stops):
+    monkeypatch.delenv('OT_CIC_LIBS', raising=False)
+    monkeypatch.delenv('LIB_FILES', raising=False)
+    r = run(tmp_path, extra=f'cell m0 RAM {{{pin} I SIGNAL -}}')
+    assert (r.returncode == 3) == stops and f'OT_CLOCK_INPUT_NOLIB post_cts ram' in r.stdout.replace('RAM', 'ram') and pin in r.stdout, r.stdout + r.stderr

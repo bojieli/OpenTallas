@@ -3955,8 +3955,12 @@ def run_clock_inputs(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         od.mkdir(parents=True, exist_ok=True)
         for name in CLOCK_ODB_TOOLS:
             shutil.copyfile(HERE / name, od / name)
-        cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               f"-e OT_CIC_ODB=/input.odb {shlex.quote(image)} {OPENROAD} -no_init -exit /out/{CLOCK_ODB_TOOLS[0]}")
+        # the macro Liberty files say which macro pins are clocks
+        libs = macro_libs(disc.get("kit"), "tt", config=disc.get("library_config"))[0]
+        names = ["/libs/%d_%s" % (n, Path(p).name) for n, p in enumerate(libs)]
+        vol = "".join(f"-v {shlex.quote(str(Path(p).resolve()))}:{c}:ro " for p, c in zip(libs, names))
+        cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out {vol}"
+               f"-e OT_CIC_ODB=/input.odb -e OT_CIC_LIBS={shlex.quote(' '.join(names))} {shlex.quote(image)} {OPENROAD} -no_init -exit /out/{CLOCK_ODB_TOOLS[0]}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / "check.log", "w") as lf:
             rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
