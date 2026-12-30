@@ -96835,3 +96835,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   | epyc13 | 1 GB | 3 (240 GB, oldest 3.0 h) | 96 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 120 GB | 14 (1264 GB, oldest 0.1 h) | 688 GB free | new folders ok |
   | intel3 | 170 GB | 4 (509 GB, oldest 0.1 h) | 271 GB free | new folders ok |
+- 2026-12-30 01:30 PST FLEET epyc8 disk 01:30 PST: 92% used, 647 GB free (posted on change only: bucket or >=15 GB step; last 674 GB)
