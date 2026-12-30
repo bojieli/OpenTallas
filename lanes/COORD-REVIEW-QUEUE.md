@@ -48393,3 +48393,5 @@ intel3: ok
 - 2026-12-30 08:00 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.9 h old (> 12 h); no counted database is released;
 - 2026-12-30 08:01 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): ac61d909bee7 plant [SILENT] epyc14: log silent 1.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 08:01 PST SMELL [SMELL-WATCH -> QC-SIGN-A; cc COORD] 1 kit-class(es): r2 selftest [SILENT] epyc9: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-30 08:01 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.9 h old (> 12 h); no counted database is released;
+- 2026-12-30 08:01 PST [PLACE-S81-LEAF watch] LIVE
