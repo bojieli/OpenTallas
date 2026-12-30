@@ -97126,3 +97126,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 02:57 DIE-QC epyc14 scratch2 free 653 GB, falling 59 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 02:57 PST FLEET load table: 2026-12-30T10:56:24Z | intel2 111.66/112 278GB MemAvailable, disk 93% used | epyc7 65.38/96 221GB MemAvailable, disk 97% used | epyc8 174.68/96 98GB MemAvailable, disk 92% used | epyc9 47.24/96 352GB MemAvailable, disk 97% used | epyc10 106.56/96 238GB MemAvailable, disk 94% used | epyc13 45.76/96 78GB MemAvailable, disk 100% used | epyc14 97.85/96 198GB MemAvailable, disk 91% used | intel3 77.29/112 227GB MemAvailable, disk 93% used
 - OPS-LANE 02:58 PST trend: epyc10 scratch2 487137 MB (floor 50 GB), epyc14 scratch2 667035 MB (floor 150 GB).
+- 2026-12-30 02:59 PST HOST-DOWN epyc14 since 12-30 10:56 UTC: Timeout, server 88.216.197.85 not responding.
