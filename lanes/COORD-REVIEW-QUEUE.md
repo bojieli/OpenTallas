@@ -49741,3 +49741,4 @@ intel3: ok
 - OPS-LANE 12:46 PST trend: epyc10 scratch2 138861 MB (floor 50 GB), epyc14 scratch2 121471 MB (floor 150 GB).
 - 2026-12-30 12:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 12:47 PST DIED [hub-coord] ot-run oth-ubuntu-2087271-1798661310 on tolerant-swine: rc=1 after 2325 s, ended 12:47:02, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 2325 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-30 12:47 PST DIED [hub-coord] ot-run oth-ubuntu-147149-1798660595 on tolerant-swine: rc=1 after 3058 s, ended 12:47:31, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts intel3 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 3058 s: no log at none (the job named no log; stdout/stderr were not files)
