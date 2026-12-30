@@ -95669,3 +95669,4 @@ intel3: ok
 - 2026-12-29 20:11 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 52.881608223 s (samples 52.881608223,76.397118633,26.233663068, io PSI avg10/avg60 15.20 29.52) at 04:08Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-29 20:11 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 20:12 PST trend: epyc10 scratch2 165470 MB (floor 50 GB), epyc14 scratch2 223375 MB (floor 150 GB).
+- 2026-12-29 20:12 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays f3c7f0aa0474: exit 4 (see /home/ubuntu/merge-queue/log)
