@@ -712,7 +712,7 @@ module ot_s81dv_xstop #(
     // that the owner raises only when ej_free (no forward leaves this stop this cycle, either side).  Forwards are
     // never delayed, so per-source order and every path latency stay fixed; the inject slot is a deterministic
     // function of the static arrival times (no ready, no credit).  eng = 0: the stop is unchanged.
-    input  wire            eng,
+    input  wire [K:0]      eng,       // one copy of the mode per 32-bit word [K-1:0] and one for the header [K]
     input  wire            ej_v,
     input  wire [7:0]      ej_b,
     input  wire [K*32-1:0] ej_d,
@@ -723,17 +723,24 @@ module ot_s81dv_xstop #(
     reg iv0, iv1, iv2; reg [3:0] ih1, ih2; reg [7:0] ib0, ib1, ib2; reg [K*32-1:0] id0, id1, id2;
     always @(posedge clk or negedge rst_n)
         if (!rst_n) begin iv0 <= 1'b0; iv1 <= 1'b0; iv2 <= 1'b0; end
-        else begin iv0 <= eng ? ej_v : inj_v; iv1 <= wi_v; iv2 <= ei_v; end
+        else begin iv0 <= eng[K] ? ej_v : inj_v; iv1 <= wi_v; iv2 <= ei_v; end
     always @(posedge clk) begin
-        ib0 <= eng ? ej_b : inj_base; id0 <= eng ? ej_d : inj_d;
+        ib0 <= eng[K] ? ej_b : inj_base;
         ih1 <= wi_h; ib1 <= wi_b; id1 <= wi_d; ih2 <= ei_h; ib2 <= ei_b; id2 <= ei_d;
     end
-    wire fe = iv1 && ih1 > 4'd1;        // forward east
-    wire fw = iv2 && ih2 > 4'd1;        // forward west
+    // Forward decision, registered with the input flops (same edge, same value as iv && ih > 1) so the output muxes
+    // are selected straight from a flop: no hop compare in the select path.  One kept copy per 32-bit output word
+    // [K-1:0] and one for the header [K] bounds each copy's fanout.
+    (* keep *) reg [K:0] fe_r, fw_r;
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) begin fe_r <= {(K+1){1'b0}}; fw_r <= {(K+1){1'b0}}; end
+        else begin fe_r <= {(K+1){wi_v && wi_h > 4'd1}}; fw_r <= {(K+1){ei_v && ei_h > 4'd1}}; end
+    wire fe = fe_r[K];        // forward east
+    wire fw = fw_r[K];        // forward west
     assign ej_free = !(fe || fw);
-    wire       jv = eng ? ej_v : iv0;   // the flit injected on the outputs this cycle
-    wire [7:0] jb = eng ? ej_b : ib0;
-    wire [K*32-1:0] jd = eng ? ej_d : id0;
+    wire       jv = eng[K] ? ej_v : iv0;   // the flit injected on the outputs this cycle
+    wire [7:0] jb = eng[K] ? ej_b : ib0;
+    wire [K*32-1:0] jd;
     always @(posedge clk or negedge rst_n)
         if (!rst_n) begin eo_v <= 1'b0; wo_v <= 1'b0; fault <= 1'b0; end
         else begin
@@ -742,11 +749,20 @@ module ot_s81dv_xstop #(
             if (jv && (fe || fw)) fault <= 1'b1;
         end
     always @(posedge clk) begin
-        if (fe) begin eo_h <= ih1 - 4'd1; eo_b <= ib1; eo_d <= id1; end
-        else begin eo_h <= HE[3:0]; eo_b <= jb; eo_d <= jd; end
-        if (fw) begin wo_h <= ih2 - 4'd1; wo_b <= ib2; wo_d <= id2; end
-        else begin wo_h <= HW[3:0]; wo_b <= jb; wo_d <= jd; end
+        if (fe) begin eo_h <= ih1 - 4'd1; eo_b <= ib1; end
+        else begin eo_h <= HE[3:0]; eo_b <= jb; end
+        if (fw) begin wo_h <= ih2 - 4'd1; wo_b <= ib2; end
+        else begin wo_h <= HW[3:0]; wo_b <= jb; end
     end
+    genvar w;
+    generate for (w = 0; w < K; w = w + 1) begin : g_w
+        assign jd[32*w +: 32] = eng[w] ? ej_d[32*w +: 32] : id0[32*w +: 32];
+        always @(posedge clk) begin
+            id0[32*w +: 32] <= eng[w] ? ej_d[32*w +: 32] : inj_d[32*w +: 32];
+            eo_d[32*w +: 32] <= fe_r[w] ? id1[32*w +: 32] : jd[32*w +: 32];
+            wo_d[32*w +: 32] <= fw_r[w] ? id2[32*w +: 32] : jd[32*w +: 32];
+        end
+    end endgenerate
     assign dl_v = {iv2, iv1, iv0};
     assign dl_b = {ib2, ib1, ib0};
     assign dl_d = {id2, id1, id0};
@@ -1003,6 +1019,10 @@ module ot_s81dv_xfin #(
     always @(posedge clk or negedge rstn) if (!rstn) sv_c <= 1'b0; else sv_c <= s_v;
     reg md;                                        // mode of the current go
     always @(posedge clk or negedge rstn) if (!rstn) md <= 1'b0; else if (go_c) md <= mode_c;
+    // local copies for the ring stop's data muxes (same reset, enable and data as md, so always equal to it)
+    (* keep *) reg [NVL:0] md_x;
+    always @(posedge clk or negedge rstn)
+        if (!rstn) md_x <= {(NVL+1){1'b0}}; else if (go_c) md_x <= {(NVL+1){mode_c}};
     // ---------------------------------------------------------------- NORM collector (closed x5 logic, gated by !md)
     reg [NVL*32-1:0] col; reg inj_v;
     always @(posedge clk or negedge rstn) if (!rstn) inj_v <= 1'b0; else inj_v <= sv_c && !md && si_c == NVL - 1;
@@ -1133,7 +1153,7 @@ module ot_s81dv_xfin #(
         .inj_d(col), .wi_v(wi_v), .wi_h(wi_h), .wi_b(wi_b), .wi_d(wi_d), .ei_v(ei_v), .ei_h(ei_h), .ei_b(ei_b), .ei_d(ei_d),
         .eo_v(eo_v_q), .eo_h(eo_h_q), .eo_b(eo_b_q), .eo_d(eo_d_q), .wo_v(wo_v_q), .wo_h(wo_h_q), .wo_b(wo_b_q), .wo_d(wo_d_q),
         .dl_v(dl_v), .dl_b(dl_b), .dl_d(dl_d),
-        .eng(md), .ej_v(ej_v), .ej_b({vtag, sid_c}), .ej_d(vdat), .ej_free(ej_free), .fault(xf));
+        .eng(md_x), .ej_v(ej_v), .ej_b({vtag, sid_c}), .ej_d(vdat), .ej_free(ej_free), .fault(xf));
     wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
     genvar rk;
     generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
