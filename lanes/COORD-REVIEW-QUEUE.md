@@ -48280,3 +48280,14 @@ intel3: ok
 - OPS-LANE 07:22 PST trend: epyc10 scratch2 132654 MB (floor 50 GB), epyc14 scratch2 198892 MB (floor 150 GB).
 - OPS-LANE 07:22 PST trend: intel3 scratch2 115187 MB.
 - 2026-12-30 07:23 PST DIED [DIE-S81-B] ot-run oth-ubuntu-1725297-1798643968 on tolerant-swine: rc=1 after 234 s, ended 07:23:14, log none, cmd: --mem 30 --threads 2 --disk 2 --die --hosts epyc10 --strict-host --max-wait 1200 --dir /srv/opentallas-scratch2/claude/DIE-S81/hl1230 -- bas | class=TEST-FAIL cause=./compose2.log: AssertionError | evidence=./compose2.log: ./compose2.log: Traceback (most recent call last): ./compose2.log: File "/srv/opentallas-scratch2/claude/DIE-S81/hl1230/compose.py", line 88, in <module> ./compose2.log: assert r.returncode==0 ./compose2.log: ^^^^^^^^^^^^^^^ ./compose2.log: AssertionError
+- 2026-12-30 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 200G; epyc14 98% 192G; epyc9 99% 117G; epyc10 99% 126G; epyc7 99% 95G; intel3 97% 113G;
+- 2026-12-30 07:25 PST DIED [KV-UNR-PC] ot-run oth-ubuntu-387439-1798644302 on renewed-glider: rc=2 after 5 s, ended 15:25:04, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/psm2.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4 --hosts  | class=SETUP cause=OT-RUN-EVIDENCE ./pdnfix/psm2.log: grep: /o/check.log: No such file or directory | evidence=./pdnfix/psm2.log: ot-run: io pressure full avg60: epyc9 0.0 % ./pdnfix/psm2.log: ot-run: -> epyc9 ./pdnfix/psm2.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/fb7e26dee94d (current; TOOLSTALE reference for the whole run) ./pdnfix/psm2.log: ot-heavy: admitte
+# UNIT-FAIL 2026-12-30 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
