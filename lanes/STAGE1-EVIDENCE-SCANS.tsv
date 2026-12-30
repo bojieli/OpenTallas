@@ -1,4 +1,4 @@
-# 2026-12-30 10:29 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-30 10:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0	221161	223187	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -42,7 +42,6 @@ S81	col_h9_r0_p6__t1__pv8241ebb8	d98d25b7d3b1e23f72a5971e7e6f5beee0c971a8d16636b
 S81	col_h9_r0_p6__t1__pv8d617470	2ea3299e4b2540f60f2c02ae24a7a8d5cc94d2c81bc68fed54d6af94d53b38aa	0	169684	171704	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r0_p6__t1__pvbdbd69f2	776604a8dccc47ecb38b3eabb4464fe8ddae3c32711800f73c03f0ac66975676	0	169698	171718	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r0_p6__t1__pvea45abf3	07b8d5669bab3862b176c7b95218f59d41801225369fd48fdfb9185873fe7813	0	169684	171704	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	e3c948b7e972f0cb2ff49e07785ee630b7e0cc384b0c9ca617608d9dee79ad7d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	5cc4e0df2bf54b1d3f6d78a92ee2114cff04f218acd46cfca2fbe018ac5af8d6	0	160790	162855	3347	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	6c7c9ef94eb47fb7ee3fbeb786165b061b4ae713148419eadf4ecf626a95e379	0	160605	162670	3347	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	ba18037fb91d33963d1014cacc909386846e34019076bd0aa324327b339c298b	0	160949	163012	3348	-	-	81	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
