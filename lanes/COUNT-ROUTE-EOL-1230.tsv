@@ -1,0 +1,121 @@
+# COUNT 12-30: counted blocks whose route receipt exempted a marker that fails a rule (action), or has a notch marker with no measured gap (NOTCH-UNMEASURED, no action yet)
+die	unit	db_sha12	signed_before	bad_markers	status
+QC	cbn_q00__cldbcda913	0114babfbd99	no	623	OUT of router-clean
+S81	dsdv_eng_rr_h1	016f78086baf	no	6	OUT of router-clean
+KV	kv3_head_eighth_e1	040dfb6e50c6	no	7	OUT of router-clean
+QC	coll_ftn	08d954a4d337	no	20	OUT of router-clean
+QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcd	no	2	OUT of router-clean
+QC	qc_cland_w517_s_d4_bci00_codex	0e32ae482405	yes	1	OUT of router-clean, signature suspended
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5	no	50	OUT of router-clean
+HEAD	hd_st_n4	112bac378925	no	134	OUT of router-clean
+HEAD	hd_st_n3_turn	162aa24a3d18	no	151	OUT of router-clean
+KV	kv_cland_w288_ns_ad575	1858dd7bf97d	no	2	OUT of router-clean
+KV	kv_cland_w416_ns_b8e9d	19365b2c74f6	no	2	OUT of router-clean
+HEAD	hd_st_str	1ca61e990b40	no	113	OUT of router-clean
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	1ca656371151	no	72	OUT of router-clean
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	1d4990767229	no	87	OUT of router-clean
+QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea	no	1	OUT of router-clean
+QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd	no	1	OUT of router-clean
+S81	ot_s81_cfg7_seq	28f41a0d19a3	yes	3	OUT of router-clean, signature suspended
+QC	sle_su_l1__clc6d66f5b	290b70f4259f	no	453	OUT of router-clean
+KV	kv_cland_w292_ns_abd47	2b49add5e282	no	4	OUT of router-clean
+QC	sta_cland_w632_e_s11	2ec4f51eabb1	yes	1	OUT of router-clean, signature suspended
+QC	sle_cland_w457_s_s9	30dbd2e88292	no	1	OUT of router-clean
+KV	kv_cland_w257_ns_69586	36be50babf7a	no	4	OUT of router-clean
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e	no	57	OUT of router-clean
+QC	sle_fw_v2__cl69f5e854	41e7c7c216ae	no	1020	OUT of router-clean
+QC	sle_cland_w537_e_s10	4f8f5f9260df	no	1	OUT of router-clean
+QC	sle_cland_w257_e_s6	5175e2cf48c7	no	1	OUT of router-clean
+KV	qkd_hr_core_tx	530beb43933b	no	5	OUT of router-clean
+QC	slw_fw_v2__cl8f84514c	5362f9638f7f	no	572	OUT of router-clean
+QC	slw_hc2__cla3497502__cldc737267	53c88b7c3c5b	no	208	OUT of router-clean
+KV	kv_cland_w269_ns_0fea0	54e2db96092a	no	3	OUT of router-clean
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	55128e5efb7b	no	8	OUT of router-clean
+QC	slw_fw_v2__cl8537f156	5697ba96490a	no	450	OUT of router-clean
+QC	sta_cland_w515_s_s10_1	583c7fd08e17	yes	1	OUT of router-clean, signature suspended
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d	no	66	OUT of router-clean
+QC	cbx_q10__cl94a12200_h	5982278210e8	no	56	OUT of router-clean
+QC	sle_cland_w2_e_200	5b8b4d39d661	yes	3	OUT of router-clean, signature suspended
+QC	tt_ctlm	5f74eea2716f	no	27	OUT of router-clean
+QC	slw_hc1__cl3449ea95	6013362ae922	no	59	OUT of router-clean
+HEAD	hd_spn_wshim_tx	6123686adf0f	no	36	OUT of router-clean
+QC	cbn_q01__cldd6ea846	666e79b70ea7	no	309	OUT of router-clean
+KV	kv_cland_w259_ns_fce84	68409aeac675	no	4	OUT of router-clean
+QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0b	no	51	OUT of router-clean
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952	no	67	OUT of router-clean
+QC	qfd_qc_su_lane_w_l3	71b7774d9cdb	no	1	OUT of router-clean
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee658391	no	58	OUT of router-clean
+QC	glue	72c0145581d8	no	699	OUT of router-clean
+HEAD	hd_serdes	7853e16df296	no	293	OUT of router-clean
+QC	cbn_q00__cl622f65d2	818f38c5869d	no	224	OUT of router-clean
+QC	sle_fe_v3	853f68e26085	no	10	OUT of router-clean
+QC	sle_sc_v2	85583f4ccb19	no	105	OUT of router-clean
+S81	dsdv_gunit_l4r	85fe04f1d36d	no	8	OUT of router-clean
+QC	qfd_dv_s8_crh_rp1	87e40febf279	no	2	OUT of router-clean
+S81	slice_station__t27	8b90db0d1e38	no	132	OUT of router-clean
+QC	qc_cland_w517_s_d4_bci10_codex	8bd586b2026d	no	1	OUT of router-clean
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a1	no	56	OUT of router-clean
+KV	kv_cland_w525_ns_4e51a	9bcd23e17a40	no	6	OUT of router-clean
+QC	sta_cland_w1081_e_s18	9f80815233a6	no	1	OUT of router-clean
+QC	cbf_q00__cl870de686	a0a3c821089e	no	224	OUT of router-clean
+QC	coll_ftc	a0ab054fff37	no	1	OUT of router-clean
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	a0d3bf3ac79e	no	84	OUT of router-clean
+QC	qfd_qc_su_lane_w_l1	a2b1791919d3	no	2	OUT of router-clean
+HEAD	hd_ctl_e	a350408a6122	no	39	OUT of router-clean
+QC	cbn_q00__cld7bf7197	a3f3e72c8116	no	247	OUT of router-clean
+QC	qfd_qc_su_lane_w_l5	a9b3f61a406d	no	1	OUT of router-clean
+KV	kv_cland_w397_ns_ba458	ac02c6e23808	no	3	OUT of router-clean
+KV	qkd_astk_ex_s	adf17ac64241	no	3	OUT of router-clean
+KV	qkd_ectlk_q3	b298ae9b8e66	no	7	OUT of router-clean
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	no	4	OUT of router-clean
+KV	kv_cland_w257_ew_aee53	b35b378e6c1d	no	7	OUT of router-clean
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	no	1	OUT of router-clean
+QC	sta_cland_w515_s_s10_2	b733abc12af6	no	2	OUT of router-clean
+QC	slw_hc0__cl1bc59e1c	b935e416eb9d	no	16	OUT of router-clean
+S81	ot_s81_cfg7_seq_bfp	ba6f142adeaa	no	2	OUT of router-clean
+QC	cbf_q01	ba8a826d1a4d	no	211	OUT of router-clean
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed4	no	63	OUT of router-clean
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	bb62c184d31f	no	79	OUT of router-clean
+QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58	no	21	OUT of router-clean
+S81	dsfd_cfifo_crs4	be76a1e3db98	no	26	OUT of router-clean
+HEAD	hd_spn	be95616542fa	no	201	OUT of router-clean
+S81	dsdv_gunit_l5f	bf40b340c5f4	no	2	OUT of router-clean
+QC	slw_su_l1__cla2a78701	bfd909d09b7c	no	225	OUT of router-clean
+QC	slw_stm_v1__cle34a73c3	c0899d3fe2bf	no	179	OUT of router-clean
+S81	ot_s81_sstn_payload536	c0a48f39d028	yes	1	OUT of router-clean, signature suspended
+KV	kv_cland_w32_ns_58467	c31d0a812127	no	4	OUT of router-clean
+QC	coll_ft__cla4a25d77	c8760043925c	no	142	OUT of router-clean
+QC	native59	c9a484041d47	no	597	OUT of router-clean
+QC	cbn_q01__cld9ff4c40	cebe1f666110	no	142	OUT of router-clean
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	d0c405541add	no	69	OUT of router-clean
+KV	kv_cland_w1119_ew_86ca8	d18b3a9b1090	no	7	OUT of router-clean
+QC	sle_fe_v2	d5ff5524eae1	no	283	OUT of router-clean
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a	no	746	OUT of router-clean
+HEAD	hd_st_k5	db22e890b443	no	195	OUT of router-clean
+QC	sle_cland_w457_e_s9	dbc8f86a87b7	no	5	OUT of router-clean
+QC	sle_fe_v1__cl1cbb7497	de23161be2b9	no	251	OUT of router-clean
+QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae	no	1	OUT of router-clean
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	e105111a9e51	no	64	OUT of router-clean
+QC	sle_fw_v2__cl6740750e	e1ddaace1785	no	165	OUT of router-clean
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e	no	44	OUT of router-clean
+QC	cbx_q10__cl89936551_h	e30c31447553	no	205	OUT of router-clean
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e992	no	57	OUT of router-clean
+HEAD	hd_spn_eshim_tx	e430faed255b	no	36	OUT of router-clean
+QC	sle_cland_w120_s_s3	e4f4c09c12b7	yes	1	OUT of router-clean, signature suspended
+QC	qfd_qc_su_lane_w_l7	e779126ba032	no	1	OUT of router-clean
+QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de76	no	66	OUT of router-clean
+QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a	no	1	OUT of router-clean
+KV	kv_cland_w268_ns_6081a	e8cc35624ae6	no	3	OUT of router-clean
+KV	kv_cland_w300_ew_ebc75	e98d754e326a	no	5	OUT of router-clean
+QC	sle_fw_v3	ee006cb4943b	no	170	OUT of router-clean
+QC	cbf_q01_s2	f3f45e00ecac	no	666	OUT of router-clean
+QC	sta_cland_w1574_e_s26	f69b0e6b7152	yes	1	OUT of router-clean, signature suspended
+QC	coll_ftm	f7e5e165a742	no	80	OUT of router-clean
+QC	cbf_q11	f7e6717e7a4a	no	138	OUT of router-clean
+S81	dsfd_qbank_N	f91f25ba9f94	yes	1	OUT of router-clean, signature suspended
+QC	slw_fe_v1__clfe325744__cldb4efe33	fc92725ab1f8	no	471	OUT of router-clean
+HEAD	hd_host_n	0bde47c08347	no	10	NOTCH-UNMEASURED
+KV	kv_cland_w573_ns_a0a9f	1e5707924c63	no	2	NOTCH-UNMEASURED
+KV	kv_cland_w523_ns_23deb	3587c36ec3c2	no	1	NOTCH-UNMEASURED
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	no	1	NOTCH-UNMEASURED
+S81	dsfd_node_LLd	86c785c92ff7	no	1	NOTCH-UNMEASURED
