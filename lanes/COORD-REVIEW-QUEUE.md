@@ -95724,3 +95724,4 @@ intel3: ok
   - epyc7 pid 2168093 583 h lane CODEX-AC (last post 547 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 583 h lane CODEX-AC (last post 547 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 583 h lane CODEX-AC (last post 547 h ago): bash watch_sta.sh epyc9
+- 2026-12-29 20:17 PST DIED [ORIENT-AUDIT] ot-run oth-ubuntu-2364190-1798604226 on loved-redfish: rc=134 after 665 s, ended 04:17:53, log /srv/opentallas-scratch2/claude/ORIENT-AUDIT/kv_leaf_t2.log, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/ORIENT-AUDIT --disk 1 --mem 40 --threads 2 --max-wait 1800 -- docker run - | class=NO-PATTERN cause=[WARNING ORD-0039] .openroad ignored with -python; job log tail: ./kv_leaf_t2.log: ca639211f7aabf9de4bd2f88f13a8628461806d3354e132984eb22d29f37d062 /d/db.odb ./kv_leaf_t2.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./kv_leaf_t2.log: Features included (+) or not (-): +GPU +GUI +Python ./kv_leaf_t2.log: This progr
