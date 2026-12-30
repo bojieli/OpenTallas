@@ -95356,3 +95356,4 @@ intel3: ok
 - 2026-12-29 18:30 PST NOTICE [NOPROG-WATCHDOG -> DRC-FIX] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DRC-FIX/par/svc2/recip2bf (epyc13 oth-ubuntu-234932-1798293931 drc, job 84.4 h): no new non-iteration log line for 29.2 h; last meaningful line 29.2 h ago (7/7 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-234932-1798293931 <why>.
 - 2026-12-29 18:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-29 18:33 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:33Z
+- OPS-LANE 18:33 PST trend: intel3 scratch2 212769 MB.
