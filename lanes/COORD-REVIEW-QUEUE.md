@@ -48877,3 +48877,4 @@ intel3: ok
 - 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.8 h old (> 12 h); no counted database is released;
 - 2026-12-30 09:50 PST DIED [hub-coord] ot-run oth-ubuntu-2290729-1798650740 on tolerant-swine: rc=1 after 2314 s, ended 09:50:38, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 2314 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.7 h old (> 12 h); no counted database is released;
+- 2026-12-30 09:51 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (13 GB) at 2026-12-30T17:50:01Z.
