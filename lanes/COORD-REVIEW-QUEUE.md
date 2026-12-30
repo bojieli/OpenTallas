@@ -96450,3 +96450,5 @@ intel3: oth-ubuntu-1958144-1798606554.scope
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 197.3 h: no stage log, cpu idle 0.0 cores, job 197.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 196.6 h: no stage log, cpu idle 0.01 cores, job 196.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 197.3 h: no stage log, cpu idle 0.0 cores, job 197.3 h (hung)
+- OPS-LANE 23:54 PST trend: epyc10 scratch2 783830 MB (floor 50 GB), epyc14 scratch2 830472 MB (floor 150 GB).
+- 2026-12-29 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-29 23:29:43 ref=refs/heads/coord/state old=76b9e188a57d new=ee18219da1e9 user=ubuntu cwd=/home/ubuntu/coord chain: <- [3321510 /usr/bin/git commit -q -m COUNT: SIGN-RATE rebaseline row (measured 23:05; guard compared with 12-25) -- lanes/SIGN-RATE.tsv ] <- [3321316 /bin/bash bin/coord-commit.sh COUNT: SIGN-RATE rebaseline row (measured 23:05; guard compared with 12-25) lanes/SIGN-RATE.tsv ] <- [3321287 bash -
