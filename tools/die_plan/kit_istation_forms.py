@@ -487,7 +487,31 @@ def _packed_lpad(txt, n):
     return (m.start(), m.end(), int(m.group(2))) if m else None
 
 
-def station_tree(tn, t, entry, txt, man, tcl, rep, bound_bus_width):
+def node_bank(tn, bus, node, w, claims):
+    """exact bank of one tree node -> (sites, (fw, fh)) or None.  Fail closed: w+1 sites on a positive footprint, and no
+    footprint of this node may overlap another site of the node, of another tree node or of an exact station row (claims)."""
+    if "bit_sites_um" not in node and "bit_site_cell_um" not in node:
+        return None
+    from ft_bit_sites import validate_slot
+    from kit_istations import cross_row_site_overlaps
+    nid = node["id"]
+    sites, cell = node.get("bit_sites_um"), node.get("bit_site_cell_um")
+    if sites is None:
+        _fail(tn, bus, f"node {nid}: bit_site_cell_um requires bit_sites_um")
+    try:
+        validate_slot(dict(width=w, stations=2, bit_sites_um=[sites], bit_site_cell_um=cell))
+    except ValueError as ex:
+        _fail(tn, bus, f"node {nid} ({w} bits): {ex}")
+    label = f"tree:{bus}:{nid}"
+    claims.extend((f"{label}[{b}]", [[list(xy)]], cell) for b, xy in enumerate(sites))
+    clash = cross_row_site_overlaps(claims)
+    if clash:
+        _fail(tn, bus, f"node {nid}: piled sites {clash[0][0]} and {clash[0][1]} at {clash[0][2]} / {clash[0][3]} "
+                       f"({len(clash)} overlaps); one site per flop")
+    return sites, tuple(cell)
+
+
+def station_tree(tn, t, entry, txt, man, tcl, rep, bound_bus_width, claims=None):
     bus_name = entry["bus"]
     b = next((x for x in t["buses"] if x["name"] == bus_name), None)
     if b is None:
@@ -548,6 +572,9 @@ def station_tree(tn, t, entry, txt, man, tcl, rep, bound_bus_width):
     inst = {i: f"{n}_t{gen_rtl.sv_id(i)}" for i in nb}
     decl, body, names = [], [], []
     site = {x["id"]: x.get("site_um") for x in nodes}
+    claims = [] if claims is None else claims
+    node_of = {x["id"]: x for x in nodes}
+    banks = {i: node_bank(tn, bus_name, node_of[i], len(S[i]), claims) for i in order}
     if in_bus:
         last_q, last_eq = ((f"{n}_p{pads[-1]}_q", f"{n}_p{pads[-1]}_eq") if pads else (f"{n}_q", f"{n}_eq"))
         feed_q, feed_eq = last_q, last_eq
@@ -653,7 +680,15 @@ def station_tree(tn, t, entry, txt, man, tcl, rep, bound_bus_width):
         txt = txt[:m.start()] + line + txt[m.end():]
         txt = re.sub(r"(\n\s*endmodule\b)", "\n" + "\n".join(decl + body) + r"\1", txt, count=1)
     for i in nb:
-        if site[i] is not None:
+        if banks[i] is not None:
+            from kit_istations import EXACT_BANK_TCL
+            if EXACT_BANK_TCL not in tcl:
+                tcl.append(EXACT_BANK_TCL)
+            bank, (fw, fh) = banks[i]
+            u = f"u_ist_{inst[i]}"
+            flat = " ".join("{%0.9g %0.9g}" % tuple(xy) for xy in bank)
+            tcl.append(f"is_exact_bank {{{u}}} {len(S[i])} {{{flat}}} {fw:.9g} {fh:.9g} ist:{bus_name} @EPOCH:{u}@")
+        elif site[i] is not None:
             tcl.append(f"is_place {{*u_ist_{inst[i]}[./]*}} {site[i][0]} {site[i][1]} ist:{bus_name}")
     rep.append(dict(conn="bus:" + bus_name, planned=k, bound_pads=have, inserted=len(names), stations=names,
                     plan_width=b["width"], bound_width=W,
@@ -669,7 +704,7 @@ def claimed_conns(t):
     return {"bus:" + e["bus"] for e in t.get("pad_landing", [])} | {"bus:" + e["bus"] for e in t.get("station_trees", [])}
 
 
-def apply_forms(tn, t, txt, man, tcl, rep, bound_bus_width):
+def apply_forms(tn, t, txt, man, tcl, rep, bound_bus_width, claims=None):
     """-> (txt, claimed conns).  Default off: no keys -> (txt, set())."""
     claimed = claimed_conns(t)
     if not claimed:
@@ -681,7 +716,7 @@ def apply_forms(tn, t, txt, man, tcl, rep, bound_bus_width):
     for e in t.get("pad_landing", []):
         txt = pad_landing(tn, t, e["bus"], e, txt, man, tcl, rep, bound_bus_width)
     for e in t.get("station_trees", []):
-        txt = station_tree(tn, t, e, txt, man, tcl, rep, bound_bus_width)
+        txt = station_tree(tn, t, e, txt, man, tcl, rep, bound_bus_width, claims)
     return txt, claimed
 
 

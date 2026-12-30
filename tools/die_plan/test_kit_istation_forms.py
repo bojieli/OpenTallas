@@ -627,3 +627,36 @@ def test_seam_end_to_end_latency_per_bit_is_unchanged(tmp_path):
     (tmp_path / "top.v").write_text(top)
     lines = sim(tmp_path, [src / "t_part_bound.sv", dst / "d_part_bound.sv", tmp_path / "top.v"], tb)
     assert latencies(lines, 6) == [4 + 2 + 2 - 1] * 6                             # K + K' stations + bout + bin flops, minus the sample
+
+
+def _exact_nodes(offsets):
+    # node widths of NODES with readers A = bits [3:0], B = bits [5:2]: t0 6, t1 6, t2 4, t3 4 (+ 1 epoch site each)
+    width = dict(t0=6, t1=6, t2=4, t3=4)
+    return [dict(n, bit_sites_um=[[offsets[n["id"]] + i * 1.404, 0.0] for i in range(width[n["id"]] + 1)],
+                 bit_site_cell_um=[1.404, 0.27]) for n in NODES]
+
+
+def test_tree_exact_node_banks_are_placed_exactly(tmp_path):
+    kd = kit(tmp_path, IN_BOUND)
+    plan = tree_plan(_exact_nodes(dict(t0=100, t1=200, t2=300, t3=400)), [dict(node="t2", core="A"), dict(node="t3", core="B")])
+    r = run_ist(tmp_path, plan, kd)
+    assert r.returncode == 0, r.stderr
+    tcl = (kd / "istations.tcl").read_text()
+    assert "proc is_exact_bank" in tcl and "is_exact_bank {u_ist_i_tt2} 4 {{300 0} " in tcl and "@EPOCH" not in tcl
+    assert "is_place {*u_ist_i_tt2[./]*}" not in tcl
+
+
+@pytest.mark.parametrize("offsets", [dict(t0=100, t1=200, t2=300, t3=301), dict(t0=100, t1=101, t2=300, t3=400)])
+def test_tree_piled_node_banks_fail(tmp_path, offsets):            # red control: one node's bank on another's
+    kd = kit(tmp_path, IN_BOUND)
+    plan = tree_plan(_exact_nodes(offsets), [dict(node="t2", core="A"), dict(node="t3", core="B")])
+    r = run_ist(tmp_path, plan, kd)
+    assert r.returncode != 0 and "piled sites" in r.stderr
+
+
+def test_tree_bank_wrong_site_count_fails(tmp_path):
+    kd = kit(tmp_path, IN_BOUND)
+    nodes = _exact_nodes(dict(t0=100, t1=200, t2=300, t3=400))
+    nodes[2]["bit_sites_um"] = nodes[2]["bit_sites_um"][:-1]
+    r = run_ist(tmp_path, tree_plan(nodes, [dict(node="t2", core="A"), dict(node="t3", core="B")]), kd)
+    assert r.returncode != 0 and "width+1" in r.stderr

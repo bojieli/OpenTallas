@@ -15,6 +15,11 @@ Rules (FAIL):
   OVERLAP = DENSE where the bin holds two or more ranks (named apart in the report).
   WIRE    (warning only) more than WIRE_BINS bins whose plan-leg wire demand (all legs, both directions, every chain) exceeds WIRE_RATIO of
           the tracks of all signal layers M2..M9 (upper layers derated for the PG grid).
+A type with station_trees is judged twice, with the same rules and baseline, and takes the WORSE verdict: (a) the rows as
+written; (b) the tree view, what the kit builds: every internal_stations row of a tree bus is replaced by one rank per tree
+node (exact bit_sites_um of the node, else a point blob at site_um; a node with neither is placed by GPL and not judged).
+  TREE-PILE  two tree nodes on top of one another (exact footprints overlap, or nodes within one bin with > FLOPS_BIN flops
+             together): FAIL whatever the baseline says.
 A "core:" chain the kit does not place itself (unmapped in core_stations) is judged as a point blob: an assumption.
 The plan sees station buses only (no logic nets): the placed-db gate station_gate_db is the second, finer check.
 Thresholds: OT_SG_PILE_BITS / OT_SG_FLOPS_BIN / OT_SG_WIRE_RATIO / OT_SG_WIRE_BINS; OT_SG_WIRE=0 skips the wire warning (slow on large types)."""
@@ -141,7 +146,101 @@ def chains(t, cfg):
     return out
 
 
+def _bits(spec):
+    out = set()
+    for r in spec:
+        lo, hi = (int(r[0]), int(r[1])) if isinstance(r, (list, tuple)) else (int(r), int(r))
+        out.update(range(lo, hi + 1))
+    return out
+
+
+def tree_nodes(t):
+    """station_trees -> [(name, width, parent point or None, seat, kind, cell)] of every sited node.  A reader / source
+    without explicit bits (owner mapping needs the bound RTL) counts as the full plan width: never narrower than built."""
+    buses = {b["name"]: b for b in t.get("buses", [])}
+    out = []
+    for e in t.get("station_trees") or []:
+        bus = e["bus"]
+        W = int(buses[bus]["width"])
+        nodes = {x["id"]: x for x in e["nodes"]}
+        got = {i: set() for i in nodes}
+        for a in (e.get("readers") or []) + (e.get("sources") or []):
+            bits = _bits(a["bits"]) if a.get("bits") is not None else set(range(W))
+            i, seen = a["node"], set()
+            while i is not None and i not in seen:
+                seen.add(i); got[i] |= bits; i = nodes[i].get("parent")
+        ends = next((r for r in t.get("internal_stations") or [] if r.get("conn") == "bus:" + bus and not r.get("core")), {})
+        face = ends.get("from_um") if str(ends.get("launch", "")).startswith("face bus") else ends.get("to_um")
+        for i, x in nodes.items():
+            n = len(got[i]) or W
+            par = x.get("parent")
+            up = nodes[par].get("site_um") if par is not None else face
+            if x.get("bit_sites_um"):
+                seat, kind = [tuple(q) for q in x["bit_sites_um"]], "exact"
+                n = len(seat)
+            elif x.get("site_um"):
+                seat, kind = _blob(x["site_um"], up, None, n), "point"
+            else:
+                continue
+            out.append((f"tree:{bus}:{i}", n, up, seat, kind, tuple(x.get("bit_site_cell_um") or FLOP_UM)))
+    return out
+
+
+def tree_view(t, cfg):
+    """chains() of the type as the kit builds it: rows of tree buses dropped, tree nodes added as ranks"""
+    claimed = {"bus:" + e["bus"] for e in t.get("station_trees") or []}
+    rows = [r for r in t.get("internal_stations") or [] if r.get("core") or r.get("conn") not in claimed]
+    nodes = tree_nodes(t)
+    return chains(dict(t, internal_stations=rows), cfg) + [(nm, n, [up, seat, None], [kind], [])
+                                                          for nm, n, up, seat, kind, _ in nodes]
+
+
+def tree_piles(t, flops_bin):
+    """[(node a, node b, why)] of tree nodes on top of one another"""
+    ns = []
+    for name, n, _, seat, kind, cell in tree_nodes(t):
+        pts = seat if kind == "exact" else [seat.p]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        ns.append((name, n, pts, kind, cell, (min(xs), min(ys), max(xs), max(ys))))
+    out = []
+    for i, a in enumerate(ns):
+        for b in ns[i + 1:]:
+            both = a[3] == b[3] == "exact"
+            dx = max(a[4][0], b[4][0]) if both else BIN
+            dy = max(a[4][1], b[4][1]) if both else BIN
+            if (a[5][0] - b[5][2] >= dx or b[5][0] - a[5][2] >= dx or a[5][1] - b[5][3] >= dy or b[5][1] - a[5][3] >= dy):
+                continue
+            if both:
+                (aw, ah), (bw, bh) = a[4], b[4]
+                if any(p[0] < q[0] + bw - 1e-9 and q[0] < p[0] + aw - 1e-9 and p[1] < q[1] + bh - 1e-9 and q[1] < p[1] + ah - 1e-9
+                       for p in a[2] for q in b[2]):
+                    out.append((a[0], b[0], "exact footprints overlap"))
+            elif a[1] + b[1] > flops_bin and any(abs(p[0] - q[0]) < BIN and abs(p[1] - q[1]) < BIN for p in a[2] for q in b[2]):
+                out.append((a[0], b[0], f"{a[1]} + {b[1]} flops within {BIN} um"))
+    return out
+
+
 def check_type(plan, tn, baseline=None):
+    t = plan["partition_types"][tn]
+    res = _judge(plan, tn, baseline, chains)
+    if res["verdict"] == "NOT_CHECKED" or not t.get("station_trees"):
+        return res
+    tree = _judge(plan, tn, baseline, tree_view)
+    piles = tree_piles(t, limits()["flops_bin"])
+    if piles:
+        tree["fails"] = tree["fails"] + [dict(rule="TREE-PILE", n=len(piles), worst=[f"{a} on {b}: {w}" for a, b, w in piles[:5]])]
+        tree["verdict"] = "FAIL"
+        tree["ratchet"] = f"{len(piles)} piled tree node pair(s)" + (f"; {tree['ratchet']}" if tree.get("ratchet") else "")
+    res["tree"] = {k: tree[k] for k in ("verdict", "fails", "ratchet", "ranks", "max_bits", "max_flops_bin") if k in tree}
+    rank = ("PASS", "WARN", "FAIL")
+    if rank.index(tree["verdict"]) > rank.index(res["verdict"]):
+        res["verdict"] = tree["verdict"]
+        res["ratchet"] = "tree view: " + tree.get("ratchet", "")
+        res["fails"] = res["fails"] + [dict(f, rule=f["rule"] if f["rule"].startswith("TREE-") else "TREE-" + f["rule"]) for f in tree["fails"]]
+    return res
+
+
+def _judge(plan, tn, baseline, view):
     lim = limits()
     t = plan["partition_types"][tn]
     cfg = K.rank_line_cfg(plan.get("budgets"), tn)
@@ -150,7 +249,7 @@ def check_type(plan, tn, baseline=None):
     W, H = t["outline_um"][:2]
     cores = [(h["origin_um"][0], h["origin_um"][1], h["origin_um"][0] + h["outline_um"][0], h["origin_um"][1] + h["outline_um"][1])
              for h in t.get("hard_cores") or [] if "origin_um" in h and "outline_um" in h]
-    ch = chains(t, cfg)
+    ch = view(t, cfg)
     fails, warns, bins, dh, dv = [], [], {}, {}, {}
     point, nofit, outside = [], [], []
     bank_bins, bank_outside = {}, []        # soft bank sites: reported as BANK-*, outside the ratchet

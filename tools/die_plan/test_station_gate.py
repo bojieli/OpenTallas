@@ -134,3 +134,56 @@ def test_core_row_seated_by_soft_banks_is_not_a_point_pile():
     clean = {"plan": {"/x": {}}}                                                          # a type that passed at release
     assert G.check_type(plan([piled]), "x", clean)["verdict"] == "WARN"                  # listed, never a ratchet stop
     assert G.check_type(plan([]), "x", clean)["verdict"] == "FAIL"                       # control: a row pile still stops
+
+
+# ---- tree-built buses (station_trees): the gate judges what the kit builds ----
+def bank(x, y, n=17):
+    return [[x + (i % 4) * 1.404, y + (i // 4) * 0.27] for i in range(n)]
+
+
+def tree_plan(n0=None, n1=None, bits=16):
+    n0 = n0 or dict(site_um=[200.0, 100.0])
+    n1 = n1 or dict(site_um=[400.0, 100.0])
+    t = plan(bits=bits)["partition_types"]["t"]
+    t["station_trees"] = [dict(bus="b", nodes=[dict(id="n0", parent=None, **n0), dict(id="n1", parent="n0", **n1)],
+                               readers=[dict(node="n1", core="A")])]
+    return dict(partition_types={"t": t}, budgets={})
+
+
+def test_tree_bus_is_judged_from_its_nodes():
+    p = tree_plan(bits=1104)
+    r = S.check_type(p, "t", baseline={})
+    assert "TREE-POINT" not in {f["rule"] for f in r["fails"]}      # rows fail the same way here: tree rules listed apart
+    assert {"POINT"} <= rules(dict(fails=r["tree"]["fails"]))
+
+
+def test_tree_view_only_stricter_than_rows():
+    p = plan(bits=1104)                                             # rows seated on rank lines: PASS
+    assert S.check_type(p, "t")["verdict"] == "PASS"
+    p["partition_types"]["t"]["station_trees"] = tree_plan(bits=1104)["partition_types"]["t"]["station_trees"]
+    r = S.check_type(p, "t", baseline={"plan": {"/t": {}}})
+    assert r["verdict"] == "FAIL" and "TREE-POINT" in rules(r)
+    q = plan(bits=1104); del q["budgets"]["rank_line_types"]        # rows red, tree nodes off the list: rows still judged
+    q["partition_types"]["t"]["station_trees"] = [dict(bus="b", nodes=[dict(id="n0", parent=None)], readers=[dict(node="n0")])]
+    assert "POINT" in rules(S.check_type(q, "t", baseline={"plan": {"/t": {}}}))
+
+
+def test_tree_nodes_apart_pass_and_piled_node_is_red():
+    assert S.check_type(tree_plan(bits=40), "t", baseline={})["verdict"] == "PASS"
+    piled = tree_plan(n1=dict(site_um=[201.0, 100.0]), bits=40)     # red control: n1 on top of n0
+    r = S.check_type(piled, "t", baseline={})                       # no baseline: still FAIL
+    assert r["verdict"] == "FAIL" and "TREE-PILE" in rules(r)
+
+
+def test_exact_tree_banks_apart_pass_and_piled_bank_is_red():
+    cell = [1.404, 0.27]
+    good = tree_plan(dict(bit_sites_um=bank(200, 99), bit_site_cell_um=cell),
+                     dict(bit_sites_um=bank(400, 99), bit_site_cell_um=cell))
+    assert S.check_type(good, "t", baseline={})["verdict"] == "PASS"
+    beside = tree_plan(dict(bit_sites_um=bank(200, 99), bit_site_cell_um=cell),
+                       dict(bit_sites_um=bank(205.616, 99), bit_site_cell_um=cell))      # abutting: legal
+    assert "TREE-PILE" not in rules(S.check_type(beside, "t", baseline={}))
+    bad = tree_plan(dict(bit_sites_um=bank(200, 99), bit_site_cell_um=cell),
+                    dict(bit_sites_um=bank(201, 99), bit_site_cell_um=cell))
+    r = S.check_type(bad, "t", baseline={})
+    assert r["verdict"] == "FAIL" and "TREE-PILE" in rules(r)
