@@ -97086,3 +97086,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - OPS-LANE 02:41 PST trend: intel3 scratch2 248003 MB.
 - 2026-12-30 02:41 PST FLEET die-memwatch: epyc13 MemAvailable 4% (50 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1555807-1798625454;]; largest resident containers: otc-1769723-21548 107.7GiB;s81unr-lepw1 182.3GiB;dpkit-svc_lo_dsdv_svc_rs__t3-2600842 225.5GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-30 02:41 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 491 GB, load 129.01 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 02:42 PST trend: epyc10 scratch2 502338 MB (floor 50 GB), epyc14 scratch2 677356 MB (floor 150 GB).
