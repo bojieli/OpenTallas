@@ -47970,3 +47970,14 @@ intel3: ok
 - 2026-12-30 06:02 PST RENDER [SMELL-WATCH -> DIE-HEAD-QC; cc COORD] 1 checkpoint render(s) started: 960926 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m7b/hd_turn_b_r/hd_turn_b/vis_review/place-gp-1230-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-30 06:02 PST DIED [KV-UNR-PC] ot-run otrun-renewed-glider-3187427 on renewed-glider: rc=78 after 4 s, ended 14:02:35, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pilot.prep.log, cmd: --strict-host --no-spill --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4 --hosts e | class=SSH-DROP cause=NOT-RUN HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is ref
 - 2026-12-30 06:02 PST FLEET-FIX local machine / free 40 GB, back above 40 GB
+- 2026-12-30 06:03 PST FLEET HOSTS TABLE 2026-12-30 06:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 441 / 1007 | 139 | 22.91 / 96 | ? / ? | -
+  epyc8 | 41 / 1007 | 352 | 177.58 / 96 | ? / ? | MEM<100GB
+  epyc9 | 186 / 1007 | 141 | 27.32 / 96 | ? / ? | -
+  epyc10 | 152 / 1007 | 331 | 113.54 / 96 | ? / ? | -
+  epyc13 | 374 / 1007 | 71 | 33.72 / 96 | ? / ? | -
+  epyc14 | 348 / 1007 | 225 | 120.70 / 96 | ? / ? | -
+  intel3 | 225 / 1007 | 146 | 194.94 / 112 | ? / ? | -
+  intel2 | 537 / 1007 | 138 | 50.14 / 112 | ? / ? | -
+- 2026-12-30 06:03 PST DIED [KV-UNR-PC] ot-run oth-ubuntu-3196371-1798639367 on renewed-glider: rc=1 after 25 s, ended 14:03:08 env=wave+12, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/overcount.log, cmd: --strict-host --no-spill --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4 --hosts  | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./pdnfix/overcount.log: ValueError: list.index(x): x not in list | evidence=./pdnfix/overcount.log: a, b = [o for o in a if up(o)], [o for o in b if up(o)] ./pdnfix/overcount.log: ~~^^^ ./pdnfix/overcount.log: File "/srv/opentallas-scratch2/claude/KV-UNR-PC/pdn_obs_overcount.py", line 169, in <lambda> ./pdnfix/overcount.log: up = lambda o: LAYERS.index(o[1]) > LAYERS.index(
