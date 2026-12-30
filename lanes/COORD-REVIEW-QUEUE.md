@@ -95076,3 +95076,5 @@ intel3: ok
 - 2026-12-29 16:44 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:44Z
 2026-12-29 16:44:37 KV-HUBHG ALERT hub scratch2 free 7 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 16:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6278 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-29 16:45 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.04; load 9.80
+- 2026-12-29 16:45 PST FLEET load table: 2026-12-30T00:45:16Z | intel2 18.35/112 601GB MemAvailable, disk 100% used | epyc7 40.31/96 551GB MemAvailable, disk 98% used | epyc8 3.91/96 838GB MemAvailable, disk 100% used | epyc9 2.92/96 928GB MemAvailable, disk 100% used | epyc10 3.71/96 969GB MemAvailable, disk 99% used | epyc13 9.80/96 740GB MemAvailable, disk 100% used | epyc14 5.52/96 785GB MemAvailable, disk 100% used | intel3 22.08/112 568GB MemAvailable, disk 94% used
