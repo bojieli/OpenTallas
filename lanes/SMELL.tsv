@@ -10579,3 +10579,11 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798654504	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/94ded3835e42/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	RESIGN-M4
 1798654504	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p6_c/kit/gen/kv3_hg_v1p6	?	kv3_hg_v1p6	2_4_floorplan_pdn	SILENT	log silent 1.0 h (> 1 h)	render-skipped: MemAvailable 88 GB < 150 GB	KV-UNR-HG
 1798654504	/srv/opentallas-scratch2/claude/QC-REBUILD-B/pinfix/l1/new.odb	?	new.odb	m8w	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	QC-REBUILD-B
+1798655404	/srv/opentallas-scratch2/claude/DRC-FIX/mass/attnfix/xoff16/new.odb	?	new.odb	plant	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	DRC-FIX
+1798655404	/srv/opentallas-scratch2/claude/QC-QFD/u/red2.eco/new.odb	?	new.odb	m8w	SILENT	log silent 1.8 h (> 1 h)	no-odb-yet	QC-QFD
+1798655404	/srv/opentallas-scratch2/claude/QC-QFD/u/ctlg.mid/in.odb	?	in.odb	plant	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	QC-QFD
+1798655404	/srv/opentallas-scratch2/claude/DRC-FIX/mass/dctools/u3/ffc53f7ab526	?	ffc53f7ab526	plant	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	DRC-FIX
+1798655404	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r8dffc461a_c/kit/gen/kv3_hg_v1__r8dffc461a	?	kv3_hg_v1	2_4_floorplan_pdn	SILENT	log silent 1.2 h (> 1 h)	render-skipped: MemAvailable 101 GB < 150 GB	KV-UNR-HG
+1798655404	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/909087ed57da	?	909087ed57da	plant	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798655404	/srv/opentallas-scratch2/claude/RESIGN-M4/mid/in/7b672a0fe436.odb	?	7b672a0fe436.odb	plant	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	RESIGN-M4
+1798655404	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/e6c018ab6f17/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 4.7 h (> 1 h)	no-odb-yet	RESIGN-M4
