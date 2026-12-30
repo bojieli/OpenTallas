@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-22 21:39:03	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Wo_1222131002/gen/kv3_hub_Wo:route	124	1847	yes	-
-2026-12-22 21:45:28	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo:grt	124	1847	yes	-
 2026-12-22 22:09:50	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Wo_1222131002/gen/kv3_hub_Wo:route	124	1847	yes	-
 2026-12-22 22:16:14	tolerant-swine	KV-WIDE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-WIDE/kv3_hub_Eo_1222130853/gen/kv3_hub_Eo:grt	124	1846	yes	-
 2026-12-22 22:17:51	loved-redfish	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t3p_m11/gen/ot_s81sl_leaf__t3:cts	124	1821	yes	-
