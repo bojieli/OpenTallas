@@ -96818,3 +96818,5 @@ epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 01:25 PST trend: intel3 scratch2 283345 MB.
+- 01:26 DIE-QC epyc14 scratch2 free 690 GB, falling 57 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 01:26 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 306 GB, load 171.17 (hw threads 96), job threads ?/?. Redirect the next launches.
