@@ -6745,3 +6745,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 198.3 h: no stage log, cpu idle 0.0 cores, job 198.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 197.6 h: no stage log, cpu idle 0.0 cores, job 197.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 198.3 h: no stage log, cpu idle 0.0 cores, job 198.3 h (hung)
+- 2026-12-30 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 01:52 PST: 173 running jobs, PROGRESSING 153, PLATEAU 1, SLOW 9, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 91.8 h job 91.8 h: no new meaningful log line for 91.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 tool m8w stage 10.6 h job 10.6 h: no new meaningful log line for 10.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 cd7a444931e7.odb m8w stage 10.2 h job 10.3 h: no new meaningful log line for 10.2 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 tool m8w stage 9.8 h job 9.8 h: no new meaningful log line for 9.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 a8dd95b08e41 m8w stage 9.8 h job 9.8 h: no new meaningful log line for 9.7 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS intel3 96906eca8b5a m8w stage 8.8 h job 8.9 h: no new meaningful log line for 8.8 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc14 tool m8w stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 199.3 h: no stage log, cpu idle 0.0 cores, job 199.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 198.6 h: no stage log, cpu idle 0.01 cores, job 198.6 h (hung)
+  NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 199.3 h: no stage log, cpu idle 0.0 cores, job 199.3 h (hung)
