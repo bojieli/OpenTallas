@@ -47460,3 +47460,15 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:05 PST HOST-DOWN epyc14 since 12-30 12:02 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 04:05 PST FLEET watch: epyc7 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 219 GB /dpkit-svc_lo_dsdv_svc_rs__t2-1531324 paused=false oth-ubuntu-1488784-1798539222;89 GB /vigilant_gates paused=false oth-ubuntu-2534168-1798593694;86 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908; No action by me.
 - 2026-12-30 04:06 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 224 GB, load 51.75 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 04:06 PST trend: intel3 scratch2 198707 MB.
+- 2026-12-30 04:07 PST FLEET HOSTS TABLE 2026-12-30 04:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 60 / 1007 | 224 | 51.75 / 96 | ? / ? | MEM<100GB
+  epyc8 | 193 / 1007 | 594 | 78.40 / 96 | ? / ? | -
+  epyc9 | 210 / 1007 | 169 | 84.43 / 96 | ? / ? | -
+  epyc10 | 215 / 1007 | 402 | 111.39 / 96 | ? / ? | -
+  epyc13 | 320 / 1007 | 103 | 49.11 / 96 | ? / ? | -
+  epyc14 | 109 / 1007 | 568 | 112.45 / 96 | ? / ? | -
+  intel3 | 264 / 1007 | 193 | 79.06 / 112 | ? / ? | -
+  intel2 | 114 / 1007 | 245 | 66.85 / 112 | ? / ? | -
+- 2026-12-30 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
