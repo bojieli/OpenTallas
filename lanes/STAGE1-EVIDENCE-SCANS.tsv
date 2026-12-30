@@ -1,4 +1,4 @@
-# 2026-12-30 10:21 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-30 10:29 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0	221161	223187	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -546,7 +546,7 @@ QC	slw_su_l1__cla2a78701	bfd909d09b7c810de195adabd31c821d744825c616be8017e660bb2
 QC	slw_su_l1__clcc9d0155	54dc3460bb4bc0ba8d7adb1e8fa21f38e6a02070444c3df97ecbdd80f538e7ef	0	202330	202395	6573	-	-	10	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w1081_e_s18	9f80815233a60927b4bf56ecbaa347192d0e6e3f5d1265b4e7c8eb676b97076c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w1574_e_s26	f69b0e6b715294cf1d88be54294dc0db0c472cbe029b1bbeaadb0b3c0b5e0f5d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-QC	sta_cland_w259_s_s6	78a9b50597470e7390845807a1a59f3a750f1dbe7962b5b31bdc6c97f6983e54	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	sta_cland_w259_s_s6	8895a2c67973ebe7a396de302f37b9fe38121ef3fffbeb73a752866a8c12a24d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w515_s_s10	f294717dfebf83b245c9a5f9a789affc489126ba2616aedb1a521dd4269b5ce9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w515_s_s10_1	583c7fd08e17dee3029d119ddfa183aba2769c05fc04900076d21ac7647cc4dd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w515_s_s10_2	b733abc12af6b4241d3fa43e102ceee5860b4eddc6ac9b195f2b039fb490a246	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
