@@ -49050,3 +49050,6 @@ intel3: ok
 - 10:27 DIE-QC epyc14 scratch2 free 89 GB, falling 29 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 10:28 PST trend: intel3 scratch2 144612 MB.
 - 2026-12-30 10:29 PST FLEET bigproc intel2 10:29 PST: POOL parent pid 3626289 has 27 'python3' workers outside ot-run; parent cmd: python3 lf_disp2.py (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 10:30 PST trend: epyc10 scratch2 120868 MB (floor 50 GB), epyc14 scratch2 86791 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 10:30 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
+- 2026-12-30 10:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7343 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
