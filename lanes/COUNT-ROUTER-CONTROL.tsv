@@ -37,3 +37,7 @@ dsfd_qbank_N	7aed6bb4203d	f91f25ba9f94	RED	epyc14:/srv/opentallas-scratch2/claud
 kl_dsfd_node_LLd_rn	86c785c92ff7	9219c668a99f	RED	epyc14:/srv/opentallas-scratch2/claude/RESIGN-M4/u2/86c785c92ff7_v23/book/router_ctl.json
 sta_cland_w259_s_s6	78a9b5059747	8895a2c67973	RED	epyc14:/srv/opentallas-scratch2/claude/RESIGN-M4/u2/78a9b5059747/book/router_ctl.json
 sle_cland_w515_s_200	94ded3835e42	88468f1f8c9b	RED	epyc14:/srv/opentallas-scratch2/claude/RESIGN-M4/u2/94ded3835e42/book/router_ctl.json
+-	126a46e1d05f	94ded3835e42	RED	epyc14:u2/126a46e1d05f/book/router_ctl.json (as reported by RESIGN-M4)
+-	8f40f675e8f9	ec7663775f8a	RED	epyc14:u2/8f40f675e8f9/book/router_ctl.json (as reported by RESIGN-M4)
+-	99ff370c0b5e	c98e1786d65f	RED	epyc14:u2/99ff370c0b5e/book/router_ctl.json (as reported by RESIGN-M4)
+-	70c6da079f67	473c3a4af73a	RED	epyc8:u2/70c6da079f67/book/router_ctl.json (as reported by RESIGN-M4)
