@@ -48355,3 +48355,5 @@ intel3: ok
 - OPS-LANE 07:47 PST trend: epyc10 scratch2 115066 MB (floor 50 GB), epyc14 scratch2 151786 MB (floor 150 GB).
 - OPS-LANE 07:47 PST trend: intel3 scratch2 166085 MB.
 - 2026-12-30 07:49 PST FLEET watch: epyc9 MemAvailable 4.6% (line 6%, level 2). Top 3 by memory: 322 GB /prd-s2eco-dp_svc_lo_dsdv_svc_rs__t5-3310415 paused=false oth-ubuntu-3237389-1798602976;194 GB /otc-3838359-8019 paused=false oth-ubuntu-3837851-1798627905;75 GB /dpkit-svc_lo_dsdv_svc_rs__t5-3367049 paused=false oth-ubuntu-3336058-1798626211; No action by me.
+- 2026-12-30 07:50 PST FLEET epyc8 disk 07:50 PST: 99% used, 143 GB free (posted on change only: bucket or >=15 GB step; last 159 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 07:50 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
