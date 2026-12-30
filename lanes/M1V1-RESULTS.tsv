@@ -253,3 +253,9 @@ ba2aff067462	clean	01ad9c714235, control PASS
 cda19c78a800	clean	01ad9c714235, control PASS
 d1954d1bfdce	clean	b418, control PASS
 d9d98a0f417f	clean	01ad9c714235, control PASS
+e024ae8053d5	clean	full decks beol_m/short/mid with planted M1.S.2/S.4-5/S.6/V1.S.4 controls PASS, own 0; M1/V1 count own_total 0, control PASS (KV-W909-FIX; checked by COUNT 12-30)
+e4185f4adcbf	clean	01ad9c714235, control PASS (counted at its exchange, DIE-BOUND row; added by COUNT 12-30)
+47cc5a7b4ea8	clean	01ad9c714235, control PASS (counted at its exchange, DIE-BOUND row; added by COUNT 12-30)
+587db37a6bb2	clean	01ad9c714235, control PASS (counted at its exchange, DIE-BOUND row; added by COUNT 12-30)
+42f601bf6e2f	clean	01ad9c714235, control PASS (counted at its exchange, DIE-BOUND row; added by COUNT 12-30)
+36036d079e8b	clean	01ad9c714235, control PASS (counted at its exchange, DIE-BOUND row; added by COUNT 12-30)
