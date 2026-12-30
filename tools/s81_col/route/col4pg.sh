@@ -2,13 +2,18 @@
 # col4pg.sh = col4pf.sh + padfin (die pad blockages of the prepared database). col4pf.sh = col4pe.sh + removal of the short M5-M6 supply vias after the last route; eco mode: FSO = sign-off with the new core libraries, releases conflict nets + nets on uncovered core metal, die spots in the first pass; without a hold end: reroute only.
 # col3.sh UNIT MODE STOPGB : MODE eco = tool's hold insert + frozen first route, stop, then the loop; MODE p3 = start from ins/pass3 result; MODE e2r = start from the eco2r result.
 # Loop (COORD 12-25 08:17): short scan on the routed db at once; both nets of every overlap and router marker released together, clock and reset nets too; route; scan again (max 4 rounds).
-# Tail: netlist, route receipt, measured DRC + unwired nets (route_bind check), sign-off, setup over all path ends. Inside ot-run. Deletes nothing. DO_NOT_COUNT
+# Tail: netlist, via drop, route_bind check of the EDITED database (its receipt is the only one), sign-off, setup over all path ends. Inside ot-run. Deletes nothing. DO_NOT_COUNT
+# COL4PG-FIX 30 Dec: no receipt from the pre-edit route report; col_route_gate.py STOPs before sign-off unless the check says OK drc 0 (any refusal, base-sha-mismatch and oom included).
+# Needs $W/counted.sha (counted record's database sha256; CBASE=path if that database is not the eco / run base; NOBASE=1 only for a database without obstructions).
+# Memory: the check runs inside this job, after the route: ot-run --mem >= max(route peak, check: 42 GB for 1.0-1.5 GB, 52 GB to 2 GB; about 97 min for 1 GB). Deploy col4pg.sh and col_route_gate.py together, by new file + mv.
 set -u -o pipefail; R0=/srv/opentallas-scratch2/claude/COL-REBUILD/op/wv; U=$1; MODE=$2; LIM=$3; B=${OPB:-/srv/opentallas-scratch2/claude/COL-REBUILD/op}; W=$B/w/$U; E=$W/kit/s2/eco; RT=/srv/opentallas-scratch2/claude/rt/50ed13b1ab68; [ -d $RT ] || RT=/srv/opentallas-scratch3/claude/rt-data/50ed13b1ab68; bash /srv/opentallas-scratch2/claude/COL-REBUILD/op/wv/mkrtblkd.sh || { echo STOP private tools; exit 3; }; P=/srv/opentallas-scratch2/claude/COL-REBUILD/op/rtblk/50ed13b1ab68/tools/die_plan; TB=$B/wv/core_missing.json
 NC=$(ls -d /srv/opentallas-scratch2/claude/rt/*/tools/die_plan/nomcap_libs /srv/opentallas-scratch3/claude/rt-data/*/tools/die_plan/nomcap_libs 2>/dev/null | head -1); C=$W/kit/s2/c3_$MODE; mkdir -p $C; say(){ echo "C3 $(date +%T) ${U##*__} $*"; }
 [ -d $P ] || { say STOP no tools; exit 3; }; FSO=${FSO:-$E/so_out}; BASE=$E/so_run/results/asap7/dp_$U/base; [ $MODE = adopt ] && BASE=$W/kit/run/results/asap7/dp_$U/base; [ -s $BASE/6_final.odb ] || { say STOP no base; exit 4; }; ORD="openroad/orfs:asap7lock /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -exit"
 MY=$$; ( while kill -0 $MY 2>/dev/null; do g=$(df -BG --output=avail $W | tail -1 | tr -dc 0-9); docker stats --no-stream --format '{{.Name}}\t{{.MemUsage}}' 2>/dev/null | grep -F "${U##*__}" | sed "s/^/$(date +%T)\t$g\t/" >> $C/mem.tsv
  [ "$g" -lt $LIM ] && [ ! -e $C/diskwarn ] && { echo "C3 WARN disk $g GB below $LIM, route goes on (FLEET 26 Dec 03:0x: only FLEET stops a running route)"; touch $C/diskwarn; }; sleep 30; done ) &
 ok(){ [ ! -e $C/DISKSTOP ] || { say STOP disk; exit 7; }; }
+GATE=${GATE:-$R0/col_route_gate.py}; [ -s $GATE ] || { say "STOP no route check gate $GATE"; exit 3; }
+python3 -I -B $GATE preflight --die-plan $P --counted-sha-file $W/counted.sha --candidate "${CBASE:-}" --candidate $BASE/6_final.odb --candidate $W/kit/run/results/asap7/dp_$U/base/6_final.odb ${NOBASE:+--no-base} --args-out $C/gate.args || exit 6
 RD=$W/kit/rtl; bash $B/wv/ckstop.sh $U $BASE/6_final.odb $W/kit/constraint.sdc $RD || { say "STOP constraints do not belong to this column"; exit 7; }
 coreblk(){ # inner core metal the block views lack: blockages + nets lying on it. $1 tag $2 db $3 blkdir ; 0 clean, 9 nets, 8 failed
  mkdir -p $3; docker run --rm --network none --memory 16g -u $(id -u):$(id -g) --name s81col-c3-${U##*__}-$MY-cb$1 -v $B/wv:/s:ro -v $TB:/miss.json:ro -v $(readlink -f $2):/d.odb:ro -v $C:/o -v $3:/blk -e DB=/d.odb -e MISS=/miss.json -e BLKDIR=/blk -e OUT=/o/coreblk$1.json -e NETS=/o/coreblk$1.nets -e NAME=${U##*__}_$1 openroad/orfs:asap7lock /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -python -exit /s/coreblk.py < /dev/null > $C/coreblk$1.log 2>&1
@@ -75,14 +80,14 @@ C=Z(C); base=Z(E); b=C/'so_run/results/asap7'/N/'base'; b.mkdir(parents=True,exi
 shutil.copy(Z(K)/'config.mk',C/'so_run/config.mk'); H.copy_writable(DB,b/'6_final.odb'); [H.copy_writable(base/f,b/f) for f in('1_2_yosys.v','6_final.v','6_final.sdc','clock_period.txt') if (base/f).is_file()]
 (C/'wv.tcl').write_text(H.write_verilog_tcl()); us=['-u','%d:%d'%(os.getuid(),os.getgid())]; im='openroad/orfs:asap7lock'
 r=subprocess.run(['docker','run','--rm']+us+['-v','%s:/b'%b,'-v','%s:/wv.tcl:ro'%(C/'wv.tcl'),im,H.OPENROAD,'-no_init','-exit','/wv.tcl'],capture_output=True,text=True); assert 'WV_DONE' in r.stdout,r.stdout[-300:]
-shutil.copy(RPT,rp/'5_route_drc.rpt'); o=H.count_obstructions(us,Z(I).parent,im,Z(DB).parent,Z(DB).name); print('C3 obstructions',o)
-RB.router_receipt(b/'6_final.odb',Z(RPT),'S81-COL c3 incremental route; short-cut M5-M6 supply vias taken out afterwards or, where a cell row needs them, replaced by full vias (drop/drop.json); no signal wire changed',Z(LOG),obstructions=o)
-q=subprocess.run([sys.executable,'-I',P+'/route_bind.py','check','--odb',str(b/'6_final.odb'),'--image',im,'--base-odb',str(base/'6_final.odb')]+(['--base-sha256',(Z(K).parent/'counted.sha').read_text().strip()] if (Z(K).parent/'counted.sha').is_file() else []),capture_output=True,text=True); (C/'bindcheck.log').write_text(q.stdout+q.stderr); print('C3 BINDCHECK rc',q.returncode,(q.stdout+q.stderr).strip()[-400:])
+shutil.copy(RPT,rp/'5_route_drc.rpt')   # pre-edit router report, kept for the record only: it is NOT a receipt for the edited database (col_route_gate.py check below)
 Q
 [ $? = 0 ] || { say STOP tail; exit 5; }; b=$C/so_run/results/asap7/dp_$U/base; bash $B/wv/ckstop.sh $U $b/6_final.odb $W/kit/constraint.sdc $RD || { say "STOP constraints"; exit 7; }
+python3 -I -B $GATE check --die-plan $P --odb $b/6_final.odb --image openroad/orfs:asap7lock --args-file $C/gate.args --log $C/bindcheck.log || exit 6
 OT_SIGNOFF_PROFILE=minimal OT_ROUTE_BIND_BUDGET_S=10800 python3 -I $P/signoff.py run --base $b --kit $W/kit --sdc $W/kit/constraint.sdc --name dp_$U --corners tt,ff --margin-policy nominal --image openroad/orfs:latest --docker docker --out $C/so_out > $C/so.log 2>&1
 python3 -I - $C <<'Q'
 import json,sys
 d=json.load(open(sys.argv[1]+'/so_out/signoff.json')); t=d['corners']['tt']; print('C3 SIGNOFF',d['verdict'],d['reasons'],'sha',d['inputs'].get('odb_sha256','')[:12]); print('C3 SETUP all path ends',{k:t.get(k) for k in('sdc_wns_max','std_wns_max','sdc_nviol_max','std_nviol_max')},'hold',json.dumps(d.get('internal_hold'))[:260],'lint',(d.get('sdc_lint') or {}).get('verdict'),'drc',{k:v for k,v in d['checks']['drc'].items() if k in('verdict','count','binding')})
 Q
+python3 -I -B $GATE record --odb $b/6_final.odb --signoff $C/so_out/signoff.json || exit 6
 say "peak $(cut -f4 $C/mem.tsv | cut -d/ -f1 | sort -h | tail -1) disk $(du -sm $C | cut -f1) MB"; say END
