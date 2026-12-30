@@ -8953,3 +8953,4 @@
   | epyc14 | 844 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 410 GB | 0 | 207 GB free | new folders ok |
 - 2026-12-29 18:55 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:55Z
+- 2026-12-29 19:01 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-30T03:00:01Z.
