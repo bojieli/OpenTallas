@@ -30,7 +30,8 @@ import statistics
 import sys
 from collections import defaultdict
 
-LINE = re.compile(r"^set_clock_latency -source (-early |-late )?(?:-clock (\S+) )?(-?[\d.]+) \[get_ports \{?([^}\]]+)\}?\]")
+CLOCK = re.compile(r"-clock (?:\[get_clocks \{?(\w+)\}?\]|(\w+))")     # kit form `-clock clk`, write_sdc `-clock [get_clocks {clk}]`
+PORTS = re.compile(r"\[get_ports \{?([^}\]]+)\}?\]")
 PORT = re.compile(r"clk(_[tc]\d+)?$")
 
 
@@ -44,20 +45,25 @@ def rows(path):
 
 
 def read_sdc(path):
-    """(windows {port: W}, own {port: planned source latency})"""
+    """(windows {port: W}, own {port: planned source latency}) of clock clk, from a kit SDC or a write_sdc file"""
     win, own = {}, {}
     for l in open(path):
-        m = LINE.match(l.strip())
-        if not m:
+        l = l.strip()
+        if not l.startswith("set_clock_latency -source "):
             continue
-        kind, clock, value, ports = m.groups()
-        for p in ports.split():
+        clock, ports = CLOCK.search(l), PORTS.search(l)
+        if not ports or (clock and (clock[1] or clock[2]) != "clk"):
+            continue
+        values = re.findall(r"(?<!\S)-?\d+(?:\.\d+)?(?!\S)", CLOCK.sub("", PORTS.sub("", l)))
+        if len(values) != 1:
+            raise Refused(f"{path}: line of another form: {l[:100]}")
+        for p in ports[1].split():
             if not PORT.match(p):
                 continue
-            if kind == "-early ":
-                win[p] = -float(value)
-            elif kind is None:
-                own[p] = float(value)
+            if "-early" in l:
+                win[p] = -float(values[0])
+            elif "-late" not in l:
+                own[p] = float(values[0])
     return win, own
 
 

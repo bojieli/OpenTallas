@@ -71,3 +71,12 @@ def test_refuses_missing_window_arrival_and_moved_tap(tmp_path, capsys):
     lines = [l for l in open(sdc) if "clk_t3" not in l]
     open(sdc, "w").writelines(lines)
     assert T.main(args) == 2
+
+
+def test_reads_write_sdc_form_and_other_clocks_are_left_alone(tmp_path):
+    s = tmp_path / "w.sdc"
+    s.write_text("set_clock_latency -source -early -115.0000  -clock [get_clocks {clk}] [get_ports {clk_t1}]\n"
+                 "set_clock_latency -source -late -0.0000  -clock [get_clocks {clk}] [get_ports {clk_t1}]\n"
+                 "set_clock_latency -source -clock clk 40.0000 [get_ports {clk_c1 clk_c2}]\n"
+                 "set_clock_latency -source -early -5.0000 -clock [get_clocks {fclk}] [get_ports {clk_t2}]\n")
+    assert T.read_sdc(s) == ({"clk_t1": 115.0}, {"clk_c1": 40.0, "clk_c2": 40.0})
