@@ -26,6 +26,7 @@ module ot_s81sl_kv_leaf #(
  parameter [63:0] KV_XST=64'd0, // ot_s81sl_kv_bank XST: exit relay stages by quant block
  parameter [63:0] KV_KST=64'd0, // ot_s81sl_kv_bank KST: relay stages tap -> engine by quant block
  parameter [47:0] KV_XD=48'd0,  // ot_s81sl_kv_bank XD: extra relay stages by link family (0 = unchanged)
+ parameter [11:0] KV_XD2=12'd0, // ot_s81sl_kv_bank XD2: [3:0] reduce fault, [7:4] rstd choice, [11:8] IK block exits (0 = unchanged)
  // KVLEAF 12-25: relay stages between the leaf memory, the KV control, the bank, the result store and the pool, a nibble
  // each (0 = unchanged netlist).  All are pure latency: reads answer by their valid, writes carry theirs.
  //   [3:0]   SIN  command + read data -> KV control       [7:4]   SOUT KV control -> leaf memory port, busy / done / fault
@@ -77,7 +78,7 @@ module ot_s81sl_kv_leaf #(
  end endgenerate
  wire [15:0] ov;wire [223:0] oa;wire [255:0] om;wire [8191:0] od;
  wire bon,bid;
- ot_s81sl_kv_bank #(.CNIK(CNIK),.HARD_RQ(HARD_RQ),.XD(KV_XD),.KST(KV_KST),.XMRG(KV_XMRG),.YBASE(KV_YBASE),.XST(KV_XST),.CTD(CTD),.STD(STD),.CNIK_MUT(CNIK_MUT)) u_bank(.sk(clk),.rst_n(rst_n),.dn_st(bn_st),.dn_kind(bn_kind),.dn_gsel(bn_gsel),.dn_jid(bn_jid),
+ ot_s81sl_kv_bank #(.CNIK(CNIK),.HARD_RQ(HARD_RQ),.XD(KV_XD),.KST(KV_KST),.XMRG(KV_XMRG),.YBASE(KV_YBASE),.XST(KV_XST),.CTD(CTD),.STD(STD),.XD2(KV_XD2),.CNIK_MUT(CNIK_MUT)) u_bank(.sk(clk),.rst_n(rst_n),.dn_st(bn_st),.dn_kind(bn_kind),.dn_gsel(bn_gsel),.dn_jid(bn_jid),
  .dn_v(bn_v),.dn_d(bn_d),.wq_v(ov),.wq_row(oa),.wq_mask(om),.wq_d(od),.fault(bf0),.online(bon),.input_done(bid));
  reg [1:0] count[0:15];
  reg [3:0] bank;reg [1:0] entry;reg [1:0] phase;reg draining;reg finishing;
