@@ -96091,3 +96091,14 @@ intel3: ok
 - OPS-LANE 21:54 PST trend: intel3 scratch2 355602 MB.
 - 2026-12-29 21:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 50.797815323 s (samples 50.797815323,53.904456389,48.075792641, io PSI avg10/avg60 14.13 15.84) at 05:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-29 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-29 21:33:05 ref=ORIG_HEAD old=000000000000 new=5538316e0be8 user=ubuntu cwd=/home/ubuntu/coord chain: <- [313524 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [311946 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
+- 2026-12-29 21:56 PST FLEET-FIX HOST TABLE 05:56Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 322 GB | 0 | 541 GB free | new folders ok |
+  | epyc7 | 173 GB | 0 | 547 GB free | new folders ok |
+  | epyc8 | 350 GB | 0 | 884 GB free | new folders ok |
+  | epyc9 | 232 GB | 0 | 744 GB free | new folders ok |
+  | epyc10 | 531 GB | 0 | 823 GB free | new folders ok |
+  | epyc13 | 33 GB | 0 | 278 GB free | new folders ok |
+  | epyc14 | 452 GB | 0 | 895 GB free | new folders ok |
+  | intel3 | 144 GB | 0 | 345 GB free | new folders ok |
