@@ -48401,3 +48401,5 @@ intel3: ok
 - 2026-12-30 08:02 PST SMELL [SMELL-WATCH -> S81-INT-R3, SVC-LO-B, COORD; cc S81-INT-R3] 1 kit-class(es): svc_lo_dsdv_svc_rs__t2 4_1_cts [CTS] intel2: CTS stage 2.2 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2s2/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - OPS-LANE 08:02 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798646404 SIGTERM pid 408888 openroad 39265MiB;1798646414 SIGTERM pid 408888 openroad 38884MiB;1798646425 SIGTERM pid 408888 openroad 38913MiB;1798646435 SIGTERM pid 408888 openroad 38951MiB;0;]
+- OPS-LANE 08:02 PST trend: epyc10 scratch2 104558 MB (floor 50 GB), epyc14 scratch2 174234 MB (floor 150 GB).
+- OPS-LANE 08:03 PST trend: intel3 scratch2 154059 MB.
