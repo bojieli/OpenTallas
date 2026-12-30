@@ -86,3 +86,35 @@ def test_unwritable_config_fails_the_pass(tmp_path):
     err = KW.env_hook_pass({"gen_env": ENV}, run, lambda c: ["bash", "-c", c], str(kit))
     (kit / "config.mk").chmod(0o644)
     assert err
+
+
+def test_run_item_refuses_a_conflicting_config_value_at_every_stage(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    for stage, line in (("2", "export OT_CHN_PAD_TARGET = -30"), ("1", "override export OT_CHN_PAD_TARGET := -30 # by hand")):
+        d = tmp_path / stage
+        d.mkdir()
+        make_kit(d / "w" / "gen" / "T")
+        (d / "w" / "gen" / "T" / "config.mk").write_text(line + "\n")
+        rc, res, kit = go(d, {"OT_CHN_PAD_TARGET": "40", "OT_STAGE": stage})
+        assert rc != 0 and res["stage"] == "env_effect" and "OT_CHN_PAD_TARGET='40' requested but config.mk holds '-30'" in res.get("why", json.dumps(res)), res
+        assert (kit / "config.mk").read_text() == line + "\n"
+
+
+def test_same_value_already_in_config_is_no_conflict():
+    pairs = [("OT_A", "40"), ("OT_B", "off"), ("OT_C", "1")]
+    out = "KW_ENV_HAVE export OT_A = 40.0 # note\nKW_ENV_HAVE export OT_B = 0\nKW_ENV_HAVE export OT_C = 0\nKW_ENV_HAVE export OT_C ?= 7\n"
+    assert EE.hook_conflicts(pairs, out) == [("OT_C", "1", "0")]
+
+
+def test_early_check_takes_the_stage_of_the_spec(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    monkeypatch.setattr(KW, "knob_writer_scan", lambda sp, keys, sh: {})          # nothing in the tree could write it
+    import env_provenance as EP
+    monkeypatch.setattr(EP, "judge", lambda *a: (True, []))
+    monkeypatch.setattr(KW, "env_provenance_decl", lambda *a: {})
+
+    def early(stage):
+        sp = {"gen_env": {"OT_NOBODY_READS_THIS": "5", "OT_STAGE": stage}, "work": str(tmp_path), "item": "T", "gen_host": "h"}
+        return KW.env_early_refusal(sp, tmp_path / "spec.json", lambda h, c: (0, "ENV_EARLY_DONE"))
+    assert [s for s, _ in early("2")["refuse"]] == ["env_effect"]
+    assert early("1")["refuse"] == [] and early("1")["advisory"]

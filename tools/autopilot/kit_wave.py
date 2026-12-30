@@ -13952,13 +13952,17 @@ ENV_EFFECT_STAGE_MARK = "ENV_EFFECT_STAGE_BEGIN"
 
 def env_hook_pass(sp, run, remote, K):
     """ENV-HOOK-PASS 12-30: put the requested knobs a kit hook reads, and nothing carries into the container, into config.mk (env_effect.hook_pass_script).
-    -> '' or the error text (the launch must fail: the run would build without what was asked).  Opt-out: spec env_hook_pass false."""
+    -> '' or the error text (the launch must fail, at every stage: the run would build without what was asked, or with another value that config.mk
+    already holds).  Opt-out: spec env_hook_pass false."""
     pairs = EE.hook_pass_candidates(sp.get("gen_env") or {}) if sp.get("env_hook_pass") is not False else []
     if not pairs:
         return ""
     rc, txt = run("env_hook_pass", remote(EE.hook_pass_script(pairs, K)), idempotent=True)
     if rc:
-        return str(txt or "").strip()[-600:] or f"rc {rc}"
+        return "could not write config.mk: " + (str(txt or "").strip()[-600:] or f"rc {rc}")
+    bad = EE.hook_conflicts(pairs, txt)
+    if bad:
+        return "; ".join(f"{k}={v!r} requested but config.mk holds {g!r}" for k, v, g in bad)
     added = re.findall(rf"(?m)^{EE.HOOK_PASS_MARK} (OT_[A-Z0-9_]+)$", str(txt or ""))
     if added:
         env = sp.get("gen_env") or {}
@@ -14041,8 +14045,8 @@ def env_early_refusal(sp, spec_path, sh):
                          for k, v, _ in un if (k, v, _) not in sure]
         if sure:
             text = EE.describe_unreached(sure)
-            adv = _s1_advisory("ENV-EFFECT", text)       # same judgement as after generation: OT_STAGE of THIS process
-            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the launch runs with OT_STAGE=2 or 3 in its environment]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
+            adv = _s1_advisory("ENV-EFFECT", text, environ=env_effect_environ(sp))       # same judgement as after generation: the spec's OT_STAGE
+            (out["advisory"].append("ENV-EFFECT " + text + " [a refusal when the spec or the launcher sets OT_STAGE=2 or 3]") if adv else out["refuse"].append(("env_effect", "ENV-EFFECT " + text)))
     return out
 
 
@@ -16251,7 +16255,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # relaunch fingerprints against this record.  Advisory: a failure only means the next relaunch uses the mtime rule.
     _hp = env_hook_pass(sp, run, remote, K)              # before the inputs record: the added lines are part of the generated kit
     if _hp:
-        return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-HOOK-PASS could not write config.mk: {_hp}", f"{G}:{K}/config.mk")
+        return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-HOOK-PASS {_hp}", f"{G}:{K}/config.mk")
     run("resume_inputs", remote(kr_cmd(f"inputs {q(K)}")), idempotent=True)
     pfo = f"preflight.{int(time.time())}.json"            # kit_preflight --out receipts are write-once
     pdir = os.path.dirname(plan)
