@@ -13889,3 +13889,4 @@
 - 2026-12-30 15:42 PST FLEET-FIX ALARM local machine / free 22 GB < 40 GB
 - 2026-12-30 15:49 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 79 GB, load 74.60 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 15:49 PST FLEET watch: epyc10 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 172 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;88 GB /dpkit-kv3_hub_Wo-2077603 paused=false oth-ubuntu-1297632-1798643062;83 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820; No action by me.
+- 2026-12-30 15:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:50
