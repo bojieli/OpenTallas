@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-23 13:41:16	loved-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/coll_core_1223085818/gen/coll_core:cts	0	1759	no	-
 2026-12-23 14:11:33	loved-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/coll_core_1223085818/gen/coll_core:grt	124	1817	yes	-
 2026-12-23 14:41:49	loved-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/coll_core_1223085818/gen/coll_core:grt	124	1815	yes	-
 2026-12-23 14:52:42	mighty-parakeet	S81-OUTLINE-FIT	kit	/srv/opentallas-scratch2/claude/S81-OUTLINE-FIT/kit/t57m9/gen/ot_s81sl_leaf__t57:cts	0	846	no	-
