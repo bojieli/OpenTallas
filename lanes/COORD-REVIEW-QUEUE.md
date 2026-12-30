@@ -48936,3 +48936,14 @@ intel3: ok
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 124 GB, load 56.40 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 10:08 PST trend: intel3 scratch2 147189 MB.
 - 2026-12-30 10:08 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-23711 on tolerant-swine: rc=78 after 11 s, ended 10:08:45, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/splitword/xssim.log, cmd: --mem 16 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/xssim -- bash -c cd /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/xssim/out
+- 2026-12-30 10:09 PST FLEET HOSTS TABLE 2026-12-30 10:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 110 / 1007 | 123 | 111.54 / 96 | ? / ? | -
+  epyc8 | 63 / 1007 | 105 | 213.65 / 96 | ? / ? | MEM<100GB
+  epyc9 | 70 / 1007 | 124 | 56.40 / 96 | ? / ? | MEM<100GB
+  epyc10 | 316 / 1007 | 87 | 82.44 / 96 | ? / ? | -
+  epyc13 | 199 / 1007 | 122 | 126.60 / 96 | ? / ? | -
+  epyc14 | 256 / 1007 | 100 | 192.90 / 96 | ? / ? | -
+  intel3 | 272 / 1007 | 143 | 93.05 / 112 | ? / ? | -
+  intel2 | 568 / 1007 | 121 | 43.38 / 112 | ? / ? | -
+- 2026-12-30 10:09 PST 09:05 hourly: signed any plan 635 | current 109 (was 634/109 at 08:05; +1/+0). Types signed: S81 2 HEAD 0 QC 16 KV 1 HBM 86 + 4t. Deferred hbm:4,head:31,kv:86,qc:165,s81:116, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
