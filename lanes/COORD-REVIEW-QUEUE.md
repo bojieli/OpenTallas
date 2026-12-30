@@ -48515,3 +48515,4 @@ intel3: ok
 - 2026-12-30 08:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current cab46200c73e != hub 9303e078d672
 - OPS-LANE 08:23 PST trend: epyc10 scratch2 93955 MB (floor 50 GB), epyc14 scratch2 179461 MB (floor 150 GB).
 - OPS-LANE 08:23 PST trend: intel3 scratch2 159695 MB.
+- 2026-12-30 08:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14645 min, rt/current 97c917042ad7: exit 4 (see /home/ubuntu/merge-queue/log)
