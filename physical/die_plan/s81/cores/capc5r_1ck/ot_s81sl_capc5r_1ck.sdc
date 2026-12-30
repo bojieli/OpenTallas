@@ -13,7 +13,7 @@ create_clock -name vclk -period 833.0000
 set_clock_uncertainty -setup 0.0000 vclk
 set_clock_uncertainty -hold 25.0000 vclk
 set_clock_latency -source 8.0000 [get_clocks {clk}]
-set_clock_latency -source 318.0000 [get_clocks {vclk}]
+set_clock_latency -source 498.0000 [get_clocks {vclk}]
 set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000
 set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 0.0000
 set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000

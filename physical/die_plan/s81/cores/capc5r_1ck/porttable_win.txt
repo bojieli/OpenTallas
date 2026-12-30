@@ -1,0 +1,44 @@
+== win TT  ps; insertion is from the clock port; root = port to branch root; slack = worst over clock groups
+region sinks ins_min ins_max   root root-rt | IN setup  IN hold OUT setup OUT hold
+rt      2576   323.5   776.3  192.7     0.0 |    796.0   -203.7        -        -
+cw         2   342.2   345.0  272.9    80.2 |        -        -        -        -
+ce         2   334.3   342.0  281.4    88.7 |        -        -        -        -
+rn      1528   494.7   608.3  275.6    82.9 |    589.8    -72.6     71.5    521.2
+rs       932   460.6   506.0  239.7    46.9 |    637.0    -46.3    104.6    491.7
+ALL             setup     71.5  hold   -203.7
+VSHIFT 100 IN   setup    669.8  hold   -283.7
+VSHIFT 100 OUT  setup     -8.5  hold    571.7
+VSHIFT 140 IN   setup    629.8  hold   -243.7
+VSHIFT 140 OUT  setup     31.5  hold    531.7
+VSHIFT 180 IN   setup    589.8  hold   -203.7
+VSHIFT 180 OUT  setup     71.5  hold    491.7
+PAIR ce->ce   setup    594.2  hold    152.0
+PAIR cw->cw   setup    463.4  hold    237.9
+PAIR rn->rn   setup    230.7  hold     33.4
+PAIR rn->rt   setup    445.6  hold     62.3
+PAIR rs->rs   setup    332.0  hold     29.2
+PAIR rt->rn   setup    474.5  hold    115.8
+PAIR rt->rs   setup    276.7  hold    232.8
+PAIR rt->rt   setup    157.5  hold     32.5
+== win FF  ps; insertion is from the clock port; root = port to branch root; slack = worst over clock groups
+region sinks ins_min ins_max   root root-rt | IN setup  IN hold OUT setup OUT hold
+rt      2576   251.5   614.4  145.6     0.0 |    769.7   -172.8        -        -
+cw         2   267.4   270.1  217.2    71.6 |        -        -        -        -
+ce         2   278.9   286.1  237.6    92.0 |        -        -        -        -
+rn      1528   400.1   496.3  227.0    81.4 |    616.6    -82.3    113.3    486.8
+rs       932   363.1   405.2  192.9    47.3 |    646.5    -50.4    153.3    453.4
+ALL             setup    113.3  hold   -172.8
+VSHIFT 100 IN   setup    656.6  hold   -212.8
+VSHIFT 100 OUT  setup     73.3  hold    493.4
+VSHIFT 140 IN   setup    616.6  hold   -172.8
+VSHIFT 140 OUT  setup    113.3  hold    453.4
+VSHIFT 180 IN   setup    576.6  hold   -132.8
+VSHIFT 180 OUT  setup    153.3  hold    413.4
+PAIR ce->ce   setup    656.1  hold    104.7
+PAIR cw->cw   setup    568.5  hold    162.1
+PAIR rn->rn   setup    266.8  hold     14.5
+PAIR rn->rt   setup    552.1  hold     44.1
+PAIR rs->rs   setup    345.6  hold     10.3
+PAIR rt->rn   setup    580.3  hold     60.6
+PAIR rt->rs   setup    413.9  hold    173.7
+PAIR rt->rt   setup    229.2  hold      9.2
