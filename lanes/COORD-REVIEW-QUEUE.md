@@ -48947,3 +48947,5 @@ intel3: ok
   intel3 | 272 / 1007 | 143 | 93.05 / 112 | ? / ? | -
   intel2 | 568 / 1007 | 121 | 43.38 / 112 | ? / ? | -
 - 2026-12-30 10:09 PST 09:05 hourly: signed any plan 635 | current 109 (was 634/109 at 08:05; +1/+0). Types signed: S81 2 HEAD 0 QC 16 KV 1 HBM 86 + 4t. Deferred hbm:4,head:31,kv:86,qc:165,s81:116, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
+- OPS-LANE 10:09 PST trend: epyc10 scratch2 88997 MB (floor 50 GB), epyc14 scratch2 102903 MB (floor 150 GB).
+- 2026-12-30 10:09 PST FLEET watch: epyc7 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 93 GB /vibrant_lederberg paused=false oth-ubuntu-1065323-1798637794;87 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908;81 GB /objective_bardeen paused=false oth-ubuntu-2269774-1798641001; No action by me.
