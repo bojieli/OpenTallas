@@ -1,1 +1,2 @@
 - 2026-12-29 22:53 PST DONE [KV-UNR-HUBC] ot-run oth-ubuntu-3952288-1798610037 on ubuntu: rc=0 after 3613 s, ended 22:53:57, log none, cmd: --hosts epyc13 --mem 20 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-UNR-HUBC -- bash /srv/opentallas-scratch2/claude/KV-UNR-HUBC/tr
+- 2026-12-29 22:58 PST DONE [KV-UNR-HUBC] ot-run oth-ubuntu-132607-1798610958 on ubuntu: rc=0 after 2969 s, ended 22:58:27, log none, cmd: --hosts epyc13 --mem 24 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-UNR-HUBC -- bash /srv/opentallas-scratch2/claude/KV-UNR-HUBC/b
