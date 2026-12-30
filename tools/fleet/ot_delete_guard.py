@@ -1116,7 +1116,7 @@ def _in_free_partial(d, ptext=None):
 
 
 def protected_below(target, protected):
-    """entries of the protected list at or below target.  Information only (OWNER 12-06: listings do not hold a folder back)"""
+    """entries of the protected list at or below target.  ot-delete refuses a target with any (COORD 12-30; before that a warning only)"""
     t = canon(os.path.abspath(target))
     return sorted(p for p in protected or () if p == t or p.startswith(t + "/"))
 
