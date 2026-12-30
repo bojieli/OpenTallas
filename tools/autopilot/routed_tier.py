@@ -1302,9 +1302,12 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         for (die, unit), why in sorted(refused.items()):
             print("HOST-HELD-STAGE1 refused %s/%s: %s" % (die, unit, why), file=sys.stderr)
         known = {x.get("record") for x in out if x.get("source") == "INDEX" or x.get("archive_pending")}
-        archived = {r["sha256"] for r in rows}
+        def slot(d):
+            return SLOT_DIE.get(str(d).lower(), str(d).upper())  # ledgers name a die "qwen_kvsys", "kv" or "KV"
+        # only an INDEX row of the SAME die and unit stands for the database: a row filed elsewhere (die "audit", 12-30 qkd_pv_fin_s8_pin) counts nothing for this unit
+        archived = {(slot(r["die"]), r["element"], r["sha256"]) for r in rows}
         for (die, unit), h in sorted(held1.items()):
-            if h["record"] in known or h["db"] in archived:      # an INDEX row (or the record's own store row) takes precedence
+            if h["record"] in known or (slot(die), unit, h["db"]) in archived:      # an INDEX row (or the record's own store row) takes precedence
                 continue
             row = dict(die=die, element=unit, record=h["record"], sha256=h["db"], status="ARCHIVE-PENDING", db="hosts:%s+%s" % h["hosts"])
             c = classify_record(h["rec"], row, scans=scans, pwr=pwr, record_db=recdb)

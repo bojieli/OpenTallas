@@ -63,7 +63,7 @@ def line(row):
     return "\t".join(row[c] for c in HS.COLUMNS) + "\n"
 
 
-def count(tmp_path, monkeypatch, row, run=None, cache="cache.json"):
+def count(tmp_path, monkeypatch, row, run=None, cache="cache.json", index=()):
     """-> (the STORE rows of classify_all, the tally row of the unit)"""
     coord = tmp_path / "coord"
     (coord / "lanes").mkdir(parents=True, exist_ok=True)
@@ -72,7 +72,8 @@ def count(tmp_path, monkeypatch, row, run=None, cache="cache.json"):
     monkeypatch.setattr(HS, "run_host", run or runner())
     monkeypatch.setenv("OT_HOSTHELD_CACHE", str(tmp_path / cache))
     idx = tmp_path / "idx.json"
-    idx.write_text(json.dumps({"agidock_index_tsv": "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"}))
+    idx.write_text(json.dumps({"agidock_index_tsv": "\n".join(["die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"]
+                                                             + ["%s\t%s\tt\t%s\t\t\t9\t%s\t\t\t\t" % (d, e, "e" * 64, h) for d, e, h in index])}))
     out = [c for c in T.classify_all(idx, coord) if c.get("source") == "STORE"]
     monkeypatch.setattr(S, "plan_units", lambda c: {"s81": {"x": {"names": ["x"], "kind": "type", "signed": False, "composed": False, "unmatched": False}}})
     for c in out:
@@ -176,3 +177,17 @@ def test_def_and_sdc_are_not_the_database_file(tmp_path, monkeypatch, capsys, ki
 def test_an_empty_machine_id_on_either_host_does_not_count(tmp_path, monkeypatch, host):
     out, t = count(tmp_path, monkeypatch, make(tmp_path), run=runner(machines={host: ""}))
     assert out == [] and t["stage1"] == "no"
+
+
+@pytest.mark.parametrize("die, unit", [("audit", "x"), ("s81", "another_unit"), ("qwen_kvsys", "x")])
+def test_an_index_row_of_another_die_or_unit_does_not_hide_the_held_row(tmp_path, monkeypatch, die, unit):
+    row = make(tmp_path)
+    out, t = count(tmp_path, monkeypatch, row, index=[(die, unit, row["db_sha256"])])
+    assert [c["element"] for c in out] == ["x"] and t["stage1"] == "yes"
+
+
+@pytest.mark.parametrize("die", ["s81", "S81"])
+def test_an_index_row_of_the_same_die_and_unit_takes_precedence(tmp_path, monkeypatch, die):
+    row = make(tmp_path)
+    out, t = count(tmp_path, monkeypatch, row, index=[(die, "x", row["db_sha256"])])
+    assert out == []
