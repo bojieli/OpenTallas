@@ -35,3 +35,13 @@ def test_missing_anchor_refused(old):
 def test_twice_refused():
     with pytest.raises(G.Refused):
         G.patch(G.patch(netlist()))
+
+
+def test_plain_all_relays():
+    t = G.patch(netlist(), plain_all=True)
+    assert 'ot_dp_rrelay_nl u_rrl_' not in t and t.count('ot_dp_rrelay u_rrl_') == 6
+
+
+def test_plain_all_refused_without_relays():
+    with pytest.raises(G.Refused):
+        G.patch(netlist().replace('ot_dp_rrelay_nl', 'x_'), plain_all=True)
