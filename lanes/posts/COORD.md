@@ -13588,3 +13588,4 @@
 - 2026-12-30 05:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 347 GB, load 127.75 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 05:32 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 6 GB < 20 GB
 - 2026-12-30 05:34 PST FLEET-FIX local machine / free 42 GB, back above 40 GB
+- 2026-12-30 05:40 PST FLEET epyc8 disk 05:40 PST: 95% used, 380 GB free (posted on change only: bucket or >=15 GB step; last 404 GB)
