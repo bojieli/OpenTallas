@@ -49635,3 +49635,4 @@ intel3: ok
 - 2026-12-30 12:26 PST DIED [hub-coord] ot-run oth-ubuntu-1822188-1798653254 on tolerant-swine: rc=1 after 9139 s, ended 12:26:23, log none, cmd: --mem 42 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc14 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 9139 s: no log at none (the job named no log; stdout/stderr were not files)
 - 12:27 DIE-QC epyc14 scratch2 free 139 GB, falling -133 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:26 PST trend: epyc10 scratch2 149458 MB (floor 50 GB), epyc14 scratch2 141973 MB (floor 150 GB).
+- OPS-LANE 12:29 PST trend: intel3 scratch2 72890 MB.
