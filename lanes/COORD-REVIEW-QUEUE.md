@@ -95869,3 +95869,4 @@ intel3: ok
   epyc14 | 707 / 1007 | 605 | 41.28 / 96 | ? / ? | -
   intel3 | 354 / 1007 | 387 | 65.23 / 112 | ? / ? | -
   intel2 | 600 / 1007 | 487 | 27.00 / 112 | ? / ? | -
+- 2026-12-29 21:01 PST DIED [S81-LINK] ot-run otrun-renewed-glider-145773 on renewed-glider: rc=78 after 1 s, ended 05:01:08, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
