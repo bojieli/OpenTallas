@@ -95949,3 +95949,4 @@ intel3: ok
   - epyc7 pid 2168093 584 h lane CODEX-AC (last post 548 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 584 h lane CODEX-AC (last post 548 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 584 h lane CODEX-AC (last post 548 h ago): bash watch_sta.sh epyc9
+- 2026-12-29 21:17 PST DIED [DRC-FIX] ot-run oth-ubuntu-915623-1798607565 on civil-redfish: rc=1 after 271 s, ended 05:17:13, log /srv/opentallas-scratch2/claude/DRC-FIX/mass/sle_fw_v3/run.log, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/mass --mem 60 --threads 16 --disk 20 -- bash /srv/opentallas-scra | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./sle_fw_v3/run.log: RX sle_fw_v3 STOP reroute; job log tail: ./sle_fw_v3/run.log: OT_PG_V6 via6_7_288_288_4_1_322_66: 4 x 1 cuts -> 4 x 1 at 46 nm, M6 enclosure 11 dbu ./sle_fw_v3/run.log: OT_PG_V6 vias changed: 1 ./sle_fw_v3/run.log: RIPPED 353027 HIGH 0 DONTTOUCH 0 ./sle_fw_v3/run.log: M1V1-RULES M
