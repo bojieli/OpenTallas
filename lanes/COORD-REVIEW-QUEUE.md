@@ -95189,3 +95189,4 @@ intel3: ok
   - epyc7 pid 2168093 580 h lane CODEX-AC (last post 544 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 580 h lane CODEX-AC (last post 544 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 580 h lane CODEX-AC (last post 544 h ago): bash watch_sta.sh epyc9
+- 2026-12-29 17:18 PST DIED [DRC-FIX] ot-run otrun-civil-redfish-4128230 on civil-redfish: rc=78 after 2 s, ended 01:18:01, log /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59.log, cmd: --mem 180 --threads 8 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59 --disk 20 -- docker run - | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (77 of 150 GB scratch free); a draining host takes n
