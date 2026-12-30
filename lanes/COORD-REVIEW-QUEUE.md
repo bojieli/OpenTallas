@@ -50000,3 +50000,4 @@ intel3: ok
 - OPS-LANE 13:54 PST trend: intel3 scratch2 70000 MB.
 - 2026-12-30 13:54 PST FLEET ALERT epyc8 scratch2 free 90 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 13:54 PST FLEET epyc13 hourly: dockerd D-state 1 of 219 threads; io PSI avg10=12.71 avg60=10.23; load 55.15
+- 2026-12-30 13:55 PST DIED [COUNT] ot-run otrun-tolerant-swine-93718 on tolerant-swine: rc=78 after 3 s, ended 13:55:11, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/162aa24a3d18 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (106 of 150 GB scratch free); a draining host takes 
