@@ -49331,3 +49331,5 @@ intel3: ok
 - 2026-12-30 11:36 PST DIED [COUNT] ot-run oth-ubuntu-4123212-1798659366 on tolerant-swine: rc=1 after 19 s, ended 11:36:20, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/simout/ex_p21/ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd/ - | class=NO-LOG cause=rc 1 after 19 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 11:36 PST DIED [hub-coord] ot-run oth-ubuntu-3310454-1798654823 on tolerant-swine: rc=1 after 4574 s, ended 11:36:34, log none, cmd: --mem 56 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc9 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 4574 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 11:39 PST trend: intel3 scratch2 116153 MB.
+- 2026-12-30 11:40 PST FLEET epyc14 scratch2 free 77 GB (< 150): fleet floor alarm
+- 2026-12-30 11:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.6 h old (> 12 h); no counted database is released;
