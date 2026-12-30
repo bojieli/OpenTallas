@@ -96642,3 +96642,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 00:33 PST RENDER [SMELL-WATCH -> DIE-HEAD-QC, COORD; cc COORD] 1 checkpoint render(s) started: hd_turn_a PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m8/hd_turn_a_r2/hd_turn_a/vis_review/place-gp-1230-0030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] DIE-HEAD-QC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-30 00:34 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 00:35 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
