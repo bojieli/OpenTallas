@@ -96118,3 +96118,13 @@ intel3: ok
 - 2026-12-29 22:01 PST DIED [S81-LINK] ot-run otrun-renewed-glider-1718005 on renewed-glider: rc=78 after 1 s, ended 06:01:18, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
 - 2026-12-29 22:01 PST RENDER [SMELL-WATCH -> SVC-LO-B-T294; cc COORD] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs__t5 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5s2/kit/gen/svc_lo_dsdv_svc_rs__t5/vis_review/place-gp-1229-2200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-29 22:01 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 106.0 h old (> 12 h); no counted database is released;
+- 2026-12-29 22:01 PST FLEET HOSTS TABLE 2026-12-29 22:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 225 / 1007 | 555 | 51.56 / 96 | ? / ? | -
+  epyc8 | 666 / 1007 | 885 | 99.00 / 96 | ? / ? | -
+  epyc9 | 427 / 1007 | 742 | 58.13 / 96 | ? / ? | -
+  epyc10 | 681 / 1007 | 817 | 54.39 / 96 | ? / ? | -
+  epyc13 | 117 / 1007 | 272 | 123.33 / 96 | ? / ? | -
+  epyc14 | 754 / 1007 | 920 | 31.47 / 96 | ? / ? | -
+  intel3 | 239 / 1007 | 342 | 75.14 / 112 | ? / ? | -
+  intel2 | 587 / 1007 | 541 | 24.68 / 112 | ? / ? | -
