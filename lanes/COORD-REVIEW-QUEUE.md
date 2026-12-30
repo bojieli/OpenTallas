@@ -47956,3 +47956,4 @@ intel3: ok
   epyc14  samples 143 min  135 GB P5  189 P50  619 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel2  samples  95 min   96 GB P5  139 P50  584 | <100 GB:  1 samples  <80 GB:  0 samples ()
   intel3  samples 143 min  130 GB P5  195 P50  321 | <100 GB:  0 samples  <80 GB:  0 samples ()
+- 2026-12-30 06:00 PST FLEET die-memwatch: epyc8 MemAvailable 3% (39 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3397831-1798637896;]; largest resident containers: stupefied_hellman 710MiB;otc-3466849-31898 64.57GiB;s81col-c3-pv74ebbc00-1219055-1 45.71GiB;otc-2293460-28862 51.26GiB;s81col-c3-pv69c7e9a6-1029224-1 40.94GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
