@@ -96752,3 +96752,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 01:10 PST FLEET epyc8 disk 01:10 PST: 91% used, 674 GB free (posted on change only: bucket or >=15 GB step; last 693 GB)
 - 2026-12-30 01:10 PST DIED [DIE-S81] ot-run oth-ubuntu-1756100-1798621580 on tolerant-swine: rc=200 after 233 s, ended 01:10:10, log /tmp/diehelp_hb/tw_hub.log, cmd: --mem 48 --threads 8 --hosts localhost --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-S81/tapwin -- bash /srv/opentallas | class=DESIGN-FAIL cause=OT_PREGRT_FF_HOLD SETTINGS STOP config.mk names OT_PREGRT_HOLD_R2R_MARGIN = 30, which this step does not know:
 - OPS-LANE 01:10 PST trend: intel3 scratch2 287368 MB.
+- OPS-LANE 01:14 PST trend: epyc10 scratch2 566466 MB (floor 50 GB), epyc14 scratch2 720205 MB (floor 150 GB).
