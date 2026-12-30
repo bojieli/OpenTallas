@@ -96284,3 +96284,4 @@ intel3: ok
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 195.6 h: no stage log, cpu idle 0.0 cores, job 195.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 196.3 h: no stage log, cpu idle 0.0 cores, job 196.3 h (hung)
 - 2026-12-29 22:52 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 676 GB, falling 145 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): SVC-LO-B-T294 155 GB/h; HOLD-LEAF 31 GB/h; HOLD-COL 16 GB/h; ROUTER-DRT1231 3 GB/h; QC-SIGN-A 2 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 22:54 PST trend: epyc10 scratch2 859920 MB (floor 50 GB), epyc14 scratch2 906896 MB (floor 150 GB).
