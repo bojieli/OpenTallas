@@ -48275,3 +48275,5 @@ intel3: ok
 - 2026-12-30 07:20 PST FLEET epyc8 scratch2 free 218 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-30 07:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 142 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 07:20 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14582 min, rt/current fb7e26dee94d: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-30 07:20 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.2 h old (> 12 h); no counted database is released;
+- 2026-12-30 07:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
