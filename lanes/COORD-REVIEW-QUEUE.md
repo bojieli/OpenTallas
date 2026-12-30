@@ -49883,3 +49883,12 @@ intel3: ok
 - 2026-12-30 13:25 PST DIED [COUNT] ot-run otrun-tolerant-swine-3815785 on tolerant-swine: rc=78 after 5 s, ended 13:25:23, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (96 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 13:25 PST DIED [COUNT] ot-run otrun-tolerant-swine-3816775 on tolerant-swine: rc=78 after 3 s, ended 13:25:26, log none, cmd: --hosts intel2 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --networ | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 101 GB free < floor 150 GB (th
 - 2026-12-30 13:25 PST DIED [COUNT] ot-run otrun-tolerant-swine-3820164 on tolerant-swine: rc=78 after 4 s, ended 13:25:38, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (96 of 150 GB scratch free); a draining host takes no
+# UNIT-FAIL 2026-12-30 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-2181345-1798661692.scope
+epyc14: SSH-FAILED
+intel3: ok
