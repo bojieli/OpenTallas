@@ -10,13 +10,11 @@
 // root beat (rt_*) and the head tap (t_*): the block is dsdv_svc_sx delayed by exactly 1 cycle, bit for bit.
 // CONTRACT: score beats at l_v must be >= 2 cycles apart (engine pacer in dsdv_svc_att; P beats already are).
 // Sticky faults added: two beats back to back, a missing second phit, both rows of a lane valid in one cycle.
-// MUT_SL (bench negative controls): 1 = the two rows of a lane swapped at the receiver; 2 = no skew of rows 2 / 3.
+// MUT_SL (bench negative controls): 1 = the two rows of a lane swapped at the receiver; 2 = no skew of rows 2 / 3;
+// (OT_SVC_LSX only) 3 = rows 2 / 3 take the undelayed per-half valid / tag; 4 = a half takes the other row's tag.
 // ---------------------------------------------------------------------------------------------------------------------
 // The whole file is empty without the define, so file lists may always carry it (run_att_pv_pad.sh builds with OT_SVC_LSX).
 `ifdef OT_SVC_SX_SL
-`ifdef OT_SVC_LSX
-`error "dsdv_svc_sx_sl does not carry the OT_SVC_LSX per-half-row valid / tag ports"
-`endif
 module dsdv_svc_sx_sl #(
 `ifndef OT_SVC_SX_XSO
 `define OT_SVC_SX_XSO 0
@@ -42,6 +40,10 @@ module dsdv_svc_sx_sl #(
     input  wire              ck,
     input  wire              rst,
     input  wire [3:0]        sid,
+`ifdef OT_SVC_LSX
+    // SVC-LSX (as dsdv_svc_sx): valid and row tag once per half row (index 2 r + b); the same values as l_v / the tag in l_d
+    input  wire [7:0]        l_vh, input wire [39:0] l_th,
+`endif
     input  wire              l_v,
     input  wire [H*132+19:0] l_d,
     input  wire [3:0]        gi_v,
@@ -92,6 +94,14 @@ module dsdv_svc_sx_sl #(
     reg ld_v; reg [W-1:0] ld_d;
     always @(posedge ck or negedge rn) if (!rn) ld_v <= 1'b0; else ld_v <= l_v;
     always @(posedge ck) ld_d <= l_d;
+`ifdef OT_SVC_LSX
+    // the per-half valid / tag of rows 2 / 3 (halves 4 .. 7) one cycle later like their data, kept registers per half row
+    wire [3:0] hv_d; wire [19:0] ht_d;
+    generate for (u = 0; u < 4; u = u + 1) begin : g_hd
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_v (.clk(ck), .rst_n(rn), .d(l_vh[4 + u]), .q(hv_d[u]));
+        ot_hdc_v41x_kreg #(.W(5)) u_t (.clk(ck), .rst_n(1'b1), .d(l_th[20 + 5*u +: 5]), .q(ht_d[5*u +: 5]));
+    end endgenerate
+`endif
 
     wire [7:0] rrt_v, rt_vv, rflt;              // index 2 r + b
     wire [HW:0] rrt [0:7]; wire [38:0] trt_r [0:3];
@@ -173,13 +183,24 @@ module dsdv_svc_sx_sl #(
             wire use_d = (u == 1) && (MUT_SL != 2);
             wire [38:0] trt [0:1];
             for (b = 0; b < 2; b = b + 1) begin : g_h
+`ifdef OT_SVC_LSX
+                wire [HW-1:0] ih = g_leaf(use_d ? ld_d : l_d, R, b);
+                wire use_dt = use_d && (MUT_SL != 3);                       // 3: rows 2 / 3 take the undelayed valid / tag
+                localparam integer TG = (MUT_SL == 4) ? 2*(R ^ 1) + b : 2*R + b;   // 4: the other row's tag
+                wire         hv = use_dt ? hv_d[2*q + b] : l_vh[2*R + b];
+                wire [4:0]   ht = use_dt ? ht_d[5*(2*q + b) +: 5] : l_th[5*TG +: 5];
+`endif
 `ifndef OT_SVC_RS_HARD
                 dsdv_svc_sx_hrow #(.MUT(MUT), .FX(FX), .F12(F12)) u_hrow (
 `else
                 dsdv_svc_sx_hrow u_hrow (
 `endif
                     .ck(ck), .rst(rst), .sid(sid), .hb(b[0]),
+`ifdef OT_SVC_LSX
+                    .l_i({hv, ht, ih[HW-6:0]}),
+`else
                     .l_i(use_d ? {ld_v, g_leaf(ld_d, R, b)} : {l_v, g_leaf(l_d, R, b)}),
+`endif
                     .gi_n(lgi[8*u + 4*b + 0]), .gi_e(lgi[8*u + 4*b + 1]), .gi_s(lgi[8*u + 4*b + 2]), .gi_w(lgi[8*u + 4*b + 3]),
                     .go_n(lgo[8*u + 4*b + 0]), .go_e(lgo[8*u + 4*b + 1]), .go_s(lgo[8*u + 4*b + 2]), .go_w(lgo[8*u + 4*b + 3]),
                     .si_n(lsi[8*u + 4*b + 0]), .si_e(lsi[8*u + 4*b + 1]), .si_s(lsi[8*u + 4*b + 2]), .si_w(lsi[8*u + 4*b + 3]),
