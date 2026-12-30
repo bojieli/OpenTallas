@@ -48513,3 +48513,5 @@ intel3: ok
 - 2026-12-30 08:21 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 116.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 08:22 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 116.3 h old (> 12 h); no counted database is released;
 - 2026-12-30 08:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current cab46200c73e != hub 9303e078d672
+- OPS-LANE 08:23 PST trend: epyc10 scratch2 93955 MB (floor 50 GB), epyc14 scratch2 179461 MB (floor 150 GB).
+- OPS-LANE 08:23 PST trend: intel3 scratch2 159695 MB.
