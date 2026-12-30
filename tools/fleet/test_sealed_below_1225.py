@@ -110,23 +110,30 @@ def test_ot_delete_skips_the_parent_dry_and_real(lane, tmp_path, capsys):
     assert (lane / "tree_i2/tree_cl/rtl/f.txt").exists()
 
 
-# ---- protected list: a warning, never a refusal (OWNER 12-06)
+# ---- protected list: a match refuses (COORD 12-30).  Every list here is a fake one over the test's own folders
 
-def test_protected_paths_below_are_named_and_do_not_refuse(lane, tmp_path, capsys, monkeypatch):
+def test_protected_paths_below_refuse(lane, tmp_path, capsys, monkeypatch):
     t = lane / "plain"
     hit = G.canon(str(t / "sub"))
     monkeypatch.setattr(G, "load_list", lambda path=None, now=None: ({hit, G.canon(str(t)) + "2/x", "/srv/other"}, None))
-    rc, gone = run_delete(["--dry", str(t)], tmp_path)
-    c = capsys.readouterr()
-    assert c.out.startswith("WOULD-DELETE ") and "WARNING" in c.err and "1 path(s)" in c.err and hit in c.err
+    for argv in (["--dry", str(t)], [str(t)]):
+        rc, gone = run_delete(argv, tmp_path)
+        out = capsys.readouterr().out
+        assert gone == [] and out.startswith("SKIP ") and "1 path(s) of the protected list" in out and hit in out, argv
+        assert "WOULD-DELETE" not in out and (t / "sub").is_dir()
+    monkeypatch.setattr(G, "load_list", lambda path=None, now=None: ({G.canon(str(t)) + "2/x"}, None))      # a sibling name is no match
     rc, gone = run_delete([str(t)], tmp_path)
-    assert gone == [str(t)] and "WARNING" in capsys.readouterr().err
-    monkeypatch.setattr(G, "load_list", lambda path=None, now=None: (set(), None))
-    run_delete(["--dry", str(lane / "tree_i2/rt")], tmp_path)
-    assert "WARNING" not in capsys.readouterr().err
+    assert gone == [str(t)]
 
 
-def test_an_unreadable_list_is_said(lane, tmp_path, capsys, monkeypatch):
+def test_a_listed_target_is_refused_itself(lane, tmp_path, capsys, monkeypatch):
+    t = lane / "plain"
+    monkeypatch.setattr(G, "load_list", lambda path=None, now=None: ({G.canon(str(t))}, None))
+    rc, gone = run_delete([str(t)], tmp_path)
+    assert gone == [] and "protected list" in capsys.readouterr().out
+
+
+def test_an_unreadable_list_refuses(lane, tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(G, "load_list", lambda path=None, now=None: (None, "protected list missing/unreadable"))
-    run_delete(["--dry", str(lane / "plain")], tmp_path)
-    assert "not compared" in capsys.readouterr().err
+    rc, gone = run_delete([str(lane / "plain")], tmp_path)
+    assert gone == [] and "not compared" in capsys.readouterr().out
