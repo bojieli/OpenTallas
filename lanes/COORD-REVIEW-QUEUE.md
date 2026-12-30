@@ -97050,3 +97050,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 2026-12-30 02:25 PST FLEET load table: 2026-12-30T10:25:44Z | intel2 83.38/112 347GB MemAvailable, disk 93% used | epyc7 92.21/96 268GB MemAvailable, disk 96% used | epyc8 200.89/96 103GB MemAvailable, disk 92% used | epyc9 71.58/96 270GB MemAvailable, disk 96% used | epyc10 146.52/96 68GB MemAvailable, disk 94% used | epyc13 58.75/96 100GB MemAvailable, disk 99% used | epyc14 127.71/96 281GB MemAvailable, disk 91% used | intel3 59.47/112 346GB MemAvailable, disk 93% used
 - 02:26 DIE-QC epyc14 scratch2 free 683 GB, falling 29 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 02:26 PST trend: intel3 scratch2 249250 MB.
+- 2026-12-30 02:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14288 min, rt/current 59b94c51db26: exit 4 (see /home/ubuntu/merge-queue/log)
