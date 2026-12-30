@@ -48344,3 +48344,4 @@ intel3: ok
 - OPS-LANE 07:42 PST trend: epyc10 scratch2 118161 MB (floor 50 GB), epyc14 scratch2 155644 MB (floor 150 GB).
 - OPS-LANE 07:42 PST trend: intel3 scratch2 111278 MB.
 - 2026-12-30 07:44 PST DIED [KV-HUB-HGI] ot-run otrun-tolerant-swine-1272973 on tolerant-swine: rc=78 after 3 s, ended 07:44:38 env=wave+12, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9/kv3_hub_Wi_j/route.run.log, cmd: --strict-host --no-spill --mem 160 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9/kv3_hub_Wi_j --hosts intel2 -- bash /s | class=RAIL-KILL cause=NOT-RUN no host qualifies (localhost: scratch disk /srv/opentallas-scratch2 has 111 GB free < floor 150 GB (th
+- 2026-12-30 07:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7178 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
