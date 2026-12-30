@@ -96471,3 +96471,14 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-29 23:55 PST DIED [REVIEW-C1X] ot-run oth-ubuntu-3793862-1798612457 on civil-redfish: rc=2 after 4910 s, ended 07:55:59 env=wave+14, log /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/k3p_t3_k5_t355b/place.out, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t3_k5_t355b/work/gen/dsdv_slice_c1x_C__t3 --stage /srv/opentall | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_place.log: make: *** [Makefile:521: do-place] Error 2 | evidence=./run_place.log: Took 16 seconds: write_db /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/3_3_place_gp-failed.odb ./run_place.log: Error: global_place.tcl, 69 GPL-0301 ./run_place.log: Elapsed time: 42:07.12[h:]min:sec. CPU time: user 2485.83 sys 16.78 (99%). Peak memory: 7622584KB. ./run_plac
 - 23:56 DIE-QC epyc14 scratch2 free 811 GB, falling 109 GB/h, floor ETA 7 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-29 23:57 PST DIED [C1X-B2] ot-run oth-ubuntu-4068040-1798617212 on loved-redfish: rc=1 after 220 s, ended 07:57:09, log /srv/opentallas-scratch2/claude/C1X-B2/st/lockstep.out, cmd: --mem 16 --threads 8 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-B2/st -- bash /srv/opentallas-scratch2 | class=DESIGN-FAIL cause=XS4_LOCKSTEP FAIL | evidence=./lockstep/case_dense_reset_6.log: XS4_EQUIV cycles=20000 events=331 legal=0 expfault=0 inj=0 injt=0 rstat=7362 valid=18692 bf=17933 qnz=377 ref_fault_at=7371 mismatches=0 fault_mismatches=0 post_fault_mismatches=0 first_bad=-1 ./lockstep/case_dense_reset_6.log: XS4_EQUIV PASS ./lockstep/case_dense_
+- 2026-12-29 23:58 PST FLEET-FIX HOST TABLE 07:58Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 236 GB | 0 | 485 GB free | new folders ok |
+  | epyc7 | 49 GB | 0 | 735 GB free | new folders ok |
+  | epyc8 | 159 GB | 7 (648 GB, oldest 0.2 h) | 750 GB free | new folders ok |
+  | epyc9 | 324 GB | 1 (60 GB, oldest 0.0 h) | 467 GB free | new folders ok |
+  | epyc10 | 127 GB | 6 (235 GB, oldest 0.2 h) | 756 GB free | new folders ok |
+  | epyc13 | 99 GB | 1 (134 GB, oldest 1.4 h) | 134 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 138 GB | 12 (678 GB, oldest 0.2 h) | 808 GB free | new folders ok |
+  | intel3 | 296 GB | 0 | 359 GB free | new folders ok |
