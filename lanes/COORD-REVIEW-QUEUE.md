@@ -47876,3 +47876,10 @@ intel3: ok
 - OPS-LANE 05:51 PST trend: epyc10 scratch2 346173 MB (floor 50 GB), epyc14 scratch2 270598 MB (floor 150 GB).
 - 2026-12-30 05:51 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2735310 on tolerant-swine: rc=78 after 6 s, ended 05:51:22, log none, cmd: --mem 40 --threads 2 --disk 1 --die --hosts epyc7 --strict-host --max-wait 3600 --dir /srv/opentallas-scratch2/claude/DIE-S81/ovl1230 -- bas | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (139 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 05:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=4.48 avg60=2.15; load 32.35
+- OPS-LANE 05:52 PST trend: intel3 scratch2 154373 MB.
+- 2026-12-30 05:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 05:52 PST: 196 running jobs, PROGRESSING 174, PLATEAU 1, SLOW 16, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 95.8 h job 95.8 h: no new meaningful log line for 95.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc13 tool m8w stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 203.3 h: no stage log, cpu idle 0.0 cores, job 203.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 202.6 h: no stage log, cpu idle 0.0 cores, job 202.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 203.3 h: no stage log, cpu idle 0.0 cores, job 203.3 h (hung)
