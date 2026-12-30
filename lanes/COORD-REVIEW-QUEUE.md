@@ -49382,3 +49382,4 @@ intel3: ok
 - 2026-12-30 11:53 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 31.733471317 s (samples 31.733471317,8.953706370,39.383708073, io PSI avg10/avg60 5.12 3.18) at 19:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-30 11:53 PST FLEET ALERT epyc8 scratch2 free 90 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 11:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.37 avg60=1.97; load 120.40
+- 2026-12-30 11:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:54Z: MemAvailable 222 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
