@@ -48323,3 +48323,14 @@ intel3: ok
   * intel2 copy kit_rs_w__t1_pr2053 (15 GB): FLEET2 removes it after I confirm the CTS result.
 - OPS-LANE 07:37 PST trend: epyc10 scratch2 120141 MB (floor 50 GB), epyc14 scratch2 161597 MB (floor 150 GB).
 - OPS-LANE 07:37 PST trend: intel3 scratch2 111723 MB.
+- 2026-12-30 07:39 PST FLEET-FIX HOST TABLE 15:39Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 113 GB free < floor 150 GB  |
+  | epyc7 | 180 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 118 GB | 21 (1186 GB, oldest 0.2 h) | 160 GB free | new folders ok |
+  | epyc9 | 29 GB | 0 | 117 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 107 GB | 2 (138 GB, oldest 0.0 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 425 GB | 0 | 103 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 182 GB | 25 (1955 GB, oldest 0.2 h) | 149 GB free | new folders ok |
+  | intel3 | 83 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
