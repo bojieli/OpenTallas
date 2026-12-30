@@ -1,4 +1,4 @@
-# REPLICATION.tsv 2026-12-30 09:49: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 109. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-30 09:58: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 109. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	svc	24	3	0	21	route 10; grt 6; none 2; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 3; RUNNING-IN-PLACE (S81-SVC-OWNER) 2	S81-SVC 21
 S81	dsdv	41	28	0	13	grt 7; route 3; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
@@ -10,8 +10,8 @@ S81	leaf	75	71	0	4	route 4	S81DISP-B-BUILDING 3; S81DISP-D-INFRA-CAUSE-CAP 1	S81
 S81	col_h10_r0	12	9	0	3	route 3	COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 3
 S81	slice-other	17	15	0	2	place 2	DEAD (S81-LEAF-OVF) 1; S81DISP-B-BUILDING 1	S81-WIDEN-BIND 2
 S81	col_h10_r1	12	11	0	1	route 1	COLUMN-FLAT-BUILD (waits its own flat route record 1	COL-CREDIT 1
-S81	dsfd	14	13	1	1	none 1	KNOWN-DEFECT 1	S81-SVC 1
-S81	other	76	75	2	1	route 1	S81DISP-B-BUILDING 1	S81-SVC 1
+S81	dsfd	14	13	2	1	none 1	KNOWN-DEFECT 1	S81-SVC 1
+S81	other	76	75	3	1	route 1	S81DISP-B-BUILDING 1	S81-SVC 1
 HEAD	other	5	3	0	2	none 2	NEVER-LAUNCHED 2	HEAD-FIX 2
 QC	su/st/fe/fw	123	121	8	2	none 1; grt 1	NEVER-LAUNCHED 1; DEAD-SIGTERM-F6-ARMA-RELAUNCH-FROM-4_cts-QC-CBF-EX 1	ATTEND 2
 KV	hg/hgi	23	0	0	23	cts 8; place 6; grt 5; route 3; none 1	WAITS-FAMILY-ROUTE 11; UNCENSUSED/SETUP 8; UNCENSUSED/DRC 2	KV-AREA 12; KV-DISPATCH 11

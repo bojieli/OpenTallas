@@ -8,8 +8,8 @@
   "max": 36
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1450,
-  "max": 1450
+  "last": 1452,
+  "max": 1452
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -24,12 +24,12 @@
   "max": 1438
  },
  "DIE-BOUND.tsv": {
-  "last": 224,
-  "max": 225
+  "last": 226,
+  "max": 226
  },
  "DIE-OBLIGATION.tsv": {
-  "last": 1073,
-  "max": 1073
+  "last": 1075,
+  "max": 1075
  },
  "EXPORT-HOLD.tsv": {
   "last": 38,
@@ -56,7 +56,7 @@
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
-  "last": 493,
+  "last": 491,
   "max": 495
  },
  "SLOT-OUTLINES.tsv": {
@@ -76,8 +76,8 @@
   "max": 1
  },
  "evidence/PIN-GAP-RESULTS.tsv": {
-  "last": 912,
-  "max": 912
+  "last": 914,
+  "max": 914
  },
  "evidence/S81-DRC-SWEEP-RESULTS.tsv": {
   "last": 15,
