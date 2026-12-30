@@ -11634,3 +11634,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-29 20:40 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 79.657308500 s (samples 68.306268978,79.657308500,86.906030304, io PSI avg10/avg60 36.85 39.13) at 04:36Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-29 20:54 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 61.700453027 s (samples 48.769235184,61.700453027,72.181967110, io PSI avg10/avg60 35.49 32.75) at 04:51Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-29 20:57 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HOLD-COL on epyc14 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-29 21:00 PST FLEET HOSTS TABLE 2026-12-29 21:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 489 / 1007 | 234 | 44.50 / 96 | ? / ? | -
+  epyc8 | 817 / 1007 | 560 | 7.90 / 96 | ? / ? | -
+  epyc9 | 666 / 1007 | 583 | 8.18 / 96 | ? / ? | -
+  epyc10 | 909 / 1007 | 610 | 8.99 / 96 | ? / ? | -
+  epyc13 | 497 / 1007 | 330 | 71.31 / 96 | ? / ? | -
+  epyc14 | 707 / 1007 | 605 | 41.28 / 96 | ? / ? | -
+  intel3 | 354 / 1007 | 387 | 65.23 / 112 | ? / ? | -
+  intel2 | 600 / 1007 | 487 | 27.00 / 112 | ? / ? | -
