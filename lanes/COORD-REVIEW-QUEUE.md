@@ -95590,3 +95590,9 @@ intel3: ok
 - 2026-12-29 19:50 PST DIED [S81-LINK] ot-run otrun-renewed-glider-3174729 on renewed-glider: rc=78 after 1 s, ended 03:50:57, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
 - 2026-12-29 19:51 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 03:51Z
 - OPS-LANE 19:51 PST trend: epyc10 scratch2 83982 MB (floor 50 GB), epyc14 scratch2 55212 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 19:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-29 19:52 PST: 63 running jobs, PROGRESSING 45, PLATEAU 1, SLOW 12, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 85.8 h job 85.8 h: no new meaningful log line for 85.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel3 78f16043ab30.odb m8w stage 9.5 h job 9.6 h: no new meaningful log line for 9.5 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 193.3 h: no stage log, cpu idle 0.0 cores, job 193.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 192.6 h: no stage log, cpu idle 0.0 cores, job 192.6 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 193.3 h: no stage log, cpu idle 0.0 cores, job 193.3 h (hung)
