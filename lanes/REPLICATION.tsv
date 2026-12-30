@@ -1,4 +1,4 @@
-# REPLICATION.tsv 2026-12-30 04:18: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 54. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-30 04:21: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 54. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	dsdv	41	28	0	13	cts 5; grt 4; route 3; floorplan 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
 S81	svc	24	12	0	12	grt 6; route 3; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 5; SILENT-3H-IN-PLACE (DPL-HANG) 1; RUNNING-IN-PLACE (S81-SVC-OWNER) 1	S81-SVC 12
@@ -8,7 +8,7 @@ S81	slice-other	17	15	0	2	place 2	DEAD (S81-LEAF-OVF) 1; S81DISP-B-BUILDING 1	S8
 S81	other	76	75	4	1	route 1	S81DISP-B-BUILDING 1	S81-SVC 1
 HEAD	other	5	3	0	2	none 2	NEVER-LAUNCHED 2	HEAD-FIX 2
 QC	su/st/fe/fw	123	121	1	2	none 1; grt 1	NEVER-LAUNCHED 1; DEAD-SIGTERM-F6-ARMA-RELAUNCH-FROM-4_cts-QC-CBF-EX 1	ATTEND 2
-KV	hg/hgi	23	11	0	12	cts 7; place 4; floorplan 1	WAITS-FAMILY-ROUTE 11; KIT-AT-PLAN-3818.88-RESUME-3_5-KV-HG-EXEC 1	KV-AREA 12
+KV	hg/hgi	23	11	0	12	cts 5; place 4; grt 2; floorplan 1	WAITS-FAMILY-ROUTE 11; KIT-AT-PLAN-3818.88-RESUME-3_5-KV-HG-EXEC 1	KV-AREA 12
 KV	hub/sys/cores	34	32	0	2	route 1; none 1	KV-KIT-WIDTH-2160-VS-PLAN-4320-CODEX-REPAIRED-INPU 1; NEVER-LAUNCHED 1	KV-DISPATCH 2
 KV	pv	32	30	0	2	cts 2	WAITS-FAMILY-ROUTE 1; UNCENSUSED/HELD 1	KV-PV 2
 KV	pc	24	23	0	1	route 1	WAITS-FAMILY-ROUTE 1	KV-PC 1
