@@ -110,8 +110,24 @@ proc ot_v2m3_fix {} {
           }
         }
       }
-      foreach a $add { lassign $a nv x y type; odb::dbSBox_create $sw $nv $x $y $type; incr nvia }
-      foreach sb $kill { odb::dbSBox_destroy $sb }
+      if {![llength $kill] && ![llength $add]} continue
+      # dbSBox_destroy walks the swire's box list from its head, so killing boxes one by one is O(kills x boxes) (3e6 kills in
+      # 8.7e6 boxes on a KV hg die: about 60 h).  Rebuild instead: copy the kept boxes to a new swire and destroy the old one,
+      # which takes its boxes from the head.
+      set dead {}; foreach sb $kill { dict set dead [$sb getId] 1 }
+      set nsw [odb::dbSWire_create $net [$sw getWireType] [$sw getShield]]
+      foreach sb [$sw getWires] {
+        if {[dict exists $dead [$sb getId]]} continue
+        if {[$sb isVia]} {
+          set v [$sb getBlockVia]; if {$v eq "NULL"} { set v [$sb getTechVia] }
+          lassign [$sb getViaXY] x y
+          odb::dbSBox_create $nsw $v $x $y [$sb getWireShapeType]
+        } else {
+          odb::dbSBox_create $nsw [$sb getTechLayer] [$sb xMin] [$sb yMin] [$sb xMax] [$sb yMax] [$sb getWireShapeType] [$sb getDirection]
+        }
+      }
+      foreach a $add { lassign $a nv x y type; odb::dbSBox_create $nsw $nv $x $y $type; incr nvia }
+      odb::dbSWire_destroy $sw
     }
   }
   if {!$nvia} { error "ot_v2m3: illegal V2 via definitions are not used by any special net" }
