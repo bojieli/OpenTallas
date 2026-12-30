@@ -95877,3 +95877,6 @@ intel3: ok
 - 2026-12-29 21:02 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 105.0 h old (> 12 h); no counted database is released;
 - OPS-LANE 21:02 PST trend: epyc10 scratch2 625587 MB (floor 50 GB), epyc14 scratch2 668307 MB (floor 150 GB).
 - 2026-12-29 21:03 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.9 h old (> 12 h); no counted database is released;
+- 21:05 DIE-QC resumed the same 0 containers (free 710 GB > 700)
+- OPS-LANE 21:04 PST trend: intel3 scratch2 395739 MB.
+- 2026-12-29 21:05 PST HOST-REPORT 2026-12-29 21:05 | tolera L25.70/112 units0 free519G | loved- L38.48/96 units16 free286G | outgoi L10.86/96 units7 free575G | renewe L8.34/96 units5 free648G | civil- L17.23/96 units11 free622G | mighty L76.51/96 units36 free327G | exact- L37.57/96 units22 free710G | helped L71.35/112 units23 free387G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
