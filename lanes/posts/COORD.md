@@ -13594,3 +13594,4 @@
 - 2026-12-30 05:41 PST FLEET-FIX ALARM local machine / free 36 GB < 40 GB
 - 2026-12-30 05:43 PST FLEET hourly rt/current promotion: c6a49822ef03 -> f5c8ae52b399 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 05:50 PST FLEET epyc8 disk 05:50 PST: 96% used, 365 GB free (posted on change only: bucket or >=15 GB step; last 380 GB)
+- 2026-12-30 05:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.8 h old (> 12 h); no counted database is released;
