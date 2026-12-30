@@ -159,3 +159,15 @@ def test_cp_tag_queue_budget(tmp_path):
     assert r.returncode == 0 and "KVPLAN PASS" in r.stdout, r.stdout
     assert {o["inst"]: o["depth"] for o in out}[P + "g_cp.u_pod"] >= 2
     assert [l for l in r.stdout.splitlines() if l.startswith("WORDS of the plan")][0].split("|")[0].rstrip().endswith("KV_CPQ=4")
+
+
+def test_dnx_floor_covers_ctd(tmp_path):
+    """CTD deeper than the input DNX - (DNX-CTD): DNX is raised so the DNX-CTD chains stay DNX - CTD deep"""
+    def straight(inst, depth):
+        places = [[10.0 + 1180.0 * (k + 1) / (depth + 1), 350.0] for k in range(depth)]
+        return chain(inst, depth, (10.0, 350.0), (1190.0, 350.0), places)
+    r, out = run(tmp_path, [straight("u_bank.g_ct[0].g_r.u_d", 3), straight("g_dnx.u_d", 11), straight("g_dnx.u_v", 9)])
+    assert r.returncode == 0, r.stdout + r.stderr
+    depth = {c["inst"][len(P):]: c["depth"] for c in out}
+    assert depth == {"u_bank.g_ct[0].g_r.u_d": 3, "g_dnx.u_d": 12, "g_dnx.u_v": 9}
+    assert all(len(c["places"]) == c["depth"] for c in out)

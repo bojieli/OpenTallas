@@ -380,8 +380,13 @@ for n_ in sorted(range(len(CH)), key=kept_first):
 grp = collections.defaultdict(list)
 for n_, c in enumerate(CH): grp[group(c["inst"])].append((n_, c))
 rows = []; OUT = []
+# g_dnx.u_v / u_w are exactly DNX - CTD deep in the RTL, but the three groups are planned independently: raise DNX to
+# (DNX-CTD need) + CTD and give DNX-CTD the difference, else words() reports DNX-CTD out of range.
+_gn = {g: max(max(need[n_], CH[n_]["depth"]) for n_, _ in L) for g, L in grp.items()}
+_c = _gn.get(("CTD", ""), 0); _d = max(_gn.get(("SEAM.DNX", ""), 0), _gn.get(("SEAM.DNX-CTD", ""), 0) + _c)
+FLOOR = {("SEAM.DNX", ""): _d, ("SEAM.DNX-CTD", ""): _d - _c}
 for g, L in sorted(grp.items(), key=lambda kv: str(kv[0])):
-    old = sorted({c["depth"] for _, c in L}); new = max(need[n_] for n_, _ in L); fx = g[0].startswith("FIXED")
+    old = sorted({c["depth"] for _, c in L}); new = max(max(need[n_] for n_, _ in L), FLOOR.get(g, 0)); fx = g[0].startswith("FIXED")
     nblk = sum(plan[n_][0] != "kept" for n_, _ in L); nf = sum(plan[n_][0] == "fail" for n_, _ in L)
     for n_, c in L:
         srcb, dstb = ends(c); kind, pts = plan[n_]
