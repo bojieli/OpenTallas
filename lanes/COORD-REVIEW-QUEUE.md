@@ -96700,3 +96700,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 00:56 DIE-QC epyc14 scratch2 free 719 GB, falling 99 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 00:56 PST DIED [SVC-SCORE] ot-run oth-ubuntu-1522359-1798620889 on ubuntu: rc=1 after 112 s, ended 00:56:33, log none, cmd: --mem 4 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/SVC-SCORE/work/lb -- bash /srv/opentallas-scratch2/claude/SVC-SCORE/ | class=NO-LOG cause=rc 1 after 112 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 00:57 PST HOST-UP epyc14 after 15 min
+- OPS-LANE 00:59 PST trend: epyc10 scratch2 578481 MB (floor 50 GB), epyc14 scratch2 729693 MB (floor 150 GB).
