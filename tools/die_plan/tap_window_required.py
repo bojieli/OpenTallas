@@ -13,14 +13,14 @@ latency in the kit SDC (0 for a plain tap).  Only pairs with data between them c
 The arrivals are whatever the die clock source is: a calculated tree (ARRIVALS-ALL.tsv) today, a routed die clock when there is
 one.  This tool does not make calculated arrivals measured ones.
 
-need is a LOWER BOUND: arrivals carry no tree structure, so the variation on the two unshared branches is not in it (on tree R45
-rlc1 that term was 43 ps median, 303 ps maximum on dsdv_slice_c1x_C__t4 and 765 ps on root-split iq_C taps).  SHORT is therefore
-a finding; NOT_SHORT is not a pass of the window.  --margin-ps adds a flat amount.
+need is the NOMINAL arrival difference: no clock OCV / AOCV is added, which is the die gate policy (OWNER 12.24b, METHODOLOGY
+6.1; the 25 ps hold uncertainty is in the kit SDC).  It is only as good as the arrivals: with a calculated trial tree SHORT is a
+finding about that tree, and NOT_SHORT signs off nothing.  --margin-ps adds a flat amount.
 
     tap_window_required.py --arrivals A.tsv --block B [--block B2 ...] --pairs T.pairs.tsv --sdc constraint.sdc
                            [--sdc-ff core_taps_ff.sdc] [--taps T.taps.tsv] [--margin-ps 0] [--floor 10] [--out req.tsv]
 
-exit 0: no port is under the lower bound (not a sign-off of the windows); 1: at least one does (hidden hold / setup failure at the die);
+exit 0: no port is under its nominal need (not a sign-off of the windows); 1: at least one does (hidden hold / setup failure at the die);
 exit 2: REFUSED (a port of the pairs has no arrival or no window, or --taps places disagree with the arrivals' places).
 """
 import argparse
@@ -170,7 +170,7 @@ def main(argv=None):
     over = sum(win[p] - need[p][0] - a.margin_ps > 100 for p in judged)
     worst = max((n - w for _p, w, n, *_r in short), default=0.0)
     print(f"TAPWINREQ {'FAIL' if short else 'NOT_SHORT'} ports {len(judged)} short {len(short)} worst_short_ps {worst:.1f} "
-          f"window_over_lower_bound_by_100ps {over} margin_ps {a.margin_ps:g} variation NOT_INCLUDED places {'checked' if a.taps else 'NOT CHECKED'}")
+          f"window_over_need_by_100ps {over} margin_ps {a.margin_ps:g} variation none(nominal) places {'checked' if a.taps else 'NOT CHECKED'}")
     for r in sorted(short, key=lambda r: r[1] - r[2])[:10]:
         print(f"  {r[0]} window {r[1]:g} need {r[2]:.1f} partner {r[3]} block {r[4]}")
     return 1 if short else 0
