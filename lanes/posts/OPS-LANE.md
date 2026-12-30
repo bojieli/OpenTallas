@@ -14285,3 +14285,4 @@ LESSON (for the hold text and for every lane): our own 66 GB tree copies raise t
 - OPS-LANE 05:27 PST trend: intel3 scratch2 128483 MB.
 - OPS-LANE 05:27 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798636911 SIGTERM pid 2471277 openroad 7067MiB;1798636916 SIGTERM pid 2473050 openroad 7304MiB;0;]
 - OPS-LANE 05:30 PST trend: epyc10 scratch2 354786 MB (floor 50 GB), epyc14 scratch2 326413 MB (floor 150 GB).
+- OPS-LANE 05:32 PST trend: intel3 scratch2 146429 MB.
