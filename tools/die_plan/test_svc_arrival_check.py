@@ -42,9 +42,10 @@ def hbm_beat(s, pc, part=None, late=0, credit_late=0, drop=(), late_port="r_data
     return dict(sink=f"u_rsv_{s:02d}.u.g_pc[{pc}].u_pc", sink_part=part or f"svc_{s}", src_part=f"hbm_{s}", members=mem)
 
 
-def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
+def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None, dn_sl=0, dn_w=805):
     """lane: stages on every lane; bump: {(kind, a, b): extra}; tear: (kind, a, b); cut: sids with the cut core"""
-    defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {})}
+    defines = {"OT_SVC_H8": "", **({"OT_SVC_GROUP72": ""} if group72 else {}),
+               **({"OT_RD_SLICE": "", "OT_SVC_DN_SL": str(dn_sl)} if dn_sl else {})}
     g72 = "_group72" if group72 else ""
     rs = C.rom_words((ROMS / f"dsdv_svc_rs_roles{g72}.svh").read_text(), "rs_role", 22)
     sx = C.rom_words((ROMS / f"dsdv_svc_sx_roles{g72}_h8.svh").read_text(), "sx_role", 44)
@@ -78,7 +79,7 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
 
     for (a, b), kinds in links.items():
         cell = 0
-        for kind, w in (("dn", 805), ("up", 16), ("pr", 514), ("sg", 1), ("ss", 1)):
+        for kind, w in (("dn", dn_w), ("up", 16), ("pr", 514), ("sg", 1), ("ss", 1)):
             if kind not in kinds:
                 continue
             n = lane + (bump or {}).get((kind, a, b), 0)
@@ -96,7 +97,7 @@ def make(tmp, lane=0, bump=None, tear=None, cut=(), group72=False, types=None):
         group(f"u_rsv_{s:02d}.u.$76", f"u_rsv_{s:02d}.u.u_att.$driver$l_d.Q", [(8, 0)], f"svc_{s}_rs", f"svc_{s}")
     (tmp / "die.v").write_text("\n".join(die) + "\n")
     (tmp / "cores.sv").write_text(CORES)
-    ys = " ".join(f"-D{k}" for k in defines)
+    ys = " ".join(f"-D{k}={v}" if v else f"-D{k}" for k, v in defines.items())
     (tmp / "asbuilt.ys").write_text(f"read_slang {ys} {tmp}/die.v {tmp}/cores.sv\n")
     (tmp / "bus_groups.json").write_text(json.dumps({"landing": land}))
     return tmp
@@ -116,6 +117,17 @@ def test_aligned_control(tmp_path):
     rc, rep = run(make(tmp_path), go_offset=0)
     assert rc == 0 and rep["verdict"] == "PASS"
     assert len(rep["nodes"]) == 15 and all(n["diff"] == 0 for n in rep["nodes"])
+
+
+def test_sliced_dn_word_width(tmp_path):
+    rc, rep = run(make(tmp_path, dn_sl=4, dn_w=203), go_offset=0)     # 128 + 73 + 2
+    assert rc == 0 and rep["verdict"] == "PASS" and len(rep["nodes"]) == 15
+
+
+@pytest.mark.parametrize("dn_sl,dn_w", [(4, 805), (0, 203)])
+def test_dn_word_of_the_other_form_is_undetermined(tmp_path, dn_sl, dn_w):
+    rc, rep = run(make(tmp_path, dn_sl=dn_sl, dn_w=dn_w), go_offset=0)
+    assert rc == 2 and any(f"no unique {805 if not dn_sl else 203}-bit word" in u["reason"] for u in rep["undetermined"])
 
 
 def test_root_undetermined_without_go_offset(tmp_path):
