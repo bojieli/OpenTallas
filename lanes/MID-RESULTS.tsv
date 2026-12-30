@@ -12,3 +12,6 @@ a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1
 6805bb03ce73	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 ad28edfe596e	dirty	3220c72f6853	PASS (RESIGN-M4 mid run)	V2.M3.AUX.2=1
 20bd2b695e15	dirty	3220c72f6853	PASS (RESIGN-M4 mid run)	V2.M3.AUX.2=1
+28f41a0d19a3	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	ot_s81_cfg7_seq via-repaired db (DECK-CENSUS v23, from ead44ef520bf); not yet re-signed or counted
+0057e5b6e9e7	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	ot_s81_sstn_base566 via-repaired db (DECK-CENSUS v23, from c98e1786d65f); not yet re-signed or counted
+e4f4c09c12b7	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w120_s_s3 via-repaired db (DECK-CENSUS v23, from ec7663775f8a); not yet re-signed or counted
