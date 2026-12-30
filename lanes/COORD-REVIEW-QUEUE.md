@@ -49108,3 +49108,4 @@ intel3: ok
 - 2026-12-30 10:48 PST SMELL [SMELL-WATCH -> RESIGN-M4; cc COORD] 1 kit-class(es): 6_final.odb plant [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 10:48 PST trend: intel3 scratch2 132466 MB.
 - 2026-12-30 10:50 PST FLEET epyc14 scratch2 free 78 GB (< 150): fleet floor alarm
+- 2026-12-30 10:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.7 h old (> 12 h); no counted database is released;
