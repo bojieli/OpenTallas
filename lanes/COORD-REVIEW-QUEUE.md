@@ -47804,3 +47804,4 @@ intel3: ok
 - OPS-LANE 05:27 PST trend: intel3 scratch2 128483 MB.
 - OPS-LANE 05:27 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798636911 SIGTERM pid 2471277 openroad 7067MiB;1798636916 SIGTERM pid 2473050 openroad 7304MiB;0;]
 - 2026-12-30 05:27 PST FLEET-FIX ALARM local machine / free 33 GB < 40 GB
+- 2026-12-30 05:28 PST FLEET-FIX ALARM workstation / free 14 GB at/below the 30 GB line.
