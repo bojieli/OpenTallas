@@ -26,17 +26,35 @@ def load_expected(path=None):
 
 
 def check(core, resolve, expected=None):
-    """-> list of (kind, path, kit_sha, signed_sha) mismatches (empty = ok); raises nothing"""
-    exp = (expected or {}).get(core.get("module"), {})
-    want = {"lef": core.get("lef_sha256") or exp.get(".lef"), "lib": core.get("lib_sha256") or exp.get("_tt.lib")}
+    """-> list of (kind, path, kit_sha, signed_sha) mismatches (empty = ok); raises nothing.
+    VIEWSHA 12-30 (signed_view_gate.py): a sha under "revoked_views" is refused whatever the plan says; a module with no signed entry but a
+    "stage1_views" entry takes only that view, and only in a declared stage-1 run ($OT_STAGE1_VIEWS=1)."""
+    import signed_view_gate as SVG
+    table = expected or {}
+    m = core.get("module")
+    exp = table.get(m, {})
+    revoked = SVG.revocations(os.environ.get("OT_REPO_ROOT"), SVG.TOOL_ROOT, tables=[table]).get(m, {})
+    s1 = (table.get("stage1_views") or {}).get(m)
     bad = []
-    for kind in ("lef", "lib"):
-        if not want[kind] or not core.get(kind):
+    for kind, ext in (("lef", ".lef"), ("lib", "_tt.lib")):
+        want = core.get(f"{kind}_sha256") or exp.get(ext)
+        if not core.get(kind) or not (want or revoked or s1):
             continue
         p = resolve(core[kind])
         got = sha256_file(p)
-        if got != want[kind]:
-            bad.append((kind, str(p), got, want[kind]))
+        if got in revoked:
+            bad.append((kind, str(p), got, f"REVOKED: {revoked[got]}"))
+            continue
+        if ext not in exp and s1:
+            ok = SVG.pinned(s1, ext, ("class", "provenance", "owed"))
+            if not SVG.stage1_declared():
+                bad.append((kind, str(p), got, "no signed view (stage-1 views need a declared stage-1 run)"))
+                continue
+            if got not in ok:
+                bad.append((kind, str(p), got, ok[0] if ok else "no usable stage-1 entry"))
+                continue
+        if want and got != want:
+            bad.append((kind, str(p), got, want))
     return bad
 
 
@@ -44,4 +62,4 @@ def gate(core, resolve, expected=None):
     bad = check(core, resolve, expected)
     if bad:
         raise ValueError("STALE-CORE-VIEW " + core.get("module", "?") + ": " + "; ".join(
-            f"{k} {p} sha {g[:12]} != signed {w[:12]}" for k, p, g, w in bad))
+            f"{k} {p} sha {g[:12]} " + (f"!= signed {w[:12]}" if " " not in w else w) for k, p, g, w in bad))
