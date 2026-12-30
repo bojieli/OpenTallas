@@ -6821,3 +6821,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 207.3 h: no stage log, cpu idle 0.0 cores, job 207.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 206.6 h: no stage log, cpu idle 0.0 cores, job 206.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 207.3 h: no stage log, cpu idle 0.0 cores, job 207.3 h (hung)
+- 2026-12-30 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 10:52 PST: 210 running jobs, PROGRESSING 179, PLATEAU 0, SLOW 23, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 100.8 h job 100.8 h: no new meaningful log line for 100.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 nk_h2_ot8_PENDING-2003 wdef stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc9 tool m8w stage 7.6 h job 7.7 h: no new meaningful log line for 7.6 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc10 tool m8w stage 7.4 h job 7.4 h: no new meaningful log line for 7.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc10 tool m8w stage 6.6 h job 6.6 h: no new meaningful log line for 6.6 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 208.3 h: no stage log, cpu idle 0.0 cores, job 208.3 h (hung)
+  NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 207.6 h: no stage log, cpu idle 0.0 cores, job 207.6 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 208.3 h: no stage log, cpu idle 0.0 cores, job 208.3 h (hung)
