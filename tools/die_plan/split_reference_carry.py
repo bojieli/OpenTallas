@@ -237,23 +237,59 @@ def _relative(file, base):
     return str(path.relative_to(base)) if path.is_relative_to(base) else str(path)
 
 
-def redirect(receipts, new, redirected):
+def redirect(receipts, new, redirected, widened=None):
     """(receipts, record): the receipt of a redirected module follows to its new file, only with exactly the text it names"""
     out, record = [], {}
+    widened = dict(widened or {})
+    unused = set(widened)
     for e in receipts:
         m = e.get("module")
         if e.get("kind") == "module" and m in redirected:
             chosen = new["modules"].get(m)
+            if m in unused:
+                unused.discard(m)
+                out_e, record[m] = _widened(e, new, m, widened[m])
+                out.append(out_e)
+                continue
             if not chosen or chosen[1] != e["sha256"]:
                 raise CarryRefused(f"driver module {m}: its text in {chosen and chosen[0]} is not the one of the receipt ({e['file']})")
             file = _relative(chosen[0], new["base"])
             record[m] = [e["file"], file]
             e = dict(e, file=file)
         out.append(e)
+    if unused:
+        raise CarryRefused(f"widened module(s) {sorted(unused)}: not a redirected module with a receipt")
     return out, record
 
 
-def carry(ref_path, old_path, new_path, out_path, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=(), replaced=None):
+def _widened(receipt, new, module, spec_path):
+    """the one other way a receipt may change its text: split_widened_receipt proves the successor, or the carry refuses"""
+    import bind_elab as E
+    import split_widened_receipt as W
+    chosen = new["modules"].get(module)
+    old_file = Path(new["base"]) / receipt["file"]
+    body = E.module_body(old_file, module) if old_file.is_file() else None
+    if not body or hashlib.sha256(body.encode()).hexdigest() != receipt["sha256"]:
+        raise CarryRefused(f"widened module {module}: {receipt['file']} is not the text of the receipt")
+    if not chosen or chosen[1] == receipt["sha256"]:
+        raise CarryRefused(f"widened module {module}: its text did not change, the flag is not needed")
+    new_body = E.module_body(Path(chosen[0]), module)
+    if not new_body or hashlib.sha256(new_body.encode()).hexdigest() != chosen[1]:
+        raise CarryRefused(f"widened module {module}: {chosen[0]} changed since the snapshot")
+    sources = {m: f[0] for m, f in new["modules"].items() if f}
+    for m, f in new["modules"].items():
+        if f and hashlib.sha256((E.module_body(Path(f[0]), m) or "").encode()).hexdigest() != f[1]:
+            raise CarryRefused(f"widened module {module}: {f[0]} changed since the snapshot")
+    try:
+        proof = W.prove(json.loads(Path(spec_path).read_text()), module, old_file, chosen[0], sources)
+    except (W.WidenedRefused, ValueError, KeyError, OSError) as exc:
+        raise CarryRefused(f"widened module {module}: {exc}") from exc
+    file = _relative(chosen[0], new["base"])
+    return dict(receipt, file=file, sha256=chosen[1]), dict(old=[receipt["file"], receipt["sha256"]], new=[file, chosen[1]], proof=proof)
+
+
+def carry(ref_path, old_path, new_path, out_path, added, redirected=(), changed_lanes=(), changed_cells=(), moved_drivers=(), replaced=None,
+          widened=None):
     ref_path, out_path = Path(ref_path), Path(out_path)
     record_path = Path(str(out_path) + ".carry.json")
     if out_path.exists() or record_path.exists():
@@ -262,7 +298,7 @@ def carry(ref_path, old_path, new_path, out_path, added, redirected=(), changed_
     facts = compare(reference, old, new, added, redirected, changed_lanes, changed_cells, moved_drivers, replaced)
     out = dict(reference, source_rules_sha256=new["source_rules_sha256"], source_graph_sha256=new["source_graph_sha256"],
                cells={p: (dict(v, fingerprint=new["cells"][p][0]) if p in changed_cells else v) for p, v in reference["cells"].items()})
-    out["rtl_sources"], facts["redirected_receipts"] = redirect(reference["rtl_sources"], new, redirected)
+    out["rtl_sources"], facts["redirected_receipts"] = redirect(reference["rtl_sources"], new, redirected, widened)
     if facts["moved_drivers"]:
         out["lanes"] = [dict(r, drivers=list(r["drivers"])) for r in out["lanes"]]
         for m in facts["moved_drivers"]:
@@ -330,6 +366,8 @@ def main(argv=None):
     ap.add_argument("--added", action="append", default=[], metavar="FIELD=FILE,...")
     ap.add_argument("--replaced", action="append", default=[], metavar="FIELD:OLD=NEW")
     ap.add_argument("--redirected-module", default="")
+    ap.add_argument("--widened", action="append", default=[], metavar="MODULE=SPEC.json",
+                    help="a redirected module whose outputs were widened on purpose: proven by split_widened_receipt, one flag per module")
     ap.add_argument("--changed-cell", default="")
     ap.add_argument("--changed-lane", default="")
     ap.add_argument("--moved-driver", action="append", default=[], metavar="LANE:PATH.PIN[BIT]=PATH.PIN[BIT]")
@@ -352,9 +390,15 @@ def main(argv=None):
         if not m:
             ap.error(f"--moved-driver {item}: want LANE:PATH.PIN[BIT]=PATH.PIN[BIT]")
         drivers.append(m.groups())
+    widened = {}
+    for item in a.widened:
+        module, eq, spec = item.partition("=")
+        if not (module and eq and spec) or module in widened:
+            ap.error(f"--widened {item}: want MODULE=SPEC.json once per module")
+        widened[module] = spec
     names = lambda s: [x for x in s.split(",") if x]
     try:
-        facts = carry(a.reference, a.old, a.new, a.out, added, names(a.redirected_module), names(a.changed_lane), names(a.changed_cell), drivers, replaced)
+        facts = carry(a.reference, a.old, a.new, a.out, added, names(a.redirected_module), names(a.changed_lane), names(a.changed_cell), drivers, replaced, widened)
     except CarryRefused as exc:
         print(f"SPLIT_REFERENCE_CARRY REFUSED {exc}")
         return 3

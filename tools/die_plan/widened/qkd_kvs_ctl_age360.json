@@ -1,0 +1,103 @@
+{
+ "module": "qkd_kvs_ctl",
+ "child_instance": "u_dcfg",
+ "old_child": "qkd_kv_die_cfg_a_c32",
+ "new_child": "qkd_kv_die_cfg_aw_c32",
+ "child_map": {
+  "age_attn": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ],
+  "age_pv": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ]
+ },
+ "new_bits": {
+  "dcfg__age_pv[16]": "age_pv[8]",
+  "dcfg__age_pv[17]": "age_pv[17]",
+  "o_attn[109]": "age_attn[32]"
+ },
+ "assume_zero": [
+  {
+   "name": "D_RL[8] (attention word 76 bit 32)",
+   "address": 76,
+   "bit": 32
+  },
+  {
+   "name": "FIRST_INPUT_AGE[8] pair 0 (word 77 bit 8)",
+   "address": 77,
+   "bit": 8
+  },
+  {
+   "name": "FIRST_INPUT_AGE[8] pair 1 (word 78 bit 8)",
+   "address": 78,
+   "bit": 8
+  }
+ ],
+ "protocol": {
+  "clock": "ck",
+  "reset_n": "por_n",
+  "we": "cfg_we",
+  "address": "cfg_addr",
+  "data": "cfg_data",
+  "ok": "sealed",
+  "fault": "fault"
+ },
+ "image": {
+  "count": 95,
+  "words": {
+   "76": "20000000",
+   "77": "68",
+   "78": "68"
+  },
+  "seal": {
+   "address": 95,
+   "data": "514b564443464731"
+  }
+ }
+}
