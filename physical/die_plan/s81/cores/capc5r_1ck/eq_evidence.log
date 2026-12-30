@@ -1,0 +1,61 @@
+# bash tools/s81_slice/cap_end/capc5r_1ck_eq.sh OUT  -- host epyc13, Verilator 5.050, base main 38e95f2702bc, 30 Dec 2026
+# sha256 c96a19934d0f84a1f9f42a01e0ed9d5477cfd8959fcbd4baaecf4445561fc8c9  rtl/dsrom_sys/s81_dv/slice/lp/ot_s81sl_capc5r_1ck.sv
+# sha256 8e8e80e3db3ed3b17a2268e6f6d28c2f1080a384ce637b4cdfa2af3126a93e29  rtl/dsrom_sys/s81_dv/slice/lp/ot_s81sl_capc5r.sv
+# sha256 6e7c8cc21531a6809ca700d49731f5c2d2a241de3ab2208695358128bcdfc39d  tools/s81_slice/cap_end/tb_capc5r_1ck_eq.sv
+# sha256 7ede76ec03dc53351f834c1fc0fb55f542b615e07e32e951885c90a91db8767f  tools/s81_slice/cap_end/capc5r_1ck_eq.sh
+# sha256 6b128de814ec6e49a4ca286742b6bca21c09f6b7a32ac32baf488bc4888e861a  tools/s81_slice/cap_end/capc5r_1ck_ports.py
+PORTS PASS: 21 core ports, 17 wrapper ports
+base_3 real_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 11225 lane_words 2794 s_valid_edges 55 n_valid_edges 41 fault_edges 10973 mismatches 0
+base_3 real_2 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8784 lane_words 2297 s_valid_edges 78 n_valid_edges 44 fault_edges 8524 mismatches 0
+base_3 random_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8156 lane_words 2140 s_valid_edges 92 n_valid_edges 16 fault_edges 7962 mismatches 0
+base_3 random_2 CAPC5R_1CK_EQ NL=3 CMUT=0 FAIL edges 2523 lane_words 453 s_valid_edges 34 n_valid_edges 0 fault_edges 2359 mismatches 0
+base_3 random_3 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 12198 lane_words 3246 s_valid_edges 96 n_valid_edges 40 fault_edges 11998 mismatches 0
+base_6 real_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 11225 lane_words 5596 s_valid_edges 342 n_valid_edges 232 fault_edges 10973 mismatches 0
+base_6 real_2 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8784 lane_words 4587 s_valid_edges 354 n_valid_edges 234 fault_edges 8549 mismatches 0
+base_6 random_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8156 lane_words 4197 s_valid_edges 197 n_valid_edges 26 fault_edges 7990 mismatches 0
+base_6 random_2 CAPC5R_1CK_EQ NL=6 CMUT=0 FAIL edges 2523 lane_words 907 s_valid_edges 95 n_valid_edges 0 fault_edges 2359 mismatches 0
+base_6 random_3 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 12198 lane_words 6587 s_valid_edges 284 n_valid_edges 77 fault_edges 12033 mismatches 0
+base_8 real_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+base_8 real_2 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8784 lane_words 6153 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+base_8 random_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8156 lane_words 5594 s_valid_edges 924 n_valid_edges 256 fault_edges 0 mismatches 0
+base_8 random_2 CAPC5R_1CK_EQ NL=8 CMUT=0 FAIL edges 2523 lane_words 1225 s_valid_edges 260 n_valid_edges 0 fault_edges 0 mismatches 0
+base_8 random_3 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 12198 lane_words 8770 s_valid_edges 1388 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1_3 real_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 11225 lane_words 2794 s_valid_edges 55 n_valid_edges 41 fault_edges 10973 mismatches 0
+rf1_3 real_2 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8784 lane_words 2297 s_valid_edges 78 n_valid_edges 44 fault_edges 8524 mismatches 0
+rf1_3 random_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8156 lane_words 2140 s_valid_edges 92 n_valid_edges 16 fault_edges 7962 mismatches 0
+rf1_3 random_2 CAPC5R_1CK_EQ NL=3 CMUT=0 FAIL edges 2523 lane_words 453 s_valid_edges 34 n_valid_edges 0 fault_edges 2359 mismatches 0
+rf1_3 random_3 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 12198 lane_words 3246 s_valid_edges 96 n_valid_edges 40 fault_edges 11998 mismatches 0
+rf1_6 real_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 11225 lane_words 5596 s_valid_edges 342 n_valid_edges 232 fault_edges 10973 mismatches 0
+rf1_6 real_2 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8784 lane_words 4587 s_valid_edges 354 n_valid_edges 234 fault_edges 8549 mismatches 0
+rf1_6 random_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8156 lane_words 4197 s_valid_edges 197 n_valid_edges 26 fault_edges 7990 mismatches 0
+rf1_6 random_2 CAPC5R_1CK_EQ NL=6 CMUT=0 FAIL edges 2523 lane_words 907 s_valid_edges 95 n_valid_edges 0 fault_edges 2359 mismatches 0
+rf1_6 random_3 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 12198 lane_words 6587 s_valid_edges 284 n_valid_edges 77 fault_edges 12033 mismatches 0
+rf1_8 real_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1_8 real_2 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8784 lane_words 6153 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1_8 random_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8156 lane_words 5594 s_valid_edges 924 n_valid_edges 256 fault_edges 0 mismatches 0
+rf1_8 random_2 CAPC5R_1CK_EQ NL=8 CMUT=0 FAIL edges 2523 lane_words 1225 s_valid_edges 260 n_valid_edges 0 fault_edges 0 mismatches 0
+rf1_8 random_3 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 12198 lane_words 8770 s_valid_edges 1388 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1ol_3 real_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 11225 lane_words 2794 s_valid_edges 55 n_valid_edges 41 fault_edges 10972 mismatches 0
+rf1ol_3 real_2 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8784 lane_words 2297 s_valid_edges 78 n_valid_edges 44 fault_edges 8523 mismatches 0
+rf1ol_3 random_1 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 8156 lane_words 2140 s_valid_edges 92 n_valid_edges 16 fault_edges 7961 mismatches 0
+rf1ol_3 random_2 CAPC5R_1CK_EQ NL=3 CMUT=0 FAIL edges 2523 lane_words 453 s_valid_edges 34 n_valid_edges 0 fault_edges 2358 mismatches 0
+rf1ol_3 random_3 CAPC5R_1CK_EQ NL=3 CMUT=0 PASS edges 12198 lane_words 3246 s_valid_edges 96 n_valid_edges 40 fault_edges 11997 mismatches 0
+rf1ol_6 real_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 11225 lane_words 5596 s_valid_edges 342 n_valid_edges 232 fault_edges 10972 mismatches 0
+rf1ol_6 real_2 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8784 lane_words 4587 s_valid_edges 354 n_valid_edges 234 fault_edges 8548 mismatches 0
+rf1ol_6 random_1 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 8156 lane_words 4197 s_valid_edges 197 n_valid_edges 26 fault_edges 7989 mismatches 0
+rf1ol_6 random_2 CAPC5R_1CK_EQ NL=6 CMUT=0 FAIL edges 2523 lane_words 907 s_valid_edges 95 n_valid_edges 0 fault_edges 2358 mismatches 0
+rf1ol_6 random_3 CAPC5R_1CK_EQ NL=6 CMUT=0 PASS edges 12198 lane_words 6587 s_valid_edges 284 n_valid_edges 77 fault_edges 12032 mismatches 0
+rf1ol_8 real_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1ol_8 real_2 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8784 lane_words 6153 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 0
+rf1ol_8 random_1 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 8156 lane_words 5594 s_valid_edges 924 n_valid_edges 256 fault_edges 0 mismatches 0
+rf1ol_8 random_2 CAPC5R_1CK_EQ NL=8 CMUT=0 FAIL edges 2523 lane_words 1225 s_valid_edges 260 n_valid_edges 0 fault_edges 0 mismatches 0
+rf1ol_8 random_3 CAPC5R_1CK_EQ NL=8 CMUT=0 PASS edges 12198 lane_words 8770 s_valid_edges 1388 n_valid_edges 512 fault_edges 0 mismatches 0
+ctl1 real_1 CAPC5R_1CK_EQ NL=8 CMUT=1 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 6399
+ctl2 real_1 CAPC5R_1CK_EQ NL=8 CMUT=2 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 11051
+ctl3 real_1 CAPC5R_1CK_EQ NL=8 CMUT=3 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 10978
+ctl4 real_1 CAPC5R_1CK_EQ NL=8 CMUT=4 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 10980
+ctl5 real_1 CAPC5R_1CK_EQ NL=8 CMUT=5 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 10980
+ctl6 real_1 CAPC5R_1CK_EQ NL=8 CMUT=6 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 10979
+ctl7 real_1 CAPC5R_1CK_EQ NL=8 CMUT=7 FAIL edges 11225 lane_words 7446 s_valid_edges 768 n_valid_edges 512 fault_edges 0 mismatches 10976
+CAPC5R_1CK_EQ_EXIT 0
+ot-run: RAN on epyc13 (unit oth-ubuntu-1319912-1798614235): exit 0
