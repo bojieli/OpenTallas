@@ -48385,3 +48385,4 @@ intel3: ok
 - 2026-12-30 07:59 PST DIED [KV-UNR-PC] ot-run otrun-mighty-parakeet-2529148 on mighty-parakeet: rc=78 after 3 s, ended 15:59:19, log /srv/opentallas-scratch3/claude/KV-UNR-PC/bind13_r85_pc5.run.log, cmd: --strict-host --no-spill --mem 40 --threads 4 --dir /srv/opentallas-scratch3/claude/KV-UNR-PC --hosts epyc13 -- bash /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (5 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 07:59 PST FLEET-FIX ALARM workstation / free 30 GB at/below the 30 GB line.
 - 2026-12-30 08:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7193 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 08:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.9 h old (> 12 h); no counted database is released;
