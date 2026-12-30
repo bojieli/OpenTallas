@@ -47478,3 +47478,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 04:09 PST DONE 04:09 hourly: 641 any / 100 current (+0 / +1 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 04:09 PST trend: epyc10 scratch2 411152 MB (floor 50 GB), epyc14 scratch2 579689 MB (floor 150 GB).
 - 2026-12-30 04:10 PST FLEET die-memwatch: epyc7 MemAvailable 3% (35 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2230516-1798630666;]; largest resident containers: dpkit-dsdv_slice_c1x_C__t8-1883263 44.17GiB;admiring_blackwell 86.61GiB;vigilant_gates 90.21GiB;dpkit-svc_lo_dsdv_svc_rs__t2-1531324 222.5GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-30 04:11 PST HOST-UP epyc14 after 9 min
