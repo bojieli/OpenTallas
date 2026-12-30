@@ -95759,3 +95759,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-29 20:25 PST DIED [HOLD-KVHD] ot-run otrun-renewed-glider-3716395 on renewed-glider: rc=78 after 2 s, ended 04:25:29, log none, cmd: --mem 4 --threads 2 --dir /srv/opentallas-scratch2/claude/HOLD-KVHD --hosts epyc9 --max-wait 60 -- bash /srv/opentallas-scratch2/claude/HOLD | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (148 of 150 GB scratch free); a draining host takes n
