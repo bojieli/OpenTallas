@@ -94963,3 +94963,13 @@ intel3: ok
 - 2026-12-29 16:06 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:06Z
 - 2026-12-29 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 16:07 PST trend: intel3 scratch2 249256 MB.
+- 2026-12-29 16:08 PST FLEET HOSTS TABLE 2026-12-29 16:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 574 / 1007 | 179 | 32.91 / 96 | ? / ? | -
+  epyc8 | 839 / 1007 | 42 | 4.70 / 96 | ? / ? | -
+  epyc9 | 924 / 1007 | 0 | 3.65 / 96 | ? / ? | -
+  epyc10 | 969 / 1007 | 77 | 2.51 / 96 | ? / ? | -
+  epyc13 | 731 / 1007 | 58 | 10.38 / 96 | ? / ? | -
+  epyc14 | 819 / 1007 | 61 | 4.56 / 96 | ? / ? | -
+  intel3 | 515 / 1007 | 243 | 27.60 / 112 | ? / ? | -
+  intel2 | 586 / 1007 | 7 | 21.30 / 112 | ? / ? | -
