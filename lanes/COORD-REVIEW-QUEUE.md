@@ -96742,3 +96742,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   intel3 | 189 / 1007 | 278 | 124.88 / 112 | ? / ? | -
   intel2 | 559 / 1007 | 458 | 30.32 / 112 | ? / ? | -
 - 2026-12-30 01:06 PST DONE 01:05 hourly: 637 any / 102 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 01:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
