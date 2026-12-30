@@ -10587,3 +10587,10 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798655404	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/909087ed57da	?	909087ed57da	plant	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798655404	/srv/opentallas-scratch2/claude/RESIGN-M4/mid/in/7b672a0fe436.odb	?	7b672a0fe436.odb	plant	SILENT	log silent 3.5 h (> 1 h)	no-odb-yet	RESIGN-M4
 1798655404	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/e6c018ab6f17/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 4.7 h (> 1 h)	no-odb-yet	RESIGN-M4
+1798656304	/srv/opentallas-scratch2/claude/HOLD-KVHD/DO_NOT_COUNT_pv22r3_kv3_pv_v3e/kit/gen/kv3_pv_v3e	?	kv3_pv_v3e	2_4_floorplan_pdn	SILENT	log silent 1.2 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 83 GB free (< 150 GB scratch floor: draining)	HOLD-KVHD
+1798656304	/srv/opentallas-scratch2/claude/RESIGN-M4/u2/d9c39b1f586f_r2/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	RESIGN-M4
+1798656304	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/af7290064a5f	?	af7290064a5f	plant	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DRC-FIX
+1798656304	/srv/opentallas-scratch2/claude/QC-REBUILD/supply/run/cbf_q00_s2/chain/w/ff3f2d1ee324/m1/r1	?	r1	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-REBUILD
+1798656304	/srv/opentallas-scratch2/claude/QC-REBUILD-B/lwr31/m4_l7/m6/sign/base/6_final.odb	?	6_final.odb	plant	SILENT	log silent 3.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798656304	/srv/opentallas-scratch2/claude/C1X-B2/t1_n/work/gen/dsdv_slice_c1x_C__t1	?	dsdv_slice_c1x_C__t1	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t1_n/DO_NOT_COUNT	C1X-B2
+1798656304	/srv/opentallas-scratch2/claude/REVIEW-C1X/k3/kit_t5_k5_t353b/work/gen/dsdv_slice_c1x_C__t5	?	dsdv_slice_c1x_C__t5	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 130 GB free (< 150 GB scratch floor: draining)	C1X-A
