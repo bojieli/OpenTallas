@@ -1647,3 +1647,4 @@ db:b6f3ed5e0d815d2e/	HOLD	known logic fault: split input word on the unit; LOGIC
 db:8e6676cb7ee1208d/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
 db:c8675f67876a93d4/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
 db:ffbc4429271e29e5/	HOLD	known logic fault: split input word on the unit; LOGICFIX-COL reports FAULT for this db (12-30); user rule: faulty blocks lose signature and count	2026-12-30
+db:2ab4cee5a96f6ea2/	HOLD	known logic fault: split input word (LOGICFIX-COL netlist audit 12-30); user rule: faulty blocks lose signature and count	2026-12-30
