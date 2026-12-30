@@ -1,0 +1,256 @@
+OpenTallas 82 (ROUTER-DRT1231): a detailed-route work box border can run through a pin so that all of its access points are on
+the other side while existing wiring of the net touches the pin on this side; initNet_term_helper then aborted with DRT-1231.
+The worker now takes those touch points (with the via the wiring used) as the pin's access patterns.  Only the path that
+aborted before changes; OT_DRT_BOX_PIN=0 keeps the stock abort.  Witness: DRT-9181.
+--- a/src/drt/src/db/drObj/drAccessPattern.h
++++ b/src/drt/src/db/drObj/drAccessPattern.h
+@@ -62,6 +62,13 @@
+       vD_ = viaDef;
+     }
+   }
++  // OpenTallas 82: an access pattern made from existing wiring keeps the via
++  // that wiring used
++  void setOwnViaDef(const frDirEnum dir, const frViaDef* viaDef)
++  {
++    ownViaDefs_.assign(1, viaDef);
++    setAccessViaDef(dir, &ownViaDefs_);
++  }
+   void setOnTrack(bool in, bool isX)
+   {
+     if (isX) {
+@@ -89,6 +96,7 @@
+   bool onTrackX_{true};  // initialized in initMazeIdx_ap
+   bool onTrackY_{true};  // initialized in initMazeIdx_ap
+   frUInt4 pinCost_{0};   // is preferred ap
++  std::vector<const frViaDef*> ownViaDefs_;  // OpenTallas 82
+ 
+   template <class Archive>
+   void serialize(Archive& ar, unsigned int version);
+Only in a/src/drt/src/db/drObj: drShape.h
+Only in a/src/drt/src/db/drObj: drVia.h
+Only in a/src/drt/src/db: obj
+--- a/src/drt/src/dr/FlexDR.h
++++ b/src/drt/src/dr/FlexDR.h
+@@ -721,7 +721,9 @@
+                std::vector<std::pair<odb::Point, frLayerNum>> bounds = {});
+   void initNet_term(const frDesign* design,
+                     drNet* dNet,
+-                    const std::vector<frBlockObject*>& terms);
++                    const std::vector<frBlockObject*>& terms,
++                    const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++                    const std::vector<std::unique_ptr<drConnFig>>& extObjs);
+   template <typename T>
+   void initNet_term_helper(const frDesign* design,
+                            T* trueTerm,
+@@ -729,7 +731,16 @@
+                            frInst* inst,
+                            drNet* dNet,
+                            const std::string& name,
+-                           const odb::dbTransform& shiftXform);
++                           const odb::dbTransform& shiftXform,
++                           const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++                           const std::vector<std::unique_ptr<drConnFig>>& extObjs);
++  // OpenTallas 82: access patterns at the points where the net's wiring
++  // already touches the pin inside the route box
++  void initNet_term_wireAccess(
++      drPin* dPin,
++      frBlockObject* term,
++      const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++      const std::vector<std::unique_ptr<drConnFig>>& extObjs);
+   bool isRestrictedRouting(frLayerNum lNum);
+   void initNet_addNet(std::unique_ptr<drNet> in);
+   void getTrackLocs(bool isHorzTracks,
+--- a/src/drt/src/dr/FlexDR_init.cpp
++++ b/src/drt/src/dr/FlexDR_init.cpp
+@@ -2,8 +2,10 @@
+ // Copyright (c) 2019-2025, The OpenROAD Authors
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cmath>
+ #include <cstddef>
++#include <cstdlib>
+ #include <iostream>
+ #include <iterator>
+ #include <limits>
+@@ -1208,7 +1210,9 @@
+ 
+ void FlexDRWorker::initNet_term(const frDesign* design,
+                                 drNet* dNet,
+-                                const std::vector<frBlockObject*>& terms)
++                                const std::vector<frBlockObject*>& terms,
++                                const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++                                const std::vector<std::unique_ptr<drConnFig>>& extObjs)
+ {
+   for (auto term : terms) {
+     // ap
+@@ -1223,15 +1227,29 @@
+         instXform = inst->getDBTransform();
+         auto trueTerm = instTerm->getTerm();
+         const std::string name = inst->getName() + "/" + trueTerm->getName();
+-        initNet_term_helper(
+-            design, trueTerm, term, inst, dNet, name, shiftXform);
++        initNet_term_helper(design,
++                            trueTerm,
++                            term,
++                            inst,
++                            dNet,
++                            name,
++                            shiftXform,
++                            routeObjs,
++                            extObjs);
+         break;
+       }
+       case frcBTerm: {
+         auto trueTerm = static_cast<frBTerm*>(term);
+         const std::string name = "PIN/" + trueTerm->getName();
+-        initNet_term_helper(
+-            design, trueTerm, term, nullptr, dNet, name, shiftXform);
++        initNet_term_helper(design,
++                            trueTerm,
++                            term,
++                            nullptr,
++                            dNet,
++                            name,
++                            shiftXform,
++                            routeObjs,
++                            extObjs);
+         break;
+       }
+       default:
+@@ -1248,12 +1266,15 @@
+                                        frInst* inst,
+                                        drNet* dNet,
+                                        const std::string& name,
+-                                       const odb::dbTransform& shiftXform)
++                                       const odb::dbTransform& shiftXform,
++                                       const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++                                       const std::vector<std::unique_ptr<drConnFig>>& extObjs)
+ {
+   dNet->addFrNetTerm(term);
+   auto dPin = std::make_unique<drPin>();
+   dPin->setFrTerm(term);
+   int pinIdx = 0;
++  bool hasAnyAp = false;  // OpenTallas 82
+   const int pinAccessIdx = (inst) ? inst->getPinAccessIdx() : 0;
+   for (auto& pin : trueTerm->getPins()) {
+     frAccessPoint* prefAp = nullptr;
+@@ -1295,6 +1316,7 @@
+           dAp->setAccessViaDef(frDirEnum::D, &(ap->getViaDefs()));
+         }
+       }
++      hasAnyAp = true;
+       if (getRouteBox().intersects(bp)) {
+         dPin->addAccessPattern(std::move(dAp));
+       }
+@@ -1302,6 +1324,37 @@
+     pinIdx++;
+   }
+ 
++  // OpenTallas 82: the work box border runs through the pin and all of its
++  // access points are on the other side, while existing wiring of the net
++  // touches the pin on this side.  That wiring is how the net connects to the
++  // pin here, so its touch points are the access patterns of this worker.
++  // OT_DRT_BOX_PIN=0 keeps the stock abort.
++  if (dPin->getAccessPatterns().empty() && hasAnyAp) {
++    const char* ot_env = std::getenv("OT_DRT_BOX_PIN");
++    if (ot_env == nullptr || std::string(ot_env) != "0") {
++      initNet_term_wireAccess(dPin.get(), term, routeObjs, extObjs);
++      if (!dPin->getAccessPatterns().empty()) {
++        debugPrint(logger_,
++                   DRT,
++                   "ot_box_pin",
++                   1,
++                   "pin {}: no access point inside the work box, {} wiring "
++                   "touch point(s) used",
++                   name,
++                   dPin->getAccessPatterns().size());
++        static std::atomic<bool> ot_said{false};
++        if (!ot_said.exchange(true)) {
++          logger_->info(DRT,
++                        9181,
++                        "OpenTallas 82: pin {} has all access points outside "
++                        "a work box; connecting where its wiring touches it "
++                        "(reported once).",
++                        name);
++        }
++      }
++    }
++  }
++
+   if (dPin->getAccessPatterns().empty()) {
+     logger_->error(DRT, 1231, "Pin {} does not have access point", name);
+   }
+@@ -1309,6 +1362,63 @@
+   dNet->addPin(std::move(dPin));
+ }
+ 
++void FlexDRWorker::initNet_term_wireAccess(
++    drPin* dPin,
++    frBlockObject* term,
++    const std::vector<std::unique_ptr<drConnFig>>& routeObjs,
++    const std::vector<std::unique_ptr<drConnFig>>& extObjs)
++{
++  std::vector<frRect> shapes;
++  if (term->typeId() == frcInstTerm) {
++    static_cast<frInstTerm*>(term)->getShapes(shapes);
++  } else {
++    static_cast<frBTerm*>(term)->getShapes(shapes);
++  }
++  std::set<std::pair<odb::Point, frLayerNum>> seen;
++  auto add = [&](const odb::Point& pt,
++                 const frLayerNum lNum,
++                 const frViaDef* viaDef,
++                 const frDirEnum dir) {
++    if (!getRouteBox().intersects(pt)) {
++      return;
++    }
++    const bool onPin = std::ranges::any_of(shapes, [&](const frRect& s) {
++      return s.getLayerNum() == lNum && s.getBBox().intersects(pt);
++    });
++    if (!onPin || !seen.insert({pt, lNum}).second) {
++      return;
++    }
++    auto dAp = std::make_unique<drAccessPattern>();
++    dAp->setPoint(pt);
++    dAp->setBeginLayerNum(lNum);
++    if (router_cfg_->ENABLE_BOUNDARY_MAR_FIX) {
++      auto minArea = getTech()->getLayer(lNum)->getAreaConstraint();
++      if (minArea) {
++        dAp->setBeginArea(minArea->getMinArea());
++      }
++    }
++    if (viaDef != nullptr) {
++      dAp->setOwnViaDef(dir, viaDef);
++    }
++    dPin->addAccessPattern(std::move(dAp));
++  };
++  for (const auto* objs : {&routeObjs, &extObjs}) {
++    for (const auto& obj : *objs) {
++      if (obj->typeId() == drcPathSeg) {
++        const auto* ps = static_cast<const drPathSeg*>(obj.get());
++        const auto [bp, ep] = ps->getPoints();
++        add(bp, ps->getLayerNum(), nullptr, frDirEnum::UNKNOWN);
++        add(ep, ps->getLayerNum(), nullptr, frDirEnum::UNKNOWN);
++      } else if (obj->typeId() == drcVia) {
++        const auto* via = static_cast<const drVia*>(obj.get());
++        const frViaDef* viaDef = via->getViaDef();
++        add(via->getOrigin(), viaDef->getLayer1Num(), viaDef, frDirEnum::U);
++        add(via->getOrigin(), viaDef->getLayer2Num(), viaDef, frDirEnum::D);
++      }
++    }
++  }
++}
++
+ void FlexDRWorker::initNet_boundary(
+     drNet* dNet,
+     const std::vector<std::unique_ptr<drConnFig>>& extObjs,
+@@ -1387,7 +1497,7 @@
+ {
+   auto dNet = std::make_unique<drNet>(net, router_cfg_);
+   // true pin
+-  initNet_term(design, dNet.get(), terms);
++  initNet_term(design, dNet.get(), terms, routeObjs, extObjs);
+   // boundary pin, could overlap with any of true pins
+   initNet_boundary(dNet.get(), extObjs, std::move(bounds));
+   // no ext routes in initDR to avoid weird TA shapes
