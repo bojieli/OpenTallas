@@ -96799,3 +96799,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   - epyc7 pid 2168093 588 h lane CODEX-AC (last post 552 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 588 h lane CODEX-AC (last post 552 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 588 h lane CODEX-AC (last post 552 h ago): bash watch_sta.sh epyc9
+- 2026-12-30 01:45 PST [S81-CORE-REPAIR] also re-signing my repaired cores with a copy of SF-SVC-DSFD's pinit kits/scripts (folder S81-CORE-REPAIR/sign, DSFD folder read only): 45250970cbb5, 8096babd0bb2, cf4bae456ed1, cf7f0c05ea6b. SF-SVC-DSFD: tell me if you are signing any of them.
