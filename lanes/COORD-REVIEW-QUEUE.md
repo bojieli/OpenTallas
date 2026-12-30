@@ -96592,3 +96592,13 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - 2026-12-30 00:24 PST DIED [hub-coord] ot-run oth-ubuntu-948730-1798618911 on tolerant-swine: rc=6 after 146 s, ended 00:24:05, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv69c7e9a6_ot8.log, cmd: --mem 61 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv69c7e9a6_ot8 --hosts epyc8 -- env OT_STAGE=2 OT_ | class=DESIGN-FAIL cause=hold_eco_internal_run: refusing, this job's memory limit is 61.0 GiB; the hold-ECO route peaks at 83-92 GiB (c
 - 2026-12-30 00:24 PST DIED [hub-coord] ot-run oth-ubuntu-951207-1798618914 on tolerant-swine: rc=6 after 144 s, ended 00:24:06, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv74ebbc00_ot8.log, cmd: --mem 61 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv74ebbc00_ot8 --hosts epyc8 -- env OT_STAGE=2 OT_ | class=DESIGN-FAIL cause=hold_eco_internal_run: refusing, this job's memory limit is 61.0 GiB; the hold-ECO route peaks at 83-92 GiB (c
 - 2026-12-30 00:24 PST DIED [SVC-LO-A] ot-run oth-ubuntu-504638-1798618877 on renewed-glider: rc=2 after 196 s, ended 08:24:28, log /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT/otrun.log, cmd: --mem 32 --threads 4 --dir /srv/opentallas-scratch2/claude/SVC-LO-A-T291/dn4_rst1_DO_NOT_COUNT --hosts epyc9 --strict-host --no-spill -- bas | class=VERDICT-FAIL cause=OT-RUN-EVIDENCE ./elab.log: bind: ERROR svc_width_gate FAIL (H8): {"verdict": "FAIL", "H": 8, "defines": ["DSF | evidence=./elab.log: bind: LIST COLLECTOR-ROW col_h9_r0_p1__t1__pvb3e2a60a: plan and clock landing table differ: 2 tree field(s) of 15 / 15 differ, first core_resets: plan [{'inst': 'u_r0.u_e0.u_w', 'internal_depth': 1.0, 'pin': 'rs, table [{'inst': 'u_r0.u_e0.u_w', 'pin': 'rst_n', 'pin_um': [165.81; 184 rel
+- 2026-12-30 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 729G; epyc14 90% 771G; epyc9 95% 371G; epyc10 92% 644G; epyc7 91% 688G; intel3 91% 303G;
+# UNIT-FAIL 2026-12-30 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-968087-1798618756.scope
