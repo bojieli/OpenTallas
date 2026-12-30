@@ -50348,3 +50348,13 @@ intel3: ok
 - OPS-LANE 14:25 PST trend: intel3 scratch2 87889 MB.
 - 2026-12-30 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14 99% 105G; epyc9 99% 109G; epyc10 99% 101G; epyc7 99% 94G; intel3 98% 87G;
 - 2026-12-30 14:25 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 14:25 PST FLEET ALERT epyc8 scratch2 free 80 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+# UNIT-FAIL 2026-12-30 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
