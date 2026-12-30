@@ -96927,3 +96927,14 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 01:59 PST DIED [LEAF-RESET] ot-run oth-ubuntu-2498631-1798623524 on outgoing-giraffe: rc=2 after 1240 s, ended 09:59:18 env=wave+0, log /srv/opentallas-scratch2/claude/LEAF-RESET/cts47f/otrun.log, cmd: --hosts epyc8 --mem 24 --threads 12 --disk 15 --dir /srv/opentallas-scratch2/claude/LEAF-RESET/cts47f -- bash /srv/opentallas-scratch2/claud | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./kit/leafreset_cts.log: make: *** [Makefile:548: do-4_1_cts] Error 241; job log tail: ./kit/leafreset_cts.log: delta HPWL 0 % ./kit/leafreset_cts.log: ./kit/leafreset_cts.log: Took 92 seconds: detailed_placement ./kit/leafreset_cts.log: estimate_parasitics -placement ./kit/leafreset_cts.log: Elapsed time: 19:53.66[h:]min:sec
 - 2026-12-30 02:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6833 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 02:00 PST trend: epyc10 scratch2 528470 MB (floor 50 GB), epyc14 scratch2 711180 MB (floor 150 GB).
+- 2026-12-30 02:00 PST FLEET-FIX HOST TABLE 10:00Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 173 GB | 2 (16 GB, oldest 0.0 h) | 400 GB free | new folders ok |
+  | epyc7 | 87 GB | 9 (1134 GB, oldest 0.1 h) | 419 GB free | new folders ok |
+  | epyc8 | 0 GB | 11 (642 GB, oldest 0.1 h) | 612 GB free | new folders ok |
+  | epyc9 | 0 GB | 17 (631 GB, oldest 0.2 h) | 293 GB free | new folders ok |
+  | epyc10 | 66 GB | 12 (720 GB, oldest 1.6 h) | 515 GB free | new folders ok |
+  | epyc13 | 23 GB | 2 (200 GB, oldest 3.5 h) | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 88 GB | 13 (968 GB, oldest 0.1 h) | 694 GB free | new folders ok |
+  | intel3 | 90 GB | 3 (381 GB, oldest 0.1 h) | 258 GB free | new folders ok |
