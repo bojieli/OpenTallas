@@ -48336,3 +48336,4 @@ intel3: ok
   | intel3 | 83 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 07:40 PST FLEET epyc8 disk 07:40 PST: 98% used, 159 GB free (posted on change only: bucket or >=15 GB step; last 185 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 07:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
+- 2026-12-30 07:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.6 h old (> 12 h); no counted database is released;
