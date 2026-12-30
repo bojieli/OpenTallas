@@ -96290,3 +96290,15 @@ intel3: ok
 - 2026-12-29 22:55 PST DIED [S81-SLICE] ot-run oth-ubuntu-87490-1798613522 on civil-redfish: rc=1 after 226 s, ended 06:55:41 env=wave+13, log /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepw_mus_C__t1_ft/work/gen/dsdv_slice_lepw_mus_C__t1/supply_all_IQLK_lepw_mus_C__t1_ft_ctl.txt, cmd: --mem 18 --threads 4 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-SLICE/k346/k291_lepw_mus_C__t1_ft/wor | class=DESIGN-FAIL cause=SUPPLY-CHECK FAIL cores checked 10 of 10 shift 200
 - 2026-12-29 22:56 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-2550065-1798613765 on loved-redfish: rc=2 after 11 s, ended 06:56:10, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_v3split_hg/elab.run.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/bind_v3split_hg --hosts epyc7 -- bash /srv/op | class=CHECKER-RC cause=OT-RUN-EVIDENCE ./elab.run.log: KV_BASE_CHECK PASS {"receipt": "n30base", "receipts_by_netlist": {"physical/di (finished | evidence=./elab.run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2550065-1798613765 after 1 s ./elab.run.log: ot-heavy: die class: container memory cap 192G (--mem 24G) ./elab.run.log: NETPAIR PASS base fields 66 needs edc82586ccd7 as-built names die_bound_native_mission_lc_kst2_hb.v.gz ['b90d1b827
 - 2026-12-29 22:56 PST DIED [SVC-LO-B] ot-run oth-ubuntu-2728112-1798611790 on outgoing-giraffe: rc=2 after 2611 s, ended 06:56:19, log /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via8_t2/run.log, cmd: --mem 400 --threads 4 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-LO-B-T294/via8_t2 -- python3 -I -B /s | class=TOOL-TRACEBACK cause=Error: class.regen.tcl, 31 Missing native SRAM macro projection | evidence=./run.log: SVC_BEFORE 33056707 ./run.log: [INFO PDN-0101] Using VDD as power net for Core domain. ./run.log: [INFO PDN-0102] Using VSS as ground net for Core domain. ./run.log: SVC_EMPTY 0 ./run.log: Error: class.regen.tcl, 31 Missing native SRAM macro projection ./run.log:
+- 22:56 DIE-QC epyc14 scratch2 free 886 GB, falling 139 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-29 22:57 PST FLEET-FIX HOST TABLE 06:57Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | 265 GB | 0 | 515 GB free | new folders ok |
+  | epyc7 | 0 GB | 7 (385 GB, oldest 0.2 h) | 782 GB free | new folders ok |
+  | epyc8 | 211 GB | 0 | 869 GB free | new folders ok |
+  | epyc9 | 753 GB | 0 | 616 GB free | new folders ok |
+  | epyc10 | 259 GB | 0 | 834 GB free | new folders ok |
+  | epyc13 | 0 GB | 2 (268 GB, oldest 0.6 h) | 216 GB free | new folders ok |
+  | epyc14 | 246 GB | 4 (326 GB, oldest 0.1 h) | 885 GB free | new folders ok |
+  | intel3 | 202 GB | 0 | 376 GB free | new folders ok |
