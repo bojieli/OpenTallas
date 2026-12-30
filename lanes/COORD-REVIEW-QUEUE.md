@@ -49914,3 +49914,4 @@ intel3: ok
 - 2026-12-30 13:39 PST DIED [COUNT] ot-run oth-ubuntu-3097692-1798666745 on tolerant-swine: rc=1 after 15 s, ended 13:39:14, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --network | class=NO-LOG cause=rc 1 after 15 s: no log at none (the job named no log; stdout/stderr were not files)
 - OPS-LANE 13:39 PST trend: intel3 scratch2 74387 MB.
 - 2026-12-30 13:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.5 h old (> 12 h); no counted database is released;
+- 2026-12-30 13:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 13:40
