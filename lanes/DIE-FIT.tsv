@@ -375,7 +375,7 @@ QC	sle_cland_w457_s_s9	yes	yes	30dbd2e88292	FITS	0	0	0
 QC	sle_cland_w515_n	yes	yes	205980c56fa4	FITS	0	0	0	
 QC	sle_cland_w515_n_300	yes	yes	2e19de443f80	FITS	0	0	0	
 QC	sle_cland_w515_n_301	yes	yes	2a8cf1b9ce6c	FITS	0	0	0	
-QC	sle_cland_w515_s_200	yes	yes	94ded3835e42	FITS	0	0	0	top-pin shapes identical to the replaced database 126a46e1d05f (COUNT 12-30)
+QC	sle_cland_w515_s_200	yes	yes	88468f1f8c9b	FITS	0	0	0	top-pin shapes identical to the replaced database 94ded3835e42 (COUNT 12-30)
 QC	sle_cland_w515_s_201	yes	yes	17363fd0d649	FITS	0	0	0	
 # COUNT-AUDIT 12-20 superseded by the row for db ee80414b943d (counted since the 12-20 swap): QC sle_cland_w517_n_200 yes yes cec1348818e9 FITS 0 0 0
 QC	sle_cland_w517_n_s10	yes	yes	dfa901519e28	FITS	0	0	0	
