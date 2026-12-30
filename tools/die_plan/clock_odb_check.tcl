@@ -19,19 +19,26 @@ foreach i [$blk getInsts] {
   }
 }
 foreach i $dead { puts "OT_CLOCK_ODB DEAD [$i getName] at [$i getLocation] shares_site_with [lsearch -all -inline -not -exact [dict get $at [join [$i getLocation] ,]] [$i getName]]" }
-# planted control
-set victim ""
+# planted control: an input of a buffer that feeds a register clock; a block without one (registers on the port, macros only,
+# no register at all) is planted on a register clock pin, else a macro clock pin, else any cell input, so that it can still be judged
+set victim ""; set regpin ""; set macpin ""; set anypin ""
 foreach i [$blk getInsts] {
-  if {![::ot_cic::is_reg [$i getMaster]]} continue
+  set m [$i getMaster]
+  if {[$m isFiller] || [$m isEndCap]} continue
   foreach it [$i getITerms] {
-    if {[[$it getMTerm] getSigType] ne "CLOCK" || [$it getNet] eq "NULL"} continue
+    if {![$it isInputSignal] || [$it getNet] eq "NULL"} continue
+    if {[$m isBlock]} { if {$macpin eq "" && [::ot_cic::is_macro_clock [$it getMTerm]]} { set macpin $it }; continue }
+    if {$anypin eq ""} { set anypin $it }
+    if {![::ot_cic::is_reg $m] || [[$it getMTerm] getSigType] ne "CLOCK"} continue
+    if {$regpin eq ""} { set regpin $it }
     set o [[$it getNet] getFirstOutput]
     if {$o eq "NULL" || ![regexp {^(BUF|INV|HB|CKINVDC)} [[[$o getInst] getMaster] getName]]} continue
     foreach a [[$o getInst] getITerms] { if {[$a isInputSignal] && [$a getNet] ne "NULL"} { set victim $a } }
   }
   if {$victim ne ""} break
 }
-if {$victim eq ""} { puts "OT_CLOCK_ODB CONTROL NONE: no buffered register clock found"; puts "OT_CLOCK_ODB VERDICT ERROR"; exit 2 }
+foreach p [list $regpin $macpin $anypin] { if {$victim eq ""} { set victim $p } }
+if {$victim eq ""} { puts "OT_CLOCK_ODB CONTROL NONE: no connected cell or macro clock input"; puts "OT_CLOCK_ODB VERDICT ERROR"; exit 2 }
 puts "OT_CLOCK_ODB PLANT disconnect [[$victim getInst] getName]/[[$victim getMTerm] getName]"
 [$victim getNet] setDoNotTouch 0; [$victim getInst] setDoNotTouch 0   ;# in memory only, nothing is written back
 $victim disconnect

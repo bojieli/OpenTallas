@@ -33,7 +33,7 @@ namespace eval ::ot_cic {
     return [set st($k) $r]
   }
   proc is_reg {m} { expr {[$m isSequential] || [regexp {^(S?DFF|DLL|DHL)} [$m getName]]} }
-  proc is_macro_clock {mt} { expr {[$mt getSigType] eq "CLOCK" || [regexp {^(clk|ck|CLK|CK|clock)(_[tc][0-9]+)?(\[[0-9]+\])?$} [$mt getName]]} }
+  proc is_macro_clock {mt} { expr {[$mt getSigType] eq "CLOCK" || [regexp -nocase {^([a-z0-9]+_)*(clk|[rt]?ck|clock)(_[tc][0-9]+)?(\[[0-9]+\])?$} [$mt getName]]} }
   proc run {tag} {
     variable st; array unset st
     set open 0; set undriven 0; set regs 0; set noclk 0; set konst 0; set macro 0; set mclk 0; set cells 0; set shown 0
