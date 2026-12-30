@@ -9976,7 +9976,7 @@ def cmd_kit_rtl(a):
     _po = rep.get("probe_only") or {}
     if _po and key not in _po.get("emitted", []) and tn not in _po.get("emitted", []):
         raise BindError(f"kit-rtl: {out} is a PROBE-ONLY bind of {_po.get('emitted')}; type {key} was not emitted (stale rtl/ files)")
-    _why_vs = _viewsha_scope_refusal(out, key)
+    _why_vs = _viewsha_scope_refusal(out, tn, key)
     if _why_vs:
         raise BindError(f"kit-rtl: {_why_vs}")
     if component_report is not None and key != tn:
@@ -10872,8 +10872,12 @@ def _viewsha_scope_note(a, lines=None):
                                  out_of_scope_count=None if lines is None else len(out), out_of_scope=out), indent=1) + "\n")
 
 
-def _viewsha_scope_refusal(out, key):
-    """kit-rtl: -> why type `key` may not be exported from this bind OUT, or None.  An unreadable note refuses."""
+def _viewsha_scope_refusal(out, tn, key=None):
+    """kit-rtl: -> why type `tn` (kit `key`) may not be exported from this bind OUT, or None.  A split variant <tn>__v<k> holds tn's
+    rows, so it follows tn; any other key is judged by its own name.  An unreadable note refuses."""
+    key = key or tn
+    if key != tn and re.fullmatch(re.escape(tn) + r"__v\d+", key):
+        key = tn
     f = Path(out) / VIEWSHA_SCOPE_NOTE
     if not f.exists():
         return None

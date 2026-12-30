@@ -102,6 +102,11 @@ def test_note_records_scope_and_kit_refuses_outside(tmp_path, monkeypatch):
     assert doc["state"] == "judged" and doc["out_of_scope_count"] == 1
     assert B._viewsha_scope_refusal(tmp_path / "out", "t_in") is None
     assert "outside the release bind_types" in B._viewsha_scope_refusal(tmp_path / "out", "t_out")
+    # split variants follow their type; a key that is not a variant of tn is judged by its own name
+    assert B._viewsha_scope_refusal(tmp_path / "out", "t_in", "t_in__v3") is None
+    assert "outside" in B._viewsha_scope_refusal(tmp_path / "out", "t_out", "t_out__v0")
+    assert "outside" in B._viewsha_scope_refusal(tmp_path / "out", "t_in", "t_out")
+    assert "outside" in B._viewsha_scope_refusal(tmp_path / "out", "t_in", "t_in__vx")
     (tmp_path / "out" / B.VIEWSHA_SCOPE_NOTE).write_text("{")
     assert "unreadable" in B._viewsha_scope_refusal(tmp_path / "out", "t_in")
     (tmp_path / "plan.bind_types.txt").unlink()
