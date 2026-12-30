@@ -48211,3 +48211,4 @@ intel3: ok
 - OPS-LANE 07:12 PST trend: epyc10 scratch2 144246 MB (floor 50 GB), epyc14 scratch2 197262 MB (floor 150 GB). ALARM epyc10 fell 104 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-30.tsv;
 - OPS-LANE 07:12 PST trend: intel3 scratch2 119425 MB.
 - 2026-12-30 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7148 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 07:15 PST DIED [COL4PG-FIX] ot-run oth-ubuntu-1596531-1798643725 on tolerant-swine: rc=1 after 30 s, ended 07:15:46, log none, cmd: --hosts epyc10 --mem 4 --threads 2 --disk 10 --dir /srv/opentallas-scratch2/claude/COL4PG-FIX -- python3 /srv/opentallas-scratch2/claude/COL | class=NO-LOG cause=rc 1 after 30 s: no log at none (the job named no log; stdout/stderr were not files)
