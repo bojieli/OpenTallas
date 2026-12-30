@@ -1762,3 +1762,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 14:26 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 14:27 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 14:27 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 14:27 PST HOST-DOWN epyc14 since 12-30 22:23 UTC: Timeout, server 88.216.197.85 not responding.
