@@ -26,7 +26,8 @@ overlay.  Five classes, each finding line starts `FAIL <CLASS> ...`:
            import a` and call `X.f(...)` between sibling modules resolves to a name that exists with a matching arity.
            Catches the KV 7u tree (core_tap_early_ps called with another arity than schema.py defines, reset_tree
            without pin_root_copies, a gen_phys.py older than the schema.py next to it).
-  GEOM     no station, relay or reset-relay site (ft_slots / internal_stations regs_um, reset.local_taps_um, reset.tap_um) lies
+  GEOM     no station, relay or reset-relay site (ft_slots / internal_stations regs_um, reset.local_taps_um, reset.tap_um, and
+           every bit-site CELL of bit_sites_um / face_bit_sites_um / soft_reg_banks) lies
            inside a landing ring core (cl_*) of its own type, every overlap listed (G0 has no such check: 2 KV krsp stations in
            ring cores passed it, r235).  With --baseline-plan every overlap the baseline lacks is refused, with --strict-cores
            every overlap; the overlaps over other cores of adopted plans are only counted (WARN).
@@ -944,6 +945,60 @@ def core_boxes(t):
     return out
 
 
+BIT_CELL = (1.404, 0.27)     # bit-site cell footprint when the row names none (ft_bit_sites.snap_slots); a bit site is the cell's lower-left corner
+
+
+def type_bit_sites(t):
+    """(group name, bit, (x, y), (w, h)) for every exact bit site of one partition type: one group per station stage, face bank and register bank"""
+    def cell(row):
+        c = row.get("bit_site_cell_um") or row.get("cell_um") or BIT_CELL
+        try:
+            return float(c[0]), float(c[1])
+        except (TypeError, ValueError, IndexError):
+            return BIT_CELL
+
+    def group(name, sites, size):
+        for b, p in enumerate(sites or []):
+            yield name, b, p, size
+
+    for kind, label in (("ft_slots", "name"), ("internal_stations", "conn")):
+        for i, row in enumerate(t.get(kind) or []):
+            if not isinstance(row, dict):
+                continue
+            for j, stage in enumerate(row.get("bit_sites_um") or []):
+                yield from group(f"{kind}[{i}:{row.get(label)}].bit_sites_um[{j}]", stage, cell(row))
+            yield from group(f"{kind}[{i}:{row.get(label)}].face_bit_sites_um", row.get("face_bit_sites_um"), cell(row))
+    for kind, rows in (("soft_reg_banks", t.get("soft_reg_banks")), ("clock.soft_reg_banks", (t.get("clock") or {}).get("soft_reg_banks"))):
+        for i, row in enumerate(rows or []):
+            if isinstance(row, dict):
+                yield from group(f"{kind}[{i}:{row.get('id', i)}].bit_sites_um", row.get("bit_sites_um"), cell(row))
+
+
+def geom_bit_overlaps(raw, halo=0.0):
+    """{(type, group, core inst): (box, sites in the group, [(bit, (x, y))] whose CELL overlaps the (halo-grown) core of its own type)}.  The centre or
+    group point (regs_um) alone missed sites spread into a core (12-30, svc_lo rs t7 ft2 reg 9: 10 of 277)."""
+    out = {}
+    for tn, t in (raw.get("partition_types") or {}).items():
+        if t.get("hard"):
+            continue
+        boxes = core_boxes(t)
+        if not boxes:
+            continue
+        total, hit = {}, {}
+        for name, b, p, (w, h) in type_bit_sites(t):
+            try:
+                x, y = float(p[0]), float(p[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            total[name] = total.get(name, 0) + 1
+            for inst, x0, y0, x1, y1 in boxes:
+                if x < x1 + halo - 1e-6 and x + w > x0 - halo + 1e-6 and y < y1 + halo - 1e-6 and y + h > y0 - halo + 1e-6:
+                    hit.setdefault((name, inst, (x0, y0, x1, y1)), []).append((b, (x, y)))
+        for (name, inst, box), v in hit.items():
+            out[(tn, name, inst)] = (box, total[name], v)
+    return out
+
+
 def geom_overlaps(raw, halo=0.0, sites=type_sites):
     """[(type, site name, (x, y), core inst, box)] for every site strictly inside (halo-grown) a hard-core box of ITS OWN type."""
     out = []
@@ -1101,6 +1156,21 @@ def check_geom(plan, halo=0.0, strict_cores=False, baseline=None, refuse=None, s
         n_off += lvl == "WARN"
         out.append(f"{lvl} GEOM-STATION-IN-CORE type {tn}: {name} at ({x:g}, {y:g}) lies inside hard core {inst} "
                    f"[{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}]" + (" (type outside --types: not refused in this scope)" if lvl == "WARN" else ""))
+    base_bits = {(k, b, xy) for k, v in geom_bit_overlaps(_load(baseline), halo).items() for b, xy in v[2]} if baseline else set()
+    for (tn, name, inst), (b, n, v) in sorted(geom_bit_overlaps(raw, halo).items()):
+        at = f"{name}: {len(v)} of {n} bit sites inside hard core {inst} [{b[0]:g}, {b[1]:g}, {b[2]:g}, {b[3]:g}] (e.g. bit {v[0][0]} at ({v[0][1][0]:g}, {v[0][1][1]:g}))"
+        ex = excs.get(tn, {}).get((name, inst))
+        if ex is not None and (ex[1] is None or tuple(float(q) for q in ex[1]) == v[0][1]):
+            used.add((tn, name, inst))
+            n_exc += 1
+            out.append(f"WARN GEOM-EXCEPTION type {tn}: {at}: allowed by the plan row ({ex[0]}" + (f"; counted db {ex[2]}" if ex[2] else "") + ")")
+        elif baseline and not strict_cores and all(((tn, name, inst), bit, xy) in base_bits for bit, xy in v):
+            n_inh += 1
+            out.append(f"WARN GEOM-INHERITED type {tn}: {at} exactly as in the baseline plan (tolerated; --strict-cores refuses it)")
+        else:
+            lvl = "WARN" if scope is not None and tn not in scope else "FAIL"
+            n_off += lvl == "WARN"
+            out.append(f"{lvl} GEOM-STATION-IN-CORE type {tn}: {at}" + (" (type outside --types: not refused in this scope)" if lvl == "WARN" else ""))
     for tn, e in sorted(excs.items()):
         for (name, inst), (why, _xy, _sha) in sorted(e.items()):
             if (tn, name, inst) not in used:
