@@ -49902,3 +49902,6 @@ intel3: ok
 - 2026-12-30 13:33 PST DIED [COUNT] ot-run oth-ubuntu-2945718-1798666377 on tolerant-swine: rc=1 after 15 s, ended 13:33:05, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --network | class=NO-LOG cause=rc 1 after 15 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-30 13:33 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 127 GB, load 123.37 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 13:34 PST trend: intel3 scratch2 74387 MB.
+- 13:35 DIE-QC epyc14 scratch2 free 128 GB, falling -42 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 13:35 PST trend: epyc10 scratch2 126965 MB (floor 50 GB), epyc14 scratch2 130406 MB (floor 150 GB).
+- 2026-12-30 13:35 PST DIED [COUNT] ot-run otrun-tolerant-swine-3972297 on tolerant-swine: rc=78 after 2 s, ended 13:35:34, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e024ae8053d5 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (120 of 150 GB scratch free); a draining host takes 
