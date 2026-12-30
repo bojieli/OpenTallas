@@ -10619,3 +10619,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798660804	/srv/opentallas-scratch2/claude/QC-QFD/u/sc2m2.eco/deck	?	deck	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-QFD
 1798660804	/srv/opentallas-scratch2/claude/QC-QFD/u/up0m2.eco/new.odb	?	new.odb	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-QFD
 1798660804	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/62cfbdbdd9b6	?	62cfbdbdd9b6	plant	SILENT	log silent 4.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798661704	/srv/opentallas-scratch2/claude/QC-CB/mid/u3/862deab467d6	?	862deab467d6	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-CB
+1798661704	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slw_sc_v1__cl64543eaf__cl4590432d-v6w/deck	?	deck	m8w	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	DRC-FIX
+1798661704	/srv/opentallas-scratch2/claude/QC-QFD/u/dn0m2.eco/deck	?	deck	m8w	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	QC-QFD
+1798661704	/srv/opentallas-scratch2/claude/QC-QFD/u/up0.full5k8/deck	?	deck	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-QFD
+1798661704	/srv/opentallas-scratch2/claude/DRC-FIX/mass/slice_station__t38/deck	?	slice_station__t38	m8w	SILENT	log silent 3.8 h (> 1 h)	no-odb-yet	DRC-FIX

@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-30 12:02 PST
+# AUTOLOOP dry list 2026-12-30 12:12 PST
 # SETUP rows 54 measured (+26 left out: setup not measured 26) | HELD-REDESIGN 45, NOT-AUTO 3, WATCH 6
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 2, S81 1; held for redesign: KV 14, S81 31
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -48,7 +48,7 @@ WATCH	QC	slw_st_a_v2__cl9f076a5c	place	-159.5	intel3		QC-ALLFIX (lane silent)	ki
 WATCH	QC	tt_ctlm	place	-268.6	intel3		QC-ALLFIX (lane silent)	kit-wave row ENQUEUED/ROUTED kw-qwenco-ttctlm-2-76774	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/tt_ctlm/gen/tt_ctlm
 HELD-REDESIGN	KV	kv3_pv	place	-428.3	epyc8	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/SF-KV-PV/reseat/DO_NOT_COUNT_kit5/kit/gen/kv3_pv
 HELD-REDESIGN	KV	kv3_hg_v3	place	-811.2	epyc14	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v3_t/kit/gen/kv3_hg_v3
-HELD-REDESIGN	KV	kv3_hg_v1__r889141819	place	-970.9	intel2	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r889141819_u/kit/gen/kv3_hg_v1__r889141819
+HELD-REDESIGN	KV	kv3_hg_v1__r889141819	place	-970.9	intel2	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc8 port_bind /srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r889141819_c/kit/gen/kv3_hg_v1__r889141819	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r889141819_u/kit/gen/kv3_hg_v1__r889141819
 HELD-REDESIGN	KV	kv3_hg_v1__r8dffc461a	place	-1037.9	intel2	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 2_4_floorplan_pdn (KV-UNR-HG)	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r8dffc461a_u/kit/gen/kv3_hg_v1__r8dffc461a
 HELD-REDESIGN	KV	kv3_hg_v1p4	place	-1077.5	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 2_4_floorplan_pdn (KV-UNR-HG)	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p4_u/kit/gen/kv3_hg_v1p4
 HELD-REDESIGN	KV	kv3_hg_v1p3__r838481cd7	place	-1092.6	intel2	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 2_4_floorplan_pdn (KV-UNR-HG)	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p3__r838481cd7_u/kit/gen/kv3_hg_v1p3__r838481cd7
