@@ -1,1 +1,2 @@
 - 2026-12-29 20:50 PST DONE [DIE-S81-B] ot-run oth-ubuntu-265240-1798606031 on tolerant-swine: rc=0 after 204 s, ended 20:50:33, log none, cmd: --mem 48 --threads 8 --disk 1 --die --hosts epyc10 --max-wait 900 --dir /srv/opentallas-scratch2/claude/DIE-S81/recut1229 -- bash -c PYTHOND
+- 2026-12-29 21:02 PST DONE [DIE-S81-B] ot-run oth-ubuntu-560189-1798606847 on tolerant-swine: rc=0 after 131 s, ended 21:02:51, log none, cmd: --mem 40 --threads 4 --disk 8 --die --hosts epyc10 --max-wait 300 --dir /srv/opentallas-scratch2/claude/DIE-S81/recut1229 -- bash -c export 
