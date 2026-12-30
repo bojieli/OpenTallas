@@ -1,4 +1,4 @@
-# 2026-12-30 07:08 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
+# 2026-12-30 07:15 COUNT. die	unit	core_sha12 list (none = core not identified / macros not checked)
 HEAD	hd_ctl	none
 HEAD	hd_ctl_e	none
 HEAD	hd_ctl_n	none
@@ -127,7 +127,6 @@ KV	kv_cland_w525_ns_4e51a	none
 KV	kv_cland_w65_ew_43b80	none
 KV	kv_cland_w800_ns_d4b51	none
 KV	kv_cland_w83_ew_4b021	none
-KV	kv_cland_w909_ns_e56d0	none
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	none
 KV	qkd_ahub	none
 KV	qkd_astk_ex_s	none
@@ -184,8 +183,6 @@ QC	ot_coll_fold_slice	none
 QC	qc_cland_w515_n_d8_local32_codex	none
 QC	qc_cland_w515_n_d8_nb_codex	none
 QC	qc_cland_w515_n_d8_rsf_codex	none
-QC	qc_cland_w517_s_d4_bci00_codex	none
-QC	qc_cland_w517_s_d4_bci10_codex	none
 QC	qfd_dv_s5_ctl_repair4_leaf	none
 QC	qfd_dv_s5_red2_leaf	none
 QC	qfd_dv_s5_sc2_leaf	none
@@ -211,7 +208,6 @@ QC	qfd_qc_su_lane_w_l6	none
 QC	qfd_qc_su_lane_w_l7	none
 QC	qfd_tile_nk_a0c	none
 QC	qfd_tile_nl_a0c	none
-QC	sle_cland_w120_s_s3	none
 QC	sle_cland_w2104_s_s34	none
 QC	sle_cland_w257_e_s6	none
 QC	sle_cland_w269_w_s6	none
@@ -220,19 +216,10 @@ QC	sle_cland_w457_s_s9	none
 QC	sle_cland_w515_n	none
 QC	sle_cland_w515_n_300	none
 QC	sle_cland_w515_n_301	none
-QC	sle_cland_w515_s_200	none
 QC	sle_cland_w515_s_201	none
-QC	sle_cland_w517_n_200	none
 QC	sle_cland_w517_n_s10_1	none
-QC	sle_cland_w517_n_s10_2	none
 QC	sle_cland_w517_s_300	none
-QC	sle_cland_w517_s_301	none
-QC	sle_cland_w537_e_s10	none
-QC	sle_cland_w537_s_s10	none
-QC	sle_cland_w537_w_s10	none
-QC	sle_cland_w653_w_s12	none
 QC	sle_cland_w765_e_200	none
-QC	sle_cland_w767_e_200	none
 QC	sle_cland_w94_s_s3	none
 QC	sle_fe_v1__cl8210183c	none
 QC	sle_fe_v2	none
@@ -318,15 +305,6 @@ QC	slw_su_l0__cl76fb247e	none,none,none,none
 QC	slw_su_l1__cla2a78701	none
 QC	slw_su_l1__clcc9d0155	none
 QC	sta_cland_w1081_e_s18	none
-QC	sta_cland_w1574_e_s26	none
-QC	sta_cland_w259_s_s6	none
-QC	sta_cland_w515_s_s10	none
-QC	sta_cland_w515_s_s10_1	none
-QC	sta_cland_w515_s_s10_2	none
-QC	sta_cland_w515_s_s10_3	none
-QC	sta_cland_w537_s_s10	none
-QC	sta_cland_w537_s_s10_1	none
-QC	sta_cland_w632_e_s11	none
 QC	sta_region_nb0_h15_n9_s11_bt3	none
 QC	sta_region_nb0_h17_n7_s8_bt3	none
 QC	sta_region_nb0_h18_n7_s8_bt3	none
@@ -588,16 +566,10 @@ S81	dsfd_su_t_rxsb	none
 S81	gunit__t1	none
 S81	iqf__t1	none
 S81	ot_dsrom_su_hcpost_lane_pr	none
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	none
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	none
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	none
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	none
-S81	ot_s81_cfg7_seq	none
 S81	ot_s81_cfg7_seq_bfp	none
 S81	ot_s81_kp4_dchn	none
 S81	ot_s81_mu72_lnland	none
 S81	ot_s81_mu72_lnland_nst	none
-S81	ot_s81_sstn_base566	none
 S81	ot_s81_su_smc	none
 S81	ot_s81_su_smd_fold2	none
 S81	ot_s81_su_sml_fold2	none
