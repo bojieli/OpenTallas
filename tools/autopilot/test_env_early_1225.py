@@ -80,7 +80,11 @@ def test_stage_1_is_advisory_as_later(here, monkeypatch):
     assert r["refuse"] == [] and any("OT_FIRM_RESIZE_FREEZE" in t for t in r["advisory"])
     monkeypatch.setenv("OT_STAGE", "1")
     before_1237(monkeypatch)
-    r = early(here(REF["svc_hi_rs_t1"]))
+    sp = here(REF["svc_hi_rs_t1"])
+    sp["gen_env"]["OT_STAGE"] = "2"                                           # the spec's stage wins over the launcher's
+    assert [s for s, _ in early(sp)["refuse"]] == ["env_effect"]
+    sp["gen_env"]["OT_STAGE"] = "1"
+    r = early(sp)
     assert r["refuse"] == [] and any("OT_PLAN_VALIDATE_SCOPE" in t for t in r["advisory"])
 
 
