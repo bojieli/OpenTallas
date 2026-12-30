@@ -95504,3 +95504,14 @@ intel3: ok
 - 2026-12-29 19:21 PST DIED [DIE-KV] ot-run otrun-civil-redfish-2394994 on civil-redfish: rc=78 after 2 s, ended 03:21:33 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n --  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (63 of 150 GB scratch free); a draining host takes n
 - 2026-12-29 19:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 15 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-29 19:22 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:22Z: MemAvailable 945 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-29 19:23 PST FLEET-FIX HOST TABLE 03:23Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 14 GB free < floor 150 GB  |
+  | epyc7 | 15 GB | 1 (64 GB, oldest 0.0 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 35 GB free < floor 50 GB  |
+  | epyc9 | 825 GB | 0 | 51 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 859 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 690 GB | 0 | 51 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 858 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 389 GB | 0 | 145 GB free | new job folders REFUSED (DRAINING) |
