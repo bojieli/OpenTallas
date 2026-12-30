@@ -96690,3 +96690,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 197.6 h: no stage log, cpu idle 0.0 cores, job 197.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 198.3 h: no stage log, cpu idle 0.0 cores, job 198.3 h (hung)
 - 2026-12-30 00:53 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:53Z: MemAvailable 415 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-30 00:53 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 28.359480413 s (samples 28.695381242,28.359480413,6.320993548, io PSI avg10/avg60 1.90 2.04) at 08:52Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
