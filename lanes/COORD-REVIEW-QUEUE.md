@@ -96517,3 +96517,4 @@ intel3: oth-ubuntu-1958144-1798606554.scope
 - OPS-LANE 00:06 PST trend: epyc10 scratch2 757272 MB (floor 50 GB), epyc14 scratch2 818652 MB (floor 150 GB).
 - 2026-12-30 00:06 PST HOST-REPORT 2026-12-30 00:05 | tolera L31.36/112 units0 free472G | loved- L42.46/96 units25 free725G | outgoi L90.36/96 units31 free746G | renewe L108.14/96 units25 free444G | civil- L69.01/96 units28 free740G | mighty L61.38/96 units31 free131G | exact- L155.00/96 units27 free800G | helped L39.91/112 units18 free358G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-30 00:06 PST DONE 00:06 hourly: 637 any / 102 current (-22 / -401 vs 01:06). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
