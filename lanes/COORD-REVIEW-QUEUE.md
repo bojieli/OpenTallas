@@ -49179,3 +49179,4 @@ intel3: ok
 - 2026-12-30 11:09 PST 10:05 hourly: signed any plan 635 | current 113 (was 635/109 at 09:05; +0/+4). Types signed: S81 5 HEAD 0 QC 17 KV 1 HBM 86 + 4t. Deferred hbm:4,head:31,kv:86,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-30 11:10 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
 - 2026-12-30 11:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 119.0 h old (> 12 h); no counted database is released;
+- 2026-12-30 11:10 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
