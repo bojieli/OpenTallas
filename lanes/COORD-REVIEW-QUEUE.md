@@ -48139,3 +48139,4 @@ intel3: ok
 - 2026-12-30 06:47 PST FLEET hourly rt/current promotion: 9189a8a95956 -> 0c1379296c57 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 06:47 PST trend: intel3 scratch2 136133 MB.
 - 2026-12-30 06:50 PST FLEET epyc8 disk 06:50 PST: 96% used, 297 GB free (posted on change only: bucket or >=15 GB step; last 315 GB)
+- 2026-12-30 06:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 114.7 h old (> 12 h); no counted database is released;

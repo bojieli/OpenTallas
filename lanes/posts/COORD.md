@@ -13622,3 +13622,4 @@
 - 2026-12-30 06:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 308 GB, load 127.98 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 06:47 PST FLEET hourly rt/current promotion: 9189a8a95956 -> 0c1379296c57 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 06:50 PST FLEET epyc8 disk 06:50 PST: 96% used, 297 GB free (posted on change only: bucket or >=15 GB step; last 315 GB)
+- 2026-12-30 06:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 114.7 h old (> 12 h); no counted database is released;
