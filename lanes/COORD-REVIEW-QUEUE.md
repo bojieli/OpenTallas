@@ -94952,3 +94952,9 @@ intel3: ok
 - 2026-12-29 16:01 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 00:01Z
 - 2026-12-29 16:01 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:02 PST trend: intel3 scratch2 249256 MB.
+- OPS-LANE 16:04 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63471 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+2026-12-29 16:04:37 KV-HUBHG ALERT hub scratch2 free 8 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+## 2026-12-30T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1229154111-65d43220 written 2026-12-29 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T00:05Z | 2 | 2 | 0 | 0 | 40 | 39 | 0 | 1 | 41 | -68 |
