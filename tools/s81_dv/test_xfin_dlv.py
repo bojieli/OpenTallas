@@ -11,7 +11,7 @@ from layer_prog import norm_q as NQ, slice_source as S
 RTL = Path(__file__).resolve().parents[2] / 'rtl/dsrom_sys/s81_dv/ot_s81dv_norm.sv'
 
 # the forms the RTL branch of the finish core adds (SVC-RTL 12-25); here only so that "the source has no such form" does not fire
-FORMS = ''.join(f'`ifdef {n}\n`endif\n' for n in ['OT_S81DV_ECQ'] + [f'OT_S81DV_XF_DLV{i}' for i in range(4, 9)]
+FORMS = ''.join(f'`ifdef {n}\n`endif\n' for n in ['OT_S81DV_ECQ', 'OT_S81DV_EJQ'] + [f'OT_S81DV_XF_DLV{i}' for i in range(4, 9)]
                 + [f'OT_S81DV_XF_RLV{i}' for i in range(1, 9)])
 
 
@@ -44,7 +44,7 @@ def test_plan_rows_alike_in_all_slices(tmp_path, monkeypatch):
     assert price(tmp_path, monkeypatch, rows={'0N': [], '1N': ['OTHER']}) == price(tmp_path, monkeypatch)
 
 
-@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_XF_FLV5', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ'])
+@pytest.mark.parametrize('name', ['OT_S81DV_XF_DLV2', 'OT_S81DV_XF_RLV1', 'OT_S81DV_XF_FLV5', 'OT_S81DV_DLQ', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_EJQ'])
 def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
     with pytest.raises(ValueError, match='differs between the slices'):
         price(tmp_path, monkeypatch, rows={'0N': [name], '1N': []})
@@ -53,7 +53,9 @@ def test_slices_that_differ_stop(tmp_path, monkeypatch, name):
 @pytest.mark.parametrize('names,rb,eng,fault', [
     (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV3'], 7, 9, 4),
     (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_XF_RLV5'], 9, 10, 4),
-    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV5', 'OT_S81DV_RSTQ', 'OT_S81DV_XF_FLV5'], 9, 11, 9)])          # T29: FLV delays the faults only
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_XF_RLV5', 'OT_S81DV_RSTQ', 'OT_S81DV_XF_FLV5'], 9, 11, 9),
+    (['OT_S81DV_XF_DLV5', 'OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_EJQ', 'OT_S81DV_XF_RLV5', 'OT_S81DV_XF_FLV5'], 9, 13, 9),
+    (['OT_S81DV_EJQ'], 0, 2, 0)])          # T29: FLV delays the faults only
 def test_every_stage_adds_up(tmp_path, monkeypatch, names, rb, eng, fault):
     """over DLV1: rb_*, e_* and the finish faults, as counted in the RTL (SVC-RTL xfin-stages-names.txt)"""
     for r in (price(tmp_path, monkeypatch, *names), price(tmp_path, monkeypatch, rows={'0N': names, '1N': names})):

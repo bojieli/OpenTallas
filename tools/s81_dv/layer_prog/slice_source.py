@@ -139,7 +139,8 @@ def manifest_selection(source_root, name):
     return path, ab, idx, prefer
 
 
-XFIN_ENG = ('OT_S81DV_EOQ', 'OT_S81DV_ECQ')     # one more cycle each on the ENG totals e_*; rb_* unchanged
+XFIN_ENG = ('OT_S81DV_EOQ', 'OT_S81DV_ECQ', 'OT_S81DV_EJQ')     # later ENG totals e_*; rb_* unchanged
+XFIN_ENG_CYCLES = dict(OT_S81DV_EJQ=2)     # EOQ and ECQ: one cycle each; EJQ (registered ENG inject): two
 XFIN_ALL = ('OT_S81DV_DLQ',)                    # one more cycle on rstd, the ENG totals and the finish faults
 XFIN_FREE = ('OT_S81DV_EOR', 'OT_S81DV_RSTQ', 'OT_S81DV_RSTQ6')     # known, no cycle on an output (ot_s81dv_norm.sv header of EOR / RSTQ)
 
@@ -175,7 +176,7 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
 
     DLV = 1..8 (0 = the retired form) is the literal parameter or the define OT_S81DV_XF_DLV<n>, RLV = 0..8 the define OT_S81DV_XF_RLV<n>,
     die-wide or in the plan rows (bound_type_defines).  delivery_cycles = DLV + RLV (+ 1 for OT_S81DV_DLQ): rstd and the ENG totals leave by that count, the finish
-    faults without RLV and with FLV = 0..8 of OT_S81DV_XF_FLV<n> (fault_cycles = DLV + FLV; ECQ moves them one more in ENG mode only, not included).  eng_extra_cycles = one each for OT_S81DV_EOQ and OT_S81DV_ECQ, on the ENG totals only.
+    faults without RLV and with FLV = 0..8 of OT_S81DV_XF_FLV<n> (fault_cycles = DLV + FLV; ECQ moves them one more in ENG mode only, not included).  eng_extra_cycles = one each for OT_S81DV_EOQ and OT_S81DV_ECQ and two for OT_S81DV_EJQ, on the ENG totals only.
     All slices must agree: the norm results of the 16 slices share one static ring calendar, so a row that differs is a fault."""
     source_root = Path(source_root).resolve()
     _path, asbuilt, index, prefer = manifest_selection(source_root, manifest)
@@ -206,7 +207,7 @@ def xfin_delivery_contract(source_root, manifest, bound_rtl=None):
         extra[name] = int(name in bare or bool(common(name, {k: name in v for k, v in own.items()})))
         if extra[name]:
             has_form(name)
-    eng, dlq = (sum(extra[n] for n in names) for names in (XFIN_ENG, XFIN_ALL))
+    eng, dlq = (sum(extra[n] * XFIN_ENG_CYCLES.get(n, 1) for n in names) for names in (XFIN_ENG, XFIN_ALL))
     clean = preprocess(re.sub(r'/\*.*?\*/|//[^\n]*', '', raw, flags=re.S), bare)
     match = re.search(r'\bmodule\s+' + module + r'\b(.*?)(?=\bendmodule\b)', clean, re.S)
     if not match:
