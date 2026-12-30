@@ -48876,3 +48876,4 @@ intel3: ok
 - 2026-12-30 09:50 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 92 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.8 h old (> 12 h); no counted database is released;
 - 2026-12-30 09:50 PST DIED [hub-coord] ot-run oth-ubuntu-2290729-1798650740 on tolerant-swine: rc=1 after 2314 s, ended 09:50:38, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc7 -- env OT_LANE=LOGICFIX-COL bash -c bash /srv | class=NO-LOG cause=rc 1 after 2314 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-30 09:50 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 117.7 h old (> 12 h); no counted database is released;
