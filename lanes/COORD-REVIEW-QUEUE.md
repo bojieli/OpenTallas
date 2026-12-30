@@ -47883,3 +47883,4 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 203.3 h: no stage log, cpu idle 0.0 cores, job 203.3 h (hung)
   NO-PROGRESS epyc14 v3a3_rt - stage 0.0 h job 202.6 h: no stage log, cpu idle 0.0 cores, job 202.6 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 203.3 h: no stage log, cpu idle 0.0 cores, job 203.3 h (hung)
+- 2026-12-30 05:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-30 05:51:48 ref=refs/heads/coord/state old=fd5211e96e48 new=8ccb8bc23501 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2747740 /usr/bin/git commit -q -m COUNT: MID-RESULTS clean row for repaired dsfd_rstg 638a85c6d837 -- lanes/MID-RESULTS.tsv ] <- [2747500 /bin/bash bin/coord-commit.sh COUNT: MID-RESULTS clean row for repaired dsfd_rstg 638a85c6d837 lanes/MID-RESULTS.tsv ] <- [2747496 bash -c cd ~/coord; grep
