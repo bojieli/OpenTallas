@@ -1558,6 +1558,43 @@ def superset_spare_pins(P, tn, have):
 # face block's ff_blk/ff_dbu live; a bare `source` inside ORFS's hook proc failed "OT_CLAND missing face placement context")
 LANDING_PLACEMENT_HOOK = "uplevel #0 {source /work/landing_placement.tcl}"
 RCK_BAND_HOOK = "uplevel #0 {source /work/rck_band.tcl}"
+RELAY_LINE = re.compile(r"^(\s*)ot_dp_rrelay_nl( u_rrl_\d+ \(\.clk\(\w+\), \.d\((\w+)\), \.q\((\w+)\)\);.*@ \((-?[\d.]+), (-?[\d.]+)\).*)$")
+ANY_RELAY = re.compile(r"^\s*ot_dp_\w+ u_rrl_\d+ \(\.clk\(\w+\), \.d\((\w+)\), \.q\((\w+)\)\);.*@ \((-?[\d.]+), (-?[\d.]+)\)", re.M)
+
+
+def reset_relay_rising(rtl_dir, min_hop_um):
+    """C1X 12-30 (type key reset_relay_full = {"min_hop_um": N}): only the falling-edge relays ot_dp_rrelay_nl that drive a next relay N um
+    or more away (planned sites, Manhattan) become the plain posedge ot_dp_rrelay.  Same cycle at every rising edge; the long hop gets T
+    instead of T/2.  Relays with short hops only keep the falling edge, so they need no hold cells.  c1x t4 after CTS, 12-30: all 633
+    failing T/2 hops (worst -206 ps TT) are planned at 75 um or more.  Returns (changed, kept)."""
+    if isinstance(min_hop_um, bool) or not isinstance(min_hop_um, (int, float)) or min_hop_um <= 0:
+        raise ValueError(f"reset_relay_full.min_hop_um {min_hop_um!r}: need a number > 0")
+    files = [f for f in sorted(Path(rtl_dir).glob("*.sv")) if re.search(r"\bot_dp_rrelay_nl u_rrl_", f.read_text())]
+    if len(files) != 1:
+        raise ValueError(f"reset_relay_full: {len(files)} files with ot_dp_rrelay_nl u_rrl_ relays in {rtl_dir}, expected 1")
+    txt = files[0].read_text()
+    loads = {}
+    for d, q, x, y in ANY_RELAY.findall(txt):
+        loads.setdefault(d, []).append((float(x), float(y)))
+    out, changed, kept = [], 0, 0
+    for ln in txt.split("\n"):
+        m = RELAY_LINE.match(ln)
+        if m is None:
+            if re.search(r"\bot_dp_rrelay_nl u_rrl_", ln):
+                raise ValueError(f"reset_relay_full: relay line without a planned site: {ln.strip()[:160]}")
+        else:
+            x, y = float(m[5]), float(m[6])
+            if any(abs(x - a) + abs(y - b) >= min_hop_um for a, b in loads.get(m[4], [])):
+                ln, changed = f"{m[1]}ot_dp_rrelay{m[2]}", changed + 1
+            else:
+                kept += 1
+        out.append(ln)
+    if not changed:
+        raise ValueError(f"reset_relay_full: no relay hop of {min_hop_um} um or more: drop the key")
+    files[0].write_text("\n".join(out))
+    return changed, kept
+
+
 def reset_relay_full(rtl_dir):
     """S81-RCK-4 11-07 (opt-in type key reset_relay_full): the kit copy of ot_dp_rrelay_nl becomes one posedge flop.  Same one
     cycle per relay at every posedge; the hop gets T instead of T/2 and routed FF hold repair covers the tap skew (2.9-mm serdes
@@ -11708,7 +11745,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         else:
             (kd / "config.mk").write_text(mk.rstrip("\n") + "\nexport PRE_RESIZE_TCL = /work/lp_even.tcl\n")
     if t.get("reset_relay_full"):
-        reset_relay_full(kd / "rtl")
+        if isinstance(t["reset_relay_full"], dict):
+            print("RESET_RELAY_RISING", tn, "changed %d kept %d" % reset_relay_rising(kd / "rtl", t["reset_relay_full"].get("min_hop_um")))
+        else:
+            reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
     install_stage_balance(kd)   # TOOL-STAGEBAL: default move for kit-wave kits (COORD 506f8ff); OT_STAGEBAL=0|off|report|move
     install_cone_pull(kd)       # TOOL-CONEPULL (PLACE-F): default move for kit-wave kits; OT_CONEPULL=0|off|report|move

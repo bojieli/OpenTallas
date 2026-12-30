@@ -601,7 +601,13 @@ def _raw_prefix(P, t):
 
 def _kit_reset_relay_full(P, tn):
     """gen_phys.reset_relay_full changes the kit-local _nl definition while keeping its cell name."""
-    return P is not None and bool(P.types[tn].get("reset_relay_full"))
+    return P is not None and P.types[tn].get("reset_relay_full") is True
+
+
+def _kit_rising_from_um(P, tn):
+    """reset_relay_full {"min_hop_um": N}: relays with a next relay N um or more away launch on the rising edge; None = not set."""
+    v = P.types[tn].get("reset_relay_full") if P is not None else None
+    return v["min_hop_um"] if isinstance(v, dict) else None
 
 
 def negedge_type(P, tn):
@@ -676,9 +682,11 @@ def tree_half_hops(P, tn, T=None):
     T = T or RT.for_type(P, tn)
     q = {r["q"]: r for r in T["relays"]}
     out = []
+    cut = _kit_rising_from_um(P, tn)
+    rising = set() if cut is None else {r["d"] for r in T["relays"] if r["d"] in q and man(q[r["d"]]["xy"], r["xy"]) >= cut}
     for r in T["relays"]:
         p = q.get(r["d"])
-        if p is not None and RT.relay_cell(T, p) in HALF_CYCLE_CELLS:
+        if p is not None and r["d"] not in rising and RT.relay_cell(T, p) in HALF_CYCLE_CELLS:
             out.append((round(man(p["xy"], r["xy"]), 1), p["name"], r["name"]))
     return sorted(out, reverse=True)
 

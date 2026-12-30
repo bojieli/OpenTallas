@@ -529,7 +529,10 @@ SCHEMA = {
                                                   "inst_re": {"type": "string", "minLength": 1},
                                                   "release_before_dpl": {"type": "boolean"}}},
                     # S81-RCK-4 11-07 (gen_phys.reset_relay_full): kit copy of ot_dp_rrelay_nl = one posedge flop
-                    "reset_relay_full": {"type": "boolean"},
+                    # or {"min_hop_um": N}: only the relays with a next relay N um or more away (C1X 12-30)
+                    "reset_relay_full": {"anyOf": [{"type": "boolean"},
+                                                   {"type": "object", "additionalProperties": False, "required": ["min_hop_um"],
+                                                    "properties": {"min_hop_um": {"type": "number", "exclusiveMinimum": 0}}}]},
                     # S81-RCK-4 11-07 (chain_even.tcl): equal hops on register chains after GPL, no netlist change
                     "chain_even": {"type": "object", "additionalProperties": False, "required": ["chains"],
                                    "properties": {"chains": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2,
