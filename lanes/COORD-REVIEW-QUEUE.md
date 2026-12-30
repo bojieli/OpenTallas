@@ -95488,3 +95488,4 @@ intel3: ok
   - epyc7 pid 2168093 582 h lane CODEX-AC (last post 546 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 582 h lane CODEX-AC (last post 546 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 582 h lane CODEX-AC (last post 546 h ago): bash watch_sta.sh epyc9
+- 2026-12-29 19:17 PST FLEET load table: 2026-12-30T03:17:25Z | intel2 24.95/112 599GB MemAvailable, disk 100% used | epyc7 29.46/96 409GB MemAvailable, disk 99% used | epyc8 9.33/96 824GB MemAvailable, disk 100% used | epyc9 5.26/96 870GB MemAvailable, disk 100% used | epyc10 4.34/96 965GB MemAvailable, disk 100% used | epyc13 25.03/96 727GB MemAvailable, disk 100% used | epyc14 6.06/96 879GB MemAvailable, disk 100% used | intel3 27.11/112 516GB MemAvailable, disk 96% used
