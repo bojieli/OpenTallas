@@ -13561,3 +13561,4 @@
 - 2026-12-30 04:49 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 165 GB, load 84.74 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 04:50 PST FLEET epyc8 disk 04:50 PST: 93% used, 518 GB free (posted on change only: bucket or >=15 GB step; last 543 GB)
 - 2026-12-30 04:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.36; load 26.46
+- 2026-12-30 04:54 PST FLEET watch: epyc10 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 50 GB /dpkit-svc_lo_dsdv_svc_rs__t1-3580928 paused=false oth-ubuntu-2502178-1798627960;40 GB /otc-363972-3761 paused=false oth-ubuntu-3715986-1798630362;35 GB /otc-3511681-28475 paused=false oth-ubuntu-1696946-1798617077; No action by me.
