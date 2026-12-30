@@ -352,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT")
+CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT", "RESVMACRO")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -941,6 +941,45 @@ def core_boxes(t):
         except (KeyError, TypeError, ValueError):
             continue
         out.append((c.get("inst", "?"), float(ox), float(oy), float(ox) + float(w), float(oy) + float(h)))
+    return out
+
+
+def check_resvmacro(plan):
+    """RESVMACRO (COORD 12-30): a clock.reserved_sites_um rect of kind die_clock_tree is where a die clock cell is placed, so
+    it must be clear of every placed macro of its own type, body AND placement halo.  Macros are adv_clk_land_obs.macros():
+    hard_cores (with track_offset_um) plus contents with a lef -- not hard_cores alone (dsdv_slice_c1x_C__t8: 10 hard_cores,
+    47 macros; 51 of 758 die clock sites were listed on macros the hard_cores do not name).  A macro that is only in a kit's
+    macro_place.tcl and nowhere in the plan is not visible here.  Blocking; a type without such rows is not judged."""
+    try:
+        raw = _load(plan) or {}
+        judged = {tn: (t, rows) for tn, t in (raw.get("partition_types") or {}).items()
+                  if (rows := [r for r in (t.get("clock") or {}).get("reserved_sites_um") or [] if r.get("kind") == "die_clock_tree"])}
+        if not judged:
+            return []
+        import adv_clk_land_obs as AC
+        top = AC.entry_top(raw)
+    except Exception as e:  # noqa: BLE001 - fail closed: rows may be present and unjudged
+        return [f"FAIL RESVMACRO not checked: {type(e).__name__}: {str(e)[:200]}"]
+    out = []
+    for tn, (t, rows) in judged.items():
+        ms = AC.macros(t, top)
+        body, halo = [], []
+        for r in rows:
+            x0, y0, x1, y1 = (float(v) for v in r["rect_um"])
+
+            def over(m, h):
+                return x0 < m[2] + h - 1e-6 and x1 > m[0] - h + 1e-6 and y0 < m[3] + h - 1e-6 and y1 > m[1] - h + 1e-6
+            hit = next((m for m in ms if over(m, 0.0)), None)
+            if hit:
+                body.append((r["rect_um"], hit[5]))
+                continue
+            hit = next((m for m in ms if over(m, m[4])), None)
+            if hit:
+                halo.append((r["rect_um"], hit[5]))
+        if body or halo:
+            rect, inst = (body or halo)[0]
+            out.append(f"FAIL RESVMACRO {tn}: die_clock_tree reserved rects on a macro body {len(body)}, in a macro halo only "
+                       f"{len(halo)}, of {len(rows)} ({len(ms)} macros); first {rect} on {inst}")
     return out
 
 
@@ -4009,6 +4048,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("GEOM")
     if "GEOM" not in skip:
         findings += check_geom(plan, halo, strict_cores, baseline, scope=_SCOPE)
+    _pt.mark("RESVMACRO")
+    if "RESVMACRO" not in skip:                          # RESVMACRO 12-30: die clock reserved sites clear of all macros + halo
+        findings += check_resvmacro(plan)
     _pt.mark("COMPOSEDROP")
     if "COMPOSEDROP" not in skip and baseline:          # COMPOSE-GUARD-1124: baseline rows the plan silently lost (WARN, r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
