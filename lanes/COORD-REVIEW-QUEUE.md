@@ -48761,3 +48761,5 @@ intel3: ok
 - 09:27 DIE-QC epyc14 scratch2 free 133 GB, falling 65 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 09:28 PST trend: intel3 scratch2 153863 MB.
 - OPS-LANE 09:29 PST trend: epyc10 scratch2 102740 MB (floor 50 GB), epyc14 scratch2 135403 MB (floor 150 GB).
+- 2026-12-30 09:30 PST FLEET epyc8 disk 09:30 PST: 99% used, 113 GB free (posted on change only: bucket or >=15 GB step; last 128 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 09:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7283 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
