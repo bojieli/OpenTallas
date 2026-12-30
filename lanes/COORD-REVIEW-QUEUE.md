@@ -49423,3 +49423,4 @@ intel3: ok
 - 2026-12-30 12:09 PST DIED [QC-REBUILD-A] ot-run otrun-ubuntu-3683595 on ubuntu: rc=78 after 10 s, ended 12:09:33, log /tmp/claude-1000/s/119614727096/scratchpad/fin/q01.otrun.log, cmd: --mem 120 --threads 8 --disk 15 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/QC-REBUILD/supply/fin/cbf_q01_s2 -- env ba | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (86 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 12:10 PST FLEET epyc14 scratch2 free 71 GB (< 150): fleet floor alarm
 - 2026-12-30 12:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.1 h old (> 12 h); no counted database is released;
+- 2026-12-30 12:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 120.1 h old (> 12 h); no counted database is released;
