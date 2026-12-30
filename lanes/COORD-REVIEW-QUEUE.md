@@ -50394,3 +50394,5 @@ intel3: ok
 - OPS-LANE 14:40 PST trend: epyc10 scratch2 101811 MB (floor 50 GB), epyc14 scratch2 100233 MB (floor 150 GB).
 - 2026-12-30 14:40 PST FLEET epyc8 disk 14:40 PST: 99% used, 75 GB free (posted on change only: bucket or >=15 GB step; last 92 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 14:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 14:40 PST trend: intel3 scratch2 79998 MB.
+- 2026-12-30 14:40 PST FLEET epyc14 scratch2 free 98 GB (< 150): fleet floor alarm
