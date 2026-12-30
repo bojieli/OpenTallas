@@ -225,3 +225,5 @@ S81	dsfd_rstg	4491a8aa8e79	COUNT 12-30: signed (timing pass) on this database un
 QC	sle_cland_w120_s_s3	ec7663775f8a	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	ec7663775f8a
 S81	ot_s81_cfg7_seq	ead44ef520bf	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	ead44ef520bf
 S81	ot_s81_sstn_base566	c98e1786d65f	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	c98e1786d65f
+QC	sta_cland_w259_s_s6	78a9b5059747	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	78a9b5059747
+QC	sle_cland_w537_w_s10	a65c14e59650	COUNT 12-30: signed (timing pass) on this database until removed for a deck DRC marker only; DRC does not change stage 2; column 5 = the same database (no rebuild)	a65c14e59650

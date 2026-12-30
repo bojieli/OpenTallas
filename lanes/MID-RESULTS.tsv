@@ -4,3 +4,5 @@ e024ae8053d5	clean	3220c72f6853	PASS (planted M2.W.1 went red; no planted V2 err
 ec7663775f8a	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sle_cland_w120_s_s3
 ead44ef520bf	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; ot_s81_cfg7_seq
 c98e1786d65f	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; ot_s81_sstn_base566
+78a9b5059747	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sta_cland_w259_s_s6
+a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sle_cland_w537_w_s10
