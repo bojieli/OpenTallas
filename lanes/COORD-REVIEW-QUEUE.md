@@ -96382,3 +96382,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-1958144-1798606554.scope
+- 2026-12-29 23:25 PST DIED [hub-coord] ot-run oth-ubuntu-2706015-1798613694 on tolerant-swine: rc=6 after 2491 s, ended 23:25:37, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/HOLD-COL/op_pv69c7e9a6.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv69c7e9a6 --hosts epyc14 -- env OT_STAGE=2 OT_HE | class=DESIGN-FAIL cause=ot-run: BLOCKED 10 min: --disk 40 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load / 
