@@ -95522,3 +95522,14 @@ intel3: ok
 - 2026-12-29 19:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 16 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 2026-12-29 19:24:37 KV-HUBHG ALERT hub scratch2 free 16 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-29 19:24 PST DIED [C1X-A] ot-run oth-ubuntu-902535-1798601016 on loved-redfish: rc=10 after 70 s, ended 03:24:40 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_calv/synth.out, cmd: --mem 26 --threads 8 --dir /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_calv/work/gen/dsdv_slice_c1x_C__t4 --stage /srv/opentallas-scra | class=SETUP cause=FAIL_PREFLOOR stage resume: goal synth unsupported | evidence=./env_provenance_check.log: 2026-12-28 14:33:28 UTC ENV-PROVENANCE PASS: source private-spec s81/dsdv_slice_c1x_C__t4 env=wave+15(OT_FWB_MAX,OT_GEN_DIE_BAYS,OT_GEN_STACK13,OT_GEN_STACK13_MAX,OT_GPL_SPARSE_UTIL,OT_LEF_STRICT,OT_SEAM_LEAD_FIX,OT_SIGNED_VIEW_SHA) A/B 15 key(s): C1X-A t353b dsdv_slice_c
+- 2026-12-29 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 35G; epyc14100% 54G; epyc9 99% 78G; epyc10100% 63G; epyc7 99% 110G; intel3 96% 142G;
+- 2026-12-29 19:25 PST DIED [DIE-KV] ot-run oth-ubuntu-858146-1798600921 on loved-redfish: rc=12 after 193 s, ended 03:25:11 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n -- e | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc14 DRAINING (58 of 90 GB scratch free); a draining host takes no
+# UNIT-FAIL 2026-12-29 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-alarm.service,count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
