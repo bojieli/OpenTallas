@@ -612,7 +612,7 @@ DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
 # cuts this tuple at its first closing round bracket, which sits in a comment further down, so a member after that point is never healed in a resumed kit.
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py", "routed_tier_check.py",
-                  "netlist_alias_check.py", "fwd_pad_check.py",
+                  "netlist_alias_check.py", "fwd_pad_check.py", "capc5r_ck_tap.py",
                   "route_bind.py", "route_bind_need.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
                   "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py", "kit_hooks_check.py",
@@ -3690,6 +3690,28 @@ def m9_reservation_guard(rec):
     return rec
 
 
+def capc5r_ck_tap_guard(rec):
+    """the one-clock capc5r is timed against a die ck tap that block STA cannot see (capc5r_ck_tap.py): without a measured
+    record of that tap it is never signed off; other blocks are unchanged"""
+    import capc5r_ck_tap as CKT
+    inp = rec.get("inputs") or {}
+    kit = inp.get("kit")
+    cand = [inp.get("sdc")] + ([Path(kit) / "constraint.sdc"] if kit else [])
+    texts = [Path(x).read_text(errors="replace") for x in cand if x and Path(x).is_file()]
+    if not CKT.applies(inp.get("design"), texts):
+        return rec
+    c = CKT.check(kit)
+    rec.setdefault("checks", {})["capc5r_ck_tap"] = c
+    if c["verdict"] == "FAIL":
+        why = f"capc5r_ck_tap: FAIL {c['reason']}"[:420]
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("capc5r_ck_tap:")] + [why]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
 SHORT_SCAN_SCANNER_VERSION = 3       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
@@ -4913,6 +4935,7 @@ def evaluate(rec, insertion_target=None):
     route_layer_guard(rec)
     plan_scope_guard(rec)
     unsigned_children_guard(rec)
+    capc5r_ck_tap_guard(rec)
     pair_image_guard(rec)
     postroute_sdc_guard(rec)
     return _SP.guard_release(rec)
