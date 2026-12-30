@@ -48338,3 +48338,4 @@ intel3: ok
 - 2026-12-30 07:40 PST FLEET epyc14 scratch2 free 148 GB (< 150): fleet floor alarm
 - 2026-12-30 07:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 115.6 h old (> 12 h); no counted database is released;
 - 2026-12-30 07:40 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 07:40 PST DIED [hub-coord] ot-run otrun-tolerant-swine-1095671 on tolerant-swine: rc=1 after 281 s, ended 07:40:44, log none, cmd: --mem 40 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/screen/154534a97e67 --hosts epyc14 -- env OT_LANE=LOGICFIX- | class=NO-LOG cause=rc 1 after 281 s: no log at none (the job named no log; stdout/stderr were not files)
