@@ -13847,3 +13847,4 @@
 - 2026-12-30 13:54 PST FLEET ALERT epyc8 scratch2 free 90 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 13:54 PST FLEET epyc13 hourly: dockerd D-state 1 of 219 threads; io PSI avg10=12.71 avg60=10.23; load 55.15
 - 2026-12-30 14:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 14:00
+- 2026-12-30 14:01 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 121.9 h old (> 12 h); no counted database is released;
