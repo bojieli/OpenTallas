@@ -50489,3 +50489,5 @@ intel3: ok
   intel2 | 543 / 1007 | 94 | 27.16 / 112 | ? / ? | -
 - 2026-12-30 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 15:07 PST HOST-DOWN epyc14 since 12-30 23:05 UTC: Timeout, server 88.216.197.85 not responding.
+- 15:08 DIE-QC epyc14 scratch2 free 90 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 15:08 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-3522591 on renewed-glider: rc=78 after 1 s, ended 23:08:53 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
