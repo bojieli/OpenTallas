@@ -97052,3 +97052,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - OPS-LANE 02:26 PST trend: intel3 scratch2 249250 MB.
 - 2026-12-30 02:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14288 min, rt/current 59b94c51db26: exit 4 (see /home/ubuntu/merge-queue/log)
 - OPS-LANE 02:27 PST trend: epyc10 scratch2 510349 MB (floor 50 GB), epyc14 scratch2 697235 MB (floor 150 GB).
+- 2026-12-30 02:29 PST DIED [DIE-S81] ot-run oth-ubuntu-3550650-1798626533 on outgoing-giraffe: rc=1 after 33 s, ended 10:29:20, log none, cmd: --mem 4 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-S81/dsfdpin-1230 -- docker run --rm -v /srv/opentallas-scratch2/ | class=NO-LOG cause=rc 1 after 33 s: no log at none (the job named no log; stdout/stderr were not files)
