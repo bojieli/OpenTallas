@@ -95813,3 +95813,5 @@ intel3: ok
 - OPS-LANE 20:49 PST trend: intel3 scratch2 300824 MB.
 - 2026-12-29 20:49 PST DIED [KV-UNR-HG] ot-run oth-ubuntu-2144060-1798606169 on mighty-parakeet: rc=1 after 19 s, ended 04:49:44, log none, cmd: --strict-host --no-spill --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-UNR-HG/obstest --hosts epyc13 -- docker run --rm --us | class=NO-LOG cause=rc 1 after 19 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-29 20:50 PST FLEET epyc8 disk 20:50 PST: 96% used, 370 GB free (posted on change only: bucket or >=15 GB step; last 237 GB)
+- 2026-12-29 20:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.8 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:50 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.8 h old (> 12 h); no counted database is released;
