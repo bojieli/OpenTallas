@@ -49036,3 +49036,4 @@ intel3: ok
 - 2026-12-30 10:21 PST DIED [LOGICFIX-COL] ot-run oth-ubuntu-2335581-1798654740 on tolerant-swine: rc=3 after 180 s, ended 10:21:46, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NO-PATTERN cause=rc 3 after 180 s, no log
 - 2026-12-30 10:22 PST FLEET ALERT epyc8 scratch2 free 103 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 10:23 PST trend: intel3 scratch2 147546 MB.
+- OPS-LANE 10:24 PST trend: epyc10 scratch2 119027 MB (floor 50 GB), epyc14 scratch2 92631 MB (floor 150 GB).
