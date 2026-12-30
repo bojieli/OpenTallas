@@ -96062,3 +96062,4 @@ intel3: ok
 - 2026-12-29 21:45 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] ap-render-dpkit-svc_lo_dsdv_svc_rs__t3-2600842: DESIGN-FAIL class GRT-CONGESTION on epyc13 at 5_1_grt (DESIGN-FAIL: overflow 9774 at round 10 > 1000; grt rounds 2 overflow 5:25167 -> 10:9774). Label only, the job keeps running; no unchanged retry.
 - 2026-12-29 21:47 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=21.60 avg60=24.17; load 71.57
 - OPS-LANE 21:48 PST trend: epyc10 scratch2 851153 MB (floor 50 GB), epyc14 scratch2 887745 MB (floor 150 GB).
+- OPS-LANE 21:49 PST trend: intel3 scratch2 359594 MB.
