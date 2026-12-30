@@ -44,3 +44,7 @@ if {[info commands ::detailed_route] ne "" && [info commands ::m1v1_detailed_rou
     return -options $options $result
   }
 }
+# TRIAL (off by default): `export OT_M13_EOL = 1` in the kit config adds the manual's M1-M3 line-end rules around detailed_route
+if {[info exists ::env(OT_M13_EOL)] && $::env(OT_M13_EOL) eq "1"} {
+  source [file join [file dirname [file normalize [info script]]] m13_eol_route_rules.tcl]
+}
