@@ -50563,3 +50563,14 @@ intel3: ok
 - OPS-LANE 15:19 PST trend: epyc10 scratch2 89353 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - OPS-LANE 15:20 PST trend: intel3 scratch2 79423 MB.
 - 2026-12-30 15:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:20
+- 2026-12-30 15:20 PST FLEET-FIX HOST TABLE 23:20Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 89 GB free < floor 150 GB  |
+  | epyc7 | 261 GB | 0 | 82 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 109 GB | 6 (404 GB, oldest 0.2 h) | 54 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 582 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 55 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 300 GB | 0 | 95 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 251 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
