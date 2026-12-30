@@ -3,3 +3,7 @@
   * rs_w trial (DO_NOT_COUNT): earlier CTS PASSED 14:08Z (standalone hook); intel2 GRT refused (scratch < 150 GB, chain drv stopped). GRT QUEUED epyc14, t1904kit2/kit_rs_w__t1_grt (waiting memory). No route after it.
   * t4 GRT (SVC-LO-A kit): running epyc14.
   * intel2 copy kit_rs_w__t1_pr2053 (15 GB): FLEET2 removes it after I confirm the CTS result.
+- 30 Dec 16:45Z (SVC-LO-C):
+  * t4 GRT ended 16:38Z rc 0 (epyc14): total overflow 116 in the final report (residual gate: 115 <= 999, allow_congestion). DO_NOT_COUNT trial through GRT only; nothing further. Overflow not analysed.
+  * rs_w GRT: I queued it 15:36Z although HOLD_OLD_ATTN (14:09Z) bars new place/route on svc kits; kit uses attn_tr_x views. Never admitted; cancelled 16:41Z (rc 143). BLOCKER: new attn views.
+  * #2053 CTS proof still running epyc10: PR pass ran (nets 3134 moved 1 fixed_fixed 0 unread 0). OT_CLOCK_INPUT not yet printed.
