@@ -11772,3 +11772,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 03:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14366 min, rt/current 36f4b43664e9: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-30 03:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6938 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 03:45 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 54.630837438 s (samples 54.630837438,55.093886811,22.772743881, io PSI avg10/avg60 10.83 12.32) at 11:43Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-30 04:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6953 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
