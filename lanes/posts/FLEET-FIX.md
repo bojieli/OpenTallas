@@ -9430,3 +9430,4 @@
 - 2026-12-30 11:47 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 19:47Z
 - 2026-12-30 11:48 PST FLEET-FIX ALARM intel3 scratch2 free 105 GB at/below 105 GB warning (floor 100). No further inputs.
 - 2026-12-30 11:50 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (21 GB) at 2026-12-30T19:50:01Z.
+- 2026-12-30 11:54 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:54Z: MemAvailable 222 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
