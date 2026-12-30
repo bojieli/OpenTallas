@@ -10537,3 +10537,13 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798649104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/d0b44211a339	?	d0b44211a339	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798649104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/d1954d1bfdce	?	d1954d1bfdce	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798649104	/srv/opentallas-scratch2/claude/C1X-B2/t7_r/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	4_1_cts	CTS	CTS stage 2.2 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_r/DO_NOT_COUNT	C1X-B2
+1798650004	/srv/opentallas-scratch2/claude/HOLD-LEAF/t58	?	t58	5_2_route	DRT	iteration-3 violations 31719 (> 1500)	host-unfit: /srv/opentallas-scratch2 has 104 GB free (< 150 GB scratch floor: draining)	HOLD-LEAF
+1798650004	/srv/opentallas-scratch2/claude/DRC-FIX/mass/sle_fw_v3b/new.odb	?	new.odb	m8w	SILENT	log silent 1.8 h (> 1 h)	no-odb-yet	DRC-FIX
+1798650004	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/2445964bbed2	?	2445964bbed2	plant	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DRC-FIX
+1798650004	/srv/opentallas-scratch2/claude/QC-QFD/u/h17n9.mid/mid	?	mid	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	QC-QFD
+1798650004	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/95882c9cd9c5/fix	?	fix	m8w	SILENT	log silent 2.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798650004	/srv/opentallas-scratch2/claude/RESIGN-M4/mid/in/1906a798ee8b.odb	?	1906a798ee8b.odb	plant	SILENT	log silent 2.0 h (> 1 h)	no-odb-yet	RESIGN-M4
+1798650004	/srv/opentallas-scratch2/claude/QC-CB/run/cbx_q10__cl94a12200_h/chain/w/217ab46ce71c/m1/r2	?	r2	deck	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-CB
+1798650004	/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n	?	kv3_pv_v1n	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	intel3:/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n/smell_review/4_1_cts-1230-0900PST (rendering)	DIE-KV
+1798650004	/srv/opentallas-scratch2/claude/DRC-FIX/mass-kv/w6/new.odb	?	new.odb	m8w	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	DRC-FIX
+1798650004	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/660121c18a41	?	660121c18a41	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
