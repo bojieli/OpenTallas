@@ -261,6 +261,15 @@ def xs_pipe_counts(defines):
     return a, h
 
 
+def xs_gather_relay(defines):
+    """1 when OT_S81SL_XS_GREL1 is set (C1X 12-30: one register on every input of ot_s81sl_xs4 = 1 further output edge), else 0.
+    Any other OT_S81SL_XS_GREL spelling is refused, never priced as 0."""
+    got = sorted({n for n in (re.sub(r'^(?:-D|\+define\+)', '', d) for d in defines) if n.startswith('OT_S81SL_XS_GREL')})
+    if got and got != ['OT_S81SL_XS_GREL1']:
+        raise ValueError('need exactly OT_S81SL_XS_GREL1, got ' + ', '.join(got))
+    return len(got)
+
+
 def bound_defines_by_slice(bound_dir=None):
     """{slice instance: its plan row's own verilog_defines} (partition s_<col><tier>_C -> u_s_<col><tier>), from the plan the bind names in
     provenance_bind.json (OT_BOUND_DATA) or OT_S81_TYPE_DEFINES_PLAN; {} without either.  The as-built manifest holds only die-wide
@@ -451,6 +460,9 @@ def resolve(die, slice_inst, source_root=None):
     xs_defines = set(bind_defines() if selected_defines is None else selected_defines) | {
         d for d in bound_type_defines(slice_inst) if d.startswith('OT_S81SL_XS')}
     pipe_a, pipe_h = xs_pipe_counts(xs_defines)
+    grel = xs_gather_relay(xs_defines)
+    if grel and streamer != 'ot_s81sl_xs4':
+        raise ValueError(f'OT_S81SL_XS_GREL1 is set but the selected x streamer {streamer} has no gather relay stage')
     if streamer == 'ot_s81sl_xs4':
         # capture-stage receipts: XS4 sources whose streamer capture adds exactly ONE edge.
         #   974ec6f3 = the native xs4 (xg5 lineage ab6b3f7b4), capture stage measured.
@@ -502,9 +514,18 @@ def resolve(die, slice_inst, source_root=None):
         #     12-27): purely combinational regrouping, no register added or removed, no define read by the new logic.  Repeated on this
         #     source: xs4_equiv.sh default, wreg, rdq, hops, narrow, narrowh, narrowx, xout1, xout4, pipe, pipen PASS; old-vs-new
         #     every-edge lockstep tools/s81_slice/xs4_lockstep.sh default and narrow 39/39.
+        #   4ea6a2ee = 6dc0f4ac (0fb74e72 plus the opt-in OT_S81SL_XS4_BANKS split) with cal_v taken from a flop of the calendar reader instead
+        #     of the OR over the 75 action bits (PR #1992): no register on any output path, same edges.  xs4_equiv.sh on this source:
+        #     default, wreg, rdq, hops, narrow, narrowh, narrowx, xout1, xout4, pipe 4 3, pipen 4 3; xs4_lockstep.sh 39/39 in 6 forms.
+        #   4e512039 = 4ea6a2ee plus the opt-in OT_S81SL_XS_GREL1 (C1X 12-30): one register on every input (gather, issuer, reset), so every
+        #     output is one edge later: +1 output edge.  The same xs4_equiv.sh list without it; grel and grelp 4 3 21/21 against a relay one
+        #     edge longer, controls grelerr / grelbit / grelskip detected.
         pipe_shas = ('6c4c06874f47ab0496be2297a890b77ea8466165133eb94ba38b8e243141cefc',
                      '6a168490d6634dd09f2ea54dcfcb2e6894e0fde526a3b53bff31e80e2347e75c',
-                     '0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f')
+                     '0fb74e72b39d5ffa1063aec4dfe1254088f0d7a32e1cba46d938a3d6de75d39f',
+                     '4ea6a2eec3fe0200803dfd3b4bd7b2cecdc0d1e0f65714ab0e6c3798e7e98eb4',
+                     '4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56')
+        grel_shas = ('4e5120390b1d4597350c5a32c28f63c6e9ff5880482613a86072023120cccc56',)
         narrow_shas = ('11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39', xout_sha, *pipe_shas)
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', *narrow_shas):
@@ -552,6 +573,12 @@ def resolve(die, slice_inst, source_root=None):
                 if not narrow_out and (added_out or hop_edges or xout not in (['OT_S81SL_XS4_XOUT1'], ['OT_S81SL_XS4_XOUT4'])):
                     raise ValueError('no bench receipt for this XS4 output relay form: ' + ', '.join(xout))
                 added_out += int(xout[0][-1])
+            if grel:
+                if source_sha not in grel_shas:
+                    raise ValueError('OT_S81SL_XS_GREL1 is set but the selected XS4 source has no gather relay stage')
+                if narrow or xout:
+                    raise ValueError('no bench receipt for OT_S81SL_XS_GREL1 with NARROW or XOUT')
+                added_out += grel
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1

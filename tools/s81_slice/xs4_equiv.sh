@@ -73,6 +73,14 @@ case "$MUT" in
      case "$MUT" in pipen*) B=10; D="$D +define+OT_S81SL_XS4_NARROW";; esac
      R=$((1 + B + A + H)); case "$MUT" in *err) R=$((R + 1));; *short) D="$D +define+OT_S81SL_XS4_MUT_PHOP";; *bank) D="$D +define+OT_S81SL_XS_MUT_BANK";; esac
      D="$D +define+XS4_TB_RLY_FORCE=$R";;
+  # GREL (C1X 12-30): OT_S81SL_XS_GREL1 = one register on every input, +1 edge on top of the form; grel = default form, grelp = the pipe
+  # form of XB_A / XB_H.  Negative controls: grelerr (reference one edge too late), grelbit (one data bit lost), grelskip (data not delayed)
+  grel|grelp|grelerr|grelbit|grelskip)
+     D="+define+OT_S81SL_XS_GREL1"; R=2
+     case "$MUT" in grelp) A=${XB_A:-4}; H=${XB_H:-3}; case $A$H in [1-6][0-6]) ;; *) echo "XB_A 1..6, XB_H 0..6"; exit 2;; esac
+       D="$D +define+OT_S81SL_XS_XBPIPE$A"; [ $H = 0 ] || D="$D +define+OT_S81SL_XS_RDHOP$H"; R=$((4 + A + H));;
+     grelerr) R=3;; grelbit) D="$D +define+OT_S81SL_XS4_MUT_GREL";; grelskip) D="$D +define+OT_S81SL_XS4_MUT_GRELD";; esac
+     D="$D +define+XS4_TB_RLY_FORCE=$R";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
 [ "${BANKS:-0}" = 1 ] && case "$D" in *OT_S81SL_XS4_BANKS*) ;; *) D="$D +define+OT_S81SL_XS4_BANKS";; esac
@@ -124,7 +132,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ] || [ "$MUT" = narrowx ] || [ "$MUT" = pipe ] || [ "$MUT" = pipen ]; then
+if [ -z "$MUT" ] || [ "$MUT" = grel ] || [ "$MUT" = grelp ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ] || [ "$MUT" = narrowx ] || [ "$MUT" = pipe ] || [ "$MUT" = pipen ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0
