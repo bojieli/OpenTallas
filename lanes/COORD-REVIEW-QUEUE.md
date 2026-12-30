@@ -97170,3 +97170,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - OPS-LANE 03:06 PST trend: intel3 scratch2 234425 MB.
 - 2026-12-30 03:06 PST DONE 03:05 hourly: 641 any / 99 current (+0 / -6 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-30 03:07 PST DIED [hub-coord] ot-run oth-ubuntu-3971153-1798628383 on tolerant-swine: rc=6 after 477 s, ended 03:07:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op_pv0c1de895.log, cmd: --mem 100 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/jobs/op_pv0c1de895 --hosts epyc9 -- env OT_STAGE=2 OT_HEA | class=NO-PATTERN cause=OP 11:07:26 pv0c1de895 STOP repair rc 6
