@@ -27,10 +27,40 @@ def files(tmp_path, w1=150, w2=10, w3=80, shift=0.0):
 
 def test_need_is_directional():
     arr = {"b": {n: (x, y, t, t) for n, (x, y, t) in ARR.items()}}
-    need = T.required(arr, [("clk_t1", "clk_t2"), ("clk_t1", "clk_t3")], {}, {})
-    assert need["clk_t1"][0] == 120 and need["clk_t1"][1] == "clk_t2"     # hold into the later tap
-    assert need["clk_t2"][0] == 10                                        # capture later than launch: no setup need
-    assert need["clk_t3"][0] == 60                                        # setup: launched by the later clk_t1
+    ports = ("clk_t1", "clk_t2", "clk_t3")
+    sdc = ({p: -200.0 for p in ports}, {p: 0.0 for p in ports}, set())
+    w = T.required(arr, [("clk_t1", "clk_t2"), ("clk_t1", "clk_t3")], sdc, sdc)
+    assert w["clk_t1"][2] == 120 and w["clk_t1"][3] == "clk_t2"     # hold into the later tap
+    assert w["clk_t2"][2] == 10                                     # capture later than launch: no setup need
+    assert w["clk_t3"][2] == 60                                     # setup: launched by the later clk_t1
+
+
+def test_late_latency_counts(tmp_path):
+    args, _ = files(tmp_path)
+    sdc = args[-1]
+    base = open(sdc).read()
+    # E = -120, L = -100 on every port: only 20 ps allowed against a 120 ps need
+    open(sdc, "w").write(base.replace("-150.0000", "-120.0000").replace("-late -clock clk 0.0000", "-late -clock clk -100.0000"))
+    assert T.main(args) == 1
+    # E = -20, L = +100: 120 ps allowed, enough although |E| alone is not
+    text = base.replace("-late -clock clk 0.0000", "-late -clock clk 100.0000")
+    for w in ("-150", "-10", "-80"):
+        text = text.replace(f"-early -clock clk {w}.0000", "-early -clock clk -20.0000")
+    open(sdc, "w").write(text)
+    assert T.main(args) == 0
+    open(sdc, "w").write(text.replace("-late -clock clk 100.0000", "-late -clock clk 99.0000"))
+    assert T.main(args) == 1
+
+
+def test_two_planned_core_taps_are_judged(tmp_path, capsys):
+    args, _ = files(tmp_path)
+    sdc = args[-1]
+    open(sdc, "w").write("set_clock_latency -source -clock clk 100.0000 [get_ports {clk_t1 clk_t2 clk_t3}]\n")
+    arr = args[1]
+    text = open(arr).read().replace("\t1122.0\t1118.0\t", "\t1302.0\t1298.0\t")     # clk_t2 300 ps after clk_t1 at TT
+    open(arr, "w").write(text)
+    assert T.main(args) == 1
+    assert "need 300.0" in capsys.readouterr().out
 
 
 def test_pass_and_planted_short_window_is_red(tmp_path, capsys):
@@ -39,7 +69,7 @@ def test_pass_and_planted_short_window_is_red(tmp_path, capsys):
     assert "TAPWINREQ NOT_SHORT" in capsys.readouterr().out
     args, _ = files(tmp_path, w1=119)          # control: 1 ps under the 120 ps need
     assert T.main(args) == 1
-    assert "clk_t1 window 119" in capsys.readouterr().out
+    assert "clk_t1 allowed 119" in capsys.readouterr().out
     args, _ = files(tmp_path, w3=59)
     assert T.main(args) == 1
     args, _ = files(tmp_path)
@@ -47,13 +77,16 @@ def test_pass_and_planted_short_window_is_red(tmp_path, capsys):
 
 
 def test_own_latency_core_port_is_measured_against_its_plan(tmp_path):
-    args, _ = files(tmp_path, w1=10)
+    args, _ = files(tmp_path, w1=150)
     sdc = args[-1]
-    text = open(sdc).read()
-    open(sdc, "w").write(text + "set_clock_latency -source -clock clk 120.0000 [get_ports {clk_t2}]\n")
-    assert T.main(args) == 0                   # clk_t2 is planned 120 ps late: arriving so is no error
+    text = open(sdc).read() + "set_clock_latency -source -clock clk 120.0000 [get_ports {clk_t2}]\n"
     open(sdc, "w").write(text)
-    assert T.main(args) == 1
+    ff = tmp_path / "ff.sdc"
+    ff.write_text("set_clock_latency -source -clock clk 91.9200 [get_ports {clk_t2}]\n")
+    assert T.main(args + ["--sdc-ff", str(ff)]) == 0      # planned 120 (TT) / 91.92 (FF) late and arriving so
+    assert T.main(args) == 1                              # without the FF overlay the TT plan is wrong at FF
+    ff.write_text("set_clock_latency -source -clock clk 200.0000 [get_ports {clk_t2}]\n")
+    assert T.main(args + ["--sdc-ff", str(ff)]) == 1
 
 
 def test_refuses_missing_window_arrival_and_moved_tap(tmp_path, capsys):
@@ -79,4 +112,5 @@ def test_reads_write_sdc_form_and_other_clocks_are_left_alone(tmp_path):
                  "set_clock_latency -source -late -0.0000  -clock [get_clocks {clk}] [get_ports {clk_t1}]\n"
                  "set_clock_latency -source -clock clk 40.0000 [get_ports {clk_c1 clk_c2}]\n"
                  "set_clock_latency -source -early -5.0000 -clock [get_clocks {fclk}] [get_ports {clk_t2}]\n")
-    assert T.read_sdc(s) == ({"clk_t1": 115.0}, {"clk_c1": 40.0, "clk_c2": 40.0})
+    assert T.read_sdc(s) == ({"clk_t1": -115.0, "clk_c1": 40.0, "clk_c2": 40.0},
+                             {"clk_t1": -0.0, "clk_c1": 40.0, "clk_c2": 40.0}, {"clk_c1", "clk_c2"})
