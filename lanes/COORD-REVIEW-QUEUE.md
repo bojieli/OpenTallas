@@ -48352,3 +48352,5 @@ intel3: ok
 - 2026-12-30 07:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 07:46 PST SMELL [SMELL-WATCH -> LOGICFIX-COL; cc COORD] 1 kit-class(es): a deck [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 07:46 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): deck m8w [SILENT] epyc14: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 07:47 PST trend: epyc10 scratch2 115066 MB (floor 50 GB), epyc14 scratch2 151786 MB (floor 150 GB).
+- OPS-LANE 07:47 PST trend: intel3 scratch2 166085 MB.
