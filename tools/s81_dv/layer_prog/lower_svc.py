@@ -154,6 +154,9 @@ def depths_from_asbuilt(path):
     return {k: int(have.get('OT_SVC_' + k) or 0) for k in ('ATT_K', 'SETAP_D', 'PTAP_D')}
 def apply_asbuilt_dates(path):
     d = depths_from_asbuilt(path)
+    have = dict(str(x).partition('=')[::2] for x in json.loads(Path(path).read_text()).get('defines', []))
+    if 'OT_SVC_SX_SL' in have:
+        set_score_slicing(1)
     set_att_k(d['ATT_K'])
     set_tap_dates(d['SETAP_D'], d['PTAP_D'], int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
     return d
@@ -192,6 +195,7 @@ COPY_KEYS = tuple('OT_SVC_' + k for k in ('SRXA', 'SRXB', 'SRXO', 'CC_W', 'CC_MA
 SVC_SWITCHES = {
     **{f'OT_SVC_{k}': ('1',) for k in ('ALLQ', 'ATT_LAND_SRAM', 'ATT_MEM_MACRO', 'BCAST', 'ENG_XS', 'H8', 'H8_REUSE_RT2', 'MERGE_H4',
                                        'NATIVE_RT2_CALENDAR', 'SMT')},                       # as built
+    'OT_SVC_SX_SL': ('1',),                                  # sliced score exchange: its date is sx_pio_extra, not a stage
     'OT_SVC_GP': ('1076',),                                                                  # as built: width of the exchange word
     'OT_SVC_GDX': ('1',), 'OT_SVC_DIEPOS': ('1',),                                           # start offsets / CFG frame: bound_inputs
     'OT_S81C_TILE_SELCOPY': ('1',), 'OT_S81C_TILE_PAIR': ('1',), 'OT_S81C_TILE_CORE': ('1',),
@@ -215,6 +219,25 @@ def set_link_slicing(dn=1, ro=1):
         raise ValueError(f'return tree N {ro} > dn N {dn}: the P path paces at 2 x dn N (SVC_PPER), too fast for the return link')
     SVC_DN_N, SVC_RO_N = dn, ro
 set_link_slicing(os.environ.get('OT_SVC_DN_SL'), os.environ.get('OT_SVC_RO_SL'))
+# RD-SVC-HI (rtl OT_SVC_SX_SL, default off): the row-pair sliced score exchange takes a score beat at most every 2 cycles
+# (dsdv_svc_att SC_CRED(1)), where the unsliced engine sends one an edge.  The SM e rows of a job therefore land later by the
+# extra issue cycles of its score beats, and the P read (pfire at jcs == pio + 2 pk) raises p_f "row not in pbuf" unless PIO
+# moves by the same amount (PO / PVO follow PIO).  Measured on the 16-slice bench at T128: e rows 31 cycles later, move 32.
+SVC_SX_SL = False
+def set_score_slicing(on=0):
+    global SVC_SX_SL
+    on = int(on or 0)
+    if on not in (0, 1):
+        raise ValueError(f'score slicing {on}: 0 (as built) or 1 (OT_SVC_SX_SL)')
+    SVC_SX_SL = bool(on)
+set_score_slicing(os.environ.get('OT_SVC_SX_SL'))
+def sx_pio_extra(T):
+    """edges added to PIO for a T-row job: one per score beat (T / 4), kept even (the p feed's II = 2 slot); 0 unsliced.
+    Calibrated by the bench at T128 only."""
+    if not SVC_SX_SL:
+        return 0
+    n = -(-T // 4)
+    return n + n % 2
 def p_link_extra(nwords, hs):
     """edges added to PIO -> PO: the last PV-frame word arrives this much later (H8 one word a P beat, H16 two), and each
     sliced tree adds N + 2 edges end to end"""
@@ -1061,7 +1084,7 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO') + sx_pio_extra(T)
                     pvs = pio
                     po = pio + P_ARR + self._cyc('P_ARR') + -(-n // 2) + P_PO_M + p_link_extra(n + 1, 16)
                     if self.mutant == 'pio_early':
@@ -1111,7 +1134,7 @@ class Job:
         P.V: 8 ceil(T / 32) feed steps + KPV as H16; MORE = 1 but on the last pass."""
         T = self.T
         npw = -(-T // H8_P_ROWS)
-        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO')
+        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + self._cyc('PIO') + sx_pio_extra(T)
         pvs = pio
         lag = h8_p_feed_lag(npw)
         po = check_loopx_po(pio + P_ARR + self._cyc('P_ARR') + lag + P_PO_M + p_link_extra(npw + 1, 8))
