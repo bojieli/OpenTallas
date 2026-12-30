@@ -72,7 +72,7 @@ def test_open_macro_pin_and_tied_clock_are_only_counted(tmp_path):
 
 
 @needs_tcl
-@pytest.mark.parametrize('pins', ['CK I CLOCK -', 'CK I CLOCK nowhere', 'clk I SIGNAL -'])
+@pytest.mark.parametrize('pins', ['CK I CLOCK -', 'CK I CLOCK nowhere', 'clk I SIGNAL -', 'io_clk I SIGNAL -', 'io_pma_rck I SIGNAL -'])
 def test_macro_without_a_clock_stops(tmp_path, pins):
     r = run(tmp_path, extra=f'cell m0 RAM {{{pins}}}')
     assert r.returncode == 3 and 'macro_clocks_open 1' in r.stdout, r.stdout + r.stderr
@@ -108,3 +108,34 @@ def test_unclocked_blocks_the_signature():
     assert S.clock_inputs_guard(rec)['verdict'] == 'NOT SIGNED'
     assert S.clock_inputs_guard(dict(verdict='SIGNED', reasons=[], checks={}))['verdict'] == 'SIGNED'
     assert all((HERE / n).is_file() and n in S.OPTIONAL_SIGNOFF_BUNDLE for n in S.CLOCK_ODB_TOOLS)
+
+
+# the standalone database form: the planted control must exist for every kind of block
+ODB_MOCK = r"""
+proc obj {n pairs} { set ::O($n) $pairs; proc $n {m args} [string map [list @N $n] {
+  if {$m eq "disconnect"} { dict set ::O(@N) getNet NULL; return }
+  if {$m eq "setDoNotTouch"} { return }
+  dict get $::O(@N) $m }] }
+proc read_db {f} {}
+"""
+
+
+@needs_tcl
+@pytest.mark.parametrize('cells', [
+    'cell b0 BUF {A I SIGNAL clk Y O SIGNAL a}\ncell r0 FF {CLK I CLOCK a D I SIGNAL d QN O SIGNAL q0}',   # buffered register clock
+    'cell r0 FF {CLK I CLOCK clk D I SIGNAL d QN O SIGNAL q0}',                                           # register on the port
+    'cell m0 RAM {clk I SIGNAL clk}',                                                                     # macros only
+    'cell b0 BUF {A I SIGNAL d Y O SIGNAL a}',                                                            # no register, no macro
+])
+def test_database_form_always_plants_its_control(tmp_path, cells):
+    mock = MOCK.replace('proc obj {n pairs} { set ::O($n) $pairs; proc $n {m} "dict get \\$::O($n) \\$m" }', ODB_MOCK)
+    assert mock != MOCK
+    for name in ('BUF', 'FF', 'TIE', 'RAM'):
+        assert f'obj {name} ' in mock
+    t = mock + cells.replace('\ncell', '\ncell') + '\nnet clk CLOCK INPUT; net d SIGNAL INPUT\nforeach n {a q0} { net $n SIGNAL "" }\n'
+    t += 'foreach i $INSTS { dict set ::O($i) getLocation {0 0} }\n'
+    t += f'set ::env(OT_CIC_ODB) x\nsource {{{HERE / "clock_odb_check.tcl"}}}\n'
+    f = tmp_path / 't.tcl'
+    f.write_text(t)
+    r = subprocess.run(['tclsh', str(f)], capture_output=True, text=True)
+    assert 'OT_CLOCK_ODB CONTROL RED' in r.stdout and 'OT_CLOCK_ODB VERDICT PASS' in r.stdout, r.stdout + r.stderr
