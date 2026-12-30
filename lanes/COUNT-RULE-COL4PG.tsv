@@ -1,0 +1,1 @@
+# COUNT INTAKE RULE (COORD, 12-30): do not book col_* results from HOLD-COL col4pg_pv69c7e9a6 / col4pg_pv74ebbc00 (epyc8), or any col4pg-tail sign, without a route_bind or check_drc run of the SIGNED db itself; that flow writes router DRC 0 from the pre-edit report.
