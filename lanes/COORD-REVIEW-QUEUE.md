@@ -48665,3 +48665,6 @@ intel3: ok
   intel3 | 295 / 1007 | 148 | 85.66 / 112 | ? / ? | -
   intel2 | 531 / 1007 | 135 | 31.61 / 112 | ? / ? | -
 - 2026-12-30 09:08 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-3041559 on tolerant-swine: rc=78 after 9 s, ended 09:08:01, log none, cmd: --mem 8 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX- | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/tmp/f17fe0276e31.odb
+- OPS-LANE 09:08 PST trend: intel3 scratch2 152146 MB.
+- OPS-LANE 09:08 PST trend: epyc10 scratch2 106617 MB (floor 50 GB), epyc14 scratch2 160323 MB (floor 150 GB).
+- 2026-12-30 09:09 PST 08:05 hourly: signed any plan 634 | current 109 (was 638/114 at 07:05; -4/-5). Types signed: S81 0 HEAD 0 QC 16 KV 3 HBM 86 + 4t. Deferred hbm:4,head:31,kv:84,qc:165,s81:117, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
