@@ -201,3 +201,17 @@ def test_table_from_the_old_extractor_is_not_a_pass(tmp_path):
     del a['format']
     rc, r = run(tmp_path, plan('A', 'B'), a, b)
     assert rc == 2 and r['status']['PASS'] == 0
+
+
+@pytest.mark.parametrize('body', [
+    # a clock buffer with its input left off (seen in signed netlists), an empty connection, and a flop with no clock
+    ' BUFx2_ASAP7_75t_R b (.Y(n));\n' + flop('DFFHQNx1', 'a', 'y', 'n'),
+    ' BUFx2_ASAP7_75t_R b (.A(), .Y(n));\n' + flop('DFFHQNx1', 'a', 'y', 'n'),
+    ' DFFHQNx1_ASAP7_75t_R u (.CLK(), .D(a), .QN(y));',
+])
+def test_flop_with_no_clock_is_not_a_pass(tmp_path, body):
+    u = edges(tmp_path, 'm', body)
+    for p in ('a', 'y'):
+        assert u['ports'][p]['bits']['0'].startswith('UNK:')
+    rc, r = run(tmp_path, plan('m', 'm'), u)
+    assert rc == 2 and r['status']['PASS'] == 0

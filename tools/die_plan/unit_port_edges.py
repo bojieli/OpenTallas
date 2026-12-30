@@ -308,7 +308,7 @@ class Unit:
         self.par = {}
         self.clock_ports = set()
         for i, (t, pins) in enumerate(self.I):
-            if t.startswith(('DFF', 'SDF', 'DHL', 'DLL', 'ICG')) and 'CLK' in pins:
+            if t.startswith(('DFF', 'SDF', 'DHL', 'DLL', 'ICG')) and pins.get('CLK'):
                 self.clock_ports.add(self.clock(pins['CLK'][0])[0])
 
     def clock(self, net):
@@ -319,20 +319,21 @@ class Unit:
             seen.add(x)
             i, _ = self.drv[x]
             t, pins = self.I[i]
-            if t.startswith(('BUF', 'HB')):
-                x = f(pins['A'][0])
-            elif t.startswith(('INV', 'CKINV')):
-                x, inv = f(pins['A'][0]), inv ^ 1
+            if t.startswith(('BUF', 'HB', 'INV', 'CKINV')):
+                src = pins.get('A')
             elif t.startswith('ICG'):
-                x = f(pins['CLK'][0])
+                src = pins.get('CLK')
             else:
                 return None, inv
+            if not src:
+                return None, inv  # a clock cell with no input net: the sinks behind it have no clock
+            x, inv = f(src[0]), inv ^ t.startswith(('INV', 'CKINV'))
         return self.pin_in.get(x), inv
 
     def edge(self, i, kind, capture):
         """Label of a std sequential cell; kind from the cell name."""
         t, pins = self.I[i]
-        root, inv = self.clock(pins['CLK'][0])
+        root, inv = self.clock(pins['CLK'][0]) if pins.get('CLK') else (None, 0)
         if root is None:
             return 'UNK:clock-not-from-a-port', None
         suffix = ''
