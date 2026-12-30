@@ -96012,3 +96012,4 @@ intel3: ok
 - OPS-LANE 21:29 PST trend: intel3 scratch2 377850 MB.
 - 2026-12-29 21:30 PST FLEET epyc8 disk 21:30 PST: 89% used, 855 GB free (posted on change only: bucket or >=15 GB step; last 809 GB)
 - 2026-12-29 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6563 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-29 21:30 PST SMELL [SMELL-WATCH -> DIE-KV; cc COORD] 1 kit-class(es): kv3_pv_v1n 2_4_floorplan_pdn [SILENT] intel3: log silent 1.2 h (> 1 h); render intel3:/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n/smell_review/2_4_floorplan_pdn-1229-2130PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
