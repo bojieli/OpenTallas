@@ -13480,3 +13480,4 @@
 - 2026-12-30 00:23 PST FLEET-FIX epyc7 root fs / free 164 GB, back at/above 160 GB
 - 2026-12-30 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 91% 729G; epyc14 90% 771G; epyc9 95% 371G; epyc10 92% 644G; epyc7 91% 688G; intel3 91% 303G;
 - 2026-12-30 00:30 PST FLEET epyc8 disk 00:30 PST: 91% used, 715 GB free (posted on change only: bucket or >=15 GB step; last 735 GB)
+- 2026-12-30 00:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=3.94 avg60=2.16; load 57.67
