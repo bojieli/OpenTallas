@@ -47568,3 +47568,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-3173463-1798626520.scope
+- 2026-12-30 04:25 PST DIED [DIE-S81] ot-run oth-ubuntu-4054627-1798633372 on tolerant-swine: rc=143 after 148 s, ended 04:25:17, log /tmp/diehelp_hb/clk_v2.log, cmd: --mem 24 --threads 8 --no-spill --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/DIE-S81/clkproof -- python3 /srv/opent | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | evidence=./runs/s64x128.log: TAP-LIMIT-INFO eng__t1: explicit tap clk_t58 load=3491/1500, radius=313.705/100.0, empty=False (info, LIMIT-BIND-1: not blocking) ./runs/s64x128.log: TAP-LIMIT-INFO eng__t1: explicit tap clk_t59 load=3127/1500, radius=347.439/100.0, empty=False (info, LIMIT-BIND-1: not blocking) 
