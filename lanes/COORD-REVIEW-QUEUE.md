@@ -95736,3 +95736,4 @@ intel3: ok
 - 2026-12-29 20:21 PST DIED [S81-LINK] ot-run otrun-renewed-glider-3653786 on renewed-glider: rc=78 after 2 s, ended 04:21:02, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
 - OPS-LANE 20:22 PST trend: epyc10 scratch2 180785 MB (floor 50 GB), epyc14 scratch2 226384 MB (floor 150 GB).
 - 2026-12-29 20:24 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:24Z: MemAvailable 894 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 20:24 PST trend: intel3 scratch2 149620 MB.
