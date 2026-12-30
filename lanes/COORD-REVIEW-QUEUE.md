@@ -97231,3 +97231,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
   - epyc7 pid 2168104 590 h lane CODEX-AC (last post 554 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 590 h lane CODEX-AC (last post 554 h ago): bash watch_sta.sh epyc9
 - 2026-12-30 03:17 PST RENDER [SMELL-WATCH -> KV-HUB-HGI; cc COORD] 1 checkpoint render(s) started: kv3_hub_Wo PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/KV-HUB-HGI/kit9/kv3_hub_Wo_i/kit/gen/kv3_hub_Wo/vis_review/place-gp-1230-0315PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- OPS-LANE 03:18 PST trend: epyc10 scratch2 469975 MB (floor 50 GB), epyc14 scratch2 652001 MB (floor 150 GB).
