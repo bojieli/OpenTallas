@@ -49082,3 +49082,14 @@ intel3: ok
 - 2026-12-30 10:40 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 101 GB, load 175.76 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 10:40 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 145 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 10:40 PST FLEET watch: epyc7 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 94 GB /vibrant_lederberg paused=false oth-ubuntu-1065323-1798637794;89 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908;73 GB /dpkit-dsdv_slice_c1x_C__t1-1339018 paused=false oth-ubuntu-1194474-1798648441; No action by me.
+- 2026-12-30 10:42 PST FLEET-FIX HOST TABLE 18:42Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 118 GB free < floor 150 GB  |
+  | epyc7 | 0 GB | 2 (96 GB, oldest 1.0 h) | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 0 GB | 29 (1364 GB, oldest 0.2 h) | 101 GB free | new folders ok |
+  | epyc9 | 99 GB | 0 | 124 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 169 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 37 GB | 1 (20 GB, oldest 0.0 h) | 119 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 113 GB | 15 (1034 GB, oldest 0.1 h) | 85 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 128 GB | 0 | 133 GB free | new job folders REFUSED (DRAINING) |
