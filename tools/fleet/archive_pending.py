@@ -23,6 +23,12 @@ TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 MAX_AGE_S = 72 * 3600
 WARN_S = 24 * 3600
 FUTURE_S = 300
+# the ledger names a die S81 / HEAD / QC / KV / HBM, the gate by its plan name: both spellings are one die, no other value is mapped
+PLAN_DIE = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV": "qwen_kvsys", "HBM": "hbm"}
+
+
+def plan_die(die):
+    return PLAN_DIE.get(die, die)
 
 
 def read_rows(path):
@@ -77,10 +83,10 @@ def row_state(r, now):
 
 
 def newest(rows):
-    """{(die, unit, db_sha256): the last row of the file}"""
+    """{(plan die, unit, db_sha256): the last row of the file}; a newer row under either spelling of the die decides"""
     out = {}
     for r in rows:
-        out[(r.get("die"), r.get("unit"), r.get("db_sha256"))] = r
+        out[(plan_die(r.get("die")), r.get("unit"), r.get("db_sha256"))] = r
     return out
 
 
@@ -89,7 +95,7 @@ def accepted(rows, die, names, counted, index_dbs, now):
     already holds.  counted: {(record id, odb sha)}; index_dbs: set of database shas an accepted INDEX row holds."""
     why, found = "no marker", None
     for (d, u, db), r in newest(rows).items():
-        if d != die or u not in names:
+        if d != plan_die(die) or u not in names:
             continue
         if db in index_dbs:
             why = "an INDEX row holds this database (it takes precedence)"
