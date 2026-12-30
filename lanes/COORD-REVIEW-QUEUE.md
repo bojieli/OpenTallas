@@ -49022,3 +49022,4 @@ intel3: ok
   - epyc7 pid 2168093 597 h lane CODEX-AC (last post 561 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 597 h lane CODEX-AC (last post 561 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 597 h lane CODEX-AC (last post 561 h ago): bash watch_sta.sh epyc9
+- 2026-12-30 10:18 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-222551 on tolerant-swine: rc=78 after 3 s, ended 10:18:22, log /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf/otrun.log, cmd: --hosts epyc10 --mem 90 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S81/t378c1xf -- bash all.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (71 of 150 GB scratch free); a draining host takes n
