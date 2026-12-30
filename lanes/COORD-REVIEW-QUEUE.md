@@ -48934,3 +48934,5 @@ intel3: ok
 - 2026-12-30 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 105 GB, load 213.65 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 124 GB, load 56.40 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 10:08 PST trend: intel3 scratch2 147189 MB.
+- 2026-12-30 10:08 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-23711 on tolerant-swine: rc=78 after 11 s, ended 10:08:45, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/splitword/xssim.log, cmd: --mem 16 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/xssim -- bash -c cd /srv/opentallas-scratch | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword/xssim/out
