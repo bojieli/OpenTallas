@@ -50119,3 +50119,14 @@ intel3: ok
 - 2026-12-30 14:05 PST DIED [COUNT] ot-run otrun-tolerant-swine-271171 on tolerant-swine: rc=78 after 1 s, ended 14:05:09, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/1858dd7bf97d --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (104 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 14:05 PST DIED [COUNT] ot-run otrun-tolerant-swine-271167 on tolerant-swine: rc=78 after 3 s, ended 14:05:10, log none, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/36be50babf7a --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (86 of 90 GB scratch free); a draining host takes no 
 - 2026-12-30 14:05 PST DIED [COUNT] ot-run otrun-tolerant-swine-273479 on tolerant-swine: rc=78 after 1 s, ended 14:05:14, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/36be50babf7a --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (104 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 14:05 PST DIED [COUNT] ot-run otrun-tolerant-swine-277698 on tolerant-swine: rc=78 after 3 s, ended 14:05:25, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/19365b2c74f6 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (101 of 150 GB scratch free); a draining host takes 
+- 2026-12-30 14:05 PST FLEET HOSTS TABLE 2026-12-30 14:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 449 / 1007 | 91 | 20.76 / 96 | ? / ? | -
+  epyc8 | 240 / 1007 | 86 | 105.14 / 96 | ? / ? | -
+  epyc9 | 583 / 1007 | 104 | 32.46 / 96 | ? / ? | -
+  epyc10 | 315 / 1007 | 104 | 79.77 / 96 | ? / ? | -
+  epyc13 | 459 / 1007 | 101 | 63.15 / 96 | ? / ? | -
+  epyc14 | 90 / 1007 | 113 | 119.29 / 96 | ? / ? | MEM<100GB
+  intel3 | 338 / 1007 | 75 | 88.76 / 112 | ? / ? | -
+  intel2 | 515 / 1007 | 98 | 37.96 / 112 | ? / ? | -
