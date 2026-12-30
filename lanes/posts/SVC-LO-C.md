@@ -7,3 +7,4 @@
   * t4 GRT ended 16:38Z rc 0 (epyc14): total overflow 116 in the final report (residual gate: 115 <= 999, allow_congestion). DO_NOT_COUNT trial through GRT only; nothing further. Overflow not analysed.
   * rs_w GRT: I queued it 15:36Z although HOLD_OLD_ATTN (14:09Z) bars new place/route on svc kits; kit uses attn_tr_x views. Never admitted; cancelled 16:41Z (rc 143). BLOCKER: new attn views.
   * #2053 CTS proof still running epyc10: PR pass ran (nets 3134 moved 1 fixed_fixed 0 unread 0). OT_CLOCK_INPUT not yet printed.
+- 30 Dec 17:46Z (SVC-LO-C): #2053 proof PASS (DO_NOT_COUNT, svc_lo rs_w__t1, epyc10): nets 3134 moved 1 unread 0; OT_CLOCK_INPUT post_cts registers 699894 open 0 undriven 0 without_clock 0; check_placement rc 0 on 4_1_cts.odb, 699894 clock sinks on 31985 nets, same_pin 0. No revert. rs_w GRT stays held (attn views).
