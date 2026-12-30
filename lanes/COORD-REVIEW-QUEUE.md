@@ -48950,3 +48950,5 @@ intel3: ok
 - OPS-LANE 10:09 PST trend: epyc10 scratch2 88997 MB (floor 50 GB), epyc14 scratch2 102903 MB (floor 150 GB).
 - 2026-12-30 10:09 PST FLEET watch: epyc7 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 93 GB /vibrant_lederberg paused=false oth-ubuntu-1065323-1798637794;87 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908;81 GB /objective_bardeen paused=false oth-ubuntu-2269774-1798641001; No action by me.
 - 2026-12-30 10:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:09Z: MemAvailable 318 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-30 10:10 PST FLEET epyc14 scratch2 free 101 GB (< 150): fleet floor alarm
+- 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.0 h old (> 12 h); no counted database is released;

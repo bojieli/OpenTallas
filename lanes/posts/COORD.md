@@ -13733,3 +13733,5 @@
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 105 GB, load 213.65 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 124 GB, load 56.40 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 10:09 PST FLEET watch: epyc7 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 93 GB /vibrant_lederberg paused=false oth-ubuntu-1065323-1798637794;87 GB /admiring_blackwell paused=false oth-ubuntu-3415465-1798615908;81 GB /objective_bardeen paused=false oth-ubuntu-2269774-1798641001; No action by me.
+- 2026-12-30 10:10 PST FLEET epyc14 scratch2 free 101 GB (< 150): fleet floor alarm
+- 2026-12-30 10:10 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.0 h old (> 12 h); no counted database is released;
