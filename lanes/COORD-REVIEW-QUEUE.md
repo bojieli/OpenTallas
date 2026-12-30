@@ -47805,3 +47805,4 @@ intel3: ok
 - OPS-LANE 05:27 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798636911 SIGTERM pid 2471277 openroad 7067MiB;1798636916 SIGTERM pid 2473050 openroad 7304MiB;0;]
 - 2026-12-30 05:27 PST FLEET-FIX ALARM local machine / free 33 GB < 40 GB
 - 2026-12-30 05:28 PST FLEET-FIX ALARM workstation / free 14 GB at/below the 30 GB line.
+- 2026-12-30 05:28 PST DIED [C1X-A] ot-run otrun-mighty-parakeet-417394 on mighty-parakeet: rc=78 after 3 s, ended 13:28:40, log /srv/opentallas-scratch2/claude/C1X-A/clump/run.log, cmd: --mem 32 --threads 4 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/C1X-A/clump -- docker run --rm --network  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (69 of 150 GB scratch free); a draining host takes n
