@@ -102,7 +102,10 @@ module tb_s81sl_cap_p1_cal;
     // stimulus line n is sampled at posedge n (cyc == n after it): drive it at the negedge before
     always @(negedge clk) if (rst_n) begin
         if (cyc + 1 < T) begin
-            for (k = 0; k < 8; k = k + 1) lw[k] <= sl[cyc + 1][k];
+            // s_16_24 launch advance (E lanes RE, W lane 3 RL edges earlier): the DUT's leaves and the reference's TB delay
+            // lines add them back.  Without it the capture trees see a broken calendar, fault early and both stop writing.
+            for (k = 0; k < 8; k = k + 1) lw[k] <= (cyc + 1 + (k >= 4 ? RE : (k == 3 ? RL : 0)) < T) ?
+                sl[cyc + 1 + (k >= 4 ? RE : (k == 3 ? RL : 0))][k] : 66'd0;
             cfg_v <= sc_v[cyc + 1]; cfg_d <= sc_d[cyc + 1];
         end else begin
             for (k = 0; k < 8; k = k + 1) lw[k] <= 66'd0;
@@ -129,7 +132,8 @@ module tb_s81sl_cap_p1_cal;
         if (cyc == T + 100) begin
             $display("SLCAP_CAL DE %0d DL %0d writes dut %0d ref %0d expected_rows %0d mismatches %0d fault dut %0d ref %0d fcause dut %04h ref %04h",
                      DE, DL, nd, nr, nE, mis, fault, rfault, fc_dut, fc_ref);
-            if (mis == 0 && nd == nr && nd > 0 && fault == rfault && fc_dut == fc_ref) $display("PASS"); else $display("FAIL");
+            // equality alone is vacuous when both sides fault: the reference must write every golden row, fault free
+            if (mis == 0 && nd == nr && nr == nE && fault == 0 && rfault == 0 && fc_dut == fc_ref) $display("PASS"); else $display("FAIL");
             $finish;
         end
     end

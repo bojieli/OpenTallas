@@ -11,6 +11,10 @@
 // +DIR=<vector dir> +T=<edges> +NW=<rows>
 module tb_s81sl_cap;
     parameter integer MUT = 0;
+    // STG: extra edges of the stimulus net in front of the cluster since the golden calendar was written: dsfd_rstg has 2
+    // flops per return stage since dc23a738f34 (10-24, input pin register), so every lane word, and with it every leaf
+    // write, comes 1 edge later.  A different rstg depth must fail here (arrival edges are checked exactly).
+    localparam integer STG = 1;
     reg clk = 0, rst_n = 0;
     always #0.5 clk = ~clk;
     integer cyc = 0;
@@ -67,10 +71,10 @@ module tb_s81sl_cap;
             if (r != 1) break;
             if (kind[7:0] == "A") begin
                 r = $fscanf(fe, "%d %d %h %h", i0, i1, x0, x1);
-                ea_e[nA] = i0; ea_l[nA] = i1; nA = nA + 1;
+                ea_e[nA] = i0 + STG; ea_l[nA] = i1; nA = nA + 1;
             end else begin
                 r = $fscanf(fe, "%d %d %d %d %h %d %d %d", i0, i1, i2, i3, x0, i4, i5, i6);
-                ew_e[nE] = i0; ew_l[nE] = i1; ew_p[nE] = i2; ew_a[nE] = i3; ew_d[nE] = x0; ew_la[nE] = i6;
+                ew_e[nE] = i0 + STG; ew_l[nE] = i1; ew_p[nE] = i2; ew_a[nE] = i3; ew_d[nE] = x0; ew_la[nE] = i6 + STG;
                 ew_hit[nE] = 0; nE = nE + 1;
             end
         end

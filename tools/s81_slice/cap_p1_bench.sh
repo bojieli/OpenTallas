@@ -1,7 +1,9 @@
 #!/bin/bash
 # cap_bench.sh <outdir> <vecdir> [MUT] [raw] (cwd = repo root): S81-SLICE capture-root bench (ot_s81sl_cap behind 8 real die
 # return chains dsfd_node_NNfu -> dsfd_rstg -> dsfd_cfifo_crs).  Vectors: tools/s81_slice/cap_model.py gen.
-# MUT 0 must PASS; MUT 1..4 (wrong sibling association, ri bit order, leaf off by one, dropped partial) must FAIL.
+# MUT 0 must PASS; MUT 1..6 must FAIL.  1 / 2 = wrapper mutants (output register / cfg_v register bypassed).  3..6 = core
+# mutants: the wrapper does not pass MUT down, so they are planted in a copy of it (3 leaf off by one, 4 dropped partial,
+# 5 wrong sibling association, 6 ri bit order).
 # Exit 0 = the expected verdict.  raw (closure-loop expect=fail benches): a mutant that is detected prints
 # CAP_P1_MUTANT_DETECTED MUT=<n> and exits 1; a blind mutant exits 0.
 set -u; O=$1; VD=$2; M=${3:-0}; mkdir -p $O
@@ -13,9 +15,17 @@ srcs="rtl/lib/ot_rst_relay.sv rtl/hdc/ot_hdc_delay.sv rtl/hdc/ot_hdc_delay_rf.sv
  rtl/dsrom_sys/s81_die_bind/ot_s81_static_column_ingress_hr.sv rtl/dsrom_sys/s81_die_bind/glue/dsfd_cfifo_crs.sv
  rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap_tr.sv rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap_rt.sv
  rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap.sv rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap_p1.sv rtl/dsrom_sys/s81_dv/slice/test/tb_s81sl_cap_p1.sv"
+WM=$M; CM=0
+case $M in 3|4) CM=$M ;; 5) CM=1 ;; 6) CM=2 ;; esac
+if [ $CM != 0 ]; then
+  WM=0; P1=rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap_p1.sv
+  sed "s/ot_s81sl_cap #(\.EDLY(EDLY)/ot_s81sl_cap #(.MUT($CM),.EDLY(EDLY)/" $P1 > $O/cap_p1_core_mut.sv
+  grep -q "\.MUT($CM),\.EDLY" $O/cap_p1_core_mut.sv || { echo "BENCH_SETUP_FAILED plant"; exit 4; }
+  srcs=${srcs/$P1/$O/cap_p1_core_mut.sv}
+fi
 if [ ! -x $O/obj/Vtb_s81sl_cap_p1 ]; then
-  /usr/bin/time -v -o $O/time_build.log $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -GMUT=$M \
-    --top-module tb_s81sl_cap_p1 -Mdir $O/obj $srcs --build-jobs ${J:-4} -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O0" \
+  /usr/bin/time -v -o $O/time_build.log $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -GMUT=$WM -GCORE_MUT=$CM \
+    --top-module tb_s81sl_cap_p1 -Mdir $O/obj $srcs --build-jobs ${J:-4} -MAKEFLAGS "$(command -v ccache >/dev/null || echo OBJCACHE=) OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O0" \
     > $O/build.log 2>&1 || { echo "BUILD_FAILED"; grep -m8 -E "%Error" $O/build.log; tail -n 4 $O/build.log; exit 3; }
 fi
 # a missing vector dir is generated: the real-shape stream (3 phases x 320 rows, seed 1) of the committed evidence
