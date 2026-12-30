@@ -97129,3 +97129,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 2026-12-30 02:59 PST HOST-DOWN epyc14 since 12-30 10:56 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 03:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 6893 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 03:00 PST HOST-DOWN epyc14 since 12-30 10:56 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 03:00 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 73 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
