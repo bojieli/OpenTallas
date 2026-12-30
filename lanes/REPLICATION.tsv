@@ -1,12 +1,15 @@
-# REPLICATION.tsv 2026-12-30 09:03: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 84. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-30 09:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 109. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	svc	24	6	0	18	route 7; grt 6; none 2; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 5; RUNNING-IN-PLACE (S81-SVC-OWNER) 2; SILENT-3H-IN-PLACE (DPL-HANG) 1	S81-SVC 18
+S81	svc	24	4	0	20	route 9; grt 6; none 2; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 2; RUNNING-IN-PLACE (S81-SVC-OWNER) 2	S81-SVC 20
 S81	dsdv	41	28	0	13	grt 7; route 3; cts 2; place 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
-S81	col_h9_r0	60	54	0	6	route 4; none 1; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 6	COL-CREDIT 6
-S81	col_h9_r1	60	56	0	4	route 4	COLUMN-FLAT-BUILD (waits its own flat route record 4	COL-CREDIT 4
+S81	col_h9_r0	60	50	0	10	route 7; signoff 2; none 1	COLUMN-FLAT-BUILD (waits its own flat route record 8; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 10
+S81	col_h9_r2	60	50	0	10	signoff 5; route 3; none 2	COLUMN-FLAT-BUILD (waits its own flat route record 9; WAITS-FAMILY-ROUTE 1	COL-CREDIT 10
+S81	col_h9_r1	60	52	0	8	route 7; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 7; COLUMN-FAMILY-HOLD (waits the family's flat exampl 1	COL-CREDIT 8
+S81	col_h10_r2	12	8	0	4	route 4	WAITS-FAMILY-ROUTE 4	COL-CREDIT 4
 S81	leaf	75	71	0	4	route 4	S81DISP-B-BUILDING 3; S81DISP-D-INFRA-CAUSE-CAP 1	S81-WIDEN-BIND 4
-S81	col_h10_r1	12	9	0	3	route 2; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 2; COLUMN-FAMILY-HOLD (waits the family's flat exampl 1	COL-CREDIT 3
+S81	col_h10_r0	12	9	0	3	route 3	COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 3
 S81	slice-other	17	15	0	2	place 2	DEAD (S81-LEAF-OVF) 1; S81DISP-B-BUILDING 1	S81-WIDEN-BIND 2
+S81	col_h10_r1	12	11	0	1	route 1	COLUMN-FLAT-BUILD (waits its own flat route record 1	COL-CREDIT 1
 S81	dsfd	14	13	0	1	none 1	KNOWN-DEFECT 1	S81-SVC 1
 S81	other	76	75	2	1	route 1	S81DISP-B-BUILDING 1	S81-SVC 1
 HEAD	other	5	3	0	2	none 2	NEVER-LAUNCHED 2	HEAD-FIX 2
