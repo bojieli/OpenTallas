@@ -97250,3 +97250,5 @@ epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 03:25 PST DIED [DIE-S81] ot-run oth-ubuntu-1943163-1798629510 on tolerant-swine: rc=1 after 444 s, ended 03:25:51, log /srv/opentallas-scratch2/claude/DIE-S81/negseam-helper/runlogs/gates2.log, cmd: --mem 8 --threads 1 --hosts localhost --dir /srv/opentallas-scratch2/claude/DIE-S81/negseam-helper/clean2 --no-spill -- bash -c cd /srv/open | class=TOOL-TRACEBACK cause=KeyError: 'col_h9_r2__t1__clce45cab5__pv7a260fc0'
+- 03:27 DIE-QC epyc14 scratch2 free 625 GB, falling 55 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 03:26 PST trend: intel3 scratch2 227669 MB.
