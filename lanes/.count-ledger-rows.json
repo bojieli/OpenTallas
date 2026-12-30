@@ -8,8 +8,8 @@
   "max": 36
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1570,
-  "max": 1570
+  "last": 1571,
+  "max": 1571
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -64,7 +64,7 @@
   "max": 1097
  },
  "TYPE-STATUS.tsv": {
-  "last": 1036,
+  "last": 1032,
   "max": 1046
  },
  "UNIT-LEFT-ACK.tsv": {
