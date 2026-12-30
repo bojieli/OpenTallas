@@ -9,7 +9,8 @@ Labels per port bit (negedge_seam_gate.py reads them):
                    the port that roots its clock; a ':latch' or ':macro' suffix says what it was
   THRU:<port>      combinational feedthrough to / from another port of the unit
   CLK ASYNC CONST OPEN   clock pin, async set/reset pin, tie, no load: not a data edge
-  UNK:<why>        no edge evidence (unlisted macro, combinational macro arc, gated clock, cut walk)
+  UNK:<why>        no edge evidence (unlisted macro, combinational macro arc, gated clock, cut walk, a
+                   combinational loop, or a netlist statement that could not be read: then on every port; exit 3)
 Latches: a capture is the closing edge, a launch the opening edge.
 """
 import argparse, collections as C, hashlib, json, re, sys
@@ -20,6 +21,7 @@ NET = re.compile(r'\d+\'[bhd]\w+|\\\S+\s*(?:\[\d+(?::\d+)?\])?|[A-Za-z_][\w$]*(?
 ATTR = re.compile(r'\(\*.*?\*\)', re.S)
 OUTP = {'Y', 'Q', 'QN', 'CON', 'SN', 'H', 'L', 'GCLK'}
 CAP = 20000
+FORMAT = 2  # edge-table format the gate accepts (1 skipped statements silently and could emit empty labels)
 
 
 def norm(n):
@@ -91,15 +93,56 @@ def lib_merge(paths):
 
 
 # ---------------------------------------------------------------- netlist
+TOK = re.compile(r'(?P<line>//[^\n]*)|(?P<block>/\*)|(?P<attr>\(\*(?!\s*\)))|(?P<esc>\\\S+)|(?P<str>"(?:\\.|[^"\\\n])*")'
+                 r'|(?P<directive>`(?:timescale|default_nettype|celldefine|endcelldefine)\b[^\n]*)|(?P<semi>;)|(?P<end>\bendmodule\b)')
+
+
 def stmts(path):
-    buf = []
-    for line in open(path, errors='replace'):
-        if line.lstrip().startswith('//'):
-            continue
-        buf.append(line)
-        if line.rstrip().endswith(';') or line.strip() == 'endmodule':
-            yield ''.join(buf)
-            buf = []
+    """Statements of a verilog file with comments and attributes removed.  Nothing is discarded silently: text
+    that is not ';'-terminated, and an unterminated comment or attribute, come out as statements of their own."""
+    out, closer = [], None
+    with open(path, errors='replace') as fh:
+        for line in fh:
+            pos = 0
+            while pos < len(line):
+                if closer:
+                    j = line.find(closer, pos)
+                    if j < 0:
+                        break
+                    pos, closer = j + len(closer), None
+                    continue
+                m = TOK.search(line, pos)
+                if not m:
+                    out.append(line[pos:])
+                    break
+                out.append(line[pos:m.start()])
+                pos, kind = m.end(), m.lastgroup
+                if kind in ('esc', 'str'):
+                    out.append(m.group())
+                elif kind in ('block', 'attr'):
+                    closer = '*/' if kind == 'block' else '*)'
+                    out.append(' ')
+                elif kind == 'semi':
+                    out.append(';')
+                    yield ''.join(out)
+                    out = []
+                elif kind == 'end':
+                    if ''.join(out).strip():
+                        yield ''.join(out)
+                    out = []
+                    yield 'endmodule'
+    if ''.join(out).strip():
+        yield ''.join(out)
+    if closer:
+        yield 'unterminated comment or attribute'
+
+
+def plain(expr):
+    """True when expr is only net names, constants, braces and commas (no operators)."""
+    return not re.sub(r'[{},\s]+', '', NET.sub('', expr))
+
+
+NAME = re.compile(r'(?:\\\S+|[A-Za-z_][\w$]*)\Z')
 
 
 def expand(tok, width):
@@ -117,43 +160,69 @@ def expand(tok, width):
     return ['%s[%d]' % (base, i) for i in range(a, b + (-1 if a >= b else 1), -1 if a >= b else 1)]
 
 
+def statement(cur, s):
+    """Read one statement of a module body into cur; False when any part of it is not understood."""
+    w = s.split(None, 1)[0]
+    if w in ('input', 'output', 'inout', 'wire', 'tri', 'supply0', 'supply1'):
+        m = re.match(r'\w+(?=[\s\[\\])\s*(?:wire\s+)?(?:\[\s*(-?\d+)\s*:\s*(-?\d+)\s*\])?\s*(.*);\Z', s, re.S)
+        if not m:
+            return False
+        names = [norm(n) for n in m.group(3).split(',')]
+        if not all(NAME.match(n) for n in names):
+            return False
+        for n in names:
+            if m.group(1) is not None:
+                cur['width'][n] = (int(m.group(1)), int(m.group(2)))
+            if w in ('input', 'output', 'inout'):
+                cur['ports'][n] = w
+        return True
+    if w == 'assign':
+        m = re.match(r'assign\s+([^=]+)=([^=]+);\Z', s, re.S)
+        if not m or not all(plain(g) for g in m.groups()):
+            return False
+        cur['alias'].append(tuple([norm(x) for x in NET.findall(g)] for g in m.groups()))
+        return True
+    m = INST.match(s[:-1]) if s.endswith(';') else None
+    if not m or PIN.sub('', m.group(3)).strip(' \t\r\n,'):
+        return False  # not an instance, or a connection that is not .pin(expr)
+    found = PIN.findall(m.group(3))
+    if not all(plain(v) for _, v in found):
+        return False
+    pins = {norm(p).lstrip('\\'): [norm(x) for x in NET.findall(v)] for p, v in found}
+    cur['inst'].append((m.group(1).lstrip('\\'), norm(m.group(2)), pins))
+    return True
+
+
 def parse_modules(path):
-    mods, cur = {}, None
+    """(modules, unparsed statements)"""
+    mods, cur, bad = {}, None, []
     for s in stmts(path):
-        s = ATTR.sub('', s).strip()
-        if not s:
+        s = s.strip()
+        if not s or s == ';':
             continue
         w = s.split(None, 1)[0]
         if w == 'module':
+            m = re.match(r'module\s+(\\\S+|[A-Za-z_][\w$]*)\s*(?:\(([^()#=]*)\))?\s*;\Z', s, re.S)
+            if not m or cur is not None or re.search(r'(?<![\\\w$.])(input|output|inout)\s', m.group(2) or ''):
+                bad.append(s[:120])  # parameters, an ANSI port list, or a module inside a module
+            name = m.group(1) if m else re.split(r'[\s(;#]+', s + ' ?')[1]
             cur = {'ports': {}, 'width': {}, 'inst': [], 'alias': []}
-            mods[re.split(r'[\s(;]+', s)[1].lstrip('\\')] = cur
-        elif cur is None or w == 'endmodule':
-            continue
-        elif w in ('input', 'output', 'inout', 'wire', 'tri', 'supply0', 'supply1'):
-            m = re.match(r'\w+\s*(?:wire\s+)?(?:\[(-?\d+):(-?\d+)\])?\s*(.*);', s, re.S)
-            for n in m.group(3).split(','):
-                n = norm(n)
-                if not n:
-                    continue
-                if m.group(1) is not None:
-                    cur['width'][n] = (int(m.group(1)), int(m.group(2)))
-                if w in ('input', 'output', 'inout'):
-                    cur['ports'][n] = w
-        elif w == 'assign':
-            m = re.match(r'assign\s+(.*?)=\s*(.*?);', s, re.S)
-            if m:
-                cur['alias'].append(([norm(x) for x in NET.findall(m.group(1))], [norm(x) for x in NET.findall(m.group(2))]))
-        else:
-            m = INST.match(s.rstrip(';'))
-            if m:
-                pins = {norm(p).lstrip('\\'): [norm(x) for x in NET.findall(v)] for p, v in PIN.findall(m.group(3))}
-                cur['inst'].append((m.group(1).lstrip('\\'), norm(m.group(2)), pins))
-    return mods
+            mods[name.lstrip('\\')] = cur
+        elif s == 'endmodule':
+            if cur is None:
+                bad.append(s)
+            cur = None
+        elif cur is None or not statement(cur, s):
+            bad.append(s[:120])
+    if cur is not None:
+        bad.append('missing endmodule')
+    return mods, bad
 
 
 def parse(path):
-    """Top module, flattened: {ports: {(name, index): (dir, net)}, inst: [(cell, {pin: [nets]})], alias}."""
-    mods = parse_modules(path)
+    """Top module, flattened: {ports: {(name, index): (dir, net)}, inst: [(cell, {pin: [nets]})], alias},
+    plus the statements of the file that could not be read."""
+    mods, bad = parse_modules(path)
     used = {t for M in mods.values() for t, _, _ in M['inst']}
     top = max((n for n in mods if n not in used), key=lambda n: len(mods[n]['inst']))
     flat = {'ports': {}, 'inst': [], 'alias': []}
@@ -197,7 +266,7 @@ def parse(path):
             emit(t, prefix + name + '/', child)
 
     emit(top, '', {net: net for _, net in flat['ports'].values()})
-    return top, flat
+    return top, flat, bad
 
 
 class Unit:
@@ -368,9 +437,13 @@ class Unit:
                 if name in self.clock_ports:
                     lab = {('CLK', None)}
                 else:
-                    lab = self.walk(self.f(name), True) or {('OPEN', None)}
+                    net = self.f(name)
+                    lab = self.walk(net, True)
+                    if not lab and not self.load.get(net):
+                        lab = {('OPEN', None)}  # nothing at all reads the port
             else:
                 lab = self.walk(self.f(name), False)
+            lab = lab or {('UNK:no-endpoint', None)}  # e.g. a combinational loop: no flop, port or tie found
             ent['bits'][str(idx)] = '|'.join(sorted({a for a, _ in lab}))
             ent['clocks'] |= {r for _, r in lab if r}
         for ent in res.values():
@@ -383,8 +456,15 @@ def extract(netlist, macros, unit):
     with open(netlist, 'rb') as fh:
         for chunk in iter(lambda: fh.read(1 << 22), b''):
             h.update(chunk)
-    top, M = parse(netlist)
-    return {'unit': unit, 'top': top, 'netlist': netlist, 'sha256': h.hexdigest(), 'ports': Unit(M, macros).table()}
+    top, M, bad = parse(netlist)
+    ports = Unit(M, macros).table()
+    if bad:
+        # what a skipped statement drives or reads is not known, so no port of this unit can pass.  Known labels stay,
+        # so that a falling pair that was found still FAILs.
+        for ent in ports.values():
+            ent['bits'] = {i: v + '|UNK:unparsed-statement' for i, v in ent['bits'].items()}
+    return {'unit': unit, 'format': FORMAT, 'top': top, 'netlist': netlist, 'sha256': h.hexdigest(),
+            'unparsed': len(bad), 'unparsed_examples': bad[:5], 'ports': ports}
 
 
 def main(argv=None):
@@ -410,7 +490,12 @@ def main(argv=None):
         print('%d macro cells, %d dropped for disagreeing views %s' % (len(table), len(dropped), sorted(dropped)))
         return 0
     macros = json.load(open(args.macros)) if args.macros else {}
-    json.dump(extract(args.netlist, macros, args.unit), open(args.out, 'w'), separators=(',', ':'))
+    table = extract(args.netlist, macros, args.unit)
+    json.dump(table, open(args.out, 'w'), separators=(',', ':'))
+    if table['unparsed']:
+        print('UNPARSED %d statements in %s, every port UNKNOWN, e.g. %r' %
+              (table['unparsed'], args.netlist, table['unparsed_examples'][0]), file=sys.stderr)
+        return 3
     return 0
 
 
