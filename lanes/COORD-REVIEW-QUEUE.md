@@ -96603,3 +96603,4 @@ epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-968087-1798618756.scope
 - OPS-LANE 00:25 PST trend: intel3 scratch2 309600 MB.
+- 2026-12-30 00:25 PST DIED [KV-SIGN] ot-run oth-ubuntu-582949-1798619052 on renewed-glider: rc=1 after 109 s, ended 08:25:56, log /srv/opentallas-scratch2/claude/KV-SIGN/m4/olddrc/w524_ns_52911/ot.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/KV-SIGN/m4/olddrc/w524_ns_52911 --mem 20 --threads 8 -- env PYTHONDONTWRIT | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ot.log: DRC_TRUTH markers 26 class_a 22 class_b 0 real 1 odb 9de048809477 | evidence=./ot.log: ot-run: io pressure full avg60: epyc9 0.0 % ./ot.log: ot-run: -> epyc9 ./ot.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/4995e1db9209 (current; TOOLSTALE reference for the whole run) ./ot.log: ot-heavy: waiting for memory on renewed-glider: SIMPL
