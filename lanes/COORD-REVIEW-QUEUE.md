@@ -95766,3 +95766,6 @@ intel3: ok
 - OPS-LANE 20:27 PST trend: epyc10 scratch2 176749 MB (floor 50 GB), epyc14 scratch2 359268 MB (floor 150 GB).
 - OPS-LANE 20:29 PST trend: intel3 scratch2 178930 MB.
 - 2026-12-29 20:30 PST FLEET epyc8 disk 20:30 PST: 99% used, 129 GB free (posted on change only: bucket or >=15 GB step; last 104 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-29 20:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.5 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:30 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.4 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.5 h old (> 12 h); no counted database is released;
+- 2026-12-29 20:30 PST FLEET ALERT epyc8 scratch2 free 130 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
