@@ -49197,3 +49197,5 @@ intel3: ok
   | epyc13 | 120 GB | 0 | 105 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 152 GB | 3 (370 GB, oldest 0.1 h) | 83 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 78 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
+- OPS-LANE 11:14 PST trend: intel3 scratch2 138163 MB.
+- 2026-12-30 11:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7388 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
