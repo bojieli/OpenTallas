@@ -50671,3 +50671,11 @@ intel3: ok
   | epyc13 | 348 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 240 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 15:52 PST: 106 running jobs, PROGRESSING 68, PLATEAU 0, SLOW 9, NO-PROGRESS 7, PAUSED 22 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc14']
+  NO-PROGRESS epyc13 recip2bf drc stage 105.8 h job 105.8 h: no new meaningful log line for 105.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 4_1_cts stage 13.4 h job 13.4 h: no new meaningful log line for 8.6 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc8 deck m8w stage 10.9 h job 11.0 h: no new meaningful log line for 10.9 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 7.4 h job 7.5 h: no new meaningful log line for 7.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc8 tool m8w stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 213.3 h: no stage log, cpu idle 0.0 cores, job 213.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 213.3 h: no stage log, cpu idle 0.0 cores, job 213.3 h (hung)
