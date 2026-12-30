@@ -97178,3 +97178,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
 - 2026-12-30 03:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 111.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 111.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 03:11 PST trend: intel3 scratch2 234191 MB.
 - 2026-12-30 03:12 PST FLEET watch: epyc8 MemAvailable 8.5% (line 10%, level 1). Top 3 by memory: 62 GB /otc-2356815-17562 paused=false oth-ubuntu-311468-1798617114;55 GB /dpkit-serdes__t4-1446638 paused=false oth-ubuntu-1236151-1798481493;53 GB /otc-569462-17431 paused=false oth-ubuntu-305372-1798617097; No action by me.
+- OPS-LANE 03:13 PST trend: epyc10 scratch2 478633 MB (floor 50 GB), epyc14 scratch2 658319 MB (floor 150 GB).
