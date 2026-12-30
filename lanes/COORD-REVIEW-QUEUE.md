@@ -96318,3 +96318,13 @@ intel3: ok
 - 2026-12-29 23:01 PST DIED [S81-LINK] ot-run otrun-renewed-glider-3066789 on renewed-glider: rc=78 after 1 s, ended 07:01:28, log /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e/launch.log, cmd: --mem 90 --threads 16 --disk 20 --hosts localhost --dir /srv/opentallas-scratch3/claude/S81-LINK/rb/serdes__t4_e -- bash -c cd /srv/opentall | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (0 of 150 GB scratch free); a draining host takes no 
 - 2026-12-29 23:01 PST RENDER [SMELL-WATCH -> C1X-A; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t4 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_ovf/work/gen/dsdv_slice_c1x_C__t4/vis_review/place-gp-1229-2300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-29 23:00 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (intel3 oth-ubuntu-1254344-1798568097 m8w, job 12.7 h): no new non-iteration log line for 12.5 h; last meaningful line 12.5 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1254344-1798568097 <why>.
+- 2026-12-29 23:02 PST FLEET HOSTS TABLE 2026-12-29 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 104 / 1007 | 778 | 29.20 / 96 | ? / ? | -
+  epyc8 | 387 / 1007 | 865 | 26.14 / 96 | ? / ? | -
+  epyc9 | 811 / 1007 | 613 | 26.95 / 96 | ? / ? | -
+  epyc10 | 387 / 1007 | 833 | 85.53 / 96 | ? / ? | -
+  epyc13 | 152 / 1007 | 212 | 120.38 / 96 | ? / ? | -
+  epyc14 | 559 / 1007 | 875 | 74.60 / 96 | ? / ? | -
+  intel3 | 356 / 1007 | 375 | 52.32 / 112 | ? / ? | -
+  intel2 | 543 / 1007 | 505 | 38.70 / 112 | ? / ? | -

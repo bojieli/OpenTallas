@@ -11675,3 +11675,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-29 22:49 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HOLD-LEAF on epyc9 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-29 22:52 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 676 GB, falling 145 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): SVC-LO-B-T294 155 GB/h; HOLD-LEAF 31 GB/h; HOLD-COL 16 GB/h; ROUTER-DRT1231 3 GB/h; QC-SIGN-A 2 GB/h (cron disk_rate.py; read-only)
 - 2026-12-29 22:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14080 min, rt/current cfe12eb5c86a: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-29 23:02 PST FLEET HOSTS TABLE 2026-12-29 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 104 / 1007 | 778 | 29.20 / 96 | ? / ? | -
+  epyc8 | 387 / 1007 | 865 | 26.14 / 96 | ? / ? | -
+  epyc9 | 811 / 1007 | 613 | 26.95 / 96 | ? / ? | -
+  epyc10 | 387 / 1007 | 833 | 85.53 / 96 | ? / ? | -
+  epyc13 | 152 / 1007 | 212 | 120.38 / 96 | ? / ? | -
+  epyc14 | 559 / 1007 | 875 | 74.60 / 96 | ? / ? | -
+  intel3 | 356 / 1007 | 375 | 52.32 / 112 | ? / ? | -
+  intel2 | 543 / 1007 | 505 | 38.70 / 112 | ? / ? | -
