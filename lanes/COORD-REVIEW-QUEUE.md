@@ -95367,3 +95367,5 @@ intel3: ok
 - 2026-12-29 18:44 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 02:44Z
 - OPS-LANE 18:46 PST trend: epyc10 scratch2 79197 MB (floor 50 GB), epyc14 scratch2 63462 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 2026-12-29 18:44:37 KV-HUBHG ALERT hub scratch2 free 5 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-29 18:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.00; load 8.63
+- 2026-12-29 18:46 PST [PLACE-S81-LEAF watch] LIVE
