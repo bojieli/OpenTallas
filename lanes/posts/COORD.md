@@ -13882,3 +13882,4 @@
 - 2026-12-30 15:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:30
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection timed out during banner exchange (outside ot-run; reported only, nothing stopped)
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection to 88.216.197.85 port 22 timed out (outside ot-run; reported only, nothing stopped)
+- 2026-12-30 15:38 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 83 GB, load 68.64 (hw threads 96), job threads ?/?. Redirect the next launches.
