@@ -179,3 +179,11 @@ def test_without_liberty_the_name_decides_and_is_listed(tmp_path, monkeypatch, p
     monkeypatch.delenv('LIB_FILES', raising=False)
     r = run(tmp_path, extra=f'cell m0 RAM {{{pin} I SIGNAL -}}')
     assert (r.returncode == 3) == stops and f'OT_CLOCK_INPUT_NOLIB post_cts ram' in r.stdout.replace('RAM', 'ram') and pin in r.stdout, r.stdout + r.stderr
+
+
+@needs_tcl
+def test_a_liberty_without_timing_arcs_leaves_the_name_rule(tmp_path, monkeypatch):
+    (tmp_path / 'm.lib').write_text('library (l) {\n  cell ("ram") {\n    pin ("clk") { direction : input; }\n  }\n}\n')
+    monkeypatch.setenv('OT_CIC_LIBS', str(tmp_path / 'm.lib'))
+    r = run(tmp_path, extra='cell m0 RAM {clk I SIGNAL -}')
+    assert r.returncode == 3 and 'OT_CLOCK_INPUT_NOLIB post_cts ram' in r.stdout, r.stdout + r.stderr

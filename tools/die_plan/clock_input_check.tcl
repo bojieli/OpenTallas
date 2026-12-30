@@ -44,11 +44,14 @@ namespace eval ::ot_cic {
     set cell ""; set pin ""; set rel {}; set tt ""
     while {[gets $h l] >= 0} {
       if {[regexp {^\s*(cell|pin|bus)\s*\(\s*"?([^\")]+)"?\s*\)} $l -> kind name]} {
-        if {$kind eq "cell"} { set cell $name; set pin ""; set libseen($cell) 1 } else { set pin [bare $name] }
+        if {$kind eq "cell"} { set cell $name; set pin "" } else { set pin [bare $name] }
         continue
       }
-      if {[regexp {^\s*(timing|internal_power)\s*\(} $l]} { set rel {}; set tt ""; continue }   ;# a power group also has a related_pin
-      if {$pin ne "" && [regexp {^\s*clock\s*:\s*true} $l]} { set libclk($cell/$pin) 1 }
+      if {[regexp {^\s*(timing|internal_power)\s*\(} $l -> kind]} {
+        set rel {}; set tt ""; if {$kind eq "timing"} { set libseen($cell) 1 }   ;# a Liberty without any timing arc cannot say what clocks: name rule
+        continue
+      }
+      if {$pin ne "" && [regexp {^\s*clock\s*:\s*true} $l]} { set libclk($cell/$pin) 1; set libseen($cell) 1 }
       set hit 0
       if {[regexp {^\s*related_pin\s*:\s*"([^"]+)"} $l -> r]} { set rel $r; set hit 1 }
       if {[regexp {^\s*timing_type\s*:\s*"?(\w+)} $l -> t]} { set tt $t; set hit 1 }
