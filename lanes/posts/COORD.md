@@ -13881,3 +13881,4 @@
 - 2026-12-30 15:28 PST FLEET watch: epyc10 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 135 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;91 GB /dpkit-kv3_hub_Wo-2077603 paused=false oth-ubuntu-1297632-1798643062;83 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820; No action by me.
 - 2026-12-30 15:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 15:30
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection timed out during banner exchange (outside ot-run; reported only, nothing stopped)
+- 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection to 88.216.197.85 port 22 timed out (outside ot-run; reported only, nothing stopped)
