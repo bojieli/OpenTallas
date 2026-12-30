@@ -10547,3 +10547,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798650004	/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n	?	kv3_pv_v1n	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	intel3:/srv/opentallas-scratch2/claude/DIE-KV/v1n_arms/D/kit/gen/kv3_pv_v1n/smell_review/4_1_cts-1230-0900PST (rendering)	DIE-KV
 1798650004	/srv/opentallas-scratch2/claude/DRC-FIX/mass-kv/w6/new.odb	?	new.odb	m8w	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	DRC-FIX
 1798650004	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/660121c18a41	?	660121c18a41	plant	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798650004	/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m7_hd_spn_eshim_tx/gen/hd_spn_eshim_tx	?	hd_spn_eshim_tx	GRT	CHECKPOINT	GRT render rendering	epyc14:/srv/opentallas-scratch2/claude/DIE-HEAD-QC/s2m7_hd_spn_eshim_tx/gen/hd_spn_eshim_tx/vis_review/grt-1230-0900PST	DIE-HEAD-QC
