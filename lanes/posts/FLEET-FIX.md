@@ -8917,3 +8917,4 @@
   | epyc13 | 711 GB | 0 | 58 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 787 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 487 GB | 0 | 220 GB free | new folders ok |
+- 2026-12-29 17:55 PST URGENT workstation / (md0p1) below 8 GB free: 0 GB at 01:55Z
