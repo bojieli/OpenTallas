@@ -1,13 +1,14 @@
 die	class	units	fix_route
 HEAD	keepout	26	ECO
 HEAD	die-obligation	22	ECO
+HEAD	router-DRC>0	10	ECO
 HEAD	archive-pending	2	check-only
 HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
-HEAD	router-DRC>0	1	ECO
 HEAD	slot-fit	1	re-route
 QC	die-obligation	171	ECO
+QC	router-DRC>0	79	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	43	ECO
 QC	archive-pending	35	check-only
@@ -16,28 +17,27 @@ QC	equivalence-unproven	9	check-only
 QC	slot-fit	5	re-route
 QC	record-DRC-rule FAIL	2	ECO
 QC	signed-source-unverified	2	re-sign-off
-QC	router-DRC>0	1	ECO
-S81	die-obligation	284	ECO
-S81	merged-deck-not-run	60	check-only
-S81	record-DRC-rule FAIL	51	ECO
+S81	die-obligation	276	ECO
+S81	merged-deck-not-run	52	check-only
+S81	record-DRC-rule FAIL	48	ECO
 S81	archive-pending	41	check-only
-S81	layout-to-replace	31	re-route
-S81	open-pins-cfg7_seq	31	ECO
 S81	merged-deck-fail-spacing	30	ECO
+S81	open-pins-cfg7_seq	29	ECO
+S81	router-DRC>0	27	ECO
+S81	layout-to-replace	25	re-route
 S81	PRL	22	re-route
 S81	keepout	22	ECO
-S81	record-DRC-NOT-MEASURED	20	check-only
-S81	router-DRC>0	18	ECO
+S81	record-DRC-NOT-MEASURED	17	check-only
 S81	no-die-bay-readback	15	check-only
-S81	repair-controls-unproven	9	check-only
+S81	repair-controls-unproven	8	check-only
 S81	slot-fit	7	re-route
 S81	signed-source-unverified	5	re-sign-off
 S81	pin-moved	4	re-route
 S81	slot-not-checked	1	check-only
 KV	die-obligation	117	ECO
 KV	layout-to-replace	57	re-route
+KV	router-DRC>0	45	ECO
 KV	archive-pending	31	check-only
-KV	router-DRC>0	27	ECO
 KV	record-DRC-rule FAIL	18	ECO
 KV	keepout	6	ECO
 KV	record-DRC-NOT-MEASURED	5	check-only
