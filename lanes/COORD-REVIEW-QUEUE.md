@@ -50410,3 +50410,15 @@ intel3: ok
 - OPS-LANE 14:47 PST trend: epyc10 scratch2 100856 MB (floor 50 GB), epyc14 scratch2 99195 MB (floor 150 GB).
 - 2026-12-30 14:48 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 2 kit-class(es): new.odb plant [SILENT] epyc14: log silent 2.2 h (> 1 h); render no-odb-yet | 3bafeddb0637 plant [SILENT] epyc9: log silent 2.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 14:48 PST DIED [hub-coord] ot-run oth-ubuntu-3764796-1798668584 on tolerant-swine: rc=1 after 2333 s, ended 14:48:26, log none, cmd: --mem 28 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL --hosts epyc13 -- env OT_LANE=LOGICFIX-COL bash -c bash /sr | class=NO-LOG cause=rc 1 after 2333 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-30 14:48 PST FLEET-FIX HOST TABLE 22:48Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 98 GB free < floor 150 GB  |
+  | epyc7 | 204 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 145 GB | 9 (608 GB, oldest 0.2 h) | 67 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 539 GB | 0 | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 95 GB | 0 | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 417 GB | 0 | 102 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 77 GB | 1 (96 GB, oldest 0.1 h) | 96 GB free | new folders ok |
+  | intel3 | 223 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 14:48 PST SMELL [SMELL-WATCH -> QC-CB; cc COORD] 1 kit-class(es): o deck [SILENT] epyc10: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
