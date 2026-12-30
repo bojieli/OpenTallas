@@ -4703,6 +4703,26 @@
          }
         }
        },
+       "landing_start_relay": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+         "pattern": "^[A-Za-z_]\\w*$"
+        },
+        "additionalProperties": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 8,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+           "type": "number"
+          }
+         }
+        }
+       },
        "landing_ring_dsrep": {
         "type": "object",
         "additionalProperties": false,

@@ -2831,6 +2831,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
                    "read_chunk": {"type": "integer", "minimum": 0, "maximum": 64},
                    "write_tail": {"type": "boolean"},
                    "freg_numeric_order": {"type": "boolean"}}}
+# START-RELAY-1: {bus: [[x, y], ...]} falling-edge flops on the forwarded START only (u_cland_fsr<k>_<bus>), K + N, 0 cycles.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_start_relay"] = {
+    "type": "object", "minProperties": 1, "propertyNames": {"pattern": "^[A-Za-z_]\\w*$"},
+    "additionalProperties": {"type": "array", "minItems": 1, "maxItems": 8,
+                             "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}
 # Independent registered read-select replication, no write-register or K/cycle delta.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_ring_dsrep"] = {
     "type": "object", "additionalProperties": False, "required": ["buses", "dsrep"],
