@@ -13523,3 +13523,4 @@
 - 2026-12-30 02:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 495 GB, load 146.55 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 02:41 PST FLEET die-memwatch: epyc13 MemAvailable 4% (50 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1555807-1798625454;]; largest resident containers: otc-1769723-21548 107.7GiB;s81unr-lepw1 182.3GiB;dpkit-svc_lo_dsdv_svc_rs__t3-2600842 225.5GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-30 02:41 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 491 GB, load 129.01 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 02:47 PST FLEET hourly rt/current promotion: 2274808c45c4 -> 09569b564889 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
