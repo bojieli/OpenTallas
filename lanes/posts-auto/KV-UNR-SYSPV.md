@@ -1,0 +1,1 @@
+- 2026-12-30 05:37 PST DONE [KV-UNR-SYSPV] ot-run oth-ubuntu-2702210-1798637743 on renewed-glider: rc=0 after 120 s, ended 13:37:40, log /srv/opentallas-scratch2/claude/KV-UNR-SYSPV/clkpins/sys_c.log, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/KV-UNR-SYSPV/clkpins --disk 1 --mem 96 --threads 2 --max-wait 1800 -- dock
