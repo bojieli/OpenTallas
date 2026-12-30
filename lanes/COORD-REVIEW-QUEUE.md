@@ -49338,3 +49338,15 @@ intel3: ok
 - 2026-12-30 11:41 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 9 GB < 20 GB
 - 2026-12-30 11:42 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 19:42Z
 - 2026-12-30 11:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 14843 min, rt/current fcf3990494ab: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-30 11:43 PST FLEET hourly rt/current promotion: 126544e98d5f -> fcf3990494ab (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 11:43 PST FLEET-FIX HOST TABLE 19:43Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 108 GB free < floor 150 GB  |
+  | epyc7 | 124 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 89 GB | 21 (899 GB, oldest 0.2 h) | 92 GB free | new folders ok |
+  | epyc9 | 449 GB | 0 | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 163 GB | 16 (974 GB, oldest 0.6 h) | 172 GB free | new folders ok |
+  | epyc13 | 244 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 199 GB | 0 | 75 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 50 GB | 0 | 112 GB free | new job folders REFUSED (DRAINING) |
