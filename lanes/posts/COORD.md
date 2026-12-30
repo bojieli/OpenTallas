@@ -13341,3 +13341,4 @@
 - 2026-12-29 19:40 PST FLEET epyc14 scratch2 free 54 GB (< 150): fleet floor alarm
 - 2026-12-29 19:40 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.6 h old (> 12 h); no counted database is released;
 - 2026-12-29 19:40 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.5 h old (> 12 h); no counted database is released;
+- 2026-12-29 19:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.34; load 14.85

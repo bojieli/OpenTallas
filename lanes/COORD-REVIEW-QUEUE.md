@@ -95580,3 +95580,5 @@ intel3: ok
 - 2026-12-29 19:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b6e2cd7fa17b: RuntimeError: /srv/opentallas-scratch2/claude/rt: 14 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-29 19:46 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 03:46Z
 - 2026-12-29 19:46 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 19:46 PST trend: epyc10 scratch2 65321 MB (floor 50 GB), epyc14 scratch2 55212 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-29 19:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 220 threads; io PSI avg10=0.00 avg60=0.34; load 14.85
