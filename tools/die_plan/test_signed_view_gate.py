@@ -264,7 +264,12 @@ def named(tmp_path, monkeypatch):
     """judge one row of module m against the COMMITTED table, its two files having the given shas"""
     def run(module, lef, lib, **kw):
         sha = {"a.lef": lef, "a_tt.lib": lib}
-        monkeypatch.setattr(G, "file_sha", lambda p, c: sha[Path(p).name])
+
+        def fake(p, c):
+            if Path(p).name not in sha:
+                raise FileNotFoundError(p)        # no FF library beside these rows
+            return sha[Path(p).name]
+        monkeypatch.setattr(G, "file_sha", fake)
         plan = {"partition_types": {"t_a": {"hard_cores": [{"module": module, "lef": "a.lef", "lib": "a_tt.lib"}]}}}
         return [x.split()[1] + " " + x for x in G.findings(plan, str(tmp_path), signed=str(ROOT / TABLE), **kw) if x.startswith("FAIL ")]
     return run
@@ -288,20 +293,53 @@ def test_committed_table_rxsf_has_no_signed_view(named):
 @pytest.mark.parametrize("stage1", [False, True])
 def test_committed_table_old_attn_views_fail_naming_uncovered_metal(named, stage1):
     t = _committed()
-    assert "ot_hdc_v41x_attn_tr_x" not in t and "ot_hdc_v41x_attn_tr_x" not in t["stage1_views"]
+    assert "ot_hdc_v41x_attn_tr_x" not in t["stage1_views"]
     rev = t["revoked_views"]["ot_hdc_v41x_attn_tr_x"]
     lefs = [h for h, why in rev.items() if why.startswith("old attn_tr_x view")]
-    libs = [h for h in rev if h not in lefs]
+    libs = [h for h, why in rev.items() if why.startswith("TT library")]
     assert len(lefs) == 4 and len(libs) == 8
     for lef in lefs:
         f = named("ot_hdc_v41x_attn_tr_x", lef, libs[0], stage1=stage1)
-        assert len(f) == 2 and "uncovered M4/M5 metal" in f[0] + f[1]
+        assert sum(x.startswith("VIEWSHA-REVOKED") for x in f) == 2 and any("uncovered M4/M5 metal" in x for x in f)
+        assert all(x.startswith("VIEWSHA-REVOKED") or "VIEWSHA-MISSING _ff.lib" in x for x in f)
 
 
 def test_committed_table_entries_are_full_shas():
     t = _committed()
     for m, e in t.items():
         if m not in G.SECTIONS:
-            assert all(G._HEX.match(v) for v in e.values()), m
+            assert all(G._HEX.match(v) for x in (e if isinstance(e, list) else [e]) for v in x.values()), m
     for m, e in t["macro_views"].items():
         assert e["class"] and e["provenance"] and all(G._HEX.match(e[k]) for k in (".lef", "_tt.lib")), m
+
+
+def test_committed_table_signs_four_attn_variants_and_revokes_the_first_cut():
+    t = _committed()
+    sets = t["ot_hdc_v41x_attn_tr_x"]
+    assert [e[".lef"][:12] for e in sets] == ["825bff59d57f", "e0fb333cfe7c", "25cde82092bd", "c627298b97ac"]
+    assert all(sorted(e) == sorted(G.KINDS) for e in sets)
+    rev = t["revoked_views"]["ot_hdc_v41x_attn_tr_x"]
+    assert not {v for e in sets for v in e.values()} & set(rev)
+    assert {h[:12] for h in rev} >= {"7004cb7ff22c", "8215a9d3d958"}
+    assert "M2/V2 pending" in t["signed_provenance"]["ot_hdc_v41x_attn_tr_x"]
+
+
+def _variants(tmp_path, lef, lib):
+    """a row of module m whose signed entry holds two variants; lef/lib pick the variant of each file"""
+    body = {"a": (b"lef a", b"lib a"), "b": (b"lef b", b"lib b"), "x": (b"lef x", b"lib x")}
+    (tmp_path / "m.lef").write_bytes(body[lef][0])
+    (tmp_path / "m_tt.lib").write_bytes(body[lib][1])
+    table = tmp_path / "t.json"
+    table.write_text(json.dumps({"m": [{".lef": _sha(body[v][0]), "_tt.lib": _sha(body[v][1])} for v in "ab"]}))
+    core = {"module": "m", "lef": "m.lef", "lib": "m_tt.lib"}
+    plan = {"die": "s81", "partition_types": {"t_a": {"hard_cores": [core]}}}
+    fails = [x.split()[1] for x in G.findings(plan, str(tmp_path), tmp_path / "plan.json", signed=table) if x.startswith("FAIL ")]
+    gen = CV.check(core, lambda p: tmp_path / p, json.loads(table.read_text()))
+    return fails, sorted(k for k, *_ in gen)
+
+
+@pytest.mark.parametrize("lef,lib,fails,gen", [
+    ("a", "a", [], []), ("b", "b", [], []), ("a", "b", ["VIEWSHA-STALE"], ["lib"]), ("b", "x", ["VIEWSHA-STALE"], ["lib"]),
+    ("x", "x", ["VIEWSHA-STALE", "VIEWSHA-STALE"], ["lef", "lib"])])
+def test_signed_variants_pass_whole_and_never_mixed(tmp_path, lef, lib, fails, gen):
+    assert _variants(tmp_path, lef, lib) == (fails, gen)

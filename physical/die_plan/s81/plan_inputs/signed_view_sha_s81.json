@@ -188,7 +188,9 @@
    "5d689739b049b635d742b08a7a3201f426cdfc1cc21841284741e5594d8f9948": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
    "60d044355134801e6af26efce2fe5177d70a097b15e964c28342035512556b9d": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
    "a3da7457d49355e11043369616b6d27bdae73163e844bf0ed21cf1738f9cfd04": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
-   "e07472f2d5f2da8b85fb5a3024a134b61b860d8fa98edd0d4dccbf56c9a26ed0": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)"
+   "e07472f2d5f2da8b85fb5a3024a134b61b860d8fa98edd0d4dccbf56c9a26ed0": "TT library of an old attn_tr_x (pgviews_1225) view of a pre-repair db, not the booked one, whose LEF leaves M4/M5 metal uncovered; must not be built on (COORD ruling 2026-12-30, relayed by DIE-S81-B)",
+   "7004cb7ff22c7a26147099c63732215d972705e3d8ef50c190d093d44f9a5314": "first attn-views-1230/release LEF of a booked db: one uncovered M4 patch (S81-LINT 2026-12-30); replaced by the release2 LEF",
+   "8215a9d3d95888aff32378fbcb340519273909dead8add64f8ecf2edcefa985c": "first attn-views-1230/release LEF of a booked db: one uncovered M4 patch (S81-LINT 2026-12-30); replaced by the release2 LEF"
   }
  },
  "stage1_views": {
@@ -346,5 +348,30 @@
    "class": "sram",
    "provenance": "NOT signed: sha of the view the S81 release plan rows name, read 2026-12-30 (COORD ruling: explicit entries of their own class)"
   }
+ },
+ "ot_hdc_v41x_attn_tr_x": [
+  {
+   ".lef": "825bff59d57f109fe2a5467c8f48470fa2036682e1e13e77773bf7c49c2c47a3",
+   "_tt.lib": "300ef939adae6bad5ec3c295e92d170dcb007189ff135bf87372e3cbaa0bba83",
+   "_ff.lib": "1f78155f3dd5cccc475f09ff278646497910308be07f05d63a5339e4849d59f4"
+  },
+  {
+   ".lef": "e0fb333cfe7c6e684b7e970c72df6cf43ec017a09a080127ae6ac65d7d98b301",
+   "_tt.lib": "5e783590eab81fbbba0385e26a45e57ca99cf32db629a993e302753920b2b5ef",
+   "_ff.lib": "99b3b5078c9dfa7ee4a978eb0042ba1133d5a27960c06c0a2d894f81fd534e24"
+  },
+  {
+   ".lef": "25cde82092bd945876b66213f2cc9002ae2c7c58f73c2479eaa84fae2ace2027",
+   "_tt.lib": "62d0bdd9a5a3d494509ae3dca02f40add3711ca499371da0725d5f93cea09bd4",
+   "_ff.lib": "f59979d5d82e967be682a9de2729ba960bd8b2cb893c66155fc535aa049baf06"
+  },
+  {
+   ".lef": "c627298b97ac5918a1e40760b7eabdd1dab379bb0c8e8aa97561ec5a6db4b4ed",
+   "_tt.lib": "550e78dfa9f4b08aaeee9df2df0e4ce6a0b1a2540ff63617e6b062628895c5a8",
+   "_ff.lib": "7c137f979ce029022b8c618ad98eb1ab030861b86051cee380d851b156a9e9b8"
+  }
+ ],
+ "signed_provenance": {
+  "ot_hdc_v41x_attn_tr_x": "four variants (xoff0, xoff8, xoff16, xoff24) of the booked dbs 47cc5a7b4ea8, 42f601bf6e2f, e4185f4adcbf, 587db37a6bb2: hub coord/lanes/evidence/DRC-FIX/attn-views-1230/release2 (SHA256SUMS 40e4c3a255db); S81-LINT compare passed for all four (metal, cuts, pins, outline, clock) 2026-12-30, relayed by DIE-S81-B. Owed: M2/V2 pending on the four rows (a signed view is not a DRC pass); early (hold) clock-to-output not proven by S81-LINT; clock joint not traced in a routed parent."
  }
 }
