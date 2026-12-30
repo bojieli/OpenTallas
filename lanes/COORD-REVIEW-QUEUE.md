@@ -48527,3 +48527,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-30 08:25 PST DIED [hub-coord] ot-run oth-ubuntu-3088920-1798645116 on tolerant-swine: rc=1 after 2824 s, ended 08:25:27, log none, cmd: --mem 40 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/screen/33cd83a7f725 --hosts epyc14 -- env OT_LANE=LOGICFIX- | class=NO-LOG cause=rc 1 after 2824 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-30 08:26 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:26Z: MemAvailable 302 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
