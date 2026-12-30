@@ -13819,3 +13819,4 @@
 - 2026-12-30 12:52 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 98 GB, load 157.01 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 12:52 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 134 GB, load 122.11 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 12:54 PST FLEET ALERT epyc8 scratch2 free 97 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 12:54 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=2.09 avg60=1.58; load 98.14
