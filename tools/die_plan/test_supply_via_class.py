@@ -1,5 +1,5 @@
 """The supply via ruling (OWNER 2026-12-25): only VDD/VSS vias of the generated standard grid are deck-only; every other narrower cut blocks."""
-import copy, hashlib, importlib.util, json, subprocess
+import copy, hashlib, importlib.util, io, json, subprocess, sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +14,11 @@ TECH = {"VIA45": [["M4", -23, -12, 23, 12], ["M5", -12, -23, 12, 23], ["V4", -12
         "VIA56": [["M5", -12, -27, 12, 27], ["M6", -23, -16, 23, 16], ["V5", -12, -16, 12, 16]]}
 A45 = dict(name="VIA45_1_2_58_58", block=True, boxes=[["M4", -52, -12, 52, 12], ["M5", -60, -23, 60, 23], ["V4", 17, -12, 41, 12], ["V4", -41, -12, -17, 12]])
 A23 = dict(name="VIA23_1_3_36_36", block=True, boxes=[["M2", -50, -9, 50, 9], ["M3", -45, -14, 45, 14], ["V2", 27, -9, 45, 9], ["V2", -9, -9, 9, 9], ["V2", -45, -9, -27, 9]])
+
+
+def rows_file(rows):
+    """the rows file of the dump: a header line, then one row per line"""
+    return "".join(json.dumps(x) + "\n" for x in [dict(block="b", dbu=1000, arrays={})] + list(rows))
 
 
 def test_the_two_array_definitions_of_the_grid_are_recognised():
@@ -177,7 +182,7 @@ def test_the_new_grid_must_equal_the_old_one_both_ways(monkeypatch, tmp_path, ch
 
     def run(cmd, **k):
         if "-python" in cmd:
-            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [0, 0, 24, 24])]))
         else:
             grid(out, **change)
         return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
@@ -198,7 +203,7 @@ def test_the_recipe_needs_an_origin(monkeypatch, tmp_path, args, code):
 
     def run(cmd, **k):
         if "-python" in cmd:
-            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [0, 0, 24, 24])]))
         else:
             grid(out)
         return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
@@ -218,7 +223,7 @@ def test_a_grid_that_was_not_really_made_again_is_no_verdict(monkeypatch, tmp_pa
     def run(cmd, **k):
         if "-python" in cmd:
             assert "SVC_GRID=/o/o.regen.vias" in cmd
-            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [0, 0, 24, 24])]))
             return subprocess.CompletedProcess(cmd, 0, "", "")
         grid(out)
         return subprocess.CompletedProcess(cmd, rc, "SVC_BEFORE 5\nSVC_EMPTY %d\nSVC_AFTER 5\n" % left, "")
@@ -240,7 +245,7 @@ def test_a_marker_the_cuts_do_not_explain_blocks_the_result(monkeypatch, tmp_pat
         if "-python" not in cmd:
             grid(out)
             return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
-        out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [1000, 1000, 1024, 1024]), ROW("LEGAL", [5000, 1000, 5024, 1024])])))
+        out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [1000, 1000, 1024, 1024]), ROW("LEGAL", [5000, 1000, 5024, 1024])]))
         return subprocess.CompletedProcess(cmd, 0, "", "")
     monkeypatch.setattr(S.subprocess, "run", run)
     m = tmp_path / "m.jsonl"
@@ -272,7 +277,7 @@ def test_declared_removals(monkeypatch, tmp_path, old, new, listed, olddefs, pg,
 
     def run(cmd, **k):
         if "-python" in cmd:
-            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [0, 0, 24, 24])]))
         else:
             grid(out, old=old, new=new, olddefs=olddefs, newdefs=DEF2)
         return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
@@ -306,7 +311,7 @@ def _classify_with_real_connectivity(monkeypatch, tmp_path, listed, new, newdefs
 
     def run(cmd, **k):
         if "-python" in cmd:
-            out.with_suffix(".rows.json").write_text(json.dumps(dict(block="b", dbu=1000, arrays={}, rows=[ROW("COVERED", [0, 0, 24, 24])])))
+            out.with_suffix(".rows.json").write_text(rows_file([ROW("COVERED", [0, 0, 24, 24])]))
         else:
             grid(out, old=V, new=new, olddefs=DEF, newdefs=newdefs)
         return subprocess.CompletedProcess(cmd, 0, "SVC_BEFORE 5\nSVC_EMPTY 0\nSVC_AFTER 5\n", "")
@@ -384,3 +389,67 @@ def test_the_recipe_must_still_be_the_kits(tmp_path):
     (tmp_path / "other.tcl").write_text("pdngen\n")
     with pytest.raises(RuntimeError, match="not the kit's"):
         S.classify(tmp_path / "db.odb", tmp_path / "out.json", recipe=tmp_path / "other.tcl", kit_recipe=k / "pdn.tcl")
+
+
+class Obj:
+    def __init__(self, **kw):
+        for k, v in kw.items():
+            setattr(self, k, lambda *a, _v=v: _v)
+
+
+def shape(layer, x0, y0, x1, y1):
+    return Obj(getTechLayer=Obj(getName=layer), xMin=x0, yMin=y0, xMax=x1, yMax=y1)
+
+
+def fake_design(tmp_path, monkeypatch, n=40):
+    """a grid of n VDD V4 array vias across a 100000 wide die, each under a strap and on two metals; every fifth has no metal below"""
+    block_via = Obj(getName="VIA45_1_2_58_58", getBoxes=[shape(*b) for b in A45["boxes"]])
+    wires, grid = [], []
+    for i in range(n):
+        x = 1000 + i * 2477                                    # some vias sit across a band edge
+        wires.append(Obj(isVia=True, getWireShapeType="STRIPE", getBlockVia=block_via, getViaXY=(x, 500)))
+        wires.append(Obj(isVia=False, getWireShapeType="STRIPE", getTechLayer=Obj(getName="M5"), xMin=x - 60, yMin=0, xMax=x + 60, yMax=1000))
+        if i % 5:
+            wires.append(Obj(isVia=False, getWireShapeType="FOLLOWPIN", getTechLayer=Obj(getName="M4"), xMin=x - 70, yMin=488, xMax=x + 70, yMax=512))
+        grid.append("VDD VIA45_1_2_58_58 {%d 500}" % x)
+    net = Obj(getName="VDD", getSigType="POWER", getSWires=[Obj(getWires=wires)], getWire=None)
+    tech_via = [Obj(getName=k, getBoxes=[shape(*b) for b in v]) for k, v in TECH.items()]
+    block = Obj(getName="fake", getDbUnitsPerMicron=1000, getVias=[block_via], getNets=[net], getInsts=[], getBTerms=[], getDieArea=Obj(xMin=0, xMax=100000))
+    db = Obj(getChip=Obj(getBlock=block), getTech=Obj(getVias=tech_via))
+    odb = type(sys)("odb")
+    odb.dbDatabase, odb.read_db = Obj(create=db), lambda *a: None
+    monkeypatch.setitem(sys.modules, "odb", odb)
+    (tmp_path / "grid").write_text("\n".join(grid) + "\n")
+    monkeypatch.setenv("SVC_ODB", "x")
+    monkeypatch.setenv("SVC_GRID", str(tmp_path / "grid"))
+
+
+def dumped(monkeypatch, bands):
+    monkeypatch.setenv("SVC_BANDS", str(bands))
+    out = io.StringIO()
+    S.dump(out)
+    head, *rows = [json.loads(x) for x in out.getvalue().splitlines()]
+    return head, rows
+
+
+@pytest.mark.parametrize("bands", [2, 7, 100])
+def test_bands_give_the_same_rows_as_one_pass(tmp_path, monkeypatch, bands):
+    fake_design(tmp_path, monkeypatch)
+    head, one = dumped(monkeypatch, 1)
+    head_b, many = dumped(monkeypatch, bands)
+    assert head_b == head
+    assert sorted(many, key=json.dumps) == sorted(one, key=json.dumps)
+    got = S.summarize(iter(many))
+    assert got["cuts"] == 80 and got["rules"]["V4.M5.AUX.2"]["COVERED"] == 64 and got["blocking"] == 16
+    assert got["rules"] == S.summarize(one)["rules"]
+
+
+def test_every_x_is_in_exactly_one_band():
+    edges = S.band_edges(0, 1000, 3)
+    for x in (-5, 0, 333, 334, 666, 999, 1000, 5000):
+        assert sum(lo <= x < hi for lo, hi in edges) == 1
+
+
+def test_the_grid_list_can_be_cut_to_a_band():
+    lines = ["VDD a {10 0}\n", "VDD a {500 0}\n"]
+    assert S.grid_vias(lines, 0, 100) == {("VDD", "a", 10, 0)}

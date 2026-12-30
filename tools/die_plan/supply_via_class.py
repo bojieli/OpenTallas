@@ -34,7 +34,7 @@ Anything else: nothing is covered.
 LIMIT: only vias are compared with the recipe, not wires (with or without this option): a database whose supply straps were cut still reads as the same grid
 as long as its vias match, and connectivity only asks that each net is still one network.  IR drop is not measured.
 Reads only.  exit 0 = nothing blocks, 1 = something blocks, 2 = no verdict (never a pass)."""
-import argparse, collections, hashlib, json, os, re, subprocess, sys
+import argparse, collections, hashlib, json, math, os, re, subprocess, sys
 from pathlib import Path
 
 SCHEMA = "opentallas.supply_via_class.v1"
@@ -131,15 +131,26 @@ ot_write $::env(SVC_GRID) $l
 """
 
 
-def grid_vias(text):
-    """the via list of the regenerated grid -> {(net, via definition, x, y)}"""
+def grid_vias(text, lo=None, hi=None):
+    """the via list of the regenerated grid (a string or lines) -> {(net, via definition, x, y)}; lo / hi keep only vias whose origin x is in that range"""
     out = set()
-    for line in text.splitlines():
+    for line in (text.splitlines() if isinstance(text, str) else text):
         f = line.replace("{", " ").replace("}", " ").split()
         if len(f) != 4:
             raise ValueError("unreadable line in the regenerated grid: %r" % line[:80])
-        out.add((f[0], f[1], int(f[2]), int(f[3])))
+        x = int(f[2])
+        if (lo is None or x >= lo) and (hi is None or x <= hi):
+            out.add((f[0], f[1], x, int(f[3])))
     return out
+
+
+BAND_PAD = 10000                                              # database units: far more than a cut or a via is wide
+
+
+def band_edges(x0, x1, n):
+    """the die cut into n vertical bands -> [(lo, hi)]; the ends are open, so every x is in exactly one band"""
+    e = [x0 + (x1 - x0) * i // n for i in range(1, n)]
+    return list(zip([-math.inf] + e, e + [math.inf]))
 
 
 def via_list(text):
@@ -234,10 +245,12 @@ def judge(cut, layer, own, up, down):
 
 
 def summarize(rows, top=20):
-    """rows = [(layer, class, reason, via name, sig, cut box, net)] -> the per-rule numbers and the first places"""
+    """rows = [(layer, class, reason, via name, sig, cut box, net)], any iterable -> the per-rule numbers and the first places"""
     rule = {}
     where = collections.defaultdict(list)
+    count = 0
     for layer, cls, why, via, sig, box, net in rows:
+        count += 1
         r = rule.setdefault(RULE[layer], dict(LEGAL=0, COVERED=0, BLOCKS=0, blocks_by_reason={}))
         r[cls] += 1
         if cls == "BLOCKS":
@@ -246,7 +259,7 @@ def summarize(rows, top=20):
             if len(where[k]) < top:
                 where[k].append(dict(box=list(box), net=net))
     n = sum(r["BLOCKS"] for r in rule.values())
-    return dict(cuts=len(rows), rules=rule, blocking=n, places=dict(where), verdict="NO-VERDICT" if not rows else "BLOCKS" if n else "COVERED")
+    return dict(cuts=count, rules=rule, blocking=n, places=dict(where), verdict="NO-VERDICT" if not count else "BLOCKS" if n else "COVERED")
 
 
 def split_markers(markers, rows, dbu):
@@ -272,7 +285,8 @@ def split_markers(markers, rows, dbu):
     return out
 
 
-def dump():                                                   # inside openroad -python
+def dump(out):                                                # inside openroad -python
+    """header line {block, dbu, arrays}, then one row per cut; SVC_BANDS vertical bands are held one at a time (the same rows, less memory)"""
     import odb
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from merged_landing_check import wire_patches
@@ -282,12 +296,30 @@ def dump():                                                   # inside openroad 
     boxes = lambda v: [[q.getTechLayer().getName(), q.xMin(), q.yMin(), q.xMax(), q.yMax()] for q in v.getBoxes()]
     tv = {v.getName(): boxes(v) for v in tech.getVias()}
     arr = {v.getName(): generated_array(dict(name=v.getName(), block=True, boxes=boxes(v)), tv) for v in b.getVias()}
-    grid = grid_vias(Path(os.environ["SVC_GRID"]).read_text()) if os.environ.get("SVC_GRID") else set()
-    memo, G, cuts = {}, collections.defaultdict(list), []
     need = {m for p in METALS.values() for m in p}
-    step, n_id = 2000, [0]
+    step = 2000
+    out.write(json.dumps(dict(block=b.getName(), dbu=b.getDbUnitsPerMicron(), arrays={k: v for k, v in arr.items() if v})) + "\n")
+    die = b.getDieArea()
+    for lo, hi in band_edges(die.xMin(), die.xMax(), int(os.environ.get("SVC_BANDS") or 1)):
+        dump_band(odb, b, arr, need, step, boxes, wire_patches, lo, hi, out)
+
+
+def dump_band(odb, b, arr, need, step, boxes, wire_patches, lo, hi, out):
+    """the cuts whose left edge is in [lo, hi); only the metal that reaches [lo, hi + BAND_PAD] is held"""
+    grid = set()
+    if os.environ.get("SVC_GRID"):
+        with open(os.environ["SVC_GRID"]) as fh:
+            grid = grid_vias(fh, lo - BAND_PAD, hi + BAND_PAD)
+    memo, G, cuts, n_id = {}, collections.defaultdict(list), [], [0]
+
+    def keep_cut(layer, q, own):
+        if q[2] - q[0] > BAND_PAD:
+            raise ValueError("a cut wider than the band padding: %s %s" % (layer, q))
+        cuts.append((layer, q, own))
 
     def put(layer, box, net, sig, kind, ident):
+        if box[2] < lo or box[0] > hi + BAND_PAD:
+            return
         s = dict(box=box, net=net, sig=sig, kind=kind, id=ident)
         for i in range(box[0] // step, box[2] // step + 1):
             for j in range(box[1] // step, box[3] // step + 1):
@@ -302,7 +334,8 @@ def dump():                                                   # inside openroad 
         for l, a, c, d, e in memo[k]:
             q = [x + a, y + c, x + d, y + e]
             if l in RULE:
-                cuts.append((l, q, own))
+                if lo <= q[0] < hi:
+                    keep_cut(l, q, own)
             elif l in need:
                 put(l, q, net, sig, "via", n_id[0])
 
@@ -320,7 +353,8 @@ def dump():                                                   # inside openroad 
                     n_id[0] += 1
                     q = [z.xMin(), z.yMin(), z.xMax(), z.yMax()]
                     if l in RULE:                             # a cut drawn as a bare shape: never the generated grid
-                        cuts.append((l, q, dict(net=nm, sig=sg, special=True, shape=sh, array=False, id=n_id[0], via="drawn cut", at=(0, 0))))
+                        if lo <= q[0] < hi:
+                            keep_cut(l, q, dict(net=nm, sig=sg, special=True, shape=sh, array=False, id=n_id[0], via="drawn cut", at=(0, 0)))
                     elif l in need:
                         put(l, q, nm, sg, "strap" if sh == "STRIPE" else "special wire", n_id[0])
         w = n.getWire()
@@ -355,15 +389,13 @@ def dump():                                                   # inside openroad 
                 l = x.getTechLayer()
                 if l and l.getName() in need:
                     put(l.getName(), [x.xMin(), x.yMin(), x.xMax(), x.yMax()], t.getNet().getName(), t.getSigType(), "block pin", 0)
-    rows = []
     for layer, q, own in cuts:
         dn, up = METALS[layer]
         near = lambda l: list({id(s): s for i in range(q[0] // step, q[2] // step + 1) for j in range(q[1] // step, q[3] // step + 1) for s in G[(l, i, j)]
                                if s["box"][0] < q[2] and s["box"][2] > q[0] and s["box"][1] < q[3] and s["box"][3] > q[1]}.values())
         own["regenerated"] = (own["net"], own["via"], own["at"][0], own["at"][1]) in grid
         cls, why = judge(q, layer, own, near(up), near(dn))
-        rows.append((layer, cls, why, own["via"], own["sig"], q, own["net"]))
-    return dict(block=b.getName(), dbu=b.getDbUnitsPerMicron(), rows=rows, arrays={k: v for k, v in arr.items() if v})
+        out.write(json.dumps((layer, cls, why, own["via"], own["sig"], q, own["net"])) + "\n")
 
 
 def read_lyrdb(path):
@@ -405,9 +437,11 @@ def kit_inputs(recipe, kit):
     return dict(sorted(seen.items()))
 
 
-def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None, removals=None):
+def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, source=None, removals=None, bands=1):
     """-> the class report of one database (also written to `out`); raises when the database cannot be read"""
     odb, out = Path(odb).resolve(), Path(out).resolve()
+    if bands < 1:
+        raise ValueError("--bands must be 1 or more")
     raw = out.with_suffix(".rows.json")
     raw.unlink(missing_ok=True)
     base = ["docker", "run", "--rm", "--network", "none", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-e", "HOME=/tmp",
@@ -446,25 +480,37 @@ def classify(odb, out, markers=None, mem_gb=20, recipe=None, kit_recipe=None, so
         ok = ", grid reproduced exactly" if removed is None else ", grid reproduced but for the %d declared removals, supply connectivity PASS" % sum(removed.values())
         regen["recipe_check"] += ok if regen["exact"] else ", grid NOT reproduced"
         env = ["-e", "SVC_GRID=/o/%s" % vias.name]
-    cmd = base + env + ["-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
+    cmd = base + env + ["-e", "SVC_BANDS=%d" % bands, "-e", "SVC_ROWS=/o/%s" % raw.name, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/supply_via_class.py"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode or not raw.is_file():
         raise RuntimeError("supply via dump failed: rc %d: %s" % (r.returncode, (r.stdout + r.stderr)[-1200:]))
-    d = json.loads(raw.read_text())
-    if not (regen or {}).get("exact"):                         # a recipe that makes another grid proves nothing about this one
-        d["rows"] = [r[:1] + ["BLOCKS", "the recipe does not reproduce the grid, " + r[2]] + r[3:] if r[1] == "COVERED" else r for r in map(list, d["rows"])]
-    raw.unlink()
+    with open(raw) as fh:
+        d = json.loads(fh.readline())
+    exact = (regen or {}).get("exact")
+
+    def read_rows():
+        with open(raw) as fh:
+            fh.readline()
+            for line in fh:
+                r = json.loads(line)
+                if not exact and r[1] == "COVERED":            # a recipe that makes another grid proves nothing about this one
+                    r[1], r[2] = "BLOCKS", "the recipe does not reproduce the grid, " + r[2]
+                yield r
+
+    rows = list(read_rows()) if markers is not None else read_rows()
+    totals = summarize(rows)
     h = hashlib.sha256()
     with open(odb, "rb") as fh:
         for part in iter(lambda: fh.read(1 << 22), b""):
             h.update(part)
     rep = dict(schema=SCHEMA, block=d["block"], db_sha256=h.hexdigest(), tool_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-               generated_arrays=sorted(d["arrays"]), regenerated=regen, **summarize(d["rows"]))
+               generated_arrays=sorted(d["arrays"]), regenerated=regen, **totals)
     if markers is not None:
-        rep["markers"] = split_markers(markers, d["rows"], d["dbu"])
+        rep["markers"] = split_markers(markers, rows, d["dbu"])
         if rep["verdict"] == "COVERED" and any(m["blocks"] for m in rep["markers"].values()):
             rep["verdict"] = "BLOCKS"                        # a marker this database's own cuts do not explain
     out.write_text(json.dumps(rep, indent=1))
+    raw.unlink()
     return rep
 
 
@@ -480,10 +526,11 @@ def main(argv=None):
     g.add_argument("--markers", help="new_markers.jsonl of a merged DRC run of this database")
     g.add_argument("--lyrdb", help="deck report of this database")
     ap.add_argument("--mem-gb", type=int, default=20)
+    ap.add_argument("--bands", type=int, default=1, help="judge the die in this many vertical bands, one at a time: the same counts, less memory, more time")
     a = ap.parse_args(argv)
     try:
         marks = [json.loads(x) for x in open(a.markers) if x.strip()] if a.markers else read_lyrdb(a.lyrdb) if a.lyrdb else None
-        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe, a.kit_recipe, a.recipe_source, a.declared_removals)
+        rep = classify(a.odb, a.out, marks, a.mem_gb, a.grid_recipe, a.kit_recipe, a.recipe_source, a.declared_removals, a.bands)
     except Exception as e:  # noqa: BLE001 - no verdict is never a pass
         print("SUPPLY_VIA NO-VERDICT %s: %s" % (type(e).__name__, str(e)[:1300]))
         return 2
@@ -496,7 +543,7 @@ def main(argv=None):
 
 if __name__ == "__main__":
     if os.environ.get("SVC_ROWS"):
-        d = dump()
-        Path(os.environ["SVC_ROWS"]).write_text(json.dumps(d))
+        with open(os.environ["SVC_ROWS"], "w") as fh:
+            dump(fh)
         sys.exit(0)
     sys.exit(main())
