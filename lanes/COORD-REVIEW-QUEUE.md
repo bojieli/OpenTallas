@@ -96644,3 +96644,4 @@ intel3: oth-ubuntu-968087-1798618756.scope
 - 2026-12-30 00:34 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 00:35 PST HOST-DOWN epyc14 since 12-30 08:32 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 00:35 PST trend: intel3 scratch2 303583 MB.
+- 2026-12-30 00:36 PST DIED [DIE-S81] ot-run otrun-tolerant-swine-669046 on tolerant-swine: rc=78 after 824 s, ended 00:36:19, log /tmp/diehelp_hb/tw.log, cmd: --mem 64 --threads 8 --stage /srv/opentallas-scratch2/claude/C1X-A/k353/kit_t4_strip --stage /srv/opentallas-scratch2/claude/DIE-S81-tapwin/ | class=SSH-DROP cause=NOT-RUN on epyc14: ssh ended with status 255 before the command was admitted (ot-run status 255)
