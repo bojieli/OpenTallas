@@ -48443,3 +48443,4 @@ intel3: ok
 - 2026-12-30 08:12 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 116.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 08:12 PST trend: epyc10 scratch2 104638 MB (floor 50 GB), epyc14 scratch2 185638 MB (floor 150 GB).
 - OPS-LANE 08:13 PST trend: intel3 scratch2 163175 MB.
+- 2026-12-30 08:14 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-1948740 on tolerant-swine: rc=78 after 3 s, ended 08:14:54, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/splitword/run_epyc9.log, cmd: --mem 8 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX-C | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (125 of 150 GB scratch free); a draining host takes n
