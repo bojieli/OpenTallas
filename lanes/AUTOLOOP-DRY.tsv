@@ -1,13 +1,13 @@
-# AUTOLOOP dry list 2026-12-30 05:42 PST
-# SETUP rows 46 measured (+26 left out: setup not measured 26) | HELD-REDESIGN 38, NOT-AUTO 2, WATCH 6
-# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 1; held for redesign: KV 11, S81 27
+# AUTOLOOP dry list 2026-12-30 05:52 PST
+# SETUP rows 46 measured (+26 left out: setup not measured 26) | HELD-REDESIGN 38, NOT-AUTO 3, WATCH 5
+# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 2; held for redesign: KV 11, S81 27
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	S81	ot_s81sl_leaf__t15	signoff	-70.9	epyc8	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-SIGN/grt/ot_s81sl_leaf__t15
 WATCH	QC	cbn_q11__cl49ae4555	signoff	-80.5	epyc14		QC-CB-SPREAD-R2 (lane silent)	kit-wave row ENQUEUED/ROUTED kw-qwenco-cbnq11cl49ae4555-1-68558	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/cbn_q11__cl49ae4555/gen__s2aff/cbn_q11__cl49ae4555
 HELD-REDESIGN	S81	serdes__t3	signoff	-110.0	epyc8	s81_misc	S81-SERDES	family s81-serdes under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc14 3_3_place_gp (S81-SERDES)	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t3_d/gen/serdes__t3
 HELD-REDESIGN	S81	serdes__t1__clfe1f0815	signoff	-155.8	epyc9	s81_misc	S81-SERDES	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t1__clfe1f0815_p40b/serdes__t1__clfe1f0815
 WATCH	QC	slw_hc2__cla3497502__cl16607c7a	signoff	-166.4	epyc14		unknown	kit-wave row ENQUEUED/ROUTED kw-qwenco-slwhc2cla3497502cl16607c7a-1-68537	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_hc2__cla3497502__cl16607c7a/gen/slw_hc2__cla3497502__cl16607c7a
-WATCH	S81	gunit__t1	signoff	-171.4	epyc8		KIT-WAVE-1 (lane silent)	NOPROG running epyc9 4_1_cts /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t302/kit4/gen/gunit__t1	/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t298/kit/gen/gunit__t1
+NOT-AUTO	S81	gunit__t1	signoff	-171.4	epyc8	s81_misc	KIT-WAVE-1 (lane silent)	family s81_misc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t298/kit/gen/gunit__t1
 HELD-REDESIGN	S81	serdes__t15__cla3d02796	signoff	-284.3	intel3	s81_misc	S81-SERDES	family s81-serdes under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc14 3_3_place_gp (S81-SERDES)	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t15__cla3d02796_d/gen/serdes__t15__cla3d02796
 HELD-REDESIGN	S81	col_h9_r0_p1__t1__pv697f40c9	route	-97.9	epyc14	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9
 HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	route	-111.6	epyc7	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a_1210182307/gen/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a
