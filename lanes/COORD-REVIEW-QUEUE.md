@@ -95650,3 +95650,4 @@ intel3: ok
 - 2026-12-29 20:01 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 103.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 104.0 h old (> 12 h); no counted database is released;
 - 2026-12-29 20:02 PST FLEET-FIX local machine / free 55 GB, back above 40 GB
 - OPS-LANE 20:04 PST trend: intel3 scratch2 168727 MB.
+- 2026-12-29 20:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (171 GB) at 2026-12-30T04:05:01Z.
