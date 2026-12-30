@@ -47426,3 +47426,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope,oth-ubuntu-3173463-1798626520.scope
 - 03:57 DIE-QC epyc14 scratch2 free 573 GB, falling 103 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 03:56 PST trend: intel3 scratch2 203380 MB.
 - 2026-12-30 03:57 PST FLEET load table: 2026-12-30T11:57:52Z | intel2 62.33/112 151GB MemAvailable, disk 93% used | epyc7 45.34/96 198GB MemAvailable, disk 97% used | epyc8 134.75/96 166GB MemAvailable, disk 92% used | epyc9 108.39/96 39GB MemAvailable, disk 98% used | epyc10 118.86/96 143GB MemAvailable, disk 95% used | epyc13 54.33/96 280GB MemAvailable, disk 99% used | epyc14 113.49/96 205GB MemAvailable, disk 92% used | intel3 53.10/112 337GB MemAvailable, disk 95% used
+- OPS-LANE 03:58 PST trend: epyc10 scratch2 435064 MB (floor 50 GB), epyc14 scratch2 583845 MB (floor 150 GB).
