@@ -48444,3 +48444,4 @@ intel3: ok
 - OPS-LANE 08:12 PST trend: epyc10 scratch2 104638 MB (floor 50 GB), epyc14 scratch2 185638 MB (floor 150 GB).
 - OPS-LANE 08:13 PST trend: intel3 scratch2 163175 MB.
 - 2026-12-30 08:14 PST DIED [LOGICFIX-COL] ot-run otrun-tolerant-swine-1948740 on tolerant-swine: rc=78 after 3 s, ended 08:14:54, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/splitword/run_epyc9.log, cmd: --mem 8 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/splitword -- /srv/opentallas-scratch2/claude/LOGICFIX-C | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (125 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 08:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7208 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
