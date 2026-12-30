@@ -49109,3 +49109,4 @@ intel3: ok
 - OPS-LANE 10:48 PST trend: intel3 scratch2 132466 MB.
 - 2026-12-30 10:50 PST FLEET epyc14 scratch2 free 78 GB (< 150): fleet floor alarm
 - 2026-12-30 10:50 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 118.7 h old (> 12 h); no counted database is released;
+- OPS-LANE 10:50 PST trend: epyc10 scratch2 109496 MB (floor 50 GB), epyc14 scratch2 79701 MB (floor 150 GB). ALARM epyc14 below 90 GB;
