@@ -202,3 +202,20 @@ def test_ot7_widens_congestion_report_totals():
         "total_resource", "total_demand", "total_overflow",
         "total_h_overflow", "total_v_overflow",
     }
+
+
+def test_ot8_adds_the_box_pin_fix():
+    patch_name = "82-drt-box-pin-access.patch"
+    assert series("series_ot8") == series("series_ot7") + [patch_name]
+
+    patch = HERE / patch_name
+    files = patch_files(patch)[0]
+    assert files == ["src/drt/src/db/drObj/drAccessPattern.h", "src/drt/src/dr/FlexDR.h",
+                     "src/drt/src/dr/FlexDR_init.cpp"]
+    text = patch.read_text()
+    # the stock abort stays reachable (no access point at all, or no wire on the pin) and can be asked for by the knob
+    assert "OT_DRT_BOX_PIN" in text and "9181" in text
+    regress = (HERE / "regress_drt_box_pin.sh").read_text()
+    for case in ("drt_box_pin_fixed", "drt_box_pin_routed", "drt_box_pin_uncut"):
+        assert (HERE / (case + ".def")).is_file() and case in regress
+    assert re.search(r"run drt_box_pin_fixed\s+0\s+abort", regress)

@@ -1,0 +1,14 @@
+# ot7 plus patch 82: a work box that leaves all of a pin's access points outside uses the points where the wiring touches it (DRT-1231).
+00-grt-transition-mode-v3.patch
+10-grt-net-layer-range.patch
+20-gpl-td-top-overflow.patch
+30-rsz-blockage-aware-sites.patch
+40-rsz-dont-touch-skip.patch
+50-est-net-layer-rc.patch
+60-rsz-remove-buffers-list.patch
+70-rsz-dont-touch-skip-default.patch
+71-grt-overflow-iter-log.patch
+72-grt-layer-budget-residual.patch
+80-drt-top-wrongway.patch
+81-grt-congestion-report-totals.patch
+82-drt-box-pin-access.patch
