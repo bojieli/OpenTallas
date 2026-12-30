@@ -50635,3 +50635,4 @@ intel3: ok
 - 2026-12-30 15:39 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-1842448 on tolerant-swine: rc=78 after 9 s, ended 15:39:26, log none, cmd: --mem 140 --threads 8 --disk 12 --die --hosts epyc9,epyc13,epyc7,epyc10 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DI | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (83 of 150 GB scratch free), epyc13 DRAINING (96 of 
 - 2026-12-30 15:39 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 23:39Z
 - 15:39 DIE-QC epyc14 scratch2 free  GB, falling 174 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 15:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 67df74ef503b (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB

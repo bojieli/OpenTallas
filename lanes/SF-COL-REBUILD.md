@@ -137,3 +137,6 @@ Open (label per stage: routed / timing / DRC):
 4. Ready, never launched (pictures OK, lists built): pv291547b4 (intel2, copy epyc7), pv110cabb8, pvf9acce4c (intel2). Before route: release_extra present.
 5. Other D2 carriers not yet prepared: rest of the ~139 (fp216.tsv).
 6. Also owed: CKSDC OK line per db to COUNT before any count; route_bind base-sha ruling on swapped bases.
+
+## Note 2026-12-30T23:35Z (from COORD)
+FLEET2 paused container s81col-c3-pv74ebbc00-1219055-3 on epyc8 (disk at 51 GB, its floor). Not killed. Do not unpause; FLEET2 will when there is room. (Not independently checked by this lane.)
