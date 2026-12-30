@@ -11,7 +11,12 @@
 // Reports the latency from a row's last lane-word arrival (cap pin) to its leaf write.
 // +DIR=<vector dir> +T=<edges> +NW=<rows>
 module tb_s81sl_cap_p1;
-    parameter integer MUT = 0;
+    parameter integer MUT = 0;        // wrapper mutant of ot_s81sl_cap_p1 (1 output register bypassed, 2 cfg_v register bypassed)
+    parameter integer CORE_MUT = 0;   // ot_s81sl_cap mutant planted in the core by cap_p1_bench.sh (selects the probe path)
+    // STG: extra edges of the stimulus net in front of the cluster since the golden calendar was written: dsfd_rstg has 2
+    // flops per return stage since dc23a738f34 (10-24, input pin register), so every lane word, and with it every leaf
+    // write, comes 1 edge later.  A different rstg depth must fail here (arrival edges are checked exactly).
+    localparam integer STG = 1;
     reg clk = 0, rst_n = 0;
     always #0.5 clk = ~clk;
     integer cyc = 0;
@@ -68,10 +73,10 @@ module tb_s81sl_cap_p1;
             if (r != 1) break;
             if (kind[7:0] == "A") begin
                 r = $fscanf(fe, "%d %d %h %h", i0, i1, x0, x1);
-                ea_e[nA] = i0 + 1; ea_l[nA] = i1; nA = nA + 1;
+                ea_e[nA] = i0 + 1 + STG; ea_l[nA] = i1; nA = nA + 1;
             end else begin
                 r = $fscanf(fe, "%d %d %d %d %h %d %d %d", i0, i1, i2, i3, x0, i4, i5, i6);
-                ew_e[nE] = i0 + 2; ew_l[nE] = i1; ew_p[nE] = i2; ew_a[nE] = i3; ew_d[nE] = x0; ew_la[nE] = i6 + 1;
+                ew_e[nE] = i0 + 2 + STG; ew_l[nE] = i1; ew_p[nE] = i2; ew_a[nE] = i3; ew_d[nE] = x0; ew_la[nE] = i6 + 1 + STG;
                 ew_hit[nE] = 0; nE = nE + 1;
             end
         end
@@ -93,10 +98,10 @@ module tb_s81sl_cap_p1;
     end
     // split form (S81U-CAP2): the lane pin flops live in the tree leaves, fcause in the root leaf
     wire [7:0] rvq; wire [15:0] fcause;
-    generate if (MUT == 0) begin : g_h
+    generate if (CORE_MUT == 0) begin : g_h
         assign rvq = {dut.u_core.g_hard.u_te.rv_q, dut.u_core.g_hard.u_tw.rv_q}; assign fcause = dut.u_core.g_hard.u_rt.fcause;
     end else begin : g_m
-        assign rvq = {dut.u_core.g_hard.u_te.rv_q, dut.u_core.g_hard.u_tw.rv_q}; assign fcause = dut.u_core.g_hard.u_rt.fcause;
+        assign rvq = {dut.u_core.g_mut.u_te.rv_q, dut.u_core.g_mut.u_tw.rv_q}; assign fcause = dut.u_core.g_mut.u_rt.fcause;
     end endgenerate
     // checks: the value registered at posedge cyc is visible at the following negedge
     integer j, found;

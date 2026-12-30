@@ -15,7 +15,7 @@ srcs="rtl/lib/ot_rst_relay.sv rtl/hdc/ot_hdc_delay.sv rtl/hdc/ot_hdc_delay_rf.sv
  rtl/dsrom_sys/s81_dv/slice/ot_s81sl_cap.sv rtl/dsrom_sys/s81_dv/slice/test/tb_s81sl_cap.sv"
 if [ ! -x $O/obj/Vtb_s81sl_cap ]; then
   /usr/bin/time -v -o $O/time_build.log $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -GMUT=$M \
-    --top-module tb_s81sl_cap -Mdir $O/obj $srcs --build-jobs ${J:-4} -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O0" \
+    --top-module tb_s81sl_cap -Mdir $O/obj $srcs --build-jobs ${J:-4} -MAKEFLAGS "$(command -v ccache >/dev/null || echo OBJCACHE=) OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O0" \
     > $O/build.log 2>&1 || { echo "BUILD_FAILED"; grep -m8 -E "%Error" $O/build.log; tail -n 4 $O/build.log; exit 3; }
 fi
 # a missing vector dir is generated: the real-shape stream (3 phases x 320 rows, seed 1) of the committed evidence
