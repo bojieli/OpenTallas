@@ -49367,3 +49367,4 @@ intel3: ok
 - 2026-12-30 11:49 PST DIED [KV-UNR-PC] ot-run otrun-civil-redfish-385636 on civil-redfish: rc=78 after 4 s, ended 19:49:50 env=wave+12, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u7/pnr.run.u7.log, cmd: --strict-host --no-spill --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u7 --hosts  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (149 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 11:50 PST FLEET epyc14 scratch2 free 75 GB (< 150): fleet floor alarm
 - 2026-12-30 11:50 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (21 GB) at 2026-12-30T19:50:01Z.
+- 2026-12-30 11:50 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 95 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
