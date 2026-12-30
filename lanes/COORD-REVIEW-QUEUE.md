@@ -50610,3 +50610,5 @@ intel3: ok
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection timed out during banner exchange (outside ot-run; reported only, nothing stopped)
 - OPS-LANE 15:30 PST trend: intel3 scratch2 78460 MB.
 - 2026-12-30 15:30 PST FLEET bigproc epyc14 15:30 PST: Connection to 88.216.197.85 port 22 timed out (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 15:31 PST trend: epyc10 scratch2 89212 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 15:31 PST DIED [COUNT] ot-run otrun-tolerant-swine-1720976 on tolerant-swine: rc=78 after 4 s, ended 15:31:03, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/6123686adf0f --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (81 of 150 GB scratch free); a draining host takes no
