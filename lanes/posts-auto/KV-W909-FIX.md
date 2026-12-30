@@ -1,0 +1,1 @@
+- 2026-12-30 01:44 PST DONE [KV-W909-FIX] ot-run oth-ubuntu-2130238-1798621864 on loved-redfish: rc=0 after 1986 s, ended 09:44:06, log /srv/opentallas-scratch2/claude/KV-W909-FIX/ot.log, cmd: --mem 20 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-W909-FIX --hosts epyc7 --strict-host -- bash /srv/opentallas-scratch2/claude/K
