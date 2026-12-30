@@ -50325,3 +50325,4 @@ intel3: ok
   | epyc13 | 230 GB | 0 | 107 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 185 GB | 0 | 76 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 14:18 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-2844716 on renewed-glider: rc=78 after 2 s, ended 22:18:38 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
