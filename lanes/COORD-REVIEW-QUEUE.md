@@ -50586,3 +50586,14 @@ intel3: ok
 - 2026-12-30 15:23 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-3730327 on renewed-glider: rc=78 after 2 s, ended 23:23:58 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (108 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 15:25 PST trend: epyc10 scratch2 89339 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 ?; epyc9 99% 109G; epyc10 99% 88G; epyc7 99% 82G; intel3 98% 78G;
+- OPS-LANE 15:25 PST trend: intel3 scratch2 79389 MB.
+- 2026-12-30 15:25 PST FLEET ALERT epyc8 scratch2 free 53 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+# UNIT-FAIL 2026-12-30 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,m11-ledger-push.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
