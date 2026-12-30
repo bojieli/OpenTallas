@@ -48933,3 +48933,4 @@ intel3: ok
 - 2026-12-30 10:05 PST DONE 10:05 hourly: 635 any / 109 current (+1 / +0 vs 08:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 105 GB, load 213.65 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 10:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 124 GB, load 56.40 (hw threads 96), job threads ?/?. Redirect the next launches.
