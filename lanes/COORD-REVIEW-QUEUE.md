@@ -97069,3 +97069,4 @@ intel3: oth-ubuntu-1909572-1798622023.scope
   | epyc14 | 136 GB | 17 (1244 GB, oldest 0.1 h) | 678 GB free | new folders ok |
   | intel3 | 161 GB | 8 (821 GB, oldest 0.1 h) | 241 GB free | new folders ok |
 - 2026-12-30 02:31 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 02:31 PST RENDER [SMELL-WATCH -> RD-APPLY-LEP; cc COORD] 1 checkpoint render(s) started: dsdv_slice_lepe_mu_C__t1 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/RD-APPLY-LEP/s2_lepe/work/gen/dsdv_slice_lepe_mu_C__t1/vis_review/place-gp-1230-0230PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
