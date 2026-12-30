@@ -47717,3 +47717,5 @@ intel3: oth-ubuntu-3173463-1798626520.scope
 - 2026-12-30 05:09 PST 04:05 hourly: signed any plan 641 | current 100 (was 641/100 at 03:05; +0/+0). Types signed: S81 5 HEAD 0 QC 1 KV 4 HBM 86 + 4t. Deferred hbm:4,head:31,kv:83,qc:180,s81:118, retired head:1,kv:24,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-30 05:10 PST FLEET epyc8 disk 05:10 PST: 94% used, 461 GB free (posted on change only: bucket or >=15 GB step; last 483 GB)
 - 2026-12-30 05:10 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 113.1 h old (> 12 h); no counted database is released;
+- 2026-12-30 05:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 160 GB, load 62.81 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 05:10 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 367 GB, load 107.09 (hw threads 96), job threads ?/?. Redirect the next launches.
