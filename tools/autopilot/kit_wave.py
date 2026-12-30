@@ -12862,7 +12862,7 @@ CHAIN_WAIT_SLICE_S = 1800                                # one ot-wait --kit cal
 CHAIN_NOT_RUN_RETRIES = 2                                # ot-run answered NOT RUN (never admitted) / signoff_chain deferred (rc 75): relaunch
 CHAIN_RETRY_WAIT_S = 120
 CHAIN_STAGES = GT.CHAIN_STAGES
-CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK")
+CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK", "OT_SELF_ALIAS")
 STAGE1_SPOOL_PY = r'''
 import hashlib, json, os, socket, sys, time
 a = json.loads(sys.argv[1]); out = {}
@@ -28343,8 +28343,9 @@ def self_ssh_env(hostname=None, env=None):
     env = os.environ if env is None else env
     alias = SELF_ALIAS.get(hostname or os.uname().nodename)
     shim = str(Path(__file__).resolve().parent.parent / "fleet" / "selfssh")
+    if alias:
+        env["OT_SELF_ALIAS"] = alias                    # also when the shim is inherited: PATH may carry it while the variable was dropped
     if alias and shim not in env.get("PATH", "").split(":"):
-        env["OT_SELF_ALIAS"] = alias
         env["PATH"] = shim + ":" + env.get("PATH", "/usr/bin:/bin")
     return alias
 

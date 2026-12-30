@@ -4221,8 +4221,8 @@ def self_ssh_local(node=None, env=None):
         return None
     env.setdefault("OT_RUN_SELF_ALIAS", alias)
     shim = os.path.join(os.path.dirname(os.path.realpath(__file__)), "selfssh")
+    env["OT_SELF_ALIAS"] = alias                        # also when the shim is inherited: PATH may carry it while the variable was dropped
     if shim not in env.get("PATH", "").split(":"):
-        env["OT_SELF_ALIAS"] = alias
         env["PATH"] = shim + ":" + env.get("PATH", "/usr/bin:/bin")
     return alias
 
