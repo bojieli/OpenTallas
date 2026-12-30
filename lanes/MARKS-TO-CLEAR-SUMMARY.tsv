@@ -22,15 +22,15 @@ S81	merged-deck-not-run	140	check-only
 S81	record-DRC-rule FAIL	95	ECO
 S81	layout-to-replace	73	re-route
 S81	open-pins-cfg7_seq	62	ECO
-S81	merged-deck-fail-spacing	41	ECO
+S81	merged-deck-fail-spacing	42	ECO
 S81	archive-pending	40	check-only
 S81	record-DRC-NOT-MEASURED	36	check-only
 S81	PRL	33	re-route
-S81	keepout	23	ECO
 S81	router-DRC>0	23	ECO
+S81	keepout	22	ECO
 S81	repair-controls-unproven	18	check-only
 S81	no-die-bay-readback	15	check-only
-S81	slot-fit	9	re-route
+S81	slot-fit	8	re-route
 S81	pin-moved	5	re-route
 S81	signed-source-unverified	5	re-sign-off
 S81	slot-not-checked	1	check-only
