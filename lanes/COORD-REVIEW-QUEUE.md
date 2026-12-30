@@ -49199,3 +49199,5 @@ intel3: ok
   | intel3 | 78 GB | 0 | 136 GB free | new job folders REFUSED (DRAINING) |
 - OPS-LANE 11:14 PST trend: intel3 scratch2 138163 MB.
 - 2026-12-30 11:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7388 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 11:15 PST trend: epyc10 scratch2 225070 MB (floor 50 GB), epyc14 scratch2 82612 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 11:15 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 2 kit-class(es): rollkit short_in [SILENT] epyc13: log silent 1.3 h (> 1 h); render no-odb-yet | deck m8w [SILENT] epyc8: log silent 1.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
