@@ -39195,3 +39195,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - OPS-LANE 04:22 PST trend: epyc10 scratch2 121753 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 04:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2778106 on tolerant-swine: rc=78 after 3 s, ended 04:24:04, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (118 of 150 GB scratch free), epyc8 DRAINING (37 of 
+- OPS-LANE 04:24 PST trend: intel3 scratch2 48570 MB.
+- 2026-12-31 04:24 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-1684772 on loved-redfish: rc=78 after 3 s, ended 12:24:41, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
+2026-12-31 04:24:39 KV-HUBHG ALERT hub scratch2 free 33 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
