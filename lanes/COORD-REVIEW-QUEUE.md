@@ -52014,3 +52014,4 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 220.3 h: no stage log, cpu idle 0.0 cores, job 220.3 h (hung)
 - 2026-12-30 22:53 PST FLEET watch: epyc10 MemAvailable 7.6% (line 10%, level 1). Top 3 by memory: 190 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;60 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253;55 GB /vigilant_hofstadter paused=false ; No action by me.
 - 2026-12-30 22:53 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 22:54 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
