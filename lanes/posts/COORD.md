@@ -14004,3 +14004,4 @@
 - 2026-12-30 20:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:20
 - 2026-12-30 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 56G; epyc14 ?; epyc9100% 65G; epyc10 99% 128G; epyc7100% 58G; intel3 99% 50G;
 - 2026-12-30 20:25 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 48 GB, load 22.97 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 20:29 PST FLEET ALERT epyc8 scratch2 free 55 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
