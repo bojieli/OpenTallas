@@ -41294,3 +41294,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:43 PST trend: epyc10 scratch2 104863 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 2026-12-31 13:44:39 KV-HUBHG ALERT hub scratch2 free 14 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 13:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8978 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- OPS-LANE 13:47 PST trend: intel3 scratch2 30975 MB.
+- 2026-12-31 13:47 PST [PLACE-S81-LEAF watch] LIVE
