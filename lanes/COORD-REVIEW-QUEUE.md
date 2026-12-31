@@ -51779,3 +51779,4 @@ epyc14: SSH-FAILED
 intel3: ok
 - OPS-LANE 21:27 PST trend: intel3 scratch2 124695 MB.
 - 2026-12-30 21:27 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 144 GB, load 107.34 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 21:27 PST FLEET watch: epyc10 MemAvailable 4.9% (line 10%, level 2). Top 3 by memory: 239 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;68 GB /so_347452_short_42c81d6baf paused=false oth-ubuntu-1297632-1798643062;61 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
