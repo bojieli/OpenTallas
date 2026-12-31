@@ -1,4 +1,4 @@
-# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-30 20:24
+# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-30 20:31
 class	baseline_units	baseline_time	units_now	cleared	fix_route	job_id	note
 die-obligation	46	2026-12-10 13:41	577	-531	ECO	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (ties/relay/receipts; nothing launched; DIE-QC overloaded)	
 router-DRC>0	29	2026-12-10 15:41	159	-130	ECO	lane:S81-WIDEN-BIND successor a59551a93e7971113: t16 -> oth-ubuntu-2342730-1796922464; t5 kv_leaf and t25__cl55642d17 no job	68 of the 97 at 13:41 were read from archived signoff.json (not cleared by a fix); re-baselined at 29 (28-29 real counts)
@@ -22,6 +22,6 @@ slot-not-checked	4	2026-12-10 13:41	3	1	check-only	lane:KV-AREA-HUB ae4d82f17a5b
 parameters-default	1	2026-12-10 13:41	2	-1	re-route	lane:KV-AREA a7721fd6e05af3124: NO JOB (needs a new pair-image compile: TOKEN lane ae1df3279a2f1f41b, kv_pair_regen.py; its last PASS was for plan 777f3fd8d205 and the KV plan has changed to varP5/varF2; KV-AREA asked TOKEN for the unit id and ETA)	
 old-stack	12	2026-12-10 13:41	1	11	re-route	lane:KV-AREA a7721fd6e05af3124: NO RUNNING JOB (rebuilds queue behind hub_Wi/pv2 on plan 51f8705223e97107; unit ids to follow)	
 gate-unverifiable	2	2026-12-10 13:41	0	2	re-sign-off	lane:RECORDS-HYGIENE	
-not-equivalent	4	2026-12-10 13:41	0	4	re-route	lane:PENDING (owner 12-10), no job needed	
 trim-spacing	1	2026-12-18 09:40	0	1	re-route	no owner	
+not-equivalent	4	2026-12-10 13:41	0	4	re-route	lane:PENDING (owner 12-10), no job needed	
 counted-bytes-not-found	30	2026-12-16 23:10	0	30	check-only	no owner	
