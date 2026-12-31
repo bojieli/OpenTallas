@@ -50918,3 +50918,14 @@ intel3: ok
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 214.3 h: no stage log, cpu idle 0.0 cores, job 214.3 h (hung)
 - 2026-12-30 16:52 PST DIED [COUNT] ot-run otrun-tolerant-swine-3039511 on tolerant-swine: rc=78 after 3 s, ended 16:52:48, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/be95616542fa --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (90 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 16:52 PST DIED [COUNT] ot-run otrun-tolerant-swine-3041768 on tolerant-swine: rc=78 after 1 s, ended 16:52:53, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/162aa24a3d18 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (95 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 16:53 PST FLEET-FIX HOST TABLE 00:53Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 77 GB free < floor 150 GB  |
+  | epyc7 | 114 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 43 GB | 1 (26 GB, oldest 0.1 h) | 110 GB free | new folders ok |
+  | epyc9 | 528 GB | 0 | 95 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 71 GB | 0 | 54 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 455 GB | 0 | 90 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 70 GB | 1 (195 GB, oldest 0.1 h) | 52 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 240 GB | 0 | 64 GB free | new job folders REFUSED (DRAINING) |
