@@ -51092,3 +51092,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 40 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 2026-12-30 17:44:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 17:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7778 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 17:45 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:45

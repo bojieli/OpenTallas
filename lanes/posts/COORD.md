@@ -13940,3 +13940,4 @@
 - 2026-12-30 17:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 17 GB < 20 GB
 - 2026-12-30 17:42 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 50 GB, load 49.37 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 17:43 PST FLEET hourly rt/current promotion: 74f07946627d -> 0c4b6f4fbb0f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 17:45 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:45
