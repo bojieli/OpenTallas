@@ -51765,3 +51765,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 21:21 PST DIED [SVC-HI] ot-run otrun-civil-redfish-128084 on civil-redfish: rc=78 after 3 s, ended 05:21:36, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (148 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 21:22 PST trend: intel3 scratch2 88219 MB.
 - 2026-12-30 21:22 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.2 h old (> 12 h); no counted database is released;
+- OPS-LANE 21:24 PST trend: epyc10 scratch2 151709 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+2026-12-30 21:24:38 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-30 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 53G; epyc14 ?; epyc9100% 64G; epyc10 99% 147G; epyc7 99% 90G; intel3 98% 87G;
