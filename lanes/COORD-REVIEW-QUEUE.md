@@ -51238,3 +51238,4 @@ intel3: ok
 - 2026-12-30 18:31 PST HOST-DOWN epyc14 since 12-31 02:29 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 18:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 18:31 PST DIED [COUNT] ot-run otrun-tolerant-swine-380081 on tolerant-swine: rc=78 after 4 s, ended 18:31:56, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/112bac378925 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (68 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 18:32 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.4 h old (> 12 h); no counted database is released;
