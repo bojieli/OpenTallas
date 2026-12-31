@@ -12469,3 +12469,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-31 10:10 PST DISK-WARN intel2 /srv/opentallas-scratch: only 93 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-31 10:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 16224 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 17 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-31 10:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 16 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-31 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8813 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
