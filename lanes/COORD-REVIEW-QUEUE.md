@@ -40248,3 +40248,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 08:46 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2768681 on renewed-glider: rc=78 after 2 s, ended 16:46:28, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 08:46 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:46Z: MemAvailable 231 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-31 08:47 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 08:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
