@@ -52191,3 +52191,5 @@ intel3: ok
 - OPS-LANE 23:32 PST trend: intel3 scratch2 80033 MB.
 - 2026-12-30 23:33 PST HOST-UP epyc14 after 21 min
 - OPS-LANE 23:33 PST trend: epyc10 scratch2 112182 MB (floor 50 GB), epyc14 scratch2 48215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 23:34 PST DIED [COUNT] ot-run otrun-tolerant-swine-1869198 on tolerant-swine: rc=78 after 4 s, ended 23:34:13, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (84 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 23:34 PST DIED [COUNT] ot-run otrun-tolerant-swine-1869199 on tolerant-swine: rc=78 after 5 s, ended 23:34:14, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (84 of 150 GB scratch free); a draining host takes no
