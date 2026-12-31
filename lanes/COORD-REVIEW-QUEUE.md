@@ -51998,3 +51998,5 @@ intel3: ok
 - OPS-LANE 22:47 PST trend: intel3 scratch2 124135 MB.
 - 2026-12-30 22:47 PST DIED [hub-coord] ot-run oth-ubuntu-3792128-1798676734 on tolerant-swine: rc=1 after 37722 s, ended 22:47:50, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/swprep_cl8b686b3e.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/swap/jobs/prep_cl8b686b3e --hosts epyc14 -- env OT_LANE=LO | class=SSH-DROP cause=Connection to 88.216.197.85 port 22 timed out
 - 2026-12-30 22:48 PST HOST-DOWN epyc14 since 12-31 06:44 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 22:48 PST trend: epyc10 scratch2 115994 MB (floor 50 GB), epyc14 scratch2 49251 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 22:49 PST HOST-UP epyc14 after 5 min
