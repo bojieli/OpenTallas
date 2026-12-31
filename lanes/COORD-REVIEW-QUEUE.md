@@ -51816,3 +51816,4 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB  |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 376 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 21:38 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 135 GB, load 102.99 (hw threads 96), job threads ?/?. Redirect the next launches.
