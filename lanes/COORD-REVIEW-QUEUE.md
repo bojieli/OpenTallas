@@ -52286,3 +52286,14 @@ intel3: ok
 - 2026-12-31 00:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 6 flagged of 114 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 1, 'YOUNG': 29, 'NO-DATA': 36, 'PROGRESS': 13, 'PAUSED': 30}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 33.4 h] REPORT-ONLY: lane-own kit (D; epyc14 1729988 job [NO-PROGRESS: no new non-iteration log line for 17.4 h] REPORT-ONLY: lane-own kit (D; epyc14 1985272 job [NO-PROGRESS: no new non-iteration log line for 17.2 h] REPORT-ONLY: lane-own kit (D; epyc14 3624453 sta_new [NO-PROGRESS: no new non-iteration log line for 12.3 h] REPORT-ONLY: lane-own kit (D; epyc9 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 15.8 h] REPORT-ONLY: lane-own kit (S; intel3 dsdv_slice_c1x_C__t8 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 3604 at round 10 > 1000] 
 - 2026-12-31 00:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 00:02 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 106 GB, load 57.96 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 00:03 PST trend: intel3 scratch2 73247 MB.
+- 2026-12-31 00:03 PST FLEET HOSTS TABLE 2026-12-31 00:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 545 / 1007 | 84 | 12.67 / 96 | ? / ? | -
+  epyc8 | 462 / 1007 | 51 | 41.48 / 96 | ? / ? | -
+  epyc9 | 218 / 1007 | 86 | 13.11 / 96 | ? / ? | -
+  epyc10 | 78 / 1007 | 106 | 57.96 / 96 | ? / ? | MEM<100GB
+  epyc13 | 753 / 1007 | 74 | 20.99 / 96 | ? / ? | -
+  epyc14 | 232 / 1007 | 43 | 30.97 / 96 | ? / ? | -
+  intel3 | 541 / 1007 | 71 | 33.24 / 112 | ? / ? | -
+  intel2 | 537 / 1007 | 37 | 10.53 / 112 | ? / ? | -
