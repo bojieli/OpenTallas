@@ -51587,3 +51587,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 128.4 h old (> 12 h); no counted database is released;
 - 2026-12-30 20:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 20:31 PST SMELL [SMELL-WATCH -> C1X-B2; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t1 4_1_cts [CTS] epyc10: CTS stage 2.1 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t1_c20/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 20:32 PST trend: intel3 scratch2 50352 MB.
+- OPS-LANE 20:32 PST trend: epyc10 scratch2 129655 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
