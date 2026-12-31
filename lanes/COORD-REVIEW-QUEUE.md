@@ -50916,3 +50916,4 @@ intel3: ok
   NO-PROGRESS epyc10 be95616542fa sta_new stage 6.8 h job 18.3 h: no new meaningful log line for 6.8 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 214.3 h: no stage log, cpu idle 0.0 cores, job 214.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 214.3 h: no stage log, cpu idle 0.0 cores, job 214.3 h (hung)
+- 2026-12-30 16:52 PST DIED [COUNT] ot-run otrun-tolerant-swine-3039511 on tolerant-swine: rc=78 after 3 s, ended 16:52:48, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/be95616542fa --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (90 of 150 GB scratch free); a draining host takes n
