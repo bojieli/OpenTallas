@@ -1,11 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 06:08:46	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:grt	0	1147	no	-
-2026-12-24 06:09:19	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224021432/gen/hd_lep0N:cts	124	1850	yes	-
-2026-12-24 06:09:21	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224021432/gen/hd_lep0N:cts	124	2	yes	-
-2026-12-24 06:12:26	civil-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1224024548/gen/glue:route	124	1813	yes	-
-2026-12-24 06:15:46	loved-redfish	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl19bb38ef_1224032425/gen/slw_su_c__cl19bb38ef:cts	124	1819	yes	-
-2026-12-24 06:16:47	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1822	yes	-
-2026-12-24 06:17:49	loved-redfish	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl19bb38ef_1224032425/gen/slw_su_c__cl19bb38ef:cts	0	122	no	-
 2026-12-24 06:38:57	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	124	1811	yes	-
 2026-12-24 06:42:40	civil-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1224024548/gen/glue:route	124	1814	yes	-
 2026-12-24 06:47:14	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1826	yes	-
