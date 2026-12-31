@@ -39355,3 +39355,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 05:11 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-305560 on renewed-glider: rc=78 after 1 s, ended 13:11:54, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (62 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 05:12 PST trend: epyc10 scratch2 116408 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 05:14 PST trend: intel3 scratch2 47030 MB.
+- 2026-12-31 05:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 30 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
