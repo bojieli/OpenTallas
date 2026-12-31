@@ -51039,3 +51039,4 @@ intel3: ok
 - 2026-12-30 17:21 PST DIED [COUNT] ot-run otrun-tolerant-swine-3488234 on tolerant-swine: rc=78 after 1 s, ended 17:21:58, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/9f80815233a6 --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (73 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 17:25 PST FLEET epyc14 scratch2 free 53 GB (< 150): fleet floor alarm
 - 2026-12-30 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 102G; epyc14 ?; epyc9 99% 94G; epyc10 99% 89G; epyc7 99% 75G; intel3 99% 64G;
+- OPS-LANE 17:25 PST trend: epyc10 scratch2 74774 MB (floor 50 GB), epyc14 scratch2 53449 MB (floor 150 GB). ALARM epyc14 below 90 GB;
