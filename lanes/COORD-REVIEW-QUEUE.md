@@ -50929,3 +50929,5 @@ intel3: ok
   | epyc13 | 455 GB | 0 | 90 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 70 GB | 1 (195 GB, oldest 0.1 h) | 52 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 240 GB | 0 | 64 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 16:53 PST DIED [COUNT] ot-run otrun-tolerant-swine-3050118 on tolerant-swine: rc=78 after 1 s, ended 16:53:29, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/1ca61e990b40 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (95 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 16:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 77 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
