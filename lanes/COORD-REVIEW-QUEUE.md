@@ -41082,3 +41082,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-31 12:25 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2952646 on tolerant-swine: rc=78 after 2 s, ended 12:25:27, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (92 of 150 GB scratch free), epyc8 DRAINING (15 of 9
