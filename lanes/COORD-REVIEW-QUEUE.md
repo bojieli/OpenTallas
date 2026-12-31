@@ -52428,3 +52428,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 00:30 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 00:30 DIE-QC epyc14 scratch2 free 44 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 00:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 72a1f7251d42 plant [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-31 00:30 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
