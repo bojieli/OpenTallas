@@ -352,7 +352,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT", "VIEWSHA", "RESVMACRO")
+CLASSES = ("SCHEMA", "REGIONMATCH", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "RESETHOLD", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "RESETID", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "RELAYNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "PINEDGE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK", "RELAYPLACE", "STARTRAW", "SLICELAT", "VIEWSHA", "RESVMACRO", "RSVPINFACE")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -944,10 +944,27 @@ def core_boxes(t):
     return out
 
 
+def die_site_macros(t, top):
+    """the macros a die clock reserved rect of type `t` is judged against: adv_clk_land_obs.macros() (hard_cores, contents with a
+    lef) plus contents[].physical_parts, the plan-declared SRAM leaves that macros() does not read (KV pc types: 169 of them)"""
+    import adv_clk_land_obs as AC
+    out = AC.macros(t, top)
+    for c in t.get("contents") or []:
+        for q in (c.get("physical_parts") or []) if isinstance(c, dict) else []:
+            (x, y), (w, h) = q["origin_um"], q["outline_um"]
+            orient = str(q.get("orient", "R0"))
+            if orient in AC.ROT:
+                w, h = h, w
+            x, y = float(x), float(y)
+            out.append((x, y, x + float(w), y + float(h), float(q.get("halo_um") or AC.HALO_UM), q.get("physical_inst") or "part",
+                        True, (q.get("lef"), x, y, orient)))
+    return out
+
+
 def check_resvmacro(plan):
     """RESVMACRO (COORD 12-30): a clock.reserved_sites_um rect of kind die_clock_tree is where a die clock cell is placed, so
-    it must be clear of every placed macro of its own type, body AND placement halo.  Macros are adv_clk_land_obs.macros():
-    hard_cores (with track_offset_um) plus contents with a lef -- not hard_cores alone (dsdv_slice_c1x_C__t8: 10 hard_cores,
+    it must be clear of every placed macro of its own type, body AND placement halo.  Macros are die_site_macros():
+    hard_cores (with track_offset_um), contents with a lef and contents[].physical_parts -- not hard_cores alone (dsdv_slice_c1x_C__t8: 10 hard_cores,
     47 macros; 51 of 758 die clock sites were listed on macros the hard_cores do not name).  A macro that is only in a kit's
     macro_place.tcl and nowhere in the plan is not visible here.  Blocking; a type without such rows is not judged."""
     try:
@@ -962,7 +979,7 @@ def check_resvmacro(plan):
         return [f"FAIL RESVMACRO not checked: {type(e).__name__}: {str(e)[:200]}"]
     out = []
     for tn, (t, rows) in judged.items():
-        ms = AC.macros(t, top)
+        ms = die_site_macros(t, top)
         body, halo = [], []
         for r in rows:
             x0, y0, x1, y1 = (float(v) for v in r["rect_um"])
@@ -980,6 +997,73 @@ def check_resvmacro(plan):
             rect, inst = (body or halo)[0]
             out.append(f"FAIL RESVMACRO {tn}: die_clock_tree reserved rects on a macro body {len(body)}, in a macro halo only "
                        f"{len(halo)}, of {len(rows)} ({len(ms)} macros); first {rect} on {inst}")
+    return out
+
+
+def check_rsvpinface(tree, plan):
+    """RSVPINFACE (DIE-KV 12-31; LOGICFIX-KV: kv3_pc_v1 cl7f648944, 124 of 143 route violations at three spots): a die_clock_tree
+    rect of clock.reserved_sites_um must not touch or cross a macro PIN face -- the rect is obstructed on M3-M7 and walls in the
+    pins.  Macros: die_site_macros().  Such a rect is also a RESVMACRO failure; this class names the face, the defect that
+    stops the route.  A pin face is a LEF edge with a signal pin within 0.3 um of it; R90 / R270 placements count every
+    edge.  A LEF is read only for a macro a rect touches; unreadable = FAIL (fail closed).  Blocking."""
+    try:
+        raw = _load(plan) or {}
+        judged = {tn: (t, rows) for tn, t in (raw.get("partition_types") or {}).items()
+                  if (rows := [(k, r["rect_um"]) for k, r in enumerate((t.get("clock") or {}).get("reserved_sites_um") or [])
+                               if r.get("kind") == "die_clock_tree"])}
+        if not judged:
+            return []
+        import adv_clk_land_obs as AC
+        top = AC.entry_top(raw)
+    except Exception as e:  # noqa: BLE001 - fail closed: rows may be present and unjudged
+        return [f"FAIL RSVPINFACE not checked: {type(e).__name__}: {str(e)[:200]}"]
+    faces, out = {}, []
+
+    def pin_faces(lef):
+        if lef not in faces:
+            txt = (Path(tree) / lef).read_text(errors="replace")
+            w, h = (float(v) for v in re.search(r"^\s*SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", txt, re.M).groups())
+            got = set()
+            for pin in re.finditer(r"^\s*PIN\s+(\S+)\s*$(.*?)^\s*END\s+\1\s*$", txt, re.S | re.M):
+                if re.search(r"USE\s+(POWER|GROUND)", pin[2]):
+                    continue
+                for q in re.findall(r"RECT\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", pin[2]):
+                    x0, y0, x1, y1 = (float(v) for v in q)
+                    got |= {f for f, on in (("L", x0 < 0.3), ("B", y0 < 0.3), ("R", x1 > w - 0.3), ("T", y1 > h - 0.3)) if on}
+            faces[lef] = got
+        return faces[lef]
+
+    for tn, (t, rows) in sorted(judged.items()):
+        try:
+            ms = [(m[:4], m[5], m[7][0], m[7][3]) for m in die_site_macros(t, top)]
+            bad = []
+            for k, rect in rows:
+                rx0, ry0, rx1, ry1 = (float(v) for v in rect)
+
+                def meets(sx0, sy0, sx1, sy1):
+                    return rx0 <= sx1 + 1e-6 and rx1 >= sx0 - 1e-6 and ry0 <= sy1 + 1e-6 and ry1 >= sy0 - 1e-6
+                for (x0, y0, x1, y1), name, lef, orient in ms:
+                    if not lef or not meets(x0, y0, x1, y1):
+                        continue
+                    got = pin_faces(lef)
+                    if orient in AC.ROT:
+                        got = set("LRBT") if got else set()
+                    if orient in ("MY", "R180"):
+                        got = {{"L": "R", "R": "L"}.get(f, f) for f in got}
+                    if orient in ("MX", "R180"):
+                        got = {{"B": "T", "T": "B"}.get(f, f) for f in got}
+                    seg = {"L": (x0, y0, x0, y1), "R": (x1, y0, x1, y1), "B": (x0, y0, x1, y0), "T": (x0, y1, x1, y1)}
+                    face = next((f for f in sorted(got) if meets(*seg[f])), None)
+                    if face:
+                        bad.append((k, rect, face, name))
+                        break
+        except Exception as e:  # noqa: BLE001 - fail closed
+            out.append(f"FAIL RSVPINFACE {tn}: not checked: {type(e).__name__}: {str(e)[:200]}")
+            continue
+        if bad:
+            k, rect, face, name = bad[0]
+            out.append(f"FAIL RSVPINFACE {tn}: {len(bad)} of {len(rows)} die_clock_tree reserved rects on a macro pin face; "
+                       f"first [{k}] {rect} on the {face} face of {name}")
     return out
 
 
@@ -4051,6 +4135,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("RESVMACRO")
     if "RESVMACRO" not in skip:                          # RESVMACRO 12-30: die clock reserved sites clear of all macros + halo
         findings += check_resvmacro(plan)
+    _pt.mark("RSVPINFACE")
+    if "RSVPINFACE" not in skip:                         # RSVPINFACE 12-31: die clock reserved sites off every macro pin face
+        findings += check_rsvpinface(tree, plan)
     _pt.mark("COMPOSEDROP")
     if "COMPOSEDROP" not in skip and baseline:          # COMPOSE-GUARD-1124: baseline rows the plan silently lost (WARN, r703)
         sys.path.insert(0, str(Path(__file__).resolve().parent))

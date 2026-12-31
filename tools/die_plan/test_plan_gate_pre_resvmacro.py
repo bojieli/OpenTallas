@@ -34,6 +34,17 @@ def test_track_offset_counts(tmp_path):
     assert len(out) == 1 and "body 1," in out[0]
 
 
+def test_physical_part_sram_body_and_halo_fail(tmp_path):   # red control: an SRAM only contents[].physical_parts names
+    t = {"outline_um": [200.0, 100.0], "contents": [{"inst": "g", "physical_parts": [
+        {"physical_inst": "u_rows", "lef": "sram.lef", "origin_um": [100.0, 10.0], "outline_um": [30.0, 30.0], "orient": "R0"}]}],
+         "clock": {"reserved_sites_um": [{"rect_um": [110.0, 20.0, 112.0, 21.0], "kind": "die_clock_tree"},
+                                         {"rect_um": [131.0, 20.0, 132.0, 21.0], "kind": "die_clock_tree"}]}}
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps({"partition_types": {"tx": t}}))
+    out = G.check_resvmacro(str(p))
+    assert len(out) == 1 and "body 1, in a macro halo only 1," in out[0] and "u_rows" in out[0]
+
+
 def test_clear_rect_and_other_kind_pass(tmp_path):
     assert G.check_resvmacro(_plan(tmp_path, [60.0, 60.0, 65.0, 64.0])) == []
     assert G.check_resvmacro(_plan(tmp_path, [110.0, 20.0, 115.0, 24.0], "landing_ring_bank")) == []
