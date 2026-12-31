@@ -51953,3 +51953,4 @@ intel3: ok
 - 2026-12-30 22:30 PST FLEET ALERT epyc8 scratch2 free 53 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 22:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 22:31 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): mid plant [SILENT] epyc10: log silent 2.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 22:32 PST trend: intel3 scratch2 124136 MB.
