@@ -14253,3 +14253,4 @@
 - 2026-12-31 07:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 07:56 PST FLEET watch: epyc10 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;86 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;84 GB /otc-841692-25572 paused=false oth-ubuntu-3287374-1798704080; No action by me.
 - 2026-12-31 08:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 08:01 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 2.72
