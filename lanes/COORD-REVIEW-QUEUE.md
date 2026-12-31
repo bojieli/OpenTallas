@@ -50708,3 +50708,14 @@ intel3: ok
 - 2026-12-30 16:00 PST DIED [S81-LINK] ot-run otrun-loved-redfish-3735457 on loved-redfish: rc=78 after 5 s, ended 00:00:34, log /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_3S_C__stp__s_3S_C__s_4S_C__pass/gfix/check3.log, cmd: --mem 48 --threads 8 --disk 5 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_3S_C__stp__s_3S_C_ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_3S_C__stp__s_3S_C__s_4S_C__pass/gfix/raw
 - 2026-12-30 16:00 PST DIED [S81-LINK] ot-run otrun-loved-redfish-3735464 on loved-redfish: rc=78 after 5 s, ended 00:00:34, log /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_0S_x13__stp__s_0S_x13__s_1S_L4__pass_b/gfix/check3.log, cmd: --mem 48 --threads 8 --disk 5 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_0S_x13__stp__s_0S_ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_0S_x13__stp__s_0S_x13__s_1S_L4__pass_b/gfix/raw
 - 2026-12-30 16:00 PST DIED [S81-LINK] ot-run otrun-mighty-parakeet-1003495 on mighty-parakeet: rc=78 after 5 s, ended 00:00:35 env=wave+8, log /srv/opentallas-scratch2/claude/S81-STREET/w119/eco_m8_lk_WS0/gfix/check3.log, cmd: --mem 48 --threads 8 --disk 5 --hosts localhost --strict-host --dir /srv/opentallas-scratch/claude/S81-STREET/w119/eco_m8_lk_WS0 -- bash /sr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch/claude/S81-STREET/w119/eco_m8_lk_WS0/gfix/raw
+- OPS-LANE 16:00 PST trend: epyc10 scratch2 79381 MB (floor 50 GB), epyc14 scratch2 69943 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 16:00 PST FLEET HOSTS TABLE 2026-12-30 16:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 345 / 1007 | 75 | 20.10 / 96 | ? / ? | -
+  epyc8 | 382 / 1007 | 43 | 26.92 / 96 | ? / ? | -
+  epyc9 | 732 / 1007 | 98 | 19.15 / 96 | ? / ? | -
+  epyc10 | 39 / 1007 | 77 | 84.64 / 96 | ? / ? | MEM<100GB
+  epyc13 | 523 / 1007 | 96 | 42.94 / 96 | ? / ? | -
+  epyc14 | 152 / 1007 | 68 | 89.13 / 96 | ? / ? | -
+  intel3 | 398 / 1007 | 72 | 51.19 / 112 | ? / ? | -
+  intel2 | 587 / 1007 | 80 | 22.62 / 112 | ? / ? | -
