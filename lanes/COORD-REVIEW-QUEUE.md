@@ -52338,3 +52338,4 @@ intel3: ok
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
   | intel3 | 323 GB | 0 | 59 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-31 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8168 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 00:15 PST SMELL [SMELL-WATCH -> HOLD-LEAF; cc COORD] 1 kit-class(es): t58-A 5_2_route [DRT] epyc10: iteration-3 violations 3242 (> 1500); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-A/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
