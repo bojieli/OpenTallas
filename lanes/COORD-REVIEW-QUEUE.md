@@ -52083,3 +52083,4 @@ intel3: ok
 - 2026-12-30 23:10 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-2818875 on outgoing-giraffe: rc=78 after 4 s, ended 07:10:17, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/0c6f6a704f35/fix/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS --mem 36 --threads 4 -- bash /srv/opentallas-scratch2/claude/D | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 48 GB free < floor 50 GB (the root 
 - 2026-12-30 23:10 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 23:10 PST HOST-UP epyc14 after 20 min
+- 2026-12-30 23:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 90 GB, load 19.56 (hw threads 96), job threads ?/?. Redirect the next launches.
