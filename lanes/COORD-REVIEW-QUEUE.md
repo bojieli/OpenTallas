@@ -52188,3 +52188,5 @@ intel3: ok
 - 2026-12-30 23:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 109 GB, load 89.46 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 23:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 23:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 124 containers {'NO-PROGRESS': 4, 'YOUNG': 34, 'NO-DATA': 39, 'PROGRESS': 17, 'PAUSED': 30}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 33.3 h] REPORT-ONLY: lane-own kit (D; epyc14 1729988 job [NO-PROGRESS: no new non-iteration log line for 16.9 h] REPORT-ONLY: lane-own kit (D; epyc14 1985272 job [NO-PROGRESS: no new non-iteration log line for 16.7 h] REPORT-ONLY: lane-own kit (D; epyc9 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 15.3 h] REPORT-ONLY: lane-own kit (S
+- OPS-LANE 23:32 PST trend: intel3 scratch2 80033 MB.
+- 2026-12-30 23:33 PST HOST-UP epyc14 after 21 min
