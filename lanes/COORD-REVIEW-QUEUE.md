@@ -39336,3 +39336,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 05:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 31 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-31 05:09 PST 04:05 hourly: signed any plan 636 | current 122 (was 636/122 at 03:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-31 05:09 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-3570965 on tolerant-swine: rc=78 after 2 s, ended 05:09:11, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (113 of 150 GB scratch free), epyc8 DRAINING (37 of 
+- 2026-12-31 05:09 PST FLEET HOSTS TABLE 2026-12-31 05:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 899 / 1007 | 25 | 4.67 / 96 | ? / ? | -
+  epyc8 | 441 / 1007 | 37 | 16.77 / 96 | ? / ? | -
+  epyc9 | 183 / 1007 | 62 | 13.31 / 96 | ? / ? | -
+  epyc10 | 122 / 1007 | 113 | 31.77 / 96 | ? / ? | -
+  epyc13 | 780 / 1007 | 42 | 9.21 / 96 | ? / ? | -
+  epyc14 | 286 / 1007 | 38 | 5.31 / 96 | ? / ? | -
+  intel3 | 714 / 1007 | 45 | 14.71 / 112 | ? / ? | -
+  intel2 | 513 / 1007 | 31 | 16.36 / 112 | ? / ? | -
