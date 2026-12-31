@@ -365,11 +365,28 @@ module ot_s81sl_vp #(
         end
     end endgenerate
     wire [4:0] cfw; wire [127:0] cfd;                         // CFX: the select and the row one edge later (g_cfx below)
+`ifdef OT_S81SL_VP_SETUPREG
+    // S81-VP-SETUPREG: one kept copy of the row select per 32-bit word, so one select flop drives 32 cf D pins, not 128
+    // (t58 -79.5 ps: cfs_x -> 640 cf flops).  cfw4[5 i + j](t) == cfw[j](t).
+    wire [19:0] cfw4;
+    for (genvar wi = 0; wi < 4; wi = wi + 1) begin : g_cfw
+        (* keep *) reg [4:0] q;
+        always @(posedge clk or negedge rs_s) if (!rs_s) q <= 5'd0; else q <= cfs;
+        if (CFX != 0) begin : g_x assign cfw4[5 * wi +: 5] = q; end
+        else begin : g_nx assign cfw4[5 * wi +: 5] = cfw; end
+    end
+    always @(posedge clk)
+        for (int i = 0; i < 4; i = i + 1) begin
+            if (cfw4[5 * i]) cf[16 + i] <= cfd[32 * i +: 32];
+            for (int j = 1; j < 5; j = j + 1) if (cfw4[5 * i + j]) cf[4 * (j - 1) + i] <= cfd[32 * i +: 32];
+        end
+`else
     always @(posedge clk)
         for (int i = 0; i < 4; i = i + 1) begin
             if (cfw[0]) cf[16 + i] <= cfd[32 * i +: 32];
             for (int j = 1; j < 5; j = j + 1) if (cfw[j]) cf[4 * (j - 1) + i] <= cfd[32 * i +: 32];
         end
+`endif
 `else
     always @(posedge clk)
         if (dv && dop == OP_POST && dsi < 8'd5)
@@ -528,12 +545,27 @@ module ot_s81sl_vp #(
         end
     end endgenerate
 
+    // S81-VP-SETUPREG (S81 leaf t58 routed TT setup -87.8 ps: dop flop -> NORMR decode -> fanout tree -> n_pre / m_* D):
+    // decode one edge early from the dv1 stage into kept flops, nr_q(t) == dv(t) && dop(t) == OP_NORMR (cycle-exact, as
+    // cfs_r above).  [7:0] select one 16-bit word of n_pre each, [8] loads the scalars.  Off by default.
+`ifdef OT_S81SL_VP_SETUPREG
+    (* keep *) reg [8:0] nr_q;
+`ifndef OT_S81SL_VP_MUT_SETUPREG
+    always @(posedge clk or negedge rs_s) if (!rs_s) nr_q <= 9'd0; else nr_q <= {9{dv1 && dop1 == OP_NORMR}};
+`else
+    always @(posedge clk or negedge rs_s) if (!rs_s) nr_q <= 9'd0; else nr_q <= {9{dv && dop == OP_NORMR}};  // bench mutant: one edge late
+`endif
+    wire nr_done = nr_q[8];                          // NORMR: the hc_pre row is at q this cycle
+    wire [7:0] nr_sel = nr_q[7:0];
+`else
     wire nr_done = dv && dop == OP_NORMR;          // NORMR: the hc_pre row is at q this cycle
+    wire [7:0] nr_sel = {8{nr_done}};
+`endif
     // SR: the command-flop outputs (NORM n_go / m_v / n_pre, SU s_v / s_d) and the pin-time fault terms wait one edge
     wire e_nm, e_su, e_flt; wire [159:0] e_cd; wire [127:0] npre_d; localparam integer SRP = (SELREP != 0 && SR != 0) ? 1 : 0;  // S81-VP-SELREP
     wire flt_pin = wcol | busy_hit | xrcol | (hsv_q[HA] && !hqv_c) | (ydv[YA] && !hqv_c);
     generate if (SR != 0) begin : g_sre
-        reg nm_r, su_r, flt_r; reg [159:0] cd_r;  if (SRP != 0) begin : g_nmr (* keep *) reg [7:0] q; always @(posedge clk or negedge rs_o) if (!rs_o) q <= 8'd0; else q <= {8{cv_c && op == OP_NORM}}; genvar gq; for (gq = 0; gq < 8; gq = gq + 1) begin : g_q assign npre_d[16 * gq +: 16] = q[gq] ? e_cd[32 + 16 * gq +: 16] : nr_done ? q1r[16 * gq +: 16] : n_pre[16 * gq +: 16]; end end else begin : g_nnmr assign npre_d = 128'd0; end  // S81-VP-SELREP
+        reg nm_r, su_r, flt_r; reg [159:0] cd_r;  if (SRP != 0) begin : g_nmr (* keep *) reg [7:0] q; always @(posedge clk or negedge rs_o) if (!rs_o) q <= 8'd0; else q <= {8{cv_c && op == OP_NORM}}; genvar gq; for (gq = 0; gq < 8; gq = gq + 1) begin : g_q assign npre_d[16 * gq +: 16] = q[gq] ? e_cd[32 + 16 * gq +: 16] : nr_sel[gq] ? q1r[16 * gq +: 16] : n_pre[16 * gq +: 16]; end end else begin : g_nnmr assign npre_d = 128'd0; end  // S81-VP-SELREP
         always @(posedge clk or negedge rs_o) if (!rs_o) begin nm_r <= 1'b0; su_r <= 1'b0; flt_r <= 1'b0; end
             else begin nm_r <= cv_c && op == OP_NORM; su_r <= cv_c && op[3]; flt_r <= flt_pin; end
         always @(posedge clk) cd_r <= cd_c;
@@ -571,12 +603,20 @@ module ot_s81sl_vp #(
         if (SRP != 0) n_pre <= npre_d; if (e_nm) begin if (SRP == 0) n_pre <= e_cd[159:32]; m_q <= e_cd[24]; m_b <= e_cd[25]; m_i <= e_cd[21:14]; end
         else if (nr_done) begin
 `ifndef OT_S81SL_VP_MUT_NORMIMM
+`ifndef OT_S81SL_VP_SETUPREG
             if (SRP == 0) n_pre <= q1r;
+`endif
 `else
             n_pre <= 128'd0;                       // bench mutant: NORMR ignores the row (the old imm-only NORM)
 `endif
             m_q <= dmq[8]; m_b <= dmq[9]; m_i <= dmq[7:0];
         end
+`ifdef OT_S81SL_VP_SETUPREG
+`ifndef OT_S81SL_VP_MUT_NORMIMM
+        // the NORMR row load, one kept select per 16-bit word (e_nm keeps its priority)
+        if (SRP == 0 && !e_nm) for (k = 0; k < 8; k = k + 1) if (nr_sel[k]) n_pre[16 * k +: 16] <= q1r[16 * k +: 16];
+`endif
+`endif
         wl_i <= dsi[2:0]; wl_d <= {qo, qe};
         lo_d <= {qo, qe};
         s_d <= e_cd;
