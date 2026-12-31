@@ -50886,3 +50886,5 @@ intel3: ok
 - 2026-12-30 16:44 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 16:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7718 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 16:45 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
+- 16:45 DIE-QC epyc14 scratch2 free 53 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 16:45 PST trend: intel3 scratch2 65917 MB.
