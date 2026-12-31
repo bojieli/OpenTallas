@@ -51971,3 +51971,5 @@ intel3: ok
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 298 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 22:42 PST HOST-UP epyc14 after 41 min
+- 2026-12-30 22:42 PST DIED [COUNT] ot-run otrun-tolerant-swine-1043889 on tolerant-swine: rc=78 after 4 s, ended 22:42:24, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (87 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 22:42 PST DIED [COUNT] ot-run otrun-tolerant-swine-1043895 on tolerant-swine: rc=78 after 4 s, ended 22:42:24, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (87 of 150 GB scratch free); a draining host takes no
