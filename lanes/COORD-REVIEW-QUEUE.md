@@ -52276,3 +52276,5 @@ intel3: ok
 - OPS-LANE 23:58 PST trend: intel3 scratch2 73333 MB.
 - 2026-12-30 23:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 18.55
 - OPS-LANE 23:58 PST trend: epyc10 scratch2 108852 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 00:00 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 00:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8153 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
