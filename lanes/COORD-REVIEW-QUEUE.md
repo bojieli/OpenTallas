@@ -40060,3 +40060,14 @@ intel3: ot-disk-autoprune.service
 - 08:00 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 08:00 PST trend: intel3 scratch2 45264 MB.
 - 2026-12-31 08:01 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 2.72
+- 2026-12-31 08:02 PST FLEET HOSTS TABLE 2026-12-31 08:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 25 | 8.65 / 96 | ? / ? | -
+  epyc8 | 661 / 1007 | 17 | 7.69 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 5 | 2.91 / 96 | ? / ? | -
+  epyc10 | 171 / 1007 | 85 | 31.88 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 38 | 3.29 / 96 | ? / ? | -
+  epyc14 | 328 / 1007 | 38 | 3.83 / 96 | ? / ? | -
+  intel3 | 721 / 1007 | 44 | 7.86 / 112 | ? / ? | -
+  intel2 | 577 / 1007 | 19 | 5.60 / 112 | ? / ? | -
+- 2026-12-31 08:02 PST [PLACE-S81-LEAF watch] LIVE
