@@ -50905,3 +50905,14 @@ intel3: ok
 - 2026-12-30 16:51 PST DIED [COUNT] ot-run otrun-tolerant-swine-3017246 on tolerant-swine: rc=78 after 3 s, ended 16:51:33, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/1ca61e990b40 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (91 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 16:51 PST trend: epyc10 scratch2 56296 MB (floor 50 GB), epyc14 scratch2 53453 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 16:52 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 42.811592957 s (samples 45.046603463,38.925735678,42.811592957, io PSI avg10/avg60 1.28 1.41) at 00:49Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+- 2026-12-30 16:52 PST DIED [COUNT] ot-run otrun-tolerant-swine-3037164 on tolerant-swine: rc=78 after 1 s, ended 16:52:33, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/1ca61e990b40 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (54 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 16:52 PST: 144 running jobs, PROGRESSING 80, PLATEAU 0, SLOW 11, NO-PROGRESS 9, PAUSED 44 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 106.8 h job 106.8 h: no new meaningful log line for 106.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 4_1_cts stage 14.4 h job 14.4 h: no new meaningful log line for 9.6 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc8 new.odb m8w stage 8.4 h job 8.5 h: no new meaningful log line for 8.4 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc9 die_plan macros_only_0 stage 8.0 h job 8.2 h: no new meaningful log line for 7.5 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc8 tool m8w stage 7.3 h job 7.3 h: no new meaningful log line for 7.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 ee006cb4943b sta_new stage 7.0 h job 17.5 h: no new meaningful log line for 6.8 h; last: STA end
+  NO-PROGRESS epyc10 be95616542fa sta_new stage 6.8 h job 18.3 h: no new meaningful log line for 6.8 h; last: STA end
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 214.3 h: no stage log, cpu idle 0.0 cores, job 214.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 214.3 h: no stage log, cpu idle 0.0 cores, job 214.3 h (hung)
