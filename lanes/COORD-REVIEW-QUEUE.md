@@ -52190,3 +52190,4 @@ intel3: ok
 - 2026-12-30 23:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 124 containers {'NO-PROGRESS': 4, 'YOUNG': 34, 'NO-DATA': 39, 'PROGRESS': 17, 'PAUSED': 30}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 33.3 h] REPORT-ONLY: lane-own kit (D; epyc14 1729988 job [NO-PROGRESS: no new non-iteration log line for 16.9 h] REPORT-ONLY: lane-own kit (D; epyc14 1985272 job [NO-PROGRESS: no new non-iteration log line for 16.7 h] REPORT-ONLY: lane-own kit (D; epyc9 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 15.3 h] REPORT-ONLY: lane-own kit (S
 - OPS-LANE 23:32 PST trend: intel3 scratch2 80033 MB.
 - 2026-12-30 23:33 PST HOST-UP epyc14 after 21 min
+- OPS-LANE 23:33 PST trend: epyc10 scratch2 112182 MB (floor 50 GB), epyc14 scratch2 48215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
