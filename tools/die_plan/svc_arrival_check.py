@@ -82,6 +82,18 @@ FACES = "nesw"
 KIND_W = {805: "dn", 16: "up", 514: "pr"}
 
 
+def kind_w(defines):
+    """link word width -> kind.  Under OT_RD_SLICE + OT_SVC_DN_SL=N (dsdv_svc_rs_dnsl) a dn link carries one sliced
+    word {hw ceil(291/N), hw v, q ceil(512/N), q v} instead of the 805-bit word."""
+    if "OT_RD_SLICE" not in defines or "OT_SVC_DN_SL" not in defines:
+        return KIND_W
+    n = int_expr(defines["OT_SVC_DN_SL"], defines)
+    dw = (512 + n - 1) // n + (291 + n - 1) // n + 2
+    w = {(dw if k == "dn" else v): k for v, k in KIND_W.items()}
+    need(len(w) == len(KIND_W), f"sliced dn word ({dw} bits, OT_SVC_DN_SL={n}) is as wide as another link word")
+    return w
+
+
 class Undetermined(Exception):
     pass
 
@@ -363,7 +375,7 @@ def nbits(ranges):
     return sum(h - l + 1 for l, h in ranges)
 
 
-def read_lanes(bg, links):
+def read_lanes(bg, links, defines=()):
     """(words, seams, other, members): words[(kind,a,b)] = {(asbuilt, landed): bits}; seams[(s,'in'|'out')] likewise"""
     cells, seams, other, mem = {}, {}, [], {}      # mem: the same words -> [(sink part, source part, member)], for Routes
     for g in bg["landing"]:
@@ -395,7 +407,7 @@ def read_lanes(bg, links):
         by_w = {}
         for n, st in cc.items():
             by_w.setdefault(sum(st.values()), []).append(n)
-        for w, kind in KIND_W.items():
+        for w, kind in kind_w(dict(defines)).items():
             if kind in kinds:
                 need(len(by_w.get(w, [])) == 1, f"lane {kind} {a:02d}->{b:02d}: no unique {w}-bit word in bus_groups")
                 words[(kind, a, b)] = dict(cc[by_w[w][0]])
@@ -737,7 +749,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True, start=None):
     want = die_links(roles)
     miss = sorted(f"{k}_{a:02d}_{b:02d}" for (a, b), ks in want.items() for k in ks - links.get((a, b), set()))
     need(not miss, f"links of the role ROMs not found in the die text: {miss}")
-    words, seams, other, mem = read_lanes(bg, links)
+    words, seams, other, mem = read_lanes(bg, links, src.defines)
     registers = output_registers(src, types, words, mem)
     for s in range(16):
         here = {p for p in parts_of(bg, f"u_rsv_{s:02d}") if p.startswith("svc_")}
