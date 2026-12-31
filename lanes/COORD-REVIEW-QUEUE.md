@@ -51381,3 +51381,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-30 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 49G; epyc9 99% 84G; epyc10 99% 141G; epyc7100% 63G; intel3 99% 51G;
+- 2026-12-30 19:26 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:26Z: MemAvailable 232 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
