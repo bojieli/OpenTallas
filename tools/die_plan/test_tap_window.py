@@ -74,8 +74,8 @@ def test_prects_zero_and_restore():
     P = schema.Plan(_raw())
     pre, cts = gen_phys.clock_phase_tcl(P, "src"), gen_phys.clock_phase_tcl(P, "src", before_cts=True)
     assert "-early -clock clk 0.0000" in pre and "-0.0000" not in pre
-    assert "-early -clock clk -80.0000" in cts
-    assert cts.index("unset_clock_latency") < cts.index("-early") < cts.index("source /work/clock_taps.tcl")
+    assert "-early -clock clk -80.0000" in _sdc(P)   # the golden the restore replays
+    assert cts.index("unset_clock_latency") < cts.index(gen_phys.TAP_WINDOW_RESTORE_TCL) < cts.index("source /work/clock_taps.tcl")
 
 
 def test_requires_seam_hold_and_bounds():
