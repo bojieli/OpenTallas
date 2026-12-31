@@ -3857,3 +3857,4 @@
 2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w672_ns_3ae78	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 089d7f0226c9
 2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w781_ns_9f2d9	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database d1954d1bfdce
 2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w909_ns_e56d0	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e024ae8053d5
+2026-12-30 23:39 run 1230233952-147c5a33	KV	kv3_hub_Wo	stage1 yes signed no	stage1 no signed no	COUNT 12-30: faulty block, loses its count (user rule; same as sle_fe_v2). kv3_hub_Wo has 6 pairs of different-net M7 pins at 16 nm (M7.S.2 12 markers, DECK-CENSUS u2/edf4290de338 full deck, planted control PASS; KV-HUB-HGI pin gate FAIL 6)

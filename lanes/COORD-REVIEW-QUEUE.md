@@ -52207,3 +52207,4 @@ intel3: ok
 - 2026-12-30 23:38 PST FLEET watch: epyc9 MemAvailable 2.6% (line 6%, level 2). Top 3 by memory: 278 GB /bold_murdock paused=false oth-ubuntu-706151-1798677986;223 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;84 GB /otc-1384072-7926 paused=false oth-ubuntu-599687-1798660535; No action by me.
 - OPS-LANE 23:38 PST trend: epyc10 scratch2 109828 MB (floor 50 GB), epyc14 scratch2 48215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 23:38 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1798702637 SIGTERM pid 2685820 klayout 283939MiB;1798702647 SIGTERM pid 2685820 klayout 283939MiB;1798702657 SIGTERM pid 2685820 klayout 283939MiB;1798702668 SIGTERM pid 2685820 klayout 283939MiB;1798702678 SIGTERM pid 2685820 klayout 283939MiB;1798702688 SIGTERM pid 2685820 klayout 283939MiB;1798702698 SIGTERM pid 2685820 klayout 283939MiB;0;]
+- 2026-12-30 23:40 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
