@@ -40725,3 +40725,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc9 mid mid stage 12.9 h job 12.9 h: no new meaningful log line for 7.3 h; last: "enclosing" in: mid.lydrc:171
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 232.3 h: no stage log, cpu idle 0.0 cores, job 232.3 h (hung)
   NO-PROGRESS intel3 v3a2_root - stage 0.0 h job 232.3 h: no stage log, cpu idle 0.0 cores, job 232.3 h (hung)
+- 2026-12-31 10:52 PST DIED [COUNT] ot-run otrun-tolerant-swine-1294044 on tolerant-swine: rc=78 after 1 s, ended 10:52:46, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
