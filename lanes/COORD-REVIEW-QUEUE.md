@@ -39046,3 +39046,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 34 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 44 GB free < floor 50 GB  |
 - 2026-12-31 03:47 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 67 GB, load 17.67 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 03:48 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-909312 on loved-redfish: rc=78 after 4 s, ended 11:48:03, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
