@@ -51859,3 +51859,4 @@ intel3: ok
   NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 10.8 h job 23.3 h: no new meaningful log line for 10.7 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 219.3 h: no stage log, cpu idle 0.0 cores, job 219.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 219.3 h: no stage log, cpu idle 0.0 cores, job 219.3 h (hung)
+- 2026-12-30 21:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-30 21:04:29	lanes/handoff/COORD-SNAPSHOT.md(100369->28583)	coord snapshot 2026-12-30 21:00 PST	2770035	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
