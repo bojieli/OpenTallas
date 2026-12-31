@@ -13980,3 +13980,4 @@
 - 2026-12-30 19:03 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 19:06 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-30 19:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:10
+- 2026-12-30 19:17 PST FLEET load table: 2026-12-31T03:17:38Z | intel2 32.44/112 522GB MemAvailable, disk 99% used | epyc7 22.76/96 500GB MemAvailable, disk 100% used | epyc8 41.10/96 248GB MemAvailable, disk 99% used | epyc9 21.96/96 397GB MemAvailable, disk 99% used | epyc10 85.18/96 205GB MemAvailable, disk 99% used | epyc13 31.28/96 519GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 18.07/112 572GB MemAvailable, disk 99% used
