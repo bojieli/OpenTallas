@@ -40868,3 +40868,5 @@ intel3: ot-disk-autoprune.service
 - 11:30 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:31 PST trend: intel3 scratch2 38150 MB.
 - 2026-12-31 11:32 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 11:32 PST trend: epyc10 scratch2 99755 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 11:33 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-2406351 on loved-redfish: rc=78 after 3 s, ended 19:33:46, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (17 of 150 GB scratch free); a draining host takes no
