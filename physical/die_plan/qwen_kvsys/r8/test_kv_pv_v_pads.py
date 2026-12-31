@@ -587,3 +587,47 @@ def test_other_pv_tools_refuse_a_bind_without_banks(tmp_path):
     with pytest.raises(SystemExit):
         COL.pads(str(tmp_path), dict(members=[]))
     assert not (tmp_path / "o.json").exists()
+
+
+# ---- a declared cycle is counted once: station relay rows are in bus_groups, core input pipes are not ----------------------------------------------------
+def _relay_bind(d, lane, in_groups, pipe):
+    """one lane word: bus_groups depth = lane + in_groups (a station relay row), bind_sinks = lane, declared pipe on the pin = pipe"""
+    d.mkdir(parents=True, exist_ok=True)
+    leaf, ctl, vp = "native_composite_pv_S_0_pvg0_p0", "pvw_0__u_ctl", "vport_A"
+    D = write(d, [
+        dict(sink=ctl, sink_part="hub", src_part="pv", members=[mk("in_t", [0, 0], vp + ".out_t", 4, 6), mk("in_valid", [0, 0], vp + ".out_valid", 4, 6)]),
+        dict(sink=leaf, sink_part="pv", src_part="hub", members=[mk("s0__bc", [0, 0], ctl + ".cmd", 6, 9),
+                                                                mk("s0__pv2", [0, 127], vp + ".out_v_lo", 11, lane + in_groups)])])
+    (D / "bind_names.json").write_text(json.dumps({"hub.ctl": ctl, "pv.pair": leaf, "hub.vp": vp}))
+    name = leaf + ".s0__pv2"
+    sinks = {name + f"[{i}]": ["pin", vp + f".out_v_lo[{i}]", lane, False] for i in range(128)}
+    sinks.update({leaf + ".s0__bc[0]": ["pin", ctl + ".cmd[0]", 9, False], ctl + ".in_t[0]": ["pin", vp + ".out_t[0]", 6, False],
+                  ctl + ".in_valid[0]": ["pin", vp + ".out_valid[0]", 6, False]})
+    (D / "bind_sinks.json").write_text(json.dumps(sinks))
+    (D / "bind_core_input_pipe.json").write_text(json.dumps({f"{name}[{i}]": pipe for i in range(128)} if pipe else {}))
+    return RC.Bound(D)
+
+
+def test_station_relay_in_bus_groups_is_counted_once(tmp_path):
+    # V-D-H = (V landed - 11) - (9 - 6) - (6 - 4) - 0 inserted: aligned at 16
+    s, h = P.check(_relay_bind(tmp_path / "green", 15, 1, 1), EXTRA)
+    assert h == {} and s["coverage"]["pipe_bits_in_bus_groups"] == 128 and s["coverage"]["pipe_bits_added"] == 0
+    # red: the relay row removed, the lane is one stage short
+    s, h = P.check(_relay_bind(tmp_path / "norow", 15, 0, 0), EXTRA)
+    assert h == {"V:-1": 1} and s["verdict"] == "FAIL"
+
+
+def test_core_input_pipe_outside_bus_groups_is_still_added(tmp_path):
+    s, h = P.check(_relay_bind(tmp_path / "a", 15, 0, 1), EXTRA)
+    assert h == {} and s["coverage"]["pipe_bits_added"] == 128
+    assert P.check(_relay_bind(tmp_path / "b", 16, 0, 1), EXTRA)[1] == {"V:1": 1}
+    # both kinds on one pin: 1 in bus_groups and 1 more outside it
+    s, h = P.check(_relay_bind(tmp_path / "c", 14, 1, 2), EXTRA)
+    assert h == {} and s["coverage"]["pipe_bits_in_bus_groups"] == 128 == s["coverage"]["pipe_bits_added"]
+
+
+def test_bus_groups_deeper_than_the_declared_pipe_stops(tmp_path):
+    import pytest
+    for lane, in_groups, pipe in ((14, 2, 1), (15, 1, 0), (16, -1, 1)):
+        with pytest.raises(SystemExit, match="not a declared pipe"):
+            P.check(_relay_bind(tmp_path / f"{lane}_{in_groups}_{pipe}", lane, in_groups, pipe), EXTRA)
