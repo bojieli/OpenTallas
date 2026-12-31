@@ -52901,3 +52901,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 02:30 PST SMELL [SMELL-WATCH -> LOGICFIX-S81; cc COORD] 1 kit-class(es): tool2 plant [SILENT] epyc10: log silent 4.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 02:30 PST trend: epyc10 scratch2 135373 MB (floor 50 GB), epyc14 scratch2 44489 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 02:30 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): mid plant [SILENT] epyc10: log silent 4.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-31 02:31 PST [PLACE-S81-LEAF watch] LIVE
