@@ -39023,3 +39023,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 03:37 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-3385747 on renewed-glider: rc=78 after 2 s, ended 11:37:42, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (65 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 03:39 PST trend: intel3 scratch2 46035 MB.
 - 2026-12-31 03:40 PST FLEET epyc14 scratch2 free 35 GB (< 150): fleet floor alarm
+- 2026-12-31 03:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
