@@ -10717,3 +10717,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798702204	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_x3/work/gen/dsdv_slice_c1x_C__t8	?	dsdv_slice_c1x_C__t8	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 83 GB free (< 150 GB scratch floor: draining)	C1X-A
 1798703104	/srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t302/kit4/gen/gunit__t1	?	gunit__t1	5_2_route	DRT	iteration-3 violations 2442 (> 1500)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/S81-SLICE-GUNIT/t302/kit4/gen/gunit__t1/DO_NOT_COUNT	S81-SLICE-GUNIT
 1798703104	/srv/opentallas-scratch2/claude/DECK-CENSUS/u2/19bb0b151d7f	?	19bb0b151d7f	m8w	SILENT	log silent 6.8 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798704004	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_fm/work/gen/dsdv_slice_c1x_C__t8	?	dsdv_slice_c1x_C__t8	5_1_grt	GRT	overflow 3604 at iteration 10 (> 1000 at iteration >= 10)	host-unfit: /srv/opentallas-scratch2 has 72 GB free (< 150 GB scratch floor: draining)	C1X-A
+1798704004	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/eco/t60r3/chk/m1/b19d0127c557/in.odb	?	in.odb	m8w	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798704004	/srv/opentallas-scratch2/claude/QC-QFD/u/sc2g.eco8/new.odb	?	new.odb	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	QC-QFD
