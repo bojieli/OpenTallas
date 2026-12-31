@@ -51768,3 +51768,12 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:24 PST trend: epyc10 scratch2 151709 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 2026-12-30 21:24:38 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 53G; epyc14 ?; epyc9100% 64G; epyc10 99% 147G; epyc7 99% 90G; intel3 98% 87G;
+# UNIT-FAIL 2026-12-30 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,m11-ledger-push.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
