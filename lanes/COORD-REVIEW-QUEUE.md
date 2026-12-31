@@ -52088,3 +52088,4 @@ intel3: ok
 - OPS-LANE 23:12 PST trend: intel3 scratch2 100305 MB.
 - 2026-12-30 23:13 PST HOST-DOWN epyc14 since 12-31 07:12 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 23:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8108 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 23:15 PST FLEET watch: epyc9 MemAvailable 5.8% (line 6%, level 1). Top 3 by memory: 251 GB /bold_murdock paused=false oth-ubuntu-706151-1798677986;182 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;89 GB /acl-994138 paused=false oth-ubuntu-3237389-1798602976; No action by me.
