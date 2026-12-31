@@ -8980,3 +8980,9 @@ ts_pst	host	new_kills	victims(comm:count[RSS GiB]) -- NEW kills since the previo
 2026-12-30_19:00	epyc13	0	
 2026-12-30_19:03	epyc14	0	
 2026-12-30_19:03	intel3	0	
+2026-12-30_19:30	intel2	0	
+2026-12-30_19:30	epyc7	0	
+2026-12-30_19:30	epyc8	0	
+2026-12-30_19:30	epyc9	0	
+2026-12-30_19:30	epyc10	7	openroad:7[479] 
+2026-12-30_19:30	epyc13	0	
