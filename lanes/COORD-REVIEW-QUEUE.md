@@ -52085,3 +52085,5 @@ intel3: ok
 - 2026-12-30 23:10 PST HOST-UP epyc14 after 20 min
 - 2026-12-30 23:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 90 GB, load 19.56 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 23:12 PST FLEET-FIX ALARM intel3 scratch2 free 100 GB at/below 105 GB warning (floor 100). No further inputs.
+- OPS-LANE 23:12 PST trend: intel3 scratch2 100305 MB.
+- 2026-12-30 23:13 PST HOST-DOWN epyc14 since 12-31 07:12 UTC: Timeout, server 88.216.197.85 not responding.
