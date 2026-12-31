@@ -1,5 +1,6 @@
 # generated from lanes/LIVE-LANES.tsv (status live or live-with-jobs) before each gap_run; do not edit
 ATTEND
+AUTO-CLOSE
 AUTO-CLOSE2
 C1X-A
 C1X-B2
@@ -21,7 +22,6 @@ FLEET-FIX
 FLEET-OPS-R
 FLEET-TRIAGE
 HEAD-BLOCK
-HEAD-DRC-FIX
 HOLD-LEAF
 HOST-WATCH
 HOURLY-WRITEUP
@@ -72,8 +72,8 @@ SMELL-WATCH
 STACK-TOOLS
 SVC-HI
 SVC-LO-A
+SVC-LO-B
 SVC-LO-B-T294
-TOOLFIX
 TOOLFIX-O
 hub-coord
 kw43-wave-1109n
