@@ -51077,3 +51077,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.5 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.6 h old (> 12 h); no counted database is released;
 - 2026-12-30 17:40 PST DIED [COUNT] ot-run otrun-tolerant-swine-3743592 on tolerant-swine: rc=78 after 4 s, ended 17:40:11, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/c0899d3fe2bf --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (74 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 17:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 17 GB < 20 GB
+- OPS-LANE 17:41 PST trend: intel3 scratch2 64927 MB.
+- 2026-12-30 17:41 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
