@@ -52729,3 +52729,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc9 kv3_hub_Ei.odb m8w stage 9.0 h job 9.1 h: no new meaningful log line for 8.9 h; last: M8W PLANT.W.4 2
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 223.3 h: no stage log, cpu idle 0.0 cores, job 223.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 223.3 h: no stage log, cpu idle 0.0 cores, job 223.3 h (hung)
+- 2026-12-31 01:52 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-2700365 on loved-redfish: rc=78 after 3 s, ended 09:52:52, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (39 of 150 GB scratch free); a draining host takes no
