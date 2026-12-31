@@ -50871,3 +50871,4 @@ intel3: ok
 - 2026-12-30 16:35 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-1418204 on mighty-parakeet: rc=78 after 3 s, ended 00:35:36, log /srv/opentallas-scratch2/claude/HOLD-LEAF/armspot/otrun.log, cmd: --hosts epyc13 --mem 24 --threads 2 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/armspot -- bash /srv/opentallas-scratch2/claude | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (92 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 16:35 PST trend: intel3 scratch2 66698 MB.
 - OPS-LANE 16:36 PST trend: epyc10 scratch2 61373 MB (floor 50 GB), epyc14 scratch2 53453 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 16:36 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:36Z: MemAvailable 134 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
