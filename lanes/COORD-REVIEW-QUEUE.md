@@ -39211,3 +39211,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - OPS-LANE 04:27 PST trend: epyc10 scratch2 121722 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 04:28 PST DIED [COUNT] ot-run otrun-tolerant-swine-2842618 on tolerant-swine: rc=78 after 1 s, ended 04:28:29, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (66 of 150 GB scratch free); a draining host takes no
