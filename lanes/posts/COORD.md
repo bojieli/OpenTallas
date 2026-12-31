@@ -13994,3 +13994,4 @@
 - 2026-12-30 19:50 PST FLEET epyc8 disk 19:50 PST: 100% used, 66 GB free (posted on change only: bucket or >=15 GB step; last 82 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 19:50 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 19:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-30 19:34:32	lanes/handoff/COORD-SNAPSHOT.md(99447->25767)	coord snapshot 2026-12-30 19:30 PST	1342411	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
+- 2026-12-30 19:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=3.89 avg60=4.61; load 18.00
