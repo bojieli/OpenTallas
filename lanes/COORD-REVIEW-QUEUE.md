@@ -51388,3 +51388,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:28 PST FLEET ALERT epyc8 scratch2 free 73 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 19:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7883 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 19:30 PST trend: epyc10 scratch2 144640 MB (floor 50 GB), epyc14 scratch2 49566 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 19:31 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 37 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
