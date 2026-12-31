@@ -39929,3 +39929,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
 - 2026-12-31 07:19 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2362958 on mighty-parakeet: rc=78 after 6 s, ended 15:19:56, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (98 of 150 GB scratch free), epyc13 DRAINING (38 of 
+- 2026-12-31 07:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
