@@ -40056,3 +40056,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 07:59 PST trend: epyc10 scratch2 87723 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 08:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 08:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8633 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 08:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 89 containers {'NO-PROGRESS': 2, 'YOUNG': 7, 'NO-DATA': 20, 'PROGRESS': 6, 'PAUSED': 54}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 3497827 wdef [NO-PROGRESS: no new non-iteration log line for 16.7 h] REPORT-ONLY: lane-own kit (Q; epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 34.6 h] REPORT-ONLY: lane-own kit (D
