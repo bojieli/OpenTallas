@@ -51956,3 +51956,4 @@ intel3: ok
 - OPS-LANE 22:32 PST trend: intel3 scratch2 124136 MB.
 - 2026-12-30 22:36 PST DIED [SVC-HI] ot-run otrun-civil-redfish-1708894 on civil-redfish: rc=78 after 4 s, ended 06:36:52, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (117 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 22:37 PST trend: intel3 scratch2 124136 MB.
+- OPS-LANE 22:38 PST trend: epyc10 scratch2 125701 MB (floor 50 GB), epyc14 scratch2 49325 MB (floor 150 GB). ALARM epyc14 below 90 GB;
