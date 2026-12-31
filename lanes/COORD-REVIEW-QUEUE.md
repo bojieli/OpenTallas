@@ -51910,3 +51910,4 @@ intel3: ok
 - 2026-12-30 22:11 PST FLEET epyc14 MemAvailable 110 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-30 22:11 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 22:11 PST HOST-REPORT 2026-12-30 22:05 | tolera L3.67/112 units0 free40G | loved- L28.84/96 units11 free88G | outgoi L50.39/96 units28 free55G | renewe L35.64/96 units12 free59G | civil- L126.93/96 units28 free118G | mighty L10.40/96 units6 free81G | exact- L10.64/96 units30 free49G | helped L33.03/112 units13 free122G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
+- OPS-LANE 22:12 PST trend: intel3 scratch2 124550 MB.
