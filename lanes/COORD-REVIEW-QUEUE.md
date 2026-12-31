@@ -39463,3 +39463,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:33 PST trend: epyc10 scratch2 121751 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 05:34 PST trend: intel3 scratch2 46241 MB.
 - 2026-12-31 05:35 PST DIED [SVC-HI] ot-run otrun-civil-redfish-1198943 on civil-redfish: rc=78 after 1 s, ended 13:35:03, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (118 of 150 GB scratch free); a draining host takes 
+- 2026-12-31 05:35 PST FLEET ALERT epyc8 scratch2 free 37 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
