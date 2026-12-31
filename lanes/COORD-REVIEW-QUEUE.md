@@ -52267,3 +52267,5 @@ intel3: ok
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 221.3 h: no stage log, cpu idle 0.0 cores, job 221.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 221.3 h: no stage log, cpu idle 0.0 cores, job 221.3 h (hung)
 - 2026-12-30 23:52 PST DIED [hub-coord] ot-run oth-ubuntu-2339626-1798645253 on tolerant-swine: rc=2 after 58327 s, ended 23:52:54, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/rounds67.otrun.log, cmd: --mem 48 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/pv67r --hosts epyc10 -- env OT_STAGE=2 OT_HEAVY_STAGE=2 O | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rounds.log: ROUND 2 start violations 36 release nets 51 | evidence=./rounds.log: ROUND 1 start violations 601 release nets 660 ./rounds.log: ROUND 1 END violations 36 counts ['469', '62', '48', '43', '36', '36'] ./rounds.log: ROUND 2 start violations 36 release nets 51 ./rounds.log: ROUND 2 STOP rc 137 []
+- OPS-LANE 23:53 PST trend: intel3 scratch2 73333 MB.
+- OPS-LANE 23:53 PST trend: epyc10 scratch2 106444 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
