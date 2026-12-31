@@ -51804,3 +51804,15 @@ intel3: ok
 - OPS-LANE 21:36 PST trend: epyc10 scratch2 139191 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 21:36 PST DIED [SVC-HI] ot-run otrun-civil-redfish-458318 on civil-redfish: rc=78 after 3 s, ended 05:36:33 env=wave+8, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/cts_s1.log, cmd: --mem 60 --threads 16 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/gen/svc_hi_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (135 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 21:36 PST DIED [SVC-HI] ot-run otrun-civil-redfish-461118 on civil-redfish: rc=78 after 2 s, ended 05:36:38, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (135 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 21:37 PST trend: intel3 scratch2 124694 MB.
+- 2026-12-30 21:37 PST FLEET-FIX HOST TABLE 05:37Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 39 GB free < floor 150 GB  |
+  | epyc7 | 506 GB | 0 | 88 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 198 GB | 0 | 51 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 329 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 0 GB | 22 (1558 GB, oldest 2.9 h) | 135 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB  |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 376 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
