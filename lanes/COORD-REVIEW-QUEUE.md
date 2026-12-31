@@ -51251,3 +51251,5 @@ intel3: ok
 - 2026-12-30 18:39 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2660200 on mighty-parakeet: rc=78 after 3 s, ended 02:38:58, log /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-Ar/otrun.log, cmd: --hosts epyc7,epyc9,epyc13 --mem 64 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-Ar -- bash /srv/opentallas-sc | class=SSH-DROP cause=NOT-RUN HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is ref
 - 2026-12-30 18:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 18:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.6 h old (> 12 h); no counted database is released;
+- 2026-12-30 18:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
+- 2026-12-30 18:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:40
