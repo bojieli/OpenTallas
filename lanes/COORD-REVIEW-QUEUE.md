@@ -41435,3 +41435,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 14:21 PST DIED [SVC-HI] ot-run otrun-civil-redfish-2150305 on civil-redfish: rc=78 after 1 s, ended 22:21:02, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (101 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 14:22 PST trend: intel3 scratch2 30975 MB.
 - 2026-12-31 14:23 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2684923 on mighty-parakeet: rc=78 after 8 s, ended 22:23:17, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (101 of 150 GB scratch free), epyc13 DRAINING (36 of
+- OPS-LANE 14:24 PST trend: epyc10 scratch2 103776 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+2026-12-31 14:24:39 KV-HUBHG ALERT hub scratch2 free 13 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 15G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 100G; epyc7100% 18G; intel3100% 31G;
+# UNIT-FAIL 2026-12-31 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
