@@ -51937,3 +51937,13 @@ intel3: ok
 - 2026-12-30 22:25 PST DIED [COUNT] ot-run otrun-tolerant-swine-804494 on tolerant-swine: rc=78 after 2 s, ended 22:25:53, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (119 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 22:27 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc14: no rt/current ; epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-30 22:27 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
+- OPS-LANE 22:27 PST trend: intel3 scratch2 124137 MB.
+# UNIT-FAIL 2026-12-30 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
