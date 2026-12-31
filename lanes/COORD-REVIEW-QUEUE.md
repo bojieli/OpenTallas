@@ -52526,3 +52526,4 @@ intel3: ot-disk-autoprune.service
 2026-12-31 01:04:38 KV-HUBHG ALERT hub scratch2 free 37 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - OPS-LANE 01:04 PST trend: epyc10 scratch2 96425 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 01:05 PST HOST-REPORT 2026-12-31 01:05 | tolera L11.21/112 units0 free37G | loved- L7.85/96 units8 free40G | outgoi L36.96/96 units25 free47G | renewe L19.39/96 units10 free80G | civil- L39.83/96 units21 free94G | mighty L6.18/96 units4 free61G | exact- L7.04/96 units26 free44G | helped L31.35/112 units13 free56G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-31 01:05 PST DONE 01:05 hourly: 636 any / 122 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
