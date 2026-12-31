@@ -41571,3 +41571,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 3.98 / 96 | ? / ? | -
   intel3 | 827 / 1007 | 26 | 3.72 / 112 | ? / ? | -
   intel2 | 571 / 1007 | 12 | 7.10 / 112 | ? / ? | -
+- OPS-LANE 15:07 PST trend: intel3 scratch2 27508 MB.
