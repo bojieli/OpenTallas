@@ -51904,3 +51904,4 @@ intel3: ok
   epyc14 | 111 / 1007 | 48 | 9.29 / 96 | ? / ? | -
   intel3 | 592 / 1007 | 121 | 36.18 / 112 | ? / ? | -
   intel2 | 523 / 1007 | 39 | 3.96 / 112 | ? / ? | -
+- 2026-12-30 22:10 PST FLEET watch: epyc10 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 159 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;68 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820;61 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
