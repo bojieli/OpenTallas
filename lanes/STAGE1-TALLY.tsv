@@ -1,4 +1,4 @@
-# 2026-12-30 18:17 tools/autopilot/stage1_tally.py
+# 2026-12-30 18:49 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	plan_errors	fam_drc	mdrc_core	kit_marker	plan_unjudged	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING					REPLACED BY REBUILD WITH IDSP, SETUP -268 ps (12-25, COORD; db bec3c91afb56): the rebuild gets the register option OT_BKSEL_IDSP; stays counted at stage 1 until it is routed; KNOWN FAULT (12-25, S81-SLICE, COORD; db bec3c91afb56): control core built with XDX = 2 instead of 7; rebuild with 714ddd43c267; read from kit, netlists and RTL; fails in all 6 simulated operating modes (387 to 629 errors each, with 7 all 6 pass; RTL simulation of the bank selector, not of the counted netlist); stays at stage 1 as a routing result; evidence/S81-SLICE/BKSEL-C-XDX/RECORD.txt								record DRC NOT MEASURED: CalledProcessError										
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																											
@@ -462,7 +462,7 @@ S81	svc_hi_dsdv_svc_rs__t3	type	no		no					route	DEAD-GRT-OVERFLOW-22553-BASE-RO
 S81	svc_hi_dsdv_svc_rs__t3_rs	type	no		no					route	S81DISP-B-BUILDING	S81-SVC																											
 S81	svc_hi_dsdv_svc_rs__t4	type	no		no	CITES-HELD-RECORD	6507d2439a4c31ac37ce5a14b2284a834ef6e095f8c455e3c2d3f8039904e510	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0.0	none	S81DISP-D-HELD-PRIVATE-M9-ROUTE	S81-SVC																											
 S81	svc_hi_dsdv_svc_rs__t4_att	type	no		no					route	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																											
-S81	svc_hi_dsdv_svc_rs__t5	type	no		no					grt	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																											
+S81	svc_hi_dsdv_svc_rs__t5	type	no		no					route	RUNNING-IN-PLACE (S81-SVC-OWNER)	S81-SVC																											
 S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no	CITES-HELD-RECORD	8cbf0556a9cf90c02995a731f033ae519b7dd421794bab8561153f70377adc6f	76e72b9d6a3fe3b3fa997e3e8bef8fc6386b7f9c24b5cdcd2b3c639f53df8eb6	0.0	route	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER)	S81-SVC																											
 S81	svc_hi_dsdv_svc_rs__t6	type	no		no					grt	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																											
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																											
