@@ -1,118 +1,122 @@
-# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-31 01:00 PST)
+# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-31 01:15 PST)
 
-Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 2, 'YOUNG': 25, 'NO-DATA': 28, 'PROGRESS': 9, 'PAUSED': 48}. Hosts without report: none.
+Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 2, 'YOUNG': 30, 'NO-DATA': 27, 'PROGRESS': 9, 'PAUSED': 48}. Hosts without report: none.
 
 | host | container | type | stage | age h | metric trend | verdict | action |
 |---|---|---|---|---|---|---|---|
-| epyc13 | otc-235702-17672 | 235702 | drc | 114.9 | last meaningful line 33.6 h ago (7/7 lines) | NO-PROGRESS: no new non-iteration log line for 33.6 h | REPORT-ONLY: lane-own kit (DRC-FIX decides; never  |
-| epyc9 | acl-994138 | acl | s2close.queue | 17.0 | last meaningful line 16.8 h ago (9/9 lines) | NO-PROGRESS: no new non-iteration log line for 16.8 h | REPORT-ONLY: lane-own kit (SVC-LO-B-T294 decides;  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t5-3808536 | dsdv_slice_c1x_C__t5 | 3_1_place_gp_skip_io | 0.5 | overflow best 0.2683 last 0.2683 rows 39 | YOUNG: stage 0.5 h < 1 h |  |
-| epyc10 | dpkit-ot_s81sl_leaf__t58-2120436 | ot_s81sl_leaf__t58 | 5_2_route | 5.3 | drt_violations best 2 last 2 rows 40 | YOUNG: evidence 4.7 h < 7.5 h |  |
-| epyc10 | jovial_keller | jovial_keller | plant | 1.8 |  | NO-DATA: empty log |  |
-| epyc10 | nifty_northcutt | nifty_northcutt | plant | 0.3 |  | NO-DATA: empty log |  |
-| epyc10 | otc-1424421-14160 | 1424421 | deck | 2.6 | last meaningful line 0.3 h ago (75/75 lines) | YOUNG: evidence 2.6 h < 7.5 h |  |
-| epyc10 | otc-1531905-1172 | 1531905 | deck | 2.5 | last meaningful line 0.1 h ago (75/75 lines) | YOUNG: evidence 2.5 h < 7.5 h |  |
-| epyc10 | otc-1729773-30351 | 1729773 | m8w | 2.4 | last meaningful line 2.0 h ago (9/9 lines) | YOUNG: evidence 2.2 h < 7.5 h |  |
-| epyc10 | otc-2178850-20879 | 2178850 | plant | 5.3 |  | NO-DATA: empty log |  |
-| epyc10 | otc-2346167-3541 | 2346167 | plant | 5.1 |  | NO-DATA: empty log |  |
-| epyc10 | otc-2671318-22797 | 2671318 | plant | 4.9 |  | NO-DATA: empty log |  |
-| epyc10 | otc-3424168-22334 | 3424168 | plant | 13.8 |  | NO-DATA: empty log |  |
-| epyc10 | otc-3840841-5144 | 3840841 | deck | 0.5 | last meaningful line 0.2 h ago (670/670 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc10 | otc-848318-11274 | 848318 | plant | 3.1 |  | NO-DATA: empty log |  |
-| epyc10 | vigilant_hofstadter | vigilant_hofstadter | plant | 3.1 |  | NO-DATA: empty log |  |
-| epyc10 | youthful_curie | youthful_curie | plant | 2.7 |  | NO-DATA: empty log |  |
-| epyc13 | kvpvr-v3a1-hold-plan | kvpvr-v3a1-hold-plan | - | 222.4 |  | NO-DATA: no log found |  |
-| epyc13 | otc-1815606-9315 | 1815606 | deck | 0.6 | last meaningful line 0.3 h ago (19/19 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc13 | otc-1996933-27337 | 1996933 | deck | 0.4 | last meaningful line 0.2 h ago (19/19 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc13 | otc-2132080-5988 | 2132080 | deck | 0.2 | last meaningful line 0.0 h ago (16/16 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc13 | otc-418382-25189 | 418382 | run | 3.1 | last meaningful line 0.3 h ago (12/12 lines) | YOUNG: evidence 3.1 h < 7.5 h |  |
-| epyc14 | otc-4010799-4867 | 4010799 | plant | 8.4 |  | NO-DATA: empty log |  |
-| epyc7 | otc-2081296-31799 | 2081296 | m8w | 3.1 | last meaningful line 2.8 h ago (9/9 lines) | YOUNG: evidence 3.0 h < 7.5 h |  |
-| epyc7 | otc-4166474-2931 | 4166474 | plant | 12.0 |  | NO-DATA: empty log |  |
-| epyc7 | so_1769575_ff_9658 | so_1769575_ff_9658 | - | 1.4 |  | NO-DATA: no log found |  |
-| epyc8 | awesome_noether | awesome_noether | - | 1.8 |  | NO-DATA: no log found |  |
-| epyc8 | charming_gates | charming_gates | - | 1.6 |  | NO-DATA: no log found |  |
-| epyc8 | dpkit-kv3_hg-2984867 | kv3_hg | 5_2_route | 5.4 | drt_violations best 108249 last 108249 rows 1 | YOUNG: evidence 5.3 h < 7.5 h |  |
-| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r825eb3cd0-3315258 | kv3_pc_v1 | 5_2_route | 11.2 | drt_violations best 467 last 467 rows 5 | YOUNG: evidence 5.6 h < 7.5 h |  |
-| epyc8 | naughty_snyder | naughty_snyder | chk_plant | 5.0 | last meaningful line 0.1 h ago (257/257 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc8 | objective_shirley | objective_shirley | - | 1.1 |  | NO-DATA: no log found |  |
-| epyc8 | otc-1078817-7622 | 1078817 | plant | 18.0 |  | NO-DATA: empty log |  |
-| epyc8 | otc-3046779-10977 | 3046779 | plant | 11.4 |  | NO-DATA: empty log |  |
-| epyc8 | otc-3681672-27392 | 3681672 | deck | 1.0 | last meaningful line 0.1 h ago (37/37 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc8 | stoic_nobel | stoic_nobel | - | 0.8 |  | NO-DATA: no log found |  |
-| epyc8 | wizardly_elgamal | wizardly_elgamal | chk_new | 3.3 | last meaningful line 0.0 h ago (126/126 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc9 | dpkit-gunit__t1-2450500 | gunit__t1 | 5_2_route | 5.7 | drt_violations best 39 last 39 rows 11 | YOUNG: evidence 3.5 h < 7.5 h |  |
-| epyc9 | gifted_poincare | gifted_poincare | - | 124.3 |  | NO-DATA: no log found |  |
-| epyc9 | ot-rb-1534079-0-check | ot-rb-1534079-0-check | check | 0.1 | last meaningful line 0.0 h ago (165/165 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc9 | otc-1384072-7926 | 1384072 | plant | 12.3 |  | NO-DATA: empty log |  |
-| epyc9 | otc-2863392-26306 | 2863392 | plant | 4.9 |  | NO-DATA: empty log |  |
-| epyc9 | otc-3907792-19710 | 3907792 | - | 3.0 |  | NO-DATA: no log found |  |
-| epyc9 | otc-483778-17660 | 483778 | plant | 1.7 |  | NO-DATA: empty log |  |
-| intel2 | otc-3258457-10594 | 3258457 | plant | 0.1 | last meaningful line 0.1 h ago (12/12 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| intel3 | dpkit-sle_ctl__cla4f6f12f-2273950 | sle_ctl | postcts_gate_TT | 27.7 | last meaningful line -0.0 h ago (132227/132227 lines) | YOUNG: evidence 4.3 h < 7.5 h |  |
-| intel3 | dpkit-svc_hi_dsdv_svc_rs__t5-134048 | svc_hi_dsdv_svc_rs__t5 | abstract_exact | 21.4 | last meaningful line 0.1 h ago (4/4 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| intel3 | kvpvr-v3a2-hold | kvpvr-v3a2-hold | - | 222.4 |  | NO-DATA: no log found |  |
-| intel3 | ot-rb-2045520-0-check | ot-rb-2045520-0-check | check | 0.3 | last meaningful line 0.0 h ago (326/326 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| intel3 | otc-1221333-6917 | 1221333 | abstract_exact | 1.3 | last meaningful line 0.1 h ago (4/4 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| intel3 | otc-165193-2519 | 165193 | plant | 17.4 |  | NO-DATA: empty log |  |
-| intel3 | otc-1920401-31654 | 1920401 | deck | 0.4 | last meaningful line 0.1 h ago (19/19 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| intel3 | otc-265822-32724 | 265822 | plant | 17.3 |  | NO-DATA: empty log |  |
-| intel3 | otc-311208-18665 | 311208 | plant | 17.3 |  | NO-DATA: empty log |  |
-| intel3 | otc-890527-26095 | 890527 | obs | 1.7 | last meaningful line 0.1 h ago (336/336 lines) | YOUNG: evidence 1.7 h < 7.5 h |  |
-| epyc10 | dpkit-kv3_pc__cl5a95b461__r882954158-3825297 | kv3_pc | 5_2_route | 13.5 | drt_violations best 495 last 495 rows 7 | before-window best 71441, window best 495 | PROGRESS: drt_violations improved 99.3 % in window |  |
-| epyc10 | dpkit-kv3_pc_v1__cl7f648944__r817e6c402-180892 | kv3_pc_v1 | 5_2_route | 13.3 | drt_violations best 263 last 263 rows 15 | before-window best 100876, window best 263 | PROGRESS: drt_violations improved 99.7 % in window |  |
-| epyc10 | dpkit-kv3_pc_v1__cl7f648944__r8c6505067-391134 | kv3_pc_v1 | 5_2_route | 13.2 | drt_violations best 293 last 293 rows 12 | before-window best 105833, window best 293 | PROGRESS: drt_violations improved 99.7 % in window |  |
-| epyc10 | otc-3497827-11281 | 3497827 | run | 10.9 | last meaningful line 0.4 h ago (14/14 lines) | PROGRESS: log still growing |  |
-| epyc14 | dpkit-kv3_pc__cl5a95b461__r85c02c25c-575547 | kv3_pc | 5_2_route | 12.6 | drt_violations best 322 last 322 rows 9 | before-window best 73747, window best 322 | PROGRESS: drt_violations improved 99.6 % in window |  |
-| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8e08b358d-3056031 | kv3_pc_v1 | 5_2_route | 14.1 | drt_violations best 177 last 229 rows 34 | before-window best 101059, window best 177 | PROGRESS: drt_violations improved 99.8 % in window |  |
-| epyc9 | dpkit-svc_lo_dsdv_svc_rs__t5-3367049 | svc_lo_dsdv_svc_rs__t5 | 4_1_cts | 22.5 | last meaningful line 7.5 h ago (64426/64426 lines) | PROGRESS: computing (2.62 cores), quiet 7.51 h < 12 h: silence is not a stall while the CP |  |
-| epyc9 | otc-715837-9077 | 715837 | m8w | 8.2 | last meaningful line 8.0 h ago (9/9 lines) | PROGRESS: computing (1 cores), quiet 8.01 h < 12 h: silence is not a stall while the CPU w |  |
-| intel3 | dpkit-dsdv_slice_lepw_mu_C__t1-2013460 | dsdv_slice_lepw_mu_C__t1 | pregrt_ff_hold | 15.6 | repair_TNS best 5.14921e+06 last 5.14921e+06 rows 6274 | before-window best 6.11482e+06, window best 5.14921e+06 | PROGRESS: repair_TNS improved 15.8 % in window |  |
-| epyc14 | dpkit-dsdv_slice_c1x_C__t1-2941729 | dsdv_slice_c1x_C__t1 | 3_3_place_gp | 10.0 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_hg_v1p3__r8c662a835-1227728 | kv3_hg_v1p3__r8c662a835 | 3_3_place_gp | 12.0 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_hg_v1p4-1031437 | kv3_hg_v1p4 | 3_4_place_resized | 12.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_hg_v3-1208283 | kv3_hg_v3 | 3_3_place_gp | 12.1 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_pc__cl254f2e73__r8b421e514-541130 | kv3_pc | 5_2_route | 16.1 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8898d69cf-3403137 | kv3_pc_v1 | 5_2_route | 13.9 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-3501940 | kv3_pc_v1 | 5_2_route | 13.8 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | dpkit-kv3_pv_v8e-515106 | kv3_pv_v8e | pregrt_ff_hold | 19.4 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | kvpvr-v3a3-hold-rt | kvpvr-v3a3-hold-rt | - | 221.8 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-1392822-22611 | 1392822 | plant | 18.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-1717195-18560 | 1717195 | plant | 15.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-1729988-12764 | 1729988 | job | 18.4 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-1985272-14841 | 1985272 | job | 18.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-2092049-21782 | 2092049 | plant | 14.9 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-2213557-7316 | 2213557 | plant | 14.8 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-2299538-28382 | 2299538 | plant | 14.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-2539124-10747 | 2539124 | plant | 14.5 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-2664139-14429 | 2664139 | plant | 14.4 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-3279932-16852 | 3279932 | deck | 9.4 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-3309296-18462 | 3309296 | plant | 14.0 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-3624453-8533 | 3624453 | sta_new | 28.6 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-3669486-12762 | 3669486 | chk_plant | 28.6 |  | PAUSED: Docker reports the container paused |  |
-| epyc14 | otc-502229-454 | 502229 | plant | 16.1 |  | PAUSED: Docker reports the container paused |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t1-635473 | dsdv_slice_c1x_C__t1 | 5_1_grt | 0.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t6-184868 | dsdv_slice_c1x_C__t6 | 3_3_place_gp | 1.1 |  | PAUSED: Docker reports the container paused |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t7-185311 | dsdv_slice_c1x_C__t7 | 3_3_place_gp | 1.1 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_hg_v1__r88f4bfb40-2545271 | kv3_hg_v1__r88f4bfb40 | 2_4_floorplan_pdn | 11.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_hg_v1__r8dffc461a-2813500 | kv3_hg_v1__r8dffc461a | 2_4_floorplan_pdn | 11.5 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_hg_v1p5-2575239 | kv3_hg_v1p5 | 2_4_floorplan_pdn | 11.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_hg_v1p6-2278165 | kv3_hg_v1p6 | 2_4_floorplan_pdn | 11.9 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_hub_Eo-1827963 | kv3_hub_Eo | 2_4_floorplan_pdn | 12.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc__cl254f2e73__r872e39b5a-505540 | kv3_pc | 1_2_yosys | 10.3 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc_v1__cl4ea58a5c__r8ef700d7c-3975739 | kv3_pc_v1 | 2_4_floorplan_pdn | 10.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r87bd89c1f-569125 | kv3_pc_v1 | 1_2_yosys | 10.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8b2213035-349510 | kv3_pc_v1 | 2_1_floorplan | 10.4 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8d9b5d53e-114692 | kv3_pc_v1 | 2_1_floorplan | 10.5 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8e7d31598-583190 | kv3_pc_v1 | 2_1_floorplan | 10.2 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-kv3_pv_v1n-3009307 | kv3_pv_v1n | 3_3_place_gp | 5.3 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | dpkit-serdes__t4-1299968 | serdes__t4 | 3_1_place_gp_skip_io | 9.7 |  | PAUSED: Docker reports the container paused |  |
-| epyc8 | s81col-c3-pv74ebbc00-1219055-3 | s81col-c3-pv74ebbc00-1219055 | route | 11.0 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | acl-1840736 | acl | s2close.queue | 19.6 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | dpkit-svc_lo_dsdv_svc_rs__t2-2480972 | svc_lo_dsdv_svc_rs__t2 | 4_1_cts | 19.2 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | ot-rb-1089440-0-check | ot-rb-1089440-0-check | check | 5.7 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | otc-1521413-24391 | 1521413 | obs | 5.2 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | otc-2076839-5687 | 2076839 | deck | 9.1 |  | PAUSED: Docker reports the container paused |  |
-| intel2 | otc-2382534-8907 | 2382534 | deck | 4.3 |  | PAUSED: Docker reports the container paused |  |
-| intel3 | dpkit-dsdv_slice_c1x_C__t8-1272805 | dsdv_slice_c1x_C__t8 | 5_1_grt | 1.2 |  | PAUSED: Docker reports the container paused |  |
-| intel3 | dpkit-dsdv_slice_c1x_C__t8-22729 | dsdv_slice_c1x_C__t8 | 4_1_cts | 8.5 |  | PAUSED: Docker reports the container paused |  |
+| epyc13 | otc-235702-17672 | 235702 | drc | 115.2 | last meaningful line 33.6 h ago (7/7 lines) | NO-PROGRESS: no new non-iteration log line for 33.6 h | REPORT-ONLY: lane-own kit (DRC-FIX decides; never  |
+| epyc9 | acl-994138 | acl | s2close.queue | 17.2 | last meaningful line 17.0 h ago (9/9 lines) | NO-PROGRESS: no new non-iteration log line for 17.0 h | REPORT-ONLY: lane-own kit (SVC-LO-B-T294 decides;  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t5-3808536 | dsdv_slice_c1x_C__t5 | 3_3_place_gp | 0.8 | last meaningful line 0.1 h ago (86/86 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t7-505778 | dsdv_slice_c1x_C__t7 | 3_1_place_gp_skip_io | 0.1 | overflow best 0.9846 last 0.9846 rows 2 | YOUNG: stage 0.0 h < 1 h |  |
+| epyc10 | dpkit-ot_s81sl_leaf__t58-2120436 | ot_s81sl_leaf__t58 | 5_2_route | 5.5 | drt_violations best 2 last 2 rows 48 | YOUNG: evidence 4.9 h < 7.5 h |  |
+| epyc10 | jovial_keller | jovial_keller | plant | 2.1 |  | NO-DATA: empty log |  |
+| epyc10 | nifty_northcutt | nifty_northcutt | plant | 0.5 |  | NO-DATA: empty log |  |
+| epyc10 | otc-1424421-14160 | 1424421 | deck | 2.9 | last meaningful line 0.5 h ago (75/75 lines) | YOUNG: evidence 2.9 h < 7.5 h |  |
+| epyc10 | otc-1531905-1172 | 1531905 | deck | 2.8 | last meaningful line 0.3 h ago (75/75 lines) | YOUNG: evidence 2.8 h < 7.5 h |  |
+| epyc10 | otc-1729773-30351 | 1729773 | m8w | 2.6 | last meaningful line 2.3 h ago (9/9 lines) | YOUNG: evidence 2.5 h < 7.5 h |  |
+| epyc10 | otc-2178850-20879 | 2178850 | plant | 5.5 |  | NO-DATA: empty log |  |
+| epyc10 | otc-2346167-3541 | 2346167 | plant | 5.4 |  | NO-DATA: empty log |  |
+| epyc10 | otc-2671318-22797 | 2671318 | plant | 5.1 |  | NO-DATA: empty log |  |
+| epyc10 | otc-3424168-22334 | 3424168 | plant | 14.0 |  | NO-DATA: empty log |  |
+| epyc10 | otc-3840841-5144 | 3840841 | dk | 0.8 |  | NO-DATA: empty log |  |
+| epyc10 | otc-510585-11872 | 510585 | flat | 0.1 | last meaningful line 0.1 h ago (1/1 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | otc-848318-11274 | 848318 | plant | 3.3 |  | NO-DATA: empty log |  |
+| epyc10 | so_314095_short_1aec4f5161 | so_314095_short_1aec4f5161 | scan | 0.0 | last meaningful line 0.0 h ago (4/4 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc10 | vigilant_hofstadter | vigilant_hofstadter | plant | 3.3 |  | NO-DATA: empty log |  |
+| epyc10 | youthful_curie | youthful_curie | plant | 2.9 |  | NO-DATA: empty log |  |
+| epyc13 | kvpvr-v3a1-hold-plan | kvpvr-v3a1-hold-plan | - | 222.7 |  | NO-DATA: no log found |  |
+| epyc13 | ot-rb-2395776-0-check | ot-rb-2395776-0-check | check | 0.0 | last meaningful line 0.0 h ago (15102/15102 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc13 | otc-1815606-9315 | 1815606 | deck | 0.9 | last meaningful line 0.1 h ago (28/28 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc13 | otc-1996933-27337 | 1996933 | deck | 0.6 | last meaningful line 0.3 h ago (19/19 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
+| epyc13 | otc-2132080-5988 | 2132080 | deck | 0.4 | last meaningful line 0.2 h ago (19/19 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
+| epyc13 | otc-2395854-6549 | 2395854 | gds | 0.0 | last meaningful line 0.0 h ago (2/2 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc14 | otc-4010799-4867 | 4010799 | plant | 8.6 |  | NO-DATA: empty log |  |
+| epyc7 | otc-2081296-31799 | 2081296 | m8w | 3.3 | last meaningful line 3.0 h ago (9/9 lines) | YOUNG: evidence 3.2 h < 7.5 h |  |
+| epyc7 | otc-4166474-2931 | 4166474 | plant | 12.2 |  | NO-DATA: empty log |  |
+| epyc7 | so_1769575_ff_9658 | so_1769575_ff_9658 | - | 1.7 |  | NO-DATA: no log found |  |
+| epyc8 | awesome_noether | awesome_noether | - | 2.1 |  | NO-DATA: no log found |  |
+| epyc8 | charming_gates | charming_gates | - | 1.8 |  | NO-DATA: no log found |  |
+| epyc8 | dpkit-kv3_hg-2984867 | kv3_hg | 5_2_route | 5.6 | drt_violations best 108249 last 108249 rows 1 | YOUNG: evidence 5.6 h < 7.5 h |  |
+| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r825eb3cd0-3315258 | kv3_pc_v1 | 5_2_route | 11.4 | drt_violations best 366 last 366 rows 10 | YOUNG: evidence 5.8 h < 7.5 h |  |
+| epyc8 | naughty_snyder | naughty_snyder | chk_plant | 5.2 | last meaningful line 0.1 h ago (263/263 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
+| epyc8 | objective_shirley | objective_shirley | chk_in | 1.3 | last meaningful line 0.0 h ago (119/119 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | otc-1078817-7622 | 1078817 | plant | 18.3 |  | NO-DATA: empty log |  |
+| epyc8 | otc-3046779-10977 | 3046779 | plant | 11.6 |  | NO-DATA: empty log |  |
+| epyc8 | otc-3681672-27392 | 3681672 | deck | 1.3 | last meaningful line 0.1 h ago (40/40 lines) | YOUNG: evidence 1.3 h < 7.5 h |  |
+| epyc8 | stoic_nobel | stoic_nobel | ir_in | 1.1 | last meaningful line 0.1 h ago (884/884 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc8 | wizardly_elgamal | wizardly_elgamal | - | 3.5 |  | NO-DATA: no log found |  |
+| epyc9 | dpkit-gunit__t1-2450500 | gunit__t1 | 5_2_route | 6.0 | drt_violations best 39 last 39 rows 11 | YOUNG: evidence 3.8 h < 7.5 h |  |
+| epyc9 | gifted_poincare | gifted_poincare | - | 124.5 |  | NO-DATA: no log found |  |
+| epyc9 | ot-rb-1534079-0-check | ot-rb-1534079-0-check | check | 0.3 | last meaningful line 0.1 h ago (322/322 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc9 | otc-1384072-7926 | 1384072 | plant | 12.5 |  | NO-DATA: empty log |  |
+| epyc9 | otc-2863392-26306 | 2863392 | plant | 5.2 |  | NO-DATA: empty log |  |
+| epyc9 | otc-3907792-19710 | 3907792 | mid | 3.3 | last meaningful line 0.1 h ago (437/437 lines) | YOUNG: evidence 3.3 h < 7.5 h |  |
+| epyc9 | otc-483778-17660 | 483778 | plant | 1.9 |  | NO-DATA: empty log |  |
+| intel2 | otc-3258457-10594 | 3258457 | plant | 0.4 | last meaningful line 0.3 h ago (12/12 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
+| intel3 | dpkit-sle_ctl__cla4f6f12f-2273950 | sle_ctl | postcts_gate_TT | 28.0 | last meaningful line 0.1 h ago (153430/153430 lines) | YOUNG: evidence 4.6 h < 7.5 h |  |
+| intel3 | dpkit-svc_hi_dsdv_svc_rs__t5-134048 | svc_hi_dsdv_svc_rs__t5 | stage1 | 21.6 | last meaningful line 1.4 h ago (2/2 lines) | YOUNG: evidence 2.8 h < 7.5 h |  |
+| intel3 | kvpvr-v3a2-hold | kvpvr-v3a2-hold | - | 222.7 |  | NO-DATA: no log found |  |
+| intel3 | otc-1221333-6917 | 1221333 | stage1 | 1.6 | last meaningful line 0.8 h ago (2/2 lines) | YOUNG: evidence 1.6 h < 7.5 h |  |
+| intel3 | otc-165193-2519 | 165193 | plant | 17.6 |  | NO-DATA: empty log |  |
+| intel3 | otc-1920401-31654 | 1920401 | deck | 0.7 | last meaningful line 0.3 h ago (19/19 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| intel3 | otc-2461762-16528 | 2461762 | core | 0.0 | last meaningful line 0.0 h ago (3/3 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| intel3 | otc-265822-32724 | 265822 | plant | 17.5 |  | NO-DATA: empty log |  |
+| intel3 | otc-311208-18665 | 311208 | plant | 17.5 |  | NO-DATA: empty log |  |
+| intel3 | otc-890527-26095 | 890527 | obs | 2.0 | last meaningful line 0.1 h ago (383/383 lines) | YOUNG: evidence 2.0 h < 7.5 h |  |
+| epyc10 | dpkit-kv3_pc__cl5a95b461__r882954158-3825297 | kv3_pc | 5_2_route | 13.8 | drt_violations best 495 last 495 rows 7 | before-window best 71441, window best 495 | PROGRESS: drt_violations improved 99.3 % in window |  |
+| epyc10 | dpkit-kv3_pc_v1__cl7f648944__r817e6c402-180892 | kv3_pc_v1 | 5_2_route | 13.5 | drt_violations best 257 last 257 rows 16 | before-window best 100876, window best 257 | PROGRESS: drt_violations improved 99.7 % in window |  |
+| epyc10 | dpkit-kv3_pc_v1__cl7f648944__r8c6505067-391134 | kv3_pc_v1 | 5_2_route | 13.4 | drt_violations best 268 last 268 rows 14 | before-window best 105833, window best 268 | PROGRESS: drt_violations improved 99.7 % in window |  |
+| epyc10 | otc-3497827-11281 | 3497827 | run | 11.1 | last meaningful line 0.2 h ago (16/16 lines) | PROGRESS: log still growing |  |
+| epyc14 | dpkit-kv3_pc__cl5a95b461__r85c02c25c-575547 | kv3_pc | 5_2_route | 12.8 | drt_violations best 322 last 322 rows 9 | before-window best 73747, window best 322 | PROGRESS: drt_violations improved 99.6 % in window |  |
+| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8e08b358d-3056031 | kv3_pc_v1 | 5_2_route | 14.3 | drt_violations best 173 last 173 rows 35 | before-window best 101059, window best 173 | PROGRESS: drt_violations improved 99.8 % in window |  |
+| epyc9 | dpkit-svc_lo_dsdv_svc_rs__t5-3367049 | svc_lo_dsdv_svc_rs__t5 | 4_1_cts | 22.8 | last meaningful line 7.8 h ago (64426/64426 lines) | PROGRESS: computing (2.5 cores), quiet 7.76 h < 12 h: silence is not a stall while the CPU |  |
+| epyc9 | otc-715837-9077 | 715837 | m8w | 8.5 | last meaningful line 8.3 h ago (9/9 lines) | PROGRESS: computing (1 cores), quiet 8.27 h < 12 h: silence is not a stall while the CPU w |  |
+| intel3 | dpkit-dsdv_slice_lepw_mu_C__t1-2013460 | dsdv_slice_lepw_mu_C__t1 | pregrt_ff_hold | 15.8 | repair_TNS best 5.02738e+06 last 5.02738e+06 rows 6414 | before-window best 5.99036e+06, window best 5.02738e+06 | PROGRESS: repair_TNS improved 16.1 % in window |  |
+| epyc14 | dpkit-dsdv_slice_c1x_C__t1-2941729 | dsdv_slice_c1x_C__t1 | 3_3_place_gp | 10.2 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_hg_v1p3__r8c662a835-1227728 | kv3_hg_v1p3__r8c662a835 | 3_3_place_gp | 12.3 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_hg_v1p4-1031437 | kv3_hg_v1p4 | 3_4_place_resized | 12.5 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_hg_v3-1208283 | kv3_hg_v3 | 3_3_place_gp | 12.3 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_pc__cl254f2e73__r8b421e514-541130 | kv3_pc | 5_2_route | 16.3 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8898d69cf-3403137 | kv3_pc_v1 | 5_2_route | 14.1 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-3501940 | kv3_pc_v1 | 5_2_route | 14.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | dpkit-kv3_pv_v8e-515106 | kv3_pv_v8e | pregrt_ff_hold | 19.6 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | kvpvr-v3a3-hold-rt | kvpvr-v3a3-hold-rt | - | 222.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-1392822-22611 | 1392822 | plant | 18.9 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-1717195-18560 | 1717195 | plant | 15.4 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-1729988-12764 | 1729988 | job | 18.7 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-1985272-14841 | 1985272 | job | 18.4 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-2092049-21782 | 2092049 | plant | 15.1 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-2213557-7316 | 2213557 | plant | 15.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-2299538-28382 | 2299538 | plant | 15.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-2539124-10747 | 2539124 | plant | 14.8 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-2664139-14429 | 2664139 | plant | 14.7 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-3279932-16852 | 3279932 | deck | 9.6 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-3309296-18462 | 3309296 | plant | 14.2 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-3624453-8533 | 3624453 | sta_new | 28.9 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-3669486-12762 | 3669486 | sta_new | 28.8 |  | PAUSED: Docker reports the container paused |  |
+| epyc14 | otc-502229-454 | 502229 | plant | 16.4 |  | PAUSED: Docker reports the container paused |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t1-635473 | dsdv_slice_c1x_C__t1 | 5_1_grt | 0.9 |  | PAUSED: Docker reports the container paused |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t6-184868 | dsdv_slice_c1x_C__t6 | 3_3_place_gp | 1.3 |  | PAUSED: Docker reports the container paused |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t7-185311 | dsdv_slice_c1x_C__t7 | 3_3_place_gp | 1.3 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_hg_v1__r88f4bfb40-2545271 | kv3_hg_v1__r88f4bfb40 | 2_4_floorplan_pdn | 12.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_hg_v1__r8dffc461a-2813500 | kv3_hg_v1__r8dffc461a | 2_4_floorplan_pdn | 11.8 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_hg_v1p5-2575239 | kv3_hg_v1p5 | 2_4_floorplan_pdn | 11.9 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_hg_v1p6-2278165 | kv3_hg_v1p6 | 2_4_floorplan_pdn | 12.1 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_hub_Eo-1827963 | kv3_hub_Eo | 2_4_floorplan_pdn | 12.4 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc__cl254f2e73__r872e39b5a-505540 | kv3_pc | 1_2_yosys | 10.5 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc_v1__cl4ea58a5c__r8ef700d7c-3975739 | kv3_pc_v1 | 2_4_floorplan_pdn | 11.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r87bd89c1f-569125 | kv3_pc_v1 | 1_2_yosys | 10.5 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8b2213035-349510 | kv3_pc_v1 | 2_1_floorplan | 10.6 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8d9b5d53e-114692 | kv3_pc_v1 | 2_1_floorplan | 10.8 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pc_v1__cl7f648944__r8e7d31598-583190 | kv3_pc_v1 | 2_1_floorplan | 10.5 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-kv3_pv_v1n-3009307 | kv3_pv_v1n | 3_3_place_gp | 5.6 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | dpkit-serdes__t4-1299968 | serdes__t4 | 3_1_place_gp_skip_io | 10.0 |  | PAUSED: Docker reports the container paused |  |
+| epyc8 | s81col-c3-pv74ebbc00-1219055-3 | s81col-c3-pv74ebbc00-1219055 | route | 11.3 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | acl-1840736 | acl | s2close.queue | 19.9 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | dpkit-svc_lo_dsdv_svc_rs__t2-2480972 | svc_lo_dsdv_svc_rs__t2 | 4_1_cts | 19.5 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | ot-rb-1089440-0-check | ot-rb-1089440-0-check | check | 5.9 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | otc-1521413-24391 | 1521413 | obs | 5.5 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | otc-2076839-5687 | 2076839 | deck | 9.3 |  | PAUSED: Docker reports the container paused |  |
+| intel2 | otc-2382534-8907 | 2382534 | deck | 4.6 |  | PAUSED: Docker reports the container paused |  |
+| intel3 | dpkit-dsdv_slice_c1x_C__t8-1272805 | dsdv_slice_c1x_C__t8 | 5_1_grt | 1.5 |  | PAUSED: Docker reports the container paused |  |
+| intel3 | dpkit-dsdv_slice_c1x_C__t8-22729 | dsdv_slice_c1x_C__t8 | 4_1_cts | 8.7 |  | PAUSED: Docker reports the container paused |  |
