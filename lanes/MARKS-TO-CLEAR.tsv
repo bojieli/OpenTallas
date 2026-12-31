@@ -1221,7 +1221,6 @@ KV	qkd_ectlk_q1	keepout	no bays (built before the bay generator existed): counte
 KV	qkd_ectlk_q2	keepout	no bays (built before the bay generator existed): counted record fbdad447fa generated 2026-11-02, generator on main 2026-12-08 03:00 PST	KV-DISPATCH	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 KV	qkd_ectlk_q3	keepout	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST	KV-DISPATCH	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 KV	qkd_hr_core_tx	keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -	KV-DISPATCH	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
-KV	kv3_hub_Ei	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Eo	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_io_ft	layout-to-replace	KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_io_ft_v1	layout-to-replace	KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1352,5 +1351,4 @@ KV	kv3_hub_Eo	slot-fit	OUTLINE-OWED: plan row owed: record 1278.72x1676.16 vs pl
 KV	kv3_hub_Wi	slot-fit	OUTLINE-OWED: plan row owed: record 1494.72x1676.16 vs plan 1520.64x1676.16	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
 KV	kv3_io_ft	slot-fit	OUTLINE-OWED: plan row owed: record 1200.96x1036.8 vs plan 3741.12x1036.8	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
 KV	kv3_io_ft_v1	slot-fit	OUTLINE-OWED: plan row owed: record 1278.72x1036.8 vs plan 3818.88x1036.8	KV-DISPATCH	re-route	outline / slot fit of the counted database against the die plan	routed
-KV	kv3_hub_Ei	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_io_cor	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
