@@ -39356,3 +39356,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:12 PST trend: epyc10 scratch2 116408 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 05:14 PST trend: intel3 scratch2 47030 MB.
 - 2026-12-31 05:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 30 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-31 05:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 103 containers {'NO-PROGRESS': 2, 'YOUNG': 13, 'NO-DATA': 28, 'PROGRESS': 10, 'END-EARLY': 1, 'PAUSED': 49}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 34.2 h] REPORT-ONLY: lane-own kit (D; epyc9 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (S
