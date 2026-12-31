@@ -51054,3 +51054,4 @@ epyc13: ok
 epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
 - 2026-12-30 17:27 PST FLEET ALERT epyc8 scratch2 free 101 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 17:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 43 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
