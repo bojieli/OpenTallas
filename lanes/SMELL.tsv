@@ -10708,3 +10708,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798699504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/18a79b2b352d/fix	?	fix	m8w	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798699504	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8e08b358d_p3	?	kv3_pc_v1__cl7f648944	5_2_route	DRT	fell < 70 % from iteration 3 to 6: 785 -> 424	render-skipped: MemAvailable 131 GB < 150 GB	LOGICFIX-KV
 1798700404	/srv/opentallas-scratch2/claude/LOGICFIX-S81/rr_e12/deck/db.odb	?	db.odb	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	LOGICFIX-S81
+1798701304	/srv/opentallas-scratch2/claude/QC-QFD/u/btab.mid/in.odb	?	in.odb	plant	SILENT	log silent 12.6 h (> 1 h)	no-odb-yet	QC-QFD
+1798701304	/srv/opentallas-scratch2/claude/S81-LEAF-TIMING/run/ot_s81sl_leaf__t60__8eec5d259a61_good/kit	?	kit	m8w	SILENT	log silent 1.2 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 84 GB free (< 150 GB scratch floor: draining)	DECK-CENSUS
+1798701304	/srv/opentallas-scratch2/claude/DECK-CENSUS/u2/72a1f7251d42	?	72a1f7251d42	m8w	SILENT	log silent 9.9 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798701304	/srv/opentallas-scratch2/claude/DRC-FIX/roll/d4e0e2620c13	?	d4e0e2620c13	sta_new	SILENT	log silent 7.4 h (> 1 h)	no-odb-yet	DRC-FIX
