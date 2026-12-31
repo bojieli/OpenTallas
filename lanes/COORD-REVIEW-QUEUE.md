@@ -52016,3 +52016,4 @@ intel3: ok
 - 2026-12-30 22:53 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 22:54 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 22:54 PST FLEET load table: 2026-12-31T06:53:25Z | intel2 5.23/112 537GB MemAvailable, disk 99% used | epyc7 20.86/96 387GB MemAvailable, disk 99% used | epyc8 44.73/96 416GB MemAvailable, disk 100% used | epyc9 34.52/96 237GB MemAvailable, disk 99% used | epyc10 104.15/96 83GB MemAvailable, disk 99% used | epyc13 16.89/96 737GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 34.56/112 505GB MemAvailable, disk 97% used
+- 2026-12-30 22:56 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
