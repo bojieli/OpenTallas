@@ -52039,3 +52039,15 @@ intel3: ok
 - 2026-12-30 23:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8093 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 23:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-1311248 on tolerant-swine: rc=78 after 3 s, ended 23:00:13, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (79 of 150 GB scratch free); a draining host takes n
 - 2026-12-30 23:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-1312293 on tolerant-swine: rc=78 after 2 s, ended 23:00:15, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (110 of 150 GB scratch free); a draining host takes 
+- 23:00 DIE-QC epyc14 scratch2 free  GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 23:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 23:00
+- 2026-12-30 23:00 PST FLEET HOSTS TABLE 2026-12-30 23:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 384 / 1007 | 84 | 21.11 / 96 | ? / ? | -
+  epyc8 | 409 / 1007 | 49 | 45.15 / 96 | ? / ? | -
+  epyc9 | 201 / 1007 | 93 | 34.93 / 96 | ? / ? | -
+  epyc10 | 82 / 1007 | 110 | 100.04 / 96 | ? / ? | MEM<100GB
+  epyc13 | 719 / 1007 | 79 | 11.33 / 96 | ? / ? | -
+  epyc14 | 130 / 1007 | 48 | 32.10 / 96 | ? / ? | -
+  intel3 | 527 / 1007 | 118 | 28.72 / 112 | ? / ? | -
+  intel2 | 535 / 1007 | 38 | 4.92 / 112 | ? / ? | -
