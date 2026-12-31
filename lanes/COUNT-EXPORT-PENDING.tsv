@@ -17,3 +17,4 @@ S81	ot_s81_su_smr	d64caf2a18ab2414ec30ed74e9c4912a1e052422c9f383e844f18f900458a1
 S81	dsfd_node_LLd	9219c668a99f	86c785c92ff7	signed, export pending	RESIGN-M4 waiting list kl_dsfd_node_LLd_rn (lane-reported; not checked by COUNT)
 S81	dsfd_node_LLfd	1d7487aee206	941378451bb9	signed, export pending	RESIGN-M4 waiting list kl_dsfd_node_LLfd_rn (lane-reported; not checked by COUNT)
 S81	dsfd_node_LLfu	1fb31fa7bae7	abf30fc5696b	signed, export pending	RESIGN-M4 waiting list kl_dsfd_node_LLfu_rn (lane-reported; not checked by COUNT)
+KV	kv_cland_w909_ns_e56d0	6fb9e1f2b4ba57de7b45441feeccd2a4084d66077745c845bda080ab7422e725	e024ae8053d5	signed, export pending	DECK-CENSUS packet 12-30: deck records checked by COUNT; sign-off record and route receipt lane-reported, not checked
