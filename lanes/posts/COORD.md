@@ -14065,3 +14065,4 @@
 - 2026-12-30 22:11 PST FLEET epyc14 MemAvailable 110 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-30 22:11 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 22:23 PST FLEET load table: 2026-12-31T06:22:02Z | intel2 6.43/112 536GB MemAvailable, disk 99% used | epyc7 23.19/96 409GB MemAvailable, disk 99% used | epyc8 44.78/96 366GB MemAvailable, disk 100% used | epyc9 34.34/96 334GB MemAvailable, disk 100% used | epyc10 112.75/96 145GB MemAvailable, disk 99% used | epyc13 13.45/96 724GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 33.17/112 561GB MemAvailable, disk 97% used
+- 2026-12-30 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 ?; epyc9100% 59G; epyc10 99% 120G; epyc7 99% 88G; intel3 97% 122G;
