@@ -924,6 +924,9 @@ def _status_reset_groups(t):
                 groups.append((f'u_cland_sin_{safe(tgt)}_{safe(ring)}_{k}',near(s['xy_um']),'status-stage:'+tgt))
     for inst,xy in sorted((ck.get('landing_status_anchors') or {}).items()):
         groups.append((inst,near(xy),'status-anchor'))
+    for bus,sites in sorted((ck.get('landing_start_relay') or {}).items()):   # START-RELAY-1
+        for k,xy in enumerate(sites):
+            groups.append((f'u_cland_fsr{k}_{safe(bus)}',near(xy),'start-relay'))
     for r in ck.get('landing_local_resets') or []:
         groups.append((f"u_cland_lrst_{safe(r['name'])}",near(r['xy_um']),'local-reset'))
     for branch in ck.get("landing_raw_branches") or []:

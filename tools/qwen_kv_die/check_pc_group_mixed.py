@@ -8,6 +8,9 @@ every PC type.  For each stage root and each group g of depth d:
   controller RD   ctrl_go + k_first/v_first + d        (cal go rides the group bus)
   ring puts       kgo + H0_front, kgo + H0_landing, vgo + H0_front, vgo + H0_landing
 and the controller programme is otherwise identical (v_first - k_first, run count), all other landing words equal.
+KV-LD-BOUND 12-25: this check compares the DECLARED calendar shift (go side) only.  Its uniform compiles use edited copies of the plan, for
+which no bound-RTL depth table can exist, so it sets OT_KV_PC_GROUP_DEPTHS=legacy-declared itself and the landing LD in its images is
+the declared one.  The bound LD is proven by test_pc_group_depth.py, not here.
 Usage (cwd = build root, build environment exported):
   check_pc_group_mixed.py --root ROOT --plan PLAN --work DIR [--mutate no-pad] -- <kv_boot_v36.py compile args without --out>
 """
@@ -46,6 +49,8 @@ def main():
     sys.path[:0] = [str(root), str(root / 'tools/qwen_kv_die'), str(root / 'tools'), str(root / 'physical/die_plan/qwen_kvsys/boot_v36')]
     import kv_boot_v36 as T
     from tools.qwen_kv_die import kv_static_programme as P
+    os.environ['OT_KV_PC_GROUP_DEPTHS'] = P.LEGACY_DEPTHS   # also over a caller's table: it belongs to the unedited plan only
+    print('check_pc_group_mixed: OT_KV_PC_GROUP_DEPTHS=legacy-declared (declared depths; the bound landing LD is not checked here)', file=sys.stderr)
     got = {}
     real = P.compile_all
 
@@ -106,7 +111,7 @@ def main():
             fails.append((g, d, None, None, 'group words', None))
     if mix['layer']['token_core_cycles'] != uni[top]['layer']['token_core_cycles']:
         fails.append(('token', top, None, None, 'token_core_cycles', None))
-    rep = dict(verdict='FAIL' if fails else 'PASS', mutate=a.mutate, checked=checked, failures=len(fails), first=fails[:8],
+    rep = dict(verdict='FAIL' if fails else 'PASS', depth_source=P.LEGACY_DEPTHS, mutate=a.mutate, checked=checked, failures=len(fails), first=fails[:8],
                depth_by_group=group_depth, pads=mix['profile'].get('pc_group_pads'),
                token_core_cycles=mix['layer']['token_core_cycles'], kgo_event={'mixed': mix['leads']['kgo_event'], **{f'uniform{d}': r['leads']['kgo_event'] for d, r in uni.items()}},
                mu_frame={k: (mix.get('mu_frame') or {}).get(k) for k in ('F', 'H', 'T')},

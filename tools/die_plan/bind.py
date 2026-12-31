@@ -5024,7 +5024,25 @@ class Binder:
                 types=dict(sorted(self.pc.efs_rec.items()))), indent=1) + "\n")
         if rows:
             (out.parent / "strap_ties_check.tcl").write_text(STR.tie_check_tcl(rows))
+        self._open_clock_pin_gate(files)
         return files
+
+    def _open_clock_pin_gate(self, files):
+        """OPEN-CLOCK-PIN (open_clock_pins.py): no emitted instance of a plan view may leave a clock input open."""
+        import open_clock_pins as OCP
+        pins, missing = OCP.view_clock_pins(self.plan, getattr(self, "base", None) or str(E.REPO))
+        if self.ab.get("core_splits"):
+            import bind_core_split
+            hidden = bind_core_split.view_hidden(self.ab["core_splits"])
+            pins = {m: p - set(hidden.get(m, ())) for m, p in pins.items()}
+        errors = [e for f in files for e in OCP.check_rtl(Path(f).read_text(), pins, missing)]
+        if not errors:
+            return
+        if getattr(self, "collect_gaps", False):
+            for e in errors:
+                self._gap(e)
+            return
+        raise BindError(f"{len(errors)} open macro clock pin instance(s): " + "; ".join(errors[:5]))
 
     def _pname(self, k):
         if k[0] == "param":
@@ -5353,6 +5371,13 @@ class Binder:
         if rtree is not None:
             for target in rtree.get("core_resets", []):
                 pin = target["pin"]
+                # RESET-PIN0-LEAF 12-27 (DIE-KV): the pin table / LEF name a one-bit vector reset `rst_n[0]`, the netlist
+                # master declares the port `rst_n`. Only bit 0, only when every member carrying the port has width 1.
+                if pin.endswith("[0]") and not any(pin in F.cells[ci].ports for ci in self.members[p]):
+                    widths = {len(F.cells[ci].ports[pin[:-3]]) for ci in self.members[p] if pin[:-3] in F.cells[ci].ports}
+                    if widths == {1}:
+                        pin = pin[:-3]
+                        target = dict(target, pin=pin)
                 hc = next((h for h in t.get("hard_cores", []) if h["inst"] == target["inst"] and h.get("bound_group")), None)
                 if hc is not None:
                     import bound_groups
@@ -5467,6 +5492,37 @@ class Binder:
                 if not candidates:
                     modules = {c["module"] for c in t.get("hard_cores", []) if c["inst"] == target["inst"]}
                     candidates = [ci for ci in self.members[p] if pin in F.cells[ci].ports and F.cells[ci].module in modules]
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-CORE 12-27 (DIE-KV): the plan core is a hard macro inside one bound leaf (KV hg
+                    # qkd_ectlk_q0..q3 in u_ectl). The leaf port takes the first target's tap, so the macro pins hang on
+                    # an equal-depth relay copy and reset_tree.tcl can move each to its own tap. All taps of one leaf
+                    # must share release depth and START role. If the emitted leaf port is wired to an RTL reset net
+                    # (KV hg u_ectl: reset spine), that net wins, the macro pins keep the RTL reset
+                    # (OT_RESET_CORE_KEPT) and bind_reset_core_class.json reports the mismatch.
+                    inner = target["physical_inst"][len("u_bound."):]
+                    nest = [ci for ci in self.members[p] if pin in F.cells[ci].ports and
+                            inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(nest) == 1:
+                        depth = {r["q"]: r["depth"] for r in rtree["relays"]}
+                        roles = rtree.get("tap_roles", {})
+                        tap = target["tap"]
+                        old = core_reset.setdefault((nest[0], pin), f"rst_n_t{tap}")
+                        core_reset_rows.setdefault((nest[0], pin), []).append(target["inst"])
+                        first = int(old[len("rst_n_t"):])
+                        if depth.get(old) != depth.get(f"rst_n_t{tap}") or \
+                                roles.get(first, "mission") != roles.get(tap, "mission"):
+                            self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: nested in "
+                                      f"{self.rel_of(nest[0])}: taps {first} and {tap} differ in release depth or START role")
+                        continue
+                if not candidates and target.get("physical_inst", "").startswith("u_bound."):
+                    # RESET-NESTED-RTL 12-28 (DIE-KV): the macro sits in one bound leaf that has NO such reset port (KV hub_Wi
+                    # host cores in u_host: their rst_n is an RTL flop of the leaf, host reset).  The die has no leaf port to
+                    # drive; the block's reset_tree.tcl keeps that RTL reset (OT_RESET_CORE_KEPT).
+                    inner = target["physical_inst"][len("u_bound."):]
+                    encl = [ci for ci in self.members[p] if inner.startswith(short_id("u_" + self.rel_of(ci), 90) + ".")]
+                    if len(encl) == 1 and pin not in F.cells[encl[0]].ports:
+                        print(f"bind: RESET-NESTED-RTL {tn}/{target['inst']}.{pin}: reset inside leaf {self.rel_of(encl[0])}, not driven by a die tap")
+                        continue
                 if len(candidates) != 1:
                     self._gap(f"wavefront core reset {tn}/{target['inst']}.{pin}: expected one bound leaf, found {len(candidates)} "
                               f"(partition {p} root {getattr(self, 'root', {}).get(p)}; e.g. " + ", ".join(
@@ -6630,6 +6686,14 @@ class Binder:
                 import bind_core_split
                 hide = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
+            import open_clock_pins as OCP
+            if getattr(self, "_ocp_views", None) is None:
+                self._ocp_views = OCP.view_clock_pins(self.plan, getattr(self, "base", None) or str(E.REPO))
+            if c.module in self._ocp_views[0]:
+                hide_ck = ()
+                if self.ab.get("core_splits"):
+                    hide_ck = bind_core_split.view_hidden(self.ab["core_splits"]).get(c.module, ())
+                conns = OCP.complete(conns, self._ocp_views[0][c.module] - set(hide_ck))
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
         if self.pc:
@@ -6742,7 +6806,7 @@ class Binder:
         if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
             import pair_cdc
             try:
-                text = pair_cdc.bind_text(text, t, self.ab, self.base)
+                text = pair_cdc.bind_text(text, t, self.ab, getattr(self, "base", None) or str(E.REPO))
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames
@@ -8252,6 +8316,16 @@ def cmd_bind(a):
         _fresh_write_text(out / "bind_align_groups.json", json.dumps(ag_rep, indent=1) + "\n")
         rep["align_groups"] = ag_rep["summary"]
         B.errors.extend(ag_errs)
+    # PC-GROUP-LD 12-25: kv3_pc types: equal stages slg <-> four cores and LD within the landing calendar, read in the bound RTL
+    if files:
+        import pc_group_bind_check
+        _pcg = pc_group_bind_check.bind_check(out, files, getattr(B, "_emit_set", None) or set(B.by_type), B.base,
+                                             modules={n: t.get("module") for n, t in B.types.items()})
+        if _pcg is not None:
+            for _l in _pcg["lines"]:
+                print(f"bind: {_l}", flush=True)
+            rep["pc_group"] = {k: _pcg.get(k) for k in ("mode", "refuse", "checked", "failed")}
+            B.errors.extend(_pcg["errors"])
     # LF-CS-GATE (S81-LEAF-FLOOR-2 11-12, COORD): plan leaf station depth == bound depth per (type, class); strict
     if B.ab.get("leaf_cs_depth_gate"):
         import leaf_cs_depth as LCD

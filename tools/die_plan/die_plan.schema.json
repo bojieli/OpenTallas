@@ -1704,7 +1704,12 @@
      "landing_relay_tx_stages": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 8
+      "maximum": 16
+     },
+     "landing_tx_raw_reach_um": {
+      "type": "number",
+      "minimum": 150,
+      "maximum": 405
      },
      "landing_relay_rx_stages": {
       "type": "integer",
@@ -4640,6 +4645,26 @@
          },
          "freg_numeric_order": {
           "type": "boolean"
+         }
+        }
+       },
+       "landing_start_relay": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+         "pattern": "^[A-Za-z_]\\w*$"
+        },
+        "additionalProperties": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 8,
+         "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+           "type": "number"
+          }
          }
         }
        },
@@ -8294,6 +8319,9 @@
         },
         "note": {
          "type": "string"
+        },
+        "direct": {
+         "type": "boolean"
         },
         "copies": {
          "type": "array",
@@ -12558,6 +12586,9 @@
          "minItems": 2,
          "maxItems": 2
         }
+       },
+       "output_fall": {
+        "type": "boolean"
        }
       }
      }
@@ -13714,6 +13745,9 @@
        "min_um": {
         "type": "number",
         "exclusiveMinimum": 0
+       },
+       "inserted": {
+        "type": "boolean"
        }
       }
      }

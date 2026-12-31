@@ -52,7 +52,8 @@ RELAY_STAGES = 2
 # 1,048-1,087 um in one hop; 2 stages at thirds = 349-362 um hops).  Every relay partition of that region then starts
 # RELAY_STAGES + n counts after the origin and the K of its crossings shifts by the same n (the existing relay identity).
 RELAY_TX_KEY = "landing_relay_tx_stages"
-RELAY_TX_MAX = 8
+RELAY_TX_MAX = 16   # KV-TX300 12-26: kv3_pv_v3 origin -> tx pin 3,800 um needs 12 stages at 300 um hops
+RELAY_RX_MAX = 8
 
 
 def relay_tx_stages(t):
@@ -73,8 +74,8 @@ RELAY_RX_KEY = "landing_relay_rx_stages"
 def relay_rx_stages(t):
     """extra rx pipeline stages of a relay partition type (0 when the key is absent)"""
     n = (t or {}).get(RELAY_RX_KEY, 0)
-    if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= RELAY_TX_MAX:
-        raise BindError(f"{RELAY_RX_KEY} must be an integer 0..{RELAY_TX_MAX} (got {n!r})")
+    if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= RELAY_RX_MAX:
+        raise BindError(f"{RELAY_RX_KEY} must be an integer 0..{RELAY_RX_MAX} (got {n!r})")
     return n
 
 
@@ -808,6 +809,7 @@ def strap_ties(ca, plan):
         inst_bus[q][bus] = dict(K=int(c["K"]) - reader_start_depth(plan, ptype[q])
                                 + writer_start_depth(plan, ptype[s["part"]], s["bus"]) + (wreg["depth"] if wreg else 0)
                                 + (v["stages"] if v else 0)
+                                + len(CL.start_relay(plan, ptype[q], bus))   # START-RELAY-1: writer N edges later
                                 - int(CL.output_qreg(plan, ptype[q], bus)),   # CLAND-QREG-1: stage outside the ring
                                depth=int(c["depth"]), port=pid, tree=bool(c["tree"]))
     cparts = ca.get("parts")
