@@ -1,8 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 01:41:32	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
-2026-12-24 01:43:01	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1814	yes	-
-2026-12-24 01:45:21	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1813	yes	-
-2026-12-24 01:48:43	outgoing-giraffe	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8:route	124	1807	yes	-
 2026-12-24 02:11:46	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
 2026-12-24 02:13:15	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1814	yes	-
 2026-12-24 02:15:34	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1814	yes	-
