@@ -41600,3 +41600,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 15:17 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 15:17 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1798758998 SIGTERM pid 2151938 openroad 121690MiB;1798759009 SIGTERM pid 2151938 openroad 121698MiB;1798759019 SIGTERM pid 2151938 openroad 121725MiB;1798759029 SIGTERM pid 2151938 openroad 121751MiB;0;]
 - 2026-12-31 15:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- OPS-LANE 15:17 PST trend: intel3 scratch2 31011 MB.
+- 2026-12-31 15:17 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 25 GB of 1007, scratch2 free 97 GB, load 83.87 (hw threads 96), job threads ?/?. Redirect the next launches.
