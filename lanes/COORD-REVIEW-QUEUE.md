@@ -51427,3 +51427,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 41 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 19:52 PST trend: epyc10 scratch2 169247 MB (floor 50 GB), epyc14 scratch2 49566 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 19:53 PST DIED [COUNT] ot-run otrun-tolerant-swine-1621289 on tolerant-swine: rc=78 after 4 s, ended 19:53:33, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/d756502a5b4a --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (66 of 150 GB scratch free); a draining host takes n
+- 2026-12-30 19:54 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 19:52 PST: 150 running jobs, PROGRESSING 84, PLATEAU 0, SLOW 8, NO-PROGRESS 11, PAUSED 47 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 109.8 h job 109.8 h: no new meaningful log line for 109.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc7 tool pg_new stage 14.4 h job 20.3 h: no new meaningful log line for 14.1 h; last: [INFO PSM-0040] All shapes on net VDD are connected.
+  NO-PROGRESS intel2 svc_lo_dsdv_svc_rs__t2 4_1_cts stage 14.1 h job 14.1 h: no new meaningful log line for 7.1 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc13 566345b0a030 short_new stage 11.8 h job 16.4 h: no new meaningful log line for 8.2 h; last: Total elapsed: 13868.360s  Memory: 35625.00M
+  NO-PROGRESS epyc9 die_plan macros_only_0 stage 11.0 h job 11.2 h: no new meaningful log line for 10.5 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc8 tool m8w stage 10.3 h job 10.3 h: no new meaningful log line for 10.3 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 ee006cb4943b sta_new stage 10.0 h job 20.5 h: no new meaningful log line for 9.8 h; last: STA end
+  NO-PROGRESS epyc10 be95616542fa sta_new stage 9.8 h job 21.3 h: no new meaningful log line for 9.8 h; last: STA end
+  NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 8.8 h job 21.3 h: no new meaningful log line for 8.7 h; last: STA end
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 217.3 h: no stage log, cpu idle 0.0 cores, job 217.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 217.3 h: no stage log, cpu idle 0.01 cores, job 217.3 h (hung)
