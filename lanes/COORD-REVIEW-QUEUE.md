@@ -53114,3 +53114,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 03:29 PST trend: intel3 scratch2 46035 MB.
 - 2026-12-31 03:29 PST FLEET load table: 2026-12-31T11:29:26Z | intel2 12.51/112 548GB MemAvailable, disk 100% used | epyc7 7.45/96 874GB MemAvailable, disk 100% used | epyc8 23.82/96 509GB MemAvailable, disk 100% used | epyc9 14.81/96 289GB MemAvailable, disk 100% used | epyc10 34.44/96 108GB MemAvailable, disk 99% used | epyc13 19.78/96 741GB MemAvailable, disk 100% used | epyc14 7.77/96 277GB MemAvailable, disk 100% used | intel3 9.94/112 665GB MemAvailable, disk 99% used
 - 2026-12-31 03:30 PST FLEET epyc14 scratch2 free 36 GB (< 150): fleet floor alarm
+- 2026-12-31 03:30 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;68 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;60 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338; No action by me.
