@@ -28,6 +28,24 @@ def selected(rules, type_name, hard_cores):
     return out
 
 
+def inherit(rules, variants):
+    """A per-instance substitute (asbuilt substitute_inst) keeps its master module's rule.
+
+    Rules name modules and substitution renames the leaf's module, so without this the gate is silently not
+    emitted.  A rule naming the variant itself wins.  variants: Binder.variants records (master, variant)."""
+    own = {r["module"] for r in rules}
+    by_module = {r["module"]: r for r in rules}
+    extra = {}
+    for v in variants:
+        master, variant = v["master"], v["variant"]
+        if master not in by_module or variant in own:
+            continue
+        row = dict(by_module[master], module=variant)
+        if extra.setdefault(variant, row) != row:
+            raise ValueError(f"leaf reset: {variant} substitutes masters with different rules")
+    return list(rules) + list(extra.values())
+
+
 def resolve(rules, module, leaf, port):
     for rule in rules:
         if rule["module"]==module and port in rule["ports"]:

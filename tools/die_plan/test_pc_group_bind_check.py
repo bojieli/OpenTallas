@@ -176,7 +176,7 @@ def test_real_bind_refuses_only_the_named_type(tmp_path, monkeypatch):
     typ = sorted(rep["types"])[0]
     seen = []
 
-    def fake(o, files, emitted, base, modules=None):
+    def fake(o, files, emitted, base, modules=None, extra=()):
         seen.append((set(emitted), all(Path(f).is_file() for f in files)))
         return {typ: dict(findings=["go stages differ over the four cores: [1, 3, 3, 3]"])}
     monkeypatch.setattr(C, "check", fake)
@@ -199,3 +199,18 @@ def test_type_whose_module_name_differs(tmp_path, monkeypatch):
     g.write_text("  qkd_kvs_grp u ();\n")
     assert list(C.check(tmp_path, [str(g)], ["ren"], tmp_path, {"ren": "x_part"})) == ["ren"]
     assert C.check(tmp_path, [str(g)], ["ren"], tmp_path) == {}
+
+
+def test_substituted_group_module_is_read_from_the_bind_added_files(tmp_path):
+    """substitute_inst puts the variant's file in the bind's own list, not in the elaboration's"""
+    f = tmp_path / f"{PC}.sv"
+    f.write_text(sv(edit=("qkd_kvs_grp_r2c slg", "qkd_kvs_grp_r2c_l2 slg")))
+    src(tmp_path, 1)
+    v = tmp_path / "grp_l2.sv"
+    v.write_text("module qkd_kvs_grp_r2c_l2 (input wire ck);\n  qkd_kvs_grp_l2 u_core (.ck(ck));\nendmodule\n"
+                 "module qkd_kvs_grp_l2 (input wire ck);\n  qkd_kv_landing_cal #(.LDX(2)) u_lcal (.ck(ck));\nendmodule\n")
+    kw = dict(emitted={PC}, base=str(tmp_path), environ={})
+    control = C.bind_check(tmp_path, [f], **kw)
+    assert control["failed"] == 1 and "no landing calendar" in control["errors"][0]
+    r = C.bind_check(tmp_path, [f], extra=[str(v)], **kw)
+    assert r["errors"] == [] and r["types"][PC]["ld_max"] == 32
