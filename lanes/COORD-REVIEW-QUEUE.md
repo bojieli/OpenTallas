@@ -52512,3 +52512,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 01:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 01:02 PST FLEET ALERT epyc8 scratch2 free 47 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 01:03 PST trend: intel3 scratch2 57106 MB.
+- 2026-12-31 01:04 PST FLEET HOSTS TABLE 2026-12-31 01:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 652 / 1007 | 39 | 8.03 / 96 | ? / ? | -
+  epyc8 | 444 / 1007 | 46 | 38.49 / 96 | ? / ? | -
+  epyc9 | 261 / 1007 | 79 | 19.80 / 96 | ? / ? | -
+  epyc10 | 193 / 1007 | 94 | 41.98 / 96 | ? / ? | -
+  epyc13 | 781 / 1007 | 60 | 6.87 / 96 | ? / ? | -
+  epyc14 | 249 / 1007 | 43 | 7.08 / 96 | ? / ? | -
+  intel3 | 609 / 1007 | 55 | 30.62 / 112 | ? / ? | -
+  intel2 | 548 / 1007 | 36 | 11.19 / 112 | ? / ? | -
+- 2026-12-31 01:04 PST DIED [SVC-HI] ot-run otrun-civil-redfish-403895 on civil-redfish: rc=78 after 1 s, ended 09:04:32, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (94 of 150 GB scratch free); a draining host takes n
