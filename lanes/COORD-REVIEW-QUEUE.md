@@ -51631,3 +51631,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:47 PST trend: intel3 scratch2 48456 MB.
 - 2026-12-30 20:47 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 40 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 20:50 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 128.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 128.8 h old (> 12 h); no counted database is released;
+- OPS-LANE 20:50 PST trend: epyc10 scratch2 152683 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 20:50 PST FLEET load table: 2026-12-31T04:49:53Z | intel2 15.22/112 530GB MemAvailable, disk 99% used | epyc7 20.06/96 604GB MemAvailable, disk 100% used | epyc8 55.77/96 327GB MemAvailable, disk 100% used | epyc9 19.48/96 478GB MemAvailable, disk 100% used | epyc10 107.02/96 161GB MemAvailable, disk 98% used | epyc13 29.00/96 686GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 26.44/112 657GB MemAvailable, disk 99% used
