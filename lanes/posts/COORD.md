@@ -13949,3 +13949,4 @@
 - 2026-12-30 17:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-30 17:19:32	lanes/handoff/COORD-SNAPSHOT.md(99756->26818)	coord snapshot 2026-12-30 17:15 PST	3435655	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
 - 2026-12-30 17:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 30.70
 - 2026-12-30 17:57 PST FLEET ALERT epyc8 scratch2 free 84 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 18:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.9 h old (> 12 h); no counted database is released;
