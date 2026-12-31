@@ -52145,3 +52145,4 @@ intel3: ok
   - epyc7 pid 2168093 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc9
+- 2026-12-30 23:19 PST NOTICE [NOPROG-WATCHDOG -> DRC-FIX] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DRC-FIX/roll/f7e5e165a742 (epyc10 oth-ubuntu-3495944-1798611820 sta_new, job 24.7 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (1037/1037 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3495944-1798611820 <why>.
