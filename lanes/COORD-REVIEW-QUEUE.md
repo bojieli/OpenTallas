@@ -39228,3 +39228,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:30 PST FLEET load table: 2026-12-31T12:30:22Z | intel2 13.46/112 545GB MemAvailable, disk 100% used | epyc7 5.86/96 898GB MemAvailable, disk 100% used | epyc8 32.09/96 484GB MemAvailable, disk 100% used | epyc9 17.41/96 249GB MemAvailable, disk 100% used | epyc10 37.78/96 115GB MemAvailable, disk 99% used | epyc13 10.43/96 806GB MemAvailable, disk 100% used | epyc14 6.29/96 286GB MemAvailable, disk 100% used | intel3 9.87/112 698GB MemAvailable, disk 99% used
 - 04:30 DIE-QC epyc14 scratch2 free 39 GB, falling -7 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 04:31 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 04:32 PST trend: epyc10 scratch2 120414 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
