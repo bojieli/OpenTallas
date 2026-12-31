@@ -53012,3 +53012,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 281 / 1007 | 33 | 6.91 / 96 | ? / ? | -
   intel3 | 668 / 1007 | 45 | 16.47 / 112 | ? / ? | -
   intel2 | 567 / 1007 | 32 | 18.15 / 112 | ? / ? | -
+- 2026-12-31 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
