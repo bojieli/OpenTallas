@@ -51680,3 +51680,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 663 GB | 0 | 55 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
+- 2026-12-30 21:05 PST DONE 21:05 hourly: 634 any / 109 current (-2 / -1 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
