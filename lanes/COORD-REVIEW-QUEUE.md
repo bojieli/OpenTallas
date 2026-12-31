@@ -51986,3 +51986,4 @@ intel3: ok
 2026-12-30 22:44:38 KV-HUBHG ALERT hub scratch2 free 39 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 22:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8078 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 22:45 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid (epyc14 oth-ubuntu-1443954-1798640536 job, job 16.2 h): no new non-iteration log line for 16.2 h; last meaningful line 16.2 h ago (1/1 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1443954-1798640536 <why>.
+- 2026-12-30 22:46 PST HOST-DOWN epyc14 since 12-31 06:44 UTC: Timeout, server 88.216.197.85 not responding.
