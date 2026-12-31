@@ -41340,3 +41340,5 @@ intel3: ot-disk-autoprune.service
 - 14:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 14:02 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-731432 on loved-redfish: rc=78 after 4 s, ended 22:02:03 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 14:02 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 14:02 PST trend: intel3 scratch2 30975 MB.
+- 2026-12-31 14:02 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:02Z
