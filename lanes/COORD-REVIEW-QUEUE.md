@@ -50885,3 +50885,4 @@ intel3: ok
 - 2026-12-30 16:43 PST FLEET load table: 2026-12-31T00:42:40Z | intel2 25.87/112 540GB MemAvailable, disk 98% used | epyc7 15.58/96 369GB MemAvailable, disk 100% used | epyc8 56.38/96 151GB MemAvailable, disk 99% used | epyc9 20.70/96 616GB MemAvailable, disk 99% used | epyc10 69.18/96 122GB MemAvailable, disk 100% used | epyc13 28.37/96 690GB MemAvailable, disk 99% used | epyc14 68.36/96 170GB MemAvailable, disk 100% used | intel3 31.57/112 433GB MemAvailable, disk 99% used
 - 2026-12-30 16:44 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 16:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7718 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 16:45 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
