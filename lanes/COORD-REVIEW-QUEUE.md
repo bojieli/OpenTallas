@@ -40195,3 +40195,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-31 08:25 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-2477028 on loved-redfish: rc=78 after 4 s, ended 16:25:26, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (31 of 150 GB scratch free); a draining host takes no
