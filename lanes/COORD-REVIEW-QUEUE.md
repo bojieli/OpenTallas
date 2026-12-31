@@ -51325,3 +51325,4 @@ intel3: ok
   intel3 | 566 / 1007 | 52 | 7.12 / 112 | ? / ? | -
   intel2 | 556 / 1007 | 42 | 31.64 / 112 | ? / ? | -
 2026-12-30 19:04:38 KV-HUBHG ALERT hub scratch2 free 43 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-30 19:05 PST DIED [QC-QFD] ot-run otrun-civil-redfish-1401152 on civil-redfish: rc=78 after 3 s, ended 03:05:53, log /srv/opentallas-scratch2/claude/QC-QFD/so/sc2f/so.out, cmd: --mem 48 --threads 8 --hosts epyc10 --strict-host --max-wait 43200 --dir /srv/opentallas-scratch2/claude/QC-QFD/so/sc2f -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/QC-QFD/tool/so8.sh
