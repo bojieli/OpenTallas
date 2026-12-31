@@ -51175,3 +51175,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 18:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:10
 - 2026-12-30 18:10 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - OPS-LANE 18:11 PST trend: intel3 scratch2 61832 MB.
+- 2026-12-30 18:14 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 74 GB, falling 6 GB/h, floor 50 GB in 3.9 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): S81-STREET 3 GB/h units oth-ubuntu-2045481-1798682949,oth-ubuntu-2046177-1798682949,oth-ubuntu-2049204-1798682954; DIE-KV-PV 3 GB/h; DECK-CENSUS 0 GB/h units oth-ubuntu-1065323-1798637794,oth-ubuntu-2073582-1798670359,oth-ubuntu-2269774-1798641001,oth-ubuntu-2484613-1798660889 +2; ARCHIVE-SPACE-PINGAP 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
