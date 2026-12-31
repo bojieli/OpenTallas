@@ -233,7 +233,8 @@ def regen_prep_env(regen):
 def with_bind_side(bg_obj, bg_path, tmp):
     """write a mutated bus_groups beside copies of the bind side files prep reads"""
     Path(tmp).mkdir(parents=True, exist_ok=True)
-    for n in ("bind_core_input_pipe.json",):
+    # prep checks V words on the bound die (kv_boot_v36 price_v_words): it needs these beside bus_groups
+    for n in (f + z for f in ("bind_core_input_pipe.json", "bind_names.json", "bind_sinks.json", "asbuilt_sources.json") for z in ("", ".gz")):
         s = Path(bg_path).parent / n
         if s.is_file():
             shutil.copyfile(s, Path(tmp) / n)
