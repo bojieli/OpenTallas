@@ -14201,3 +14201,4 @@
 - 2026-12-31 05:03 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;78 GB /dpkit-kv3_hg_v1__r889141819-3678374 paused=false oth-ubuntu-655559-1798695982;72 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338; No action by me.
 - 2026-12-31 05:04 PST FLEET ALERT epyc8 scratch2 free 37 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-31 05:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 05:10 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 137.1 h old (> 12 h); no counted database is released;
