@@ -51256,3 +51256,4 @@ intel3: ok
 - 2026-12-30 18:40 PST FLEET watch: epyc10 MemAvailable 8.3% (line 10%, level 1). Top 3 by memory: 241 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;97 GB /otc-4001307-16401 paused=false oth-ubuntu-1399206-1798625338;78 GB /otc-3804493-32262 paused=false oth-ubuntu-3783408-1798612432; No action by me.
 - OPS-LANE 18:41 PST trend: intel3 scratch2 54049 MB.
 - 2026-12-30 18:42 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.5 h old (> 12 h); no counted database is released;
+- 2026-12-30 18:44 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 181 GB, load 67.85 (hw threads 96), job threads ?/?. Redirect the next launches.
