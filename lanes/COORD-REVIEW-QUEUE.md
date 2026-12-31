@@ -51894,3 +51894,13 @@ intel3: ok
 - 2026-12-30 22:08 PST DIED [COUNT] ot-run otrun-tolerant-swine-524510 on tolerant-swine: rc=78 after 2 s, ended 22:08:23, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (118 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 22:08 PST DIED [COUNT] ot-run otrun-tolerant-swine-527074 on tolerant-swine: rc=78 after 2 s, ended 22:08:32, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (118 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 22:09 PST 21:05 hourly: signed any plan 635 | current 110 (was 634/109 at 20:05; +1/+1). Types signed: S81 6 HEAD 0 QC 9 KV 5 HBM 86 + 4t. Deferred hbm:4,head:31,kv:82,qc:170,s81:114, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
+- 2026-12-30 22:09 PST FLEET HOSTS TABLE 2026-12-30 22:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 444 / 1007 | 87 | 28.23 / 96 | ? / ? | -
+  epyc8 | 419 / 1007 | 53 | 44.54 / 96 | ? / ? | -
+  epyc9 | 404 / 1007 | 58 | 34.53 / 96 | ? / ? | -
+  epyc10 | 114 / 1007 | 118 | 133.08 / 96 | ? / ? | -
+  epyc13 | 743 / 1007 | 80 | 6.55 / 96 | ? / ? | -
+  epyc14 | 111 / 1007 | 48 | 9.29 / 96 | ? / ? | -
+  intel3 | 592 / 1007 | 121 | 36.18 / 112 | ? / ? | -
+  intel2 | 523 / 1007 | 39 | 3.96 / 112 | ? / ? | -
