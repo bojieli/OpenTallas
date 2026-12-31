@@ -14135,3 +14135,4 @@
 - 2026-12-31 01:40 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 01:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 01:44 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 144 GB, load 45.59 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 01:50 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
