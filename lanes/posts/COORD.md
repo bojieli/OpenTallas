@@ -14118,3 +14118,4 @@
 - 2026-12-31 00:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 00:50 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 00:51 PST FLEET watch: epyc10 MemAvailable 8.9% (line 10%, level 1). Top 3 by memory: 263 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;86 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
+- 2026-12-31 00:54 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 97 GB, load 45.61 (hw threads 96), job threads ?/?. Redirect the next launches.
