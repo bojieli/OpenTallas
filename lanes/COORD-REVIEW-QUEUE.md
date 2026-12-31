@@ -52022,3 +52022,5 @@ intel3: ok
 - OPS-LANE 22:57 PST trend: intel3 scratch2 121491 MB.
 - 2026-12-30 22:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.47 avg60=0.42; load 13.25
 - 2026-12-30 22:58 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 22:58 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-30 22:58 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current
