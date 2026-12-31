@@ -51864,3 +51864,4 @@ intel3: ok
 - 2026-12-30 21:55 PST DIED [KV-HUB-HGI] ot-run oth-ubuntu-720070-1798696224 on civil-redfish: rc=2 after 325 s, ended 05:55:43, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo.kit.run.log, cmd: --strict-host --no-spill --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo --hosts epyc10 -- bash /srv/opentallas | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./kit/kit8.log: 2026-12-31T05:55:42Z STOP private-spec:; job log tail: ./kit/kit8.log: 2026-12-31T05:55:33Z tools 74f07946627d1de6c3cec9e26e96628fa3273e1f, tree /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo/tree, plan 6e21db7574bb, part 01780db19fda ./kit/kit8.log: 2026-12-31T05:55:42Z STOP private-spec:
 - 2026-12-30 21:56 PST HOST-UP epyc14 after 177 min
 - 2026-12-30 21:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.01; load 6.23
+- OPS-LANE 21:57 PST trend: intel3 scratch2 126527 MB.
