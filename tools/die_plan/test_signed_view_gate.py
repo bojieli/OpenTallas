@@ -316,12 +316,22 @@ def test_committed_table_entries_are_full_shas():
 def test_committed_table_signs_four_attn_variants_and_revokes_the_first_cut():
     t = _committed()
     sets = t["ot_hdc_v41x_attn_tr_x"]
-    assert [e[".lef"][:12] for e in sets] == ["825bff59d57f", "e0fb333cfe7c", "25cde82092bd", "c627298b97ac"]
+    assert [e[".lef"][:12] for e in sets] == ["448740dcf30f", "e0fb333cfe7c", "25cde82092bd", "b99300858b92"]
     assert all(sorted(e) == sorted(G.KINDS) for e in sets)
     rev = t["revoked_views"]["ot_hdc_v41x_attn_tr_x"]
     assert not {v for e in sets for v in e.values()} & set(rev)
     assert {h[:12] for h in rev} >= {"7004cb7ff22c", "8215a9d3d958"}
     assert "M2/V2 pending" in t["signed_provenance"]["ot_hdc_v41x_attn_tr_x"]
+
+
+@pytest.mark.parametrize("lef,lib", [("825bff59d57f", "300ef939adae"), ("e0fb333cfe7c", "5e783590eab8"),
+                                     ("25cde82092bd", "62d0bdd9a5a3"), ("c627298b97ac", "550e78dfa9f4")])
+def test_committed_table_release2_attn_views_are_revoked(named, lef, lib):
+    t = _committed()
+    signed = [v for e in t["ot_hdc_v41x_attn_tr_x"] for v in e.values()]
+    full = lambda h: next(v for v in signed + list(t["revoked_views"]["ot_hdc_v41x_attn_tr_x"]) if v.startswith(h))
+    f = named("ot_hdc_v41x_attn_tr_x", full(lef), full(lib))
+    assert any(x.startswith("VIEWSHA-REVOKED") and "release2" in x for x in f)
 
 
 def _variants(tmp_path, lef, lib):
