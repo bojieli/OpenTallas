@@ -39813,3 +39813,13 @@ intel3: ot-disk-autoprune.service
 - 07:00 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 07:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.02; load 2.68
 - 2026-12-31 07:01 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 102 GB, load 52.42 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 07:01 PST FLEET HOSTS TABLE 2026-12-31 07:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 902 / 1007 | 25 | 7.31 / 96 | ? / ? | -
+  epyc8 | 667 / 1007 | 12 | 12.23 / 96 | ? / ? | -
+  epyc9 | 391 / 1007 | 0 | 9.82 / 96 | ? / ? | -
+  epyc10 | 97 / 1007 | 102 | 52.42 / 96 | ? / ? | MEM<100GB
+  epyc13 | 846 / 1007 | 38 | 2.65 / 96 | ? / ? | -
+  epyc14 | 286 / 1007 | 38 | 5.84 / 96 | ? / ? | -
+  intel3 | 707 / 1007 | 47 | 8.72 / 112 | ? / ? | -
+  intel2 | 584 / 1007 | 22 | 6.81 / 112 | ? / ? | -
