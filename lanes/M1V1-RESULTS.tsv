@@ -297,3 +297,4 @@ e2c22ba84728	clean	deck 01ad9c714235 M1/V1 0, control PASS (DRC-FIX repair packe
 94d209742b6d	clean	deck 01ad9c714235 M1/V1 0, control PASS (DRC-FIX packet 12-30); does not cover M1-M3 line-end rules (deck defect, ruling pending)
 d5ff5524eae1	dirty	sle_fe_v2 full deck, control PASS (short deck 01ad9c714235): M1.S.2=157 M1.S.4-5=1 M1.S.6=7855 and M7.S.2=6 (M7 pin gaps), M4/M8/V rows; epyc9 DECK-CENSUS/u2/d5ff5524eae1/result.json read by COUNT 12-31; M2/V2 pending
 bbef4a64f1d0	dirty	slw_fe_v1 full deck, control PASS (short deck 01ad9c714235): M1.S.2=213 M1.S.6=7391 M7.S.2=4; epyc9 DECK-CENSUS/u2/bbef4a64f1d0/result.json read by COUNT 12-31; M2/V2 pending
+8eec5d259a61	dirty	S81 ot_s81sl_leaf__t60 counted db, full deck, control PASS: M1.S.2=138 M1.S.6=3975 own routing (not yet classified to shapes), plus M4/M5/M8/V rows; epyc7 DECK-CENSUS/u2/8eec5d259a61/result.json read by COUNT 12-31; M2/V2 pending
