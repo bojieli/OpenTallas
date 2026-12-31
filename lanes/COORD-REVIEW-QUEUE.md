@@ -52025,3 +52025,4 @@ intel3: ok
 - 2026-12-30 22:58 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: manifest check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-30 22:58 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current
 - OPS-LANE 22:58 PST trend: epyc10 scratch2 115959 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 22:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 15520 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 39 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
