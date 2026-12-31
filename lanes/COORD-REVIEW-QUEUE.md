@@ -39572,3 +39572,4 @@ intel3: ot-disk-autoprune.service
   epyc14  samples 143 min   38 GB P5   85 P50  234 | <100 GB: 15 samples  <80 GB:  4 samples (30 21:40, 31 01:50, 31 02:00, 31 04:30)
   intel2  samples  95 min  501 GB P5  513 P50  544 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min  125 GB P5  183 P50  457 | <100 GB:  0 samples  <80 GB:  0 samples ()
+- 2026-12-31 06:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.65 avg60=0.12; load 10.05
