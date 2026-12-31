@@ -39868,3 +39868,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 07:14 PST trend: epyc10 scratch2 101227 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8588 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - OPS-LANE 07:15 PST trend: intel3 scratch2 48701 MB.
+- 2026-12-31 07:16 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2333252 on mighty-parakeet: rc=78 after 0 s, ended 15:16:49, log none, cmd: --hosts epyc13 --mem 24 --threads 8 --disk 4 --dir /dev/shm/HOLD-LEAF -- bash /dev/shm/HOLD-LEAF/pr/rtl/dsrom_sys/s81_dv/slice/test/run_vp_s | class=NOT-RUN cause=NOT-RUN --dir /dev/shm/HOLD-LEAF is under /dev/shm, a RAM filesystem (its records spend memory and its disk ho
