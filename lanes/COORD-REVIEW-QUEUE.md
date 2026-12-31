@@ -52237,3 +52237,4 @@ intel3: ok
 - OPS-LANE 23:48 PST trend: intel3 scratch2 75904 MB.
 - OPS-LANE 23:48 PST trend: epyc10 scratch2 108893 MB (floor 50 GB), epyc14 scratch2 46541 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 23:49 PST FLEET watch: epyc10 MemAvailable 3.4% (line 10%, level 2). Top 3 by memory: 114 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;76 GB /vigilant_hofstadter paused=false ;63 GB /dpkit-dsdv_slice_c1x_C__t1-1094092 paused=false oth-ubuntu-545265-1798695655; No action by me.
+- 2026-12-30 23:50 PST FLEET epyc14 scratch2 free 46 GB (< 150): fleet floor alarm

@@ -14099,3 +14099,4 @@
 - 2026-12-30 23:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 23:44 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 94 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;62 GB /dpkit-dsdv_slice_c1x_C__t1-1094092 paused=false oth-ubuntu-545265-1798695655;60 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
 - 2026-12-30 23:49 PST FLEET watch: epyc10 MemAvailable 3.4% (line 10%, level 2). Top 3 by memory: 114 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;76 GB /vigilant_hofstadter paused=false ;63 GB /dpkit-dsdv_slice_c1x_C__t1-1094092 paused=false oth-ubuntu-545265-1798695655; No action by me.
+- 2026-12-30 23:50 PST FLEET epyc14 scratch2 free 46 GB (< 150): fleet floor alarm
