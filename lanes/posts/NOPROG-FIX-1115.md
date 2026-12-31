@@ -6984,3 +6984,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 126544e98d5f run stage 17.7 h job 17.7 h: no new meaningful log line for 6.8 h; last: bash: line 1: 86013 Killed                  klayout -b -r /OpenROAD-flow-scripts/flow/platforms/asap
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 229.3 h: no stage log, cpu idle 0.0 cores, job 229.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 229.3 h: no stage log, cpu idle 0.0 cores, job 229.3 h (hung)
+- 2026-12-31 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 08:52 PST: 86 running jobs, PROGRESSING 26, PLATEAU 0, SLOW 1, NO-PROGRESS 5, PAUSED 54 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 122.8 h job 122.8 h: no new meaningful log line for 122.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 126544e98d5f run stage 18.7 h job 18.7 h: no new meaningful log line for 7.8 h; last: bash: line 1: 86013 Killed                  klayout -b -r /OpenROAD-flow-scripts/flow/platforms/asap
+  NO-PROGRESS epyc10 svcidx_new.odb deck stage 8.4 h job 8.4 h: no new meaningful log line for 8.1 h; last: "not_interacting" in: stack.lydrc:194
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 230.3 h: no stage log, cpu idle 0.0 cores, job 230.3 h (hung)
+  NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 230.3 h: no stage log, cpu idle 0.0 cores, job 230.3 h (hung)
