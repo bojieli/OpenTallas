@@ -51451,3 +51451,16 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7913 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 20:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:00
 - 2026-12-30 20:01 PST DIED [KV-BRIDGE-PC] ot-run otrun-civil-redfish-2537017 on civil-redfish: rc=78 after 2 s, ended 04:01:15, log /srv/opentallas-scratch2/claude/KV-BRIDGE/r_pc6cptb/bind10.log, cmd: --mem 40 --threads 8 --disk 20 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-BRIDGE/r_pc6cptb --priority die -- bash bind10.sh | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (145 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 20:01 PST trend: intel3 scratch2 50718 MB.
+- 2026-12-30 20:01 PST FLEET-FIX HOST TABLE 04:01Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 42 GB free < floor 150 GB  |
+  | epyc7 | 345 GB | 0 | 61 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 176 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 354 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 103 GB | 10 (894 GB, oldest 1.3 h) | 146 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 583 GB | 0 | 62 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB  |
+- 2026-12-30 20:01 PST [PLACE-S81-LEAF watch] LIVE
