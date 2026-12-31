@@ -52393,3 +52393,4 @@ intel3: ok
 - 2026-12-31 00:22 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3697990 on civil-redfish: rc=78 after 2 s, ended 08:22:11, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (104 of 150 GB scratch free); a draining host takes 
 - OPS-LANE 00:23 PST trend: intel3 scratch2 61162 MB.
 - 2026-12-31 00:23 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 104 GB, load 45.67 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 00:24 PST trend: epyc10 scratch2 106868 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
