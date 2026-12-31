@@ -51681,3 +51681,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
 - 2026-12-30 21:05 PST DONE 21:05 hourly: 634 any / 109 current (-2 / -1 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 21:06 PST HOST-REPORT 2026-12-30 21:05 | tolera L7.23/112 units0 free41G | loved- L19.78/96 units9 free98G | outgoi L48.59/96 units33 free54G | renewe L23.38/96 units13 free63G | civil- L105.90/96 units28 free162G | mighty L17.87/96 units8 free55G | Connection to 88.216.197.85 port 22 timed out | helped L7.39/112 units12 free44G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
