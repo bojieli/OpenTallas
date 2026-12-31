@@ -3838,3 +3838,22 @@
 2026-12-30 21:25 run 1230212524-4271ce17	QC	sta_cland_w515_s_s10	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-31 (COUNT; COORD 12-30 rule): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, read by COUNT), database f294717dfebf; signature off until repaired; routed stays
 2026-12-30 21:25 run 1230212524-4271ce17	QC	sta_cland_w515_s_s10_3	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-31 (COUNT; COORD 12-30 rule): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, read by COUNT), database b9d0d2c7e68e; signature off until repaired; routed stays
 2026-12-30 21:25 run 1230212524-4271ce17	QC	sta_cland_w537_s_s10	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: KNOWN DEFECT 12-31 (COUNT; COORD 12-30 rule): full-deck marker V2.M3.AUX.2=1 (mid deck 3220c72f6853, planted control PASS, read by COUNT), database 7923f4927d6b; signature off until repaired; routed stays
+2026-12-30 21:42 run 1230214222-78cc67ce	S81	dsfd_rstg	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 4491a8aa8e79
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	qc_cland_w517_s_d4_bci10_codex	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 8bd586b2026d
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w517_n_200	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 3f02adb76c7b
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w517_n_s10_2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0fefef3a1e32
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w517_s_301	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database a440f900f796
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w537_e_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 4f8f5f9260df
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 473c3a4af73a
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w537_w_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database a65c14e59650
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w653_w_s12	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e394b46580c2
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sle_cland_w767_e_200	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b1d53efa4a0d
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sta_cland_w515_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database f294717dfebf
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sta_cland_w515_s_s10_2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b733abc12af6
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sta_cland_w515_s_s10_3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database b9d0d2c7e68e
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sta_cland_w537_s_s10	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 7923f4927d6b
+2026-12-30 21:42 run 1230214222-78cc67ce	QC	sta_cland_w537_s_s10_1	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 6805bb03ce73
+2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w653_ns_304c2	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 33122f38e90e
+2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w672_ns_3ae78	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 089d7f0226c9
+2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w781_ns_9f2d9	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database d1954d1bfdce
+2026-12-30 21:42 run 1230214222-78cc67ce	KV	kv_cland_w909_ns_e56d0	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e024ae8053d5
