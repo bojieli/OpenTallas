@@ -51237,3 +51237,4 @@ intel3: ok
 - OPS-LANE 18:31 PST trend: intel3 scratch2 45520 MB.
 - 2026-12-30 18:31 PST HOST-DOWN epyc14 since 12-31 02:29 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 18:31 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 18:31 PST DIED [COUNT] ot-run otrun-tolerant-swine-380081 on tolerant-swine: rc=78 after 4 s, ended 18:31:56, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/112bac378925 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (68 of 150 GB scratch free); a draining host takes no
