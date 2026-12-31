@@ -2,7 +2,6 @@
 ATTEND
 AUTO-CLOSE2
 C1X-A
-C1X-B2
 COL-CREDIT
 COORD
 COUNT
@@ -67,5 +66,4 @@ SVC-LO-B
 SVC-LO-B-T294
 hub-coord
 kw43-wave-1109n
-mq-gate
 rt-data
