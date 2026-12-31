@@ -51564,3 +51564,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2148244 on tolerant-swine: rc=78 after 1 s, ended 20:24:36, log none, cmd: --mem 16 --threads 2 --disk 2 --die --hosts epyc8 --no-spill --max-wait 3600 --dir /srv/opentallas-scratch2/claude/DIE-S81/hl1230/die19g --  | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (55 of 90 GB scratch free); a draining host takes no 
 2026-12-30 20:24:38 KV-HUBHG ALERT hub scratch2 free 43 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 56G; epyc14 ?; epyc9100% 65G; epyc10 99% 128G; epyc7100% 58G; intel3 99% 50G;
+- 2026-12-30 20:25 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 48 GB, load 22.97 (hw threads 96), job threads ?/?. Redirect the next launches.
+# UNIT-FAIL 2026-12-30 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ot-disk-autoprune.service
