@@ -41211,3 +41211,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 13:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 13:10 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 145.1 h old (> 12 h); no counted database is released;
 - 2026-12-31 13:10 PST FLEET ALERT epyc8 scratch2 free 13 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 13:10 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-3740665 on tolerant-swine: rc=78 after 2 s, ended 13:10:36, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (91 of 150 GB scratch free), epyc8 DRAINING (13 of 9
