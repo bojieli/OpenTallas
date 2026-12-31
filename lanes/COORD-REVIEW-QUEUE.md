@@ -40291,3 +40291,7 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 08:56 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3434194 on mighty-parakeet: rc=78 after 3 s, ended 16:56:52, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 08:56 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2885458 on renewed-glider: rc=78 after 1 s, ended 16:56:54, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 09:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 09:00 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 09:00 PST trend: epyc10 scratch2 117737 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:00 PST trend: intel3 scratch2 45264 MB.
+- 2026-12-31 09:01 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=1.35 avg60=0.56; load 2.59
