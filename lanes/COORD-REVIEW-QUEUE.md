@@ -51826,3 +51826,4 @@ intel3: ok
 - OPS-LANE 21:42 PST trend: intel3 scratch2 116299 MB.
 - OPS-LANE 21:42 PST trend: epyc10 scratch2 139143 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 21:43 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 68 GB, falling 5 GB/h, floor 50 GB in 3.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): KV-UNR-PC 1 GB/h; ARCHIVE-SPACE-HG 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h; C1X-B 0 GB/h (cron disk_rate.py; read-only)
+2026-12-30 21:44:38 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
