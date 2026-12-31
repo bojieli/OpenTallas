@@ -40489,3 +40489,21 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 09:51 PST trend: epyc10 scratch2 109463 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:51 PST trend: intel3 scratch2 41835 MB.
 - 2026-12-31 09:51 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-4020539 on mighty-parakeet: rc=78 after 7 s, ended 17:51:07, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (106 of 150 GB scratch free), epyc13 DRAINING (38 of
+- 2026-12-31 09:52 PST FLEET-FIX HOST TABLE 17:52Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 17 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 22 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 16 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | 46 GB | 4 (698 GB, oldest 1.7 h) | 106 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+- 2026-12-31 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 09:52 PST: 85 running jobs, PROGRESSING 23, PLATEAU 0, SLOW 1, NO-PROGRESS 6, PAUSED 55 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 123.8 h job 123.8 h: no new meaningful log line for 123.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 126544e98d5f run stage 19.7 h job 19.7 h: no new meaningful log line for 8.8 h; last: bash: line 1: 86013 Killed                  klayout -b -r /OpenROAD-flow-scripts/flow/platforms/asap
+  NO-PROGRESS epyc9 mid mid stage 11.9 h job 11.9 h: no new meaningful log line for 6.3 h; last: "enclosing" in: mid.lydrc:171
+  NO-PROGRESS epyc10 svcidx_new.odb deck stage 9.4 h job 9.4 h: no new meaningful log line for 9.1 h; last: "not_interacting" in: stack.lydrc:194
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 231.3 h: no stage log, cpu idle 0.0 cores, job 231.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 231.3 h: no stage log, cpu idle 0.0 cores, job 231.3 h (hung)
