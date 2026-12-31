@@ -41501,3 +41501,5 @@ intel3: ot-disk-autoprune.service
 2026-12-31 14:44:39 KV-HUBHG ALERT hub scratch2 free 13 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 14:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 8eec5d259a61 plant [SILENT] epyc10: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-31 14:46 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:46Z
+- OPS-LANE 14:47 PST trend: intel3 scratch2 30975 MB.
+- 2026-12-31 14:47 PST [PLACE-S81-LEAF watch] LIVE
