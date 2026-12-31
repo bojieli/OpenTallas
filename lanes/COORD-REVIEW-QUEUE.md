@@ -52903,3 +52903,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 02:30 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): mid plant [SILENT] epyc10: log silent 4.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-31 02:31 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 02:33 PST FLEET ALERT epyc8 scratch2 free 44 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 02:33 PST trend: intel3 scratch2 50820 MB.
