@@ -235,7 +235,12 @@ def _receiver_member(leaf, port):
 def receiver_view(B):
     """Build a check-only member view from *all* bank sink bits. R8 pad generation still addresses crossing rows.
     An unchanged intra hop keeps its as-built flops. Changed intra hops have an explicit bus_groups.internal row.
-    Both kinds can have an additional core-input pipe, specified per pin or per bit."""
+    Both kinds can have an additional core-input pipe, specified per pin or per bit.
+
+    bind_core_input_pipe.json holds two kinds of declared cycles.  A station relay_depth row (bind.py station_relay_cycles) is
+    ALREADY in the bus_groups.json depth; a core-input pipe (lockup, core_link_pipe, intra station) is not.  bind_sinks.json
+    keeps the lane depth without either, so (bus_groups depth - bind_sinks depth) is the part of a pin's declared pipe that
+    the row already counts, and every receiver depth is bind_sinks + pipe, each cycle once."""
     from types import SimpleNamespace
 
     names = RC._load(B.dir / "bind_names.json")
@@ -264,6 +269,7 @@ def receiver_view(B):
     seen = collections.defaultdict(set)
     grouped = collections.defaultdict(list)
     intra_v = collections.defaultdict(set)
+    piped = collections.Counter()
     for pin, desc in sinks.items():
         if not pin.startswith(("native_composite_pv_", "pvw_")):
             continue
@@ -293,8 +299,13 @@ def receiver_view(B):
                 raise SystemExit(f"{pin}: internal landed depth differs from bind_sinks")
             lane = row.get("lane")
         pipe = pipes.get(pin, pipes.get(name, 0))
+        counted = landed - desc[2]           # declared cycles the bus_groups depth already holds (station relay rows)
+        if not 0 <= counted <= pipe:         # fail closed: the two records differ by something that is not a declared pipe
+            raise SystemExit(f"{pin}: bus_groups depth {landed}, bind_sinks depth {desc[2]}, declared pipe {pipe}: the difference is not a declared pipe")
+        piped["in_bus_groups"] += bool(counted)
+        piped["added_here"] += bool(pipe - counted)
         i = int(bit[:-1])
-        grouped[leaf, port, source, part, src_part, lane, asbuilt, landed + pipe, pipe].append(i)
+        grouped[leaf, port, source, part, src_part, lane, asbuilt, desc[2] + pipe, pipe].append(i)
         if port == "pv2" or port.endswith("__pv2"):
             if not re.fullmatch(V_SRC, source):
                 raise SystemExit(f"{pin}: unexpected PV V-word source {source}")
@@ -326,7 +337,8 @@ def receiver_view(B):
     vport_parts = {p for leaf, p in partitions.items() if re.fullmatch(r"vport_\w+", leaf)} & with_banks
     own_parts = {partitions[src.rsplit(".", 1)[0]] for _, src in intra_v}
     return view, dict(complete=complete and vport_parts <= own_parts, own_vport_missing=sorted(vport_parts - own_parts), own_vport_parts=sorted(own_parts), v_bits=sum(map(len, seen.values())),
-                      intra_v_ports=len(intra_v), intra_v_bits=sum(map(len, intra_v.values())))
+                      intra_v_ports=len(intra_v), intra_v_bits=sum(map(len, intra_v.values())),
+                      pipe_bits_in_bus_groups=piped["in_bus_groups"], pipe_bits_added=piped["added_here"])
 
 
 def check(B, extra=None):
