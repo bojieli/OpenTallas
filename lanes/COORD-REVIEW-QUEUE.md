@@ -41660,3 +41660,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 15:39 PST FLEET load table: 2026-12-31T23:39:49Z | intel2 5.75/112 582GB MemAvailable, disk 100% used | epyc7 4.34/96 901GB MemAvailable, disk 100% used | epyc8 0.88/96 746GB MemAvailable, disk 100% used | epyc9 2.38/96 339GB MemAvailable, disk 100% used | epyc10 99.56/96 163GB MemAvailable, disk 99% used | epyc13 2.50/96 844GB MemAvailable, disk 100% used | epyc14 4.06/96 327GB MemAvailable, disk 100% used | intel3 8.27/112 804GB MemAvailable, disk 100% used
 - 2026-12-31 15:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 02e89be0c3c1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 15:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 15:40 PST trend: epyc10 scratch2 100013 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 15:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 23:40Z
