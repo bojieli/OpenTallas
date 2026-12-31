@@ -51305,3 +51305,4 @@ intel3: ok
 - 2026-12-30 18:58 PST HOST-UP epyc14 after 28 min
 - 2026-12-30 19:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7853 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 19:00 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-30 19:00 PST HOST-DOWN epyc14 since 12-31 02:59 UTC: Timeout, server 88.216.197.85 not responding.
