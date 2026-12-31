@@ -52607,3 +52607,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 612 h lane CODEX-AC (last post 576 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 612 h lane CODEX-AC (last post 576 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 612 h lane CODEX-AC (last post 576 h ago): bash watch_sta.sh epyc9
+- 2026-12-31 01:17 PST DIED [COUNT] ot-run otrun-tolerant-swine-3677997 on tolerant-swine: rc=78 after 1 s, ended 01:17:16, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (79 of 150 GB scratch free); a draining host takes no
