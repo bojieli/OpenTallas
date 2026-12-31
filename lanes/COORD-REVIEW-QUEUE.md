@@ -52178,3 +52178,4 @@ intel3: ok
 - OPS-LANE 23:28 PST trend: epyc10 scratch2 112463 MB (floor 50 GB), epyc14 scratch2 48215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 23:30 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
 - 2026-12-30 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8123 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 23:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 131.5 h old (> 12 h); no counted database is released;
