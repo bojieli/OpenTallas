@@ -52759,3 +52759,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 02:05 PST HOST-REPORT 2026-12-31 02:05 | tolera L11.93/112 units0 free38G | loved- L10.07/96 units8 free27G | outgoi L34.43/96 units25 free47G | renewe L20.83/96 units10 free80G | civil- L50.71/96 units22 free143G | mighty L11.67/96 units6 free58G | exact- L8.00/96 units26 free44G | helped L23.98/112 units12 free51G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 02:05 PST trend: epyc10 scratch2 145818 MB (floor 50 GB), epyc14 scratch2 44489 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 02:05 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 33 GB of 1007, scratch2 free 142 GB, load 50.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 02:05 PST DONE 02:05 hourly: 636 any / 122 current (+0 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
