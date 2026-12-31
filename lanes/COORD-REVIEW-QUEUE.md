@@ -52225,3 +52225,5 @@ intel3: ok
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
   | intel3 | 309 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 23:44 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 94 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;62 GB /dpkit-dsdv_slice_c1x_C__t1-1094092 paused=false oth-ubuntu-545265-1798695655;60 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
+2026-12-30 23:44:38 KV-HUBHG ALERT hub scratch2 free 38 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-30 23:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8138 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
