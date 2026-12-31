@@ -51574,3 +51574,6 @@ epyc10: ok
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
+- 20:26 DIE-QC epyc14 scratch2 free  GB, falling 94 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 20:26 PST trend: epyc10 scratch2 131043 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 20:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 42 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
