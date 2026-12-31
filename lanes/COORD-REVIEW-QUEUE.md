@@ -39608,3 +39608,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 286 / 1007 | 38 | 4.39 / 96 | ? / ? | -
   intel3 | 729 / 1007 | 44 | 14.79 / 112 | ? / ? | -
   intel2 | 543 / 1007 | 25 | 16.28 / 112 | ? / ? | -
+- OPS-LANE 06:10 PST trend: intel3 scratch2 45814 MB.
+- 2026-12-31 06:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
