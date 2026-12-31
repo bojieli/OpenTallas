@@ -52211,3 +52211,16 @@ intel3: ok
 - 2026-12-30 23:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 23:41 PST RESULT [AUTO-CLOSE stage2_queue, renewed-glider] dp_kv3_pc__cl5a95b461__r85c02c25c: FAILED: setup: step failed: None (4 setup ends, 5599 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -82.04, "setup_ends_below_gate": 4, "internal_hold_wns_ps": -127.2, "internal_hold_ends": 5599, "port_hold_ends_parent": 5, "passed": false} | final {"tt_wns_ps": -82.04, "setup_ends_below_gate": 4, "internal_hold_wns_ps": -127.2, "internal_hold_ends": 5599, "port_hold_ends_parent": 5, "passed": false} | steps: setup -> step failed: None; register -> registers inserted on 4_cts.odb; route resumed in /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/gen__s2r1/kv3_pc__cl5a95b461__r85c02c25c (/srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/gen/kv3_pc__cl5a95b461__r85c02c25c/s2close/S2CLOSE.json)
 - 2026-12-30 23:41 PST DIED [KV-UNR-PC] ot-run otrun-renewed-glider-728534 on renewed-glider: rc=78 after 1 s, ended 07:41:05 env=wave+12, log /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/gen__s2r1/kv3_pc__cl5a95b461__r85c02c25c.stage1_resume.log, cmd: --mem 64 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/KV-UNR-PC/r2k/kv3_pc__cl5a95b461__r85c02c25c_u4/pdnfix/gen__s2r1/k | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (86 of 150 GB scratch free); a draining host takes no
+- OPS-LANE 23:43 PST trend: intel3 scratch2 75290 MB.
+- OPS-LANE 23:43 PST trend: epyc10 scratch2 109778 MB (floor 50 GB), epyc14 scratch2 48215 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 23:43 PST FLEET-FIX HOST TABLE 07:43Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 37 GB free < floor 150 GB  |
+  | epyc7 | 493 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 298 GB | 0 | 53 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 216 GB | 0 | 86 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 11 GB | 13 (1194 GB, oldest 5.1 h) | 107 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 670 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
+  | intel3 | 309 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
