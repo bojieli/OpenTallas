@@ -51698,3 +51698,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:07 PST trend: intel3 scratch2 44993 MB.
 - 2026-12-30 21:09 PST 20:05 hourly: signed any plan 634 | current 109 (was 636/110 at 19:05; -2/-1). Types signed: S81 5 HEAD 0 QC 9 KV 5 HBM 86 + 4t. Deferred hbm:4,head:31,kv:82,qc:170,s81:114, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-30 21:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.1 h old (> 12 h); no counted database is released;
+- 2026-12-30 21:10 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 21:10
