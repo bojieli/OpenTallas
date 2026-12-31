@@ -13911,3 +13911,6 @@
 - 2026-12-30 16:21 PST FLEET watch: epyc10 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 218 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;88 GB /dpkit-kv3_hub_Wo-2077603 paused=false oth-ubuntu-1297632-1798643062;77 GB /dpkit-svc_lo_dsdv_svc_rs__t1-1079544 paused=false oth-ubuntu-3957162-1798640126; No action by me.
 - 2026-12-30 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 96G; epyc14100% 60G; epyc9 99% 97G; epyc10100% 69G; epyc7100% 72G; intel3 99% 66G;
 - 2026-12-30 16:26 PST FLEET ALERT epyc8 scratch2 free 90 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 16:30 PST FLEET epyc8 disk 16:30 PST: 99% used, 118 GB free (posted on change only: bucket or >=15 GB step; last 100 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 16:30 PST FLEET epyc14 scratch2 free 53 GB (< 150): fleet floor alarm
+- 2026-12-30 16:30 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 124.4 h old (> 12 h); no counted database is released;
