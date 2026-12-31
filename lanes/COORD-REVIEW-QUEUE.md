@@ -51623,3 +51623,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:44 PST trend: epyc10 scratch2 152714 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 2026-12-30 20:44:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7958 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 20:46 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 48 GB, load 23.61 (hw threads 96), job threads ?/?. Redirect the next launches.
