@@ -51817,3 +51817,4 @@ intel3: ok
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 376 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 21:38 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 135 GB, load 102.99 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 21:38 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 48 GB, load 12.58 (hw threads 96), job threads ?/?. Redirect the next launches.
