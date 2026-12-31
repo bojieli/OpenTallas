@@ -51443,3 +51443,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-30 19:34:32	lanes/handoff/COORD-SNAPSHOT.md(99447->25767)	coord snapshot 2026-12-30 19:30 PST	1342411	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
 - 19:55 DIE-QC epyc14 scratch2 free 49 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 19:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=3.89 avg60=4.61; load 18.00
+- OPS-LANE 19:56 PST trend: intel3 scratch2 50718 MB.
+- 2026-12-30 19:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 42 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
