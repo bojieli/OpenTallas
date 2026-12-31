@@ -51970,3 +51970,4 @@ intel3: ok
   | epyc13 | 671 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 298 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 22:42 PST HOST-UP epyc14 after 41 min
