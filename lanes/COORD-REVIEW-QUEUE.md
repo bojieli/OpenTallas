@@ -51553,3 +51553,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:19 PST FLEET load table: 2026-12-31T04:19:09Z | intel2 26.20/112 502GB MemAvailable, disk 99% used | epyc7 22.43/96 432GB MemAvailable, disk 100% used | epyc8 54.83/96 257GB MemAvailable, disk 100% used | epyc9 20.36/96 476GB MemAvailable, disk 99% used | epyc10 99.95/96 224GB MemAvailable, disk 99% used | epyc13 19.43/96 625GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 16.19/112 648GB MemAvailable, disk 99% used
 - OPS-LANE 20:20 PST trend: epyc10 scratch2 132367 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 20:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 128.3 h old (> 12 h); no counted database is released;
+- 2026-12-30 20:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 20:20
