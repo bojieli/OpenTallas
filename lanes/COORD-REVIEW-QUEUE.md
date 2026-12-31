@@ -51480,3 +51480,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 127 / 1007 | 48 | 21.71 / 96 | ? / ? | -
   intel3 | 653 / 1007 | 49 | 15.81 / 112 | ? / ? | -
   intel2 | 543 / 1007 | 42 | 18.10 / 112 | ? / ? | -
+- 2026-12-30 20:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 117 containers {'NO-PROGRESS': 3, 'YOUNG': 53, 'NO-DATA': 29, 'PROGRESS': 13, 'PAUSED': 19}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 32.8 h] REPORT-ONLY: lane-own kit (D; epyc7 admiring_blackwell pg_new [NO-PROGRESS: no new non-iteration log line for 14.5 h] REPORT-ONLY: lane-own kit (D; intel2 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 14.5 h] REPORT-ONLY: lane-own kit (P
+- 2026-12-30 20:00 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (epyc7 None pg_new, job 20.5 h): no new non-iteration log line for 14.5 h; last meaningful line 14.5 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
