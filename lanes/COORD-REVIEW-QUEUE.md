@@ -51093,3 +51093,4 @@ intel3: ot-disk-autoprune.service
 2026-12-30 17:44:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 17:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7778 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 17:45 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:45
+- 2026-12-30 17:45 PST FLEET load table: 2026-12-31T01:44:58Z | intel2 15.56/112 592GB MemAvailable, disk 99% used | epyc7 13.10/96 428GB MemAvailable, disk 99% used | epyc8 75.28/96 230GB MemAvailable, disk 99% used | epyc9 21.71/96 375GB MemAvailable, disk 99% used | epyc10 63.76/96 125GB MemAvailable, disk 99% used | epyc13 31.65/96 659GB MemAvailable, disk 99% used | epyc14 no ssh answer | intel3 23.12/112 421GB MemAvailable, disk 99% used
