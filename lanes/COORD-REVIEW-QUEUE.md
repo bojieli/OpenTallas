@@ -51874,3 +51874,4 @@ intel3: ok
 - 2026-12-30 22:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 22:02 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 22:02 PST HOST-DOWN epyc14 since 12-31 06:00 UTC: Timeout, server 88.216.197.85 not responding.
+- OPS-LANE 22:02 PST trend: intel3 scratch2 126527 MB.
