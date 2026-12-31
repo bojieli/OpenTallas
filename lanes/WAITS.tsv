@@ -1,10 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 00:33:05	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/eo/gen/kv3_hub_Eo:cts	124	1800	yes	-
-2026-12-24 00:36:47	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1815	yes	-
-2026-12-24 00:41:04	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
-2026-12-24 00:44:54	loved-redfish	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl42/gen/kv3_hgi_v1__cl42bc8b12:route	124	1814	yes	-
-2026-12-24 00:48:29	outgoing-giraffe	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit8/v8/gen/kv3_hgi_v8:route	124	1811	yes	-
-2026-12-24 00:53:31	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/ioft/gen/kv3_io_ft:cts	0	420	no	-
 2026-12-24 01:03:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/KV-WIDE/kits/eo/gen/kv3_hub_Eo:cts	124	1800	yes	-
 2026-12-24 01:07:01	loved-redfish	CLOSURE-SVC-LO	kit	/srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/lane1222/arm_M-T4g/kit/gen/svc_lo_dsdv_svc_rs__t4:grt	0	1814	no	-
 2026-12-24 01:11:18	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223191502/gen/glue:route	124	1814	yes	-
