@@ -39692,3 +39692,16 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 06:20 PST FLEET die-memwatch: epyc10 MemAvailable 7% (80 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1684041-1798725719;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t74-1538889 58.78GiB;dpkit-kv3_hg_v1__r889141819-3678374 84.02GiB;otc-3840841-5144 77.6GiB;jovial_keller 98.08GiB;vigilant_hofstadter 59.38GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - OPS-LANE 06:23 PST trend: epyc10 scratch2 110960 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 06:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-721404 on tolerant-swine: rc=78 after 2 s, ended 06:24:23, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (108 of 150 GB scratch free), epyc8 DRAINING (32 of 
+- OPS-LANE 06:25 PST trend: intel3 scratch2 44415 MB.
+2026-12-31 06:24:39 KV-HUBHG ALERT hub scratch2 free 26 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 32G; epyc14100% 39G; epyc9100% 64G; epyc10 99% 109G; epyc7100% 26G; intel3 99% 44G;
+- 2026-12-31 06:25 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-4170218 on loved-redfish: rc=78 after 4 s, ended 14:25:06, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
+# UNIT-FAIL 2026-12-31 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
