@@ -41060,3 +41060,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:21 PST trend: intel3 scratch2 38149 MB.
 - 2026-12-31 12:22 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-1426616 on mighty-parakeet: rc=78 after 7 s, ended 20:22:18, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (93 of 150 GB scratch free), epyc13 DRAINING (38 of 
 - OPS-LANE 12:22 PST trend: epyc10 scratch2 95892 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 12:24 PST FLEET-FIX HOST TABLE 20:24Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 14 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 15 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | 86 GB | 4 (740 GB, oldest 4.3 h) | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 50 GB  |
