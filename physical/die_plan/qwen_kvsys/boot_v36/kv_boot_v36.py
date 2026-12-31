@@ -286,6 +286,39 @@ def boot_words(sched, qk):
     return BA.image_ages(sched, dict(ECTL_QK_ISSUE_AGE=qk))
 
 
+def is_v_word(m):
+    """an internal timing member that carries a V word: vport_<stack>_<k>.out_v_lo/hi -> a pv bank's pv2 input"""
+    return bool(re.fullmatch(r'(s\d__)?pv2', m['sink_port']) and re.fullmatch(r'vport_\w\w_\d', m['src'])
+                and re.fullmatch(r'out_v_(lo|hi)', m['src_port']))
+
+
+def v_word_check(bind_dir):
+    """the per-bank V-D-H rule of the bound die (r8/kv_pv_v_pads.py check) -> (summary, histogram of bad members)"""
+    sys.path[:0] = [str(ROOT / 'physical/die_plan/qwen_kvsys/r8'), str(ROOT / 'tools/die_plan')]
+    import kv_pv_v_pads as VP
+    import regen_constants as RC
+    return VP.check(RC.Bound(str(bind_dir)))
+
+
+def price_v_words(G, bind_dir, check=None):
+    """A changed internal V-word edge adds no age of its own.  The pair control tile checks the vport header at one age and
+    issues the bank command from it; the bank registers pv2 and bc on one edge (ot_qwen_tp8_pv_slice_lc_t).  So the V word
+    is priced by the header (pvrq + O -> FIRST_INPUT_AGE) and the command (hub_C boot field TRUNK_D), and by nothing else,
+    IF every bank of the die takes V with its command.  That rule is checked here on the bound die; if it fails, the edge
+    stays unpriced and the image is refused.  -> record of the priced edges, None when no V-word edge changed"""
+    ids = sorted(k for k, m in G.inner.items() if m['asb'] != m['bnd'] and is_v_word(m))
+    if not ids:
+        return None
+    s, bad = (check or v_word_check)(bind_dir)
+    if s.get('verdict') != 'PASS':
+        raise ValueError(f"Unpriced changed INNER V-word edges ({len(ids)}): the bound die does not deliver every V word with its "
+                         f"command (V-D-H check {s.get('verdict')}: {s.get('bad')} bad members {json.dumps(bad)}, banks {s.get('banks')}, "
+                         f"coverage complete {(s.get('coverage') or {}).get('complete')}); re-issue the V pad table or fix the plan")
+    G.inner_consumed.update(ids)
+    return dict(rule='V = header + command (V-D-H = 0 on every bank); no independent age', edges=len(ids),
+                vdh={k: s.get(k) for k in ('banks', 'members', 'v_members', 'bad', 'verdict', 'plan_sha256', 'rule_version')})
+
+
 def prep(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -323,6 +356,7 @@ def prep(a):
         fin.update(bound=P_bnd['fin'], cls='CORE_PIN', delta=result_pin_extra,
                    source=result_calendar['source_pin_components'])
     rs_bnd, rrow = overlay_relay_stages(rs, G)
+    vwords = price_v_words(G, Path(a.groups).parent)
     G.require_inner_priced()
     (out / 'relay_stages_asbuilt.json').write_text(json.dumps(rs) + '\n')
     (out / 'relay_stages_bound.json').write_text(json.dumps(rs_bnd) + '\n')
@@ -333,6 +367,7 @@ def prep(a):
                             relay_buses_total=len(rs['buses']), relay_buses_mapped=len(rrow),
                             relay_buses_delta=[r['key'] for r in rrow if r['cls'].startswith('DELTA')]))
     if G.inner:rec['internal_timing']=dict(changed_edges=len(G.inner), priced=sorted(G.inner_consumed))
+    if vwords:rec['internal_timing']['v_words']=vwords
     (out / 'depth_map.json').write_text(json.dumps(rec, indent=1) + '\n')
     # V port DQ bound of the hardware (15, n30: OT_KV_VPORT_DQ): a port whose DQ = RL - (4 + W + RT) exceeds it gets the rest as pad stages
     # on its W request lane (pvw ctl req_t/req_valid -> vport pr_t/pr_valid, 15 b); RL (= the longest port) is unchanged.  Not on n30.
