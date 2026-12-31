@@ -51333,3 +51333,4 @@ intel3: ok
 - 2026-12-30 19:06 PST DIED [QC-QFD] ot-run otrun-civil-redfish-1414638 on civil-redfish: rc=78 after 3 s, ended 03:06:32, log /srv/opentallas-scratch2/claude/QC-QFD/u/up0f.mid/run.log, cmd: --mem 48 --threads 8 --hosts epyc10 --strict-host --max-wait 43200 --dir /srv/opentallas-scratch2/claude/QC-QFD/u/up0f.mid -- bash /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing script /srv/opentallas-scratch2/claude/QC-QFD/tool/mid.sh
 - OPS-LANE 19:06 PST trend: intel3 scratch2 54049 MB.
 - 2026-12-30 19:06 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
+- 2026-12-30 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
