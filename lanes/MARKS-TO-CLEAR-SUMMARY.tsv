@@ -11,7 +11,7 @@ QC	die-obligation	170	ECO
 QC	router-DRC>0	78	ECO
 QC	layout-to-replace	46	re-route
 QC	keepout	41	ECO
-QC	archive-pending	30	check-only
+QC	archive-pending	29	check-only
 QC	mdrc-recheck	11	check-only
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	4	re-route
