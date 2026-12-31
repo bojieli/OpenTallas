@@ -51101,3 +51101,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:47 PST SMELL [SMELL-WATCH -> QC-SIGN-A; cc COORD] 1 kit-class(es): full run [SILENT] epyc9: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 17:49 DIE-QC epyc14 scratch2 free  GB, falling 102 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 17:50 PST FLEET epyc8 disk 17:50 PST: 99% used, 82 GB free (posted on change only: bucket or >=15 GB step; last 101 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-30 17:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.8 h old (> 12 h); no counted database is released;
+- 2026-12-30 17:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:50
