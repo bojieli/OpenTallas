@@ -52961,3 +52961,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 224.3 h: no stage log, cpu idle 0.0 cores, job 224.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 224.3 h: no stage log, cpu idle 0.0 cores, job 224.3 h (hung)
 - OPS-LANE 02:54 PST trend: intel3 scratch2 46793 MB.
+- 2026-12-31 02:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-31 02:36:18 ref=ORIG_HEAD old=000000000000 new=80fd6682ccb7 user=ubuntu cwd=/home/ubuntu/coord chain: <- [874684 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [873143 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
