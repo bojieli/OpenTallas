@@ -52678,3 +52678,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 01:37 PST FLEET watch: epyc10 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 169 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;111 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
 - OPS-LANE 01:38 PST trend: intel3 scratch2 52312 MB.
 - 2026-12-31 01:40 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- OPS-LANE 01:40 PST trend: epyc10 scratch2 149094 MB (floor 50 GB), epyc14 scratch2 44489 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 01:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
