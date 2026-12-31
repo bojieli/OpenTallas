@@ -51380,3 +51380,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-30 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 49G; epyc9 99% 84G; epyc10 99% 141G; epyc7100% 63G; intel3 99% 51G;

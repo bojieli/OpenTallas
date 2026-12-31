@@ -13984,3 +13984,4 @@
 - 2026-12-30 19:19 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
 - 2026-12-30 19:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 127.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 19:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:20
+- 2026-12-30 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 49G; epyc9 99% 84G; epyc10 99% 141G; epyc7100% 63G; intel3 99% 51G;
