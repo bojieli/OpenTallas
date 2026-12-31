@@ -39758,3 +39758,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:45 PST trend: intel3 scratch2 44415 MB.
 2026-12-31 06:44:39 KV-HUBHG ALERT hub scratch2 free 22 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 06:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-31T14:45:01Z. Grew most since the last run: /tmp/release-tree-plan.2503883.meeocpnf +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=347184MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1092MB /tmp/claude-1000/phyb/xfer=562MB 
+- 2026-12-31 06:45 PST PLATEAU-MID [SMELL-WATCH -> LOGICFIX-KV; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc10 oth-ubuntu-3514964-1798658213: DRT plateau at 159 violations (5 iterations < 2 % change)
