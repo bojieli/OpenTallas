@@ -50815,3 +50815,14 @@ intel3: ok
 - 2026-12-30 16:21 PST DIED [S81-LINK] ot-run oth-ubuntu-1129621-1798675891 on mighty-parakeet: rc=1 after 622 s, ended 00:21:49 env=wave+8, log /srv/opentallas-scratch2/claude/S81-STREET/w119/eco_m8_lk_WS0/gfix/fix3.log, cmd: --mem 48 --threads 8 --disk 5 --hosts localhost --strict-host --dir /srv/opentallas-scratch/claude/S81-STREET/w119/eco_m8_lk_WS0 -- bash /sr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./gfix/fix3.log: 1 violation type: Short | evidence=./gfix/fix3.log: ROUTE_BIND MEASURE sha f1f882beaa6e markers 14 eligible 14 not-exempt 0 ./gfix/fix3.log: CHECK planted rc=3 ./gfix/fix3.log: ROUTE_BIND REFUSED obstructions bc1077ca358b /srv/opentallas-scratch2/claude/S81-STREET/w119/eco_m8_lk_WS0/gfix/planted/final.odb holds 19988 obstruction(s): 
 - 2026-12-30 16:22 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 100 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 16:22 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 64 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 16:22 PST FLEET-FIX HOST TABLE 00:22Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 79 GB free < floor 150 GB  |
+  | epyc7 | 267 GB | 0 | 70 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 162 GB | 0 | 97 GB free | new folders ok |
+  | epyc9 | 669 GB | 0 | 96 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 0 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 595 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | 58 GB | 3 (395 GB, oldest 0.1 h) | 59 GB free | new job folders REFUSED (DRAINING) |
+  | intel3 | 192 GB | 0 | 67 GB free | new job folders REFUSED (DRAINING) |
