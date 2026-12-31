@@ -39823,3 +39823,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 286 / 1007 | 38 | 5.84 / 96 | ? / ? | -
   intel3 | 707 / 1007 | 47 | 8.72 / 112 | ? / ? | -
   intel2 | 584 / 1007 | 22 | 6.81 / 112 | ? / ? | -
+- 2026-12-31 07:01 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-2171437 on mighty-parakeet: rc=78 after 2 s, ended 15:01:28, log /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63/ot.log, cmd: --strict-host --no-spill --disk 1 --mem 48 --threads 2 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63 --hosts epyc13 -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
