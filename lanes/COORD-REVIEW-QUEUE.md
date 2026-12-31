@@ -50732,3 +50732,4 @@ intel3: ok
 - 2026-12-30 16:05 PST HOST-REPORT 2026-12-30 16:05 | tolera L26.26/112 units0 free81G | loved- L16.95/96 units10 free76G | outgoi L28.26/96 units40 free44G | renewe L14.54/96 units7 free97G | civil- L75.13/96 units19 free78G | mighty L31.40/96 units9 free96G | exact- L85.92/96 units33 free69G | helped L43.27/112 units15 free72G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 16:05 PST trend: intel3 scratch2 71891 MB.
 - 2026-12-30 16:05 PST DONE 16:05 hourly: 636 any / 110 current (+0 / +0 vs 14:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 16:06 PST trend: epyc10 scratch2 79360 MB (floor 50 GB), epyc14 scratch2 69474 MB (floor 150 GB). ALARM epyc14 below 90 GB;
