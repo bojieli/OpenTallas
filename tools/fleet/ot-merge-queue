@@ -666,7 +666,10 @@ def all_test_files(wt):
     return [f for f in out if is_test(f) and (wt / f).is_file()]
 
 
-FAIL_RE = re.compile(r"^(FAILED|ERROR) (\S+)")
+# A parametrized id may hold spaces ("test_x[rt pruned]"): keep the whole bracket, else the serial rerun gets an id pytest
+# cannot find (rc 4, INFRA) and redwatch retries that one commit forever.  A bracket that does not close before the
+# " - message" part is dropped, so the id then selects every case of the test.
+FAIL_RE = re.compile(r"^(FAILED|ERROR) ([^\s\[]+(?:\[.*?\](?=$| - ))?)")
 
 
 class PytestInfrastructureError(RuntimeError):
