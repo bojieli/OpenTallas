@@ -52648,3 +52648,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:30 PST trend: epyc10 scratch2 150935 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 01:30 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 01:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8243 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 01:30 DIE-QC epyc14 scratch2 free 44 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 01:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): b19d0127c557 m8w [SILENT] epyc10: log silent 2.7 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
