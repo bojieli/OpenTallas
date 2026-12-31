@@ -40950,3 +40950,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 12:00 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t3 5_2_route [DRT] epyc10: iteration-0 violations 381412 (> 300000); render host-unfit: /srv/opentallas-scratch2 has 94 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 12:00 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 12:01 PST trend: intel3 scratch2 38149 MB.
+- OPS-LANE 12:02 PST trend: epyc10 scratch2 96156 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 12:02 PST DIED [COUNT] ot-run otrun-tolerant-swine-2538322 on tolerant-swine: rc=78 after 2 s, ended 12:02:50, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
+- 2026-12-31 12:02 PST [PLACE-S81-LEAF watch] LIVE
