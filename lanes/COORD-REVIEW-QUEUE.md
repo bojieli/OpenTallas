@@ -52865,3 +52865,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 02:24 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-3369204 on loved-redfish: rc=78 after 3 s, ended 10:24:17, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
 - 2026-12-31 02:24 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3259277 on mighty-parakeet: rc=78 after 3 s, ended 10:24:22, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (57 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 02:24 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2567720 on renewed-glider: rc=78 after 2 s, ended 10:24:25, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (67 of 150 GB scratch free); a draining host takes no
+2026-12-31 02:24:38 KV-HUBHG ALERT hub scratch2 free 38 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 44G; epyc14100% 44G; epyc9100% 68G; epyc10 99% 136G; epyc7100% 26G; intel3 99% 50G;
+# UNIT-FAIL 2026-12-31 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
