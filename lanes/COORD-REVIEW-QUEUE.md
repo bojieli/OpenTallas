@@ -41193,3 +41193,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 3.21 / 96 | ? / ? | -
   intel3 | 726 / 1007 | 32 | 6.39 / 112 | ? / ? | -
   intel2 | 589 / 1007 | 13 | 4.10 / 112 | ? / ? | -
+- 2026-12-31 13:05 PST DONE 13:05 hourly: 636 any / 122 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-31 13:05 PST DIED [SVC-HI] ot-run otrun-civil-redfish-755939 on civil-redfish: rc=78 after 2 s, ended 21:05:53, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (90 of 150 GB scratch free); a draining host takes n
