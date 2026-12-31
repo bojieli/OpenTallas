@@ -50979,3 +50979,4 @@ intel3: ok
 - 2026-12-30 17:10 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.0 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.1 h old (> 12 h); no counted database is released;
 - OPS-LANE 17:10 PST trend: intel3 scratch2 65547 MB.
 - 2026-12-30 17:11 PST DIED [hub-coord] ot-run oth-ubuntu-3821050-1798679026 on tolerant-swine: rc=1 after 441 s, ended 17:11:03, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/cv2_ee6.otrun.log, cmd: --mem 70 --threads 8 --disk 40 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/jobs/cv2_ee6 --hosts epyc8 -- env OT_LANE=LOGICFIX-COL bas | class=NO-PATTERN cause=CV2 STOP base sha
+- 2026-12-30 17:11 PST FLEET epyc14 scratch2 free 53 GB (< 150): fleet floor alarm
