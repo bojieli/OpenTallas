@@ -52173,3 +52173,4 @@ epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
 - 2026-12-30 23:27 PST FLEET watch: epyc9 MemAvailable 4.3% (line 6%, level 2). Top 3 by memory: 278 GB /bold_murdock paused=false oth-ubuntu-706151-1798677986;217 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;84 GB /otc-1384072-7926 paused=false oth-ubuntu-599687-1798660535; No action by me.
+- OPS-LANE 23:27 PST trend: intel3 scratch2 87627 MB.
