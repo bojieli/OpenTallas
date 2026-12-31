@@ -52947,3 +52947,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 46 GB free < floor 50 GB  |
 - 2026-12-31 02:46 PST PLATEAU-ACT [PLATEAU-ACT -> KV-UNR-HG; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): kv3_hg epyc8 oth-ubuntu-2983724-1798688286: DRT DEAD (88 violations, best fell 2.6 % (< 5 %) over the last 11 iterations (3.1 h)), job 7.1 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_c/kit/gen/kv3_hg/run/results/asap7/dp_kv3_hg/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
+- 2026-12-31 02:46 PST [PLACE-S81-LEAF watch] LIVE
