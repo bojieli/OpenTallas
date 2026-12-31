@@ -51464,3 +51464,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB  |
 - 2026-12-30 20:01 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-30 20:02 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/tool (epyc7 None pg_new, job 20.5 h): no new non-iteration log line for 14.5 h; last meaningful line 14.5 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
