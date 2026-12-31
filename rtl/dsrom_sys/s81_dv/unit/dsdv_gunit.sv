@@ -41,6 +41,21 @@ module dsdv_gunit_gsneg #(parameter integer W = 192) (
 `endif
     assign d_o = d_r;
 endmodule
+// S81-GUNIT-REGEN 12-31 (kit4 routed): every other bus into u_l1 from the falling-edge collector (ids, their valid,
+// fault, and the gather reply) was a half-cycle path, and u_gsneg -> u_l1 is one too (TT -27 ps).  dsdv_gunit_f2r gives
+// a full cycle from the child (falling-edge stage) AND a full cycle into u_l1 (rising-edge stage): +2 cycles on the ids
+// row and on the gather reply.  Under OT_S81_GUNIT_L1IN it replaces dsdv_gunit_gsneg.  No reset, as dsdv_gunit_gsneg.
+module dsdv_gunit_f2r #(parameter integer W = 248) (
+    input  wire         clk,
+    input  wire [W-1:0] d_i,
+    output wire [W-1:0] d_o
+);
+    (* keep = "true" *) reg [W-1:0] d_n;
+    (* keep = "true" *) reg [W-1:0] d_r;
+    always @(negedge clk) d_n <= d_i;
+    always @(posedge clk) d_r <= d_n;
+    assign d_o = d_r;
+endmodule
 module dsdv_gunit #(
     parameter integer V    = 276,
     parameter integer MUT  = 0
@@ -130,10 +145,39 @@ module dsdv_gunit #(
     wire [3:0] fo_v, fo_f, fo_l, fo_g, fo_flt; wire [4*245-1:0] fo_d; wire g_go; wire [23:0] g_hit; wire [41:0] g_a;
     wire i_v, gs_v, f1c; wire [53:0] i_ids; wire [191:0] gs_d;
     wire gs_v_l1; wire [191:0] gs_d_l1;
+    wire i_v_l1, f1c_l1; wire [53:0] i_ids_l1;
+`ifdef OT_S81_GUNIT_L1IN
+  `ifdef OT_S81_GUNIT_L1IN_MUT   // planted bug: the gather valid skips the stage (early by two cycles), its data does not
+    wire gs_v_drop;
+    dsdv_gunit_f2r #(.W(249)) u_l1in (.clk(clk), .d_i({f1c, i_v, i_ids, gs_v, gs_d}),
+        .d_o({f1c_l1, i_v_l1, i_ids_l1, gs_v_drop, gs_d_l1}));
+    assign gs_v_l1 = gs_v;
+  `else
+    dsdv_gunit_f2r #(.W(249)) u_l1in (.clk(clk), .d_i({f1c, i_v, i_ids, gs_v, gs_d}),
+        .d_o({f1c_l1, i_v_l1, i_ids_l1, gs_v_l1, gs_d_l1}));
+  `endif
+`else
+    assign i_v_l1 = i_v; assign i_ids_l1 = i_ids; assign f1c_l1 = f1c;
 `ifdef OT_S81_GUNIT_GSNEG
     dsdv_gunit_gsneg #(.W(192)) u_gsneg (.clk(clk), .v_i(gs_v), .d_i(gs_d), .v_o(gs_v_l1), .d_o(gs_d_l1));
 `else
     assign gs_v_l1 = gs_v; assign gs_d_l1 = gs_d;
+`endif
+`endif
+    // S81-GUNIT-REGEN 12-31: the gather request leaves the collector on its falling edge and the first crossing relay
+    // sampled it half a cycle later (TT -91 ps on g_a).  One falling-edge stage gives a full cycle: +1 cycle on the
+    // gather request, so +1 on the gather reply.  Off unless OT_S81_GUNIT_GREQ.
+    wire g_go_f; wire [23:0] g_hit_f; wire [41:0] g_a_f;
+`ifdef OT_S81_GUNIT_GREQ
+    wire g_go_q;
+    dsdv_gunit_gsneg #(.W(66)) u_greq (.clk(clk), .v_i(g_go), .d_i({g_hit, g_a}), .v_o(g_go_q), .d_o({g_hit_f, g_a_f}));
+  `ifdef OT_S81_GUNIT_GREQ_MUT   // planted bug: the request valid skips the stage, hits / addresses do not
+    assign g_go_f = g_go;
+  `else
+    assign g_go_f = g_go_q;
+  `endif
+`else
+    assign g_go_f = g_go; assign g_hit_f = g_hit; assign g_a_f = g_a;
 `endif
     dsdv_gunit_l1 `DSDV_GU_MUT u_l1 (.clk(clk), .rst_n(rst_n), .rn_i(d21), .rn_o(u12), .dl_av(dl_av), .dl_a(dl_a),
         .dl_bv(dl_bv), .dl_b(dl_b), .cw_v(c21_v), .cw_a(c21_a), .cw_d(c21_d), .sid_i(s21), .ct_v(r_v), .ct_b(r_b),
@@ -141,14 +185,14 @@ module dsdv_gunit #(
         .rw_row(rw_row), .rw_lm(rw_lm), .rw_sm(rw_sm), .sid_o(s13), .w_v(w_v), .w_b(w_b), .f3(f3),
         .sa_r(sa_r), .sa_d(sa_d), .sb_r(sb_r), .sb_d(sb_d), .we(f_we), .c_go(c_go), .c_fw(c_fw), .c_l(c_l), .c_bn(c_bn),
         .c_lvn(c_lvn), .re(f_re), .ra(f_ra), .bw_e(bw_e), .bw_a(bw_a), .bw_d(bw_d),
-        .i_v(i_v), .i_ids(i_ids), .gs_v(gs_v_l1), .gs_d(gs_d_l1), .fc(f1c));
+        .i_v(i_v_l1), .i_ids(i_ids_l1), .gs_v(gs_v_l1), .gs_d(gs_d_l1), .fc(f1c_l1));
     genvar gq;
     generate
         for (gq = 0; gq < 4; gq = gq + 1) begin : g_l1f
             dsdv_gunit_l1f `DSDV_GU_MUT u_l1f (.clk(clk), .rst_n(rst_n), .sa_r(sa_r), .sa_d(sa_d), .sb_r(sb_r), .sb_d(sb_d),
                 .we(f_we[14 * gq +: 14]), .c_go(c_go), .c_fw(c_fw), .c_l(c_l), .c_bn(c_bn), .c_lvn(c_lvn[5 * gq +: 5]),
                 .re(f_re), .ra(f_ra), .bw_e(bw_e[2 * gq +: 2]), .bw_a(bw_a), .bw_d(bw_d),
-                .g_go(g_go), .g_hit(g_hit[6 * gq +: 6]), .g_a(g_a),
+                .g_go(g_go_f), .g_hit(g_hit_f[6 * gq +: 6]), .g_a(g_a_f),
                 .o_v(fo_v[gq]), .o_f(fo_f[gq]), .o_l(fo_l[gq]), .o_g(fo_g[gq]), .o_d(fo_d[245 * gq +: 245]), .o_flt(fo_flt[gq]));
         end
     endgenerate
