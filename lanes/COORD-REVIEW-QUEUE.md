@@ -41090,3 +41090,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 12:26 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-1466550 on mighty-parakeet: rc=78 after 3 s, ended 20:26:23, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 12:26 PST trend: intel3 scratch2 38149 MB.
 - OPS-LANE 12:28 PST trend: epyc10 scratch2 93602 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 12:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
