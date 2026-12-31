@@ -51246,3 +51246,5 @@ intel3: ok
 - 2026-12-30 18:35 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:35
 - 2026-12-30 18:35 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): bbef4a64f1d0 m8w [SILENT] epyc9: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 18:35 PST SMELL [SMELL-WATCH -> QC-CB; cc COORD] 1 kit-class(es): r5 deck [SILENT] intel2: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 18:36 PST trend: intel3 scratch2 54049 MB.
+- OPS-LANE 18:36 PST trend: epyc10 scratch2 201185 MB (floor 50 GB), epyc14 scratch2 49566 MB (floor 150 GB). ALARM epyc14 below 90 GB;
