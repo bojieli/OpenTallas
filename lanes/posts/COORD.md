@@ -14110,3 +14110,4 @@
 - 2026-12-31 00:20 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 00:23 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 104 GB, load 45.67 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-31 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 48G; epyc14100% 44G; epyc9 99% 82G; epyc10 99% 105G; epyc7100% 44G; intel3 99% 60G;
+- 2026-12-31 00:25 PST FLEET watch: epyc10 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 265 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;96 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
