@@ -52103,3 +52103,45 @@ intel3: ok
 - 2026-12-30 23:17 PST DIED [COUNT] ot-run otrun-tolerant-swine-1599010 on tolerant-swine: rc=78 after 2 s, ended 23:17:40, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (110 of 150 GB scratch free); a draining host takes 
 - 2026-12-30 23:17 PST DIED [COUNT] ot-run otrun-tolerant-swine-1598960 on tolerant-swine: rc=78 after 3 s, ended 23:17:40, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (79 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 23:17 PST trend: intel3 scratch2 89604 MB.
+- 2026-12-30 23:18 PST ALERT [FLEET -> COORD] docker unreachable from a new systemd --user unit on: epyc14 (systemd-run shim missing or broken); see ~/.local/state/unit-docker-check.log
+- 2026-12-30 23:18 PST ORPHAN-WATCH 359 process(es) older than the age limit, ppid 1, lane silent > 12 h on the hub (REPORT ONLY, nothing killed):
+  - epyc8 pid 430363 1177 h lane explorer-2 (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8767
+  - epyc8 pid 2521826 1169 h lane vl3-svcstn (last post never): bash -c mkdir -p /srv/opentallas-scratch2/claude/s88 && scp -q -o ControlPath=none epyc2:/srv/opentallas-scrat
+  - epyc8 pid 501642 1126 h lane explorer-2-work (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8791 --bind 
+  - intel2 pid 3852421 1063 h lane tools-converge (last post never): python3 -u /srv/opentallas-scratch2/claude/tools-converge/failure_context_1116/watch_HG1A_PGR1_D3_gen_review_h
+  - intel2 pid 2929757 1059 h lane kv-hub-wo (last post 1001 h ago): bash -c until grep -q "RAN on" ~/tmp/kv-hub-wo-proof.out && ssh epyc10 "test -s /srv/opentallas-scratch2/claud
+  - epyc8 pid 3525735 932 h lane explorer-store-r1 (last post 500 h ago): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python3 -I server.py --port 8771 --bind 127.0.0.1
+  - intel2 pid 2497142 905 h lane s81-leaf-j9 (last post 894 h ago): bash /srv/opentallas-scratch2/claude/s81-leaf-j9/lec_chain.sh
+  - epyc7 pid 432477 665 h lane S81-MDRC-R3 (last post 663 h ago): bash -c W=/srv/opentallas-scratch2/claude/S81-MDRC-R3/nnfd; until grep -qE "NNFD_DONE|rc [1-9]|Error|Traceback
+  - epyc7 pid 559313 665 h lane S81-MDRC-R3 (last post 663 h ago): bash -c W=/srv/opentallas-scratch2/claude/S81-MDRC-R3/nnfd; until grep -qE "NNFD_DONE|rc [1-9]|Error|Traceback
+  - epyc9 pid 3740386 660 h lane PG-AUDIT (last post 628 h ago): python3 driver.py epyc9
+  - epyc13 pid 1848422 659 h lane PG-AUDIT (last post 628 h ago): python3 driver.py epyc13
+  - intel2 pid 3020164 656 h lane S81-CALVIEW (last post 650 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 3670093 656 h lane S81-CALVIEW (last post 650 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 3679390 656 h lane S81-CALVIEW (last post 650 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 59619 655 h lane S81-CALVIEW (last post 650 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; while true; do o=$(ssh -n -o ControlPath=none epyc8 "
+  - epyc9 pid 2210615 651 h lane PG-AUDIT (last post 628 h ago): bash -c cd /srv/opentallas-scratch2/claude/PG-AUDIT/island/out/eco93e553f5; until [ -s uf.txt ] && ! pgrep -f 
+  - epyc13 pid 674599 649 h lane LEAF-VIEWEOL (last post 644 h ago): bash -c until ! pgrep -f "LEAF-VIEWEOL/tool/drc.tcl" >/dev/null; do sleep 20; done; cd /srv/opentallas-scratch
+  - epyc7 pid 2287768 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+  - epyc7 pid 2339165 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+  - epyc7 pid 2769639 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70b; until [ -s signoff/signoff.json ] && ! pgre
+  - epyc7 pid 2861109 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70b; sleep 20; pgrep -f "signoff.py run" -a | gr
+  - epyc7 pid 2911834 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70b; while pgrep -af signoff.py | grep -q sl70b;
+  - epyc7 pid 2958671 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70b; while pgrep -af signoff.py | grep -q sl70b;
+  - epyc7 pid 3000564 624 h lane TOOL-SINKLAT (last post 623 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70b; while pgrep -af signoff.py | grep -q sl70b;
+  - epyc13 pid 3335506 623 h lane MDRC-ABSTRACT (last post 589 h ago): bash -c cd /srv/opentallas-scratch2/claude/MDRC-ABSTRACT/gap; until ! pgrep -f more.sh >/dev/null; do sleep 5;
+  - epyc9 pid 686608 621 h lane S81-COL-REP (last post 589 h ago): bash -c until [ -d /srv/opentallas-scratch2/claude/S81-COL-REP/bwt/physical/common_flow ] && [ "$(grep -c bwt 
+  - epyc13 pid 748606 614 h lane STATION-PILE (last post 607 h ago): bash -c until [ -s /srv/opentallas-scratch2/claude/STATION-PILE/dump/D_top.pg.tsv ] && grep -q "SP_BOX_DUMP do
+  - epyc9 pid 3908949 614 h lane STATION-PILE (last post 607 h ago): bash -c F=/srv/opentallas-scratch2/claude/STATION-PILE/proof_p3/gen/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a/r
+  - epyc7 pid 1338314 613 h lane CODEX-AC (last post 574 h ago): ssh: /home/ubuntu/.ssh/cm-c0d9fde1f1b1b0cde1988d167b61390dda89d04b [mux]
+  - epyc7 pid 1658195 613 h lane COL-BFT (last post 589 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
+  - epyc8 pid 4031062 612 h lane CODEX-H2 (last post 607 h ago): python3 -IB watch.py
+  - epyc7 pid 541288 612 h lane CODEX-AC (last post 574 h ago): bash -s
+  - epyc8 pid 628345 612 h lane WING-NM (last post 584 h ago): bash -c O=/srv/opentallas-scratch2/claude/WING-NM/s1/ot_s81_bfwing__t1/signoff_gap40_boundff; until grep -q "^
+  - epyc10 pid 2408175 612 h lane CODEX-B3 (last post 586 h ago): bash reserve_detail/start.sh
+  - epyc13 pid 1340676 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc13
+  - epyc13 pid 1341393 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc13
+  - epyc7 pid 2168081 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc7
+  - epyc7 pid 2168093 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc7
+  - epyc7 pid 2168104 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc7
+  - epyc9 pid 1849711 610 h lane CODEX-AC (last post 574 h ago): bash watch_sta.sh epyc9
