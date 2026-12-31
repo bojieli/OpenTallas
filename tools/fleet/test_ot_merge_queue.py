@@ -21,6 +21,22 @@ def load(env=None):
 M = load()
 
 
+class SpacedParameterIds(unittest.TestCase):
+    def test_a_failing_id_with_spaces_is_kept_whole_and_reruns(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / "wt").mkdir()
+        (d / "wt" / "test_p.py").write_text(
+            "import pytest\n@pytest.mark.parametrize('w', ['rt pruned', 'rt is /', 'a - b', 'ok'])\n"
+            "def test_p(w):\n    assert w == 'ok', 'bad - value'\n")
+        m = load()
+        m.WT, m.MQ, m.PY, m.log = d / "work", d / "mq", sys.executable, lambda *a, **k: None
+        ids = {"test_p.py::test_p[%s]" % w for w in ("rt pruned", "rt is /", "a - b")}
+        rc, fails, _ = m.pytest(d / "wt", ["test_p.py"], "first", 1)
+        self.assertEqual((rc, fails), (1, ids))
+        self.assertEqual(m.rerun_serial(d / "wt", fails, "again"), ids)
+
+
 class SyncReporting(unittest.TestCase):
     def test_partial_success_reports_activated_current_and_actual_alert(self):
         r = subprocess.CompletedProcess([], 4,
