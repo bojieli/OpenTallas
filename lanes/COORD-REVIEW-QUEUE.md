@@ -51950,3 +51950,4 @@ intel3: ok
 - 22:29 DIE-QC epyc14 scratch2 free  GB, falling 94 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 22:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8063 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 22:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 22:30
+- 2026-12-30 22:30 PST FLEET ALERT epyc8 scratch2 free 53 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
