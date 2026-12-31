@@ -10707,3 +10707,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798699504	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/2fc2e8becce6.odb	?	2fc2e8becce6.odb	plant	SILENT	log silent 11.7 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798699504	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/18a79b2b352d/fix	?	fix	m8w	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	DECK-CENSUS
 1798699504	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8e08b358d_p3	?	kv3_pc_v1__cl7f648944	5_2_route	DRT	fell < 70 % from iteration 3 to 6: 785 -> 424	render-skipped: MemAvailable 131 GB < 150 GB	LOGICFIX-KV
+1798700404	/srv/opentallas-scratch2/claude/LOGICFIX-S81/rr_e12/deck/db.odb	?	db.odb	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	LOGICFIX-S81
