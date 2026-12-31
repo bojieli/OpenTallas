@@ -51402,3 +51402,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:41 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 19:41 PST trend: intel3 scratch2 52516 MB.
 - 2026-12-30 19:42 PST DIED [KV-HUB-HGI] ot-run otrun-civil-redfish-2110204 on civil-redfish: rc=78 after 4 s, ended 03:42:36, log /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo.copy.run.log, cmd: --strict-host --no-spill --mem 4 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo --hosts epyc10 -- bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/KV-HUB-HGI/ptb_wo exists on none of the candidate hosts (
+- 2026-12-30 19:42 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
