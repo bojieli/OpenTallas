@@ -39801,3 +39801,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:53 PST trend: epyc10 scratch2 104806 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 06:54 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-1247046 on tolerant-swine: rc=78 after 2 s, ended 06:54:28, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (102 of 150 GB scratch free), epyc8 DRAINING (14 of 
 - 2026-12-31 06:55 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 23 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 06:55 PST trend: intel3 scratch2 44415 MB.
