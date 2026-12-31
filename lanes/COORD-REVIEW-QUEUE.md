@@ -50757,3 +50757,4 @@ intel3: ok
 - OPS-LANE 16:15 PST trend: epyc10 scratch2 75812 MB (floor 50 GB), epyc14 scratch2 63453 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 16:15 PST trend: intel3 scratch2 69811 MB.
 - 2026-12-30 16:15 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 2fc2e8becce6 plant [SILENT] epyc14: log silent 5.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-30 16:16 PST SMELL [SMELL-WATCH -> DRC-FIX; cc COORD] 1 kit-class(es): new.odb m8w [SILENT] epyc8: log silent 6.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
