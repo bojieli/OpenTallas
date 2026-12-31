@@ -51601,3 +51601,5 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 551 GB | 0 | 59 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB  |
+- OPS-LANE 20:37 PST trend: intel3 scratch2 50352 MB.
+- 2026-12-30 20:37 PST DIED [COUNT] ot-run otrun-tolerant-swine-2353572 on tolerant-swine: rc=78 after 2 s, ended 20:37:12, log none, cmd: --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/c0899d3fe2bf --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (49 of 150 GB scratch free); a draining host takes n
