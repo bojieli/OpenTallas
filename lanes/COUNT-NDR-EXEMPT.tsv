@@ -4,7 +4,7 @@ db_sha12	unit	ndr_markers_exempt	min_gap_nm	shorts	deck_on_those_layers	source_a
 bf5b5f19dd9b	kv_cland_w524_ns_52911	1	27	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
 7ce749e62461	kv_cland_w553_ns_b2e63	3	18	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
 b4d6a65c8b84	kv_cland_w652_ns_2a350	1	27	0	mid_m2v2 clean	RESIGN-M4 measured; exempt
-e024ae8053d5	kv_cland_w909_ns_e56d0	10	18	0	M1/M2 mid rules show nothing at any marker box; M1 short deck 0 own	RESIGN-M4 measured all 10 (10th: 34 nm notch). OPEN: clk_tb0_d0 M1 marker (18 nm) fails a 31 nm end-of-line keepout in the receipt; COORD asked
+e024ae8053d5	kv_cland_w909_ns_e56d0	10	18	0	M1/M2 mid rules show nothing at any marker box; M1 short deck 0 own	RESIGN-M4 measured all 10; COUNT measured the clk_tb0_d0 M1 marker cell-internal (BUFx4_ASAP7_75t_R pin A to OBS, 18 nm, no routed shape; db M1/V1 tech spacing not recorded in that run): exempt (COORD 12-30)
 b1d53efa4a0d	sle_cland_w767_e_200	10	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
 b2e56b46b5ad	kv_cland_w1057_ns_94a44	21	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
 a1d45d7cb3e9	kv3_head_eighth_e6	18	>=18 (receipt)	0 (receipt)	not re-read; merged deck cannot fire M1-M3 edge spacing (DECK-CENSUS 12-30)	route receipt scan: all exempt markers pairs_ok, measured by route_bind (COUNT)
