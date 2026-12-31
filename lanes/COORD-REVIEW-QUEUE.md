@@ -52743,3 +52743,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 01:58 PST FLEET watch: epyc10 MemAvailable 4.6% (line 10%, level 2). Top 3 by memory: 186 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;111 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
 - OPS-LANE 01:58 PST trend: intel3 scratch2 51610 MB.
 - 2026-12-31 01:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 13.55
+- 2026-12-31 02:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8273 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
