@@ -39094,3 +39094,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:05 PST DONE 04:05 hourly: 636 any / 122 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 04:06 PST trend: epyc10 scratch2 119935 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-31 04:07 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 20.111090735 s (samples 20.111090735,20.131284622,19.681965678, io PSI avg10/avg60 14.82 11.72) at 12:06Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
