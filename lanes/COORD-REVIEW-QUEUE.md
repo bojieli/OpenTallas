@@ -51027,3 +51027,6 @@ intel3: ok
   - epyc7 pid 2168093 604 h lane CODEX-AC (last post 568 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 604 h lane CODEX-AC (last post 568 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 604 h lane CODEX-AC (last post 568 h ago): bash watch_sta.sh epyc9
+- 17:18 DIE-QC epyc14 scratch2 free 53 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 17:18 PST trend: epyc10 scratch2 77639 MB (floor 50 GB), epyc14 scratch2 53453 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 17:19 PST SMELL [SMELL-WATCH -> SVC-HI; cc COORD] 1 kit-class(es): svc_hi_dsdv_svc_rs__t5 5_2_route [DRT] intel3: iteration-3 violations 6998 (> 1500); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t5_k1diag/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
