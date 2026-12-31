@@ -51289,3 +51289,4 @@ intel3: ok
 - 2026-12-30 18:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.06; load 26.60
 - OPS-LANE 18:56 PST trend: intel3 scratch2 54049 MB.
 - 2026-12-30 18:57 PST FLEET watch: epyc10 MemAvailable 5.5% (line 10%, level 1). Top 3 by memory: 248 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;96 GB /otc-4001307-16401 paused=false oth-ubuntu-1399206-1798625338;79 GB /otc-3804493-32262 paused=false oth-ubuntu-3783408-1798612432; No action by me.
+- 2026-12-30 18:57 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 43 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
