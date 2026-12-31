@@ -40478,3 +40478,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 09:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8738 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 09:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-31T17:45:01Z. Grew most since the last run: /tmp/release-tree-plan.3030445.6uubsa_b +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=347471MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2026-12-31 09:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 85 containers {'NO-PROGRESS': 1, 'YOUNG': 6, 'NO-DATA': 18, 'PROGRESS': 5, 'PAUSED': 55}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 34.8 h] REPORT-ONLY: lane-own kit (D
+- OPS-LANE 09:46 PST trend: epyc10 scratch2 109026 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:46 PST trend: intel3 scratch2 41835 MB.
+- 2026-12-31 09:47 PST [PLACE-S81-LEAF watch] LIVE
