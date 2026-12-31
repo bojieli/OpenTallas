@@ -51683,3 +51683,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 21:05 PST DONE 21:05 hourly: 634 any / 109 current (-2 / -1 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 21:06 PST HOST-REPORT 2026-12-30 21:05 | tolera L7.23/112 units0 free41G | loved- L19.78/96 units9 free98G | outgoi L48.59/96 units33 free54G | renewe L23.38/96 units13 free63G | civil- L105.90/96 units28 free162G | mighty L17.87/96 units8 free55G | Connection to 88.216.197.85 port 22 timed out | helped L7.39/112 units12 free44G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
 - OPS-LANE 21:06 PST trend: epyc10 scratch2 167189 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 21:06 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 48 GB, load 15.98 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 21:06 PST FLEET HOSTS TABLE 2026-12-30 21:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 583 / 1007 | 97 | 19.70 / 96 | ? / ? | -
+  epyc8 | 387 / 1007 | 53 | 47.68 / 96 | ? / ? | -
+  epyc9 | 436 / 1007 | 62 | 20.27 / 96 | ? / ? | -
+  epyc10 | 118 / 1007 | 161 | 107.10 / 96 | ? / ? | -
+  epyc13 | 711 / 1007 | 53 | 17.08 / 96 | ? / ? | -
+  epyc14 | 84 / 1007 | 48 | 15.98 / 96 | ? / ? | MEM<100GB
+  intel3 | 698 / 1007 | 43 | 7.00 / 112 | ? / ? | -
+  intel2 | 519 / 1007 | 40 | 7.08 / 112 | ? / ? | -
