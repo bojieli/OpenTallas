@@ -40071,3 +40071,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 721 / 1007 | 44 | 7.86 / 112 | ? / ? | -
   intel2 | 577 / 1007 | 19 | 5.60 / 112 | ? / ? | -
 - 2026-12-31 08:02 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 08:03 PST FLEET load table: 2026-12-31T16:03:25Z | intel2 4.89/112 577GB MemAvailable, disk 100% used | epyc7 7.07/96 902GB MemAvailable, disk 100% used | epyc8 8.73/96 663GB MemAvailable, disk 100% used | epyc9 2.19/96 340GB MemAvailable, disk 100% used | epyc10 31.83/96 171GB MemAvailable, disk 99% used | epyc13 2.86/96 845GB MemAvailable, disk 100% used | epyc14 4.92/96 327GB MemAvailable, disk 100% used | intel3 7.88/112 721GB MemAvailable, disk 99% used
