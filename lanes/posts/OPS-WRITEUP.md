@@ -890,3 +890,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 20:08 PST DONE 20:08 hourly: 636 any / 110 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 21:05 PST DONE 21:05 hourly: 634 any / 109 current (-2 / -1 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-30 22:10 PST DONE 22:10 hourly: 635 any / 110 current (+1 / +1 vs 20:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 23:05 PST DONE 23:05 hourly: 636 any / 122 current (+1 / +12 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.

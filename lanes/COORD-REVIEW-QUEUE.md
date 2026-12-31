@@ -52063,3 +52063,4 @@ intel3: ok
 - OPS-LANE 23:04 PST trend: epyc10 scratch2 113388 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 2026-12-30 23:04:38 KV-HUBHG ALERT hub scratch2 free 39 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 23:05 PST FLEET watch: epyc10 MemAvailable 3.2% (line 10%, level 2). Top 3 by memory: 198 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;61 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253;60 GB /vigilant_hofstadter paused=false ; No action by me.
+- 2026-12-30 23:05 PST DONE 23:05 hourly: 636 any / 122 current (+1 / +12 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
