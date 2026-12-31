@@ -51947,3 +51947,4 @@ epyc10: ok
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
+- 22:29 DIE-QC epyc14 scratch2 free  GB, falling 94 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
