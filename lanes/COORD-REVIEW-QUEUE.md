@@ -52456,3 +52456,15 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 00:44 PST trend: epyc10 scratch2 102298 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 00:44 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:44Z: MemAvailable 125 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 2026-12-31 00:44:38 KV-HUBHG ALERT hub scratch2 free 37 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 00:44 PST FLEET-FIX HOST TABLE 08:44Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 36 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
+  | epyc9 | 93 GB | 0 | 81 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 32 GB | 13 (1288 GB, oldest 6.1 h) | 99 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 722 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
+  | intel3 | 366 GB | 0 | 55 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-31 00:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
