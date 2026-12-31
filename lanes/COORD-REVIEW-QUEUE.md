@@ -51383,3 +51383,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 49G; epyc9 99% 84G; epyc10 99% 141G; epyc7100% 63G; intel3 99% 51G;
 - 2026-12-30 19:26 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 03:26Z: MemAvailable 232 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 19:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 38 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 19:26 PST trend: intel3 scratch2 51883 MB.
+- 2026-12-30 19:27 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
