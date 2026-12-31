@@ -51695,3 +51695,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 698 / 1007 | 43 | 7.00 / 112 | ? / ? | -
   intel2 | 519 / 1007 | 40 | 7.08 / 112 | ? / ? | -
 - 2026-12-30 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 21:07 PST trend: intel3 scratch2 44993 MB.
