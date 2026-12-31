@@ -39947,3 +39947,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 07:24 PST trend: epyc10 scratch2 99385 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 07:24 PST DIED [COUNT] ot-run otrun-tolerant-swine-1793518 on tolerant-swine: rc=78 after 3 s, ended 07:24:24, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 07:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-1796083 on tolerant-swine: rc=78 after 2 s, ended 07:24:33, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (97 of 150 GB scratch free), epyc8 DRAINING (18 of 9
+2026-12-31 07:24:39 KV-HUBHG ALERT hub scratch2 free 20 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 19G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 96G; epyc7100% 26G; intel3 99% 48G;
+# UNIT-FAIL 2026-12-31 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
