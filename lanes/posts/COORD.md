@@ -14356,3 +14356,4 @@
 - 2026-12-31 14:40 PST FLEET hourly rt/current promotion: 74f07946627d -> aaa63bdd280a (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 14:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 14:41 PST FLEET ALERT epyc8 scratch2 free 14 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 14:48 PST FLEET watch: epyc10 MemAvailable 8.9% (line 10%, level 1). Top 3 by memory: 94 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;94 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;93 GB /dpkit-kv3_hg_v1p2-2220730 paused=false oth-ubuntu-242301-1798734912; No action by me.

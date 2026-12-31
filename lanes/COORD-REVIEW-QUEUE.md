@@ -41503,3 +41503,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 14:46 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 22:46Z
 - OPS-LANE 14:47 PST trend: intel3 scratch2 30975 MB.
 - 2026-12-31 14:47 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 14:48 PST FLEET watch: epyc10 MemAvailable 8.9% (line 10%, level 1). Top 3 by memory: 94 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;94 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;93 GB /dpkit-kv3_hg_v1p2-2220730 paused=false oth-ubuntu-242301-1798734912; No action by me.
