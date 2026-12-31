@@ -51645,3 +51645,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 9.8 h job 22.3 h: no new meaningful log line for 9.7 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 218.3 h: no stage log, cpu idle 0.0 cores, job 218.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 218.3 h: no stage log, cpu idle 0.01 cores, job 218.3 h (hung)
+- 2026-12-30 20:52 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 128.8 h old (> 12 h); no counted database is released;
