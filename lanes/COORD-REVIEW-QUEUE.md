@@ -52052,3 +52052,4 @@ intel3: ok
   intel3 | 527 / 1007 | 118 | 28.72 / 112 | ? / ? | -
   intel2 | 535 / 1007 | 38 | 4.92 / 112 | ? / ? | -
 - 2026-12-30 23:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-1314763 on tolerant-swine: rc=78 after 2 s, ended 23:00:24, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (110 of 150 GB scratch free); a draining host takes 
+- 2026-12-30 23:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:00Z: MemAvailable 80 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
