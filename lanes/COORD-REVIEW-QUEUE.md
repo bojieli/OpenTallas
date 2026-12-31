@@ -52553,3 +52553,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 601 GB | 0 | 57 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
   | intel3 | 357 GB | 0 | 51 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-31 01:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8228 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
