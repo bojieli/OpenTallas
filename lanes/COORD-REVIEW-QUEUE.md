@@ -40961,3 +40961,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 12:03 PST DIED [COUNT] ot-run otrun-tolerant-swine-2550008 on tolerant-swine: rc=78 after 1 s, ended 12:03:41, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/4f8f5f9260df --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (93 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 12:04 PST DIED [COUNT] ot-run otrun-tolerant-swine-2559868 on tolerant-swine: rc=78 after 4 s, ended 12:04:12, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 12:04 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 14 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+2026-12-31 12:04:39 KV-HUBHG ALERT hub scratch2 free 15 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 12:05 PST FLEET HOSTS TABLE 2026-12-31 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 5.66 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 15 | 1.65 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 5 | 2.44 / 96 | ? / ? | -
+  epyc10 | 194 / 1007 | 95 | 70.64 / 96 | ? / ? | -
+  epyc13 | 843 / 1007 | 38 | 1.45 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.61 / 96 | ? / ? | -
+  intel3 | 699 / 1007 | 37 | 14.45 / 112 | ? / ? | -
+  intel2 | 589 / 1007 | 14 | 10.55 / 112 | ? / ? | -
