@@ -53002,3 +53002,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 03:06 PST trend: epyc10 scratch2 125542 MB (floor 50 GB), epyc14 scratch2 31924 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 03:06 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3736625 on mighty-parakeet: rc=78 after 3 s, ended 11:06:15, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (52 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 03:06 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-3032042 on renewed-glider: rc=78 after 2 s, ended 11:06:18, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (63 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 03:06 PST FLEET HOSTS TABLE 2026-12-31 03:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 865 / 1007 | 25 | 6.78 / 96 | ? / ? | -
+  epyc8 | 363 / 1007 | 43 | 31.16 / 96 | ? / ? | -
+  epyc9 | 110 / 1007 | 63 | 17.47 / 96 | ? / ? | -
+  epyc10 | 143 / 1007 | 122 | 41.49 / 96 | ? / ? | -
+  epyc13 | 739 / 1007 | 52 | 25.02 / 96 | ? / ? | -
+  epyc14 | 281 / 1007 | 33 | 6.91 / 96 | ? / ? | -
+  intel3 | 668 / 1007 | 45 | 16.47 / 112 | ? / ? | -
+  intel2 | 567 / 1007 | 32 | 18.15 / 112 | ? / ? | -
