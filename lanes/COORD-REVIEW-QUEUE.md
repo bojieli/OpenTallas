@@ -41359,3 +41359,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 3.30 / 96 | ? / ? | -
   intel3 | 800 / 1007 | 30 | 9.98 / 112 | ? / ? | -
   intel2 | 586 / 1007 | 13 | 5.56 / 112 | ? / ? | -
+- 2026-12-31 14:06 PST DIED [DIE-HEAD-QC] ot-run oth-ubuntu-1883045-1798754785 on civil-redfish: rc=1 after 17 s, ended 22:06:35, log /srv/opentallas-scratch2/claude/DIE-HEAD-QC/m1rep/pc_elemB/pc.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/DIE-HEAD-QC/m1rep -- docker run --rm --network none --memory 16g -u 1000:1000 -v  | class=TOOL-TRACEBACK cause=TypeError: Wrong number or type of arguments for overloaded function 'dbTransform_apply'. | evidence=./pc_elemB/pc.log: odb::dbTransform::apply(odb::Point &) const ./pc_elemB/pc.log: odb::dbTransform::apply(odb::Point3D &) const ./pc_elemB/pc.log: odb::dbTransform::apply(odb::Rect &) const ./pc_elemB/pc.log: odb::dbTransform::apply(odb::Cuboid &) const ./pc_elemB/pc.log: odb::dbTransform::apply(odb
