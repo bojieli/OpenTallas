@@ -51040,3 +51040,4 @@ intel3: ok
 - 2026-12-30 17:25 PST FLEET epyc14 scratch2 free 53 GB (< 150): fleet floor alarm
 - 2026-12-30 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 102G; epyc14 ?; epyc9 99% 94G; epyc10 99% 89G; epyc7 99% 75G; intel3 99% 64G;
 - OPS-LANE 17:25 PST trend: epyc10 scratch2 74774 MB (floor 50 GB), epyc14 scratch2 53449 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 17:26 PST STATE [MERGE-QUEUE-1 src-refresh -> COORD] REPLICA DRIFT (a file copied to only some of a die's gen_hosts copies; the wave gens on any of them). Copy to all copies with: ot-src-refresh put --die <die> <path>...  s81_head: 1 CODE file(s) differ across 2 copies (1 new): physical/die_plan/s81_head/kit_wave/kit_rtl.sh (differs on epyc14 vs epyc8; newest epyc8 11-16 01:27) ;; s81_head: 19 plan/data file(s) under physical/ differ (flag only)
