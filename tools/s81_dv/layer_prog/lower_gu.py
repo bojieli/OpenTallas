@@ -159,12 +159,25 @@ RW_GAP_BASE = 101               # gf2 IDs -> first weights row (L3 ot_s81_su_rw,
 PARENT_DEFINES_ENV = 'OT_GUNIT_PARENT_DEFINES'
 
 
-def parent_rw_delta(defines=None):
+# GUNIT-REGEN 12-31: OT_S81_GUNIT_L1IN (dsdv_gunit_f2r on every collector output into u_l1) delays the ids row AND the
+# gather reply by 2, and replaces the GSNEG stage, so it moves RT_LAT and leaves RW_GAP; OT_S81_GUNIT_GREQ (falling-edge
+# stage on the gather request) delays the gather reply only: RW_GAP +1.  HC latency does not move.
+def _parent_defines(defines=None):
     import os
-    d = re.split(r'[\s,]+', os.environ.get(PARENT_DEFINES_ENV, '')) if defines is None else defines
-    return 1 if 'OT_S81_GUNIT_GSNEG' in d else 0
+    return re.split(r'[\s,]+', os.environ.get(PARENT_DEFINES_ENV, '')) if defines is None else defines
 
 
+def parent_rt_delta(defines=None):
+    return 2 if 'OT_S81_GUNIT_L1IN' in _parent_defines(defines) else 0
+
+
+def parent_rw_delta(defines=None):
+    d = _parent_defines(defines)
+    gs = 1 if 'OT_S81_GUNIT_GSNEG' in d and 'OT_S81_GUNIT_L1IN' not in d else 0
+    return gs + (1 if 'OT_S81_GUNIT_GREQ' in d else 0)
+
+
+RT_LAT_N, RT_LAT_S = RT_LAT_N + parent_rt_delta(), RT_LAT_S + parent_rt_delta()
 RW_GAP = RW_GAP_BASE + rw_form_delta() + parent_rw_delta()  # gf3 102, gf4 103; GF5 SV does not traverse this reply
 import sys as _sys                                  # noqa: E402
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
