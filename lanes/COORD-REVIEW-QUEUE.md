@@ -52390,3 +52390,4 @@ intel3: ok
 - 2026-12-31 00:20 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 00:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 59 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-31 00:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-31 00:22 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3697990 on civil-redfish: rc=78 after 2 s, ended 08:22:11, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (104 of 150 GB scratch free); a draining host takes 
