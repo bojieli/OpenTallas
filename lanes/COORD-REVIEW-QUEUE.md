@@ -40096,3 +40096,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 08:10 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 140.0 h old (> 12 h); no counted database is released;
 - OPS-LANE 08:10 PST trend: intel3 scratch2 45264 MB.
 - 2026-12-31 08:10 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (12 GB) at 2026-12-31T16:10:01Z.
+- 2026-12-31 08:12 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 16:12Z: MemAvailable 182 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
