@@ -52700,3 +52700,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 651 GB | 0 | 57 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
   | intel3 | 353 GB | 0 | 50 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-31 01:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): bbef4a64f1d0.odb plant [SILENT] epyc9: log silent 5.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
