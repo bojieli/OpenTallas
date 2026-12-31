@@ -10,7 +10,7 @@ line 2 = K sectors, line 3 = K put offsets, line 4 = V sectors, line 5 = V put o
 
     landing_cal_golden.py OUTDIR  [T ...]
 """
-import random, sys
+import os, random, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.qwen_static_schedule import kv_calendar as K
@@ -40,6 +40,7 @@ def main():
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     Ts = [int(x) for x in sys.argv[2:]] or [1, 77, 700, 2048, 4097, 4300, 4500, 6000, 8192]
     rng = random.Random(1016)
+    lds = [int(x) for x in os.environ.get('OT_KVLCAL_LDS', '2,3,5').split(',')]     # LD values drawn (LDX 2: up to 32)
     n = 0
     for T in Ts:
         ks = K.k_streams(T, P); vs = K.pv16_v_streams(T)
@@ -54,7 +55,7 @@ def main():
                 else:
                     vp = []
                 ksec = [x for x, _, _ in kst]; vsc = [vsec(t) for _, _, t in vst]
-                ph0, xu, h0, rc, ld = rng.randrange(768), rng.randrange(768), rng.choice([68, 70, 75]), rng.choice([3, 4]), rng.choice([2, 3, 5])
+                ph0, xu, h0, rc, ld = rng.randrange(768), rng.randrange(768), rng.choice([68, 70, 75]), rng.choice([3, 4]), rng.choice(lds)
                 kgo = 40 + rng.randrange(768)
                 vgo = kgo + 120 + len(ksec) * 2 + rng.randrange(40)
                 kp0, kg = pacing([x - kp[0] for x in kp]) if kp else (511, 0)

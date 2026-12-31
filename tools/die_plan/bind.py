@@ -5030,7 +5030,7 @@ class Binder:
     def _open_clock_pin_gate(self, files):
         """OPEN-CLOCK-PIN (open_clock_pins.py): no emitted instance of a plan view may leave a clock input open."""
         import open_clock_pins as OCP
-        pins, missing = OCP.view_clock_pins(self.plan, self.base)
+        pins, missing = OCP.view_clock_pins(self.plan, getattr(self, "base", None) or str(E.REPO))
         if self.ab.get("core_splits"):
             import bind_core_split
             hidden = bind_core_split.view_hidden(self.ab["core_splits"])
@@ -6688,7 +6688,7 @@ class Binder:
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
             import open_clock_pins as OCP
             if getattr(self, "_ocp_views", None) is None:
-                self._ocp_views = OCP.view_clock_pins(self.plan, self.base)
+                self._ocp_views = OCP.view_clock_pins(self.plan, getattr(self, "base", None) or str(E.REPO))
             if c.module in self._ocp_views[0]:
                 hide_ck = ()
                 if self.ab.get("core_splits"):
@@ -6806,7 +6806,7 @@ class Binder:
         if t.get("pair_cdc"):     # KV-ROM pair link: synchronisers / clock + reset receiver of the forwarded pads (pair_cdc.py)
             import pair_cdc
             try:
-                text = pair_cdc.bind_text(text, t, self.ab, self.base)
+                text = pair_cdc.bind_text(text, t, self.ab, getattr(self, "base", None) or str(E.REPO))
             except pair_cdc.PairCdcError as exc:
                 raise BindError(f"pair_cdc {tn}: {exc}") from exc
         return text, pnames

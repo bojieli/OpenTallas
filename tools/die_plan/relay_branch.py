@@ -224,7 +224,8 @@ def apply(text, rows):
     used_ids = {int(x) for s in N.st if s["kind"] != "assign" and s["mod"] == "ot_s81_rly_k"
                 for x in re.findall(r"\.ID\((\d+)\)", s["par"])}
     for row in rows:
-        inst = "u_" + sid(row["inst"])
+        nm = (lambda x: x) if row.get("direct") else sid   # direct rows carry bound names as they are ("__" kept)
+        inst = "u_" + nm(row["inst"])
         k = N.by_inst.get(inst)
         if k is None:
             if row.get("optional"):
@@ -236,15 +237,24 @@ def apply(text, rows):
             raise BranchError(f"{inst} is {S['mod']}, not a relay leaf")
         OUT = rp[1]
         W = S["ports"].get(OUT, "")
-        if not IDENT.fullmatch(W) or W not in N.decl:
+        direct = bool(row.get("direct"))
+        # LANDING-DEST-1 (DIE-KV 12-27): a lane pad drives {epoch, data}; "direct" rows name the DIRECT readers
+        ws = [x.strip() for x in W[1:-1].split(",")] if direct and W.startswith("{") else [W]
+        if not all(IDENT.fullmatch(w) and w in N.decl for w in ws):
             raise BranchError(f"{inst}: output {W!r} is not a declared wire")
-        readers = {c: N.owners(c, W) for c in N.consumers(W) if c != k}
+        if direct:
+            readers = {c: [(N.st[c]["inst"], "")] for w in ws for c in N.consumers(w)
+                       if c != k and N.st[c]["kind"] != "assign"}
+            other = any(N.st[c]["kind"] == "assign" for w in ws for c in N.consumers(w) if c != k)
+        else:
+            readers = {c: N.owners(c, W) for c in N.consumers(W) if c != k}
+            other = False
         seen = set()
         for c in row.get("copies") or []:
-            cname = "u_" + sid(c["name"])
+            cname = "u_" + nm(c["name"])
             if cname in N.by_inst:
                 raise BranchError(f"copy name {cname} already used in the bound module")
-            sinks = {"u_" + sid(x) for x in c["sinks"]}
+            sinks = {"u_" + nm(x) for x in c["sinks"]}
             hit = [r for r, os in readers.items() if os and all(o[0] in sinks for o in os)]
             mixed = [r for r, os in readers.items() if any(o[0] in sinks for o in os) and not all(o[0] in sinks for o in os)]
             if mixed:
@@ -256,10 +266,12 @@ def apply(text, rows):
             if seen & set(hit):
                 raise BranchError(f"{inst}: a reader is claimed by two copies")
             seen |= set(hit)
-            WC = f"w_{cname[2:]}_{OUT}"
+            wcs = [f"w_{cname[2:]}_{OUT}"] if ws == [W] else [f"w_{cname[2:]}_{w}" for w in ws]
+            WC = wcs[0] if ws == [W] else "{" + ", ".join(wcs) + "}"
             for r in hit:
                 for j in N.st[r]["lines"]:
-                    edits[j] = re.sub(rf"\b{re.escape(W)}\b", WC, edits.get(j, N.lines[j]))
+                    for w, wc in zip(ws, wcs):
+                        edits[j] = re.sub(rf"\b{re.escape(w)}\b", wc, edits.get(j, N.lines[j]))
             par = _bump_id(S["par"], used_ids) if S["mod"] == "ot_s81_rly_k" else S["par"]
             ind = S["ind"]
             note = (f"{ind}// {TAG}: relay branch copy of {inst} for {', '.join(sorted(sinks))} "
@@ -271,12 +283,13 @@ def apply(text, rows):
                 ps = ",\n".join(f"{ind}    .{p}({WC if p == OUT else e})" for p, e in S["ports"].items())
                 block = [note, f"{ind}{S['mod']}{(' ' + par) if par else ''} {cname} (", ps, f"{ind});"]
             inserts.append((S["lines"][-1] + 1, block))
-            dl, wd = N.decl[W]
-            rng = f"[{wd[0]}:{wd[1]}] " if wd else ""
-            inserts.append((dl + 1, [f"    wire {rng}{WC};  // {TAG}"]))
+            for w, wc in zip(ws, wcs):
+                dl, wd = N.decl[w]
+                rng = f"[{wd[0]}:{wd[1]}] " if wd else ""
+                inserts.append((dl + 1, [f"    wire {rng}{wc};  // {TAG}"]))
             rep.append(dict(relay=inst, copy=cname, sinks=sorted(sinks), readers=len(hit), D=int(c.get("D", 0)),
                             **({"kept": True} if S["mod"] in KEEP_COPY else {})))
-        if seen and readers.keys() - seen and S["mod"] == "ot_dp_dly":
+        if seen and (other or readers.keys() - seen) and S["mod"] == "ot_dp_dly":
             # opt_merge can fold an unkept original into its kept copy.  Protect
             # both banks when the original still has consumers (e.g. KV hub_C).
             j = S["lines"][0]

@@ -183,7 +183,9 @@ def check_branch(btxt, tn, rows, leaf_id):
     n = 0
     for r in rows or []:
         for cp in r.get("copies") or []:
-            if not re.search(rf"(?<![\w$]){re.escape(leaf_id(cp['name']))}\s*\(", btxt):
+            # LANDING-DEST-1: relay_branch.apply keeps a "direct" row's names as written ("__" kept); leaf_id would collapse them
+            leaf = "u_" + cp["name"] if r.get("direct") else leaf_id(cp["name"])
+            if not re.search(rf"(?<![\w$]){re.escape(leaf)}\s*\(", btxt):
                 raise ValueError(f"relay_branch {tn}: row {r.get('inst')} copy {cp['name']} is not in the bound module and kit-rtl "
                                  "cannot add a relay copy: re-run bind.py on this plan")
             n += 1

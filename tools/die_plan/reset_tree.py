@@ -3059,6 +3059,25 @@ def pin_table_dir(P, tn, c):
     return pd
 
 
+CORE_RESET_NAMES = ("rst_n", "arst_n", "reset_n")
+# RESET-FIVE-CORES 12-25 (DIE-S81): cores whose active-low asynchronous reset has another name; release synchronised inside, polarity read in each core's RTL.
+# By core AND pin only: another core's `rst` may be active high or synchronous.
+CORE_RESET_PINS = {"dsdv_svc_sx_hrow": "rst", "ot_s81_su_smc": "rst_in", "ot_s81_su_smr": "rst_in", "ot_s81_su_smd_fold2": "rst_in", "ot_s81_su_sml_fold2": "rst_in"}
+
+
+def is_core_reset(module, pin):
+    # RESET-PIN0 12-26 (KV-HG): a one-bit reset port declared as a vector reaches the pin table and the LEF as `rst_n[0]`
+    # (KV qkd_ectlk_q0..q3); it is the same pin.  Only bit 0 of a common name; the declared-by-core names stay exact.
+    base = pin[:-3] if pin.endswith("[0]") else pin
+    return base in CORE_RESET_NAMES or CORE_RESET_PINS.get(module) == pin
+
+
+# RESET-PIN0-TIED 12-27 (DIE-KV): a core row may tie its reset port in the wrapper (native_port_adapter.tie, KV kv3_astk
+# rst_n -> 1'b1).  The pin `rst_n[0]` then has no leaf in the netlist, so it gets no relay target.
+def is_tied_reset(core, pin):
+    return pin.endswith("[0]") and pin[:-3] in ((core.get("native_port_adapter") or {}).get("tie") or {})
+
+
 def core_reset_targets(P, tn):
     """Active-low hard-core reset pins, transformed into the type frame, with legal local relay sites.
 
@@ -3093,7 +3112,7 @@ def core_reset_targets(P, tn):
                 continue
         pd = pin_table_dir(P, tn, c)
         for name, _layer, x, y in check.core_pins(c, pd):
-            if name not in ("rst_n", "arst_n", "reset_n"):
+            if not is_core_reset(c.get("module"), name) or is_tied_reset(c, name):
                 continue
             cw, ch = c["outline_um"]
             o = c.get("orient", "R0")
@@ -3288,6 +3307,8 @@ def _die_relay_rows(P, sol):
         sites = [tuple(float(v) for v in s) for s in d.get("sites_um") or []]
         if not sites:
             raise ResetError(f"reset.die_relays {p}: no sites")
+        if not isinstance(d.get("output_fall", False), bool):
+            raise ResetError(f"reset.die_relays {p}: output_fall must be boolean")
         a, b = wf_hop_ends(P, p, sol)
         ch = [a] + sites + [b]
         out[p] = (sites, max(_man(u, v) for u, v in zip(ch, ch[1:])))
@@ -3567,15 +3588,17 @@ def wf_plan(P):
     return out
 
 
-def _die_relay_chain(lines, net, p, n, clk, ind, kind):
+def _die_relay_chain(lines, net, p, n, clk, ind, kind, fall=False):
     """R-REACH-1 die reset relays: n registered ot_dp_rrelay stages net -> ... at die top (clocked by the child's die
-    clock); returns the last stage's net (the child's arst_n / start_i)."""
+    clock); returns the last stage's net (the child's arst_n / start_i).  fall (reset.die_relays <p>.output_fall): the
+    LAST stage is ot_dp_rrelay_nl (same posedge state, output on the falling edge): a hold lockup, no added cycle."""
     c = clk(p) if callable(clk) else clk
     tag = re.sub(r"\W", "_", p)
     for i in range(1, n + 1):
         q = f"{kind}_rl_{tag}_{i}"
         lines.append(f"{ind}wire {q};")
-        lines.append(f"{ind}ot_dp_rrelay u_{q} (.clk({c}), .d({net}), .q({q}));  // die reset relay {i}/{n} "
+        cell = "ot_dp_rrelay_nl" if fall and i == n else "ot_dp_rrelay"
+        lines.append(f"{ind}{cell} u_{q} (.clk({c}), .d({net}), .q({q}));  // die reset relay {i}/{n} "
                      f"(reset.die_relays, +1 release cycle)")
         net = q
     return net
@@ -3597,7 +3620,8 @@ def wf_die_rtl(P, ind="    ", clk="clk"):
             if net not in {n for d in outs.values() for n in d.values()}:
                 lines.append(f"{ind}wire {net};")
             outs.setdefault(r["parent"], {})[r["source"].split(".")[-1]] = net
-            arst[p] = _die_relay_chain(lines, net, p, r.get("die_relays", 0), clk, ind, "rstw")
+            arst[p] = _die_relay_chain(lines, net, p, r.get("die_relays", 0), clk, ind, "rstw",
+                                        fall=((P.reset.get("die_relays") or {}).get(p) or {}).get("output_fall", False))
     return lines, arst, outs
 
 
