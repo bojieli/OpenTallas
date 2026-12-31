@@ -52087,3 +52087,4 @@ intel3: ok
 - 2026-12-30 23:12 PST FLEET-FIX ALARM intel3 scratch2 free 100 GB at/below 105 GB warning (floor 100). No further inputs.
 - OPS-LANE 23:12 PST trend: intel3 scratch2 100305 MB.
 - 2026-12-30 23:13 PST HOST-DOWN epyc14 since 12-31 07:12 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 23:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8108 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
