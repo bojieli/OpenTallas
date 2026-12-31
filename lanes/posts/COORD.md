@@ -13947,3 +13947,4 @@
 - 2026-12-30 17:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:50
 - 2026-12-30 17:53 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 48 GB, load 43.40 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 17:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-30 17:19:32	lanes/handoff/COORD-SNAPSHOT.md(99756->26818)	coord snapshot 2026-12-30 17:15 PST	3435655	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
+- 2026-12-30 17:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 30.70
