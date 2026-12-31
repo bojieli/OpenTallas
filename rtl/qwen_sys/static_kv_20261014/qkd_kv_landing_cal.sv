@@ -27,7 +27,7 @@
 // l_sector: return slot output register + relays).  At most one HBM edge per core edge, so one put per edge.
 //
 // Boot constants (cfg_we / cfg_addr / cfg_data, written once at boot by the programme loader):
-//   0: {stack[1:0], group[2:0]}   1: XU[9:0]   2: H0[7:0]   3: {LD (0..8; LDX 1: 0..16), RC[3:0]}
+//   0: {stack[1:0], group[2:0]}   1: XU[9:0]   2: H0[7:0]   3: {LD (0..8; LDX 1: 0..16; LDX 2: 0..32), RC[3:0]}
 //   4: K pacing {GAP[3:0], P0[8:0]}   5: V pacing {GAP[3:0], P0[8:0]}   (P0 >= 256: none)
 // Faults (sticky, never move a slot): a pass start while a pass is still putting, vgo before the layer's kgo.
 // MUT (bench negative controls): 1 = V sector uses o[7] for the 128 bit, 2 = phase drifts one unit a beat,
@@ -53,6 +53,10 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
     // LDX 1 (KV-BRIDGE-PC 2026-12-25, opt-in, for landing groups whose core buses carry stages): landing delay LD 0..16, boot
     // word 3 bits [8:4], delay line 16 deep.  LDX 0 (default) = the original: LD = word 3 bits [7:4], line 8 deep, LD 0..8.
     // An image with LD <= 8 has bit 8 = 0 and means the same delay in both forms.
+    // LDX 2 (KV-BRIDGE-PC 2026-12-26, opt-in, DIE-KV: pc group round trips above 16): LD 0..32, word 3 bits [9:4], line 32
+    // deep.  l_epoch / l_layer / arm are NOT delayed: the landing samples them only at arm, and a put of the previous pass
+    // still in the line at the next K start would reach the landing with or after that arm (its checker faults).  LDX 2
+    // also faults here, at that K start, so the case is seen at its cause.  MUT 5 (bench): that check removed.
     parameter integer LDX = 0) (
     input wire ck, rst_n,
     input wire cfg_we, input wire [7:0] cfg_addr, input wire [63:0] cfg_data,
@@ -72,8 +76,9 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
         if (!rn) begin kgo_q <= 1'b0; vgo_q <= 1'b0; we_q <= 1'b0; end
         else begin kgo_q <= kgo; vgo_q <= vgo; we_q <= cfg_we; end
     always @(posedge ck) begin ad_q <= cfg_addr; cd_q <= cfg_data; ctx_q <= ctx_t; ep_q <= epoch; ly_q <= layer; end
+    localparam integer LDW = (LDX == 2) ? 6 : (LDX == 1) ? 5 : 4;     // bits of LD in boot word 3, from bit 4
     // ---- boot constants ----
-    reg [1:0] s_c; reg [2:0] e_c; reg [9:0] xu_c; reg [7:0] h0_c; reg [3:0] rc_c, kg_c, vg_c; reg [LDX ? 4 : 3 : 0] ld_c; reg [8:0] kp_c, vp_c;
+    reg [1:0] s_c; reg [2:0] e_c; reg [9:0] xu_c; reg [7:0] h0_c; reg [3:0] rc_c, kg_c, vg_c; reg [LDW-1:0] ld_c; reg [8:0] kp_c, vp_c;
 `ifdef OT_LI_RESET_ORIGIN
     reg [10:0] sl_c;                                    // boot constant 6: in-window slack of the start crossing (u)
     always @(posedge ck or negedge rn)
@@ -86,7 +91,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
             8'd0: begin s_c <= cd_q[4:3]; e_c <= cd_q[2:0]; end
             8'd1: xu_c <= cd_q[9:0];
             8'd2: h0_c <= cd_q[7:0];
-            8'd3: begin rc_c <= cd_q[3:0]; ld_c <= cd_q[(LDX ? 8 : 7):4]; end
+            8'd3: begin rc_c <= cd_q[3:0]; ld_c <= cd_q[LDW+3:4]; end
             8'd4: begin kp_c <= cd_q[8:0]; kg_c <= cd_q[12:9]; end
             8'd5: begin vp_c <= cd_q[8:0]; vg_c <= cd_q[12:9]; end
             default: ;
@@ -183,6 +188,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
 `endif
 `endif
     wire start = kgo_q | vgo_q;
+    wire early_kgo;                                     // LDX 2: K start while a put is still in the delay line
     // ring pacing: put i + 1 starts a paced front block -> GAP more HBM edges (768 u each)
     wire [8:0] pp = vpass ? vp_c : kp_c; wire [3:0] pg = vpass ? vg_c : kg_c;
     wire [8:0] i1 = i + 9'd1;
@@ -212,13 +218,23 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
                 else d <= d - 20'sd625;
             end
             if (kgo_q && vgo_q) fault <= 1'b1;
+            if (early_kgo) fault <= 1'b1;
         end
     // ---- outputs: return slots now, landing LD edges later (all registered) ----
     wire put_now = emit && i < n && !start;
-    localparam integer LDN = LDX ? 16 : 8;               // delay line depth = largest LD
-    localparam integer LDA = LDX ? 4 : 3;
+    localparam integer LDN = (LDX == 2) ? 32 : (LDX == 1) ? 16 : 8;   // delay line depth = largest LD
+    localparam integer LDA = LDW - 1;
+    generate if (LDX == 2) begin : g_early
+        reg [5:0] live;                                 // edges until the newest put has left the line
+        always @(posedge ck or negedge rn)
+            if (!rn) live <= 6'd0;
+            else live <= put_now ? ld_c : (live != 0) ? live - 6'd1 : 6'd0;
+        assign early_kgo = (MUT != 5) && kgo_q && (live != 0);
+    end else begin : g_no_early
+        assign early_kgo = 1'b0;
+    end endgenerate
     wire [LDA-1:0] ld_i = LDA'(ld_c - 1'b1);
-    reg [10:0] dl [0:LDN-1];                            // LD 0..8 (return slot output register + <= 6 relays), LDX 1: 0..16
+    reg [10:0] dl [0:LDN-1];                            // LD 0..8 (return slot output register + <= 6 relays), LDX 1: 0..16, LDX 2: 0..32
     integer k;
     always @(posedge ck or negedge rn)
         if (!rn) begin r_put <= 0; l_put <= 0; for (k = 0; k < LDN; k = k + 1) dl[k] <= 0; end
