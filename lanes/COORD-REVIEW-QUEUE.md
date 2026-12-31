@@ -50753,3 +50753,4 @@ intel3: ok
 - 16:14 DIE-QC epyc14 scratch2 free  GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-30 16:15 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 16:15
 - 2026-12-30 16:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7688 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 16:15 PST DIED [COUNT] ot-run otrun-tolerant-swine-2415265 on tolerant-swine: rc=78 after 3 s, ended 16:15:05, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (92 of 150 GB scratch free); a draining host takes n
