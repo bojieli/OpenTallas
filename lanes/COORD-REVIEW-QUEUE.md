@@ -52535,3 +52535,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:09 PST trend: epyc10 scratch2 94879 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 01:10 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 01:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-31 01:10 PST DIED [LOGICFIX-S81] ot-run otrun-outgoing-giraffe-892113 on outgoing-giraffe: rc=78 after 2 s, ended 09:10:53, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst --max-wait 9 | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (46 of 90 GB scratch free); a draining host takes no 
