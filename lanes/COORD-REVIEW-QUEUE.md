@@ -52275,3 +52275,4 @@ intel3: ok
 - 2026-12-30 23:56 PST HOST-UP epyc14 after 8 min
 - OPS-LANE 23:58 PST trend: intel3 scratch2 73333 MB.
 - 2026-12-30 23:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 18.55
+- OPS-LANE 23:58 PST trend: epyc10 scratch2 108852 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
