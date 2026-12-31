@@ -14141,3 +14141,5 @@
 - 2026-12-31 01:58 PST FLEET load table: 2026-12-31T09:58:07Z | intel2 9.93/112 560GB MemAvailable, disk 99% used | epyc7 6.59/96 893GB MemAvailable, disk 100% used | epyc8 35.95/96 383GB MemAvailable, disk 100% used | epyc9 19.09/96 264GB MemAvailable, disk 99% used | epyc10 49.89/96 53GB MemAvailable, disk 99% used | epyc13 13.38/96 711GB MemAvailable, disk 100% used | epyc14 8.21/96 249GB MemAvailable, disk 100% used | intel3 24.49/112 669GB MemAvailable, disk 99% used
 - 2026-12-31 01:58 PST FLEET watch: epyc10 MemAvailable 4.6% (line 10%, level 2). Top 3 by memory: 186 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;111 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
 - 2026-12-31 01:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 13.55
+- 2026-12-31 02:00 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 02:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 133.9 h old (> 12 h); no counted database is released;

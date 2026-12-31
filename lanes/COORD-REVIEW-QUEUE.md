@@ -52744,3 +52744,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:58 PST trend: intel3 scratch2 51610 MB.
 - 2026-12-31 01:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 13.55
 - 2026-12-31 02:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8273 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 02:00 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 02:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 133.9 h old (> 12 h); no counted database is released;
