@@ -137,7 +137,8 @@ class Budget(RuntimeError):
 
 
 class Refused(ValueError):
-    """check_only refuses the database for a named reason (code: obstructions, base-sha-mismatch, base-missing); main() prints it as
+    """check_only refuses the database for a named reason (code: obstructions, base-sha-mismatch, base-missing,
+    base-unanchored); main() prints it as
     one ROUTE_BIND REFUSED line and exits 3"""
 
     def __init__(self, code, text):
@@ -951,7 +952,8 @@ PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db
 
 # BASE-OBS-1219: one line per obstruction (layer, box in dbu, owning instance, slot / fill flags), so the obstruction set of a
 # written database can be compared with the set of the counted base it was repaired from
-OBS_LIST_TCL = ('foreach o [[ord::get_db_block] getObstructions] {\n'
+OBS_LIST_TCL = ('puts "OT_DESIGN [[ord::get_db_block] getName]"\n'
+                'foreach o [[ord::get_db_block] getObstructions] {\n'
                 ' set b [$o getBBox]; set l [$b getTechLayer]; set i [$o getInstance]\n'
                 ' puts "OT_OBS [expr {$l eq {NULL} ? {-} : [$l getName]}] [$b xMin] [$b yMin] [$b xMax] [$b yMax] '
                 '[expr {$i eq {NULL} ? {-} : [$i getName]}] [$o isSlotObstruction] [$o isFillObstruction]"\n}\n')
@@ -965,16 +967,104 @@ def obstruction_set(log):
     return len(lines), hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest(), Counter(lines)
 
 
-def base_obstructions(base_odb, image, docker=None, runner=run_logged, mem=None):
+# BASE-KIT 12-30 (S81-LINK, COORD): a unit that was never counted has no counted base.  Its design obstructions are the ones its own kit held before
+# routing.  The caller names the KIT, never a database: each database used must carry the sha1 its own flow log printed when it was written, and the
+# floorplan and global-route databases must hold the same obstructions (nothing added on the way).  The only removal applied is the kit's declared
+# die_bays_off.tcl hook, and it is this tool tree's copy that runs.
+KIT_ANCHORS = (("2_floorplan.odb", "2_4_floorplan_pdn"), ("5_1_grt.odb", "5_1_grt"), ("5_2_route.odb", "5_2_route"))
+BAYS_HOOK = "die_bays_off.tcl"
+
+
+def _declared_hook(kit, name):
+    """True when config.mk's POST_DETAIL_ROUTE_TCL reaches `name` through `source /work/X` lines"""
+    cfg = (kit / "config.mk").read_text(errors="replace") if (kit / "config.mk").is_file() else ""
+    todo = re.findall(r"(?m)^\s*(?:export\s+)?POST_DETAIL_ROUTE_TCL\s*[:?]?=\s*/work/(\S+)", cfg)[-1:]
+    seen = set()
+    while todo:
+        f = todo.pop()
+        if f == name:
+            return True
+        if f not in seen and (kit / f).is_file():
+            seen.add(f)
+            todo += re.findall(r"(?m)^\s*source\s+/work/(\S+)", (kit / f).read_text(errors="replace"))
+    return False
+
+
+def kit_base(kit):
+    """the unit's own kit as obstruction base -> dict(kit, odb, fp_odb, sha256, hook, tsv, env); Refused base-missing / base-unanchored"""
+    kit = Path(kit).resolve()
+    bases = sorted(glob.glob(str(kit / "run/results/asap7/*/base")))
+    if len(bases) != 1:
+        raise Refused("base-missing", "--base-kit %s holds %d results directories, need exactly one" % (kit, len(bases)))
+    base = Path(bases[0])
+    logs = kit / "run/logs/asap7" / base.parent.name / "base"
+    for name, stage in KIT_ANCHORS:
+        db, log = base / name, logs / (stage + ".log")
+        if not db.is_file() or not log.is_file():
+            raise Refused("base-missing", "--base-kit %s: %s or its flow log %s.log is missing" % (kit, name, stage))
+        said = re.findall(r"(?m)^%s\s+\.odb\s+\S+\s+\S+\s+([0-9a-f]{20})\s*$" % stage, log.read_text(errors="replace"))
+        got = _hash(db, "sha1")[:20]
+        if not said or got != said[-1]:
+            raise Refused("base-unanchored", "--base-kit %s: %s is not the database its flow wrote: sha1 %s, %s.log names %s"
+                          % (kit, name, got, stage, said[-1] if said else "none"))
+    out = dict(kit=kit, odb=base / "5_1_grt.odb", fp_odb=base / "2_floorplan.odb", hook=None, tsv=None, env={})
+    out["sha256"] = sha256(out["odb"])
+    if _declared_hook(kit, BAYS_HOOK):
+        ours, theirs = HERE / BAYS_HOOK, kit / BAYS_HOOK
+        if not theirs.is_file() or theirs.read_bytes() != ours.read_bytes():
+            raise Refused("base-unanchored", "--base-kit %s: its %s is not this tool tree's (%s): the removal it makes is not accepted"
+                          % (kit, BAYS_HOOK, ours))
+        out["hook"] = ours
+        if (base / "die_bays.tsv").is_file():
+            out["tsv"] = base / "die_bays.tsv"
+        mode = re.findall(r"(?m)^\s*export\s+OT_TAP_STATION_OBS\s*[:?]?=\s*([\w+]+)\s*$", (kit / "config.mk").read_text(errors="replace"))
+        if mode:
+            out["env"]["OT_TAP_STATION_OBS"] = mode[-1]
+    return out
+
+
+def kit_obstructions(info, design, image, docker=None, runner=run_logged, mem=None):
+    """the obstruction multiset the final database of this kit may hold -> (count, set sha256, Counter, hook record or None)"""
+    def probe(db, hook):
+        tcl, mounts = OBS_PROBE_TCL, []
+        if hook:
+            head = "set ::env(RESULTS_DIR) /res\n" + "".join("set ::env(%s) {%s}\n" % kv for kv in sorted(info["env"].items()))
+            tcl = tcl.replace("read_db /in/final.odb\n", "read_db /in/final.odb\n" + head + "source /hook/%s\n" % BAYS_HOOK, 1)
+            mounts = [(info["hook"], "/hook/" + BAYS_HOOK, True)] + ([(info["tsv"], "/res/die_bays.tsv", True)] if info["tsv"] else [])
+        log = []
+        got = base_obstructions(db, image, docker, runner, mem, tcl=tcl, mounts=mounts, log_out=log)
+        name = re.findall(r"^OT_DESIGN (\S+)\s*$", log[0], re.M)
+        if name[-1:] != [design]:
+            raise Refused("base-unanchored", "--base-kit %s holds design %s, the checked database is %s" % (info["kit"], name[-1:], design))
+        return got, log[0]
+
+    (gcnt, gsha, grt), _ = probe(info["odb"], False)
+    (_, fsha, fp), _ = probe(info["fp_odb"], False)
+    if fp != grt:
+        raise Refused("base-unanchored", "--base-kit %s: the floorplan and global-route databases hold different obstructions (%d added, %d "
+                      "removed on the way): not design obstructions of one build" % (info["kit"], sum((grt - fp).values()), sum((fp - grt).values())))
+    if not info["hook"]:
+        return gcnt, gsha, grt, None
+    (cnt, ssha, have), log = probe(info["odb"], True)
+    removed = re.findall(r"^OT_DIE_BAYS_OFF obstructions_removed=(\d+)\s*$", log, re.M)
+    if have - grt or gcnt - cnt != (int(removed[-1]) if removed else 0):
+        raise Refused("base-unanchored", "--base-kit %s: %s did not behave as a removal (%d -> %d)" % (info["kit"], BAYS_HOOK, gcnt, cnt))
+    return cnt, ssha, have, dict(file=BAYS_HOOK, sha256=sha256(info["hook"]), removed=gcnt - cnt,
+                                 bays_tsv_sha256=sha256(info["tsv"]) if info["tsv"] else None)
+
+
+def base_obstructions(base_odb, image, docker=None, runner=run_logged, mem=None, tcl=OBS_PROBE_TCL, mounts=(), log_out=None):
     """the obstruction set of the counted base database (read-only probe in the image) -> (count, set sha256, Counter);
     RuntimeError when it could not be measured"""
     import tempfile
     work = Path(tempfile.mkdtemp(prefix="route_bind_baseobs."))
     try:
-        (work / "probe.tcl").write_text(OBS_PROBE_TCL)
+        (work / "probe.tcl").write_text(tcl)
         s = Session(work, image, docker or os.environ.get("SIGNOFF_DOCKER", "docker"), runner, mem or mem_cap_gb())
-        rc, log = s.run("probe", [(Path(base_odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
+        rc, log = s.run("probe", [(Path(base_odb).resolve(), "/in/final.odb", True)] + list(mounts), ["-no_init", "-exit", "/w/probe.tcl"],
                         size=os.path.getsize(base_odb), kind="iter0")
+        if log_out is not None:
+            log_out.append(log)
         n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
         if rc or "OT_PROBE_DONE" not in log or not n:
             raise RuntimeError("obstruction probe of the base %s did not run (rc %s)" % (base_odb, rc))
@@ -1205,7 +1295,7 @@ def fixed_line(e):
 
 
 def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
-               base_sha256=None, strict=None):
+               base_sha256=None, strict=None, base_kit=None):
     """the obstruction-free router check of a written database (receipt guard 12-18): the wave / repair pass has dropped every
     temporary obstruction and written the database; this measures that it holds none, runs the router check-only
     (detailed_route -droute_end_iter 0, on a copy: `odb` is never changed) and leaves the receipt.  -> receipt path.
@@ -1215,9 +1305,14 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     not temporary ones: they are accepted and recorded in the receipt.  An obstruction not in the base, a changed one or a missing
     one still refuses.  base_sha256 = the database sha256 of the COUNTED record (credit_repair plan / the record), named by the
     caller: a base path alone is not trusted (a lane could pass a base of its own making that holds its temporary obstructions),
-    so the base's bytes must hash to it, else nothing runs."""
+    so the base's bytes must hash to it, else nothing runs.
+    BASE-KIT 12-30: base_kit = the unit's own kit, for a unit with no counted database (kit_base: flow-log anchored, no database named by the
+    caller); the obstruction set must equal it exactly after the kit's declared die_bays_off.tcl."""
     odb = Path(odb).resolve()
     design = None
+    if base_kit is not None and base_odb is not None:
+        raise Refused("base-unanchored", "--base-kit and --base-odb are two different bases: pass one")
+    kinfo = kit_base(base_kit) if base_kit is not None else None
     if base_odb is not None:
         want_sha = str(base_sha256 or "").lower()
         if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
@@ -1265,20 +1360,30 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
             raise Refused("hook_blockages", "hook blockage left: %s holds %s placement blockage(s) of the rowless_block hook (block property ot_rowless_boxes / ot_rowless_fixed): "
                           "remove them (the hook's post step) and write the database again" % (odb, max(int(n) for n in hbn)))
         if int(n[-1]):
-            if base_odb is None:
+            if base_odb is None and kinfo is None:
                 raise Refused("obstructions", "%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then "
                               "check it; design obstructions the counted base holds identically: pass --base-odb and --base-sha256 "
                               "(counted sha, tally col 9)" % (odb, n[-1]))
             cnt, ssha, have = obstruction_set(log)
             if cnt != int(n[-1]):
                 raise RuntimeError("router check-only listed %d of %s obstructions (%s)" % (cnt, n[-1], work / "check.log"))
-            bcnt, bsha, want = base_obstructions(base_odb, image, docker, runner, mem)
+            hook = None
+            if kinfo:
+                name = re.findall(r"^OT_DESIGN (\S+)\s*$", log, re.M)
+                if not name:
+                    raise RuntimeError("router check-only printed no design name (%s)" % (work / "check.log"))
+                base_odb = kinfo["odb"]
+                bcnt, bsha, want, hook = kit_obstructions(kinfo, name[-1], image, docker, runner, mem)
+            else:
+                bcnt, bsha, want = base_obstructions(base_odb, image, docker, runner, mem)
             if have != want:
                 extra, missing = sum((have - want).values()), sum((want - have).values())
                 raise Refused("obstructions", "%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not "
                               "in the base, %d of the base missing or changed: drop every temporary obstruction, write the database "
                               "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
-            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=got_sha, count=cnt, set_sha256=ssha)
+            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=kinfo["sha256"] if kinfo else got_sha, count=cnt, set_sha256=ssha)
+            if kinfo:
+                design.update(base_kit=str(kinfo["kit"]), anchor="kit flow log sha1", floorplan_odb_sha256=sha256(kinfo["fp_odb"]), hook=hook)
         if not after.is_file():
             raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
         # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
@@ -1308,8 +1413,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         how += "; work boxes of %d cells after DRT-1231 (%s)" % (
             box, ", ".join("size %d: pin %s" % (x["size"], x["pin"]) for x in tried))
     if design:
-        how += "; holds the %d design obstructions of the counted base %s identically (set %s)" % (
-            design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
+        how += "; holds the %d design obstructions of the %s %s identically (set %s)" % (
+            design["count"], "unit's own kit pre-route database" if kinfo else "counted base", design["base_odb_sha256"][:12], design["set_sha256"][:12])
     # Only record a measurement reproducible from the log tail kept by write_evidence.
     antenna = check_antenna_count(log)
     if antenna is not None and check_antenna_count(log_tail(work / "check.log").decode(errors="replace")) != antenna:
@@ -1646,13 +1751,13 @@ def keep_routed(src_base, dst_base, kit=None):
 def run_check(a):
     """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
     `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
-    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-rewired, router-failed."""
+    Codes: obstructions, base-sha-mismatch, base-missing, base-unanchored, oom, router-rewired, router-failed."""
     try:
         sha = sha256(Path(a.odb))
     except OSError:
         sha = ""
     try:
-        path = check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256)
+        path = check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256, base_kit=getattr(a, "base_kit", None))
     except Refused as exc:
         print(refused_line(exc.code, sha, exc), flush=True)
         return 3
@@ -1743,6 +1848,7 @@ def main(argv=None):
     c.add_argument("--docker", default="sudo docker")
     c.add_argument("--base-odb", help="the counted base the database was repaired from: obstructions it holds identically are accepted")
     c.add_argument("--base-sha256", help="the counted record's database sha256 (64 hex): --base-odb must hash to it")
+    c.add_argument("--base-kit", help="a unit with no counted database: its own kit directory; its pre-route database (flow-log anchored) is the base")
     rd = sub.add_parser("read", help="the receipt of THIS database: ROUTE_BIND OK ... (exit 0), else NO RECEIPT with the refusal of the log (exit 3)")
     rd.add_argument("--odb", required=True)
     rd.add_argument("--log", help="route_bind.log of the check run: its refusal line names why there is no receipt")
