@@ -51258,3 +51258,4 @@ intel3: ok
 - 2026-12-30 18:42 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.5 h old (> 12 h); no counted database is released;
 - 2026-12-30 18:44 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 181 GB, load 67.85 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 18:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7838 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 18:45 PST FLEET hourly rt/current promotion: 74f07946627d -> 653fe7bb46dc (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
