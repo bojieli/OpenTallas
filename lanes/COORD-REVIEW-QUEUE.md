@@ -39916,3 +39916,16 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 07:17 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-2337812 on mighty-parakeet: rc=78 after 3 s, ended 15:17:29, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 07:17 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-1775213 on renewed-glider: rc=78 after 1 s, ended 15:17:31, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 07:17 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2339450 on mighty-parakeet: rc=78 after 3 s, ended 15:17:43, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-bench/otrun.log, cmd: --hosts epyc13,epyc7,epyc8 --mem 24 --threads 8 --disk 4 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-bench -- bash /dev/shm/HOL | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free), epyc7 DRAINING (25 of 1
+- OPS-LANE 07:19 PST trend: epyc10 scratch2 101227 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 07:19 PST FLEET-FIX HOST TABLE 15:19Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 19 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 18 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | 16 GB | 4 (538 GB, oldest 12.7 h) | 98 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
+- 2026-12-31 07:19 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2362958 on mighty-parakeet: rc=78 after 6 s, ended 15:19:56, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (98 of 150 GB scratch free), epyc13 DRAINING (38 of 
