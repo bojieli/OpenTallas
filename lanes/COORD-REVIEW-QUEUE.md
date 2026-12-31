@@ -50888,3 +50888,6 @@ intel3: ok
 - 2026-12-30 16:45 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
 - 16:45 DIE-QC epyc14 scratch2 free 53 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 16:45 PST trend: intel3 scratch2 65917 MB.
+- OPS-LANE 16:46 PST trend: epyc10 scratch2 59375 MB (floor 50 GB), epyc14 scratch2 53453 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 16:46 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 16:46 PST [PLACE-S81-LEAF watch] LIVE
