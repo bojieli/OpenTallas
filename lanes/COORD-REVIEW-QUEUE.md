@@ -52436,3 +52436,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 00:33 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 34 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 00:34 PST trend: epyc10 scratch2 102316 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 00:37 PST DIED [SVC-HI] ot-run otrun-civil-redfish-4044169 on civil-redfish: rc=78 after 2 s, ended 08:37:13, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (99 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 00:38 PST trend: intel3 scratch2 57678 MB.
+- OPS-LANE 00:39 PST trend: epyc10 scratch2 102302 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
