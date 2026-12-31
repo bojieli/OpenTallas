@@ -39096,3 +39096,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-31 04:07 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 20.111090735 s (samples 20.111090735,20.131284622,19.681965678, io PSI avg10/avg60 14.82 11.72) at 12:06Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-31 04:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 67 GB, load 13.15 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 04:08 PST FLEET HOSTS TABLE 2026-12-31 04:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 810 / 1007 | 25 | 5.60 / 96 | ? / ? | -
+  epyc8 | 445 / 1007 | 38 | 23.12 / 96 | ? / ? | -
+  epyc9 | 71 / 1007 | 67 | 13.15 / 96 | ? / ? | MEM<100GB
+  epyc10 | 217 / 1007 | 116 | 36.15 / 96 | ? / ? | -
+  epyc13 | 773 / 1007 | 43 | 6.76 / 96 | ? / ? | -
+  epyc14 | 286 / 1007 | 38 | 5.10 / 96 | ? / ? | -
+  intel3 | 677 / 1007 | 44 | 13.88 / 112 | ? / ? | -
+  intel2 | 526 / 1007 | 32 | 16.35 / 112 | ? / ? | -
