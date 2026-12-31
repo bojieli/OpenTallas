@@ -10702,3 +10702,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798695004	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_fm/work/gen/dsdv_slice_c1x_C__t8	?	dsdv_slice_c1x_C__t8	4_1_cts	CTS	CTS stage 6.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 122 GB free (< 150 GB scratch floor: draining)	C1X-A
 1798695904	/srv/opentallas-scratch2/claude/C1X-B2/t7_nb/work/gen/dsdv_slice_c1x_C__t7	?	dsdv_slice_c1x_C__t7	3_3_place_gp	PLACE	placement density 0.904 (> 0.8)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t7_nb/DO_NOT_COUNT	C1X-B2
 1798695904	/srv/opentallas-scratch2/claude/DECK-CENSUS/u/e31e5a64e992/fix	?	fix	m8w	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798696804	/srv/opentallas-scratch2/claude/QC-QFD/u/up0f.mid/in.odb	?	in.odb	plant	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	QC-QFD
