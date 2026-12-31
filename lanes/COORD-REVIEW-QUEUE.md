@@ -39252,3 +39252,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 04:44 PST trend: intel3 scratch2 48199 MB.
 2026-12-31 04:44:39 KV-HUBHG ALERT hub scratch2 free 32 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 04:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8438 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 04:45 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-2107061 on loved-redfish: rc=78 after 4 s, ended 12:45:37, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
