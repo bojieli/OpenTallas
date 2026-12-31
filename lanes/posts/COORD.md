@@ -13988,3 +13988,4 @@
 - 2026-12-30 19:27 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-30 19:28 PST FLEET ALERT epyc8 scratch2 free 73 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 19:38 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
+- 2026-12-30 19:41 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
