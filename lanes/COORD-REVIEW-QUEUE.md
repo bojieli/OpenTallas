@@ -51163,3 +51163,4 @@ intel3: ot-disk-autoprune.service
 2026-12-30 18:04:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 18:05 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
 - 2026-12-30 18:06 PST DONE 18:05 hourly: 636 any / 110 current (+0 / -1 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-30 18:06 PST HOST-REPORT 2026-12-30 18:05 | tolera L16.58/112 units0 free41G | loved- L14.32/96 units9 free75G | outgoi L62.40/96 units45 free83G | renewe L18.60/96 units11 free94G | civil- L67.73/96 units16 free86G | mighty L26.82/96 units8 free83G | Connection to 88.216.197.85 port 22 timed out | helped L20.45/112 units14 free63G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
