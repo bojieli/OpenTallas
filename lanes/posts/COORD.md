@@ -14096,3 +14096,4 @@
 - 2026-12-30 23:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 109 GB, load 89.46 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 23:38 PST FLEET watch: epyc9 MemAvailable 2.6% (line 6%, level 2). Top 3 by memory: 278 GB /bold_murdock paused=false oth-ubuntu-706151-1798677986;223 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;84 GB /otc-1384072-7926 paused=false oth-ubuntu-599687-1798660535; No action by me.
 - 2026-12-30 23:40 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
+- 2026-12-30 23:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
