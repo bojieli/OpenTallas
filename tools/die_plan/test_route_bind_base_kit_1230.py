@@ -3,6 +3,7 @@ after the kit's declared die_bays_off.tcl; one added or removed obstruction, an 
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -20,18 +21,31 @@ def obs_log(lines, design):
     return "OT_OBSTRUCTIONS %d\nOT_HOOK_BLOCKAGES 0\nOT_DESIGN %s\n" % (len(lines), design) + "".join("OT_OBS %s\n" % x for x in lines)
 
 
-def make_kit(tmp_path, grt=None, fp=None, bays=False, hook_text=None):
+@pytest.fixture(autouse=True)
+def counted(tmp_path, monkeypatch):
+    """the counted list of the host: by default it counts something else"""
+    p = tmp_path / "counted_dbs.txt"
+
+    def write(*rows, age_h=0):
+        p.write_text("# built %d enabled 1\n" % (time.time() - age_h * 3600) + "".join("%s\t%s\tS81\n" % r for r in rows))
+        monkeypatch.setattr(RB, "COUNTED_LIST", str(p))
+    write(("0" * 64, "other_unit"))
+    return write
+
+
+def make_kit(tmp_path, grt=None, fp=None, bays=False, hook_text=None, route=None, decl="export POST_DETAIL_ROUTE_TCL"):
     kit = tmp_path / "kit"
     base, logs = kit / "run/results/asap7/dp_x/base", kit / "run/logs/asap7/dp_x/base"
     base.mkdir(parents=True)
     logs.mkdir(parents=True)
     grt = STACK if grt is None else grt
-    for (name, stage), lines in zip(RB.KIT_ANCHORS, (grt if fp is None else fp, grt, grt)):
+    routed = route if route is not None else [x for x in grt if not (bays and x in BAYS)]
+    for (name, stage), lines in zip(RB.KIT_ANCHORS, (grt if fp is None else fp, grt, routed)):
         (base / name).write_text(json.dumps(lines))
         (logs / (stage + ".log")).write_text("Log  Ext  Elapsed/s\n%s      .odb   40   1874 %s\n" % (stage, hashlib.sha1((base / name).read_bytes()).hexdigest()[:20]))
     cfg = "export DESIGN_NAME = x\n"
     if bays:
-        cfg += "export POST_DETAIL_ROUTE_TCL = /work/ot_post_drt_prehook.tcl\n"
+        cfg += decl + " = /work/ot_post_drt_prehook.tcl\n"
         (kit / "ot_post_drt_prehook.tcl").write_text("# wrapper\nsource /work/post_drt_bays_chain.tcl\n")
         (kit / "post_drt_bays_chain.tcl").write_text("source /work/die_bays_off.tcl\n")
         (kit / "die_bays_off.tcl").write_text(hook_text or (RB.HERE / "die_bays_off.tcl").read_text())
@@ -121,3 +135,43 @@ def test_edited_database_foreign_design_and_two_bases_are_refused(tmp_path, dige
 def test_cli_passes_base_kit_and_prints_the_refusal_code(tmp_path, capsys):
     rc = RB.main(["check", "--odb", str(final(tmp_path)), "--image", "img", "--base-kit", str(tmp_path / "nokit")])
     assert rc == 3 and "ROUTE_BIND REFUSED base-missing" in capsys.readouterr().out
+
+
+def test_override_export_declaration_is_recognised(tmp_path, digest_equal):
+    kit = make_kit(tmp_path, grt=STACK + BAYS, bays=True, decl="override export POST_DETAIL_ROUTE_TCL")
+    check(tmp_path, kit, STACK, removes=BAYS)
+    assert RB.receipts(tmp_path / "rep")[0]["design_obstructions"]["hook"]["removed"] == 3
+
+
+def test_a_bays_table_that_removes_more_than_the_router_left_is_refused(tmp_path, digest_equal):
+    kit = make_kit(tmp_path, grt=STACK + BAYS, bays=True)
+    with pytest.raises(ValueError, match="not those of 5_2_route.odb"):               # an added tsv row also takes a design obstruction
+        check(tmp_path, kit, STACK[1:], removes=BAYS + STACK[:1])
+
+
+def test_a_bays_table_without_a_recognised_removal_is_refused(tmp_path, digest_equal):
+    kit = make_kit(tmp_path)
+    (kit / "run/results/asap7/dp_x/base/die_bays.tsv").write_text("x0_um\n")
+    with pytest.raises(ValueError, match="not recognised"):
+        check(tmp_path, kit, STACK)
+
+
+@pytest.mark.parametrize("row,age_h,match", [(("1" * 64, "x"), 0, "x is COUNTED"), ((None, "other"), 0, "is COUNTED"),
+                                             (("1" * 64, "other"), 30, "cannot tell")])
+def test_a_counted_unit_or_an_unknown_count_is_refused(tmp_path, digest_equal, counted, row, age_h, match):
+    kit = make_kit(tmp_path)
+    sha_ = row[0] or sha(kit / "run/results/asap7/dp_x/base/5_1_grt.odb")            # a database of the kit is a counted one
+    counted((sha_, row[1]), age_h=age_h)
+    with pytest.raises(ValueError, match=match):
+        check(tmp_path, kit, STACK)
+    assert not RB.receipts(tmp_path / "rep")
+
+
+def test_counted_by_the_checked_design_name_and_missing_list(tmp_path, digest_equal, counted, monkeypatch):
+    kit = make_kit(tmp_path)
+    counted(("1" * 64, "real_unit"))
+    with pytest.raises(ValueError, match="real_unit is COUNTED"):                     # the kit folder is named something else
+        check(tmp_path, kit, STACK, design="s81p_real_unit")
+    monkeypatch.setattr(RB, "COUNTED_LIST", str(tmp_path / "nolist"))
+    with pytest.raises(ValueError, match="cannot tell"):
+        check(tmp_path, kit, STACK)

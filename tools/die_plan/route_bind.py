@@ -138,7 +138,7 @@ class Budget(RuntimeError):
 
 class Refused(ValueError):
     """check_only refuses the database for a named reason (code: obstructions, base-sha-mismatch, base-missing,
-    base-unanchored); main() prints it as
+    base-unanchored, base-counted); main() prints it as
     one ROUTE_BIND REFUSED line and exits 3"""
 
     def __init__(self, code, text):
@@ -978,7 +978,8 @@ BAYS_HOOK = "die_bays_off.tcl"
 def _declared_hook(kit, name):
     """True when config.mk's POST_DETAIL_ROUTE_TCL reaches `name` through `source /work/X` lines"""
     cfg = (kit / "config.mk").read_text(errors="replace") if (kit / "config.mk").is_file() else ""
-    todo = re.findall(r"(?m)^\s*(?:export\s+)?POST_DETAIL_ROUTE_TCL\s*[:?]?=\s*/work/(\S+)", cfg)[-1:]
+    decls = list(RP.DECL.finditer(cfg))                              # the pattern the prehook wrapper itself reads (override / export / +=)
+    todo = [w[len("/work/"):] for w in (decls[-1].group(3).split() if decls else []) if w.startswith("/work/")]
     seen = set()
     while todo:
         f = todo.pop()
@@ -1007,7 +1008,8 @@ def kit_base(kit):
         if not said or got != said[-1]:
             raise Refused("base-unanchored", "--base-kit %s: %s is not the database its flow wrote: sha1 %s, %s.log names %s"
                           % (kit, name, got, stage, said[-1] if said else "none"))
-    out = dict(kit=kit, odb=base / "5_1_grt.odb", fp_odb=base / "2_floorplan.odb", hook=None, tsv=None, env={})
+    out = dict(kit=kit, odb=base / "5_1_grt.odb", fp_odb=base / "2_floorplan.odb", route_odb=base / "5_2_route.odb", hook=None, tsv=None, env={},
+               item=re.sub(r"^dp_", "", base.parent.name))
     out["sha256"] = sha256(out["odb"])
     if _declared_hook(kit, BAYS_HOOK):
         ours, theirs = HERE / BAYS_HOOK, kit / BAYS_HOOK
@@ -1020,7 +1022,29 @@ def kit_base(kit):
         mode = re.findall(r"(?m)^\s*export\s+OT_TAP_STATION_OBS\s*[:?]?=\s*([\w+]+)\s*$", (kit / "config.mk").read_text(errors="replace"))
         if mode:
             out["env"]["OT_TAP_STATION_OBS"] = mode[-1]
+    elif (base / "die_bays.tsv").is_file():
+        raise Refused("base-unanchored", "--base-kit %s holds die_bays.tsv but its POST_DETAIL_ROUTE_TCL chain does not reach %s: the removal it "
+                      "makes is not recognised" % (kit, BAYS_HOOK))
     return out
+
+
+# BASE-KIT (COORD 12-30): a counted unit uses the counted base and its sha (--base-odb), never its kit.  Read from the counted list the delete guard
+# holds on every host (counted_dbs.py); no list, or one too old to know a recent count, refuses.
+COUNTED_MAX_AGE_H = 24
+COUNTED_LIST = None                                 # None = the guard's own path; tests set it
+
+
+def counted_refusal(kit_info, design=None, odb_shas=()):
+    sys.path.insert(0, str(HERE.parent / "fleet"))
+    import ot_delete_guard as GD
+    on, rows, built = GD.load_counted(COUNTED_LIST)
+    if on is None or time.time() - built > COUNTED_MAX_AGE_H * 3600:
+        raise Refused("base-counted", "--base-kit: cannot tell whether the unit is counted (%s)"
+                      % (rows if on is None else "the counted list is %.0f h old, limit %d" % ((time.time() - built) / 3600, COUNTED_MAX_AGE_H)))
+    names = {kit_info["item"]} | ({re.sub(r"^[a-z0-9]+p_", "", design), design} if design else set())
+    hit = sorted(names & set(rows.values())) + [s[:12] for s in odb_shas if s in rows]
+    if hit:
+        raise Refused("base-counted", "--base-kit %s: %s is COUNTED: pass --base-odb and --base-sha256 of the counted database" % (kit_info["kit"], hit[0]))
 
 
 def kit_obstructions(info, design, image, docker=None, runner=run_logged, mem=None):
@@ -1043,12 +1067,22 @@ def kit_obstructions(info, design, image, docker=None, runner=run_logged, mem=No
     if fp != grt:
         raise Refused("base-unanchored", "--base-kit %s: the floorplan and global-route databases hold different obstructions (%d added, %d "
                       "removed on the way): not design obstructions of one build" % (info["kit"], sum((grt - fp).values()), sum((fp - grt).values())))
+    (_, _, route), _ = probe(info["route_odb"], False)                 # anchored by its log sha1: what the router itself left
+
+    def as_routed(have):
+        if have != route:
+            raise Refused("base-unanchored", "--base-kit %s: the allowed obstructions are not those of 5_2_route.odb (%d more there, %d less): "
+                          "die_bays.tsv or the database is not the one the route used" % (info["kit"], sum((route - have).values()),
+                                                                                         sum((have - route).values())))
+
     if not info["hook"]:
+        as_routed(grt)
         return gcnt, gsha, grt, None
     (cnt, ssha, have), log = probe(info["odb"], True)
     removed = re.findall(r"^OT_DIE_BAYS_OFF obstructions_removed=(\d+)\s*$", log, re.M)
     if have - grt or gcnt - cnt != (int(removed[-1]) if removed else 0):
         raise Refused("base-unanchored", "--base-kit %s: %s did not behave as a removal (%d -> %d)" % (info["kit"], BAYS_HOOK, gcnt, cnt))
+    as_routed(have)
     return cnt, ssha, have, dict(file=BAYS_HOOK, sha256=sha256(info["hook"]), removed=gcnt - cnt,
                                  bays_tsv_sha256=sha256(info["tsv"]) if info["tsv"] else None)
 
@@ -1313,6 +1347,9 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     if base_kit is not None and base_odb is not None:
         raise Refused("base-unanchored", "--base-kit and --base-odb are two different bases: pass one")
     kinfo = kit_base(base_kit) if base_kit is not None else None
+    if kinfo:
+        shas = [sha256(p) for p in (odb, kinfo["odb"], kinfo["route_odb"], kinfo["route_odb"].with_name("6_final.odb")) if p.is_file()]
+        counted_refusal(kinfo, odb_shas=shas)
     if base_odb is not None:
         want_sha = str(base_sha256 or "").lower()
         if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
@@ -1372,6 +1409,7 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
                 name = re.findall(r"^OT_DESIGN (\S+)\s*$", log, re.M)
                 if not name:
                     raise RuntimeError("router check-only printed no design name (%s)" % (work / "check.log"))
+                counted_refusal(kinfo, design=name[-1])
                 base_odb = kinfo["odb"]
                 bcnt, bsha, want, hook = kit_obstructions(kinfo, name[-1], image, docker, runner, mem)
             else:
@@ -1751,7 +1789,7 @@ def keep_routed(src_base, dst_base, kit=None):
 def run_check(a):
     """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
     `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
-    Codes: obstructions, base-sha-mismatch, base-missing, base-unanchored, oom, router-rewired, router-failed."""
+    Codes: obstructions, base-sha-mismatch, base-missing, base-unanchored, base-counted, oom, router-rewired, router-failed."""
     try:
         sha = sha256(Path(a.odb))
     except OSError:
