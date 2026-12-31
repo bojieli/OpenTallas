@@ -40645,3 +40645,15 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 39 GB free < floor 50 GB  |
+2026-12-31 10:24:39 KV-HUBHG ALERT hub scratch2 free 17 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 17G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 99G; epyc7100% 20G; intel3 99% 40G;
+- 2026-12-31 10:25 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-812560 on tolerant-swine: rc=78 after 2 s, ended 10:25:05, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (98 of 150 GB scratch free), epyc8 DRAINING (16 of 9
+# UNIT-FAIL 2026-12-31 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
