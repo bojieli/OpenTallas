@@ -39765,3 +39765,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 06:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 96 containers {'NO-PROGRESS': 1, 'YOUNG': 13, 'NO-DATA': 25, 'PROGRESS': 10, 'PAUSED': 47}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 34.4 h] REPORT-ONLY: lane-own kit (D
 - 2026-12-31 06:47 PST FLEET-FIX ALARM epyc7 root fs / free 159 GB < 160 GB (scratch3 is on /)
 - 2026-12-31 06:47 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 06:47 PST DIED [COUNT] ot-run otrun-tolerant-swine-1127265 on tolerant-swine: rc=78 after 1 s, ended 06:47:59, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (54 of 150 GB scratch free); a draining host takes no
