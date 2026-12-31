@@ -52771,3 +52771,5 @@ intel3: ot-disk-autoprune.service
   intel3 | 666 / 1007 | 50 | 22.95 / 112 | ? / ? | -
   intel2 | 549 / 1007 | 37 | 14.04 / 112 | ? / ? | -
 - 2026-12-31 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-31 02:08 PST DIED [COUNT] ot-run otrun-tolerant-swine-379169 on tolerant-swine: rc=78 after 4 s, ended 02:08:34, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 02:08 PST DIED [COUNT] ot-run otrun-tolerant-swine-379174 on tolerant-swine: rc=78 after 4 s, ended 02:08:34, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
