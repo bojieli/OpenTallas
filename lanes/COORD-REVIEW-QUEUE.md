@@ -51360,3 +51360,4 @@ intel3: ok
 - (SVC-LO-C) COORD decision: rs_w narrow-queue GRT trial PARKED (not counted, needs regenerated kit, disk short); supersedes the BLOCKER line above. Next item, if any: countable svc_lo kit on attn_tr_x release3 views, once the die19 line is released (not started).
 - 2026-12-30 19:19 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
 - 2026-12-30 19:19 PST DIED [COUNT] ot-run otrun-tolerant-swine-1104644 on tolerant-swine: rc=78 after 4 s, ended 19:19:58, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/162aa24a3d18 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (62 of 150 GB scratch free); a draining host takes no
+- 2026-12-30 19:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 127.2 h old (> 12 h); no counted database is released;
