@@ -52495,3 +52495,7 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 00:58 PST trend: intel3 scratch2 57107 MB.
 - 2026-12-31 00:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.07; load 5.82
 - OPS-LANE 00:59 PST trend: epyc10 scratch2 99615 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 01:00 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 01:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-3368508 on tolerant-swine: rc=78 after 4 s, ended 01:00:04, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/b733abc12af6 --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (39 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 01:00 PST DIED [COUNT] ot-run otrun-tolerant-swine-3368517 on tolerant-swine: rc=78 after 4 s, ended 01:00:04, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/8bd586b2026d --mem 4 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (39 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 01:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8213 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
