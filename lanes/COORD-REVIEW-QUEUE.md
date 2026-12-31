@@ -51314,3 +51314,14 @@ intel3: ok
 - 2026-12-30 19:03 PST FLEET epyc14 scratch2 free 49 GB (< 150): fleet floor alarm
 - 2026-12-30 19:03 PST DIED [COUNT] ot-run otrun-tolerant-swine-855588 on tolerant-swine: rc=78 after 1 s, ended 19:03:25, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/be95616542fa --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (87 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 19:03 PST DISK-WARN epyc9 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 19:04 PST FLEET HOSTS TABLE 2026-12-30 19:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 486 / 1007 | 63 | 25.80 / 96 | ? / ? | -
+  epyc8 | 212 / 1007 | 76 | 40.87 / 96 | ? / ? | -
+  epyc9 | 418 / 1007 | 87 | 14.72 / 96 | ? / ? | -
+  epyc10 | 196 / 1007 | 156 | 77.67 / 96 | ? / ? | -
+  epyc13 | 577 / 1007 | 70 | 25.54 / 96 | ? / ? | -
+  epyc14 | 108 / 1007 | 48 | 25.15 / 96 | ? / ? | -
+  intel3 | 566 / 1007 | 52 | 7.12 / 112 | ? / ? | -
+  intel2 | 556 / 1007 | 42 | 31.64 / 112 | ? / ? | -
+2026-12-30 19:04:38 KV-HUBHG ALERT hub scratch2 free 43 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
