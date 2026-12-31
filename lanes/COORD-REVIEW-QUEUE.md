@@ -39712,3 +39712,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:28 PST trend: epyc10 scratch2 110373 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 06:29 PST DIED [KV-UNR-HG] ot-run otrun-civil-redfish-2170669 on civil-redfish: rc=78 after 1 s, ended 14:29:40, log /srv/opentallas-scratch2/claude/KV-UNR-HG/hot/ot.census.log, cmd: --strict-host --no-spill --disk 1 --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-UNR-HG/hot --hosts epyc10 -- bash /srv/opent | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (107 of 150 GB scratch free); a draining host takes 
 - 2026-12-31 06:29 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 14:29Z: MemAvailable 133 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-31 06:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
