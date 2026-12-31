@@ -1,0 +1,214 @@
+{
+ "status": "DO_NOT_COUNT CANDIDATE (KV-UNR-HUBC): kv3_hub_C on the pv4 family plan with the pvfin rz9 row and netlist _sp11. Lane values recomputed from the pv4 landing table equal w8r2; PUB_GAP 183 for nine registers. No hub bench run with this file; STATUS_DELAY not recounted.",
+ "d_qk": 210,
+ "compile_env": {
+  "OT_KV_HEAD_KST": "2",
+  "OT_KV_RANK_EDGES": "33",
+  "OT_KV_ASTK_ZB_ADD": "157",
+  "OT_KV_QK_CHAIN_ADD": "167",
+  "D2D_STATUS_DELAY": "290",
+  "OT_KV_K_RT": "31"
+ },
+ "values": {
+  "RET_PAD.WS_0": 0,
+  "E_DLY.WS_0": 160,
+  "RET_PAD.WS_1": 0,
+  "E_DLY.WS_1": 160,
+  "RET_PAD.WS_2": 0,
+  "E_DLY.WS_2": 160,
+  "RET_PAD.WS_3": 0,
+  "E_DLY.WS_3": 160,
+  "RET_PAD.ES_0": 0,
+  "E_DLY.ES_0": 125,
+  "RET_PAD.ES_1": 0,
+  "E_DLY.ES_1": 125,
+  "RET_PAD.ES_2": 0,
+  "E_DLY.ES_2": 125,
+  "RET_PAD.ES_3": 0,
+  "E_DLY.ES_3": 125,
+  "FIRST_INPUT_AGE.pair0": 360,
+  "TRUNK_D.pair0": 111,
+  "FLAG_D.pair0": 125,
+  "JOIN_GO.pair0": 3,
+  "RET_PAD.WN_0": 0,
+  "E_DLY.WN_0": 177,
+  "RET_PAD.WN_1": 0,
+  "E_DLY.WN_1": 177,
+  "RET_PAD.WN_2": 0,
+  "E_DLY.WN_2": 177,
+  "RET_PAD.WN_3": 0,
+  "E_DLY.WN_3": 177,
+  "RET_PAD.EN_0": 0,
+  "E_DLY.EN_0": 150,
+  "RET_PAD.EN_1": 0,
+  "E_DLY.EN_1": 150,
+  "RET_PAD.EN_2": 0,
+  "E_DLY.EN_2": 150,
+  "RET_PAD.EN_3": 0,
+  "E_DLY.EN_3": 150,
+  "FIRST_INPUT_AGE.pair1": 360,
+  "TRUNK_D.pair1": 111,
+  "FLAG_D.pair1": 124,
+  "JOIN_GO.pair1": 3,
+  "RH_PAD.pair0.a0": 0,
+  "RH_PAD.pair0.a1": 1,
+  "RH_PAD.pair0.b0": 20,
+  "RH_PAD.pair0.b1": 20,
+  "RH_PAD.pair1.a0": 31,
+  "RH_PAD.pair1.a1": 29,
+  "RH_PAD.pair1.b0": 30,
+  "RH_PAD.pair1.b1": 30,
+  "AP_OFS.WS": 1,
+  "AP_OFS.WN": 1,
+  "AP_OFS.ES": 1,
+  "AP_OFS.EN": 1,
+  "FR_OFS": -45,
+  "HUB_START_DLY": 126,
+  "PV_LAG": 149,
+  "D_RL_ADD": 297,
+  "SERVICE_PAD": 1121,
+  "Z_ADD": 157,
+  "EXP_ADD": 75,
+  "STACK_ADD.WS": 0,
+  "STACK_ADD.WN": 26,
+  "STACK_ADD.ES": 0,
+  "STACK_ADD.EN": 24,
+  "PUB_GAP": 183,
+  "STATUS_DELAY": 290,
+  "PV_START_FIX": 419
+ },
+ "ECTL_HXK": 48,
+ "header_lanes": {
+  "rh": [
+   {
+    "a0": 130,
+    "a1": 129,
+    "b0": 110,
+    "b1": 110
+   },
+   {
+    "a0": 99,
+    "a1": 101,
+    "b0": 100,
+    "b1": 100
+   }
+  ],
+  "start": {
+   "0_0": 113,
+   "0_8": 112,
+   "1_0": 112,
+   "1_8": 111
+  },
+  "from_files": {
+   "r8_landing_7a49d6782e18.json": "5d9c3327f70e17d3f0f7eaf2f50058ab9da6fa4923f80e1798d63c662f9a8c98",
+   "pv_col_pads_hb_ca6e76bc605f.json": "a96629aff8475d87aa352cc85b126b3b313431301db492f51e31ded706834893"
+  },
+  "flag_d": [
+   125,
+   124
+  ],
+  "definition": "All rh lengths are counted from the start of column 0 of pair 0 and include each column's own earlier start (start table). First word of both pairs leaves the trunk in the same cycle.",
+  "column_table_note": "w8q2 hub-boot column table; the plain column tables of w8q2 and this plan are equal in every landed lane. The bind needs a pv_col_pads_hb table made for this plan."
+ },
+ "conditions": [
+  "Only together with PR #1582 and PR #1591.",
+  "FIRST_INPUT_AGE 360 is the plan's round trip WITHOUT the return rings kvhb_ret_* (3 registers each) in hub_C: valid only for a hub_C netlist in which these 16 rings are removed. With them the headers arrive 3 cycles late.",
+  "Before the final pair image: the stages of `att_tx_slot` (104) and of the command (106) are counted in hub_C's first bind, and `attn_link_slot.sh` is repeated with the counted numbers.",
+  "The E request lanes (81/84/87/96) are the plan's calculation; recount in hub_C's first bind."
+ ],
+ "plan_sha256": "48b563e5db27",
+ "tables": {
+  "r8_landing_665a184b5e9b.json": "4eb56538be0c75d6ea949e9bb40d79900ab1525cf5d2913470c3b4eacb70394f",
+  "pv_col_pads_hb_2743f6ef7979.json": "e1e9f2bfbe986c4ceff709343745ca3810f4263210432978d3c6a8c5cd1090f3"
+ },
+ "e_read": {
+  "WN": {
+   "E_DLY": 177,
+   "request": 81,
+   "links": [
+    16,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "read_time": 79,
+   "e_minus_command": 17
+  },
+  "WS": {
+   "E_DLY": 160,
+   "request": 84,
+   "links": [
+    10,
+    7,
+    12,
+    13,
+    7,
+    7,
+    7
+   ],
+   "read_time": 84,
+   "e_minus_command": 26
+  },
+  "EN": {
+   "E_DLY": 150,
+   "request": 87,
+   "links": [
+    16,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "read_time": 79,
+   "e_minus_command": 38
+  },
+  "ES": {
+   "E_DLY": 125,
+   "request": 96,
+   "links": [
+    10,
+    7,
+    14,
+    7,
+    7,
+    7,
+    7
+   ],
+   "read_time": 80,
+   "e_minus_command": 53
+  }
+ },
+ "lane_basis": {
+  "control": "the same code on the w8q2 tables gives the w8q2 file",
+  "eo": [
+   0,
+   37,
+   63,
+   102,
+   140,
+   166,
+   192,
+   219
+  ],
+  "zb_per_stack": {
+   "WS": 157,
+   "WN": 156,
+   "ES": 156,
+   "EN": 156
+  },
+  "d_qk_per_stack": {
+   "WS": 210,
+   "WN": 183,
+   "ES": 209,
+   "EN": 185
+  },
+  "e_data_later_at_every_pv_bank": 8,
+  "unchanged": "column commands, flags, V words, result headers, V ports"
+ },
+ "fr_lead": 9
+}
