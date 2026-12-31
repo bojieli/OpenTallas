@@ -51135,3 +51135,5 @@ intel3: ot-disk-autoprune.service
   | epyc13 | 564 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 236 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 17:57 PST FLEET ALERT epyc8 scratch2 free 84 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 17:57 PST DIED [COUNT] ot-run otrun-tolerant-swine-3989281 on tolerant-swine: rc=78 after 1 s, ended 17:57:30, log none, cmd: --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e30c31447553 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (63 of 150 GB scratch free); a draining host takes n
