@@ -7009,3 +7009,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc9 tool mid stage 13.9 h job 13.9 h: no new meaningful log line for 8.3 h; last: "enclosing" in: mid.lydrc:171
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 233.3 h: no stage log, cpu idle 0.0 cores, job 233.3 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 233.3 h: no stage log, cpu idle 0.0 cores, job 233.3 h (hung)
+- 2026-12-31 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 12:52 PST: 85 running jobs, PROGRESSING 25, PLATEAU 0, SLOW 0, NO-PROGRESS 5, PAUSED 55 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 126.8 h job 126.8 h: no new meaningful log line for 126.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 126544e98d5f run stage 22.7 h job 22.7 h: no new meaningful log line for 10.5 h; last: OT_MGD_WIN_RETRY /m/out/win/macros_only_0.gds
+  NO-PROGRESS epyc9 mid mid stage 14.9 h job 14.9 h: no new meaningful log line for 9.3 h; last: "enclosing" in: mid.lydrc:171
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 234.3 h: no stage log, cpu idle 0.0 cores, job 234.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 234.3 h: no stage log, cpu idle 0.0 cores, job 234.3 h (hung)
