@@ -8542,6 +8542,24 @@ def die_tap_pins(P, tn):
     return [f[:3]] + [q for q in tap_pins(P, tn) if q[0] not in gone]
 
 
+# TAPWIN-RESTORE-SDC (S81-SLICE 12-30): the restore replays the kit's own golden SDC instead of carrying a second copy of the
+# numbers.  On the capc5r one-clock trial the core tap moved in constraint.sdc while pre_cts.tcl kept the old window, so
+# 4_cts.sdc held early -12 / late -240 (an inverted window, setup into the core 240 ps optimistic).
+TAP_WINDOW_RESTORE_TCL = r"""# plan clock.tap_window: restore the golden per-tap window before the tree (propagated + CRPR), from constraint.sdc
+set ot_tw_sdc [file join [file dirname [file normalize [info script]]] constraint.sdc]
+set ot_tw_f [open $ot_tw_sdc r]
+set ot_tw_n 0
+foreach ot_tw_l [split [read $ot_tw_f] "\n"] {
+  if {![regexp {^set_clock_latency -source .*\[get_ports } $ot_tw_l]} continue
+  eval $ot_tw_l
+  incr ot_tw_n
+}
+close $ot_tw_f
+if {!$ot_tw_n} { error "TAP_WINDOW_RESTORE: no port source latency in $ot_tw_sdc" }
+puts "OT_TAP_WINDOW_RESTORE $ot_tw_n line(s) from $ot_tw_sdc"
+"""
+
+
 def clock_phase_tcl(P, tn, before_cts=False):
     """Estimate only LOCAL clock trees while they are ideal; clear before CTS.
 
@@ -8563,8 +8581,7 @@ def clock_phase_tcl(P, tn, before_cts=False):
     if before_cts:
         return ("# Clear only the pre-CTS LOCAL network estimate; preserve early core source latencies.\n"
                 f"unset_clock_latency -clock clk [get_ports {{{' '.join([ports, *cores])}}}]\n"
-                + ("# plan clock.tap_window: restore the golden per-tap window before the tree (propagated + CRPR)\n"
-                   + tap_window_tcl(P, tn) if tap_window_ps(P, tn) else "") +
+                + (TAP_WINDOW_RESTORE_TCL if tap_window_ps(P, tn) else "") +
                 "source /work/clock_taps.tcl\n"
                 + ("source /work/clock_edge_split.tcl\n" if edge_split_ports(P, tn) else "")
                 + htree_stage_vclk_tcl(P, tn))

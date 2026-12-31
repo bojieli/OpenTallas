@@ -101,7 +101,7 @@ def test_prects_zero_unchanged_and_bounds():
     P = schema.Plan(_raw(MEAS))
     pre = gen_phys.clock_phase_tcl(P, "src")
     assert "-early -clock clk 0.0000" in pre and "-12.0000" not in pre
-    assert "-61.0000" in gen_phys.clock_phase_tcl(P, "src", before_cts=True)
+    assert "-61.0000" in _sdc(P) and gen_phys.TAP_WINDOW_RESTORE_TCL in gen_phys.clock_phase_tcl(P, "src", before_cts=True)
     with pytest.raises(ValueError, match="per_port_ps"):
         gen_phys.tap_window_port_table(schema.Plan(_raw({"src": {"clk": 300}})), "src")
 

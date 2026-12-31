@@ -61,13 +61,46 @@ def test_lint_core_tap_window():
     assert any("no -late line" in e for e in sdc_lint.lint(late, **ctx))
 
 
-def test_prects_zero_and_restore_core_taps():
+def _restore(tmp_path, constraint):
+    """source the emitted pre-CTS restore block as pre_cts.tcl next to `constraint`; -> (process, replayed latency calls)"""
+    cts = G.TAP_WINDOW_RESTORE_TCL
+    (tmp_path / "constraint.sdc").write_text(constraint)
+    (tmp_path / "pre_cts.tcl").write_text(cts)
+    fixture = ("proc get_ports {p} {return $p}\nproc set_clock_latency {args} {puts \"LATENCY [join $args { }]\"}\n"
+               f"if {{[catch {{source {{{tmp_path / 'pre_cts.tcl'}}}}} e]}} {{puts stderr $e; exit 3}}\n")
+    out = subprocess.run(["tclsh"], input=fixture, text=True, cwd="/", capture_output=True)
+    return out, [x for x in out.stdout.splitlines() if x.startswith("LATENCY")]
+
+
+def test_prects_zero_and_restore_core_taps(tmp_path):
     P = _plan()
     pre, cts = G.clock_phase_tcl(P, "fa"), G.clock_phase_tcl(P, "fa", before_cts=True)
     assert "set_clock_latency -source -early -clock clk -180.0000 [get_ports clk_c0]" in pre   # zeroed = own early
     assert "-0.0000" not in pre
-    assert "set_clock_latency -source -early -clock clk -260.0000 [get_ports clk_c0]" in cts
-    assert cts.index("unset_clock_latency") < cts.index("-260.0000") < cts.index("source /work/clock_taps.tcl")
+    assert cts.index("unset_clock_latency") < cts.index(G.TAP_WINDOW_RESTORE_TCL) < cts.index("source /work/clock_taps.tcl")
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    out, lines = _restore(tmp_path, _sdc(P))
+    assert out.returncode == 0, out.stderr
+    assert "LATENCY -source -early -clock clk -260.0000 clk_c0" in lines
+
+
+def test_restore_follows_an_edited_constraint_sdc(tmp_path):
+    """the capc5r one-clock trial: the core tap moved in constraint.sdc only; the restore must follow it"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    moved = _sdc(_plan()).replace("-260.0000", "-500.0000").replace("-180.0000", "-420.0000")
+    out, lines = _restore(tmp_path, moved)
+    assert out.returncode == 0, out.stderr
+    mine = [x for x in lines if x.endswith(" clk_c0")]
+    assert mine == ["LATENCY -source -clock clk -420.0000 clk_c0", "LATENCY -source -early -clock clk -500.0000 clk_c0"]
+
+
+def test_restore_fails_closed_without_golden_latencies(tmp_path):
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    out, _ = _restore(tmp_path, "create_clock -name clk -period 833 [get_ports clk]\n")
+    assert out.returncode != 0 and "TAP_WINDOW_RESTORE" in out.stderr
 
 
 def test_tt_corner_replay_keeps_window(tmp_path):
