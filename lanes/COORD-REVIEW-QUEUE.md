@@ -52534,3 +52534,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 01:09 PST 00:05 hourly: signed any plan 636 | current 122 (was 636/122 at 23:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 01:09 PST trend: epyc10 scratch2 94879 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 01:10 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 01:10 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 99 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
