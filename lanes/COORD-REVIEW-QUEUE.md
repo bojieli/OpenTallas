@@ -41175,3 +41175,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:58 PST trend: epyc10 scratch2 93567 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 13:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 13:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 85 containers {'NO-PROGRESS': 1, 'YOUNG': 8, 'NO-DATA': 18, 'PROGRESS': 3, 'PAUSED': 55}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 35.3 h] REPORT-ONLY: lane-own kit (D
+- 13:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 13:02 PST trend: intel3 scratch2 32870 MB.
