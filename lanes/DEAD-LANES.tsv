@@ -28,7 +28,7 @@ DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent post, no running
 ECTLK-REHARDEN			-	2026-12-08 06:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 FAIL-ROUTE-1115			-	2026-12-24 20:58	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-FLEET-WATCH-1015	FLEET		-	2026-12-30 07:17	idle	COORD	no unit or container running, last post 2026-12-30 07:17 (under 24 h): wake or replace if work is expected
+FLEET-WATCH-1015	FLEET		-	2026-12-30 07:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -338,6 +338,7 @@ CODEX-D			-	2026-12-05 15:44	dead	COORD	no heartbeat, no recent post, no running
 CODEX-DECKREV			-	2026-12-05 14:38	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-DIE-1216			-	2026-12-17 11:57	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-DS-TOKEN			-	2026-11-17 00:41	dead	COORD	no heartbeat, no recent post, no running unit or container
+CODEX-DSDV-1220			-	2026-12-23 05:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-DSDV-XOUT-1212			-	2026-12-12 06:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-E			-	2026-12-05 10:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-F			-	2026-12-05 09:17	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -467,7 +468,7 @@ COL-SPINE2			-	2026-12-06 02:45	dead	COORD	no heartbeat, no recent post, no runn
 COL-STUCK37			-	2026-12-05 11:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-TILES			-	2026-12-06 03:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL3-PG			-	2026-12-05 11:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-COL4PG-FIX			-	2026-12-30 07:19	idle	COORD	no unit or container running, last post 2026-12-30 07:19 (under 24 h): wake or replace if work is expected
+COL4PG-FIX			-	2026-12-30 07:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 COLMERGE-PREP			-	2026-12-10 10:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 COLUMNS-STAGE2			-	2026-12-25 01:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 COMPOSE-KEYCLASH-R1			-	2026-11-28 19:30	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -597,7 +598,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-31 07:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-31 08:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1085,6 +1086,7 @@ FLEET-WATCH-R6	FLEET		-	2026-11-21 20:53	dead	COORD	no heartbeat, no recent post
 FLEET-WATCH-R7	FLEET		-	2026-11-21 13:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET-WATCH-R8	FLEET		-	2026-12-04 19:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET-WIDEN-AXIS-1216	FLEET		-		dead	COORD	no heartbeat, no recent post, no running unit or container
+FLEET	FLEET		-	2026-12-14 10:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET2			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CANARY-1121			-	2026-11-21 10:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CANARY-R2			-	2026-11-25 03:30	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2414,6 +2416,7 @@ QC-RC97-BT2	QC		-	2026-11-24 22:50	dead	QC-PUB	no heartbeat, no recent post, no 
 QC-RC97V1	QC		-	2026-11-25 07:23	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-REBUILD-2	QC		-	2026-12-24 23:04	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-REBUILD-3	QC		-	2026-12-26 01:20	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+QC-REBUILD	QC		-	2026-12-27 23:08	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-RELAUNCH-R1	QC		-	2026-11-25 09:24	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-REPIN	QC		-		dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-RESET-PINS	QC		-	2026-12-24 19:21	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -3292,6 +3295,7 @@ TOOLFIX-1143			-	2026-12-24 12:48	dead	COORD	no heartbeat, no recent post, no ru
 TOOLFIX-DRCPAR			-	2026-12-24 14:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-GRT926			-	2026-12-23 10:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-HELPER			-	2026-12-25 08:13	dead	COORD	no heartbeat, no recent post, no running unit or container
+TOOLFIX-O			-	2026-12-26 06:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-PR-1221-hub-sync-spec			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-PR-1221			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOLFIX-packproof			-	2026-12-24 17:35	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -3312,7 +3316,7 @@ TYPE-KVIOFT			-	2026-11-14 19:58	dead	COORD	no heartbeat, no recent post, no run
 TYPE-QC-COLLS	QC		-	2026-11-27 01:17	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 TYPE-QCCB-GEN			-	2026-11-15 00:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 UCF-VIEW-FIX			-	2026-11-23 08:27	dead	COORD	no heartbeat, no recent post, no running unit or container
-UNCLOCKED			-	2026-12-30 07:27	idle	COORD	no unit or container running, last post 2026-12-30 07:27 (under 24 h): wake or replace if work is expected
+UNCLOCKED			-	2026-12-30 07:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 UNCOUNTED-SIGNED			-	2026-12-06 12:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 UNDRIVEN-CENSUS-1124			-	2026-11-24 18:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 UNDRIVEN-TRIAGE			-	2026-11-23 23:06	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -3403,7 +3407,6 @@ lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent post, no running u
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 lm_masters			-	2026-12-24 12:56	dead	COORD	no heartbeat, no recent post, no running unit or container
-mq-gate			-	2026-12-10 03:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 mq1			-	2026-12-10 03:39	dead	COORD	no heartbeat, no recent post, no running unit or container
 noprog-grthold			-	2026-11-24 23:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 ops-support-r1			-	2026-11-23 21:01	dead	COORD	no heartbeat, no recent post, no running unit or container
