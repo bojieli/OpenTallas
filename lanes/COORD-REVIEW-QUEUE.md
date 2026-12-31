@@ -39784,3 +39784,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
+- 2026-12-31 06:50 PST FLEET epyc8 disk 06:50 PST: 100% used, 17 GB free (posted on change only: bucket or >=15 GB step; last 35 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
