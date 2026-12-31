@@ -41652,3 +41652,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 15:32 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 15:32 PST trend: intel3 scratch2 31011 MB.
 - 2026-12-31 15:34 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 23:34Z: MemAvailable 161 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 15:35 PST trend: epyc10 scratch2 100012 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
