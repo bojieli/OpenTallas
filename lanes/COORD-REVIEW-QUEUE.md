@@ -52224,3 +52224,4 @@ intel3: ok
   | epyc13 | 670 GB | 0 | 77 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
   | intel3 | 309 GB | 0 | 73 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 23:44 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 94 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;62 GB /dpkit-dsdv_slice_c1x_C__t1-1094092 paused=false oth-ubuntu-545265-1798695655;60 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
