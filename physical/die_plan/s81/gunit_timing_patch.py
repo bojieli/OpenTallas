@@ -15,8 +15,9 @@ ot_dp_rrelay_nl becomes ot_dp_rrelay, so no reset hop is a half-cycle path (CTS 
 same-edge posedge -> posedge: the flow's hold repair must close them, and the next CTS / route must show it.
 
 Fixes from the routed kit4 (GUNIT-REGEN 12-31), each off by default:
---greq   dsdv_gunit_gsneg (W 66) on the collector's gather request g_go / g_hit / g_a before the first crossing relays
-         (half-cycle path, TT -91 ps).  Gather reply +1 cycle.  lower_gu: OT_S81_GUNIT_GREQ.
+--greq   dsdv_gunit_f2r (W 67) on the collector's gather request g_go / g_hit / g_a before the first crossing relays
+         (half-cycle path, TT -91 ps; a falling-edge flop alone would leave a half cycle to relays 140..380 um away).
+         Gather reply +2 cycles.  lower_gu: OT_S81_GUNIT_GREQ.
 --l1in   dsdv_gunit_f2r on i_v / i_ids / fault / s_v / s_d into u_l1, in place of edit 3 (collector -> u_l1 and
          u_gsneg -> u_l1 are half-cycle paths, TT -27 ps).  ids row and gather reply +2.  lower_gu: OT_S81_GUNIT_L1IN.
 --l1f-sv-pad N  (second file: KIT/rtl/dsdv_gunit_l1f.sv) N HB4 per bit, instance u_hdly_*, on u_f/sv_lo -> u_alo/sv
@@ -107,8 +108,14 @@ def before_l1(text, glue):
     return text.replace(m[0], glue + m[0])
 
 
+def with_module(text, name, unit_sv=UNIT_SV):
+    if re.search(r'^module %s\b' % name, text, re.M):
+        return text
+    return text + '\n(* keep_hierarchy, keep *)\n' + unit_module(name, unit_sv) + '\n'
+
+
 def l1in(text, unit_sv=UNIT_SV):
-    need('dsdv_gunit_f2r' not in text and 'dsdv_gunit_gsneg' not in text, 'a u_l1 input stage is already present')
+    need('u_u_gunit_u_l1in' not in text and 'u_u_gunit_u_gsneg' not in text, 'a u_l1 input stage is already present')
     pre = 'w_u_gunit_u_l1c_'
     buses = (('fc', 'fault[0]', 1), ('i_v', 'i_v[0]', 1), ('i_ids', 'i_ids[53:0]', 54),
              ('gs_v', 's_v[0]', 1), ('gs_d', 's_d[191:0]', 192))
@@ -123,7 +130,7 @@ def l1in(text, unit_sv=UNIT_SV):
         ins.append(pre + bus)
     glue += ('    dsdv_gunit_f2r #(.W(249)) u_u_gunit_u_l1in (.clk(clk), .d_i({%s}), .d_o({%s}));\n'
              % (', '.join(ins), ', '.join(outs)))
-    return before_l1(text, glue) + '\n(* keep_hierarchy, keep *)\n' + unit_module('dsdv_gunit_f2r', unit_sv) + '\n'
+    return with_module(before_l1(text, glue), 'dsdv_gunit_f2r', unit_sv)
 
 
 def greq(text, unit_sv=UNIT_SV):
@@ -135,12 +142,9 @@ def greq(text, unit_sv=UNIT_SV):
     left = [m for m in re.findall(r'\.(\w+)\(%s(?:a|go|hit)\b' % pre, text) if not m.startswith('g_')]
     need(not left, f'gather request: other consumers {left}')
     glue = ('    wire [0:0] w_greq_g_go; wire [23:0] w_greq_g_hit; wire [41:0] w_greq_g_a;\n'
-            '    dsdv_gunit_gsneg #(.W(66)) u_u_gunit_u_greq (.clk(clk), .v_i(%sgo[0]), .d_i({%shit[23:0], %sa[41:0]}), '
-            '.v_o(w_greq_g_go[0]), .d_o({w_greq_g_hit, w_greq_g_a}));\n' % (pre, pre, pre))
-    text = before_l1(text, glue)
-    if not re.search(r'^module dsdv_gunit_gsneg\b', text, re.M):
-        text += '\n(* keep_hierarchy, keep *)\n' + unit_module('dsdv_gunit_gsneg', unit_sv) + '\n'
-    return text
+            '    dsdv_gunit_f2r #(.W(67)) u_u_gunit_u_greq (.clk(clk), .d_i({%sgo[0], %shit[23:0], %sa[41:0]}), '
+            '.d_o({w_greq_g_go[0], w_greq_g_hit, w_greq_g_a}));\n' % (pre, pre, pre))
+    return with_module(before_l1(text, glue), 'dsdv_gunit_f2r', unit_sv)
 
 
 def l1f_sv_pad(text, n):

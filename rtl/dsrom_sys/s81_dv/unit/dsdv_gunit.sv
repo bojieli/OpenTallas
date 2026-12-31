@@ -165,13 +165,15 @@ module dsdv_gunit #(
 `endif
 `endif
     // S81-GUNIT-REGEN 12-31: the gather request leaves the collector on its falling edge and the first crossing relay
-    // sampled it half a cycle later (TT -91 ps on g_a).  One falling-edge stage gives a full cycle: +1 cycle on the
-    // gather request, so +1 on the gather reply.  Off unless OT_S81_GUNIT_GREQ.
+    // sampled it half a cycle later (TT -91 ps on g_a).  A falling-edge stage alone only moves the half cycle to the
+    // hop stage -> relay (the four fronts' first relays are 140..380 um from the collector pins, so no single flop
+    // position is close to all of them), so dsdv_gunit_f2r (falling then rising edge) is used: full cycles into and out
+    // of it, +2 cycles on the gather request, so +2 on the gather reply.  Off unless OT_S81_GUNIT_GREQ.
     wire g_go_f; wire [23:0] g_hit_f; wire [41:0] g_a_f;
 `ifdef OT_S81_GUNIT_GREQ
     wire g_go_q;
-    dsdv_gunit_gsneg #(.W(66)) u_greq (.clk(clk), .v_i(g_go), .d_i({g_hit, g_a}), .v_o(g_go_q), .d_o({g_hit_f, g_a_f}));
-  `ifdef OT_S81_GUNIT_GREQ_MUT   // planted bug: the request valid skips the stage, hits / addresses do not
+    dsdv_gunit_f2r #(.W(67)) u_greq (.clk(clk), .d_i({g_go, g_hit, g_a}), .d_o({g_go_q, g_hit_f, g_a_f}));
+  `ifdef OT_S81_GUNIT_GREQ_MUT   // planted bug: the request valid skips the two stages (two cycles early), hits / addresses do not
     assign g_go_f = g_go;
   `else
     assign g_go_f = g_go_q;
