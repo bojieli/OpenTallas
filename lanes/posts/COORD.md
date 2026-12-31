@@ -13952,3 +13952,4 @@
 - 2026-12-30 18:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.9 h old (> 12 h); no counted database is released;
 - 2026-12-30 18:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:00
 - 2026-12-30 18:03 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 48 GB, load 43.40 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 18:05 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
