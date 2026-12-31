@@ -51079,3 +51079,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 17 GB < 20 GB
 - OPS-LANE 17:41 PST trend: intel3 scratch2 64927 MB.
 - 2026-12-30 17:41 PST DISK-WARN epyc8 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 17:41 PST DIED [COUNT] ot-run otrun-tolerant-swine-3776112 on tolerant-swine: rc=78 after 3 s, ended 17:41:51, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/c0899d3fe2bf --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
