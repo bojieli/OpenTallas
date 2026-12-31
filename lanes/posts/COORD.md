@@ -14264,3 +14264,5 @@
 - 2026-12-31 08:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 08:33 PST FLEET load table: 2026-12-31T16:33:49Z | intel2 7.22/112 579GB MemAvailable, disk 100% used | epyc7 9.92/96 864GB MemAvailable, disk 100% used | epyc8 8.48/96 713GB MemAvailable, disk 100% used | epyc9 2.16/96 340GB MemAvailable, disk 100% used | epyc10 43.01/96 179GB MemAvailable, disk 99% used | epyc13 2.74/96 840GB MemAvailable, disk 100% used | epyc14 4.41/96 328GB MemAvailable, disk 100% used | intel3 8.06/112 723GB MemAvailable, disk 99% used
 - 2026-12-31 08:37 PST FLEET ALERT epyc8 scratch2 free 17 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 08:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 08:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 8fffb5171039 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
