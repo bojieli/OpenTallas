@@ -14322,3 +14322,6 @@
 - 2026-12-31 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 16G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 93G; epyc7100% 18G; intel3 99% 38G;
 - 2026-12-31 12:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 12:37 PST FLEET load table: 2026-12-31T20:37:18Z | intel2 4.91/112 584GB MemAvailable, disk 100% used | epyc7 6.05/96 901GB MemAvailable, disk 100% used | epyc8 1.79/96 745GB MemAvailable, disk 100% used | epyc9 2.29/96 339GB MemAvailable, disk 100% used | epyc10 72.29/96 175GB MemAvailable, disk 99% used | epyc13 1.47/96 844GB MemAvailable, disk 100% used | epyc14 3.76/96 327GB MemAvailable, disk 100% used | intel3 7.58/112 735GB MemAvailable, disk 99% used
+- 2026-12-31 12:40 PST FLEET hourly rt/current promotion: 74f07946627d -> aaa63bdd280a (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-31 12:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 12:40 PST FLEET ALERT epyc8 scratch2 free 15 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
