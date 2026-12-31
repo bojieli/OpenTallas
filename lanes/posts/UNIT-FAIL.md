@@ -1,5 +1,5 @@
-# UNIT-FAIL 2026-12-31 08:25:01 (hourly; failed systemd user/system units per live host)
-intel2: count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+# UNIT-FAIL 2026-12-31 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
 epyc7: ok
 epyc8: explorer2-refresh.service
 epyc9: ok
