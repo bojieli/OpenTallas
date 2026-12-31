@@ -14068,3 +14068,5 @@
 - 2026-12-30 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 54G; epyc14 ?; epyc9100% 59G; epyc10 99% 120G; epyc7 99% 88G; intel3 97% 122G;
 - 2026-12-30 22:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 22:30
 - 2026-12-30 22:30 PST FLEET ALERT epyc8 scratch2 free 53 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 22:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 22:40
+- 2026-12-30 22:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
