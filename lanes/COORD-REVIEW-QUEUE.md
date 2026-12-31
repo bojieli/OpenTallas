@@ -52960,3 +52960,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc10 nk_mdrc2 wdef stage 12.7 h job 12.7 h: no new meaningful log line for 12.7 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 224.3 h: no stage log, cpu idle 0.0 cores, job 224.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 224.3 h: no stage log, cpu idle 0.0 cores, job 224.3 h (hung)
+- OPS-LANE 02:54 PST trend: intel3 scratch2 46793 MB.
