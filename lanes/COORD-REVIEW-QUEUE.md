@@ -39747,3 +39747,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 06:39 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-988996 on tolerant-swine: rc=78 after 3 s, ended 06:39:26, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (102 of 150 GB scratch free), epyc8 DRAINING (20 of 
 - 2026-12-31 06:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 8874ec558d4c (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 06:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 06:40 PST trend: intel3 scratch2 44415 MB.
+- 2026-12-31 06:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 138.5 h old (> 12 h); no counted database is released;
