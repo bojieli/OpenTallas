@@ -52163,3 +52163,13 @@ intel3: ok
 2026-12-30 23:24:38 KV-HUBHG ALERT hub scratch2 free 39 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 57G; epyc14 ?; epyc9 99% 91G; epyc10 99% 111G; epyc7 99% 85G; intel3 98% 87G;
 - 2026-12-30 23:25 PST FLEET load table: 2026-12-31T07:24:49Z | intel2 4.05/112 537GB MemAvailable, disk 99% used | epyc7 20.08/96 375GB MemAvailable, disk 99% used | epyc8 41.92/96 502GB MemAvailable, disk 100% used | epyc9 16.48/96 84GB MemAvailable, disk 99% used | epyc10 84.41/96 128GB MemAvailable, disk 99% used | epyc13 12.15/96 721GB MemAvailable, disk 99% used | epyc14 27.79/96 134GB MemAvailable, disk 100% used | intel3 28.40/112 515GB MemAvailable, disk 98% used
+# UNIT-FAIL 2026-12-30 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ok
+- 2026-12-30 23:27 PST FLEET watch: epyc9 MemAvailable 4.3% (line 6%, level 2). Top 3 by memory: 278 GB /bold_murdock paused=false oth-ubuntu-706151-1798677986;217 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;84 GB /otc-1384072-7926 paused=false oth-ubuntu-599687-1798660535; No action by me.
