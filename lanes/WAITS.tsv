@@ -1,9 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 08:39:36	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	124	1808	yes	-
-2026-12-24 08:44:38	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	0	302	no	-
-2026-12-24 08:47:51	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224063532/gen/hd_lep0N:cts	124	1812	yes	-
-2026-12-24 08:49:52	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1822	yes	-
-2026-12-24 08:59:06	civil-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_fe_v2_1224065057/gen/sle_fe_v2:cts	124	1811	yes	-
 2026-12-24 09:18:09	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224063532/gen/hd_lep0N:cts	124	1818	yes	-
 2026-12-24 09:20:16	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1824	yes	-
 2026-12-24 09:29:16	civil-redfish	QC-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD/sle_fe_v2_1224065057/gen/sle_fe_v2:cts	124	1809	yes	-
