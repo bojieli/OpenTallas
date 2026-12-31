@@ -10694,3 +10694,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798689604	/srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_0S_x13__stp__s_0S_x13__s_1S_L4__pass_b/rs4/chk	?	chk	m1v1	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-STREET
 1798689604	/srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_2N_L4__s_2N_x06/rs4/chk	?	chk	m1v1	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-STREET
 1798691404	/srv/opentallas-scratch2/claude/C1X-B2/t1_c20/work/gen/dsdv_slice_c1x_C__t1	?	dsdv_slice_c1x_C__t1	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/C1X-B2/t1_c20/DO_NOT_COUNT	C1X-B2
+1798692304	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/d5ff5524eae1	?	d5ff5524eae1	plant	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	DECK-CENSUS
