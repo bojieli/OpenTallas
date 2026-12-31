@@ -40990,3 +40990,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 12:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 20:09Z: MemAvailable 184 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-31 12:09 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (11 GB) at 2026-12-31T20:05:01Z.
 - 2026-12-31 12:09 PST FLEET ALERT epyc8 scratch2 free 15 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 12:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
