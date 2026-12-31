@@ -10747,3 +10747,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798719304	/srv/opentallas-scratch2/claude/DRC-FIX/mass/sle_fw_v3_c/b2/new.odb	?	new.odb	m8w	SILENT	log silent 3.0 h (> 1 h)	no-odb-yet	DRC-FIX
 1798722004	/srv/opentallas-scratch2/claude/S81-LINK/rs4/0s/fix/final.odb	?	final.odb	plant	SILENT	log silent 5.6 h (> 1 h)	no-odb-yet	S81-LINK
 1798723804	/srv/opentallas-scratch2/claude/DIE-HEAD-QC/m1rep/db/elemB_0f5c84952a74.odb	?	elemB_0f5c84952a74.odb	plant	SILENT	log silent 2.2 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798725604	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/b19d0127c557	?	b19d0127c557	plant	SILENT	log silent 2.4 h (> 1 h)	no-odb-yet	DECK-CENSUS
