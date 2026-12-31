@@ -13969,3 +13969,4 @@
 - 2026-12-30 18:45 PST FLEET hourly rt/current promotion: 74f07946627d -> 653fe7bb46dc (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 18:47 PST FLEET load table: 2026-12-31T02:46:59Z | intel2 26.25/112 548GB MemAvailable, disk 99% used | epyc7 22.76/96 521GB MemAvailable, disk 100% used | epyc8 44.05/96 192GB MemAvailable, disk 99% used | epyc9 18.65/96 391GB MemAvailable, disk 99% used | epyc10 72.93/96 110GB MemAvailable, disk 98% used | epyc13 23.51/96 588GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 2.18/112 566GB MemAvailable, disk 99% used
 - 2026-12-30 18:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:50
+- 2026-12-30 18:54 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 79 GB of 1007, scratch2 free 170 GB, load 72.80 (hw threads 96), job threads ?/?. Redirect the next launches.
