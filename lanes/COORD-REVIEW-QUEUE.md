@@ -52468,3 +52468,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
   | intel3 | 366 GB | 0 | 55 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-31 00:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-31 00:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8198 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
