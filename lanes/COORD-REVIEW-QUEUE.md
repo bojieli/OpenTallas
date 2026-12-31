@@ -51906,3 +51906,5 @@ intel3: ok
   intel2 | 523 / 1007 | 39 | 3.96 / 112 | ? / ? | -
 - 2026-12-30 22:10 PST FLEET watch: epyc10 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 159 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;68 GB /otc-3821499-3362 paused=false oth-ubuntu-3495944-1798611820;61 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253; No action by me.
 - 2026-12-30 22:10 PST DONE 22:10 hourly: 635 any / 110 current (+1 / +1 vs 20:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 22:11 PST trend: epyc10 scratch2 121121 MB (floor 50 GB), epyc14 scratch2 49565 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-30 22:11 PST FLEET epyc14 MemAvailable 110 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
