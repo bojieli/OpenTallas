@@ -51654,3 +51654,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=2.21 avg60=3.19; load 18.22
 - 2026-12-30 20:57 PST DIED [COUNT] ot-run otrun-tolerant-swine-2657534 on tolerant-swine: rc=78 after 1 s, ended 20:57:06, log none, cmd: --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/d5ff5524eae1 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (44 of 150 GB scratch free); a draining host takes n
 - OPS-LANE 20:57 PST trend: intel3 scratch2 45817 MB.
+- 20:57 DIE-QC epyc14 scratch2 free  GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
