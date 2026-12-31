@@ -51204,3 +51204,13 @@ intel3: ot-disk-autoprune.service
 - 18:23 DIE-QC epyc14 scratch2 free 48 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 18:23 PST trend: epyc10 scratch2 86240 MB (floor 50 GB), epyc14 scratch2 48957 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 18:23 PST DIED [hub-coord] ot-run oth-ubuntu-504304-1798683753 on tolerant-swine: rc=5 after 88 s, ended 18:23:55, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/swres_pvcd889288.log, cmd: --mem 60 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/swap/jobs/resume_pvcd889288 --hosts epyc10 -- env OT_LANE= | class=NO-PATTERN cause=The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)
+- 2026-12-30 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 81G; epyc14100% 49G; epyc9 99% 94G; epyc10 98% 210G; epyc7100% 70G; intel3 99% 45G;
+# UNIT-FAIL 2026-12-30 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,m11-ledger-push.service,ot-tools-catchup.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
