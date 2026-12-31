@@ -9658,3 +9658,4 @@
   | epyc14 | ? | 0 | ? | new folders ok |
   | intel3 | 298 GB | 0 | 121 GB free | new job folders REFUSED (DRAINING) |
 - 2026-12-30 23:00 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:00Z: MemAvailable 80 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- 2026-12-30 23:12 PST FLEET-FIX ALARM intel3 scratch2 free 100 GB at/below 105 GB warning (floor 100). No further inputs.
