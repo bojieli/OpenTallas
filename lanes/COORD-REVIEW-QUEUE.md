@@ -50719,3 +50719,4 @@ intel3: ok
   epyc14 | 152 / 1007 | 68 | 89.13 / 96 | ? / ? | -
   intel3 | 398 / 1007 | 72 | 51.19 / 112 | ? / ? | -
   intel2 | 587 / 1007 | 80 | 22.62 / 112 | ? / ? | -
+- 2026-12-30 16:01 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 123.9 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 124.0 h old (> 12 h); no counted database is released;
