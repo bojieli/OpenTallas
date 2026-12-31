@@ -39249,3 +39249,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:40 PST FLEET die-memwatch: epyc10 MemAvailable 7% (77 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-100268-1798720507;]; largest resident containers: dpkit-kv3_hg_v1p2-3495491 66.84GiB;otc-3840841-5144 64.93GiB;jovial_keller 98.08GiB;vigilant_hofstadter 59.34GiB;otc-2346167-3541 41.66GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-31 04:42 PST FLEET watch: epyc10 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;76 GB /dpkit-kv3_hg_v1p2-3495491 paused=false oth-ubuntu-3368542-1798691908;65 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338; No action by me.
 - OPS-LANE 04:42 PST trend: epyc10 scratch2 119055 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 04:44 PST trend: intel3 scratch2 48199 MB.
+2026-12-31 04:44:39 KV-HUBHG ALERT hub scratch2 free 32 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 04:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8438 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
