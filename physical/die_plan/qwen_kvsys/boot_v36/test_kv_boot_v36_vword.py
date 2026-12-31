@@ -48,7 +48,7 @@ def test_v_word_edge_priced_when_the_bound_die_passes(tmp_path):
 
 def test_v_word_edge_refused_when_the_bound_die_fails(tmp_path):
     G = KB.Groups(groups(tmp_path, [V]))
-    with pytest.raises(ValueError, match="V-word"):
+    with pytest.raises(ValueError, match="V-D-H check FAIL"):
         KB.price_v_words(G, tmp_path, check=lambda d: (FAIL, {"V:1": 1}))
     with pytest.raises(ValueError, match="Unpriced"):
         G.require_inner_priced()
@@ -59,6 +59,46 @@ def test_other_changed_edges_stay_unpriced(tmp_path):
     KB.price_v_words(G, tmp_path, check=lambda d: (PASS, {}))
     with pytest.raises(ValueError, match="s0__pe2"):
         G.require_inner_priced()
+
+
+def landing_v(sink="native_composite_pv_N_1_pvg0_p1", port="s0__pv2"):
+    """a bind whose only V member is a CROSSING one: no internal edge at all"""
+    return [dict(sink=sink, sink_part="pv_N_1", src_part="pv_N_0",
+                 members=[dict(sink_port=port, source="vport_EN_2.out_v_lo", asbuilt_stages=73, bound_stages=202,
+                               landed_stages=202, lane="L1", sink_bits=[[0, 127]])])]
+
+
+def test_crossing_only_v_bind_is_checked_and_refused_on_fail(tmp_path):
+    f = tmp_path / "bus_groups.json"
+    f.write_text(json.dumps(dict(landing=landing_v(), internal=[])))
+    G = KB.Groups(f)
+    with pytest.raises(ValueError, match="V-D-H check FAIL"):
+        KB.price_v_words(G, tmp_path, check=lambda d: (FAIL, {"V:1": 1}))
+    assert KB.price_v_words(G, tmp_path, check=lambda d: (PASS, {}))["edges"] == 0
+
+
+def test_crossing_only_v_bind_through_the_real_check(tmp_path):
+    """the real r8 rule on the synthetic pair side of its own test: V words off their commands, so no image"""
+    sys.path.insert(0, str(KB.ROOT / "physical/die_plan/qwen_kvsys/r8"))
+    import test_kv_pv_v_pads as F
+    import hashlib
+    F.write(tmp_path, F.landing())
+    net = tmp_path / "die.v"
+    net.write_text(F.netlist())
+    (tmp_path / "asbuilt_sources.json").write_text(json.dumps(dict(sha256={str(net): hashlib.sha256(net.read_bytes()).hexdigest()})))
+    G = KB.Groups(tmp_path / "bus_groups.json")
+    assert not G.inner
+    with pytest.raises(ValueError, match="V-D-H check FAIL"):
+        KB.price_v_words(G, tmp_path, groups=tmp_path / "bus_groups.json")
+
+
+def test_bind_dir_must_hold_the_given_bus_groups(tmp_path):
+    f = groups(tmp_path, [V])
+    other = tmp_path / "other"
+    other.mkdir()
+    groups(other, [inner("native_composite_pv_N_1_pvg0_p1", "s0__pv2", "vport_EN_2.out_v_lo", 73, 203)])
+    with pytest.raises(ValueError, match="does not hold the bus groups"):
+        KB.price_v_words(KB.Groups(f), other, check=lambda d: (PASS, {}), groups=f)
 
 
 def test_no_v_word_edge_runs_no_check(tmp_path):

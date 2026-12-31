@@ -35,9 +35,9 @@ KVS13L4 = ROOT / 'results/arch/qwen_kv_static_programme_1017/kvs13l4_plan_ages_s
 # ---------------------------------------------------------------------------------------------------------------- depths
 class Groups:
     """Crossing and explicit changed INNER timing members indexed by sink leaf"""
-    def __init__(self, path, splits=None):
+    def __init__(self, path, splits=None, bind_dir=None):
         g = json.load(gzip.open(path)) if str(path).endswith('.gz') else json.load(open(path))
-        pipes = Path(path).parent / 'bind_core_input_pipe.json'
+        pipes = Path(bind_dir or Path(path).parent) / 'bind_core_input_pipe.json'
         self.pipes = json.loads(pipes.read_text()) if pipes.is_file() else {}
         self.alias = split_aliases(splits)
         self.by_sink = {}
@@ -288,32 +288,51 @@ def boot_words(sched, qk):
 
 def is_v_word(m):
     """an internal timing member that carries a V word: vport_<stack>_<k>.out_v_lo/hi -> a pv bank's pv2 input"""
-    return bool(re.fullmatch(r'(s\d__)?pv2', m['sink_port']) and re.fullmatch(r'vport_\w\w_\d', m['src'])
+    return bool(re.fullmatch(r'(s\d__)?pv2', m['sink_port']) and re.fullmatch(r'vport_\w+', m['src'])
                 and re.fullmatch(r'out_v_(lo|hi)', m['src_port']))
+
+
+def vd_h_tool():
+    """r8/kv_pv_v_pads and its bind reader"""
+    sys.path[:0] = [str(ROOT / 'physical/die_plan/qwen_kvsys/r8'), str(ROOT / 'tools/die_plan')]
+    import kv_pv_v_pads as VP
+    import regen_constants as RC
+    return VP, RC
 
 
 def v_word_check(bind_dir):
     """the per-bank V-D-H rule of the bound die (r8/kv_pv_v_pads.py check) -> (summary, histogram of bad members)"""
-    sys.path[:0] = [str(ROOT / 'physical/die_plan/qwen_kvsys/r8'), str(ROOT / 'tools/die_plan')]
-    import kv_pv_v_pads as VP
-    import regen_constants as RC
+    VP, RC = vd_h_tool()
     return VP.check(RC.Bound(str(bind_dir)))
 
 
-def price_v_words(G, bind_dir, check=None):
-    """A changed internal V-word edge adds no age of its own.  The pair control tile checks the vport header at one age and
-    issues the bank command from it; the bank registers pv2 and bc on one edge (ot_qwen_tp8_pv_slice_lc_t).  So the V word
-    is priced by the header (pvrq + O -> FIRST_INPUT_AGE) and the command (hub_C boot field TRUNK_D), and by nothing else,
-    IF every bank of the die takes V with its command.  That rule is checked here on the bound die; if it fails, the edge
-    stays unpriced and the image is refused.  -> record of the priced edges, None when no V-word edge changed"""
-    ids = sorted(k for k, m in G.inner.items() if m['asb'] != m['bnd'] and is_v_word(m))
-    if not ids:
+def same_bus_groups(bind_dir, groups):
+    """the check reads bind_dir/bus_groups.json(.gz): refuse unless that is what the compiler was given as --groups"""
+    RC = vd_h_tool()[1]
+    want = RC._load(Path(bind_dir) / 'bus_groups.json')
+    got = json.load(gzip.open(groups)) if str(groups).endswith('.gz') else json.loads(Path(groups).read_text())
+    if want != got:
+        raise ValueError(f'V-D-H check: {bind_dir} does not hold the bus groups of --groups {groups}; give the bind directory (--bind-dir)')
+
+
+def price_v_words(G, bind_dir, check=None, groups=None):
+    """The pair control tile checks the vport header at one age and issues the bank command from it; the bank registers pv2
+    and bc on one edge (ot_qwen_tp8_pv_slice_lc_t).  So every V word (vport.out_v_lo/hi -> pv2), crossing or internal, must
+    arrive with its command; that rule is checked on the bound die whenever the bind has any V member, and any verdict but
+    PASS refuses the image.  A changed INTERNAL V edge adds no age of its own: it is priced by the header (pvrq + O ->
+    FIRST_INPUT_AGE) and the command (hub_C boot field TRUNK_D), and is consumed here, on PASS only.
+    -> record of the check, None when the bind has no V member"""
+    if not any(is_v_word(m) for ms in G.by_sink.values() for m in ms):
         return None
+    if groups is not None:
+        same_bus_groups(bind_dir, groups)
+    ids = sorted(k for k, m in G.inner.items() if m['asb'] != m['bnd'] and is_v_word(m))
     s, bad = (check or v_word_check)(bind_dir)
     if s.get('verdict') != 'PASS':
-        raise ValueError(f"Unpriced changed INNER V-word edges ({len(ids)}): the bound die does not deliver every V word with its "
-                         f"command (V-D-H check {s.get('verdict')}: {s.get('bad')} bad members {json.dumps(bad)}, banks {s.get('banks')}, "
-                         f"coverage complete {(s.get('coverage') or {}).get('complete')}); re-issue the V pad table or fix the plan")
+        raise ValueError(f"Unpriced V words, {len(ids)} changed INNER V-word edges: the bound die does not deliver every V word "
+                         f"with its command (V-D-H check {s.get('verdict')}: {s.get('bad')} bad members {json.dumps(bad)}, banks "
+                         f"{s.get('banks')}, coverage complete {(s.get('coverage') or {}).get('complete')}); re-issue the V pad "
+                         f"table or fix the plan")
     G.inner_consumed.update(ids)
     return dict(rule='V = header + command (V-D-H = 0 on every bank); no independent age', edges=len(ids),
                 vdh={k: s.get(k) for k in ('banks', 'members', 'v_members', 'bad', 'verdict', 'plan_sha256', 'rule_version')})
@@ -322,7 +341,8 @@ def price_v_words(G, bind_dir, check=None):
 def prep(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    G = Groups(a.groups, load_splits(a.core_splits))
+    bind_dir = Path(getattr(a, 'bind_dir', None) or Path(a.groups).parent)
+    G = Groups(a.groups, load_splits(a.core_splits), bind_dir)
     rs = json.loads(Path(a.rs).read_text())
     sm = json.loads(Path(a.model).read_text())
     P_asb = sm['static_schedule']['paths']
@@ -356,7 +376,7 @@ def prep(a):
         fin.update(bound=P_bnd['fin'], cls='CORE_PIN', delta=result_pin_extra,
                    source=result_calendar['source_pin_components'])
     rs_bnd, rrow = overlay_relay_stages(rs, G)
-    vwords = price_v_words(G, Path(a.groups).parent)
+    vwords = price_v_words(G, bind_dir, groups=a.groups)
     G.require_inner_priced()
     (out / 'relay_stages_asbuilt.json').write_text(json.dumps(rs) + '\n')
     (out / 'relay_stages_bound.json').write_text(json.dumps(rs_bnd) + '\n')
@@ -367,7 +387,7 @@ def prep(a):
                             relay_buses_total=len(rs['buses']), relay_buses_mapped=len(rrow),
                             relay_buses_delta=[r['key'] for r in rrow if r['cls'].startswith('DELTA')]))
     if G.inner:rec['internal_timing']=dict(changed_edges=len(G.inner), priced=sorted(G.inner_consumed))
-    if vwords:rec['internal_timing']['v_words']=vwords
+    if vwords:rec['v_words']=vwords
     (out / 'depth_map.json').write_text(json.dumps(rec, indent=1) + '\n')
     # V port DQ bound of the hardware (15, n30: OT_KV_VPORT_DQ): a port whose DQ = RL - (4 + W + RT) exceeds it gets the rest as pad stages
     # on its W request lane (pvw ctl req_t/req_valid -> vport pr_t/pr_valid, 15 b); RL (= the longest port) is unchanged.  Not on n30.
@@ -580,6 +600,7 @@ if __name__ == '__main__':
     p.add_argument('--rs', required=True)
     p.add_argument('--model', required=True)
     p.add_argument('--groups', required=True)
+    p.add_argument('--bind-dir', help='the bind directory of --groups (side files of the V-D-H check); default: its parent')
     p.add_argument('--core-splits', type=Path, help='asbuilt.core_splits (plan asbuilt or bare list): price INNER rows of split '
                    'PCC/PCF halves on their as-built bus')
     p.add_argument('--out', required=True)
