@@ -12235,3 +12235,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 22:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8048 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 22:18 PST ALERT [FLEET -> COORD] docker unreachable from a new systemd --user unit on: epyc14 (systemd-run shim missing or broken); see ~/.local/state/unit-docker-check.log
 - 2026-12-30 22:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8063 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 22:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8078 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
