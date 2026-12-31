@@ -52057,3 +52057,4 @@ intel3: ok
 - 2026-12-30 23:01 PST HOST-DOWN epyc14 since 12-31 06:50 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 23:01 PST FLEET ALERT epyc8 scratch2 free 49 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 23:01 PST SMELL [SMELL-WATCH -> LOGICFIX-S81; cc COORD] 1 kit-class(es): db.odb plant [SILENT] epyc10: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-30 23:01 PST [PLACE-S81-LEAF watch] LIVE
