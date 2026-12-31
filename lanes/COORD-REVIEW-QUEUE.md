@@ -52273,3 +52273,5 @@ intel3: ok
 - 2026-12-30 23:56 PST HOST-UP epyc10 after 5 min
 - 2026-12-30 23:56 PST FLEET load table: 2026-12-31T07:56:17Z | intel2 4.63/112 538GB MemAvailable, disk 99% used | epyc7 9.02/96 512GB MemAvailable, disk 99% used | epyc8 40.09/96 493GB MemAvailable, disk 100% used | epyc9 12.62/96 241GB MemAvailable, disk 99% used | epyc10 74.36/96 46GB MemAvailable, disk 99% used | epyc13 19.33/96 750GB MemAvailable, disk 100% used | epyc14 28.16/96 239GB MemAvailable, disk 100% used | intel3 32.54/112 576GB MemAvailable, disk 98% used
 - 2026-12-30 23:56 PST HOST-UP epyc14 after 8 min
+- OPS-LANE 23:58 PST trend: intel3 scratch2 73333 MB.
+- 2026-12-30 23:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 18.55
