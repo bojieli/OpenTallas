@@ -41461,3 +41461,4 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 30 GB free < floor 50 GB  |
 - 2026-12-31 14:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 16447 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 13 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 14:27 PST trend: intel3 scratch2 30975 MB.
