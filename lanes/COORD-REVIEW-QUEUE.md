@@ -51060,3 +51060,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7763 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 17:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.4 h old (> 12 h); no counted database is released;
 - 2026-12-30 17:30 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:30
+- OPS-LANE 17:31 PST trend: intel3 scratch2 65167 MB.
+- 2026-12-30 17:31 PST DIED [TOOLFIX] ot-run otrun-mighty-parakeet-2016597 on mighty-parakeet: rc=78 after 2 s, ended 01:31:08, log /srv/opentallas-scratch2/claude/TOOLFIX/basekit/real.log, cmd: --mem 14 --threads 2 --hosts localhost --dir /srv/opentallas-scratch/claude/TOOLFIX/basekit -- python3 -I /srv/opentallas-scratch/claude/TOO | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (87 of 150 GB scratch free); a draining host takes n
