@@ -39860,3 +39860,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 07:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - OPS-LANE 07:10 PST trend: intel3 scratch2 48702 MB.
 - 2026-12-31 07:10 PST DIED [QC-REBUILD-A] ot-run otrun-ubuntu-2608309 on ubuntu: rc=78 after 5 s, ended 07:10:44, log /tmp/claude-1000/s/119614727096/scratchpad/cure/new10.otrun.log, cmd: --mem 90 --threads 8 --disk 15 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/QC-Q01RD-MDRC -- env bash /srv/opentallas- | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (98 of 150 GB scratch free); a draining host takes n
+- 2026-12-31 07:11 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 98 GB, load 51.31 (hw threads 96), job threads ?/?. Redirect the next launches.
