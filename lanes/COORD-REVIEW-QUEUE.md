@@ -51369,3 +51369,14 @@ intel3: ok
 - 2026-12-30 19:23 PST DIED [S81-LINK] ot-run otrun-loved-redfish-3454689 on loved-redfish: rc=78 after 3 s, ended 03:23:29, log /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_3S_C__stp__s_3S_C__s_4S_C__pass/rs4/m1b.log, cmd: --mem 52 --threads 8 --disk 2 --hosts localhost --strict-host --dir /srv/opentallas-scratch2/claude/S81-STREET/w119/rep_s_3S_C__stp__s_3S_C_ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (62 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 19:24 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 43 GB, falling 1 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): moved 20 GB/h; QC-CB 4 GB/h units oth-ubuntu-1666269-1798636599,oth-ubuntu-1753818-1798636796,oth-ubuntu-254157-1798626633,oth-ubuntu-3726217-1798625336 +1; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file ALERT top writer lane moved (/srv/opentallas-scratch2/claude/moved, 20 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
 2026-12-30 19:24:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 19:25 DIE-QC epyc14 scratch2 free 49 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 19:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 39 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+# UNIT-FAIL 2026-12-30 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,m11-ledger-push.service,ot-push-wave-config.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
