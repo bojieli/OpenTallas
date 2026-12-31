@@ -39669,3 +39669,15 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 617 h lane CODEX-AC (last post 581 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 617 h lane CODEX-AC (last post 581 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 617 h lane CODEX-AC (last post 581 h ago): bash watch_sta.sh epyc9
+- OPS-LANE 06:18 PST trend: epyc10 scratch2 111177 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 06:19 PST FLEET-FIX HOST TABLE 14:19Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 25 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 34 GB free < floor 50 GB  |
+  | epyc9 | 92 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 22 GB | 6 (786 GB, oldest 11.6 h) | 108 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 40 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 43 GB free < floor 50 GB  |
