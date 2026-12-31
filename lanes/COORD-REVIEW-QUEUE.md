@@ -41598,3 +41598,5 @@ intel3: ot-disk-autoprune.service
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-31 15:17 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 46.507465826 s (samples 60.340915569,46.507465826,36.492409337, io PSI avg10/avg60 0.00 0.05) at 23:14Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-31 15:17 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 15:17 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1798758998 SIGTERM pid 2151938 openroad 121690MiB;1798759009 SIGTERM pid 2151938 openroad 121698MiB;1798759019 SIGTERM pid 2151938 openroad 121725MiB;1798759029 SIGTERM pid 2151938 openroad 121751MiB;0;]
+- 2026-12-31 15:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
