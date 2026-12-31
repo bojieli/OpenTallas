@@ -40555,3 +40555,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 10:06 PST DONE 10:05 hourly: 636 any / 122 current (+0 / +0 vs 08:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 10:06 PST trend: intel3 scratch2 39997 MB.
 - 2026-12-31 10:06 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-4177235 on mighty-parakeet: rc=78 after 7 s, ended 18:06:14, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (105 of 150 GB scratch free), epyc13 DRAINING (38 of
+- OPS-LANE 10:06 PST trend: epyc10 scratch2 108455 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
