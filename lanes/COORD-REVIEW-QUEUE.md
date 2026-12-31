@@ -51823,3 +51823,6 @@ intel3: ok
 - 2026-12-30 21:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 21:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.6 h old (> 12 h); no counted database is released;
 - 2026-12-30 21:40 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 146 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- OPS-LANE 21:42 PST trend: intel3 scratch2 116299 MB.
+- OPS-LANE 21:42 PST trend: epyc10 scratch2 139143 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 21:43 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 68 GB, falling 5 GB/h, floor 50 GB in 3.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): KV-UNR-PC 1 GB/h; ARCHIVE-SPACE-HG 0 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h; C1X-B 0 GB/h (cron disk_rate.py; read-only)
