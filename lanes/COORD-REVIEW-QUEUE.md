@@ -51287,3 +51287,5 @@ intel3: ok
   2026-12-30 18:49:30	lanes/handoff/COORD-SNAPSHOT.md(99818->27370)	coord snapshot 2026-12-30 18:45 PST	627854	/usr/bin/python3 -I /home/ubuntu/coord/bin/coord_snapshot.py  	size-guard: new size under 50% of HEAD
 - OPS-LANE 18:55 PST trend: epyc10 scratch2 174883 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 18:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.06; load 26.60
+- OPS-LANE 18:56 PST trend: intel3 scratch2 54049 MB.
+- 2026-12-30 18:57 PST FLEET watch: epyc10 MemAvailable 5.5% (line 10%, level 1). Top 3 by memory: 248 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;96 GB /otc-4001307-16401 paused=false oth-ubuntu-1399206-1798625338;79 GB /otc-3804493-32262 paused=false oth-ubuntu-3783408-1798612432; No action by me.
