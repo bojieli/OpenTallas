@@ -23,6 +23,7 @@ def emitter(raw):
     b = bind.Binder.__new__(bind.Binder)
     b.plan = raw
     b.plan_dir = HERE / "examples"
+    b.base = str(bind.E.REPO)   # __init__ sets it; emit_type reads it (open clock pins)
     b.ab = {'top': 'reset_fixture', 'default_clock': 'core'}
     b.types = raw['partition_types']
     b.parts = {p['name']: p for p in raw['partitions']}
