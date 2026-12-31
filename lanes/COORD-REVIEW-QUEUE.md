@@ -50892,3 +50892,4 @@ intel3: ok
 - 2026-12-30 16:46 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 16:46 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 16:47 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t4 5_2_route [DRT] epyc14: iteration-0 violations 326146 (> 300000); render host-unfit: /srv/opentallas-scratch2 has 52 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-30 16:47 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
