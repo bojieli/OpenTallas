@@ -1,11 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 07:07:59	civil-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1224024548/gen/glue:route	0	1519	no	-
-2026-12-24 07:09:06	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	124	1809	yes	-
-2026-12-24 07:17:57	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1843	yes	-
-2026-12-24 07:19:06	loved-redfish	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl19bb38ef_1224032425/gen/slw_su_c__cl19bb38ef:grt	124	1853	yes	-
-2026-12-24 07:25:44	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224052026/gen/hd_lep0N:cts	124	1856	yes	-
-2026-12-24 07:25:46	tolerant-swine	HEAD-REBUILD	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-REBUILD/hd_lep0N_1224052026/gen/hd_lep0N:cts	124	2	yes	-
-2026-12-24 07:26:27	loved-redfish	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl19bb38ef_1224032425/gen/slw_su_c__cl19bb38ef:grt	0	439	no	-
 2026-12-24 07:39:19	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	124	1813	yes	-
 2026-12-24 07:48:50	loved-redfish	QC-PIPE-RTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PIPE-RTL/glue_1223222835/gen/glue:cts	124	1853	yes	-
 2026-12-24 08:09:29	renewed-glider	KV-HGI-WIDE	kit	/srv/opentallas-scratch2/claude/KV-HGI-WIDE/kit7/cl141/gen/kv3_hgi_v1__cl141fc26e:route	124	1809	yes	-
