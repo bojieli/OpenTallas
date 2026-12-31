@@ -14288,3 +14288,4 @@
 - 2026-12-31 10:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 10:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 17G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 99G; epyc7100% 20G; intel3 99% 40G;
+- 2026-12-31 10:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
