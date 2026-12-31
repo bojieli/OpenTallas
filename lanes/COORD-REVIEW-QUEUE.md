@@ -50724,3 +50724,8 @@ intel3: ok
 - 2026-12-30 16:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 16:02 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:02Z: MemAvailable 34 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-30 16:04 PST DIED [DIE-KV-V1N] ot-run otrun-renewed-glider-121086 on renewed-glider: rc=78 after 2 s, ended 00:04:11 env=wave+20, log /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/floorplan.log, cmd: --mem 64 --threads 24 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n -- env OT | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (96 of 150 GB scratch free); a draining host takes no
+| 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 |  |
+## 2026-12-31T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1230155709-d6f23f4b written 2026-12-30 15:57; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-31T00:05Z | 0 | 0 | 0 | 0 | 9 | 0 | 9 | 0 | 0 | -41 |
