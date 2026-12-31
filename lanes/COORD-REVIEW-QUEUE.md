@@ -53022,3 +53022,16 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 03:11 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3793392 on mighty-parakeet: rc=78 after 3 s, ended 11:11:29, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (52 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 03:11 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-3087820 on renewed-glider: rc=78 after 2 s, ended 11:11:32, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (63 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 03:14 PST trend: intel3 scratch2 46816 MB.
+- OPS-LANE 03:16 PST trend: epyc10 scratch2 123120 MB (floor 50 GB), epyc14 scratch2 37910 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 03:16 PST FLEET-FIX HOST TABLE 11:16Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 32 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 41 GB free < floor 50 GB  |
+  | epyc9 | 49 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 27 GB | 9 (1070 GB, oldest 8.6 h) | 120 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 654 GB | 0 | 52 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 45 GB free < floor 50 GB  |
+- 2026-12-31 03:16 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-255228 on loved-redfish: rc=78 after 4 s, ended 11:16:39, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
