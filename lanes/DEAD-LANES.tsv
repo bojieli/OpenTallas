@@ -587,7 +587,7 @@ DIE-INTEG-1203			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no 
 DIE-INTEG			-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-KV-116	KV		-	2026-11-25 22:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-KV-PV-HELD	KV		-	2026-12-30 02:27	dead	COORD	no heartbeat, no recent post, no running unit or container
-DIE-KV-PV-q	KV		-	2026-12-30 11:42	idle	COORD	no unit or container running, last post 2026-12-30 11:42 (under 24 h): wake or replace if work is expected
+DIE-KV-PV-q	KV		-	2026-12-30 11:42	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-KV-PV	KV		-	2026-12-30 15:37	idle	COORD	no unit or container running, last post 2026-12-30 15:37 (under 24 h): wake or replace if work is expected
 DIE-KV-V1N	KV		-	2026-12-30 19:39	idle	COORD	no unit or container running, last post 2026-12-30 19:39 (under 24 h): wake or replace if work is expected
 DIE-KV	KV		-	2026-12-29 19:25	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -600,7 +600,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-31 11:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-31 12:00	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
