@@ -12279,3 +12279,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-31 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8168 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 00:20 PST DISK-WARN epyc7 /srv/opentallas-scratch2: only 59 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-31 00:20 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-31 00:26 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SVC-LO-B-T294 on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
