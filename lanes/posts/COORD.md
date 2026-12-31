@@ -14070,3 +14070,4 @@
 - 2026-12-30 22:30 PST FLEET ALERT epyc8 scratch2 free 53 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 22:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 22:40
 - 2026-12-30 22:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-30 22:50 PST FLEET epyc8 disk 22:50 PST: 100% used, 50 GB free (posted on change only: bucket or >=15 GB step; last 66 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)

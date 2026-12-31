@@ -52000,3 +52000,4 @@ intel3: ok
 - 2026-12-30 22:48 PST HOST-DOWN epyc14 since 12-31 06:44 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 22:48 PST trend: epyc10 scratch2 115994 MB (floor 50 GB), epyc14 scratch2 49251 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 22:49 PST HOST-UP epyc14 after 5 min
+- 2026-12-30 22:50 PST FLEET epyc8 disk 22:50 PST: 100% used, 50 GB free (posted on change only: bucket or >=15 GB step; last 66 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
