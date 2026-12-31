@@ -40672,3 +40672,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 10:31 PST trend: intel3 scratch2 39997 MB.
 - OPS-LANE 10:31 PST trend: epyc10 scratch2 100147 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 10:32 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 10:34 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-1001885 on loved-redfish: rc=78 after 5 s, ended 18:34:36 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
