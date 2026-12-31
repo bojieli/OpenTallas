@@ -52302,3 +52302,4 @@ intel3: ok
 2026-12-31 00:04:38 KV-HUBHG ALERT hub scratch2 free 38 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 00:05 PST HOST-REPORT 2026-12-31 00:05 | tolera L11.72/112 units0 free38G | loved- L11.55/96 units7 free85G | outgoi L40.67/96 units25 free52G | renewe L12.92/96 units10 free87G | civil- L63.81/96 units23 free107G | mighty L19.33/96 units5 free73G | exact- L23.49/96 units27 free44G | helped L33.41/112 units13 free67G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-31 00:05 PST DONE 00:05 hourly: 636 any / 122 current (+0 / +0 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-31 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
