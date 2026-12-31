@@ -14342,3 +14342,4 @@
 - 2026-12-31 13:40 PST FLEET hourly rt/current promotion: 74f07946627d -> aaa63bdd280a (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 13:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 13:40 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 145.5 h old (> 12 h); no counted database is released;
+- 2026-12-31 13:40 PST FLEET ALERT epyc8 scratch2 free 14 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
