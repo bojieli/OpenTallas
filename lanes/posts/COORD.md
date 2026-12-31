@@ -14053,3 +14053,4 @@
 - 2026-12-30 21:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 21:40
 - 2026-12-30 21:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-30 21:40 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.6 h old (> 12 h); no counted database is released;
+- 2026-12-30 21:50 PST FLEET epyc14 MemAvailable 118 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
