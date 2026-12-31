@@ -44,6 +44,6 @@ c2a2a7f06e9d	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair pac
 5b36f693df4e	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 ffc53f7ab526	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 94377d990e55	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
-e2c22ba84728	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
+# UNPROVEN 12-30 (no result file located; DECK-CENSUS rerunning): e2c22ba84728	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 e024ae8053d5	dirty	3220c72f6853	PASS (RESIGN-M4 control)	kv w909 V2.M3.AUX.2=1 (RESIGN-M4 12-30, mid.json on epyc14, not re-read by COUNT)
 94d209742b6d	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX w1057 repair packet 12-30 (mid_m2v2 CLEAN)
