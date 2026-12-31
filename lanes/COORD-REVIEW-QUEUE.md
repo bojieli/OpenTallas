@@ -50895,3 +50895,4 @@ intel3: ok
 - 2026-12-30 16:47 PST HOST-DOWN epyc14 since 12-31 00:42 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-30 16:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 135 containers {'NO-PROGRESS': 1, 'YOUNG': 50, 'NO-DATA': 23, 'PROGRESS': 17, 'PAUSED': 44}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 32.4 h] REPORT-ONLY: lane-own kit (D
 - 2026-12-30 16:48 PST HOST-UP epyc14 after 5 min
+- 2026-12-30 16:49 PST DIED [COUNT] ot-run otrun-tolerant-swine-2978598 on tolerant-swine: rc=78 after 2 s, ended 16:49:11, log none, cmd: --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/1ca61e990b40 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (64 of 150 GB scratch free); a draining host takes n
