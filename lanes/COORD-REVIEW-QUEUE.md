@@ -40920,3 +40920,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc9 tool mid stage 13.9 h job 13.9 h: no new meaningful log line for 8.3 h; last: "enclosing" in: mid.lydrc:171
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 233.3 h: no stage log, cpu idle 0.0 cores, job 233.3 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 233.3 h: no stage log, cpu idle 0.0 cores, job 233.3 h (hung)
+- 2026-12-31 11:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 15 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
