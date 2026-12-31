@@ -52071,3 +52071,4 @@ intel3: ok
 - 2026-12-30 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 23:07 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 38 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 23:07 PST DIED [DECK-CENSUS] ot-run otrun-outgoing-giraffe-2767129 on outgoing-giraffe: rc=78 after 3 s, ended 07:07:36, log /srv/opentallas-scratch2/claude/DECK-CENSUS/u/6013362ae922/fix/job.log, cmd: --hosts epyc8 --strict-host --dir /srv/opentallas-scratch2/claude/DECK-CENSUS --mem 36 --threads 4 -- bash /srv/opentallas-scratch2/claude/D | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc8: scratch disk /srv/opentallas-scratch has 49 GB free < floor 50 GB (the root 
+- OPS-LANE 23:07 PST trend: intel3 scratch2 109270 MB.
