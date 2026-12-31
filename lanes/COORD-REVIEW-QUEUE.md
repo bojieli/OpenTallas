@@ -40741,3 +40741,5 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 39 GB free < floor 50 GB  |
+- 2026-12-31 10:53 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 96 GB, load 59.25 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 10:53 PST DIED [COUNT] ot-run otrun-tolerant-swine-1307394 on tolerant-swine: rc=78 after 3 s, ended 10:53:30, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/4f8f5f9260df --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
