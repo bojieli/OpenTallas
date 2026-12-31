@@ -58,12 +58,14 @@ def netlist2():
 def test_greq_l1in():
     t = G.patch(netlist2(), greq_on=True, l1in_on=True)
     assert t.count('.d(w_greq_g_') == 12 and '.g_a(w_u_gunit_u_l1c_g_a)' in t
-    assert t.count('module dsdv_gunit_gsneg') == 1 and t.count('module dsdv_gunit_f2r') == 1
+    assert t.count('module dsdv_gunit_gsneg') == 0 and t.count('module dsdv_gunit_f2r') == 1
+    assert t.count('dsdv_gunit_f2r #(.W(67)) u_u_gunit_u_greq (') == 1
     assert '.gs_d(w_l1in_gs_d),' in t and '.fc(w_l1in_fc),' in t and 'u_u_gunit_u_gsneg' not in t
 
 
-def test_greq_with_gsneg_one_module():
-    assert G.patch(netlist2(), greq_on=True).count('module dsdv_gunit_gsneg') == 1
+def test_greq_with_gsneg():
+    t = G.patch(netlist2(), greq_on=True)
+    assert t.count('module dsdv_gunit_gsneg') == 1 and t.count('module dsdv_gunit_f2r') == 1
 
 
 def test_greq_refused_on_missing_relay():
