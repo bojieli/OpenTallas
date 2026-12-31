@@ -14268,3 +14268,4 @@
 - 2026-12-31 08:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 8fffb5171039 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 08:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 08:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-31 08:52:10 ref=ORIG_HEAD old=000000000000 new=bf9427f0e22c user=ubuntu cwd=/home/ubuntu/coord chain: <- [3374335 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [3372897 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
+- 2026-12-31 09:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
