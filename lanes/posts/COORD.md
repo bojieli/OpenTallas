@@ -14050,3 +14050,5 @@
 - 2026-12-30 21:38 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 135 GB, load 102.99 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 21:38 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 48 GB, load 12.58 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 21:40 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.6 h old (> 12 h); no counted database is released;
+- 2026-12-30 21:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 21:40
+- 2026-12-30 21:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
