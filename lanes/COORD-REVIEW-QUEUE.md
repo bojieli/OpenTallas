@@ -40775,3 +40775,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 3.70 / 96 | ? / ? | -
   intel3 | 726 / 1007 | 37 | 8.13 / 112 | ? / ? | -
   intel2 | 598 / 1007 | 16 | 3.62 / 112 | ? / ? | -
+2026-12-31 11:04:39 KV-HUBHG ALERT hub scratch2 free 17 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 11:05 PST HOST-REPORT 2026-12-31 11:05 | tolera L3.14/112 units0 free17G | loved- L5.84/96 units5 free19G | outgoi L1.86/96 units16 free17G | renewe L1.79/96 units4 free6G | civil- L66.22/96 units19 free97G | mighty L2.81/96 units1 free39G | exact- L4.97/96 units24 free39G | helped L12.17/112 units9 free38G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
