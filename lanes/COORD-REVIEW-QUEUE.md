@@ -51757,3 +51757,4 @@ intel3: ot-disk-autoprune.service
   - epyc9 pid 1849711 608 h lane CODEX-AC (last post 572 h ago): bash watch_sta.sh epyc9
 - 2026-12-30 21:17 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 85 GB of 1007, scratch2 free 48 GB, load 15.69 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 21:18 PST trend: epyc10 scratch2 156407 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- 2026-12-30 21:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.2 h old (> 12 h); no counted database is released;
