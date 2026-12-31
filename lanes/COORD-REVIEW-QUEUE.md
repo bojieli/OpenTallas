@@ -39025,3 +39025,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 03:40 PST FLEET epyc14 scratch2 free 35 GB (< 150): fleet floor alarm
 - 2026-12-31 03:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 425fbe398a4f (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - OPS-LANE 03:41 PST trend: epyc10 scratch2 119612 MB (floor 50 GB), epyc14 scratch2 34969 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 03:42 PST DIED [hub-coord] ot-run oth-ubuntu-3137110-1798716740 on tolerant-swine: rc=5 after 31838 s, ended 03:42:33, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/swprep_pvef55eb84.log, cmd: --mem 90 --threads 8 --disk 20 --dir /srv/opentallas-scratch2/claude/LOGICFIX-COL/swap/jobs/prep_pvef55eb84 --hosts epyc10 -- env OT_LANE=LO | class=DESIGN-FAIL cause=ot-run: BLOCKED 520 min: --disk 20 GB; no refusal on the ot-run side: the host queue (ot-heavy memory / load /
