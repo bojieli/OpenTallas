@@ -34,19 +34,25 @@ def findings(r):
     return bad
 
 
-def rebased_sources(out, base):
+def rebased_sources(out, base, extra=()):
     """asbuilt_sources.json with its paths on this tree (a bind may run on a copy of the tree that was elaborated)"""
     from bind import rebase_lib_paths
     j = json.loads((out / "asbuilt_sources.json").read_text())
     new = {k: rebase_lib_paths(j.get(k, []), base) for k in ("full", "lib")}
     sha = j.get("sha256") or {}
     rec = dict(new, sha256={n: sha[o] for k in new for o, n in zip(map(str, j.get(k, [])), new[k]) if o in sha})
+    # the bind's own added files (substitute_inst variants): not in the elaboration's lists, but the bound RTL instantiates them
+    seen = {str(Path(f).resolve()) for k in ("full", "lib") for f in rec[k]}
+    for f in extra:
+        if str(Path(f).resolve()) not in seen:
+            seen.add(str(Path(f).resolve()))
+            rec["lib"] = [*rec["lib"], str(f)]
     p = out / "bind_pc_group_sources.json"
     p.write_text(json.dumps(rec, indent=1) + "\n")
     return p
 
 
-def check(out, files, emitted, base, modules=None):
+def check(out, files, emitted, base, modules=None, extra=()):
     """-> {type: record}; a record has `findings` (empty = pass).  modules: {type: module name}: bind writes a type as <module>.sv"""
     by_stem = {Path(f).stem: Path(f) for f in files}
     todo = {}
@@ -61,7 +67,7 @@ def check(out, files, emitted, base, modules=None):
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qwen_kv_die"))
         import pc_group_depth as D
-        mods = D.bind_modules(rebased_sources(Path(out), base))
+        mods = D.bind_modules(rebased_sources(Path(out), base, extra))
     except Exception as exc:      # noqa: BLE001 - no reader or no sources: every checked type fails
         why = f"not readable: {type(exc).__name__}: {str(exc)[:300]}"
     for tn, f in todo.items():
@@ -78,14 +84,14 @@ def check(out, files, emitted, base, modules=None):
     return recs
 
 
-def bind_check(out, files, emitted, base, environ=None, modules=None):
+def bind_check(out, files, emitted, base, environ=None, modules=None, extra=()):
     """-> dict(mode, refuse, types, errors, lines), or None when the bind has no such type.  `errors` are bind errors naming their type."""
     given = (os.environ if environ is None else environ).get(ENV, "").strip().lower()
     emitted = set(emitted)
     if given == "off":
         hit = sorted(t for t in emitted if t.startswith("kv3_pc"))
         return dict(mode="off", refuse=False, types={}, errors=[], lines=[f"WARN {CODE} OFF ({ENV}=off): {len(hit)} kv3_pc types not checked"]) if hit else None
-    recs = check(out, files, emitted, base, modules)
+    recs = check(out, files, emitted, base, modules, extra)
     if not recs:
         return None
     lines = []

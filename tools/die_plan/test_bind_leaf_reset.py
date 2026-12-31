@@ -31,4 +31,24 @@ class LeafReset(unittest.TestCase):
         self.assertNotEqual(before["types"]["pc"],after["types"]["pc"])
         self.assertEqual(before["types"]["other"],after["types"]["other"])
 
+class SubstitutedLeaf(unittest.TestCase):
+    V=[dict(inst="u0",master="soft_leaf",variant="soft_leaf_v2")]
+    def test_variant_keeps_master_rule(self):
+        rs=LR.selected([rule()],"pc",[dict(inst="pcc0")])
+        # control: by module name alone the substitute is not gated (the mismatch this covers)
+        self.assertIsNone(LR.resolve(rs,"soft_leaf_v2","hsl0","hbm_rst_n"))
+        got=LR.inherit(rs,self.V)
+        self.assertEqual(LR.resolve(got,"soft_leaf_v2","hsl0","hbm_rst_n"),"pcc0")
+        self.assertEqual(LR.resolve(got,"soft_leaf","hsl0","hbm_rst_n"),"pcc0")
+        with self.assertRaises(ValueError):LR.resolve(got,"soft_leaf_v2","hsl1","hbm_rst_n")
+    def test_own_variant_rule_wins_and_unrelated_is_unchanged(self):
+        own=dict(rule(),module="soft_leaf_v2",anchors={"hsl0":"pcc1"})
+        rs=LR.selected([rule(),own],"pc",[dict(inst="pcc0"),dict(inst="pcc1")])
+        self.assertEqual(LR.inherit(rs,self.V),rs)
+        self.assertEqual(LR.inherit(rs,[dict(master="other",variant="other_v")]),rs)
+    def test_two_masters_with_different_rules_refused(self):
+        b=dict(rule(),module="soft_leaf_b",anchors={"hsl0":"pcc1"})
+        rs=LR.selected([rule(),b],"pc",[dict(inst="pcc0"),dict(inst="pcc1")])
+        with self.assertRaises(ValueError):LR.inherit(rs,self.V+[dict(master="soft_leaf_b",variant="soft_leaf_v2")])
+
 if __name__=="__main__":unittest.main()

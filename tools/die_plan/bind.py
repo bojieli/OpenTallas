@@ -6133,7 +6133,8 @@ class Binder:
 
         import bind_core_split, bind_leaf_reset
         try:
-            leaf_reset_rules = bind_leaf_reset.selected(self.ab.get("reset_gate_bindings"), tn, t.get("hard_cores", []))
+            leaf_reset_rules = bind_leaf_reset.inherit(bind_leaf_reset.selected(
+                self.ab.get("reset_gate_bindings"), tn, t.get("hard_cores", [])), getattr(self, "variants", []))
         except ValueError as exc:
             raise BindError(f"LEAF_RESET {tn}: {exc}") from exc
         for rule in leaf_reset_rules:
@@ -8320,7 +8321,8 @@ def cmd_bind(a):
     if files:
         import pc_group_bind_check
         _pcg = pc_group_bind_check.bind_check(out, files, getattr(B, "_emit_set", None) or set(B.by_type), B.base,
-                                             modules={n: t.get("module") for n, t in B.types.items()})
+                                             modules={n: t.get("module") for n, t in B.types.items()},
+                                             extra=B.extra_lib)
         if _pcg is not None:
             for _l in _pcg["lines"]:
                 print(f"bind: {_l}", flush=True)
