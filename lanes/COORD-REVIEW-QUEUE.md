@@ -39095,3 +39095,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 04:06 PST trend: epyc10 scratch2 119935 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-31 04:07 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 20.111090735 s (samples 20.111090735,20.131284622,19.681965678, io PSI avg10/avg60 14.82 11.72) at 12:06Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-31 04:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 67 GB, load 13.15 (hw threads 96), job threads ?/?. Redirect the next launches.
