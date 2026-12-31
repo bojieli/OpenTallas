@@ -51363,3 +51363,4 @@ intel3: ok
 - 2026-12-30 19:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 127.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 19:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 19:20
 - 2026-12-30 19:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 148 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-30 19:21 PST DIED [COUNT] ot-run otrun-tolerant-swine-1144129 on tolerant-swine: rc=78 after 3 s, ended 19:21:05, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/162aa24a3d18 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (71 of 150 GB scratch free); a draining host takes n
