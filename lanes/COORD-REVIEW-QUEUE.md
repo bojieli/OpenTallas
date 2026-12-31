@@ -51777,3 +51777,5 @@ epyc10: ok
 epyc13: ok
 epyc14: SSH-FAILED
 intel3: ok
+- OPS-LANE 21:27 PST trend: intel3 scratch2 124695 MB.
+- 2026-12-30 21:27 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 144 GB, load 107.34 (hw threads 96), job threads ?/?. Redirect the next launches.
