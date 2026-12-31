@@ -6936,3 +6936,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 11.8 h job 24.3 h: no new meaningful log line for 11.7 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 220.3 h: no stage log, cpu idle 0.0 cores, job 220.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 220.3 h: no stage log, cpu idle 0.0 cores, job 220.3 h (hung)
+- 2026-12-30 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 23:52 PST: 114 running jobs, PROGRESSING 72, PLATEAU 1, SLOW 2, NO-PROGRESS 9, PAUSED 30 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 113.8 h job 113.8 h: no new meaningful log line for 113.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 4_1_cts stage 21.4 h job 21.4 h: no new meaningful log line for 6.4 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc14 646cb729cec9.odb job stage 17.3 h job 17.3 h: no new meaningful log line for 17.3 h; last: host_drain: WARNING: the hub (intel2) does not answer and no copy of its drain limits is cached here
+  NO-PROGRESS epyc14 f817fe3dc92d.odb job stage 17.1 h job 17.1 h: no new meaningful log line for 17.1 h; last: host_drain: WARNING: the hub (intel2) does not answer and no copy of its drain limits is cached here
+  NO-PROGRESS epyc14 1d09c5f62d59 sta_new stage 12.3 h job 27.5 h: no new meaningful log line for 12.3 h; last: 19# _start in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+  NO-PROGRESS epyc14 d4e0e2620c13 sta_new stage 8.2 h job 27.4 h: no new meaningful log line for 8.0 h; last: STA end
+  NO-PROGRESS epyc9 kv3_hub_Ei.odb m8w stage 7.0 h job 7.1 h: no new meaningful log line for 6.9 h; last: M8W PLANT.W.4 2
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 221.3 h: no stage log, cpu idle 0.0 cores, job 221.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 221.3 h: no stage log, cpu idle 0.0 cores, job 221.3 h (hung)
