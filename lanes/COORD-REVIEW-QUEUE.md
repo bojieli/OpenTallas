@@ -52149,3 +52149,4 @@ intel3: ok
 - 2026-12-30 23:19 PST NOTICE [NOPROG-WATCHDOG -> DECK-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DECK-CENSUS/in/646cb729cec9.odb (epyc14 oth-ubuntu-1443954-1798640536 job, job 16.7 h): no new non-iteration log line for 16.7 h; last meaningful line 16.7 h ago (1/1 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1443954-1798640536 <why>.
 - 2026-12-30 23:20 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
 - 2026-12-30 23:21 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 90 GB, load 16.61 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 23:21 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 94 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
