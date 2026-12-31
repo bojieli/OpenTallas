@@ -39598,3 +39598,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 06:09 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-3825112 on loved-redfish: rc=78 after 3 s, ended 14:09:22, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
 - 2026-12-31 06:09 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-1589557 on mighty-parakeet: rc=78 after 3 s, ended 14:09:27, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (42 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 06:09 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-968188 on renewed-glider: rc=78 after 1 s, ended 14:09:29, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (65 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 06:09 PST FLEET HOSTS TABLE 2026-12-31 06:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 902 / 1007 | 25 | 4.76 / 96 | ? / ? | -
+  epyc8 | 511 / 1007 | 35 | 36.38 / 96 | ? / ? | -
+  epyc9 | 169 / 1007 | 65 | 16.68 / 96 | ? / ? | -
+  epyc10 | 114 / 1007 | 110 | 43.36 / 96 | ? / ? | -
+  epyc13 | 774 / 1007 | 42 | 9.44 / 96 | ? / ? | -
+  epyc14 | 286 / 1007 | 38 | 4.39 / 96 | ? / ? | -
+  intel3 | 729 / 1007 | 44 | 14.79 / 112 | ? / ? | -
+  intel2 | 543 / 1007 | 25 | 16.28 / 112 | ? / ? | -
