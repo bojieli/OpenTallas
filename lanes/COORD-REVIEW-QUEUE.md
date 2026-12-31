@@ -39573,3 +39573,5 @@ intel3: ot-disk-autoprune.service
   intel2  samples  95 min  501 GB P5  513 P50  544 | <100 GB:  0 samples  <80 GB:  0 samples ()
   intel3  samples 143 min  125 GB P5  183 P50  457 | <100 GB:  0 samples  <80 GB:  0 samples ()
 - 2026-12-31 06:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.65 avg60=0.12; load 10.05
+- 06:00 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 06:00 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): b19d0127c557 plant [SILENT] epyc10: log silent 2.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
