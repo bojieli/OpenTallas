@@ -51249,3 +51249,4 @@ intel3: ok
 - OPS-LANE 18:36 PST trend: intel3 scratch2 54049 MB.
 - OPS-LANE 18:36 PST trend: epyc10 scratch2 201185 MB (floor 50 GB), epyc14 scratch2 49566 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-30 18:39 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2660200 on mighty-parakeet: rc=78 after 3 s, ended 02:38:58, log /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-Ar/otrun.log, cmd: --hosts epyc7,epyc9,epyc13 --mem 64 --threads 16 --disk 40 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-Ar -- bash /srv/opentallas-sc | class=SSH-DROP cause=NOT-RUN HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is ref
+- 2026-12-30 18:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
