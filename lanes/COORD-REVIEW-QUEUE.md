@@ -39264,3 +39264,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 04:46 PST DIED [COUNT] ot-run otrun-tolerant-swine-3170564 on tolerant-swine: rc=78 after 1 s, ended 04:46:45, log none, cmd: --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/4f8f5f9260df --mem 4 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (116 of 150 GB scratch free); a draining host takes 
 - 2026-12-31 04:47 PST DIED [COUNT] ot-run otrun-tolerant-swine-3177944 on tolerant-swine: rc=78 after 3 s, ended 04:47:16, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (42 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 04:47 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 04:47 PST trend: epyc10 scratch2 119026 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 04:47 PST FLEET-FIX HOST TABLE 12:47Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 31 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 50 GB  |
+  | epyc9 | 170 GB | 0 | 64 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 0 GB | 8 (768 GB, oldest 10.1 h) | 116 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 42 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 47 GB free < floor 50 GB  |
