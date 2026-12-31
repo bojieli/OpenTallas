@@ -50829,3 +50829,13 @@ intel3: ok
 - 2026-12-30 16:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (3 new): epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy). Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-30 16:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
 - 2026-12-30 16:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2578531 on tolerant-swine: rc=78 after 9 s, ended 16:24:55, log none, cmd: --mem 140 --threads 8 --disk 12 --die --hosts epyc9,epyc13,epyc7,epyc10 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DI | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (68 of 150 GB scratch free), epyc13 DRAINING (92 of 
+- 2026-12-30 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 96G; epyc14100% 60G; epyc9 99% 97G; epyc10100% 69G; epyc7100% 72G; intel3 99% 66G;
+# UNIT-FAIL 2026-12-30 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
