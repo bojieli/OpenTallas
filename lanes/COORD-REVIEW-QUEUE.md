@@ -40182,3 +40182,5 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 44 GB free < floor 50 GB  |
+- 2026-12-31 08:24 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2868057 on tolerant-swine: rc=78 after 3 s, ended 08:24:44, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (117 of 150 GB scratch free), epyc8 DRAINING (17 of 
+2026-12-31 08:24:39 KV-HUBHG ALERT hub scratch2 free 19 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
