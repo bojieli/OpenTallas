@@ -52645,3 +52645,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 01:27 PST FLEET watch: epyc10 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 160 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;123 GB /jovial_keller paused=false ;59 GB /vigilant_hofstadter paused=false ; No action by me.
 - 2026-12-31 01:27 PST FLEET load table: 2026-12-31T09:27:42Z | intel2 8.46/112 566GB MemAvailable, disk 99% used | epyc7 8.19/96 639GB MemAvailable, disk 100% used | epyc8 44.34/96 425GB MemAvailable, disk 100% used | epyc9 20.36/96 228GB MemAvailable, disk 99% used | epyc10 47.66/96 86GB MemAvailable, disk 98% used | epyc13 17.80/96 717GB MemAvailable, disk 100% used | epyc14 9.33/96 249GB MemAvailable, disk 100% used | intel3 24.36/112 618GB MemAvailable, disk 99% used
 - OPS-LANE 01:28 PST trend: intel3 scratch2 52533 MB.
+- OPS-LANE 01:30 PST trend: epyc10 scratch2 150935 MB (floor 50 GB), epyc14 scratch2 44710 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 01:30 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
+- 2026-12-31 01:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8243 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
