@@ -1,22 +1,22 @@
 e024ae8053d5	clean	3220c72f6853	PASS (planted M2.W.1 went red; no planted V2 error; DECK-CENSUS rerun queued)	KV-W909-FIX census mid own {} (library-cell V1.S.4=1 only); epyc7 KV-W909-FIX/census/out/result.json
 36036d079e8b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 in via cell VIA_VIA23_1_3_36_36; not checked whether deck-only; sle_cland_w2_e_200
-4491a8aa8e79	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; dsfd_rstg
+# COVERED 12-31: 4491a8aa8e79	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; dsfd_rstg
 ec7663775f8a	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sle_cland_w120_s_s3
 ead44ef520bf	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; ot_s81_cfg7_seq
 c98e1786d65f	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; ot_s81_sstn_base566
 78a9b5059747	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sta_cland_w259_s_s6
-a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sle_cland_w537_w_s10
+# COVERED 12-31: a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1, PDN M2-M5 via stack (power), real per DECK-CENSUS; sle_cland_w537_w_s10
 638a85c6d837	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	dsfd_rstg via-repaired db (DECK-CENSUS v23, from 4491a8aa8e79); not yet re-signed or counted
-4f8f5f9260df	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
-0fefef3a1e32	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
-6805bb03ce73	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: 4f8f5f9260df	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: 0fefef3a1e32	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: 6805bb03ce73	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 ad28edfe596e	dirty	3220c72f6853	PASS (RESIGN-M4 mid run)	V2.M3.AUX.2=1
 20bd2b695e15	dirty	3220c72f6853	PASS (RESIGN-M4 mid run)	V2.M3.AUX.2=1
 28f41a0d19a3	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	ot_s81_cfg7_seq via-repaired db (DECK-CENSUS v23, from ead44ef520bf); not yet re-signed or counted
 0057e5b6e9e7	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	ot_s81_sstn_base566 via-repaired db (DECK-CENSUS v23, from c98e1786d65f); not yet re-signed or counted
 e4f4c09c12b7	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w120_s_s3 via-repaired db (DECK-CENSUS v23, from ec7663775f8a); not yet re-signed or counted
 5b8b4d39d661	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w2_e_200 via-repaired db (DECK-CENSUS v23, from 36036d079e8b)
-33122f38e90e	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: 33122f38e90e	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 e4185f4adcbf	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 47cc5a7b4ea8	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 42f601bf6e2f	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
@@ -26,8 +26,8 @@ c0a48f39d028	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	ot_s81_sstn_p
 f91f25ba9f94	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	dsfd_qbank_N via-repaired db (RESIGN-M4 batch 12, from counted 7aed6bb4203d)
 1c4cb1451a3b	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	kl_dsfd_node_NNfd_c via-repaired db (RESIGN-M4 batch 12, from counted eec9628e5fbe); mid.json other_own V1.S.4=26 (not gating in mid)
 9219c668a99f	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	kl_dsfd_node_LLd_rn via-repaired db (RESIGN-M4 batch 12, from counted 86c785c92ff7)
-d1954d1bfdce	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
-089d7f0226c9	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: d1954d1bfdce	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
+# COVERED 12-31: 089d7f0226c9	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2, PDN M2-M5 via stack (DECK-CENSUS)
 88468f1f8c9b	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w515_s_200 via-repaired db (DECK-CENSUS v23, from 94ded3835e42); not yet re-signed or counted
 9de048809477	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w524 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
 3913e827c5b1	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w553 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
@@ -35,17 +35,17 @@ bf5b5f19dd9b	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair pac
 7ce749e62461	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
 09de8060064c	dirty	3220c72f6853	PASS (DECK-CENSUS control)	kv w652 V2.M3.AUX.2=1 (DECK-CENSUS 12-30); stage1 only, not signed
 b4d6a65c8b84	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
-8bd586b2026d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	qc_cland_w517_s_d4_bci10_codex V2.M3.AUX.2=1
+# COVERED 12-31: 8bd586b2026d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	qc_cland_w517_s_d4_bci10_codex V2.M3.AUX.2=1
 94ded3835e42	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w515_s_200 V2.M3.AUX.2=1
-a440f900f796	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w517_s_301 V2.M3.AUX.2=1
-b733abc12af6	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sta_cland_w515_s_s10_2 V2.M3.AUX.2=1
+# COVERED 12-31: a440f900f796	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sle_cland_w517_s_301 V2.M3.AUX.2=1
+# COVERED 12-31: b733abc12af6	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	sta_cland_w515_s_s10_2 V2.M3.AUX.2=1
 1636ab16f9f3	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
 c2a2a7f06e9d	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX KV via repair packet 12-30 (mid_m2v2 CLEAN)
 5b36f693df4e	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 ffc53f7ab526	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 94377d990e55	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX attn_tr_x via repair packet 12-30 (mid_m2v2 CLEAN)
 e2c22ba84728	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	DECK-CENSUS u3 mid.json on epyc13, read by COUNT 12-31 (replaces the unproven packet claim)
-e024ae8053d5	dirty	3220c72f6853	PASS (RESIGN-M4 control)	kv w909 V2.M3.AUX.2=1 (RESIGN-M4 12-30, mid.json on epyc14, not re-read by COUNT)
+# COVERED 12-31: e024ae8053d5	dirty	3220c72f6853	PASS (RESIGN-M4 control)	kv w909 V2.M3.AUX.2=1 (RESIGN-M4 12-30, mid.json on epyc14, not re-read by COUNT)
 94d209742b6d	clean	3220c72f6853	PASS (DRC-FIX control)	DRC-FIX w1057 repair packet 12-30 (mid_m2v2 CLEAN)
 dcf4ad55c30a	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIGN-M4 correction 12-31, lane-reported; result not read by COUNT)
 d64caf2a18ab	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIGN-M4 correction 12-31, lane-reported; result not read by COUNT)
@@ -59,21 +59,44 @@ d708af86c69e	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIG
 d628aa624689	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIGN-M4 correction 12-31, lane-reported; result not read by COUNT)
 7b672a0fe436	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIGN-M4 12-31, lane-reported; result not read by COUNT)
 1906a798ee8b	dirty	3220c72f6853	PASS (RESIGN-M4 correction)	V2.M3.AUX.2=1 (RESIGN-M4 12-31, lane-reported; result not read by COUNT)
-7923f4927d6b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-b9d0d2c7e68e	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-2ec4f51eabb1	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-a440f900f796	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-473c3a4af73a	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-3f02adb76c7b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-0e32ae482405	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-4f8f5f9260df	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-8bd586b2026d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-f294717dfebf	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-f69b0e6b7152	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-e394b46580c2	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-b733abc12af6	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-b1d53efa4a0d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-583c7fd08e17	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-0fefef3a1e32	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
-6805bb03ce73	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 7923f4927d6b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: b9d0d2c7e68e	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 2ec4f51eabb1	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: a440f900f796	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 473c3a4af73a	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 3f02adb76c7b	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 0e32ae482405	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 4f8f5f9260df	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 8bd586b2026d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: f294717dfebf	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: f69b0e6b7152	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: e394b46580c2	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: b733abc12af6	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: b1d53efa4a0d	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 583c7fd08e17	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 0fefef3a1e32	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: a65c14e59650	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+# COVERED 12-31: 6805bb03ce73	dirty	3220c72f6853	PASS (DECK-CENSUS planted control)	V2.M3.AUX.2=1 (RESIGN-M4 12-31; DECK-CENSUS u3 mid.json read by COUNT)
+089d7f0226c9	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+0e32ae482405	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+0fefef3a1e32	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+2ec4f51eabb1	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+33122f38e90e	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+3f02adb76c7b	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+4491a8aa8e79	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+473c3a4af73a	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+4f8f5f9260df	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+583c7fd08e17	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+6805bb03ce73	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+7923f4927d6b	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+8bd586b2026d	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+a440f900f796	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+a65c14e59650	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+b1d53efa4a0d	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+b733abc12af6	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+b9d0d2c7e68e	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+d1954d1bfdce	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+e024ae8053d5	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+e394b46580c2	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+f294717dfebf	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
+f69b0e6b7152	clean	3220c72f6853	PASS (DECK-CENSUS planted control)	only V2.M3.AUX.2=1 on VDD/VSS grid via VIA23_1_3_36_36: covered by the 25 Dec supply-via yes (COORD 12-31); record v2m3-1231/COVERAGE.tsv 12720df60ea2
