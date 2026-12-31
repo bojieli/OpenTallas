@@ -10742,3 +10742,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1798713904	/srv/opentallas-scratch2/claude/S81-LINK/fd5/in/svcidx_new.odb	?	svcidx_new.odb	deck	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	S81-LINK
 1798713904	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_c/kit/gen/kv3_hg	?	kv3_hg	5_2_route	DRT	fell < 70 % from iteration 3 to 6: 218 -> 86	host-unfit: /srv/opentallas-scratch2 has 44 GB free (< 150 GB scratch floor: draining)	KV-UNR-HG
 1798716604	/srv/opentallas-scratch2/claude/S81-LINK/rs4/0s/mid	?	mid	plant	SILENT	log silent 4.1 h (> 1 h)	no-odb-yet	S81-LINK
+1798718404	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/19bb0b151d7f	?	19bb0b151d7f	plant	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	DECK-CENSUS
+1798718404	/srv/opentallas-scratch2/claude/HOLD-LEAF/t58-A	?	t58-A	5_2_route	SILENT	log silent 1.2 h (> 1 h)	render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/HOLD-LEAF/t58-A/DO_NOT_COUNT	HOLD-LEAF
