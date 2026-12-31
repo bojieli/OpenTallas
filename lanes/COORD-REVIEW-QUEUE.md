@@ -51876,3 +51876,5 @@ intel3: ok
 - 2026-12-30 22:02 PST HOST-DOWN epyc14 since 12-31 06:00 UTC: Timeout, server 88.216.197.85 not responding.
 - OPS-LANE 22:02 PST trend: intel3 scratch2 126527 MB.
 - 2026-12-30 22:03 PST HOST-DOWN epyc14 since 12-31 06:00 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 22:04 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): in.odb plant [SILENT] epyc10: log silent 1.9 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+2026-12-30 22:04:38 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
