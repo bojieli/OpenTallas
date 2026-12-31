@@ -51620,3 +51620,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 20:41 PST DIED [COUNT] ot-run otrun-tolerant-swine-2431549 on tolerant-swine: rc=78 after 1 s, ended 20:41:34, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e30c31447553 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (65 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 20:41 PST DIED [COUNT] ot-run otrun-tolerant-swine-2433386 on tolerant-swine: rc=78 after 1 s, ended 20:41:43, log none, cmd: --hosts epyc9 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/d5ff5524eae1 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (65 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 20:42 PST trend: intel3 scratch2 50352 MB.
+- OPS-LANE 20:44 PST trend: epyc10 scratch2 152714 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+2026-12-30 20:44:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-30 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7958 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
