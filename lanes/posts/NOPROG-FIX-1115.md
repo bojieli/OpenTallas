@@ -6919,3 +6919,10 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 8.8 h job 21.3 h: no new meaningful log line for 8.7 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 217.3 h: no stage log, cpu idle 0.0 cores, job 217.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 217.3 h: no stage log, cpu idle 0.01 cores, job 217.3 h (hung)
+- 2026-12-30 20:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-30 20:52 PST: 108 running jobs, PROGRESSING 74, PLATEAU 0, SLOW 8, NO-PROGRESS 6, PAUSED 20 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc14']
+  NO-PROGRESS epyc13 recip2bf drc stage 110.8 h job 110.8 h: no new meaningful log line for 110.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS intel2 svc_lo_dsdv_svc_rs__t2 4_1_cts stage 15.1 h job 15.1 h: no new meaningful log line for 8.1 h; last: [WARNING STA-0450] virtual clock vclk can not be propagated.
+  NO-PROGRESS epyc13 ee006cb4943b sta_new stage 11.0 h job 21.5 h: no new meaningful log line for 10.8 h; last: STA end
+  NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 9.8 h job 22.3 h: no new meaningful log line for 9.7 h; last: STA end
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 218.3 h: no stage log, cpu idle 0.0 cores, job 218.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 218.3 h: no stage log, cpu idle 0.01 cores, job 218.3 h (hung)
