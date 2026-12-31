@@ -52060,3 +52060,6 @@ intel3: ok
 - 2026-12-30 23:01 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-30 23:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 98 containers {'NO-PROGRESS': 2, 'YOUNG': 36, 'NO-DATA': 26, 'PROGRESS': 13, 'PAUSED': 21}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 33.3 h] REPORT-ONLY: lane-own kit (D; epyc9 acl s2close.queue [NO-PROGRESS: no new non-iteration log line for 14.8 h] REPORT-ONLY: lane-own kit (S
 - OPS-LANE 23:02 PST trend: intel3 scratch2 117381 MB.
+- OPS-LANE 23:04 PST trend: epyc10 scratch2 113388 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+2026-12-30 23:04:38 KV-HUBHG ALERT hub scratch2 free 39 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-30 23:05 PST FLEET watch: epyc10 MemAvailable 3.2% (line 10%, level 2). Top 3 by memory: 198 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;61 GB /prd-s2eco-lf-pv67-r2 paused=false oth-ubuntu-2339626-1798645253;60 GB /vigilant_hofstadter paused=false ; No action by me.
