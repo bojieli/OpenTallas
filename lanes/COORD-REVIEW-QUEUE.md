@@ -51150,3 +51150,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 18:02 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): in.odb plant [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 18:03 PST SMELL [SMELL-WATCH -> QC-SIGN-A; cc COORD] 1 kit-class(es): cores macros_only_0 [SILENT] epyc9: log silent 1.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 18:03 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 48 GB, load 43.40 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 18:03 PST FLEET HOSTS TABLE 2026-12-30 18:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 482 / 1007 | 74 | 13.52 / 96 | ? / ? | -
+  epyc8 | 230 / 1007 | 82 | 65.83 / 96 | ? / ? | -
+  epyc9 | 367 / 1007 | 93 | 19.02 / 96 | ? / ? | -
+  epyc10 | 330 / 1007 | 86 | 68.03 / 96 | ? / ? | -
+  epyc13 | 593 / 1007 | 84 | 31.01 / 96 | ? / ? | -
+  epyc14 | 68 / 1007 | 48 | 43.40 / 96 | ? / ? | MEM<100GB
+  intel3 | 435 / 1007 | 62 | 19.93 / 112 | ? / ? | -
+  intel2 | 566 / 1007 | 40 | 18.41 / 112 | ? / ? | -

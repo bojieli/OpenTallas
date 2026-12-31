@@ -12119,3 +12119,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-30 17:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 41 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 17:54 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 44 GB, falling 41 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): QC-CB 4 GB/h units oth-ubuntu-1666269-1798636599,oth-ubuntu-1753818-1798636796,oth-ubuntu-254157-1798626633,oth-ubuntu-3726217-1798625336 +1; moved 1 GB/h; TOOLFIX 0 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file ALERT top writer lane QC-CB (/srv/opentallas-scratch2/claude/QC-CB, 4 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
 - 2026-12-30 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7793 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-30 18:03 PST FLEET HOSTS TABLE 2026-12-30 18:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 482 / 1007 | 74 | 13.52 / 96 | ? / ? | -
+  epyc8 | 230 / 1007 | 82 | 65.83 / 96 | ? / ? | -
+  epyc9 | 367 / 1007 | 93 | 19.02 / 96 | ? / ? | -
+  epyc10 | 330 / 1007 | 86 | 68.03 / 96 | ? / ? | -
+  epyc13 | 593 / 1007 | 84 | 31.01 / 96 | ? / ? | -
+  epyc14 | 68 / 1007 | 48 | 43.40 / 96 | ? / ? | MEM<100GB
+  intel3 | 435 / 1007 | 62 | 19.93 / 112 | ? / ? | -
+  intel2 | 566 / 1007 | 40 | 18.41 / 112 | ? / ? | -
