@@ -39450,3 +39450,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:29 PST trend: intel3 scratch2 46241 MB.
 - 2026-12-31 05:30 PST FLEET epyc14 scratch2 free 35 GB (< 150): fleet floor alarm
 - 2026-12-31 05:30 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is 137.5 h old (> 12 h); no counted database is released;
+- 05:30 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 05:30 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): elemB_0f5c84952a74.odb plant [SILENT] epyc10: log silent 2.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
