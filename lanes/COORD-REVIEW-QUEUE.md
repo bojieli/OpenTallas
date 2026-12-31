@@ -51140,3 +51140,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:59 PST DIED [COUNT] ot-run otrun-tolerant-swine-4016173 on tolerant-swine: rc=78 after 4 s, ended 17:59:40, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/e30c31447553 --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (74 of 150 GB scratch free); a draining host takes no
 - 2026-12-30 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7793 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 18:00 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.9 h old (> 12 h); no counted database is released;
+- 2026-12-30 18:00 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:00
