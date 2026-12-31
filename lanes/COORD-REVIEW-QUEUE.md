@@ -39229,3 +39229,5 @@ intel3: ot-disk-autoprune.service
 - 04:30 DIE-QC epyc14 scratch2 free 39 GB, falling -7 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 04:31 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 04:32 PST trend: epyc10 scratch2 120414 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 04:34 PST trend: intel3 scratch2 48569 MB.
+- 2026-12-31 04:34 PST FLEET ALERT epyc8 scratch2 free 37 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
