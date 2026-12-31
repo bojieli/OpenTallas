@@ -14232,3 +14232,4 @@
 - 2026-12-31 06:47 PST FLEET-FIX ALARM epyc7 root fs / free 159 GB < 160 GB (scratch3 is on /)
 - 2026-12-31 06:50 PST FLEET epyc8 disk 06:50 PST: 100% used, 17 GB free (posted on change only: bucket or >=15 GB step; last 35 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-31 06:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 06:50 PST FLEET watch: epyc10 MemAvailable 7.9% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;77 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;67 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507; No action by me.
