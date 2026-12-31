@@ -14038,3 +14038,4 @@
 - 2026-12-30 21:20 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 21:20
 - 2026-12-30 21:20 PST FLEET ALERT delete-guard on epyc13: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.2 h old (> 12 h); no counted database is released;
 - 2026-12-30 21:20 PST FLEET load table: 2026-12-31T05:20:35Z | intel2 8.74/112 523GB MemAvailable, disk 99% used | epyc7 25.78/96 566GB MemAvailable, disk 99% used | epyc8 45.15/96 413GB MemAvailable, disk 100% used | epyc9 18.44/96 500GB MemAvailable, disk 100% used | epyc10 108.34/96 90GB MemAvailable, disk 98% used | epyc13 15.92/96 711GB MemAvailable, disk 100% used | epyc14 no ssh answer | intel3 5.51/112 714GB MemAvailable, disk 98% used
+- 2026-12-30 21:22 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 129.2 h old (> 12 h); no counted database is released;
