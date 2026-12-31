@@ -39487,3 +39487,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:44 PST trend: intel3 scratch2 46241 MB.
 2026-12-31 05:44:39 KV-HUBHG ALERT hub scratch2 free 30 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 05:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8498 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 05:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 9 GB free (step 10 GB: at 0 every lane stops) at 2026-12-31T13:45:01Z. Grew most since the last run: /tmp/release-tree-plan.2341061.6y83g9sg +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=347182MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7709MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1092MB /tmp/claude-1000/phyb/xfer=562MB 
