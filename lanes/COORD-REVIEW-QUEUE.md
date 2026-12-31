@@ -40865,3 +40865,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 11:29 PST DIED [COUNT] ot-run otrun-tolerant-swine-1939196 on tolerant-swine: rc=78 after 3 s, ended 11:29:14, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 11:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 11:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 84 containers {'NO-PROGRESS': 1, 'YOUNG': 7, 'NO-DATA': 17, 'PROGRESS': 4, 'PAUSED': 55}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 35.1 h] REPORT-ONLY: lane-own kit (D
+- 11:30 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 11:31 PST trend: intel3 scratch2 38150 MB.
+- 2026-12-31 11:32 PST [PLACE-S81-LEAF watch] LIVE
