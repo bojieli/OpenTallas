@@ -50826,3 +50826,5 @@ intel3: ok
   | epyc13 | 595 GB | 0 | 92 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | 58 GB | 3 (395 GB, oldest 0.1 h) | 59 GB free | new job folders REFUSED (DRAINING) |
   | intel3 | 192 GB | 0 | 67 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 16:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (3 new): epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy). Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-30 16:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: no rt/current ; epyc14: ot-run backend check failed
