@@ -51301,3 +51301,4 @@ intel3: ok
   | epyc13 | 502 GB | 0 | 71 GB free | new job folders REFUSED (DRAINING) |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 48 GB free < floor 50 GB  |
   | intel3 | 320 GB | 0 | 52 GB free | new job folders REFUSED (DRAINING) |
+- 2026-12-30 18:58 PST FLEET ALERT epyc8 scratch2 free 78 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
