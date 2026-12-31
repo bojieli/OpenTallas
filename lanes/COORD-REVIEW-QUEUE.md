@@ -39106,3 +39106,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 286 / 1007 | 38 | 5.10 / 96 | ? / ? | -
   intel3 | 677 / 1007 | 44 | 13.88 / 112 | ? / ? | -
   intel2 | 526 / 1007 | 32 | 16.35 / 112 | ? / ? | -
+- 2026-12-31 04:09 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2495970 on tolerant-swine: rc=78 after 2 s, ended 04:09:01, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (116 of 150 GB scratch free), epyc8 DRAINING (38 of 
+- 2026-12-31 04:09 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-1337893 on loved-redfish: rc=78 after 3 s, ended 12:08:58, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
