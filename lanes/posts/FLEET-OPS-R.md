@@ -12454,3 +12454,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-31 09:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 17 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-31 09:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8738 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 09:54 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 18 GB, falling 2 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): QC-CB 2 GB/h units oth-ubuntu-1666269-1798636599,oth-ubuntu-1753818-1798636796,oth-ubuntu-254157-1798626633,oth-ubuntu-3726217-1798625336 +1; moved 1 GB/h; precheck-cache 0 GB/h; ARCHIVE-SPACE-1223 0 GB/h; AUTO-CLOSE 0 GB/h AUTO-RETIRE would run on intel2 (superseded source trees only), OFF: no approval switch file ALERT top writer lane QC-CB (/srv/opentallas-scratch2/claude/QC-CB, 2 GB written in the last hour) on intel2: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-31 10:03 PST FLEET HOSTS TABLE 2026-12-31 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 891 / 1007 | 21 | 11.51 / 96 | ? / ? | -
+  epyc8 | 716 / 1007 | 16 | 3.62 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 5 | 2.10 / 96 | ? / ? | -
+  epyc10 | 129 / 1007 | 105 | 44.30 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 38 | 2.07 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 4.46 / 96 | ? / ? | -
+  intel3 | 730 / 1007 | 39 | 8.48 / 112 | ? / ? | -
+  intel2 | 595 / 1007 | 17 | 5.05 / 112 | ? / ? | -

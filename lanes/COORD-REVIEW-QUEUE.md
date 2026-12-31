@@ -40534,3 +40534,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 10:01 PST DIED [COUNT] ot-run otrun-tolerant-swine-390079 on tolerant-swine: rc=78 after 3 s, ended 10:01:43, log none, cmd: --hosts epyc13 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/db22e890b443 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 10:02 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 2.75
 - 2026-12-31 10:02 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 10:03 PST FLEET HOSTS TABLE 2026-12-31 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 891 / 1007 | 21 | 11.51 / 96 | ? / ? | -
+  epyc8 | 716 / 1007 | 16 | 3.62 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 5 | 2.10 / 96 | ? / ? | -
+  epyc10 | 129 / 1007 | 105 | 44.30 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 38 | 2.07 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 4.46 / 96 | ? / ? | -
+  intel3 | 730 / 1007 | 39 | 8.48 / 112 | ? / ? | -
+  intel2 | 595 / 1007 | 17 | 5.05 / 112 | ? / ? | -
