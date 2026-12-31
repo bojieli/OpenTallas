@@ -13964,3 +13964,4 @@
 - 2026-12-30 18:40 PST FLEET-FIX URGENT TO COORD (direct): local machine / free 19 GB < 20 GB
 - 2026-12-30 18:40 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 18:40
 - 2026-12-30 18:40 PST FLEET watch: epyc10 MemAvailable 8.3% (line 10%, level 1). Top 3 by memory: 241 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;97 GB /otc-4001307-16401 paused=false oth-ubuntu-1399206-1798625338;78 GB /otc-3804493-32262 paused=false oth-ubuntu-3783408-1798612432; No action by me.
+- 2026-12-30 18:42 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.5 h old (> 12 h); no counted database is released;
