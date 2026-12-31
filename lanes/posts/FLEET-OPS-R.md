@@ -12188,3 +12188,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 543 / 1007 | 42 | 18.10 / 112 | ? / ? | -
 - 2026-12-30 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-30 20:08 PST HOST-REPORT 2026-12-30 20:05 | tolera L17.62/112 units0 free43G | loved- L19.80/96 units11 free62G | outgoi L52.89/96 units31 free65G | renewe L19.61/96 units13 free79G | civil- L99.93/96 units33 free145G | mighty L17.60/96 units11 free64G | exact- L25.85/96 units30 free49G | helped L16.20/112 units12 free50G | HOST-CAPS 1 flagged: epyc14:unread | TOOL-COPY ok
+- 2026-12-30 20:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 43 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
