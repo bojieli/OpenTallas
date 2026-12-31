@@ -41561,3 +41561,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 15:06 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-31T23:05:01Z.
 - 2026-12-31 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-31 15:07 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 97 GB, load 108.15 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 15:07 PST FLEET HOSTS TABLE 2026-12-31 15:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 3.97 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 14 | 1.99 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 5 | 2.05 / 96 | ? / ? | -
+  epyc10 | 61 / 1007 | 97 | 108.15 / 96 | ? / ? | MEM<100GB
+  epyc13 | 843 / 1007 | 36 | 2.53 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.98 / 96 | ? / ? | -
+  intel3 | 827 / 1007 | 26 | 3.72 / 112 | ? / ? | -
+  intel2 | 571 / 1007 | 12 | 7.10 / 112 | ? / ? | -
