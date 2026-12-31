@@ -52179,3 +52179,5 @@ intel3: ok
 - 2026-12-30 23:30 PST FLEET epyc14 scratch2 free 48 GB (< 150): fleet floor alarm
 - 2026-12-30 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8123 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 23:30 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 131.5 h old (> 12 h); no counted database is released;
+- 23:30 DIE-QC epyc14 scratch2 free 48 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-30 23:30 PST SMELL [SMELL-WATCH -> C1X-A; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t8 4_1_cts [CTS] intel3: CTS stage 2.1 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 83 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
