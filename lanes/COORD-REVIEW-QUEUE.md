@@ -51234,3 +51234,6 @@ intel3: ok
 - 2026-12-30 18:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 7823 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-30 18:30 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 126.3 h old (> 12 h); no counted database is released;
 - 2026-12-30 18:30 PST DIED [COUNT] ot-run otrun-tolerant-swine-364869 on tolerant-swine: rc=78 after 2 s, ended 18:30:30, log none, cmd: --hosts intel3 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/112bac378925 --mem 8 --threads 1 -- docker run --rm --networ | class=NOT-RUN cause=NOT-RUN every requested host is draining: intel3 DRAINING (44 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 18:31 PST trend: intel3 scratch2 45520 MB.
+- 2026-12-30 18:31 PST HOST-DOWN epyc14 since 12-31 02:29 UTC: Timeout, server 88.216.197.85 not responding.
+- 2026-12-30 18:31 PST [PLACE-S81-LEAF watch] LIVE
