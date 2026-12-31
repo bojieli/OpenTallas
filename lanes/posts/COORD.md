@@ -14182,3 +14182,4 @@
 - 2026-12-31 04:11 PST FLEET watch: epyc9 MemAvailable 5.8% (line 6%, level 1). Top 3 by memory: 279 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;229 GB /otc-483778-17660 paused=false oth-ubuntu-706179-1798677986;106 GB /otc-3907792-19710 paused=false oth-ubuntu-2850286-1798689836; No action by me.
 - 2026-12-31 04:16 PST FLEET watch: epyc9 MemAvailable 2.3% (line 6%, level 2). Top 3 by memory: 292 GB /otc-2863392-26306 paused=false oth-ubuntu-865725-1798678472;249 GB /otc-483778-17660 paused=false oth-ubuntu-706179-1798677986;108 GB /otc-3907792-19710 paused=false oth-ubuntu-2850286-1798689836; No action by me.
 - 2026-12-31 04:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 38G; epyc14100% 39G; epyc9100% 67G; epyc10 99% 119G; epyc7100% 26G; intel3 99% 48G;

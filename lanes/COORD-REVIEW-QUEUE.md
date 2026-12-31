@@ -39200,3 +39200,13 @@ intel3: ot-disk-autoprune.service
 2026-12-31 04:24:39 KV-HUBHG ALERT hub scratch2 free 33 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 04:24 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-420600 on mighty-parakeet: rc=78 after 3 s, ended 12:24:46, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (42 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 04:24 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-3929665 on renewed-glider: rc=78 after 1 s, ended 12:24:48, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (66 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 38G; epyc14100% 39G; epyc9100% 67G; epyc10 99% 119G; epyc7100% 26G; intel3 99% 48G;
+# UNIT-FAIL 2026-12-31 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
