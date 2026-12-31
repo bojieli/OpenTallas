@@ -39688,3 +39688,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:20 PST trend: intel3 scratch2 45049 MB.
 - 2026-12-31 06:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 06:20 PST DIED [SVC-HI] ot-run otrun-civil-redfish-2011579 on civil-redfish: rc=78 after 1 s, ended 14:20:07, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (108 of 150 GB scratch free); a draining host takes 
+- 2026-12-31 06:20 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 108 GB, load 42.21 (hw threads 96), job threads ?/?. Redirect the next launches.
