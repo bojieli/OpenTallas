@@ -41379,3 +41379,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 14:11 PST FLEET ALERT epyc8 scratch2 free 14 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-31 14:12 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2026-12-31T22:10:01Z.
 - OPS-LANE 14:12 PST trend: intel3 scratch2 30975 MB.
+- OPS-LANE 14:14 PST trend: epyc10 scratch2 104340 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
