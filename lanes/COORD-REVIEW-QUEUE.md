@@ -52185,3 +52185,5 @@ intel3: ok
 - 2026-12-30 23:31 PST SMELL [SMELL-WATCH -> S81-LINK; cc COORD] 1 kit-class(es): mid plant [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-30 23:31 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 92 GB, load 18.74 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-30 23:31 PST FLEET ALERT epyc8 scratch2 free 56 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-30 23:31 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 109 GB, load 89.46 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 23:31 PST [PLACE-S81-LEAF watch] LIVE
