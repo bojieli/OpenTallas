@@ -51043,3 +51043,14 @@ intel3: ok
 - 2026-12-30 17:26 PST STATE [MERGE-QUEUE-1 src-refresh -> COORD] REPLICA DRIFT (a file copied to only some of a die's gen_hosts copies; the wave gens on any of them). Copy to all copies with: ot-src-refresh put --die <die> <path>...  s81_head: 1 CODE file(s) differ across 2 copies (1 new): physical/die_plan/s81_head/kit_wave/kit_rtl.sh (differs on epyc14 vs epyc8; newest epyc8 11-16 01:27) ;; s81_head: 19 plan/data file(s) under physical/ differ (flag only)
 - 2026-12-30 17:26 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-30 17:26 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; epyc14 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy) ; epyc14 /usr/local/bin/ot-oom-age differs from main tools/fleet/ot-oom-age (live-only copy)
+- OPS-LANE 17:26 PST trend: intel3 scratch2 65167 MB.
+# UNIT-FAIL 2026-12-30 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,m11-ledger-push.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: SSH-FAILED
+intel3: ot-disk-autoprune.service
+- 2026-12-30 17:27 PST FLEET ALERT epyc8 scratch2 free 101 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
