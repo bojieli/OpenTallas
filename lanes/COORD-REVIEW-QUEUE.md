@@ -51280,3 +51280,5 @@ intel3: ok
   NO-PROGRESS epyc10 be95616542fa sta_new stage 8.8 h job 20.3 h: no new meaningful log line for 8.8 h; last: STA end
   NO-PROGRESS epyc10 tool2 m8w stage 6.3 h job 6.4 h: no new meaningful log line for 6.2 h; last: M8W PLANT.W.4 2
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 216.3 h: no stage log, cpu idle 0.0 cores, job 216.3 h (hung)
+- 2026-12-30 18:54 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 79 GB of 1007, scratch2 free 170 GB, load 72.80 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-30 18:54 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 77 GB, falling 15 GB/h, floor 50 GB in 1.8 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): DRC-FIX 12 GB/h units oth-ubuntu-234932-1798293931,oth-ubuntu-2629135-1798684557,oth-ubuntu-2629179-1798684557,oth-ubuntu-2727659-1798685188 +5; S81-STREET 1 GB/h; AUTO-CLOSE 0 GB/h; C1X-A 0 GB/h; C1X-B 0 GB/h AUTO-RETIRE would run on epyc13 (superseded source trees only), OFF: no approval switch file (cron disk_rate.py; read-only)
