@@ -51103,3 +51103,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 17:50 PST FLEET epyc8 disk 17:50 PST: 99% used, 82 GB free (posted on change only: bucket or >=15 GB step; last 101 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-30 17:50 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.7 h old (> 12 h); no counted database is released;counted-db guard FAIL-CLOSED: archived_dbs.txt is 125.8 h old (> 12 h); no counted database is released;
 - 2026-12-30 17:50 PST FLEET WATCH FAILED: could not read epyc14 MemAvailable at 17:50
+- 2026-12-30 17:51 PST ALERT [KIT-WAVE -> COORD, FLEET-OPS-R] hub disk floor held 2 ticks: hub disk low: /srv/opentallas-scratch2 41 GB free < 64 GB. Hub writers only are held (launches whose gen host is the hub); build-host launches continue. Top hub writers: unknown
+- OPS-LANE 17:50 PST trend: epyc10 scratch2 89143 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
+- OPS-LANE 17:51 PST trend: intel3 scratch2 63124 MB.
