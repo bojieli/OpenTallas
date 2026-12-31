@@ -53094,3 +53094,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 03:21 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-388405 on loved-redfish: rc=78 after 4 s, ended 11:21:53, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (25 of 150 GB scratch free); a draining host takes no
 - 2026-12-31 03:21 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3915350 on mighty-parakeet: rc=78 after 3 s, ended 11:21:57, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (52 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 03:22 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-3223076 on renewed-glider: rc=78 after 2 s, ended 11:22:00, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (66 of 150 GB scratch free); a draining host takes no
+- OPS-LANE 03:24 PST trend: intel3 scratch2 46035 MB.
+2026-12-31 03:24:38 KV-HUBHG ALERT hub scratch2 free 33 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 41G; epyc14100% 36G; epyc9100% 67G; epyc10 99% 121G; epyc7100% 26G; intel3 99% 45G;
+# UNIT-FAIL 2026-12-31 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
