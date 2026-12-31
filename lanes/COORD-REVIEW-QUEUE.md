@@ -51124,3 +51124,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:56 PST trend: intel3 scratch2 64925 MB.
 - OPS-LANE 17:56 PST trend: epyc10 scratch2 89142 MB (floor 50 GB), epyc14 scratch2  MB (floor 150 GB).
 - 2026-12-30 17:56 PST DIED [hub-coord] ot-run oth-ubuntu-3783894-1798658933 on tolerant-swine: rc=20 after 23296 s, ended 17:56:36, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/LOGICFIX-COL/run/op3_pv0c1de895.log, cmd: --mem 100 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/COL-REBUILD/prep/pv0c1de895 --hosts epyc14 -- env OT_STAGE=2 OT_HEAVY | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./w/ant.log: [INFO ANT-0001] Found 0 pin violations. | evidence=./w/ant.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./w/ant.log: Features included (+) or not (-): +GPU +GUI +Python ./w/ant.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./w/ant.log: Components of this program may be licensed under more restrictive licenses which 
+- 2026-12-30 17:56 PST FLEET-FIX HOST TABLE 01:56Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 41 GB free < floor 150 GB  |
+  | epyc7 | 325 GB | 0 | 74 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 71 GB | 0 | 84 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 326 GB | 0 | 93 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 162 GB | 0 | 87 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | 564 GB | 0 | 85 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | ? | 0 | ? | new folders ok |
+  | intel3 | 236 GB | 0 | 63 GB free | new job folders REFUSED (DRAINING) |
