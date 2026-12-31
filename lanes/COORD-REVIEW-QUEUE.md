@@ -41539,3 +41539,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:59 PST trend: epyc10 scratch2 100015 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 14:59 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 22:59Z: MemAvailable 74 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-31 15:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 15:00 PST NOTICE [NOPROG-WATCHDOG -> QC-CB] NO-PROGRESS on your own kit /srv/opentallas-scratch3/claude/rt-data/126544e98d5f (epyc10 oth-ubuntu-3247411-1798657507 run, job 24.9 h): no new non-iteration log line for 12.5 h; last meaningful line 12.5 h ago (18/18 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3247411-1798657507 <why>.
