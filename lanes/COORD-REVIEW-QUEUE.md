@@ -51162,3 +51162,4 @@ intel3: ot-disk-autoprune.service
   intel2 | 566 / 1007 | 40 | 18.41 / 112 | ? / ? | -
 2026-12-30 18:04:38 KV-HUBHG ALERT hub scratch2 free 41 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-30 18:05 PST FLEET-FIX ALARM local machine / free 21 GB < 40 GB
+- 2026-12-30 18:06 PST DONE 18:05 hourly: 636 any / 110 current (+0 / -1 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
