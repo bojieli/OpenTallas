@@ -51421,3 +51421,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-30 19:50 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 35 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-30 19:51 PST DISK-WARN epyc13 /srv/opentallas-scratch2: only 74 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-30 19:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 42 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 19:51 PST trend: intel3 scratch2 51727 MB.
+- 2026-12-30 19:51 PST DIED [COUNT] ot-run otrun-tolerant-swine-1597410 on tolerant-swine: rc=78 after 4 s, ended 19:51:48, log none, cmd: --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/COUNT/cellmk/d756502a5b4a --mem 8 --threads 1 -- docker run --rm --network | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (61 of 150 GB scratch free); a draining host takes no
