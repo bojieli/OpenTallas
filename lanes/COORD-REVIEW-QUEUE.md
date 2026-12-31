@@ -40082,3 +40082,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 08:05 PST HOST-REPORT 2026-12-31 08:05 | tolera L7.52/112 units0 free20G | loved- L6.85/96 units5 free26G | outgoi L7.24/96 units19 free18G | renewe L2.94/96 units4 free6G | civil- L33.43/96 units19 free102G | mighty L1.93/96 units1 free39G | exact- L3.36/96 units24 free39G | helped L7.84/112 units9 free45G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 08:05 PST trend: intel3 scratch2 45264 MB.
 - 2026-12-31 08:05 PST DONE 08:05 hourly: 636 any / 122 current (+0 / +0 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-31 08:07 PST FLEET ALERT epyc8 scratch2 free 17 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-31 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
