@@ -51055,3 +51055,4 @@ epyc14: SSH-FAILED
 intel3: ot-disk-autoprune.service
 - 2026-12-30 17:27 PST FLEET ALERT epyc8 scratch2 free 101 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-30 17:28 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 43 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-30 17:29 PST DIED [TOOLFIX] ot-run otrun-loved-redfish-1337446 on loved-redfish: rc=78 after 3 s, ended 01:28:59, log none, cmd: --mem 14 --threads 2 --hosts localhost --dir /srv/opentallas-scratch2/claude/TOOLFIX/basekit -- python3 -I /srv/opentallas-scratch2/claude/T | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (74 of 150 GB scratch free); a draining host takes no
