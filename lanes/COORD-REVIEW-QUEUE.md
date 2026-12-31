@@ -51215,3 +51215,15 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-30 18:25 PST STATE [MERGE-QUEUE-1 src-refresh -> COORD] REPLICA DRIFT (a file copied to only some of a die's gen_hosts copies; the wave gens on any of them). Copy to all copies with: ot-src-refresh put --die <die> <path>...  s81_head: 68228 CODE file(s) differ across 2 copies (68228 new): physical/abi3/check_pg_before_route.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_grt_hold_eco.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_icg_en_adjacent.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_outflop_band.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_access.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_keepout.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pin_keepout2.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_q_pinflop_band_cpr.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_A_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_A_trk_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_B_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); physical/abi3/dsrom_qframe_B_trk_place.tcl (differs on epyc14 vs epyc8; newest epyc14 11-16 01:27); ... +68216 more ;; s81_head: 70968 plan/data file(s) under physical/ differ (flag only)
+- OPS-LANE 18:26 PST trend: intel3 scratch2 45520 MB.
+- 2026-12-30 18:27 PST FLEET-FIX HOST TABLE 02:27Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 45 GB free < floor 150 GB  |
+  | epyc7 | 295 GB | 0 | 69 GB free | new job folders REFUSED (DRAINING) |
+  | epyc8 | 93 GB | 0 | 80 GB free | new job folders REFUSED (DRAINING) |
+  | epyc9 | 332 GB | 0 | 93 GB free | new job folders REFUSED (DRAINING) |
+  | epyc10 | 49 GB | 0 | 205 GB free | new folders ok |
+  | epyc13 | 564 GB | 0 | 78 GB free | new job folders REFUSED (DRAINING) |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 48 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 44 GB free < floor 50 GB  |
