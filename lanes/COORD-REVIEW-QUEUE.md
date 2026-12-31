@@ -52746,3 +52746,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 02:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 8273 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 02:00 PST FLEET epyc14 scratch2 free 44 GB (< 150): fleet floor alarm
 - 2026-12-31 02:00 PST FLEET ALERT delete-guard on epyc7: counted-db guard FAIL-CLOSED: archived_dbs.txt is 133.9 h old (> 12 h); no counted database is released;
+- 02:00 DIE-QC epyc14 scratch2 free 44 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 02:00 PST trend: epyc10 scratch2 145818 MB (floor 50 GB), epyc14 scratch2 44489 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 02:01 PST [PLACE-S81-LEAF watch] LIVE
