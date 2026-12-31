@@ -51955,3 +51955,4 @@ intel3: ok
 - 2026-12-30 22:31 PST SMELL [SMELL-WATCH -> QC-QFD; cc COORD] 1 kit-class(es): mid plant [SILENT] epyc10: log silent 2.6 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - OPS-LANE 22:32 PST trend: intel3 scratch2 124136 MB.
 - 2026-12-30 22:36 PST DIED [SVC-HI] ot-run otrun-civil-redfish-1708894 on civil-redfish: rc=78 after 4 s, ended 06:36:52, log /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B/run.log, cmd: --mem 24 --threads 2 --disk 1 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/enets_B -- bash /srv/ | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (117 of 150 GB scratch free); a draining host takes 
+- OPS-LANE 22:37 PST trend: intel3 scratch2 124136 MB.
