@@ -51334,3 +51334,4 @@ intel3: ok
 - OPS-LANE 19:06 PST trend: intel3 scratch2 54049 MB.
 - 2026-12-30 19:06 PST FLEET-FIX ALARM local machine / free 20 GB < 40 GB
 - 2026-12-30 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-30 19:09 PST 18:05 hourly: signed any plan 636 | current 110 (was 636/110 at 17:05; +0/+0). Types signed: S81 6 HEAD 0 QC 9 KV 5 HBM 86 + 4t. Deferred hbm:4,head:31,kv:82,qc:171,s81:114, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
