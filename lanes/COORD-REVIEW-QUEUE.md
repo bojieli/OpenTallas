@@ -39303,3 +39303,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 05:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 8.91
 - 2026-12-31 05:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 05:00 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 114 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-31 05:00 PST NOTICE [NOPROG-WATCHDOG -> QC-CB] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/QC-CB/nk_mdrc2 (epyc10 oth-ubuntu-3247411-1798657507 wdef, job 14.6 h): no new non-iteration log line for 13.4 h; last meaningful line 13.4 h ago (4/4 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3247411-1798657507 <why>.
