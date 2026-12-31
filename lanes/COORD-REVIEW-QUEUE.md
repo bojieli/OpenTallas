@@ -39287,3 +39287,5 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 recip2bf drc stage 118.8 h job 118.8 h: no new meaningful log line for 118.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 226.3 h: no stage log, cpu idle 0.0 cores, job 226.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 226.3 h: no stage log, cpu idle 0.0 cores, job 226.3 h (hung)
+- OPS-LANE 04:52 PST trend: epyc10 scratch2 118947 MB (floor 50 GB), epyc14 scratch2 39262 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 04:52 PST FLEET watch: epyc10 MemAvailable 3.2% (line 10%, level 2). Top 3 by memory: 98 GB /jovial_keller paused=false ;78 GB /dpkit-kv3_hg_v1p2-3495491 paused=false oth-ubuntu-3368542-1798691908;74 GB /dpkit-kv3_hg_v1__r889141819-3678374 paused=false oth-ubuntu-655559-1798695982; No action by me.

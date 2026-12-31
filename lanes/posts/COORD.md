@@ -14194,3 +14194,4 @@
 - 2026-12-31 04:42 PST FLEET watch: epyc10 MemAvailable 6.5% (line 10%, level 1). Top 3 by memory: 98 GB /jovial_keller paused=false ;76 GB /dpkit-kv3_hg_v1p2-3495491 paused=false oth-ubuntu-3368542-1798691908;65 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338; No action by me.
 - 2026-12-31 04:49 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 116 GB, load 37.93 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-31 04:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 04:52 PST FLEET watch: epyc10 MemAvailable 3.2% (line 10%, level 2). Top 3 by memory: 98 GB /jovial_keller paused=false ;78 GB /dpkit-kv3_hg_v1p2-3495491 paused=false oth-ubuntu-3368542-1798691908;74 GB /dpkit-kv3_hg_v1__r889141819-3678374 paused=false oth-ubuntu-655559-1798695982; No action by me.
