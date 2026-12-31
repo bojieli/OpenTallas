@@ -51117,3 +51117,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc10 f7e5e165a742 sta_new stage 6.8 h job 19.3 h: no new meaningful log line for 6.7 h; last: STA end
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 215.3 h: no stage log, cpu idle 0.0 cores, job 215.3 h (hung)
   NO-PROGRESS intel3 v3a2_bind - stage 0.0 h job 215.3 h: no stage log, cpu idle 0.0 cores, job 215.3 h (hung)
+- 2026-12-30 17:53 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 48 GB, load 43.40 (hw threads 96), job threads ?/?. Redirect the next launches.
