@@ -44901,3 +44901,4 @@ intel3: ok
   epyc14 | 327 / 1007 | 38 | 3.83 / 96 | ? / ? | -
   intel3 | 670 / 1007 | 174 | 4.45 / 112 | ? / ? | -
   intel2 | 573 / 1007 | 2 | 6.57 / 112 | ? / ? | -
+- 2027-01-01 10:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
