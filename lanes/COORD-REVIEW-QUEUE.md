@@ -43297,3 +43297,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 00:05 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 7 GB free (step 10 GB: at 0 every lane stops) at 2027-01-01T08:05:01Z. Grew most since the last run: /home/ubuntu/wt-repairmode +794MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - OPS-LANE 00:05 PST trend: intel3 scratch2 24905 MB.
 - 2027-01-01 00:05 PST DONE 00:05 hourly: 636 any / 122 current (+0 / +0 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 00:06 PST trend: epyc10 scratch2 20156 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
