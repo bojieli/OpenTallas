@@ -44134,3 +44134,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 04:47 PST trend: intel3 scratch2 21475 MB.
 - 2027-01-01 04:47 PST DIED [KV-UNR-HG] ot-run oth-ubuntu-242301-1798734912 on civil-redfish: rc=2 after 72757 s, ended 12:47:45 env=wave+10, log /srv/opentallas-scratch2/claude/KV-UNR-HG/log/kv3_hg_v1p2.c.route.run.log, cmd: --strict-host --no-spill --disk 90 --mem 128 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p2_c --hosts epyc10 - | class=ROUTE-FAIL cause=make: *** [Makefile:589: do-5_2_route] Error 1
 - 2027-01-01 04:47 PST [PLACE-S81-LEAF watch] LIVE
+- 2027-01-01 04:49 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 12:49Z
