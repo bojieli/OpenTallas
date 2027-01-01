@@ -10645,3 +10645,14 @@
 - 2027-01-01 08:02 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 16:02Z
 - 2027-01-01 08:05 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 5 GB free (step 10 GB: at 0 every lane stops) at 2027-01-01T16:05:01Z. Grew most since the last run: /home/ubuntu/OpenTallas +87MB; /home/ubuntu/wt-repairmode +794MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2027-01-01 08:07 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:07Z
+- 2027-01-01 08:10 PST FLEET-FIX HOST TABLE 16:10Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 3 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 4 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | refused | - | - | epyc10 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | 520 GB | 0 | 175 GB free | new folders ok |
