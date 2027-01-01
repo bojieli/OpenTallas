@@ -44349,3 +44349,4 @@ intel3: ot-disk-autoprune.service
   ALL worst/L P50 0.58 P90 1.33 P95 1.58 P99 2.77 n 71
   after the 12-23 ramp changes vs before: lowest sar MemAvailable (10-min samples) and share of samples under 100 / 80 GB, last 24 h
 - 2027-01-01 06:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 4 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2027-01-01 06:00 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-3407642 on mighty-parakeet: rc=78 after 7 s, ended 14:00:39, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
