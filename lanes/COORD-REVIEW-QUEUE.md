@@ -41730,3 +41730,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:03 PST DIED [LOGICFIX-S81] ot-run otrun-civil-redfish-3825668 on civil-redfish: rc=78 after 2 s, ended 00:03:08, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (96 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 16:03 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3711965 on mighty-parakeet: rc=78 after 3 s, ended 00:03:12, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (36 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 16:04 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.01; load 1.87
+| 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 |  |
+2026-12-31 16:04:39 KV-HUBHG ALERT hub scratch2 free 12 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+## 2027-01-01T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1231154158-c120bce1 written 2026-12-31 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2027-01-01T00:05Z | 0 | 0 | 0 | 0 | 16 | 0 | 16 | 0 | 0 | +0 |
