@@ -12776,3 +12776,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2027-01-01 04:51 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 0 GB, top writers 4 h: moved 2 GB, precheck-cache 0 GB, ARCHIVE-SPACE-1223 0 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB | epyc7 freed 0 GB, top writers 4 h: ARCHIVE-SPACE-PINGAP 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B 0 GB | epyc8 freed 0 GB, top writers 4 h: explorer-2-work 2 GB, ARCHIVE-SPACE-HOLD 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, BLK-S81-LPADRST 0 GB | epyc9 freed 0 GB, top writers 4 h: EPYC13-MEM 0 GB, ARCHIVE-SPACE-HG 0 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B 0 GB | epyc10 freed 0 GB, top writers 4 h: S81-UNR 7 GB, KV-UNR-HG 5 GB, QC-CB 4 GB, LOGICFIX-KV 3 GB, REVIEW-C1X 0 GB | epyc13 freed 0 GB, top writers 4 h: AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B 0 GB, C3X-O 0 GB, CAND-RUNNER 0 GB | epyc14 freed 0 GB, top writers 4 h: ADOPT-LANE 0 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B 0 GB, C1X-B2 0 GB | intel3 freed 0 GB, top writers 4 h: QC-CB 3 GB, AUTO-CLOSE 0 GB, C1X-A 0 GB, C1X-B2 0 GB, C3X-O 0 GB | FAILED UNITS: intel2: ot-tools-follow.service; intel3: ot-disk-autoprune.service
 - 2027-01-01 05:05 PST HOST-REPORT 2027-01-01 05:05 | tolera L5.26/112 units0 free5G | loved- L3.29/96 units4 free18G | outgoi L4.08/96 units16 free6G | renewe L2.15/96 units4 free6G | civil- L6.00/96 units3 free1G | mighty L1.62/96 units1 free37G | exact- L3.33/96 units24 free39G | helped L3.71/112 units6 free21G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2027-01-01 05:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2027-01-01 05:07 PST FLEET HOSTS TABLE 2027-01-01 05:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 921 / 1007 | 17 | 3.62 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 5 | 2.54 / 96 | ? / ? | -
+  epyc9 | 336 / 1007 | 5 | 1.93 / 96 | ? / ? | -
+  epyc10 | 849 / 1007 | 0 | 6.32 / 96 | ? / ? | -
+  epyc13 | 845 / 1007 | 36 | 1.70 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.79 / 96 | ? / ? | -
+  intel3 | 796 / 1007 | 20 | 3.61 / 112 | ? / ? | -
+  intel2 | 570 / 1007 | 4 | 7.97 / 112 | ? / ? | -
