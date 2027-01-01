@@ -42311,3 +42311,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 19:02 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 03:02Z
 - OPS-LANE 19:02 PST trend: epyc10 scratch2 66948 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 19:02 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 19:04 PST trend: intel3 scratch2 29166 MB.
+2026-12-31 19:04:39 KV-HUBHG ALERT hub scratch2 free 11 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 19:05 PST HOST-REPORT 2026-12-31 19:05 | tolera L4.34/112 units0 free11G | loved- L5.38/96 units5 free18G | outgoi L3.08/96 units16 free12G | renewe L2.30/96 units4 free6G | civil- L53.63/96 units17 free66G | mighty L2.78/96 units1 free37G | exact- L3.70/96 units24 free39G | helped L9.66/112 units6 free29G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
