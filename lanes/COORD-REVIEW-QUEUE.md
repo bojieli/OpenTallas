@@ -43183,3 +43183,6 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - OPS-LANE 23:25 PST trend: intel3 scratch2 24914 MB.
+- OPS-LANE 23:26 PST trend: epyc10 scratch2 26309 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2026-12-31 23:26 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-1680142 on loved-redfish: rc=78 after 3 s, ended 07:26:33, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (17 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 23:26 PST DIED [LOGICFIX-S81] ot-run otrun-outgoing-giraffe-4005127 on outgoing-giraffe: rc=78 after 2 s, ended 07:26:36, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (9 of 90 GB scratch free); a draining host takes no n
