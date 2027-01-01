@@ -43244,3 +43244,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 23:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 23:50 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 07:50Z: MemAvailable 225 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2026-12-31 23:50 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 53.953082391 s (samples 53.953082391,44.130645659,59.014835745, io PSI avg10/avg60 0.57 0.86) at 07:46Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+- OPS-LANE 23:50 PST trend: intel3 scratch2 24905 MB.
+- 2026-12-31 23:51 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 07:50Z
