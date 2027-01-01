@@ -41877,3 +41877,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 16:40 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 00:40Z
 - 2026-12-31 16:40 PST FLEET load table: 2027-01-01T00:40:39Z | intel2 5.40/112 590GB MemAvailable, disk 100% used | epyc7 4.71/96 901GB MemAvailable, disk 100% used | epyc8 2.75/96 745GB MemAvailable, disk 100% used | epyc9 2.29/96 339GB MemAvailable, disk 100% used | epyc10 73.36/96 189GB MemAvailable, disk 99% used | epyc13 1.96/96 844GB MemAvailable, disk 100% used | epyc14 4.24/96 327GB MemAvailable, disk 100% used | intel3 10.17/112 800GB MemAvailable, disk 100% used
+- OPS-LANE 16:41 PST trend: epyc10 scratch2 87774 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 16:41 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:41Z: MemAvailable 190 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
