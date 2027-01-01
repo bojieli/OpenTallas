@@ -44071,3 +44071,5 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168093 639 h lane CODEX-AC (last post 603 h ago): bash watch_sta.sh epyc7
   - epyc7 pid 2168104 639 h lane CODEX-AC (last post 603 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 639 h lane CODEX-AC (last post 603 h ago): bash watch_sta.sh epyc9
+- 2027-01-01 04:17 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 12:17Z
+- 2027-01-01 04:17 PST [PLACE-S81-LEAF watch] LIVE
