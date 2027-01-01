@@ -42418,3 +42418,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 19:29 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-1525735 on mighty-parakeet: rc=78 after 3 s, ended 03:29:35, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (36 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 19:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9323 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 19:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 19:30 PST DIED [C1X-B2] ot-run oth-ubuntu-1943167-1798769938 on civil-redfish: rc=2 after 4280 s, ended 03:30:13 env=wave+14, log /srv/opentallas-scratch2/claude/C1X-B2/t7_nb/cts.out, cmd: --mem 40 --threads 16 --dir /srv/opentallas-scratch2/claude/C1X-B2/t7_nb/work/gen/dsdv_slice_c1x_C__t7 --stage /srv/opentallas-scratch2/clau | class=TOOL-TRACEBACK cause=Error: cts.tcl, 8 STATION_DB_GATE stops the chain before CTS: child process exited abnormally | evidence=./run_cts.log: STATION_DB_GATE FAIL type=dsdv_slice_c1x_C__t7 hot_h=413 hot_v=118 occupied=36336 ff_bins=171 ff_max=72 wide_ranks=289 worst_bits_per_um=33.8 ./run_cts.log: PILE x60: u_bound.u_ist_xring_o0_1/q 1104 bits in 32.7 um; u_bound.u_ist_xring_o0_0/q 1104 bits in 32.7 um; u_bound.u_ist_xring_
+- 2026-12-31 19:30 PST FLEET-FIX HOST TABLE 03:30Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 10 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 11 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | 6 GB | 2 (200 GB, oldest 0.1 h) | 67 GB free | new job folders REFUSED (DRAINING) |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
