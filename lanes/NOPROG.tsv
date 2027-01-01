@@ -1,67 +1,67 @@
-# NOPROG (NOPROG-FIX-1115, this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl, generated 2027-01-01 10:07 PST): 65 running jobs {'NO-PROGRESS': 2, 'PLATEAU': 0, 'SLOW': 0, 'PROGRESSING': 7, 'PAUSED': 56}; hosts without report: none
+# NOPROG (NOPROG-FIX-1115, this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl, generated 2027-01-01 11:07 PST): 65 running jobs {'NO-PROGRESS': 2, 'PLATEAU': 0, 'SLOW': 0, 'PROGRESSING': 7, 'PAUSED': 56}; hosts without report: none
 class	host	kit	type	stage	stage_h	job_h	cores_now	gb	container	evidence
-NO-PROGRESS	epyc13	/srv/opentallas-scratch2/claude/DRC-FIX/par/svc2/recip2bf	235702	drc	148.0	148.0	1.0	12.8	otc-235702-17672	no new meaningful log line for 148.0 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
-NO-PROGRESS	epyc9	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/v6/cov/tool	3907792	mid	36.2	36.2	1.0	112.7	otc-3907792-19710	no new meaningful log line for 30.6 h; last: "enclosing" in: mid.lydrc:171
-PROGRESSING	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	4010799	plant	41.5	41.5	1.0	173.0	otc-4010799-4867	no log output yet
-PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2178850	plant	38.4	38.4	1.0	32.3	otc-2178850-20879	no log output yet
-PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2346167	plant	38.2	38.2	1.0	48.6	otc-2346167-3541	no log output yet
-PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2671318	plant	38.0	38.0	1.0	32.7	otc-2671318-22797	no log output yet
-PROGRESSING	intel3	/srv/opentallas-scratch2/claude/RD-APPLY-LEP/s3_lepw/work/gen/dsdv_slice_lepw_mu_C__t1	dsdv_slice_lepw_mu_C__t1	5_1_grt	3.8	48.7	1.05	100.6	dpkit-dsdv_slice_lepw_mu_C__t1-2013460	repair_Remaining best 410681 last 410681 rows 566 window-gain 57.9%; stagnant 0.1 h; last event 0.0 h ago, log write 0.0 h ago (5297 lines)
-PROGRESSING	intel3	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q00__cl1b5a6458/chain/w/69701a19c95b/final	387916	deck	2.0	2.0	1.0	24.2	otc-387916-24726	last event 0.5 h ago, log write 0.5 h ago (37 lines); last: "with_length" in: deep.lydrc:74
-PROGRESSING	intel3	/dev/shm/SVC-LO-B/ctrl_t2	3543937	-	0.0	3.4	1.0	61.7	otc-3543937-9670	no stage log yet, job 3.4 h, cpu 1.0 cores
-PAUSED	epyc9	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5s2/kit/gen/svc_lo_dsdv_svc_rs__t5	svc_lo_dsdv_svc_rs__t5	4_1_cts	55.7	55.7	0.0	79.7	dpkit-svc_lo_dsdv_svc_rs__t5-3367049	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/PVSO/kit8/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2	acl	loop	52.7	52.7	0.0	33.0	acl-1840736	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2s2/kit/gen/svc_lo_dsdv_svc_rs__t2	svc_lo_dsdv_svc_rs__t2	4_1_cts	52.4	52.4	0.0	77.7	dpkit-svc_lo_dsdv_svc_rs__t2-2480972	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/de5fef7f6530.odb	1392822	plant	51.8	51.8	0.0	39.6	otc-1392822-22611	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1729988	job	51.5	51.5	0.0	28.5	otc-1729988-12764	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1985272	job	51.3	51.3	0.0	23.8	otc-1985272-14841	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	502229	plant	49.2	49.2	0.0	25.4	otc-502229-454	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1717195	plant	48.3	48.3	0.0	19.3	otc-1717195-18560	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/QC-QFD/u/red2g.mid/mid	2092049	plant	48.0	48.0	0.0	27.8	otc-2092049-21782	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2213557	plant	47.9	47.9	0.0	18.4	otc-2213557-7316	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2299538	plant	47.8	47.8	0.0	10.3	otc-2299538-28382	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2539124	plant	47.6	47.6	0.0	38.5	otc-2539124-10747	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2664139	plant	47.5	47.5	0.0	3.6	otc-2664139-14429	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	3309296	plant	47.1	47.1	0.0	17.5	otc-3309296-18462	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59	3624453	sta_new	46.6	61.7	0.0	21.1	otc-3624453-8533	Docker reports the container paused
-PAUSED	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/u3/3bafeddb0637	1384072	plant	45.4	45.4	0.0	85.1	otc-1384072-7926	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p6_c/kit/gen/kv3_hg_v1p6	kv3_hg_v1p6	2_4_floorplan_pdn	45.0	45.0	0.0	23.9	dpkit-kv3_hg_v1p6-2278165	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc__cl254f2e73__r8b421e514_p3	kv3_pc	5_2_route	44.8	49.2	0.0	36.4	dpkit-kv3_pc__cl254f2e73__r8b421e514-541130	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r88f4bfb40_c/kit/gen/kv3_hg_v1__r88f4bfb40	kv3_hg_v1__r88f4bfb40	2_4_floorplan_pdn	44.8	44.8	0.0	24.0	dpkit-kv3_hg_v1__r88f4bfb40-2545271	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p5_c/kit/gen/kv3_hg_v1p5	kv3_hg_v1p5	2_4_floorplan_pdn	44.8	44.8	0.0	23.9	dpkit-kv3_hg_v1p5-2575239	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-HUB-HGI/kit_he/kv3_hub_Eo_a/kit/gen/kv3_hub_Eo	kv3_hub_Eo	2_4_floorplan_pdn	44.8	45.3	0.0	0.0	dpkit-kv3_hub_Eo-1827963	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r8dffc461a_c/kit/gen/kv3_hg_v1__r8dffc461a	kv3_hg_v1__r8dffc461a	2_4_floorplan_pdn	44.6	44.6	0.0	23.9	dpkit-kv3_hg_v1__r8dffc461a-2813500	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/COL-REBUILD/op/w/col_h10_r1__t1__cl95b37463__pv74ebbc00/kit	s81col-c3-pv74ebbc00-1219055	route	44.2	44.2	0.0	45.6	s81col-c3-pv74ebbc00-1219055-3	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8d9b5d53e_p3/kit/gen/kv3_pc_v1__cl7f648944__r8d9b5d53e	kv3_pc_v1	2_1_floorplan	43.6	43.7	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8d9b5d53e-114692	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8b2213035_p3/kit/gen/kv3_pc_v1__cl7f648944__r8b2213035	kv3_pc_v1	2_1_floorplan	43.5	43.5	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8b2213035-349510	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc__cl254f2e73__r872e39b5a_p3/kit/gen/kv3_pc__cl254f2e73__r872e39b5a	kv3_pc	1_2_yosys	43.4	43.4	0.0	2.0	dpkit-kv3_pc__cl254f2e73__r872e39b5a-505540	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl4ea58a5c__r8ef700d7c_p3/kit/gen/kv3_pc_v1__cl4ea58a5c__r8ef700d7c	kv3_pc_v1	2_4_floorplan_pdn	43.4	43.9	0.0	5.7	dpkit-kv3_pc_v1__cl4ea58a5c__r8ef700d7c-3975739	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r87bd89c1f_p3/kit/gen/kv3_pc_v1__cl7f648944__r87bd89c1f	kv3_pc_v1	1_2_yosys	43.3	43.3	0.0	1.6	dpkit-kv3_pc_v1__cl7f648944__r87bd89c1f-569125	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8e7d31598_p3/kit/gen/kv3_pc_v1__cl7f648944__r8e7d31598	kv3_pc_v1	2_1_floorplan	43.3	43.3	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8e7d31598-583190	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t4_e/gen/serdes__t4	serdes__t4	3_1_place_gp_skip_io	42.8	42.8	0.0	3.3	dpkit-serdes__t4-1299968	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v3_c	kv3_hg_v3	3_3_place_gp	42.5	45.2	0.0	7.2	dpkit-kv3_hg_v3-1208283	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__clab6e67f2/chain/w/ada6102ca9b4/m1/r1	3279932	deck	42.5	42.5	0.0	29.3	otc-3279932-16852	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/C1X-B2/t1_nb/work/gen/dsdv_slice_c1x_C__t1	dsdv_slice_c1x_C__t1	3_3_place_gp	42.4	43.1	0.0	8.1	dpkit-dsdv_slice_c1x_C__t1-2941729	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p3__r8c662a835_c	kv3_hg_v1p3__r8c662a835	3_3_place_gp	42.4	45.2	0.0	5.7	dpkit-kv3_hg_v1p3__r8c662a835-1227728	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/DRC-FIX/roll/d4e0e2620c13	3669486	sta_new	42.4	61.7	0.0	47.8	otc-3669486-12762	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q00__cld7bf7197/chain/w/c028a19ab972/m1/r2	2076839	deck	42.2	42.2	0.0	33.7	otc-2076839-5687	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p4_c	kv3_hg_v1p4	3_4_place_resized	42.0	45.3	0.0	6.3	dpkit-kv3_hg_v1p4-1031437	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/HOLD-KVHD/DO_NOT_COUNT_pv11r3_kv3_pv_v8e/kit/gen/kv3_pv_v8e	kv3_pv_v8e	pregrt_ff_hold	41.8	52.5	0.0	4.0	dpkit-kv3_pv_v8e-515106	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8898d69cf_p3	kv3_pc_v1	5_2_route	41.7	47.0	0.0	40.8	dpkit-kv3_pc_v1__cl7f648944__r8898d69cf-3403137	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8f64f1de3_p3	kv3_pc_v1	5_2_route	41.6	46.9	0.0	39.8	dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-3501940	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__cldd6ea846/chain/w/272bf031c697/o1/o1	1521413	obs	38.3	38.3	0.0	37.8	otc-1521413-24391	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n	kv3_pv_v1n	3_3_place_gp	38.0	38.4	0.0	7.6	dpkit-kv3_pv_v1n-3009307	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbx_q10__cl94a12200_h/chain/w/217ab46ce71c/m1/r6	2382534	deck	37.5	37.5	0.0	4.6	otc-2382534-8907	Docker reports the container paused
-PAUSED	intel3	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_x3/work/gen/dsdv_slice_c1x_C__t8	dsdv_slice_c1x_C__t8	4_1_cts	36.7	41.6	0.0	25.0	dpkit-dsdv_slice_c1x_C__t8-22729	Docker reports the container paused
-PAUSED	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	483778	plant	34.8	34.8	0.0	327.9	otc-483778-17660	Docker reports the container paused
-PAUSED	intel3	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_fm/work/gen/dsdv_slice_c1x_C__t8	dsdv_slice_c1x_C__t8	5_1_grt	34.2	34.3	0.0	24.6	dpkit-dsdv_slice_c1x_C__t8-1272805	Docker reports the container paused
-PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t1_r/work/gen/dsdv_slice_c1x_C__t1	dsdv_slice_c1x_C__t1	5_1_grt	33.8	33.8	0.0	29.6	dpkit-dsdv_slice_c1x_C__t1-635473	Docker reports the container paused
-PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t6_r/work/gen/dsdv_slice_c1x_C__t6	dsdv_slice_c1x_C__t6	3_3_place_gp	33.8	34.2	0.0	6.7	dpkit-dsdv_slice_c1x_C__t6-184868	Docker reports the container paused
-PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t7_r/work/gen/dsdv_slice_c1x_C__t7	dsdv_slice_c1x_C__t7	3_3_place_gp	33.8	34.2	0.0	4.4	dpkit-dsdv_slice_c1x_C__t7-185311	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q11/cure/6_final.odb	3076190	apply	27.3	27.3	0.0	3.8	otc-3076190-21833	Docker reports the container paused
-PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_c/kit/gen/kv3_hg	kv3_hg	6_1_fill	27.1	38.5	0.0	25.9	dpkit-kv3_hg-2984867	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q11__cl5cc92dfe/chain/w/db8e345cdbc8/m1/r4	1408340	deck	27.1	27.1	0.0	9.2	otc-1408340-7688	Docker reports the container paused
-PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__cld9ff4c40/chain/w/7ae114a20d0f/m2/o	51468	deck	24.4	24.4	0.0	5.0	otc-51468-30400	Docker reports the container paused
-PAUSED	intel3	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q01/chain/w/9ae49ab5593b/m2/r2	3326008	deck	21.2	21.2	0.0	6.3	otc-3326008-13165	Docker reports the container paused
-PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a3_rt	kvpvr-v3a3-hold-rt	-	0.0	254.9	0.0	0.0	kvpvr-v3a3-hold-rt	Docker reports the container paused
-PAUSED	epyc9	/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west/gen/dsdv_slice_c1x_C__t6	gifted_poincare	-	0.0	157.4	0.0	0.0	gifted_poincare	Docker reports the container paused
+NO-PROGRESS	epyc13	/srv/opentallas-scratch2/claude/DRC-FIX/par/svc2/recip2bf	235702	drc	149.0	149.0	1.0	12.8	otc-235702-17672	no new meaningful log line for 149.0 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+NO-PROGRESS	epyc9	/srv/opentallas-scratch2/claude/QC-SIGN-A/mdrc/d620/v6/cov/tool	3907792	mid	37.2	37.2	1.0	112.8	otc-3907792-19710	no new meaningful log line for 31.6 h; last: "enclosing" in: mid.lydrc:171
+PROGRESSING	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	4010799	plant	42.5	42.5	1.0	173.0	otc-4010799-4867	no log output yet
+PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2178850	plant	39.4	39.4	1.0	32.6	otc-2178850-20879	no log output yet
+PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2346167	plant	39.2	39.2	1.0	48.9	otc-2346167-3541	no log output yet
+PROGRESSING	epyc10	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2671318	plant	39.0	39.0	1.0	32.9	otc-2671318-22797	no log output yet
+PROGRESSING	intel3	/srv/opentallas-scratch2/claude/RD-APPLY-LEP/s3_lepw/work/gen/dsdv_slice_lepw_mu_C__t1	dsdv_slice_lepw_mu_C__t1	5_1_grt	4.8	49.7	5.28	101.4	dpkit-dsdv_slice_lepw_mu_C__t1-2013460	last event 0.2 h ago, log write 0.2 h ago (5820 lines); last: OT_RC_SIGNAL table: signal unit C M2-M7 swapped into the layer table, estimate_parasitics -global_ro
+PROGRESSING	intel3	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q00__cl1b5a6458/chain/w/69701a19c95b/final	387916	deck	3.0	3.0	1.0	35.5	otc-387916-24726	last event 0.6 h ago, log write 0.6 h ago (75 lines); last: Elapsed: 10.680s  Memory: 23791.00M
+PROGRESSING	intel3	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/via_ctrl_t2/plant	3543937	-	0.0	4.4	1.0	54.6	otc-3543937-9670	no stage log yet, job 4.4 h, cpu 1.0 cores
+PAUSED	epyc9	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t5s2/kit/gen/svc_lo_dsdv_svc_rs__t5	svc_lo_dsdv_svc_rs__t5	4_1_cts	56.7	56.7	0.0	79.7	dpkit-svc_lo_dsdv_svc_rs__t5-3367049	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/PVSO/kit8/kit_t2/kit/gen/svc_hi_dsdv_svc_pvso_entry__t2	acl	loop	53.7	53.7	0.0	33.0	acl-1840736	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/SVC-LO-B-T294/kit_t2s2/kit/gen/svc_lo_dsdv_svc_rs__t2	svc_lo_dsdv_svc_rs__t2	4_1_cts	53.4	53.4	0.0	77.7	dpkit-svc_lo_dsdv_svc_rs__t2-2480972	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1392822	plant	52.8	52.8	0.0	39.6	otc-1392822-22611	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1729988	job	52.5	52.5	0.0	28.5	otc-1729988-12764	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/f817fe3dc92d.odb	1985272	job	52.3	52.3	0.0	23.8	otc-1985272-14841	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	502229	plant	50.2	50.2	0.0	25.4	otc-502229-454	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	1717195	plant	49.3	49.3	0.0	19.3	otc-1717195-18560	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2092049	plant	49.0	49.0	0.0	27.8	otc-2092049-21782	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2213557	plant	48.9	48.9	0.0	18.4	otc-2213557-7316	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/QC-QFD/u/prog.mid/in.odb	2299538	plant	48.8	48.8	0.0	10.3	otc-2299538-28382	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2539124	plant	48.6	48.6	0.0	38.5	otc-2539124-10747	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	2664139	plant	48.5	48.5	0.0	3.6	otc-2664139-14429	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/2fc2e8becce6.odb	3309296	plant	48.1	48.1	0.0	17.5	otc-3309296-18462	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DRC-FIX/roll/1d09c5f62d59	3624453	sta_new	47.6	62.7	0.0	21.1	otc-3624453-8533	Docker reports the container paused
+PAUSED	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/in/3bafeddb0637.odb	1384072	plant	46.4	46.4	0.0	85.1	otc-1384072-7926	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p6_c/kit/gen/kv3_hg_v1p6	kv3_hg_v1p6	2_4_floorplan_pdn	46.0	46.0	0.0	23.9	dpkit-kv3_hg_v1p6-2278165	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc__cl254f2e73__r8b421e514_p3	kv3_pc	5_2_route	45.8	50.2	0.0	36.4	dpkit-kv3_pc__cl254f2e73__r8b421e514-541130	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r88f4bfb40_c/kit/gen/kv3_hg_v1__r88f4bfb40	kv3_hg_v1__r88f4bfb40	2_4_floorplan_pdn	45.8	45.8	0.0	24.0	dpkit-kv3_hg_v1__r88f4bfb40-2545271	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p5_c/kit/gen/kv3_hg_v1p5	kv3_hg_v1p5	2_4_floorplan_pdn	45.8	45.8	0.0	23.9	dpkit-kv3_hg_v1p5-2575239	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-HUB-HGI/kit_he/kv3_hub_Eo_a/kit/gen/kv3_hub_Eo	kv3_hub_Eo	2_4_floorplan_pdn	45.8	46.3	0.0	0.0	dpkit-kv3_hub_Eo-1827963	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1__r8dffc461a_c/kit/gen/kv3_hg_v1__r8dffc461a	kv3_hg_v1__r8dffc461a	2_4_floorplan_pdn	45.6	45.6	0.0	23.9	dpkit-kv3_hg_v1__r8dffc461a-2813500	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/COL-REBUILD/op/w/col_h10_r1__t1__cl95b37463__pv74ebbc00/kit	s81col-c3-pv74ebbc00-1219055	route	45.2	45.2	0.0	45.6	s81col-c3-pv74ebbc00-1219055-3	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8d9b5d53e_p3/kit/gen/kv3_pc_v1__cl7f648944__r8d9b5d53e	kv3_pc_v1	2_1_floorplan	44.6	44.7	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8d9b5d53e-114692	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8b2213035_p3/kit/gen/kv3_pc_v1__cl7f648944__r8b2213035	kv3_pc_v1	2_1_floorplan	44.5	44.5	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8b2213035-349510	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc__cl254f2e73__r872e39b5a_p3/kit/gen/kv3_pc__cl254f2e73__r872e39b5a	kv3_pc	1_2_yosys	44.4	44.4	0.0	2.0	dpkit-kv3_pc__cl254f2e73__r872e39b5a-505540	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl4ea58a5c__r8ef700d7c_p3/kit/gen/kv3_pc_v1__cl4ea58a5c__r8ef700d7c	kv3_pc_v1	2_4_floorplan_pdn	44.4	44.9	0.0	5.7	dpkit-kv3_pc_v1__cl4ea58a5c__r8ef700d7c-3975739	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r87bd89c1f_p3/kit/gen/kv3_pc_v1__cl7f648944__r87bd89c1f	kv3_pc_v1	1_2_yosys	44.3	44.3	0.0	1.6	dpkit-kv3_pc_v1__cl7f648944__r87bd89c1f-569125	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8e7d31598_p3/kit/gen/kv3_pc_v1__cl7f648944__r8e7d31598	kv3_pc_v1	2_1_floorplan	44.3	44.3	0.0	1.5	dpkit-kv3_pc_v1__cl7f648944__r8e7d31598-583190	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/S81-LINK/rb/serdes__t4_e/gen/serdes__t4	serdes__t4	3_1_place_gp_skip_io	43.8	43.8	0.0	3.3	dpkit-serdes__t4-1299968	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v3_c	kv3_hg_v3	3_3_place_gp	43.5	46.2	0.0	7.2	dpkit-kv3_hg_v3-1208283	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__clab6e67f2/chain/w/ada6102ca9b4/m1/r1	3279932	deck	43.5	43.5	0.0	29.3	otc-3279932-16852	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/C1X-B2/t1_nb/work/gen/dsdv_slice_c1x_C__t1	dsdv_slice_c1x_C__t1	3_3_place_gp	43.4	44.1	0.0	8.1	dpkit-dsdv_slice_c1x_C__t1-2941729	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p3__r8c662a835_c	kv3_hg_v1p3__r8c662a835	3_3_place_gp	43.4	46.2	0.0	5.7	dpkit-kv3_hg_v1p3__r8c662a835-1227728	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/DRC-FIX/roll/d4e0e2620c13	3669486	sta_new	43.4	62.7	0.0	47.8	otc-3669486-12762	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q00__cld7bf7197/chain/w/c028a19ab972/m1/r2	2076839	deck	43.2	43.2	0.0	33.7	otc-2076839-5687	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p4_c	kv3_hg_v1p4	3_4_place_resized	43.0	46.3	0.0	6.3	dpkit-kv3_hg_v1p4-1031437	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/HOLD-KVHD/DO_NOT_COUNT_pv11r3_kv3_pv_v8e/kit/gen/kv3_pv_v8e	kv3_pv_v8e	pregrt_ff_hold	42.8	53.5	0.0	4.0	dpkit-kv3_pv_v8e-515106	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8898d69cf_p3	kv3_pc_v1	5_2_route	42.7	48.0	0.0	40.8	dpkit-kv3_pc_v1__cl7f648944__r8898d69cf-3403137	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/LOGICFIX-KV/r2k/kv3_pc_v1__cl7f648944__r8f64f1de3_p3	kv3_pc_v1	5_2_route	42.6	47.9	0.0	39.8	dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-3501940	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__cldd6ea846/chain/w/272bf031c697/o1/o1	1521413	obs	39.3	39.3	0.0	37.8	otc-1521413-24391	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/DIE-KV-V1N/E/kit/gen/kv3_pv_v1n	kv3_pv_v1n	3_3_place_gp	39.0	39.4	0.0	7.6	dpkit-kv3_pv_v1n-3009307	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbx_q10__cl94a12200_h/chain/w/217ab46ce71c/m1/r6	2382534	deck	38.5	38.5	0.0	4.6	otc-2382534-8907	Docker reports the container paused
+PAUSED	intel3	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_x3/work/gen/dsdv_slice_c1x_C__t8	dsdv_slice_c1x_C__t8	4_1_cts	37.7	42.6	0.0	25.0	dpkit-dsdv_slice_c1x_C__t8-22729	Docker reports the container paused
+PAUSED	epyc9	/srv/opentallas-scratch2/claude/DECK-CENSUS/tool_mid	483778	plant	35.8	35.8	0.0	327.9	otc-483778-17660	Docker reports the container paused
+PAUSED	intel3	/srv/opentallas-scratch2/claude/C1X-A/k353/kit_t8_fm/work/gen/dsdv_slice_c1x_C__t8	dsdv_slice_c1x_C__t8	5_1_grt	35.2	35.3	0.0	24.6	dpkit-dsdv_slice_c1x_C__t8-1272805	Docker reports the container paused
+PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t1_r/work/gen/dsdv_slice_c1x_C__t1	dsdv_slice_c1x_C__t1	5_1_grt	34.8	34.8	0.0	29.6	dpkit-dsdv_slice_c1x_C__t1-635473	Docker reports the container paused
+PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t6_r/work/gen/dsdv_slice_c1x_C__t6	dsdv_slice_c1x_C__t6	3_3_place_gp	34.8	35.2	0.0	6.7	dpkit-dsdv_slice_c1x_C__t6-184868	Docker reports the container paused
+PAUSED	epyc7	/srv/opentallas-scratch2/claude/C1X-B2/t7_r/work/gen/dsdv_slice_c1x_C__t7	dsdv_slice_c1x_C__t7	3_3_place_gp	34.8	35.2	0.0	4.4	dpkit-dsdv_slice_c1x_C__t7-185311	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q11/cure/6_final.odb	3076190	apply	28.3	28.3	0.0	3.8	otc-3076190-21833	Docker reports the container paused
+PAUSED	epyc8	/srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_c/kit/gen/kv3_hg	kv3_hg	6_1_fill	28.1	39.5	0.0	25.9	dpkit-kv3_hg-2984867	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q11__cl5cc92dfe/chain/w/db8e345cdbc8/m1/r4	1408340	deck	28.1	28.1	0.0	9.2	otc-1408340-7688	Docker reports the container paused
+PAUSED	intel2	/srv/opentallas-scratch2/claude/QC-CB/run/cbn_q01__cld9ff4c40/chain/w/7ae114a20d0f/m2/o	51468	deck	25.4	25.4	0.0	5.0	otc-51468-30400	Docker reports the container paused
+PAUSED	intel3	/srv/opentallas-scratch2/claude/QC-CB/run/cbf_q01/chain/w/9ae49ab5593b/m2/r2	3326008	deck	22.2	22.2	0.0	6.3	otc-3326008-13165	Docker reports the container paused
+PAUSED	epyc14	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v3a3_rt	kvpvr-v3a3-hold-rt	-	0.0	255.9	0.0	0.0	kvpvr-v3a3-hold-rt	Docker reports the container paused
+PAUSED	epyc9	/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west/gen/dsdv_slice_c1x_C__t6	gifted_poincare	-	0.0	158.4	0.0	0.0	gifted_poincare	Docker reports the container paused
