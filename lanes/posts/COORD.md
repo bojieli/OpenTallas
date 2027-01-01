@@ -14413,3 +14413,4 @@
 - 2026-12-31 18:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 13G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 76G; epyc7100% 18G; intel3100% 29G;
 - 2026-12-31 18:29 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 90 GB of 1007, scratch2 free 75 GB, load 64.58 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 18:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
