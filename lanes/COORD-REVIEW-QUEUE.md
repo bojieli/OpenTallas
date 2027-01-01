@@ -44332,3 +44332,19 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 05:58 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-4025816 on tolerant-swine: rc=78 after 2 s, ended 05:58:39, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (5 of 90 
 - 2027-01-01 05:59 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 13:59Z
 - 2027-01-01 06:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 06:00 PST FLEET-FIX [FLEET-FIX -> COORD] DAILY MEMORY TABLE 01-01 14:00Z (hub timer, same method as 12-23 plus 1-minute samples).
+  1-MINUTE SAMPLES (hub timer) lowest MemAvailable since start:
+  epyc7: min 19 GB at 2026-12-24T02:42:00Z, minutes <100 GB: 361, <80 GB: 213, samples 12655
+  epyc8: min 20 GB at 2026-12-30T14:10:00Z, minutes <100 GB: 485, <80 GB: 249, samples 12655
+  epyc9: min 19 GB at 2026-12-30T13:24:00Z, minutes <100 GB: 418, <80 GB: 254, samples 12655
+  epyc10: min 20 GB at 2026-12-31T07:06:10Z, minutes <100 GB: 753, <80 GB: 410, samples 12655
+  epyc13: min 21 GB at 2026-12-25T22:10:00Z, minutes <100 GB: 350, <80 GB: 169, samples 12655
+  epyc14: min 30 GB at 2026-12-23T18:20:00Z, minutes <100 GB: 51, <80 GB: 12, samples 12132
+  intel2: min 68 GB at 2026-12-30T12:14:07Z, minutes <100 GB: 11, <80 GB: 2, samples 12656
+  intel3: min 17 GB at 2026-12-27T10:32:00Z, minutes <100 GB: 436, <80 GB: 243, samples 12655
+  host     adm G>=10  avgG  avgL minAvail | raw D/G P50 P95 | quiet(n) D/G P95 | D>G raw% | D>G quiet% | kern/early/oom
+  LEDGER: charged L at admission vs the peak the units inside the ledger window really reached (worst case: they reach their whole peak at once)
+  epyc9   n=   3 avg L charged   65 GB | peaks of those units (worst case) avg   67 GB | worst/L P50 1.24 P95 1.41 | share of windows where worst>L: 67%
+  epyc10  n=  68 avg L charged   96 GB | peaks of those units (worst case) avg   52 GB | worst/L P50 0.58 P95 1.58 | share of windows where worst>L: 24%
+  ALL worst/L P50 0.58 P90 1.33 P95 1.58 P99 2.77 n 71
+  after the 12-23 ramp changes vs before: lowest sar MemAvailable (10-min samples) and share of samples under 100 / 80 GB, last 24 h
