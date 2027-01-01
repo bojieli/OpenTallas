@@ -43890,3 +43890,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2168104 638 h lane CODEX-AC (last post 602 h ago): bash watch_sta.sh epyc7
   - epyc9 pid 1849711 638 h lane CODEX-AC (last post 602 h ago): bash watch_sta.sh epyc9
 - 2027-01-01 03:17 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-1272769 on loved-redfish: rc=78 after 5 s, ended 11:17:24 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
+- 2027-01-01 03:17 PST [PLACE-S81-LEAF watch] LIVE
