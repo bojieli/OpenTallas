@@ -41894,3 +41894,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:47 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:48 PST trend: intel3 scratch2 29166 MB.
 - 2026-12-31 16:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 16:50 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 00:50Z
