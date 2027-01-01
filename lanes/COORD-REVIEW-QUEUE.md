@@ -42459,3 +42459,4 @@ intel3: ot-disk-autoprune.service
 2026-12-31 19:44:39 KV-HUBHG ALERT hub scratch2 free 10 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 19:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9338 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 19:45 PST SMELL [SMELL-WATCH -> KV-UNR-HG; cc COORD] 1 kit-class(es): kv3_hg_v1p3 5_2_route [DRT] epyc10: fell < 70 % from iteration 3 to 6: 509 -> 346; render render-skipped: MemAvailable 97 GB < 150 GB. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-31 19:45 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 03:45Z
