@@ -42480,3 +42480,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc10 126544e98d5f run stage 29.7 h job 29.7 h: no new meaningful log line for 17.5 h; last: OT_MGD_WIN_RETRY /m/out/win/macros_only_0.gds
   NO-PROGRESS epyc9 mid mid stage 21.9 h job 21.9 h: no new meaningful log line for 16.3 h; last: "enclosing" in: mid.lydrc:171
 - 2026-12-31 19:52 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 67 GB, load 28.29 (hw threads 96), job threads ?/?. Redirect the next launches.
+- OPS-LANE 19:53 PST trend: epyc10 scratch2 68718 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
