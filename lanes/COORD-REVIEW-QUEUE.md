@@ -45006,3 +45006,13 @@ intel3: ok
 - 2027-01-01 10:59 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-646637 on tolerant-swine: rc=78 after 2 s, ended 10:59:31, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (2 of 90 
 - 2027-01-01 11:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 10253 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2027-01-01 11:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 11:00 PST FLEET HOSTS TABLE 2027-01-01 11:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 921 / 1007 | 17 | 4.23 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 2 | 1.63 / 96 | ? / ? | -
+  epyc9 | 387 / 1007 | 5 | 2.06 / 96 | ? / ? | -
+  epyc10 | 849 / 1007 | 0 | 6.37 / 96 | ? / ? | -
+  epyc13 | 846 / 1007 | 36 | 2.21 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.95 / 96 | ? / ? | -
+  intel3 | 672 / 1007 | 174 | 7.05 / 112 | ? / ? | -
+  intel2 | 598 / 1007 | 2 | 4.38 / 112 | ? / ? | -
