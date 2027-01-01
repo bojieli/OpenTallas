@@ -43740,3 +43740,5 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 20 GB free < floor 50 GB  |
 - OPS-LANE 02:36 PST trend: intel3 scratch2 21475 MB.
 - 2027-01-01 02:37 PST DIED [SVC-HI] ot-run otrun-civil-redfish-1562731 on civil-redfish: rc=78 after 2 s, ended 10:37:28, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- OPS-LANE 02:38 PST trend: epyc10 scratch2 169 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 02:39 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 426.993395087 s (samples 327.362089259,426.993395087,578.617182048, io PSI avg10/avg60 0.70 1.51) at 10:16Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
