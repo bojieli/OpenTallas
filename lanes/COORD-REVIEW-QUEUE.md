@@ -43601,3 +43601,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 01:45 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 134.837863717 s (samples 134.837863717,133.344401896,143.266051312, io PSI avg10/avg60 3.90 4.22) at 09:38Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2027-01-01 01:46 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 09:45Z
 - OPS-LANE 01:46 PST trend: intel3 scratch2 24905 MB.
+- OPS-LANE 01:47 PST trend: epyc10 scratch2 6255 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 01:47 PST [PLACE-S81-LEAF watch] LIVE
