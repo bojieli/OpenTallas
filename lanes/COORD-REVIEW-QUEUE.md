@@ -44523,3 +44523,4 @@ intel3: ok
   | intel3 | 472 GB | 0 | 181 GB free | new folders ok |
 - 2027-01-01 07:10 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.84
 - 2027-01-01 07:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 07:11 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
