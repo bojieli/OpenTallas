@@ -44903,3 +44903,4 @@ intel3: ok
   intel2 | 573 / 1007 | 2 | 6.57 / 112 | ? / ? | -
 - 2027-01-01 10:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 10:10 PST DISK-WARN intel2 /srv/opentallas-scratch: only 92 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2027-01-01 10:10 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 18:10Z
