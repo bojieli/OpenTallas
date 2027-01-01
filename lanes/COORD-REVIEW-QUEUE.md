@@ -41965,3 +41965,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 17:11 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-3684645 on tolerant-swine: rc=78 after 3 s, ended 17:11:24, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (80 of 150 GB scratch free), epyc8 DRAINING (12 of 9
 - OPS-LANE 17:11 PST trend: epyc10 scratch2 82561 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 17:12 PST FLEET ALERT epyc8 scratch2 free 12 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 17:13 PST trend: intel3 scratch2 29166 MB.
