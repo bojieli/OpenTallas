@@ -43655,3 +43655,14 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 21 GB free < floor 50 GB  |
 - 2027-01-01 02:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 6 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 02:06 PST trend: intel3 scratch2 22239 MB.
+- 2027-01-01 02:06 PST FLEET HOSTS TABLE 2027-01-01 02:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 5.10 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 7 | 1.83 / 96 | ? / ? | -
+  epyc9 | 336 / 1007 | 5 | 1.53 / 96 | ? / ? | -
+  epyc10 | 303 / 1007 | 2 | 33.22 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 36 | 1.49 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.00 / 96 | ? / ? | -
+  intel3 | 826 / 1007 | 21 | 3.25 / 112 | ? / ? | -
+  intel2 | 586 / 1007 | 6 | 7.89 / 112 | ? / ? | -
