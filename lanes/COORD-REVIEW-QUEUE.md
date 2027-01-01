@@ -44473,3 +44473,4 @@ intel3: ok
   NO-PROGRESS epyc9 mid mid stage 32.9 h job 32.9 h: no new meaningful log line for 27.3 h; last: "enclosing" in: mid.lydrc:171
 - OPS-LANE 06:52 PST trend: intel3 scratch2 186689 MB.
 - 2027-01-01 06:52 PST FLEET load table: 2027-01-01T14:52:35Z | intel2 3.96/112 599GB MemAvailable, disk 100% used | epyc7 3.68/96 921GB MemAvailable, disk 100% used | epyc8 1.78/96 746GB MemAvailable, disk 100% used | epyc9 3.56/96 336GB MemAvailable, disk 100% used | epyc10 5.78/96 847GB MemAvailable, disk 100% used | epyc13 1.38/96 845GB MemAvailable, disk 100% used | epyc14 5.07/96 327GB MemAvailable, disk 100% used | intel3 26.58/112 722GB MemAvailable, disk 95% used
+- 2027-01-01 06:52 PST FLEET ALERT epyc8 scratch2 free 4 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
