@@ -1,9 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-24 18:01:59	outgoing-giraffe	QC-TRIM-4	kit	/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild3/gen/slw_fe_v1__cl95cd1d0c:grt	124	1810	yes	-
-2026-12-24 18:07:23	outgoing-giraffe	QC-TRIM-4	kit	/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d3/gen/slw_fe_v1__clfe325744__cl08d14f0d:grt	124	1808	yes	-
-2026-12-24 18:12:48	outgoing-giraffe	QC-TRIM-4	kit	/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d_tap/gen/slw_fe_v1__clfe325744__cl08d14f0d:cts	124	1809	yes	-
-2026-12-24 18:26:13	outgoing-giraffe	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224094531/gen/slw_su_c__cl92142dac:grt	124	1809	yes	-
-2026-12-24 18:27:06	outgoing-giraffe	QC-TRIM-4	kit	/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild3/gen/slw_fe_v1__cl95cd1d0c:grt	0	1508	no	-
 2026-12-24 18:37:32	outgoing-giraffe	QC-TRIM-4	kit	/srv/opentallas-scratch2/claude/QC-TRIM-4/rebuild_cl08d3/gen/slw_fe_v1__clfe325744__cl08d14f0d:grt	124	1809	yes	-
 2026-12-24 18:38:03	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb4run4/gen/slw_st_a_v2__clf4365a62:cts	124	1812	yes	-
 2026-12-24 18:39:04	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb4run4/gen/slw_st_a_v2__clf4365a62:cts	0	61	no	-
