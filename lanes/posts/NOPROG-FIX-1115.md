@@ -7047,3 +7047,7 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc13 recip2bf drc stage 132.8 h job 132.8 h: no new meaningful log line for 132.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc10 nk_mdrc2 wdef stage 28.7 h job 28.7 h: no new meaningful log line for 28.7 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
   NO-PROGRESS epyc9 mid mid stage 20.9 h job 20.9 h: no new meaningful log line for 15.3 h; last: "enclosing" in: mid.lydrc:171
+- 2026-12-31 19:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 19:52 PST: 74 running jobs, PROGRESSING 15, PLATEAU 0, SLOW 0, NO-PROGRESS 3, PAUSED 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 133.8 h job 133.8 h: no new meaningful log line for 133.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 126544e98d5f run stage 29.7 h job 29.7 h: no new meaningful log line for 17.5 h; last: OT_MGD_WIN_RETRY /m/out/win/macros_only_0.gds
+  NO-PROGRESS epyc9 mid mid stage 21.9 h job 21.9 h: no new meaningful log line for 16.3 h; last: "enclosing" in: mid.lydrc:171
