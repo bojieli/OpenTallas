@@ -41831,3 +41831,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:23 PST DIED [LOGICFIX-S81] ot-run otrun-civil-redfish-4188623 on civil-redfish: rc=78 after 2 s, ended 00:23:47, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (87 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 16:23 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3919725 on mighty-parakeet: rc=78 after 2 s, ended 00:23:51, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (36 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 16:24 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-3923359 on mighty-parakeet: rc=78 after 6 s, ended 00:24:13, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (87 of 150 GB scratch free), epyc13 DRAINING (36 of 
+2026-12-31 16:24:39 KV-HUBHG ALERT hub scratch2 free 12 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 14G; epyc14100% 39G; epyc9100% 5.8G; epyc10 99% 88G; epyc7100% 18G; intel3100% 29G;
+# UNIT-FAIL 2026-12-31 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
