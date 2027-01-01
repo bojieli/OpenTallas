@@ -43433,3 +43433,6 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 01:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 01:00 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-527093 on mighty-parakeet: rc=78 after 3 s, ended 09:00:35 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - 2027-01-01 01:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 73 containers {'NO-PROGRESS': 1, 'YOUNG': 5, 'NO-DATA': 8, 'PROGRESS': 3, 'PAUSED': 56}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 37.0 h] REPORT-ONLY: lane-own kit (D
+- 01:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 01:00 PST trend: intel3 scratch2 24905 MB.
+- 2027-01-01 01:01 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 09:01Z
