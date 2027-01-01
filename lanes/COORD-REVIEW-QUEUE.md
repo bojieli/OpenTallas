@@ -44722,3 +44722,4 @@ intel3: ok
 - 2027-01-01 08:44 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2599405 on tolerant-swine: rc=78 after 3 s, ended 08:44:08, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (3 of 90 
 - 2027-01-01 08:44 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 16:44Z
 2027-01-01 08:44:40 KV-HUBHG ALERT hub scratch2 free 4 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 10118 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
