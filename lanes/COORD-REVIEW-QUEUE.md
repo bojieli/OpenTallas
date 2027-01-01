@@ -42669,3 +42669,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 20:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 4 GB free (step 5 GB: at 0 every lane stops) at 2027-01-01T04:45:01Z. Grew most since the last run: /tmp/release-tree-plan.629520.qios1nxg +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2026-12-31 20:45 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 04:45Z
 - 2026-12-31 20:47 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 20:49 PST trend: epyc10 scratch2 57033 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 20:49 PST trend: intel3 scratch2 25736 MB.
