@@ -44996,3 +44996,4 @@ intel3: ok
   NO-PROGRESS epyc9 mid mid stage 36.9 h job 36.9 h: no new meaningful log line for 31.3 h; last: "enclosing" in: mid.lydrc:171
 - 2027-01-01 10:53 PST DIED [SVC-HI] ot-run otrun-civil-redfish-347553 on civil-redfish: rc=78 after 2 s, ended 18:53:21, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - 2027-01-01 10:53 PST URGENT workstation / (md0p1) below 8 GB free: 1 GB at 18:53Z
+- OPS-LANE 10:53 PST trend: intel3 scratch2 178637 MB.
