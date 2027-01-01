@@ -43171,3 +43171,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 23:21 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 16982 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 8 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-31 23:22 PST DIED [SVC-HI] ot-run otrun-civil-redfish-2700720 on civil-redfish: rc=78 after 2 s, ended 07:22:08, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (25 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 23:23 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 35.662715732 s (samples 26.183898883,35.662715732,47.470292605, io PSI avg10/avg60 0.00 0.00) at 07:20Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+2026-12-31 23:24:40 KV-HUBHG ALERT hub scratch2 free 8 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 9.3G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 26G; epyc7100% 18G; intel3100% 25G;
+# UNIT-FAIL 2026-12-31 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
