@@ -41903,3 +41903,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc9 mid mid stage 18.9 h job 18.9 h: no new meaningful log line for 13.3 h; last: "enclosing" in: mid.lydrc:171
   NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 238.3 h: no stage log, cpu idle 0.0 cores, job 238.3 h (hung)
   NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 238.3 h: no stage log, cpu idle 0.0 cores, job 238.3 h (hung)
+- OPS-LANE 16:53 PST trend: intel3 scratch2 29166 MB.
