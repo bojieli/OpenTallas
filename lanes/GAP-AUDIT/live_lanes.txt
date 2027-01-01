@@ -56,6 +56,5 @@ SMELL-WATCH
 STACK-TOOLS
 SVC-HI
 SVC-LO-B-T294
-hub-coord
 kw43-wave-1109n
 mq-gate
