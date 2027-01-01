@@ -1,7 +1,6 @@
 # generated from lanes/LIVE-LANES.tsv (status live or live-with-jobs) before each gap_run; do not edit
 ATTEND
 AUTO-CLOSE2
-C1X-A
 COL-CREDIT
 COORD
 DECK-CENSUS
@@ -22,7 +21,6 @@ KV-HUBHG-LANE
 KV-PC
 KV-PV
 KV-UNR-HG
-LOGICFIX-KV
 LOGICFIX-S81
 MDRC-CORES
 NOPROG-FIX-1115
