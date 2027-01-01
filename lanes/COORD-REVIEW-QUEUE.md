@@ -42042,3 +42042,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 17:41 PST FLEET watch: epyc10 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 187 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;94 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;93 GB /dpkit-kv3_hg_v1p2-2220730 paused=false oth-ubuntu-242301-1798734912; No action by me.
 - 2026-12-31 17:43 PST FLEET ALERT epyc8 scratch2 free 12 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 17:43 PST trend: intel3 scratch2 29166 MB.
+- 2026-12-31 17:44 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 24.028736999 s (samples 19.958455469,27.419297571,24.028736999, io PSI avg10/avg60 0.02 0.31) at 01:42Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
+2026-12-31 17:44:39 KV-HUBHG ALERT hub scratch2 free 12 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
