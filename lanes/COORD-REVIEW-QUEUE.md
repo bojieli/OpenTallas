@@ -44823,3 +44823,4 @@ intel3: ok
 - OPS-LANE 09:28 PST trend: intel3 scratch2 178637 MB.
 - 2027-01-01 09:29 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-3354186 on tolerant-swine: rc=78 after 3 s, ended 09:29:16, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (3 of 90 
 - 2027-01-01 09:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 09:32 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
