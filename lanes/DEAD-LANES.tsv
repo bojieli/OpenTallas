@@ -605,7 +605,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2027-01-01 09:02	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2027-01-01 10:02	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1728,6 +1728,7 @@ LOCKUP-STATION-R2			-	2026-11-21 00:03	dead	COORD	no heartbeat, no recent post, 
 LOCKUP-STATION-R3			-	2026-11-22 23:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 LOGICFIX-COL			-	2026-12-30 13:06	dead	COORD	no heartbeat, no recent post, no running unit or container
 LOGICFIX-KV	KV		-	2027-01-01 02:45	idle	COORD	no unit or container running, last post 2027-01-01 02:45 (under 24 h): wake or replace if work is expected
+LOGICFIX-S81	S81		-	2027-01-01 03:34	idle	COORD	no unit or container running, last post 2027-01-01 03:34 (under 24 h): wake or replace if work is expected
 LONG-LEG-0040			-	2026-11-20 08:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 LONG-RUN-0300			-	2026-11-20 00:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 LONG-RUN-0315			-	2026-11-20 02:25	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2581,7 +2582,7 @@ RESET-HOLD-SWEEP			-	2026-11-24 02:01	dead	COORD	no heartbeat, no recent post, n
 RESET-RELAY-GEN-1530			-	2026-11-20 18:12	dead	COORD	no heartbeat, no recent post, no running unit or container
 RESET-RELAY-GEN-R2			-	2026-11-20 20:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 RESET-RELAY-GEN-R3			-	2026-11-25 00:24	dead	COORD	no heartbeat, no recent post, no running unit or container
-RESIGN-M4			-	2026-12-31 09:37	idle	COORD	no unit or container running, last post 2026-12-31 09:37 (under 24 h): wake or replace if work is expected
+RESIGN-M4			-	2026-12-31 09:37	dead	COORD	no heartbeat, no recent post, no running unit or container
 RESIGN-R2			-	2026-11-26 09:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 RESULT-WATCH-1			-	2026-12-23 19:06	dead	COORD	no heartbeat, no recent post, no running unit or container
 RETIRE-FIX2			-	2026-12-06 10:36	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2972,6 +2973,7 @@ S81-LEG405	S81		-	2026-11-26 10:00	dead	COORD	no heartbeat, no recent post, no r
 S81-LEPFLF-HOLD	S81		-	2026-11-24 01:41	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEPW-CHAN	S81		-	2026-11-27 04:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEPW-ROW	S81		-	2026-12-26 05:05	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-LINK	S81		-	2027-01-01 03:35	idle	COORD	no unit or container running, last post 2027-01-01 03:35 (under 24 h): wake or replace if work is expected
 S81-LINKCLK-1201	S81		-	2026-12-02 01:41	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LINKCLK	S81		-	2026-12-02 01:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LINT	S81		-	2026-12-30 13:00	dead	COORD	no heartbeat, no recent post, no running unit or container
