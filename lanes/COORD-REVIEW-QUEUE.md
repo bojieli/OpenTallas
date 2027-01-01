@@ -42647,3 +42647,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 20:32 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 20:34 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:33Z: MemAvailable 264 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 20:34 PST trend: intel3 scratch2 25736 MB.
+- 2026-12-31 20:36 PST DIED [SVC-HI] ot-run otrun-civil-redfish-78175 on civil-redfish: rc=78 after 2 s, ended 04:36:50, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (63 of 150 GB scratch free); a draining host takes n
