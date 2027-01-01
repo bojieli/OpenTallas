@@ -44467,3 +44467,4 @@ intel3: ok
 - 2027-01-01 06:47 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 14:47Z
 - 2027-01-01 06:47 PST [PLACE-S81-LEAF watch] LIVE
 - 2027-01-01 06:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 06:51 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
