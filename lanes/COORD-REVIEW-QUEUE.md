@@ -42817,3 +42817,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:39 PST trend: intel3 scratch2 25736 MB.
 - 2026-12-31 21:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 02e89be0c3c1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-31 21:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 21:40 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 05:40Z
