@@ -44194,3 +44194,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 20 GB free < floor 50 GB  |
 - 2027-01-01 05:09 PST 04:05 hourly: signed any plan 636 | current 122 (was 636/122 at 03:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2027-01-01 05:09 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.81 avg60=0.45; load 2.72
+- 2027-01-01 05:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:09Z: MemAvailable 849 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
