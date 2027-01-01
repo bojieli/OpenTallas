@@ -43951,3 +43951,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 03:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 02e89be0c3c1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2027-01-01 03:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 03:40 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-2068841 on mighty-parakeet: rc=78 after 2 s, ended 11:40:18, log /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63/ot.log, cmd: --strict-host --no-spill --disk 1 --mem 48 --threads 2 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63 --hosts epyc13 -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- 2027-01-01 03:40 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 11:40Z
