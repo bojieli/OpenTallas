@@ -44583,3 +44583,4 @@ intel3: ok
   | intel3 | 480 GB | 0 | 180 GB free | new folders ok |
 - 2027-01-01 07:40 PST FLEET hourly rt/current promotion: 74f07946627d -> 02e89be0c3c1 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2027-01-01 07:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 07:40 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 15:40Z
