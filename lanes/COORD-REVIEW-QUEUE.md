@@ -42130,3 +42130,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 18:12 PST FLEET load table: 2027-01-01T02:12:04Z | intel2 8.52/112 597GB MemAvailable, disk 100% used | epyc7 4.91/96 900GB MemAvailable, disk 100% used | epyc8 1.74/96 745GB MemAvailable, disk 100% used | epyc9 1.58/96 338GB MemAvailable, disk 100% used | epyc10 61.06/96 93GB MemAvailable, disk 100% used | epyc13 2.50/96 844GB MemAvailable, disk 100% used | epyc14 3.56/96 327GB MemAvailable, disk 100% used | intel3 10.57/112 800GB MemAvailable, disk 100% used
 - OPS-LANE 18:12 PST trend: epyc10 scratch2 72190 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 18:13 PST FLEET ALERT epyc8 scratch2 free 12 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 18:13 PST trend: intel3 scratch2 29166 MB.
