@@ -44806,3 +44806,5 @@ intel3: ok
 - OPS-LANE 09:23 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - OPS-LANE 09:23 PST trend: intel3 scratch2 178637 MB.
 - 2027-01-01 09:24 PST FLEET ALERT epyc8 scratch2 free 3 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2027-01-01 09:24 PST FLEET load table: 2027-01-01T17:24:53Z | intel2 5.73/112 599GB MemAvailable, disk 100% used | epyc7 6.09/96 920GB MemAvailable, disk 100% used | epyc8 2.35/96 745GB MemAvailable, disk 100% used | epyc9 2.45/96 387GB MemAvailable, disk 100% used | epyc10 6.40/96 854GB MemAvailable, disk 100% used | epyc13 2.87/96 846GB MemAvailable, disk 100% used | epyc14 4.66/96 326GB MemAvailable, disk 100% used | intel3 5.00/112 674GB MemAvailable, disk 95% used
+2027-01-01 09:24:40 KV-HUBHG ALERT hub scratch2 free 3 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
