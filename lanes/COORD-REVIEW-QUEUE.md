@@ -42972,3 +42972,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:24 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2817534 on renewed-glider: rc=78 after 1 s, ended 06:24:46, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 22:24 PST DIED [LOGICFIX-S81] ot-run otrun-civil-redfish-1797759 on civil-redfish: rc=78 after 2 s, ended 06:24:49, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (38 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 22:24 PST DIED [LOGICFIX-S81] ot-run otrun-mighty-parakeet-3223617 on mighty-parakeet: rc=78 after 3 s, ended 06:24:53, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/lea | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (36 of 150 GB scratch free); a draining host takes n
+- OPS-LANE 22:25 PST trend: intel3 scratch2 25736 MB.
+- 2026-12-31 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 9.8G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 39G; epyc7100% 18G; intel3100% 26G;
+# UNIT-FAIL 2026-12-31 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
