@@ -44544,3 +44544,13 @@ intel3: ok
 - 2027-01-01 07:23 PST FLEET ALERT epyc8 scratch2 free 4 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 2027-01-01 07:24:40 KV-HUBHG ALERT hub scratch2 free 4 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2027-01-01 07:25 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:25Z
+- 2027-01-01 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 4.5G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 708K; epyc7100% 18G; intel3 95% 177G;
+# UNIT-FAIL 2027-01-01 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
