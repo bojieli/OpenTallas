@@ -44883,3 +44883,4 @@ intel3: ok
 - 2027-01-01 10:02 PST [PLACE-S81-LEAF watch] LIVE
 2027-01-01 10:04:40 KV-HUBHG ALERT hub scratch2 free 3 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2027-01-01 10:05 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 18:05Z
+- 2027-01-01 10:05 PST HOST-REPORT 2027-01-01 10:05 | tolera L4.43/112 units0 free3G | loved- L2.81/96 units4 free18G | outgoi L3.26/96 units16 free4G | renewe L1.95/96 units4 free6G | civil- L6.37/96 units3 free1G | mighty L2.09/96 units1 free37G | exact- L3.70/96 units24 free39G | helped L4.62/112 units7 free175G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
