@@ -42622,3 +42622,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:28 PST trend: epyc10 scratch2 65082 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 20:29 PST trend: intel3 scratch2 25736 MB.
 - 2026-12-31 20:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 20:30 PST NOTICE [NOPROG-WATCHDOG -> RD-APPLY-LEP] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/RD-APPLY-LEP/s3_lepw/work/gen/dsdv_slice_lepw_mu_C__t1 (intel3 oth-ubuntu-2013200-1798651426 pregrt_ff_hold, job 35.1 h): repair_TNS best 2254.86 vs 2288.27 before window: < 2 % in 2 h; repair_TNS best 2254.86 last 2254.86 rows 597 | before-window best 2288.27, window best 2254.86. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2013200-1798651426 <why>.
