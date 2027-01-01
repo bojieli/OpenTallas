@@ -1,10 +1,10 @@
-# REPLICATION.tsv 2026-12-31 21:15: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 222. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-31 21:41: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 222. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	col_h9_r2	60	0	0	60	route 27; signoff 27; none 6	COLUMN-FLAT-BUILD (waits its own flat route record 51; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 60
 S81	col_h9_r0	60	12	0	48	route 27; signoff 13; none 7; synth 1	COLUMN-FLAT-BUILD (waits its own flat route record 32; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 9; COLUMN-FAMILY-HOLD (waits the family's flat exampl 7	COL-CREDIT 48
 S81	svc	24	1	0	23	route 13; grt 5; cts 3; none 2	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; S81DISP-B-BUILDING 3; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 2	S81-SVC 23
 S81	col_h9_r1	60	47	0	13	route 12; signoff 1	COLUMN-FLAT-BUILD (waits its own flat route record 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 13
-S81	dsdv	41	28	0	13	grt 7; route 3; cts 2; none 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
+S81	dsdv	41	28	0	13	grt 6; route 4; cts 2; none 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 4; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 13
 S81	col_h10_r2	12	1	0	11	signoff 6; route 5	COLUMN-FLAT-BUILD (waits its own flat route record 6; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 1	COL-CREDIT 11
 S81	col_h10_r0	12	6	0	6	route 6	COLUMN-FAMILY-HOLD (waits the family's flat exampl 6	COL-CREDIT 6
 S81	leaf	75	70	0	5	route 5	S81DISP-B-BUILDING 4; S81DISP-D-INFRA-CAUSE-CAP 1	S81-WIDEN-BIND 5
