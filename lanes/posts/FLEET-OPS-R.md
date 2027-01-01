@@ -12579,3 +12579,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 572 / 1007 | 11 | 7.82 / 112 | ? / ? | -
 - 2026-12-31 17:20 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 20.307258306 s (samples 20.307258306,22.742779070,17.856873370, io PSI avg10/avg60 0.60 1.04) at 01:19Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-31 17:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9203 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 2026-12-31 17:32 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 21.596746382 s (samples 22.111980455,21.596746382,16.644720430, io PSI avg10/avg60 1.30 0.59) at 01:31Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
