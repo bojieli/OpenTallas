@@ -45117,3 +45117,4 @@ intel3: ok
 - OPS-LANE 11:50 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 11:50 PST FLEET epyc8 disk 11:50 PST: 100% used, 2 GB free (posted on change only: bucket or >=15 GB step; last 17 GB): below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2027-01-01 11:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 11:51 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 19:51Z: MemAvailable 849 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
