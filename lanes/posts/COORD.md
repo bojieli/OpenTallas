@@ -14587,3 +14587,5 @@
 - 2027-01-01 06:52 PST FLEET ALERT epyc8 scratch2 free 4 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2027-01-01 06:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2027-01-01 06:05:32 post-checkout flag=0 prev=9f704af32ffa new=9f704af32ffa user=ubuntu cwd=/home/ubuntu/coord cmd:[4152051 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2027-01-01 07:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 07:10 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.84
+- 2027-01-01 07:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
