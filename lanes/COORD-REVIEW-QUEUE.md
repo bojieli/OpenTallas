@@ -42097,3 +42097,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 18:02 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 18:03 PST trend: intel3 scratch2 29166 MB.
 - 2026-12-31 18:04 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-545758 on loved-redfish: rc=78 after 4 s, ended 02:04:07 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
+2026-12-31 18:04:39 KV-HUBHG ALERT hub scratch2 free 11 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2026-12-31 18:05 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.98
