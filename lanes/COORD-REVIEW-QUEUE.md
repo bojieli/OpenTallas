@@ -44510,3 +44510,14 @@ intel3: ok
   intel2 | 572 / 1007 | 3 | 7.79 / 112 | ? / ? | -
 - 2027-01-01 07:09 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:09Z
 - 2027-01-01 07:09 PST 06:05 hourly: signed any plan 636 | current 122 (was 636/122 at 05:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2027-01-01 07:09 PST FLEET-FIX HOST TABLE 15:09Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 3 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 4 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | refused | - | - | epyc10 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | 472 GB | 0 | 181 GB free | new folders ok |
