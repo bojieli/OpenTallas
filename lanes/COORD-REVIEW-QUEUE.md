@@ -44689,3 +44689,4 @@ intel3: ok
 - OPS-LANE 08:27 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - OPS-LANE 08:28 PST trend: intel3 scratch2 178637 MB.
 - 2027-01-01 08:28 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-2157673 on loved-redfish: rc=78 after 4 s, ended 16:28:36 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
+- 2027-01-01 08:28 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:28Z
