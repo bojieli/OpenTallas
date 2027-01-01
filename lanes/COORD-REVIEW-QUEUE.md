@@ -42989,3 +42989,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:27 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-685778 on tolerant-swine: rc=78 after 2 s, ended 22:27:20, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (37 of 150 GB scratch free), epyc8 DRAINING (9 of 90
 - OPS-LANE 22:30 PST trend: intel3 scratch2 25736 MB.
 - 2026-12-31 22:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 22:30 PST trend: epyc10 scratch2 38620 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 22:30 PST SMELL [SMELL-WATCH -> QC-CB; cc COORD] 1 kit-class(es): o1 deck [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
