@@ -42462,3 +42462,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 19:45 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 03:45Z
 - 2026-12-31 19:47 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-2265016 on loved-redfish: rc=78 after 4 s, ended 03:47:51 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
 - 2026-12-31 19:47 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 19:48 PST trend: epyc10 scratch2 68718 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 19:49 PST trend: intel3 scratch2 25736 MB.
+- 2026-12-31 19:49 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-1717390 on mighty-parakeet: rc=78 after 4 s, ended 03:49:23 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
