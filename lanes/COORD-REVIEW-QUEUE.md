@@ -42091,3 +42091,5 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 28 GB free < floor 50 GB  |
 - 2026-12-31 18:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 18:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 18:01 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 02:01Z
