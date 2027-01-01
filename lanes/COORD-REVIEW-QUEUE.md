@@ -43252,3 +43252,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 23:52 PST: 74 running jobs, PROGRESSING 14, PLATEAU 2, SLOW 0, NO-PROGRESS 2, PAUSED 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc13 recip2bf drc stage 137.8 h job 137.8 h: no new meaningful log line for 137.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc9 mid mid stage 25.9 h job 25.9 h: no new meaningful log line for 20.3 h; last: "enclosing" in: mid.lydrc:171
+- OPS-LANE 23:55 PST trend: intel3 scratch2 24905 MB.
