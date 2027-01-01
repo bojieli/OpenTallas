@@ -43817,3 +43817,13 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 20 GB free < floor 50 GB  |
+- 2027-01-01 03:06 PST FLEET HOSTS TABLE 2027-01-01 03:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 4.52 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 7 | 1.54 / 96 | ? / ? | -
+  epyc9 | 336 / 1007 | 5 | 1.94 / 96 | ? / ? | -
+  epyc10 | 600 / 1007 | 1 | 11.71 / 96 | ? / ? | -
+  epyc13 | 845 / 1007 | 36 | 1.41 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.99 / 96 | ? / ? | -
+  intel3 | 814 / 1007 | 20 | 3.41 / 112 | ? / ? | -
+  intel2 | 580 / 1007 | 5 | 5.39 / 112 | ? / ? | -
