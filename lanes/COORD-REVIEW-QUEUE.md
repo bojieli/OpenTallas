@@ -41855,3 +41855,4 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 28 GB free < floor 50 GB  |
+- OPS-LANE 16:28 PST trend: intel3 scratch2 29166 MB.
