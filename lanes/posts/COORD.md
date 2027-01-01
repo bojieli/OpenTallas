@@ -14456,3 +14456,4 @@
   2026-12-31 20:52:16 ref=ORIG_HEAD old=000000000000 new=c1a9f0f66995 user=ubuntu cwd=/home/ubuntu/coord chain: <- [3277125 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [3274684 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
 - 2026-12-31 21:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 21:06 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.89
+- 2026-12-31 21:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
