@@ -41816,3 +41816,4 @@ intel3: ot-disk-autoprune.service
   - epyc9 pid 1849711 627 h lane CODEX-AC (last post 591 h ago): bash watch_sta.sh epyc9
 - 2026-12-31 16:17 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:18 PST trend: intel3 scratch2 29166 MB.
+- 2026-12-31 16:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
