@@ -44535,3 +44535,4 @@ intel3: ok
 - 2027-01-01 07:17 PST [PLACE-S81-LEAF watch] LIVE
 - 2027-01-01 07:19 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-1022470 on loved-redfish: rc=78 after 4 s, ended 15:19:27 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
 - 2027-01-01 07:19 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:19Z
+- 2027-01-01 07:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
