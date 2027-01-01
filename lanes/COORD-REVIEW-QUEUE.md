@@ -43193,3 +43193,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 23:27 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-1693762 on tolerant-swine: rc=78 after 3 s, ended 23:27:31, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (25 of 150 GB scratch free), epyc8 DRAINING (9 of 90
 - 2026-12-31 23:27 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-3829607 on mighty-parakeet: rc=78 after 6 s, ended 07:27:31, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (25 of 150 GB scratch free), epyc13 DRAINING (36 of 
 - 2026-12-31 23:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 23:31 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 23:30 PST trend: intel3 scratch2 24914 MB.
+- OPS-LANE 23:31 PST trend: epyc10 scratch2 26309 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
