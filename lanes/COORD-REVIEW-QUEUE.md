@@ -44389,3 +44389,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 06:09 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.86
 - 2027-01-01 06:09 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:09Z
 - 2027-01-01 06:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 06:10 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-4103420 on loved-redfish: rc=78 after 4 s, ended 14:10:17 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
