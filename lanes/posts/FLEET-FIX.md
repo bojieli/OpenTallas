@@ -10164,3 +10164,4 @@
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 28 GB free < floor 50 GB  |
 - 2026-12-31 17:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 01:40Z
+- 2026-12-31 17:45 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 01:45Z
