@@ -42182,3 +42182,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 18:17 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 18:17 PST FLEET watch: epyc10 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 212 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;94 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;94 GB /dpkit-kv3_hg_v1p2-2220730 paused=false oth-ubuntu-242301-1798734912; No action by me.
 - OPS-LANE 18:18 PST trend: intel3 scratch2 29166 MB.
+- 2026-12-31 18:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
