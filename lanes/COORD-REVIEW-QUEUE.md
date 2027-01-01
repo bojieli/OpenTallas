@@ -45021,3 +45021,6 @@ intel3: ok
 - 2027-01-01 11:03 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2092169 on mighty-parakeet: rc=78 after 7 s, ended 19:03:04, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
 - OPS-LANE 11:04 PST trend: intel3 scratch2 178632 MB.
 - 2027-01-01 11:04 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 19:04Z
+- OPS-LANE 11:04 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+2027-01-01 11:04:40 KV-HUBHG ALERT hub scratch2 free 3 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 11:05 PST HOST-REPORT 2027-01-01 11:05 | tolera L3.69/112 units0 free3G | loved- L3.87/96 units4 free18G | outgoi L1.55/96 units16 free3G | renewe L2.05/96 units4 free6G | civil- L7.44/96 units3 free1G | mighty L2.64/96 units1 free37G | exact- L3.51/96 units24 free39G | helped L8.45/112 units7 free175G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
