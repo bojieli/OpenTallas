@@ -45074,3 +45074,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2027-01-01 11:25 PST FLEET ALERT epyc8 scratch2 free 2 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2027-01-01 11:25 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 19:25Z
