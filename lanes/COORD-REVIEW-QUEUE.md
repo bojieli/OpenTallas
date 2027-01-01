@@ -43328,3 +43328,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 00:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 7 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2027-01-01 00:18 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 50.822110337 s (samples 45.418803571,50.822110337,52.057067070, io PSI avg10/avg60 1.03 1.01) at 08:15Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2027-01-01 00:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 00:20 PST DISK-WARN intel3 /srv/opentallas-scratch2: only 26 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
