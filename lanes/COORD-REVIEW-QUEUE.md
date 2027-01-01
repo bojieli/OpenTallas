@@ -42036,3 +42036,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 17:40 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 17:40 PST DISK-WARN intel2 /srv/opentallas-scratch2: only 12 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-31 17:40 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 01:40Z
+- 2026-12-31 17:41 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-5504 on tolerant-swine: rc=78 after 2 s, ended 17:41:29, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (74 of 150 GB scratch free), epyc8 DRAINING (12 of 9
