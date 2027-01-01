@@ -42787,3 +42787,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:29 PST trend: intel3 scratch2 25736 MB.
 - 2026-12-31 21:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9443 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
+- 21:31 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 21:31 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-3988000 on loved-redfish: rc=78 after 4 s, ended 05:31:35 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
