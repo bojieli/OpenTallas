@@ -43527,3 +43527,4 @@ intel3: ot-disk-autoprune.service
   - epyc9 pid 1849711 636 h lane CODEX-AC (last post 600 h ago): bash watch_sta.sh epyc9
 - OPS-LANE 01:17 PST trend: epyc10 scratch2 12880 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 01:17 PST [PLACE-S81-LEAF watch] LIVE
+- 2027-01-01 01:18 PST FLEET load table: 2027-01-01T09:18:03Z | intel2 6.38/112 596GB MemAvailable, disk 100% used | epyc7 4.59/96 901GB MemAvailable, disk 100% used | epyc8 2.43/96 745GB MemAvailable, disk 100% used | epyc9 2.24/96 336GB MemAvailable, disk 100% used | epyc10 19.16/96 334GB MemAvailable, disk 100% used | epyc13 1.51/96 844GB MemAvailable, disk 100% used | epyc14 3.29/96 327GB MemAvailable, disk 100% used | intel3 3.05/112 808GB MemAvailable, disk 100% used
