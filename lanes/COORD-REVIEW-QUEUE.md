@@ -44537,3 +44537,4 @@ intel3: ok
 - 2027-01-01 07:19 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:19Z
 - 2027-01-01 07:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 07:21 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-4181116 on mighty-parakeet: rc=78 after 4 s, ended 15:20:58 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- OPS-LANE 07:21 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
