@@ -43994,3 +43994,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 04:05 PST DONE 04:05 hourly: 636 any / 122 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - OPS-LANE 04:06 PST trend: intel3 scratch2 21475 MB.
 - 2027-01-01 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2027-01-01 04:07 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 12:07Z
