@@ -2129,3 +2129,4 @@ time	die	signed_types	signed_cores
 2027-01-01 00:05 122 s81=7 head=0 qc=16 kv=9 hbm=86+4t any=636 defer=hbm:4,head:31,kv:78,qc:164,s81:113 retired=head:1,kv:23,qc:77,s81:23 auto
 2027-01-01 01:05 122 s81=7 head=0 qc=16 kv=9 hbm=86+4t any=636 defer=hbm:4,head:31,kv:78,qc:164,s81:113 retired=head:1,kv:23,qc:77,s81:23 auto
 2027-01-01 02:05 122 s81=7 head=0 qc=16 kv=9 hbm=86+4t any=636 defer=hbm:4,head:31,kv:78,qc:164,s81:113 retired=head:1,kv:23,qc:77,s81:23 auto
+2027-01-01 03:05 122 s81=7 head=0 qc=16 kv=9 hbm=86+4t any=636 defer=hbm:4,head:31,kv:78,qc:164,s81:113 retired=head:1,kv:23,qc:77,s81:23 auto
