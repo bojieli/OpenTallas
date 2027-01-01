@@ -42454,3 +42454,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 19:42 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 67 GB, load 32.04 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 19:43 PST trend: epyc10 scratch2 68719 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 19:43 PST FLEET load table: 2027-01-01T03:43:18Z | intel2 4.10/112 599GB MemAvailable, disk 100% used | epyc7 4.44/96 901GB MemAvailable, disk 100% used | epyc8 2.29/96 745GB MemAvailable, disk 100% used | epyc9 1.62/96 338GB MemAvailable, disk 100% used | epyc10 32.06/96 98GB MemAvailable, disk 100% used | epyc13 1.93/96 844GB MemAvailable, disk 100% used | epyc14 4.46/96 327GB MemAvailable, disk 100% used | intel3 3.53/112 815GB MemAvailable, disk 100% used
+- OPS-LANE 19:44 PST trend: intel3 scratch2 25736 MB.
+- 2026-12-31 19:44 PST FLEET ALERT epyc8 scratch2 free 11 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+2026-12-31 19:44:39 KV-HUBHG ALERT hub scratch2 free 10 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
