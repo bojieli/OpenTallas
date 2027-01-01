@@ -595,7 +595,11 @@ module ot_s81sl_vn_b #(
     parameter integer LA = 6,
     // F6 SRAM-side write stage; 0 external cycles via exact read forwarding.
     parameter integer HW_STAGE = 0,
-    parameter integer XRD = 0          // ot_s81sl_vn_ng4 XRD (x store read select); 2 moves y_v / y_i / y one edge later
+    parameter integer XRD = 0,         // ot_s81sl_vn_ng4 XRD (x store read select); 2 moves y_v / y_i / y one edge later
+    // register stages that stand between vn_a's c_v / c_s and the pins here, beyond the two partition flops.  The chain
+    // slot, the lane 4..7 squares, the index and the tree clear move with them: p_v / p_d leave CXS edges later, all
+    // other ports are unchanged.  ot_s81sl_vn_sp CXS builds the stages; set both or none.
+    parameter integer CXS = 0
 ) (
     input  wire          clk,
     input  wire          rst_n,
@@ -624,8 +628,8 @@ module ot_s81sl_vn_b #(
     output reg  [63:0]   y,              // packed BF16 lanes 4..7
     (* keep *) output reg fault
 );
-    localparam integer DC = LM + 3 * LA + 2;     // acc3 at vn_b's chain (2 partition flops)
-    localparam integer DS = LM + 7 * LA + 2;     // chain sum (group DS + 2)
+    localparam integer DC = LM + 3 * LA + 2 + CXS;     // acc3 at vn_b's chain (2 partition flops)
+    localparam integer DS = LM + 7 * LA + 2 + CXS;     // chain sum (group DS + 2)
 `ifdef OT_S81_VN_CONST_ZERO
     // DIE-S81-31/VEZ 10-29 (opt-in define, off by default): constant-zero lanes declared to the RTL (ng4 XO_ZERO_LOW);
     // the chunk sums are sums of squares (sign constant 0), so the unreset tree operand store lv is read sign-masked
@@ -725,8 +729,8 @@ module ot_s81sl_vn_b #(
     genvar gj;
     generate for (gj = 0; gj < 4; gj = gj + 1) begin : g_j
         wire [31:0] sd;
-        ot_hdc_delay #(.W(32), .D(LA * (gj + 3) + 2)) u_sd (.clk(clk), .rst_n(rc[1 + gj]), .d(sq[gj * 32 +: 32]), .q(sd));
-        ot_dsrom_qadd #(.LAT(LA)) u_a (clk, rc[1 + gj], vs[LM + LA * (gj + 3) + 2], acc[gj], sd, acc[gj + 1], cf[gj + 1]);
+        ot_hdc_delay #(.W(32), .D(LA * (gj + 3) + 2 + CXS)) u_sd (.clk(clk), .rst_n(rc[1 + gj]), .d(sq[gj * 32 +: 32]), .q(sd));
+        ot_dsrom_qadd #(.LAT(LA)) u_a (clk, rc[1 + gj], vs[LM + LA * (gj + 3) + 2 + CXS], acc[gj], sd, acc[gj + 1], cf[gj + 1]);
     end endgenerate
     reg s_v; reg [7:0] s_i; reg [31:0] s;
     always @(posedge clk or negedge rc[0]) if (!rc[0]) s_v <= 1'b0; else s_v <= vs[DS];
@@ -741,9 +745,9 @@ module ot_s81sl_vn_b #(
         end
 
     // ---------------------------------------------------------------- beat tree (r-old's, 2 edges late: go clear too)
-    reg [1:0] go_d;
-    always @(posedge clk or negedge rs_t) if (!rs_t) go_d <= 2'd0; else go_d <= {go_d[0], go_c};
-    wire go_t = go_d[1];
+    reg [1 + CXS:0] go_d;
+    always @(posedge clk or negedge rs_t) if (!rs_t) go_d <= {(2 + CXS){1'b0}}; else go_d <= {go_d[CXS:0], go_c};
+    wire go_t = go_d[1 + CXS];
     reg [31:0] lv [0:7];  reg [7:0] lp;
     reg [31:0] nv [0:6];  reg [6:0] np, ni;
     wire [31:0] lvm [0:7];                  // lv as the tree reads it (LV_MASK all ones unless OT_S81_VN_CONST_ZERO)
@@ -830,7 +834,9 @@ module ot_s81sl_vn_sp #(
     parameter integer LA = 6,
     // x store read select of the soft half u_b (ot_s81sl_vn_ng4 XRD).  u_a is a signed hard core and keeps XRD 0;
     // with XRD 2 its y half takes one soft register so both halves leave on the same (one later) edge.
-    parameter integer XRD = 0
+    parameter integer XRD = 0,
+    // register stages on the chain partial u_a -> u_b (u_cst_cx), with u_b moved to match: p_v / p_d CXS edges later
+    parameter integer CXS = 0
 ) (
     input  wire          clk,
     input  wire          rst_n,
@@ -858,6 +864,18 @@ module ot_s81sl_vn_sp #(
     output wire          fault
 );
     wire hqv_a, hqv_b, f_a, f_b, c_v; wire [255:0] hqd_a, hqd_b; wire [30:0] c_s; wire [63:0] y_a, y_b;
+    wire c_v_b; wire [30:0] c_s_b;
+    generate if (CXS != 0) begin : g_cx
+`ifdef OT_S81SL_SPMUT_CXV
+        ot_s81sl_cst #(.W(1), .V(1), .D(CXS)) u_cst_cx (.clk(clk), .rst_n(rst_n), .d(1'b0), .dv(c_v), .q(), .qv(c_v_b));
+        assign c_s_b = c_s;      // NEGATIVE CONTROL: the valid is delayed, the sum is not
+`else
+        ot_s81sl_cst #(.W(31), .V(1), .D(CXS)) u_cst_cx (.clk(clk), .rst_n(rst_n), .d(c_s), .dv(c_v), .q(c_s_b), .qv(c_v_b));
+`endif
+    end else begin : g_cx0
+        assign c_v_b = c_v;
+        assign c_s_b = c_s;
+    end endgenerate
     // D8E-RSTRELAY: one kept relay per hard-core reset pin (u_a, u_b), +1 reset edge, 0 data cycles
 `ifdef OT_S81SL_CRR
     wire rs_crr_a, rs_crr_b;
@@ -869,9 +887,9 @@ module ot_s81sl_vn_sp #(
     ot_s81sl_vn_a #(.LM(LM), .LA(LA)) u_a (.clk(clk), .rst_n(rs_crr_a), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
         .hr_v(hr_v), .hr_j(hr_j), .hr_hf(hr_hf), .hq_v(hqv_a), .hq_d(hqd_a), .wl_v(wl_v), .wl_i(wl_i), .wl_d(wl_d[127:0]),
         .n_go(n_go), .n_pre(n_pre), .rb_v(rb_v), .rb_d(rb_d), .y(y_a), .c_v(c_v), .c_s(c_s), .fault(f_a));
-    ot_s81sl_vn_b #(.LM(LM), .LA(LA), .XRD(XRD)) u_b (.clk(clk), .rst_n(rs_crr_b), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
+    ot_s81sl_vn_b #(.LM(LM), .LA(LA), .XRD(XRD), .CXS(CXS)) u_b (.clk(clk), .rst_n(rs_crr_b), .hw_v(hw_v), .hw_j(hw_j), .hw_hf(hw_hf), .hw_d(hw_d),
         .hr_v(hr_v), .hr_j(hr_j), .hr_hf(hr_hf), .hq_v(hqv_b), .hq_d(hqd_b), .wl_v(wl_v), .wl_i(wl_i), .wl_d(wl_d[255:128]),
-        .n_go(n_go), .n_pre(n_pre), .rb_v(rb_v), .rb_d(rb_d), .c_v(c_v), .c_s(c_s), .p_v(p_v), .p_d(p_d),
+        .n_go(n_go), .n_pre(n_pre), .rb_v(rb_v), .rb_d(rb_d), .c_v(c_v_b), .c_s(c_s_b), .p_v(p_v), .p_d(p_d),
         .y_v(y_v), .y_i(y_i), .y(y_b), .fault(f_b));
     assign hq_v = hqv_a | hqv_b;
     assign hq_d = hqd_a | hqd_b;
