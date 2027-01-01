@@ -10121,3 +10121,4 @@
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 28 GB free < floor 50 GB  |
 - 2026-12-31 16:01 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 00:01Z
 - 2026-12-31 16:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2027-01-01T00:05:01Z.
+- 2026-12-31 16:07 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 00:07Z: MemAvailable 190 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
