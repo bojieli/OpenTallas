@@ -42307,3 +42307,5 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 4.28 / 96 | ? / ? | -
   intel3 | 801 / 1007 | 28 | 8.76 / 112 | ? / ? | -
   intel2 | 598 / 1007 | 10 | 3.70 / 112 | ? / ? | -
+- 19:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 19:02 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 03:02Z
