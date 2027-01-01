@@ -44904,3 +44904,4 @@ intel3: ok
 - 2027-01-01 10:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 10:10 PST DISK-WARN intel2 /srv/opentallas-scratch: only 92 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2027-01-01 10:10 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 18:10Z
+- 2027-01-01 10:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17632 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 3 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
