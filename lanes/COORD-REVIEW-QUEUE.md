@@ -44468,3 +44468,6 @@ intel3: ok
 - 2027-01-01 06:47 PST [PLACE-S81-LEAF watch] LIVE
 - 2027-01-01 06:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - OPS-LANE 06:51 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2027-01-01 06:52 PST: 66 running jobs, PROGRESSING 8, PLATEAU 0, SLOW 0, NO-PROGRESS 2, PAUSED 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 144.8 h job 144.8 h: no new meaningful log line for 144.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 mid mid stage 32.9 h job 32.9 h: no new meaningful log line for 27.3 h; last: "enclosing" in: mid.lydrc:171
