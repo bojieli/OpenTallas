@@ -41932,3 +41932,5 @@ intel3: ot-disk-autoprune.service
 - 17:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 17:01 PST trend: epyc10 scratch2 82750 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 17:01 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 01:01Z
+- OPS-LANE 17:03 PST trend: intel3 scratch2 29166 MB.
+- 2026-12-31 17:02 PST [PLACE-S81-LEAF watch] LIVE
