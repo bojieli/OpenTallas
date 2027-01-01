@@ -44374,3 +44374,14 @@ intel3: ot-disk-autoprune.service
   epyc14 | 327 / 1007 | 38 | 4.05 / 96 | ? / ? | -
   intel3 | 570 / 1007 | 187 | 11.65 / 112 | ? / ? | -
   intel2 | 569 / 1007 | 4 | 10.77 / 112 | ? / ? | -
+- 2027-01-01 06:08 PST FLEET-FIX HOST TABLE 14:08Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 4 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | refused | - | - | epyc10 REFUSED (scratch disk /srv/opentallas-scratch has 0 GB free < floor 50 GB  |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | 328 GB | 0 | 187 GB free | new folders ok |
