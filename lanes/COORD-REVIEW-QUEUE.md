@@ -43209,3 +43209,5 @@ intel3: ot-disk-autoprune.service
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 24 GB free < floor 50 GB  |
 - OPS-LANE 23:35 PST trend: intel3 scratch2 24914 MB.
+- OPS-LANE 23:36 PST trend: epyc10 scratch2 24957 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2026-12-31 23:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 43.915383018 s (samples 27.056705373,43.915383018,61.368113361, io PSI avg10/avg60 1.00 1.05) at 07:33Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
