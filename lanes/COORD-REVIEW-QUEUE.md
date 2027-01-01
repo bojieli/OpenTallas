@@ -42269,3 +42269,5 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 recip2bf drc stage 132.8 h job 132.8 h: no new meaningful log line for 132.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc10 nk_mdrc2 wdef stage 28.7 h job 28.7 h: no new meaningful log line for 28.7 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
   NO-PROGRESS epyc9 mid mid stage 20.9 h job 20.9 h: no new meaningful log line for 15.3 h; last: "enclosing" in: mid.lydrc:171
+- OPS-LANE 18:52 PST trend: epyc10 scratch2 76772 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 18:53 PST trend: intel3 scratch2 29166 MB.
