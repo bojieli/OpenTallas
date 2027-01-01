@@ -44387,3 +44387,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | 328 GB | 0 | 187 GB free | new folders ok |
 - 2027-01-01 06:09 PST 05:05 hourly: signed any plan 636 | current 122 (was 636/122 at 04:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2027-01-01 06:09 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 1.86
+- 2027-01-01 06:09 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:09Z
