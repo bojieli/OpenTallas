@@ -43399,3 +43399,6 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 00:45 PST PLATEAU-MID [SMELL-WATCH -> KV-UNR-HG; cc COORD] 1 kit(s), report-only: kv3_hg_v1p2 epyc10 oth-ubuntu-242301-1798734912: DRT plateau at 102 violations (5 iterations < 2 % change)
 - OPS-LANE 00:45 PST trend: intel3 scratch2 24905 MB.
 - 2027-01-01 00:45 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 08:45Z
+- OPS-LANE 00:47 PST trend: epyc10 scratch2 16707 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 00:47 PST FLEET load table: 2027-01-01T08:47:39Z | intel2 3.46/112 598GB MemAvailable, disk 100% used | epyc7 3.80/96 902GB MemAvailable, disk 100% used | epyc8 0.96/96 746GB MemAvailable, disk 100% used | epyc9 1.50/96 337GB MemAvailable, disk 100% used | epyc10 40.20/96 288GB MemAvailable, disk 100% used | epyc13 1.46/96 845GB MemAvailable, disk 100% used | epyc14 4.33/96 327GB MemAvailable, disk 100% used | intel3 3.47/112 810GB MemAvailable, disk 100% used
+- 2027-01-01 00:47 PST [PLACE-S81-LEAF watch] LIVE
