@@ -42993,3 +42993,15 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:30 PST SMELL [SMELL-WATCH -> QC-CB; cc COORD] 1 kit-class(es): o1 deck [SILENT] intel3: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-31 22:31 PST PLATEAU-ACT [PLATEAU-ACT -> KV-UNR-HG; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): kv3_hg_v1p2 epyc10 oth-ubuntu-242301-1798734912: DRT DEAD (118 violations, best fell 2.3 % (< 5 %) over the last 11 iterations (3.1 h)), job 12.0 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/KV-UNR-HG/kit/kv3_hg_v1p2_c/kit/gen/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
 - 22:31 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-31 22:32 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 22:33 PST FLEET-FIX HOST TABLE 06:33Z (from ot-run --status; read before submitting: existing lane folders only on DRAINING hosts; no kits/binds/routes on intel2 until its scratch2 > 200 GB)
+  | host | admits memory | waiters | scratch2 | new folders |
+  |---|---|---|---|---|
+  | intel2 | refused | - | - |  REFUSED (scratch disk /srv/opentallas-scratch2 has 8 GB free < floor 150 GB  |
+  | epyc7 | refused | - | - | epyc7 REFUSED (scratch disk /srv/opentallas-scratch has 17 GB free < floor 50 GB  |
+  | epyc8 | refused | - | - | epyc8 REFUSED (scratch disk /srv/opentallas-scratch has 9 GB free < floor 50 GB  |
+  | epyc9 | refused | - | - | epyc9 REFUSED (scratch disk /srv/opentallas-scratch has 5 GB free < floor 50 GB  |
+  | epyc10 | refused | - | - | epyc10 REFUSED (scratch disk /srv/opentallas-scratch has 37 GB free < floor 50 GB  |
+  | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
+  | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
+  | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
