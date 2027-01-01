@@ -44196,3 +44196,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 05:09 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.81 avg60=0.45; load 2.72
 - 2027-01-01 05:09 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:09Z: MemAvailable 849 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2027-01-01 05:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 05:10 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 05:10 PST DISK-WARN epyc10 /srv/opentallas-scratch: only 113 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
