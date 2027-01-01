@@ -1,8 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-25 00:02:47	outgoing-giraffe	QC-IDLE-5	kit	/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_sc6/gen/slw_sc_v1__cl64543eaf__cl5e017c6f:grt	124	1821	yes	-
-2026-12-25 00:13:03	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/QC-RESET-PINS/hc2_rebuild2/gen/slw_hc2__cla3497502__cl16607c7a:cts	124	1818	yes	-
-2026-12-25 00:16:49	outgoing-giraffe	QC-REBUILD-3	kit	/srv/opentallas-scratch2/claude/QC-REBUILD-3/q01k2/gen/cbf_q01_s2:cts	124	1815	yes	-
-2026-12-25 00:24:14	renewed-glider	QC-REBUILD-2	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-REBUILD-2/slw_su_c__cl92142dac_1224142103/gen/slw_su_c__cl92142dac:grt	124	1814	yes	-
 2026-12-25 00:30:44	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:cts	0	1	no	-
 2026-12-25 00:30:44	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:grt	0	0	no	-
 2026-12-25 00:33:02	outgoing-giraffe	QC-IDLE-5	kit	/srv/opentallas-scratch2/claude/QC-IDLE-5/coll_core_ring3/launch_sc6/gen/slw_sc_v1__cl64543eaf__cl5e017c6f:grt	124	1815	yes	-
