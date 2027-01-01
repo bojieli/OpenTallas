@@ -44934,3 +44934,5 @@ intel3: ok
 - 2027-01-01 10:21 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 18:21Z
 - 2027-01-01 10:23 PST DIED [SVC-HI] ot-run otrun-civil-redfish-4122155 on civil-redfish: rc=78 after 2 s, ended 18:23:18, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 10:23 PST trend: intel3 scratch2 178637 MB.
+- OPS-LANE 10:24 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 10:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 2 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
