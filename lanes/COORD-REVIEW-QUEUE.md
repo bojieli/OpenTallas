@@ -41897,3 +41897,9 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:50 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 00:50Z
 - OPS-LANE 16:51 PST trend: epyc10 scratch2 86036 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 16:51 PST DIED [SVC-HI] ot-run otrun-civil-redfish-472845 on civil-redfish: rc=78 after 2 s, ended 00:51:23, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (84 of 150 GB scratch free); a draining host takes n
+- 2026-12-31 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-31 16:52 PST: 80 running jobs, PROGRESSING 17, PLATEAU 1, SLOW 1, NO-PROGRESS 5, PAUSED 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 130.8 h job 130.8 h: no new meaningful log line for 130.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc10 126544e98d5f run stage 26.7 h job 26.7 h: no new meaningful log line for 14.5 h; last: OT_MGD_WIN_RETRY /m/out/win/macros_only_0.gds
+  NO-PROGRESS epyc9 mid mid stage 18.9 h job 18.9 h: no new meaningful log line for 13.3 h; last: "enclosing" in: mid.lydrc:171
+  NO-PROGRESS epyc13 plan_V3A1_c5_v3 - stage 0.0 h job 238.3 h: no stage log, cpu idle 0.0 cores, job 238.3 h (hung)
+  NO-PROGRESS intel3 v3a2_plan - stage 0.0 h job 238.3 h: no stage log, cpu idle 0.0 cores, job 238.3 h (hung)
