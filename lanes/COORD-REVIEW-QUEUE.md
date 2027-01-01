@@ -42769,3 +42769,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:24 PST trend: epyc10 scratch2 39081 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 21:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 16866 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 9 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 2026-12-31 21:24:40 KV-HUBHG ALERT hub scratch2 free 9 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- OPS-LANE 21:24 PST trend: intel3 scratch2 25736 MB.
+- 2026-12-31 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 11G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 38G; epyc7100% 18G; intel3100% 26G;
+# UNIT-FAIL 2026-12-31 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
