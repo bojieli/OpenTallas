@@ -44657,3 +44657,5 @@ intel3: ok
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | 520 GB | 0 | 175 GB free | new folders ok |
+- OPS-LANE 08:12 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 08:13 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 16:13Z
