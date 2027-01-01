@@ -42432,3 +42432,4 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 25 GB free < floor 50 GB  |
 - 19:31 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 19:32 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 67 GB, load 41.82 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-31 19:32 PST [PLACE-S81-LEAF watch] LIVE
