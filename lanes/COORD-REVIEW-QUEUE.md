@@ -44308,3 +44308,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 05:40 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 13:40Z: MemAvailable 848 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - OPS-LANE 05:42 PST trend: intel3 scratch2 213173 MB.
 - 2027-01-01 05:43 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 13:43Z
+- 2027-01-01 05:43 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-3795607 on tolerant-swine: rc=78 after 2 s, ended 05:43:36, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc8 DRAINING (5 of 90 
