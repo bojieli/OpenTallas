@@ -42509,3 +42509,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 20:01 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 04:01Z: MemAvailable 313 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 20:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-31 20:01 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 04:01Z
+- 2026-12-31 20:02 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 20:03 PST FLEET HOSTS TABLE 2026-12-31 20:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 5.07 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 11 | 3.99 / 96 | ? / ? | -
+  epyc9 | 338 / 1007 | 5 | 2.29 / 96 | ? / ? | -
+  epyc10 | 392 / 1007 | 64 | 26.31 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 36 | 2.39 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 5.18 / 96 | ? / ? | -
+  intel3 | 813 / 1007 | 25 | 4.17 / 112 | ? / ? | -
+  intel2 | 599 / 1007 | 9 | 3.21 / 112 | ? / ? | -
