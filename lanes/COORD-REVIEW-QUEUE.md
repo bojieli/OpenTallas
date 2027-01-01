@@ -44759,3 +44759,5 @@ intel3: ok
 - 2027-01-01 09:05 PST DONE 09:05 hourly: 636 any / 122 current (+0 / +0 vs 07:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2027-01-01 09:06 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 17:06Z
 - 2027-01-01 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 09:08 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 09:08 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3026874 on civil-redfish: rc=78 after 1 s, ended 17:08:09, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
