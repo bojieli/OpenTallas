@@ -41934,3 +41934,7 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 17:01 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 01:01Z
 - OPS-LANE 17:03 PST trend: intel3 scratch2 29166 MB.
 - 2026-12-31 17:02 PST [PLACE-S81-LEAF watch] LIVE
+- 2026-12-31 17:04 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.00; load 2.69
+- 2026-12-31 17:04 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-3757818 on loved-redfish: rc=78 after 3 s, ended 01:04:54, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (17 of 150 GB scratch free); a draining host takes no
+- 2026-12-31 17:04 PST DIED [LOGICFIX-S81] ot-run otrun-outgoing-giraffe-1537227 on outgoing-giraffe: rc=78 after 2 s, ended 01:04:57, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (12 of 90 GB scratch free); a draining host takes no 
+2026-12-31 17:04:39 KV-HUBHG ALERT hub scratch2 free 12 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
