@@ -44149,3 +44149,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 04:54 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 12:54Z
 - OPS-LANE 04:55 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 04:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2027-01-01 04:02:03 ref=ORIG_HEAD old=000000000000 new=dd06b15685c8 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2108416 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [2106233 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
+- OPS-LANE 04:57 PST trend: intel3 scratch2 21475 MB.
