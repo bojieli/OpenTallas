@@ -43281,3 +43281,14 @@ intel3: ot-disk-autoprune.service
   | epyc13 | refused | - | - | epyc13 REFUSED (scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB  |
   | epyc14 | refused | - | - | epyc14 REFUSED (scratch disk /srv/opentallas-scratch has 38 GB free < floor 50 GB  |
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 24 GB free < floor 50 GB  |
+2027-01-01 00:04:40 KV-HUBHG ALERT hub scratch2 free 8 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 00:05 PST FLEET HOSTS TABLE 2027-01-01 00:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 902 / 1007 | 17 | 5.44 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 8 | 2.10 / 96 | ? / ? | -
+  epyc9 | 337 / 1007 | 5 | 1.73 / 96 | ? / ? | -
+  epyc10 | 274 / 1007 | 13 | 47.46 / 96 | ? / ? | -
+  epyc13 | 845 / 1007 | 36 | 1.66 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.04 / 96 | ? / ? | -
+  intel3 | 809 / 1007 | 24 | 3.35 / 112 | ? / ? | -
+  intel2 | 596 / 1007 | 7 | 4.02 / 112 | ? / ? | -
