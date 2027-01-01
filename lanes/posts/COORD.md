@@ -14380,3 +14380,4 @@
 - 2026-12-31 16:04 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.01; load 1.87
 - 2026-12-31 16:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 16:10 PST FLEET load table: 2027-01-01T00:10:14Z | intel2 15.73/112 576GB MemAvailable, disk 100% used | epyc7 4.12/96 900GB MemAvailable, disk 100% used | epyc8 1.84/96 744GB MemAvailable, disk 100% used | epyc9 1.27/96 338GB MemAvailable, disk 100% used | epyc10 81.37/96 183GB MemAvailable, disk 99% used | epyc13 2.29/96 844GB MemAvailable, disk 100% used | epyc14 4.01/96 327GB MemAvailable, disk 100% used | intel3 5.60/112 816GB MemAvailable, disk 100% used
+- 2026-12-31 16:12 PST FLEET ALERT epyc8 scratch2 free 13 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
