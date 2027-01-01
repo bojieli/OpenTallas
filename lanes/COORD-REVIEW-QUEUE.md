@@ -44560,3 +44560,4 @@ intel3: ok
 - 2027-01-01 07:30 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 07:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 10043 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2027-01-01 07:30 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 15:30Z
+- 2027-01-01 07:31 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-85382 on mighty-parakeet: rc=78 after 7 s, ended 15:31:23, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
