@@ -44146,3 +44146,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 recip2bf drc stage 142.8 h job 142.8 h: no new meaningful log line for 142.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc9 mid mid stage 30.9 h job 30.9 h: no new meaningful log line for 25.3 h; last: "enclosing" in: mid.lydrc:171
 - 2027-01-01 04:52 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3570014 on civil-redfish: rc=78 after 1 s, ended 12:52:42, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- 2027-01-01 04:54 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 12:54Z
