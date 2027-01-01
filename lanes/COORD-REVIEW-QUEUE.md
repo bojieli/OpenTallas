@@ -41819,3 +41819,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 16:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
 - 2026-12-31 16:20 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-3042014 on loved-redfish: rc=78 after 4 s, ended 00:20:22 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
+- 2026-12-31 16:20 PST DISK-WARN epyc14 /srv/opentallas-scratch2: only 41 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
