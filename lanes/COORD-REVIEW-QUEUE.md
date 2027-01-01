@@ -44604,3 +44604,4 @@ intel3: ok
   NO-PROGRESS epyc9 mid mid stage 33.9 h job 33.9 h: no new meaningful log line for 28.3 h; last: "enclosing" in: mid.lydrc:171
 - OPS-LANE 07:53 PST trend: intel3 scratch2 184700 MB.
 - 2027-01-01 07:53 PST DIED [SVC-HI] ot-run otrun-civil-redfish-1962829 on civil-redfish: rc=78 after 1 s, ended 15:53:01, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- 2027-01-01 07:53 PST FLEET ALERT epyc8 scratch2 free 4 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
