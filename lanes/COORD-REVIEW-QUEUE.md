@@ -45061,3 +45061,15 @@ intel3: ok
 - 2027-01-01 11:23 PST DIED [SVC-HI] ot-run otrun-civil-redfish-782629 on civil-redfish: rc=78 after 1 s, ended 19:23:24, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 11:24 PST trend: intel3 scratch2 178632 MB.
 - 2027-01-01 11:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17706 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 2 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 11:24 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+2027-01-01 11:24:40 KV-HUBHG ALERT hub scratch2 free 3 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 2.3G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 504K; epyc7100% 18G; intel3 95% 175G;
+# UNIT-FAIL 2027-01-01 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok

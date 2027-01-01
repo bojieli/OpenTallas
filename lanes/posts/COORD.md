@@ -14642,3 +14642,4 @@
 - 2027-01-01 11:10 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 11:11 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.01 avg60=0.19; load 1.99
 - 2027-01-01 11:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 2.3G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 504K; epyc7100% 18G; intel3 95% 175G;
