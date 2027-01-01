@@ -43967,3 +43967,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 03:50 PST FLEET ALERT epyc8 scratch2 free 6 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2027-01-01 03:50 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 5 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2027-01-01 03:51 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 11:51Z
+- OPS-LANE 03:51 PST trend: intel3 scratch2 21475 MB.
+- 2027-01-01 03:52 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-1846587 on loved-redfish: rc=78 after 5 s, ended 11:51:59 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
