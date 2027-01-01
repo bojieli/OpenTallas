@@ -41946,3 +41946,15 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:06 PST trend: epyc10 scratch2 82565 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 17:06 PST DIED [SVC-HI] ot-run otrun-civil-redfish-731974 on civil-redfish: rc=78 after 2 s, ended 01:06:25, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (80 of 150 GB scratch free); a draining host takes n
 - 2026-12-31 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 17:08 PST trend: intel3 scratch2 29166 MB.
+- 2026-12-31 17:08 PST FLEET HOSTS TABLE 2026-12-31 17:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 4.81 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 12 | 2.79 / 96 | ? / ? | -
+  epyc9 | 338 / 1007 | 5 | 1.79 / 96 | ? / ? | -
+  epyc10 | 144 / 1007 | 80 | 80.75 / 96 | ? / ? | -
+  epyc13 | 842 / 1007 | 36 | 2.96 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 5.85 / 96 | ? / ? | -
+  intel3 | 800 / 1007 | 28 | 10.02 / 112 | ? / ? | -
+  intel2 | 572 / 1007 | 11 | 7.82 / 112 | ? / ? | -
+- 2026-12-31 17:08 PST DIED [KV-UNR-HG] ot-run otrun-mighty-parakeet-159025 on mighty-parakeet: rc=78 after 2 s, ended 01:08:49, log /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63/ot.log, cmd: --strict-host --no-spill --disk 1 --mem 48 --threads 2 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/drc63 --hosts epyc13 -- bash /srv/ope | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc13 DRAINING (0 of 150 GB scratch free); a draining host takes no
