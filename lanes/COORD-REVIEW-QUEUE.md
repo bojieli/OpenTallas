@@ -43334,3 +43334,14 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 00:22 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3647929 on civil-redfish: rc=78 after 1 s, ended 08:22:14, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (19 of 150 GB scratch free); a draining host takes n
 - 2027-01-01 00:22 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:22Z: MemAvailable 295 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2027-01-01 00:24 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-2639430 on loved-redfish: rc=78 after 5 s, ended 08:24:30 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
+2027-01-01 00:24:40 KV-HUBHG ALERT hub scratch2 free 8 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 8.7G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 20G; epyc7100% 18G; intel3100% 25G;
+# UNIT-FAIL 2027-01-01 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
