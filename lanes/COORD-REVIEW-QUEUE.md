@@ -43417,3 +43417,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc13 recip2bf drc stage 138.8 h job 138.8 h: no new meaningful log line for 138.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
   NO-PROGRESS epyc9 mid mid stage 26.9 h job 26.9 h: no new meaningful log line for 21.3 h; last: "enclosing" in: mid.lydrc:171
 - 2027-01-01 00:55 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 08:55Z: MemAvailable 307 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
+- OPS-LANE 00:55 PST trend: intel3 scratch2 24905 MB.
