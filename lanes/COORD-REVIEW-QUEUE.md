@@ -44763,3 +44763,13 @@ intel3: ok
 - 2027-01-01 09:08 PST DIED [SVC-HI] ot-run otrun-civil-redfish-3026874 on civil-redfish: rc=78 after 1 s, ended 17:08:09, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - OPS-LANE 09:08 PST trend: intel3 scratch2 178637 MB.
 - 2027-01-01 09:09 PST 08:05 hourly: signed any plan 636 | current 122 (was 636/122 at 07:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2027-01-01 09:09 PST FLEET HOSTS TABLE 2027-01-01 09:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 921 / 1007 | 17 | 3.53 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 3 | 3.66 / 96 | ? / ? | -
+  epyc9 | 388 / 1007 | 5 | 1.43 / 96 | ? / ? | -
+  epyc10 | 849 / 1007 | 0 | 5.85 / 96 | ? / ? | -
+  epyc13 | 847 / 1007 | 36 | 2.91 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.58 / 96 | ? / ? | -
+  intel3 | 676 / 1007 | 174 | 6.22 / 112 | ? / ? | -
+  intel2 | 572 / 1007 | 3 | 7.80 / 112 | ? / ? | -
