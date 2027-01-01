@@ -44891,3 +44891,13 @@ intel3: ok
 - OPS-LANE 10:08 PST trend: intel3 scratch2 178637 MB.
 - OPS-LANE 10:08 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 10:09 PST 09:05 hourly: signed any plan 636 | current 122 (was 636/122 at 08:05; +0/+0). Types signed: S81 7 HEAD 0 QC 16 KV 9 HBM 86 + 4t. Deferred hbm:4,head:31,kv:78,qc:164,s81:113, retired head:1,kv:23,qc:77,s81:23. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2027-01-01 10:09 PST FLEET HOSTS TABLE 2027-01-01 10:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 921 / 1007 | 17 | 3.37 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 2 | 3.16 / 96 | ? / ? | -
+  epyc9 | 388 / 1007 | 5 | 1.93 / 96 | ? / ? | -
+  epyc10 | 850 / 1007 | 0 | 5.75 / 96 | ? / ? | -
+  epyc13 | 847 / 1007 | 36 | 1.66 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.83 / 96 | ? / ? | -
+  intel3 | 670 / 1007 | 174 | 4.45 / 112 | ? / ? | -
+  intel2 | 573 / 1007 | 2 | 6.57 / 112 | ? / ? | -
