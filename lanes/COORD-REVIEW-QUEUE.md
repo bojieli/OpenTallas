@@ -44991,3 +44991,6 @@ intel3: ok
 - OPS-LANE 10:49 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39259 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2027-01-01 10:49 PST FLEET-FIX [FLEET-FIX -> COORD] epyc10 watch 18:49Z: MemAvailable 850 GB; containers HEAD merged DRC 0.0 GB (declared 120), pvec137455 0.0 GB (declared 64, class peak 195). No new job over 32 GB on epyc10 (COORD).
 - 2027-01-01 10:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2027-01-01 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2027-01-01 10:52 PST: 65 running jobs, PROGRESSING 7, PLATEAU 0, SLOW 0, NO-PROGRESS 2, PAUSED 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 recip2bf drc stage 148.8 h job 148.8 h: no new meaningful log line for 148.8 h; last: ot-run: RAN on epyc13 (unit oth-ubuntu-4047311-1798293111): exit 0
+  NO-PROGRESS epyc9 mid mid stage 36.9 h job 36.9 h: no new meaningful log line for 31.3 h; last: "enclosing" in: mid.lydrc:171
