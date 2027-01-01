@@ -599,7 +599,7 @@ DIE-MEASURE-R2-1221			-		dead	COORD	no heartbeat, no recent post, no running uni
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-31 22:01	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-31 23:01	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-QC2			-	2026-12-25 10:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2795,7 +2795,7 @@ S81-C8-TYPES	S81		-	2026-11-25 09:19	dead	COORD	no heartbeat, no recent post, no
 S81-C9-ROWS	S81		-	2026-11-25 21:59	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CALVIEW	S81		-	2026-12-03 21:43	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CALVIEW2	S81		-	2026-12-03 19:10	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-CAPC5R	S81		-	2026-12-30 22:11	idle	COORD	no unit or container running, last post 2026-12-30 22:11 (under 24 h): wake or replace if work is expected
+S81-CAPC5R	S81		-	2026-12-30 22:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CLOCK-WINDOW-1119	S81		-	2026-11-20 09:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CODEX-LEAVES	S81		-	2026-12-13 18:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-COL-CLK-IMPL	S81		-	2026-11-16 01:50	dead	COORD	no heartbeat, no recent post, no running unit or container
