@@ -44328,3 +44328,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 05:52 PST DIED [SVC-HI] ot-run otrun-civil-redfish-250523 on civil-redfish: rc=78 after 1 s, ended 13:52:48, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
 - 2027-01-01 05:53 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 13:53Z
 - OPS-LANE 05:55 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- OPS-LANE 05:57 PST trend: intel3 scratch2 193146 MB.
