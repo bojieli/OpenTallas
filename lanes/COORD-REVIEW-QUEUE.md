@@ -42095,3 +42095,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 18:01 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 02:01Z
 - OPS-LANE 18:02 PST trend: epyc10 scratch2 72986 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 18:02 PST [PLACE-S81-LEAF watch] LIVE
+- OPS-LANE 18:03 PST trend: intel3 scratch2 29166 MB.
