@@ -44411,3 +44411,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:22 PST trend: intel3 scratch2 187768 MB.
 - 2027-01-01 06:22 PST FLEET ALERT epyc8 scratch2 free 5 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2027-01-01 06:22 PST DIED [SVC-HI] ot-run otrun-civil-redfish-685307 on civil-redfish: rc=78 after 2 s, ended 14:22:52, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
+2027-01-01 06:24:40 KV-HUBHG ALERT hub scratch2 free 5 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
+- 2027-01-01 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 5.1G; epyc14100% 39G; epyc9100% 5.8G; epyc10100% 760K; epyc7100% 18G; intel3 95% 183G;
+# UNIT-FAIL 2027-01-01 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,ff-watch.service,ot-tools-follow.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
