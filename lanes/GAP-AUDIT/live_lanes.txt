@@ -56,4 +56,3 @@ STACK-TOOLS
 SVC-HI
 SVC-LO-B-T294
 kw43-wave-1109n
-mq-gate
