@@ -44423,3 +44423,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2027-01-01 06:26 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:26Z
+- OPS-LANE 06:26 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- OPS-LANE 06:27 PST trend: intel3 scratch2 187481 MB.
