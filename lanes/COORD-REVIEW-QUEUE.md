@@ -41737,3 +41737,4 @@ intel3: ot-disk-autoprune.service
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2027-01-01T00:05Z | 0 | 0 | 0 | 0 | 16 | 0 | 16 | 0 | 0 | +0 |
 - 2026-12-31 16:05 PST HOST-REPORT 2026-12-31 16:05 | tolera L4.22/112 units0 free12G | loved- L4.72/96 units5 free18G | outgoi L2.13/96 units16 free14G | renewe L1.84/96 units4 free6G | civil- L77.89/96 units15 free96G | mighty L2.11/96 units1 free37G | exact- L7.41/96 units24 free39G | helped L10.79/112 units6 free29G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-31 16:05 PST FLEET-FIX [WS-DISK -> COORD] workstation / is back above 10 GB free (10 GB) at 2027-01-01T00:05:01Z.
