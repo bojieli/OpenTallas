@@ -44593,3 +44593,6 @@ intel3: ok
 - 2027-01-01 07:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 65 containers {'NO-PROGRESS': 1, 'NO-DATA': 6, 'YOUNG': 2, 'PAUSED': 56}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 38.0 h] REPORT-ONLY: lane-own kit (D
 - 2027-01-01 07:46 PST URGENT workstation / (md0p1) below 8 GB free: 3 GB at 15:46Z
 - 2027-01-01 07:46 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-223315 on mighty-parakeet: rc=78 after 7 s, ended 15:46:30, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
+- OPS-LANE 07:47 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- OPS-LANE 07:47 PST trend: intel3 scratch2 184700 MB.
+- 2027-01-01 07:47 PST [PLACE-S81-LEAF watch] LIVE
