@@ -44348,3 +44348,4 @@ intel3: ot-disk-autoprune.service
   epyc10  n=  68 avg L charged   96 GB | peaks of those units (worst case) avg   52 GB | worst/L P50 0.58 P95 1.58 | share of windows where worst>L: 24%
   ALL worst/L P50 0.58 P90 1.33 P95 1.58 P99 2.77 n 71
   after the 12-23 ramp changes vs before: lowest sar MemAvailable (10-min samples) and share of samples under 100 / 80 GB, last 24 h
+- 2027-01-01 06:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 4 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
