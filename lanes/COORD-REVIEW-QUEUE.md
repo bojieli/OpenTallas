@@ -43828,3 +43828,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 814 / 1007 | 20 | 3.41 / 112 | ? / ? | -
   intel2 | 580 / 1007 | 5 | 5.39 / 112 | ? / ? | -
 - 2027-01-01 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2027-01-01 03:07 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 17209 min, rt/current 74f07946627d: RuntimeError: /srv/opentallas-scratch2/claude/rt: 6 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
