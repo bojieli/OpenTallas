@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-25 05:07:34	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:route	124	1812	yes	-
-2026-12-25 05:20:38	renewed-glider	QC-SLW-PROOF	kit	/srv/opentallas-scratch2/claude/QC-SLW-PROOF/f43rb5run1/gen/slw_st_a_v2__clf4365a62:route	0	784	no	-
 2026-12-25 08:47:46	tolerant-swine	-	status	oth-abc	3	0	no	-
 2026-12-25 08:47:46	tolerant-swine	-	status	oth-nope	66	0	no	-
 2026-12-25 08:47:46	tolerant-swine	-	status	otrun-h-1	3	0	no	-
