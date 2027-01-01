@@ -43062,3 +43062,7 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:57 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc10 256 MB dsync median of three samples = 21.004549776 s (samples 22.453205204,21.004549776,18.968982447, io PSI avg10/avg60 0.00 0.00) at 06:55Z (limit 20 s): big starts wait on epyc10 until it is under 20 s; no job stopped.
 - 2026-12-31 23:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 23:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 3 flagged of 74 containers {'NO-PROGRESS': 3, 'YOUNG': 4, 'NO-DATA': 8, 'PROGRESS': 3, 'PAUSED': 56}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 36.7 h] REPORT-ONLY: lane-own kit (D; epyc9 3907792 mid [NO-PROGRESS: no new non-iteration log line for 19.3 h] REPORT-ONLY: lane-own kit (Q; intel3 dsdv_slice_lepw_mu_C__t1 pregrt_ff_hold [NO-PROGRESS: repair_TNS best 2235.68 vs 2251.75 before window: < 2 % in 2] REPORT-ONLY: lane-own kit (R
+- 23:01 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 23:00 PST trend: intel3 scratch2 24914 MB.
+- OPS-LANE 23:00 PST trend: epyc10 scratch2 32463 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2026-12-31 23:01 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 07:01Z
