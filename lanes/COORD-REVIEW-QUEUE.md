@@ -42315,3 +42315,4 @@ intel3: ot-disk-autoprune.service
 2026-12-31 19:04:39 KV-HUBHG ALERT hub scratch2 free 11 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-31 19:05 PST HOST-REPORT 2026-12-31 19:05 | tolera L4.34/112 units0 free11G | loved- L5.38/96 units5 free18G | outgoi L3.08/96 units16 free12G | renewe L2.30/96 units4 free6G | civil- L53.63/96 units17 free66G | mighty L2.78/96 units1 free37G | exact- L3.70/96 units24 free39G | helped L9.66/112 units6 free29G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-31 19:05 PST FLEET epyc13 hourly: dockerd D-state 0 of 219 threads; io PSI avg10=0.00 avg60=0.22; load 2.20
+- 2026-12-31 19:05 PST DONE 19:05 hourly: 636 any / 122 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
