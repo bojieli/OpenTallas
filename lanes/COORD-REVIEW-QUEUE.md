@@ -41817,3 +41817,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 16:17 PST [PLACE-S81-LEAF watch] LIVE
 - OPS-LANE 16:18 PST trend: intel3 scratch2 29166 MB.
 - 2026-12-31 16:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- 2026-12-31 16:20 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 97 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
