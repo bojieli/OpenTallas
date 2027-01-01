@@ -44092,3 +44092,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2027-01-01 04:26 PST DIED [KV-UNR-HG] ot-run otrun-loved-redfish-2420966 on loved-redfish: rc=78 after 4 s, ended 12:26:33 env=wave+10, log /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/log/trial.place.run.log, cmd: --strict-host --no-spill --disk 20 --mem 40 --threads 8 --dir /srv/opentallas-scratch3/claude/KV-UNR-HG/stntrial/kit/kv3_hg_v1__r889141819_c | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (8 of 150 GB scratch free); a draining host takes no 
