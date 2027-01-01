@@ -42253,3 +42253,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 18:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9278 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 18:45 PST SMELL [SMELL-WATCH -> DECK-CENSUS; cc COORD] 1 kit-class(es): 0ac46a8ff4c9 m8w [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-31 18:45 PST URGENT workstation / (md0p1) below 8 GB free: 6 GB at 02:45Z
+- OPS-LANE 18:47 PST trend: epyc10 scratch2 76772 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-31 18:47 PST [PLACE-S81-LEAF watch] LIVE
