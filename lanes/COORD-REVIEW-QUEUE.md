@@ -44877,3 +44877,4 @@ intel3: ok
 - 2027-01-01 09:59 PST URGENT workstation / (md0p1) below 8 GB free: 2 GB at 17:59Z
 - 2027-01-01 10:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 10:02 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2027-01-01 10:02 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-1518390 on mighty-parakeet: rc=78 after 7 s, ended 18:02:35, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
