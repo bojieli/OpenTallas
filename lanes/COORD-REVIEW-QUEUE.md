@@ -42618,3 +42618,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-31 20:26 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2076373 on mighty-parakeet: rc=78 after 6 s, ended 04:26:05, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (63 of 150 GB scratch free), epyc13 DRAINING (36 of 
+- 2026-12-31 20:26 PST DIED [DIE-S81-B] ot-run otrun-tolerant-swine-2846826 on tolerant-swine: rc=78 after 2 s, ended 20:26:59, log none, cmd: --mem 200 --threads 8 --disk 12 --die --hosts epyc9,epyc10,epyc8 --no-spill --max-wait 28800 --dir /srv/opentallas-scratch2/claude/DIE-S81/h | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (63 of 150 GB scratch free), epyc8 DRAINING (10 of 9
