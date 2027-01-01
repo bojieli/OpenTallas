@@ -44407,3 +44407,4 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 06:20 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2027-01-01 06:20 PST URGENT workstation / (md0p1) below 8 GB free: 7 GB at 14:20Z
 - OPS-LANE 06:21 PST trend: epyc10 scratch2 1 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2027-01-01 06:22 PST FLEET load table: 2027-01-01T14:22:11Z | intel2 6.99/112 598GB MemAvailable, disk 100% used | epyc7 5.34/96 921GB MemAvailable, disk 100% used | epyc8 3.14/96 746GB MemAvailable, disk 100% used | epyc9 2.11/96 335GB MemAvailable, disk 100% used | epyc10 6.10/96 848GB MemAvailable, disk 100% used | epyc13 1.41/96 844GB MemAvailable, disk 100% used | epyc14 4.23/96 327GB MemAvailable, disk 100% used | intel3 13.45/112 546GB MemAvailable, disk 95% used
