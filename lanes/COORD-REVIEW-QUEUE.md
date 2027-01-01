@@ -43762,3 +43762,5 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 02:45 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 3 GB free (step 5 GB: at 0 every lane stops) at 2027-01-01T10:45:01Z. Grew most since the last run: /tmp/release-tree-plan.1622383.itqk1p9g +4159MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
 - 2027-01-01 02:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 71 containers {'NO-PROGRESS': 1, 'YOUNG': 4, 'NO-DATA': 7, 'PROGRESS': 3, 'PAUSED': 56}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 235702 drc [NO-PROGRESS: no new non-iteration log line for 37.2 h] REPORT-ONLY: lane-own kit (D
 - 2027-01-01 02:46 PST URGENT workstation / (md0p1) below 8 GB free: 4 GB at 10:46Z
+- OPS-LANE 02:46 PST trend: intel3 scratch2 21475 MB.
+- 2027-01-01 02:47 PST [PLACE-S81-LEAF watch] LIVE
