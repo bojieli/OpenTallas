@@ -42872,3 +42872,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:02 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 22:04 PST DIED [LOGICFIX-S81] ot-run otrun-loved-redfish-314492 on loved-redfish: rc=78 after 3 s, ended 06:04:03, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc7 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc7 DRAINING (17 of 150 GB scratch free); a draining host takes no
 - 2026-12-31 22:04 PST DIED [LOGICFIX-S81] ot-run otrun-outgoing-giraffe-2552114 on outgoing-giraffe: rc=78 after 2 s, ended 06:04:05, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc8 DRAINING (10 of 90 GB scratch free); a draining host takes no 
+- 2026-12-31 22:04 PST FLEET HOSTS TABLE 2026-12-31 22:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 901 / 1007 | 17 | 3.99 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 10 | 4.09 / 96 | ? / ? | -
+  epyc9 | 337 / 1007 | 5 | 2.12 / 96 | ? / ? | -
+  epyc10 | 281 / 1007 | 38 | 43.93 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 36 | 2.14 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 4.87 / 96 | ? / ? | -
+  intel3 | 799 / 1007 | 25 | 3.86 / 112 | ? / ? | -
+  intel2 | 598 / 1007 | 8 | 4.94 / 112 | ? / ? | -
+- 2026-12-31 22:04 PST DIED [LOGICFIX-S81] ot-run otrun-renewed-glider-2604758 on renewed-glider: rc=78 after 2 s, ended 06:04:08, log /srv/opentallas-scratch2/claude/LOGICFIX-S81/leafrst/run.log, cmd: --mem 24 --threads 8 --disk 4 --max-wait 1200 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/LOGICFIX-S81/leaf | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc9 DRAINING (5 of 150 GB scratch free); a draining host takes no 
