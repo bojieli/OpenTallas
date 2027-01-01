@@ -43041,3 +43041,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 22:46 PST FLEET ALERT epyc8 scratch2 free 9 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-31 22:47 PST [PLACE-S81-LEAF watch] LIVE
 - 2026-12-31 22:50 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
+- OPS-LANE 22:50 PST trend: intel3 scratch2 24914 MB.
+- OPS-LANE 22:50 PST trend: epyc10 scratch2 31446 MB (floor 50 GB), epyc14 scratch2 39260 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
+- 2026-12-31 22:51 PST URGENT workstation / (md0p1) below 8 GB free: 5 GB at 06:51Z
