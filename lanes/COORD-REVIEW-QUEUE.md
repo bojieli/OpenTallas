@@ -42296,3 +42296,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-31 19:00 PST FLEET epyc14 scratch2 free 39 GB (< 150): fleet floor alarm
 - 2026-12-31 19:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel2: the cleanup timer has not completed a pass for 9293 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel2
 - 2026-12-31 19:00 PST DISK-WARN epyc10 /srv/opentallas-scratch2: only 70 GB free (warning steps 150/100/75 GB, alert floor 50 GB) (cron disk_rate.py; read-only)
+- 2026-12-31 19:00 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 65 GB, load 49.65 (hw threads 96), job threads ?/?. Redirect the next launches.
