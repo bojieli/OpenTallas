@@ -23,7 +23,6 @@ HOLD-LEAF
 HOURLY-WRITEUP
 KV
 KV-DISPATCH
-KV-HUB-HGI
 KV-HUBHG-LANE
 KV-PC
 KV-PV
@@ -61,4 +60,5 @@ SVC-HI
 SVC-LO-B-T294
 hub-coord
 kw43-wave-1109n
+mq-gate
 rt-data
