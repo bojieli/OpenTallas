@@ -42041,3 +42041,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:41 PST trend: epyc10 scratch2 75720 MB (floor 50 GB), epyc14 scratch2 39261 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-31 17:41 PST FLEET watch: epyc10 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 187 GB /otc-3497827-11281 paused=false oth-ubuntu-3247411-1798657507;94 GB /otc-3840841-5144 paused=false oth-ubuntu-1399206-1798625338;93 GB /dpkit-kv3_hg_v1p2-2220730 paused=false oth-ubuntu-242301-1798734912; No action by me.
 - 2026-12-31 17:43 PST FLEET ALERT epyc8 scratch2 free 12 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 17:43 PST trend: intel3 scratch2 29166 MB.
