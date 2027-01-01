@@ -45016,3 +45016,6 @@ intel3: ok
   epyc14 | 327 / 1007 | 38 | 3.95 / 96 | ? / ? | -
   intel3 | 672 / 1007 | 174 | 7.05 / 112 | ? / ? | -
   intel2 | 598 / 1007 | 2 | 4.38 / 112 | ? / ? | -
+- 11:02 DIE-QC epyc14 scratch2 free 39 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2027-01-01 11:02 PST [PLACE-S81-LEAF watch] LIVE
+- 2027-01-01 11:03 PST DIED [HOLD-LEAF] ot-run otrun-mighty-parakeet-2092169 on mighty-parakeet: rc=78 after 7 s, ended 19:03:04, log /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate/otrun.log, cmd: --hosts epyc7,epyc13,epyc10 --mem 24 --threads 8 --disk 8 --dir /srv/opentallas-scratch2/claude/HOLD-LEAF/setupreg-gate -- bash /srv/opental | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free), epyc13 DRAINING (36 of 1
