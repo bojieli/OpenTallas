@@ -44364,3 +44364,13 @@ intel3: ot-disk-autoprune.service
 - 2027-01-01 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 06:07 PST trend: intel3 scratch2 192119 MB.
 - 2027-01-01 06:07 PST DIED [SVC-HI] ot-run otrun-civil-redfish-457532 on civil-redfish: rc=78 after 1 s, ended 14:07:50, log /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box/addbox.log, cmd: --mem 48 --threads 2 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/SVC-HI/t29/kit_t6_rs_t352b_r/v4box -- docker run --r | class=NOT-RUN cause=NOT-RUN every requested host is draining: epyc10 DRAINING (0 of 150 GB scratch free); a draining host takes no
+- 2027-01-01 06:08 PST FLEET HOSTS TABLE 2027-01-01 06:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 921 / 1007 | 17 | 3.78 / 96 | ? / ? | -
+  epyc8 | 745 / 1007 | 5 | 2.09 / 96 | ? / ? | -
+  epyc9 | 336 / 1007 | 5 | 5.47 / 96 | ? / ? | -
+  epyc10 | 848 / 1007 | 0 | 6.06 / 96 | ? / ? | -
+  epyc13 | 844 / 1007 | 36 | 2.12 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 4.05 / 96 | ? / ? | -
+  intel3 | 570 / 1007 | 187 | 11.65 / 112 | ? / ? | -
+  intel2 | 569 / 1007 | 4 | 10.77 / 112 | ? / ? | -
