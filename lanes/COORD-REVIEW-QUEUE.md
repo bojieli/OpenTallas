@@ -43452,3 +43452,13 @@ intel3: ot-disk-autoprune.service
   | intel3 | refused | - | - | intel3 REFUSED (scratch disk /srv/opentallas-scratch has 24 GB free < floor 50 GB  |
 - 2027-01-01 01:05 PST HOST-REPORT 2027-01-01 01:05 | tolera L4.25/112 units0 free8G | loved- L4.09/96 units5 free18G | outgoi L3.46/96 units16 free9G | renewe L2.55/96 units4 free6G | civil- L41.49/96 units11 free13G | mighty L1.62/96 units1 free37G | exact- L3.21/96 units24 free39G | helped L3.30/112 units6 free25G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2027-01-01 01:05 PST FLEET-FIX [WS-DISK -> COORD] ALARM workstation / has 7 GB free (step 10 GB: at 0 every lane stops) at 2027-01-01T09:05:01Z. Grew most since the last run: /home/ubuntu/wt-repairmode +794MB; . Largest session dirs: /tmp/claude-1000/s/119614727096=348658MB /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331=7710MB /tmp/claude-1000/hr_work/pr2=1290MB /tmp/claude-1000/-home-ubuntu-OpenTallas/d760537e-9f03-4aed-98b1-a656a1295468=1093MB /tmp/claude-1000/phyb/xfer=562MB 
+- 2027-01-01 01:05 PST FLEET HOSTS TABLE 2027-01-01 01:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 902 / 1007 | 17 | 3.95 / 96 | ? / ? | -
+  epyc8 | 746 / 1007 | 8 | 3.26 / 96 | ? / ? | -
+  epyc9 | 337 / 1007 | 5 | 2.37 / 96 | ? / ? | -
+  epyc10 | 308 / 1007 | 12 | 39.47 / 96 | ? / ? | -
+  epyc13 | 845 / 1007 | 36 | 1.83 / 96 | ? / ? | -
+  epyc14 | 327 / 1007 | 38 | 3.37 / 96 | ? / ? | -
+  intel3 | 812 / 1007 | 24 | 3.46 / 112 | ? / ? | -
+  intel2 | 592 / 1007 | 7 | 5.28 / 112 | ? / ? | -
